@@ -1123,6 +1123,7 @@ public class HallServer extends AbstractServer {
                     continue;
                 }
                 LOG.error("Game " + gameId + " for more than two players can't go on after the restart", exp);
+                captureSave(header, () -> saves.getLog(gameId), exp);
                 saves.forget(gameId);
                 _swccgoServer.removeGame(gameId);
             }
@@ -1328,18 +1329,33 @@ public class HallServer extends AbstractServer {
                 throw new PlayNowBusyException();
             } catch (GameSaveIncompatibleException exp) {
                 LOG.warn("Play now game " + gameId + " can't be continued: " + exp.getMessage());
+                captureSave(header, () -> saves.getManager().getSavedLog(gameId), exp);
                 saves.getManager().finished(gameId);
                 throw new PlayNowIncompatibleException();
             }
             if (loaded == null)
                 return null;
-            return putResumedGameInPlay(saves, owner, header, loaded.getRoot(), ip);
+            return putResumedGameInPlay(saves, owner, header, loaded, ip);
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
     }
 
-    private String putResumedGameInPlay(PlayNowSaves saves, String owner, GameSaveHeader header, SaveRoot root, String ip) {
+    /** A save that can't go on is deleted; what it held is kept to find out why. */
+    private void captureSave(GameSaveHeader header, java.util.function.Supplier<com.gempukku.swccgo.game.save.DecisionLog> log, Throwable failure) {
+        try {
+            com.gempukku.swccgo.game.capture.GameCaptures captures = _swccgoServer.getCaptures();
+            com.gempukku.swccgo.game.save.DecisionLog played = captures == null ? null : log.get();
+            if (played != null)
+                captures.keep(new com.gempukku.swccgo.game.capture.GameTape(header, played.getEntries()),
+                        com.gempukku.swccgo.game.capture.GameCapture.RESUME, failure);
+        } catch (RuntimeException exp) {
+            LOG.warn("The save of game " + header.gameId + " was not captured", exp);
+        }
+    }
+
+    private String putResumedGameInPlay(PlayNowSaves saves, String owner, GameSaveHeader header, SavedGameManager.LiveGame loaded, String ip) {
+        SaveRoot root = loaded.getRoot();
         String gameId = header.gameId;
         GameSaveHeader.Seat humanSeat = PlayNowSaves.humanSeat(header);
         GameSaveHeader.Seat botSeat = PlayNowSaves.botSeat(header);
@@ -1362,6 +1378,7 @@ public class HallServer extends AbstractServer {
                 300, 60 * format.getDefaultGameTimerMinutes());
         mediator.setGameSetup(savedSetup);
         mediator.restorePassing(header.passing);
+        mediator.continueTape(header, loaded.getLog());
         mediator.setGameRulesSummary(savedSetup.summaryJson(_formatLibrary.getFormat(savedSetup.getFormatCode())));
         SwccgAiController ai = root.bots().get(botSeat.playerId);
         AiRegistry.register(gameId, botSeat.playerId, ai != null ? ai : bot.newController());

@@ -67,6 +67,7 @@ public class Card_1281_022_Tests {
             add(Icon.DARK_FORCE);
             add(Icon.LIGHT_FORCE);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.JABBAS_PALACE);
         }});
         assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
         assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));

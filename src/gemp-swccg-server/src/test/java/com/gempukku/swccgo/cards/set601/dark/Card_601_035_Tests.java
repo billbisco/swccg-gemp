@@ -57,6 +57,7 @@ public class Card_601_035_Tests {
             add(CardType.DEFENSIVE_SHIELD);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.EPISODE_I);
             add(Icon.REFLECTIONS_III);
             add(Icon.LEGACY_BLOCK_D);
             add(Icon.DEFENSIVE_SHIELD);

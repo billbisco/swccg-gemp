@@ -98,6 +98,21 @@ A version keeps the current card's title (a different printed name is its Displa
 on), so uniqueness, persona and "title" rules see one card. Deck counts (restricted list, bans) count a version as its
 current printing (`DefaultSwccgFormat.sameCardBlueprintId`), and banning the current card bans its versions.
 
+## What a slip keeps of its host card (24 December 2026)
+
+A Virtual slip covers only a part of the card that its margin line names. Everything that stays visible belongs to the
+Virtual card, and the class must have it:
+
+- **Set icon:** the host card's set icon and [Episode I] icon, not the icon of another version of the same character.
+  A slip that covers the whole face prints its own icons; then the slip decides.
+- **Lore**, with the characteristics that it gives (leader, spy, senator, species and so on), and those that the title or
+  the picture gives (captain, female).
+- **Uniqueness dots** of the uncovered title bar. `1108_27o` Bantha Herd (V) stays •• although the caption of its 2004
+  slip has one dot: the Special Edition title bar has two, and so has the 2006 remaster.
+
+Check the lore against a picture of the host card, because some base classes have typing errors.
+`cards/VirtualHostCardTests.java` lists the cards that were corrected.
+
 ## Display Title
 
 **Rule (Bill, 2026-11-11):** a card's title (`getTitle()`) is its label, "(V)" included for a Virtual card: "Bail

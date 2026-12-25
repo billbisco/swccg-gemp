@@ -44,7 +44,7 @@ public class Card1112_024 extends AbstractAlien {
         setGameText("During opponent's activate phase, may relocate Aurra to same site as a Jedi. Once per game, during your move phase, may fire her weapon at a Jedi; hit target is lost. Immune to attrition < 4.");
         addPersona(Persona.AURRA);
         addIcons(Icon.TATOOINE, Icon.EPISODE_I, Icon.WARRIOR);
-        addKeywords(Keyword.BOUNTY_HUNTER);
+        addKeywords(Keyword.BOUNTY_HUNTER, Keyword.FEMALE);
     }
 
     @Override

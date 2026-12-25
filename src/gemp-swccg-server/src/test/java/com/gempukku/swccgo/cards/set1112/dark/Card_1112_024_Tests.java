@@ -67,6 +67,7 @@ public class Card_1112_024_Tests {
         }});
         scn.BlueprintKeywordCheck(blueprint, new ArrayList<>() {{
             add(Keyword.BOUNTY_HUNTER);
+            add(Keyword.FEMALE);
         }});
         scn.BlueprintIconCheck(blueprint, new ArrayList<>() {{
             add(Icon.TATOOINE);

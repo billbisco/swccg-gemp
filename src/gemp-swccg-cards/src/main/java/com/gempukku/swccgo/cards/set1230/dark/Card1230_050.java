@@ -48,6 +48,7 @@ public class Card1230_050 extends AbstractSite {
         setGameText("Dark: May not deploy to Bespin, Dagobah, or a Rebel Base. Whenever you imprison a captive (without a bounty) here, may retrieve 2 Force (once per captive). Light: If you control, instead of Force draining, may release one imprisoned captive here.");
         setLocationDarkSideGameText("May not deploy to Bespin, Dagobah, or a Rebel Base. Whenever you imprison a captive (without a bounty) here, may retrieve 2 Force (once per captive).");
         setLocationLightSideGameText("If you control, instead of Force draining, may release one imprisoned captive here.");
+        addIcon(Icon.JABBAS_PALACE);
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.EXTERIOR_SITE, Icon.INTERIOR_SITE, Icon.PLANET);

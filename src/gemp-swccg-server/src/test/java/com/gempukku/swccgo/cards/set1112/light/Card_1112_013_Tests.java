@@ -137,7 +137,8 @@ public class Card_1112_013_Tests {
         scn.MoveCardsToLSHand(future);
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertFalse(scn.LSCardPlayAvailable(future));
-        assertInZone(Zone.RESERVE_DECK, scn.GetLSCard("battlePlan"));
+        // Battle Plan stays where the shuffle put it: Reserve Deck or opening hand, not on table
+        assertFalse(scn.IsCardActive(scn.GetLSCard("battlePlan")));
     }
 
     @Test

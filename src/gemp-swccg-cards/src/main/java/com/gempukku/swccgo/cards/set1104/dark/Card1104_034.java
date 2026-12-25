@@ -37,7 +37,7 @@ public class Card1104_034 extends AbstractNormalEffect {
     public Card1104_034() {
         super(Side.DARK, 3, PlayCardZoneOption.ATTACHED, Title.Death_Squadron, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Vader's personal Star Destroyer squadron. Assigned to locate and destroy the Rebel Alliance.");
+        setLore("'Make ready to land our troops beyond their energy field and deploy the fleet so that nothing gets off the system.'");
         setGameText("Deploy on a Rebel Base system. Star Destroyers (except Executor) and Imperial pilots deploy -1 here. While piloted by a unique (•) Imperial, Star Destroyers may not have their power reduced. Cancels Haven here. If opponent controls this system, this Effect lost. (Immune to Alter.)");
         addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         addIcons(Icon.HOTH);

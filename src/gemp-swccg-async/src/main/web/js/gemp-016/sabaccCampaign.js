@@ -95,7 +95,7 @@ var SabaccCampaignPage = (function () {
         this.drawChapter();
         if (state.pendingStory && state.pendingStory.length && !$(".cp-story").is(":visible"))
             this.openStory(state.pendingStory, true);
-        $(".cp-story-again").toggle(!!(state.story && state.story.length));
+        $(".cp-story-again, .cp-dot").toggle(!!(state.storySoFar && state.storySoFar.length));
         $(".cp-restart").show();
         if (!chapters.length)
             $(".cp-chapter").html("<p class='cp-chapter-locked'>The campaign has no chapters yet.</p>");
@@ -157,7 +157,7 @@ var SabaccCampaignPage = (function () {
         var that = this;
         $(".cp-route").empty();
         $(".cp-scene").css("background-image", "url('" + FALLBACK_ART[4] + "')");
-        $(".cp-story-again, .cp-restart").hide();
+        $(".cp-story-again, .cp-restart, .cp-dot").hide();
         var box = $("<div class='cp-start'></div>");
         box.append($("<p></p>").text("Lando Calrissian took everything you had at his table, then left you on Tatooine with a handful of credits. Play your way off the planet, find him, and win it all back."));
         var go = $("<button type='button' class='cp-btn cp-btn-primary'>Begin</button>");
@@ -252,6 +252,9 @@ var SabaccCampaignPage = (function () {
         body.append(this.bankMeter(o));
         if (state === "locked")
             body.append(o.why ? $("<div class='cp-opp-need'></div>").text(o.why) : this.needs(o, names));
+        else if (o.canSit === false && o.why && !this.state.activeGameId)
+            // Open but out of reach (e.g. "You need 15 credits"): say why the button is greyed out
+            body.append($("<div class='cp-opp-need'></div>").text(o.why));
         var sit = $("<button type='button' class='cp-btn'></button>");
         if (state === "beaten")
             sit.text("Play again");
@@ -345,8 +348,8 @@ var SabaccCampaignPage = (function () {
     };
 
     SabaccCampaignPage.prototype.storySoFar = function () {
-        if (this.state && this.state.story && this.state.story.length)
-            this.openStory(this.state.story, false);
+        if (this.state && this.state.storySoFar && this.state.storySoFar.length)
+            this.openStory(this.state.storySoFar, false);
     };
 
     // ---- story pages
@@ -445,7 +448,7 @@ var SabaccCampaignDemo = (function () {
                 { id: "prologue-2", kicker: "Prologue", title: "The cargo hold", text: "You woke up in a freighter's cargo hold, bound for Tatooine. Everything you owned now belongs to Lando." },
                 { id: "prologue-3", kicker: "Prologue", title: "Fifty credits", text: "A transfer arrives: 50 credits. \"For the road, friend. No hard feelings.\" Plenty of hard feelings." }
             ],
-            story: [],
+            storySoFar: [],
             chapters: [
                 { id: "tatooine", title: "Stranded", location: "Tatooine: Dune Sea", variant: "DUNE_SEA", art: "images/sabacc/bg-dune-ls.png", state: "open",
                     prize: { title: "Passage to Jabba's Palace" },
@@ -474,7 +477,7 @@ var SabaccCampaignDemo = (function () {
                 return s;
             }
             if (path === "/sabacc/campaign/seen" && s) {
-                s.story.push.apply(s.story, $.grep(s.pendingStory, function (p) { return p.id === data.pageId; }));
+                s.storySoFar.push.apply(s.storySoFar, $.grep(s.pendingStory, function (p) { return p.id === data.pageId; }));
                 s.pendingStory = $.grep(s.pendingStory, function (p) { return p.id !== data.pageId; });
                 return s;
             }

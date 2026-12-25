@@ -70,6 +70,7 @@ public class Card_1283_001_Tests {
             add(Icon.PILOT);
             add(Icon.WARRIOR);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.HOTH);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

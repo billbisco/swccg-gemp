@@ -75,6 +75,22 @@ public class SabaccCampaignTests {
         return ids;
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    public void theStorySoFarListsThePagesAlreadyReadInOrder() throws Exception {
+        SabaccCampaign campaign = campaign(new SabaccCampaignDAO.InMemory(), new Opener(), 1);
+        Map<String, Object> view = campaign.start("han", false);
+        assertTrue(((List<Object>) view.get("storySoFar")).isEmpty());
+        campaign.seen("han", "prologue-1");
+        campaign.seen("han", "t-in");
+        campaign.seen("han", "prologue-1");
+        List<String> ids = new ArrayList<>();
+        for (Map<String, Object> page : (List<Map<String, Object>>) campaign.view("han").get("storySoFar"))
+            ids.add((String) page.get("id"));
+        assertEquals(List.of("prologue-1", "t-in"), ids);
+        assertEquals("a restart starts the story over", 0, ((List<Object>) campaign.start("han", true).get("storySoFar")).size());
+    }
+
     private static void close(SabaccCampaign.Sitting sitting) {
         sitting.onTableEvent(null, "close", null);
     }
@@ -180,6 +196,29 @@ public class SabaccCampaignTests {
         view = campaign.view("han");
         assertEquals(25, view.get("purse"));
         assertTrue("the next pity page", pendingIds(view).contains("pity-2"));
+    }
+
+    @Test
+    public void aPurseThatCantCoverTheChaptersSmallestBetBringsEnoughPityToSitDown() throws Exception {
+        // The Death Star in the real book: the cheapest table there starts at 15, the pity line is 5
+        String book = BOOK.replace("\"startPurse\":50", "\"startPurse\":14")
+                .replace("\"minBet\":1,\"maxBet\":20", "\"minBet\":15,\"maxBet\":20")
+                .replace("\"minBet\":2,\"maxBet\":40", "\"minBet\":20,\"maxBet\":40");
+        Opener opener = new Opener();
+        SabaccCampaign campaign = new SabaccCampaign(new SabaccCampaignDAO.InMemory(), CampaignBook.parse(book), SabaccDealers.get(),
+                new Random(1), () -> 1000L);
+        campaign.setTableOpener(opener);
+        campaign.start("han", false);
+        Map<String, Object> view = campaign.view("han");
+        assertEquals("three of the chapter's smallest bets", 45, view.get("purse"));
+        assertTrue(pendingIds(view).contains("pity-1"));
+        campaign.sit("han", "iasa");
+        SabaccCampaign.Sitting sitting = opener.last();
+        sitting.settle(1, 15, null, -15);
+        sitting.settle(2, 15, null, -15);
+        sitting.settle(3, 10, null, -10);
+        close(sitting);
+        assertEquals("5 left, still under 15: Lando pays again", 45, campaign.view("han").get("purse"));
     }
 
     @Test

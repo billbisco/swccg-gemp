@@ -39,6 +39,7 @@ public class Card1291_017 extends AbstractSite {
         setLocationDarkSideGameText("Dooku and Jango are power +1 here. Imprisoned captives released here may Escape.");
         setLocationLightSideGameText("Once per turn, if you control, may raise your converted Petranaki Arena to the top.");
         setGameText("Dark: Dooku and Jango are power +1 here. Imprisoned captives released here may Escape. Light: Once per turn, if you control, may raise your converted Petranaki Arena to the top.");
+        addIcon(Icon.TATOOINE);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcon(Icon.DARK_FORCE, 2);
         addIcons(Icon.EPISODE_I, Icon.PLANET, Icon.EXTERIOR_SITE);

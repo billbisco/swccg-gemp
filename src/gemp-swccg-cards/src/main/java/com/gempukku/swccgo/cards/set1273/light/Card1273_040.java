@@ -35,6 +35,7 @@ public class Card1273_040 extends AbstractSite {
         setLocationLightSideGameText("Attempts to 'disable' the Planetary Shield are +2 for each Rogue Squadron pilot here.");
         setLocationDarkSideGameText("While Center Of Tyranny on table, you generate no Force here.");
         setGameText("Light: Attempts to 'disable' the Planetary Shield are +2 for each Rogue Squadron pilot here. Dark: While Center Of Tyranny on table, you generate no Force here.");
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.INTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);

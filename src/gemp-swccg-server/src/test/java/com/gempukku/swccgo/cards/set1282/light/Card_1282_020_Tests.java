@@ -122,6 +122,7 @@ public class Card_1282_020_Tests {
             add(Icon.EPISODE_I);
             add(Icon.SETUP);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.REFLECTIONS_III);
         }});
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_2, card.getExpansionSet());

@@ -39,6 +39,7 @@ var BugReportsAdmin = {
         var that = this;
         $("#bug-reports-open").button().click(function () { that.show("open", 0); });
         $("#bug-reports-done").button().click(function () { that.show("done", 0); });
+        $("#bug-reports-errors").button().click(function () { that.showErrors(); });
         $("#bug-reports-newer").button().click(function () { that.show(that.status, Math.max(0, that.start - that.PAGE)); });
         $("#bug-reports-older").button().click(function () { that.show(that.status, that.start + that.PAGE); });
         this.show("open", 0);
@@ -60,6 +61,42 @@ var BugReportsAdmin = {
                 $("#bug-reports-message").text(xhr.status === 403 || xhr.status === 401 ? "Only admins can read the reports." : "The reports could not be loaded (error " + xhr.status + ").");
             }
         });
+    },
+
+    /** The address of a captured game's file (docs/errors.md). */
+    captureLink: function (id, text) {
+        return $("<a></a>").attr("href", GEMP_SERVER + "/bugReports/capture?id=" + encodeURIComponent(id)).text(text);
+    },
+
+    /** Faults of games that the server caught by itself, by cause. */
+    showErrors: function () {
+        var that = this;
+        this.status = "errors";
+        $("#bug-reports-message").text("Loading...");
+        $("#bug-reports-newer, #bug-reports-older").hide();
+        $.ajax({
+            type: "GET", url: GEMP_SERVER + "/bugReports/errors", cache: false, dataType: "json",
+            success: function (answer) {
+                if (that.status !== "errors")
+                    return;
+                var list = $("#bug-reports-list").empty();
+                $("#bug-reports-message").text(answer.errors.length === 0 ? "No game has failed since the server started to watch for it."
+                    : "Games that failed by themselves, by cause, the latest first. At most five games are kept for each cause.");
+                $.each(answer.errors, function (i, group) { list.append(that.errorCard(group)); });
+            },
+            error: function (xhr) { $("#bug-reports-message").text("The errors could not be loaded (error " + xhr.status + ")."); }
+        });
+    },
+
+    errorCard: function (group) {
+        var that = this;
+        var when = new Date(group.last).toLocaleString();
+        var links = $("<p></p>").text("Captured games: ");
+        $.each(group.captures, function (i, id) { links.append(that.captureLink(id, "file " + (i + 1)), " "); });
+        return $("<div class='bug-report-card'></div>").append($("<h2></h2>").text(group.cause),
+            $("<p class='page-hint'></p>").text((group.kind === "bot" ? "A bot failed, and the game went on. " : group.kind === "resume" ? "A saved game could not go on after a restart. "
+                : "The game was called off. ") + "Kept " + group.count + (group.count === 1 ? " time, on " + when : " times, last on " + when) + "."),
+            $("<p class='bug-report-note'></p>").text(group.message || ""), links);
     },
 
     draw: function (answer) {
@@ -96,6 +133,8 @@ var BugReportsAdmin = {
             replays.text(report.running ? "The replay comes when the game ends." : "No replay was kept (a guest's game, or one that went on after a restart).");
         card.append(replays);
 
+        if (report.capture)
+            card.append($("<p></p>").append(this.captureLink(report.capture, "The game up to this moment, as a file to play it again")));
         if (report.decksHidden)
             card.append($("<p></p>").text("You play in this game. The decks are shown here when it has ended."));
         $.each(report.decks || [], function (i, deck) {

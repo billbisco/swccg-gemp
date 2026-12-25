@@ -59,7 +59,7 @@ public class Card_1104_012_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-            add(Icon.HOTH);
+            add(Icon.SPECIAL_EDITION);
             add(Icon.EFFECT);
         }});
         assertTrue(card.isImmuneToCardTitle(Title.Alter));

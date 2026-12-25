@@ -36,6 +36,7 @@ public class Card1291_014 extends AbstractUsedOrStartingInterrupt {
     public Card1291_014() {
         super(Side.DARK, 3, "Everything Is Going As Planned", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_9_1, Rarity.V);
         setGameText("USED: If you just drew a [Separatist] card for destiny, take it into hand (may cancel and redraw it). STARTING: If Separatist Uprising on table, deploy Droid Racks and two Effects that deploy for free, are always [Immune to Alter], and deploy on table. Place Interrupt in Lost Pile.");
+        addIcon(Icon.EPISODE_I);
     }
 
     @Override

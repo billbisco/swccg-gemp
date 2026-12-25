@@ -116,7 +116,7 @@ public class Card_1291_009_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
-            add(Icon.EPISODE_I);
+            add(Icon.CORUSCANT);
             add(Icon.LEGACY_BLOCK_9);
         }});
         assertTrue(card.isImmuneToCardTitle(Title.Alter));

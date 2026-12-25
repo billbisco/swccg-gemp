@@ -42,7 +42,7 @@ public class Card1283_001 extends AbstractImperial {
         super(Side.DARK, 2, 2, 2, 2, 4, "AT-AT Commander", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_3, Rarity.V);
         setLore("Leader.");
         setGameText("Adds 2 to the power of anything he pilots. May place AT-AT Commander on bottom of Used Pile to cancel an attempt to target a vehicle he is aboard with Under Attack. Once during each of your turns, may peek at the top card of your Force Pile. Projection Of A Skywalker here is suspended.");
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.HOTH, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.LEADER);
     }
 

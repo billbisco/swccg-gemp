@@ -42,7 +42,7 @@ public class Card2210_099 extends AbstractAlien {
         setGameText("Adds 2 to power of anything he pilots. If with an Imperial, you may initiate battle here for free. Permanent weapon is blaster rifle (may target a character or creature for free; draw destiny; target hit, and its forfeit = 0, if destiny +1 > defense value).");
         setLegacyVersion(new LegacyVersion("1210_99", "",
                 "Virtual Block 1 release sheet (2009-12-07), card #98; superseded by the PC card list text (by 2012-07-21)", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 7, 21)));
-        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.PERMANENT_WEAPON);
+        addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR, Icon.PERMANENT_WEAPON);
     }
 
     @Override

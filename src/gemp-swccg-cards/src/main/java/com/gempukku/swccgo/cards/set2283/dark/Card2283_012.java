@@ -37,6 +37,7 @@ public class Card2283_012 extends AbstractSite {
         setLocationLightSideGameText("May not be deployed to Bespin, Dagobah, Endor, Hoth or Yavin 4. Your docking bay transit from here requires 3 Force.");
         setGameText("Dark: Your docking bay transit from here requires 2 Force. Your starfighters deploy -1 (or -2 if freighter) here. Immune to [Reflections III] Ounee Ta. Light: May not be deployed to Bespin, Dagobah, Endor, Hoth or Yavin 4. Your docking bay transit from here requires 3 Force.");
         setLegacyVersion(new LegacyVersion("1283_12", "", "Virtual Block 8.3 release sheet (2013-03-28)", LocalDate.of(2013, 3, 28), LocalDate.of(2013, 4, 27)));
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.EXTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);

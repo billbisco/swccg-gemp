@@ -36,7 +36,7 @@ public class Card1102_043 extends AbstractTransportVehicle {
     public Card1102_043() {
         super(Side.DARK, 2, 3, 3, 3, null, 2, 3, "Sandcrawler", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_2, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Warren-like enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters longs, 17 meters tall. Originally mining vehicles. No two look alike.");
+        setLore("Warren-like enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters long, 17 meters tall. Originally mining vehicles. No two look alike.");
         setGameText("Permanent driver provides no ability. May add 7 passengers. Jawas at same site are power +1 and forfeit +2. During your deploy phase, may deploy a Jawa here from Reserve Deck; reshuffle.");
         addIcons(Icon.PILOT);
         addKeywords(Keyword.ENCLOSED, Keyword.SANDCRAWLER);

@@ -37,7 +37,7 @@ public class Card1110_014 extends AbstractImperial {
         setLore("General of the AT-AT assault armor division sent by Darth Vader to crush the Rebellion on Hoth. Cold and ruthless.");
         setGameText("Adds 4 to power of anything he pilots. Deploys -2 to Hoth. Your combat vehicles are defense value +1 at same and related locations. While on Hoth, your AT-ATs and Imperials are deploy -1 and forfeit +1 at related locations.");
         addPersona(Persona.VEERS);
-        addKeywords(Keyword.LEADER);
+        addKeywords(Keyword.LEADER, Keyword.GENERAL);
         addIcons(Icon.PREMIUM, Icon.PILOT, Icon.WARRIOR);
     }
 

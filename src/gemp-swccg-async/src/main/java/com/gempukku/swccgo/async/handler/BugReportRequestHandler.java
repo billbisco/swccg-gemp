@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.async.handler;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.bugreport.BugReports;
@@ -8,6 +9,8 @@ import com.gempukku.swccgo.db.BugReportDAO;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.game.capture.GameCapture;
+import com.gempukku.swccgo.game.capture.GameCaptures;
 import com.gempukku.swccgo.guest.GuestSeatPlayer;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
@@ -17,6 +20,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +31,8 @@ import java.util.Map;
  * <ul>
  * <li>{@code POST /bugReports} (gameId, note): whoever plays or may watch the game. The answer says only whether it was saved.</li>
  * <li>{@code GET /bugReports?status=open|done&start=&count=}: admins only.</li>
+ * <li>{@code GET /bugReports/errors}: the captured errors of games, by cause; {@code GET /bugReports/capture?id=}: one captured
+ * game as a file, for tools/game-to-test.sh (docs/errors.md). Admins only.</li>
  * <li>{@code POST /bugReports/status} (id, status=open|done): admins only.</li>
  * </ul>
  */
@@ -37,12 +43,14 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
     private final SwccgoServer _swccgoServer;
     private final BugReports _bugReports;
     private final BugReportDAO _reports;
+    private final GameCaptures _captures;
 
     public BugReportRequestHandler(Map<Type, Object> context) {
         super(context);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _bugReports = extractObject(context, BugReports.class);
         _reports = extractObject(context, BugReportDAO.class);
+        _captures = extractObject(context, GameCaptures.class);
     }
 
     @Override
@@ -52,6 +60,10 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             report(request, responseWriter);
         else if (path.isEmpty() && request.method() == HttpMethod.GET)
             list(request, responseWriter);
+        else if (path.equals("/errors") && request.method() == HttpMethod.GET)
+            errors(request, responseWriter);
+        else if (path.equals("/capture") && request.method() == HttpMethod.GET)
+            capture(request, responseWriter);
         else if (path.equals("/status") && request.method() == HttpMethod.POST)
             setStatus(request, responseWriter);
         else
@@ -128,6 +140,40 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         write(responseWriter, answer);
     }
 
+    private void errors(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        admin(request);
+        List<Map<String, Object>> shown = new ArrayList<>();
+        for (GameCaptures.Group group : _captures == null ? List.<GameCaptures.Group>of() : _captures.groups()) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("cause", group.cause());
+            row.put("kind", group.kind());
+            row.put("count", group.count());
+            row.put("first", group.first());
+            row.put("last", group.last());
+            row.put("message", group.message());
+            row.put("captures", group.ids());
+            shown.add(row);
+        }
+        write(responseWriter, Map.of("errors", shown));
+    }
+
+    private void capture(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player admin = admin(request);
+        String id = getQueryParameterSafely(new QueryStringDecoder(request.uri()), "id");
+        String capture = _captures == null ? null : _captures.read(id);
+        if (capture == null)
+            throw new HttpProcessingException(404);
+        // It holds every deck and the seed: an admin at this table waits for the end of the game
+        SwccgGameMediator game = _swccgoServer.getGameById(JSON.parseObject(capture).getString("gameId"));
+        if (game != null && !game.isFinished() && game.isPlayerPlaying(admin.getName()))
+            throw new HttpProcessingException(403);
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "application/json; charset=UTF-8");
+        headers.put("Content-Disposition", "attachment; filename=\"" + id + ".json\"");
+        headers.put("Cache-Control", "no-store");
+        responseWriter.writeByteResponse(capture.getBytes(StandardCharsets.UTF_8), headers);
+    }
+
     private Map<String, Object> describe(BugReportDAO.Report report, Player admin) {
         SwccgGameMediator game = _swccgoServer.getGameById(report.gameId());
         boolean running = game != null && !game.isFinished();
@@ -146,6 +192,9 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         // An admin who plays in this very game waits for its end, like any other player
         boolean hidden = running && (report.accounts().contains(admin.getId()) || game.isPlayerPlaying(admin.getName()));
         row.put("decksHidden", hidden);
+        String capture = GameCapture.REPORT + "-" + report.id();
+        if (!hidden && _captures != null && _captures.has(capture))
+            row.put("capture", capture);
         if (!hidden)
             row.put("decks", report.decks() == null ? null : JSON.parse(report.decks()));
         return row;
@@ -181,6 +230,6 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
     }
 
     private static void write(ResponseWriter responseWriter, Object answer) {
-        responseWriter.writeJsonResponse(JSON.toJSONString(answer));
+        responseWriter.writeJsonResponse(JSON.toJSONString(answer, SerializerFeature.DisableCircularReferenceDetect));
     }
 }

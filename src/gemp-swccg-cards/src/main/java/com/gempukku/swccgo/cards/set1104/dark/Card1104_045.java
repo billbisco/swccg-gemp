@@ -39,7 +39,7 @@ public class Card1104_045 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("'I think I got it.'");
         setGameText("Deploy on a battleground site. At same and adjacent sites, your Force generation is +1, Revolution is canceled, and cards may not have their deploy cost modified. If this site is a non-battleground or you do not occupy this site, place this Effect in Used Pile. (Immune to Alter.)");
-        addIcons(Icon.HOTH);
+        addIcons(Icon.ENDOR);
         addKeywords(Keyword.DEPLOYS_ON_SITE);
         addImmuneToCardTitle(Title.Alter);
     }

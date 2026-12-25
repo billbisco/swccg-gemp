@@ -32,7 +32,7 @@ public class Card1220_110 extends AbstractNormalEffect {
     protected Card1220_110(ExpansionSet expansionSet) {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Access_Denied, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
-        setLore("The doors on Cloud City use a special computer controlled locking system, making them difficult to bypass without altering the security codes.");
+        setLore("The doors on Cloud City use a specialized computer controlled locking system, making them difficult to bypass without altering the security codes.");
         setGameText("Deploy on table. At Cloud City sites, Stunning Leader may not be played and your non-[Permanent Weapon] Rebels of ability > 3 are immune to attrition < 4. (Immune to Alter.)");
         addIcons(Icon.CLOUD_CITY);
         addImmuneToCardTitle(Title.Alter);

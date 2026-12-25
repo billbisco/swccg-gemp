@@ -37,7 +37,7 @@ public class Card1220_155 extends AbstractLostInterrupt {
     public Card1220_155() {
         super(Side.LIGHT, 4, Title.Surreptitious_Glance, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
         setVirtualSuffix(true);
-        setLore("After working together for a long time, Lando and Lobot developed a speechless form of commnication.");
+        setLore("After working together for a long time, Lando and Lobot developed a speechless form of communication.");
         setGameText("If this card is lost from your Reserve Deck, it satisfies an additional 2 Force loss. If your Lando and Lobot are defending in a battle, add two destiny to power only and one battle destiny.");
         addIcons(Icon.CLOUD_CITY);
     }

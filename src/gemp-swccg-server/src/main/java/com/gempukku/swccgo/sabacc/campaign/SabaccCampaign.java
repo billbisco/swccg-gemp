@@ -128,19 +128,41 @@ public class SabaccCampaign {
         return true;
     }
 
-    /** Gives the pity grant if the purse is under the line and no table is open; true when the state changed. */
+    /**
+     * The smallest stake that seats the player anywhere in the current chapter: its cheapest opponent's smallest bet.
+     * Below it the player could sit nowhere new, so that is where the pity line is (never under the book's own line).
+     */
+    private int pityLine(CampaignState state) {
+        int line = _book.pityBelow();
+        CampaignBook.Chapter chapter = state.chapter != null ? _book.chapter(state.chapter) : null;
+        if (chapter != null && !state.finished) {
+            int cheapest = Integer.MAX_VALUE;
+            for (CampaignBook.Opponent o : chapter.opponents())
+                cheapest = Math.min(cheapest, o.minBet());
+            if (cheapest != Integer.MAX_VALUE)
+                line = Math.max(line, cheapest);
+        }
+        return line;
+    }
+
+    /**
+     * Gives the pity grant if the purse can't cover the current chapter's cheapest table and no table is open; true
+     * when the state changed. The grant is the book's, or enough for three of the chapter's smallest bets if that's
+     * more, so a broke player is never stuck in a later chapter where the smallest bet is bigger than the grant.
+     */
     private boolean pity(CampaignState state) {
         if (!state.started || state.activeGameId != null)
             return false;
-        if (state.purse >= _book.pityBelow()) {
+        int line = pityLine(state);
+        if (state.purse >= line) {
             // Back over the line: the next drop brings a grant again (true: the state changed, save it)
             boolean changed = state.pityGiven;
             state.pityGiven = false;
             return changed;
         }
-        if (state.pityGiven)
-            return false;
-        state.purse += _book.pityGrant();
+        // No "once per drop" flag is needed: a grant always lifts the purse over the line, so a second grant takes a
+        // real drop (a flag that only reset when the journey page was viewed missed drops at back-to-back tables)
+        state.purse = Math.max(state.purse + _book.pityGrant(), 3 * line);
         state.pityGiven = true;
         state.brokeEver = true;
         if (!_book.pityPages().isEmpty())
@@ -482,6 +504,14 @@ public class SabaccCampaign {
                 pending.add(page.toJson());
         }
         body.put("pendingStory", pending);
+        // The pages already read, in the order they were read (the story so far), for "Read the story so far"
+        List<Map<String, Object>> soFar = new ArrayList<>();
+        for (String id : state.seen) {
+            CampaignBook.Page page = _book.page(id);
+            if (page != null)
+                soFar.add(page.toJson());
+        }
+        body.put("storySoFar", soFar);
         List<Map<String, Object>> chapters = new ArrayList<>();
         for (CampaignBook.Chapter chapter : _book.chapters()) {
             Map<String, Object> c = new LinkedHashMap<>();
@@ -493,7 +523,7 @@ public class SabaccCampaign {
             c.put("state", chapterState);
             if (!"locked".equals(chapterState)) {
                 c.put("variant", chapter.variant().getName());
-                c.put("art", chapter.art());
+                c.put("art", CampaignBook.webPath(chapter.art()));
                 if ("done".equals(chapterState) && chapter.prizeTitle() != null) {
                     Map<String, Object> prize = new LinkedHashMap<>();
                     prize.put("title", chapter.prizeTitle());

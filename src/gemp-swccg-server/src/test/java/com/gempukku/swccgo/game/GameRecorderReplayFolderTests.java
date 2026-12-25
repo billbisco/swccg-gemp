@@ -82,4 +82,22 @@ public class GameRecorderReplayFolderTests {
 
         assertNull(recorder.findRecordingFile("Leia", "abc123")); //test1
     }
+
+    @Test
+    public void GameRecorderReadsBothKindsOfCompressedReplays() throws Exception {
+        //test1: a replay as the server writes it
+        //test2: a real gzip file put there by hand
+        File root = tmp.getRoot();
+        GameRecorder recorder = recorder(root);
+        try (var out = new java.util.zip.DeflaterOutputStream(Files.newOutputStream(replay(root, "Bot", "plain").toPath()))) {
+            out.write("<gameReplay/>".getBytes());
+        }
+        try (var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(replay(root, "Bot", "gzip").toPath()))) {
+            out.write("<gameReplay/>".getBytes());
+        }
+        for (String id : new String[]{"plain", "gzip"})
+            try (var in = recorder.getRecordedGame("Bot", id)) {
+                assertEquals(id, "<gameReplay/>", new String(in.readAllBytes()));
+            }
+    }
 }

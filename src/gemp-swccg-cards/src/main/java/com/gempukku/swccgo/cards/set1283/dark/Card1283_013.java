@@ -44,6 +44,7 @@ public class Card1283_013 extends AbstractSite {
         setLocationDarkSideGameText("May deploy Jir here from Reserve Deck; reshuffle. Once per game, may use 1 Force to take a device that deploys on a starship into hand from Reserve Deck; reshuffle.");
         setLocationLightSideGameText("If a player controls this site, they may raise their converted Tatooine system to the top.");
         setGameText("Dark: May deploy Jir here from Reserve Deck; reshuffle. Once per game, may use 1 Force to take a device that deploys on a starship into hand from Reserve Deck; reshuffle. Light: If a player controls this site, they may raise their converted Tatooine system to the top.");
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.EXTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);

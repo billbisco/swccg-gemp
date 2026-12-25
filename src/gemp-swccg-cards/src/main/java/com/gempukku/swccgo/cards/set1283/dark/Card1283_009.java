@@ -43,6 +43,7 @@ public class Card1283_009 extends AbstractLocationDevice {
         setVirtualSuffix(true);
         setLore("Most often used to freeze Tibanna gas for transport. Modified by Ugloste to work on humans. Intended to capture Luke Skywalker, the Emperor's prize.");
         setGameText("Deploy on Carbonite Chamber. Once per game may use 3 Force to take [Virtual Block 6][Jabba's Palace] Boba Fett into hand from Reserve Deck; reshuffle. While Jabba's Prize on Tatooine, you may add 1 to your destiny draws in battle anywhere, and once per game may take Audience Chamber into hand from Reserve Deck; reshuffle. Immune to Sabotage and Uutkik.");
+        addIcon(Icon.CLOUD_CITY);
         addKeywords(Keyword.DEPLOYS_ON_SITE);
     }
 

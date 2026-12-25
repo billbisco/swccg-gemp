@@ -67,7 +67,7 @@ public class Card_1240_005_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.IMPERIAL)));
         scn.BlueprintIconCheck(card, new ArrayList<>(List.of(Icon.IMPERIAL, Icon.PILOT, Icon.WARRIOR,
                 Icon.REFLECTIONS_II, Icon.LEGACY_BLOCK_4)));
-        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.LEADER)));
+        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.LEADER, Keyword.ADMIRAL)));
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
@@ -47,6 +48,7 @@ public class Card1210_101 extends AbstractRebel {
         setLore("Smuggler, gambler and 'freelance law-bender'. Crafty Corellian pirate. Rebel hero. Owns Millennium Falcon. Co-pilot Chewbacca promised him 'life-debt'. Has bounty on head.");
         setGameText("[Pilot] 3. Cards with 'Han' in title are destiny +3. May use 1 Force to cancel Boba Fett's or Jabba's game text for remainder of turn. If opponent just initiated battle here, may use 1 Force to take the first weapons segment action.");
         addPersona(Persona.HAN);
+        setSpecies(Species.CORELLIAN);
         addIcons(Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.SMUGGLER, Keyword.GAMBLER, Keyword.PIRATE);
     }

@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -70,9 +71,7 @@ public class Card_1114_020_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.IMPERIAL);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-
-        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.CAPTAIN)));
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
 
         }});

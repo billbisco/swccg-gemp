@@ -45,6 +45,8 @@ public final class GameSaveHeader {
     /** Saved option values; null on older saves means the format's defaults. */
     public String gameSetup;
     public List<Seat> seats = new ArrayList<>();
+    /** The bonus abilities of 1 April are on; null when they are not. */
+    public Boolean bonusAbilities;
     /** Build that started the game. */
     public String buildCommit;
     public long createdAt;

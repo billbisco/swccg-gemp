@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.AbstractStarfighter;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -36,6 +37,7 @@ public class Card1115_036 extends AbstractStarfighter {
         setVirtualSuffix(true);
         setLore("Reliable and durable, Widely used freighter made by Corellian Engineering Corporation. Sales have dramatically increased in proportion to the fame of Han Solo's ship.");
         setGameText("May add 1 pilot and 4 passengers. Permanent pilot provides ability of 1. While all your ability is provided by aliens, Jedi, and [Independent] starship pilots, this starship is forfeit +1, maneuver +1, and immune to attrition < 4.");
+        addKeyword(Keyword.TRANSPORT_SHIP);
         addIcons(Icon.ENDOR, Icon.INDEPENDENT, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.MODIFIED_LIGHT_FREIGHTER);
         setPilotCapacity(1);
