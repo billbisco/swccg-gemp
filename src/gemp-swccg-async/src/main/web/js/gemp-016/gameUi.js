@@ -224,6 +224,8 @@ var GempSwccgGameUI = Class.extend({
                 }
             });
 
+        Card.fitsPictures = true;
+
         $.expr[':'].cardId = function (obj, index, meta, stack) {
             var cardData = $.data(obj, "card"); // asked for every card on the page, dozens of times a move
             return cardData != null && (cardData.cardId === meta[3] || $.inArray(cardData.cardId, meta[3].split(",")) > -1);

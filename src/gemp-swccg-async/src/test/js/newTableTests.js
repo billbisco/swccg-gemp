@@ -7,6 +7,8 @@ const load = (names, globals) => {
     return (expression) => vm.runInContext(expression, context);
 };
 
+const plainly = (value) => JSON.parse(JSON.stringify(value));
+
 // Settings: defaults, saved values, phone kept apart from desktop, and storage that is blocked
 const store = {data: {}, getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; }};
 const DisplaySettings = load(['displaySettings'])('DisplaySettings');
@@ -24,6 +26,26 @@ settings.toggle('owner');
 assert.strictEqual(settings.get('owner'), false);
 store.data.gempTableDisplay = '{broken';
 assert.strictEqual(new DisplaySettings(store, false).get('owner'), true, 'unreadable saved values fall back to the defaults');
+
+// Simple graphics: on by itself only when the browser asks for less movement; what the player chooses counts more
+{
+    const asks = (matches) => load(['simpleGraphics', 'displaySettings'], {window: {matchMedia: () => ({matches})}})('DisplaySettings');
+    const box = {data: {}, getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; }};
+    assert.strictEqual(new (asks(false))(box, false).get('simple'), false);
+    assert.strictEqual(new (asks(true))(box, false).get('simple'), true);
+    new (asks(true))(box, false).toggle('simple');
+    assert.strictEqual(new (asks(true))(box, false).get('simple'), false, 'turned off stays off');
+    // A movement: one step to the end, then nothing until it is over; what fades away stays whole until then
+    const drawn = [], Fx = function (more) { Object.assign(this, {state: 0, pos: 0}, more); };
+    Fx.prototype.update = function () { drawn.push([this.prop, this.now, this.state]); };
+    const simple = load(['simpleGraphics'], {})('SimpleGraphics');
+    simple.install(Fx);
+    const run = (fx) => { [0, .3, .7, 1].forEach((t) => { fx.state = fx.pos = t; fx.now = fx.start + (fx.end - fx.start) * t; fx.update(); }); return drawn.splice(0); };
+    assert.strictEqual(run(new Fx({prop: 'left', start: 0, end: 10})).length, 4, 'as always while it is off');
+    simple.on = true;
+    assert.deepStrictEqual(plainly(run(new Fx({prop: 'left', start: 0, end: 10}))), [['left', 10, 1], ['left', 10, 1]]);
+    assert.deepStrictEqual(plainly(run(new Fx({prop: 'opacity', start: 1, end: 0}))), [['opacity', 1, 0], ['opacity', 0, 1]]);
+}
 
 // Model: small tables, with a fake jQuery that knows only what the model asks
 const element = (card, ...classes) => ({card, classList: {contains: (c) => classes.includes(c)}});
@@ -245,9 +267,18 @@ assert.strictEqual(crowded.items(1)[0].groups.length, 2, 'the tiles stand togeth
 // A strip: the clock and how urgent it is, the life with frozen Force, the back of the cards for the hand, the open top of a pile to look at
 const own = Object.assign(player('b', 1, true), {clock: {text: '0:40', level: 'danger'}, frozen: '3', handSize: '2',
     piles: {reserve: {id: 'r', faceDown: true, image: 'back.gif', count: '10'}, lost: {id: 'l', blueprintId: '1_1', image: 'front.gif', count: '4'}}});
+// The small picture first, the scan once it is loaded; one that has no small picture is shown as it is
+{
+    const V = load(['tableView'], {Card: {thumbnailUrl: (url) => url.replace('big', 'small')}})('TableView'), v = Object.create(V.prototype);
+    v.scans = {};
+    assert.strictEqual(v.source("big'1"), "loading='lazy' data-full='big&#39;1' src='small&#39;1'");
+    assert.strictEqual(v.source('other'), "loading='lazy' src='other'");
+    v.scans.big2 = true;
+    assert.strictEqual(v.source('big2'), "loading='lazy' src='big2'");
+}
 const strip = drawn([player('a', 0, false), own], false).seat(own, 'full');
 assert.ok(strip.includes("<i class='nt-clock nt-danger'>0:40</i>") && strip.includes('<b>13</b><span>Life</span>'), strip);
-assert.ok(/nt-handback'><img alt='' src='back.gif'/.test(strip) && strip.includes("nt-p-lost' data-look='l'") && !strip.includes("data-look='r'"));
+assert.ok(/nt-handback'><img alt='' loading='lazy' src='back.gif'/.test(strip) && strip.includes("nt-p-lost' data-look='l'") && !strip.includes("data-look='r'"));
 assert.ok([['TOP_OF_FROZEN_PILE', '1_9', true], ['TOP_OF_FROZEN_PILE', '5_23', false], ['HAND', '1_9', false]].every(([zone, bareBlueprint, hidden]) => TableModel.isHidden({zone, bareBlueprint}) === hidden), 'only Frozen Assets itself shows');
 
 // The hand never scrolls: it overlaps when it must, shrinks last, and stands in lines on a phone

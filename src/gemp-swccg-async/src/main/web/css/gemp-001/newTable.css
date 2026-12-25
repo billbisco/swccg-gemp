@@ -328,3 +328,8 @@ body.nt-askline:not(.nt-phone) .nt-tools { width: 168px; flex-flow: row wrap; al
 .contextMenu .askAbout:nth-last-child(2) { border-top: 1px solid #68737f; } .contextMenu .askAbout a { font-weight: normal; }
 body.new-table .nt-question .dontAskAgain { min-height: 28px !important; padding: 0 4px; border: 0; background: none; color: #3d2f08; font: 13px Arial, sans-serif !important; text-decoration: underline; cursor: pointer; } body.new-table.nt-phone .nt-question .dontAskAgain { flex: 2 1 200px !important; min-height: 44px !important; }
 .passingSettings { margin: 6px 0; } .passingSettings button { margin-top: 4px; }
+
+/* Simple graphics (simpleGraphics.js), both tables: no movement and no soft shadows. Rings and lines that say something stay */
+body.simple-graphics *, body.simple-graphics *::before, body.simple-graphics *::after { animation: none !important; transition: none !important; }
+body.simple-graphics .nt-menu, body.simple-graphics .nt-lifted, body.simple-graphics .hk-panel { box-shadow: none; }
+body.simple-graphics #newTableReader { box-shadow: 0 0 0 3px #0d1013; } body.simple-graphics .nt-slot .nt-open { box-shadow: 0 0 0 2px var(--nt-seat); } body.simple-graphics .nt-whom { box-shadow: 0 0 0 2px #0d1013; }
