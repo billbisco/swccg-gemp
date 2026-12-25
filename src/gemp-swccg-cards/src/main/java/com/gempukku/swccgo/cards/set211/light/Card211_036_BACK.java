@@ -64,7 +64,7 @@ public class Card211_036_BACK extends AbstractObjective {
                     new PlaceCardOutOfPlayFromTableEffect(action, Filters.findFirstActive(game, self, Filters.Luke)));
             action.appendEffect(
                     new AddUntilEndOfBattleModifierEffect(action,
-                            new MayNotBeFiredModifier(self, Filters.any), "Prevents weapons from being fired")
+                            new MayNotBeFiredModifier(self, weaponsThatMayNotBeFired(self)), "Prevents weapons from being fired")
             );
             actions.add(action);
         }
@@ -128,9 +128,9 @@ public class Card211_036_BACK extends AbstractObjective {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
 
-        Filter uniqueResistanceCharacter = Filters.and(Filters.unique, Filters.Resistance_character, Filters.your(self));
-        modifiers.add(new ImmunityToAttritionLimitedToModifier(self, Filters.opponents(self), 6));
-        modifiers.add(new ForceDrainModifier(self, Filters.sameLocationAs(self, Filters.and(uniqueResistanceCharacter, Filters.with(self, uniqueResistanceCharacter))), 1, self.getOwner()));
+        modifiers.add(new ImmunityToAttritionLimitedToModifier(self, Filters.opponents(self), opponentsImmunityToAttritionLimit()));
+        if (addsToForceDrains())
+            modifiers.add(new ForceDrainModifier(self, whereYouHaveTwoUniqueResistanceCharacters(self), 1, self.getOwner()));
         return modifiers;
     }
 
@@ -143,7 +143,7 @@ public class Card211_036_BACK extends AbstractObjective {
         if ((TriggerConditions.isDestinyJustDrawnBy(game, effectResult, game.getOpponent(playerId)))
                 && GameConditions.isOncePerTurn(game, self, playerId,gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isDuringBattle(game)
-                && Filters.countActive(game, self, Filters.and(Filters.unique, Filters.Resistance_character, Filters.participatingInBattle)) >= 2
+                && mayCancelDestinyInThisBattle(game, self)
                 && GameConditions.canCancelDestinyAndCauseRedraw(game, playerId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
@@ -158,5 +158,28 @@ public class Card211_036_BACK extends AbstractObjective {
         }
 
         return actions;
+    }
+
+    // What older text states of this card (211_36o to 211_36o3) print differently
+
+    protected Filter weaponsThatMayNotBeFired(PhysicalCard self) {
+        return Filters.any;
+    }
+
+    protected int opponentsImmunityToAttritionLimit() {
+        return 6;
+    }
+
+    protected boolean addsToForceDrains() {
+        return true;
+    }
+
+    protected boolean mayCancelDestinyInThisBattle(SwccgGame game, PhysicalCard self) {
+        return Filters.countActive(game, self, Filters.and(Filters.unique, Filters.Resistance_character, Filters.participatingInBattle)) >= 2;
+    }
+
+    protected final Filter whereYouHaveTwoUniqueResistanceCharacters(PhysicalCard self) {
+        Filter uniqueResistanceCharacter = Filters.and(Filters.unique, Filters.Resistance_character, Filters.your(self));
+        return Filters.sameLocationAs(self, Filters.and(uniqueResistanceCharacter, Filters.with(self, uniqueResistanceCharacter)));
     }
 }
