@@ -977,7 +977,7 @@ public class HallServer extends AbstractServer {
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, false, false, true, false));
                         info.put("stakes", "prologue");
                         info.put("prologue", true);
-                        info.put("maxBet", 1_000_000);
+                        info.put("maxBet", 0); // no table limit to show: the coach says what to bet
                         info.put("minBet", 1);
                         info.put("housePays", script.getItem().table().housePays());
                         if (script.getItem().table().portrait() != null)
