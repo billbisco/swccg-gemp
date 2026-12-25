@@ -386,6 +386,17 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml" // no error handling: it is asked again later
         });
     },
+    /** The status the server answers for this game, 0 without an answer; no error is shown (serverBack.js). */
+    askIfGameIsThere:function (done) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/game/" + getUrlParam("gameId") + "/question",
+            cache:false,
+            data:{ participantId:getUrlParam("participantId") },
+            timeout:10000,
+            complete:function (xhr) { done(xhr.status); }
+        });
+    },
     concede:function (errorMap, done) {
         $.ajax({
             type:"POST",

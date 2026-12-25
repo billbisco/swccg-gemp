@@ -167,20 +167,50 @@ public class SabaccTable {
     }
 
     /**
-     * What a hand does to the punter's balance: a win pays {@code bet * multiple * housePays} (rounded to the nearest
-     * whole unit, at least 1), a loss costs {@code bet * multiple}, a draw nothing. The multiple is 2 when the winner
-     * wins double.
+     * What a hand does to the punter's balance: a win pays {@code bet * multiple * housePays}, a loss costs
+     * {@code bet * multiple}, a draw nothing. The multiple is 2 when the winner wins double. A win worth a fraction
+     * of a credit pays the whole credits, plus one more with the chance of the fraction ({@code chance} gives a number
+     * from 0 to 1), so a win pays exactly the odds on average at any bet: rounding can never tip a small bet in the
+     * player's favour (swccg-guild/work#89). It pays at least 1.
      */
-    public static int payout(int bet, SabaccHandResult result, String punter, double housePays) {
+    public static int payout(int bet, SabaccHandResult result, String punter, double housePays, java.util.function.DoubleSupplier chance) {
         int multiple = result.payoutMultiple(punter);
         if (multiple <= 0)
             return bet * multiple;
-        return Math.max(1, (int) Math.round(bet * multiple * housePays));
+        double owed = bet * multiple * housePays;
+        int whole = (int) Math.floor(owed + 1e-9);
+        double fraction = owed - whole;
+        if (fraction > 1e-9 && chance.getAsDouble() < fraction)
+            whole++;
+        return Math.max(1, whole);
     }
 
-    /** {@link #payout(int, SabaccHandResult, String, double)} at this table's odds. */
+    /** {@link #payout(int, SabaccHandResult, String, double, java.util.function.DoubleSupplier)}, a fraction rounded to the nearest credit. */
+    public static int payout(int bet, SabaccHandResult result, String punter, double housePays) {
+        return payout(bet, result, punter, housePays, () -> 0.5);
+    }
+
+    /** {@link #payout(int, SabaccHandResult, String, double, java.util.function.DoubleSupplier)} at this table's odds. */
     public int payout(int bet, SabaccHandResult result) {
-        return payout(bet, result, result.punter(), _housePays);
+        return payout(bet, result, result.punter(), _housePays, _chance);
+    }
+
+    private java.util.function.DoubleSupplier _chance = new java.util.Random()::nextDouble;
+
+    /** Where a payout's fraction of a credit is decided (a seeded random number in tests). */
+    public SabaccTable withChance(java.util.function.DoubleSupplier chance) {
+        _chance = chance;
+        return this;
+    }
+
+    /**
+     * The smallest bet at odds {@code housePays} whose win is worth at least a whole credit, so the "at least 1" of a
+     * payout never gives more than the odds: 1 at even money or better, 2 at 4 to 5.
+     */
+    public static int minimumBetFor(double housePays) {
+        if (housePays >= 1)
+            return 1;
+        return (int) Math.ceil(1 / housePays - 1e-9);
     }
 
     /** "opening", "bet", "hand" (a hand is being played), "closed". */

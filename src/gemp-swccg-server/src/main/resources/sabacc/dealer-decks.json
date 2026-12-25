@@ -1,6 +1,6 @@
 {
  "source": "Bill's sabacc-decks.html (swccg-guild/work#89), card IDs from GEMP's card database",
- "house": "House odds (swccg-guild/work#89, 19 Dec 2026): housePays is what a punter's win pays per unit bet with wild and clone cards, housePaysFair with none (shown at the table as 'Wins pay 8 to 5' and so on); a loss always costs the bet (double when the dealer wins double). Tuned with SabaccTableTests#aiDealerAgainstAiAndSimplePunters (-Dsabacc.hands=3000, AI punter on the house deck) so every table keeps a house edge of about +3% to +10%. cheatRate: how often Lando palms a better card when his hand is poor (LandoSleight). Re-run the simulation after changing a deck.",
+ "house": "House odds (swccg-guild/work#89, 19 Dec 2026): housePays is what a punter's win pays per unit bet with wild and clone cards, housePaysFair with none (shown at the table as 'Wins pay 8 to 5' and so on); a loss always costs the bet (double when the dealer wins double). Tuned with SabaccTableTests#aiDealerAgainstAiAndSimplePunters (-Dsabacc.hands=3000 -Dsabacc.punterDeck=both: an AI punter on the dealer's own Sabacc deck, the Hall's default, and on the opposite number's) so every table keeps a house edge of about +3% to +10% (25 Dec 2026). A win's fraction of a credit pays by chance, so the odds hold at any bet; below even money the smallest bet is the one whose win is worth a whole credit. cheatRate: how often Lando palms a better card when his hand is poor (LandoSleight). Re-run the simulation after changing a deck.",
  "decks": [
   {
    "id": "rkik",
@@ -10,8 +10,8 @@
    "lair": "1_130",
    "lairTitle": "Tatooine: Dune Sea",
    "art": "rkik.png",
-   "housePays": 1.6,
-   "housePaysFair": 1.9,
+   "housePays": 1.65,
+   "housePaysFair": 1.95,
    "cards": [
     "1_130",
     "1_131",
@@ -83,8 +83,8 @@
    "lair": "7_293",
    "lairTitle": "Tatooine: Jawa Canyon",
    "art": "iasa.png",
-   "housePays": 1.0,
-   "housePaysFair": 0.85,
+   "housePays": 0.9,
+   "housePaysFair": 0.9,
    "cards": [
     "1_292",
     "7_293",
@@ -156,7 +156,7 @@
    "lair": "6_81",
    "lairTitle": "Jabba's Palace: Audience Chamber",
    "art": "doallyn.png",
-   "housePays": 1.05,
+   "housePays": 0.9,
    "housePaysFair": 0.9,
    "cards": [
     "7_131",
@@ -229,7 +229,7 @@
    "lair": "6_166",
    "lairTitle": "Jabba's Palace: Rancor Pit",
    "art": "vedain.png",
-   "housePays": 0.7,
+   "housePays": 0.8,
    "housePaysFair": 0.85,
    "cards": [
     "6_171",
@@ -302,8 +302,8 @@
    "lair": "3_58",
    "lairTitle": "Hoth: Echo Corridor",
    "art": "hollis.png",
-   "housePays": 0.7,
-   "housePaysFair": 1.0,
+   "housePays": 0.8,
+   "housePaysFair": 0.9,
    "cards": [
     "3_58",
     "3_59",
@@ -375,7 +375,7 @@
    "lair": "2_144",
    "lairTitle": "Death Star: Conference Room",
    "art": "felth.png",
-   "housePays": 1.1,
+   "housePays": 1.05,
    "housePaysFair": 0.85,
    "cards": [
     "1_286",
@@ -522,7 +522,7 @@
    "lair": "7_269",
    "lairTitle": "Cloud City: Casino",
    "art": "lando-dark.png",
-   "housePays": 1.25,
+   "housePays": 1.1,
    "housePaysFair": 1.0,
    "cheatRate": 0.15,
    "cards": [

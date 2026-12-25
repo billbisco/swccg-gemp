@@ -23,13 +23,13 @@ public final class OpponentsMoment {
     }
 
     /**
-     * For a condition "once per turn".
+     * For a condition "once per turn", in the turn of anybody else, teammates too.
      * @param playerId the player who may, or null for the owner of the card
      * @return the condition itself
      */
     public static boolean isEachTurn(SwccgGame game, PhysicalCard card, String playerId, boolean condition) {
         if (condition && NOTED.get() == null && card.getZone() != null && card.getZone().isInPlay()
-                && game.getGameState().isOpponentsTurn(playerId != null ? playerId : card.getOwner()))
+                && !(playerId != null ? playerId : card.getOwner()).equals(game.getGameState().getCurrentPlayerId()))
             NOTED.set(AskHint.EACH_TURN);
         return condition;
     }

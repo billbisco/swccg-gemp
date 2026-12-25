@@ -57,13 +57,14 @@ Some options are asked although the table above passes them (`AskHint` on the ac
 |---|---|---|
 | `ONCE_A_ROUND` | `ForceInOpponentsTurnEffect` | Force activated in opponents' turns: at the first chance, then not before the player's next turn; with Quick too |
 | `MOMENT` | The conditions "during opponent's ... phase", "end of opponent's turn" and the like (`OpponentsMoment`) | Once in each such turn; with Quick too |
-| `EACH_TURN` | The conditions "once per turn" and "during either player's ... phase", for cards on table | A pass would give a use away: at the first chance in opponents' turns, one question for all such cards usable then; after a pass not before the player's next turn; not with Quick |
+| `EACH_TURN` | The conditions "once per turn" and "during either player's ... phase", for cards on table | A pass would give a use away: at the first chance in other players' turns, teammates too, one question for all such cards usable then; after a pass not before the player's next turn; not with Quick |
+| `EACH_TURN_ANEW` | The card: [This Place Can Be A Little Rough](https://wiki.swccg.com/This_Place_Can_Be_A_Little_Rough), [Prophetess](https://wiki.swccg.com/Prophetess) | As `EACH_TURN`, but a pass counts only for that turn, because what the card is good for changes; not with Quick |
 | `GAIN` | The card | Whenever offered; not with Quick |
 | `EVERYBODY` | The card, on the action that plays it | Answers to it are about everybody |
 | none: a new "Cancel ..." option of a card the player had already | `AskingRule` | Once, when it first appears; not with Quick |
 
 - In the player's own turn only Quick passes, and only if Defensive Shields are all there is.
-- A teammate's action is passed unless it is done to the player or belongs to their fight.
+- A teammate's action is passed unless it is done to the player or belongs to their fight. In a teammate's turn the hints that ask once (`EACH_TURN`, `EACH_TURN_ANEW`, `MOMENT`, for example a race destiny) count all the same.
 - With two players, a player with any setting that can pass is also passed for at once when they have nothing to choose. So the opponent cannot tell the two apart. They can notice that answers come faster than the page's usual pause.
 - While the starting cards are played everything is asked.
 - "Pass until" and "ask me next" pressed while a question is open count from the next question.

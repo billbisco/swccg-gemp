@@ -12,6 +12,8 @@ public enum AskHint {
      * asked like {@link #ONCE_A_ROUND}, but not with "quick".
      */
     EACH_TURN,
+    /** On the card: the same, but what it is good for changes from turn to turn, so a pass counts only for this turn. */
+    EACH_TURN_ANEW,
     /** Possible only now, in an opponent's turn or phase or as it ends: asked once in each such turn ({@link OpponentsMoment}). */
     MOMENT,
     /** The player gains from something that happens to others. */

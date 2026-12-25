@@ -427,7 +427,8 @@ public class SeatsSaveTests extends SeatsHallGame {
             assertTrue(playUntil(() -> turns() >= 6));
             assertTrue(_game.getPassing("Bill").getPassedCount() > 0);
             stopServer();
-            int turn = _database.header().turn;
+            // The game of the first pass is still in the database
+            int turn = _database.loadHeader(_gameId).turn;
             newServer();
             everyoneIsBack();
             assertEquals(turn, turns());
