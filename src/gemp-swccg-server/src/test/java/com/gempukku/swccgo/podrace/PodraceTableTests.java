@@ -386,6 +386,7 @@ public class PodraceTableTests {
         race.choose(YOU, "collision");
         assertEquals(0, race.total(THEM), 0.01);
         assertEquals(1, race.game.getGameState().getHand(THEM).size());
+        assertTrue(race.events("remove").get(0).getText().startsWith("Ben Quadinaros' race destiny "));
     }
 
     @Test
