@@ -1,0 +1,1860 @@
+{
+ "about": "What the Sabacc Campaign's dealers say (swccg-guild/work#1802), the same shape as dealer-lines.json: per dealer, per event, lines of say (no quote marks), means (the Basic translation, always for an alien, never for one who speaks Basic) and mood. Campaign-only dealers have every table event; every dealer who sits in the campaign also has the campaign events: campaignIntro (you first sit down in the story), bankLow (their bank under 25%), bankBroken (you won the whole bank), bossIntro (a chapter boss, when you sit down against them) and pity (Lando, when he sends you pity credits). Entries for the Hall's dealers add the campaign events to their Hall lines.",
+ "events": [
+  "campaignIntro",
+  "bankLow",
+  "bankBroken",
+  "bossIntro",
+  "pity"
+ ],
+ "names": [
+  "R'kik",
+  "Iasa",
+  "Kitwik",
+  "Ootoo",
+  "Jabba",
+  "Max",
+  "sabacc",
+  "Sabacc"
+ ],
+ "languages": {
+  "jawaese": {
+   "speakers": [
+    "kitwik",
+    "ootoo"
+   ],
+   "about": "Jawaese words the campaign adds to the Hall's list (its speakers: R'kik, Iasa, Kitwik and Ootoo).",
+   "words": [
+    "oo-bah",
+    "tee-wa",
+    "jee-jee"
+   ]
+  },
+  "huttese": {
+   "speakers": [
+    "jabba"
+   ],
+   "about": "Huttese words the campaign adds to the Hall's list (its speakers: Vedain and Jabba).",
+   "words": [
+    "shuda",
+    "keepuna",
+    "mee",
+    "jah"
+   ]
+  },
+  "ortolan": {
+   "speakers": [
+    "max-rebo"
+   ],
+   "about": "Ortolan, as Max Rebo burbles it: mostly about food.",
+   "words": [
+    "ploo",
+    "ploo-ploo",
+    "noom",
+    "noom-noom",
+    "bwob",
+    "bwob-bwob",
+    "oomba",
+    "oomba-oomba",
+    "flumph",
+    "flumph-ka",
+    "doo-dee",
+    "doo-dee-doo",
+    "munch-ma",
+    "oomp",
+    "oomp-oomp",
+    "noo-mah",
+    "tee-noom"
+   ]
+  }
+ },
+ "dealers": {
+  "kitwik": {
+   "open": [
+    {
+     "say": "M'um m'aloo! Kee-cha, kee-cha!",
+     "means": "Hello, friend! Sit, sit!",
+     "mood": "happy"
+    },
+    {
+     "say": "Oo-tah! Kitwik chee m'nee!",
+     "means": "Ooh! Kitwik sees credits!",
+     "mood": "happy"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Kee-ba. Toong jik!",
+     "means": "Good. Deal the cards!",
+     "mood": "neutral"
+    },
+    {
+     "say": "Teeka m'nee, teeka m'nee.",
+     "means": "Small credits, small credits.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Oo-tah-tah! M'nee-ka!",
+     "means": "Wow! Big credits!",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Utinni! Ee-chee-wa!",
+     "means": "Ha! Mine!",
+     "mood": "happy"
+    },
+    {
+     "say": "Hee-hee! Kitwik koo-tah!",
+     "means": "Heh-heh! Kitwik wins!",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Koo-mah! Ootee-ka, ootee-ka!",
+     "means": "Perfect! Pay double, pay double!",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Ma-chee! Noo-tah!",
+     "means": "Bah! No!",
+     "mood": "angry"
+    },
+    {
+     "say": "Eee! M'nee noo-tah!",
+     "means": "Eee! My credits, gone!",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Eeee! Sabacc?! Noo-tah, noo-tah!",
+     "means": "EEEE! Sabacc?! No, no!",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Shee-kah! Gah!",
+     "means": "Cheater! Argh!",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Oo-ooh. Toong m'bah.",
+     "means": "Ooh. Too many cards.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Teek. Teek!",
+     "means": "Nobody wins. Again!",
+     "mood": "neutral"
+    }
+   ],
+   "close": [
+    {
+     "say": "Ee-toh, m'aloo!",
+     "means": "Come back, friend!",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Jik, jik! Kitwik nee-ma.",
+     "means": "Go, go! Kitwik will remember.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Utinni! Ee-toh, m'nee-ka m'aloo!",
+     "means": "Ha! Come back soon, credit-friend!",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Oo-tah! M'aloo noo-tah m'nee? Kee-cha, kee-cha!",
+     "means": "Ooh! A friend with no credits? Sit, sit anyway!",
+     "mood": "happy"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Eee! Oo-bah tee-wa! Jee-jee, jee-jee!",
+     "means": "Eee! My pouch is nearly empty! Hurry, hurry!",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Noo-tah! Oo-bah tee-wa! Kitwik jik!",
+     "means": "No! The pouch is empty! Kitwik is going home!",
+     "mood": "angry"
+    }
+   ]
+  },
+  "ootoo": {
+   "open": [
+    {
+     "say": "Ooh-tah. Kee-cha.",
+     "means": "A new face. Sit.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Hee-hee. Ootoo chee m'nee.",
+     "means": "Heh-heh. Ootoo smells credits.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Tee-ka m'nee.",
+     "means": "Show me the credits.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Kee-ba. Jik-jik.",
+     "means": "Good. Here they come.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Hee-hee-hee! M'nee-ka!",
+     "means": "Heh-heh-heh! Big credits!",
+     "mood": "smug"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Utinni-wa! Ee-chee-wa!",
+     "means": "Ha-ha! Mine!",
+     "mood": "smug"
+    },
+    {
+     "say": "Koo-tah! Ootoo koo-tah!",
+     "means": "Wins! Ootoo wins!",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Koo-mah! Hee-hee-hee!",
+     "means": "Perfect! Heh-heh-heh!",
+     "mood": "smug"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Grrr-tah! Ma-chee!",
+     "means": "Grrr! Bah!",
+     "mood": "angry"
+    },
+    {
+     "say": "Gah! Kee-tah ootini!",
+     "means": "Argh! The sand is cursed!",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Eeee! Shee-kah!",
+     "means": "EEEE! Cheater!",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Sheeka-ti! Gee-ra!",
+     "means": "You trade with Tusken spirits! Stop it!",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Oo-ooh. Ootini.",
+     "means": "Ooh. Bad suns.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Teek.",
+     "means": "Nobody.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Ee-toh, m'bah m'nee.",
+     "means": "Come back with more credits.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Grrr-tah. Ootoo nee-ma.",
+     "means": "Grrr. Ootoo will remember.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Hee-hee. Ee-toh, m'aloo.",
+     "means": "Heh-heh. Come back, friend.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Hee-hee. Noo-tah m'nee, noo-tah toong. Kee-cha.",
+     "means": "Heh-heh. No credits, no ship. Sit.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Gah! Oo-bah tee-wa! Ootoo m'bah!",
+     "means": "Argh! My pouch is nearly empty! Ootoo needs more!",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Eeee! Oo-bah noo-tah! Ma-chee, ma-chee!",
+     "means": "EEEE! The pouch is gone! Bah, bah!",
+     "mood": "angry"
+    }
+   ]
+  },
+  "max-rebo": {
+   "open": [
+    {
+     "say": "Ploo! Noom-noom, bwob!",
+     "means": "Hello! Sit, sit, friend!",
+     "mood": "happy"
+    },
+    {
+     "say": "Oomba flumph? Ploo-ploo!",
+     "means": "Brought snacks? Welcome, welcome!",
+     "mood": "happy"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Noom. Doo-dee.",
+     "means": "Good. Let's play.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Munch-ma doo-dee.",
+     "means": "Snack money. Let's play.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Oomba-oomba! Flumph-ka!",
+     "means": "Wow! That's a whole banquet!",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Ploo-ploo! Flumph!",
+     "means": "Yay! Dinner!",
+     "mood": "happy"
+    },
+    {
+     "say": "Bwob, noom! Munch-ma!",
+     "means": "Thank you, friend! Snack money!",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Flumph-ka! Doo-dee-doo!",
+     "means": "A feast! Doo-dee-doo!",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Oomp. Flumph noo-mah.",
+     "means": "Oh no. There goes dinner.",
+     "mood": "angry"
+    },
+    {
+     "say": "Bwob-bwob... oomp.",
+     "means": "Friend, friend... ugh.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Oomp-oomp! Flumph-ka noo-mah!",
+     "means": "Oh no, no! There goes the feast!",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Bwob! Munch-ma noo-mah! Oomp!",
+     "means": "Friend! I'll have no snacks left! Ugh!",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Oomp. Doo-dee noo-mah.",
+     "means": "Ugh. Wrong note.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Doo-dee. Doo-dee.",
+     "means": "Again. Again.",
+     "mood": "neutral"
+    }
+   ],
+   "close": [
+    {
+     "say": "Ploo, bwob. Oomba flumph.",
+     "means": "Bye, friend. Bring snacks.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Oomp... Flumph noo-mah, bwob.",
+     "means": "Ugh... You ate my dinner, friend.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Ploo-ploo! Flumph! Bwob, noom!",
+     "means": "Yay! Dinner! Thank you, friend!",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Ploo! Noom-noom. Jabba flumph, Max doo-dee.",
+     "means": "Hi! Sit, sit. Jabba feeds me, I play.",
+     "mood": "happy"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Oomp-oomp! Munch-ma tee-noom!",
+     "means": "Oh no! My snack money is almost gone!",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Oomp! Flumph noo-mah! Max noo-mah!",
+     "means": "Ugh! No dinner! Max is done!",
+     "mood": "angry"
+    }
+   ]
+  },
+  "thul-fain": {
+   "open": [
+    {
+     "say": "Sit. I give the last one at this table about six hands.",
+     "mood": "smug"
+    },
+    {
+     "say": "Rancor's fed. Now let's see how long you last.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Your stake. My odds.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Bet's on.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Now that's a proper wager.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Called it.",
+     "mood": "smug"
+    },
+    {
+     "say": "Down you go. Like the rest of them.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Just like I bet.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Huh. You lasted longer than I figured.",
+     "mood": "angry"
+    },
+    {
+     "say": "Lucky. Luck runs out down there.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc? I'd have put money against that.",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three running. I'd better adjust my book.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. Never bet against the house, they told me. I don't listen.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Nobody falls in. Again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Walking away before the gate opens. Smart.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "You beat my odds. Don't let it go to your head. Heads get eaten.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Called it. Come back when you have more to lose.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "New meat. I'm taking bets on you, you know.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Odds are shifting. I don't like it.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Nobody's ever beaten my book before.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "jabba": {
+   "open": [
+    {
+     "say": "Ho ho ho! Achuta, koochoo.",
+     "means": "Ho ho ho! Greetings, little one.",
+     "mood": "smug"
+    },
+    {
+     "say": "Moulee-rah? Ho ho. Kee-bah.",
+     "means": "Got money? Ho ho. Sit.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bata. Bata, koochoo.",
+     "means": "Bet. Bet, little one.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Dopa na. Tee wanga.",
+     "means": "Good. Deal the cards.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Ho ho ho! Kava wanga!",
+     "means": "Ho ho ho! A brave bet!",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Ho ho ho! Mee jah!",
+     "means": "Ho ho ho! Mine!",
+     "mood": "happy"
+    },
+    {
+     "say": "Hoho. Bo shuda, koochoo.",
+     "means": "Heh. Thank you, little one.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Ho ho ho ho! Jabba sooga!",
+     "means": "Ho ho ho ho! Jabba is the greatest!",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Boska!",
+     "means": "Impossible!",
+     "mood": "angry"
+    },
+    {
+     "say": "Sleemo! Peedunkee!",
+     "means": "Slimy little cheat!",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Na! Na! Stoopa peedunkee!",
+     "means": "No! No! You stupid little worm!",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Jabba wermo! Kolka, kolka!",
+     "means": "Jabba is furious! Enough, enough!",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Fweepa! Doompa wanga!",
+     "means": "Bah! Rotten cards!",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Tuta. Bata.",
+     "means": "Again. Bet.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Ho ho. Chuta, koochoo.",
+     "means": "Ho ho. Go, little one.",
+     "mood": "bored"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Jabba yanee nolya. Jabba yanee.",
+     "means": "Jabba never forgets. Never.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Ho ho ho! Kee-bah, koochoo! Kee-bah!",
+     "means": "Ho ho ho! Come back, little one! Come back!",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Ho ho ho! Koochoo pateesa bargon Jabba? Ho ho ho!",
+     "means": "Ho ho ho! The little one wants to gamble with Jabba? Ho ho ho!",
+     "mood": "smug"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "Jabba wanga mee keepuna. Moulee-rah, koochoo. Bata!",
+     "means": "Jabba plays for the ship. Show your money, little one. Bet!",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Na! Na! Jabba wermo! Wermo!",
+     "means": "No! No! Jabba is angry! Angry!",
+     "mood": "angry"
+    },
+    {
+     "say": "Coona! Coona, sleemo!",
+     "means": "Guards! Guards, this slime!",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Na! Na! Na! Boska! Keepuna... chuba keepuna!",
+     "means": "Nooooo! Impossible! The ship... take the ship!",
+     "mood": "angry"
+    }
+   ]
+  },
+  "grenwick": {
+   "open": [
+    {
+     "say": "Inspection's going to take a while. Sit.",
+     "mood": "bored"
+    },
+    {
+     "say": "Detention Block AA-23 runs itself. Deal me in.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet logged.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Stake recorded. Proceed.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "That's above regulation, civilian.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "The Empire wins again.",
+     "mood": "smug"
+    },
+    {
+     "say": "Confiscated.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Perfect sabacc. That's going in my report.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Irregular. Very irregular.",
+     "mood": "angry"
+    },
+    {
+     "say": "Hm. Lucky hand.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc? I'm logging that as suspicious.",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three in a row. I'm calling the officer.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. Blasted cards.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Stalemate. Redeal.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Dismissed.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Don't spend it all on the bribe.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Thank you for your contribution to the Empire.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Your freighter's in Docking Bay 327. You're not. Sit.",
+     "mood": "bored"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "My pay is nearly gone. Lieutenant's going to hear about this.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. On a Death Star salary. Unbelievable.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "prescott": {
+   "open": [
+    {
+     "say": "Volunteered for prison detail. Best seat on the station.",
+     "mood": "smug"
+    },
+    {
+     "say": "Sit down, prisoner. Sorry, guest.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Pay up front. House rules.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Bet.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Bold. I like bold. Bold ones break faster.",
+     "mood": "smug"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Imperial justice.",
+     "mood": "smug"
+    },
+    {
+     "say": "That's how it's done.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Justice is swift.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Watch yourself.",
+     "mood": "angry"
+    },
+    {
+     "say": "Enjoy it while you can.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. I'll be checking your sleeves.",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Another one? Hands on the table.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. That's not justice.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Back to your cell. I mean ship.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "You'll be back. They always come back to AA-23.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Justice served.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Rebel spies get the cell. Smugglers get the table. Pick.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "You're getting on my nerves, guest.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "That's my whole bonus. I'm putting you in a cell.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "treidum": {
+   "open": [
+    {
+     "say": "Your ship has been impounded pending inspection. Unless.",
+     "mood": "smug"
+    },
+    {
+     "say": "Sit. We'll discuss your inspection fee.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "The fee rises with every hand.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Proceed.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Now we're talking about a proper fee.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Inspection fee collected.",
+     "mood": "smug"
+    },
+    {
+     "say": "Another fine for the Empire.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Your freighter is mine.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "This is highly irregular.",
+     "mood": "angry"
+    },
+    {
+     "say": "You're a Rebel spy, aren't you.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc? TK-421, why aren't you at your post?!",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "I knew it. Ralltiir all over again.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. Check that deck for Rebel spies.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Inconclusive. The inspection continues.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "You'll be detained for questioning.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Fine. Go. Before I change my mind.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Your fee has been noted. Your ship has not been released.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Lieutenant Treidum, docking bay security. Your papers are a disgrace.",
+     "mood": "smug"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "Double or nothing, smuggler. Win, and the scanners malfunction. Lose, and the ship is the Empire's.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Stop. Stop winning. That is an order.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Gantry control, open the magnetic field. Get this freighter out of my bay.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "valdez": {
+   "open": [
+    {
+     "say": "Snow on the wind, cards on the crate. Sit down.",
+     "mood": "happy"
+    },
+    {
+     "say": "Pull up a supply crate. We evacuate in an hour, so play fast.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet's in.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Cards, quick. The tauntauns are getting restless.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Bold as a rebel at the shield gate.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "The base takes it.",
+     "mood": "happy"
+    },
+    {
+     "say": "For the Rebellion.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. That one deserves a poem.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Hard luck melts like Hoth snow. Never.",
+     "mood": "angry"
+    },
+    {
+     "say": "Nicely played.",
+     "mood": "neutral"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. I'll write a verse about you.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three running. Are you sure you're not Imperial?",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. Cold hands.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. Like the snowdrifts.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Go. The transports won't wait.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Take it. Freedom costs something.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Your credits go to blankets for the troopers. Thank you.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "A smuggler on Hoth? Help load the transports, then we'll play.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "That's most of our supply fund. Careful.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. I'll write a sad poem about this.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "callum": {
+   "open": [
+    {
+     "say": "I defected from the Imperial officer corps. Sabacc was the only thing they taught right.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Sit. The Rebellion runs on scraps, so I play for scraps.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Stretching the budget.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Bet's in.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "That's a month of rations.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Every credit counts here.",
+     "mood": "happy"
+    },
+    {
+     "say": "Rations for the troops.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Imperial training pays off.",
+     "mood": "smug"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Hm. You'd have made a fine officer.",
+     "mood": "neutral"
+    },
+    {
+     "say": "There goes the med lab's budget.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. Even the Academy didn't see that.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three running. I'm starting to miss the Empire.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. Out of practice.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "A draw. Typical Rebel resources.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Dismissed. Rebel style.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Spend it on something that flies.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Thanks for the donation.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "We need credits and you need work. Win some, lose some, and help with the cargo.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "The med lab is going to kill me.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Broke. Again. Just like the Rebellion.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "derlin": {
+   "open": [
+    {
+     "say": "Major Derlin, base security. At the Mos Eisley cantina, everyone knows my name.",
+     "mood": "smug"
+    },
+    {
+     "say": "Sit. Nobody leaves Echo Base without my say-so.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet's in. Doors close at sundown.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Deal.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Brave. Or foolish. Same thing on Hoth.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Security wins.",
+     "mood": "smug"
+    },
+    {
+     "say": "Doors closed.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Hero of Nentan, remember?",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Hm. Not bad, smuggler.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Lucky.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. Who taught you to play like that?",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three in a row. You play like a certain Cloud City administrator.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. That's coming out of my wages.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. Again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Close the doors behind you.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Go on. You've earned your clearance.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Better luck at the next base.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "A gambler who knows Lando Calrissian? I might know where he's hiding. Win it from me.",
+     "mood": "smug"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "Beat me, and I'll tell you where Calrissian went. Lose, and you're shoveling snow.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "All right, all right. You're good.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Fine. Bespin. Cloud City. He runs the place now, if you can believe it.",
+     "mood": "surprised"
+    }
+   ]
+  },
+  "stoo-vees": {
+   "open": [
+    {
+     "say": "You came looking for Lando? Everyone does. Sit.",
+     "mood": "neutral"
+    },
+    {
+     "say": "I fix the cannons on the East Platform. Gambling pays better.",
+     "mood": "happy"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Let's see what you've got.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Whoa. You've been saving up for him.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Sorry, friend.",
+     "mood": "happy"
+    },
+    {
+     "say": "That's a cannon part for me.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc! Lando taught me that one.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Nice hand.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Ouch.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc! You might actually beat him.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three running. Lando's going to like you. Or hate you.",
+     "mood": "smug"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. Clumsy fingers.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. Again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "See you on the platform.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Go get him. Watch his sleeves.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Practice more before you face the Baron Administrator.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "A tip for free: Lando keeps a card in his left sleeve. Now, a game for credits.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "All right, you're ready for him. Almost.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. He's in the Casino. Good luck.",
+     "mood": "surprised"
+    }
+   ]
+  },
+  "brangus": {
+   "open": [
+    {
+     "say": "Brangus Glee. I have lost money in every casino in the galaxy. Sit.",
+     "mood": "happy"
+    },
+    {
+     "say": "Ah, a new player. The Casino always has room for one more fool.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet.",
+     "mood": "neutral"
+    },
+    {
+     "say": "The wheel turns.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Splendid! A gambler after my own hearts.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Delightful.",
+     "mood": "happy"
+    },
+    {
+     "say": "The house thanks you. I am the house tonight.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc! Even on Dor Nameth they'd applaud.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Oh, well played.",
+     "mood": "neutral"
+    },
+    {
+     "say": "My fourth hand of the night. All lost.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc! I must sit down. I am sitting down.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three running. Are you Lando's long-lost cousin?",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. My fingers are too nimble for their own good.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "A draw. How dull.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Off to the high-stakes room, then.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Take your winnings to Lando. Let him take them back.",
+     "mood": "smug"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Thank you. My hotel bill is paid.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "You want Lando? Beat me first. He doesn't play nobodies.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "My fortune! Dwindling! Again!",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Ruined. Splendidly ruined. Lando will see you now.",
+     "mood": "surprised"
+    }
+   ]
+  },
+  "rkik": {
+   "campaignIntro": [
+    {
+     "say": "Hee-hee. Ma-chee m'aloo, noo-tah m'nee. R'kik chee.",
+     "means": "Heh-heh. The stranded one, with no credits. R'kik sees you.",
+     "mood": "smug"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "R'kik koo-tah kee-tah. Toong jik, m'aloo!",
+     "means": "R'kik is king of the sand. Deal, friend!",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Eee! Oo-bah tee-wa! R'kik m'bah!",
+     "means": "Eee! The pouch is nearly empty! R'kik needs more!",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Noo-tah! Ma-chee... jik, jik! Jabba m'nee-ka!",
+     "means": "No! Bah... go, go! Jabba has big credits!",
+     "mood": "angry"
+    }
+   ]
+  },
+  "doallyn": {
+   "campaignIntro": [
+    {
+     "say": "Another one who owes Jabba. Sit. My mask filters out the stink of desperation.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Running low. Like my Hydron 3 cartridges.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Good. Maybe you can buy your way out of here. I can't.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "vedain": {
+   "campaignIntro": [
+    {
+     "say": "Achuta. Moulee-rah? Ho ho.",
+     "means": "Greetings. Got money? Heh heh.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Na! Wermo!",
+     "means": "No! Angry!",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Boska! Chuta, chuta. Jabba yanee.",
+     "means": "Impossible! Go, go. Jabba is waiting.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "felth": {
+   "campaignIntro": [
+    {
+     "say": "Another freighter in the tractor beam. Lieutenant wants his fee. Sit.",
+     "mood": "bored"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Easy. That's my leave pay.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. I'll tell the lieutenant you're good for it.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "hollis": {
+   "campaignIntro": [
+    {
+     "say": "Need work? Load those crates and I'll deal you in.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "All right, all right. You can play.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Go see the Major. He knows things.",
+     "mood": "neutral"
+    }
+   ]
+  },
+  "lando-light": {
+   "campaignIntro": [
+    {
+     "say": "Well, well. Look who crawled off Tatooine.",
+     "mood": "smug"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "You came all this way for a rematch? I'm flattered. Sit down, old buddy.",
+     "mood": "smug"
+    },
+    {
+     "say": "Everything you've got against everything I've got. Cloud City rules.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Hold on now. Let's not get carried away.",
+     "mood": "angry"
+    },
+    {
+     "say": "You've been practicing. I can tell.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "All right, all right! You win. Here, take the deed. Just don't tell Lobot.",
+     "mood": "surprised"
+    }
+   ],
+   "pity": [
+    {
+     "say": "Still out there? Here's a little something. Don't spend it all on one hand.",
+     "mood": "smug"
+    },
+    {
+     "say": "Twenty-five credits, buddy. Call it a loan. I'm generous like that.",
+     "mood": "smug"
+    }
+   ]
+  },
+  "lando-dark": {
+   "campaignIntro": [
+    {
+     "say": "Well, well. Look who crawled off Tatooine.",
+     "mood": "smug"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "You came all this way for a rematch? I'm flattered. Sit down, old buddy.",
+     "mood": "smug"
+    },
+    {
+     "say": "Everything you've got against everything I've got. Cloud City rules.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Hold on now. Let's not get carried away.",
+     "mood": "angry"
+    },
+    {
+     "say": "You've been practicing. I can tell.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "All right, all right! You win. Here, take the deed. Just don't tell Lobot.",
+     "mood": "surprised"
+    }
+   ],
+   "pity": [
+    {
+     "say": "Still out there? Here's a little something. Don't spend it all on one hand.",
+     "mood": "smug"
+    },
+    {
+     "say": "Twenty-five credits, buddy. Call it a loan. I'm generous like that.",
+     "mood": "smug"
+    }
+   ]
+  }
+ }
+}
