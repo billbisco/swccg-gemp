@@ -98,8 +98,8 @@ var DeckNumbers = {
                 return;
             var destiny = f.destiny || 0;
             n.known++;
-            n.low += destiny;
-            n.high += f.destiny2 != null ? f.destiny2 : destiny;
+            n.low += Math.min(destiny, f.destiny2 != null ? f.destiny2 : destiny);
+            n.high += Math.max(destiny, f.destiny2 != null ? f.destiny2 : destiny);
             n.spread[Math.max(0, Math.min(7, Math.floor(destiny)))]++;
             n.pileTypes[f.category] = (n.pileTypes[f.category] || 0) + 1;
         });
@@ -143,11 +143,15 @@ var DeckLayouts = {
 
 var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     SIDE: 310,
+    SAVED: "gemp-deckbuilder-was-saved",
 
     init: function (ui) {
         this.ui = ui;
         this.facts = {};
         this.asked = {};
+        this.pending = 0;
+        this.failed = 0;
+        this.whenKnown = null;
         this.start = {};
         this.startChosen = false;
         this.pile = null;
@@ -166,7 +170,11 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             that.menu.append($("<option></option>").attr("value", layout.id).text(layout.name));
         });
         this.menu.val(this.view).change(function () { that.show(that.menu.val()); });
-        this.ui.manageDecksDiv.append(this.menu);
+        // Below the deck, so that the deck's name keeps its room; a phone has room in its toolbar
+        if (this.phone)
+            this.ui.manageDecksDiv.append(this.menu);
+        else
+            this.ui.bottomBarDiv.prepend(this.menu);
 
         this.list = $("<div id='deckList'></div>");
         this.ui.deckDiv.append(this.list);
@@ -194,8 +202,38 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
                 }));
             });
             $("body").append(this.tabs);
+            // The buttons say what they do: a finger gets no tooltip
+            var words = {"New deck": "New", "Save deck": "Save", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
+                "Import Deck": "Import", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields"};
+            this.ui.manageDecksDiv.children("button").each(function () {
+                $(this).attr("data-word", words[$(this).attr("title")] || null);
+            });
+            this.ui.manageDecksDiv.append($("<a id='deckHall' href='hall.html#game-hall'>Game Hall</a>"));
         }
-        this.list.click(function (event) { that.listClicked($(event.target)); });
+        // The page closes a card on any click, also on the one that opened it: these clicks end here
+        this.list.click(function (event) {
+            if ($(event.target).hasClass("deckName")) {
+                that.showCard(that.titles[$(event.target).closest(".deckRow").attr("data-id")]);
+                return false;
+            }
+            that.listClicked($(event.target));
+        });
+        this.list.add(this.side).bind("contextmenu", function (event) {
+            var name = $(event.target).closest(".deckName"), card = name.length ? that.titles[name.attr("value")] : null;
+            if (card == null)
+                return true;
+            that.showCard(card);
+            return false;
+        });
+        this.side.click(function (event) {
+            var card = $(event.target).closest(".card").data("card"), name = $(event.target).closest(".deckName");
+            if (card == null && name.length)
+                card = that.titles[name.attr("value")];
+            if (card == null)
+                return true;
+            that.showCard(card);
+            return false;
+        });
         this.sums.change(function (event) {
             var id = $(event.target).attr("data-start");
             if (id != null)
@@ -220,13 +258,15 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         try {
             window.localStorage.setItem(DeckLayouts.KEY, view);
         } catch (e) { /* storage not available: the choice holds for this visit */ }
+        // The player's choice now counts, no longer the one in the address
+        if (/[?&]layout=/.test(window.location.search))
+            window.history.replaceState(null, "", window.location.pathname + window.location.search.replace(/([?&])layout=[^&]*&?/, "$1").replace(/[?&]$/, ""));
         if (window.deckPhoneScreen && (view === "classic") === this.phone) {
-            // On a phone Classic is another page setup
-            if (!this.ui.okToReplaceDeck()) {
-                this.menu.val(this.view);
-                return;
-            }
-            this.ui._unsavedChanges = false;
+            // On a phone Classic is another page setup: the page loads again and puts the deck back, as after signing in again
+            try {
+                window.sessionStorage.setItem(this.SAVED, this.ui._unsavedChanges ? "no" : "yes");
+            } catch (e) { /* storage not available */ }
+            window.swccgDeckBuilderBeforeSessionRestore();
             window.location.reload();
             return;
         }
@@ -234,9 +274,44 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         this.ui.layoutUI(true);
     },
 
-    /** The room the numbers take beside the deck. */
+    /** After the page loaded again for another layout: true when the deck it put back had no unsaved changes. */
+    wasSaved: function () {
+        try {
+            var saved = window.sessionStorage.getItem(this.SAVED) === "yes";
+            window.sessionStorage.removeItem(this.SAVED);
+            return saved;
+        } catch (e) {
+            return false;
+        }
+    },
+
+    /** The card in full: its details where the page has them, else its picture. */
+    showCard: function (card) {
+        if (this.ui.showCardDetails) {
+            this.ui.showCardDetails(card);
+            return;
+        }
+        if (!this.phone) {
+            this.ui.cardInfoDialog.showCard(card);
+            return;
+        }
+        var view = $("<button type='button' id='deckCardView' aria-label='Close'></button>").append($("<img alt=''>").attr("src", card.imageUrl));
+        $("body").append(view.click(function () {
+            view.remove();
+            return false;
+        }));
+    },
+
+    /** The deck's part of the page has a least width: on a narrow page the search lies over the rest of it. */
+    seenWidth: function (deckWidth) {
+        var search = !this.phone && this.ui.collectionDiv.is(":visible") ? this.ui.collectionDiv.offset().left - this.ui.deckDiv.offset().left : 0;
+        return search > 0 ? Math.min(deckWidth, search - 6) : deckWidth;
+    },
+
+    /** The room the numbers take beside the deck; none when the player made the deck too narrow for both. */
     sideWidth: function (deckWidth) {
-        return !this.phone && this.view !== "classic" ? Math.min(this.SIDE, Math.floor(deckWidth * 0.45)) : 0;
+        var seen = this.seenWidth(deckWidth);
+        return !this.phone && this.view !== "classic" && seen >= 440 ? Math.min(this.SIDE, Math.floor(seen * 0.45)) : 0;
     },
 
     /** On a phone the cards found get at least half of the page; the filters scroll. */
@@ -252,8 +327,10 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     place: function (left, top, width, height) {
         var list = this.view === "list";
         this.menu.toggleClass("classic", this.view === "classic");
+        var hidden = Math.max(0, this.ui.deckDiv.width() - this.seenWidth(this.ui.deckDiv.width()));
+        this.menu.css({marginRight: hidden});
         this.ui.drawDeckDiv.add(this.ui.outsideDeckDiv).add(this.ui.drawDeckLabelDiv).add(this.ui.outsideDeckLabelDiv).css({display: list ? "none" : ""});
-        this.list.css({display: list ? "" : "none", left: left, top: top, width: width, height: height});
+        this.list.css({display: list ? "" : "none", left: left, top: top, width: Math.min(width, Math.max(150, this.seenWidth(this.ui.deckDiv.width()) - left)), height: height});
 
         var deck = this.ui.deckDiv.offset(), side = this.sideWidth(this.ui.deckDiv.width()), shown = side > 0;
         if (this.phone) {
@@ -276,15 +353,16 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     changed: function () {
         var that = this;
         clearTimeout(this.waiting);
-        this.waiting = setTimeout(function () {
-            that.forgetHand();
-            that.refresh();
-        }, 60);
+        this.waiting = setTimeout(function () { that.refresh(); }, 60);
     },
 
     opened: function () {
         this.start = {};
         this.startChosen = false;
+        this.cards = null;
+        // Another deck: its cards go into the deck again. Classic keeps the choice, as it always did.
+        if (this.view !== "classic")
+            this.ui.selectionFunc = this.ui.addCardToDeckAndLayout;
         this.changed();
     },
 
@@ -300,6 +378,11 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         var id = function (card) { return card.blueprintId; };
         this.rows = DeckNumbers.count(deck.deck.map(id));
         this.outside = DeckNumbers.count(deck.outside.map(id));
+        // Other cards in the deck: the hand drawn from it is gone. Saving or renaming leaves it.
+        var cards = this.rows.map(function (row) { return row.id + "x" + row.count; }).sort().join();
+        if (cards !== this.cards)
+            this.forgetHand();
+        this.cards = cards;
         this.titles = {};
         $(".card", this.ui.drawDeckDiv).add($(".card", this.ui.outsideDeckDiv)).each(function () {
             var card = $(this).data("card");
@@ -313,7 +396,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (!this.startChosen)
             this.start = DeckNumbers.startOf(this.rows, function (card) { return that.factsOf(card); });
         if (this.phone)
-            this.tabs.children("[data-tab=deck]").text("Deck: " + this.total(this.rows));
+            this.tellTabs();
         if (this.view === "list")
             this.drawList();
         if (this.shown)
@@ -322,18 +405,38 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             this.handNote.text(this.rows.length ? "Shuffle the deck and see what you open with." : "Add cards or open a deck first.");
     },
 
+    tellTabs: function () {
+        var outside = this.total(this.outside);
+        this.tabs.children("[data-tab=deck]").text("Deck: " + this.total(this.rows) + (outside ? " + " + outside : ""));
+        this.tabs.children("[data-tab=cards]").text(this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout ? "Cards (outside)" : "Cards");
+    },
+
     ask: function (ids) {
         var that = this;
+        var answered = function () {
+            that.pending--;
+            if (that.pending === 0 && that.whenKnown != null) {
+                var run = that.whenKnown;
+                that.whenKnown = null;
+                run();
+            }
+        };
         ids.forEach(function (id) { that.asked[id] = true; });
         for (var i = 0; i < ids.length; i += 100)
             (function (some) {
+                that.pending++;
                 $.ajax({type: "GET", url: GEMP_SERVER + "/cardFacts", data: {ids: some.join(","), v: 2}, dataType: "json", cache: true, success: function (facts) {
                     $.extend(that.facts, facts);
                     that.refresh();
                     if (that.view === "pictures")
                         that.ui.layoutDeck();
+                    answered();
                 }, error: function () {
+                    // Asked again a little later, a few times; after that with the next change of the deck
                     some.forEach(function (id) { delete that.asked[id]; });
+                    if (++that.failed <= 5)
+                        setTimeout(function () { that.refresh(); }, 3000 * that.failed);
+                    answered();
                 }});
             })(ids.slice(i, i + 100));
     },
@@ -404,13 +507,48 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         this.groups(this.rows).forEach(function (g) { group(g.name, g.rows, "deck"); });
         if (this.outside.length)
             group("Outside the deck", this.outside, "outside");
-        this.list.empty().append(bar, columns).scrollTop(scroll);
+        var focus = this.focusIn(this.list);
+        this.list.empty().append(bar, columns);
+        $(".deckRow", this.list).each(function () { $(this).data("card", that.titles[$(this).attr("data-id")]); });
+        this.list.scrollTop(scroll);
+        this.focusAgain(this.list, focus);
+    },
+
+    /** What has the keyboard's focus in a part that is about to be drawn again. */
+    focusIn: function (box) {
+        var at = document.activeElement;
+        if (at == null || at === box[0] || !$.contains(box[0], at))
+            return null;
+        var row = $(at).closest(".deckRow");
+        return {
+            row: row.length ? [row.attr("data-id"), row.attr("data-in")] : null, index: $(".deckRow", box).index(row), what: $(at).attr("data-do"),
+            zone: $(at).attr("data-zone"), start: $(at).attr("data-start"), summary: at.tagName === "SUMMARY"
+        };
+    },
+
+    /** The same button or card again; where the card is gone, the one that took its place. */
+    focusAgain: function (box, was) {
+        if (was == null)
+            return;
+        var to;
+        if (was.row != null) {
+            var rows = $(".deckRow", box), row = rows.filter(function () { return $(this).attr("data-id") === was.row[0] && $(this).attr("data-in") === was.row[1]; });
+            row = row.length ? row : rows.eq(Math.min(was.index, rows.length - 1));
+            to = was.what ? $("[data-do=" + was.what + "]", row) : row.addClass("hk-card").attr("tabindex", "-1");
+        } else
+            to = was.summary ? $("summary", box) : $("[data-zone], [data-start]", box).filter(function () {
+                return was.zone != null ? $(this).attr("data-zone") === was.zone : $(this).attr("data-start") === was.start;
+            });
+        if (to.length)
+            to[0].focus();
     },
 
     listClicked: function (target) {
         var ui = this.ui, zone = target.attr("data-zone");
         if (zone != null) {
             ui.selectionFunc = zone === "outside" ? ui.addCardToOutsideDeckAndLayout : ui.addCardToDeckAndLayout;
+            if (this.phone)
+                this.tellTabs();
             this.drawList();
             return;
         }
@@ -418,17 +556,20 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (id == null)
             return;
         var outside = row.attr("data-in") === "outside", card = this.titles[id], what = target.attr("data-do");
-        if (what === "more")
+        if (what === "more") {
             (outside ? ui.addCardToOutsideDeckAndLayout : ui.addCardToDeckAndLayout).call(ui, id, card.testingText, card.backSideTestingText, card.blueprintHorizontal != null ? card.blueprintHorizontal : card.horizontal, card.cardTitle);
-        else if (what === "less") {
+            // One less to take from the search results, as after a click there
+            $(".cardInCollection", ui.normalCollectionDiv).each(function () {
+                var found = $(this).data("card");
+                if (found.blueprintId === id) {
+                    found.tokens = {count: parseInt(found.tokens["count"]) - 1};
+                    layoutTokens($(this));
+                }
+            });
+        } else if (what === "less") {
             var found = $(outside ? ".cardOutsideDeck" : ".cardInDeck").filter(function () { return $(this).data("card").blueprintId === id; }).last();
             if (found.length)
                 ui.removeCardFromDeckOrOutsideDeck(found);
-        } else if (target.hasClass("deckName")) {
-            if (ui.showCardDetails)
-                ui.showCardDetails(card);
-            else
-                ui.cardInfoDialog.showCard(card);
         }
     },
 
@@ -463,9 +604,13 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             });
             return box;
         };
-        var open = this.sums.find("details").attr("open") != null, out = this.sums.empty();
+        var open = this.sums.find("details").attr("open") != null, focus = this.focusIn(this.sums), out = this.sums.empty();
         if (!this.rows.length)
             return;
+        if (!n.known) {
+            out.append($("<p class='deckNote'></p>").text(this.pending > 0 ? "Getting the cards' numbers from GEMP..." : "GEMP sent no numbers for these cards."));
+            return;
+        }
         var size = n.drawn.length;
         out.append($("<h3>In an opening hand of 8</h3>"));
         var copies = $("<p class='deckNote'></p>").text([1, 2, 3, 4].map(function (k) { return percent(DeckNumbers.odds(size, k, DeckNumbers.HAND)) + (k === 1 ? " with 1 copy" : " with " + k); }).join(", "));
@@ -474,7 +619,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             if (n.pileTypes[type])
                 out.append(line("At least one of " + n.pileTypes[type] + " " + DeckNumbers.NAMES[type].toLowerCase(), percent(DeckNumbers.odds(size, n.pileTypes[type], DeckNumbers.HAND))));
         });
-        out.append($("<h3>Destiny</h3>"), line("Average of the " + size + " cards you draw from", n.average.toFixed(2) + (n.average2 !== n.average ? " to " + Math.max(n.average, n.average2).toFixed(2) : "")),
+        out.append($("<h3>Destiny</h3>"), line("Average of the " + size + " cards you draw from", n.average.toFixed(2) + (n.average2 !== n.average ? " to " + n.average2.toFixed(2) : "")),
             bars(n.spread, "7+"), line("Next draw is 4 or more", percent(n.atLeast(4))), line("Next draw is 5 or more", percent(n.atLeast(5))));
         out.append($("<h3>Force icons on your locations</h3>"), line("For you", n.mine), line("For your opponent", n.theirs));
         out.append($("<h3>Cards by type</h3>"));
@@ -486,7 +631,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (n.unknown)
             out.append($("<p class='deckNote'></p>").text(n.unknown + " cards are left out: GEMP sent no data for them."));
 
-        var starts = $("<details></details>").append($("<summary></summary>").text("Starts on the table: " + (Object.keys(this.start).map(function (id) { return that.title(id); }).join(", ") || "nothing chosen")));
+        var starts = $("<details></details>").append($("<summary></summary>").text("Starts on the table: " + (this.rows.filter(function (row) { return that.start[row.id]; }).map(function (row) { return that.title(row.id); }).join(", ") || "nothing chosen")));
         if (open)
             starts.attr("open", "open");
         starts.append($("<p class='deckNote'>Ticked cards are left out of the test hand and the odds. Tick your starting location and what your Starting Interrupt brings.</p>"));
@@ -498,6 +643,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             });
         });
         out.prepend(starts);
+        this.focusAgain(this.sums, focus);
     },
 
     /* The test hand */
@@ -508,15 +654,31 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         this.handBox.empty().css({height: 0});
     },
 
+    /** Runs now, or when GEMP has said which cards start on the table. */
+    known: function (run) {
+        if (this.pending > 0) {
+            this.whenKnown = run;
+            this.handNote.text("Getting the cards' numbers from GEMP...");
+        } else
+            run();
+    },
+
     deal: function (cards) {
+        var that = this;
+        this.known(function () { that.dealNow(cards); });
+    },
+
+    dealNow: function (cards) {
         this.forgetHand();
         this.pile = DeckNumbers.shuffle(DeckNumbers.drawPile(this.rows || [], this.start));
         this.draw(cards);
     },
 
     draw: function (cards) {
-        if (this.pile == null)
-            this.pile = DeckNumbers.shuffle(DeckNumbers.drawPile(this.rows || [], this.start));
+        if (this.pile == null) {
+            this.deal(cards);
+            return;
+        }
         for (; cards > 0 && this.pile.length > 0; cards--) {
             var id = this.pile.shift(), known = this.titles[id] || {};
             this.hand.push(id);
@@ -530,8 +692,14 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     },
 
     drawDestiny: function () {
-        if (this.pile == null)
-            this.deal(DeckNumbers.HAND);
+        var that = this;
+        if (this.pile == null) {
+            this.known(function () {
+                that.dealNow(DeckNumbers.HAND);
+                that.drawDestiny();
+            });
+            return;
+        }
         if (this.pile.length > 0)
             this.destinies.push(this.pile.shift());
         this.tellHand();

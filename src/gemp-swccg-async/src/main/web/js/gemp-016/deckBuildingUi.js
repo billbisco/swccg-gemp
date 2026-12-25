@@ -686,6 +686,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (payload == null)
             return;
         this.applySessionRestore(payload);
+        if (this.workbench != null && this.workbench.wasSaved())
+            this.deckModified(false);
         this._restoredFromStash = true;
         if (this._joinFix != null)
             this._sessionRestore = payload;
