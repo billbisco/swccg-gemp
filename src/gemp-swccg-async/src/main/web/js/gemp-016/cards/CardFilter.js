@@ -9,7 +9,7 @@ var CardFilterChoices = {
     ],
     errata: [
         ['HAS_ERRATA', "Has errata"], ['DECIPHER', "Decipher errata"], ['PLAYERS_COMMITTEE', "Players Committee errata"],
-        ['OLD_AND_NEW', "Errata cards: old and new text"], ['OLD', "Older text only"], ['NO_ERRATA', "Never errata'd"]
+        ['OLD_AND_NEW', "Old and new text"], ['OLD', "Older text only"], ['NO_ERRATA', "Never errata'd"]
     ],
     system: [
         ['Ahch_To', "Ahch-To"], ['Ajan_Kloss', "Ajan Kloss"], ['Alderaan', "Alderaan"], ['Anoat', "Anoat"],
