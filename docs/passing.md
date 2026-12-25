@@ -57,7 +57,7 @@ Agreed between the page and the hall, 24 December 2026. Only the player of a sea
 | `do` | More |
 |---|---|
 | `preset` | `value` = `EVERY_TIME`, `CONCERNS_ME`, `QUICK`; `keep` = `true`: also with the account, for games of this kind (two players, or more) |
-| `card` | `card` = blueprint id, `value` = `ALWAYS`, `NEVER`, `NONE` (takes the mark away); `keep` = `true`: also in later games |
+| `card` | `card` = blueprint id, `value` = `ALWAYS`, `NEVER`, `NONE` (takes the mark away); `keep` = `true`: also in later games, otherwise a mark kept before for this card is forgotten |
 | `until` | `value` = `TURN`, `PHASE`, `NONE` |
 | `next` | `value` = `true`, `false`: "Ask me next" |
 
@@ -77,3 +77,10 @@ It comes when a setting was changed (also from another window), when a pass in a
 
 ## On the page
 `js/gemp-016/passing.js` keeps what the server says and sends the changes, for both tables; the new table draws it (`askingControl`, `askingPanel`, `askingHint`, `askAbout` in `tableView.js`). On a phone the control is one line above the question; a game for two that asks every time has none there, only the entry under Display. The original table has the preset and the two buttons in its settings.
+
+## With the account and in saves
+- **Kept with the account** (`KeptAsking`): two rows of `player_game_settings`, the table of the Play form's saved options (#135), under the form `passing`: `presets` (`{"two":"EVERY_TIME","more":"QUICK"}`) and `cards` (`{"1_44":"ALWAYS"}`, at most 500). No new table; `src/db-scripts/update_add_passing_settings.sql` makes this one where it is missing, as the server itself also does. If the database can't be used, games start with the usual presets, changes count for the game, and the answers say `kept: false`. Closing an account deletes the rows.
+- **At the start** `HallServer` gives every person at the table their preset and marks, or the usual preset (`KeptAsking.usual`). Bots get nothing.
+- **My Account**, "When games ask you" (`GET` and `POST /playerStats/passing`): both presets and the marked cards, for later games. A guest has no account: the browser keeps their choices.
+- **In a saved game** they are in the header (`GameSaveHeader.passing`), as of the last save, not in the snapshot or the move log. After a restart everybody has what they had in the game. The list of what was passed starts anew.
+- **Private**: the requests answer for the signed-in player's own seat only, also for administrators; `PS` goes to that player's page and is never recorded.
