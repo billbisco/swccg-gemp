@@ -100,7 +100,7 @@ public class Card1273_043_BACK extends AbstractObjective {
                 appendHalfCostDeploy(action, self, new DeployCardFromReserveDeckEffect(action, Filters.Rebel_starship, true));
                 actions.add(action);
             }
-            if (GameConditions.hasInHand(game, playerId, Filters.Rebel_starship)) {
+            if (GameConditions.hasInHand(game, playerId, Filters.and(Filters.Rebel_starship, deployableForHalf(self, playerId)))) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Deploy Rebel starship from hand");
                 action.setActionMsg("Deploy a Rebel starship from hand for half its printed deploy cost");
@@ -117,6 +117,19 @@ public class Card1273_043_BACK extends AbstractObjective {
     /**
      * Deploys with Rebel starships at half their printed deploy cost (round down) while this deployment is carried out.
      */
+    /**
+     * Accepts starships that can deploy now if the Force available covers half of the printed deploy cost.
+     */
+    private static Filter deployableForHalf(PhysicalCard self, final String playerId) {
+        return Filters.and(Filters.deployable(self, null, true, 0), new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                Float cost = physicalCard.getBlueprint().getDeployCost();
+                return cost == null || GameConditions.canUseForce(gameState.getGame(), playerId, cost / 2);
+            }
+        });
+    }
+
     private static void appendHalfCostDeploy(final TopLevelGameTextAction action, PhysicalCard self, StandardEffect deployEffect) {
         final boolean[] active = new boolean[]{false};
         Condition whileDeploying = new Condition() {

@@ -117,7 +117,7 @@ public class Card_4_008_Tests {
     }
 
     @Test
-    public void AstromechTranslatorDeploysOnOpponentsStarfighter() {
+    public void AstromechTranslatorMayNotDeployOnOpponentsStarfighter() {
         var scn = GetScenario();
         var translator = scn.GetLSCard("translator");
         var tie = scn.GetDSCard("tie");
@@ -128,12 +128,8 @@ public class Card_4_008_Tests {
         scn.MoveCardsToLocation(system, tie);
         scn.SkipToLSTurn(Phase.DEPLOY);
 
-        assertTrue(scn.LSDeployAvailable(translator));
-        scn.LSDeployCard(translator);
-        assertTrue(scn.LSHasCardChoiceAvailable(tie));
-        scn.LSChooseCard(tie);
-        scn.PassAllResponses();
-        assertEquals(tie, translator.getAttachedTo());
+        // "Any starfighter" is your own: no permission to deploy a device on opponent's starship
+        assertFalse(scn.LSDeployAvailable(translator));
     }
 
     @Test

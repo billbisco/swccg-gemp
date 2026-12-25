@@ -344,11 +344,11 @@ Done (24 Dec 2026, A New Hope from 2_38 and Hoth Light; one test class per card,
 texts that play differently from the bare card. Interrupts and Effects: `2_38o 2_42o 2_44o 2_48o 2_50o 2_50d 2_53o 2_57o 2_117o 2_118o
 2_132o 2_139o 3_42o 3_43o 3_44o 3_50o`; characters, starships and vehicles: `2_69o 2_82o 2_84o 2_92o 2_97o 2_100o 2_107o 2_154o 3_3o
 3_4o 3_16o 3_17o 3_19o 3_24o 3_26o 3_67o`; devices and weapons: `2_80o 2_111o 2_112o 2_115o 2_160o 3_71o 3_75o 3_76o 3_77d`. What differs is
-in each class comment. Readings used for all of them: "any" warrior, scout or non-thief on a card you deploy is your own (as `2_126o`);
+in each class comment. Readings used for all of them: "any" follows the rule under "Any" below;
 "at same location / site" also covers cards aboard vehicles and starships there, "present" does not; a printed "during your control
 phase, may" has no per-phase limit (as `2_126o`); a move not called a regular move is an additional move (`3_19o`); "must come from
 Reserve Deck only" (`2_97o`) ends the loss when the Reserve Deck is empty (`ModifierFlag.FORCE_DRAIN_LOST_FROM_RESERVE_DECK_ONLY`).
-Wording only, so no class: `2_49o 2_52o 2_76d 2_100d 2_101o 2_115d 2_116o 2_126d 2_131o 2_133o 2_134o 2_136d 2_142o 2_157o 3_28o 3_64o 3_70d
+Wording only, so no class: `2_49o 2_52o 2_76d 2_100d 2_101o 2_115d 2_116o 2_131o 2_133o 2_134o 2_136d 2_142o 2_157o 3_64o 3_70d
 3_79o 3_81o 3_87o`.
 
 ### Printed weapons (o)
@@ -468,6 +468,18 @@ files are the same scans straightened onto a 745 x 1039 card with the border in 
   ids plays the originals; the deck builder offers only the `o` ids there. An aliased text state is legal only where text
   states are, like any other state.
 - Tests: `cards/set15/ReflectionsGoldOriginalsTests.java`, `game/formats/ReflectionsGoldOriginalFormatTests.java`.
+### "Any" and "a", without "your"
+
+- **Weapons and devices** deploy only on your own characters, vehicles and starships, also where the card says "any" or
+  "a": "You may not deploy weapons or devices on your opponent's character, vehicle, or starship (unless specifically
+  allowed to by the card itself)" (Decipher Rulebook 2.0 and Glossary 2.0, Advanced Rulebook). `AbstractWeapon`,
+  `AbstractCharacterDevice` and `AbstractDevice` enforce it. Exceptions: Homing Beacon (`7_217`, "opponent's starship") and
+  Restraining Bolt (`1_38`, `1_205`; Advanced Rulebook: "This device may deploy on an opponent's droid").
+- **Effects of any kind** "deploy according to their game text" (Rulebook 2.0): without "your", either player's card. So the
+  printed Effects "deploy on any non-..." (`1_49o 1_63o 1_64o 1_209o 1_221o 2_36o 2_38o 2_126o`, and `2_126d`) go on
+  opponent's characters too. With `2_36o 2_126o 2_126d` you steal only by your own character.
+- Tests: `AnyCardDeploysOnTests`.
+
 ## Markers after an id
 
 `^` alternate image, `*` foil, `~` large (the oversized cards, drawn at twice the size). They combine, written in the
@@ -548,10 +560,18 @@ its text plays differently from every black-border state of the card; otherwise 
   sets and the deck builder's set filter count it with the set it reprints. No new `ExpansionSet`.
 - **To add one:** class `cards/set53/light/Card53_044` with `setTextState(new TextState("3_44", "Revised", ...))`, the id
   in `textStates.txt`, its picture in `CardImages.js`, a line in both tests.
-- **Coded:** `51_142 51_145 52_80 52_160 53_44 53_127 54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
+- **Coded:** `51_142 51_145 52_80 52_125 52_160 53_44 53_127
+  54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
 - `51_142` and `51_145` (Gold 5, Red 3) are the exception: they play as `1_142o` and `1_145o`. Premiere Unlimited added
   "Must have pilot aboard to use power, maneuver or hyperspeed", which the rules say of every starship.
 - `53_44` and `53_127`: "same target(s)" is the card it was attached to, otherwise its location.
+- `3_28o` Artillery Remote: the artillery weapon fires by itself (`ArtilleryWeaponMayFireByItselfModifier`), so
+  the warrior with the remote may also fire a weapon of his own, and several artillery weapons may fire in one battle. The Revised
+  reprint plays the same, so it has no card.
+- `52_125` Spice Mines Of Kessel: the captive is not released because the targeted trooper is lost, only by rule when its
+  own escort leaves the table.
+- `52_65` Ralltiir: no picture of the Light Side reprint is known (the files under that name show the Dark Side card), so
+  it has no card.
 - The anthology previews (`57_` to `59_`) stay aliases of `105_` and `107_` in `blueprintMapping.txt`.
 Done (24 Dec 2026, bare Decipher cards checked against their latest errata: every wiki errata page of the Decipher era, the
 Advanced Rulebook 2023 Appendix A and the D-E marked card images). The bare id follows the latest marked text; what it

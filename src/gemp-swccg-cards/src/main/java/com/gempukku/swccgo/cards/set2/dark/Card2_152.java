@@ -45,7 +45,8 @@ public class Card2_152 extends AbstractCapitalStarship {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult, playerId)
-                && GameConditions.isInBattleAgainst(game, self, Filters.Falcon)) {
+                && GameConditions.isInBattleAgainst(game, self, Filters.Falcon)
+                && GameConditions.hasHand(game, game.getOpponent(playerId))) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setOpponentMeant(game.getOpponent(playerId));

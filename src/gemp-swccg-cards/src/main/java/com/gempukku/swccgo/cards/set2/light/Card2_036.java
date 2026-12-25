@@ -89,7 +89,7 @@ public class Card2_036 extends AbstractNormalEffect {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        final Filter filter = Filters.and(Filters.device, Filters.atSameSite(self), Filters.canBeTargetedBy(self.getAttachedTo(), TargetingReason.TO_BE_STOLEN));
+        final Filter filter = Filters.and(Filters.opponents(self), Filters.device, Filters.atSameSite(self), Filters.canBeTargetedBy(self.getAttachedTo(), TargetingReason.TO_BE_STOLEN));
         TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN;
 
         // Check condition(s)

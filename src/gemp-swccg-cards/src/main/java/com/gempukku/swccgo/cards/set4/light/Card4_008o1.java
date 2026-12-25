@@ -13,7 +13,7 @@ import java.time.LocalDate;
  * Title: Astromech Translator
  * Text state: o1 (Revised Dagobah, white border (Decipher, December 1999); docs/legacy-versions.md "Text states")
  * <p>
- * May not deploy on an opponent's starfighter.
+ * Says "your starfighter". The printed "any starfighter" is your own by rule, so both play the same.
  */
 public class Card4_008o1 extends Card4_008 {
     public Card4_008o1() {

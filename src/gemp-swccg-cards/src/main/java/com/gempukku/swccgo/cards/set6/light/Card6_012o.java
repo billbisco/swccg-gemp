@@ -51,7 +51,8 @@ public class Card6_012o extends Card6_012 {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        final Filter wearerFilter = Filters.and(Filters.or(Filters.Rebel, Filters.alien), Filters.atSameSite(self));
+        // Plastoid Armor deploys on a character with Elom, so not on Elom himself (as with the current text)
+        final Filter wearerFilter = Filters.and(Filters.other(self), Filters.or(Filters.Rebel, Filters.alien), Filters.atSameSite(self));
 
         // Check condition(s)
         if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)

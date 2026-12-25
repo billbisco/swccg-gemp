@@ -49,7 +49,7 @@ public class Card1240_014 extends AbstractDroid {
         if (TriggerConditions.justDeployed(game, effectResult, self)) {
             PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
             if (startingEffect != null) {
-                Filter filter = Filters.Defensive_Shield;
+                Filter filter = Filters.and(Filters.Defensive_Shield, Filters.playable(self));
                 if (GameConditions.hasStackedCards(game, startingEffect, filter)) {
                     final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
                     action.setText("Play a Defensive Shield");

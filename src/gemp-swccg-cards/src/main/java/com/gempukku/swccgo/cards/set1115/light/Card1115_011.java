@@ -46,7 +46,7 @@ public class Card1115_011 extends AbstractUsedOrStartingInterrupt {
         final PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
         final Filter device = Card1240_071.harvestDevice(game, playerId);
 
-        if (startingEffect != null && GameConditions.hasStackedCards(game, startingEffect, device)) {
+        if (startingEffect != null && GameConditions.canDeployStackedCard(game, self, startingEffect, device, false, false)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.USED);
             action.setText("Deploy a device from under your Starting Effect");
             action.allowResponses("Deploy a device from under your Starting Effect",

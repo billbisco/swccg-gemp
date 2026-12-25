@@ -89,9 +89,11 @@ public class Card1115_001 extends AbstractStartingEffect {
                 return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_9;
             }
         }));
+        // Only cards that can be played now, since the use counts against three per game
+        Filter playable = Filters.and(filter, Filters.deployableToTarget(self, Filters.any, true, true, 0, null, null, null, null, null));
 
         if (GameConditions.isThreeTimesPerGame(game, self, gameTextActionId)
-                && GameConditions.hasStackedCards(game, self, filter)) {
+                && GameConditions.hasStackedCards(game, self, playable)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Play a Defensive Shield or The Professor");
@@ -99,7 +101,7 @@ public class Card1115_001 extends AbstractStartingEffect {
                     new ThreeTimesPerGameEffect(action));
             // Choose target(s)
             action.appendTargeting(
-                    new ChooseStackedCardEffect(action, playerId, self, filter) {
+                    new ChooseStackedCardEffect(action, playerId, self, playable) {
                         @Override
                         protected void cardSelected(PhysicalCard selectedCard) {
                             // Perform result(s)

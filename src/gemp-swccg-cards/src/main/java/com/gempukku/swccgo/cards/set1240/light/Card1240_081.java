@@ -247,11 +247,11 @@ public class Card1240_081 extends AbstractImmediateEffect {
                 actions.add(action);
             }
             final PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
-            if (startingEffect != null && GameConditions.hasStackedCards(game, startingEffect, Filters.Defensive_Shield)) {
+            if (startingEffect != null && GameConditions.hasStackedCards(game, startingEffect, Filters.and(Filters.Defensive_Shield, Filters.playable(self)))) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_3);
                 action.setText("Play a Defensive Shield");
                 action.appendTargeting(
-                        new ChooseStackedCardEffect(action, playerId, startingEffect, Filters.Defensive_Shield) {
+                        new ChooseStackedCardEffect(action, playerId, startingEffect, Filters.and(Filters.Defensive_Shield, Filters.playable(self))) {
                             @Override
                             protected void cardSelected(PhysicalCard selectedCard) {
                                 action.appendEffect(new PlayStackedDefensiveShieldEffect(action, self, selectedCard));

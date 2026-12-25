@@ -358,6 +358,14 @@ public class FireWeaponActionBuilder {
             // Heroic search is weapon-wide: a Heroic matching only line A still blocks line B.
             final Filterable weaponWideTargets = Heroic.orFilters(unrestrictedLineFilters);
 
+            // An artillery weapon that may fire by itself is also checked without a character firing it (null)
+            boolean mayFireByItself = _permanentWeapon == null && _artilleryWeaponMayFireWithoutWarriorPresent
+                    && modifiersQuerying.artilleryWeaponMayFireByItself(gameState, _weaponOrCardWithPermanentWeapon);
+            List<PhysicalCard> weaponUsersToCheck = new ArrayList<PhysicalCard>(_possibleWeaponUsers);
+            if (mayFireByItself) {
+                weaponUsersToCheck.add(null);
+            }
+
             for (int i = 0; i < _targetFilterList.size(); ++i) {
                 boolean isValid = false;
                 Filterable newTargetFilterable = Heroic.restrictWeaponTargets(_game, _weaponOrCardWithPermanentWeapon, unrestrictedLineFilters.get(i), weaponWideTargets);
@@ -380,12 +388,14 @@ public class FireWeaponActionBuilder {
                 else if (_forFree || _targetsForFree.get(i) || (mayFireForFreeUnused && _extraForceRequired <= forceAvailableToUse)) {
 
                     if (_extraForceRequired <= forceAvailableToUse) {
-                        for (PhysicalCard possibleWeaponUser : _possibleWeaponUsers) {
+                        for (PhysicalCard possibleWeaponUser : weaponUsersToCheck) {
                             // Check if valid target can be found
-                            if (Filters.canSpot(_game, _sourceCard, _numTargets, null, targetingReasons, Filters.and(newTargetFilterable, Filters.canBeTargetedByWeaponUser(possibleWeaponUser)))
-                                    || Filters.canSpotFromStacked(_game, _numTargets, Filters.and(newTargetFilterable, Filters.canBeTargetedByWeaponUser(possibleWeaponUser)))) {
+                            if (Filters.canSpot(_game, _sourceCard, _numTargets, null, targetingReasons, Filters.and(newTargetFilterable, canBeTargetedByWeaponUser(possibleWeaponUser)))
+                                    || Filters.canSpotFromStacked(_game, _numTargets, Filters.and(newTargetFilterable, canBeTargetedByWeaponUser(possibleWeaponUser)))) {
                                 isValid = true;
-                                _validWeaponUsers.add(possibleWeaponUser);
+                                if (possibleWeaponUser != null) {
+                                    _validWeaponUsers.add(possibleWeaponUser);
+                                }
                             }
                         }
                     }
@@ -399,8 +409,8 @@ public class FireWeaponActionBuilder {
                     possibleTargets.addAll(Filters.filter(Filters.filterStacked(_game, newTargetFilterable), _game, Filters.canBeTargetedByWeaponAsIfPresent));
 
                     for (PhysicalCard possibleTarget : possibleTargets) {
-                        for (PhysicalCard possibleWeaponUser : _possibleWeaponUsers) {
-                            if (Filters.canBeTargetedByWeaponUser(possibleWeaponUser).accepts(gameState, modifiersQuerying, possibleTarget)) {
+                        for (PhysicalCard possibleWeaponUser : weaponUsersToCheck) {
+                            if (canBeTargetedByWeaponUser(possibleWeaponUser).accepts(gameState, modifiersQuerying, possibleTarget)) {
                                 float firingCost;
                                 if (_permanentWeapon != null)
                                     firingCost = modifiersQuerying.getFireWeaponCost(gameState, _permanentWeapon, possibleWeaponUser, possibleTarget, _targetingUseForceCostMin.get(i));
@@ -409,7 +419,9 @@ public class FireWeaponActionBuilder {
 
                                 if ((firingCost + _extraForceRequired) <= forceAvailableToUse) {
                                     validTargets.add(possibleTarget);
-                                    _validWeaponUsers.add(possibleWeaponUser);
+                                    if (possibleWeaponUser != null) {
+                                        _validWeaponUsers.add(possibleWeaponUser);
+                                    }
                                 }
                             }
                         }
@@ -442,7 +454,7 @@ public class FireWeaponActionBuilder {
                 if (_targetFilterValid.get(i)) {
                     Filterable newTargetFilterable = Filters.and(inBattleFilter, _targetFilterList.get(i), _proximityFilterList.get(i), _fireAtTargetFilter);
 
-                    Filterable validForUserToTargetFilter = Filters.none;
+                    Filterable validForUserToTargetFilter = mayFireByItself ? Filters.any : Filters.none;
                     for (PhysicalCard validWeaponUser : _validWeaponUsers) {
                         validForUserToTargetFilter = Filters.or(validForUserToTargetFilter, Filters.canBeTargetedByWeaponUser(validWeaponUser));
                     }
@@ -734,6 +746,13 @@ public class FireWeaponActionBuilder {
         return this;
     }
 
+
+    /**
+     * Cards that may be targeted by the weapon user, or any card if no character fires the weapon (null).
+     */
+    private static Filter canBeTargetedByWeaponUser(PhysicalCard weaponUser) {
+        return weaponUser != null ? Filters.canBeTargetedByWeaponUser(weaponUser) : Filters.any;
+    }
 
     /**
      * Proximity for weapons that fire at the same site: present cards, stacked "as if present" cards,

@@ -62,14 +62,16 @@ public class Card1210_138 extends AbstractNormalEffect {
                 && GameConditions.canUseForce(game, playerId, 3)) {
             List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
-            final TopLevelGameTextAction peekAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PEEK_OR_PLACE_POLITICAL_EFFECT);
-            peekAction.setOpponentMeant(game.getOpponent(playerId));
-            peekAction.setText("Peek at opponent's hand");
-            peekAction.appendCost(
-                    new UseForceEffect(peekAction, playerId, 3));
-            peekAction.appendEffect(
-                    new PeekAtOpponentsHandEffect(peekAction, playerId));
-            actions.add(peekAction);
+            if (GameConditions.hasHand(game, game.getOpponent(playerId))) {
+                final TopLevelGameTextAction peekAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PEEK_OR_PLACE_POLITICAL_EFFECT);
+                peekAction.setOpponentMeant(game.getOpponent(playerId));
+                peekAction.setText("Peek at opponent's hand");
+                peekAction.appendCost(
+                        new UseForceEffect(peekAction, playerId, 3));
+                peekAction.appendEffect(
+                        new PeekAtOpponentsHandEffect(peekAction, playerId));
+                actions.add(peekAction);
+            }
 
             final Collection<PhysicalCard> politicalEffects = findPoliticalEffects(game);
             if (!politicalEffects.isEmpty()

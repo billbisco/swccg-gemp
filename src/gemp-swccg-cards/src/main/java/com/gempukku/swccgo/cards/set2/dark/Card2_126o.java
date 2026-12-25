@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set2.dark;
 
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.filters.Filter;
+import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Phase;
@@ -20,9 +23,9 @@ import java.time.LocalDate;
  * Hope rules limited it; the limit came only with the Glossary 2.0 errata), so this state may use the action any
  * number of times in each of your control phases, each use paying its costs. It overrides only that limit; all other
  * behaviour is the bare card's (Card2_126).
- * Printed "Deploy on any non-thief" is read as your own non-thief (the bare card's deploy rule): under Decipher
- * Glossary 2.0 a card may not deploy on an opponent's character unless it says so, and "any non-thief" does not
- * clearly say so.
+ * Printed "Deploy on any non-thief" is either player's: the rule about opponent's characters is for weapons and devices
+ * only, and Effects "deploy according to their game text" (Decipher Rulebook 2.0; as Rycar Ryjerd, Card1_063o). On
+ * opponent's character it only gives thief skill: you have no use of opponent's character to steal with.
  */
 public class Card2_126o extends Card2_126 {
     public Card2_126o() {
@@ -33,9 +36,19 @@ public class Card2_126o extends Card2_126 {
                 LocalDate.of(1996, 7, 1), LocalDate.of(2017, 3, 1)));
     }
 
+    /** As printed: "any" non-thief, so it may also deploy on an opponent's character. */
+    @Override
+    protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
+        if (playCardOptionId == PlayCardOptionId.PLAY_CARD_OPTION_1) {
+            return Filters.and(Filters.character, Filters.not(Filters.thief));
+        }
+        return super.getGameTextValidDeployTargetFilter(game, self, playCardOptionId, asReact);
+    }
+
     @Override
     protected boolean isControlPhaseUseAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return GameConditions.isDuringYourPhaseNoLimit(game, self, playerId, gameTextActionId, Phase.CONTROL);
+        return GameConditions.isDuringYourPhaseNoLimit(game, self, playerId, gameTextActionId, Phase.CONTROL)
+                && Filters.your(self).accepts(game, self.getAttachedTo());
     }
 
     @Override

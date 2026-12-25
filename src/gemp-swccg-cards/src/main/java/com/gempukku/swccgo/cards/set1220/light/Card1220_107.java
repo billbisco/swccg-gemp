@@ -67,7 +67,7 @@ public class Card1220_107 extends AbstractJediMaster {
         PhysicalCard strongIsVader = Filters.findFirstActive(game, self, Filters.title(Title.Strong_Is_Vader));
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, deployTestId)
                 && strongIsVader != null
-                && GameConditions.hasStackedCards(game, strongIsVader, Filters.Jedi_Test)) {
+                && GameConditions.canDeployStackedCard(game, self, strongIsVader, Filters.Jedi_Test, true, false)) {
             final TopLevelGameTextAction deployTest = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, deployTestId);
             deployTest.setText("Deploy a Jedi Test from under Strong Is Vader");
             deployTest.appendUsage(

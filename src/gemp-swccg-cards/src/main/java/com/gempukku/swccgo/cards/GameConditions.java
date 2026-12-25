@@ -3032,6 +3032,37 @@ public class GameConditions {
     }
 
     /**
+     * Determines if any cards accepted by the filter are stacked on the specified card and can be deployed from there now
+     * (deploy cost, deploy requirements and a place to deploy to). Stacked cards are known to the player, so an action
+     * that deploys one is only offered if there is one that can deploy.
+     * @param game the game
+     * @param self the card whose action deploys the stacked card
+     * @param stackedOn the card the cards are stacked on
+     * @param filter the filter
+     * @param includePlayable true if cards that are played (instead of deployed) count, otherwise false
+     * @param forFree true if deploying for free, otherwise false
+     * @return true or false
+     */
+    public static boolean canDeployStackedCard(SwccgGame game, PhysicalCard self, PhysicalCard stackedOn, Filter filter, boolean includePlayable, boolean forFree) {
+        return hasStackedCards(game, stackedOn, Filters.and(filter, Filters.deployable(self, includePlayable, null, forFree, 0, null, null, null, null)));
+    }
+
+    /**
+     * Determines if any cards accepted by the filter are stacked on the specified card and can be deployed from there to
+     * the specified targets now.
+     * @param game the game
+     * @param self the card whose action deploys the stacked card
+     * @param stackedOn the card the cards are stacked on
+     * @param filter the filter
+     * @param targetFilter the filter for the cards to deploy to
+     * @param forFree true if deploying for free, otherwise false
+     * @return true or false
+     */
+    public static boolean canDeployStackedCardToTarget(SwccgGame game, PhysicalCard self, PhysicalCard stackedOn, Filter filter, Filter targetFilter, boolean forFree) {
+        return hasStackedCards(game, stackedOn, Filters.and(filter, Filters.deployableToTarget(self, targetFilter, forFree, 0)));
+    }
+
+    /**
      * Checks if the player has a race destiny.
      * @param game the game
      * @param playerId the player

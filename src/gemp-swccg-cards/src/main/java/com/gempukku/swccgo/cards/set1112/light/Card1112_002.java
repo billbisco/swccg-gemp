@@ -88,7 +88,7 @@ public class Card1112_002 extends AbstractNormalEffect {
         PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
         if (startingEffect != null
                 && GameConditions.canUseForce(game, playerId, 1)
-                && GameConditions.hasStackedCards(game, startingEffect, Filters.Jedi_Test)) {
+                && GameConditions.canDeployStackedCard(game, self, startingEffect, Filters.Jedi_Test, false, true)) {
             final PhysicalCard stackedOn = startingEffect;
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
             action.setText("Deploy a Jedi Test");

@@ -23,8 +23,9 @@ import java.util.List;
  * Text state: o (as printed, July 1996; docs/legacy-versions.md "Text states")
  * <p>
  * Text from swccg.com/wiki [[Solomahal]]; superseded by the Decipher Glossary Version 2.0 errata (November 1998).
- * As printed the warrior may 'react' only to an adjacent site, not to any site it could reach. "Any warrior" is read as
- * your own, as for Swilla Corey (2_126o).
+ * As printed the warrior may 'react' only to an adjacent site, not to any site it could reach. "Any warrior" and
+ * "any scout" are either player's, as "any" on other printed Effects (Rycar Ryjerd, Card1_063o); a warrior's own player
+ * moves it.
  */
 public class Card2_038o extends Card2_038 {
     public Card2_038o() {
@@ -35,6 +36,15 @@ public class Card2_038o extends Card2_038 {
                 LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1)));
     }
 
+    /** As printed: "any" warrior or scout, so it may also deploy on an opponent's character. */
+    @Override
+    protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
+        if (playCardOptionId == PlayCardOptionId.PLAY_CARD_OPTION_1) {
+            return Filters.warrior;
+        }
+        return Filters.scout;
+    }
+
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Condition onWarrior = new PlayCardOptionIdCondition(self, PlayCardOptionId.PLAY_CARD_OPTION_1);
@@ -42,7 +52,7 @@ public class Card2_038o extends Card2_038 {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new KeywordModifier(self, attachedTo, onWarrior, Keyword.SCOUT));
-        modifiers.add(new MayMoveOtherCardsAsReactToLocationModifier(self, "Move as 'react'", onWarrior, self.getOwner(), attachedTo, Filters.adjacentSite(self)));
+        modifiers.add(new MayMoveOtherCardsAsReactToLocationModifier(self, "Move as 'react'", onWarrior, self.getAttachedTo().getOwner(), attachedTo, Filters.adjacentSite(self)));
         return modifiers;
     }
 }

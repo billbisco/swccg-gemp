@@ -150,6 +150,8 @@ public class Card_1210_123_Tests {
                     put("fortress", "1210_123");
                     put("tatooine", "1_127");
                     put("rendezvous", "7_123");
+                    put("coruscant", "12_73");
+                    put("coruscantOnTable", "12_73");
                 }},
                 new HashMap<>() {{
                     put("stormtrooper", "1_194");
@@ -358,5 +360,20 @@ public class Card_1210_123_Tests {
             }
             break;
         }
+    }
+
+    @Test
+    public void HiddenFortressOffersNoUniqueSystemThatIsAlreadyOnTable() {
+        var scn = GetOpgScenario();
+        var fortress = scn.GetLSCard("fortress");
+        scn.StartGame();
+        passStartingInterrupts(scn);
+        scn.MoveCardsToLSSideOfTable(fortress);
+        scn.StackCardsFaceDownOn(fortress, scn.GetLSCard("coruscant")); // parsec 0, so there is no exchange either
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
+        scn.MoveLocationToTable(scn.GetLSCard("coruscantOnTable"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.LSCardActionAvailable(fortress, "Deploy system and/or exchange indicator"));
     }
 }

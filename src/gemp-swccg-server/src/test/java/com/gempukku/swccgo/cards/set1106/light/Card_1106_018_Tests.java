@@ -113,6 +113,8 @@ public class Card_1106_018_Tests {
                     put("starting", "13_5");
                     put("tatooine", "1_127");
                     put("rendezvous", "7_123");
+                    put("plannersPrinted", "1106_18o");
+                    put("tatooineOnTable", "1_127");
                 }},
                 new HashMap<>() {{
                     put("stormtrooper", "1_194");
@@ -308,5 +310,25 @@ public class Card_1106_018_Tests {
             }
             break;
         }
+    }
+
+    @Test
+    public void RebelPlannersOffersNoUniqueSystemThatIsAlreadyOnTable() {
+        var scn = GetScenario();
+        var planners = scn.GetLSCard("planners");
+        var starting = scn.GetLSCard("starting");
+
+        scn.StartGame();
+        passStartingInterrupts(scn);
+        var printed = scn.GetLSCard("plannersPrinted");
+        scn.MoveCardsToLSSideOfTable(starting, planners, printed);
+        scn.StackCardsOn(starting, scn.GetLSCard("tatooine"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSCardActionAvailable(planners, "Deploy system from under Starting Effect"));
+        assertTrue(scn.LSCardActionAvailable(printed, "Deploy system from under Starting Effect"));
+        scn.MoveLocationToTable(scn.GetLSCard("tatooineOnTable"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.LSCardActionAvailable(planners, "Deploy system from under Starting Effect"));
+        assertFalse(scn.LSCardActionAvailable(printed, "Deploy system from under Starting Effect"));
     }
 }
