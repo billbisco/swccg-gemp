@@ -1710,6 +1710,7 @@ var GameAnimations = Class.extend({
                     that.game.startTimerTick();
                 // The decision now on screen: only an answer for this id is sent (swccg-guild/work#1485).
                 that.game.pendingDecisionId = decision.getAttribute("id");
+                that.game.pendingDecisionAt = Date.now(); // hotkeyActions.js: a key pressed for the question before does not answer this one
                 var decisionType = decision.getAttribute("decisionType");
                 if (decisionType == "EMPTY") {
                     that.game.emptyDecision(decision);
