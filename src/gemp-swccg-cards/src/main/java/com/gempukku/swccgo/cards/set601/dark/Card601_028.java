@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -61,6 +62,11 @@ public class Card601_028 extends AbstractNormalEffect {
         return modifiers;
     }
 
+    /** The Astromech Shortage that this printing takes into hand. */
+    protected Filter astromechShortage() {
+        return Filters.and(Icon.LEGACY_BLOCK_1, Filters.title(Title.Astromech_Shortage));
+    }
+
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<>();
@@ -77,7 +83,7 @@ public class Card601_028 extends AbstractNormalEffect {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             // Choose target(s)
-            action.appendEffect(new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.and(Icon.LEGACY_BLOCK_1, Filters.title(Title.Astromech_Shortage)), true));
+            action.appendEffect(new TakeCardIntoHandFromReserveDeckEffect(action, playerId, astromechShortage(), true));
             actions.add(action);
         }
 

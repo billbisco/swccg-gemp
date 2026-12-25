@@ -1464,4 +1464,14 @@ const dec24 = {
 for (const [id, file] of Object.entries(dec24))
     assert(defaults.ImagesUnderTest[id].endsWith('/' + file), id + ' ' + defaults.ImagesUnderTest[id]);
 
+// Second batch of 24 December 2026: slips that are the current card, PC card images that are older versions, and ids for PC card images
+const dec24b = {
+    '1200_2': 'VL-history-1200-2-shield-master.png', '2200_2': 'VSh-D-ifindyourlackoffaithdisturbing-pre.gif', '1200_4': 'VL-history-1200-4-shield-master.png', '2200_4': 'VSh-D-reactorterminal-pre.gif',
+    '1200_12': 'VL-history-1200-12-shield-master.png', '2200_12': 'VSh-L-trafficcontrol-pre.gif', '1200_13': 'VL-history-1200-13-shield-master.png', '2200_13': 'VSh-L-weaponsdisplay-pre.gif',
+    '1200_20': 'VSh2013-D-Battle_Order.png', '2200_20': 'PC-VSHIELDS-D-battleorder.gif', '1220_111': 'VL-history-1220-111-master.png', '2220_1111': 'VB2-L-advantage-pre.gif',
+    '2210_118': 'VB1-L-larsvaporator-pre.gif', '2240_107': 'VB4-L-hiddenbase-pre.gif', '2240_107_BACK': 'VB4-L-systemswillslipthroughyourfingers-pre.gif'
+};
+for (const [id, file] of Object.entries(dec24b))
+    assert(defaults.ImagesUnderTest[id].endsWith('/' + file), id + ' ' + defaults.ImagesUnderTest[id]);
+
 console.log('thumbnail urls passed');

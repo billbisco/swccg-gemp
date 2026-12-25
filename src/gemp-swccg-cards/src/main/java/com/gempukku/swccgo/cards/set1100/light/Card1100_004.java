@@ -27,7 +27,12 @@ import java.util.List;
  */
 public class Card1100_004 extends AbstractDefensiveShield {
     public Card1100_004() {
-        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Do_Or_Do_Not, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        this(ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS);
+    }
+
+    /** The same shield as a later sheet printed it (Virtual Shields 1200_29). */
+    protected Card1100_004(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Do_Or_Do_Not, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("A Jedi may choose to intervene in the natural course of events, but must accept responsibility for the consequences.");
         setGameText("Plays on table. Sense and Alter are Lost Interrupts. When any player makes a successful destiny draw for Sense or Alter, that player loses 2 Force.");

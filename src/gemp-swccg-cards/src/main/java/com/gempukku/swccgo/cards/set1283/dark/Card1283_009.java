@@ -68,8 +68,13 @@ public class Card1283_009 extends AbstractLocationDevice {
         modifiers.add(new DestinyWhenDrawnForDestinyModifier(self, Filters.owner(self.getOwner()),
                 new AndCondition(jabbasPrizeOnTatooine, new DuringBattleCondition()), 1));
         modifiers.add(new ImmuneToTitleModifier(self, Title.Sabotage));
-        modifiers.add(new ImmuneToTitleModifier(self, "Uutkik"));
+        if (immuneToUutkik())
+            modifiers.add(new ImmuneToTitleModifier(self, "Uutkik"));
         return modifiers;
+    }
+
+    protected boolean immuneToUutkik() {
+        return true;
     }
 
     @Override
