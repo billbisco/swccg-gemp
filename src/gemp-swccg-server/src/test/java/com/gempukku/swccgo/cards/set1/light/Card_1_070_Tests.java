@@ -23,7 +23,7 @@ public class Card_1_070_Tests {
                 new HashMap<>() {{
                     put("xwing", "1_146"); // X-wing
                     put("luke", "1_19"); // Luke Skywalker
-                    put("ywing", "1_147"); // Y-wing
+                    put("gold", "1_141"); // Gold 1
                     put("card", "1_70"); // A Few Maneuvers
                 }},
                 new HashMap<>() {{
@@ -76,6 +76,25 @@ public class Card_1_070_Tests {
         scn.SkipToDSTurn();
         assertEquals(hyperspeed, scn.GetHyperspeed(ship));
         assertEquals(maneuver, scn.GetManeuver(ship));
+    }
+
+    /**
+     * "Any starfighter" must have both values: a starship without hyperdrive has an undefined hyperspeed, which cannot be changed,
+     * and an unpiloted one cannot use maneuver or hyperspeed (Players Committee Advanced Rulebook, "Implied Target Rule").
+     */
+    @Test
+    public void AFewManeuversNeedsAPilotedStarfighterWithHyperspeed() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("gold"), scn.GetDSCard("tie"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("card")));
+        scn.BoardAsPilot(scn.GetLSCard("gold"), scn.GetLSCard("luke"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.LSPlayCard(scn.GetLSCard("card"));
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("gold")));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetDSCard("tie")));
     }
 
     /** Played right after the destiny draw that targets the X-wing's defense value: the shot misses after all. */

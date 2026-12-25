@@ -30,6 +30,7 @@ public class Card_4_013_Tests {
                 }},
                 new HashMap<>() {{
                     put("motti", "1_164"); // Admiral Motti
+                    put("vader", "1_168"); // Darth Vader
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -55,6 +56,21 @@ public class Card_4_013_Tests {
             add(Keyword.DEPLOYS_ON_CHARACTERS);
             add(Keyword.FUSION_GENERATOR);
         }});
+    }
+
+    /** A device may deploy on an opponent's character only if it says so (Players Committee Advanced Rulebook, "Weapons - deploying and carrying"). */
+    @Test
+    public void PortableFusionGeneratorDeploysOnYourWarriorOnly() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetLSCard("threepio"), scn.GetDSCard("vader"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(scn.GetLSCard("card"));
+        assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetLSCard("threepio"), scn.GetDSCard("vader")));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(scn.GetLSCard("luke"), scn.GetLSCard("card")));
     }
 
     /** Luke with a Blaster Rifle or a Blaster shoots at Admiral Motti (defense value 3) with this total destiny. */
