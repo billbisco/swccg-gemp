@@ -34,6 +34,8 @@ public class Card_1_265_Tests {
                     put("sense", "1_109");
                     put("luke", "1_019");
                     put("han", "1_011");
+                    put("farm", "1_132"); // Tatooine: Lars' Moisture Farm
+                    put("deflection", "15_067"); // Blaster Deflection
                 }},
                 new HashMap<>()
                 {{
@@ -917,4 +919,68 @@ public class Card_1_265_Tests {
         return String.join("\n", scn.gameState().getLastMessages());
     }
 
+    /** Obi-Wan battles a stormtrooper with a Blaster Rifle; another stormtrooper with an Assault Rifle is at the given site. */
+    private VirtualTableScenario BattleWithAssaultRifle(boolean atAdjacentSite) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var marketplace = scn.GetDSStartingLocation();
+        var farm = scn.GetLSCard("farm");
+        scn.MoveLocationToTable(farm);
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("st1"), scn.GetLSCard("obi"));
+        scn.MoveCardsToLocation(atAdjacentSite ? farm : marketplace, scn.GetDSCard("st2"));
+        scn.AttachCardsTo(scn.GetDSCard("st1"), scn.GetDSCard("rifle"));
+        scn.AttachCardsTo(scn.GetDSCard("st2"), scn.GetDSCard("assault"));
+        scn.MoveCardsToHand(scn.GetDSCard("pa"));
+        ensureDarkForce(scn, 8);
+        scn.DSStartBattleAndSkipToWeaponsSegment(marketplace);
+        return scn;
+    }
+
+    @Test
+    public void PreciseAttackNeedsBothWeaponsPresentWithTheTarget() {
+        var together = BattleWithAssaultRifle(false);
+        assertTrue(together.DSCardPlayAvailable(together.GetDSCard("pa")));
+
+        // the Assault Rifle may target the adjacent site, but it is not present with Obi-Wan
+        var apart = BattleWithAssaultRifle(true);
+        assertTrue(apart.DSCardActionAvailable(apart.GetDSCard("assault"), "Fire"));
+        assertFalse(apart.DSCardPlayAvailable(apart.GetDSCard("pa")));
+    }
+
+    /** Precise Attack with two Blaster Rifles; the first firing is canceled by Blaster Deflection, the second draws the destiny. */
+    private VirtualTableScenario DeflectFirstOfTwoRifles(int secondDestiny) {
+        var scn = GetScenario();
+        var deflection = scn.GetLSCard("deflection");
+        var obi = scn.GetLSCard("obi");
+        setupTwoBlasterRiflesVsObiWan(scn);
+        scn.MoveCardsToHand(scn.GetDSCard("pa"));
+        scn.MoveCardsToLSHand(deflection);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site(scn));
+        playPreciseAttack(scn, obi, scn.GetDSCard("rifle"), scn.GetDSCard("rifle2"));
+        scn.PrepareDSDestiny(secondDestiny);
+        boolean played = false;
+        for (int i = 0; i < 60 && !scn.AwaitingLSWeaponsSegmentActions() && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
+            if (!played && scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(deflection)) {
+                scn.LSPlayCard(deflection);
+                played = true;
+            }
+            else if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(obi))
+                scn.DSChooseCard(obi);
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(played);
+        return scn;
+    }
+
+    @Test
+    public void PreciseAttackGoesOnWithTheOtherWeaponWhenOneFiringIsCanceled() {
+        // only the second Blaster Rifle draws: 6 + 1 = 7 > 6 hits Obi-Wan, 5 + 1 = 6 does not
+        var hit = DeflectFirstOfTwoRifles(6);
+        assertTrue(hit.GetLSCard("obi").isHit());
+        assertPreciseAttackStateCleared(hit);
+        var missed = DeflectFirstOfTwoRifles(5);
+        assertFalse(missed.GetLSCard("obi").isHit());
+        assertPreciseAttackStateCleared(missed);
+    }
 }

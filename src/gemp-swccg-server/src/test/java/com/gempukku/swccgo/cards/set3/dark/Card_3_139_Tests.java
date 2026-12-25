@@ -33,6 +33,7 @@ public class Card_3_139_Tests {
                     put("wed", "3_024");
                     put("speeder", "1_149");
                     put("rebel", "1_028");
+                    put("medic", "3_009"); // 2-1B
                 }},
                 new HashMap<>() {{
                     put("tio", "3_139");
@@ -315,5 +316,42 @@ public class Card_3_139_Tests {
             }
         }
         assertEquals(Zone.TOP_OF_USED_PILE, speeder.getZone());
+    }
+
+    @Test
+    public void TurnItOffTurnItOffDoesNotCancelHitNonDroidCharacterToUsedPile() {
+        var scn = GetScenario();
+        var tio = scn.GetDSCard("tio");
+        var blaster = scn.GetDSCard("blaster");
+        var rebel = scn.GetLSCard("rebel");
+        var medic = scn.GetLSCard("medic");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(tio);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), medic, rebel);
+        scn.AttachCardsTo(scn.GetDSCard("vader"), blaster);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.EnsureDSForcePile(4);
+        for (int destiny : new int[]{6, 7, 5})
+            scn.PrepareDSDestiny(destiny);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        scn.DSUseCardAction(blaster);
+        scn.DSChooseCard(rebel);
+        scn.PassAllResponses();
+        assertTrue(rebel.isHit());
+
+        scn.SkipToEndOfPowerSegment(true);
+        scn.PassAllResponses();
+        scn.LSChooseCard(rebel);
+        for (int i = 0; i < 15 && rebel.getZone().isInPlay(); i++) {
+            assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(tio));
+            if (scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(medic))
+                scn.LSUseCardAction(medic);
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertEquals(Zone.TOP_OF_USED_PILE, rebel.getZone());
     }
 }

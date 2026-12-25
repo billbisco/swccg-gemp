@@ -105,4 +105,72 @@ public class Card_4_020_Tests {
         }
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("stormtrooper"), scn.GetDSCard("rifle")));
     }
+
+    /** Deploys Descent Into The Dark after the Light Side used Force for a weapon. */
+    private void DeployDescent(VirtualTableScenario scn) {
+        scn.LSDeployCard(scn.GetLSCard("blaster"));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
+        for (int i = 0; i < 10 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("card"))); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSPlayCard(scn.GetLSCard("card"));
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("card"));
+    }
+
+    @Test
+    public void DescentIntoTheDarkKeepsTheOrderOfRecirculatedCards() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"), scn.GetLSCard("blaster"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSUsedPile(scn.GetDSCard("stormtrooper"));
+        scn.MoveCardsToTopOfDSUsedPile(scn.GetDSCard("rifle"));
+        assertEquals(scn.GetDSCard("rifle"), scn.GetTopOfDSUsedPile());
+        DeployDescent(scn);
+        // the Used Pile goes under the Reserve Deck as it lay: its top card first, its bottom card last
+        var reserve = scn.GetDSReserveDeck();
+        assertEquals(scn.GetDSCard("rifle"), reserve.get(reserve.size() - 2));
+        assertEquals(scn.GetDSCard("stormtrooper"), reserve.get(reserve.size() - 1));
+    }
+
+    @Test
+    public void DescentIntoTheDarkIsCanceledWhenOpponentUsesForce() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("stormtrooper"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"), scn.GetLSCard("blaster"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("rifle"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        DeployDescent(scn);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("card"));
+        scn.DSDeployCard(scn.GetDSCard("rifle"));
+        scn.DSChooseCard(scn.GetDSCard("stormtrooper"));
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("card"));
+    }
+
+    @Test
+    public void DescentIntoTheDarkDeploysDuringYourTurnWhenOpponentPlacesACardInUsedPile() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("stormtrooper"));
+        scn.AttachCardsTo(scn.GetDSCard("stormtrooper"), scn.GetDSCard("rifle"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureDSForcePile(3);
+        scn.LSInitiateBattle(scn.GetDSStartingLocation());
+        for (int i = 0; i < 10 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(scn.GetDSCard("rifle"))); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSUseCardAction(scn.GetDSCard("rifle"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        boolean offered = false;
+        for (int i = 0; i < 20 && !offered && !scn.AwaitingLSWeaponsSegmentActions(); i++) {
+            offered = scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("card"));
+            if (!offered)
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(offered);
+    }
 }

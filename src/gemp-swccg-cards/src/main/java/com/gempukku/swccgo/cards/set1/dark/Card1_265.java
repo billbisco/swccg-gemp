@@ -103,13 +103,15 @@ public class Card1_265 extends AbstractLostInterrupt {
     }
 
     /**
-     * Your weapons that can currently fire at the target, including artillery, starship weapons
+     * Your weapons present with the target that can currently fire at it, including artillery, starship weapons
      * that are allowed to fire at that target, and permanent weapons.
      */
     static Filter getWeaponFilter(final PhysicalCard source, final PhysicalCard target) {
         final Filter fireAtFilter = Filters.sameCardId(target);
         return Filters.and(
                 Filters.your(source),
+                // the target is present with the weapon (or with the card that carries it)
+                Filters.or(Filters.presentWith(target), Filters.attachedTo(Filters.presentWith(target))),
                 Filters.or(
                         Filters.canBeFiredAt(source, fireAtFilter, 0),
                         new Filter() {

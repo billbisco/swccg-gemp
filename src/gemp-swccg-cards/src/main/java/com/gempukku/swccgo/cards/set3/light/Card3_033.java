@@ -32,7 +32,7 @@ public class Card3_033 extends AbstractImmediateEffect {
     public Card3_033() {
         super(Side.LIGHT, 6, PlayCardZoneOption.ATTACHED, Title.Disarming_Creature, Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.R1);
         setLore("Luke's defensive maneuver put him out of arm's way.");
-        setGameText("If you have a character with a weapon at same site as any creature (except Space Slug), deploy on that creature during any deploy phase, Creature is Disarmed (each time ferocity is calculated, draw destiny, subtract that amount). (Immune to Control.)");
+        setGameText("If you have a character with a weapon at same site as any creature (except Space Slug), deploy on that creature during any deploy phase. Creature is Disarmed (each time ferocity is calculated, draw destiny, subtract that amount). (Immune to Control.)");
         addIcons(Icon.HOTH);
         addKeywords(Keyword.DISARMING_CARD);
         addImmuneToCardTitle(Title.Control);

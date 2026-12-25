@@ -21,6 +21,10 @@ import static org.junit.Assert.assertTrue;
 
 public class Card_8_110_Tests {
     protected VirtualTableScenario GetScenario() {
+        return GetScenario(false);
+    }
+
+    private VirtualTableScenario GetScenario(boolean withStarship) {
         return new VirtualTableScenario(
                 new HashMap<>()
                 {{
@@ -30,6 +34,11 @@ public class Card_8_110_Tests {
                 {{
                     put("vesden", "8_110"); //navy trooper vesden
                     put("u3p0", "2_107");
+                    if (withStarship) {
+                        put("tatooine", "1_289");
+                        put("tie", "1_304");
+                        put("pilot", "1_181");
+                    }
                 }},
                 10,
                 10,
@@ -275,4 +284,53 @@ public class Card_8_110_Tests {
     //tests to add:
     // can choose character at non-site location
 
+    /** Never Tell Me The Odds reaches the top of the Dark Side Reserve Deck during a battle. */
+    private void RevealOdds(VirtualTableScenario scn) {
+        var odds = scn.GetLSCard("odds");
+        scn.MoveCardsToLSHand(odds);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        while (scn.GetDSReserveDeckCount() > 1)
+            scn.MoveCardsToTopOfDSForcePile(scn.GetTopOfDSReserveDeck());
+        scn.LSPlayCard(odds);
+        scn.PassAllResponses();
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSInitiateBattle(scn.GetDSStartingLocation());
+        scn.PassAllResponses();
+        scn.SkipToDamageSegment();
+        scn.DSPayForceLossFromReserveDeck();
+        scn.LSPass(); //INSERT_CARD_REVEALED - Optional responses
+    }
+
+    @Test
+    public void NavyTrooperVesdenMayShieldACharacterAboardAStarshipAtASystem() {
+        var scn = GetScenario(true);
+        var vesden = scn.GetDSCard("vesden");
+        var pilot = scn.GetDSCard("pilot");
+        var tatooine = scn.GetDSCard("tatooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, scn.GetDSCard("tie"));
+        scn.BoardAsPilot(scn.GetDSCard("tie"), pilot);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), vesden);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSFiller(1), scn.GetLSFiller(1), scn.GetLSFiller(2), scn.GetLSFiller(3));
+        RevealOdds(scn);
+        float destiny = scn.GetDestiny(pilot);
+        scn.DSUseCardAction(vesden, "Shield");
+        assertTrue(scn.DSHasCardChoiceAvailable(pilot));
+        scn.DSChooseCard(pilot);
+        assertEquals(destiny + 3, scn.GetDestiny(pilot), scn.epsilon);
+    }
+
+    @Test
+    public void NavyTrooperVesdenNeedsAScompLinkToShield() {
+        var scn = GetScenario();
+        var vesden = scn.GetDSCard("vesden");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vesden, scn.GetDSFiller(1), scn.GetLSFiller(1), scn.GetLSFiller(2),
+                scn.GetLSFiller(3), scn.GetLSFiller(4));
+        RevealOdds(scn);
+        assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(vesden, "Shield"));
+    }
 }
