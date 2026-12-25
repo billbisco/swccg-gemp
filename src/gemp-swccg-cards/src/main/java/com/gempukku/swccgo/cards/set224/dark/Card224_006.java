@@ -100,7 +100,7 @@ public class Card224_006 extends AbstractImperial {
                                         new PutStackedCardInLostPileEffect(action, playerId, selectedCard, false));
 
                                 action.appendEffect(
-                                        new DeployCardToTargetFromLostPileEffect(action, Filters.lightsaber, Filters.sameCardId(self), true));
+                                        new DeployCardToTargetFromLostPileEffect(action, Filters.lightsaber, Filters.sameCardId(self), false));
                             }
                         }
                 );

@@ -90,7 +90,7 @@ public class Card208_044 extends AbstractUsedOrStartingInterrupt {
                                         new DeployCardFromReserveDeckEffect(action, Filters.Superlaser, true, false));
                                 if (GameConditions.hasInReserveDeck(game, playerId, effectFilter)) {
                                     action.appendEffect(
-                                            new DeployCardsFromReserveDeckEffect(action, effectFilter, 1, 2, true, false));
+                                            new DeployCardsFromReserveDeckEffect(action, effectFilter, 0, 2, true, false));
                                 }
                             }
                             else {

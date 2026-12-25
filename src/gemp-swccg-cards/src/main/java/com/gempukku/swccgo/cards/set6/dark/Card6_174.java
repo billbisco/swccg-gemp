@@ -33,7 +33,7 @@ public class Card6_174 extends AbstractVehicleWeapon {
     public Card6_174() {
         super(Side.DARK, 4, "Antipersonnel Laser Cannon", Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Rapid-fire weapon. Requires three power cells to operate. Has no stun setting. Lightweight enough to be stored and then quickly mounted when the need arises.");
-        setGameText("Use 3 Force to deploy on your transport vehicle. Your warrior present, if aboard, may target a character or creature using 3 Force. Draw destiny. Target hit if destiny +2 > defense value. May fire repeatedly for 2 Force each time.");
+        setGameText("Use 3 Force to deploy on your transport vehicle. If your warrior aboard here, may target a character or creature using 3 Force. Draw destiny. Target hit if destiny +2 > defense value. May fire repeatedly for 2 Force each time.");
         addIcons(Icon.JABBAS_PALACE);
         addKeywords(Keyword.LASER_CANNON);
     }
