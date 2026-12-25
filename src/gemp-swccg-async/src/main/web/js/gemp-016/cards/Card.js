@@ -153,14 +153,25 @@ class Card {
         }
     }
 
-    // LOTR GEMP shows "Go to Wiki Page" from CardInfoDialog. SWCCG pages are titled
-    // by the card name, so the link uses the blueprint title sent with the card.
+    /**
+     * The id of this card's article on the wiki. The wiki has one permanent address per GEMP card id, Card:<id>, that
+     * forwards to the article of exactly this version. Never build the link from the title: article names carry the
+     * set, side and errata version ("Artoo (Jabba's Palace)"), and articles get renamed.
+     * Foils share the plain card's article, a back side its front's; an alternate image has its own id, <id>ai.
+     */
+    getWikiCardId() {
+        var id = Card.StripBlueprintId(String(this.blueprintId)).replace(/_BACK$/, "");
+        if (this.alternateImage && fixedImages[id + "ai"] != null)
+            id += "ai";
+        return id;
+    }
+
     getWikiLink() {
-        return "https://swccg.com/wiki/index.php?title=" + encodeURIComponent(this.cardTitle);
+        return "https://swccg.com/wiki/index.php?title=Card:" + encodeURIComponent(this.getWikiCardId());
     }
 
     hasWikiInfo() {
-        return this.cardTitle != null && this.cardTitle.length > 0;
+        return this.cardTitle != null && this.cardTitle.length > 0 && /^\d+_\d+\w*$/.test(this.getWikiCardId());
     }
 
     flipOverCard() {

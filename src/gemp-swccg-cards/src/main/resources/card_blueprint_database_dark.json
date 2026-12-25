@@ -2909,7 +2909,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "One of Xizor's hand-picked lieutenants. Ascended as Black Sun agent from gangster to manager. Earned title of Vigo from old Tionese for 'nephew'.",
+    "lore": "One of Xizor's hand-picked lieutenants. Ascended as Black Sun agent from gangster to manager. Earned title of Vigo, from old Tionese for 'nephew.'",
     "gameText": "Deploys for free on Coruscant. Adds 2 to power of anything he pilots. While at a non-Coruscant battleground site and Vengeance Of The Dark Prince is on table, Force drain +1 here. Forfeit +2 when present with Xizor or another Vigo.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -6503,6 +6503,10 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "LEADER",
+      "SNOWTROOPER"
     ],
     "hasVirtualSuffix": true
   },
@@ -14270,7 +14274,8 @@
       }
     ],
     "keywords": [
-      "ADMIRAL"
+      "ADMIRAL",
+      "LEADER"
     ],
     "personas": [
       "OZZEL"
@@ -24462,7 +24467,8 @@
       }
     ],
     "keywords": [
-      "ADMIRAL"
+      "ADMIRAL",
+      "LEADER"
     ],
     "personas": [
       "OZZEL"
@@ -24730,6 +24736,10 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "LEADER",
+      "SNOWTROOPER"
     ],
     "hasVirtualSuffix": true
   },
@@ -43858,7 +43868,7 @@
     "cardTypes": [
       "REPUBLIC"
     ],
-    "lore": "Commanding Viceroy of the Trade Federation forces assigned to the blockade of Naboo. Takes for his own actions. Neimoidian leader.",
+    "lore": "Commanding Viceroy of the Trade Federation forces assigned to the blockade of Naboo. Takes responsibility for his own actions. Neimoidian leader.",
     "gameText": "Your destroyer droids and battle droids are each forfeit +1 at same and related sites. While aboard Blockade Flagship, opponent's Jedi may not move or deploy to Bridge, and your destroyer droids are destiny +3 if drawn for battle destiny.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -48017,7 +48027,7 @@
       "ALIEN"
     ],
     "lore": "The most feared bounty hunter in the galaxy. Justifiably, his fee is as large as his reputation.",
-    "gameText": "Text: Adds 3 to power of anything he pilots. Adds one battle destiny if with your alien or Imperial (or adds two battle destiny if with your bounty hunter or Vader). Immune to attrition < 5. End of your turn: Use 2 Force to maintain OR Lose 2 Force to place in Used Pile OR Place out of play.",
+    "gameText": "Adds 3 to power of anything he pilots. Adds one battle destiny if with your alien or Imperial (or adds two battle destiny if with your bounty hunter or Vader). Immune to attrition < 5. End of your turn: Use 2 Force to maintain OR Lose 2 Force to place in Used Pile OR Place out of play.",
     "deployCost": 5.0,
     "destiny": 3.0,
     "credits": 0,
@@ -49117,7 +49127,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Huge creature that is feline in nature and moves on its hind legs. Slow movement makes it difficult for the monster to feed but whenever a confrontation arises it always wins.",
+    "lore": "Huge creature that is feline in nature and moves on its hind legs. Slow movement makes it difficult for the monster to feed, but whenever a confrontation arises it always wins.",
     "gameText": "Deploy on table. Cancels Colo Claw Fish. While no card here, you may draw destiny and place it face-up here. If you are about to draw a card for weapon or battle destiny, you may instead use card here, then place it in Lost Pile. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
@@ -62174,11 +62184,11 @@
     "slug": "local-trouble",
     "slugWithSetName": "local-trouble-premiere",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Local Trouble",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "PREMIERE",
@@ -127166,11 +127176,11 @@
     "slug": "epic-duel",
     "slugWithSetName": "epic-duel-cloud-city",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Epic Duel",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "CLOUD_CITY",
