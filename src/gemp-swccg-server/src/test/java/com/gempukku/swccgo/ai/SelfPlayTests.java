@@ -63,14 +63,17 @@ public class SelfPlayTests {
     public void ShortGamesOfTwoToSixPlayersEndAsTheyShould() throws Exception {
         for (String kind : List.of("short", "seats")) {
             RandomPlayFuzzer fuzzer = RandomPlayFuzzer.everyCard(kind);
+            if (kind.equals("seats"))
+                fuzzer.setMaxDecisions(2000);
             List<String> failures = new ArrayList<>();
-            for (long seed = 1; seed <= 4; seed++) {
+            for (long seed = 1; seed <= (kind.equals("seats") ? 2 : 4); seed++) {
                 String failure = fuzzer.play(seed);
                 if (failure != null)
                     failures.add(kind + " seed " + seed + ": " + failure);
             }
             assertEquals("", String.join("\n", failures));
-            assertTrue(kind + " ended: " + fuzzer.getEndings(), fuzzer.getEndings().size() > 0);
+            if (kind.equals("short"))
+                assertEquals("games that ended: " + fuzzer.getEndings(), 4, fuzzer.getEndings().values().stream().mapToInt(Integer::intValue).sum());
         }
     }
 

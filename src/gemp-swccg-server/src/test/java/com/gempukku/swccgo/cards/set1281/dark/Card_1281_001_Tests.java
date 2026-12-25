@@ -91,12 +91,7 @@ public class Card_1281_001_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(comlink);
         assertTrue(scn.DSCardActionAvailable(aurra, "Deploy a device on Aurra"));
         scn.DSUseCardAction(aurra, "Deploy a device on Aurra");
-        if (scn.DSHasCardChoiceAvailable(comlink)) {
-            scn.DSChooseCard(comlink);
-        }
-        if (scn.DSHasCardChoiceAvailable(aurra)) {
-            scn.DSChooseCard(aurra);
-        }
+        scn.DSChooseCard(comlink);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(aurra, comlink));
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("comlink2"));
@@ -173,14 +168,9 @@ public class Card_1281_001_Tests {
         scn.PrepareDSDestiny(6);
         scn.DSUseCardAction(rifle, "Fire");
         scn.DSChooseCard(luke);
-        if (!scn.LSCardPlayAvailable(fault)) {
-            scn.DSPass();
-        }
         assertTrue(scn.LSCardPlayAvailable(fault));
         scn.LSPlayCard(fault);
-        if (scn.LSHasCardChoiceAvailable(luke)) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSChooseCard(luke);
         scn.LSChooseCard(droid);
         scn.PassAllResponses();
         assertTrue(luke.isHit());

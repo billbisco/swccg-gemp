@@ -15,8 +15,8 @@ public class Card_1104_048_TextStates_Tests {
     @Test
     public void StalkerPrintedTextDeploysAnyProbeDroidToARelatedSite() {
         for (String id : new String[]{"1104_48o", "1104_48"}) {
-            // Probe Droid of Hoth without [Virtual]
-            var scn = scenario("D:stalker=" + id, "D:probe=3_90", "D:hoth=3_143", "D:ice=3_148", "L:x=1_28");
+            // ID9 Probe Droid: a probe droid without [Hoth]
+            var scn = scenario("D:stalker=" + id, "D:probe=213_8", "D:hoth=3_143", "D:ice=3_148", "L:x=1_28");
             var stalker = scn.GetDSCard("stalker");
             var probe = scn.GetDSCard("probe");
             var ice = scn.GetDSCard("ice");

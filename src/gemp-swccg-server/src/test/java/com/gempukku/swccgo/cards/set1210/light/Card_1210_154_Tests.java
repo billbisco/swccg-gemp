@@ -12,7 +12,6 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -106,28 +105,12 @@ public class Card_1210_154_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(harvest, "Take a device"));
         scn.LSPlayCard(harvest, "Take a device");
-        for (int i = 0; i < 20; i++) {
-            if (hydro.getZone() == Zone.HAND) {
-                break;
-            }
-            if (scn.LSHasCardChoiceAvailable(hydro)) {
-                scn.LSChooseCard(hydro);
-                continue;
-            }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSGetDecision() != null && scn.LSGetDecision().getText().toLowerCase().contains("optional")) {
-                scn.LSPass();
-                continue;
-            }
-            break;
-        }
-        finishUsedInterrupt(scn, harvest);
+        scn.PassAllResponses();
+        scn.LSChooseCard(hydro);
+        scn.PassAllResponses();
 
         assertInHand(hydro);
-        assertInZone(Zone.USED_PILE, harvest);
+        assertTrue(scn.GetLSUsedPile().contains(harvest));
     }
 
     @Test
@@ -144,15 +127,11 @@ public class Card_1210_154_Tests {
         assertTrue(scn.LSCardPlayAvailable(harvest, "Retrieve a device"));
         scn.LSPlayCard(harvest, "Retrieve a device");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(hydro)) {
-            scn.LSChooseCard(hydro);
-        }
+        scn.LSChooseCard(hydro);
         scn.PassAllResponses();
-        finishUsedInterrupt(scn, harvest);
 
-        assertTrue(hydro.getZone() == Zone.USED_PILE || hydro.getZone() == Zone.TOP_OF_USED_PILE
-                || hydro.getZone() == Zone.HAND);
-        assertInZone(Zone.USED_PILE, harvest);
+        assertTrue(scn.GetLSUsedPile().contains(hydro));
+        assertTrue(scn.GetLSUsedPile().contains(harvest));
     }
 
     @Test
@@ -166,24 +145,7 @@ public class Card_1210_154_Tests {
         var battleplan = scn.GetLSCard("battleplan");
 
         scn.StartGame();
-        for (int i = 0; i < 8; i++) {
-            if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-                break;
-            }
-            if (scn.LSDecisionAvailable("On which side") || scn.LSDecisionAvailable("which side")) {
-                scn.LSChoose("Left");
-                continue;
-            }
-            if (scn.DSDecisionAvailable("Choose starting interrupt")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.DSDecisionAvailable("On which side") || scn.DSDecisionAvailable("which side")) {
-                scn.DSChoose("Left");
-                continue;
-            }
-            break;
-        }
+        scn.LSChoose("Left");
         assertTrue(scn.LSDecisionAvailable("Choose starting interrupt"));
         scn.LSChooseCard(harvest);
         scn.PassAllResponses();
@@ -193,40 +155,16 @@ public class Card_1210_154_Tests {
                     && aimhigh.getZone() == Zone.SIDE_OF_TABLE) {
                 break;
             }
-            if (scn.LSDecisionAvailable("Viewing") || scn.LSDecisionAvailable("prior to choosing")) {
-                scn.LSDismissRevealedCards();
-                continue;
-            }
-            if (scn.LSHasCardChoiceAvailable(farm)) {
-                scn.LSChooseCard(farm);
-                continue;
-            }
             if (scn.LSHasCardChoiceAvailable(hydro)) {
                 scn.LSChooseCard(hydro);
-                continue;
-            }
-            if (scn.LSHasCardChoiceAvailable(vaporator)) {
-                scn.LSChooseCard(vaporator);
                 continue;
             }
             if (scn.LSHasCardChoiceAvailable(aimhigh)) {
                 scn.LSChooseCard(aimhigh);
                 continue;
             }
-            if (scn.LSHasCardChoiceAvailable(battleplan)) {
-                scn.LSChooseCard(battleplan);
-                continue;
-            }
             if (scn.LSDecisionAvailable("On which side") || scn.LSDecisionAvailable("which side")) {
                 scn.LSChoose("Left");
-                continue;
-            }
-            if (scn.DSDecisionAvailable("On which side") || scn.DSDecisionAvailable("which side")) {
-                scn.DSChoose("Left");
-                continue;
-            }
-            if (scn.LSDecisionAvailable("Playing") || scn.DSDecisionAvailable("Playing")) {
-                scn.PassCardPlayResponses();
                 continue;
             }
             var dsChoices = scn.DSGetMultipleChoices();
@@ -255,8 +193,7 @@ public class Card_1210_154_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, aimhigh);
         assertInZone(Zone.SIDE_OF_TABLE, battleplan);
         Zone leftover = harvest.getZone();
-        assertTrue("harvest=" + leftover,
-                leftover == Zone.RESERVE_DECK
+        assertTrue(leftover == Zone.RESERVE_DECK
                         || leftover == Zone.TOP_OF_RESERVE_DECK
                         || leftover == Zone.FORCE_PILE
                         || leftover == Zone.HAND);
@@ -265,30 +202,9 @@ public class Card_1210_154_Tests {
     @Test
     public void HarvestStartingIsNotOfferedWithoutATatooineStartingLocation() {
         var scn = GetScenario();
-        var harvest = scn.GetLSCard("harvest");
-
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("harvest"));
         scn.StartGame();
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            assertFalse(scn.LSHasCardChoiceAvailable(harvest));
-            scn.LSPass();
-        }
-    }
-
-    private void finishUsedInterrupt(VirtualTableScenario scn, PhysicalCardImpl interrupt) {
-        for (int i = 0; i < 10; i++) {
-            if (interrupt.getZone() == Zone.USED_PILE) {
-                return;
-            }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSGetDecision() != null && scn.LSGetDecision().getText() != null
-                    && scn.LSGetDecision().getText().toLowerCase().contains("optional")) {
-                scn.LSPass();
-                continue;
-            }
-            return;
-        }
+        assertFalse(scn.LSDecisionAvailable("Choose starting interrupt"));
+        assertTrue(scn.AwaitingDSActivatePhaseActions());
     }
 }

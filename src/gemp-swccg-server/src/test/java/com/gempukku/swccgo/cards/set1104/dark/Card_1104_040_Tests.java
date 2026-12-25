@@ -203,8 +203,9 @@ public class Card_1104_040_Tests {
                     put("cannon", "3_158");
                     put("finder", "3_95");
                     put("squadron", "3_100");
-                    put("epic", "209_45");
-                    put("epicPlain", "2_142");
+                    put("epic", "3_115"); // Target The Main Generator: a [Hoth] Epic Event
+                    put("epicPlain", "209_45"); // a Virtual Epic Event without [Hoth]
+                    put("walkerPlain", "8_170"); // an AT-AT without [Hoth]
                     put("landing", "11_77");
                     put("baseOccupation", "7_237");
                     put("claw", "13_60");
@@ -351,8 +352,8 @@ public class Card_1104_040_Tests {
     public void ImperialOccupationTakesOneListedCardDuringControlPhase() {
         var scn = ObjectiveScenario();
         var objective = scn.GetDSCard("objective");
-        var listed = List.of("walkerV", "cannon", "finder", "squadron", "epic");
-        var others = List.of("walker", "epicPlain", "landing", "tie");
+        var listed = List.of("walker", "walkerV", "cannon", "finder", "squadron", "epic");
+        var others = List.of("walkerPlain", "epicPlain", "landing", "tie");
         scn.StartGame();
         scn.SkipToDSTurn(Phase.CONTROL);
         for (String key : listed)

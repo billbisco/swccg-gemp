@@ -154,8 +154,7 @@ public class Card_1261_044_Tests {
         for (int i = 0; i < 60; i++) {
             if (dsHas(scn, card, text))
                 return;
-            assertTrue("no pending optional response: " + scn.GetCurrentDecision().getText(),
-                    scn.GetCurrentDecision().getText().toLowerCase().contains("optional"));
+            assertTrue(scn.GetCurrentDecision().getText().toLowerCase().contains("optional"));
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         fail("action never offered: " + text);
@@ -279,7 +278,7 @@ public class Card_1261_044_Tests {
         scn.DSChooseYes();
         var yoda = scn.GetLSCard("yoda");
         drive(scn, () -> lsHas(scn, yoda, "Cancel"));
-        assertTrue("Yoda's cancel not offered", lsHas(scn, yoda, "Cancel"));
+        assertTrue(lsHas(scn, yoda, "Cancel"));
         scn.LSUseCardAction(yoda, "Cancel");
         if (scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(scn.GetDSCard("elis")))
             scn.LSChooseCard(scn.GetDSCard("elis"));
@@ -339,7 +338,7 @@ public class Card_1261_044_Tests {
         scn.DSChooseCard(luke);
         var obi = scn.GetLSCard("obijk");
         drive(scn, () -> lsHas(scn, obi, "Cancel opponent's destiny"));
-        assertTrue("Obi-Wan's cancel not offered", lsHas(scn, obi, "Cancel opponent's destiny"));
+        assertTrue(lsHas(scn, obi, "Cancel opponent's destiny"));
         scn.LSUseCardAction(obi, "Cancel opponent's destiny");
     }
 

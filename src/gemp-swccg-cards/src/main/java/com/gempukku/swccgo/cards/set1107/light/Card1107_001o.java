@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1107.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
@@ -58,12 +59,14 @@ public class Card1107_001o extends Card1107_001 {
         List<TopLevelGameTextAction> actions = new LinkedList<>();
         GameTextActionId gameTextActionId = GameTextActionId.OVS__CHEWBACCA_PROTECTOR__DEPLOY_BOUSHH_OR_VIBRO_AX;
 
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             Filter boushh = Filters.title(Title.Boushh);
             final TopLevelGameTextAction boushhAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             boushhAction.setText("Deploy Boushh from Reserve Deck");
+            boushhAction.appendUsage(
+                    new OncePerPhaseEffect(boushhAction));
             boushhAction.setActionMsg("Deploy Boushh from Reserve Deck");
             boushhAction.appendEffect(
                     new DeployCardFromReserveDeckEffect(boushhAction, boushh, true));
@@ -71,6 +74,8 @@ public class Card1107_001o extends Card1107_001 {
 
             final TopLevelGameTextAction axAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             axAction.setText("Deploy Vibro-Ax on Chewie");
+            axAction.appendUsage(
+                    new OncePerPhaseEffect(axAction));
             axAction.setActionMsg("Deploy a Vibro-Ax on " + GameUtils.getCardLink(self) + " from Reserve Deck");
             axAction.appendEffect(
                     new DeployCardToTargetFromReserveDeckEffect(axAction, Filters.and(Filters.weapon, Filters.Vibro_Ax),

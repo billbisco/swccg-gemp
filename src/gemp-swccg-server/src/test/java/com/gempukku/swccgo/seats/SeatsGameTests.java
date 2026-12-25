@@ -48,4 +48,21 @@ public class SeatsGameTests {
         assertEquals("p1", table.game.getOpponent("p3"));
         assertEquals(Arrays.asList("p2", "p3"), table.state().getOpponents("p1"));
     }
+
+    @Test
+    public void SomebodyWhoGoesOutAtTheStartOfTheirTurnDoesNotHaveIt() throws Exception {
+        //test3: p2 is out before their Activate phase; the next phase that anybody is asked about is one of p3's turn
+        SeatsTable table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", java.util.Map.of("p2", "1106_38o"), D, D, L);
+        table.game.startGame();
+        assertTrue(table.playUntil(() -> table.state().getCurrentPhase() == Phase.CONTROL, 300));
+        table.state().addCardToZone(table.take("p2", "1106_38o"), com.gempukku.swccgo.common.Zone.SIDE_OF_TABLE, "p2");
+        // Imperial Decree asks at the beginning of the turn
+        assertTrue(table.pending(), table.playUntil(() -> table.pending().contains("Start of turn") && table.pending().contains("Light Side icons"), 300));
+        assertEquals("p2", table.state().getCurrentPlayerId());
+        table.game.playerLost("p2", com.gempukku.swccgo.common.GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.pending(), table.playUntil(() -> table.pending().contains("Choose "), 100));
+        assertEquals(table.pending(), "p3", table.state().getCurrentPlayerId());
+        assertEquals(Phase.ACTIVATE, table.state().getCurrentPhase());
+    }
 }

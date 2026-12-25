@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.timing.processes.pregame.StartSeatsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.podrace.PodraceGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.turn.EndOfTurnGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.turn.StartOfTurnGameProcess;
 
 import java.util.*;
 
@@ -199,7 +200,9 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
         if (gameState.getSeatsInPlay() == null || gameState.getSeatsInPlay().getLeaving().isEmpty())
             return false;
         Phase phase = gameState.getCurrentPhase();
-        boolean turnEnds = gameState.getSeatsInPlay().isLeaving(gameState.getCurrentPlayerId()) && phase.compareTo(Phase.ACTIVATE) >= 0 && phase.compareTo(Phase.DRAW) <= 0;
+        // At the start of the turn the phase is still the one between turns
+        boolean turnGoesOn = _gameProcess instanceof StartOfTurnGameProcess || phase.compareTo(Phase.ACTIVATE) >= 0 && phase.compareTo(Phase.DRAW) <= 0;
+        boolean turnEnds = turnGoesOn && gameState.getSeatsInPlay().isLeaving(gameState.getCurrentPlayerId());
         _actionStack.stackAction(new PlayersLeaveAction(_game));
         if (turnEnds) {
             _gameProcess = new EndOfTurnGameProcess();

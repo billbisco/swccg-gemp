@@ -161,7 +161,6 @@ public class Card_1240_056_Tests {
         ChooseReward(scn);
         AdvanceToNextDarkMove(scn);
         scn.DSChooseAction("Take imprisoned captive into custody");
-        if (scn.DSHasCardChoiceAvailable(r2)) scn.DSChooseCard(r2);
         scn.PassAllResponses();
         assertEquals(escort, r2.getEscort());
         AdvanceToNextDarkMove(scn);
@@ -197,11 +196,12 @@ public class Card_1240_056_Tests {
         scn.DSUseCardAction(ig, "Fire riot gun");
         scn.DSChooseCard(r2);
         for (int i = 0; i < 16 && !r2.isCaptive(); i++) {
-            if (scn.DSDecisionAvailable("Choose who will escort") || scn.DSDecisionAvailable("Choose escort")) scn.DSChooseCard(ig);
-            else if (scn.DSDecisionAvailable("Choose option for capturing")) scn.DSChoose(directlyImprison ? "Imprisonment" : "Seize");
+            if (scn.DSDecisionAvailable("Choose option for capturing")) scn.DSChoose(directlyImprison ? "Imprisonment" : "Seize");
             else if (scn.DSDecisionAvailable("optional response")) scn.DSPass();
-            else if (scn.LSDecisionAvailable("optional response")) scn.LSPass();
-            else fail("Unexpected native capture decision: " + scn.GetCurrentDecision().getText());
+            else {
+                scn.LSExpectDecision("optional response");
+                scn.LSPass();
+            }
         }
         assertTrue(r2.isCaptive());
         return scn;
@@ -260,13 +260,10 @@ public class Card_1240_056_Tests {
         for (int step = 0; step < 20; step++) {
             if (scn.LSDecisionAvailable("Choose character to release")) {
                 for (var card : selected) {
-                    if (scn.LSHasCardChoiceAvailable(card)) {
-                        scn.LSChooseCard(card);
-                        break;
-                    }
+                    scn.LSChooseCard(card);
+                    break;
                 }
-            } else if (scn.LSDecisionAvailable("Choose where to rally")) scn.LSChooseCard(prison);
-            else if (scn.LSDecisionAvailable("optional response") || scn.DSDecisionAvailable("optional response")) scn.PassAllResponses();
+            } else if (scn.LSDecisionAvailable("optional response") || scn.DSDecisionAvailable("optional response")) scn.PassAllResponses();
             else break;
         }
         for (var card : selected) {

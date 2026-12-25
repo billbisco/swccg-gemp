@@ -81,8 +81,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this._collectionFetchGen = 0;
         this._joinFix = (deepLinkParams.joinFix === "1" && (deepLinkParams.deckName || deepLinkParams.newDeck === "1")) ? deepLinkParams : null;
         this._wikiDeckLink = this._joinFix == null && deepLinkParams.wikideck != null ? deepLinkParams.wikideck : null;
+        // The same for a deck from the page decks.html: deckBuild.html?finddeck=<id>
+        this._foundDeckLink = this._joinFix == null && this._wikiDeckLink == null && deepLinkParams.finddeck ? deepLinkParams.finddeck : null;
         // Someone who follows a wiki link without being signed in goes to the sign-in page, and comes back to this deck.
-        window.swccgAskToSignIn = this._wikiDeckLink != null;
+        window.swccgAskToSignIn = this._wikiDeckLink != null || this._foundDeckLink != null;
 
         var deferInitialCollection = !!this._deepLinkCollection || (!!window.DeckStartFormat && this._joinFix == null);
 
@@ -455,6 +457,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.initJoinFix(this._joinFix);
         else if (this._wikiDeckLink != null)
             this.openWikiDeckLink(this._wikiDeckLink);
+        else if (this._foundDeckLink != null)
+            this.openFoundDeckLink(this._foundDeckLink);
     },
 
     /** The page was opened from a wiki deck page. A deck put back after a silent sign-in is this same deck, with edits. */
@@ -467,6 +471,60 @@ var GempSwccgDeckBuildingUI = Class.extend({
             return;
         }
         this.openWikiDeck(fileName);
+    },
+
+    openFoundDeckLink:function (id) {
+        var that = this;
+        // A deck put back after signing in again is this same deck, with edits
+        if (this._restoredFromStash) {
+            if (this.deckName == null)
+                this.deckModified(true);
+            return;
+        }
+        var failed = function (text) {
+            return function () { that.showWikiDeckNotice([text]); };
+        };
+        var later = failed("The deck could not be loaded. Reload the page to try again.");
+        this.comm.getFoundDeck(id, function (xml) {
+            that.showFoundDeck(xml, xml.documentElement.getAttribute("name"));
+        }, {
+            "404": failed("This deck is not there any more. Look for it again with \"Find a deck\"."), "0": later, "500": later, "502": later, "503": later, "504": later,
+            "401": function () { that.showSignInNotice(); }
+        });
+    },
+
+    /** A deck that was found, as an unsaved one. The answer says whether it was opened: the player may want to keep the deck here. */
+    showFoundDeck:function (xml, name) {
+        return this.showWikiDeck(name + ".txt", xml, "not saved");
+    },
+
+    /** Find a deck, in a window. */
+    openDeckFinder:function () {
+        var that = this;
+        $(".ui-dialog-content:visible").dialog("close");
+        if (this.finderDialog == null) {
+            this.finderDialog = $("<div id='deckFinderDialog'></div>").dialog({title:"Find a deck", autoOpen:false, closeOnEscape:true, resizable:true, modal:true});
+            new DeckFinder($("<div></div>").appendTo(this.finderDialog), {
+                mine: true,
+                buttons: function (deck) {
+                    return [{text: deck.kind === "mine" ? "Open" : "Open a copy", run: function () {
+                        if (deck.kind !== "mine") {
+                            if (that.showFoundDeck(deck.xml, deck.name))
+                                that.finderDialog.dialog("close");
+                        } else if (that.okToReplaceDeck())
+                            that.comm.getDeck(deck.name, function (xml) {
+                                that.setupDeck(xml, deck.name, false);
+                                that.finderDialog.dialog("close");
+                            }, null, true);
+                    }}, {text: "Compare with the deck here", run: function () {
+                        that.finderDialog.dialog("close");
+                        that.extras.compareWith(deck.xml, deck.name);
+                    }}];
+                }
+            });
+        }
+        this.finderDialog.dialog("option", {width:Math.min(900, $(window).width() - 20), height:Math.min(720, $(window).height() - 20)});
+        this.finderDialog.dialog("open");
     },
 
     /** Shows a deck file from the wiki as an unsaved deck. The saved decks are not touched. */
@@ -488,16 +546,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
         });
     },
 
-    showWikiDeck:function (fileName, xml) {
+    /** from: what stands behind the deck's name; false when the player keeps the deck that is here */
+    showWikiDeck:function (fileName, xml, from) {
         var root = xml != null ? xml.documentElement : null;
         if (root == null || root.tagName !== "deck") {
             this.showWikiDeckNotice([SwccgWikiDeck.problem(422)]);
-            return;
+            return false;
         }
         var title = root.getAttribute("name") || SwccgWikiDeck.title(fileName);
         if (this._unsavedChanges && !confirm("The deck you're working on has unsaved changes. Replace it with \"" + title + "\" and lose them?"))
-            return;
-        this._wikiDeck = {name: fileName, title: title};
+            return false;
+        this._wikiDeck = {name: fileName, title: title, from: from || "from the wiki, not saved"};
         this.setupDeck(xml, null, false);
         var standIns = [], i;
         var leftOut = function (tag) {
@@ -516,6 +575,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             standIns: standIns,
             outside: root.getElementsByTagName("cardOutsideDeck").length
         }));
+        return true;
     },
 
     /** False when the deck being worked on has unsaved changes and the player wants to keep it. */
@@ -1337,6 +1397,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
     /** A field on top of a list of decks: only those whose name or tags have the typed words stay. */
     addDeckSearch:function (dialog) {
+        var that = this;
         var field = $("<input type='text' class='deckSearch' maxlength='60' placeholder='Search by name or tag' aria-label='Search by name or tag'>");
         field.bind("input", function () {
             var words = $.trim(field.val()).toLowerCase().split(/\s+/);
@@ -1346,6 +1407,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             });
         });
         dialog.append(field);
+        if (this._joinFix == null)
+            dialog.append($("<button type='button' class='deckFindMore'>Find a deck by card, event or player</button>").click(function () { that.openDeckFinder(); }));
     },
 
     /** The tags of one of my decks, as chips, and the button that changes them where they stand. */
@@ -1797,7 +1860,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.workbench.changed();
         var name = (this.deckName == null) ? "New deck" : this.deckName;
         if (this.deckName == null && this._wikiDeck != null)
-            name = this._wikiDeck.title + " (from the wiki, not saved)";
+            name = this._wikiDeck.title + " (" + (this._wikiDeck.from || "from the wiki, not saved") + ")";
         if (this.sampleDeck) {
             name = "[Sample Deck] " + name;
         }
@@ -2072,7 +2135,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     processError:function (xhr, ajaxOptions, thrownError) {
-        if (xhr != null && xhr.status === 401 && this._wikiDeckLink != null) {
+        if (xhr != null && xhr.status === 401 && (this._wikiDeckLink != null || this._foundDeckLink != null)) {
             this.showSignInNotice();
             return;
         }

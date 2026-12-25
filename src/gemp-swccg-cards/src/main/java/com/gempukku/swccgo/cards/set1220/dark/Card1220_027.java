@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1220.dark;
 
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.cards.AbstractImmediateEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -165,7 +166,7 @@ public class Card1220_027 extends AbstractImmediateEffect {
             action.setText("Place captive in Used Pile");
             if (captive != null) {
                 action.appendEffect(
-                        new PlaceCardInUsedPileFromTableEffect(action, captive));
+                        new PlaceCardInUsedPileFromTableEffect(action, captive, false, Zone.USED_PILE));
             }
             return Collections.singletonList(action);
         }

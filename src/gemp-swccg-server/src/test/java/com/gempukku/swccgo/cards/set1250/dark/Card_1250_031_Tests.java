@@ -72,7 +72,6 @@ public class Card_1250_031_Tests {
         assertFalse(scn.DSCardActionAvailable(trooper, "Embark"));
         assertTrue(scn.DSCardActionAvailable(maul, "Embark"));
         scn.DSUseCardAction(maul, "Embark");
-        if (scn.DSHasCardChoiceAvailable(speeder)) scn.DSChooseCard(speeder);
         scn.PassAllResponses();
         assertTrue(Filters.driving(speeder).accepts(scn.game(), maul));
         if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
@@ -102,12 +101,10 @@ public class Card_1250_031_Tests {
         assertTrue(scn.DSCardPlayAvailable(speeder));
         scn.DSPlayCard(speeder);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Do you want to simultaneously deploy a driver")) scn.DSChooseYes();
-        if (scn.DSHasCardChoiceAvailable(maul)) {
-            assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
-            scn.DSChooseCard(maul);
-        }
-        if (scn.DSHasCardChoiceAvailable(site)) scn.DSChooseCard(site);
+        assertTrue(scn.DSHasCardChoiceAvailable(maul));
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
+        scn.DSChooseCard(maul);
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertSame(site, speeder.getAtLocation());
         assertTrue(Filters.driving(speeder).accepts(scn.game(), maul));
@@ -152,7 +149,7 @@ public class Card_1250_031_Tests {
         reachDarkBattleActions(scn);
         assertTrue(scn.DSCardActionAvailable(speeder, CANCEL));
         scn.DSUseCardAction(speeder, CANCEL);
-        if (scn.DSHasCardChoiceAvailable(obi)) scn.DSChooseCard(obi);
+        scn.DSChooseCard(obi);
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, speeder);
         assertInZone(Zone.AT_LOCATION, maul);
@@ -182,10 +179,9 @@ public class Card_1250_031_Tests {
             @Override public void Setup(VirtualTableScenario scn) {
                 for (int i = 0; i < 10 && scn.LSGetDecision() != null; i++) {
                     if (scn.LSDecisionAvailable("On which side")) scn.LSChoose("Left");
-                    else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("junkyard"))) scn.LSChooseCard(scn.GetLSCard("junkyard"));
-                    else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("outskirts"))) scn.LSChooseCard(scn.GetLSCard("outskirts"));
-                    else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("credits"))) scn.LSChooseCard(scn.GetLSCard("credits"));
-                    else return;
+                    else {
+                        scn.LSChooseCard(scn.GetLSCard("junkyard"));
+                    }
                 }
             }
         });
@@ -205,8 +201,7 @@ public class Card_1250_031_Tests {
         if (scn.AwaitingLSBattleDamagePayment()) scn.LSPayBattleDamageFromReserveDeck();
         assertEquals(4, scn.GetUnpaidDSAttrition());
         assertEquals(0, scn.GetUnpaidDSBattleDamage());
-        assertTrue("The Speeder need not be forfeited to attrition",
-                scn.DSDecisionAvailable("Choose a card from battle to forfeit (if desired)"));
+        assertTrue(scn.DSDecisionAvailable("Choose a card from battle to forfeit (if desired)"));
         scn.DSPass();
         scn.PassAllResponses();
         assertInZone(Zone.AT_LOCATION, speeder);
@@ -230,8 +225,7 @@ public class Card_1250_031_Tests {
             else if (scn.AwaitingDSForceLossPayment()) scn.DSPayRemainingForceLossFromReserveDeck();
             else if (scn.AwaitingLSForceLossPayment()) scn.LSPayRemainingForceLossFromReserveDeck();
             else if (scn.AwaitingLSAttritionPayment()) {
-                assertTrue("Obi-Wan can now forfeit to the actual attrition",
-                        scn.LSHasCardChoiceAvailable(scn.GetLSCard("obi")));
+                assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("obi")));
                 scn.LSChooseCard(scn.GetLSCard("rebel"));
             } else if (scn.AwaitingDSBattleDamagePayment()) scn.DSPayBattleDamageFromReserveDeck();
             else if (scn.AwaitingLSBattleDamagePayment()) scn.LSPayBattleDamageFromReserveDeck();

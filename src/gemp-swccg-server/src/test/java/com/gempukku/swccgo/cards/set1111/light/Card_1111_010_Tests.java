@@ -146,4 +146,13 @@ public class Card_1111_010_Tests {
         assertTrue(scn.AwaitingLSControlPhaseActions());
         assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("transport"), "Target opponent's capital starship"));
     }
+
+    @Test
+    public void MediumTransportMayTargetOnlyOncePerBattle() {
+        var scn = targetDevastatorDrawing(4);
+        // Dark Side answers with a weapons segment pass; Medium Transport and its target are both still here
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("transport"), "Target opponent's capital starship"));
+    }
 }

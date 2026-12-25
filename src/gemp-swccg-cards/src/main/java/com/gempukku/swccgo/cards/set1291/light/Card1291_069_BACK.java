@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1291.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
@@ -74,12 +75,13 @@ public class Card1291_069_BACK extends AbstractObjective {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId takeId = GameTextActionId.LEGACY__AGGRESSIVE_NEGOTIATIONS__TAKE_CLONE_ARMY_CARD;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.CONTROL)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, takeId, Phase.CONTROL)
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, takeId)) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, takeId);
             action.setText("Take [Clone Army] card into hand from Reserve Deck");
             action.setActionMsg("Take a [Clone Army] character, starship or vehicle into hand from Reserve Deck");
+            action.appendUsage(new OncePerPhaseEffect(action));
             action.appendCost(new UseForceEffect(action, playerId, 2));
             action.appendEffect(
                     new TakeCardIntoHandFromReserveDeckEffect(action, playerId,
