@@ -29,16 +29,19 @@ SHOWN = """() => {
   shown.statistics = ui.lastGameStats ? ui.lastGameStats.outerHTML : '';
   shown.question = $('#statsDisplay, .ui-dialog:visible, #smallDialog:visible').text().replace(/\\s+/g, ' ');
   if (gameViews.current === 'new') {
-    // The table without the clocks and the last line of the log, which tells of the undo. The new table keeps an arrangement
-    // that still fits, so that nothing jumps; here both pages choose theirs afresh.
-    const v = gameViews.view;
-    v.board[0].innerHTML = ''; v.html = v.blocksHtml = v.fightFor = v.planFor = v.plan = null; v.crowd = 0; v.widths = {}; v.draw(TableModel.read(ui));
+    // The table without the clocks and the last line of the log, which tells of the undo. See AFRESH.
     const table = document.querySelector('#newTable').cloneNode(true);
     table.querySelectorAll('.nt-last, .nt-log, .nt-chat, .nt-clock, [id^=clock]').forEach((e) => e.remove());
     shown.table = table.innerHTML;
   }
   return shown;
 }"""
+
+
+# The new table keeps an arrangement that still fits and does not make the panel of a fight smaller while it goes on, so
+# that nothing jumps. Here both pages choose theirs afresh.
+AFRESH = """() => { if (gameViews.current !== 'new') return; const v = gameViews.view;
+  v.board[0].innerHTML = ''; v.html = v.blocksHtml = v.fightFor = v.fightShape = v.planFor = v.plan = v.share = null; v.crowd = 0; v.widths = {}; v.draw(TableModel.read(ui)); }"""
 
 
 def read(path):
@@ -70,6 +73,8 @@ def show(p, events, view, name):
             t.page.evaluate(CHECKS.FEED, "".join(chunk))
             t.page.wait_for_function("$('#main').queue().length === 0", timeout=120000)
         t.page.wait_for_timeout(1500)
+        t.page.evaluate(AFRESH)
+        t.page.wait_for_timeout(500)
         if "--time" in sys.argv:
             print(f"      {name}: {len(chunks)} parts, {time.time() - started:.0f} s", flush=True)
         live = t.page.evaluate("[ui.replayMode, gameViews.current]")
