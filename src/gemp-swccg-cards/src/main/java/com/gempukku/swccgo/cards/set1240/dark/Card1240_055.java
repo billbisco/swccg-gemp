@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1240.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.LegacySpiceCards;
@@ -42,13 +43,16 @@ public class Card1240_055 extends AbstractSite {
     @Override
     protected List<TopLevelGameTextAction> getGameTextDarkSideTopLevelActions(String playerId, SwccgGame game,
                                                                             PhysicalCard self, int gameTextSourceCardId) {
-        if (!GameConditions.isDuringYourPhase(game, playerId, Phase.CONTROL)
+        if (!GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
                 || !GameConditions.canUseForce(game, playerId, 1)
                 || LegacySpiceCards.spiceCards(game, self, Filters.any).isEmpty()) {
             return null;
         }
         TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
         action.setText("Place a 'spice' card in owner's Used Pile");
+        // Update usage limit(s)
+        action.appendUsage(
+                new OncePerPhaseEffect(action));
         action.appendCost(new UseForceEffect(action, playerId, 1));
         action.appendEffect(new ChooseStackedCardEffect(action, playerId, LegacySpiceCards.SPICE_MINE_OPERATIONS_FILTER, Filters.any) {
             @Override

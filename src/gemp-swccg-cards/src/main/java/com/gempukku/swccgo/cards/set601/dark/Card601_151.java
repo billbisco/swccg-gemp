@@ -72,7 +72,7 @@ public class Card601_151 extends AbstractAlien {
             action.appendUsage(
                     new OncePerBattleEffect(action));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 2));
+                    new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }
         return null;

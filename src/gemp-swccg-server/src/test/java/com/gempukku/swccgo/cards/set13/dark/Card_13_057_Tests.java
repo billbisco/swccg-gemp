@@ -29,6 +29,7 @@ public class Card_13_057_Tests {
                 }},
                 new HashMap<>() {{
                     put("hallway", "13_57");
+                    put("bay", "14_111");
                     put("stormtrooper", "1_194");
                 }},
                 20, 20,
@@ -90,4 +91,27 @@ public class Card_13_057_Tests {
         assertEquals(force - 7, scn.GetLSForcePileCount());
     }
 
+    @Test
+    public void BlockadeFlagshipHallwayAddsForceGenerationAndStopsOpponentsMovementOnlyWhileDarkSideOccupies() {
+        //test1: Dark Side does not occupy; test2: Dark Side occupies: Force generation +1 and the opponent's character stays; test3: Dark Side's own may move
+        for (boolean occupied : new boolean[] {false, true}) {
+            var scn = GetScenario();
+            var hallway = scn.GetDSCard("hallway");
+            var stormtrooper = scn.GetDSCard("stormtrooper");
+            var trooper = scn.GetLSCard("trooper");
+            var mq = scn.game().getModifiersQuerying();
+
+            scn.StartGame();
+            scn.MoveLocationToTable(hallway);
+            scn.MoveLocationToTable(scn.GetDSCard("bay"));
+            float generation = mq.getForceGenerationFromLocation(scn.gameState(), hallway, VirtualTableScenario.DS);
+            scn.MoveCardsToLocation(hallway, trooper);
+            if (occupied) scn.MoveCardsToLocation(hallway, stormtrooper);
+            assertEquals(occupied ? generation + 1 : generation, mq.getForceGenerationFromLocation(scn.gameState(), hallway, VirtualTableScenario.DS), scn.epsilon);
+            scn.SkipToPhase(Phase.MOVE);
+            assertEquals(occupied, scn.DSCardActionAvailable(stormtrooper, "Move")); //test3
+            scn.SkipToLSTurn(Phase.MOVE);
+            assertEquals(!occupied, scn.LSCardActionAvailable(trooper, "Move")); //test1 //test2
+        }
+    }
 }

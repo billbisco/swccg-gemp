@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set11.dark;
 
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -15,6 +16,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -24,7 +26,7 @@ public class Card_11_078_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
-                    put("saber", "9_90");
+                    put("saber", "9_90"); put("alter", "1_71");
                 }},
                 new HashMap<>() {{
                     put("want", "11_78");
@@ -103,5 +105,24 @@ public class Card_11_078_Tests {
         scn.SkipToPowerSegment();
         scn.SkipBattleDestinyDraws(true);
         assertEquals(2, scn.GetLSTotalDestiny());
+    }
+
+    @Test
+    public void YouWantThisDontYouIsNotImmuneToAlter() {
+        var scn = GetScenario();
+        var want = scn.GetDSCard("want");
+        var alter = scn.GetLSCard("alter");
+
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(want);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.MoveCardsToLSHand(alter);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareLSDestiny(1);
+        scn.LSPlayCard(alter);
+        if (scn.LSHasCardChoiceAvailable(want)) scn.LSChooseCard(want);
+        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, want);
     }
 }

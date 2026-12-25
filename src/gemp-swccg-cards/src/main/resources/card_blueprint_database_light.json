@@ -1331,7 +1331,7 @@
       "REBEL"
     ],
     "lore": "Scoundrel, smuggler, gambler and risk taker. 'Everything's going to be fine. Trust me.'",
-    "gameText": "Adds 3 to power of anything he pilots. Adds one battle destiny if with Luke or Chewie. Permanent weapon is •Han's Heavy Blaster Pistol (may target a character or creature for free; draw destiny; target hit, and its forfeit = 0, if destiny +1 > defense value).",
+    "gameText": "Adds 3 to power of anything he pilots. Adds one battle destiny if with Luke or Chewie. Permanent weapon is •Han's Heavy Blaster Pistol (may target a character or creature for free; draw destiny; target hit and its forfeit = 0, if destiny +1 > defense value).",
     "deployCost": 4.0,
     "destiny": 1.0,
     "credits": 0,
@@ -2930,7 +2930,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time. Corellian.",
+    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time.",
     "gameText": "Adds 3 to power of anything he pilots. When piloting Outrider, draws one battle destiny if not able to otherwise, and once per battle, may reduce power of one opponent's starship in same battle by power of Outrider for remainder of battle.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -12291,6 +12291,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -19299,7 +19302,7 @@
     ],
     "cardSubtype": "SITE",
     "locationDarkSideGameText": "Unless you control Hutt Trade Route, your game text on Tatooine: Jabba's Palace is canceled.",
-    "locationLightSideGameText": "Your characters here aboard vehicles are each power +1.",
+    "locationLightSideGameText": "Your characters aboard vehicles here are each power +1.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -25721,6 +25724,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ],
     "hasVirtualSuffix": true
   },
@@ -40115,6 +40121,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -49790,7 +49799,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Jar Jar had to be instructed on how to use an electropole prior to the battle on the great grass plains. It's not his weapon of choice.",
+    "lore": "Jar Jar had to be instructed on how to use an electropole prior to the battle on the Great Grass Plains. It's not his weapon of choice.",
     "gameText": "Deploys on Jar Jar. May 'throw' (place in Used Pile) to target a character, creature or vehicle. Draw destiny. If destiny +2 > defense value, target is landspeed = 0 and power -2 for remainder of turn.",
     "destiny": 7.0,
     "credits": 0,
@@ -71700,7 +71709,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_3",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -82391,7 +82400,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "",
+    "lore": "Qui-Gon's sense of control assisted him in his final confrontation with Darth Maul. The ability to heal one's self in battle, mentally and physically, can be a huge advantage.",
     "gameText": "Once per game, may deploy Meditation on Qui-Gon from Lost Pile. If alone during battle: your total battle destiny is +1 for each weapon destiny draw that was completed while alone this battle, and opponent may not cancel your destiny draws. Immune to attrition.",
     "deployCost": 7.0,
     "destiny": 1.0,
@@ -82467,7 +82476,7 @@
       },
       {
         "icon": "WARRIOR",
-        "count": 1
+        "count": 2
       }
     ],
     "keywords": [
@@ -84379,10 +84388,6 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_15",
         "count": 1
       },
@@ -84667,8 +84672,8 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "While Obi-Wan alone here, he is immune to attrition.",
-    "locationLightSideGameText": "While Obi-Wan alone here, Vader may not Force drain on Death Star.",
+    "locationDarkSideGameText": "While Obi-Wan alone here, Vader may not Force drain on Death Star.",
+    "locationLightSideGameText": "While Obi-Wan alone here, he is immune to attrition.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -88189,7 +88194,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "",
+    "lore": "The lightsaber is an extremely versatile weapon, making a Jedi a rather difficult opponent to slow down. 'This is impossible!'",
     "gameText": "Permanent weapon is •Qui-Gon Jinn's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).",
     "deployCost": 6.0,
     "destiny": 1.0,
@@ -88552,7 +88557,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Droidsmith. Spice Runner. Anzellan.",
+    "lore": "Anzellan droidsmith. Spice runner.",
     "gameText": "When deployed, may search your Lost Pile and move one card there to the top of that pile (if that card is a droid, may retrieve it into hand). Once per game, may use 2 Force to target a droid here; for remainder of turn, target's game text is canceled.",
     "deployCost": 1.0,
     "destiny": 4.0,
@@ -102820,7 +102825,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "Total ability of 6 required for you to draw battle destiny here.",
+    "locationDarkSideGameText": "Total ability of 6 or more required for you to draw battle destiny here.",
     "locationLightSideGameText": "While Stolen Data Tapes here, Obi-Wan deploys -3 here.",
     "destiny": 0.0,
     "credits": 0,
@@ -115447,6 +115452,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -115674,6 +115682,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -115784,6 +115795,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -129205,11 +129219,11 @@
     "slug": "theyd-be-crazy-to-follow-us",
     "slugWithSetName": "theyd-be-crazy-to-follow-us-dagobah",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "They'd Be Crazy To Follow Us",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "DAGOBAH",
@@ -131333,6 +131347,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -135847,7 +135864,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_0",
+        "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
       {
@@ -137942,7 +137959,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time. Corellian.",
+    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time.",
     "gameText": "[Pilot] 3. While piloting alone (or at same location as opponent's AT-AT or Imperial), draws one battle destiny if unable to otherwise and opponent draws no more than one battle destiny here. Dash is a matching pilot for any unique (•) Rogue speeder.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -141449,7 +141466,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Female dancer from Askajia. Very protective mother. Makes sure that all those she cares about are protected.",
+    "lore": "Female dancer from Askajia. Very protective mother. Makes sure that all those she cares about are well protected.",
     "gameText": "Deploy on your side of table. While you have fewer than 13 cards in hand, your non-unique cards in hand (except Effects of any kind and Interrupts) are immune to Monnok. (Immune to Alter while you occupy two battlegrounds).",
     "destiny": 6.0,
     "credits": 0,

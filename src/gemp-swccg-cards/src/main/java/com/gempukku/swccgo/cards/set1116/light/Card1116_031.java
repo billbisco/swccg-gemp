@@ -13,9 +13,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.ModifyNumCardsDrawnInStartingHandEffect;
-import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromVoidInReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
@@ -73,29 +71,19 @@ public class Card1116_031 extends AbstractUsedOrStartingInterrupt {
     @Override
     protected PlayInterruptAction getGameTextStartingAction(final String playerId, SwccgGame game, final PhysicalCard self) {
         final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.STARTING);
-        action.setText("Choose number of cards to draw in starting hand");
-        // Choose target(s)
-        action.appendTargeting(
-                new PlayoutDecisionEffect(action, playerId,
-                        new IntegerAwaitingDecision("Choose number of cards to draw in starting hand", 8, 12, 12) {
-                            @Override
-                            public void decisionMade(final int result) {
-                                // Allow response(s)
-                                action.allowResponses("Draw " + result + " cards in starting hand",
-                                        new RespondablePlayCardEffect(action) {
-                                            @Override
-                                            protected void performActionResults(Action targetingAction) {
-                                                // Perform result(s)
-                                                action.appendEffect(
-                                                        new ModifyNumCardsDrawnInStartingHandEffect(action, playerId, result));
-                                                action.appendEffect(
-                                                        new PutCardFromVoidInReserveDeckEffect(action, playerId, self));
-                                            }
-                                        }
-                                );
-                            }
-                        }
-                )
+        action.setText("Draw up to 12 cards in starting hand");
+        // Allow response(s)
+        action.allowResponses("Draw up to 12 cards in starting hand",
+                new RespondablePlayCardEffect(action) {
+                    @Override
+                    protected void performActionResults(Action targetingAction) {
+                        // Perform result(s)
+                        action.appendEffect(
+                                new ModifyNumCardsDrawnInStartingHandEffect(action, playerId, 8, 12));
+                        action.appendEffect(
+                                new PutCardFromVoidInReserveDeckEffect(action, playerId, self));
+                    }
+                }
         );
         return action;
     }

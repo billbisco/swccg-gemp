@@ -8,6 +8,7 @@ import com.gempukku.swccgo.game.PhysicalCardImpl;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
@@ -171,7 +172,7 @@ public class Card_14_012_Tests {
     }
 
     @Test
-    public void GunganGeneralMayTakeEachGunganDrawnForBattleDestinyInSameBattle() {
+    public void GunganGeneralMayTakeOnlyOneGunganDrawnForBattleDestinyInSameBattle() {
         var scn = GetScenario();
         var general = scn.GetLSCard("general");
         var warrior1 = scn.GetLSCard("warrior1");
@@ -186,9 +187,10 @@ public class Card_14_012_Tests {
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
         scn.DSExpectDecision("DESTINY_DRAWN");
         scn.DSPass();
-        scn.LSUseCardAction(general, "Take destiny card into hand");
+        assertFalse(scn.LSCardActionAvailable(general, "Take destiny card into hand"));
         scn.PassAllResponses();
-        assertInHand(warrior1, warrior2);
+        assertEquals(1, List.of(warrior1, warrior2).stream().filter(warrior -> warrior.getZone() == Zone.HAND).count());
+        assertEquals(3 + 3, scn.GetLSTotalDestiny());
     }
 
     @Test

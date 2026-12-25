@@ -135,8 +135,8 @@ public class Card1113_016 extends AbstractUsedInterrupt {
         final List<PhysicalCard> cardsFaceDown = new LinkedList<PhysicalCard>();
         // The Hidden Base indicator is the system stacked face down on that Objective
         Filter faceDown = Filters.and(Filters.face_down, Filters.not(Filters.stackedOn(self, Filters.title(Title.Hidden_Base))));
-        cardsFaceDown.addAll(Filters.filterAllOnTable(game, faceDown));
-        cardsFaceDown.addAll(Filters.filterStacked(game, faceDown));
+        cardsFaceDown.addAll(Filters.filterAllOnTable(game, Filters.and(faceDown, Filters.at(Filters.location))));
+        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.and(faceDown, Filters.stackedOn(self, Filters.locationAndCardsAtLocation(Filters.location)))));
         if (!cardsFaceDown.isEmpty()) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Peek at face-down card");

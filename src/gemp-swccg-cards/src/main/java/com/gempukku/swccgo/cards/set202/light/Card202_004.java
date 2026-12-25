@@ -59,21 +59,6 @@ public class Card202_004 extends AbstractJediMaster {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggers(final String playerId, SwccgGame game, final Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        // Check condition(s)
-        if (TriggerConditions.isPlayingCardTargeting(game, effect, Filters.Force_Lightning, Filters.and(Filters.your(self), Filters.character, Filters.present(self)))
-                && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
-
-            OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            // Build action using common utility
-            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
-            action.appendCost(new LoseForceEffect(action, playerId, 1, true));
-            return Collections.singletonList(action);
-        }
-        return null;
-    }
-
-    @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);

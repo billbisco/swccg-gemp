@@ -161,4 +161,29 @@ public class Card_1281_030_Tests {
         assertCurrentCard("1281_30", "Supreme Chancellor Valorum",
                 "Agenda: order. May be targeted by Might Of The Republic. Your characters with politics (except Wedge and senators) are deploy -1 (and gain [Republic]) here. During your turn, may use 1 Force to ▲ a card with 'governor,' 'political,' or 'Valorum' in lore.");
     }
+
+    @Test
+    public void SupremeChancellorValorumTakesOnlyOneCardEachTurn() {
+        var scn = GetScenario();
+        var valorum = scn.GetLSCard("valorum");
+        var oldValorum = scn.GetLSCard("oldvalorum");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, valorum);
+        scn.LSActivateForceCheat(3);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(oldValorum);
+        int force = scn.GetLSForcePileCount();
+        assertTrue(scn.LSCardActionAvailable(valorum, "Take card into hand from Reserve Deck"));
+        scn.LSUseCardAction(valorum, "Take card into hand from Reserve Deck");
+        assertTrue(com.gempukku.swccgo.cards.set1281.dark.Vb81RestTestSupport.passUntil(scn, () -> scn.LSHasCardChoiceAvailable(oldValorum)));
+        scn.LSChooseCard(oldValorum);
+        scn.PassAllResponses();
+        assertInHand(oldValorum);
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(valorum, "Take card into hand"));
+    }
 }

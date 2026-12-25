@@ -103,7 +103,6 @@ public class Card_10_039_Tests {
         scn.LSChooseYes();
         scn.PassForceUseResponses();
 
-
         scn.DSPlayCard(ghhhk);
         scn.PassAllResponses();
 
@@ -203,7 +202,6 @@ public class Card_10_039_Tests {
         assertAtLocation(bay, landspeeder); //test1
     }
 
-
     @Test
     public void GhhhkAndThoseRebelsWontEscapeUsLostCancelsLandingClawOnlyDuringYourMovePhase() {
         var scn = GetScenario();
@@ -224,5 +222,30 @@ public class Card_10_039_Tests {
 
         assertTrue(scn.GetLSLostPile().contains(claw));
         assertTrue(scn.GetDSLostPile().contains(ghhhk));
+    }
+
+    @Test
+    public void GhhhkAndThoseRebelsWontEscapeUsLostCancelsCloser() {
+        var scn = GetScenario();
+        var closer = scn.GetLSCard("closer");
+        var ghhhk = scn.GetDSCard("ghhhk");
+        var closeCall = scn.GetDSCard("closeCall");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(closer);
+        scn.MoveCardsToDSHand(ghhhk, closeCall);
+        scn.MoveCardsToTopOfLSUsedPile(scn.GetLSFiller(1));
+        scn.EnsureLSForcePile(1);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPlayCard(closeCall);
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
+        for (int i = 0; i < 10 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(closer)); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSPlayCard(closer);
+        scn.DSPlayCard(ghhhk);
+        scn.PassAllResponses();
+
+        assertTrue(scn.GetDSLostPile().contains(ghhhk));
+        assertTrue(scn.GetLSLostPile().contains(closer));
     }
 }

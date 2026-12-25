@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1106_017_Tests {
@@ -166,5 +167,26 @@ public class Card_1106_017_Tests {
             }
         }
         scn.LSChooseCard(card);
+    }
+
+    @Test
+    public void PrincessLeiaDeploysOnlyOneOfTheListedCardsEachDeployPhase() {
+        var scn = GetScenario();
+        var leia = scn.GetLSCard("leia");
+        var loa = scn.GetLSCard("loa");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, leia);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(loa);
+        assertTrue(scn.LSCardActionAvailable(leia, "Deploy Leia Of Alderaan or Reflection"));
+        scn.LSUseCardAction(leia, "Deploy Leia Of Alderaan or Reflection");
+        chooseFromSearch(scn, loa);
+        scn.PassAllResponses();
+        assertEquals(leia, loa.getAttachedTo());
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(leia, "Deploy"));
     }
 }

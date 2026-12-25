@@ -93,7 +93,6 @@ public class Card_8_004_Tests {
         }
     }
 
-
     @Test
     public void CorporalBeezerMakesLowAbilityAndEndorRebelsImmuneToScanningCrew() {
         for (boolean onTable : new boolean[]{true, false}) {
@@ -116,5 +115,27 @@ public class Card_8_004_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return false;
+    }
+
+    @Test
+    public void CorporalBeezerDeploysDeviceToSameLocationOncePerDeployPhase() {
+        var scn = GetScenario();
+        var beezer = scn.GetLSCard("beezer");
+        var vaporator = scn.GetLSCard("vaporator");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("camp"));
+        scn.MoveCardsToLocation(site, beezer);
+        scn.EnsureLSForcePile(4);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(vaporator, scn.GetLSCard("luke"));
+        scn.LSUseCardAction(beezer);
+        assertEquals(1, scn.LSGetSelectableCount());
+        scn.LSChooseCard(vaporator);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(site, vaporator));
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(beezer));
     }
 }

@@ -306,4 +306,33 @@ public class Card_223_016_Tests {
         scn.DSPass();
         assertTrue(scn.LSCardPlayAvailable(strangle));
     }
+
+    /** Lobot escorts a captive at a site while a battle without Lobot goes on elsewhere. */
+    private boolean MayBeStrangledDuringBattleElsewhere(boolean lobotAtCloudCity) {
+        var scn = GetScenario();
+        var strangle = scn.GetLSCard("strangle");
+        var lobot = scn.GetDSCard("lobot");
+        var docks = scn.GetDSCard("docks");
+        var marketplace = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(docks);
+        scn.MoveCardsToLSHand(strangle);
+        scn.MoveCardsToLocation(lobotAtCloudCity ? scn.GetLSStartingLocation() : docks, lobot);
+        scn.CaptureCardWith(lobot, scn.GetLSCard("rebel"));
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("trooper"), scn.GetLSCard("luke"));
+        scn.DSActivateForceCheat(5);
+        scn.LSActivateForceCheat(5);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(marketplace);
+        scn.PassAllResponses();
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        return scn.LSCardPlayAvailable(strangle);
+    }
+
+    @Test
+    public void LobotLandosBrokerStopsCharactersBeingTargetedToBeLostInWeaponsSegmentOfBattleElsewhere() {
+        assertTrue(MayBeStrangledDuringBattleElsewhere(false));
+        assertFalse(MayBeStrangledDuringBattleElsewhere(true));
+    }
 }

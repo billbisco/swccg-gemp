@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1116.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractDroid;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -83,12 +84,15 @@ public class Card1116_051 extends AbstractDroid {
         Filter spyFilter = Filters.and(Filters.undercover_spy, Filters.here(self));
 
         // Check condition(s)
-        if (GameConditions.isDuringYourPhase(game, self, Phase.MOVE)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, SpotOverride.INCLUDE_UNDERCOVER, spyFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("'Break cover' of a spy");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose Undercover spy", SpotOverride.INCLUDE_UNDERCOVER, spyFilter) {

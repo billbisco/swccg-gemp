@@ -192,7 +192,7 @@ public class Card_1220_072_Tests {
     }
 
     @Test(timeout = 10000)
-    public void backDeploysTwoDifferentMarkerSitesInTheSameDeployPhase() {
+    public void ImperialControlDeploysOnlyOneMarkerSiteInADeployPhase() {
         var scn = scenario();
         setup(scn);
         var obj = scn.GetDSCard("objective");
@@ -201,20 +201,20 @@ public class Card_1220_072_Tests {
         scn.AttachCardsTo(scn.GetDSCard("hoth"), blockade);
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(obj.isFlipped());
-        for (String key : List.of("marker", "marker2")) {
-            var marker = scn.GetDSCard(key);
-            scn.MoveCardsToTopOfDSReserveDeck(marker);
-            assertTrue(scn.DSCardActionAvailable(obj, "Deploy a marker site"));
-            scn.DSUseCardAction(obj, "Deploy a marker site");
-            if (scn.DSHasCardChoiceAvailable(marker))
-                scn.DSChooseCard(marker);
-            if (scn.DSDecisionAvailable("On which side"))
-                scn.DSChoose("Left");
-            scn.PassAllResponses();
-            assertEquals(Zone.LOCATIONS, marker.getZone());
-            if (scn.AwaitingLSDeployPhaseActions())
-                scn.LSPass();
-        }
+        var marker = scn.GetDSCard("marker");
+        scn.MoveCardsToTopOfDSReserveDeck(marker);
+        assertTrue(scn.DSCardActionAvailable(obj, "Deploy a marker site"));
+        scn.DSUseCardAction(obj, "Deploy a marker site");
+        if (scn.DSHasCardChoiceAvailable(marker))
+            scn.DSChooseCard(marker);
+        if (scn.DSDecisionAvailable("On which side"))
+            scn.DSChoose("Left");
+        scn.PassAllResponses();
+        assertEquals(Zone.LOCATIONS, marker.getZone());
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("marker2"));
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(obj, "Deploy a marker site"));
     }
 
 

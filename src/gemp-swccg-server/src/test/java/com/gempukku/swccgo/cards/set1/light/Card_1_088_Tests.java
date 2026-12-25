@@ -72,4 +72,18 @@ public class Card_1_088_Tests {
         for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().contains("esponses") && !(scn.LSDecisionAvailable("esponses") && scn.LSCardPlayAvailable(scn.GetLSCard("card"))); i++) scn.PlayerPass(scn.GetDecidingPlayer());
         return scn;
     }
+
+    @Test
+    public void HyperEscapeMovesAllYourStarshipsAwayAtNormalCost() {
+        var scn = GetBattle();
+        int force = scn.GetLSForcePileCount();
+        scn.LSPlayCard(scn.GetLSCard("card"));
+        scn.PassAllResponsesUntil("Choose next card to move away");
+        scn.LSChooseCard(scn.GetLSCard("xwing"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("xwing"), scn.GetLSCard("ywing"));
+        assertEquals(force - 2, scn.GetLSForcePileCount());
+        assertFalse(scn.IsActiveBattle());
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("card"));
+    }
 }

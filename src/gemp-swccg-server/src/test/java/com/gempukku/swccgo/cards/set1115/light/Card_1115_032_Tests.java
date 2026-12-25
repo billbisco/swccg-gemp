@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1115_032_Tests {
@@ -109,5 +110,33 @@ public class Card_1115_032_Tests {
         scn.LSChooseCard(r2);
         scn.PassAllResponses();
         assertEquals(red3, r2.getAttachedTo());
+    }
+
+    @Test
+    public void TheronNettDeploysOnlyOneCardAboardEachDeployPhase() {
+        var scn = GetScenario();
+        var theron = scn.GetLSCard("theron");
+        var red10 = scn.GetLSCard("red10");
+        var red3 = scn.GetLSCard("red3");
+        var r2 = scn.GetLSCard("r2");
+        var tatooine = scn.GetLSCard("tatooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, red10, red3);
+        scn.BoardAsPilot(red10, theron);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(r2);
+        assertTrue(scn.LSCardActionAvailable(theron, "Deploy astromech or matching pilot aboard"));
+        scn.LSUseCardAction(theron, "Deploy astromech or matching pilot aboard");
+        scn.PassAllResponses();
+        scn.LSChooseCard(red3);
+        scn.PassAllResponses();
+        scn.LSChooseCard(r2);
+        scn.PassAllResponses();
+        assertEquals(red3, r2.getAttachedTo());
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(theron, "Deploy astromech"));
     }
 }

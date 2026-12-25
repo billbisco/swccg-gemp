@@ -1,22 +1,28 @@
 package com.gempukku.swccgo.logic.timing.results;
 
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * The effect result that is emitted once after a player retrieved Force, when all cards of that retrieval were retrieved.
  */
 public class ForceRetrievalCompletedResult extends EffectResult {
-    private final int _amount;
+    private final List<PhysicalCard> _cardsRetrieved;
 
     /**
      * Creates an effect result that is emitted once after a player retrieved Force.
      * @param playerId the player
-     * @param amount the number of cards retrieved
+     * @param cardsRetrieved the cards retrieved
      */
-    public ForceRetrievalCompletedResult(String playerId, int amount) {
+    public ForceRetrievalCompletedResult(String playerId, Collection<PhysicalCard> cardsRetrieved) {
         super(Type.FORCE_RETRIEVAL_COMPLETED, playerId);
-        _amount = amount;
+        _cardsRetrieved = new ArrayList<PhysicalCard>(cardsRetrieved);
     }
 
     /**
@@ -24,7 +30,15 @@ public class ForceRetrievalCompletedResult extends EffectResult {
      * @return the number of cards
      */
     public int getAmountOfForceRetrieved() {
-        return _amount;
+        return _cardsRetrieved.size();
+    }
+
+    /**
+     * Gets the cards retrieved.
+     * @return the cards
+     */
+    public List<PhysicalCard> getCardsRetrieved() {
+        return Collections.unmodifiableList(_cardsRetrieved);
     }
 
     /**
@@ -34,6 +48,6 @@ public class ForceRetrievalCompletedResult extends EffectResult {
      */
     @Override
     public String getText(SwccgGame game) {
-        return "Just retrieved " + _amount + " Force";
+        return "Just retrieved " + getAmountOfForceRetrieved() + " Force";
     }
 }

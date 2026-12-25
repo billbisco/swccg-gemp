@@ -408,7 +408,7 @@ public class ForceRetrievalEffect extends AbstractSubActionEffect {
                                             gameState.endForceRetrieval();
                                             cardsRetrieved(_cardsRetrieved);
                                             if (!_cardsRetrieved.isEmpty()) {
-                                                game.getActionsEnvironment().emitEffectResult(new ForceRetrievalCompletedResult(_playerToRetrieveForce, _cardsRetrieved.size()));
+                                                game.getActionsEnvironment().emitEffectResult(new ForceRetrievalCompletedResult(_playerToRetrieveForce, _cardsRetrieved));
                                             }
                                         }
                                     }

@@ -4493,6 +4493,28 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if the specified player just drew more than the specified number of battle destinies: right after a draw
+     * was completed while more are still to be made, or after the player's last draw. Canceled draws count as drawn.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player drawing battle destiny
+     * @param number the number to exceed
+     * @return true or false
+     */
+    public static boolean justDrewMoreThanBattleDestinies(SwccgGame game, EffectResult effectResult, String playerId, int number) {
+        BattleState battleState = game.getGameState().getBattleState();
+        if (battleState == null)
+            return false;
+        if (isBattleDestinyDrawingJustCompletedForPlayer(game, effectResult, playerId))
+            return battleState.getNumBattleDestinyDrawn(playerId) > number;
+        return effectResult.getType() == EffectResult.Type.COMPLETE_DESTINY_DRAW
+                && ((DestinyDrawCompleteResult) effectResult).getDestinyType() == DestinyType.BATTLE_DESTINY
+                && playerId.equals(effectResult.getPerformingPlayerId())
+                && !((DestinyDrawCompleteResult) effectResult).isOneOfSeveralToChooseFrom()
+                && battleState.getNumBattleDestinyDrawn(playerId) + ((DestinyDrawCompleteResult) effectResult).getNumCompletedDraws() > number;
+    }
+
+    /**
      * Determines if battle destiny draws for both players just completed.
      * @param game the game
      * @param effectResult the effect result

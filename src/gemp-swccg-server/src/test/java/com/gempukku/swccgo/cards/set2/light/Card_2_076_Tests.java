@@ -24,10 +24,15 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class Card_2_076_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "2_76";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("bantha", "2_76");
+                    put("bantha", CardId());
                     put("luke", "1_19");
                     put("trooper", "1_28");
                     put("trooper2", "1_28");
@@ -107,4 +112,28 @@ public class Card_2_076_Tests {
         assertAtLocation(site, tusken, stormtrooper);
     }
 
+    @Test
+    public void RogueBanthaMovesAsReact() {
+        var scn = GetScenario();
+        var bantha = scn.GetLSCard("bantha");
+        var trooper = scn.GetLSCard("trooper");
+        var trooper2 = scn.GetLSCard("trooper2");
+        var stormtrooper = scn.GetDSCard("stormtrooper");
+        var cantina = scn.GetDSCard("cantina");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, bantha);
+        scn.BoardAsPassenger(bantha, trooper);
+        scn.MoveCardsToLocation(site, trooper2, stormtrooper);
+        scn.LSActivateForceCheat(3);
+        scn.DSActivateForceCheat(1);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.LSUseCardAction(bantha, "react");
+        scn.LSChooseCard(site);
+        scn.PassAllResponses();
+        assertAtLocation(site, bantha);
+    }
 }

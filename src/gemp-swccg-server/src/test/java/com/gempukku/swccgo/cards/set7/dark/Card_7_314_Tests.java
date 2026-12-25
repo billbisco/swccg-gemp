@@ -25,7 +25,7 @@ public class Card_7_314_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
-                    put("ls_cantina", "1_128");
+                    put("ls_eisley", "1_133");
                 }},
                 new HashMap<>() {{
                     put("swoop", "7_314");
@@ -91,4 +91,27 @@ public class Card_7_314_Tests {
         assertEquals(1, scn.GetPassengerCapacity(swoop));
     }
 
+    @Test
+    public void FlareSRacingSwoopMayFollowOpponentsCharacterThatJustMovedFromSameSite() {
+        var scn = GetScenario();
+        var swoop = scn.GetDSCard("swoop");
+        var bossk = scn.GetDSCard("bossk");
+        var luke = scn.GetLSCard("luke");
+        var ls_eisley = scn.GetLSCard("ls_eisley");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(ls_eisley);
+        scn.MoveCardsToLocation(site, swoop, luke);
+        scn.BoardAsPilot(swoop, bossk);
+        scn.DSActivateForceCheat(2);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(luke, ls_eisley);
+        scn.PassForceUseResponses();
+        scn.PassResponses("MOVING");
+        for (int i = 0; i < 4 && !DSOffered(scn, swoop); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSUseCardAction(swoop, "Follow");
+        scn.PassAllResponses();
+        assertAtLocation(ls_eisley, luke, swoop);
+    }
 }
