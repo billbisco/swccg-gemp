@@ -58,6 +58,7 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
     private boolean _cheated;
     private String _refusal;    // the last refusal, for the page
     private String _gameId;
+    private volatile java.util.function.Consumer<String> _earner;
 
     public PrologueTable(PrologueBook.Item item, SabaccDealers.Dealer dealer, String punter, Done done) {
         _item = item;
@@ -78,6 +79,27 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
 
     public String getGameId() {
         return _gameId;
+    }
+
+    /** Where this table's achievements go: the game's {@code earnAchievement} for the punter (#1660). */
+    public void setEarner(java.util.function.Consumer<String> earner) {
+        _earner = earner;
+    }
+
+    /**
+     * A prologue engine event at this table: {@code prologueCompleted} earns Fleeced, {@code cheatCalled} earns
+     * Called It; anything else earns nothing (#1660). Without a game, nothing happens.
+     */
+    public void onPrologueEvent(String event) {
+        String id = com.gempukku.swccgo.achievements.SabaccCampaignAwards.forPrologueEvent(event);
+        java.util.function.Consumer<String> earner = _earner;
+        if (earner != null && id != null)
+            earner.accept(id);
+    }
+
+    /** True once every scripted hand has been played (the table wasn't left early). */
+    public synchronized boolean playedThrough() {
+        return _hand >= handCount();
     }
 
     public String getPunter() {

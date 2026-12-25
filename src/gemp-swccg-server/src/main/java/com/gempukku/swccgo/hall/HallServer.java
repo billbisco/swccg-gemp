@@ -945,7 +945,7 @@ public class HallServer extends AbstractServer {
      * coach. The dealer follows the script ({@link com.gempukku.swccgo.ai.sabacc.ScriptedSabaccAi}), the shoe and the
      * dealer's cheat are the script's ({@link com.gempukku.swccgo.sabacc.campaign.PrologueTable} as the hand hook), and
      * the player may only make the moves the coach asks for (the table's decision guard). Private; closes after the
-     * script's last hand.
+     * script's last hand. Scripted, so it gives only the campaign's own awards (Fleeced), not the sabacc ones.
      */
     public String createSabaccPrologueTable(Player player, com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer,
                                             com.gempukku.swccgo.sabacc.SabaccDealers.Dealer house,
@@ -967,17 +967,21 @@ public class HallServer extends AbstractServer {
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
                     dealerSeat, dealer.getVariant(), true, 1, script, script.handCount()).withDealerCharacter(dealer.getName())
                     .withLair(dealer.getLair()).withMaximumBet(1_000_000).withHousePays(script.getItem().table().housePays())
-                    .withChance(() -> 0.0).withHandHook(script);
+                    .withChance(() -> 0.0).withHandHook(script).withScripted(true);
             script.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
                         mediator.setDecisionGuard(script);
+                        // Recorded so the prologue's own award (Fleeced, #1660) is kept; a scripted table gives no other
+                        final String punter = player.getName();
+                        script.setEarner(id -> mediator.earnAchievement(punter, id, null));
+                        _swccgoServer.recordGame(mediator, "Sabacc", Collections.<String, String>emptyMap());
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, false, false, true, false));
                         info.put("stakes", "prologue");
                         info.put("prologue", true);
-                        info.put("maxBet", 1_000_000);
+                        info.put("maxBet", 0); // no table limit to show: the coach says what to bet
                         info.put("minBet", 1);
                         info.put("housePays", script.getItem().table().housePays());
                         if (script.getItem().table().portrait() != null)
