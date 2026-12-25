@@ -139,7 +139,7 @@ class TableView {
         const facts = this.facts.get(card.blueprintId);
         const type = facts ? TableView.TYPE[facts.category] || "" : "";
         const color = this.colorOf(card.owner);
-        return "<div class='nt-unit" + (extra || "") + (card.faceDown ? " nt-unitback" : "") + "'>" + this.stacks(card.attached || [])
+        return "<div class='nt-unit" + (extra || "") + (card.faceDown ? " nt-unitback" : card.large ? " nt-oversized" : "") + "'>" + this.stacks(card.attached || [])
             + "<div" + this.attrs(card, facts, "nt-card" + (type ? " nt-t-" + type : "") + (color == null ? "" : " nt-o" + color)
                 + (card.sideways ? " nt-sideways" : "") + (card.inverted && card.zone !== "LOCATIONS" ? " nt-inverted" : "")) + ">"
             + this.picture(card, facts) + this.mark(facts)
@@ -149,7 +149,7 @@ class TableView {
     /** A whole card, as in the hand. */
     full(card, extra) {
         const facts = this.facts.get(card.blueprintId);
-        return "<div" + this.attrs(card, facts, "nt-handcard" + (extra || "")) + "><img alt='' src='" + TableView.esc(card.image) + "'>" + this.mark(facts) + "</div>";
+        return "<div" + this.attrs(card, facts, "nt-handcard" + (extra || "") + (card.large && !card.faceDown ? " nt-oversized" : "")) + "><img alt='' src='" + TableView.esc(card.image) + "'>" + this.mark(facts) + "</div>";
     }
 
     // Two players: mine is the first color. More: a seat has the same color and number for everybody.
@@ -425,7 +425,7 @@ class TableView {
     measure(group, crowd) {
         if (this.folds(group, crowd))
             return {name: this.systemName(group), folded: true, chips: this.presence(group).length, places: []};
-        const unit = (card, scale) => ({ratio: TableView.ratio(card) * (card.faceDown ? 2 : 1), tops: (card.attached || []).length, notes: (card.notes || []).length, scale: scale || 1});
+        const unit = (card, scale) => ({ratio: TableView.ratio(card) * (card.faceDown ? 2 : 1), tops: (card.attached || []).length, notes: (card.notes || []).length, scale: (scale || 1) * (card.large && !card.faceDown ? 2 : 1)});
         return {name: this.systemName(group), places: group.places.map((p) => {
             if (this.fought(p))
                 return {far: [], near: [], site: {ratio: 2, tops: 0, scale: .1}, least: 74};
@@ -684,7 +684,7 @@ class TableView {
         const hand = model.spectator ? "" : model.hand.map((c) => this.full(c)).join("");
         const seats = this.seats(model);
         const html = seats.far + this.news(model) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
-            + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
+            + "<div class='nt-foot" + (model.hand.concat(model.extra).some((c) => c.large) ? " nt-bighand" : "") + "'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
             + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "");
         const body = $("body");
@@ -798,6 +798,14 @@ class TableView {
         const extra = hand.querySelector(".nt-extra"), lines = this.phone(), edge = lines ? 20 : 8;
         const label = extra ? (lines ? 0 : 84) : 0; // "Also possible" and its line
         const height = lines ? Math.floor(window.innerHeight * .62) - edge - (extra ? 40 : 0) : hand.clientHeight - edge;
+        if (hand.parentNode.classList.contains("nt-bighand")) {
+            const big = Array.from(hand.querySelectorAll(".nt-handcard")).map((e) => e.classList.contains("nt-oversized"));
+            const grid = TableLayout.handGrid(big, hand.clientWidth - edge, height - (extra && !lines ? 20 : 0), lines);
+            this.measureTo("--nt-hand-w", grid.w);
+            this.measureTo("--nt-hand-gap", grid.gap);
+            this.root[0].style.setProperty("--nt-hand-n", grid.columns);
+            return;
+        }
         const plan = TableLayout.hand(cards, hand.clientWidth - edge - label, height, lines);
         this.measureTo("--nt-hand-w", plan.w);
         this.measureTo("--nt-hand-gap", plan.gap);
@@ -1017,7 +1025,7 @@ class TableView {
             this.reader.html("<div class='nt-readcard" + (found.card.foil === true && !hidden ? " nt-foil" : "") + "'><img alt='' src='" + image + "'></div>" + (other === null ? "" : this.touching ? "<button type='button' data-turn='1'>Other side</button>" : "<p>Tap <b>Shift</b> for the other side</p>")
                 + (this.touching && stack.length > 1 ? "<button type='button' data-next='1'>Next in this stack (" + (stack.indexOf(String(id)) + 1) + " of " + stack.length + ")</button>" : ""));
         this.reading = {id: id, x: x, image: image};
-        this.reader.toggleClass("nt-wide", wide).toggleClass("nt-left", x > window.innerWidth / 2).addClass("nt-open");
+        this.reader.toggleClass("nt-wide", wide).toggleClass("nt-oversized", found.card.large === true && !hidden).toggleClass("nt-left", x > window.innerWidth / 2).addClass("nt-open");
     }
 
     /** The picture of a double-sided card's other side, or null. A card back is no side. */

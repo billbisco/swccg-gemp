@@ -627,7 +627,7 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
                 final String[] itemSplit = item.split("x", 2);
                 if (itemSplit.length != 2)
                     throw new RuntimeException("Unable to parse the items");
-                result.add(CardCollection.Item.createItem(itemSplit[1].trim(), Integer.parseInt(itemSplit[0].trim())));
+                result.add(CardCollection.Item.createItem(com.gempukku.swccgo.common.BlueprintModifiers.normalize(itemSplit[1].trim()), Integer.parseInt(itemSplit[0].trim())));
             }
         }
         return result;

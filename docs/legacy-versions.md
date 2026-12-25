@@ -365,3 +365,9 @@ set was never released) have a `15_No` id with their own scan (`RG-C1-*.jpg` on 
   ids plays the originals; the deck builder offers only the `o` ids there. An aliased text state is legal only where text
   states are, like any other state.
 - Tests: `cards/set15/ReflectionsGoldOriginalsTests.java`, `game/formats/ReflectionsGoldOriginalFormatTests.java`.
+## Markers after an id
+
+`^` alternate image, `*` foil, `~` large (the oversized cards, drawn at twice the size). They combine, written in the
+order `^*~` (`7_297*~`) and read in any order (`BlueprintModifiers`). A marked id is an entry of its own, with its own
+count, in collections and decks; for deck legality, copy limits, bans and play it is the bare card. Large cards players
+can use are listed in `LargeCardPool`: the box-topper Objectives of Reflections, 7_138 and 7_297.

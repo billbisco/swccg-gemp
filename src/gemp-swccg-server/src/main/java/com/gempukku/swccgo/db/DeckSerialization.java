@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.db;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.formats.OccupancyRewriter;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
@@ -31,14 +32,14 @@ public class DeckSerialization {
             for (String card : parts[0].split(",")) {
                 if (!card.equals("")
                         && (library.getSwccgoCardBlueprint(card) != null || OccupancyRewriter.isFormerId(card)))
-                    deck.addCard(card);
+                    deck.addCard(BlueprintModifiers.normalize(card));
             }
         }
         if (parts.length > 1 && !parts[1].isEmpty()) {
             for (String card : parts[1].split(",")) {
                 if (!card.equals("")
                         && (library.getSwccgoCardBlueprint(card) != null || OccupancyRewriter.isFormerId(card)))
-                    deck.addCardOutsideDeck(card);
+                    deck.addCardOutsideDeck(BlueprintModifiers.normalize(card));
             }
         }
 
