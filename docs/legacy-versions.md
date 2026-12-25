@@ -500,6 +500,13 @@ Dren-garen (lifts the limit printed on `1_196o`), `6_132o` Weequay Marksman (any
 Don't Work On Me (just forfeited your last participant), `106_6o` Rebel Trooper Recruit and `106_16o` Stormtrooper Cadet
 (+1 all the time to one warrior).
 
+Added 25 Dec 2026 (tests `cards/textstates/PrintedFourTextStatesTests.java`): `3_90o` Probe Droid (no limit per control
+phase, as `2_126o`; its action is not "singular" in the sense of the Glossary's entry "one"), `3_119o` ComScan Detection (an
+additional move, as `3_19o`), `112_1o` Agents In The Court and `112_15o` My Kind Of Scum (the Rep's lore, or Decipher's
+Glossary Supplement, names its species: not Gardulla The Hutt, Iasa or Thedit; `PrintedRep`). Informant `2_134o` stays
+wording only: it names no battle, and a 'react' also answers a Force drain, but the opponent cannot Force drain where your
+Undercover spy is (Glossary 2.0, "Undercover").
+
 Readings taken from Decipher's own rulings (Glossary 2.0, 1998; Glossary Supplement, 2002), so no state was made:
 
 - "May add 6 passengers" on a transport vehicle: one of them is the driver ("If more than one character is aboard a

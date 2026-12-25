@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set112.dark;
 
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
@@ -68,7 +69,7 @@ public class Card112_015 extends AbstractObjective {
                     }
                 });
         action.appendRequiredEffect(
-                new ChooseCardFromReserveDeckEffect(action, playerId, Filters.and(Filters.unique, Filters.alien, Filters.hasSpecies)) {
+                new ChooseCardFromReserveDeckEffect(action, playerId, getRepFilter()) {
                     @Override
                     protected void cardSelected(SwccgGame game, PhysicalCard rep) {
                         GameState gameState = game.getGameState();
@@ -90,6 +91,11 @@ public class Card112_015 extends AbstractObjective {
                     }
                 });
         return action;
+    }
+
+    /** The aliens that may be your Rep. */
+    protected Filter getRepFilter() {
+        return Filters.and(Filters.unique, Filters.alien, Filters.hasSpecies);
     }
 
     @Override
