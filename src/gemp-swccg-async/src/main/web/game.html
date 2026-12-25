@@ -15,6 +15,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/autoZoom.css?v=20261224-5">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/newTable.css?v=20261224-large2">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/lookCheck.css?v=20261224">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css?v=20261224-hotkeys">
 
     <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
@@ -59,18 +60,20 @@
     <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261224-large2"></script>
     <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js?v=20261224-5"></script>
     <script type="text/javascript" src="js/gemp-016/playNow.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261224-40"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-hotkeys"></script>
+    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261224-hotkeys"></script>
     <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/table/displaySettings.js?v=20261224-40"></script>
     <script type="text/javascript" src="js/gemp-016/table/tableModel.js?v=20261224-large2"></script>
     <script type="text/javascript" src="js/gemp-016/table/cardFacts.js?v=20261224-40"></script>
     <script type="text/javascript" src="js/gemp-016/table/tableLayout.js?v=20261224-large2"></script>
     <script type="text/javascript" src="js/gemp-016/table/tablePatch.js?v=20261224-40"></script>
-    <script type="text/javascript" src="js/gemp-016/table/tableView.js?v=20261224-large2"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableView.js?v=20261224-hotkeys"></script>
     <script type="text/javascript" src="js/gemp-016/table/gameViews.js?v=20261224-40"></script>
     <script type="text/javascript" src="js/gemp-016/lookCheck.js?v=20261224-10"></script>
 
+    <script type="text/javascript" src="js/gemp-016/hotkeys.js?v=20261224-hotkeys"></script>
+    <script type="text/javascript" src="js/gemp-016/hotkeyActions.js?v=20261224-hotkeys"></script>
     <!-- Audio file downloaded from https://material.io/design/sound/sound-resources.html -->
     <audio id="awaitAction" src="audio/awaiting_decision.mp3" type="audio/mpeg" preload="metadata"></audio>
     <audio id="timerAlert" src="audio/timer_alert.mp3" type="audio/mpeg" preload="auto"></audio>
@@ -98,6 +101,7 @@
 
                 ui.layoutUI(true);
                 window.gameViews = new GameViews(ui, GEMP_SERVER);
+                GempHotkeys.start("game", ui, ui.communication);
 
                 if (replay == null && getUrlParam("lookcheck") == "1")
                     new LookCheckPanel(ui).start();
