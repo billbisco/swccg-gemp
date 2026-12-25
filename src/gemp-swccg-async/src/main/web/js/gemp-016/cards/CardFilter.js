@@ -7,6 +7,10 @@ var CardFilterChoices = {
         ['DIAMOND_1', "\u25C7 One per system"], ['DIAMOND_3', "\u25C7\u25C7\u25C7 Three per system"], ['ANY_DIAMOND', "Any \u25C7"],
         ['UNRESTRICTED', "No dot or \u25C7"]
     ],
+    errata: [
+        ['HAS_ERRATA', "Has errata"], ['DECIPHER', "Decipher errata"], ['PLAYERS_COMMITTEE', "Players Committee errata"],
+        ['OLD_AND_NEW', "Old and new text"], ['OLD', "Older text only"], ['NO_ERRATA', "Never errata'd"]
+    ],
     system: [
         ['Ahch_To', "Ahch-To"], ['Ajan_Kloss', "Ajan Kloss"], ['Alderaan', "Alderaan"], ['Anoat', "Anoat"],
         ['Aquaris', "Aquaris"], ['Bespin', "Bespin"], ['Bothawui', "Bothawui"], ['Carida', "Carida"],
@@ -206,8 +210,6 @@ var CardFilter = Class.extend({
 
     // When true, skip the first getCollection in init (deep-link collection pending).
     deferInitialCollection:false,
-    // Called when the player opens or closes the extra filters, so the page can lay out again.
-    heightChangedFunc:null,
     // When true, getCollection becomes a no-op once (product apply without fetch).
     _suppressGetCollection:false,
 
@@ -602,10 +604,10 @@ var CardFilter = Class.extend({
             + "<option value='VEHICLE_SITE'>Vehicle Site</option>"
             + "<option value='VIRTUAL_DEFENSIVE_SHIELD'>Virtual Defensive Shield</option>"
             + "<option value='WARRIOR'>Warrior</option>";
-        this.iconSelect = $("<select id='iconSelect' class='filterInput'>" + iconOptions + "</select>");
+        this.iconSelect = $("<select id='iconSelect' class='filterInput filterChoice'>" + iconOptions + "</select>");
 
         this.personaLabel = $("<label for='personaSelect' class='filterLabel'>Persona:</label>");
-        this.personaSelect = $("<select id='personaSelect' class='filterInput'>"
+        this.personaSelect = $("<select id='personaSelect' class='filterInput filterChoice'>"
             + "<option value='' selected='selected'>(Not specified)</option>"
             + "<option value='_4_LOM'>4-LOM</option>"
             + "<option value='ACKBAR'>Ackbar</option>"
@@ -814,9 +816,6 @@ var CardFilter = Class.extend({
                 options += "<option value='" + CardFilterChoices[name][i][0] + "'>" + CardFilterChoices[name][i][1] + "</option>";
             return "<td>" + label(name + 'Select', text) + "</td><td><select id='" + name + "Select' class='filterInput filterChoice'>" + options + "</select></td>";
         };
-        var choiceRow = function (name1, text1, name2, text2) {
-            return "<tr>" + choiceCells(name1, text1) + choiceCells(name2, text2) + "</tr>";
-        };
         var numberCells = function (number) {
             var name = number[0];
             return "<td>" + label(name + 'CompareSelect', number[1]) + "</td><td><select id='" + name + "CompareSelect' class='filterInput'>"
@@ -829,7 +828,7 @@ var CardFilter = Class.extend({
                 + "</select><input id='" + name + "ValueInput' type='number' min='0' max='" + number[2] + "' class='filterInput' style='width: 30px;'></td>";
         };
         // Ids of the newer fields, for the reset buttons, the triggers and the pack/box state
-        var newerSelects = '#uniquenessSelect, #systemSelect, #keywordSelect, #speciesSelect, #secondIconSelect';
+        var newerSelects = '#uniquenessSelect, #errataSelect, #systemSelect, #keywordSelect, #speciesSelect, #secondIconSelect';
         var newerCompares = CardFilterNumbers.map(function (n) { return '#' + n[0] + 'CompareSelect'; }).join(', ');
         var newerValues = CardFilterNumbers.map(function (n) { return '#' + n[0] + 'ValueInput'; }).join(', ');
         var newerFields = ', ' + newerSelects + ', ' + newerCompares + ', ' + newerValues;
@@ -846,28 +845,26 @@ var CardFilter = Class.extend({
         filterTable.append('<tr><td>' + this.nameLabel[0].outerHTML + '</td><td colspan="3">' + this.nameInput[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.loreLabel[0].outerHTML + '</td><td colspan="3">' + this.loreInput[0].outerHTML + '</td></tr>');
         filterTable.append('<tr><td>' + this.gametextLabel[0].outerHTML + '</td><td colspan="3">' + this.gametextInput[0].outerHTML + '</td></tr>');
-        filterTable.append(choiceRow('uniqueness', "Uniqueness", 'system', "System"));
-        filterTable.append(choiceRow('keyword', "Characteristic", 'species', "Species"));
-        filterTable.append('<tr><td>' + this.iconLabel[0].outerHTML + '</td><td>' + this.iconSelect[0].outerHTML + '</td><td>'
-                            + this.destinyLabel[0].outerHTML + '</td><td>' + this.destinyCompareSelect[0].outerHTML + this.destinyValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.personaLabel[0].outerHTML + '</td><td>' + this.personaSelect[0].outerHTML + '</td><td>'
-                            + this.powerLabel[0].outerHTML + '</td><td>' + this.powerCompareSelect[0].outerHTML + this.powerValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.abilityLabel[0].outerHTML + '</td><td>' + this.abilityCompareSelect[0].outerHTML + this.abilityValueInput[0].outerHTML
-                            + '</td><td>' + this.deployLabel[0].outerHTML + '</td><td>' + this.deployCompareSelect[0].outerHTML + this.deployValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.forfeitLabel[0].outerHTML + '</td><td>' + this.forfeitCompareSelect[0].outerHTML + this.forfeitValueInput[0].outerHTML
-                            + '</td><td>' + this.armorLabel[0].outerHTML + '</td><td>' + this.armorCompareSelect[0].outerHTML + this.armorValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.defenseValueLabel[0].outerHTML + '</td><td>' + this.defenseValueCompareSelect[0].outerHTML + this.defenseValueValueInput[0].outerHTML
-                            + '</td><td>' + this.maneuverLabel[0].outerHTML + '</td><td>' + this.maneuverCompareSelect[0].outerHTML + this.maneuverValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append('<tr><td>' + this.hyperspeedLabel[0].outerHTML + '</td><td>' + this.hyperspeedCompareSelect[0].outerHTML + this.hyperspeedValueInput[0].outerHTML
-                            + '</td><td>' + this.landspeedLabel[0].outerHTML + '</td><td>' + this.landspeedCompareSelect[0].outerHTML + this.landspeedValueInput[0].outerHTML + '</td></tr>');
-        filterTable.append("<tr><td colspan='4'><div class='cardFilterText'><button id='moreFiltersButton' type='button' aria-controls='moreFilterRows'>More filters</button></div></td></tr>");
-        filterTable.append("<tbody id='moreFilterRows'>"
-            + "<tr><td>" + label('secondIconSelect', "And&nbsp;icon") + "</td><td><select id='secondIconSelect' class='filterInput'>" + iconOptions + "</select></td>"
-            + numberCells(CardFilterNumbers[2]) + "</tr>"
-            + "<tr>" + numberCells(CardFilterNumbers[0]) + numberCells(CardFilterNumbers[1]) + "</tr>"
-            + "<tr>" + numberCells(CardFilterNumbers[3]) + numberCells(CardFilterNumbers[4]) + "</tr>"
-            + "</tbody>");
-        filterTable.append('<tbody><tr><td colspan="4"><div class="buttonHolder">' + this.resetAdvancedFiltersButton[0].outerHTML + this.resetAllFiltersButton[0].outerHTML + '</div></td></tr></tbody>');
+        // Every filter is always shown: the lists first, then the numbers
+        filterTable.append("<tr>" + choiceCells('uniqueness', "Uniqueness") + choiceCells('errata', "Errata") + "</tr>");
+        filterTable.append("<tr>" + choiceCells('system', "System") + choiceCells('species', "Species") + "</tr>");
+        filterTable.append("<tr>" + choiceCells('keyword', "Characteristic") + "<td>" + this.personaLabel[0].outerHTML + "</td><td>" + this.personaSelect[0].outerHTML + "</td></tr>");
+        filterTable.append("<tr><td>" + this.iconLabel[0].outerHTML + "</td><td>" + this.iconSelect[0].outerHTML + "</td><td>"
+                            + label('secondIconSelect', "And&nbsp;icon") + "</td><td><select id='secondIconSelect' class='filterInput filterChoice'>" + iconOptions + "</select></td></tr>");
+        filterTable.append('<tr><td>' + this.destinyLabel[0].outerHTML + '</td><td>' + this.destinyCompareSelect[0].outerHTML + this.destinyValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.powerLabel[0].outerHTML + '</td><td>' + this.powerCompareSelect[0].outerHTML + this.powerValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.abilityLabel[0].outerHTML + '</td><td>' + this.abilityCompareSelect[0].outerHTML + this.abilityValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.deployLabel[0].outerHTML + '</td><td>' + this.deployCompareSelect[0].outerHTML + this.deployValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.forfeitLabel[0].outerHTML + '</td><td>' + this.forfeitCompareSelect[0].outerHTML + this.forfeitValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.armorLabel[0].outerHTML + '</td><td>' + this.armorCompareSelect[0].outerHTML + this.armorValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.defenseValueLabel[0].outerHTML + '</td><td>' + this.defenseValueCompareSelect[0].outerHTML + this.defenseValueValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.maneuverLabel[0].outerHTML + '</td><td>' + this.maneuverCompareSelect[0].outerHTML + this.maneuverValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append('<tr><td>' + this.hyperspeedLabel[0].outerHTML + '</td><td>' + this.hyperspeedCompareSelect[0].outerHTML + this.hyperspeedValueInput[0].outerHTML + '</td>'
+                            + '<td>' + this.landspeedLabel[0].outerHTML + '</td><td>' + this.landspeedCompareSelect[0].outerHTML + this.landspeedValueInput[0].outerHTML + '</td></tr>');
+        filterTable.append("<tr>" + numberCells(CardFilterNumbers[0]) + numberCells(CardFilterNumbers[1]) + "</tr>");
+        filterTable.append("<tr>" + numberCells(CardFilterNumbers[2]) + numberCells(CardFilterNumbers[3]) + "</tr>");
+        filterTable.append("<tr>" + numberCells(CardFilterNumbers[4]) + "<td colspan='2'></td></tr>");
+        filterTable.append('<tr><td colspan="4"><div class="buttonHolder">' + this.resetAdvancedFiltersButton[0].outerHTML + this.resetAllFiltersButton[0].outerHTML + '</div></td></tr>');
 
         this.fullFilterDiv.append(filterTable);
         elem.append(this.fullFilterDiv);
@@ -1007,33 +1004,8 @@ var CardFilter = Class.extend({
             return filterChanged();
         };
 
-        // The extra rows start closed, and stay as the player left them. A closed panel says how many of its filters are on.
-        var moreFiltersOpen = false;
-        try {
-            moreFiltersOpen = window.localStorage.getItem('gemp-deckbuilder-more-filters') === 'open';
-        } catch (e) { /* storage not available */ }
-        var showMoreFilters = function () {
-            var on = $("#secondIconSelect").val() ? 1 : 0;
-            CardFilterNumbers.forEach(function (number) {
-                if ($("#" + number[0] + "CompareSelect").val() && $("#" + number[0] + "ValueInput").val())
-                    on++;
-            });
-            $("#moreFiltersButton").prop("textContent", (moreFiltersOpen ? "Fewer filters \u25B4" : "More filters \u25BE") + (on ? " (" + on + " on)" : ""));
-            $("#moreFilterRows").css("display", moreFiltersOpen ? "" : "none");
-        };
-        $("#moreFiltersButton").click(function () {
-            moreFiltersOpen = !moreFiltersOpen;
-            try {
-                window.localStorage.setItem('gemp-deckbuilder-more-filters', moreFiltersOpen ? 'open' : 'closed');
-            } catch (e) { /* storage not available */ }
-            showMoreFilters();
-            if (that.heightChangedFunc)
-                that.heightChangedFunc();
-        });
-
         // Callback function for when a filter is changed
         var filterChanged = function () {
-            showMoreFilters();
             var newFilterString = that.calculateDeckFilter();
             // Only re-gather collection if filter actually changed from previous filter
             if (that.filter != newFilterString) {
@@ -1056,7 +1028,8 @@ var CardFilter = Class.extend({
         $("#hyperspeedValueInput").prop("hidden", true);
         $("#landspeedValueInput").prop("hidden", true);
         $(newerValues).prop("hidden", true);
-        showMoreFilters();
+
+        $("#errataSelect").prop("title", "Older texts are legal only in Anything Goes. In another format this list finds current cards only.");
 
         // Reset buttons
         $("#resetAdvancedFiltersButton").click(

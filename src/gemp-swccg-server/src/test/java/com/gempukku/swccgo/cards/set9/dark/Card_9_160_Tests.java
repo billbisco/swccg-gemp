@@ -172,7 +172,7 @@ public class Card_9_160_Tests {
     }
 
     @Test
-    public void Onyx1MayHaveCapitalStarshipCannonDeployedAboard() {
+    public void Onyx1MayNotHaveCapitalStarshipCannonDeployedAboard() {
         var scn = GetScenario();
         var onyx = scn.GetDSCard("onyx");
         var pilot = scn.GetDSCard("pilot");
@@ -186,7 +186,8 @@ public class Card_9_160_Tests {
         scn.EnsureDSForcePile(6);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(ion);
-        assertTrue(scn.DSHasCardChoicesAvailable(destroyer, onyx));
+        assertTrue(scn.DSHasCardChoiceAvailable(destroyer));
+        assertFalse(scn.DSHasCardChoiceAvailable(onyx));
     }
 
     @Test

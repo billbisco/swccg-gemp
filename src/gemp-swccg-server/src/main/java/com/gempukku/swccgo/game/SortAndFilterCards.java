@@ -95,7 +95,7 @@ public class SortAndFilterCards {
                     String blueprintIdToCheck = blueprintId;
 
                     SwccgCardBlueprint front = library.getSwccgoCardBlueprint(blueprintId);
-                    if (front != null && !attributes.acceptsUniqueness(front))
+                    if (front != null && !attributes.acceptsCard(blueprintId, front, library))
                         return false;
 
                     while (blueprintIdToCheck != null) {

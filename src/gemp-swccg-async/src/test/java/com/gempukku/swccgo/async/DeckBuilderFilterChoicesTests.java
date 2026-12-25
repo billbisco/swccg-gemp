@@ -83,7 +83,7 @@ public class DeckBuilderFilterChoicesTests {
 
     @Test
     public void EveryChoiceFindsACard() {
-        for (String name : List.of("uniqueness", "system", "keyword", "species"))
+        for (String name : List.of("uniqueness", "errata", "system", "keyword", "species"))
             for (String choice : choices(name))
                 assertTrue(finds(name + ":" + choice), name + ":" + choice);
     }

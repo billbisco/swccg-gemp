@@ -34,7 +34,7 @@ import java.util.List;
  */
 public class Card1210_118 extends AbstractLocationDevice {
     public Card1210_118() {
-        super(Side.LIGHT, 4, "Lars' Vaporator", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        super(Side.LIGHT, 3, "Lars' Vaporator", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
         setLore("Essential for life on desert planets. Condenses water vapor from atmosphere. Has purification filters and coolant tanks. Protects against drought and harsh conditions.");
         setGameText("Deploy on a farm. Characters at same site are immune to Sandwhirl. Whenever you are about to activate Force from Beru Stew or Blue Milk, you may first take into hand from Reserve Deck Biggs, Camie, Crell, Fixer, Moisture Farmer, a Lars, or a [Special Edition] Tatooine site.");
         addKeywords(Keyword.DEPLOYS_ON_SITE);

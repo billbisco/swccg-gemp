@@ -71,14 +71,21 @@ public class Card5_167 extends AbstractSite {
         // Check condition(s)
         if (TriggerConditions.isAboutToBeHit(game, effectResult, Filters.and(Filters.character, Filters.here(self)))
                 && GameConditions.canSpot(game, self, Filters.Weather_Vane)) {
-            PhysicalCard card = ((AboutToBeHitResult) effectResult).getCardToBeHit();
+            final PhysicalCard card = ((AboutToBeHitResult) effectResult).getCardToBeHit();
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Relocate " + GameUtils.getFullName(card) + " to Weather Vane");
             action.setActionMsg("Relocate " + GameUtils.getCardLink(card) + " to Weather Vane");
             // Perform result(s)
             action.appendEffect(
-                    new RelocateFromLocationToWeatherVane(action, card));
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            ((AboutToBeHitResult) effectResult).getPreventableCardEffect().preventEffectOnCard(card);
+                            action.appendEffect(
+                                    new RelocateFromLocationToWeatherVane(action, card));
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

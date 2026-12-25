@@ -33,6 +33,26 @@ The **Legacy** format always uses the latest text of every card.
   current card's), keep it as an alias of the current card in `blueprintMapping.txt` (after `# END legacy`) so saved
   decks still load, e.g. `2220_161,1220_161`. The version pool skips aliased ids.
 
+## Ids without a class (24 December 2026)
+
+A printing whose words and stats repeat a coded version gets an id of its own but no class: an alias line in
+`blueprintMapping.txt` and an image in `CardImages.js`. A deck that names the id loads the coded version. The deck
+builder does not list it.
+
+- **PC card images of Virtual Blocks 1-4** (wiki pages "(PC 2013 card)"): the next free 22xx id of the card, for example
+  `2210_1,601_179`. Before adding one, compare the title, dot, destiny and stats on the image with the version it plays as.
+- **Virtual Shields:** `1200_19` to `1200_30` are the V slips of the May 2013 sheet, in sheet order (Dark, then Light). They
+  are classes, because the slip goes on the Effect and so has the Effect's destiny. `2200_19` to `2200_30` are the same
+  shields on the PC shield lists of 2007-2009. `2200_31` is Ultimatum (V), which has no slip; `1200_31` stays unused.
+- `2200_2`, `2200_4` and `2200_12` are printed without the uniqueness dot, unlike their current cards
+  (`LegacyVersionsTests.PRINTED_WITHOUT_A_DOT`).
+
+## Previews
+
+A Players Committee preview with its own wording is a version with the label `Preview`: `2261_47`, `2261_59`, `2261_3067`,
+`2261_3071`, `2261_3082`, `2261_4040` (30 May 2009) and `2283_9`, `2283_25` (December 2012). Only their text survives, so
+each shows the closest published picture until it has a CardMaker image.
+
 ## AI printings (Bill, 2026-11-08)
 
 An alternate-image (AI) printing that had its own published text gets its own version cards ("Why wouldn't they?
@@ -344,6 +364,28 @@ Done (tests `cards/PrintedWeaponTextStatesTests.java` one per state, `cards/Prin
   creatures) and Zuckuss' Snare Rifle `4_180o` (may target any card, only a character or creature is affected;
   "may be immediately captured" is the target owner's choice, `captureIsTargetOwnersChoice()`; a vehicle target still
   counts as the rifle firing for Jabba's Through With You). Timer Mine (`1_162`, `1_322`) has no errata.
+
+### Premiere and A New Hope, printed texts that play differently (24 Dec 2026)
+
+Tests `cards/textstates/PremiereNewHopePrinted*Tests.java`. Texts read from the card scans.
+
+- Light: `1_11o 1_33o 1_36o 1_37o 1_48o 1_49o 1_59o 1_75o 1_79o 1_88o 1_97o 1_117o 1_123o 1_160o 1_161o 2_16o 2_18o 2_25o
+  2_27o 2_31o`. Dark: `1_164o 1_175o 1_187o 1_188o 1_195o 1_199o 1_203o 1_209o 1_211o 1_212o 1_214o 1_218o 1_243o 1_245o
+  1_265o 1_270o 1_271o 1_282o 1_316o 1_321o`. Errata texts: `1_88d` (still cancels the battle), `1_199d` (Imperial Blaster
+  or Blaster Rifle only), `1_199o1` (PC card marked E, 2018: any blaster, not 4-LOM's Concussion Rifle), `1_321d`.
+- "at a system" excludes sectors; "at same site" / "at same location" includes characters aboard an enclosed vehicle,
+  where the errata says "present".
+- "any starship" / "any astromech" on a **device** is your own, as on weapons (see "Printed weapons"); "any character" on an
+  **Effect** is either player's (as `1_221o`). "any just-lost capital starship" (Escape Pod, Evacuate?) is either player's.
+- Seekers: move during your control phase and find targets at the same location (`AbstractSeeker.movesDuringYourControlPhase`,
+  `getTargetProximityFilter`). "Han or alien of ability < 3": the limit applies to both, as Decipher read it (its 2002
+  errata raised the limit for Luke).
+- Immunity to weapon destiny < X (Plastoid Armor): `ImmuneToWeaponDestinyLessThanModifier`; a total weapon destiny below X has
+  no result. A number the weapon adds in its own comparison ("hit if destiny +1 > ...") is not part of the weapon destiny.
+  With several targets in one firing the weapon is stopped only if all of them are immune.
+- Wording only, no state: `1_2 1_25 1_57 1_65 1_85 1_91 1_149 1_150 1_151 1_193 1_204 1_206 1_288 1_309 1_310 2_12 2_15
+  2_32` as printed, and Decipher's `1_19 1_75 1_168`. "May carry N passengers" is the current 1 driver and N - 1
+  passengers. "May relocate only to planet sites" equals "cannot move to mobile sites": every site is one or the other.
 
 ### Printed readings ruled by Bill (12 Nov 2026)
 

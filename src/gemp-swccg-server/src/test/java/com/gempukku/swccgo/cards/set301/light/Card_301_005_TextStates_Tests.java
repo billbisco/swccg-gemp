@@ -68,4 +68,27 @@ public class Card_301_005_TextStates_Tests extends ModernTextStateSupport {
                     () -> empty.GetAwaitingDecision(empty.GetDecidingPlayer()).getText().contains("sabacc card") || empty.GetCurrentPhase() != Phase.CONTROL));
         }
     }
+
+    @Test
+    public void YourShipTodayMayCancelYourOwnSabaccCardTheOriginalOnlyOpponents() {
+        // Today's image (E1, July 2024): "You may lose 1 Force to cancel a card with 'sabacc' in title", without "opponent's"
+        for (String id : new String[]{"301_5o", "301_5"}) {
+            var scn = table(cards("ship=" + id, "luke=1_19", "trooper=1_28", "sabacc=7_109"), cards("storm=1_194"));
+            scn.MoveCardsToLSSideOfTable(scn.GetLSCard("ship"));
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("trooper"));
+            scn.MoveCardsToLSHand(scn.GetLSCard("sabacc"), scn.GetLSCard("luke"));
+            stepTo(scn, LS, Phase.CONTROL);
+            scn.LSPlayCard(scn.GetLSCard("sabacc"));
+            scn.LSChooseCard(scn.GetLSCard("trooper"));
+            boolean offered = offeredUntil(scn, LS, scn.GetLSCard("ship"), "Cancel",
+                    () -> scn.GetAwaitingDecision(scn.GetDecidingPlayer()).getText().contains("sabacc card") || scn.GetCurrentPhase() != Phase.CONTROL);
+            assertEquals(!id.endsWith("o"), offered);
+            if (!offered) continue;
+            int life = scn.GetLSLifeForceRemaining();
+            scn.LSUseCardAction(scn.GetLSCard("ship"), "Cancel");
+            settle(scn);
+            assertInZone(Zone.LOST_PILE, scn.GetLSCard("sabacc"));
+            assertEquals(1, life - scn.GetLSLifeForceRemaining());
+        }
+    }
 }

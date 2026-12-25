@@ -888,6 +888,15 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
 
                         gameState.endDrawDestiny();
 
+                        // "Immunity to weapon destiny < X": the weapon has no result
+                        if (totalDestiny != null && _destinyType == DestinyType.WEAPON_DESTINY
+                                && (gameState.getSeparatelyOrCombinedFiringState() == null || !gameState.getSeparatelyOrCombinedFiringState().isCombined())
+                                && gameState.getWeaponFiringState() != null
+                                && game.getModifiersQuerying().isImmuneToTotalWeaponDestiny(gameState, gameState.getWeaponFiringState().getTargets(), totalDestiny)) {
+                            gameState.sendMessage("Target is immune to a total weapon destiny of " + GuiUtils.formatAsString(totalDestiny));
+                            totalDestiny = null;
+                        }
+
                         SeparatelyOrCombinedFiringState soc = gameState.getSeparatelyOrCombinedFiringState();
                         if (soc != null && soc.isCombined()
                                 && (_destinyType == DestinyType.WEAPON_DESTINY || _destinyType == DestinyType.EPIC_EVENT_AND_WEAPON_DESTINY)) {
@@ -935,6 +944,10 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                             gameState.sendMessage(soc.getCombinedDestiniesMathMessage(
                                     GuiUtils.formatAsString(combined), GuiUtils.formatAsString(totalDestiny),
                                     GuiUtils.formatAsString(socDefense)));
+                            if (socTarget != null && game.getModifiersQuerying().isImmuneToTotalWeaponDestiny(gameState, Collections.singletonList(socTarget), totalDestiny)) {
+                                gameState.sendMessage("Target is immune to a total weapon destiny of " + GuiUtils.formatAsString(totalDestiny));
+                                totalDestiny = null;
+                            }
                         }
 
                         // Callback
