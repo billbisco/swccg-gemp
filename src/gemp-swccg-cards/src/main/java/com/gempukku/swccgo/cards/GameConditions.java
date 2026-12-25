@@ -1,10 +1,7 @@
 package com.gempukku.swccgo.cards;
 
-<<<<<<< HEAD
 import com.gempukku.swccgo.game.asking.OpponentsMoment;
-=======
 import com.gempukku.swccgo.logic.effects.CancelPreviousBattleDestinyDrawsEffect;
->>>>>>> origin/master
 import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.common.Side;
