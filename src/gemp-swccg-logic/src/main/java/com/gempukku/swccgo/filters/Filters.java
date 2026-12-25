@@ -5837,6 +5837,17 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts starships and vehicles that have just left play and were unpiloted when they did. The filter
+     * "unpiloted" can't tell, because the pilots leave with the starship.
+     */
+    public static final Filter wasUnpilotedInPlay = new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            return !physicalCard.wasPreviouslyPiloted();
+        }
+    };
+
+    /**
      * Filter that accepts cards transport vehicles that are driven.
      */
     public static final Filter driven = new Filter() {
