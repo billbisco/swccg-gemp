@@ -207,7 +207,7 @@ class DeckFinder {
         this.deck.empty().append(bar, $("<h2></h2>").text(deck.name), $("<p></p>").text(DeckFinder.about(deck)), cards).show();
         scrolls.scrollTop(0);
         back.focus();
-        const mine = deck.kind === "mine", file = this.member && deck.file;
+        const mine = deck.kind === "mine", file = this.member && deck.file && !deck.ready;
         const load = (url, data, failed) => $.ajax({type: "GET", url: GEMP_SERVER + url, cache: false, dataType: "xml", data: data, success: (xml) => {
             if (request !== this.request)
                 return;
@@ -227,9 +227,9 @@ class DeckFinder {
                 failed();
         }});
         const last = () => cards.text("This deck could not be loaded. Please try again.");
-        // A deck of the wiki comes with pictures from its deck file. Without one, or for a visitor, it is the list of the page.
+        // A deck of the wiki that GEMP has no cards of comes with pictures from its deck file. Without one, or for a visitor, it is the list of the page.
         const found = () => load("/deck/found", {id: deck.id}, last);
-        deck.listed = !!deck.page && !file;
+        deck.listed = !!deck.page && !file && !deck.ready;
         if (mine)
             load("/deck", {deckName: deck.name}, last);
         else if (file)

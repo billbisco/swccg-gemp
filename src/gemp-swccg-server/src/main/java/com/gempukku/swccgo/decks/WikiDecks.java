@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import java.util.function.UnaryOperator;
@@ -76,12 +77,30 @@ final class WikiDecks {
             if (changed.equals(_read))
                 return _decks;
             _read = changed;
-            _decks = new Reading().all();
+            List<DeckFinder.Found> decks = new ArrayList<>();
+            read(_file, (deck, more) -> decks.add(deck));
+            _decks = List.copyOf(decks);
             LOG.info(_decks.size() + " decks of the wiki can be found");
         } catch (IOException | RuntimeException exp) {
             LOG.error("The decks of the wiki in " + _file + " can't be read; there are " + _decks.size() + " from before", exp);
         }
         return _decks;
+    }
+
+    /** What only the deck catalogue takes from the file. deckFile: the deck as GEMP imports it, word for word, or {@code null}; uploaded: the name of the
+     *  file that was uploaded, or {@code null} */
+    record More(String strategy, String deckFile, String uploaded) {
+    }
+
+    /** Every deck of a file, one after the other. */
+    void read(Path file, BiConsumer<DeckFinder.Found, More> decks) throws IOException {
+        new Reading().all(file, decks);
+    }
+
+    /** The decks are found elsewhere now. */
+    synchronized void forget() {
+        _read = null;
+        _decks = List.of();
     }
 
     /**
@@ -92,7 +111,7 @@ final class WikiDecks {
      * @param title GEMP's title of it, or the printed one when GEMP has no such card
      * @param id    a card of GEMP with that title, of the same side, Virtual or not as the page; its version can be another. {@code null}: none
      */
-    private record Card(String text, String page, String title, String id) {
+    record Card(String text, String page, String title, String id) {
     }
 
     /** "Darth Vader (Premiere)" is titled "Darth Vader", and so is "Darth Vader (V)". */
@@ -120,7 +139,7 @@ final class WikiDecks {
         return _ids = ids;
     }
 
-    private Card card(String page, String label, Side side) {
+    Card card(String page, String label, Side side) {
         if (page == null) {
             String text = label == null || label.isBlank() ? "?" : label;
             return new Card(text, null, printedTitle(text), null);
@@ -158,18 +177,18 @@ final class WikiDecks {
         private final Map<String, String> _same = new HashMap<>();
         private char[] _titles = new char[1024];
 
-        private List<DeckFinder.Found> all() throws IOException {
-            List<DeckFinder.Found> decks = new ArrayList<>();
-            try (JsonReader json = new JsonReader(new InputStreamReader(new GZIPInputStream(new BufferedInputStream(Files.newInputStream(_file))), StandardCharsets.UTF_8))) {
+        private More _more;
+
+        private void all(Path file, BiConsumer<DeckFinder.Found, More> decks) throws IOException {
+            try (JsonReader json = new JsonReader(new InputStreamReader(new GZIPInputStream(new BufferedInputStream(Files.newInputStream(file))), StandardCharsets.UTF_8))) {
                 // One deck on each line
                 json.setLenient(true);
                 while (json.peek() != JsonToken.END_DOCUMENT) {
                     DeckFinder.Found deck = deck(json);
                     if (deck != null)
-                        decks.add(deck);
+                        decks.accept(deck, _more);
                 }
             }
-            return List.copyOf(decks);
         }
 
         /** Players, events and the like are named by many decks: each is kept once. */
@@ -253,7 +272,7 @@ final class WikiDecks {
         }
 
         private DeckFinder.Found deck(JsonReader json) throws IOException {
-            String page = null, event = null, stage = null, date = null, format = null, finish = null, start = null, title = null, strategy = null, gemp = null, side = null;
+            String page = null, event = null, stage = null, date = null, format = null, finish = null, start = null, title = null, strategy = null, gemp = null, side = null, deckFile = null;
             long id = 0;
             Integer year = null;
             boolean whole = true;
@@ -290,6 +309,12 @@ final class WikiDecks {
                     case "outside" -> outside = lines(json);
                     case "complete" -> whole = json.nextBoolean();
                     case "gemp" -> gemp = text(json);
+                    case "deck_file" -> {
+                        if (json.peek() == JsonToken.NULL)
+                            json.nextNull();
+                        else
+                            deckFile = json.nextString();
+                    }
                     default -> json.skipValue();
                 }
             }
@@ -299,6 +324,7 @@ final class WikiDecks {
             if (cards.isEmpty())
                 return null;
 
+            _more = new More(strategy, deckFile, gemp);
             Side of = "Light".equals(side) ? Side.LIGHT : "Dark".equals(side) ? Side.DARK : null;
             char[] deck = pairs(cards, of), beside = pairs(outside, of);
             char[] all = new char[(deck.length + beside.length) / 2];

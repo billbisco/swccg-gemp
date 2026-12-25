@@ -10,6 +10,9 @@ event, player, card and more. The server does the searching (`DeckFinder`), from
 | My decks | in the deck builder only |
 | Decklists of the wiki | the wiki's own index of them, one file |
 
+Where the server has the deck catalogue (`deck-catalogue.md`), all of these but a player's own decks come from its table and are opened from it, also for a
+visitor and also from the links on wiki pages. The rest of this page is about a server without it.
+
 ## The wiki's decklists
 
 The file is `decks.jsonl.gz`, made by `authoring/decks/refresh.sh` in the wiki's repository; its format is in `SCHEMA.md` there.

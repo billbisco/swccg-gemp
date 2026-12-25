@@ -1,0 +1,68 @@
+# The deck catalogue
+
+One table with every deck that everybody may read: the decklists of the wiki, the decks that finished events have made public, and the
+sample decks. "Find a deck" (`find-a-deck.md`) finds what is in it and opens decks from it. The wiki stays the place where people write and
+correct historic decklists; everything here is a copy that can be emptied and filled again.
+
+Without the tables, or while they have no decks of the wiki, the server works as it did without them.
+
+## Tables (`src/db-scripts/update_add_deck_catalog.sql`)
+
+| Table | A row |
+|---|---|
+| `deck_catalog` | a deck: what is known about it, its exact cards (`1_168:2,7_297\|13_54`, those outside the deck last) and what GEMP lacks or shows a stand-in for (`notes`) |
+| `deck_catalog_title` | a card title with a number |
+| `deck_catalog_card` | "this deck has a card with this title", by title and by deck |
+
+- **`id`** names the deck in GEMP (`c123`, as in `deckBuild.html?finddeck=c123`). It stays when the deck is corrected. The unique pair `source`, `source_key` says where
+  the deck is from: the number of the wiki page, the entry in the tournament, the league with the list, the name of the sample deck.
+- **The key of `deck_catalog_card` is the title, not the version.** Someone who looks for Darth Vader means every version of the card, and cards that GEMP
+  lacks have a title but no id. The exact version is in `deck_catalog.cards`; to find one version, take the decks with the title and look there.
+- **`revision`** is a hash of everything about the deck. The same hash means that nothing has to be written.
+
+## Decks of the wiki
+
+They come from one file, JSON lines in gzip, one deck on each line: the line of the wiki's own index (`decks.jsonl.gz`, format in `SCHEMA.md` of the wiki's
+repository) with one more field:
+
+| Field | |
+|---|---|
+| `deck_file` | the GEMP deck file of the page, word for word: the uploaded one, else the one made each night from the page (`deck-<page id>.txt`), or `null` |
+
+Nothing is worked out twice: the index knows the player, event, date and lines, the deck file the exact cards, stand-ins and missing cards.
+`tools/deck-catalog-join.py` puts the two together. Pages on the lists given with `--hold` are left out.
+
+    tools/deck-catalog-join.py --index decks.jsonl.gz --page-decks <folder of deck-*.txt> --uploads <the wiki's images folder> --hold <list> deck-catalogue.jsonl.gz
+    java -Xmx512m -cp web.jar com.gempukku.swccgo.decks.DeckCatalogImport [--dry-run] [--many-lost] deck-catalogue.jsonl.gz
+
+The import takes the database from the same settings as the server. It reads and checks the whole file first, then writes only decks that are new, changed or gone, 200 to a
+transaction. Run again, it writes nothing; stopped halfway, the next run does the rest. It refuses (exit 3, nothing written) a file without decks,
+with a page twice, or with which more than 3% of the decks (and more than 20) would go or could no longer be opened. `--many-lost` is for when that is
+right. A file that is cut off or broken ends it with exit 1, also before anything is written.
+
+Only card ids that this GEMP knows are taken from a deck file. After an update of GEMP with new cards, make the deck files and import again.
+
+## Decks of events and sample decks
+
+The server puts them in itself, when it starts and with the first search after ten minutes. It takes exactly what `PublicDeckDAO` and the Librarian's decks have at that
+moment, and takes out what is not among them any more. A source that can't be read is not shown until it can, whatever is in the table. Saved decks of
+players never get here. A player's new name, or a closed account, is written to the event decks at once.
+
+## Why the searching is done in memory
+
+Measured with the 18,048 decklists of the wiki with cards, deck files made up for them, and 500 more decks: 914,888 rows of cards. MariaDB 10.11 with a buffer pool of 128 MB, on a
+busy computer with two cores, so compare the numbers with each other only.
+
+| | From the wiki's index, in memory | Table, searched in memory (this) | Table, searched with SQL |
+|---|---|---|---|
+| Java heap | 17 MB | 9 MB | under 1 MB |
+| A search with all its lists of choices | 10 to 52 ms | 10 to 43 ms | 37 to 330 ms; one over 5 s |
+| The same with one tuned query, and the counting in Java | | | 80 to 240 ms, for the query alone |
+| Opening a deck | a file from the wiki | about 1 ms | about 1 ms |
+
+Every search also says what each choice of six lists would leave. For a database that is six more counts over up to all decks, each time. So the server
+reads names, dates and title numbers of all decks from the table (0.7 to 0.9 s), and again only when something in it has changed. Cards are not kept in memory.
+
+On disk the tables take about 88 MB (`deck_catalog` 24, `deck_catalog_card` 64), 103 MB with free space. The first import took about 65 s, one without changes 12 to 25 s.
+
+Checks: `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
