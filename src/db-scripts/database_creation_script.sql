@@ -557,6 +557,21 @@ COLLATE=utf8_bin;
 
 
 -- -----------------------------------------------------
+-- Table `gemp-swccg`.`player_tournament`
+-- Player-made tournaments that wait for players or are being played, so that they go on after a restart.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_tournament` (
+  `tournament_id` VARCHAR(64) NOT NULL ,
+  `state` MEDIUMTEXT NOT NULL ,
+  `updated_at` BIGINT NOT NULL ,
+  PRIMARY KEY (`tournament_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
 -- Table `gemp-swccg`.`metrics_event`
 -- Guest/play metrics. Never stores IP, username, email, user agent, location,
 -- chat or decklists. Raw rows are deleted after 90 days.

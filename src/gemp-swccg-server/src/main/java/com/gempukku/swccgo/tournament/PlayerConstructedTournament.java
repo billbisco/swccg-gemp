@@ -5,6 +5,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.competitive.PlayerStanding;
 import com.gempukku.swccgo.db.vo.CollectionType;
 import com.gempukku.swccgo.draft.Draft;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.apache.commons.lang3.StringUtils;
 
@@ -18,9 +19,14 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Consumer;
 
 public class PlayerConstructedTournament implements Tournament {
     public static final long PAIRING_WAIT_MS = 60 * 1000L;
+    /** After a restart of the server, the time that players have to come back before games or a draft go on. */
+    public static final long RESTART_WAIT_MS = 2 * 60 * 1000L;
+    /** After a restart of the server, the least time left to build decks. */
+    static final long RESTART_DECK_BUILD_MS = 5 * 60 * 1000L;
 
     private final String _tournamentId;
     private final String _tournamentName;
@@ -61,6 +67,15 @@ public class PlayerConstructedTournament implements Tournament {
     private Draft _draft;
     private long _deckBuildStart;
     private String _cubeSoloType;
+    private String _eventType = TournamentProduct.TYPE_CONSTRUCTED;
+    private String _draftMode;
+    private String _productCode;
+    private int _packCount;
+    /** Pairs of the current round whose game has to start (again). */
+    private final List<ConstructedPairing.GamePair> _gamesToStart = new ArrayList<ConstructedPairing.GamePair>();
+    /** The server has restarted since the last pairing. */
+    private boolean _restarted;
+    private long _draftHeldUntil;
 
     public PlayerConstructedTournament(String tournamentId, String tournamentName, String format, String pairing,
                                        int totalGames, boolean privateEvent, List<String> players,
@@ -118,8 +133,15 @@ public class PlayerConstructedTournament implements Tournament {
 
     private com.gempukku.swccgo.game.setup.GameSetup _gameSetup;
 
-    /** The options chosen when the event was created (#119); null keeps what the format code implies. */
+    /**
+     * The options chosen when the event was created (#119); null keeps what the format code implies. The setup, custom
+     * card pool included, is locked once set.
+     *
+     * @throws IllegalStateException when a different setup is set on a tournament that has one
+     */
     public void setGameSetup(com.gempukku.swccgo.game.setup.GameSetup gameSetup) {
+        if (_gameSetup != null && !_gameSetup.equals(gameSetup))
+            throw new IllegalStateException("This tournament's rules are locked: it is already open");
         _gameSetup = gameSetup;
     }
 
@@ -337,7 +359,13 @@ public class PlayerConstructedTournament implements Tournament {
         _lock.writeLock().lock();
         try {
             boolean changed = false;
-            if (_stage == Stage.DRAFT) {
+            if (_stage == Stage.DRAFT && _restarted) {
+                _restarted = false;
+                tournamentCallback.broadcastMessage("Tournament " + _tournamentName + " goes on after a restart of the server: the draft "
+                        + (_draft != null ? "starts again from the first pack in " + minutes(RESTART_WAIT_MS) : "goes on where it was")
+                        + ".", activePlayers());
+            }
+            if (_stage == Stage.DRAFT && _draftHeldUntil <= System.currentTimeMillis()) {
                 if (_draft != null) {
                     _draft.advanceDraft(tournamentCallback);
                     if (_draft.isFinished()) {
@@ -373,6 +401,13 @@ public class PlayerConstructedTournament implements Tournament {
                     changed = true;
                 }
             }
+            if (_nextTask == null && _stage == Stage.PLAYING_GAMES && !_gamesToStart.isEmpty()) {
+                long wait = waitBeforeNextPairing();
+                tournamentCallback.broadcastMessage("Tournament " + _tournamentName + " goes on: the unfinished games of round "
+                        + _gameNumber + " start again in " + minutes(wait) + ".", activePlayers());
+                _nextTask = new DelayedTask(wait, this::startGames);
+                changed = true;
+            }
             if (_nextTask == null && _stage == Stage.PLAYING_GAMES && _currentlyPlayingPlayers.isEmpty()) {
                 if (PlayerMadeQueue.PAIRING_MATCH_PLAY.equals(_pairing) && !_matchPlayGame2 && !_matchPairs.isEmpty())
                     resolveMatchPlayLosers();
@@ -381,9 +416,9 @@ public class PlayerConstructedTournament implements Tournament {
                     return true;
                 }
                 long wait = waitBeforeNextPairing();
-                String label = nextPairingLabel();
+                String label = nextPairingLabel(wait);
                 tournamentCallback.broadcastMessage("Tournament " + _tournamentName + " " + label, activePlayers());
-                _nextTask = new PairPlayers(wait);
+                _nextTask = new DelayedTask(wait, this::doPairing);
                 changed = true;
             }
             if (_nextTask != null && _nextTask.getExecuteAfter() <= System.currentTimeMillis()) {
@@ -443,14 +478,45 @@ public class PlayerConstructedTournament implements Tournament {
     }
 
     private long waitBeforeNextPairing() {
-        return PAIRING_WAIT_MS;
+        return _restarted ? RESTART_WAIT_MS : PAIRING_WAIT_MS;
     }
 
-    private String nextPairingLabel() {
-        return "will start round " + (_gameNumber + 1) + " in 1 minute.";
+    private String nextPairingLabel(long wait) {
+        return "will start round " + (_gameNumber + 1) + " in " + minutes(wait) + ".";
+    }
+
+    private static String minutes(long wait) {
+        long minutes = wait / (60 * 1000L);
+        return minutes == 1 ? "1 minute" : minutes + " minutes";
+    }
+
+    /** Starts the games of {@link #_gamesToStart}, with the sides and decks that the round gave them. */
+    private void startGames(TournamentCallback tournamentCallback) {
+        _restarted = false;
+        List<ConstructedPairing.GamePair> pairs = new ArrayList<ConstructedPairing.GamePair>(_gamesToStart);
+        _gamesToStart.clear();
+        for (ConstructedPairing.GamePair pair : pairs)
+            startGame(tournamentCallback, pair);
+    }
+
+    private void startGame(TournamentCallback tournamentCallback, ConstructedPairing.GamePair pair) {
+        tournamentCallback.createGame(pair.darkPlayer, _darkDecks.get(pair.darkPlayer),
+                pair.lightPlayer, _lightDecks.get(pair.lightPlayer), !_privateEvent);
+    }
+
+    /** The hall could not start a game of the current round (it takes no new games): it is tried again when it does. */
+    public void gameNotStarted(String darkPlayer, String lightPlayer) {
+        _lock.writeLock().lock();
+        try {
+            if (_currentlyPlayingPlayers.contains(darkPlayer) && _currentlyPlayingPlayers.contains(lightPlayer))
+                _gamesToStart.add(new ConstructedPairing.GamePair(darkPlayer, lightPlayer));
+        } finally {
+            _lock.writeLock().unlock();
+        }
     }
 
     private void doPairing(TournamentCallback tournamentCallback) {
+        _restarted = false;
         List<String> active = activePlayers();
         if (active.size() < 2) {
             finish(tournamentCallback);
@@ -480,9 +546,7 @@ public class PlayerConstructedTournament implements Tournament {
         for (ConstructedPairing.GamePair pair : result.pairs) {
             _currentlyPlayingPlayers.add(pair.darkPlayer);
             _currentlyPlayingPlayers.add(pair.lightPlayer);
-            SwccgDeck darkDeck = _darkDecks.get(pair.darkPlayer);
-            SwccgDeck lightDeck = _lightDecks.get(pair.lightPlayer);
-            tournamentCallback.createGame(pair.darkPlayer, darkDeck, pair.lightPlayer, lightDeck, !_privateEvent);
+            startGame(tournamentCallback, pair);
         }
 
         if (!result.byes.isEmpty()) {
@@ -639,16 +703,146 @@ public class PlayerConstructedTournament implements Tournament {
         map.put(key, (value == null ? 0 : value) + amount);
     }
 
-    private class PairPlayers implements TournamentTask {
-        private final long _taskStart;
+    void setProduct(String eventType, String draftMode, String productCode, int packCount) {
+        _eventType = eventType;
+        _draftMode = draftMode;
+        _productCode = productCode;
+        _packCount = packCount;
+    }
 
-        public PairPlayers(long waitMs) {
+    /** The tournament as it is now, to go on from after a restart of the server; see {@link #restore}. */
+    String saveState() {
+        _lock.readLock().lock();
+        try {
+            PlayerMadeEventState state = new PlayerMadeEventState();
+            state.running = true;
+            state.id = _tournamentId;
+            state.name = _tournamentName;
+            state.format = _format;
+            state.setSetup(_gameSetup);
+            state.pairing = _pairing;
+            state.totalGames = _totalGames;
+            state.privateEvent = _privateEvent;
+            state.eventType = _eventType;
+            state.draftMode = _draftMode;
+            state.product = _productCode;
+            state.packCount = _packCount;
+            state.players = new ArrayList<String>(_players);
+            state.lightDecks = PlayerMadeEventState.decks(_lightDecks);
+            state.darkDecks = PlayerMadeEventState.decks(_darkDecks);
+            state.stage = _stage;
+            state.gameNumber = _gameNumber;
+            state.deckBuildStart = _deckBuildStart;
+            state.cubeSoloType = _cubeSoloType;
+            state.matchPlayGame2 = _matchPlayGame2;
+            state.dropped = new ArrayList<String>(_droppedPlayers);
+            state.playing = new ArrayList<String>(_currentlyPlayingPlayers);
+            state.currentPairs = PlayerMadeEventState.pairs(_currentPairs);
+            state.matchPairs = PlayerMadeEventState.pairs(_matchPairs);
+            state.points = new HashMap<String, Integer>(_points);
+            state.gamesPlayed = new HashMap<String, Integer>(_gamesPlayed);
+            state.differential = new HashMap<String, Integer>(_differential);
+            state.lostPile = new HashMap<String, Integer>(_lostPile);
+            state.handCards = new HashMap<String, Integer>(_handCards);
+            state.byes = new HashMap<String, Integer>(_playerByes);
+            state.randomTiebreak = new HashMap<String, Long>(_randomTiebreak);
+            state.matchWins = new HashMap<String, Integer>(_matchWins);
+            state.matchDiff = new HashMap<String, Integer>(_matchDiff);
+            state.matchLost = new HashMap<String, Integer>(_matchLost);
+            state.matchHand = new HashMap<String, Integer>(_matchHand);
+            state.metAsDark = new HashMap<String, List<String>>();
+            for (Map.Entry<String, Map<Side, Set<String>>> met : _previouslySameSide.entrySet())
+                if (met.getValue().containsKey(Side.DARK))
+                    state.metAsDark.put(met.getKey(), new ArrayList<String>(met.getValue().get(Side.DARK)));
+            state.lastDark = new ArrayList<String>();
+            state.lastLight = new ArrayList<String>();
+            for (Map.Entry<String, Side> last : _lastSide.entrySet())
+                (last.getValue() == Side.DARK ? state.lastDark : state.lastLight).add(last.getKey());
+            return state.toJson();
+        } finally {
+            _lock.readLock().unlock();
+        }
+    }
+
+    /**
+     * A tournament that goes on after a restart of the server. Results that were in stand; the games that were being
+     * played start again from the beginning, with the same pairs, sides and decks, once the players had time to return.
+     *
+     * @param draftedAgain for a draft whose packs were only in memory: the tournament with a new draft, or null
+     */
+    static PlayerConstructedTournament restore(PlayerMadeEventState state, SwccgCardBlueprintLibrary library,
+                                               CollectionType collectionType, PlayerConstructedTournament draftedAgain) {
+        PlayerConstructedTournament t = draftedAgain != null ? draftedAgain
+                : new PlayerConstructedTournament(state.id, state.name, state.format, state.pairing, state.totalGames,
+                        state.privateEvent, state.players, PlayerMadeEventState.decks(state.lightDecks, library),
+                        PlayerMadeEventState.decks(state.darkDecks, library), collectionType, state.stage, null);
+        t.setGameSetup(state.getSetup());
+        t.setProduct(state.eventType, state.draftMode, state.product, state.packCount);
+        t._cubeSoloType = state.cubeSoloType;
+        t._players.addAll(state.players);
+        t._droppedPlayers.addAll(state.dropped);
+        t._randomTiebreak.putAll(state.randomTiebreak);
+        t._restarted = true;
+        long now = System.currentTimeMillis();
+        if (state.stage == Stage.DRAFT)
+            t._draftHeldUntil = now + RESTART_WAIT_MS;
+        if (state.stage == Stage.DECK_BUILDING)
+            t._deckBuildStart = Math.max(state.deckBuildStart,
+                    now + RESTART_DECK_BUILD_MS - TournamentProduct.DECK_BUILD_MS);
+        t._gameNumber = state.gameNumber;
+        t._matchPlayGame2 = state.matchPlayGame2;
+        t._currentlyPlayingPlayers.addAll(state.playing);
+        t._currentPairs.addAll(PlayerMadeEventState.gamePairs(state.currentPairs));
+        t._matchPairs.addAll(PlayerMadeEventState.gamePairs(state.matchPairs));
+        t._points.putAll(state.points);
+        t._gamesPlayed.putAll(state.gamesPlayed);
+        t._differential.putAll(state.differential);
+        t._lostPile.putAll(state.lostPile);
+        t._handCards.putAll(state.handCards);
+        t._playerByes.putAll(state.byes);
+        t._matchWins.putAll(state.matchWins);
+        t._matchDiff.putAll(state.matchDiff);
+        t._matchLost.putAll(state.matchLost);
+        t._matchHand.putAll(state.matchHand);
+        state.metAsDark.forEach((dark, lights) ->
+                lights.forEach(light -> ConstructedPairing.recordFacing(t._previouslySameSide, dark, light)));
+        state.lastDark.forEach(player -> t._lastSide.put(player, Side.DARK));
+        state.lastLight.forEach(player -> t._lastSide.put(player, Side.LIGHT));
+        for (ConstructedPairing.GamePair pair : t._currentPairs)
+            if (t._currentlyPlayingPlayers.contains(pair.darkPlayer) && t._currentlyPlayingPlayers.contains(pair.lightPlayer))
+                t._gamesToStart.add(pair);
+        return t;
+    }
+
+    /** Takes a player out whose account is gone; the opponent of an unfinished game wins it. */
+    void removeMissingPlayer(String player) {
+        _lock.writeLock().lock();
+        try {
+            for (ConstructedPairing.GamePair pair : new ArrayList<ConstructedPairing.GamePair>(_gamesToStart)) {
+                if (!pair.darkPlayer.equals(player) && !pair.lightPlayer.equals(player))
+                    continue;
+                _gamesToStart.remove(pair);
+                boolean dark = pair.darkPlayer.equals(player);
+                reportGameFinished(dark ? pair.lightPlayer : pair.darkPlayer, player, dark ? "Light" : "Dark", dark ? "Dark" : "Light");
+            }
+            dropPlayer(player);
+        } finally {
+            _lock.writeLock().unlock();
+        }
+    }
+
+    private static class DelayedTask implements TournamentTask {
+        private final long _taskStart;
+        private final Consumer<TournamentCallback> _task;
+
+        private DelayedTask(long waitMs, Consumer<TournamentCallback> task) {
             _taskStart = System.currentTimeMillis() + waitMs;
+            _task = task;
         }
 
         @Override
         public void executeTask(TournamentCallback tournamentCallback, CollectionsManager collectionsManager) {
-            doPairing(tournamentCallback);
+            _task.accept(tournamentCallback);
         }
 
         @Override
