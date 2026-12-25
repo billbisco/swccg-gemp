@@ -14,6 +14,12 @@ const legacyPrefix = official + '/cards/legacy/';
 const defaults = load();
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('5_149o'), 'https://wiki.swccg.com/images/f/f1/CC-D-projectivetelepathy-decipher-archive.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('5_149'), 'https://swccg.com/cards/CloudCity-Dark/large/projectivetelepathy.gif');
+// Reflections Gold originals: the raw scans (RG-C1-<name>.jpg) have no border, so the client's border would cover the frame.
+const reflectionsGoldOriginals = Object.entries(defaults.ImagesUnderTest).filter(([id]) => /^15_\d+o$/.test(id));
+assert.strictEqual(reflectionsGoldOriginals.length, 310);
+for (const [id,url] of reflectionsGoldOriginals)
+    assert(/\/RG-C1-[^/]+-card\.jpg$/.test(url), 'Full card face, not the trimmed scan: ' + id);
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('15_166o'), 'https://wiki.swccg.com/images/0/00/RG-C1-SSA-33-card.jpg');
 const legacy = Object.entries(defaults.ImagesUnderTest).filter(([,url]) => url.startsWith(legacyPrefix));
 assert(legacy.length > 1000, 'Exercise the real published Legacy image mappings');
 const defaultMirror = 'https://swccg.com';
