@@ -29,12 +29,14 @@ public class SeatsAskHintTests extends SeatsCardScenario {
             table.playTo("p2", Phase.CONTROL);
             table.feedback.getAsking("p1").setPreset(preset);
             table.willPerform("p2", trooper, action -> new LoseCardFromTableEffect(action, luke));
-            boolean[] asked = {false};
+            boolean[] offered = {false}, asked = {false};
             assertTrue(table.pending(), table.playUntil(() -> {
-                asked[0] |= isOffered("p1", "Regenerate top-most character");
-                return asked[0] || table.state().getCurrentPhase() == Phase.MOVE;
+                offered[0] |= isOffered("p1", "Regenerate top-most character");
+                asked[0] |= offered[0] && !table.feedback.isToBePassed("p1");
+                return offered[0] || table.state().getCurrentPhase() == Phase.MOVE;
             }, 200));
             assertTrue(table.state().getLostPile("p3").contains(luke));
+            assertTrue(preset.name(), offered[0]);
             assertEquals(preset.name(), preset != AskingSettings.Preset.QUICK, asked[0]);
         }
     }
