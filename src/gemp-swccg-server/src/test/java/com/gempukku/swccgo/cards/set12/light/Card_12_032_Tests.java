@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set12.light;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -78,19 +79,20 @@ public class Card_12_032_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("senate"));
         scn.MoveCardsToLocation(scn.GetLSCard("senate"), scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        for (var card : new ArrayList<>(scn.GetLSHand())) scn.MoveCardsToBottomOfOwnReserveDeck((PhysicalCardImpl) card);
         scn.MoveCardsToLSHand(scn.GetLSCard("luke"), scn.GetLSCard("leia"));
-        scn.SkipToLSTurn(Phase.CONTROL);
-        int hand = scn.GetLSHandCount();
+        scn.SkipToPhase(Phase.CONTROL);
         int used = scn.GetLSUsedPileCount();
         scn.LSUseCardAction(scn.GetLSCard("card"));
-        while (scn.LSDecisionAvailable("Choose card to put on Used Pile")) scn.LSChooseAnyCard();
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
         scn.LSExpectDecision("Choose number of cards to draw");
         assertEquals("4", scn.LSGetFirstADParam("max"));
         scn.LSDecided(3);
         scn.PassAllResponses();
         assertEquals(3, scn.GetLSHandCount());
-        assertEquals(used + hand, scn.GetLSUsedPileCount());
+        assertEquals(used + 2, scn.GetLSUsedPileCount());
         scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card")));
     }
