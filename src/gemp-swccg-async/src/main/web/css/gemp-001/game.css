@@ -794,3 +794,12 @@ ul.ui-tabs-nav {
 .sabacc-quick-bets button { background: #241536; color: #f3ecdc; border: 1px solid #b388ff; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
 .sabacc-bet-box { width: 90px; font-size: 14px; padding: 2px 4px; }
 .sabacc-bet-error { color: #ff8a80; min-height: 1.2em; margin-top: 4px; }
+
+/* The Classic table has a least size: in a small window of a computer, or a page made much larger, the page scrolls. On a
+   phone it is a wide page made small (phoneScreen.js), as before. */
+@media not all and (pointer: coarse) {
+    body:not(.new-table) > #main { min-width: 800px; min-height: 520px; }
+    body:not(.new-table) > .ui-dialog { box-sizing: border-box; max-width: calc(100vw - 4px); }
+}
+/* the handle of a slider is seen on its bar */
+body .ui-slider .ui-slider-handle { border-color: #dddddd; }

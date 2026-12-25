@@ -66,10 +66,10 @@ var ChampionshipUI = Class.extend({
         var that = this;
         var form = $("<div class='championship-season'></div>");
         form.append($("<h3></h3>").text("Open a season"));
-        var directors = $("<textarea rows='2' cols='40'></textarea>");
-        var championship = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
-        var challenger = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
-        var championshipStart = $("<input type='text' size='12' value='2027-02-01'>");
+        var directors = $("<textarea rows='2' cols='40' aria-label='Directors'></textarea>");
+        var championship = $("<textarea rows='6' cols='40' aria-label='Championship players' placeholder='One name per line'></textarea>");
+        var challenger = $("<textarea rows='6' cols='40' aria-label='Challenger League players' placeholder='One name per line'></textarea>");
+        var championshipStart = $("<input type='text' size='12' value='2027-02-01' aria-label='Season starts Monday'>");
         var note = $("<p class='championship-note'></p>");
         var open = $("<button type='button'>Open the season</button>");
         open.bind("click", function () {
@@ -119,7 +119,7 @@ var ChampionshipUI = Class.extend({
         box.append($("<h3></h3>").text("Standings"));
         if (typeof LeaguePages !== "undefined")
             box.append(LeaguePages.scoringBox(body));
-        box.append(standings);
+        box.append(LeaguePages.labelCells(standings));
         if (body.director) {
             box.append(LeagueRoster.panel(this.server, this.eventId, body, function () { that.open(that.eventId); }));
             box.append(this.directorPanel(body));
@@ -127,7 +127,7 @@ var ChampionshipUI = Class.extend({
         if (body.league === "Challenger League")
             box.append(this.formatPanel(body));
 
-        var deck = $("<input type='text' class='championship-deck' size='24'>").val(this.deckName);
+        var deck = $("<input type='text' class='championship-deck' size='24' aria-label='Deck name'>").val(this.deckName);
         box.append($("<p></p>").text("Deck name ").append(deck));
         var note = $("<p class='championship-note'></p>");
         box.append(note);
@@ -182,7 +182,7 @@ var ChampionshipUI = Class.extend({
             row.append(cell);
             games.append(row);
         });
-        box.append($("<h3></h3>").text("Schedule")).append(games);
+        box.append($("<h3></h3>").text("Schedule")).append(LeaguePages.labelCells(games));
         this.detail().empty().append(box);
     },
 

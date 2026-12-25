@@ -1843,6 +1843,15 @@ var GempSwccgGameUI = Class.extend({
             if (dialog != null)
                 dialog.closest(".ui-dialog").removeAttr("aria-labelledby").attr("aria-label", words || "Question");
         });
+        // Where the page is larger than the window, a new question comes into sight once it is drawn
+        var that = this;
+        clearTimeout(this.questionShown);
+        this.questionShown = setTimeout(function () {
+            var larger = $("body").hasClass("new-table") ? $("body").hasClass("nt-low") : that.windowWidth > window.innerWidth || that.windowHeight > window.innerHeight;
+            var asks = larger ? that.decisionElements().pop() : null;
+            if (asks)
+                asks.scrollIntoView({block: "nearest", inline: "nearest"});
+        }, 100);
     },
 
     initializeDialogs: function () {
@@ -1957,6 +1966,9 @@ var GempSwccgGameUI = Class.extend({
         var height = $(window).height();
 
         if (sizeChanged) {
+            // In a small window, or a page made much larger, the table keeps its least size (game.css) and the page scrolls
+            width = Math.max(width, $("#main").width() || 0);
+            height = Math.max(height, $("#main").height() || 0);
             this.windowWidth = width;
             this.windowHeight = height;
         } else {
