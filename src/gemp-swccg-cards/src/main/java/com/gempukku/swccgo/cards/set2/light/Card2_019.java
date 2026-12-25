@@ -37,7 +37,7 @@ import java.util.List;
 public class Card2_019 extends AbstractRebel {
     public Card2_019() {
         super(Side.LIGHT, 2, 2, 1, 1, 3, Title.Rebel_Tech, Uniqueness.RESTRICTED_3, ExpansionSet.A_NEW_HOPE, Rarity.C1);
-        setLore("Del Goren, typical expert in communications and scanner jamming, served aboard the Rebel privateer corvette Spiral before joining the Alliance High Command.");
+        setLore("Del Goren, typical expert in communications and scanner jamming, served aboard the Rebel privateer corvette Spiral before joing the Alliance High Command.");
         setGameText("When at your war room: Cumulatively adds 1 to total of Attack Run. OR Once during each of your control phases, may send this tech to your Used Pile and take Death Star: Trench into hand from Reserve Deck; reshuffle.");
         addIcons(Icon.A_NEW_HOPE);
     }

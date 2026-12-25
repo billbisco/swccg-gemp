@@ -35,7 +35,7 @@ import java.util.List;
 public class Card6_124 extends AbstractAlien {
     public Card6_124() {
         super(Side.DARK, 3, 1, 2, 1, 2, "Taym Dren-garen", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Instigator of several Sand People raids on Tatooine. Keeps the Tusken Raiders well supplied so they can keep local authorities distracted from Jabba's activities.");
+        setLore("Instigator of several Sand People raids on Tatooine. Keeps the Tusken Raiders well supplied so they can keep the local authorities distracted from Jabba's activities.");
         setGameText("When on Tatooine, may cancel any result of Krayt Dragon Bones. While at Audience Chamber, all your Tusken Raiders are power = 3 and forfeit +2.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
     }

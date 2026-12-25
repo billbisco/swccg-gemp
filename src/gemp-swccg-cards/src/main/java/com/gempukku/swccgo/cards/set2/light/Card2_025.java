@@ -39,7 +39,7 @@ import java.util.List;
 public class Card2_025 extends AbstractCharacterDevice {
     public Card2_025() {
         super(Side.LIGHT, 5, Title.Fire_Extinguisher, Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.U2);
-        setLore("Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battle.");
+        setLore("Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battles.");
         setGameText("Deploy on your astromech droid. Cancels an 'exploding' Program Trap here. Any starship it is aboard is immune to Lateral Damage and ion cannons. If deployed on R2-D2, may lose Fire Extinguisher to cancel a battle just initiated where present at a site.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.DEVICE_THAT_DEPLOYS_ON_DROIDS);

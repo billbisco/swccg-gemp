@@ -24,7 +24,7 @@ import java.util.List;
 public class Card1_027 extends AbstractRebel {
     public Card1_027() {
         super(Side.LIGHT, 3, 2, 0, 2, 2, "Rebel Pilot", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("Lt. Wenton Chan, from Corulag, is typical of the new pilots who volunteer for dangerous duty in the Rebellion. Few have Academy training. Most learn piloting on skyhoppers.");
+        setLore("Lt. Wenton Chan, from Corulag, is typical of the raw pilots who volunteer for dangerous duty in the Rebellion. Few have Academy training. Most learn piloting on skyhoppers.");
         setGameText("Adds 2 to power of anything he pilots.");
         addIcons(Icon.PILOT);
     }

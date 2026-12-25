@@ -35,7 +35,7 @@ import java.util.List;
 public class Card3_080 extends AbstractStarshipWeapon {
     public Card3_080() {
         super(Side.LIGHT, 5, Title.Surface_Defense_Cannon, Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.R2);
-        setLore("BlasTech Ax-108 'Ground Buzzer' blaster cannon. Designed to drop from a concealed gun pod on a starship. Targets using proximity motion sensors. Has 360-degree firing arc.");
+        setLore("BlasTech Ax-108 'Ground Buzzer' blaster cannon. Designed to drop from a concealed gun pod on a starship. Targets using proximity motion sensors. Has 360° firing arc.");
         setGameText("Use 1 Force to deploy on your starfighter, free on Falcon. May target a character or creature at same site using 1 Force. Draw destiny. Target hit if destiny +1 > defense value.");
         addIcons(Icon.HOTH);
         addKeywords(Keyword.BLASTER, Keyword.CANNON, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);

@@ -31,7 +31,7 @@ import java.util.List;
 public class Card1_174 extends AbstractImperial {
     public Card1_174() {
         super(Side.DARK, 2, 2, 3, 2, 3, "DS-61-3", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
-        setLore("Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'");
+        setLore("Pilot DS-61-3. Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'");
         setGameText("Adds 3 to power of anything he pilots. When piloting Black 3, also adds 1 to maneuver and may draw one battle destiny if not able to otherwise.");
         addPersona(Persona.DS_61_3);
         addIcons(Icon.PILOT, Icon.WARRIOR);
