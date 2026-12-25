@@ -123,6 +123,14 @@ public class Card_8_022_Tests {
         return scn.GetDSTotalDestiny();
     }
 
+    @Test
+    public void MonMothmaSubtractsOneFromOpponentsBattleDestinyAtSystemsOnly() {
+        //test1: at a system; test2: at a site
+        int atSystem = OpponentsBattleDestinyOfFive(true);
+        int atSite = OpponentsBattleDestinyOfFive(false);
+        assertEquals(4, atSystem); //test1
+        assertEquals(5, atSite); //test2
+    }
 
     @Test
     public void MonMothmaDeploysNonUniqueRebelFromReserveDeckOncePerDeployPhase() {

@@ -100,4 +100,17 @@ public class Card_3_110_Tests {
         assertFalse(IsReactOffered(GetBattle(true)));
         assertTrue(IsReactOffered(GetBattle(false)));
     }
+    @Test
+    public void SilenceIsGoldenMayBeCanceledByScompLinkAccess() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("card"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("r2"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("access"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPlayCard(scn.GetLSCard("access"), "Cancel");
+        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetDSCard("card"))) scn.LSChooseCard(scn.GetDSCard("card"));
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("card"));
+    }
 }

@@ -87,6 +87,13 @@ public class Card_9_085_Tests {
         return force - scn.GetDSForcePileCount();
     }
     @Test
+    public void Tala2AddsTwoToDeployCostOfOpponentsSpiesToRelatedSitesWhenYourSpyAboard() {
+        var scn = GetPiloted("blount");
+        assertEquals(2 + 2, GetForceUsedToDeploy(scn, scn.GetDSCard("garindan"), scn.GetDSStartingLocation()));
+        scn.LSPass();
+        assertEquals(1, GetForceUsedToDeploy(scn, scn.GetDSCard("trooper"), scn.GetDSStartingLocation()));
+    }
+    @Test
     public void Tala2DoesNotAddToDeployCostElsewhereOrWithoutSpyAboard() {
         var scn = GetPiloted("blount");
         assertEquals(2, GetForceUsedToDeploy(scn, scn.GetDSCard("garindan"), scn.GetLSStartingLocation()));
