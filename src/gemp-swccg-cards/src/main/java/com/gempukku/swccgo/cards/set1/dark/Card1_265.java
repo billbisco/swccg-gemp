@@ -110,6 +110,8 @@ public class Card1_265 extends AbstractLostInterrupt {
         final Filter fireAtFilter = Filters.sameCardId(target);
         return Filters.and(
                 Filters.your(source),
+                // it fires at a target (a Thermal Detonator, for example, does not, and has no total to add)
+                Filters.not(Filters.and(Filters.weapon, Filters.canBeFiredAt(source, Filters.none, 0))),
                 // the target is present with the weapon (or with the card that carries it)
                 Filters.or(Filters.presentWith(target), Filters.attachedTo(Filters.presentWith(target))),
                 Filters.or(

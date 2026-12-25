@@ -1440,4 +1440,18 @@ public class Card_1_75_Tests {
         scn.DSPass();
     }
 
+    @Test
+    public void CombinedAttackDoesNotCountWeaponOfStarfighterInACargoBay() {
+        // the second X-wing is at the system, but inside Home One, so the target is not present with its weapon
+        var scn = GetScenario();
+        setupTwoXwingLasers(scn);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("homeone"));
+        scn.MoveCardsToHand(scn.GetLSCard("ca"));
+        scn.EnsureLSForcePile(5);
+        scn.gameState().moveCardToAttachedInStarfighterOrTIECapacitySlot(scn.GetLSCard("xwing2"), scn.GetLSCard("homeone"));
+        scn.StartBattleAndSkipToWeaponsSegment();
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("xwlc")));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("xwlc2")));
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("ca")));
+    }
 }

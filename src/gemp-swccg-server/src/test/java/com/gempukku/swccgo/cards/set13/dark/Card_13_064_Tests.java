@@ -34,6 +34,7 @@ public class Card_13_064_Tests {
                     put("combat2", "1_4");
                     put("sense", "1_109");
                     put("luke", "1_19");
+                    put("obi", "1_21");
                     put("duel", "11_41");
                 }},
                 new HashMap<>() {{
@@ -41,6 +42,8 @@ public class Card_13_064_Tests {
                     put("hatred", "13_65");
                     put("maul", "11_54");
                     put("vader", "1_168");
+                    put("circle", "1_271");
+                    put("epicDuel", "5_129");
                     put("dscombat", "1_174");
                 }},
                 10,
@@ -193,5 +196,25 @@ public class Card_13_064_Tests {
     public void DarkRageCannotCancelDuelWithLessThanThreeForce() {
         var scn = lightStartsDuel(2);
         assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("rage"), "Cancel duel"));
+    }
+
+    @Test
+    public void DarkRageCannotCancelDuelYouInitiated() {
+        var scn = GetScenario();
+        var rage = scn.GetDSCard("rage");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSHand(rage, scn.GetDSCard("circle"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("epicDuel"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("obi"), scn.GetDSCard("vader"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.EnsureDSForcePile(6);
+        scn.DSPlayCard(scn.GetDSCard("circle"), "Initiate epic duel");
+        scn.DSChooseCard(scn.GetDSCard("vader"));
+        scn.DSChooseCard(scn.GetLSCard("obi"));
+        for (int i = 0; i < 60 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSActionAvailable("Cancel duel"));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
     }
 }

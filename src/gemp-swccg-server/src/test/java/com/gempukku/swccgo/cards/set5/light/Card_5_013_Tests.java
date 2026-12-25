@@ -20,6 +20,9 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertEquals;
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.*;
@@ -408,5 +411,25 @@ public class Card_5_013_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, kabe, construct);
         assertInZone(Zone.USED_PILE, dodge);
+    }
+
+    @Test
+    public void CyborgConstructKeepsStoredCardsWhileItsCharacterIsMissingButOffersNone() throws DecisionResultInvalidException {
+        var scn = GetScenario();
+        var kabe = scn.GetLSCard("kabe");
+        var construct = scn.GetLSCard("construct");
+        var trooper = scn.GetLSCard("trooper");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), kabe);
+        scn.AttachCardsTo(kabe, construct);
+        scn.MoveCardsToHand(trooper);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        storeCard(scn, construct, trooper);
+        scn.MakeCardGoMissing(kabe);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertEquals(construct, trooper.getStackedOn());
+        assertFalse(scn.LSDeployAvailable(trooper));
+        assertFalse(scn.LSCardActionAvailable(construct, STORE));
     }
 }

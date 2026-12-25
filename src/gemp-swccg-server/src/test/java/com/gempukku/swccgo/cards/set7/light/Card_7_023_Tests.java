@@ -12,6 +12,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.ExcludeFromBattleEffect;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -898,4 +900,28 @@ public class Card_7_023_Tests {
     //more bane malar mindscan scenarios:
     //if mindscans joh and then joh is excluded, bane cannot stack
     //if mindscans joh, joh (or bane) jam a card on joh, then bane leaves table - confirm joh keeps jam card
+
+    @Test
+    public void JohYowzaRetainsJamCardWhileExcludedFromBattle() {
+        var scn = GetScenario();
+        var joh = scn.GetLSCard("joh");
+        var jam = scn.GetDSFiller(1);
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, joh, scn.GetLSFiller(1), scn.GetDSFiller(2));
+        scn.StackCardsFaceDownOn(joh, jam);
+        jam.setJamCard(true);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        var exclude = new TopLevelGameTextAction(joh, VirtualTableScenario.DS, joh.getCardId());
+        exclude.appendEffect(new ExcludeFromBattleEffect(exclude, joh));
+        scn.carryOutEffectInPhaseActionByPlayer(VirtualTableScenario.DS, exclude);
+        for (int i = 0; i < 6 && !scn.AwaitingLSWeaponsSegmentActions(); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertFalse(scn.IsCardActive(joh));
+        assertTrue(scn.IsStackedOn(joh, jam));
+        assertTrue(jam.isJamCard());
+    }
 }

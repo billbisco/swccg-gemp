@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeCanceledModifier;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -200,5 +201,35 @@ public class Card_13_088_Tests {
         }
         // two destinies each: only the two of the Dark Side may be raised
         assertEquals(2, offers);
+    }
+
+    @Test
+    public void TheEbbOfBattleDoesNotCancelForceDrainThatMayNotBeCanceled() {
+        var scn = GetScenario();
+        var ebb = scn.GetDSCard("ebb");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+        scn.StackCardsFaceDownOn(scn.GetDSCard("vader"), ebb);
+        ebb.setCombatCard(true);
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
+        scn.ApplyAdHocModifier(new ForceDrainsMayNotBeCanceledModifier(scn.GetLSCard("luke"), site, VirtualTableScenario.LS));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSForceDrainAt(site);
+        assertFalse(Offered(scn, VirtualTableScenario.DS, ebb));
+    }
+
+    @Test
+    public void TheEbbOfBattleNotPlayableToActivateForceWithoutReserveDeck() {
+        var scn = GetScenario();
+        var ebb = scn.GetDSCard("ebb");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(ebb);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.DSCardPlayAvailable(ebb));
+        while (scn.GetDSReserveDeckCount() > 0)
+            scn.MoveCardsToTopOfDSForcePile(scn.GetTopOfDSReserveDeck());
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardPlayAvailable(ebb));
     }
 }

@@ -21,6 +21,7 @@ import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.CancelCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.RecirculateEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.ForceRetrievalCompletedResult;
 import com.gempukku.swccgo.logic.timing.results.AboutToCompleteDrawingDestinyResult;
 import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToUsedPileFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.PutCardInCardPileFromOffTableResult;
@@ -109,6 +110,15 @@ public class Card4_020 extends AbstractImmediateEffect {
         if (effectResult.getType() == EffectResult.Type.DRAWING_DESTINY_COMPLETE) {
             PhysicalCard card = ((AboutToCompleteDrawingDestinyResult) effectResult).getDrawnDestinyCard();
             return card != null && GameUtils.getZoneFromZoneTop(card.getZone()) == Zone.USED_PILE;
+        }
+        // Retrieved Force is placed on Used Pile (unless a card sends it elsewhere); the retrieval is finished first.
+        if (effectResult.getType() == EffectResult.Type.FORCE_RETRIEVAL_COMPLETED) {
+            for (PhysicalCard card : ((ForceRetrievalCompletedResult) effectResult).getCardsRetrieved()) {
+                if (GameUtils.getZoneFromZoneTop(card.getZone()) == Zone.USED_PILE) {
+                    return true;
+                }
+            }
+            return false;
         }
         if (TriggerConditions.justPlacedInUsedPileFromTable(game, effectResult, Filters.any)) {
             return true;

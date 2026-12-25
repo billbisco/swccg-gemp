@@ -40,7 +40,7 @@ public class Card_8_110_Tests {
                         put("pilot", "1_181");
                     }
                 }},
-                10,
+                withStarship ? 40 : 10,
                 10,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
@@ -332,5 +332,36 @@ public class Card_8_110_Tests {
                 scn.GetLSFiller(3), scn.GetLSFiller(4));
         RevealOdds(scn);
         assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(vesden, "Shield"));
+    }
+
+    @Test
+    public void NavyTrooperVesdenShieldLastsWithoutVesdenButEndsWhenTheCharacterLeavesTable() {
+        var scn = GetScenario(true);
+        var vesden = scn.GetDSCard("vesden");
+        var trooper = scn.GetDSFiller(1);
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), vesden, trooper);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSFiller(2), scn.GetLSFiller(1), scn.GetLSFiller(2), scn.GetLSFiller(3));
+        RevealOdds(scn);
+        scn.DSUseCardAction(vesden, "Shield");
+        scn.DSChooseCard(trooper);
+        assertEquals(4, scn.GetDestiny(trooper));
+        for (int i = 0; i < 40 && !scn.AwaitingDSBattlePhaseActions() && !scn.AwaitingLSBattlePhaseActions(); i++) {
+            if (scn.AwaitingLSForceLossPayment() && scn.GetLSReserveDeckCount() == 0)
+                scn.LSPayForceLossFromForcePile();
+            else if (scn.AwaitingLSForceLossPayment())
+                scn.LSPayForceLossFromReserveDeck();
+            else if (scn.DSHasCardChoiceAvailable(scn.GetDSFiller(2)))
+                scn.DSChooseCard(scn.GetDSFiller(2));
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.MoveCardsToTopOfDSLostPile(vesden);
+        scn.SkipToPhase(Phase.MOVE);
+        assertEquals(4, scn.GetDestiny(trooper));
+        // a card's changed values are restored when it leaves table (Advanced Rulebook)
+        scn.MoveCardsToTopOfDSUsedPile(trooper);
+        assertEquals(1, scn.GetDestiny(trooper));
     }
 }

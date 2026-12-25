@@ -13,6 +13,8 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.effects.ExcludeFromBattleEffect;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -306,5 +308,35 @@ public class Card_4_65_Tests {
         FinishBattle(scn, bike1, bike2);
         assertInZone(Zone.LOST_PILE, bike1, bike2);
         assertAtLocation(canyon, speeder);
+    }
+
+    @Test
+    public void TightSqueezePlayableInBattleAtTheTrench() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("deathStar"));
+        scn.MoveLocationToTable(scn.GetLSCard("trench"));
+        StartBattle(scn, scn.GetLSCard("trench"), scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+    }
+
+    @Test
+    public void TightSqueezeDoesNotCountStarfighterExcludedFromBattle() {
+        var scn = GetScenario();
+        var asteroid = scn.GetLSCard("asteroid");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        StartBattle(scn, asteroid, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+        scn.LSPass();
+        var tie2 = scn.GetDSCard("tie2");
+        var exclude = new TopLevelGameTextAction(tie2, VirtualTableScenario.DS, tie2.getCardId());
+        exclude.appendEffect(new ExcludeFromBattleEffect(exclude, tie2));
+        scn.carryOutEffectInPhaseActionByPlayer(VirtualTableScenario.DS, exclude);
+        for (int i = 0; i < 6 && !scn.AwaitingLSWeaponsSegmentActions(); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
     }
 }

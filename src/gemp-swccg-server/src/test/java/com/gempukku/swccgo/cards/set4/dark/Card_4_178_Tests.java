@@ -27,6 +27,8 @@ public class Card_4_178_Tests {
                     put("luke", "1_19");
                     put("leia", "1_17");
                     put("c3po", "1_5");
+                    put("obi", "1_21");
+                    put("deflection", "15_67"); // Blaster Deflection
                 }},
                 new HashMap<>() {{
                     put("pulse", "4_178");
@@ -327,5 +329,34 @@ public class Card_4_178_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(cantina);
         assertTrue(scn.DSCardActionAvailable(pulse, "Fire"));
+    }
+
+    @Test
+    public void IG88sPulseCannonCanceledFiringDrawsNothingForAnyTarget() {
+        var scn = GetScenario();
+        var pulse = scn.GetDSCard("pulse");
+        var obi = scn.GetLSCard("obi");
+        var trooper = scn.GetLSFiller(1);
+        var cantina = scn.GetDSCard("ds_cantina");
+        var deflection = scn.GetLSCard("deflection");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetDSCard("ig88"), obi, trooper);
+        scn.AttachCardsTo(scn.GetDSCard("ig88"), pulse);
+        scn.MoveCardsToLSHand(deflection);
+        scn.DSActivateForceCheat(5);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(cantina);
+        int reserve = scn.GetDSReserveDeckCount();
+        scn.DSUseCardAction(pulse, "at 2 targets");
+        scn.DSChooseCards(obi, trooper);
+        for (int i = 0; i < 8 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(deflection)); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSPlayCard(deflection);
+        scn.PassAllResponses();
+        assertEquals(reserve, scn.GetDSReserveDeckCount());
+        assertFalse(obi.isHit());
+        assertFalse(trooper.isHit());
     }
 }

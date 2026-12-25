@@ -464,4 +464,23 @@ public class Card_4_063_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertFalse(scn.LSCardPlayAvailable(interrupt));
     }
+
+    @Test
+    public void ThisIsNoCaveStarfighterHasNoPowerInTheBellyAndRegainsItOutside() {
+        var scn = GetScenario();
+        var falcon = scn.GetLSCard("falcon");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("caveInterrupt"));
+        putBigOneAndBelly(scn);
+        scn.MoveCardsToLocation(scn.GetLSCard("belly"), falcon);
+        scn.BoardAsPilot(falcon, scn.GetLSCard("han"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(0, scn.GetPower(falcon));
+        scn.LSPlayCard(scn.GetLSCard("caveInterrupt"));
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(scn.GetLSCard("bigOne"), falcon));
+        assertTrue(scn.GetPower(falcon) > 0);
+    }
 }

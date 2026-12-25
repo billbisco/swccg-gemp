@@ -50,6 +50,9 @@ public class Card_1_265_Tests {
                     put("blaster2", "1_317");
                     put("assault", "1_311");
                     put("saber", "1_314");
+                    put("senate", "12_167"); // Coruscant: Galactic Senate
+                    put("detonator", "6_179"); // Thermal Detonator
+                    put("hunter", "1_171"); // Djas Puhr
                     put("pulse", "4_178"); // IG-88's Pulse Cannon
                     put("vader", "1_168");
                     put("bossk", "110_005");
@@ -1007,5 +1010,42 @@ public class Card_1_265_Tests {
         finishPreciseAttack(scn);
         assertTrue(obi.isHit());
         assertFalse(luke.isHit());
+    }
+
+    @Test
+    public void PreciseAttackMayBePlayedAtTheGalacticSenate() {
+        // the Advanced Rulebook allows battles there and says nothing against weapons
+        var scn = GetScenario();
+        var senate = scn.GetDSCard("senate");
+        var obi = scn.GetLSCard("obi");
+        scn.StartGame();
+        scn.MoveLocationToTable(senate);
+        scn.MoveCardsToLocation(senate, scn.GetDSCard("st1"), scn.GetDSCard("st2"), obi);
+        scn.AttachCardsTo(scn.GetDSCard("st1"), scn.GetDSCard("rifle"));
+        scn.AttachCardsTo(scn.GetDSCard("st2"), scn.GetDSCard("rifle2"));
+        ensureDarkForce(scn, 8);
+        scn.MoveCardsToHand(scn.GetDSCard("pa"));
+        scn.DSStartBattleAndSkipToWeaponsSegment(senate);
+        playPreciseAttack(scn, obi, scn.GetDSCard("rifle"), scn.GetDSCard("rifle2"));
+        fireOneShot(scn, obi, 3);
+        fireOneShot(scn, obi, 4);
+        finishPreciseAttack(scn);
+        assertTrue(obi.isHit());
+    }
+
+    @Test
+    public void PreciseAttackCannotUseThermalDetonator() {
+        // it 'detonates' at the site instead of targeting a character
+        var scn = GetScenario();
+        var obi = scn.GetLSCard("obi");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site(scn), scn.GetDSCard("st1"), scn.GetDSCard("hunter"), obi);
+        scn.AttachCardsTo(scn.GetDSCard("st1"), scn.GetDSCard("rifle"));
+        scn.AttachCardsTo(scn.GetDSCard("hunter"), scn.GetDSCard("detonator"));
+        ensureDarkForce(scn, 8);
+        scn.MoveCardsToHand(scn.GetDSCard("pa"));
+        scn.DSStartBattleAndSkipToWeaponsSegment(site(scn));
+        assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("detonator")));
+        assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("pa")));
     }
 }
