@@ -259,6 +259,9 @@ public class LeagueBatch3Tests {
         assertEquals(4, service.concedes(eventId, quitter));
         assertTrue(service.concedes(eventId, quitter) > LongRunningEventService.CONCEDE_ALERT);
         assertEquals(4, service.standings(eventId).get(service.standings(eventId).size() - 1).losses());
+        service.replayPairing(games.get(3), "TD", "conceded by mistake", 0L);
+        assertEquals("a replayed concede no longer counts", 3, service.concedes(eventId, quitter));
+        assertFalse(service.concededBeforePlay(games.get(3)));
     }
 
     @Test
