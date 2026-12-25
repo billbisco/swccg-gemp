@@ -117,6 +117,7 @@ public class Card_11_072_Tests {
         // Dining Room is no battleground, East Platform is not interior
         assertEquals(2, scn.DSGetSelectableCount());
         scn.DSChooseCard(corridor);
+        scn.PassAllResponses();
         assertEquals(1, scn.DSGetSelectableCount());
         scn.DSChooseCard(plaza);
         scn.PassAllResponses();
