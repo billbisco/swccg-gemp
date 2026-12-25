@@ -39,11 +39,8 @@ public final class CapturedGame {
      *                               a board that somebody set up by hand
      */
     public void playToTheLastAnswer() {
-        try {
-            GameResumer.replay(_root, _capture.moves(), 0);
-        } catch (GameSaveIncompatibleException exp) {
-            throw new IllegalStateException(exp.getMessage(), exp);
-        }
+        for (int i = 0; i < _capture.moves().size(); i++)
+            give(_capture.moves().get(i), i);
         String asked = question();
         if (_capture.asked() != null && !_capture.asked().equals(asked))
             throw new IllegalStateException("Then the question was \"" + _capture.asked() + "\", now it is \"" + asked + "\"");
@@ -51,11 +48,7 @@ public final class CapturedGame {
 
     /** What the player of the last answer is asked now, or null. */
     private String question() {
-        DecisionLog.Entry last = _capture.last();
-        if (last == null)
-            return null;
-        DecisionLog.Mark mark = DecisionLog.Mark.in(last.player());
-        AwaitingDecision decision = _root.feedback().getAwaitingDecision(mark == null ? last.player() : mark.playerIn(last.player()));
+        AwaitingDecision decision = _capture.last() == null ? null : asked(_capture.last());
         return decision == null ? null : decision.getText();
     }
 
@@ -63,11 +56,25 @@ public final class CapturedGame {
     public void giveTheLastAnswer() {
         if (_capture.last() == null)
             return;
+        give(_capture.last(), _capture.moves().size());
+    }
+
+    private void give(GameCapture.Move move, int number) {
+        AwaitingDecision decision = asked(move);
+        if (move.question() != null && decision != null && !move.question().equals(GameCapture.fingerprint(decision)))
+            throw new IllegalStateException("The game went a different way before answer " + number + ": " + move.player() + " is asked \""
+                    + decision.getText() + "\", which is not what was answered then");
         try {
-            GameResumer.replay(_root, List.of(_capture.last()), 0);
+            GameResumer.replay(_root, List.of(new DecisionLog.Entry(move.player(), move.answer(), null)), 0);
         } catch (GameSaveIncompatibleException exp) {
-            throw new IllegalStateException(exp.getMessage(), exp);
+            throw new IllegalStateException("The game went a different way at answer " + number + ": " + exp.getMessage(), exp);
         }
+    }
+
+    /** What the player of this move is asked now, or null. */
+    private AwaitingDecision asked(GameCapture.Move move) {
+        DecisionLog.Mark mark = DecisionLog.Mark.in(move.player());
+        return _root.feedback().getAwaitingDecision(mark == null ? move.player() : mark.playerIn(move.player()));
     }
 
     public GameCapture capture() {

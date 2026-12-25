@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeCanceledModifier;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -146,5 +147,89 @@ public class Card_13_088_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return false;
+    }
+
+    @Test
+    public void TheEbbOfBattleMayNotCancelForceDrainFromHand() {
+        var scn = GetScenario();
+        var ebb = scn.GetDSCard("ebb");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+        scn.MoveCardsToDSHand(ebb);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSForceDrainAt(scn.GetDSStartingLocation());
+        assertFalse(Offered(scn, VirtualTableScenario.DS, ebb));
+    }
+
+    @Test
+    public void TheEbbOfBattleActivatesForceDuringOpponentsTurn() {
+        var scn = GetScenario();
+        var ebb = scn.GetDSCard("ebb");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(ebb);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.LSPass();
+        scn.DSPlayCard(ebb);
+        scn.PassAllResponses();
+        assertEquals(force + 1, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void TheEbbOfBattleDoesNotAddToOpponentsDuelDestiny() {
+        var scn = GetScenario();
+        var ebb = scn.GetDSCard("ebb");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("vader"), scn.GetLSCard("obi"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("epicDuel"));
+        scn.MoveCardsToDSHand(ebb, scn.GetDSCard("circle"));
+        scn.EnsureDSForcePile(3);
+        scn.SkipToPhase(Phase.CONTROL);
+        for (int i = 0; i < 2; ++i) {
+            scn.PrepareDSDestiny(3);
+            scn.PrepareLSDestiny(3);
+        }
+        scn.DSPlayCard(scn.GetDSCard("circle"), "Initiate epic duel");
+        scn.DSChooseCard(scn.GetDSCard("vader"));
+        scn.DSChooseCard(scn.GetLSCard("obi"));
+        int offers = 0;
+        for (int i = 0; i < 80 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); ++i) {
+            if (VirtualTableScenario.DS.equals(scn.GetDecidingPlayer()) && scn.ActionAvailable(VirtualTableScenario.DS, ebb, ""))
+                ++offers;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        // two destinies each: only the two of the Dark Side may be raised
+        assertEquals(2, offers);
+    }
+
+    @Test
+    public void TheEbbOfBattleDoesNotCancelForceDrainThatMayNotBeCanceled() {
+        var scn = GetScenario();
+        var ebb = scn.GetDSCard("ebb");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+        scn.StackCardsFaceDownOn(scn.GetDSCard("vader"), ebb);
+        ebb.setCombatCard(true);
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
+        scn.ApplyAdHocModifier(new ForceDrainsMayNotBeCanceledModifier(scn.GetLSCard("luke"), site, VirtualTableScenario.LS));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSForceDrainAt(site);
+        assertFalse(Offered(scn, VirtualTableScenario.DS, ebb));
+    }
+
+    @Test
+    public void TheEbbOfBattleNotPlayableToActivateForceWithoutReserveDeck() {
+        var scn = GetScenario();
+        var ebb = scn.GetDSCard("ebb");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(ebb);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.DSCardPlayAvailable(ebb));
+        while (scn.GetDSReserveDeckCount() > 0)
+            scn.MoveCardsToTopOfDSForcePile(scn.GetTopOfDSReserveDeck());
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardPlayAvailable(ebb));
     }
 }

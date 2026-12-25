@@ -110,6 +110,8 @@ public class Card1_075 extends AbstractLostInterrupt {
         final Filter targetFilter = Filters.sameCardId(target);
         return Filters.and(
                 Filters.your(source),
+                // the target is present with the weapon (or with the card that carries it)
+                Filters.or(Filters.presentWith(target), Filters.attachedTo(Filters.presentWith(target))),
                 Filters.or(
                         Filters.and(Filters.starship_weapon, Filters.canBeFiredAt(source, targetFilter, 0)),
                         new Filter() {

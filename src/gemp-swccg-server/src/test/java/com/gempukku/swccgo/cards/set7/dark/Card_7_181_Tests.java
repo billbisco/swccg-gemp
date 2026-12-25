@@ -42,6 +42,7 @@ public class Card_7_181_Tests {
                     put("t4", "1_194");
                     put("t5", "1_194");
                     put("vader", "1_168");
+                    put("guard", "1_181"); // Imperial Trooper Guard
                 }},
                 10,
                 10,
@@ -327,5 +328,33 @@ public class Card_7_181_Tests {
         float atSite = scn.game().getModifiersQuerying().getDeployCost(
                 scn.gameState(), null, rebel, site, false, null, false, 0, null, false);
         assertEquals(base, atSite, scn.epsilon);
+    }
+
+    @Test
+    public void EyeemmfourMayReactToForceDrainsAtTwoSitesInOneTurn() {
+        var scn = GetScenario();
+        var im4 = scn.GetDSCard("im4");
+        var farm = scn.GetLSCard("farm");
+        var marketplace = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(farm);
+        scn.MoveCardsToLocation(farm, scn.GetLSCard("wolfman"));
+        scn.MoveCardsToLocation(marketplace, im4, scn.GetLSCard("luke"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("t1"), scn.GetDSCard("vader"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.DSActivateForceCheat(6);
+        for (PhysicalCardImpl site : new PhysicalCardImpl[]{farm, marketplace}) {
+            var trooper = scn.GetDSCard(site == farm ? "t1" : "guard");
+            scn.LSForceDrainAt(site);
+            assertTrue(scn.DSCardActionAvailable(im4, "Deploy a trooper"));
+            scn.DSUseCardAction(im4, "Deploy a trooper");
+            if (scn.DSHasCardChoiceAvailable(trooper))
+                scn.DSChooseCard(trooper);
+            scn.PassAllResponses();
+            assertAtLocation(site, trooper);
+            scn.MoveCardsToDSHand(scn.GetDSCard("guard")); // another title for the second 'react'
+            if (site == farm && scn.DSAnyDecisionsAvailable())
+                scn.DSPass();
+        }
     }
 }

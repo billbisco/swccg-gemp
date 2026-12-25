@@ -33,6 +33,11 @@ public class Card_8_117_Tests {
                     put("farm", "1_132");
                     put("alter", "1_71");
                     put("nabrun", "1_97");
+                    put("speeder", "1_149"); // Luke's X-34 Landspeeder
+                    put("car", "5_88"); // Cloud Car
+                    put("bespin", "5_76");
+                    put("clouds", "5_85");
+                    put("platform", "5_83"); // Cloud City: Platform 327 (Docking Bay)
                 }},
                 new HashMap<>() {{
                     put("aratech", "8_117");
@@ -392,5 +397,59 @@ public class Card_8_117_Tests {
         own.SkipToPhase(Phase.MOVE);
         own.DSMoveCard(own.GetDSFiller(1), own.GetDSCard("clearing"));
         assertFalse(own.DSAnyDecisionsAvailable() && own.DSCardActionAvailable(own.GetDSCard("aratech")));
+    }
+
+    /** Carida with the Effect; the biker scout's bike at the site in the middle of three. */
+    private VirtualTableScenario passThroughMiddleSite() {
+        var scn = GetScenario();
+        var marketplace = scn.GetDSStartingLocation();
+        var db94 = scn.GetDSCard("db94");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("carida"));
+        scn.MoveLocationToTable(db94, new LocationPlacement(Title.Tatooine, null, null, marketplace, LocationPlacementDirection.RIGHT_OF));
+        scn.MoveLocationToTable(scn.GetLSCard("farm"), new LocationPlacement(Title.Tatooine, null, null, marketplace, LocationPlacementDirection.LEFT_OF));
+        scn.AttachCardsTo(scn.GetDSCard("carida"), scn.GetDSCard("aratech"));
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("bike"));
+        scn.BoardAsPilot(scn.GetDSCard("bike"), scn.GetDSCard("scout"));
+        scn.MoveCardsToLocation(scn.GetLSCard("farm"), scn.GetLSCard("speeder"));
+        scn.BoardAsPilot(scn.GetLSCard("speeder"), scn.GetLSCard("luke"));
+        scn.LSActivateForceCheat(3);
+        scn.SkipToLSTurn(Phase.MOVE);
+        return scn;
+    }
+
+    @Test
+    public void AratechCorporationFollowsVehicleThatMovedThroughTheSite() {
+        var scn = passThroughMiddleSite();
+        scn.LSMoveCard(scn.GetLSCard("speeder"), scn.GetDSCard("db94"));
+        assertTrue(followOffered(scn));
+        scn.DSUseCardAction(scn.GetDSCard("aratech"), "Have speeder bike follow");
+        scn.DSChooseCard(scn.GetDSCard("bike"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("db94"), scn.GetLSCard("speeder"), scn.GetDSCard("bike"));
+    }
+
+    @Test
+    public void AratechCorporationDoesNotFollowCloudCarToACloudSector() {
+        var scn = GetScenario();
+        var platform = scn.GetLSCard("platform");
+        var clouds = scn.GetLSCard("clouds");
+        var car = scn.GetLSCard("car");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("carida"));
+        scn.MoveLocationToTable(scn.GetLSCard("bespin"));
+        scn.MoveLocationToTable(clouds);
+        scn.MoveLocationToTable(platform);
+        scn.AttachCardsTo(scn.GetDSCard("carida"), scn.GetDSCard("aratech"));
+        scn.MoveCardsToLocation(platform, car, scn.GetDSCard("bike"));
+        scn.BoardAsPilot(scn.GetDSCard("bike"), scn.GetDSCard("scout"));
+        scn.LSActivateForceCheat(3);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(car);
+        if (scn.LSHasCardChoiceAvailable(clouds))
+            scn.LSChooseCard(clouds);
+        assertFalse(followOffered(scn));
+        assertAtLocation(clouds, car);
+        assertAtLocation(platform, scn.GetDSCard("bike"));
     }
 }

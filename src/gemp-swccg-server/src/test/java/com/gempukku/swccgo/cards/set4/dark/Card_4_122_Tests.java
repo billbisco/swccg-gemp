@@ -42,6 +42,7 @@ public class Card_4_122_Tests {
                     put("bigOne","4_156"); //(asteroid sector)
                     put("hoth","3_143"); //parsec 5
                     put("hoth_db","3_147");
+                    put("executor", "15_309"); //Star Destroyer Executor
                     put("deflectorV","203_029"); //Deflector Shield Generators (V) (armor +2)
                 }},
                 10,
@@ -463,5 +464,32 @@ public class Card_4_122_Tests {
 
         assertEquals(Zone.HAND, vcsd.getZone());
         assertEquals(lost + 1, scn.GetDSLostPileCount()); //Flagship itself
+    }
+
+    @Test
+    public void FlagshipShipsMayMoveAsReactToForceDrain() {
+        var scn = GetScenario();
+        var flagship = scn.GetDSCard("flagship");
+        var executor = scn.GetDSCard("executor"); //no permanent pilot, so the Light Side controls the system
+        var dreadnaught = scn.GetDSCard("dreadnaught");
+        var hoth = scn.GetDSCard("hoth");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(hoth);
+        scn.MoveCardsToLocation(hoth, executor, scn.GetLSCard("homeone"));
+        scn.AttachCardsTo(executor, flagship);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), dreadnaught);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int force = scn.GetDSForcePileCount();
+        scn.LSForceDrainAt(hoth);
+        assertTrue(scn.DSCardActionAvailable(flagship, "Move starship"));
+        scn.DSUseCardAction(flagship, "Move starship");
+        if (scn.DSHasCardChoiceAvailable(dreadnaught))
+            scn.DSChooseCard(dreadnaught);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(hoth, executor, dreadnaught));
+        assertEquals(force, scn.GetDSForcePileCount());
+        assertFalse(scn.IsActiveForceDrain());
+        assertFalse(scn.AwaitingDSForceLossPayment());
     }
 }
