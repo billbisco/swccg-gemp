@@ -24,6 +24,7 @@ import java.time.LocalDate;
 public class Card204_032o extends Card204_032 {
     public Card204_032o() {
         setGameText("Deploy Jakku system and Niima Outpost Shipyard (with [Episode VII] Falcon there). May deploy Graveyard Of Giants. For remainder of game, you may not deploy Luke or Jedi. Your Destiny is suspended. Opponent's [Reflections II] objective targets Rey instead of Luke. While Rey at a battleground site, Visage Of The Emperor is suspended. While this side up, once per turn, may [download] a Jakku location. Flip this card if you control Jakku system and occupy two Jakku battleground sites (or vice versa).");
+        addIcons(Icon.PREMIUM);
         setTextState(new TextState("204_32", "Printed",
                 "PC card images uploaded by 8 July 2018 (Holotable 022435b); Virtual Set 4 released 29 June 2016",
                 LocalDate.of(2016, 6, 29), LocalDate.of(2019, 9, 17)));

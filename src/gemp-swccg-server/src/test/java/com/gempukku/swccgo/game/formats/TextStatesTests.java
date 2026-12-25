@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.formats;
 
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.collection.TextStateCardPool;
 import com.gempukku.swccgo.common.TextState;
@@ -11,6 +12,7 @@ import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.util.Map;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,6 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -50,6 +53,11 @@ public class TextStatesTests {
      * Working Much More Closely was a Lost Interrupt until its errata of 29 December 2024 made it an Effect.
      */
     public static final Set<String> PRINTED_WITH_ANOTHER_CARD_TYPE = Set.of("213_22o");
+
+    /** Text states printed with another uniqueness than the current card (StatVersionsTests); the title is still the same. */
+    public static final Map<String, Uniqueness> PRINTED_WITH_ANOTHER_UNIQUENESS = Map.of(
+            "1_112o", Uniqueness.UNRESTRICTED, "1_255o", Uniqueness.UNRESTRICTED, "209_19o", Uniqueness.UNIQUE,
+            "223_20o", Uniqueness.UNIQUE, "224_21o", Uniqueness.UNIQUE, "225_59o", Uniqueness.UNIQUE);
 
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;
@@ -124,6 +132,10 @@ public class TextStatesTests {
             if (PRINTED_NON_UNIQUE_BY_ERRATA.contains(id) || id.equals(REFLECTIONS_GOLD_NON_UNIQUE)) {
                 assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNIQUE, current.getUniqueness());
                 assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNRESTRICTED, state.getUniqueness());
+            }
+            else if (PRINTED_WITH_ANOTHER_UNIQUENESS.containsKey(id)) {
+                assertNotEquals(id, current.getUniqueness(), state.getUniqueness());
+                assertEquals(id, PRINTED_WITH_ANOTHER_UNIQUENESS.get(id), state.getUniqueness());
             }
             else {
                 assertEquals(id, current.getUniqueness(), state.getUniqueness());

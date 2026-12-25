@@ -37,7 +37,7 @@ import java.util.List;
 public class Card1_112 extends AbstractUsedInterrupt {
     public Card1_112() {
         super(Side.LIGHT, 6, Title.Spaceport_Speeders, Uniqueness.RESTRICTED_3, ExpansionSet.PREMIERE, Rarity.U2);
-        setLore("Spaceport Speeders buys, trades and sells floaters. Wioslea is known as a shrewd bargainer. Luke got 2,000 credits for his X-24 speeder.");
+        setLore("Spaceport Speeders buys, trades and sells floaters. Wioslea is known as a shrewd bargainer. Luke got 2,000 credits for his X-34 speeder.");
         setGameText("Sell one of your vehicles or droids at Mos Eisley or same site as Wioslea. Draw two destiny (three destiny if vehicle is Luke's X-34 Landspeeder). The total is the 'offer,' which you must accept. Activate that much Force; then vehicle or droid is lost.");
     }
 
