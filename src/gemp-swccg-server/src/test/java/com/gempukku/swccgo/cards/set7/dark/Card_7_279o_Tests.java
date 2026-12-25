@@ -83,7 +83,7 @@ public class Card_7_279o_Tests {
             scn.SkipToPhase(Phase.CONTROL);
             scn.DSForceDrainAt(site);
         }
-        return scn.IsActiveForceDrain();
+        return scn.gameState().getForceDrainState().canContinue();
     }
 
     @Test
