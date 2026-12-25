@@ -61,7 +61,7 @@ public class Card1114_018 extends AbstractDefensiveShield {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__AFTER_HER_V__TAKE_ASTROMECH_SHORTAGE;
 
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
-                && GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Take [Virtual Set 3] Astromech Shortage into hand");

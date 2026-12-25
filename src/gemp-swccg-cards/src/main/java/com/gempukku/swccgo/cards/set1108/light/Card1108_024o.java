@@ -42,6 +42,7 @@ public class Card1108_024o extends Card1108_024 {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OVS__YARNA__DEPLOY_TATOOINE_BATTLEGROUND;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.canSpot(game, self, Filters.or(Filters.Agents_In_The_Court, Filters.No_Love_For_The_Empire))
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);

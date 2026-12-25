@@ -34,7 +34,7 @@ public class Card1108_027o extends Card1108_027 {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         Filter tuskens = Filters.or(Filters.Tusken_Raider, Filters.bantha);
         modifiers.add(new ForceDrainModifier(self, Filters.and(Filters.Tatooine_location, Filters.sameLocationAs(self, Filters.and(Filters.your(self), tuskens)),
-                Filters.not(Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.hasAbility, Filters.not(tuskens))))), 2, playerId));
+                Filters.not(Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.hasAbilityOrHasPermanentPilotWithAbility, Filters.not(tuskens))))), 2, playerId));
         return modifiers;
     }
 }

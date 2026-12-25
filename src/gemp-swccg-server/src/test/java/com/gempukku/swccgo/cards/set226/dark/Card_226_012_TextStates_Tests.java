@@ -248,22 +248,21 @@ public class Card_226_012_TextStates_Tests {
     }
 
     @Test
-    public void PrayIDontAlterItFirstTextResetsForfeitOfEachCharacterPresentWithLando() {
+    public void PrayIDontAlterItFirstTextResetsForfeitOfACharacterPresentWithLandoOncePerBattle() {
         var scn = StartFlipped("226_12o");
         var deal = scn.GetDSCard("deal");
         var site = scn.GetDSCard("dining");
         scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetLSCard("trooper"));
         scn.DSStartBattleAndSkipToWeaponsSegment(site);
-        for (String target : new String[]{"luke", "trooper"}) { // no limit per battle is printed
-            assertTrue(scn.GetForfeit(scn.GetLSCard(target)) > 0);
-            scn.DSUseCardAction(deal, FORFEIT);
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard(target)))
-                scn.DSChooseCard(scn.GetLSCard(target));
-            scn.PassAllResponses();
-            assertEquals(0, scn.GetForfeit(scn.GetLSCard(target)));
-            if (scn.AwaitingLSWeaponsSegmentActions())
-                scn.LSPass();
-        }
+        scn.DSUseCardAction(deal, FORFEIT);
+        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke")))
+            scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        assertEquals(0, scn.GetForfeit(scn.GetLSCard("luke")));
+        if (scn.AwaitingLSWeaponsSegmentActions())
+            scn.LSPass();
+        assertTrue(scn.GetForfeit(scn.GetLSCard("trooper")) > 0);
+        // "If your Lando in battle, may target a character": once per battle
         assertFalse(scn.DSCardActionAvailable(deal, FORFEIT));
         for (String id : new String[]{"226_12o1", "226_12"}) {
             var other = StartFlipped(id);

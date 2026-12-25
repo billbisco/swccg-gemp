@@ -98,6 +98,7 @@ public class ResetLandspeedAndModifyPowerUntilEndOfTurnEffect extends AbstractSu
                     new PowerModifier(source, cardFilter, _powerModifierAmount));
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _card));
+        ResetOrModifyCardAttributeResult result = new ResetOrModifyCardAttributeResult(performingPlayerId, _card);
+        actionsEnvironment.emitEffectResult(_powerModifierAmount < 0 ? result.ofReducedPower() : result);
     }
 }

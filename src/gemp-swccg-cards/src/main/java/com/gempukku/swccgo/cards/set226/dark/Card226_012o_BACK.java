@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set226.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.TextState;
 import java.time.LocalDate;
 import java.util.LinkedList;
@@ -119,12 +120,16 @@ public class Card226_012o_BACK extends AbstractObjective {
         Condition endOfBattlCondition = new NotCondition(new DuringBattleCondition());
 
         // Check condition(s)
-        if (GameConditions.isDuringBattle(game)
+        if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canSpot(game, self, yourLandoInBattleFilter)
                 && GameConditions.canSpot(game, self, targetFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Reset forfeit to 0");
+            // "If your Lando in battle, may target a character": once per battle, as Decipher ruled "If ... in a battle, may
+            // cancel one" for Grand Moff Tarkin (Glossary Supplement, January 2002).
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose character", targetFilter) {

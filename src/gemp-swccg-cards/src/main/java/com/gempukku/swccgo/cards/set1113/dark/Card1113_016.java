@@ -84,7 +84,8 @@ public class Card1113_016 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         if (TriggerConditions.cardStatModifiedOrReset(game, effectResult)
-                && effectResult instanceof ResetOrModifyCardAttributeResult) {
+                && effectResult instanceof ResetOrModifyCardAttributeResult
+                && ((ResetOrModifyCardAttributeResult) effectResult).isOfReducedPower()) {
             final PhysicalCard card = ((ResetOrModifyCardAttributeResult) effectResult).getCard();
             if (card != null && Filters.and(Filters.or(Filters.character, Filters.starship)).accepts(game, card)
                     && card.getBlueprint().hasPowerAttribute()) {
@@ -134,9 +135,10 @@ public class Card1113_016 extends AbstractUsedInterrupt {
 
         final List<PhysicalCard> cardsFaceDown = new LinkedList<PhysicalCard>();
         // The Hidden Base indicator is the system stacked face down on that Objective
-        Filter faceDown = Filters.and(Filters.face_down, Filters.not(Filters.stackedOn(self, Filters.title(Title.Hidden_Base))));
+        Filter faceDown = Filters.and(Filters.face_down, Filters.not(Filters.stackedOn(self, Filters.or(Filters.Hidden_Base, Filters.Systems_Will_Slip_Through_Your_Fingers))));
         cardsFaceDown.addAll(Filters.filterAllOnTable(game, Filters.and(faceDown, Filters.at(Filters.location))));
-        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.and(faceDown, Filters.stackedOn(self, Filters.locationAndCardsAtLocation(Filters.location)))));
+        // Also cards stacked at the side of table, as the Hidden Base indicator is
+        cardsFaceDown.addAll(Filters.filterStacked(game, faceDown));
         if (!cardsFaceDown.isEmpty()) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Peek at face-down card");

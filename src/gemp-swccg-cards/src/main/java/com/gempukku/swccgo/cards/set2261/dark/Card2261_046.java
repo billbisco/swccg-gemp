@@ -53,7 +53,7 @@ public class Card2261_046 extends AbstractUsedInterrupt {
 
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ONE_BEAUTIFUL_THING__PULL_JUNO;
 
-        if (GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Take Black Leader into hand from Reserve Deck");
@@ -101,7 +101,7 @@ public class Card2261_046 extends AbstractUsedInterrupt {
         // "where you have no Dark Jedi or droids and only two cards with ability there": your cards at the battle location
         if (GameConditions.isDuringBattle(game)
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.at(Filters.battleLocation), Filters.or(Filters.Dark_Jedi, Filters.droid)))) {
-            Collection<PhysicalCard> cardsWithAbilityThere = Filters.filterActive(game, self, Filters.and(Filters.your(self), Filters.at(Filters.battleLocation), Filters.hasAbility));
+            Collection<PhysicalCard> cardsWithAbilityThere = Filters.filterActive(game, self, Filters.and(Filters.your(self), Filters.at(Filters.battleLocation), Filters.hasAbilityOrHasPermanentPilotWithAbility));
             if (cardsWithAbilityThere.size() == 2
                     && !Filters.filter(cardsWithAbilityThere, game, Filters.male).isEmpty()
                     && !Filters.filter(cardsWithAbilityThere, game, Filters.female).isEmpty()

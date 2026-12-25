@@ -11,6 +11,8 @@ import com.gempukku.swccgo.logic.modifiers.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords, Prohibited {
 
@@ -123,6 +125,7 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
         // Value before any reductions (used for "may not be reduced below N")
         float valueBeforeReductions = result;
         OnlyIfNoOtherBonusResolver onlyIfNoOtherBonus = new OnlyIfNoOtherBonusResolver();
+        Map<String, Float> increasesByPlayer = new HashMap<>();
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FORFEIT_VALUE, physicalCard)) {
             float modifierAmount = modifier.getForfeitModifier(gameState, query(), physicalCard);
             if ((modifierAmount >= 0 && !forfeitMayNotBeIncreased) || (modifierAmount <= 0 && !forfeitMayNotBeReduced)) {
@@ -130,6 +133,7 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
                     continue;
                 }
                 result += modifierAmount;
+                addIncreaseByPlayer(gameState, increasesByPlayer, modifier, modifierAmount);
                 if (modifierAmount > 0) {
                     valueBeforeReductions += modifierAmount;
                 }
@@ -141,6 +145,9 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
         if (deferredBonus > 0) {
             valueBeforeReductions += deferredBonus;
         }
+        float aboveLimit = getIncreaseAboveLimitByPlayer(gameState, physicalCard, increasesByPlayer, modifierCollector);
+        result -= aboveLimit;
+        valueBeforeReductions -= aboveLimit;
 
         // Check if value was reset to an "unmodifiable value", and use lowest found
         Float lowestResetValue = null;

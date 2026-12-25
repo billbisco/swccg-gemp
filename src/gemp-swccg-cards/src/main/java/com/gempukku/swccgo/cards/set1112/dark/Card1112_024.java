@@ -88,12 +88,12 @@ public class Card1112_024 extends AbstractAlien {
         if (weapon != null
                 && GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
                 && GameConditions.isOncePerGame(game, self, GameTextActionId.OVS__AURRA_SING__FIRE_WEAPON_AT_JEDI)
-                && weapon.getBlueprint().getFireWeaponAction(playerId, game, weapon, true, 0, self, false, Filters.none, null, Filters.Jedi, false) != null) {
+                && weapon.getBlueprint().getFireWeaponAction(playerId, game, weapon, false, 0, self, false, Filters.none, null, Filters.Jedi, false) != null) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.OVS__AURRA_SING__FIRE_WEAPON_AT_JEDI);
             action.setText("Fire weapon at a Jedi");
             action.appendUsage(new OncePerGameEffect(action));
             // A card hit outside of a battle or attack is lost by rule, so "hit target is lost" needs nothing more
-            action.appendEffect(new FireWeaponEffect(action, weapon, true, Filters.Jedi));
+            action.appendEffect(new FireWeaponEffect(action, weapon, false, Filters.Jedi));
             actions.add(action);
         }
         return actions;
