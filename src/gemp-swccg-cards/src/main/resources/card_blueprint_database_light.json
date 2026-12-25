@@ -143075,6 +143075,46 @@
     ]
   },
   {
+    "cardId": "702_200030",
+    "title": "Weapons Display",
+    "slug": "weapons-display",
+    "slugWithSetName": "weapons-display-virtual-modern-blanked",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Weapons Display",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_BLANKED",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "The X-wing's display panel allows for different firing patterns for different weapons. This gives the pilot the ability to switch weapon types with minimum time and energy loss.",
+    "gameText": "Plays on table. Whenever opponent excludes any character(s) from battle, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and a system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
+    "deployCost": 0.0,
+    "destiny": 0.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "702_200031",
     "title": "Yavin Sentry",
     "slug": "yavin-sentry",
@@ -143111,6 +143151,92 @@
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
       }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "702_200037",
+    "title": "Civil Disorder",
+    "slug": "civil-disorder",
+    "slugWithSetName": "civil-disorder-virtual-modern-blanked",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Civil Disorder",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_BLANKED",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "'Attention. This is Lando Calrissian. The Empire has taken control of the city. I advise everyone to leave before more Imperial troops arrive.'",
+    "gameText": "Deploy on table. You may not play Rebel Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-[Permanent Weapon], non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. Immune to Alter.",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_0",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "702_200068",
+    "title": "Anakin's Lightsaber",
+    "slug": "anakins-lightsaber",
+    "slugWithSetName": "anakins-lightsaber-virtual-modern-blanked",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Anakin's Lightsaber",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_BLANKED",
+    "rarity": "V",
+    "cardCategory": "WEAPON",
+    "cardTypes": [
+      "WEAPON"
+    ],
+    "cardSubtype": "CHARACTER",
+    "lore": "Constructed by Anakin Skywalker. Kept by Obi-Wan Kenobi until given to Luke.",
+    "gameText": "Deploy on Leia, non-Jedi Luke, or any Mara. May add 1 to Force drain where present. May target a character or creature. Draw two destiny. Target hit, and its forfeit = 0, if total destiny > defense value. Instead of firing, may use 1 Force to cancel a just drawn weapon destiny here.",
+    "destiny": 1.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_0",
+        "count": 1
+      },
+      {
+        "icon": "WEAPON",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LIGHTSABER"
+    ],
+    "personas": [
+      "ANAKINS_LIGHTSABER"
     ],
     "hasVirtualSuffix": true
   },

@@ -1,0 +1,539 @@
+package com.gempukku.swccgo.sabacc.campaign;
+
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
+import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
+import com.gempukku.swccgo.sabacc.SabaccDealers;
+import com.gempukku.swccgo.sabacc.SabaccTableHost;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+
+/**
+ * The Sabacc campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way across the galaxy to
+ * Cloud City for your revenge.
+ *
+ * <ul>
+ *   <li><b>The purse</b> is the campaign's own money, separate from account credits. It starts with Lando's pity
+ *   money; when it falls under the pity line after a table, a small grant arrives (once per drop) so nobody is stuck.</li>
+ *   <li><b>Banks.</b> Every opponent sits with a bank. Each hand moves money between the purse and that bank: a win
+ *   comes out of the bank (never more than is left), a loss goes back into it (never above its full size). An
+ *   opponent is beaten when their bank is broken; the bank carries over between sittings. A beaten opponent can be
+ *   played again for money with a full bank, which changes nothing in the story.</li>
+ *   <li><b>Chapters</b> open one after another: the boss sits down once the chapter's other opponents named in
+ *   {@code requires} are beaten and the purse covers the boss's stake; breaking the boss's bank plays the chapter's
+ *   outro and opens the next chapter (or the epilogue).</li>
+ *   <li><b>Lando</b>, the final boss, is Light or Dark at random, chosen once per playthrough.</li>
+ * </ul>
+ * Every change is saved at once, so a player can stop and come back.
+ */
+public class SabaccCampaign {
+    /** Opens the table for a campaign sitting (the Hall does it; tests open their own). */
+    public interface TableOpener {
+        /**
+         * @param player       the punter
+         * @param dealer       the opponent
+         * @param playersDeck  the dealer whose house deck the punter plays
+         * @param minBet       the smallest bet
+         * @param maxBet       the largest bet (0 for the table's usual limit)
+         * @param money        the purse and bank, the table's listener
+         * @param info         extra facts for the table page
+         * @return the game id
+         */
+        String open(String player, SabaccDealers.Dealer dealer, SabaccDealers.Dealer playersDeck, int minBet, int maxBet,
+                    Sitting money, Map<String, Object> info) throws Exception;
+    }
+
+    /** A request the campaign refuses, with a reason for the player. */
+    public static class CampaignException extends Exception {
+        public CampaignException(String message) {
+            super(message);
+        }
+    }
+
+    private final SabaccCampaignDAO _dao;
+    private final CampaignBook _book;
+    private final SabaccDealers _dealers;
+    private final Random _random;
+    private final java.util.function.LongSupplier _clock;
+    private volatile TableOpener _opener;
+    /** Whether a game is still running (a sitting whose game is gone is forgotten). */
+    private volatile Predicate<String> _gameRunning = gameId -> true;
+    private final Map<String, Sitting> _sittings = new ConcurrentHashMap<>();
+
+    public SabaccCampaign(SabaccCampaignDAO dao) {
+        this(dao, CampaignBook.get(), SabaccDealers.get(), new Random(), System::currentTimeMillis);
+    }
+
+    public SabaccCampaign(SabaccCampaignDAO dao, CampaignBook book, SabaccDealers dealers, Random random,
+                          java.util.function.LongSupplier clock) {
+        _dao = dao;
+        _book = book;
+        _dealers = dealers;
+        _random = random;
+        _clock = clock;
+    }
+
+    public void setTableOpener(TableOpener opener) {
+        _opener = opener;
+    }
+
+    public void setGameRunning(Predicate<String> gameRunning) {
+        _gameRunning = gameRunning;
+    }
+
+    public CampaignBook getBook() {
+        return _book;
+    }
+
+    // ---- state ----
+
+    private CampaignState load(String player) {
+        CampaignState state = CampaignState.fromJson(_dao.load(player));
+        if (state.activeGameId != null && (!_sittings.containsKey(state.activeGameId) || !_gameRunning.test(state.activeGameId))) {
+            _sittings.remove(state.activeGameId);
+            state.activeGameId = null;
+            state.activeOpponent = null;
+        }
+        return state;
+    }
+
+    private void save(String player, CampaignState state) {
+        state.updatedAt = _clock.getAsLong();
+        _dao.save(player, state.toJson());
+    }
+
+    /** The dealer an opponent entry plays as: Lando's entries become this playthrough's Lando. */
+    SabaccDealers.Dealer dealerFor(CampaignBook.Opponent opponent, CampaignState state) {
+        String id = opponent.dealerId();
+        if (state.landoDealer != null && (_book.landoDealers().contains(id) || "lando".equals(id)))
+            id = state.landoDealer;
+        return _dealers.byId(id);
+    }
+
+    private int bankLeft(CampaignState state, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent) {
+        Integer left = state.bankLeft.get(CampaignState.key(chapter.id(), opponent.dealerId()));
+        return left != null ? left : opponent.bank();
+    }
+
+    private boolean requirementsMet(CampaignState state, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent) {
+        for (String needed : opponent.requiresBeaten())
+            if (!state.beaten.contains(CampaignState.key(chapter.id(), needed)))
+                return false;
+        return true;
+    }
+
+    /** Gives the pity grant if the purse is under the line and no table is open; true when the state changed. */
+    private boolean pity(CampaignState state) {
+        if (!state.started || state.activeGameId != null)
+            return false;
+        if (state.purse >= _book.pityBelow()) {
+            // Back over the line: the next drop brings a grant again (true: the state changed, save it)
+            boolean changed = state.pityGiven;
+            state.pityGiven = false;
+            return changed;
+        }
+        if (state.pityGiven)
+            return false;
+        state.purse += _book.pityGrant();
+        state.pityGiven = true;
+        state.brokeEver = true;
+        if (!_book.pityPages().isEmpty())
+            state.pending.add(_book.pityPages().get(state.pityCount % _book.pityPages().size()).id());
+        state.pityCount++;
+        return true;
+    }
+
+    // ---- requests ----
+
+    /** The campaign as the journey page shows it. */
+    public synchronized Map<String, Object> view(String player) {
+        CampaignState state = load(player);
+        if (pity(state))
+            save(player, state);
+        return toJson(state);
+    }
+
+    /** Starts the campaign (or, with {@code restart}, starts it over): the prologue and the first chapter's intro. */
+    public synchronized Map<String, Object> start(String player, boolean restart) throws CampaignException {
+        CampaignState state = load(player);
+        if (state.started && !restart)
+            return toJson(state);
+        if (state.activeGameId != null)
+            throw new CampaignException("Leave your sabacc table first.");
+        CampaignState fresh = new CampaignState();
+        fresh.started = true;
+        fresh.purse = _book.startPurse();
+        fresh.startedAt = _clock.getAsLong();
+        if (!_book.landoDealers().isEmpty())
+            fresh.landoDealer = _book.landoDealers().get(_random.nextInt(_book.landoDealers().size()));
+        for (CampaignBook.Page page : _book.prologue())
+            fresh.pending.add(page.id());
+        if (!_book.chapters().isEmpty())
+            openChapter(fresh, _book.chapters().get(0));
+        save(player, fresh);
+        return toJson(fresh);
+    }
+
+    private void openChapter(CampaignState state, CampaignBook.Chapter chapter) {
+        state.openChapters.add(chapter.id());
+        state.chapter = chapter.id();
+        for (CampaignBook.Page page : chapter.intro())
+            state.pending.add(page.id());
+    }
+
+    /** The player has read a story page. */
+    public synchronized Map<String, Object> seen(String player, String pageId) {
+        CampaignState state = load(player);
+        if (pageId != null && state.pending.remove(pageId))
+            state.seen.add(pageId);
+        save(player, state);
+        return toJson(state);
+    }
+
+    /** Sits the player down with an opponent of an open chapter; answers the game id. */
+    public String sit(String player, String dealerId) throws CampaignException {
+        Sitting sitting;
+        SabaccDealers.Dealer dealer;
+        SabaccDealers.Dealer playersDeck;
+        CampaignBook.Opponent opponent;
+        CampaignBook.Chapter chapter;
+        synchronized (this) {
+            CampaignState state = load(player);
+            if (!state.started)
+                throw new CampaignException("Start the campaign first.");
+            if (state.activeGameId != null)
+                throw new CampaignException("You're already at a sabacc table.");
+            chapter = null;
+            opponent = null;
+            String wanted = dealerId == null ? "" : dealerId.trim().toLowerCase();
+            for (CampaignBook.Chapter c : _book.chapters()) {
+                if (!state.openChapters.contains(c.id()))
+                    continue;
+                for (CampaignBook.Opponent o : c.opponents()) {
+                    SabaccDealers.Dealer d = dealerFor(o, state);
+                    if (o.dealerId().equals(wanted) || (d != null && d.getId().equals(wanted))) {
+                        chapter = c;
+                        opponent = o;
+                    }
+                }
+            }
+            if (opponent == null)
+                throw new CampaignException("That opponent isn't at any table you can reach yet.");
+            if (!requirementsMet(state, chapter, opponent))
+                throw new CampaignException("Beat the others in " + chapter.location() + " first.");
+            dealer = dealerFor(opponent, state);
+            if (dealer == null)
+                throw new CampaignException("That dealer has no deck yet.");
+            if (state.purse < Math.max(opponent.minBet(), opponent.requiresPurse()))
+                throw new CampaignException("You need " + Math.max(opponent.minBet(), opponent.requiresPurse())
+                        + " credits in your purse to sit with " + dealer.getName() + ".");
+            String key = CampaignState.key(chapter.id(), opponent.dealerId());
+            if (state.beaten.contains(key))
+                state.bankLeft.put(key, opponent.bank());
+            playersDeck = opposite(dealer);
+            sitting = new Sitting(player, chapter, opponent, dealer);
+        }
+        TableOpener opener = _opener;
+        if (opener == null)
+            throw new CampaignException("Sabacc tables can't be opened right now.");
+        String gameId;
+        try {
+            gameId = opener.open(player, dealer, playersDeck, opponent.minBet(), opponent.maxBet(), sitting, tableInfo(sitting));
+        } catch (CampaignException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new CampaignException(e.getMessage() != null ? e.getMessage() : "The table could not be opened.");
+        }
+        synchronized (this) {
+            CampaignState state = load(player);
+            sitting._gameId = gameId;
+            _sittings.put(gameId, sitting);
+            state.activeGameId = gameId;
+            state.activeOpponent = CampaignState.key(chapter.id(), opponent.dealerId());
+            if (state.beaten.contains(state.activeOpponent))
+                state.bankLeft.put(state.activeOpponent, opponent.bank());
+            save(player, state);
+        }
+        return gameId;
+    }
+
+    /** The punter plays the house deck of the same variant from the other side of the Force (a Hall dealer's). */
+    private SabaccDealers.Dealer opposite(SabaccDealers.Dealer dealer) {
+        SabaccDealers.Dealer sameSide = null;
+        for (SabaccDealers.Dealer other : _dealers.all()) {
+            if (other == dealer || other.getVariant() != dealer.getVariant())
+                continue;
+            if (!other.getSide().equals(dealer.getSide()))
+                return other;
+            if (sameSide == null)
+                sameSide = other;
+        }
+        return sameSide != null ? sameSide : dealer;
+    }
+
+    private Map<String, Object> tableInfo(Sitting sitting) {
+        Map<String, Object> info = new LinkedHashMap<>();
+        info.put("campaign", true);
+        info.put("chapterId", sitting._chapter.id());
+        info.put("chapterTitle", sitting._chapter.title());
+        info.put("role", sitting._opponent.role());
+        return info;
+    }
+
+    /** The campaign facts the table page shows for a campaign table, or null for any other table. */
+    public synchronized Map<String, Object> tableView(String gameId) {
+        Sitting sitting = gameId != null ? _sittings.get(gameId) : null;
+        if (sitting == null)
+            return null;
+        CampaignState state = load(sitting._player);
+        Map<String, Object> campaign = new LinkedHashMap<>();
+        campaign.put("chapterId", sitting._chapter.id());
+        campaign.put("chapterTitle", sitting._chapter.title());
+        campaign.put("location", sitting._chapter.location());
+        campaign.put("role", sitting._opponent.role());
+        campaign.put("bank", sitting._opponent.bank());
+        campaign.put("bankLeft", bankLeft(state, sitting._chapter, sitting._opponent));
+        campaign.put("purse", state.purse);
+        campaign.put("beaten", sitting._brokeBank);
+        campaign.put("currency", "credits");
+        return campaign;
+    }
+
+    // ---- the purse and bank at a table ----
+
+    /**
+     * One sitting with one opponent: the table's money. The punter's balance is the purse; each hand moves money between
+     * the purse and the opponent's bank, and is saved at once.
+     */
+    public final class Sitting implements SabaccTableListener, SabaccTableHost.LineCues {
+        private final String _player;
+        private final CampaignBook.Chapter _chapter;
+        private final CampaignBook.Opponent _opponent;
+        private final SabaccDealers.Dealer _dealer;
+        private String _gameId;
+        private boolean _brokeBank;
+        private boolean _saidLow;
+        private boolean _cueBroken;
+
+        Sitting(String player, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent, SabaccDealers.Dealer dealer) {
+            _player = player;
+            _chapter = chapter;
+            _opponent = opponent;
+            _dealer = dealer;
+        }
+
+        public String getPlayer() {
+            return _player;
+        }
+
+        public SabaccDealers.Dealer getDealer() {
+            return _dealer;
+        }
+
+        public CampaignBook.Opponent getOpponent() {
+            return _opponent;
+        }
+
+        public CampaignBook.Chapter getChapter() {
+            return _chapter;
+        }
+
+        /** True once this sitting has broken the opponent's bank. */
+        public boolean brokeBank() {
+            return _brokeBank;
+        }
+
+        @Override
+        public int balance(String punterId) {
+            synchronized (SabaccCampaign.this) {
+                return load(_player).purse;
+            }
+        }
+
+        @Override
+        public int betCap() {
+            synchronized (SabaccCampaign.this) {
+                // A bet may be as large as the bank left: a win never pays more than the bank holds
+                return Math.max(1, bankLeft(load(_player), _chapter, _opponent));
+            }
+        }
+
+        @Override
+        public String closeReason() {
+            return _brokeBank ? "you broke " + _dealer.getName() + "'s bank" : null;
+        }
+
+        @Override
+        public int settle(int handNumber, int bet, SabaccHandResult result, int change) {
+            synchronized (SabaccCampaign.this) {
+                CampaignState state = load(_player);
+                String key = CampaignState.key(_chapter.id(), _opponent.dealerId());
+                int left = bankLeft(state, _chapter, _opponent);
+                int delta = change;
+                if (delta > left)
+                    delta = left;
+                if (delta < -state.purse)
+                    delta = -state.purse;
+                state.purse += delta;
+                left = Math.min(_opponent.bank(), left - delta);
+                state.bankLeft.put(key, left);
+                if (left <= 0 && !_brokeBank) {
+                    _brokeBank = true;
+                    _cueBroken = true;
+                    bankBroken(state, key);
+                }
+                save(_player, state);
+                return state.purse;
+            }
+        }
+
+        private void bankBroken(CampaignState state, String key) {
+            boolean first = state.beaten.add(key);
+            if (!first || !_opponent.isBoss())
+                return;
+            // The chapter's boss: the outro, then the next chapter (or the epilogue)
+            state.doneChapters.add(_chapter.id());
+            for (CampaignBook.Page page : _chapter.outro())
+                state.pending.add(page.id());
+            List<CampaignBook.Chapter> chapters = _book.chapters();
+            int index = chapters.indexOf(_chapter);
+            if (index >= 0 && index + 1 < chapters.size())
+                openChapter(state, chapters.get(index + 1));
+            else if (!state.finished) {
+                state.finished = true;
+                for (CampaignBook.Page page : _book.epilogue())
+                    state.pending.add(page.id());
+            }
+        }
+
+        @Override
+        public String cue(String key) {
+            if ("open".equals(key))
+                return _opponent.isBoss() ? "bossIntro" : "campaignIntro";
+            if (_cueBroken && ("punterWins".equals(key) || "punterPerfect".equals(key) || "punterStreak".equals(key)
+                    || "dealerBust".equals(key))) {
+                _cueBroken = false;
+                return "bankBroken";
+            }
+            if (!_saidLow && !_brokeBank && key.startsWith("punter") || "dealerBust".equals(key)) {
+                synchronized (SabaccCampaign.this) {
+                    int left = bankLeft(load(_player), _chapter, _opponent);
+                    if (!_saidLow && !_brokeBank && left * 4 < _opponent.bank()) {
+                        _saidLow = true;
+                        return "bankLow";
+                    }
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public void onTableEvent(SwccgGame game, String event, SabaccHandResult result) {
+            if (!"close".equals(event))
+                return;
+            synchronized (SabaccCampaign.this) {
+                if (_gameId != null)
+                    _sittings.remove(_gameId);
+                CampaignState state = CampaignState.fromJson(_dao.load(_player));
+                if (_gameId == null || _gameId.equals(state.activeGameId)) {
+                    state.activeGameId = null;
+                    state.activeOpponent = null;
+                }
+                pity(state);
+                save(_player, state);
+            }
+        }
+
+        @Override
+        public String currency() {
+            return "credits";
+        }
+    }
+
+    // ---- JSON for the journey page ----
+
+    private Map<String, Object> toJson(CampaignState state) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("started", state.started);
+        body.put("finished", state.finished);
+        body.put("purse", state.purse);
+        body.put("currency", "credits");
+        body.put("chapter", state.chapter);
+        body.put("activeGameId", state.activeGameId);
+        body.put("brokeEver", state.brokeEver);
+        body.put("pityCount", state.pityCount);
+        List<Map<String, Object>> pending = new ArrayList<>();
+        for (String id : state.pending) {
+            CampaignBook.Page page = _book.page(id);
+            if (page != null)
+                pending.add(page.toJson());
+        }
+        body.put("pendingStory", pending);
+        List<Map<String, Object>> chapters = new ArrayList<>();
+        for (CampaignBook.Chapter chapter : _book.chapters()) {
+            Map<String, Object> c = new LinkedHashMap<>();
+            String chapterState = state.doneChapters.contains(chapter.id()) ? "done"
+                    : state.openChapters.contains(chapter.id()) ? "open" : "locked";
+            c.put("id", chapter.id());
+            c.put("title", chapter.title());
+            c.put("location", chapter.location());
+            c.put("state", chapterState);
+            if (!"locked".equals(chapterState)) {
+                c.put("variant", chapter.variant().getName());
+                c.put("art", chapter.art());
+                if ("done".equals(chapterState) && chapter.prizeTitle() != null) {
+                    Map<String, Object> prize = new LinkedHashMap<>();
+                    prize.put("title", chapter.prizeTitle());
+                    prize.put("text", chapter.prizeText());
+                    c.put("prize", prize);
+                }
+                List<Map<String, Object>> opponents = new ArrayList<>();
+                for (CampaignBook.Opponent opponent : chapter.opponents()) {
+                    SabaccDealers.Dealer dealer = dealerFor(opponent, state);
+                    String key = CampaignState.key(chapter.id(), opponent.dealerId());
+                    boolean beaten = state.beaten.contains(key);
+                    boolean met = requirementsMet(state, chapter, opponent);
+                    Map<String, Object> o = new LinkedHashMap<>();
+                    o.put("dealerId", dealer != null ? dealer.getId() : opponent.dealerId());
+                    o.put("name", dealer != null ? dealer.getName() : opponent.dealerId());
+                    o.put("portrait", dealer != null ? "images/sabacc/" + dealer.getArt() : null);
+                    o.put("side", dealer != null ? dealer.getSide() : null);
+                    o.put("role", opponent.role());
+                    o.put("blurb", opponent.blurb());
+                    o.put("bank", opponent.bank());
+                    o.put("bankLeft", beaten ? 0 : bankLeft(state, chapter, opponent));
+                    o.put("minBet", opponent.minBet());
+                    o.put("maxBet", opponent.maxBet());
+                    o.put("state", beaten ? "beaten" : met ? "open" : "locked");
+                    Map<String, Object> requires = new LinkedHashMap<>();
+                    List<String> names = new ArrayList<>();
+                    for (String needed : opponent.requiresBeaten()) {
+                        CampaignBook.Opponent other = chapter.opponent(needed);
+                        SabaccDealers.Dealer d = other != null ? dealerFor(other, state) : _dealers.byId(needed);
+                        names.add(d != null ? d.getName() : needed);
+                    }
+                    requires.put("beaten", names);
+                    requires.put("purse", opponent.requiresPurse());
+                    o.put("requires", requires);
+                    int need = Math.max(opponent.minBet(), opponent.requiresPurse());
+                    boolean canSit = state.started && state.activeGameId == null && met && state.purse >= need && dealer != null;
+                    o.put("canSit", canSit);
+                    if (!canSit)
+                        o.put("why", !met ? "Beat " + String.join(" and ", names) + " first"
+                                : state.purse < need ? "You need " + need + " credits" : state.activeGameId != null ? "You're at a table" : "Not yet");
+                    opponents.add(o);
+                }
+                c.put("opponents", opponents);
+            }
+            chapters.add(c);
+        }
+        body.put("chapters", chapters);
+        return body;
+    }
+}

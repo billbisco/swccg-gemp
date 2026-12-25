@@ -1775,7 +1775,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
             // Load the deck locally, just as if we had gotten it from the server
             var xmlDocument = jQuery.parseXML(xml);
             // The overlay text of a playtest card is HTML that only the server may supply, never a file.
-            $("card, cardOutsideDeck", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText");
+            $("card, cardOutsideDeck", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText").each(function () {
+                this.setAttribute("blueprintId", Card.CurrentBlueprintId(this.getAttribute("blueprintId") || ""));
+            });
             that.setupDeck(xmlDocument, deckName, sampleDeck);
 
             // Give the screen a chance to re-layout before importing the deck

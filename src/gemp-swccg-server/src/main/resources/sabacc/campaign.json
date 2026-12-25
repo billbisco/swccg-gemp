@@ -1,0 +1,47 @@
+{
+  "_note": "Placeholder campaign (server agent A, swccg-guild/work#1802) using the Hall's dealers; the content agent replaces it with the full story.",
+  "startPurse": 50,
+  "pity": {
+    "below": 5,
+    "grant": 25,
+    "from": "lando-light",
+    "pages": [
+      {"id": "pity-1", "title": "A transfer arrives", "text": "25 credits from an account marked L.C. The memo reads: Still alive? Adorable."}
+    ]
+  },
+  "prologue": [
+    {"id": "prologue-1", "title": "Stranded", "text": "Lando's perfect sabacc took your ship. His cargo hauler took you to Tatooine. He tossed you 50 credits out of pure pity."}
+  ],
+  "chapters": [
+    {
+      "id": "tatooine",
+      "title": "Stranded",
+      "location": "Tatooine: Dune Sea",
+      "variant": "DUNE_SEA",
+      "intro": [{"id": "tatooine-intro-1", "title": "The Dune Sea", "text": "Sand, suns and Jawas who play for scrap. Start small."}],
+      "outro": [{"id": "tatooine-outro-1", "title": "R'kik's bank is broken", "text": "Word travels fast in the Dune Sea. Jabba's palace wants to meet the stranger who broke R'kik."}],
+      "prize": {"title": "An invitation", "text": "A seat at Jabba's palace."},
+      "opponents": [
+        {"dealerId": "iasa", "role": "regular", "bank": 60, "minBet": 1, "maxBet": 20, "blurb": "A Jawa who bets in scrap and squeaks when he loses."},
+        {"dealerId": "rkik", "role": "boss", "bank": 150, "minBet": 2, "maxBet": 40, "blurb": "The Dune Sea's sabacc boss.",
+          "requires": {"beaten": ["iasa"], "purse": 20}}
+      ]
+    },
+    {
+      "id": "cloud-city",
+      "title": "Revenge",
+      "location": "Cloud City: Casino",
+      "variant": "CLOUD_CITY",
+      "intro": [{"id": "cloud-intro-1", "title": "Cloud City", "text": "There he is, behind the best table in the casino."}],
+      "outro": [{"id": "cloud-outro-1", "title": "Lando's bank is broken", "text": "Lando pays up, with a smile that doesn't reach his eyes."}],
+      "prize": {"title": "A share of the casino", "text": "Lando signs it over. Mostly legibly."},
+      "opponents": [
+        {"dealerId": "lando", "role": "boss", "bank": 300, "minBet": 5, "maxBet": 60, "blurb": "Lando Calrissian. He cheats."}
+      ]
+    }
+  ],
+  "finale": {
+    "landoDealers": ["lando-light", "lando-dark"],
+    "epilogue": [{"id": "epilogue-1", "title": "Epilogue", "text": "You own part of a casino in the clouds. Lando is already planning a rematch."}]
+  }
+}
