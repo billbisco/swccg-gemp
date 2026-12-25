@@ -1,10 +1,6 @@
 package com.gempukku.swccgo.cards.set3.dark;
 
-<<<<<<< HEAD
-import com.gempukku.swccgo.cards.ReturnJustDeployedCardToHand;
-=======
 import com.gempukku.swccgo.cards.ReturnToHandAndRedeploy;
->>>>>>> vp/dp6
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -37,10 +33,6 @@ public class Card3_127o extends Card3_127 {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
-<<<<<<< HEAD
-        return ReturnJustDeployedCardToHand.getActions(playerId, game, effectResult, self, Filters.any, false);
-=======
         return ReturnToHandAndRedeploy.getActions(playerId, game, effectResult, self, Filters.any, false);
->>>>>>> vp/dp6
     }
 }
