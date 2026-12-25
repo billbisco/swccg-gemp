@@ -51,7 +51,7 @@
 .fd-differences { margin-top: 10px; } .fd-difference { display: grid; grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; padding: 6px 0; border-top: 1px solid #444444; overflow-wrap: anywhere; }
 .fd-difference > :first-child, .fd-difference-head { font-weight: bold; } .fd-difference-head { color: #e2b15a; border-top: 0; }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     .fd-difference { grid-template-columns: minmax(0, 1fr); } .fd-difference-head { display: none; } .fd-difference [data-of]::before { content: attr(data-of) ": "; color: #e2b15a; }
     .fd-columns { grid-template-columns: minmax(0, 1fr); }
     .fd-index { display: none; }

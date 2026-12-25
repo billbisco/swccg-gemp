@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape, quoteattr
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/")
-WEB = ROOT + "gemp-swccg-async/src/main/web"
+WEB = os.environ.get("HALL_WEB") or ROOT + "gemp-swccg-async/src/main/web"
 FORMATS = json.load(open(ROOT + "gemp-swccg-server/src/main/resources/swccgFormats.json", encoding="utf-8"))
 OUT, ONLY = sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:]
 CATALOG = [{**{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f}, "notes": ["%d cards are banned." % len(f["banned"])] if f.get("banned") else [],
@@ -128,8 +128,10 @@ class Server:
         return "text/xml", "<ok/>"
 
 
-def open_page(browser, server, url, width=1280, height=900, missing=None):
-    page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 700)
+def open_page(browser, server, url, width=1280, height=900, missing=None, phone=False):
+    """phone: a real phone or tablet, which draws a page 980 wide unless the page says that it fits the screen."""
+    more = {"is_mobile": True, "device_scale_factor": 2, "screen": {"width": width, "height": height}} if phone else {}
+    page = browser.new_page(viewport={"width": width, "height": height}, has_touch=phone or width < 700, **more)
     page.errors, page.held = [], []
     page.on("pageerror", lambda e: page.errors.append(str(e)[:300]))
     page.on("console", lambda m: page.errors.append(m.text[:300]) if m.type == "error" and not re.search("Failed to load resource|Permissions policy", m.text) else None)

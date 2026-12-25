@@ -490,3 +490,14 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckPhone .deckItem { padding: 6px 0; border-bottom: 1px solid #555; }
 .deckPhone .deckItem .ui-button { width: 42px; height: 40px; margin: 0 6px 4px 0; }
 .deckPhone .deckItem .ui-button .ui-icon { margin: 0 auto; }
+
+/* a phone: 40px for a finger, and 16px in a field, or the phone zooms in on it */
+.deckPhone #collectionSelect, .deckPhone #deckLayout { height: 40px; font-size: 16px; }
+.deckPhone #filterTable :is(select, input) { height: 40px; font-size: 16px; }
+.deckPhone #filterTable :is(.sp-button, details > summary) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
+.deckPhone #filterTable details > summary { padding: 10px 0; font-size: 14px; }
+.deckPhone .deckRow button, .deckPhone .ui-dialog .ui-dialog-titlebar-close { height: 40px; min-width: 40px; }
+.deckPhone .ui-dialog .ui-dialog-titlebar { min-height: 40px; }
+.deckPhone .ui-dialog .ui-dialog-titlebar-close { margin-top: -20px; }
+.deckPhone .deckSearch { min-height: 40px; }
+.deckPhone .ui-slider-handle::after { content: ""; position: absolute; inset: -11px; }

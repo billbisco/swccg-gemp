@@ -1,0 +1,115 @@
+/*
+ * The Game Hall for fingers. Three parts: everything that touch needs, on a phone or a tablet; the hall's own page on a phone,
+ * upright or sideways; and what a low screen needs. A computer with a mouse matches none of them.
+ */
+.hall-phone-only { display: none; }
+
+/* ---- touch: at least 40px for a finger, and 16px in a field, or the phone zooms in on it ---- */
+@media (pointer: coarse) {
+    #tabs .ui-tabs-nav li { font-size: 13px; }
+    #tabs .ui-tabs-nav li > a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
+    #infoButtons .ui-button, .eventHeader, .hall-connection-readout, .hall-filter-clear, .hall-finished-more { min-height: 40px; }
+    #infoButtons .ui-button { display: inline-flex; align-items: center; font-size: 13px; }
+    .hall-connection-readout { min-width: 40px; }
+    .hall-filter-field > input, .hall-filter-field > select:not(.sp-native), .hall-filter-field > .sp-button { height: 40px; font-size: 16px; }
+    table.tables td .ui-button { min-height: 40px; min-width: 40px; }
+    table.tables a.format-name-text { display: inline-block; min-width: 40px; padding: 13px 0; }
+    table.tables .player-menu-target { display: inline-block; margin: 0 -8px; padding: 13px 8px; }
+    table.tables button.game-option-chips { min-height: 40px; }
+    #legacyChatInput button { box-sizing: border-box; width: 40px; height: 40px; }
+    button.player-menu-action { min-height: 40px; font-size: 14px; }
+    #chatTalk { min-height: 40px; font-size: 16px; }
+    #chat { padding-top: 22px; }
+    #chat .hall-chat-resizer { height: 24px; }
+
+    /* the pages of the other tabs, but for the admins' */
+    #main > .ui-tabs-panel > :not(#adminMain) :is(input:not([type=checkbox]):not([type=radio]), select:not(.sp-native), textarea) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
+    #main > .ui-tabs-panel > :not(#adminMain, #gameHallMain) :is(button, .ui-button) { min-height: 40px; }
+    #main > .ui-tabs-panel > :not(#adminMain) .sub-tabs li a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
+
+    .play-flow select:not(.sp-native), .play-flow textarea, .play-flow input:not([type=checkbox]):not([type=radio]), .play-flow .sp-button, .sp-popup .sp-search { box-sizing: border-box; min-height: 40px; font-size: 16px; }
+    .play-flow button, .sp-popup button, .sp-popup .sp-option, .sp-popup .sp-link, .play-flow summary, .ui-dialog button { min-height: 40px; }
+    .play-flow button, .sp-popup button, .ui-dialog button { min-width: 40px; }
+    .play-flow input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
+    .play-flow label:has(> input), .play-flow label.play-private-label { min-height: 40px; min-width: 40px; display: flex; align-items: center; gap: 6px; }
+    .play-flow .play-submit-button.ui-button, .play-flow .table-create-button.ui-button { min-height: 44px; padding: 4px 18px; font-size: 16px !important; }
+    .play-flow .format-about a { display: inline-flex; align-items: center; min-height: 40px; padding: 0; }
+    .sp-popup .sp-link { display: inline-flex; align-items: center; }
+    .play-flow .game-option-group > summary { box-sizing: border-box; min-height: 40px; }
+    /* the small "i" stays small to look at */
+    .play-flow .info-toggle { position: relative; }
+    .play-flow .info-toggle::after { content: ""; position: absolute; inset: -14px; }
+}
+
+/* ---- a phone: the lists have the screen, the bar with Play is under the thumb, the chat opens over the lists ---- */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    html, body { height: 100%; }
+    body { box-sizing: border-box; margin: 0; padding: 4px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); overflow: hidden; }
+    @supports (height: 100dvh) { html, body { height: 100dvh; } }
+    #main { min-height: 0; }
+    #main > .ui-tabs-panel { flex: 1 1 0; min-width: 0; min-height: 0; height: auto; overflow-y: auto; }
+    #disclaimer { display: none; }
+    .hall-phone-only { display: block; box-sizing: border-box; min-height: 40px; font: 14px Arial, sans-serif; color: #ffffff; background: #333333; border: 1px solid #777777; border-radius: 4px; cursor: pointer; }
+
+    #tabs .ui-tabs-nav { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; }
+    #tabs .ui-tabs-nav::before, #tabs .ui-tabs-nav::after { content: none; }
+    #tabs .ui-tabs-nav li { flex: 1 1 30%; float: none; margin: 0; white-space: nowrap; }
+    #tabs .ui-tabs-nav li > a.custom-icon { width: 100%; padding: 0 4px 0 30px; background-position: 6px center; background-size: 18px; }
+
+    #serverInfo { position: static; padding: 4px; }
+    #infoButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+    #infoButtons > * { order: 2; }
+    #infoButtons > #feedback-button { order: 0; }
+    #infoButtons > #hall-more-toggle { order: 1; }
+    /* named one by one, so that something new, as a notice for the player, is seen */
+    body:not(.hall-more-open) #infoButtons > :is(#how-to-test-button, #wiki-button, #merchant-button, #account-link, #signout-form, .hk-open) { display: none !important; }
+    #infoButtons .ui-button { box-sizing: border-box; width: 100%; margin: 0; justify-content: center; }
+    .hall-more-open #signout-form { display: block !important; }
+    .motd { overflow-wrap: anywhere; }
+
+    #main > .buttons-gutter { height: auto; padding: 4px; }
+    #main > .buttons-gutter > .hall-connection { flex: 0 0 auto; min-width: 0; }
+    #main > .buttons-gutter > .hall-primary-actions { flex: 1 1 auto; height: auto; gap: 6px; }
+    .hall-primary-actions > * { flex: 1 1 0; }
+    .hall-primary-actions .hall-play-button { min-height: 44px; margin: 0; white-space: nowrap; }
+    .hall-connection-label { display: none; }
+    .hall-connection-readout { justify-content: center; }
+    .hall-connection-dot { width: 13px; height: 13px; }
+    .hall-connection-popup .server-time.hall-server-time { padding: 0; text-align: left; }
+    #hall-chat-toggle { min-height: 44px; font-size: 15px; font-weight: bold; }
+    #hall-chat-new:not(:empty) { margin-left: 6px; padding: 1px 7px; font-size: 12px; color: #1a1a1a; background: #ffcc66; border-radius: 9px; }
+
+    #chat { display: none; padding-top: 5px; }
+    .hall-chat-open #chat { display: flex; flex-direction: column; flex: 1 1 0; height: auto !important; min-height: 0; order: 1; }
+    .hall-chat-open #main > .ui-tabs-panel { display: none !important; }
+    .hall-chat-open #main > .buttons-gutter { order: 2; }
+    .hall-chat-open #hall-chat-toggle { background: #554400; border-color: #d4af37; }
+    #chat .hall-chat-resizer { display: none; }
+    #chatMessages { font-size: 14px; overflow-wrap: anywhere; }
+    /* who is here: a line above the messages that wraps */
+    #userListColumn { order: -1; max-width: none; min-width: 0; max-height: 25%; overflow-y: auto; }
+    #userList { border-left: 0; border-bottom: 1px solid #999999; font-size: 14px; }
+
+    .play-flow label.play-form-row:has(> input[type=checkbox]) { min-height: 40px; }
+    .play-flow.play-flow-league .play-options-workspace { width: calc(100vw - 16px); }
+    .play-flow.play-flow-league .play-options-workspace > .play-flow-panel { width: 100%; }
+    #create-table-popup .inner-table-form { box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; }
+    #create-table-popup .play-form-row > * { min-width: 0; max-width: 100%; }
+    #create-table-popup .play-form-row:not(.play-form-row-check, .sabacc-deck-row):not(:has(> input[type=checkbox])) > .play-form-label { flex: 1 0 100%; }
+    .sp-popup .sp-groups button, .sp-popup .sp-tool, .sp-popup .sp-link, .sp-popup .sp-foot .sp-star { min-height: 40px; }
+    .play-flow .tournament-game-options button { min-height: 40px; font-size: 13px; }
+    .ui-dialog { max-width: calc(100vw - 8px); }
+    #main > .ui-tabs-panel > :not(#adminMain) .sub-tabs li a { justify-content: center; }
+    #main .article.events-article { min-width: 0; }
+    #eventCalendar { overflow-x: auto; }
+    #main :is(.article, .page) { box-sizing: border-box; width: auto; max-width: 100%; margin-left: 4px; margin-right: 4px; }
+}
+
+/* ---- a phone held sideways: one row of tabs, and forms from edge to edge ---- */
+@media (max-height: 500px) and (pointer: coarse) {
+    #tabs .ui-tabs-nav { flex-wrap: nowrap; }
+    #tabs .ui-tabs-nav li { flex: 1 1 auto; min-width: 0; }
+    .play-flow .play-flow-panel, .play-options-workspace.play-options-active { max-height: calc(100vh - 8px); }
+    .play-flow .play-options-workspace .play-flow-panel { padding-top: 8px; }
+    #create-table-popup .play-options-active > .play-flow-panel { max-height: none; }
+}
