@@ -35,8 +35,8 @@ public class Card_6_058_Tests {
                 }},
                 new HashMap<>() {{
                     put("drainer", "1_168"); // Darth Vader
-                    put("high1", "1_186"); // LIN-V8M (Elleyein-Veeateemm)
-                    put("high2", "1_186"); // LIN-V8M (Elleyein-Veeateemm)
+                    put("high1", "1_182"); // Jawa
+                    put("high2", "1_182"); // Jawa
                     put("insert", "4_114"); // 3,720 To 1
                 }},
                 20, 20,
