@@ -18,20 +18,14 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.GameUtils;
-import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.FireWeaponEffect;
-import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RelocateBetweenLocationsEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
-import com.gempukku.swccgo.logic.timing.EffectResult;
 
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -90,25 +84,14 @@ public class Card1112_024 extends AbstractAlien {
         if (weapon != null
                 && GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
                 && GameConditions.isOncePerGame(game, self, GameTextActionId.OVS__AURRA_SING__FIRE_WEAPON_AT_JEDI)
-                && GameConditions.canTarget(game, self, Filters.Jedi)) {
+                && weapon.getBlueprint().getFireWeaponAction(playerId, game, weapon, true, 0, self, false, Filters.none, null, Filters.Jedi, false) != null) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.OVS__AURRA_SING__FIRE_WEAPON_AT_JEDI);
             action.setText("Fire weapon at a Jedi");
             action.appendUsage(new OncePerGameEffect(action));
+            // A card hit outside of a battle or attack is lost by rule, so "hit target is lost" needs nothing more
             action.appendEffect(new FireWeaponEffect(action, weapon, true, Filters.Jedi));
             actions.add(action);
         }
         return actions;
-    }
-
-    @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.justHitBy(game, effectResult, Filters.Jedi, Filters.weapon, Filters.sameCardId(self))) {
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Lost hit Jedi");
-            final PhysicalCard hit = ((com.gempukku.swccgo.logic.timing.results.HitResult) effectResult).getCardHit();
-            action.appendEffect(new LoseCardFromTableEffect(action, hit));
-            return Collections.singletonList(action);
-        }
-        return null;
     }
 }

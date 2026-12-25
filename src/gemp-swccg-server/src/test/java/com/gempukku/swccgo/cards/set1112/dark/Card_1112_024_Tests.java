@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1112_024_Tests {
@@ -28,6 +29,7 @@ public class Card_1112_024_Tests {
                 }},
                 new HashMap<>() {{
                     put("aurra", "1112_24");
+                    put("rifle", "13_53");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -90,5 +92,82 @@ public class Card_1112_024_Tests {
         scn.DSChooseCard(chamber);
         scn.PassAllResponses();
         assertEquals(chamber, aurra.getAtLocation());
+    }
+
+    private VirtualTableScenario AurraWithHerRifleAndAJedi() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("aurra"), scn.GetLSCard("jedi"));
+        scn.AttachCardsTo(scn.GetDSCard("aurra"), scn.GetDSCard("rifle"));
+        return scn;
+    }
+
+    @Test
+    public void AurraSingFiresHerWeaponAtAJediOncePerGameDuringYourMovePhaseAndAHitJediIsLost() {
+        //test1: offered during your move phase, and the hit Jedi is lost
+        //test2: not a second time in the game
+        var scn = AurraWithHerRifleAndAJedi();
+        var aurra = scn.GetDSCard("aurra");
+        var jedi = scn.GetLSCard("jedi");
+        scn.SkipToDSTurn(Phase.MOVE);
+        assertTrue(scn.DSCardActionAvailable(aurra, "Fire weapon at a Jedi")); //test1
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(aurra, "Fire weapon at a Jedi");
+        if (scn.DSHasCardChoiceAvailable(jedi)) {
+            scn.DSChooseCard(jedi);
+        }
+        scn.PassAllResponses();
+        assertEquals(com.gempukku.swccgo.common.Zone.TOP_OF_LOST_PILE, jedi.getZone()); //test1
+
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), jedi);
+        scn.SkipToPhase(Phase.MOVE);
+        assertFalse(scn.DSCardActionAvailable(aurra, "Fire weapon at a Jedi")); //test2
+    }
+
+    @Test
+    public void AurraSingCannotFireAtAJediElsewhereOrWithoutAWeapon() {
+        var scn = AurraWithHerRifleAndAJedi();
+        var aurra = scn.GetDSCard("aurra");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("jedi"));
+        scn.SkipToDSTurn(Phase.MOVE);
+        assertFalse(scn.DSCardActionAvailable(aurra, "Fire weapon"));
+
+        scn = GetScenario();
+        aurra = scn.GetDSCard("aurra");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), aurra, scn.GetLSCard("jedi"));
+        scn.SkipToDSTurn(Phase.MOVE);
+        assertFalse(scn.DSCardActionAvailable(aurra, "Fire weapon"));
+    }
+
+    @Test
+    public void AurraSingDoesNotMakeAJediLostThatSheHitsInABattle() {
+        var scn = AurraWithHerRifleAndAJedi();
+        var aurra = scn.GetDSCard("aurra");
+        var jedi = scn.GetLSCard("jedi");
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.EnsureDSForcePile(2);
+        scn.DSInitiateBattle(scn.GetDSStartingLocation());
+        scn.PassBattleStartResponses();
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(scn.GetDSCard("rifle"));
+        if (scn.DSHasCardChoiceAvailable(jedi)) {
+            scn.DSChooseCard(jedi);
+        }
+        for (int i = 0; i < 20 && !jedi.isHit(); ++i) {
+            if (scn.DSAnyDecisionsAvailable()) scn.DSPass(); else scn.LSPass();
+        }
+        assertTrue(jedi.isHit());
+        for (int i = 0; i < 6 && !scn.AwaitingLSWeaponsSegmentActions(); ++i) {
+            if (scn.DSAnyDecisionsAvailable()) {
+                assertFalse(scn.DSCardActionAvailable(aurra, "Lost hit Jedi"));
+                scn.DSPass();
+            }
+            else {
+                scn.LSPass();
+            }
+        }
+        assertEquals(scn.GetDSStartingLocation(), jedi.getAtLocation());
     }
 }
