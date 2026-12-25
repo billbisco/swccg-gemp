@@ -8,7 +8,7 @@ stand-in server of hall-browser-check.py. In each place of the hall it looks for
 that moves sideways, something that sticks out, a button or field lower or narrower than 40 px, a field whose text is so small that
 the phone zooms in. HALL_WEB: another folder of web files, for pictures of an older version. LOOK=1: only pictures.
 """
-import importlib.util, json, os, sys
+import datetime, importlib.util, json, os, sys
 from playwright.sync_api import sync_playwright
 
 argv, sys.argv = sys.argv, sys.argv[:1]
@@ -27,6 +27,7 @@ TROUBLE = """() => {
   document.querySelectorAll('a[href], button, select, input, textarea, summary, label:has(> input), [role=button], [role=option], [tabindex="0"]').forEach((e) => {
     if (e.closest('.visually-hidden, [aria-hidden=true]') || e.disabled) return;
     if (e.nodeName === 'INPUT' && /checkbox|radio/.test(e.type) && (e.closest('label') || e.id && document.querySelector('label[for="' + e.id + '"]'))) return;
+    if (e.nodeName === 'A' && !e.textContent.trim() && e.querySelector('img') && !e.querySelector('img').naturalWidth) return;    // a picture the stand-in does not have
     if (e.matches('.info-toggle, .hall-chat-resizer, .ui-slider-handle')) return;    // larger than they look, or no aim needed
     const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     if (r.width < 2 || r.height < 2 || y < 0 || y > innerHeight) return;
@@ -49,6 +50,12 @@ def look(page, name):
     if not LOOK:
         trouble = page.evaluate(TROUBLE)
         h.check(name + ": fits, and fingers find everything", not trouble, "\n        " + "\n        ".join(trouble[:14]))
+
+
+def in_frame(page, frame, name):
+    h.picture(page, name)
+    trouble = frame.evaluate(TROUBLE)
+    h.check(name + ": fits, and fingers find everything", not trouble, "\n        " + "\n        ".join(trouble[:14]))
 
 
 def server():
@@ -128,10 +135,34 @@ def windows(browser):
         page.evaluate("() => { hall.playButton.click(); hall.showSabaccPanel(); hall.sabaccInfo = {decks: ['One', 'Two'], dealers: [{id: 'o', name: 'OzzelBot', variant: 'x'}]}; hall.fillSabaccDealers(); }")
         look(page, name + "-sabacc")
         page.evaluate("() => { hall.showPlayForm('casual'); hall.openDeckEditor({deck: null, format: 'open', formatName: 'Open', saved: () => {}}); }")
-        page.frame_locator(".join-deck-editor iframe").locator("#joinFixBar").wait_for()
+        frame = page.frames[-1]
+        frame.wait_for_selector("#joinFixBar")
         page.wait_for_timeout(1200)
-        h.picture(page, name + "-editor")
-        h.check(name + ": the deck editor over a form is as wide as a computer's and fits the screen", page.evaluate("() => { const f = document.querySelector('.join-deck-editor iframe'), r = f.getBoundingClientRect(); return f.contentWindow.innerWidth === 980 && Math.round(r.right) === innerWidth && Math.abs(r.bottom - innerHeight) < 2; }"))
+        in_frame(page, frame, name + "-editor")
+        frame.locator("#deckTabs button", has_text="Cards").tap()
+        page.wait_for_timeout(300)
+        in_frame(page, frame, name + "-editor-cards")
+        frame.locator("#deckTabs button").first.tap()
+        frame.locator("#browseInputDeckInput").evaluate("(e) => { e.click = () => {}; }")
+        frame.locator("button", has_text="Import a deck file").tap()
+        frame.locator("#browseInputDeckInput").set_input_files({"name": "Mine.txt", "mimeType": "text/plain", "buffer": b"<deck><card blueprintId='1_168'/><card blueprintId='1_168'/><card blueprintId='1_175'/></deck>"})
+        page.wait_for_timeout(900)
+        rows = lambda: frame.evaluate("() => [...document.querySelectorAll('.deckRow')].map((e) => e.dataset.id + 'x' + e.querySelector('b').textContent)")
+        h.check(name + ": the editor lists the cards of a file", rows() == ["1_168x2", "1_175x1"], rows())
+        frame.locator(".deckRow [data-do=less]").first.tap()
+        page.wait_for_timeout(300)
+        h.check(name + ": a card is taken out with its button", rows() == ["1_168x1", "1_175x1"], rows())
+        frame.locator("#joinFixBar button", has_text="Undo").tap()
+        page.wait_for_timeout(300)
+        h.check(name + ": Undo puts it back", rows() == ["1_168x2", "1_175x1"], rows())
+        in_frame(page, frame, name + "-editor-list")
+        over = frame.evaluate("() => document.getElementById('joinFixBar').getBoundingClientRect().bottom - $('.deckList:visible, .deckRow:visible').first()[0].getBoundingClientRect().top")
+        h.check(name + ": the words of the editor do not lie over the list", over <= 0, over)
+        page.once("dialog", lambda d: d.accept("Mine"))
+        frame.locator("#joinFixBar button", has_text="Save deck").tap()
+        page.wait_for_timeout(700)
+        saved = [f for m, p, q, f in s.asked if m == "POST" and p == "/deck"]
+        h.check(name + ": Save deck saves it and goes back to the form", [f.get("deckName") for f in saved] == ["Mine"] and page.locator(".join-deck-editor:visible").count() == 0, saved)
         h.check(name + ": no script errors", not page.errors, page.errors)
         h.close(page)
 
@@ -237,7 +268,7 @@ def desktop(browser):
 
 
 def deckbuilder(browser):
-    """Phones have a layout of their own there (deckWorkbench.js); a tablet has the one of a computer."""
+    """Phones have a layout of their own there (deckWorkbench.js); a tablet has the deck beside the cards."""
     for width, height in ((360, 640), (430, 860), (844, 390)):
         page = h.open_page(browser, server(), "deckBuild.html", width, height, phone=True)
         name = "deckbuilder-%d" % width
@@ -257,15 +288,153 @@ def deckbuilder(browser):
         look(page, name + "-mydecks")
         h.check(name + ": no script errors", not page.errors, page.errors)
         h.close(page)
-    page = h.open_page(browser, server(), "deckBuild.html", 768, 1024, phone=True)
-    h.picture(page, "deckbuilder-768")
-    h.close(page)
+    for width, height in ((744, 1133), (768, 1024), (1024, 768)):
+        page = h.open_page(browser, server(), "deckBuild.html", width, height, phone=True)
+        name = "deckbuilder-%d" % width
+        for layout in ("classic", "pictures", "list"):
+            page.evaluate("(layout) => $('#deckLayout').val(layout).change()", layout)
+            page.wait_for_timeout(400)
+            look(page, name + "-" + layout)
+        halves = page.evaluate("() => ['deckDiv', 'collectionDiv'].map((id) => document.getElementById(id).getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.right)])")
+        h.check(name + ": the deck and the cards are side by side, each with its room", halves[0][1] <= halves[1][0] and halves[1][1] <= width and all(b - a >= 330 for a, b in halves), halves)
+        if width == 768:
+            page.set_viewport_size({"width": 1024, "height": 768})
+            page.wait_for_timeout(400)
+            page.set_viewport_size({"width": 768, "height": 1024})
+            page.wait_for_timeout(400)
+            again = page.evaluate("() => ['deckDiv', 'collectionDiv'].map((id) => document.getElementById(id).getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.right)])")
+            h.check(name + ": the halves are the same after turning it", again == halves, again)
+        page.locator("#manageDecks button[data-word='My decks']").tap()
+        page.wait_for_timeout(500)
+        look(page, name + "-mydecks")
+        h.check(name + ": no script errors", not page.errors, page.errors)
+        h.close(page)
+
+
+class Full(h.Server):
+    """A server with a full month of events, a long history, statistics and a merchant with cards."""
+
+    def answer(self, method, path, query, form):
+        if path == "/calendar":
+            first = datetime.date.fromisoformat(query["from"])
+            on = lambda n: (first + datetime.timedelta(days=n)).isoformat()
+            events = [{"kind": "league", "id": "7", "name": "Players Championship 2026 - Regular season", "start": on(1), "end": on(33), "joined": True,
+                       "series": [{"name": "Week %d" % (w + 1), "format": "Open", "start": on(1 + 8 * w), "end": on(8 + 8 * w)} for w in range(4)]},
+                      {"kind": "league", "id": "8", "name": "Challenger League", "start": on(4), "end": on(25), "series": []}]
+            events += [{"kind": "tournament", "id": "t%d" % n, "name": "Casual - Friday night with a rather long name", "format": "Premiere - Death Star II", "start": on(n), "end": on(n),
+                        "startTime": on(n) + "T19:30:00", "stage": "Finished", "rounds": 4} for n in range(0, 35) for _ in range(1 + n % 3)]
+            return "application/json", json.dumps({"from": query["from"], "to": query["to"], "eventAdmin": False, "events": events})
+        if path == "/league":
+            return "text/xml", "<leagues>" + "".join(xml("league", {"type": t, "name": n, "start": "20261201", "end": "20261231", "member": "true"}) for t, n in (("7", "Players Championship 2026 - Regular season"), ("8", "Challenger League"))) + "</leagues>"
+        if path.startswith("/league/"):
+            people = "".join(xml(kind, {"player": "A_rather_long_player_name%d" % n, "standing": n, "points": 30 - n, "gamesPlayed": 12, "opponentWin": "54.2%"}) for kind in ("leagueStanding",) for n in range(1, 13))
+            serie = xml("serie", {"type": "Week 1", "start": "20261201", "end": "20261207", "maxMatches": 4, "formatType": "constructed", "format": "Premiere - Death Star II", "collection": "Permanent collection", "limited": "false"},
+                        "".join(xml("match", {"winner": "me", "loser": "A_rather_long_player_name%d" % n}) for n in range(3)) + people.replace("leagueStanding", "standing"))
+            return "text/xml", xml("league", {"name": "Players Championship 2026 - Regular season", "type": "7", "cost": 0, "start": "20261201", "end": "20261231", "member": "true", "joinable": "false"}, serie + people)
+        if path == "/tournament" or path == "/tournament/history":
+            return "text/xml", "<tournaments>" + "".join(xml("tournament", {"id": "t%d" % n, "name": "Casual - come and learn the game with me", "start": "20261201", "format": "Premiere - Death Star II", "stage": "Playing games", "round": 2}) for n in range(4)) + "</tournaments>"
+        if path.startswith("/tournament/"):
+            return "text/xml", xml("tournament", {"id": "t1", "name": "Casual - come and learn the game with me", "format": "Premiere - Death Star II", "stage": "Finished", "round": 4, "collection": "default"},
+                                   "".join(xml("tournamentStanding", {"player": "A_rather_long_player_name%d" % n, "standing": n, "points": 9, "gamesPlayed": 4, "opponentWin": "54.2%"}) for n in range(1, 9)))
+        if path == "/eventHistory/months":
+            return "application/json", json.dumps({"kind": query["kind"], "months": ["2026-11", "2026-10"]})
+        if path == "/eventHistory":
+            return "application/json", json.dumps({"month": query["month"], "kind": query["kind"], "isAdmin": False, "events": [
+                {"id": "e%d" % n, "name": "An evening of Death Star II with a long name", "format": "Premiere - Death Star II", "startDate": "2026-11-02", "endDate": "2026-11-29", "playerCount": 23, "rounds": 5} for n in range(5)]})
+        if path == "/gameHistory":
+            return "text/xml", xml("gameHistory", {"playerId": "me", "count": 85, "total": 85, "start": query.get("start", 0)}, "".join(xml("historyEntry", {"winner": "me", "loser": "you", "opponent": "A_rather_long_player_name", "result": "WL"[n % 2],
+                "winReason": "Opponent conceded the game", "loseReason": "Conceded", "mySide": ("Dark", "Light")[n % 2], "deckName": "Hunt Down And Destroy The Jedi, tuned for Friday", "tournament": "Players Championship 2026 - Regular season",
+                "formatName": "Premiere - Death Star II", "gameRecordingId": "r%d" % n, "startTime": h.NOW - 9000000, "endTime": h.NOW}) for n in range(20)))
+        if path == "/gameHistory/filters":
+            return "application/json", json.dumps({"formats": ["Open", "Premiere - Death Star II"], "events": ["Players Championship 2026 - Regular season"]})
+        if path == "/gameHistory/big":
+            return "application/json", json.dumps({"playerId": "me", "total": 1, "games": [{"end": h.NOW, "start": h.NOW - 9000000, "place": 2, "places": 4, "mode": "Two against two", "format": "Open", "deckName": "Racing", "recordingId": "b1",
+                "players": [{"name": "A_rather_long_player_name%d" % n, "place": n, "side": "dark"} for n in range(1, 5)]}]})
+        if path == "/stats":
+            return "text/xml", xml("stats", {"start": "2026-12-01", "end": "2026-12-31", "activePlayers": 210, "gamesCount": 1894}, "".join(xml("formatStat", {"format": f["name"], "count": 100, "perc": "5.3%"}) for f in h.FORMATS[:20]))
+        if path == "/playerStats":
+            return "text/xml", "<playerStats>" + "".join(xml(kind, {}, "".join(xml("entry", {"format": "Premiere - Death Star II", "deckName": "Hunt Down And Destroy The Jedi, tuned for Friday", "wins": 12, "losses": 11, "perc": "52.2%"}) for _ in range(6))) for kind in ("casual", "competitive")) + "</playerStats>"
+        if path == "/playerCollectionStats":
+            return "text/xml", "<stats>" + xml("all", {}, "".join(xml("entry", {"set": s, "available": 324, "collected": 311, "perc": "95.9%"}) for s in ("Premiere", "Enhanced Jabba's Palace", "Reflections II"))) + "</stats>"
+        if path == "/merchant":
+            return "text/xml", xml("merchant", {"currency": 12345, "count": 500}, "".join(xml("card", {"blueprintId": "1_%d" % n, "count": n % 5, "buyPrice": 100, "sellPrice": 250 if n % 4 else 99999, "tradeFoil": "true" if n % 5 == 4 else "false"}) for n in range(1, 1 + int(query["count"]))))
+        if path == "/guest/status":
+            return "application/json", json.dumps({"enabled": True, "loggedIn": True, "games": [{"gameId": "g1", "side": "dark", "bot": "yoda", "state": "saved"}]})
+        return super().answer(method, path, query, form)
+
+
+PAGES = ("events/calendar", "events/leagues", "events/tournaments", "account/overview", "account/history", "account/stats", "account/collection", "account/achievements",
+         "info/stats", "info/changelog", "info/contribute", "info/about", "help/howtoplay", "help/manual", "help/formats", "help/leagues")
+
+
+def to_end(page, name):
+    """A page is looked at from its top to its end, a screen at a time."""
+    look(page, name)
+    for n in range(2, 5):
+        moved = page.evaluate("""() => { const e = [document.scrollingElement, ...document.querySelectorAll('#main *, #cardFilter, #cardList')].filter((e) => (e === document.scrollingElement || e.clientWidth > 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)) && !e.closest('#chat')
+            && e.scrollHeight - e.clientHeight - e.scrollTop > 20).sort((a, b) => b.clientHeight - a.clientHeight)[0];
+            if (e) e.scrollTop += e.clientHeight - 40; return !!e; }""")
+        if not moved:
+            break
+        look(page, "%s-%d" % (name, n))
+
+
+def pages(browser):
+    """What else a player reaches from the hall: the other tabs, the merchant, the guest page and signing in."""
+    for width, height in ((360, 640), (430, 860), (844, 390), (768, 1024)):
+        page = h.open_page(browser, Full(), "hall.html", width, height, phone=True)
+        for where in PAGES:
+            page.evaluate("(where) => { location.hash = '#' + where; }", where)
+            page.wait_for_timeout(700)
+            to_end(page, "pages-%d-%s" % (width, where.replace("/", "-")))
+        h.check("pages-%d: no script errors" % width, not page.errors, page.errors)
+        h.close(page)
+        page = h.open_page(browser, Full(), "hall.html", width, height, phone=True)
+        page.evaluate("() => { location.hash = '#events/calendar'; }")
+        page.wait_for_timeout(900)
+        for kind in ("league", "tournament"):
+            page.evaluate("(kind) => $('.calendar-bar.kind-' + kind + ':visible, .calendar-item.kind-' + kind + ':visible').first().click()", kind)
+            page.wait_for_timeout(700)
+            if width != 768:
+                top = page.evaluate("() => document.querySelector('#eventDetails').getBoundingClientRect().top - document.querySelector('#main > .ui-tabs-panel:not([style*=none])').getBoundingClientRect().top")
+                h.check("pages-%d: a tap on a %s shows its details" % (width, kind), 0 <= top < 40, top)
+            else:
+                page.evaluate("() => document.querySelector('#eventDetails').scrollIntoView()")
+            look(page, "pages-%d-calendar-%s" % (width, kind))
+        page.evaluate("() => { location.hash = '#events/leagues'; }")
+        page.wait_for_timeout(500)
+        page.evaluate("() => $('#eventLeagueList button').first().click()")
+        page.wait_for_timeout(900)
+        to_end(page, "pages-%d-league-open" % width)
+        h.check("pages-%d: no script errors" % width, not page.errors, page.errors)
+        h.close(page)
+        if width != 768:
+            page = h.open_page(browser, Full(), "merchant.html", width, height, phone=True)
+            page.locator(".filtersToggle").tap()
+            look(page, "pages-%d-merchant-filters" % width)
+            page.locator(".filtersToggle").tap()
+            page.locator(".card .sellPrice").first.tap()
+            page.wait_for_timeout(300)
+            look(page, "pages-%d-merchant-ask" % width)
+            page.locator(".merchantAsk button").last.tap()
+            page.locator(".card .actionArea").nth(1).tap(position={"x": 60, "y": 50})
+            page.wait_for_timeout(500)
+            h.check("pages-%d: a tap on a card shows it" % width, page.locator("#card-info-outer:visible").count() == 1)
+            h.picture(page, "pages-%d-merchant-card" % width)
+            h.close(page)
+        for url in ("merchant.html", "guest.html", "index.html"):
+            server = Full()
+            server.failing = {"/deck/list": 401} if url == "index.html" else {}
+            page = h.open_page(browser, server, url, width, height, phone=True)
+            to_end(page, "pages-%d-%s" % (width, url[:-5]))
+            h.check("pages-%d-%s: no script errors" % (width, url[:-5]), not page.errors, page.errors)
+            h.close(page)
 
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder)):
+        for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder), ("pages", pages)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

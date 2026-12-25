@@ -592,7 +592,8 @@ var LeagueResultsUI = Class.extend({
         var standingsTable = $("<table class='standings'></table>");
         var headers = ["Standing", "Player", "Points", "Games played", "W", "L", "Opp. Win %"];
         var headerRow = $("<tr></tr>");
-        for (var h = 0; h < 2; h++) {
+        var columns = EventDrawer.oneColumn() ? 1 : 2;
+        for (var h = 0; h < columns; h++) {
             if (h == 1)
                 headerRow.append("<th></th>");
             for (var c = 0; c < headers.length; c++)
@@ -629,7 +630,7 @@ var LeagueResultsUI = Class.extend({
             return out;
         };
 
-        var secondColumnBaseIndex = Math.ceil(standings.length / 2);
+        var secondColumnBaseIndex = Math.ceil(standings.length / columns);
         var rows = [];
         for (var k = 0; k < secondColumnBaseIndex; k++) {
             var row = $("<tr></tr>").append(cells(standings[k]));
