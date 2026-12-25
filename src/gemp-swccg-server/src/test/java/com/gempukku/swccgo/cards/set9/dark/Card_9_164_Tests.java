@@ -101,8 +101,7 @@ public class Card_9_164_Tests {
             scn.SkipToPhase(Phase.DEPLOY);
             int force = scn.GetDSForcePileCount();
             scn.DSDeployCard(scn.GetDSCard("cannon"));
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard(ship)))
-                scn.DSChooseCard(scn.GetDSCard(ship));
+            scn.DSChooseCard(scn.GetDSCard(ship));
             scn.PassAllResponses();
             assertTrue(scn.IsAttachedTo(scn.GetDSCard(ship), scn.GetDSCard("cannon")));
             assertEquals(force - (ship.equals("saber") ? 0 : 1), scn.GetDSForcePileCount());

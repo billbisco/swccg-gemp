@@ -95,10 +95,8 @@ public class Card_12_038_Tests {
     public void AVergenceInTheForceDeploysOnOpponentsLocationAfterLosingMoreThanTwoForceToForceDrain() {
         var scn = Drain(true);
         scn.LSDeployCard(scn.GetLSCard("card"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("plains"))) {
-            assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSStartingLocation()));
-            scn.LSChooseCard(scn.GetDSCard("plains"));
-        }
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSStartingLocation()));
+        scn.LSChooseCard(scn.GetDSCard("plains"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("plains"), scn.GetLSCard("card")));
     }

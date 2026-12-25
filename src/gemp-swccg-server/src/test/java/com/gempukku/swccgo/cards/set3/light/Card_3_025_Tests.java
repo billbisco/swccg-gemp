@@ -95,8 +95,7 @@ public class Card_3_025_Tests {
         scn.LSStartBattleAndSkipToWeaponsSegment(scn.GetLSCard("tatooine"));
         scn.PrepareLSDestiny(destiny);
         scn.LSUseCardAction(scn.GetLSCard("cannon"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("star")))
-            scn.LSChooseCard(scn.GetDSCard("star"));
+        scn.LSChooseCard(scn.GetDSCard("star"));
         scn.PassAllResponses();
         return scn.GetDSCard("star").isHit();
     }
@@ -128,8 +127,7 @@ public class Card_3_025_Tests {
             scn.LSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
             scn.PrepareLSDestiny(destiny);
             scn.LSUseCardAction(scn.GetLSCard("dual"));
-            if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("vader")))
-                scn.LSChooseCard(scn.GetDSCard("vader"));
+            scn.LSChooseCard(scn.GetDSCard("vader"));
             scn.PassAllResponses();
             assertEquals(destiny == 5, scn.GetDSCard("vader").isHit());
         }

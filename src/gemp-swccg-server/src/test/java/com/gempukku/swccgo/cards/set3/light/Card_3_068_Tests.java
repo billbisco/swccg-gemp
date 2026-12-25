@@ -108,14 +108,11 @@ public class Card_3_068_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSUseCardAction(battle, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.DSAnyDecisionsAvailable())
-            scn.DSPass();
         scn.LSExpectDecision("attle");
         if (!scn.LSCardActionAvailable(scn.GetLSCard("rogue"), "react"))
             return false;
         scn.LSUseCardAction(scn.GetLSCard("rogue"), "react");
-        if (scn.LSHasCardChoiceAvailable(battle))
-            scn.LSChooseCard(battle);
+        scn.LSChooseCard(battle);
         scn.PassAllResponses();
         assertAtLocation(battle, scn.GetLSCard("rogue"));
         return true;

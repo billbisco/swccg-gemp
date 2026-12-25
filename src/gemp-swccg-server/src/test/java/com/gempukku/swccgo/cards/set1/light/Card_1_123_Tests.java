@@ -75,8 +75,6 @@ public class Card_1_123_Tests {
             if (controls)
                 scn.MoveCardsToLocation(scn.GetLSCard("room"), scn.GetLSCard("luke"));
             scn.SkipToPhase(Phase.CONTROL);
-            if (scn.LSReleaseDecisionAvailable())
-                scn.LSChooseRally();
             scn.PassAllResponses();
             assertEquals(!controls, scn.GetLSCard("leia").isImprisoned());
         }

@@ -88,8 +88,7 @@ public class Card_13_099_Tests {
         scn.DSChooseAction("Activate Force");
         scn.DSDecided("1");
         scn.PassAllResponses();
-        if (scn.LSAnyDecisionsAvailable())
-            scn.LSPass();
+        scn.LSPass();
         return scn.DSActionAvailable("Activate Force");
     }
 

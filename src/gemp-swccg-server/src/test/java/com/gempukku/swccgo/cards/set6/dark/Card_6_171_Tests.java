@@ -81,8 +81,6 @@ public class Card_6_171_Tests {
         scn.PassAllResponses();
         assertEquals(1, scn.DSGetSelectableCount());
         scn.DSChooseCard(scn.GetDSCard("chamber"));
-        if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().contains("side"))
-            scn.DSChooseOption("Right");
         scn.PassAllResponses();
         assertTrue(scn.GetDSCard("chamber").getZone().isInPlay());
         scn.LSPass();
