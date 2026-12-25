@@ -527,6 +527,8 @@ public class SabaccCampaign {
         private boolean _brokeBank;
         private boolean _saidLow;
         private boolean _cueBroken;
+        /** Notes an achievement for the punter in this table's game (set by the hall when the table opens). */
+        private volatile java.util.function.Consumer<String> _earner;
 
         Sitting(String player, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent, SabaccDealers.Dealer dealer) {
             _player = player;
@@ -549,6 +551,29 @@ public class SabaccCampaign {
 
         public CampaignBook.Chapter getChapter() {
             return _chapter;
+        }
+
+        /** Where this sitting's achievements go: the game's {@code earnAchievement} for the punter (#1660). */
+        public void setEarner(java.util.function.Consumer<String> earner) {
+            _earner = earner;
+        }
+
+        /**
+         * Awards a campaign achievement to the punter at this table, e.g. the prologue's
+         * {@link com.gempukku.swccgo.achievements.SabaccCampaignAwards#FLEECED} (#1660). Without a game, nothing happens.
+         */
+        public void earn(String achievementId) {
+            java.util.function.Consumer<String> earner = _earner;
+            if (earner != null && achievementId != null)
+                earner.accept(achievementId);
+        }
+
+        /**
+         * A prologue engine event at this table: {@code prologueCompleted} earns Fleeced, {@code cheatCalled} earns
+         * Called It; anything else (a Skip) earns nothing (#1660).
+         */
+        public void onPrologueEvent(String event) {
+            earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.forPrologueEvent(event));
         }
 
         /** True once this sitting has broken the opponent's bank. */
@@ -611,10 +636,14 @@ public class SabaccCampaign {
                 state.pending.add(page.id());
             List<CampaignBook.Chapter> chapters = _book.chapters();
             int index = chapters.indexOf(_chapter);
+            earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.forBoss(index, chapters.size()));
             if (index >= 0 && index + 1 < chapters.size())
                 openChapter(state, chapters.get(index + 1));
             else if (!state.finished) {
                 state.finished = true;
+                earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.FINISHED);
+                if (!state.brokeEver)
+                    earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.NEVER_BROKE);
                 for (CampaignBook.Page page : _book.epilogue())
                     state.pending.add(page.id());
             }

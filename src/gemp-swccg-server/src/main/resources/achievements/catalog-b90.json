@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sabacc-campaign-rkik",
+    "name": "Out Of The Dune Sea",
+    "description": "You break R'kik D'nec's bank in the Sabacc campaign.",
+    "points": 3,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-jabba",
+    "name": "Boska!",
+    "description": "You break Jabba the Hutt's bank in the Sabacc campaign.",
+    "points": 3,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-death-star",
+    "name": "Inspection Passed",
+    "description": "You break the Death Star boss's bank in the Sabacc campaign.",
+    "points": 3,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-rebel-base",
+    "name": "The Tip",
+    "description": "You break the Rebel base boss's bank in the Sabacc campaign.",
+    "points": 3,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-lando",
+    "name": "Cloud City Revenge",
+    "description": "You break Lando Calrissian's bank in the Sabacc campaign.",
+    "points": 5,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-finished",
+    "name": "From Tatooine To Cloud City",
+    "description": "You finish the Sabacc campaign.",
+    "points": 5,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-never-broke",
+    "name": "Never Broke",
+    "description": "You finish the Sabacc campaign without ever needing Lando's pity money.",
+    "points": 5,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-fleeced",
+    "name": "Fleeced",
+    "description": "You finish the Sabacc campaign's prologue.",
+    "points": 1,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  },
+  {
+    "id": "sabacc-campaign-called-it",
+    "name": "Called It",
+    "description": "You call Lando's cheat in the Sabacc campaign's finale.",
+    "points": 3,
+    "group": "Podracing & Sabacc",
+    "side": "Generic"
+  }
+]
