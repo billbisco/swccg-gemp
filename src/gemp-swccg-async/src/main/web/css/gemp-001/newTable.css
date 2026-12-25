@@ -375,3 +375,7 @@ body.new-table.nt-phone #bottomLeftTabs input:not([type=checkbox]) { font-size: 
 /* Sideways: windows with cards scroll inside, so that their buttons stay on the screen; a battle takes most of the height */
 body.new-table.nt-flat .ui-dialog:not(.nt-box) > .ui-dialog-content { max-height: calc(100vh - 56px); box-sizing: border-box; overflow-y: auto; } body.new-table.nt-flat .ui-dialog:not(.nt-box):has(> .ui-dialog-buttonpane) > .ui-dialog-content { max-height: calc(100vh - 122px); }
 .nt-flat .nt-fight-panel { height: 76%; }
+
+/* Hardly any height (TableView.low): the table keeps 480 pixels, and the page scrolls */
+body.new-table.nt-low { position: relative; height: 480px; margin: 0; background: #0d1013; } .nt-low #newTable, .nt-low #main { bottom: auto; height: 480px !important; }
+body.new-table.nt-low .ui-dialog.nt-box { position: absolute !important; } .nt-low #newTableReader { position: fixed; } .nt-low #newTableReader img, .nt-low #newTableReader.nt-wide img { width: auto; height: auto; max-width: 96vw; max-height: 92vh; }

@@ -505,12 +505,12 @@ body.hall-chat-resizing * {
     line-height: 1.35;
     color: #eeeeee;
     background-color: #1c1c1c;
-    border: 1px solid #555555;
+    border: 1px solid #777777;
     border-radius: 3px;
 }
 
 #chatTalk:focus {
-    border-color: #888888;
+    border-color: #bbbbbb;
     outline: none;
 }
 
@@ -956,7 +956,8 @@ textarea, input, select {
 }
 
 textarea, input {
-  border-color: #666666 #888888 #888888 #666666;
+  border-style: solid;
+  border-color: #777777 #888888 #888888 #777777;
   margin: 2px;
 }
 

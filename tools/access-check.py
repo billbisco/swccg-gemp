@@ -2,21 +2,26 @@
 """Browser checks of what a player needs who uses only the keyboard, a screen reader, or sees little. Needs Python
 Playwright with Chromium, and Pillow; no server.
 
-    tools/access-check.py [folder for pictures [signin|hall|deck|classic|new|keys|small ...]]
+    tools/access-check.py [folder for pictures [signin|hall|deck|classic|new|keys|small|director|zoom ...]]
+    BROWSER=firefox tools/access-check.py "" keys zoom
 
 On every screen of the main journeys it looks at
   names     what can be reached or pressed has a role and a name (Chromium's own accessibility tree), a page has a language;
   mouse     nothing can be pressed with a mouse only;
+  edges     the border or the ground of a field, a list and a box to tick, and the sign on a button without words: 3 to 1;
   contrast  text against what is really behind it: 4.5 to 1, 3 to 1 where it is large (WCAG 2.2 AA);
   focus     every stop of the Tab key is seen: something changes where the keyboard is, and nothing lies over it.
-And it goes through the journeys with keys alone: into each window, around in it, out of it, and back to where it was opened.
+And it goes through the journeys with keys alone: into each window, around in it, out of it, and back to where it was opened;
+and with the mouse on a computer whose page is made two and four times as large.
+With BROWSER=firefox the journeys (keys, zoom) run in Firefox; what only Chromium can tell is left out there.
 """
-import importlib.util, io, os, re, sys
+import importlib.util, io, os, re, sys, types
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT, ONLY = sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:]
+FIREFOX = os.environ.get("BROWSER") == "firefox"
 
 
 def tool(name):
@@ -104,11 +109,54 @@ def contrast(page):
     return list(low.values())
 
 
+EDGES = "() => {" + SEEN + "const say = " + SAY + """;
+  const out = [];
+  document.querySelectorAll('input:not([type=hidden]):not([type=file]), select, textarea, button, a[href], summary, [role=button], .sp-button').forEach((e) => {
+    if (e.disabled || e.matches(':focus') || e.closest('[disabled], [aria-disabled=true], .ui-state-disabled, .card, [data-card]') || !seen(e) || !front(e)) return;
+    const r = e.getBoundingClientRect(), field = e.matches('input, select, textarea, .sp-button, .ui-slider-handle') && !/button|submit|range/.test(e.type);
+    if (e.nodeName === 'IMG' && /swccg.com/.test(e.src) || /url\\(.?https?:.*swccg.com/.test(getComputedStyle(e).backgroundImage)) return;    // a picture the stand-in does not have
+    const words = (e.innerText || '').trim() + (e.getAttribute('data-word') || ''), picture = e.querySelector('img');
+    if (!field && (/[a-z0-9]/i.test(words) || picture && !picture.naturalWidth) || r.width < 8 || r.height < 8 || r.left < 5 || r.top < 5 || r.right > innerWidth - 5 || r.bottom > innerHeight - 5) return;
+    out.push({say: say(e) + ' ' + (e.getAttribute('title') || e.getAttribute('aria-label') || e.name || ''), field: field, box: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]});
+  });
+  return out;
+}"""
+
+
+def ratio(one, two):
+    a, b = sorted((light(one[:3]), light(two[:3])))
+    return (b + 0.05) / (a + 0.05)
+
+
+def edges(page):
+    """A field is found by its border or its ground, a button without words by its sign (WCAG 2.2, 1.4.11)."""
+    things = page.evaluate(EDGES)
+    seen, low = picture_of(page, scale="css"), {}
+    for t in things:
+        x, y, right, bottom = t["box"]
+        if t["field"]:
+            # From outside to inside across each side, in three places; the least of the four sides counts
+            across, down = [x + (right - x) * n // 4 for n in (1, 2, 3)], [y + (bottom - y) * n // 4 for n in (1, 2, 3)]
+            sides = [[[(px, y + d) for d in range(-3, 5)] for px in across], [[(px, bottom - 1 - d) for d in range(-3, 5)] for px in across],
+                     [[(x + d, py) for d in range(-3, 5)] for py in down], [[(right - 1 - d, py) for d in range(-3, 5)] for py in down]]
+            best = min(max(max(ratio(seen.getpixel(line[0]), seen.getpixel(at)) for at in line[1:]) for line in side) for side in sides)
+        else:
+            inside = seen.crop((x + 3, y + 3, right - 3, bottom - 3))
+            dots = sorted(light(c) for c in (inside.getpixel((n % inside.width, n // inside.width)) for n in range(inside.width * inside.height)))
+            ground, few = dots[len(dots) // 2], max(1, len(dots) // 50)
+            best = max((dots[-few] + 0.05) / (ground + 0.05), (ground + 0.05) / (dots[few - 1] + 0.05))
+        if best < 2.95:
+            low[t["say"]] = "%s %.1f" % (t["say"], best)
+    return list(low.values())
+
+
 CONTROLS = {"button", "link", "textbox", "searchbox", "combobox", "listbox", "option", "checkbox", "radio", "slider", "spinbutton", "tab", "menuitem", "switch", "DisclosureTriangle", "dialog", "alertdialog", "image", "generic"}
 
 
 def names(page):
     """What Chromium tells a screen reader: a control, a window or a picture without a name; a stop of the Tab key without a role."""
+    if FIREFOX:
+        return []
     cdp = page.context.new_cdp_session(page)
     wrong = []
     for node in cdp.send("Accessibility.getFullAXTree")["nodes"]:
@@ -205,9 +253,9 @@ def screen(page, name, inside=None, most=90, focus=True, system=False):
         page.screenshot(path=os.path.join(OUT, name.replace(" ", "-").replace(":", "") + ".png"))
     page.set_default_timeout(40000)
     list_ = lambda what: "".join("\n          " + str(w) for w in what[:40])
-    for what, wrong in (("names", names(page)), ("mouse", page.evaluate(MOUSE)), ("contrast", [] if system else contrast(page))):
+    for what, wrong in (("names", names(page)), ("mouse", page.evaluate(MOUSE)), ("contrast", [] if system else contrast(page)), ("edges", [] if system else edges(page))):
         report("%s, %s" % (name, what), not wrong, list_(wrong))
-    if focus:
+    if focus and not FIREFOX:
         stops, unseen, left = tab_through(page, most, inside)
         report("%s, focus (%d stops)" % (name, len(stops)), stops and not unseen, list_(unseen) or "no stop")
         if inside:
@@ -290,12 +338,14 @@ def deck(browser):
 
 
 def to(page, selector, most=160):
-    """Goes with Tab to what the selector names. True when the keyboard is there."""
-    for _ in range(most):
-        page.keyboard.press("Tab")
-        page.wait_for_timeout(10)
-        if page.evaluate("(s) => !!document.activeElement && $(document.activeElement).is(s)", selector):
-            return True
+    """Goes with Tab to what the selector names. True when the keyboard is there. After the last stop Chromium begins again at
+    the top; Firefox goes to its own buttons, from where a player comes back with Shift+Tab, and so does this."""
+    for key in ("Tab", "Shift+Tab") if FIREFOX else ("Tab",):
+        for _ in range(most):
+            page.keyboard.press(key)
+            page.wait_for_timeout(10)
+            if page.evaluate("(s) => !!document.activeElement && $(document.activeElement).is(s)", selector):
+                return True
     return False
 
 
@@ -420,10 +470,15 @@ REPLAY = '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"
     '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/><ge type="M" message="me draws card %d"/>' % (20 + n, 20 + n, n) for n in range(8)) + "</gameReplay>"
 
 
+def cards_in_a_window(number):
+    many = keys.many
+    return '<ge type="D" id="%d" participantId="me" decisionType="ARBITRARY_CARDS" text="Choose a starting location">' % number + many("cardId", ["temp%d" % n for n in range(4)]) + many("blueprintId", ["1_%d" % (120 + n) for n in range(4)]) \
+        + many("horizontal", ["true"] * 4) + many("selectable", ["true"] * 4) + many("testingText", ["null"] * 4) + many("backSideTestingText", ["null"] * 4) + many("min", [1]) + many("max", [1]) + "</ge>"
+
+
 def table(browser, view):
     many = keys.many
-    several = '<ge type="D" id="8" participantId="me" decisionType="ARBITRARY_CARDS" text="Choose a starting location">' + many("cardId", ["temp%d" % n for n in range(4)]) + many("blueprintId", ["1_%d" % (120 + n) for n in range(4)]) \
-        + many("horizontal", ["true"] * 4) + many("selectable", ["true"] * 4) + many("testingText", ["null"] * 4) + many("backSideTestingText", ["null"] * 4) + many("min", [1]) + many("max", [1]) + "</ge>"
+    several = cards_in_a_window(8)
     number = '<ge type="D" id="9" participantId="me" decisionType="INTEGER" text="How much Force?">' + many("min", [0]) + many("max", [5]) + many("defaultValue", [1]) + "</ge>"
     for name, question in (("action", keys.actions(5)), ("selection", keys.select(6, 1, 3)), ("yes or no", keys.yes_no(7)), ("cards in a window", several), ("number", number)):
         with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([question, keys.actions(9)])) as t:
@@ -465,11 +520,147 @@ def small(browser):
     h.close(page)
 
 
+def director(browser):
+    """The page of a league's director. The page is long: its parts are looked at from the top to the end."""
+    s = server()
+    s.director = True
+    page = h.open_page(browser, s, "includes/league-director.html?event=2")
+    screen(page, "director", most=30)
+    for n in range(2, 5):
+        page.evaluate("() => { scrollBy(0, innerHeight - 60); document.activeElement.blur(); }")
+        screen(page, "director %d" % n, focus=False)
+    page.locator(".league-roster button", has_text="Link account").click()
+    page.wait_for_timeout(800)
+    screen(page, "director, a seat", focus=False)
+    h.close(page)
+
+
+LARGER = ((200, 640, 450), (400, 320, 256))
+IN_SIGHT = """(s) => { const e = [...document.querySelectorAll(s)].filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').pop(); if (!e) return false;
+  const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && !!at && (e.contains(at) || at.contains(e)); }"""
+
+
+def zoom(browser):
+    """A computer with a mouse whose page is made two and four times as large: from the hall to a move, the deck builder, both tables."""
+    def shot(page, name):
+        if OUT:
+            os.makedirs(OUT, exist_ok=True)
+            page.screenshot(path=os.path.join(OUT, name + ".png"))
+
+    fits = lambda page: page.evaluate("() => document.scrollingElement.scrollWidth <= innerWidth")
+    big = {"screen": {"width": 1280, "height": 900}}
+    for percent, width, height in LARGER:
+        name, s = "zoom %d%%" % percent, server()
+        page = h.open_page(browser, s, "hall.html", width, height, zoomed=True)
+        page.set_default_timeout(6000)
+        shot(page, "zoom-%d-hall" % percent)
+        report(name + ", hall: nothing moves sideways", fits(page))
+        wheel = "() => { const e = document.querySelector('tr.tablet3'); e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return Math.min(r.bottom, innerHeight - 60) - Math.max(r.top, 0); }"
+        report(name + ", hall: the tables can be scrolled to", page.evaluate(wheel) >= 40, page.evaluate(wheel))
+        page.locator("#open-table-button").click()
+        page.locator("#create-table-popup").get_by_text("Open Casual Table").first.click()
+        page.wait_for_timeout(500)
+        shot(page, "zoom-%d-create" % percent)
+        page.locator("#create-table-popup .sp-button:visible").first.click()
+        page.locator(".sp-search").fill("jawa")
+        page.locator(".sp-option", has_text="Jawa").first.click()
+        page.wait_for_timeout(400)
+        page.locator("#create-table-popup .play-submit-button:visible").first.click()
+        page.wait_for_timeout(400)
+        made = [f.get("format") for m, p, q, f in s.asked if m == "POST" and p == "/hall"]
+        report(name + ", hall: a table is created with the mouse", made == ["jawa"], made)
+        page.evaluate("() => hall.closePlayOverlay()")
+        page.locator("tr.tablet1 button", has_text="Join").first.click()
+        page.wait_for_timeout(400)
+        page.locator("#join-table-popup .play-submit-button").click()
+        page.wait_for_timeout(400)
+        report(name + ", hall: a table is joined with the mouse", any(m == "POST" and p == "/hall/t1" for m, p, q, f in s.asked), s.asked[-3:])
+        h.close(page)
+
+        with keys.Page(browser.browser_type, "deckBuild.html", keys.Server(), size=(width, height), **big) as t:
+            t.page.set_default_timeout(6000)
+            shot(t.page, "zoom-%d-deck" % percent)
+            report(name + ", deck builder: nothing moves sideways", fits(t.page))
+            tab = lambda word: t.page.locator("#deckTabs button", has_text=word).click(timeout=2000)
+            try:
+                tab("Cards")
+                t.page.wait_for_timeout(300)
+                shot(t.page, "zoom-%d-deck-cards" % percent)
+                t.page.locator("#collectionDiv .card").first.click()
+                t.page.wait_for_timeout(200)
+                tab("Deck")
+                t.page.locator("button[title='Save deck']").click()
+                t.page.wait_for_timeout(500)
+                good = t.see("$('#deckDiv .card').length") == 1 and any(p == "/deck" for p, f in t.server.sent) and not t.errors
+            except Exception as e:
+                good = str(e)[:200]
+            report(name + ", deck builder: a card is added and the deck saved with the mouse", good is True, [good, t.server.sent, t.errors])
+            report(name + ", deck builder: the page's links are there", t.page.locator(".page-hall-links a:visible").count() >= 3)
+
+        for view in ("original", "new"):
+            with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)]), size=(width, height), **big) as t:
+                t.page.set_default_timeout(6000)
+                t.page.wait_for_timeout(700)
+                asks, seen = ("#main > .nt-question" if view == "new" else "#main > .ui-widget-content"), []
+                try:
+                    seen.append(t.page.evaluate(IN_SIGHT, asks))
+                    if view == "new" and not t.page.locator("#newTable .nt-hand [data-card]:visible").count():
+                        t.page.locator("#newTable [data-tool=hand]").click()
+                    shot(t.page, "zoom-%d-%s-choose" % (percent, view))
+                    t.page.locator("#newTable .nt-hand [data-card].nt-can, #newTable .nt-hand .nt-can" if view == "new" else ".card:visible .actionArea").first.click()
+                    t.page.wait_for_timeout(300)
+                    if not t.server.answers:
+                        t.page.locator("button:visible", has_text="Done").first.click()
+                    t.page.wait_for_timeout(700)
+                    shot(t.page, "zoom-%d-%s-yesno" % (percent, view))
+                    seen.append(t.page.evaluate(IN_SIGHT, ".ui-dialog-content button"))
+                    t.page.locator("button:visible", has_text=re.compile("^No$")).first.click()
+                    t.page.wait_for_timeout(700)
+                    shot(t.page, "zoom-%d-%s-pass" % (percent, view))
+                    seen.append(t.page.evaluate(IN_SIGHT, ".alertButtons button"))
+                    t.page.locator("button:visible", has_text="Pass").first.click()
+                    t.page.wait_for_timeout(300)
+                except Exception as e:
+                    seen.append(str(e)[:300])
+                report(name + ", %s table: a card, No and Pass with the mouse" % view, [a.split(":")[0] for a in t.server.answers] == ["5", "6", "7"] and not t.errors, [t.server.answers, seen, t.errors])
+                report(name + ", %s table: each question comes into sight by itself" % view, seen == [True] * 3, seen)
+            with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([cards_in_a_window(8)]), size=(width, height), **big) as t:
+                t.page.set_default_timeout(6000)
+                t.page.wait_for_timeout(900)
+                shot(t.page, "zoom-%d-%s-window" % (percent, view))
+                try:
+                    t.page.locator(".ui-dialog .card:visible .actionArea").nth(3).click()
+                    t.page.wait_for_timeout(300)
+                    if not t.server.answers:
+                        t.page.locator(".ui-dialog button:visible", has_text="Done").first.click()
+                    t.page.wait_for_timeout(300)
+                    good = t.server.answers == ["8:temp3"]
+                except Exception as e:
+                    good = str(e)[:300]
+                report(name + ", %s table: a card is chosen in a window of cards" % view, good is True and not t.errors, [good, t.server.answers, t.errors])
+
+    # The page is made larger, and small again, while a deck is open: the player is offered the layout for it
+    with keys.Page(browser.browser_type, "deckBuild.html", keys.Server(), **big) as t:
+        t.page.locator("#collectionDiv .card").first.click()
+        # Playwright changes the screen with the window; a computer's stays
+        t.context.add_init_script("Object.defineProperty(screen, 'width', {value: 1280}); Object.defineProperty(screen, 'height', {value: 900});")
+        said = [t.page.locator("#deckOffer").count()]
+        for size in ((640, 450), (1280, 860)):
+            t.page.set_viewport_size({"width": size[0], "height": size[1]})
+            t.page.wait_for_timeout(500)
+            said.append(t.page.locator("#deckOffer button").count())
+            t.page.locator("#deckOffer button").click()
+            t.page.wait_for_timeout(2500)
+            said.append([t.see("$('#deckDiv .card').length"), t.page.locator("#deckTabs").count(), t.page.locator("#deckOffer").count()])
+        report("deck builder: in a window that became narrow, and wide again, the layout for it is offered and the deck stays", said == [0, 1, [1, 1, 0], 1, [1, 0, 0]] and not t.errors, [said, t.errors])
+
+
 def main():
     with sync_playwright() as playwright:
-        PLAYWRIGHT.append(playwright)
-        browser = playwright.chromium.launch()
-        for name, part in (("signin", signin), ("hall", hall), ("deck", deck), ("classic", lambda b: table(b, "original")), ("new", lambda b: table(b, "new")), ("keys", by_keys), ("small", small)):
+        kind = playwright.firefox if FIREFOX else playwright.chromium
+        PLAYWRIGHT.append(types.SimpleNamespace(chromium=kind))
+        browser = kind.launch()
+        for name, part in (("signin", signin), ("hall", hall), ("deck", deck), ("classic", lambda b: table(b, "original")), ("new", lambda b: table(b, "new")), ("keys", by_keys), ("small", small), ("director", director), ("zoom", zoom)):
             if not ONLY or name in ONLY:
                 part(browser)
         browser.close()

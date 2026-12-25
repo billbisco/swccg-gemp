@@ -138,6 +138,11 @@ var DeckLayouts = {
         if (known.indexOf(asked) >= 0)
             return asked;
         return known.indexOf(saved) >= 0 ? saved : phone ? "list" : "classic";
+    },
+
+    /** Whether this is a window of a computer that has no room for the deck beside the cards. */
+    narrow: function () {
+        return !window.deckPhoneScreen && window.innerWidth > 0 && window.innerWidth < 700 && !window.matchMedia("(pointer: coarse)").matches;
     }
 };
 
@@ -172,6 +177,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         $.each(DeckLayouts.LIST, function (i, layout) {
             that.menu.append($("<option></option>").attr("value", layout.id).text(layout.name));
         });
+        if (window.deckNarrow)
+            this.menu.children("[value=classic]").remove();
         this.menu.val(this.view).change(function () { that.show(that.menu.val()); });
         // Below the deck, so that the deck's name keeps its room; on a touch screen there is room in the toolbar
         if (this.touch)
@@ -213,7 +220,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             this.ui.manageDecksDiv.children("button").each(function () {
                 $(this).attr("data-word", words[$(this).attr("title")] || null);
             });
-            this.ui.manageDecksDiv.append($("<a id='deckHall' href='hall.html#game-hall'>Game Hall</a>"));
+            // The links below the page have no place of their own in a narrow window
+            this.ui.manageDecksDiv.append(window.deckNarrow ? $(".page-hall-links") : $("<a id='deckHall' href='hall.html#game-hall'>Game Hall</a>"));
         }
         // The page closes a card on any click, also on the one that opened it: these clicks end here
         this.list.click(function (event) {
@@ -268,16 +276,34 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (/[?&]layout=/.test(window.location.search))
             window.history.replaceState(null, "", window.location.pathname + window.location.search.replace(/([?&])layout=[^&]*&?/, "$1").replace(/[?&]$/, ""));
         if (window.deckPhoneScreen && (view === "classic") === this.phone) {
-            // On a phone Classic is another page setup: the page loads again and puts the deck back, as after signing in again
-            try {
-                window.sessionStorage.setItem(this.SAVED, this.ui._unsavedChanges ? "no" : "yes");
-            } catch (e) { /* storage not available */ }
-            window.swccgDeckBuilderBeforeSessionRestore();
-            window.location.reload();
+            // On a phone Classic is another page setup
+            this.loadAgain();
             return;
         }
         this.view = view;
         this.ui.layoutUI(true);
+    },
+
+    /** The page loads again and puts the deck back, as after signing in again. */
+    loadAgain: function () {
+        try {
+            window.sessionStorage.setItem(this.SAVED, this.ui._unsavedChanges ? "no" : "yes");
+        } catch (e) { /* storage not available */ }
+        window.swccgDeckBuilderBeforeSessionRestore();
+        window.location.reload();
+    },
+
+    /** The window became narrow or wide while the page was open: the player is offered the layout for it. */
+    offerOther: function () {
+        var that = this, narrow = DeckLayouts.narrow();
+        var other = !window.deckPhoneScreen && !window.deckTablet && this.ui._joinFix == null && window.deckNarrow != null && narrow !== window.deckNarrow;
+        if (other && this.offer == null)
+            this.offer = $("<div id='deckOffer' role='status'></div>").append(
+                $("<button type='button'></button>").text(narrow ? "Show the deck and the cards one at a time, for this narrow window" : "Show the deck beside the cards again").click(function () { that.loadAgain(); })).appendTo("body");
+        else if (!other && this.offer != null) {
+            this.offer.remove();
+            this.offer = null;
+        }
     },
 
     /** After the page loaded again for another layout: true when the deck it put back had no unsaved changes. */
@@ -342,6 +368,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
 
     /** Called at the end of the page's layout with the place of the deck and of the cards outside it. */
     place: function (left, top, width, height) {
+        this.offerOther();
         var list = this.view === "list";
         this.menu.toggleClass("classic", this.view === "classic");
         var hidden = Math.max(0, this.ui.deckDiv.width() - this.seenWidth(this.ui.deckDiv.width()));

@@ -96,6 +96,9 @@
     .play-flow .sp-button { font-size: 16px; min-height: 40px; }
 }
 
+/* hardly any height: the list keeps some, and what stands below it is scrolled to */
+@media (max-width: 700px) and (max-height: 340px) { .sp-popup { overflow-y: auto; } .sp-popup > * { flex-shrink: 0; } .sp-popup .sp-list { flex: 0 0 130px; } }
+
 /* among the card filters of the deck builder and the merchant */
 #filterTable .sp-button { width: 100%; padding: 1px 6px; font-size: 80%; }
 
