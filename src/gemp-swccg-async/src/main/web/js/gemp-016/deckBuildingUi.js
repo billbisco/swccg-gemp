@@ -183,6 +183,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         newDeckBut.click(
                 function () {
+                    if (!that.okToReplaceDeck())
+                        return;
                     that.deckName = null;
                     that.sampleDeck = false;
                     that.forgetWikiDeck();
@@ -199,14 +201,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
                             return;
                         if (newDeckName.length < 3 || newDeckName.length > 40)
                             alert("Deck name has to have at least 3 characters and at most 40 characters.");
-                        else if (that._wikiDeck != null)
-                            that.saveWikiDeck(newDeckName, false);
-                        else {
-                            that.deckName = newDeckName;
-                            that.sampleDeck = false;
-                            $("#editingDeck").text(newDeckName);
-                            that.saveDeck(true);
-                        }
+                        else
+                            that.saveDeckAs(newDeckName, false);
                     } else {
                         that.saveDeck(false);
                     }
@@ -224,26 +220,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     if (newDeckName.length < 3 || newDeckName.length > 40) {
                         alert("Deck name has to have at least 3 characters and at most 40 characters.");
                     }
-                    else if (that.sampleDeck) {
-                        that.deckName = newDeckName;
-                        that.sampleDeck = false;
-                        $("#editingDeck").text(newDeckName);
-                        that.saveDeck(true);
-                    }
-                    else {
-                        var oldDeckName = that.deckName;
-                        that.deckName = newDeckName;
-                        $("#editingDeck").text(newDeckName);
-                        that.comm.renameDeck(oldDeckName, newDeckName,
-                                function () {
-                                    if (confirm("Do you wish to save this deck?"))
-                                        that.saveDeck(false);
-                                }, {
-                            "404":function () {
-                                alert("Couldn't find the deck to rename on the server.");
-                            }
-                        });
-                    }
+                    else if (that.sampleDeck)
+                        that.saveDeckAs(newDeckName, false);
+                    else if (newDeckName != that.deckName)
+                        that.renameDeckTo(newDeckName);
                 });
 
         copyDeckBut.click(
@@ -266,7 +246,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         importDeckBut.click(
                 function () {
-                    that.importDeck();
+                    if (that.okToReplaceDeck())
+                        that.importDeck();
                 });
 
         validateDeckBut.click(
@@ -467,10 +448,38 @@ var GempSwccgDeckBuildingUI = Class.extend({
         }));
     },
 
-    /** Saves a wiki deck for the first time. A deck the player already has under that name is replaced only after asking. */
-    saveWikiDeck:function (deckName, overwrite) {
+    /** False when the deck being worked on has unsaved changes and the player wants to keep it. */
+    okToReplaceDeck:function () {
+        return !this._unsavedChanges || confirm("The deck you're working on has unsaved changes. Continue and lose them?");
+    },
+
+    /** The new name shows once the server has it. Another deck that already has the name is left alone. */
+    renameDeckTo:function (newDeckName) {
         var that = this;
-        this.comm.saveDeck(deckName, this.getDeckContents(), function () {
+        this.comm.renameDeck(this.deckName, newDeckName, function () {
+            that.deckName = newDeckName;
+            that.deckModified(!!that._unsavedChanges);
+            if (that._unsavedChanges && confirm("Do you wish to save the changes to this deck?"))
+                that.saveDeck(false);
+        }, {
+            "404":function () {
+                alert("Couldn't find the deck to rename on the server.");
+            },
+            "409":function () {
+                alert("You already have a deck of this name. Choose another name.");
+            }
+        });
+    },
+
+    /** Saves the deck under a new name. A deck the player already has under that name is replaced only after asking. */
+    saveDeckAs:function (deckName, overwrite) {
+        var that = this;
+        var deckContents = this.getDeckContents();
+        if (deckContents == null) {
+            alert("Deck has no cards");
+            return;
+        }
+        this.comm.saveDeck(deckName, deckContents, function () {
             that.deckName = deckName;
             that.sampleDeck = false;
             that.forgetWikiDeck();
@@ -482,7 +491,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             },
             "409":function () {
                 if (confirm("You already have a deck of this name. Do you want to overwrite it?"))
-                    that.saveWikiDeck(deckName, true);
+                    that.saveDeckAs(deckName, true);
             }
         }, this.collectionType, {createOnly: !overwrite});
     },
@@ -630,8 +639,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
     installSessionRestoreHook:function () {
         var that = this;
         window.swccgDeckBuilderBeforeSessionRestore = function () {
+            that._leavingToSignIn = true;
             that.stashSessionRestore();
         };
+        // Leaving with unsaved changes: the browser asks first. Not when the page reloads by itself to sign in again.
+        window.addEventListener("beforeunload", function (event) {
+            if (!that._unsavedChanges || that._leavingToSignIn || that._joinFix != null)
+                return;
+            event.preventDefault();
+            event.returnValue = "";
+        });
     },
 
     stashSessionRestore:function () {
@@ -1116,15 +1133,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         that.validateDeckDialog.dialog("open");
 
         var deckContents = this.getDeckContents();
-        console.log("deckContents: [",deckContents,"] (",typeof deckContents,")");
         if ((deckContents != null) && (deckContents != "|")) {
             this.comm.getDeckStats(deckContents,
                     function (html) {
                         $("#validate-deck-dialog").html(html);
-                        setTimeout(
-                                function () {
-                                    that.checkDeckStatsDirty();
-                                }, that.checkDirtyInterval);
                     }, {
                 "400":function () {
                     $("#validate-deck-dialog").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
@@ -1132,10 +1144,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
             });
         } else {
             $("#validate-deck-dialog").html("<span id=\"deckstats-deck-has-no-cards\">Deck has no cards</span>");
-            setTimeout(
-                    function () {
-                        that.checkDeckStatsDirty();
-                    }, that.checkDirtyInterval);
         }
 
 
@@ -1190,6 +1198,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             openDeckBut.click(
                     (function (deckName) {
                         return function () {
+                            if (!that.okToReplaceDeck())
+                                return;
                             if (sampleDeck) {
                                 that.comm.getLibraryDeck(deckName,
                                         function (xml) {
@@ -1446,10 +1456,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
     // Charlie Code
     loadShields: function (side) {
-        $(".cardOutsideDeck").remove();
+        var outside = $(".cardOutsideDeck").length;
+        if (outside > 0 && !confirm("This replaces the " + outside + " card" + (outside == 1 ? "" : "s") + " outside the deck with all " + (side === "LIGHT" ? "Light" : "Dark") + " Defensive Shields. Continue?"))
+            return;
         var that = this;
         var shieldUrl = GEMP_SERVER + "/collection/default?participantId=null&filter=side%3A" + side + "+format%3Aall+cardType%3ADEFENSIVE_SHIELD+sort%3Aname%2Cset%2CcardType+product%3Acard&start=0&count=100&_=1726509590294"
         this.comm.loadShields(shieldUrl, function (xml) {
+              $(".cardOutsideDeck").remove();
               var $xml = $(xml);
               $xml.find('card').each(function() {
                   var cardDiv = that.addCardToContainer($(this).attr('blueprintId'), null, null, false, "outsideDeck", that.outsideDeckDiv, false, $(this).attr('title'));
@@ -1529,26 +1542,27 @@ var GempSwccgDeckBuildingUI = Class.extend({
     updateDeckStats:function () {
         var that = this;
         var deckContents = this.getDeckContents();
+        // Checking goes on whatever the server answers. An answer for an earlier state of the deck is dropped.
+        var request = this._statsRequest = (this._statsRequest || 0) + 1;
+        setTimeout(
+                function () {
+                    that.checkDeckStatsDirty();
+                }, that.checkDirtyInterval);
         if (deckContents != null) {
             this.comm.getDeckStats(deckContents,
                     function (html) {
+                        if (request != that._statsRequest)
+                            return;
                         $("#deckStats").html(html);
                         that.joinFixShowLegality(html);
-                        setTimeout(
-                                function () {
-                                    that.checkDeckStatsDirty();
-                                }, that.checkDirtyInterval);
                     }, {
                 "400":function () {
-                    $("#deckStats").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
+                    if (request == that._statsRequest)
+                        $("#deckStats").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
                 }
             });
         } else {
             $("#deckStats").html("<span id=\"deckstats-deck-has-no-cards\">Deck has no cards</span>");
-            setTimeout(
-                    function () {
-                        that.checkDeckStatsDirty();
-                    }, that.checkDirtyInterval);
         }
     },
 
