@@ -62,14 +62,14 @@ public class Card_1_255_Tests {
         scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
         scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("xwing"));
         if (tanksAboard)
-    scn.AttachCardsTo(scn.GetLSCard("xwing"), scn.GetLSCard("tanks"));
+            scn.AttachCardsTo(scn.GetLSCard("xwing"), scn.GetLSCard("tanks"));
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
         scn.MoveCardsToLSHand(scn.GetLSFillerRange(2));
         if (yourTurn)
-    scn.SkipToPhase(Phase.CONTROL);
+            scn.SkipToPhase(Phase.CONTROL);
         else {
-    scn.SkipToLSTurn(Phase.CONTROL);
-    scn.LSPass();
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.LSPass();
         }
         int lost = scn.GetLSLostPileCount();
         scn.DSPlayCard(scn.GetDSCard("card"));

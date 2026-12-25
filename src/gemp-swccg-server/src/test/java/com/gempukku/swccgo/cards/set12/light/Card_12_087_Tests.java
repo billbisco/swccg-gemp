@@ -69,9 +69,9 @@ public class Card_12_087_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("card"));
         if (occupied)
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard("trooper"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard("trooper"));
         if (contested)
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("stormtrooper"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("stormtrooper"));
         scn.SkipToLSTurn();
         return scn.LSActivateMaxForceAndPass();
     }

@@ -74,12 +74,12 @@ public class Card_12_081_Tests {
         scn.AttachCardsTo(scn.GetLSCard("trooper"), scn.GetLSCard("blaster"));
         scn.AttachCardsTo(scn.GetDSCard("stormtrooper"), scn.GetDSCard("rifle"));
         if (light) {
-    scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.LS, site);
-    scn.PrepareLSDestiny(1);
-    scn.LSUseCardAction(scn.GetLSCard("blaster"), "Fire");
-    scn.LSChooseCard(scn.GetDSCard("stormtrooper"));
-    scn.PassAllResponses();
-    return scn.GetDSCard("stormtrooper").isHit();
+            scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.LS, site);
+            scn.PrepareLSDestiny(1);
+            scn.LSUseCardAction(scn.GetLSCard("blaster"), "Fire");
+            scn.LSChooseCard(scn.GetDSCard("stormtrooper"));
+            scn.PassAllResponses();
+            return scn.GetDSCard("stormtrooper").isHit();
         }
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.DS, site);
         scn.PrepareDSDestiny(1);

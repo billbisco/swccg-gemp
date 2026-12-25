@@ -62,11 +62,11 @@ public class Card_4_146_Tests {
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"));
         for (String defender : defenders)
-    scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard(defender));
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard(defender));
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
         scn.StartBattleAndSkipToWeaponsSegment(player, scn.GetDSStartingLocation());
         if (player.equals(VirtualTableScenario.LS))
-    scn.LSPass();
+            scn.LSPass();
         return scn;
     }
 

@@ -71,11 +71,11 @@ public class Card_9_027_Tests {
         scn.StartGame();
         var sites = new String[]{"camp", "eisley", "anchorhead", "cantina"};
         for (String site : sites)
-    scn.MoveLocationToTable(scn.GetLSCard(site));
+            scn.MoveLocationToTable(scn.GetLSCard(site));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"));
         for (int i = 0; i < occupiers.length; i++)
-    if (occupiers[i] != null)
-        scn.MoveCardsToLocation(scn.GetLSCard(sites[i]), scn.GetLSCard(occupiers[i]));
+            if (occupiers[i] != null)
+                scn.MoveCardsToLocation(scn.GetLSCard(sites[i]), scn.GetLSCard(occupiers[i]));
         scn.SkipToLSTurn();
         return scn;
     }

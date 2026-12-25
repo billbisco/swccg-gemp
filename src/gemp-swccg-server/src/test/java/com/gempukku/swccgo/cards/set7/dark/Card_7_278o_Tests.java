@@ -68,7 +68,7 @@ public class Card_7_278o_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("card"));
         if (moffHere)
-    scn.MoveCardsToLocation(scn.GetDSCard("card"), scn.GetDSCard("tarkin"));
+            scn.MoveCardsToLocation(scn.GetDSCard("card"), scn.GetDSCard("tarkin"));
         scn.MoveCardsToDSHand(scn.GetDSCard(character));
         scn.DSActivateForceCheat(8);
         scn.SkipToPhase(Phase.DEPLOY);
@@ -106,7 +106,7 @@ public class Card_7_278o_Tests {
         scn.MoveLocationToTable(scn.GetDSCard("card"));
         scn.MoveLocationToTable(scn.GetDSCard("city"));
         if (controlled)
-    scn.MoveCardsToLocation(scn.GetDSCard("card"), scn.GetLSCard("trooper"));
+            scn.MoveCardsToLocation(scn.GetDSCard("card"), scn.GetLSCard("trooper"));
         scn.MoveCardsToDSHand(scn.GetDSCard("emperor"));
         scn.DSActivateForceCheat(8);
         scn.SkipToPhase(Phase.DEPLOY);

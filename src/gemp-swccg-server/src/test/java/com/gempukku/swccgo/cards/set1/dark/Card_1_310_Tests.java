@@ -74,7 +74,7 @@ public class Card_1_310_Tests {
         scn.MoveLocationToTable(scn.GetDSCard("camp"));
         scn.MoveCardsToLocation(scn.GetDSCard("camp"), scn.GetDSCard("card"));
         if (driven)
-    scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("pilot"));
+            scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("pilot"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("stormtrooper"), scn.GetLSCard("trooper"));
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(scn.GetDSStartingLocation());

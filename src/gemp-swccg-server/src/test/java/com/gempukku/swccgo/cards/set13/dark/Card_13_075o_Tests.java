@@ -89,7 +89,7 @@ public class Card_13_075o_Tests {
         scn.DSUseCardAction(scn.GetDSCard("card"), "Add 2");
         scn.PassAllResponses();
         if (scn.AwaitingDSForceLossPayment())
-    scn.DSPayRemainingForceLossFromReserveDeck();
+            scn.DSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();
         assertEquals(1, scn.GetDSLostPileCount());
         assertEquals(1 + 2, scn.GetForceDrainTotal());

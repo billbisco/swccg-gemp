@@ -78,7 +78,7 @@ public class Card_4_025_Tests {
         scn.LSUseCardAction(scn.GetLSCard("card"));
         scn.LSChoose(type);
         for (int i = 0; i < 20 && !scn.AwaitingDSControlPhaseActions(); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         return scn;
     }
 

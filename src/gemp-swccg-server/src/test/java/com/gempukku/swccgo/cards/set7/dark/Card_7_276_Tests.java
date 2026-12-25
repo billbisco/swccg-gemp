@@ -74,17 +74,17 @@ public class Card_7_276_Tests {
         var end = from ? scn.GetLSCard("bay") : scn.GetDSCard("card");
         scn.MoveCardsToLocation(start, mover);
         if (imperialPresent)
-    scn.MoveCardsToLocation(start, scn.GetDSCard("vader"));
+            scn.MoveCardsToLocation(start, scn.GetDSCard("vader"));
         scn.EnsureForcePile(player, 12);
         if (dark) {
-    scn.SkipToPhase(Phase.MOVE);
-    int force = scn.GetDSForcePileCount();
-    scn.DSUseCardAction(start, "ransit");
-    scn.DSChooseCard(end);
-    scn.DSChooseCard(mover);
-    scn.PassAllResponses();
-    assertAtLocation(end, mover);
-    return force - scn.GetDSForcePileCount();
+            scn.SkipToPhase(Phase.MOVE);
+            int force = scn.GetDSForcePileCount();
+            scn.DSUseCardAction(start, "ransit");
+            scn.DSChooseCard(end);
+            scn.DSChooseCard(mover);
+            scn.PassAllResponses();
+            assertAtLocation(end, mover);
+            return force - scn.GetDSForcePileCount();
         }
         scn.SkipToLSTurn(Phase.MOVE);
         int force = scn.GetLSForcePileCount();

@@ -114,7 +114,7 @@ public class Card_3_082o_Tests {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"), scn.GetLSCard("luke"));
         scn.MoveCardsToLocation(scn.GetDSCard("camp"), scn.GetLSCard("scout"));
         if (vaderOnTable)
-    scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(scn.GetDSStartingLocation());
         scn.LSUseCardAction(scn.GetLSCard("scout"));

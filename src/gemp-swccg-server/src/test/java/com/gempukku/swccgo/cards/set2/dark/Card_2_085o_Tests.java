@@ -89,9 +89,9 @@ public class Card_2_085o_Tests {
         scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetDSCard("destroyer"), scn.GetLSCard("corvette"));
         scn.AttachCardsTo(scn.GetDSCard("destroyer"), scn.GetDSCard("ion"));
         if (asPassenger)
-    scn.BoardAsPassenger(scn.GetDSCard("destroyer"), scn.GetDSCard("card"));
+            scn.BoardAsPassenger(scn.GetDSCard("destroyer"), scn.GetDSCard("card"));
         else
-    scn.BoardAsPilot(scn.GetDSCard("destroyer"), scn.GetDSCard("card"));
+            scn.BoardAsPilot(scn.GetDSCard("destroyer"), scn.GetDSCard("card"));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.DS, scn.GetLSCard("tatooine"));
         scn.PrepareDSDestiny(2);
         scn.DSUseCardAction(scn.GetDSCard("ion"), "Fire");
