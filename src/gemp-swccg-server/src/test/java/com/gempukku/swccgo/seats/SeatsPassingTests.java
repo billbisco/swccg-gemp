@@ -414,8 +414,8 @@ public class SeatsPassingTests {
     }
 
     /** p3 has these cards on table, from p1's activate phase on. */
-    private void onTable(Preset preset, String... blueprintIds) {
-        _table = SeatsTable.withCards(ffa(), "wc96", java.util.Map.of("p3", String.join(",", blueprintIds)), D, D, L);
+    private void onTable(Preset preset, Side side, String... blueprintIds) {
+        _table = SeatsTable.withCards(ffa(), "wc96", java.util.Map.of("p3", String.join(",", blueprintIds)), D, L, side);
         _settings = _table.feedback.getAsking("p3");
         _settings.setPreset(preset);
         _questions.clear();
@@ -434,13 +434,66 @@ public class SeatsPassingTests {
     public void OncePerTurnIsAskedOnceARound() throws Exception {
         //test18: a card on table with "once per turn": asked once in the turns of p1 and p2 together, with Quick not at all
         for (Preset preset : new Preset[]{Preset.CONCERNS_ME, Preset.QUICK}) {
-            onTable(preset, "11_13");
+            onTable(preset, L, "11_13");
             playUntil(() -> "p3".equals(_table.state().getCurrentPlayerId()));
             List<Question> offered = _questions.stream().filter(question -> question.phase() != Phase.PLAY_STARTING_CARDS && question.decision().getActions().stream()
                     .anyMatch(action -> action.getAskHint() == com.gempukku.swccgo.game.asking.AskHint.EACH_TURN)).toList();
             assertTrue(offered.size() > 2);
             assertEquals(preset.toString(), preset == Preset.QUICK ? 0 : 1, offered.stream().filter(Question::asked).count());
         }
+    }
+
+    private void hintAtEveryPhase(com.gempukku.swccgo.game.asking.AskHint hint) {
+        PhysicalCard card = _table.state().getHand("p3").get(0);
+        _table.game.getActionsEnvironment().addUntilEndOfGameActionProxy(new AbstractActionProxy() {
+            @Override
+            public List<TriggerAction> getOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult) {
+                if (!playerId.equals("p3") || effectResult.getType() != EffectResult.Type.START_OF_PHASE)
+                    return null;
+                OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(card, "p3", card.getCardId());
+                action.setText("Hint");
+                action.setAskHint(hint);
+                return Collections.singletonList(action);
+            }
+        });
+    }
+
+    /** In whose turns p3 is asked about the option with this hint, from p1's control phase until p3's own turn. */
+    private List<String> askedInTurnsOf(SeatPlan.Mode mode, Preset preset, com.gempukku.swccgo.game.asking.AskHint hint) throws Exception {
+        table(mode, preset, mode.isTeams() ? new Side[]{D, L, D, L} : new Side[]{D, L, D});
+        hintAtEveryPhase(hint);
+        playUntil(() -> "p3".equals(_table.state().getCurrentPlayerId()));
+        return _questions.stream().filter(question -> question.asked() && has(question, "Hint")).map(Question::turnOf).toList();
+    }
+
+    @Test
+    public void ATeammatesTurnCountsForCardsOncePerTurn() throws Exception {
+        //test21: p1 is p3's teammate: asked at the first chance, in p1's turn, and once a round; a race destiny in each turn; what only profits is passed there
+        com.gempukku.swccgo.game.asking.AskHint each = com.gempukku.swccgo.game.asking.AskHint.EACH_TURN, moment = com.gempukku.swccgo.game.asking.AskHint.MOMENT;
+        assertEquals(List.of("p1"), askedInTurnsOf(SeatPlan.Mode.TWO_ON_TWO, Preset.CONCERNS_ME, each));
+        assertEquals(List.of(), askedInTurnsOf(SeatPlan.Mode.TWO_ON_TWO, Preset.QUICK, each));
+        assertEquals(List.of("p1", "p2"), askedInTurnsOf(SeatPlan.Mode.TWO_ON_TWO, Preset.CONCERNS_ME, moment));
+        assertFalse(askedInTurnsOf(SeatPlan.Mode.TWO_ON_TWO, Preset.CONCERNS_ME, com.gempukku.swccgo.game.asking.AskHint.GAIN).contains("p1"));
+        //test22: the condition "once per turn" leaves its note in p1's turn, but not in the player's own
+        PhysicalCard card = _table.characterAt("p3", _table.site());
+        for (String turn : new String[]{"p1", "p3"}) {
+            _table.playTo(turn, Phase.CONTROL);
+            com.gempukku.swccgo.game.asking.OpponentsMoment.forget();
+            assertTrue(com.gempukku.swccgo.cards.GameConditions.isOncePerTurn(_table.game, card, "p3", card.getCardId()));
+            assertEquals(turn, turn.equals("p1") ? each : null, new OptionalGameTextTriggerAction(card, card.getCardId()).getAskHint());
+        }
+    }
+
+    @Test
+    public void APassOnSomeCardsCountsForOneTurn() throws Exception {
+        //test23: This Place Can Be A Little Rough and Prophetess: asked in p1's turn and again in p2's, with Quick not at all
+        com.gempukku.swccgo.game.asking.AskHint anew = com.gempukku.swccgo.game.asking.AskHint.EACH_TURN_ANEW;
+        assertEquals(List.of("p1", "p2"), askedInTurnsOf(ffa(), Preset.CONCERNS_ME, anew));
+        assertEquals(List.of(), askedInTurnsOf(ffa(), Preset.QUICK, anew));
+        onTable(Preset.CONCERNS_ME, D, "1101_12");
+        playUntil(() -> "p3".equals(_table.state().getCurrentPlayerId()));
+        assertEquals(List.of("p1", "p2"), _questions.stream().filter(question -> question.asked() && question.phase() != Phase.PLAY_STARTING_CARDS
+                && question.decision().getActions().stream().anyMatch(action -> action.getAskHint() == anew)).map(Question::turnOf).toList());
     }
 
     @Test
