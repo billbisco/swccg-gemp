@@ -1340,8 +1340,6 @@ class TableView {
         this.closeReader();
         if (!found)
             return;
-        if (this.ui.cardInfoDialog.stacked !== this.phone())
-            this.ui.cardInfoDialog.stack(this.phone());
         this.ui.displayCardInfo(found.card);
     }
 }

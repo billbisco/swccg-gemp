@@ -1,19 +1,27 @@
 package com.gempukku.swccgo.cards.set1109.light;
 
+import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PutCardFromLostPileInUsedPileEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ForfeitValueToUseWhenForfeitedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -57,5 +65,27 @@ public class Card1109_019o extends Card1109_019 {
             actions.add(action1);
         }
         return actions;
+    }
+
+    /** "Once during your deploy phase" */
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        GameTextActionId gameTextActionId = GameTextActionId.OVS__SUPERFICIAL_DAMAGE__DEPLOY_WEAPON;
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
+                && TriggerConditions.justDeployed(game, effectResult, playerId, Filters.or(Filters.vehicle, Filters.starship))
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
+            final PhysicalCard justDeployed = ((PlayCardResult) effectResult).getPlayedCard();
+            if (justDeployed != null) {
+                final OptionalGameTextTriggerAction deployWeapon = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+                deployWeapon.setText("Deploy a weapon for free");
+                deployWeapon.setActionMsg("Deploy a weapon for free on " + GameUtils.getCardLink(justDeployed) + " from Reserve Deck");
+                deployWeapon.appendUsage(
+                        new OncePerPhaseEffect(deployWeapon));
+                deployWeapon.appendEffect(
+                        new DeployCardToTargetFromReserveDeckEffect(deployWeapon, Filters.weapon, Filters.sameCardId(justDeployed), true, true));
+                return Collections.singletonList(deployWeapon);
+            }
+        }
+        return null;
     }
 }

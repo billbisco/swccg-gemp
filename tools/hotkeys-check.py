@@ -175,20 +175,20 @@ def hall(kind, name):
         report(f"{name} lobby: Enter opens the usual join window; keys do nothing under it", t.visible("#join-table-popup .play-flow-panel") == 1)
         t.see("document.activeElement.blur()")
         t.key("t", "f")
-        report(f"{name} lobby: no hotkey under a window", t.visible("#create-table-popup .play-flow-panel") == 0 and t.visible(".hk-filter") == 0)
+        report(f"{name} lobby: no hotkey under a window", t.visible("#create-table-popup .play-flow-panel") == 0 and t.see("Number(document.activeElement.id === 'hall-filter-text')") == 0)
         t.load()
         t.key("f")
         page.keyboard.type("han dtn?")
         page.wait_for_timeout(80)
-        report(f"{name} lobby: typing in the filter is only typing", t.see("document.activeElement.value") == "han dtn?" and t.visible(".hk-overlay") == 0 and t.visible("#create-table-popup .play-flow-panel") == 0)
+        report(f"{name} lobby: typing in the filter is only typing", t.see("document.activeElement.id + document.activeElement.value") == "hall-filter-texthan dtn?" and t.visible(".hk-overlay") == 0 and t.visible("#create-table-popup .play-flow-panel") == 0)
         page.keyboard.press("ControlOrMeta+a")
         page.keyboard.type("han")
         t.server.hall = ""
         rows = t.see("[...document.querySelectorAll('#tablesDiv tr')].filter((r) => r.offsetWidth && !r.querySelector('th')).map((r) => r.cells[3].textContent.trim())")
         report(f"{name} lobby: the filter shows the tables with these words", rows == ["Han"], rows)
         t.picture(name + "-hall-filter-1280")
-        t.key("Escape")
-        report(f"{name} lobby: Esc closes the filter", t.visible(".hk-filter") == 0 and len(t.see("[...document.querySelectorAll('#tablesDiv tr.hk-filtered')]")) == 0)
+        page.click(".hall-filter-clear")
+        t.see("document.activeElement.blur()")
         t.key("c")
         page.keyboard.type("dfnt?")
         report(f"{name} lobby: C writes in the chat, and there keys are letters", t.see("document.activeElement.id + document.activeElement.value") == "chatTalkdfnt?", t.see(FOCUS))
@@ -232,7 +232,7 @@ def settings(kind, name):
         t.load()
         kept = [t.key_of(k) for k in ("hall.play", "hall.deckbuilder", "hall.filter", "deck.save", "game.pass", "hall.chat")]
         t.key("f")
-        nothing = t.visible(".hk-filter") == 0
+        nothing = t.see("Number(document.activeElement.id === 'hall-filter-text')") == 0
         t.key("d")
         report(f"{name} settings: kept after a reload, and used", kept == ["D", "", "", "D", "Space", "C"] and nothing and t.visible("#create-table-popup .play-flow-panel") == 1, kept)
         t.server.player = "Leia"
@@ -402,6 +402,9 @@ def game(kind, name, view):
         same = len(server.answers) == 6
         t.key("i")
         report(f"{label}: I shows a card's details; under them nothing is answered", info == 1 and same and t.visible(".ui-dialog") == 0, [info, same, server.answers])
+        back = t.see("document.activeElement.matches('[data-card], .card')")  # closing gives the keyboard back to the card
+        report(f"{label}: the keyboard is on the card again after its details", back)
+        t.see("document.activeElement.blur()")
         t.see("ui.pendingDecisionId = null")  # the question has ended, its buttons are still there
         t.key("Space")
         report(f"{label}: a question that has ended is not answered", len(server.answers) == 6, server.answers)
@@ -452,7 +455,7 @@ def layouts(kind, name):
         german = t.visible(".hk-overlay") == 1
         t.key("Escape")
         key("а", "KeyF", 70)
-        russian = t.visible(".hk-filter") == 1
+        russian = t.see("Number(document.activeElement.id === 'hall-filter-text')") == 1
         report(f"{name}: ? on a German and F on a Russian keyboard", german and russian, [german, russian])
 
 

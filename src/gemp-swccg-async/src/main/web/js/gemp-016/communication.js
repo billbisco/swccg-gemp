@@ -344,6 +344,20 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
+    /** The game text of a card by its id (inspector); a replay has no game to ask, so the deck builder's address answers. */
+    getInspectedCard:function (blueprintId, inGame, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + (inGame ? "/game/" + getUrlParam("gameId") + "/cardDetails" : "/deck/cardDetails"),
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                blueprintId:blueprintId},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     gameDecisionMade:function (decisionId, response, channelNumber, callback, errorMap) {
         $.ajax({
             type:"POST",
@@ -419,7 +433,8 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    getDecks:function (callback, errorMap, format, collection, anySize, setupContext) {
+    /** withIllegal: also the decks that can't be played there, each with its reason (deckPicker.js). */
+    getDecks:function (callback, errorMap, format, collection, anySize, setupContext, withIllegal) {
         var data = {
             participantId:getUrlParam("participantId")
         };
@@ -429,6 +444,8 @@ var GempSwccgCommunication = Class.extend({
             data.collection = collection;
         if (anySize)
             data.anySize = "true";
+        if (withIllegal)
+            data.withIllegal = "true";
         if (setupContext) {
             if (setupContext.gameOptions) data.gameOptions = JSON.stringify(setupContext.gameOptions);
             if (setupContext.tableId) data.tableId = setupContext.tableId;
@@ -442,6 +459,18 @@ var GempSwccgCommunication = Class.extend({
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
+        });
+    },
+    /** Tags of a saved deck, separated by commas; answers {"tags": "as,stored"}. */
+    setDeckTags:function (deckName, tags, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/deck/tags",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName, tags:tags},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
         });
     },
     getPrettyDeckLink: function(deckName) {
@@ -1815,6 +1844,19 @@ var GempSwccgCommunication = Class.extend({
         $.ajax({
             type:"GET",
             url:this.url + "/playerStats/gameSettings",
+            cache:false,
+            data:{participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** What the format picker shows: [{code, name, family, description, wiki}, ...]. */
+    getFormatCatalog:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
             cache:false,
             data:{participantId:getUrlParam("participantId")},
             success:this.deliveryCheck(callback),

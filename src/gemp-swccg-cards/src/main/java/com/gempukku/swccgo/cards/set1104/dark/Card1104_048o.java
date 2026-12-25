@@ -49,7 +49,7 @@ public class Card1104_048o extends Card1104_048 {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy Probe Droid from Reserve Deck");
-            action.setActionMsg("Deploy a [Virtual] Probe Droid to a related site from Reserve Deck");
+            action.setActionMsg("Deploy a Probe Droid to a related site from Reserve Deck");
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendEffect(

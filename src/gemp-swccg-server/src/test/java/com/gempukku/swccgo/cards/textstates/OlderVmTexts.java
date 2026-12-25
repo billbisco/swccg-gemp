@@ -95,6 +95,20 @@ public final class OlderVmTexts {
         return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.ActionAvailable(player, card, text);
     }
 
+    /** Is an action with this text offered to the player now (e.g. of a card that is not on table)? */
+    public static boolean offered(VirtualTableScenario scn, String player, String text) {
+        var decision = scn.GetAwaitingDecision(player);
+        return decision != null && decision.getDecisionParameters().containsKey("actionText")
+                && scn.GetADParamAsList(player, "actionText").stream().anyMatch(action -> action.contains(text));
+    }
+
+    /** Is the player asked a question with this answer now? */
+    public static boolean asked(VirtualTableScenario scn, String player, String answer) {
+        var decision = scn.GetAwaitingDecision(player);
+        return decision != null && decision.getDecisionType() == AwaitingDecisionType.MULTIPLE_CHOICE
+                && scn.GetADParamAsList(player, "results").stream().anyMatch(result -> result.contains(answer));
+    }
+
     /** Takes the default choice (draw battle destiny, pay from Reserve Deck, first required choice, else pass) until done. */
     public static void stepUntil(VirtualTableScenario scn, BooleanSupplier done) {
         for (int i = 0; i < 80 && !done.getAsBoolean(); ++i)

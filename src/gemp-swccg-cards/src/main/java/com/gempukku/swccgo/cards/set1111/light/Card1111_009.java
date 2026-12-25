@@ -61,7 +61,6 @@ public class Card1111_009 extends AbstractNormalEffect {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, playInterruptId);
             action.setText("Play Interrupt from Starting Effect");
             action.appendUsage(new OncePerGameEffect(action));
-            action.appendCost(new UseForceEffect(action, playerId, 1));
             action.appendTargeting(
                     new ChooseStackedCardEffect(action, playerId, startingEffect, interruptFilter) {
                         @Override
@@ -70,6 +69,7 @@ public class Card1111_009 extends AbstractNormalEffect {
                             action.appendEffect(new PlayStackedInterruptEffect(action, selectedInterrupt, null, null, true));
                         }
                     });
+            action.appendCost(new UseForceEffect(action, playerId, 1));
             actions.add(action);
         }
 

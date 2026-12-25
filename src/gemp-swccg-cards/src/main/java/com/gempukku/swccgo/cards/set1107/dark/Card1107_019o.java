@@ -5,8 +5,12 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.modifiers.MayDeployWithPilotOrDriverAsReactForFreeModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.time.LocalDate;
+import java.util.LinkedList;
+import java.util.List;
 
 /**
  * Title: Slave I (V)
@@ -26,5 +30,12 @@ public class Card1107_019o extends Card1107_019 {
     @Override
     protected Filter getGameTextValidPilotFilter(String playerId, SwccgGame game, PhysicalCard self) {
         return Filters.and(Filters.unique, Filters.or(Filters.alien, Filters.bounty_hunter));
+    }
+
+    @Override
+    protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
+        List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new MayDeployWithPilotOrDriverAsReactForFreeModifier(self, null, Filters.and(Filters.Boba_Fett, Filters.destinyLessThan(3))));
+        return modifiers;
     }
 }

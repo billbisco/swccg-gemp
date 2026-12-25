@@ -55,7 +55,7 @@ builder does not list it.
 
 A Players Committee preview with its own wording is a version with the label `Preview`: `2261_47`, `2261_59`, `2261_3067`,
 `2261_3071`, `2261_3082`, `2261_4040` (30 May 2009) and `2283_9`, `2283_25` (December 2012). Only their text survives, so
-each shows the closest published picture until it has a CardMaker image.
+each shows a CardMaker image of its text (`2261_47`: the closest published picture).
 
 ## AI printings (Bill, 2026-11-08)
 

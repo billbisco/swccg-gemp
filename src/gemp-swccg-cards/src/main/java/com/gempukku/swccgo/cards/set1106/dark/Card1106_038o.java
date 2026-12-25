@@ -8,13 +8,16 @@ import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.ForceLossState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.ReduceForceLossEffect;
+import com.gempukku.swccgo.logic.modifiers.ForceLossMinimumModifier;
 import com.gempukku.swccgo.logic.modifiers.UseOpponentsForceIconsWhenActivatingModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.time.LocalDate;
 import java.util.LinkedList;
@@ -72,6 +75,19 @@ public class Card1106_038o extends Card1106_038 {
                         new OncePerForceLossEffect(action));
                 action.appendEffect(
                         new ReduceForceLossEffect(action, playerId, numToReduce, 1));
+                // "may not be further reduced"
+                action.appendEffect(
+                        new PassthruEffect(action) {
+                            @Override
+                            protected void doPlayEffect(SwccgGame game) {
+                                ForceLossState forceLossState = game.getGameState().getTopForceLossState();
+                                if (forceLossState != null) {
+                                    int remaining = (int) forceLossState.getLoseForceEffect().getForceLossRemaining(game);
+                                    game.getModifiersEnvironment().addUntilEndOfForceLossModifier(
+                                            new ForceLossMinimumModifier(self, remaining, playerId, forceLossState.getId()));
+                                }
+                            }
+                        });
                 actions.add(action);
             }
         }

@@ -1,0 +1,103 @@
+/* The searchable list in place of a <select> (js/gemp-016/searchPicker.js): formats and decks */
+.sp-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden;
+    clip-path: inset(50%);
+    flex: none !important;
+}
+
+.sp-button {
+    flex: 1 1 200px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 8px;
+    font: 13.333px Arial, sans-serif;
+    text-align: left;
+    color: #ffffff;
+    background: #222222;
+    border: 1px solid #888888;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.sp-button:disabled { opacity: 0.5; cursor: default; }
+.sp-button:focus-visible, .sp-popup button:focus-visible, .sp-link:focus-visible { outline: 2px solid #E88104; outline-offset: 1px; }
+.sp-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-empty { color: #aaaaaa; }
+
+.sp-popup {
+    position: fixed;
+    z-index: 12000;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font: 14px/1.3 Arial, sans-serif;
+    text-align: left;
+    color: #ffffff;
+    background: #1a1a1a;
+    border: 1px solid #d4af37;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+.sp-head { display: flex; gap: 6px; padding: 8px; }
+.sp-popup .sp-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 8px;
+    font-size: 14px;
+    color: #ffffff;
+    background: #000000;
+    border: 1px solid #777777;
+    border-radius: 4px;
+}
+.sp-popup .sp-search:focus { outline: none; border-color: #E88104; }
+.sp-popup .sp-close { display: none; width: 44px; font-size: 24px; line-height: 1; color: #ffffff; background: #333333; border: 1px solid #777777; border-radius: 4px; }
+
+.sp-list { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #666666 #1a1a1a; }
+.sp-heading { position: sticky; top: 0; z-index: 1; padding: 5px 10px; font-size: 12px; font-weight: bold; color: #e2b15a; background: #2a2a2a; }
+.sp-row { display: flex; align-items: stretch; }
+.sp-option { flex: 1 1 auto; min-width: 0; padding: 6px 10px; cursor: pointer; border-left: 3px solid transparent; }
+.sp-option[aria-selected=true] { border-left-color: #d4af37; }
+.sp-option[aria-disabled=true] { cursor: default; color: #999999; }
+.sp-label, .sp-note { display: block; overflow-wrap: anywhere; }
+.sp-note { font-size: 12px; color: #b5b5b5; }
+.sp-active { background: #4a3010; }
+.sp-nothing { padding: 14px 10px; color: #cccccc; }
+
+.sp-popup .sp-star { flex: none; width: 34px; padding: 0; font-size: 18px; color: #999999; background: none; border: 0; cursor: pointer; }
+.sp-popup .sp-star:hover, .sp-popup .sp-starred { color: #ffcc33; }
+.sp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 10px; font-size: 12px; border-top: 1px solid #444444; }
+.sp-popup .sp-foot .sp-star { width: auto; font-size: 12px; color: #dddddd; }
+.sp-popup .sp-link { color: #ffb347; }
+.sp-count { padding: 0 10px 6px; font-size: 12px; color: #999999; }
+
+/* a phone: the list fills the screen */
+@media (max-width: 700px) {
+    .sp-popup { inset: 0 !important; width: auto !important; max-height: none !important; border-radius: 0; }
+    .sp-popup .sp-close { display: block; }
+    .sp-popup .sp-search { font-size: 16px; min-height: 40px; }
+    .sp-option { padding: 9px 10px; }
+    .sp-popup .sp-row .sp-star { width: 48px; font-size: 22px; }
+    .sp-popup .sp-foot .sp-star, .sp-link { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; }
+    .play-flow .sp-button { font-size: 16px; min-height: 40px; }
+}
+
+/* among the card filters of the deck builder and the merchant */
+#filterTable .sp-button { width: 100%; padding: 1px 6px; font-size: 80%; }
+
+/* the row of a library deck: its decks are in the list of the row above */
+.sp-merged { display: none !important; }

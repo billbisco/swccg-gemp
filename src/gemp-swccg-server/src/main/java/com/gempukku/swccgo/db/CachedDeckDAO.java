@@ -46,6 +46,7 @@ public class CachedDeckDAO implements DeckDAO, Cached {
     @Override
     public void deleteDeckForPlayer(Player player, String name) {
         _delegate.deleteDeckForPlayer(player, name);
+        _decks.remove(constructDeckKey(player, name));
         _playerDeckNames.remove(constructPlayerDeckNamesKey(player));
     }
 
@@ -105,5 +106,13 @@ public class CachedDeckDAO implements DeckDAO, Cached {
             cached.setFormatIndex(formatIndex);
             cached.setSourceCollection(sourceCollection);
         }
+    }
+
+    @Override
+    public void setDeckTags(Player player, String name, String tags) {
+        _delegate.setDeckTags(player, name, tags);
+        SwccgDeck cached = _decks.get(constructDeckKey(player, name));
+        if (cached != null)
+            cached.setTags(tags);
     }
 }

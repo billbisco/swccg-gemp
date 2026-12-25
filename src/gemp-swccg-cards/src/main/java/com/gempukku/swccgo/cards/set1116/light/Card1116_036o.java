@@ -30,6 +30,7 @@ public class Card1116_036o extends Card1116_036 {
     public Card1116_036o() {
         super();
         setGameText("Heroic. Smuggler. When deployed, may play a Defensive Shield (and/or deploy a Vibro-Ax on him for free) from under your Starting Effect (as if from hand). When using a Vibro-Ax, it fires for free. Immune to attrition < 4.");
+        setMatchingWeaponFilter(Filters.none);
         setTextState(new TextState("1116_36", "Printed",
                 "Original Virtual Set 16 slip (by 18 August 2008)",
                 LocalDate.of(2008, 8, 18), LocalDate.of(2008, 12, 31)));

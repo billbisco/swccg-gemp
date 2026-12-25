@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set1105.dark;
 
 import com.gempukku.swccgo.cards.conditions.HasPilotingCondition;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -25,6 +26,7 @@ public class Card1105_044o extends Card1105_044 {
     public Card1105_044o() {
         super();
         setGameText("May add 2 alien pilots and 3 passengers. Zuckuss deploys free aboard. While Zuckuss piloting, immune to attrition < 3, and opponent's weapon, battle, and asteroid destiny draws here are -3. [Ship-docking]");
+        addKeywords(Keyword.SHIP_DOCKING_CAPABILITY);
         setTextState(new TextState("1105_44", "Printed",
                 "Original Virtual Set 5 slip (30 May 2003)",
                 LocalDate.of(2003, 5, 30), LocalDate.of(2006, 12, 4)));

@@ -18,11 +18,15 @@ import com.gempukku.swccgo.logic.effects.choose.ChooseStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.PlayStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardsFromOutsideDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
+import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.HitResult;
 
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -79,8 +83,6 @@ public class Card1105_047o extends Card1105_047 {
             action.setText("Play a Defensive Shield");
             action.appendUsage(
                     new ThreeTimesPerGameEffect(action));
-            action.appendCost(
-                    new LoseForceEffect(action, playerId, 2, true));
             action.appendTargeting(
                     new ChooseStackedCardEffect(action, playerId, self, filter) {
                         @Override
@@ -90,8 +92,17 @@ public class Card1105_047o extends Card1105_047 {
                         }
                     }
             );
+            action.appendCost(
+                    new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    @Override
+    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
+        List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new SpecialFlagModifier(self, ModifierFlag.PERMANENT_WEAPONS_SUBTRACT_THREE_FROM_FORFEIT));
+        return modifiers;
     }
 }

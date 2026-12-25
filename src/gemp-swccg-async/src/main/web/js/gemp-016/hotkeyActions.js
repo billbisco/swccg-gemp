@@ -84,7 +84,6 @@ class HotkeyPage {
 class HallHotkeys {
     constructor() {
         this.selected = -1;
-        this.filter = new HallTableFilter();
     }
 
     static free() {
@@ -107,70 +106,16 @@ class HallHotkeys {
 
     actions() {
         const free = HallHotkeys.free, deck = () => document.getElementById("deckbuilder-button"), play = () => document.getElementById("open-table-button"), chat = () => document.getElementById("chatTalk");
+        const search = () => document.getElementById("hall-filter-text"), unfold = () => document.querySelector(".hall-filter-toggle"); // hallLists.js
         const tables = () => free() && HallHotkeys.tables().length > 0;
         return [
             {id: "hall.deckbuilder", key: "D", label: "Open the Deckbuilder", control: deck, enabled: () => free() && !!HotkeyPage.ready(deck()), run: () => deck().click()},
             {id: "hall.play", key: "T", label: "Open Create Table", control: play, enabled: () => free() && !!HotkeyPage.ready(play()), run: () => play().click()},
-            {id: "hall.filter", key: "F", label: "Filter the tables", help: "Esc closes the filter", enabled: () => free() && HotkeyPage.shown(document.getElementById("tablesDiv")), run: () => this.filter.open()},
+            {id: "hall.filter", key: "F", label: "Search the tables", control: search, enabled: () => free() && (HotkeyPage.shown(search()) || HotkeyPage.shown(unfold())), run: () => { if (!HotkeyPage.shown(search())) unfold().click(); search().focus(); search().select(); }},
             {id: "hall.nextTable", key: "N", label: "Go to the next table", help: "Then Enter presses its button", enabled: tables, run: () => this.go(1)},
             {id: "hall.previousTable", key: "Shift+N", label: "Go to the previous table", enabled: tables, run: () => this.go(-1)},
             {id: "hall.chat", key: "C", label: "Write in the chat", control: chat, enabled: () => free() && HotkeyPage.shown(chat()), run: () => chat().focus()}
         ];
-    }
-}
-
-/** A line over the lobby's tables that shows only the tables with the typed words. It is there only while it is used. */
-class HallTableFilter {
-    static TABLES = "#tablesDiv table.waitingTables, #tablesDiv table.playingTables, #tablesDiv table.finishedTables";
-
-    static matches(text, words) {
-        const have = text.toLowerCase();
-        return words.toLowerCase().split(/\s+/).every((word) => have.indexOf(word) >= 0);
-    }
-
-    open() {
-        if (!this.bar) {
-            const make = HotkeysWindow.make;
-            this.input = make("input", {type: "search", maxlength: "60", placeholder: "Format, player or status", "aria-label": "Filter the tables"});
-            this.count = make("span", {role: "status"});
-            this.bar = make("div", {class: "hk-filter"}, make("label", {}, "Filter tables: ", this.input), this.count, make("button", {type: "button", click: () => this.close()}, "Show all"));
-            this.input.addEventListener("input", () => this.apply());
-            this.input.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this.close(); } });
-            document.getElementById("tablesDiv").prepend(this.bar);
-            this.observer = new MutationObserver(() => this.apply());
-        }
-        if (this.bar.hidden || !this.watching) {
-            this.bar.hidden = false;
-            this.watching = true;
-            document.querySelectorAll(HallTableFilter.TABLES).forEach((table) => this.observer.observe(table, {childList: true, subtree: true}));
-            this.apply();
-        }
-        this.input.select();
-        this.input.focus();
-    }
-
-    close() {
-        this.observer.disconnect();
-        this.watching = false;
-        this.input.value = "";
-        this.apply();
-        this.bar.hidden = true;
-    }
-
-    apply() {
-        let shown = 0, all = 0;
-        const words = this.input.value.trim();
-        document.querySelectorAll(HallTableFilter.TABLES).forEach((table) => table.querySelectorAll("tr").forEach((row) => {
-            if (row.querySelector("th"))
-                return;
-            const fits = !words || HallTableFilter.matches(Array.from(row.cells).map((c) => c.textContent).join(" "), words);
-            row.classList.toggle("hk-filtered", !fits);
-            all++;
-            if (fits) shown++;
-        }));
-        const says = words ? shown + " of " + all + " tables" : "";
-        if (this.count.textContent !== says)
-            this.count.textContent = says;
     }
 }
 
@@ -234,7 +179,7 @@ class DeckHotkeys {
         if (this.infoIsOpen())
             this.ui.cardInfoDialog.close();
         else
-            this.ui.cardInfoDialog.showCard($(card).data("card"));
+            this.ui.showCardDetails($(card).data("card"));
     }
 
     /** The same card in the search results, or in the deck. */

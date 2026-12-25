@@ -27,6 +27,7 @@ public class Card1116_058o extends Card1116_058 {
     public Card1116_058o() {
         super();
         setGameText("Heroic. When deployed, may play a Defensive Shield (and/or deploy a Force Pike) from under your Starting Effect (as if from hand). When using a Force Pike, it fires for free and his total weapon destiny is +1. Immune to attrition < 4.");
+        setMatchingWeaponFilter(Filters.none);
         setTextState(new TextState("1116_58", "Printed",
                 "Original Virtual Set 16 slip (26 July 2008)",
                 LocalDate.of(2008, 7, 26), LocalDate.of(2008, 12, 31)));

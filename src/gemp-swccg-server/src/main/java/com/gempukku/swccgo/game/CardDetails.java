@@ -37,8 +37,8 @@ import java.util.regex.Pattern;
 public record CardDetails(String id, String title, Version version, String errata, List<Text> texts,
                           List<Format> formats, List<Version> versions) {
 
-    /** A part of the game text; the heading is null when the card has only one part. */
-    public record Text(String heading, String text) {
+    /** A part of the game text; the heading is null when the card has only one part. back: it stands on the back side. */
+    public record Text(String heading, String text, boolean back) {
     }
 
     /** @param playedText the text the format plays instead of the one in the deck, or null */
@@ -117,24 +117,24 @@ public record CardDetails(String id, String title, Version version, String errat
     private static List<Text> textsOf(SwccgCardBlueprintLibrary library, String id, SwccgCardBlueprint card) {
         List<Text> texts = new ArrayList<>();
         SwccgCardBlueprint back = library.getSwccgoCardBlueprintBack(id);
-        addTexts(texts, card, back != null ? GameUtils.getDisplayTitle(card) : null);
+        addTexts(texts, card, back != null ? GameUtils.getDisplayTitle(card) : null, false);
         if (back != null)
-            addTexts(texts, back, GameUtils.getDisplayTitle(back));
+            addTexts(texts, back, GameUtils.getDisplayTitle(back), true);
         return texts;
     }
 
-    private static void addTexts(List<Text> texts, SwccgCardBlueprint card, String side) {
+    private static void addTexts(List<Text> texts, SwccgCardBlueprint card, String side, boolean back) {
         String before = side == null ? "" : side + ", ";
         if (card.getCardCategory() == CardCategory.LOCATION) {
-            addText(texts, before + "Dark Side", card.getLocationDarkSideGameText());
-            addText(texts, before + "Light Side", card.getLocationLightSideGameText());
+            addText(texts, before + "Dark Side", card.getLocationDarkSideGameText(), back);
+            addText(texts, before + "Light Side", card.getLocationLightSideGameText(), back);
         } else
-            addText(texts, side, card.getGameText());
+            addText(texts, side, card.getGameText(), back);
     }
 
-    private static void addText(List<Text> texts, String heading, String text) {
+    private static void addText(List<Text> texts, String heading, String text, boolean back) {
         if (text != null && !text.isBlank())
-            texts.add(new Text(heading, text));
+            texts.add(new Text(heading, text, back));
     }
 
     private static List<Version> versionsOf(SwccgCardBlueprintLibrary library, String id) {

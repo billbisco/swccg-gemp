@@ -44,9 +44,9 @@ public class Card1102_017o extends Card1102_017 {
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
-            action.setText("Deploy Rebel starfighter and pilot as 'react'");
+            action.setText("Deploy Rebel starship and pilot as 'react'");
             action.setImmuneTo(Title.Sense);
-            action.allowResponses("Deploy an unpiloted Rebel starfighter and a pilot of ability < 3 as a 'react' from Reserve Deck",
+            action.allowResponses("Deploy an unpiloted Rebel starship and a pilot of ability < 3 as a 'react' from Reserve Deck",
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {

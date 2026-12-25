@@ -90,6 +90,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             getDraft(request, uri.substring(7), responseWriter);
         } else if (uri.equals("/formats/html") && request.method() == HttpMethod.GET) {
             getFormats(request, responseWriter);
+        } else if (uri.equals("/formats/json") && request.method() == HttpMethod.GET) {
+            getFormatCatalog(request, responseWriter);
         } else if (uri.startsWith("/format/") && request.method() == HttpMethod.GET) {
             getFormat(request, uri.substring(8), responseWriter);
         } else if (uri.equals("/players") && request.method() == HttpMethod.GET) {
@@ -930,6 +932,31 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
 
     } /* buildFormatHtml */
 
+
+    /**
+     * What the format picker shows: every format's code, name, family, one-line description and wiki page. Playtesting
+     * formats are listed only for those who may see them.
+     */
+    private void getFormatCatalog(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        com.google.gson.JsonArray result = new com.google.gson.JsonArray();
+        for (Map.Entry<String, SwccgFormat> format : _formatLibrary.getAllFormats().entrySet()) {
+            if (format.getValue().isPlaytesting() && !playtester)
+                continue;
+            com.gempukku.swccgo.game.formats.FormatInfo info = _formatLibrary.getFormatInfo(format.getKey());
+            com.google.gson.JsonObject item = new com.google.gson.JsonObject();
+            item.addProperty("code", format.getKey());
+            item.addProperty("name", format.getValue().getName());
+            item.addProperty("family", info.family());
+            item.addProperty("description", info.description());
+            if (info.wiki() != null)
+                item.addProperty("wiki", info.wiki());
+            result.add(item);
+        }
+        responseWriter.writeJsonResponse(result.toString());
+    }
 
     /*
      * Displays a single format rule.
