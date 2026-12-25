@@ -48,6 +48,12 @@ public class ReplayWithUndoTests {
         play("open40", 2, 1, 1);
     }
 
+    @Test
+    public void coursesThatShowedMore() throws Exception {
+        play("open40", 7, 1, 2); // a lasting effect that holds the card it targeted
+        play("wc96", 3, 1, 2); // the game ends in a battle that cards had left
+    }
+
     /** Other courses, for a longer look by hand: -Dcourses=3-20 plays these seeds with both kinds of decks. */
     @Test
     public void otherCourses() throws Exception {

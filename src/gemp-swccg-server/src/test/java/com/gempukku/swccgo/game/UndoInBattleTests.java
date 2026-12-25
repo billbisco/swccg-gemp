@@ -356,11 +356,11 @@ public class UndoInBattleTests {
             if (undo) {
                 scn.PlayerPass(VirtualTableScenario.DS);
                 table.undo("Dark Side Player (weapons segment): Pass");
-                assertSame(tarkin, scn.GetDSCard("tarkin"), "an undo keeps the cards there are");
             }
             scn.SkipToDamageSegment(false);
             scn.PassAllResponses();
             assertTrue(scn.gameState().getLostPile(VirtualTableScenario.DS).contains(scn.GetDSCard("tarkin")), "undo " + undo);
+            assertSame(tarkin, scn.GetDSCard("tarkin"), "an undo keeps the cards there are");
         }
     }
 
