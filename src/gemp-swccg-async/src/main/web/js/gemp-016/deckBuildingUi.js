@@ -114,6 +114,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.finishCollection();
                 },
                 deferInitialCollection);
+        if (window.FormatPicker)
+            FormatPicker.attach($("#formatSelect"), this.comm);
+        if (window.PickerSettings)
+            PickerSettings.of(this.comm).refresh();
         
         this.autoZoom = new AutoZoom("autoZoomInDeckbuilder");
 
@@ -1088,6 +1092,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 });
             }
             that.deckListDialog.html("");
+            that.addDeckSearch(that.deckListDialog);
 
             var root = xml.documentElement;
             if (root.tagName == "decks") {
@@ -1119,6 +1124,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 });
             }
             that.libraryDeckListDialog.html("");
+            that.addDeckSearch(that.libraryDeckListDialog);
 
             var root = xml.documentElement;
             if (root.tagName == "decks") {
@@ -1175,6 +1181,66 @@ var GempSwccgDeckBuildingUI = Class.extend({
     }, // validateDeck function
 
 
+    /** A field on top of a list of decks: only those whose name or tags have the typed words stay. */
+    addDeckSearch:function (dialog) {
+        var field = $("<input type='text' class='deckSearch' maxlength='60' placeholder='Search by name or tag' aria-label='Search by name or tag'>");
+        field.bind("input", function () {
+            var words = $.trim(field.val()).toLowerCase().split(/\s+/);
+            dialog.find(".deckItem").each(function () {
+                var text = $(this).text().toLowerCase();
+                $(this).toggle($.grep(words, function (word) { return text.indexOf(word) < 0; }).length === 0);
+            });
+        });
+        dialog.append(field);
+    },
+
+    /** The tags of one of my decks, as chips, and the button that changes them where they stand. */
+    addDeckTags:function (deckElem, deckName, saved) {
+        var that = this;
+        var chips = $("<span class='deckTags'></span>");
+        var show = function (tags) {
+            saved = tags || "";
+            chips.empty();
+            $.each(saved ? saved.split(",") : [], function (i, tag) {
+                chips.append($("<span class='deckTag'></span>").text(tag)).append(" ");
+            });
+        };
+        show(saved);
+        var button = $("<button title='Tags'><span class='ui-icon ui-icon-tag'></span></button>").button();
+        button.click(function () {
+            if (deckElem.find(".deckTagEdit").length)
+                return;
+            var form = $("<form class='deckTagEdit'></form>");
+            var field = $("<input type='text' maxlength='200'>").val(saved.split(",").join(", ")).attr("aria-label", "Tags of " + deckName + ", separated by commas");
+            var note = $("<div class='deckTagNote' role='status'></div>").text("Separate tags with commas, for example: control, tournament");
+            var cancel = $("<button type='button'>Cancel</button>");
+            var close = function () {
+                form.remove();
+                button.focus();
+            };
+            form.append(field).append($("<button type='submit'>Save tags</button>")).append(" ").append(cancel).append(note);
+            cancel.click(close);
+            form.keydown(function (event) {
+                if (event.which === 27) {
+                    event.stopPropagation();
+                    close();
+                }
+            });
+            form.submit(function (event) {
+                event.preventDefault();
+                var failed = function () { note.text("The tags could not be saved. Try again."); };
+                that.comm.setDeckTags(deckName, field.val(), function (answer) {
+                    show(answer.tags);
+                    close();
+                }, {"0": failed, "400": failed, "401": failed, "404": failed, "500": failed});
+            });
+            deckElem.append(form);
+            field.focus();
+        });
+        deckElem.find("button").last().after(button);
+        deckElem.append(chips);
+    },
+
     generateDeckRow:function (decks, prefix, sampleDeck) {
         var that = this;
         for (var i = 0; i < decks.length; i++) {
@@ -1204,6 +1270,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 deckElem.append(deleteDeckBut);
             }
             deckElem.append($("<div/>").text(prefix + deckName).html());
+            if (!sampleDeck)
+                this.addDeckTags(deckElem, deckName, deck.getAttribute("tags"));
 
             // Set up deck download button
             var deckLink = this.comm.getPrettyDeckLink(encodeURIComponent(deckName));

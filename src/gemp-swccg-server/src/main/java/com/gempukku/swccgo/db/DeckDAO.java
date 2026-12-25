@@ -21,5 +21,8 @@ public interface DeckDAO {
 
     void updateDeckIndex(Player player, String name, String formatIndex, String sourceCollection);
 
+    /** Sets the tags of a saved deck (see {@link DeckTags}); the deck itself is not changed. */
+    void setDeckTags(Player player, String name, String tags);
+
     SwccgDeck buildDeckFromContents(String deckName, String contents);
 }

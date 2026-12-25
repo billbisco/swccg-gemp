@@ -28,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SwccgoFormatLibrary {
     private Map<String, SwccgFormat> _allFormats = new LinkedHashMap<String, SwccgFormat>();
     private Map<String, SwccgFormat> _hallFormats = new LinkedHashMap<String, SwccgFormat>();
+    private final Map<String, FormatInfo> _formatInfos = new HashMap<String, FormatInfo>();
     private Map<String, String> _formatStamps = new HashMap<String, String>();
     /** Retired size-only format codes and the {@code <format>@<size>} code each now means (#90). */
     private Map<String, String> _aliases = new HashMap<String, String>();
@@ -191,6 +192,8 @@ public class SwccgoFormatLibrary {
                     }
 
                     _allFormats.put(formatCode, format);
+                    _formatInfos.put(formatCode, new FormatInfo((String) formatDef.get("family"),
+                            (String) formatDef.get("description"), (String) formatDef.get("wiki")));
 
                     Boolean hallFormat = (Boolean) formatDef.get("hall");
                     if (hallFormat == null)
@@ -232,6 +235,16 @@ public class SwccgoFormatLibrary {
         } catch (Exception exp) {
             throw new RuntimeException("Problem hashing format rules", exp);
         }
+    }
+
+    /** What the format picker shows about a format of {@code swccgFormats.json}; {@code null} for any other code. */
+    public FormatInfo getFormatInfo(String formatCode) {
+        return _formatInfos.get(formatCode);
+    }
+
+    /** Whether the code is an older name of another format, such as {@code open_no_shields}. */
+    public boolean isRetiredCode(String formatCode) {
+        return _aliases.containsKey(formatCode) || _optionAliasBase.containsKey(formatCode);
     }
 
     public Map<String, SwccgFormat> getHallFormats() {

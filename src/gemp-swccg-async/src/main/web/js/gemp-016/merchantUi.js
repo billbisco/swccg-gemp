@@ -43,6 +43,10 @@ var GempSwccgMerchantUI = Class.extend({
                 function () {
                     that.finishList();
                 });
+        if (window.FormatPicker)
+            FormatPicker.attach($("#formatSelect"), this.comm);
+        if (window.PickerSettings)
+            PickerSettings.of(this.comm).refresh();
 
         this.cardsDiv = cardListElem;
         this.cardsGroup = new NormalCardGroup(this.cardsDiv, function (card) {
