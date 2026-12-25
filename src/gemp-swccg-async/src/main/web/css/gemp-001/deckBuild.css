@@ -399,3 +399,66 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
     font-size: 20px;
     cursor: pointer;
 }
+
+/* The list view, the numbers and the test hand (deckWorkbench.js) */
+#deckLayout { order: 45; margin-left: auto; font-size: 13px; }
+#deckLayout.classic { width: 78px; }
+.deckButtons button, .deckRow button { color: #ffffff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; font: inherit; }
+.deckButtons button:hover, .deckRow button:hover { border-color: #d4af37; }
+.deckButtons button[aria-pressed=true], #deckTabs button[aria-pressed=true] { color: #1a1a1a; background: #ffcc66; border-color: #ffcc66; }
+.deckButtons button:focus-visible, .deckRow button:focus-visible, #deckTabs button:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+#deckList, #deckNumbers { position: absolute; box-sizing: border-box; overflow: hidden auto; color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.35; scrollbar-width: thin; scrollbar-color: #888 #1b1b1b; }
+#deckNumbers { z-index: 1; padding: 6px 10px; background: #111; border: 1px solid #555; }
+#deckList h3, #deckNumbers h3 { margin: 12px 0 4px; font-size: 15px; color: #ffcc66; }
+#deckNumbers > h3:first-child { margin-top: 0; }
+.deckButtons { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.deckButtons button { min-height: 26px; padding: 2px 9px; }
+.deckNote { margin: 5px 0; font-size: 13px; color: #cccccc; }
+.deckNote .cardHint { color: #ffcc66; }
+.deckColumns { columns: 270px; column-gap: 22px; }
+.deckGroup { break-inside: avoid-column; padding-bottom: 4px; }
+.deckGroup:has(> .deckRow:nth-child(14)) { break-inside: auto; }
+.deckRow { display: flex; align-items: center; gap: 6px; padding: 1px 0; break-inside: avoid; }
+.deckRow:hover { background: #2a2a2a; }
+.deckRow b { flex: none; width: 18px; text-align: right; }
+.deckRow .deckName { flex: 1; min-width: 0; color: #ffffff; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.deckRow button { flex: none; width: 24px; height: 22px; padding: 0; }
+.deckStar { color: #ffcc66; }
+.deckDestiny { flex: none; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; line-height: 18px; text-align: center; font-size: 12px; font-weight: bold; background: #000; border: 1px solid #aaa; border-radius: 10px; }
+#testHand { position: relative; }
+.deckLine { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; }
+.deckBars { display: flex; gap: 4px; margin: 6px 0; text-align: center; font-size: 12px; }
+.deckBars > div { flex: 1; min-width: 0; height: 92px; display: flex; flex-direction: column; justify-content: flex-end; }
+.deckBars i { display: block; background: #ffcc66; border-radius: 2px 2px 0 0; }
+#deckNumbers details { margin-top: 8px; }
+#deckNumbers summary { cursor: pointer; font-size: 13px; }
+#deckNumbers label { display: block; padding: 2px 0; font-size: 13px; }
+
+/* On a phone: one thing at a time, chosen at the bottom */
+body.deckPhone { margin: 0; background: #000; overflow: hidden; }
+.deckPhone #deckDiv, .deckPhone #collectionDiv, .deckPhone #deckNumbers { position: fixed; left: 0; right: 0; top: 0; bottom: 54px; min-width: 0; background: #000; }
+.deckPhone #deckNumbers { border: 0; font-size: 16px; }
+.deckPhone #deckTabs { position: fixed; left: 0; right: 0; bottom: 0; height: 54px; display: flex; z-index: 2; }
+.deckPhone #deckTabs button { flex: 1; font-size: 16px; border: 1px solid #555; }
+.deckPhone #deckTabs button[aria-pressed=false] { color: #fff; background: #222; }
+.deckPhone #manageDecks { flex-wrap: wrap; overflow: visible; gap: 3px; box-sizing: border-box; }
+.deckPhone #manageDecks > .ui-button { width: 40px; height: 36px; margin: 0; display: grid; place-items: center; }
+.deckPhone #editingDeck { order: -1; flex: 1 0 100%; font-size: 16px; }
+.deckPhone #collectionSelect { order: 41; height: 34px; margin: 0; }
+.deckPhone #deckLayout { order: 42; height: 34px; margin: 0; }
+.deckPhone #deckList { font-size: 16px; padding-right: 6px; }
+.deckPhone .deckRow { min-height: 42px; }
+.deckPhone .deckRow button { width: 42px; height: 38px; font-size: 20px; }
+.deckPhone .deckButtons button { min-height: 42px; font-size: 16px; }
+.deckPhone .deckNote, .deckPhone #deckNumbers label, .deckPhone #deckNumbers summary { font-size: 15px; }
+.deckPhone #deckNumbers label { padding: 8px 0; }
+.deckPhone .page-hall-links { display: none; }
+.deckPhone #filterTable { width: 100%; margin: 0; table-layout: fixed; }
+.deckPhone #filterTable .filterLabel { padding: 0; font-size: 12px; overflow-wrap: anywhere; }
+.deckPhone #filterTable select { max-width: 100%; height: 34px; font-size: 14px; }
+.deckPhone #filterTable .filterChoice, .deckPhone #filterTable #raritySelect, .deckPhone #filterTable #sortSelect { width: 100%; }
+.deckPhone #filterTable input { box-sizing: border-box; max-width: 100%; height: 34px; font-size: 16px; }
+.deckPhone #filterTable input[type=number] { width: 44px !important; }
+.deckPhone #filterTable td[colspan='3'] input { width: 100%; }
+.deckPhone #filterTable .buttonHolder { display: flex; gap: 6px; }
+.deckPhone #filterTable .buttonHolder button { flex: 1; min-height: 42px; }
