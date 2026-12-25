@@ -30,12 +30,14 @@
 
             AccountOverview.init();
             AccountMuted.init();
+            AccountPassing.init();
             // coming back to My Account after a while shows the currency and the muted list as they are now
             // (GempHallTabs.onReturn, gameHall.js); a name being typed is left alone
             if (window.GempHallTabs) {
                 GempHallTabs.onReturn($("#account-overview"), function () {
                     AccountOverview.fill();
                     AccountMuted.render();
+                    AccountPassing.load();
                 });
             }
         });
@@ -88,6 +90,65 @@
                 pocket.html(formatPrice(hall.pocketValue));
             else
                 pocket.text("–");
+        }
+    };
+
+    // My Account > When games ask you: passing in advance (docs/passing.md), kept with the account.  The game page has
+    // the same choices for the game being played.  A server without it answers 404 and the section stays hidden.
+    var AccountPassing = {
+        TEXTS: {
+            EVERY_TIME: "The game asks you after every action, also when nothing concerns you.",
+            CONCERNS_ME: "On other players' turns the game asks you only when your cards are attacked, drained or targeted, in your own battles, and for cards you marked. For everything else it passes for you.",
+            QUICK: "The same with even fewer questions: on your own turn you are not asked either when all you could use are Defensive Shields."
+        },
+
+        init: function () {
+            var that = this;
+            $("#passing-two, #passing-more").off("change").on("change", function () {
+                that.save(this.id === "passing-two" ? "two" : "more", $(this).val());
+            });
+            this.load();
+        },
+
+        comm: function () {
+            return (window.hall && hall.comm && hall.comm.getKeptPassing) ? hall.comm : null;
+        },
+
+        load: function () {
+            var that = this, hide = function () { $("#account-passing").prop("hidden", true); };
+            if (this.comm() != null)
+                this.comm().getKeptPassing(function (json) { that.show(json); }, {"0": hide, "401": hide, "404": hide, "500": hide});
+        },
+
+        show: function (json) {
+            var that = this;
+            $("#account-passing").prop("hidden", !json || !json.kept);
+            if (!json || !json.kept)
+                return;
+            $.each(["two", "more"], function (i, which) {
+                $("#passing-" + which).val(json[which]);
+                $("#passing-" + which + "-text").text(that.TEXTS[json[which]] || "");
+            });
+            var list = $("#passing-cards").empty();
+            $("#passing-marked").prop("hidden", json.cards.length === 0);
+            $.each(json.cards, function (i, card) {
+                list.append($("<li></li>").append($("<span class='mute-name'></span>").text(card.title))
+                    .append(" ").append($("<span class='mute-reason'></span>").text(card.value === "ALWAYS" ? "always ask" : "never ask")).append(" ")
+                    .append($("<button type='button' class='mute-remove'>Forget</button>").attr("aria-label", "Forget " + card.title)
+                        .on("click", function () { that.save("card", "NONE", card.card); })));
+            });
+        },
+
+        save: function (what, value, card) {
+            var that = this, failed = function () {
+                $("#passing-status").text("That could not be saved. Please try again later.");
+                that.load();
+            };
+            $("#passing-status").text("");
+            this.comm().saveKeptPassing(what, value, card, function (json) {
+                that.show(json);
+                $("#passing-status").text("Saved. It counts from your next game on.");
+            }, {"0": failed, "400": failed, "401": failed, "404": failed, "500": failed, "503": failed});
         }
     };
 
@@ -236,6 +297,29 @@
                     Need a new password? An administrator can issue you a one-time reset code: log in with it in place
                     of your password and you will be asked to choose a new one.
                 </p>
+            </section>
+
+            <section id="account-passing" class="account-section" hidden>
+                <h2>When games ask you</h2>
+                <p class="account-help">
+                    Most actions of other players can be answered, and usually you have nothing to say. Choose when a game
+                    should ask you. What you must decide is always asked, and in the game you can say "Ask me next" at any time.
+                </p>
+                <p class="passing-row">
+                    <label for="passing-two">Games for two players</label>
+                    <select id="passing-two" aria-describedby="passing-two-text"><option value="EVERY_TIME">Ask every time</option><option value="CONCERNS_ME">When it concerns me</option><option value="QUICK">Quick</option></select>
+                    <span id="passing-two-text" class="account-help"></span>
+                </p>
+                <p class="passing-row">
+                    <label for="passing-more">Games for more than two players</label>
+                    <select id="passing-more" aria-describedby="passing-more-text"><option value="EVERY_TIME">Ask every time</option><option value="CONCERNS_ME">When it concerns me</option><option value="QUICK">Quick</option></select>
+                    <span id="passing-more-text" class="account-help"></span>
+                </p>
+                <div id="passing-marked" hidden>
+                    <h3>Cards you marked in a game</h3>
+                    <ul id="passing-cards" class="ignore-list"></ul>
+                </div>
+                <div id="passing-status" class="ignore-status" role="status" aria-live="polite"></div>
             </section>
 
             <section id="account-muted" class="account-section">

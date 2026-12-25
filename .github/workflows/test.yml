@@ -132,7 +132,7 @@ jobs:
           set -a
           source .env
           set +a
-          mvn -B -pl gemp-swccg-server -am test -Dtest=DbGameSaveDAOTests,DbMetricsDAOTests,DbSeatsSaveTests,DbBigGameDAOTests \
+          mvn -B -pl gemp-swccg-server -am test -Dtest=DbGameSaveDAOTests,DbMetricsDAOTests,DbSeatsSaveTests,DbBigGameDAOTests,DbPassingSettingsTests \
             -Dsurefire.failIfNoSpecifiedTests=false \
             "-Dgemp.test.dbUrl=jdbc:mysql://127.0.0.1:${DB_PORT}/${MYSQL_DATABASE}" \
             "-Dgemp.test.dbUser=${MYSQL_USER}" "-Dgemp.test.dbPassword=${MYSQL_PASSWORD}"
@@ -148,6 +148,9 @@ jobs:
           big=gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.db.DbBigGameDAOTests.xml
           grep -q 'tests="2"' "$big"
           grep -q 'skipped="0"' "$big"
+          passing=gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.db.DbPassingSettingsTests.xml
+          grep -q 'tests="1"' "$passing"
+          grep -q 'skipped="0"' "$passing"
 
       - name: Run integration tests
         working-directory: src
