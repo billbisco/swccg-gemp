@@ -5,8 +5,11 @@ import com.gempukku.swccgo.common.Phase;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -64,6 +67,9 @@ public final class AskingSettings {
 
     // Only the thread that plays the game
     private Moment _askedInPhase;
+    private final Map<String, Object> _askedIn = new HashMap<>();
+    private final Map<String, Set<Integer>> _cardsHeld = new HashMap<>();
+    private final Map<String, Set<String>> _optionsSeen = new HashMap<>();
 
     /** Called, on the thread that plays the game, when a setting passed or "until" or "next" ended by itself. */
     public void setListener(Runnable listener) {
@@ -182,6 +188,31 @@ public final class AskingSettings {
         boolean first = !_now.equals(_askedInPhase);
         _askedInPhase = _now;
         return first;
+    }
+
+    /** Whether the player was asked about this option in this window of time already. */
+    boolean wasAsked(String option, Object window) {
+        return window.equals(_askedIn.get(option));
+    }
+
+    void noteAsked(String option, Object window) {
+        _askedIn.put(option, window);
+    }
+
+    /**
+     * @param when the kind of moment, such as other players' deploy phases
+     * @param cards the player's cards in hand and on table
+     * @param options the options the player has
+     * @return those the player never had before at such a moment, although they held the card at the last one
+     */
+    Set<String> noteOptions(String when, Set<Integer> cards, Set<String> options) {
+        Set<Integer> held = _cardsHeld.put(when, cards);
+        Set<String> seen = _optionsSeen.computeIfAbsent(when, any -> new HashSet<>());
+        Set<String> isNew = new HashSet<>();
+        for (String option : options)
+            if (seen.add(option) && held != null && held.contains(Integer.valueOf(option.substring(0, option.indexOf('|')))))
+                isNew.add(option);
+        return isNew;
     }
 
     private void changed() {
