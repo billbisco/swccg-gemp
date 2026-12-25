@@ -59,7 +59,7 @@ public class Card601_092 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ONE_BEAUTIFUL_THING__PULL_JUNO;
         String juno = junoName();
 
-        if (GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Take " + juno + " into hand from Reserve Deck");
             action.setActionMsg("Take " + juno + " into hand from Reserve Deck");

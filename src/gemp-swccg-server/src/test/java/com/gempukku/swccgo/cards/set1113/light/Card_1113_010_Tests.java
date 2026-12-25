@@ -131,7 +131,7 @@ public class Card_1113_010_Tests {
     }
 
     @Test
-    public void PerimeterScanCannotPeekAtACardStackedFaceDownUnderACardAtTheSideOfTheTable() {
+    public void PerimeterScanPeeksAtACardStackedFaceDownUnderACardAtTheSideOfTheTable() {
         var scn = GetScenario();
         var scan = scn.GetLSCard("scan");
         var inner = scn.GetLSCard("inner");
@@ -140,7 +140,8 @@ public class Card_1113_010_Tests {
         scn.StackCardsFaceDownOn(inner, scn.GetLSCard("combat"));
         scn.MoveCardsToLSHand(scan);
         scn.SkipToLSTurn(Phase.CONTROL);
-        assertFalse(scn.LSCardPlayAvailable(scan));
+        scn.LSPlayCard(scan, "Peek at face-down card");
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("combat")));
     }
 
     @Test

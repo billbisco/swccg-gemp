@@ -82,6 +82,7 @@ public class ModifyPowerEffect extends AbstractModifyPowerEffect {
             modifiersEnvironment.addUntilEndOfGameModifier(modifier);
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToModify));
+        ResetOrModifyCardAttributeResult result = new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToModify);
+        actionsEnvironment.emitEffectResult(_modifierAmount < 0 ? result.ofReducedPower() : result);
     }
 }

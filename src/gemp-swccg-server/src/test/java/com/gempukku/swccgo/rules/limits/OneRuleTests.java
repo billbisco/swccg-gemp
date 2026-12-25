@@ -277,4 +277,19 @@ public class OneRuleTests {
             }
         }
     }
+
+    @Test
+    public void BrightHopeCancelsOneBattleDestinyPerBattle() {
+        var scn = scenario("L:hope=1106_5o", "L:corvette=1_140", "L:system=1_127", "D:devastator=1_301", "D:vader=1_168");
+        var system = scn.GetLSCard("system");
+        scn.StartGame();
+        scn.MoveLocationToTable(system);
+        scn.MoveCardsToLocation(system, scn.GetLSCard("hope"), scn.GetLSCard("corvette"), scn.GetDSCard("devastator"));
+        scn.BoardAsPilot(scn.GetDSCard("devastator"), scn.GetDSCard("vader"));
+        addBattleDestiny(scn, scn.GetDSCard("vader"));
+        addBattleDestiny(scn, scn.GetDSCard("vader"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(system);
+        assertEquals(1, uses(scn, LS, scn.GetLSCard("hope"), "Cancel battle destiny", () -> !scn.IsActiveBattle()));
+    }
 }

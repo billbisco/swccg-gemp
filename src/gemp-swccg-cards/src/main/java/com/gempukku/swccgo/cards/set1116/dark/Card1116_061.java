@@ -85,7 +85,7 @@ public class Card1116_061 extends AbstractImmediateEffect {
         Filter takeFilter = Filters.or(Filters.Bombing_Run, Filters.title(Title.ComScan_Detection));
 
         GameTextActionId takeActionId = GameTextActionId.LEGACY__PRIDE_OF_THE_EMPIRE_V__TAKE_BOMBING_RUN;
-        if (GameConditions.canSearchReserveDeck(game, playerId, self, takeActionId)) {
+        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, takeActionId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, takeActionId);
             action.setText("Take Bombing Run or ComScan Detection into hand");
             action.appendCost(

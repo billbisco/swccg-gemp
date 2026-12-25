@@ -89,6 +89,6 @@ public class ResetPowerAndForfeitUntilEndOfBattleEffect extends AbstractSuccessf
                     new ResetForfeitModifier(source, cardFilter, _resetValue));
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset));
+        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset).ofReducedPower());
     }
 }

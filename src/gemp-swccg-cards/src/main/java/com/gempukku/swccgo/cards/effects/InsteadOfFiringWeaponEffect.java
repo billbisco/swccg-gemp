@@ -10,6 +10,9 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
 
+import java.util.LinkedList;
+import java.util.List;
+
 /**
  * An effect that performs another effect "instead of firing weapon".
  */
@@ -90,5 +93,22 @@ public class InsteadOfFiringWeaponEffect extends AbstractSubActionEffect {
     @Override
     protected boolean wasActionCarriedOut() {
         return true;
+    }
+
+    /**
+     * Gets the cards in battle that the weapon could be fired at, for "instead of firing ... at a target".
+     * @param game the game
+     * @param source the card that gives the action
+     * @param weapon the weapon, or the character with a permanent weapon
+     * @return the cards that may be the target
+     */
+    public static List<PhysicalCard> getTargetsInBattle(SwccgGame game, PhysicalCard source, PhysicalCard weapon) {
+        List<PhysicalCard> targets = new LinkedList<PhysicalCard>();
+        for (PhysicalCard card : Filters.filterActive(game, source, Filters.participatingInBattle)) {
+            if (Filters.canBeFiredForFreeAt(source, 0, Filters.sameCardId(card)).accepts(game, weapon)) {
+                targets.add(card);
+            }
+        }
+        return targets;
     }
 }

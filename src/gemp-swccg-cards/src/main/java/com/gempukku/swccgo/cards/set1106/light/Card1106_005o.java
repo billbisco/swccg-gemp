@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractCapitalStarship;
 import com.gempukku.swccgo.cards.AbstractPermanentAboard;
 import com.gempukku.swccgo.cards.AbstractPermanentPilot;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -57,11 +58,14 @@ public class Card1106_005o extends AbstractCapitalStarship {
         if (TriggerConditions.isBattleDestinyJustDrawn(game, effectResult)
                 && GameConditions.isDuringBattleWithParticipant(game, self)
                 && GameConditions.isInBattleWith(game, self, Filters.Rebel_capital_starship)
-                
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canCancelDestiny(game, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel battle destiny");
-            
+            // "While in battle ..., may cancel a": once per battle, as Decipher ruled "If ... in a battle, may cancel one" for
+            // Grand Moff Tarkin (Glossary Supplement, January 2002).
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendEffect(
                     new CancelDestinyEffect(action));
             return Collections.singletonList(action);

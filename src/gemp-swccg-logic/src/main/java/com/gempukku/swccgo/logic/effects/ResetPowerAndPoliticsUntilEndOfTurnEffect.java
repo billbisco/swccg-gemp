@@ -73,6 +73,6 @@ public class ResetPowerAndPoliticsUntilEndOfTurnEffect extends AbstractSuccessfu
         modifiersEnvironment.addUntilEndOfTurnModifier(
                 new ResetPoliticsModifier(source, cardFilter, _resetValue));
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset));
+        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset).ofReducedPower());
     }
 }
