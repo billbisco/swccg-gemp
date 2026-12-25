@@ -94,6 +94,7 @@ public class BotTurnsTests {
         System.out.println("[turns] game " + took + " ms, " + looks + " looks at " + seen.size() + " moments, longest wait " + longestWait + " ms");
         assertTrue("finished", mediator.isFinished());
         assertNotNull(mediator.getWinner());
+        // Different moments of the game, not the number of looks: that depends on how fast the machine is (15 looks were the whole game on one)
         assertTrue("looked in while the bots played: " + seen, seen.size() > 2);
         AiRegistry.unregisterGame("turns-2");
     }
