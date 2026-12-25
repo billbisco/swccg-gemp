@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set226.light;
 
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.conditions.HereCondition;
+import com.gempukku.swccgo.cards.conditions.PresentCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -43,7 +43,7 @@ public class Card226_016 extends AbstractSite {
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
 
-        modifiers.add(new NoForceLossFromCardModifier(self, Filters.Visage_Of_The_Emperor, new HereCondition(self, Filters.Jedi_Survivor), playerOnLightSideOfLocation));
+        modifiers.add(new NoForceLossFromCardModifier(self, Filters.Visage_Of_The_Emperor, new PresentCondition(self, Filters.Jedi_Survivor), playerOnLightSideOfLocation));
         return modifiers;
     }
     
