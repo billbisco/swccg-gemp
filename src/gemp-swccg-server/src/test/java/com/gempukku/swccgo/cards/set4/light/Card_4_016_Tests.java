@@ -64,7 +64,7 @@ public class Card_4_016_Tests {
         scn.LSDeployCard(scn.GetLSCard("card"));
         scn.PassAllResponses();
         assertEquals(Zone.RESERVE_DECK, scn.GetLSCard("card").getZone());
-        while (scn.GetLSCard("card").getZone() != Zone.TOP_OF_RESERVE_DECK) scn.MoveCardsToTopOfDSUsedPile(scn.GetTopOfDSReserveDeck());
+        while (scn.GetLSCard("card").getZone() != Zone.TOP_OF_RESERVE_DECK) scn.MoveCardsToBottomOfDSReserveDeck(scn.GetTopOfDSReserveDeck());
         scn.DSPass();
         scn.LSPass();
         scn.PassAllResponses();
