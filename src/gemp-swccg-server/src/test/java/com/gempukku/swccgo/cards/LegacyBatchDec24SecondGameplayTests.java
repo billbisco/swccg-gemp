@@ -184,6 +184,7 @@ public class LegacyBatchDec24SecondGameplayTests {
             scn.MoveCardsToLocation(room, gate);
             assertTrue(scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), gate, Title.Sabotage));
             scn.ApplyAdHocModifier(new CancelsGameTextOnSideOfLocationModifier(scn.GetDSStartingLocation(), room, cancelLightSide ? scn.LS : scn.DS));
+            scn.SkipToPhase(Phase.CONTROL);
             assertEquals(!cancelLightSide, scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), gate, Title.Sabotage));
         }
     }

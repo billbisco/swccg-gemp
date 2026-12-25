@@ -111,6 +111,7 @@ public class LegacyVersionsTests {
                             // batch R8: the current Master List text repeats these word for word (LegacyBatchR8B1B6VersionsTests)
                             com.gempukku.swccgo.cards.LegacyBatchR8B1B6VersionsTests.REPEATED_BY_CURRENT.contains(id)
                                     || republishedLater(versions, id, info.currentPrintingId())
+                                    || !java.util.Objects.equals(current.getLore(), version.getLore()) // lore only: Marquand In Blizzard 6 preview
                                     || com.gempukku.swccgo.cards.LegacyVersionAssertions.differsOrIsRepeatedByTheCurrentCard(current, version)
                                     || com.gempukku.swccgo.cards.LegacyRepeatedTexts.isRepeatedByCurrent(info));
             }

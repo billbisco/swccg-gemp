@@ -33,6 +33,26 @@ The **Legacy** format always uses the latest text of every card.
   current card's), keep it as an alias of the current card in `blueprintMapping.txt` (after `# END legacy`) so saved
   decks still load, e.g. `2220_161,1220_161`. The version pool skips aliased ids.
 
+## Ids without a class (24 December 2026)
+
+A printing whose words and stats repeat a coded version gets an id of its own but no class: an alias line in
+`blueprintMapping.txt` and an image in `CardImages.js`. A deck that names the id loads the coded version. The deck
+builder does not list it.
+
+- **PC card images of Virtual Blocks 1-4** (wiki pages "(PC 2013 card)"): the next free 22xx id of the card, for example
+  `2210_1,601_179`. Before adding one, compare the title, dot, destiny and stats on the image with the version it plays as.
+- **Virtual Shields:** `1200_19` to `1200_30` are the V slips of the May 2013 sheet, in sheet order (Dark, then Light). They
+  are classes, because the slip goes on the Effect and so has the Effect's destiny. `2200_19` to `2200_30` are the same
+  shields on the PC shield lists of 2007-2009. `2200_31` is Ultimatum (V), which has no slip; `1200_31` stays unused.
+- `2200_2`, `2200_4` and `2200_12` are printed without the uniqueness dot, unlike their current cards
+  (`LegacyVersionsTests.PRINTED_WITHOUT_A_DOT`).
+
+## Previews
+
+A Players Committee preview with its own wording is a version with the label `Preview`: `2261_47`, `2261_59`, `2261_3067`,
+`2261_3071`, `2261_3082`, `2261_4040` (30 May 2009) and `2283_9`, `2283_25` (December 2012). Only their text survives, so
+each shows the closest published picture until it has a CardMaker image.
+
 ## AI printings (Bill, 2026-11-08)
 
 An alternate-image (AI) printing that had its own published text gets its own version cards ("Why wouldn't they?
