@@ -1753,7 +1753,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "gameText": "USED: Take one non-unique alien into hand from Reserve Deck; reshuffle. LOST: During a battle, if opponent drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel for remainder of turn.",
+    "gameText": "USED: Take one non-unique alien into hand from Reserve Deck; reshuffle. LOST: During a battle, if opponent drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel present for remainder of turn.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -57795,7 +57795,7 @@
     "lore": "",
     "gameText": "Once per game, retrieve 1 Force for each of your senators at Galactic Senate. (Immune to Sense.) OR Take one senator (or Coruscant Guard) into hand from Reserve Deck; reshuffle.",
     "destiny": 5.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -58102,7 +58102,7 @@
     "lore": "",
     "gameText": "USED: Cancel Nabrun Leids. LOST: During your move phase, cancel Landing Claw. OR Cancel Hyper Escape, Closer?! or one 'react.'",
     "destiny": 3.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -58370,7 +58370,7 @@
     "lore": "",
     "gameText": "Use 3 Force. Each player counts cards in hand, then places entire hand and Used Pile onto Reserve Deck; reshuffle. Each player then draws from Reserve Deck the counted number of cards to create a new hand.",
     "destiny": 3.0,
-    "credits": 1,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -58672,7 +58672,7 @@
     "lore": "",
     "gameText": "Use 2 Force to target a character present with your warrior with a lightsaber. Target cannot move or battle until end of your next turn. OR Use 1 Force to take I Am Your Father into hand from Reserve Deck; reshuffle. OR Cancel Uncontrollable Fury.",
     "destiny": 3.0,
-    "credits": 4,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -73860,8 +73860,8 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "Once per game, may exchange an Interrupt from hand with bottom card of your Reserve Deck.",
-    "locationLightSideGameText": "Ice Storm is canceled at Hoth sites.",
+    "locationDarkSideGameText": "Once per game, may exchange an Interrupt from hand with bottom card of your Reserve Deck. Ice Storm is canceled at Hoth sites.",
+    "locationLightSideGameText": "",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -81379,11 +81379,11 @@
     "slug": "an-effective-demonstration",
     "slugWithSetName": "an-effective-demonstration-set-17",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "An Effective Demonstration",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "SET_17",
@@ -139689,6 +139689,46 @@
     ]
   },
   {
+    "cardId": "701_201030",
+    "title": "Imperial Domination",
+    "slug": "imperial-domination",
+    "slugWithSetName": "imperial-domination-virtual-modern-replaced",
+    "side": "DARK",
+    "uniqueness": "RESTRICTED_2",
+    "titleComponents": [
+      {
+        "name": "Imperial Domination",
+        "uniqueness": "RESTRICTED_2"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_REPLACED",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "When Vader's forces impose the New Order upon a region, Rebel resources and lifelines are quickly eliminated.",
+    "gameText": "Deploy on table. Lost if your non-Imperial character (or starship) on table. Unless you occupy fewer locations than opponent: if you win a battle, retrieve an Imperial; and, during battle, may take an Imperial just drawn for destiny into hand to cancel and redraw that destiny. [Immune to Alter.]",
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_1",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "701_90",
     "title": "Sith Probe Droid",
     "slug": "sith-probe-droid",
@@ -139899,6 +139939,50 @@
         "count": 1
       }
     ]
+  },
+  {
+    "cardId": "702_204048",
+    "title": "Strategic Reserves",
+    "slug": "strategic-reserves",
+    "slugWithSetName": "strategic-reserves-virtual-modern-blanked",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Strategic Reserves",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_BLANKED",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "The Empire is able to quickly relocate its manpower, deploying its troops as efficiently as possible.",
+    "gameText": "Deploy on table. Once per turn, may cancel a Force drain by placing here from hand a non-unique First Order stormtrooper. Your cards here may deploy as if from hand (if Effect canceled by opponent, any characters here may immediately deploy for free).",
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_4",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_VII",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "702_210042",

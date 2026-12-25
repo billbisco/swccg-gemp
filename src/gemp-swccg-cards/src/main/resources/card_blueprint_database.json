@@ -4514,7 +4514,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "gameText": "USED: Take one non-unique alien into hand from Reserve Deck; reshuffle. LOST: During a battle, if opponent drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel for remainder of turn.",
+    "gameText": "USED: Take one non-unique alien into hand from Reserve Deck; reshuffle. LOST: During a battle, if opponent drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel present for remainder of turn.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -107254,7 +107254,7 @@
     "lore": "",
     "gameText": "Once per game, retrieve 1 Force for each of your senators at Galactic Senate. (Immune to Sense.) OR Take one senator (or Coruscant Guard, Sei Taria or Mas Amedda) into hand from Reserve Deck; reshuffle.",
     "destiny": 5.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -108673,7 +108673,7 @@
     "lore": "",
     "gameText": "Target an escort alone and its captive. Draw destiny. Escort lost if destiny + captive's power > escort's ability + power. OR During a battle at a site where Leia is an escorted captive, add one battle destiny.",
     "destiny": 7.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -108708,7 +108708,7 @@
     "lore": "",
     "gameText": "Take top card of Force Pile into hand. OR If opponent just revealed a combat card, it is canceled (place in opponent's Used Pile) and opponent must draw destiny instead (that destiny is reduced by 1). OR Cancel Maul Strikes, Dark Strike, or You Are Beaten.",
     "destiny": 3.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -115090,7 +115090,7 @@
     "lore": "",
     "gameText": "Once per game, retrieve 1 Force for each of your senators at Galactic Senate. (Immune to Sense.) OR Take one senator (or Coruscant Guard) into hand from Reserve Deck; reshuffle.",
     "destiny": 5.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -115432,7 +115432,7 @@
     "lore": "",
     "gameText": "USED: Cancel Nabrun Leids. LOST: During your move phase, cancel Landing Claw. OR Cancel Hyper Escape, Closer?! or one 'react.'",
     "destiny": 3.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -115700,7 +115700,7 @@
     "lore": "",
     "gameText": "Use 3 Force. Each player counts cards in hand, then places entire hand and Used Pile onto Reserve Deck; reshuffle. Each player then draws from Reserve Deck the counted number of cards to create a new hand.",
     "destiny": 3.0,
-    "credits": 1,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -116089,7 +116089,7 @@
     "lore": "",
     "gameText": "Use 2 Force to target a character present with your warrior with a lightsaber. Target cannot move or battle until end of your next turn. OR Use 1 Force to take I Am Your Father into hand from Reserve Deck; reshuffle. OR Cancel Uncontrollable Fury.",
     "destiny": 3.0,
-    "credits": 4,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -117912,14 +117912,14 @@
   },
   {
     "cardId": "15_71",
-    "title": "Clinging To The Very Edge",
-    "slug": "clinging-to-the-very-edge",
-    "slugWithSetName": "clinging-to-the-very-edge-reflections-gold",
+    "title": "Clinging To The Edge",
+    "slug": "clinging-to-the-edge",
+    "slugWithSetName": "clinging-to-the-edge-reflections-gold",
     "side": "LIGHT",
     "uniqueness": "UNIQUE",
     "titleComponents": [
       {
-        "name": "Clinging To The Very Edge",
+        "name": "Clinging To The Edge",
         "uniqueness": "UNIQUE"
       }
     ],
@@ -118205,7 +118205,7 @@
     "lore": "",
     "gameText": "USED: If a battle was just initiated, place the top card of your Used Pile on top of your Reserve Deck. LOST: Use 3 Force to cause opponent to reveal hand. All cards opponent has 3 or more of in hand are lost.",
     "destiny": 4.0,
-    "credits": 3,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -118735,7 +118735,7 @@
     "lore": "",
     "gameText": "Cancel Imperial Barrier, None Shall Pass, or Set For Stun. OR Peek at the top card of your Force Pile; either return it, or place it under your Force Pile or Reserve Deck.",
     "destiny": 4.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -119047,7 +119047,7 @@
     "lore": "",
     "gameText": "USED: During battle, place top card of opponent's Lost Pile on top of their Reserve Deck. LOST: Use 1 Force to 'repair' your Podracer. OR Target a Podracer. Draw destiny. If destiny > Podracer's destiny number, target is 'damaged.'",
     "destiny": 6.0,
-    "credits": 3,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -138589,7 +138589,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Enclosed.",
+    "lore": "Technicians at the Rebel Base on Hoth modified T-47 airspeeders to fly in the frigid atmosphere of the ice planet. Enclosed.",
     "gameText": "May add 1 pilot. Permanent pilot is •Dash, who provides ability of 3. Unless this card 'hit,' other T-47s here may not be targeted by Crash Landing, High-speed Tactics, or weapons. Immune to attrition < 4.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -151087,8 +151087,8 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "Once per game, may exchange an Interrupt from hand with bottom card of your Reserve Deck.",
-    "locationLightSideGameText": "Ice Storm is canceled at Hoth sites.",
+    "locationDarkSideGameText": "Once per game, may exchange an Interrupt from hand with bottom card of your Reserve Deck. Ice Storm is canceled at Hoth sites.",
+    "locationLightSideGameText": "",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -167401,11 +167401,11 @@
     "slug": "an-effective-demonstration",
     "slugWithSetName": "an-effective-demonstration-set-17",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "An Effective Demonstration",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "SET_17",
@@ -281874,6 +281874,46 @@
     "mayNotBePlacedInReserveDeck": true
   },
   {
+    "cardId": "701_201030",
+    "title": "Imperial Domination",
+    "slug": "imperial-domination",
+    "slugWithSetName": "imperial-domination-virtual-modern-replaced",
+    "side": "DARK",
+    "uniqueness": "RESTRICTED_2",
+    "titleComponents": [
+      {
+        "name": "Imperial Domination",
+        "uniqueness": "RESTRICTED_2"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_REPLACED",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "When Vader's forces impose the New Order upon a region, Rebel resources and lifelines are quickly eliminated.",
+    "gameText": "Deploy on table. Lost if your non-Imperial character (or starship) on table. Unless you occupy fewer locations than opponent: if you win a battle, retrieve an Imperial; and, during battle, may take an Imperial just drawn for destiny into hand to cancel and redraw that destiny. [Immune to Alter.]",
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_1",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "701_39",
     "title": "Evacuation Control",
     "slug": "evacuation-control",
@@ -282308,6 +282348,50 @@
         "count": 1
       }
     ]
+  },
+  {
+    "cardId": "702_204048",
+    "title": "Strategic Reserves",
+    "slug": "strategic-reserves",
+    "slugWithSetName": "strategic-reserves-virtual-modern-blanked",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Strategic Reserves",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_BLANKED",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "The Empire is able to quickly relocate its manpower, deploying its troops as efficiently as possible.",
+    "gameText": "Deploy on table. Once per turn, may cancel a Force drain by placing here from hand a non-unique First Order stormtrooper. Your cards here may deploy as if from hand (if Effect canceled by opponent, any characters here may immediately deploy for free).",
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_4",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_VII",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "702_210042",
@@ -284625,7 +284709,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured.",
+    "gameText": "While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured. Place out of play if Leia is lost from table.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
