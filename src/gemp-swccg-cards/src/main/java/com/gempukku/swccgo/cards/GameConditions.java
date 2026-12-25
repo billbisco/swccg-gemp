@@ -1026,8 +1026,8 @@ public class GameConditions {
 
     /** The same for "twice per turn". */
     public static boolean isNumTimesPerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int count, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return isNumTimesPerTurn(game, self, playerId, count, gameTextSourceCardId, gameTextActionId)
-                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, count);
+        return OpponentsMoment.isEachTurn(game, self, playerId, isNumTimesPerTurn(game, self, playerId, count, gameTextSourceCardId, gameTextActionId)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, count));
     }
 
     /**
