@@ -22,6 +22,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css">
 
     <!-- Only what a game needs: each file is one more to load on a phone (docs/table-performance.md) -->
+    <script type="text/javascript" src="js/gemp-016/table/phoneScreen.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
     <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
@@ -54,6 +55,7 @@
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
 
     <script type="text/javascript" src="js/gemp-016/bigGames.js"></script>
+    <script type="text/javascript">PhoneScreen.fit(BigGames.wantedTable(false, location.search));</script>
     <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js"></script>
     <script type="text/javascript" src="js/gemp-016/playNow.js"></script>
     <script type="text/javascript" src="js/gemp-016/passing.js"></script>
