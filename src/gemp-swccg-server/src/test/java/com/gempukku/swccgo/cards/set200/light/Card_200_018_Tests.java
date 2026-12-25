@@ -162,6 +162,7 @@ public class Card_200_018_Tests {
         assertTrue(Canceled(scn, scn.GetDSCard("tarkin")));
         scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("leia"), "Cancel a leader")); //test3
+        scn.PrepareLSDestiny(0); // no attrition, so Grand Moff Tarkin stays on table
         for (int i = 0; i < 60 && scn.IsActiveBattle(); i++) Step(scn);
         assertTrue(Canceled(scn, scn.GetDSCard("tarkin"))); //test2
         StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);

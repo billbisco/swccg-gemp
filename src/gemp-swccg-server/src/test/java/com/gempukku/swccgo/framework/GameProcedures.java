@@ -41,6 +41,15 @@ public interface GameProcedures extends Actions, Decisions, GameProperties, Pile
             return max;
         }
 
+        // With an empty Reserve Deck there is no Force to activate, only the pass
+        if(AwaitingDSActivatePhaseActions()) {
+            DSPass();
+            if(DSDecisionAvailable("You have not activated Force. Do you want to Pass?")) {
+                DSChooseYes();
+            }
+            PassActivateActions();
+        }
+
         return -1;
     }
 
@@ -66,6 +75,15 @@ public interface GameProcedures extends Actions, Decisions, GameProperties, Pile
             }
             PassActivateActions();
             return max;
+        }
+
+        // With an empty Reserve Deck there is no Force to activate, only the pass
+        if(AwaitingLSActivatePhaseActions()) {
+            LSPass();
+            if(LSDecisionAvailable("You have not activated Force. Do you want to Pass?")) {
+                LSChooseYes();
+            }
+            PassActivateActions();
         }
 
         return -1;

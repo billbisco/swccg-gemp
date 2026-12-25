@@ -175,7 +175,7 @@ public class Card_210_043_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("comlink"), scn.GetDSCard("bolt"));
         scn.DSUseCardAction(scn.GetDSCard("terminal"), "Deploy device from Reserve Deck");
-        assertEquals(1, scn.DSGetSelectableCount()); // not Restraining Bolt
+        assertEquals(2, scn.DSGetSelectableCount()); // both copies of Comlink, not Restraining Bolt
         scn.DSChooseCard(scn.GetDSCard("comlink"));
         scn.DSChooseCard(scn.GetDSCard("vader"));
         scn.PassAllResponses();

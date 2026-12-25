@@ -87,6 +87,7 @@ public class Card_1281_019_Tests {
         scn.MoveCardsToDSSideOfTable(sorry);
         scn.DSActivateForceCheat(10);
         scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(executor);
         assertTrue(scn.DSCardActionAvailable(bespin, "Deploy Executor from Reserve Deck"));
         scn.DSUseCardAction(bespin, "Deploy Executor from Reserve Deck");
         scn.DSChooseCard(executor);
