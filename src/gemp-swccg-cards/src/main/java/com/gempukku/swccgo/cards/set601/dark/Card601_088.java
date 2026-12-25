@@ -133,7 +133,7 @@ public class Card601_088 extends AbstractImmediateEffect {
                     if (ableToReduce) {
                         action.appendEffect(new SendMessageEffect(action, playerId + " targets to cumulatively reduce Force loss by 1 (to a minimum of 1) using " + GameUtils.getCardLink(self)));
                         action.appendEffect(
-                                new ReduceForceLossEffect(action, playerId, 1, 1, false, forceLossState));
+                                new ReduceForceLossEffect(action, playerId, 1, 1, false, forceLossState).cumulatively());
                     }
                 }
 */

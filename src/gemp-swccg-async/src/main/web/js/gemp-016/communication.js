@@ -344,6 +344,20 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
+    /** The game text of a card by its id (inspector); a replay has no game to ask, so the deck builder's address answers. */
+    getInspectedCard:function (blueprintId, inGame, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + (inGame ? "/game/" + getUrlParam("gameId") + "/cardDetails" : "/deck/cardDetails"),
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                blueprintId:blueprintId},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     gameDecisionMade:function (decisionId, response, channelNumber, callback, errorMap) {
         $.ajax({
             type:"POST",
@@ -431,7 +445,8 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    getDecks:function (callback, errorMap, format, collection, anySize, setupContext) {
+    /** withIllegal: also the decks that can't be played there, each with its reason (deckPicker.js). */
+    getDecks:function (callback, errorMap, format, collection, anySize, setupContext, withIllegal) {
         var data = {
             participantId:getUrlParam("participantId")
         };
@@ -441,6 +456,8 @@ var GempSwccgCommunication = Class.extend({
             data.collection = collection;
         if (anySize)
             data.anySize = "true";
+        if (withIllegal)
+            data.withIllegal = "true";
         if (setupContext) {
             if (setupContext.gameOptions) data.gameOptions = JSON.stringify(setupContext.gameOptions);
             if (setupContext.tableId) data.tableId = setupContext.tableId;
@@ -454,6 +471,18 @@ var GempSwccgCommunication = Class.extend({
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
+        });
+    },
+    /** Tags of a saved deck, separated by commas; answers {"tags": "as,stored"}. */
+    setDeckTags:function (deckName, tags, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/deck/tags",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName, tags:tags},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
         });
     },
     getPrettyDeckLink: function(deckName) {
@@ -711,6 +740,21 @@ var GempSwccgCommunication = Class.extend({
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"html"
+        });
+    },
+    /** The text GEMP plays for a card, where it is legal and its other versions; format may be null. */
+    getCardDetails:function (blueprintId, format, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/cardDetails",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                blueprintId:blueprintId,
+                format:format || ""},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
         });
     },
     // Charlie Code
@@ -1051,7 +1095,7 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    createTable:function (format, deckName, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, callback, errorMap, gameOptions) {
+    createTable:function (format, deckName, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, callback, errorMap, gameOptions, access) {
         $.ajax({
             type:"POST",
             url:this.url + "/hall",
@@ -1071,7 +1115,23 @@ var GempSwccgCommunication = Class.extend({
                 // #116: {optionId: value} of the options that differ from the format's defaults
                 gameOptions:(gameOptions && !$.isEmptyObject(gameOptions)) ? JSON.stringify(gameOptions) : "",
                 isInviteOnly:isInviteOnly,
+                // who may join and watch (tableAccess.js): names separated by commas
+                invited:access ? access.invited : "",
+                watch:access ? access.watch : "anyone",
+                watchers:access ? access.watchers : "",
                 participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** The host invites more players to a waiting table that only invited players can join. */
+    invitePlayers:function (tableId, names, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/invite",
+            cache:false,
+            data:{invited:names, participantId:getUrlParam("participantId")},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
@@ -1116,19 +1176,6 @@ var GempSwccgCommunication = Class.extend({
         });
     },
     
-    setPrivateMode:function (enabled, callback, errorMap) {
-        $.ajax({
-            type:"POST",
-            url:this.url + "/admin/settings/privategames",
-            cache:false,
-            data:{
-                enabled:enabled
-            },
-            success:this.deliveryCheck(callback),
-            error:this.errorCheck(errorMap),
-            dataType:"html"
-        });
-    },
 
     setAiTablesEnabled:function (enabled, callback, errorMap) {
         $.ajax({
@@ -1814,6 +1861,58 @@ var GempSwccgCommunication = Class.extend({
             url:this.url + "/playerStats/gameSettings",
             cache:false,
             data:{participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** What the format picker shows: [{code, name, family, description, wiki}, ...]. */
+    getFormatCatalog:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The whole definitions: {formats: [...], cards: {id: {name, side, set, ...}}}. */
+    getFormatDefinitions:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), details:"true"},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The card names that have the typed words. */
+    getFormatCardNames:function (typed, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), q:typed},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** What every format says about the card with this whole name. */
+    getFormatsOfCard:function (name, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), name:name},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"json"

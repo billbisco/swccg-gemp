@@ -1,0 +1,166 @@
+package com.gempukku.swccgo.bugreport;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.gempukku.swccgo.db.BugReportDAO;
+import com.gempukku.swccgo.db.PlayerDAO;
+import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.GameHistoryService;
+import com.gempukku.swccgo.game.GameRecorder;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.SwccgGameParticipant;
+import com.gempukku.swccgo.guest.GuestDecks;
+import com.gempukku.swccgo.guest.PlayNowSide;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+/** "Report a problem": what the server adds to the player's words, the limits, and the replays at the end of the game. */
+public class BugReportsTests {
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
+    private final InMemoryBugReportDAO _stored = new InMemoryBugReportDAO();
+    private final PlayerDAO _players = mock(PlayerDAO.class);
+    private final AtomicLong _now = new AtomicLong(1_000_000);
+    private final BugReports _reports = new BugReports(_stored, _players, VirtualTableScenario._cardLibrary, _now::get);
+
+    @Before
+    public void twoAccounts() {
+        when(_players.getPlayer(anyString())).thenAnswer(i -> account(i.getArgument(0)));
+        when(_players.getPlayer(anyString(), anyBoolean())).thenAnswer(i -> account(i.getArgument(0)));
+    }
+
+    private static Player account(String name) {
+        int id = List.of("Bill", "Leia").indexOf(name);
+        return id < 0 ? null : new Player(12 + id, name, "x", "u", null, null, "10.1.2.3", "10.1.2.3");
+    }
+
+    private SwccgGameMediator game(String id, String dark) {
+        SwccgGameMediator game = mock(SwccgGameMediator.class);
+        when(game.getGameId()).thenReturn(id);
+        when(game.getFormat()).thenReturn(VirtualTableScenario._formatLibrary.getFormat("open"));
+        when(game.getPlayersPlaying()).thenReturn(List.of(new SwccgGameParticipant("Bill", GuestDecks.deck(PlayNowSide.LIGHT)),
+                new SwccgGameParticipant(dark, GuestDecks.deck(PlayNowSide.DARK))));
+        when(game.getLastMessages(anyInt(), anyLong())).thenReturn(List.of("Bill deploys Luke", "Leia draws 2 cards"));
+        doCallRealMethod().when(game).setReplayIds(any());
+        doCallRealMethod().when(game).getReplayIds();
+        return game;
+    }
+
+    @Test
+    public void AReportHoldsTheGameItsLogBothDecksAndTheWords() {
+        //test1: the words are kept as typed, without control characters and characters the database can't take
+        SwccgGameMediator game = game("g1", "Leia");
+        doReturn(List.of()).when(game).getReplayIds();
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "  <b>Luke</b>\r\ncosts \u0000too much \uD83D\uDE00 "));
+        BugReportDAO.Report report = _stored.reports.get(0);
+        assertEquals("<b>Luke</b>\ncosts too much ?", report.note());
+        assertEquals("g1", report.gameId());
+        assertEquals(Integer.valueOf(12), report.reporterId());
+        assertEquals(List.of(12, 13), report.accounts());
+        assertEquals("Bill deploys Luke\nLeia draws 2 cards", report.log());
+        //test2: both decks, every card counted, with its name
+        JSONArray decks = JSON.parseArray(report.decks());
+        assertEquals(2, decks.size());
+        for (int i = 0; i < 2; i++) {
+            JSONObject deck = decks.getJSONObject(i);
+            int cards = 0;
+            for (Object line : deck.getJSONArray("cards")) {
+                assertTrue(line.toString(), line.toString().matches("\\d+x \\d+_\\S+ .+"));
+                cards += Integer.parseInt(line.toString().split("x ")[0]);
+            }
+            assertEquals(GuestDecks.deck(i == 0 ? PlayNowSide.LIGHT : PlayNowSide.DARK).getCards().size(), cards);
+        }
+        assertEquals("Leia", decks.getJSONObject(1).getString("player"));
+        assertEquals("13", decks.getJSONObject(1).getString("replays"));
+        //test3: no address of anybody
+        assertFalse(report.toString().contains("10.1.2.3"));
+    }
+
+    @Test
+    public void LongEmptyAndUnwantedWords() {
+        SwccgGameMediator game = game("g1", "~OzzelBot");
+        doReturn(List.of()).when(game).getReplayIds();
+        //test1: nothing said, nothing saved
+        assertEquals(BugReports.Answer.EMPTY, _reports.report(game, 12, null, " \n "));
+        assertEquals(BugReports.Answer.EMPTY, _reports.report(game, 12, null, null));
+        //test2: no more than the page allows
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x".repeat(50_000)));
+        assertEquals(BugReports.NOTE_LENGTH, _stored.reports.get(0).note().length());
+        assertEquals("a bot has no account", List.of(12), _stored.reports.get(0).accounts());
+        //test3: a game that is stuck can be reported too
+        when(game.getLastMessages(anyInt(), anyLong())).thenReturn(null);
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "The game hangs"));
+        assertNull(_stored.reports.get(1).log());
+        //test4: without the table nothing breaks, and the try is not counted
+        _stored.available = false;
+        for (int i = 0; i < 20; i++)
+            assertEquals(BugReports.Answer.NOT_AVAILABLE, _reports.report(game, 13, null, "x"));
+        _reports.replaysKept("g1", List.of("12$a"));
+        _stored.available = true;
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 13, null, "x"));
+    }
+
+    @Test
+    public void EveryPlayerHasALimitForAnHour() {
+        SwccgGameMediator game = game("g1", "Leia");
+        doReturn(List.of()).when(game).getReplayIds();
+        //test1: the limit is each player's own
+        for (int i = 0; i < BugReports.PER_HOUR; i++)
+            assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x"));
+        assertEquals(BugReports.Answer.TOO_MANY, _reports.report(game, 12, null, "x"));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 13, null, "x"));
+        //test2: guests also share one, because a guest gets a new name by dropping a cookie
+        for (int i = 0; i < BugReports.GUESTS_PER_HOUR; i++)
+            assertEquals(BugReports.Answer.SAVED, _reports.report(game, null, "guest" + i, "x"));
+        assertEquals(BugReports.Answer.TOO_MANY, _reports.report(game, null, "another", "x"));
+        assertTrue(_stored.reports.stream().noneMatch(r -> r.toString().contains("guest1")));
+        //test3: an hour later everybody may again
+        _now.addAndGet(TimeUnit.HOURS.toMillis(1));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x"));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, null, "another", "x"));
+    }
+
+    @Test
+    public void TheReplaysComeWhenTheGameEnds() throws Exception {
+        SwccgGameMediator game = game("g1", "Leia"), other = game("g2", "Leia");
+        doReturn(List.of()).when(game).getReplayIds();
+        doReturn(List.of()).when(other).getReplayIds();
+        _reports.report(game, 12, null, "x");
+        _reports.report(other, 12, null, "x");
+        assertEquals(List.of(), _stored.reports.get(0).replays());
+        //test1: each player's replay, only for the reports about this game, and the link opens it
+        doCallRealMethod().when(game).getReplayIds();
+        GameRecorder recorder = new GameRecorder(mock(GameHistoryService.class), null, _players, tmp.getRoot());
+        recorder.setBugReports(_reports);
+        recorder.recordGame(game, "Open", "Casual", Map.of("Bill", "a", "Leia", "b")).finishRecording("Bill", "Won", "Leia", "Lost");
+        List<String> replays = _stored.reports.get(0).replays();
+        assertEquals(2, replays.size());
+        assertEquals(List.of("12", "13"), replays.stream().map(id -> id.split("\\$")[0]).sorted().toList());
+        for (String id : replays)
+            try (var file = recorder.getRecordedGame(id.split("\\$")[0], id.split("\\$")[1])) {
+                assertNotNull(id, file);
+            }
+        assertEquals(List.of(), _stored.reports.get(1).replays());
+        //test2: a report after the end has them at once
+        _reports.report(game, 13, null, "y");
+        assertEquals(replays, _stored.reports.get(2).replays());
+    }
+}

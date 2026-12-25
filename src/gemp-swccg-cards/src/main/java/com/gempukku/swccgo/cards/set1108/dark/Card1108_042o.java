@@ -58,7 +58,7 @@ public class Card1108_042o extends Card1108_042 {
             actions.add(action2);
         }
         GameTextActionId id3 = GameTextActionId.OTHER_CARD_ACTION_3;
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id3)
+        if (oneOfTheTwo(playerId, game, self, gameTextSourceCardId)
                 && TriggerConditions.forceDrainInitiated(game, effectResult) && GameConditions.canCancelForceDrain(game, self) && GameConditions.hasInHand(game, playerId, Filters.title(Title.Juri_Juice))) {
             final OptionalGameTextTriggerAction action3 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, id3);
             action3.setText("Place Juri Juice on Force Pile to cancel Force drain");
@@ -77,7 +77,7 @@ public class Card1108_042o extends Card1108_042 {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
         GameTextActionId id4 = GameTextActionId.EARLIER_VERSION__SEARCH_4;
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id4)
+        if (oneOfTheTwo(playerId, game, self, gameTextSourceCardId)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, id4)) {
             final TopLevelGameTextAction action4 = new TopLevelGameTextAction(self, gameTextSourceCardId, id4);
             action4.setText("Deploy an Effect with 'matching' in game text from Reserve Deck");
@@ -88,5 +88,11 @@ public class Card1108_042o extends Card1108_042 {
             actions.add(action4);
         }
         return actions;
+    }
+
+    /** "Once per turn, you may [download] an Effect ... or place Juri Juice from hand": one of the two each turn */
+    private static boolean oneOfTheTwo(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        return GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_3)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.EARLIER_VERSION__SEARCH_4);
     }
 }

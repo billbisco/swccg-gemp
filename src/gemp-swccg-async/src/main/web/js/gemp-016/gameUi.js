@@ -21,6 +21,7 @@ var GempSwccgGameUI = Class.extend({
     alertButtons: null,
     mouseInAlertBox: false,
     cardInfoDialog: null,
+    cardInspector: null,
 
     sideOfTableOpponent: null,
     sideOfTablePlayer: null,
@@ -667,10 +668,14 @@ var GempSwccgGameUI = Class.extend({
 
         this.reloadMutedObserverState();
 
+        ClassicSeats.begin(this); // more than two players (table/classicSeats.js)
         this.gameUiInitialized = true;
     },
 
     getReorganizableCardGroupForCardData: function (cardData) {
+        var seatGroup = this.classicSeats ? this.classicSeats.groupOf(cardData) : null;
+        if (seatGroup != null)
+            return seatGroup;
 
         for (var i = 0; i < this.locationCardGroups.length; i++) {
             if (this.locationCardGroups[i].cardBelongs(cardData)) {
@@ -917,6 +922,8 @@ var GempSwccgGameUI = Class.extend({
 
     layoutGroupWithCardOnly: function (cardId) {
         var cardData = $(".card:cardId(" + cardId + ")").data("card");
+        if (this.classicSeats && this.classicSeats.layoutWith(cardData))
+            return;
 
         for (var i = 0; i < this.locationCardGroups.length; i++) {
             if (this.locationCardGroups[i].cardBelongs(cardData)) {
@@ -1716,6 +1723,10 @@ var GempSwccgGameUI = Class.extend({
             return false;
         }
 
+        // The details are for reading; a click anywhere else closes them
+        if (this.cardInfoDialog.isOpen() && tar.closest(".card-info-detailed #cardEffects").length > 0)
+            return true;
+
         if (!this.successfulDrag && this.cardInfoDialog.isOpen()) {
             this.cardInfoDialog.mouseUp();
             event.stopPropagation();
@@ -1863,18 +1874,24 @@ var GempSwccgGameUI = Class.extend({
     },
 
     displayCardInfo: function (card) {
-        var showModifiers = false;
-        var cardId = card.cardId;
-        var that = this;
+        this.cardInspector.show(card);
+    },
+
+    /** Whether the server can say more about this card than its id does: a card of this game that the player sees the front of. */
+    hasCardState: function (card) {
+        var cardId = String(card.cardId);
         var hiddenFaceDown = card.zone == "STACKED_FACE_DOWN" && !(card.canExamineFaceDown && card.canExamineFaceDown());
-        if (!this.replayMode && cardId != "hint" && (cardId.length < 4 || cardId.substring(0, 4) != "temp") && !hiddenFaceDown)
-            showModifiers = true;
+        return !this.replayMode && cardId != "hint" && cardId.substring(0, 4) != "temp" && !hiddenFaceDown;
+    },
 
-        this.cardInfoDialog.showCard(card, showModifiers ? "<div>Retrieving data...</div>" : null);
-
-        if (showModifiers)
-            this.getCardModifiersFunction(cardId, function (html) {
-                that.cardInfoDialog.setDetails(html);
+    /** What the player has to press to answer the question of the moment, if there is one. */
+    decisionElements: function () {
+        if (this.replayMode || this.pendingDecisionId == null)
+            return [];
+        var elements = [this.alertBox && this.alertBox[0], this.smallDialog.closest(".ui-dialog")[0], this.cardActionDialog.closest(".ui-dialog")[0]];
+        elements = elements.concat($(".nt-whom").get()); // the new table's own question: which player
+        return elements.filter(function (element) {
+            return element && element.offsetWidth > 0 && window.getComputedStyle(element).visibility !== "hidden";
         });
     },
 
@@ -1906,11 +1923,32 @@ var GempSwccgGameUI = Class.extend({
         $(".ui-dialog-titlebar-close").hide();
 
         this.cardInfoDialog = new CardInfoDialog(window.innerWidth, window.innerHeight);
+        this.cardInspector = new CardDetailsPanel(this.cardInfoDialog, {
+            load: function (blueprintId, callback, failed) {
+                that.communication.getInspectedCard(blueprintId, !that.replayMode, callback, {
+                    "0": failed, "400": failed, "401": failed, "403": failed, "404": failed, "500": failed, "502": failed, "503": failed, "504": failed
+                });
+            },
+            hasState: function (card) {
+                return that.hasCardState(card);
+            },
+            loadState: function (card, callback) {
+                that.getCardModifiersFunction(card.cardId, callback);
+            },
+            keepClear: function () {
+                return that.decisionElements();
+            }
+        });
+        // The new table has its own holding: there it also moves cards
+        CardAccess.installHold($("body")[0], "#main .card, .ui-dialog .card", function (cardElem) {
+            if (cardElem.data("card"))
+                that.displayCardInfo(cardElem.data("card"));
+        });
     },
 
     windowResized: function () {
         this.animations.windowResized();
-        this.cardInfoDialog.updateMaxBoundaries(window.innerWidth, window.innerHeight);
+        this.cardInspector.arrange();
     },
 
     // Performs the layout of the UI for the game.
@@ -1949,6 +1987,8 @@ var GempSwccgGameUI = Class.extend({
         // Sets the top and height of the opponent/player/table areas of the UI.
         var OPPONENT_AREA_TOP = 0;
         var OPPONENT_AREA_HEIGHT = Math.min(MAX_OPPONENT_AREA_HEIGHT, Math.max(MIN_OPPONENT_AREA_HEIGHT, Math.floor(height * OPPONENT_AREA_HEIGHT_SCALE))) + extraFor("O");
+        if (this.classicSeats)
+            OPPONENT_AREA_HEIGHT = this.classicSeats.areaHeight(width, height, OPPONENT_AREA_HEIGHT);
         var OPPONENT_CARD_PILE_TOP_1 = OPPONENT_AREA_TOP;
         var OPPONENT_CARD_PILE_HEIGHT_1 = Math.floor(OPPONENT_AREA_HEIGHT / 2);
         var OPPONENT_CARD_PILE_TOP_2 = OPPONENT_AREA_TOP + OPPONENT_CARD_PILE_HEIGHT_1 + BORDER_PADDING - 1;
@@ -1990,6 +2030,12 @@ var GempSwccgGameUI = Class.extend({
         var TAB_PANE_HEIGHT = 25;
         var TAB_PANE_WIDTH_PADDING = 4;
         var CHAT_HEIGHT = PLAYER_AREA_HEIGHT - BORDER_PADDING + 1;
+        var CHAT_TOP = PLAYER_AREA_TOP;
+        if (this.classicSeats) {
+            var ownLine = this.classicSeats.layoutMe(0, PLAYER_AREA_TOP, GAME_STATE_AND_CHAT_WIDTH);
+            CHAT_TOP += ownLine;
+            CHAT_HEIGHT -= ownLine;
+        }
         var CHAT_WIDTH = GAME_STATE_AND_CHAT_WIDTH;
 
         // Sets the hand left and width (for with and without Sabacc)
@@ -2010,13 +2056,13 @@ var GempSwccgGameUI = Class.extend({
         var SIDE_OF_TABLE_WITH_SABACC_WIDTH = (width - SIDE_OF_TABLE_WITH_SABACC_LEFT) - BORDER_PADDING;
 
         if (!this.spectatorMode) {
-            $("#bottomLeftTabs").css({ position: "absolute", left: LEFT_SIDE, top: PLAYER_AREA_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT, padding: 0 });
-            this.tabPane.css({ position: "absolute", left: LEFT_SIDE, top: PLAYER_AREA_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT });
+            $("#bottomLeftTabs").css({ position: "absolute", left: LEFT_SIDE, top: CHAT_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT, padding: 0 });
+            this.tabPane.css({ position: "absolute", left: LEFT_SIDE, top: CHAT_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT });
             this.chatBox.setBounds(BORDER_PADDING + TAB_PANE_WIDTH_PADDING, TAB_PANE_HEIGHT, CHAT_WIDTH - (2 * TAB_PANE_WIDTH_PADDING), CHAT_HEIGHT - TAB_PANE_HEIGHT);
         }
         else {
-            $("#bottomLeftTabs").css({ position: "absolute", left: LEFT_SIDE, top: PLAYER_AREA_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT, padding: 0 });
-            this.tabPane.css({ position: "absolute", left: LEFT_SIDE, top: PLAYER_AREA_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT });
+            $("#bottomLeftTabs").css({ position: "absolute", left: LEFT_SIDE, top: CHAT_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT, padding: 0 });
+            this.tabPane.css({ position: "absolute", left: LEFT_SIDE, top: CHAT_TOP, width: CHAT_WIDTH, height: CHAT_HEIGHT });
             this.chatBox.setBounds(BORDER_PADDING + TAB_PANE_WIDTH_PADDING, TAB_PANE_HEIGHT, CHAT_WIDTH - (2 * TAB_PANE_WIDTH_PADDING), CHAT_HEIGHT - TAB_PANE_HEIGHT);
         }
 
@@ -2071,10 +2117,14 @@ var GempSwccgGameUI = Class.extend({
                 this.sideOfTableOpponent.layoutCards();
             }
 
+            if (this.classicSeats)
+                this.classicSeats.layoutTop(width);
+
             // Location groups
             var locationsCount = this.locationDivs.length;
 
-            var zoomedInLocationDivWidth = (width / Math.min(3.25, locationsCount)) - (LOCATION_BORDER_PADDING / 2);
+            // A fight of several players needs more room
+            var zoomedInLocationDivWidth = (width / Math.min(this.classicSeats ? 2.4 : 3.25, locationsCount)) - (LOCATION_BORDER_PADDING / 2);
             var otherLocationDivWidth = zoomedInLocationDivWidth;
             if (locationsCount > 1) {
                 var numZoomedInLocations = 0;
@@ -2096,7 +2146,9 @@ var GempSwccgGameUI = Class.extend({
             var x = 0;
             var y = TABLE_AREA_TOP;
             var locationDivWidth = otherLocationDivWidth;
-            var locationDivHeight = TABLE_AREA_HEIGHT;
+            var seatHands = this.classicSeats ? this.classicSeats.handsHeight(TABLE_AREA_HEIGHT) : 0; // a line for sabacc hands or a Podrace
+            var locationDivHeight = TABLE_AREA_HEIGHT - seatHands;
+            var seatLocations = [];
 
             for (var locationIndex = 0; locationIndex < locationsCount; locationIndex++) {
                 if (locationIndex == (locationsCount - 1)) {
@@ -2137,8 +2189,11 @@ var GempSwccgGameUI = Class.extend({
                     this.locationDivs[locationIndex].css({ "border-right-color": "#666666" });
                 }
 
+                if (this.classicSeats) {
+                    seatLocations.push([locationIndex, x, y, locationDivWidth, locationDivHeight]);
+                }
                 // Battle and duel at this location
-                if (this.battleLocationIndex == locationIndex && this.duelOrLightsaberCombatLocationIndex == locationIndex) {
+                else if (this.battleLocationIndex == locationIndex && this.duelOrLightsaberCombatLocationIndex == locationIndex) {
                     this.opponentSideOfLocationGroups[locationIndex].setBounds(x, y, locationDivWidth, locationDivHeight / 10);
                     this.opponentSideOfLocationGroups[locationIndex].layoutCards();
                     this.opponentInBattleGroups[locationIndex].setBounds(x, y + locationDivHeight / 10, locationDivWidth, locationDivHeight / 10);
@@ -2347,6 +2402,9 @@ var GempSwccgGameUI = Class.extend({
                 // Update x-coordinate for the next location div
                 x = (x + locationDivWidth + (LOCATION_BORDER_PADDING / 2));
             }
+
+            if (this.classicSeats)
+                this.classicSeats.layoutLocations(seatLocations, {x: 0, y: TABLE_AREA_TOP + locationDivHeight, width: width, height: seatHands});
 
             this.extraActionsGroup.setBounds(CARD_PILE_LEFT_1, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_1, PLAYER_CARD_PILE_HEIGHT_1);
             this.topOfUsedPilePlayer.setBounds(CARD_PILE_LEFT_2, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_2, PLAYER_CARD_PILE_HEIGHT_1);
@@ -2834,6 +2892,8 @@ var GempSwccgGameUI = Class.extend({
         } else if (eventType == "WF") {
             // Whom the table waits for, more than two players only; the new table shows it
             this.waitsFor = {players: gameEvent.getAttribute("allParticipantIds"), seconds: gameEvent.getAttribute("seconds"), at: Date.now()};
+            if (this.classicSeats)
+                this.classicSeats.update();
             if (window.gameViews)
                 window.gameViews.changed();
         } else if (eventType == "PS") {
@@ -3314,6 +3374,8 @@ var GempSwccgGameUI = Class.extend({
                 }
             }
         }
+        if (this.classicSeats)
+            this.classicSeats.choicesChanged();
     },
 
     creditCostHtml: function (value) {
@@ -3867,7 +3929,7 @@ var GempSwccgGameUI = Class.extend({
         }
 
         // The new table, when it is another player's move: whether to be asked about this card at all
-        if (this.passing && this.passing.state && $("body").hasClass("new-table") && this.currentPlayerId != this.bottomPlayerId && !/^TOP_OF_/.test(card.zone)) {
+        if (this.passing && this.passing.state && (this.classicSeats || $("body").hasClass("new-table")) && this.currentPlayerId != this.bottomPlayerId && !/^TOP_OF_/.test(card.zone)) {
             var blueprintId = this.passing.blueprintOf(card), marked = (this.passing.markOf(blueprintId) || {}).value;
             div.append("<li class='askAbout'><a href='#' data-ask='" + (marked == "ALWAYS" ? "NONE" : "ALWAYS") + "'>" + (marked == "ALWAYS" ? "Take back: always ask me" : "Always ask me about this") + "</a></li>"
                 + "<li class='askAbout'><a href='#' data-ask='" + (marked == "NEVER" ? "NONE" : "NEVER") + "'>" + (marked == "NEVER" ? "Take back: never ask me" : "Never ask me about this") + "</a></li>");
@@ -4681,6 +4743,8 @@ var GempSwccgGameUI = Class.extend({
         $(".actionableCard, .actionableCardSilent").removeClass("actionableCard").removeClass("actionableCardSilent").data("action", null);
         $(".selectedCard").removeClass("selectedCard");
         this.selectionFunction = null;
+        if (this.classicSeats)
+            this.classicSeats.choicesChanged();
     },
 
     dialogResize: function (dialog, group) {

@@ -216,6 +216,11 @@ public class SabaccTableGameProcess implements GameProcess {
             endTable(game, (_dealer.equals(_lastResult.winner()) ? _dealer : _punter) + " wins the hand");
             return;
         }
+        String closeReason = _table.getListener().closeReason();
+        if (closeReason != null) {
+            endTable(game, closeReason);
+            return;
+        }
         if (_table.getFixedBet() > 0) {
             // No bet to ask for: the hand is played for what the table has at stake
             _bet = _table.getFixedBet();
@@ -229,7 +234,8 @@ public class SabaccTableGameProcess implements GameProcess {
         }
         _step = Step.PLAY_HAND;
         _table.update("bet", _handNumber, _bet, _punterBalance);
-        final int maximum = _table.getMaximumBet() > 0 ? Math.min(_table.getMaximumBet(), _punterBalance) : _punterBalance;
+        final int maximum = Math.max(Math.min(minimum, _punterBalance), Math.min(_table.getListener().betCap(),
+                _table.getMaximumBet() > 0 ? Math.min(_table.getMaximumBet(), _punterBalance) : _punterBalance));
         game.getUserFeedback().sendAwaitingDecision(_punter,
                 new IntegerAwaitingDecision("Hand " + (_handNumber + 1) + ": choose your bet (" + minimum + " to " + maximum
                         + " " + _table.getListener().currency() + "), or 0 to leave the table", 0, maximum, Math.min(minimum, maximum)) {

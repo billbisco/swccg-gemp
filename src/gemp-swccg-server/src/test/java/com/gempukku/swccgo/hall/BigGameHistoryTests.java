@@ -269,4 +269,24 @@ public class BigGameHistoryTests extends SeatsHallGame {
         var chat = _server.chatServer.getChatRoom(SwccgoServer.getChatRoomName(game.getGameId()));
         assertThrows(PrivateInformationException.class, () -> chat.joinUser("Watcher", false, false));
     }
+
+    @Test
+    public void NamedPlayersMayWatchABigGame() throws Exception {
+        //test1: of a table for three only the invited join, and only the named watch
+        Player bill = person("Bill"), leia = person("Leia"), han = person("Han");
+        Player friend = _server.member(77, "Friend"), other = _server.member(78, "Other");
+        AwaitingTable table = _server.hallServer.createNewTable("open", bill, "dark", false, "", new TableAccess(true, "Leia, Han, Friend",
+                TableAccess.Watch.NAMED, "Friend"), null, false, null, null, false, Map.of("players", "ffa3", "deckSize", "40"));
+        assertThrows(HallException.class, () -> _server.hallServer.joinTableAsPlayer(table.getTableId(), other, "light", false, null, null));
+        _server.hallServer.joinTableAsPlayer(table.getTableId(), leia, "light", false, null, null);
+        _server.hallServer.joinTableAsPlayer(table.getTableId(), han, "dark", false, null, null);
+        var game = _server.swccgoServer.getGameById(table.getStartedGameId());
+        assertTrue(game.canWatch(friend) && game.canWatch(leia) && !game.canWatch(other));
+        game.signupUserForGame(friend, mock(ParticipantCommunicationVisitor.class));
+        _server.chatServer.getChatRoom(SwccgoServer.getChatRoomName(game.getGameId())).joinUser("Friend", false, false);
+        //test2: a table to play again keeps the rules
+        AwaitingTable again = table.again("t2", com.gempukku.swccgo.framework.VirtualTableScenario._cardLibrary, true);
+        assertTrue(again.isInvitee("Bill") && again.isInvitee("Friend") && !again.isInvitee("Other"));
+        assertEquals(java.util.List.of("Friend"), again.getWatchers());
+    }
 }

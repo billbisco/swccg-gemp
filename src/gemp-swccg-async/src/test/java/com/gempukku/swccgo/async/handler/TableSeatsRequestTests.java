@@ -9,6 +9,7 @@ import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.setup.GameOptions;
 import com.gempukku.swccgo.hall.AwaitingTable;
 import com.gempukku.swccgo.hall.HallException;
+import com.gempukku.swccgo.hall.TableAccess;
 import com.gempukku.swccgo.hall.TableSeats;
 import com.gempukku.swccgo.league.LeagueService;
 import org.junit.jupiter.api.AfterEach;
@@ -52,6 +53,23 @@ public class TableSeatsRequestTests {
     }
 
     @Test
+    public void WhoCanJoinAndWatchReachesTheHall() throws Exception {
+        when(f.hall.createNewTable(any(), any(), any(), anyBoolean(), any(), any(TableAccess.class), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+                .thenThrow(new HallException("stop here"));
+        //test1: the two choices
+        post("", "format=open&deckName=mine&tableDesc=fun&isInviteOnly=true&invited=Leia%2C+Han&isPrivate=true&watch=named&watchers=Luke");
+        verify(f.hall).createNewTable(eq("open"), any(), eq("mine"), eq(false), eq("fun"), eq(new TableAccess(true, "Leia, Han", TableAccess.Watch.NAMED, "Luke")),
+                isNull(), eq(false), isNull(), isNull(), anyBoolean(), any());
+        //test2: a page from before them: the names are the description, and private is for nobody to watch
+        post("", "format=open&deckName=mine&tableDesc=Leia&isInviteOnly=true&isPrivate=true");
+        verify(f.hall).createNewTable(any(), any(), any(), anyBoolean(), eq(""), eq(new TableAccess(true, "Leia", TableAccess.Watch.NOBODY, null)),
+                any(), anyBoolean(), any(), any(), anyBoolean(), any());
+        //test3: inviting more
+        post("/t1/invite", "invited=Leia");
+        verify(f.hall).invitePlayers(eq("t1"), argThat(p -> p.getName().equals("Bill")), eq("Leia"));
+    }
+
+    @Test
     public void EachRequestReachesItsHallMethod() throws Exception {
         //test1: joining with and without a seat
         post("/t1", "deckName=mine&sampleDeck=false&seat=3");
@@ -85,8 +103,8 @@ public class TableSeatsRequestTests {
         AwaitingTable seats = mock(AwaitingTable.class), forTwo = mock(AwaitingTable.class);
         when(seats.getSeats()).thenReturn(new TableSeats(SeatPlan.Mode.TWO_ON_TWO, false, false, null));
         when(seats.getTableId()).thenReturn("t9");
-        when(f.hall.createNewTable(any(), any(), any(), anyBoolean(), any(), anyBoolean(), any(), anyBoolean(), any(), any(),
-                anyBoolean(), anyBoolean(), anyMap())).thenReturn(seats, forTwo);
+        when(f.hall.createNewTable(any(), any(), any(), anyBoolean(), any(), argThat(access -> access != null && !access.inviteOnly() && access.watch() == TableAccess.Watch.ANYONE), any(), anyBoolean(), any(), any(),
+                anyBoolean(), anyMap())).thenReturn(seats, forTwo);
         assertEquals("t9", post("", "format=open&deckName=mine&gameOptions=%7B%22players%22%3A%222v2%22%7D").xml.getDocumentElement().getAttribute("tableId"));
         assertNull(post("", "format=open&deckName=mine").xml);
     }

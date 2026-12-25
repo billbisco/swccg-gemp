@@ -49,9 +49,12 @@ public class DaoBuilder {
         objectMap.put(LeagueScheduleDAO.class, new DbLeagueScheduleDAO(dbAccess));
         objectMap.put(GameHistoryDAO.class, new DbGameHistoryDAO(dbAccess));
         objectMap.put(BigGameDAO.class, new DbBigGameDAO(dbAccess));
+        objectMap.put(BugReportDAO.class, new DbBugReportDAO(dbAccess));
+        objectMap.put(PlayerTournamentDAO.class, new DbPlayerTournamentDAO(dbAccess));
         objectMap.put(AchievementAwardDAO.class, new DbAchievementAwardDAO(dbAccess));
         objectMap.put(LongRunningEventRepository.class, new DbLongRunningEventRepository(dbAccess));
         objectMap.put(com.gempukku.swccgo.db.PlayerGameSettingsDAO.class, new com.gempukku.swccgo.db.DbPlayerGameSettingsDAO(dbAccess));
+        objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.class, new com.gempukku.swccgo.sabacc.campaign.DbSabaccCampaignDAO(dbAccess));
 
         DbDeckDAO dbDeckDao = new DbDeckDAO(dbAccess, library);
         CachedDeckDAO deckDao = new CachedDeckDAO(dbDeckDao);

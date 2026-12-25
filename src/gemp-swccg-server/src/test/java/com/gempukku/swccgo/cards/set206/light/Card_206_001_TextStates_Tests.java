@@ -10,6 +10,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.scenario;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.info;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.toPhase;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.selectable;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertFalse;
@@ -62,5 +63,26 @@ public class Card_206_001_TextStates_Tests {
             scn.LSInitiateBattle(site);
             assertEquals(id, !id.endsWith("o"), scn.LSCardActionAvailable(scn.GetLSCard("bodhi"), "Peek"));
         }
+    }
+
+    @Test
+    public void BodhiRookDeploysAsPilotOfAStarshipToASystemWithoutPresenceOrForceIcons() {
+        // Red 1 has no permanent pilot: Bodhi himself pilots it
+        var scn = scenario("L:bodhi=206_1o", "L:red1=1_144", "D:system=7_286", "D:x=1_194");
+        var bodhi = scn.GetLSCard("bodhi");
+        var red1 = scn.GetLSCard("red1");
+        var system = scn.GetDSCard("system");
+        scn.StartGame();
+        scn.MoveLocationToTable(system);
+        scn.MoveCardsToLSHand(bodhi, red1);
+        toPhase(scn, scn.LS, Phase.DEPLOY, 10);
+        scn.LSUseCardAction(bodhi, "Deploy with a starship");
+        stepUntil(scn, () -> selectable(scn, scn.LS, red1) || red1.getAtLocation() != null);
+        if (red1.getAtLocation() == null)
+            scn.LSChooseCard(red1);
+        stepUntil(scn, () -> red1.getAtLocation() != null && bodhi.getAttachedTo() != null);
+        assertEquals(system, red1.getAtLocation());
+        assertTrue(scn.IsAboardAsPilot(red1, bodhi));
+        assertEquals(Math.round(red1.getBlueprint().getPower()) + 2, scn.GetPower(red1));
     }
 }

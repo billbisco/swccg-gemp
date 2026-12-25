@@ -7,6 +7,8 @@
  *   #help/formats, #events/calendar, #info/stats, #account/history, ...                      a sub-tab
  *   #league-<type>                      Events > Current Leagues, with that league's details open
  *   #tournament-<id>                    Events > Current Tournaments, with that tournament's details open
+ *   #format-<code>                      Help > Format Definitions, with that format open
+ *   #help/formats?card=<name>           Help > Format Definitions, what the formats say about that card
  *   #account/history?opponent=..        My Game History, filtered (keys: format, opponent, opponentExact, event,
  *                                       side, result, from, to, page)
  *
@@ -54,6 +56,7 @@ var GempLinks = {
         ]},
         {slug: "admin", li: "#admin-tab", panel: "#adminMain", subs: [
             {slug: "general", match: ["generalAdmin"]},
+            {slug: "reports", match: ["bugReports"]},
             {slug: "users", match: ["userAdmin"]},
             {slug: "league", match: ["leagueAdmin"]},
             {slug: "playtesting", match: ["playtestingAdmin"]},
@@ -82,6 +85,12 @@ var GempLinks = {
         {pattern: /^#tournament-([A-Za-z0-9_.-]+)$/, tab: "events", sub: "tournaments", run: function (m) {
             if (window.GempEventsPage)
                 GempEventsPage.showTournament(m[1]);
+        }},
+        {pattern: /^#format-([A-Za-z0-9_-]+)$/, tab: "help", sub: "formats", run: function (m) {
+            FormatDefinitionsPage.openLink(function (page) { page.show(m[1]); });
+        }},
+        {pattern: /^#help\/formats\?(.*)$/, tab: "help", sub: "formats", run: function (m) {
+            FormatDefinitionsPage.openLink(function (page) { page.applyLink(GempLinks.parseQuery(m[1])); });
         }},
         {pattern: /^#(?:account\/history|history)\?(.*)$/, tab: "account", sub: "history", run: function (m) {
             if (window.GempHistoryPage)

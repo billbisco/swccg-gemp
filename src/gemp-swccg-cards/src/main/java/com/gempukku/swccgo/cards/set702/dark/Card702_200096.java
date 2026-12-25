@@ -27,15 +27,20 @@ import java.util.List;
  * Set: Virtual Modern blanked
  * Type: Defensive Shield
  * Title: Firepower (V)
- * Former PC id: 200_96
+ * Former PC id: 200_96 (text of 12 March 2017; the text of 2014 is Card702_200096o)
  */
 public class Card702_200096 extends AbstractDefensiveShield {
     public Card702_200096() {
         super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Firepower, ExpansionSet.VIRTUAL_MODERN_BLANKED, Rarity.V);
         setVirtualSuffix(true);
         setLore("'About twenty guns. Some on the surface, some on the towers.'");
-        setGameText("Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and a system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.");
+        setGameText("Plays on table. If opponent moves from a location you occupy during your turn (unless 'moving through' the location), they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.");
         addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_DEFENSIVE_SHIELD);
+    }
+
+    /** Whether the card also counts a move that only passes through the location: only the text of 2014 does. */
+    protected boolean countsMovingThrough() {
+        return false;
     }
 
     @Override
@@ -48,7 +53,7 @@ public class Card702_200096 extends AbstractDefensiveShield {
         if (TriggerConditions.movedFromLocation(game, effectResult, Filters.opponents(self), Filters.occupies(playerId))
                 && GameConditions.isDuringYourTurn(game, self)) {
             MovedResult movedResult = (MovedResult) effectResult;
-            if (movedResult.isInitialMove()
+            if ((movedResult.isInitialMove() || countsMovingThrough())
                     && GameConditions.canTarget(game, self, Filters.in(movedResult.getMovedCards()))) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

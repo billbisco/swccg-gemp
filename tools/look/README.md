@@ -11,6 +11,12 @@ Test server only: `GEMP_WATCH_SCENARIOS=true`, and never on a Play host.
 - The answers: `replays/lookchecks/results.jsonl` under `application.root`; admins see them all at the foot of the page.
   A visitor's answer is kept under "guest".
 
+## Try this card: any card, without a script
+
+`/gemp-swccg/try.html?card=5_23` shows the card and a "Play it" button. Put such a link in a ticket or pull request about a
+card. Any card id works: `211_10o` (an older version), `7_297~` (large). `TryCard.java` chooses the board by the kind of card
+and adds places and people that its text names. The locks are the same; on the live site the page only says that it is for Test.
+
 ## Pictures without a person
 
 `python3 tools/look/shots.py OUT besieged captive-fury:other` (as a guest, or signed in with `LOOK_USER=... LOOK_PASSWORD=...`)

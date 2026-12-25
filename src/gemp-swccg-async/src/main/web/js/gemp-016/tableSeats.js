@@ -146,7 +146,7 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
         this.error = $("<div class='join-result' role='alert' style='display:none'></div>");
         this.startButton = $("<button type='button' class='play-submit-button'>Start game</button>").button().click(function () { that.start(); });
         this.leaveButton = $("<button type='button'>Leave table</button>").button().click(function () { that.leave(); });
-        this.panel.append(header, this.subtitle, this.rules, this.status, this.list, this.allRules, hall.howBigGamesWork(), this.error,
+        this.panel.append(header, this.subtitle, this.rules, this.status, this.list, this.allRules, hall.bigGameTableChoice(), hall.howBigGamesWork(), this.error,
             $("<div class='table-seats-actions'></div>").append(this.startButton, this.leaveButton));
         this.overlay.append(backdrop, this.panel);
         this.overlay.keydown(function (event) {

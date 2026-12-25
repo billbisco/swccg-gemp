@@ -65,6 +65,8 @@ public final class GameSaveHeader {
     public String tableDesc;
     public String tournamentName;
     public Boolean isPrivate;
+    /** Who may watch a private game; null when nobody may. */
+    public java.util.List<String> watchers;
     /** The {@link com.gempukku.swccgo.hall.HallGameTimer} code. */
     public String timer;
     /** Seconds each player has used. */

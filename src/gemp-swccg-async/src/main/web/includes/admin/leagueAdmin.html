@@ -382,6 +382,8 @@ $(function () {
 		var code = splitFormatCode(serie.format);
 		populateFormatSelect(select, serieKind(type), code.base);
 		row.append(select);
+		if (window.hall && window.FormatPicker)
+			FormatPicker.attach(select, hall.comm);
 		var optionsBox = serieKind(type) === "format" ? buildSerieOptions(row, select, serie, code) : null;
 		var durationLabel = $("<label class='field-inline'>Days: </label>");
 		durationLabel.append($("<input type='number' min='1' class='serie-duration'>").val(serie.duration));

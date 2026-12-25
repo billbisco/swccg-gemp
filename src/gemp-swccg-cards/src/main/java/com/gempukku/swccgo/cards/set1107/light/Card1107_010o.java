@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
+import com.gempukku.swccgo.cards.evaluators.StackedEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -75,7 +76,7 @@ public class Card1107_010o extends AbstractAlien {
         Filter sites = Filters.and(Filters.planet_site, Filters.sameOrRelatedSite(self));
         modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, sites, playerId));
         modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, Filters.your(self), sites));
-        modifiers.add(new PowerModifier(self, new AtCondition(self, Filters.battleground), valueOfX(game, self)));
+        modifiers.add(new PowerModifier(self, new AtCondition(self, Filters.battleground), new StackedEvaluator(self, Filters.and(Filters.your(self), Filters.title("Weapons Display")))));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 3));
         return modifiers;
     }

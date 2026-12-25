@@ -47,6 +47,8 @@ CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`deck` (
   `valid_formats` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `formats_revision` VARCHAR(64) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `source_collection` VARCHAR(80) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
+  `tags` VARCHAR(255) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
+  `modified` BIGINT NULL ,
   PRIMARY KEY (`id`) ,
   UNIQUE INDEX `player_deck` (`player_id` ASC, `name` ASC) ,
   INDEX `player_id` (`id` ASC) )
@@ -536,6 +538,47 @@ CREATE TABLE IF NOT EXISTS `gemp-swccg`.`big_game_player` (
   `recording_id` VARCHAR(45) NULL ,
   PRIMARY KEY (`game_id`, `seat`) ,
   INDEX `idx_big_game_player_id` (`player_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`bug_report`
+-- Problems that players report from inside a game. Only admins read them (they hold both decks).
+-- Never stores an email address or an IP address.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`bug_report` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT ,
+  `created_at` BIGINT NOT NULL ,
+  `status` VARCHAR(8) NOT NULL DEFAULT 'open' ,
+  `reporter_id` INT(11) NULL ,
+  `game_id` VARCHAR(64) NOT NULL ,
+  `format_name` VARCHAR(255) NULL ,
+  `note` TEXT NOT NULL ,
+  `game_log` MEDIUMTEXT NULL ,
+  `decks` MEDIUMTEXT NULL ,
+  `replays` TEXT NULL ,
+  `accounts` VARCHAR(255) NOT NULL DEFAULT ',' ,
+  PRIMARY KEY (`id`) ,
+  INDEX `idx_bug_report_status` (`status`, `id`) ,
+  INDEX `idx_bug_report_game` (`game_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`player_tournament`
+-- Player-made tournaments that wait for players or are being played, so that they go on after a restart.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_tournament` (
+  `tournament_id` VARCHAR(64) NOT NULL ,
+  `state` MEDIUMTEXT NOT NULL ,
+  `updated_at` BIGINT NOT NULL ,
+  PRIMARY KEY (`tournament_id`)
 )
 ENGINE=InnoDB
 DEFAULT CHARSET=utf8

@@ -76,8 +76,6 @@ public class Card1105_010o1 extends Card1105_010 {
             action.setText("Play a Defensive Shield");
             action.appendUsage(
                     new ThreeTimesPerGameEffect(action));
-            action.appendCost(
-                    new LoseForceEffect(action, playerId, 2, true));
             action.appendTargeting(
                     new ChooseStackedCardEffect(action, playerId, self, filter) {
                         @Override
@@ -87,6 +85,8 @@ public class Card1105_010o1 extends Card1105_010 {
                         }
                     }
             );
+            action.appendCost(
+                    new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }
         return null;

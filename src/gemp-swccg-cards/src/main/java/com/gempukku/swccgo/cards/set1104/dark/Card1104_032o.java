@@ -34,7 +34,6 @@ public class Card1104_032o extends Card1104_032 {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Filter tyrantAndDeathSquadronStarDestroyers = Filters.or(Filters.Tyrant, Filters.and(Filters.Star_Destroyer, Keyword.DEATH_SQUADRON));
-        Filter thoseShipsHere = Filters.and(tyrantAndDeathSquadronStarDestroyers, Filters.here(self));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3, Filters.Star_Destroyer));

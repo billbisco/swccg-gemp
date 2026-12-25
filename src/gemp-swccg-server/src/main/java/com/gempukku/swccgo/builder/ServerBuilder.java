@@ -37,6 +37,7 @@ import com.gempukku.swccgo.packagedProduct.DraftPackStorage;
 import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
 import com.gempukku.swccgo.service.AdminService;
 import com.gempukku.swccgo.service.AuthService;
+import com.gempukku.swccgo.bugreport.BugReports;
 import com.gempukku.swccgo.service.LoginThrottle;
 import com.gempukku.swccgo.security.LegacyHashMigration;
 import com.gempukku.swccgo.security.PasswordHasher;
@@ -86,6 +87,10 @@ public class ServerBuilder {
                         extract(objectMap, com.gempukku.swccgo.lrevent.LongRunningEventRepository.class));
         objectMap.put(com.gempukku.swccgo.lrevent.LongRunningEventService.class, leagueEvents);
         gameRecorder.setLeagueEvents(leagueEvents);
+        BugReports bugReports = new BugReports(extract(objectMap, BugReportDAO.class), extract(objectMap, PlayerDAO.class),
+                extract(objectMap, SwccgCardBlueprintLibrary.class));
+        objectMap.put(BugReports.class, bugReports);
+        gameRecorder.setBugReports(bugReports);
         objectMap.put(GameRecorder.class, gameRecorder);
 
         objectMap.put(LeagueService.class,
@@ -214,6 +219,21 @@ public class ServerBuilder {
         objectMap.put(com.gempukku.swccgo.game.asking.KeptAsking.class, keptAsking);
         extract(objectMap, HallServer.class).setKeptAsking(keptAsking);
         extract(objectMap, HallServer.class).setLeagueEvents(leagueEvents);
+        extract(objectMap, HallServer.class).setPlayerTournamentDAO(extract(objectMap, PlayerTournamentDAO.class));
+        // The Sabacc campaign (swccg-guild/work#1802): its tables are opened by the Hall
+        {
+            Object campaignDao = objectMap.get(com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.class);
+            com.gempukku.swccgo.sabacc.campaign.SabaccCampaign campaign = new com.gempukku.swccgo.sabacc.campaign.SabaccCampaign(
+                    campaignDao != null ? (com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO) campaignDao
+                            : new com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.InMemory());
+            final HallServer hall = extract(objectMap, HallServer.class);
+            final PlayerDAO players = extract(objectMap, PlayerDAO.class);
+            final SwccgoServer games = extract(objectMap, SwccgoServer.class);
+            campaign.setTableOpener((player, dealer, playersDeck, minBet, maxBet, money, info) ->
+                    hall.createSabaccCampaignTable(players.getPlayer(player), dealer, playersDeck, minBet, maxBet, money, info));
+            campaign.setGameRunning(gameId -> games.getGameById(gameId) != null);
+            objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class, campaign);
+        }
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());
         if (com.gempukku.swccgo.game.seats.Multiplayer.enabled()) {

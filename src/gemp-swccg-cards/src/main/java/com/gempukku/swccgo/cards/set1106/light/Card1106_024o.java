@@ -61,19 +61,26 @@ public class Card1106_024o extends Card1106_024 {
                     new LoseForceEffect(action, opponent, 2));
             return Collections.singletonList(action);
         }
-        return null;
+        return selectFromLostPile(game, effectResult, self, gameTextSourceCardId);
     }
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        // Check condition(s)
+        return null;
+    }
+
+    private List<RequiredGameTextTriggerAction> selectFromLostPile(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        final String playerId = self.getOwner();
+
+        // "Randomly select a card from your Lost Pile and then place it here or take it into hand": not a "may"
         if (TriggerConditions.isEndOfOpponentsTurn(game, effectResult, self)
                 && GameConditions.hasDeployedAtLeastXCardsWithAbilityThisTurn(game, game.getOpponent(self.getOwner()), 1, Filters.any)
                 && !GameConditions.hasInitiatedBattleThisTurn(game, game.getOpponent(self.getOwner()))
                 && GameConditions.controls(game, playerId, Filters.battleground_site)
                 && GameConditions.controls(game, playerId, Filters.battleground_system)
                 && GameConditions.hasLostPile(game, playerId)) {
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+            action.setPerformingPlayer(playerId);
             action.setText("Randomly select card from Lost Pile");
             action.setActionMsg("Randomly select a card from Lost Pile to stack here or take into hand");
             final PhysicalCard selected = GameUtils.getRandomCards(game, game.getGameState().getLostPile(playerId), 1).get(0);

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.async.handler;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.Side;
@@ -125,6 +127,11 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else if (uri.equals("/rename") && request.method() == HttpMethod.POST) {
             renameDeck(request, responseWriter);
         /*
+         * POST /gemp-swccg-server/deck/tags
+         */
+        } else if (uri.equals("/tags") && request.method() == HttpMethod.POST) {
+            setDeckTags(request, responseWriter);
+        /*
          * GET /gemp-swccg-server/deck/delete
          */
         } else if (uri.equals("/delete") && request.method() == HttpMethod.POST) {
@@ -135,11 +142,83 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else if (uri.equals("/stats") && request.method() == HttpMethod.POST) {
             getDeckStats(request, responseWriter);
         /*
+         * GET /gemp-swccg-server/deck/cardDetails?blueprintId=2_45&format=open
+         * format: the format the deck is built for, if any; the answer says whether this card is legal there.
+         */
+        } else if (uri.equals("/cardDetails") && request.method() == HttpMethod.GET) {
+            getCardDetails(request, responseWriter);
+        /*
          * The requested URL and METHOD are unknown, return access denied.
          */
         } else {
             responseWriter.writeError(404);
         }
+    }
+
+    /** The text GEMP plays for a card, where the card is legal, and its other versions, for the Deck Builder's card details. */
+    private void getCardDetails(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean mayPlaytest = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
+                getQueryParameterSafely(queryDecoder, "blueprintId"), mayPlaytest);
+        if (details == null)
+            throw new HttpProcessingException(404);
+        JSONObject json = cardDetailsJson(details);
+        SwccgFormat chosen = _formatLibrary.getFormat(getQueryParameterSafely(queryDecoder, "format"));
+        if (chosen != null && (mayPlaytest || !chosen.isPlaytesting())) {
+            JSONObject deckFormat = new JSONObject(true);
+            deckFormat.put("name", chosen.getName());
+            deckFormat.put("legal", CardDetails.allows(chosen, details.id()));
+            json.put("deckFormat", deckFormat);
+        }
+        responseWriter.writeJsonResponse(json.toString());
+    }
+
+    static JSONObject cardDetailsJson(CardDetails details) {
+        JSONObject json = new JSONObject(true);
+        json.put("id", details.id());
+        json.put("title", details.title());
+        json.put("version", cardVersionJson(details.version()));
+        json.put("errata", details.errata());
+        JSONArray texts = new JSONArray();
+        for (CardDetails.Text text : details.texts()) {
+            JSONObject part = new JSONObject(true);
+            part.put("heading", text.heading());
+            part.put("text", text.text());
+            part.put("back", text.back());
+            texts.add(part);
+        }
+        json.put("texts", texts);
+        JSONArray formats = new JSONArray();
+        for (CardDetails.Format format : details.formats()) {
+            JSONObject entry = new JSONObject(true);
+            entry.put("code", format.code());
+            entry.put("name", format.name());
+            entry.put("playedText", format.playedText());
+            formats.add(entry);
+        }
+        json.put("formats", formats);
+        JSONArray versions = new JSONArray();
+        for (CardDetails.Version version : details.versions())
+            versions.add(cardVersionJson(version));
+        json.put("versions", versions);
+        return json;
+    }
+
+    private static JSONObject cardVersionJson(CardDetails.Version version) {
+        JSONObject json = new JSONObject(true);
+        json.put("id", version.id());
+        json.put("kind", version.kind());
+        json.put("label", version.label());
+        json.put("code", version.code());
+        json.put("date", version.date() == null ? null : version.date().toString());
+        json.put("source", version.source());
+        json.put("title", version.title());
+        json.put("horizontal", version.horizontal());
+        json.put("testingText", version.testingText());
+        json.put("backSideTestingText", version.backSideTestingText());
+        return json;
     }
 
     /*
@@ -276,6 +355,25 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             _deckDao.deleteDeckForPlayer(resourceOwner, deckName);
 
             responseWriter.writeXmlResponse(null);
+        }
+        finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** Sets the tags of one of the player's own decks and answers with the tags as they were stored. */
+    private void setDeckTags(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String deckName = getFormParameterSafely(postDecoder, "deckName");
+            if (deckName == null || _deckDao.getDeckForPlayer(resourceOwner, deckName) == null)
+                throw new HttpProcessingException(404);
+            String tags = com.gempukku.swccgo.db.DeckTags.normalize(getFormParameterSafely(postDecoder, "tags"));
+            _deckDao.setDeckTags(resourceOwner, deckName, tags);
+            com.google.gson.JsonObject result = new com.google.gson.JsonObject();
+            result.addProperty("tags", tags);
+            responseWriter.writeJsonResponse(result.toString());
         }
         finally {
             postDecoder.destroy();
@@ -482,7 +580,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
                 && getQueryParameterSafely(queryDecoder, "tableId") == null
                 && getQueryParameterSafely(queryDecoder, "eventId") == null;
         writeFilteredDeckList(resourceOwner, format, collection, true, resourceOwner, anySize,
-                deckPickerSetup(queryDecoder, format), responseWriter);
+                deckPickerSetup(queryDecoder, format), "true".equals(getQueryParameterSafely(queryDecoder, "withIllegal")), responseWriter);
     }
 
     private void listLibraryDecks(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -499,7 +597,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
                 && getQueryParameterSafely(queryDecoder, "tableId") == null
                 && getQueryParameterSafely(queryDecoder, "eventId") == null;
         writeFilteredDeckList(getLibrarian(), format, collection, false, requestingPlayer, anySize,
-                deckPickerSetup(queryDecoder, format), responseWriter);
+                deckPickerSetup(queryDecoder, format), false, responseWriter);
     }
 
     private GameSetup deckPickerSetup(QueryStringDecoder query, String formatCode) throws HttpProcessingException {
@@ -531,13 +629,11 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     /**
      * @param anySize also list decks that are legal in the format only at another deck size it allows (#120); they
      *                carry a {@code deckSize} attribute so the setup form can pick that size
+     * @param withIllegal also list the decks that can't be played here; they carry a {@code reason} attribute
      */
     private void writeFilteredDeckList(Player deckOwner, String format, String collection, boolean persistIndex,
-            Player requestingPlayer, boolean anySize, GameSetup pickerSetup, ResponseWriter responseWriter) throws Exception {
-        List<String> darkDeckNames = new ArrayList<String>();
-        List<String> lightDeckNames = new ArrayList<String>();
-        List<String> otherDeckNames = new ArrayList<String>();
-        Map<String, Integer> otherSizes = new HashMap<String, Integer>();
+            Player requestingPlayer, boolean anySize, GameSetup pickerSetup, boolean withIllegal, ResponseWriter responseWriter) throws Exception {
+        List<ListedDeck> listed = new ArrayList<ListedDeck>();
         SwccgFormat listedFormat = pickerSetup != null ? _formatLibrary.effectiveFormat(pickerSetup)
                 : format == null || format.isEmpty() ? null : _formatLibrary.getFormat(format);
         boolean listOtherSizes = anySize && listedFormat != null && !listedFormat.isDeckSizeChosen();
@@ -547,14 +643,14 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         if (listedFormat != null) {
             SwccgFormat requestedFormat = listedFormat;
             if (requestedFormat != null && requestedFormat.isPlaytesting() && !includePlaytesting) {
-                writeDeckListXml(darkDeckNames, lightDeckNames, otherDeckNames, responseWriter);
+                writeDeckListXml(listed, responseWriter);
                 return;
             }
         }
 
         boolean leagueCollection = !DeckFormatIndex.isConstructedCollection(collection);
         if (leagueCollection && !persistIndex) {
-            writeDeckListXml(darkDeckNames, lightDeckNames, otherDeckNames, responseWriter);
+            writeDeckListXml(listed, responseWriter);
             return;
         }
 
@@ -567,42 +663,60 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         for (SwccgDeck deck : decks) {
             if (deck == null)
                 continue;
+            ListedDeck entry = new ListedDeck(deck, deck.getSide(_library));
             if (pickerSetup != null || (format != null && !format.isEmpty())) {
                 if (pickerSetup != null) {
                     Integer matchingSize = pickerDeckSize(listedFormat, pickerSetup, deck, listOtherSizes);
                     if (matchingSize == null)
-                        continue;
-                    if (matchingSize > 0)
-                        otherSizes.put(deck.getDeckName(), matchingSize);
+                        entry.reason = withIllegal ? notLegalReason(listedFormat, deck) : "";
+                    else if (matchingSize > 0)
+                        entry.otherSize = matchingSize;
                 } else {
                     ensureDeckIndex(deckOwner, deck, true, format);
                     if (!DeckFormatIndex.isFreshPass(deck.getFormatIndex(), format, _formatLibrary.stampFor(format))) {
                         String sizedCode = listOtherSizes ? otherSizeCode(listedFormat, deck) : null;
-                        if (sizedCode == null)
-                            continue;
-                        ensureDeckIndex(deckOwner, deck, true, sizedCode);
-                        if (!DeckFormatIndex.isFreshPass(deck.getFormatIndex(), sizedCode, _formatLibrary.stampFor(sizedCode)))
-                            continue;
-                        otherSizes.put(deck.getDeckName(), deck.getCards().size());
+                        if (sizedCode != null)
+                            ensureDeckIndex(deckOwner, deck, true, sizedCode);
+                        if (sizedCode != null && DeckFormatIndex.isFreshPass(deck.getFormatIndex(), sizedCode, _formatLibrary.stampFor(sizedCode)))
+                            entry.otherSize = deck.getCards().size();
+                        else
+                            entry.reason = withIllegal ? notLegalReason(listedFormat, deck) : "";
                     }
                 }
             }
-            if (!collectionAllowsDeck(deck, collection, leagueCards, persistIndex && pickerSetup == null, deckOwner))
-                continue;
-
-            Side side = deck.getSide(_library);
-            if (side == Side.DARK)
-                darkDeckNames.add(deck.getDeckName());
-            else if (side == Side.LIGHT)
-                lightDeckNames.add(deck.getDeckName());
-            else
-                otherDeckNames.add(deck.getDeckName());
+            if (entry.reason == null
+                    && !collectionAllowsDeck(deck, collection, leagueCards, persistIndex && pickerSetup == null, deckOwner))
+                entry.reason = "Not all of its cards are among your cards for this event.";
+            if (entry.reason == null || withIllegal)
+                listed.add(entry);
         }
 
-        Collections.sort(darkDeckNames);
-        Collections.sort(lightDeckNames);
-        Collections.sort(otherDeckNames);
-        writeDeckListXml(darkDeckNames, lightDeckNames, otherDeckNames, otherSizes, responseWriter);
+        writeDeckListXml(listed, responseWriter);
+    }
+
+    private static class ListedDeck {
+        final SwccgDeck deck;
+        final Side side;
+        int otherSize;      // legal only at this deck size
+        String reason;      // why it can't be played here
+
+        ListedDeck(SwccgDeck deck, Side side) {
+            this.deck = deck;
+            this.side = side;
+        }
+    }
+
+    /** The Deck Validation's own words for why a deck is not legal, without their markup. */
+    private static String notLegalReason(SwccgFormat format, SwccgDeck deck) {
+        try {
+            if (format != null)
+                format.validateDeck(deck);
+        } catch (DeckInvalidException exp) {
+            String reason = exp.getMessage() == null ? "" : StringEscapeUtils.unescapeHtml4(exp.getMessage().replaceAll("<[^>]*>", "")).trim();
+            if (!reason.isEmpty())
+                return reason.length() > 300 ? reason.substring(0, 299) + "…" : reason;
+        }
+        return "Not legal here.";
     }
 
     /** Zero means the selected setup; a positive number labels another legal casual deck size. No index is written. */
@@ -658,41 +772,34 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         return true;
     }
 
-    private void writeDeckListXml(List<String> darkDeckNames, List<String> lightDeckNames, List<String> otherDeckNames,
-            ResponseWriter responseWriter) throws ParserConfigurationException {
-        writeDeckListXml(darkDeckNames, lightDeckNames, otherDeckNames, Collections.<String, Integer>emptyMap(), responseWriter);
-    }
-
-    private void writeDeckListXml(List<String> darkDeckNames, List<String> lightDeckNames, List<String> otherDeckNames,
-            Map<String, Integer> otherSizes, ResponseWriter responseWriter) throws ParserConfigurationException {
-        DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
-        Document doc = documentBuilder.newDocument();
-
+    private void writeDeckListXml(List<ListedDeck> decks, ResponseWriter responseWriter) throws ParserConfigurationException {
+        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
         Element decksElem = doc.createElement("decks");
-        for (String darkDeckName : darkDeckNames) {
-            Element deckElem = doc.createElement("darkDeck");
-            if (otherSizes.containsKey(darkDeckName))
-                deckElem.setAttribute("deckSize", String.valueOf(otherSizes.get(darkDeckName)));
-            deckElem.appendChild(doc.createTextNode(darkDeckName));
-            decksElem.appendChild(deckElem);
-        }
-        for (String lightDeckName : lightDeckNames) {
-            Element deckElem = doc.createElement("lightDeck");
-            if (otherSizes.containsKey(lightDeckName))
-                deckElem.setAttribute("deckSize", String.valueOf(otherSizes.get(lightDeckName)));
-            deckElem.appendChild(doc.createTextNode(lightDeckName));
-            decksElem.appendChild(deckElem);
-        }
-        for (String otherDeckName : otherDeckNames) {
-            Element deckElem = doc.createElement("otherDeck");
-            if (otherSizes.containsKey(otherDeckName))
-                deckElem.setAttribute("deckSize", String.valueOf(otherSizes.get(otherDeckName)));
-            deckElem.appendChild(doc.createTextNode(otherDeckName));
-            decksElem.appendChild(deckElem);
-        }
+        decks.sort(Comparator.comparing((ListedDeck entry) -> entry.deck.getDeckName()));
+        appendDeckElements(doc, decksElem, "darkDeck", decks, side -> side == Side.DARK);
+        appendDeckElements(doc, decksElem, "lightDeck", decks, side -> side == Side.LIGHT);
+        appendDeckElements(doc, decksElem, "otherDeck", decks, side -> side != Side.DARK && side != Side.LIGHT);
         doc.appendChild(decksElem);
         responseWriter.writeXmlResponse(doc);
+    }
+
+    private void appendDeckElements(Document doc, Element decksElem, String tag, List<ListedDeck> decks,
+            java.util.function.Predicate<Side> onSide) {
+        for (ListedDeck entry : decks) {
+            if (!onSide.test(entry.side))
+                continue;
+            Element deckElem = doc.createElement(tag);
+            if (entry.otherSize > 0)
+                deckElem.setAttribute("deckSize", String.valueOf(entry.otherSize));
+            if (entry.reason != null)
+                deckElem.setAttribute("reason", entry.reason);
+            if (entry.deck.getTags() != null && !entry.deck.getTags().isEmpty())
+                deckElem.setAttribute("tags", entry.deck.getTags());
+            if (entry.deck.getModified() > 0)
+                deckElem.setAttribute("modified", String.valueOf(entry.deck.getModified()));
+            deckElem.appendChild(doc.createTextNode(entry.deck.getDeckName()));
+            decksElem.appendChild(deckElem);
+        }
     }
 
     private void getLibraryDeckInHtml(HttpRequest request, ResponseWriter responseWriter) throws Exception {
