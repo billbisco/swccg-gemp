@@ -17,14 +17,12 @@ Questions for each player still in the game, each round:
 | On others' turns: has to choose (lose Force, how much an opponent may activate, look at a pile) | 2.7 | 4.1 | 4.4 | 3.5 | 4.0 |
 | On the player's own turn, everything | 14.6 | 16.6 | 18.2 | 16.7 | 15.7 |
 | **A round at 3 seconds a question, everybody a person** | 2.3 min | 4.2 min | 6.0 min | 6.4 min | 11.3 min |
-| Questions with nothing to choose, whole table and round | 108 | 214 | 411 | 398 | 830 |
-| these alone, at the page's 0.25 seconds each | 0.5 min | 0.9 min | 1.7 min | 1.7 min | 3.5 min |
 
 - **Nearly every question on others' turns (97 to 99 of 100) is a standing one.** Real answers are rare: less than one a round, even with eight players.
 - **Nearly nine in ten of the standing questions repeat one that was already passed in the same turn**: the same cards offered again in the next phase, or after the next action in the same phase.
 - **What they offer** (one question can offer several kinds): Effects and Objectives in 61 to 84 %, Interrupts in 32 to 48 %, Defensive Shields in 12 to 22 %, other cards in 16 to 34 %. Shields are hardly ever the only thing offered; searches of the Reserve Deck are what asks most.
-- **Eight players:** while seven or eight are still in, a round is 29 minutes at 3 seconds a question, with 46 questions for each player on others' turns, plus 10 minutes of questions with nothing to choose.
-- **Questions with nothing to choose** are sent so that nobody sees who has no answer. At a big table they alone cost minutes, and the way over the net comes on top.
+- **Eight players:** while seven or eight are still in, a round is 29 minutes at 3 seconds a question, with 46 questions for each player on others' turns.
+- **Questions with nothing to choose are not counted.** With more than two players the server passes them at once. In a game for two the page answers them after 0.25 seconds, so that nobody sees who had nothing: about 108 a round, half a minute.
 
 ### The 40 cards that ask most often on others' turns
 "Questions a round" counts the rounds in which the card could be used, over all modes. "Bots used it" is from games where bots use things at once: in how many of the player's rounds with the card on offer.
