@@ -1,5 +1,11 @@
 package com.gempukku.swccgo.cards.set4.dark;
 
+import com.gempukku.swccgo.filters.Filters;
+
+import com.gempukku.swccgo.common.JediTestStatus;
+
+import com.gempukku.swccgo.common.TargetId;
+
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
@@ -28,7 +34,7 @@ public class Card_4_120_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("test", "4_77"); // Great Warrior
-                    put("test2", "4_77"); // Great Warrior
+                    put("test2", "4_79"); // Size Matters Not
                     put("yoda", "4_2"); // Yoda
                     put("luke", "1_19"); // Luke Skywalker
                     put("leia", "1_17"); // Leia Organa
@@ -67,20 +73,16 @@ public class Card_4_120_Tests {
     }
 
     /** Luke is the apprentice in Great Warrior at the Cave, and Dark Side has deployed Failure At The Cave targeting him. */
-    private VirtualTableScenario GetEffectDeployed(boolean secondApprentice) {
+    private VirtualTableScenario GetEffectDeployed() {
         var scn = GetScenario();
         scn.StartGame();
         var cave = scn.GetDSCard("cave");
         scn.MoveLocationToTable(cave);
         scn.MoveCardsToLocation(cave, scn.GetLSCard("yoda"));
         scn.LSActivateForceCheat(8);
-        scn.MoveCardsToLSHand(scn.GetLSCard("test"), scn.GetLSCard("luke"), scn.GetLSCard("test2"), scn.GetLSCard("leia"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("test"), scn.GetLSCard("luke"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         DeployJediTest(scn, scn.GetLSCard("test"), scn.GetLSCard("luke"));
-        if (secondApprentice) {
-            scn.DSPass();
-            DeployJediTest(scn, scn.GetLSCard("test2"), scn.GetLSCard("leia"));
-        }
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(scn.GetDSCard("card"));
@@ -105,7 +107,7 @@ public class Card_4_120_Tests {
 
     /** Light Side draws the given destiny during Dark Side's battle phase. */
     private VirtualTableScenario GetDestinyDrawn(int destiny) {
-        var scn = GetEffectDeployed(false);
+        var scn = GetEffectDeployed();
         scn.SkipToPhase(Phase.BATTLE);
         scn.PrepareLSDestiny(destiny);
         scn.DSPass();
@@ -115,7 +117,7 @@ public class Card_4_120_Tests {
     }
     @Test
     public void FailureAtTheCaveSuspendsJediTestGameText() {
-        var scn = GetEffectDeployed(false);
+        var scn = GetEffectDeployed();
         assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), scn.GetLSCard("test")));
     }
     @Test
@@ -139,7 +141,7 @@ public class Card_4_120_Tests {
     }
     @Test
     public void FailureAtTheCaveMakesOpponentDrawDestinyAtEndOfEachBattlePhase() {
-        var scn = GetEffectDeployed(false);
+        var scn = GetEffectDeployed();
         scn.SkipToPhase(Phase.BATTLE);
         scn.PrepareLSDestiny(1);
         scn.SkipToPhase(Phase.MOVE);
@@ -153,7 +155,7 @@ public class Card_4_120_Tests {
     }
     @Test
     public void FailureAtTheCaveDoesNothingWhileTargetIsNotPresent() {
-        var scn = GetEffectDeployed(false);
+        var scn = GetEffectDeployed();
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSPass();
@@ -170,5 +172,19 @@ public class Card_4_120_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
         scn.SkipToPhase(Phase.DEPLOY);
         assertFalse(scn.DSDeployAvailable(scn.GetDSCard("card")));
+    }
+
+    @Test
+    public void FailureAtTheCaveSuspendsGameTextOfJediTestWithAnotherApprentice() {
+        var scn = GetEffectDeployed();
+        var test2 = scn.GetLSCard("test2");
+        var leia = scn.GetLSCard("leia");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), leia);
+        scn.AttachCardsTo(leia, test2);
+        test2.setTargetedCard(TargetId.JEDI_TEST_APPRENTICE, null, leia, Filters.sameCardId(leia));
+        test2.setJediTestStatus(JediTestStatus.COMPLETED);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), scn.GetLSCard("test")));
+        assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), test2));
     }
 }

@@ -95,7 +95,6 @@ public class Card_3_131_Tests {
         scn.PassDamageSegmentActions();
     }
 
-
     @Test
     public void OurFirstCatchOfTheDayTractorBeamMissesOnTheSameDestinyWithoutIt() {
         var scn = GetScenario();
@@ -185,5 +184,21 @@ public class Card_3_131_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, transport);
         assertInZone(Zone.USED_PILE, card);
+    }
+
+    @Test
+    public void OurFirstCatchOfTheDayAddsTwoToATractorBeamDestinyDraw() {
+        var scn = GetScenario();
+        var beam = scn.GetDSCard("beam");
+        var card = scn.GetDSCard("card");
+        var xwing = scn.GetLSCard("xwing");
+
+        tractorBeam(scn, 3);
+        scn.DSUseCardAction(beam);
+        for (int i = 0; i < 20 && !(scn.DSAnyDecisionsAvailable() && scn.DSActionAvailable("tractor beam destiny")); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSPlayCard(card, "Add 2 to tractor beam destiny");
+        for (int i = 0; i < 20 && !scn.AwaitingLSBattlePhaseActions(); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        assertInZone(Zone.USED_PILE, card);
+        assertEquals(scn.DS, xwing.getZoneOwner()); //captured with nobody aboard, so stolen
     }
 }

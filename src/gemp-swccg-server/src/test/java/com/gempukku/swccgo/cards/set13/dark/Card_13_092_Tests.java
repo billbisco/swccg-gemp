@@ -93,7 +93,15 @@ public class Card_13_092_Tests {
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"), scn.GetLSCard("luke"));
         scn.DSActivateForceCheat(4);
-        if (lsInitiates) scn.SkipToLSTurn(Phase.BATTLE);
+        if (lsInitiates) {
+            scn.SkipToPhase(Phase.DRAW);
+            scn.PassDrawActions();
+            scn.PassAllResponsesUntil("Choose maintenance option");
+            scn.DSChoose("Use 2 Force");
+            scn.PassAllResponses();
+            scn.SkipToPhase(Phase.BATTLE);
+            assertEquals(scn.LS, scn.GetCurrentPlayer());
+        }
         else scn.SkipToPhase(Phase.BATTLE);
         if (lsInitiates) scn.LSUseCardAction(scn.GetDSStartingLocation(), "Initiate battle");
         else scn.DSUseCardAction(scn.GetDSStartingLocation(), "Initiate battle");
@@ -147,5 +155,35 @@ public class Card_13_092_Tests {
         scn.DSChoose("Sacrifice");
         scn.PassAllResponses();
         assertInZone(Zone.OUT_OF_PLAY, scn.GetDSCard("card"));
+    }
+
+    @Test
+    public void ThokThugMayUseUpToTwoForceToAddTwiceThatToTotalPowerWhenOpponentInitiatesBattle() {
+        for (int x : new int[] {1, 2}) {
+            var scn = GetBattle(true);
+            int force = scn.GetDSForcePileCount();
+            scn.DSUseCardAction(scn.GetDSCard("card"), "Add to total power");
+            assertEquals(2, scn.DSGetChoiceMax());
+            scn.DSDecided(x);
+            scn.PassAllResponses();
+            assertEquals(force - x, scn.GetDSForcePileCount());
+            assertEquals(8 + 2 * x, scn.GetDSTotalPower());
+        }
+    }
+
+    @Test
+    public void ThokThugPreventsWeaponsFromTargetingYourAlienLeadersPresent() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"), scn.GetDSCard("jabba"), scn.GetDSCard("motti"), scn.GetLSCard("luke"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("blaster"));
+        scn.LSActivateForceCheat(4);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(scn.GetDSStartingLocation());
+        scn.PassBattleStartResponses();
+        scn.DSPass();
+        scn.LSUseCardAction(scn.GetLSCard("blaster"), "Fire");
+        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("card"), scn.GetDSCard("motti")));
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetDSCard("jabba")));
     }
 }

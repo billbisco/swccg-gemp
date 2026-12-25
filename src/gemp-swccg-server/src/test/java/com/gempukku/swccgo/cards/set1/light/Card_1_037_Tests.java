@@ -75,14 +75,12 @@ public class Card_1_037_Tests {
 		scn.LSDecided(3);
 		for (int i = 0; i < 40 && scn.GetCurrentPhase() == Phase.ACTIVATE; i++) {
 			if (scn.LSAnyDecisionsAvailable() && scn.LSActionAvailable("Draw activated Force into hand")) scn.LSChooseAction("Draw activated Force into hand");
-			else if (scn.DSDecisionAvailable("Choose amount of Force to allow opponent to activate")) scn.DSDecided(0);
+			else if (scn.DSDecisionAvailable("Choose amount of Force to allow opponent to activate")) scn.DSDecided(3);
 			else if (scn.DecisionAvailable(scn.GetDecidingPlayer(), "Choose Activate action")) break;
 			else scn.PlayerPass(scn.GetDecidingPlayer());
 		}
 		return scn.GetLSHandCount() - hand;
 	}
-
-
 
 	@Test
 	public void HydroponicsStationDeploysOnExteriorTatooineSiteForOneForce() {
@@ -98,5 +96,15 @@ public class Card_1_037_Tests {
 		scn.PassAllResponses();
 		assertTrue(scn.IsAttachedTo(scn.GetDSStartingLocation(), station));
 		assertEquals(force - 1, scn.GetLSForcePileCount());
+	}
+
+	@Test
+	public void HydroponicsStationDrawsSecondActivatedForceIntoHandWithVaporator() {
+		assertEquals(2, DrawnIntoHand(true));
+	}
+
+	@Test
+	public void HydroponicsStationDrawsFirstActivatedForceIntoHand() {
+		assertEquals(1, DrawnIntoHand(false));
 	}
 }

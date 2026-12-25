@@ -74,7 +74,7 @@ public class Card_2_132_Tests {
         scn.StartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
         scn.SkipToDamageSegment(false);
         if (forfeit) {
-            scn.DSPayBattleDamageFromCardInPlay(scn.GetDSCard("trooper"));
+            scn.DSChooseCard(scn.GetDSCard("trooper"));
             for (int i = 0; i < 40 && scn.GetCurrentDecision().getText().contains("esponses") && !IsOffered(scn); i++) scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return scn;
@@ -101,5 +101,18 @@ public class Card_2_132_Tests {
         if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetLSCard("nightfall"))) scn.DSChooseCard(scn.GetLSCard("nightfall"));
         scn.PassAllResponses();
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("nightfall"), scn.GetDSCard("card"));
+    }
+
+    @Test
+    public void GhhhkCancelsAllRemainingBattleDamageWhenNoCardsLeftToForfeitAndIsImmuneToSense() {
+        var scn = GetLostBattle(true);
+        assertTrue(scn.GetUnpaidDSBattleDamage() > 0);
+        int reserve = scn.GetDSReserveDeckCount();
+        scn.DSPlayCard(scn.GetDSCard("card"));
+        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("sense")));
+        scn.PassAllResponses();
+        assertFalse(scn.IsActiveBattle());
+        assertEquals(reserve, scn.GetDSReserveDeckCount());
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("trooper"));
     }
 }

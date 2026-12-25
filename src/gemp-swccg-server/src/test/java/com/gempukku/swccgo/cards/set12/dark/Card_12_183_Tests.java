@@ -24,6 +24,8 @@ public class Card_12_183_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("xwing", "1_146"); // X-wing
+                    put("falcon", "1_143"); // Millennium Falcon
+                    put("luke", "1_19"); // Luke Skywalker
                 }},
                 new HashMap<>() {{
                     put("card", "12_183"); // Maul's Sith Infiltrator
@@ -109,5 +111,26 @@ public class Card_12_183_Tests {
         scn = GetPiloted("maul");
         scn.SkipToPhase(Phase.DEPLOY);
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card"), "Cloak"));
+    }
+
+    @Test
+    public void MaulsSithInfiltratorMayLoseTwoForceToCloakUntilEndOfNextTurn() {
+        var scn = GetPiloted("maul");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("falcon")); //Maul resets the total ability of an opponent without ability > 3
+        scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("luke"));
+        scn.LSActivateForceCheat(2);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.DSCanInitiateBattle(scn.GetDSStartingLocation()));
+        scn.SkipToPhase(Phase.MOVE);
+        int lost = scn.GetDSLostPileCount();
+        scn.DSUseCardAction(scn.GetDSCard("card"), "Cloak");
+        scn.PassAllResponsesUntil("Force to lose");
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertEquals(lost + 2, scn.GetDSLostPileCount());
+        scn.SkipToLSTurn(Phase.BATTLE);
+        assertFalse(scn.LSCanInitiateBattle(scn.GetDSStartingLocation()));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        assertTrue(scn.DSCanInitiateBattle(scn.GetDSStartingLocation()));
     }
 }
