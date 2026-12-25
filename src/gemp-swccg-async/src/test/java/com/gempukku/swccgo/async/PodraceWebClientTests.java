@@ -27,6 +27,7 @@ public class PodraceWebClientTests {
     @Test
     public void theRacePage() throws Exception {
         runNodeTests("podraceTableTests.js", "podraceLogic.js");
+        runNodeTests("lastBetTests.js", "lastBet.js");
     }
 
     private static void runNodeTests(String tests, String script) throws Exception {

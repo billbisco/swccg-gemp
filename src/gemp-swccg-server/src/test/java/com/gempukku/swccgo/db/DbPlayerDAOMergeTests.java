@@ -15,11 +15,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Staff merge on Play against a real MariaDB with the live Play schema (same setup as DbPlayerDAOEraseIT):
+ * Staff merge on Play against a real MariaDB with the live Play schema (same setup as DbPlayerDAOEraseTests):
  * runs only when SWCCG_TEST_GEMP_JDBC points at a server holding a `gemp-swccg` schema.
  */
 @EnabledIfEnvironmentVariable(named = "SWCCG_TEST_GEMP_JDBC", matches = ".+")
-public class DbPlayerDAOMergeIT {
+public class DbPlayerDAOMergeTests {
     private static final String DB = "a11_gemp_merge_it";
     private static BasicDataSource ds;
 

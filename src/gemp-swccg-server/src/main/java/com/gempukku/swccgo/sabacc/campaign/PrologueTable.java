@@ -86,6 +86,11 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
         _earner = earner;
     }
 
+    /** Where this table's achievements go, or null (the finale's last stand hands it to the campaign, #1828). */
+    public java.util.function.Consumer<String> getEarner() {
+        return _earner;
+    }
+
     /**
      * A prologue engine event at this table: {@code prologueCompleted} earns Fleeced, {@code cheatCalled} earns
      * Called It; anything else earns nothing (#1660). Without a game, nothing happens.
@@ -239,6 +244,11 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
         }
     }
 
+    /** True if the script's cheat was played in the hand now being settled. */
+    public boolean cheatedThisHand() {
+        return _cheated;
+    }
+
     // ---- the player's moves (the coach)
 
     /** The kind of tutorial step a decision answers, or null for one the script doesn't gate. */
@@ -259,6 +269,9 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
             return "pick";
         if ((type == AwaitingDecisionType.CARD_SELECTION || type == AwaitingDecisionType.ARBITRARY_CARDS) && text.startsWith("Choose card to clone value"))
             return "cloneOf";
+        // Lando's last stand: the punter must call his cheat (swccg-guild/work#1828)
+        if (type == AwaitingDecisionType.MULTIPLE_CHOICE && text.startsWith(com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.CALL_THE_CHEAT))
+            return "callCheat";
         return null;
     }
 
@@ -378,7 +391,8 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
         PrologueBook.Hand hand;
         synchronized (this) {
             // "open" and "bet" belong to the hand about to be played; the results to the hand just settled
-            boolean settled = "dealerWins".equals(event) || "punterWins".equals(event) || "draw".equals(event);
+            boolean settled = "dealerWins".equals(event) || "punterWins".equals(event) || "draw".equals(event)
+                    || "cheatCalled".equals(event) || "falseCall".equals(event);
             int index = settled ? _hand - 1 : _hand;
             hand = index >= 0 && index < _script.hands().size() ? _script.hands().get(index) : null;
         }
@@ -387,7 +401,8 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
                 _done.tableClosed(this);
             return;
         }
-        String key = "dealerWins".equals(event) ? "lose" : "punterWins".equals(event) ? "win" : event;
+        String key = "dealerWins".equals(event) || "falseCall".equals(event) ? "lose"
+                : "punterWins".equals(event) ? "win" : "cheatCalled".equals(event) ? "called" : event;
         if (hand != null) {
             PrologueBook.Say say = hand.says().get(key);
             if (say != null && _table != null) {

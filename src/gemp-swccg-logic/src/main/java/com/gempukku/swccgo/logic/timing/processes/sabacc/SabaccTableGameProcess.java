@@ -12,8 +12,10 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.decisions.ArbitraryCardsSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.PlaceUsedPileOnReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.ShuffleReserveDeckEffect;
+import com.gempukku.swccgo.logic.sabacc.SabaccCheatWatch;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
@@ -50,6 +52,8 @@ public class SabaccTableGameProcess implements GameProcess {
     private SabaccHandResult _lastResult;
     private int _punterStartingBalance;
     private int _punterBalance;
+    private boolean _callAsked;
+    private boolean _called;
 
     public SabaccTableGameProcess(SwccgGame game, SabaccTable table) {
         _table = table;
@@ -275,6 +279,10 @@ public class SabaccTableGameProcess implements GameProcess {
         _step = Step.SETTLE;
     }
 
+    /** The prompt that lets the punter call the dealer's cheat (the table page shows it as a button). */
+    public static final String CALL_THE_CHEAT = "Call the cheat?";
+    static final String[] CALL_CHOICES = {"Call the cheat", "Let it go"};
+
     private void settle(SwccgGame game) {
         SabaccHandResult result = _lastResult;
         if (result == null || !result.played()) {
@@ -282,17 +290,50 @@ public class SabaccTableGameProcess implements GameProcess {
             endTable(game, "a hand could not be dealt");
             return;
         }
+        // The dealer won after a tell: the punter may call the cheat first (swccg-guild/work#1828)
+        SabaccCheatWatch watch = _table.getCheatWatch();
+        if (watch != null && !_callAsked && !result.isDraw() && _dealer.equals(result.winner()) && watch.tellThisHand()) {
+            _callAsked = true;
+            _called = false;
+            String who = _table.getDealerCharacterTitle() != null ? _table.getDealerCharacterTitle() : _dealer;
+            game.getUserFeedback().sendAwaitingDecision(_punter,
+                    new MultipleChoiceAwaitingDecision(CALL_THE_CHEAT + " " + who + "'s hands moved a little too quickly. If he cheated, the hand is yours. If he didn't, you lose your bet again.",
+                            CALL_CHOICES, true) {
+                        @Override
+                        protected void validDecisionMade(int index, String result) {
+                            _called = index == 0;
+                        }
+                    });
+            return;
+        }
+        String event = result.isDraw() ? "draw" : _dealer.equals(result.winner()) ? "dealerWins" : "punterWins";
         SabaccTableListener listener = _table.getListener();
+        int change;
+        if (_callAsked && _called && watch != null && watch.cheatedThisHand()) {
+            result = new SabaccHandResult(true, _punter, false, false, result.usedClone(), result.dealer(), result.dealersTotal(),
+                    result.punter(), result.puntersTotal(), result.dealersCards(), result.puntersCards());
+            game.getGameState().sendMessage(_punter + " calls the cheat, and it's real: the hand goes to " + _punter + ".");
+            change = _table.payout(_bet, result);
+            event = "cheatCalled";
+        } else if (_callAsked && _called) {
+            game.getGameState().sendMessage(_punter + " calls the cheat, but the dealer's hands were clean: the bet is lost again.");
+            change = 2 * _table.payout(_bet, result);
+            event = "falseCall";
+        } else {
+            change = _table.payout(_bet, result);
+        }
+        _callAsked = false;
+        _called = false;
         int before = _punterBalance;
-        _punterBalance = listener.settle(_handNumber, _bet, result, _table.payout(_bet, result));
-        int change = _punterBalance - before;
+        _punterBalance = listener.settle(_handNumber, _bet, result, change);
+        change = _punterBalance - before;
         String currency = listener.currency();
         String outcome = result.isDraw() ? "The hand is a draw; " + _punter + "'s bet is returned"
                 : change >= 0 ? _punter + " wins " + amount(change, currency) + (result.winsDouble() ? " (wins double)" : "")
                 : _punter + " loses " + amount(-change, currency) + (result.winsDouble() ? " (" + _dealer + " wins double)" : "");
         game.getGameState().sendMessage(outcome + ". " + _punter + " now has " + amount(_punterBalance, currency) + ".");
         _table.settled(result, change, _punterBalance);
-        listener.onTableEvent(game, result.isDraw() ? "draw" : _dealer.equals(result.winner()) ? "dealerWins" : "punterWins", result);
+        listener.onTableEvent(game, event, result);
         _step = Step.BET;
     }
 

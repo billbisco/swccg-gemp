@@ -7,6 +7,7 @@ import com.gempukku.swccgo.ai.sabacc.SabaccAi;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
+import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import org.junit.Test;
 
@@ -327,9 +328,14 @@ public class SabaccCampaignContentTests {
             double cheat = dealer != null ? dealer.getCheatRate() : 0;
             SabaccTableTests.Bank bank = new SabaccTableTests.Bank(1_000_000);
             SabaccTableTests.Bot bot = new SabaccTableTests.Bot(++seed, 10);
-            LandoSleight sleight = cheat > 0 ? new LandoSleight(cheat, 2000 + seed, null) : null;
+            // As at a campaign table: Lando shows false tells too, and the punter (the AI always calls) can call him
+            boolean calls = !Boolean.getBoolean("sabacc.campaign.noCalls");
+            LandoSleight sleight = cheat > 0 ? new LandoSleight(cheat, 2000 + seed, null).withFalseTells(calls ? LandoSleight.CAMPAIGN_FALSE_TELLS : 0) : null;
             SabaccTableTests.Table table = new SabaccTableTests.Table(deck, punters, bank, bot, hands, true, true,
-                    t -> t.withHousePays(pays).withHandHook(sleight))
+                    t -> {
+                        SabaccTable with = t.withHousePays(pays).withHandHook(sleight);
+                        return sleight != null && calls ? with.withCheatCalls(sleight) : with;
+                    })
                     .withAi("dealer", new SabaccAi())
                     .withAi("punter", new SabaccAi(10))
                     .start();

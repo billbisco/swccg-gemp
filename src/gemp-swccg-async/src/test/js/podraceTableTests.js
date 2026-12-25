@@ -88,4 +88,9 @@ for (var t = 0; t <= 1; t += 0.01) {
 assert.ok(Math.abs(L.trackPoint(1 / 3).x - L.trackPoint(0).x) < 0.05, "each lap comes back to the start line");
 assert.strictEqual(L.summary({ total: 9, destinies: [card(1, 2), card(2, 7)] }).best.cardId, 2);
 assert.strictEqual(L.summary({}).best, null);
+//test11: the start lights wait for the bet, and come once it is placed
+var grid = [ev(1, "grid"), ev(2, "say", "B")];
+assert.strictEqual(L.firstBeats({ events: grid, decision: { ask: "bet" } }).length, 0);
+assert.deepStrictEqual(L.firstBeats({ events: grid.concat([ev(3, "bet", "A"), ev(4, "leg")]) }).map(function (b) { return b.kind; }), ["say", "bet", "leg"]);
+assert.strictEqual(L.withOptions({ ask: "bet", options: [] }).options.length, 0);
 console.log("podraceTableTests: ok");
