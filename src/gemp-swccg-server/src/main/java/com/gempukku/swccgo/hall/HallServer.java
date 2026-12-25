@@ -917,6 +917,11 @@ public class HallServer extends AbstractServer {
                         .withFalseTells(com.gempukku.swccgo.sabacc.LandoSleight.CAMPAIGN_FALSE_TELLS);
                 sabaccTable.withHandHook(sleight).withCheatCalls(sleight);
             }
+            // Test server only: a listed test account gets a lucky shoe for campaign playthroughs (swccg-guild/work#1802)
+            com.gempukku.swccgo.logic.sabacc.SabaccHandHook hook = com.gempukku.swccgo.sabacc.campaign.LuckyShoe.wrapFor(
+                    player.getName(), sabaccTable.getHandHook(), dealer.getVariant());
+            if (hook != sabaccTable.getHandHook())
+                sabaccTable.withHandHook(hook);
             host.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
