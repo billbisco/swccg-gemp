@@ -1868,6 +1868,9 @@ var GempSwccgGameUI = Class.extend({
                 else
                     that.getCardModifiersFunction(card.cardId, callback);
             },
+            feedback: function () {
+                return {ui: that};
+            },
             keepClear: function () {
                 return that.decisionElements();
             }
@@ -2594,16 +2597,18 @@ var GempSwccgGameUI = Class.extend({
 
     // Setup is fixed by the host/event. Readers can inspect it, never change it here.
     readGameRules: function (root) {
-        var value = root.getAttribute("rules");
-        if (!value) return;
+        var rules = null;
         try {
-            var rules = JSON.parse(value);
-            if (typeof rules.format !== "string" || !rules.options || typeof rules.options !== "object") return;
-            this.gameRules = rules;
-            this.renderGameRulesButton();
+            rules = JSON.parse(root.getAttribute("rules") || "null");
         } catch (e) {
-            // Old recordings have no summary; malformed metadata must not stop a game.
+            // malformed metadata must not stop a game
         }
+        if (rules && (typeof rules.format !== "string" || !rules.options || typeof rules.options !== "object")) rules = null;
+        // the rules a game started with stay: later messages do not bring them again
+        if (rules == null && (this.gameRules || !this.replayMode)) return;
+        this.gameRules = rules;
+        this.rulesKnown = true;
+        this.renderGameRulesButton();
     },
 
     /**
@@ -2642,23 +2647,27 @@ var GempSwccgGameUI = Class.extend({
         $("#gameOptionsBox").find(".tableRules").remove().end().prepend($("<div class='tableRules'><b>Rules of this table</b></div>").append(BigGames.rulesHtml(sent)));
     },
 
+    /** The rules of this game, or for an old replay that they were not saved. */
+    showGameRules: function () {
+        var that = this;
+        var open = function () { GameRules.open("Game rules", function (found) { found(that.gameRules); }); };
+        if (window.GameRules) return open();
+        // few players open it, so the page does not load it before
+        var script = document.createElement("script");
+        script.src = "js/gemp-016/gameRules.js";
+        script.onload = open;
+        script.onerror = function () {
+            $(script).remove();
+            that.chatBox.appendMessage("The game rules could not be loaded. Try again.", "warningMessage");
+        };
+        document.head.appendChild(script);
+    },
+
     renderGameRulesButton: function () {
         var that = this;
         var box = $("#gameOptionsBox");
-        if (!this.gameRules || !box.length || box.find(".gameRulesButton").length) return;
-        $("<button type='button' class='gameRulesButton'>Game rules</button>").button().click(function () {
-            var content = $("<div></div>");
-            $("<p></p>").text(that.gameRules.format).appendTo(content);
-            var list = $("<dl></dl>").appendTo(content);
-            $.each(that.gameRules.options, function (label, value) {
-                $("<dt></dt>").text(label).appendTo(list);
-                $("<dd></dd>").text(value).appendTo(list);
-            });
-            content.dialog({title: "Game rules", modal: true,
-                width: Math.min(420, $(window).width() - 32),
-                maxHeight: Math.max(160, $(window).height() - 64),
-                close: function () { $(this).dialog("destroy").remove(); }});
-        }).prependTo(box);
+        if (!this.rulesKnown || !box.length || box.find(".gameRulesButton").length) return;
+        $("<button type='button' class='gameRulesButton'>Game rules</button>").button().click(function () { that.showGameRules(); }).prependTo(box);
         $("<br/>").insertAfter(box.find(".gameRulesButton"));
     },
 

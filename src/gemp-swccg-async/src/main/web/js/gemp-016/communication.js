@@ -955,6 +955,29 @@ var GempSwccgCommunication = Class.extend({
         });
     },
     /** #222: the public rules summary of a player-made event, <rules><rule text="..."/></rules>. */
+    /** All the rules of a table or an event (HallRequestHandler). where: {tableId} or {eventId}; callback(rules) */
+    getRules:function (where, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/rules",
+            cache:false,
+            data:$.extend({participantId:getUrlParam("participantId")}, where),
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+    /** The rules a recorded game was played with; callback(null) when its recording has none (ReplayRequestHandler). */
+    getReplayRules:function (replayId, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/replay/" + encodeURIComponent(replayId) + "/rules",
+            cache:false,
+            success:this.deliveryCheck(function (json) { callback(json && json.format ? json : null); }),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     getEventRules:function (eventId, callback, errorMap) {
         $.ajax({
             type:"GET",

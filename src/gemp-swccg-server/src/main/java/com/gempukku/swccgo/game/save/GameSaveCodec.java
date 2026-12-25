@@ -24,12 +24,15 @@ import org.objenesis.strategy.StdInstantiatorStrategy;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
@@ -135,6 +138,8 @@ public final class GameSaveCodec {
                 // set's iterator is null until that field points at the map again.
                 if ("java.util.Collections$SetFromMap".equals(n))
                     return new SetFromMapSerializer(this, type, config);
+                if (n.startsWith("java.util.ImmutableCollections$"))
+                    return new ImmutableCollectionSerializer(this, type, config);
                 // JDK wrappers (Collections$Unmodifiable*, Arrays$ArrayList, List.of, HashMap$KeySet, ...) are copied field by field
                 if (n.startsWith("java.util.") && n.contains("$") && !n.startsWith("java.util.concurrent")) {
                     return new FieldSerializer<>(this, type, config);
@@ -246,6 +251,52 @@ public final class GameSaveCodec {
                 throw new KryoException(e);
             }
             return set;
+        }
+    }
+
+    /**
+     * Field-copies what List.of, Set.of and Map.of make, then puts right what only the JVM that made it understands:
+     * one element is marked by an object that the JDK knows by identity (else the list has that object as its second
+     * element), and where an element is in a larger set or map depends on a number that is another in every JVM.
+     */
+    static final class ImmutableCollectionSerializer extends FieldSerializer<Object> {
+        ImmutableCollectionSerializer(Kryo kryo, Class type, FieldSerializerConfig config) {
+            super(kryo, type, config);
+        }
+
+        @Override
+        public Object read(Kryo kryo, Input input, Class<?> type) {
+            Object read = super.read(kryo, input, type);
+            try {
+                switch (read.getClass().getSimpleName()) {
+                    case "List12", "Set12" -> {
+                        Field second = field(read.getClass(), "e1");
+                        if (second.get(read).getClass() == Object.class)
+                            second.set(read, second.get(read instanceof List ? List.of(0) : Set.of(0)));
+                    }
+                    case "SetN" -> {
+                        Field elements = field(read.getClass(), "elements");
+                        Object[] present = Arrays.stream((Object[]) elements.get(read)).filter(Objects::nonNull).toArray();
+                        if (present.length > 2)
+                            elements.set(read, elements.get(Set.of(present)));
+                    }
+                    case "MapN" -> {
+                        Field table = field(read.getClass(), "table");
+                        Object[] old = (Object[]) table.get(read);
+                        List<Map.Entry<?, ?>> entries = new ArrayList<>();
+                        for (int i = 0; i < old.length; i += 2)
+                            if (old[i] != null)
+                                entries.add(Map.entry(old[i], old[i + 1]));
+                        if (entries.size() > 1)
+                            table.set(read, table.get(Map.ofEntries(entries.toArray(new Map.Entry[0]))));
+                    }
+                    default -> {
+                    }
+                }
+            } catch (IllegalAccessException e) {
+                throw new KryoException(e);
+            }
+            return read;
         }
     }
 

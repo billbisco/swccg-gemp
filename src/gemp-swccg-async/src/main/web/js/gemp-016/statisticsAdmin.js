@@ -48,6 +48,36 @@ var StatisticsAdmin = {
         return by === "days" ? this.dayName(row.from) : "Week of " + this.dayName(row.from).replace(/^\w+,? /, "");
     },
 
+    /** "12 of 15 fine (80%)" */
+    fine: function (ran) {
+        var all = ran[0] + ran[1];
+        return all === 0 ? "no answers" : ran[0] + " of " + all + " fine (" + Math.round(100 * ran[0] / all) + "%)";
+    },
+
+    /** How the games ran, by the one tap of their players: by day or week, and for 12 weeks by bot and by format. */
+    drawRan: function (root) {
+        var that = this;
+        var one = function (title, rows) {
+            $("<h2></h2>").text(title).appendTo(root);
+            if (rows.length === 0) {
+                $("<p></p>").text("No answers yet.").appendTo(root);
+                return;
+            }
+            var body = $("<tbody></tbody>").appendTo($("<table></table>").appendTo(root).append($("<thead></thead>").append($("<tr></tr>").append(
+                $.map(["", "Fine", "Something off", "Together"], function (name) { return $("<th scope='col'></th>").text(name).get(); })))));
+            $.each(rows, function (i, row) {
+                $("<tr></tr>").appendTo(body).append($("<th scope='row'></th>").text(row[0]), $("<td data-name='Fine'></td>").append($("<b></b>").text(row[1][0])),
+                    $("<td data-name='Something off'></td>").append($("<b></b>").text(row[1][1])), $("<td data-name='Together'></td>").text(that.fine(row[1])));
+            });
+        };
+        var named = function (counts, names) { return $.map(counts || {}, function (ran, name) { return [[names[name] || name, ran]]; }); };
+        one("How did the game run? " + (this.by === "days" ? "By day" : "By week"), $.map(this.answer[this.by], function (row, index) {
+            return row.ran[0] + row.ran[1] > 0 ? [[that.rowName(row, index, that.by), row.ran]] : [];
+        }));
+        one("The same by opponent, the last 12 weeks", named(this.answer.ranByBot, {none: "People only", several: "More than two players", ozzel: "OzzelBot", yoda: "YodaBot", rando: "Another bot"}));
+        one("The same by format, the last 12 weeks", named(this.answer.ranByFormat, {}));
+    },
+
     draw: function () {
         var that = this;
         var today = $("#statistics-today").empty(), table = $("#statistics-table").empty();
@@ -85,6 +115,7 @@ var StatisticsAdmin = {
                     $("<small></small>").text(that.split(values)).appendTo(cell);
             });
         });
+        this.drawRan(table);
         if (this.by === "weeks")
             $("<p></p>").text("A week adds up its days: a browser that comes on three days is three visits.").appendTo(table);
     }

@@ -67,6 +67,18 @@ public class DeckPickerListTests {
         assertEquals("5", entry.getAttribute("modified"));
     }
 
+    /** Options that are not the format's own decide about a deck, and the reason names what the table asks for. */
+    @Test
+    public void AnOptionOfTheTableMakesADeckNotLegalAndSaysWhy() throws Exception {
+        deck.addCard("1_175");
+        deck.addCardOutsideDeck("13_52");
+        assertEquals("", ((org.w3c.dom.Element) list("format=open&withIllegal=true").xml.getElementsByTagName("darkDeck").item(0)).getAttribute("reason"));
+        String options = "&gameOptions=" + java.net.URLEncoder.encode("{\"noShields\":\"true\"}", java.nio.charset.StandardCharsets.UTF_8);
+        assertEquals(0, list("format=open" + options).xml.getElementsByTagName("darkDeck").getLength());
+        String reason = ((org.w3c.dom.Element) list("format=open&withIllegal=true" + options).xml.getElementsByTagName("darkDeck").item(0)).getAttribute("reason");
+        assertTrue(reason.toLowerCase().contains("shield"), reason);
+    }
+
     @Test
     public void TagsAreTidiedAndOnlyForADeckOfOnesOwn() throws Exception {
         when(dao.getDeckForPlayer(any(Player.class), eq("Too small"))).thenReturn(deck);

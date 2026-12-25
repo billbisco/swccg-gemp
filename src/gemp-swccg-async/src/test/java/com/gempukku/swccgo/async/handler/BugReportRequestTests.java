@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.bugreport.BugReports;
+import com.gempukku.swccgo.bugreport.PlayerNotices;
 import com.gempukku.swccgo.db.BugReportDAO;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
@@ -237,7 +238,7 @@ public class BugReportRequestTests {
         assertFalse(JSON.parseObject(get("?kind=like", yoda).body).getBooleanValue("available"));
         when(_stored.takesFeedback()).thenReturn(true);
         when(_stored.ofKind("like", true, null, 0, 20)).thenReturn(List.of(new BugReportDAO.Report(3, new Date(5), true, 12, "luke", "", null, "words", null, null,
-                List.of(), List.of(12), null, null, List.of(), List.of(), "like", true, null)));
+                List.of(), List.of(12), null, null, List.of(), List.of(), "like", true, null, null)));
         JSONObject seen = JSON.parseObject(get("?kind=like", yoda).body);
         assertEquals(java.util.Map.of("like", 1, "idea", 2, "broken", 0), seen.getJSONObject("kinds"));
         assertTrue(seen.getJSONArray("reports").getJSONObject(0).getBooleanValue("mayQuote"));
@@ -250,6 +251,52 @@ public class BugReportRequestTests {
         assertEquals(200, post("", "gameId=t1&note=x&turn=Start+of+luke's+turn+%232&after=3&line=vader+hits", signIn(12, "luke", "u")).status);
         verify(_stored).add(report.capture());
         assertEquals("vader hits", JSON.parseObject(report.getValue().moment()).getString("line"));
+    }
+
+    @Test
+    public void WhoReportedItIsToldThatItIsFixed() throws Exception {
+        PlayerNotices notices = mock(PlayerNotices.class);
+        _f.context.put(PlayerNotices.class, notices);
+        _handler = new BugReportRequestHandler(_f.context);
+        String yoda = signIn(20, "yoda", "ua");
+        BugReportDAO.Report mine = BugReportDAO.Report.feedback(new Date(1), "broken", 12, "Too strong", false, "1_19"), guests = BugReportDAO.Report.feedback(new Date(1), "broken", null, "x", false, null),
+                rude = BugReportDAO.Report.player(new Date(1), 12, 13, "abuse", "rude", List.of());
+        when(_stored.find(List.of(3L, 4L, 5L), 20)).thenReturn(List.of(mine, guests, rude));
+        when(_stored.setOpen(List.of(3L, 4L, 5L), false, 20)).thenReturn(3);
+        when(notices.fixed(eq(12), anyLong(), eq("1_19"), eq("Too strong"))).thenReturn(true);
+        assertEquals(JSON.parseObject("{\"changed\":3,\"told\":1}"), JSON.parseObject(post("/change", "ids=3,4,5&action=fixed", yoda).body));
+        verify(notices, times(1)).fixed(anyInt(), anyLong(), any(), any());
+        assertEquals(403, post("/change", "ids=3&action=fixed", signIn(12, "luke", "u")).status);
+    }
+
+    @Test
+    public void ACardIsKnownWhenSomebodyReportedIt() throws Exception {
+        when(_stored.isCardReported("1_19")).thenReturn(true);
+        assertEquals("{\"known\":true}", get("/card?id=1_19%5E", null).body);
+        assertEquals("{\"known\":false}", get("/card?id=1_20", null).body);
+        assertEquals(400, get("/card?id=Luke", null).status);
+        assertEquals(400, get("/card", null).status);
+        ArgumentCaptor<BugReportDAO.Report> report = ArgumentCaptor.forClass(BugReportDAO.Report.class);
+        post("/feedback", "kind=broken&note=x&cardId=1_19*", null);
+        post("", "gameId=t1&note=x&cardId=1_20", signIn(12, "luke", "u"));
+        post("/feedback", "kind=broken&note=x&cardId=%3Cb%3E", null);
+        verify(_stored, times(3)).add(report.capture());
+        assertEquals(java.util.Arrays.asList("1_19", "1_20", null), report.getAllValues().stream().map(BugReportDAO.Report::cardId).toList());
+    }
+
+    @Test
+    public void TheDownloadIsATableWithoutFormulas() throws Exception {
+        assertEquals(403, get("/export?kind=like", signIn(12, "luke", "u")).status);
+        String yoda = signIn(20, "yoda", "ua");
+        when(_stored.all("broken", 20000, 20)).thenReturn(List.of(new BugReportDAO.Report(3, new Date(0), true, 12, "luke", "t1", "Open", "=HYPERLINK(\"x\")\nsecond", "secret log", "[\"secret deck\"]",
+                List.of("12$a"), List.of(12), BugReports.moment("", "0", "+1 to power"), "1_19")));
+        RecordingResponseWriter file = get("/export?kind=broken", yoda);
+        String[] lines = file.body.split("\r\n");
+        assertEquals(2, lines.length);
+        assertEquals("\"3\",\"1970-01-01T00:00:00Z\",\"open\",\"luke\",\"\",\"\",\"\",\"Open\",\"1_19 1_19\",\"'+1 to power\",\"'=HYPERLINK(\"\"x\"\")\nsecond\",\"12$a\"", lines[1]);
+        assertEquals(400, get("/export?kind=all", yoda).status);
+        get("/export?kind=players", yoda);
+        verify(_stored).all(null, 20000, 20);
     }
 
     @Test
@@ -285,7 +332,7 @@ public class BugReportRequestTests {
         List<BugReportDAO.Report> many = new java.util.ArrayList<>();
         for (long id = 30; id > 0; id--)
             many.add(new BugReportDAO.Report(id, new Date(id), true, 12, id == 1 ? "han" : "luke", "", null, "words " + id, null, null, List.of("12$a"), List.of(),
-                    13, "vader", id == 2 ? List.of("abuse", "name") : List.of("abuse"), List.of("t1"), "broken", false, null));
+                    13, "vader", id == 2 ? List.of("abuse", "name") : List.of("abuse"), List.of("t1"), "broken", false, null, null));
         when(_stored.aboutPlayer(13, true, filter, 500, 20)).thenReturn(many);
         JSONObject group = JSON.parseObject(get("/players?status=open&player=va&sender=+luke+&reason=abuse", yoda).body).getJSONArray("groups").getJSONObject(0);
         assertEquals("vader", group.getString("player"));

@@ -36,7 +36,7 @@ public class InMemoryBugReportDAO implements BugReportDAO {
 
     private static Report with(Report r, long id, boolean open, String note, List<String> replays, List<String> reasons, List<String> games) {
         return new Report(id, r.created(), open, r.reporterId(), r.reporter(), r.gameId(), r.formatName(), note, r.log(), r.decks(), replays, r.accounts(),
-                r.reportedId(), r.reported(), reasons, games, r.kind(), r.mayQuote(), r.moment());
+                r.reportedId(), r.reported(), reasons, games, r.kind(), r.mayQuote(), r.moment(), r.cardId());
     }
 
     @Override
@@ -87,6 +87,21 @@ public class InMemoryBugReportDAO implements BugReportDAO {
     @Override
     public int countOfKind(String kind, boolean open, String sender) {
         return ofKind(kind, open, sender, 0, Integer.MAX_VALUE).size();
+    }
+
+    @Override
+    public boolean isCardReported(String cardId) {
+        return !found(r -> r.open() && cardId.equals(r.cardId())).isEmpty();
+    }
+
+    @Override
+    public List<Report> find(Collection<Long> ids, int reader) {
+        return found(r -> ids.contains(r.id()));
+    }
+
+    @Override
+    public List<Report> all(String kind, int most, int reader) {
+        throw new UnsupportedOperationException();
     }
 
     @Override

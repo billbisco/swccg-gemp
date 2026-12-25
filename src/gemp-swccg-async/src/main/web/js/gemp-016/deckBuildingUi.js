@@ -77,7 +77,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this._deepLinkCollection = deepLinkParams.collection || null;
         this._deepLinkProduct = deepLinkParams.product || null;
         this._collectionFetchGen = 0;
-        this._joinFix = (deepLinkParams.joinFix === "1" && deepLinkParams.deckName) ? deepLinkParams : null;
+        this._joinFix = (deepLinkParams.joinFix === "1" && (deepLinkParams.deckName || deepLinkParams.newDeck === "1")) ? deepLinkParams : null;
         this._wikiDeckLink = this._joinFix == null && deepLinkParams.wikideck != null ? deepLinkParams.wikideck : null;
         // Someone who follows a wiki link without being signed in goes to the sign-in page, and comes back to this deck.
         window.swccgAskToSignIn = this._wikiDeckLink != null;
@@ -410,6 +410,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
             },
             add:function (card) {
                 that.addShownCard(card);
+            },
+            feedback:function () {
+                return {signedIn: true};
             }
         });
         CardAccess.install($("body"), function (cardElem) {
@@ -596,12 +599,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
      * work#221: the deck editor opened from a failed join (in a frame over the hall's join screen). It edits the
      * player's saved deck with the Deckbuilder's own search, filter and card editing, keeps undo/redo of unsaved edits,
      * shows legality for the table's format, and saves as changes (checked against the revision it opened) or as a new
-     * deck. The hall is told through postMessage: {type:"gemp-join-fix", action:"saved"|"cancel", deckName}.
+     * deck. With newDeck=1 it starts empty, for a player who has no deck for the table: a deck is built or imported, and
+     * saved under a new name. The hall is told through postMessage: {type:"gemp-join-fix", action:"saved"|"cancel", deckName}.
      */
     initJoinFix:function (params) {
         var that = this;
         var fix = {
-            deckName: params.deckName,
+            deckName: params.deckName || null,
             format: params.format || "",
             formatName: params.formatName || "",
             revision: null,
@@ -622,6 +626,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         fix.reasonDiv = $("<div id='joinFixReason' class='deckstats-format-invalid'></div>");
         if (params.reason)
             fix.reasonDiv.text("Join failed: " + params.reason);
+        else if (params.problem)
+            fix.reasonDiv.text(params.problem);
         fix.legalityDiv = $("<div id='joinFixLegality'></div>");
         fix.statusDiv = $("<div id='joinFixStatus'></div>");
         var hint = $("<div style='opacity:0.8'></div>").text(
@@ -629,6 +635,18 @@ var GempSwccgDeckBuildingUI = Class.extend({
         bar.append(buttons, fix.reasonDiv, fix.legalityDiv, fix.statusDiv, hint);
         this.manageDecksDiv.append(bar);
         this.manageDecksDiv.css({overflow:"auto"});
+        if (fix.deckName == null) {
+            fix.saveBut.hide();
+            fix.saveAsBut.button("option", "label", "Save deck");
+            var importBut = $("<button type='button'>Import a deck file</button>").button().insertBefore(fix.cancelBut);
+            importBut.click(function () {
+                if (!fix.history.isDirty() || confirm("Replace the cards you have here with the deck from a file?"))
+                    that.importDeck();
+            });
+            fix.cancelBut.button("option", "label", "Back");
+            $("<div></div>").text("New deck for " + (fix.formatName || "this table") + ". Your table settings are kept while you are here.").insertAfter(buttons);
+            hint.text("Click a card in the collection to add it; click a deck card to remove it. Undo takes back an import too.");
+        }
 
         fix.undoBut.click(function () { that.joinFixRestore(fix.history.undo()); });
         fix.redoBut.click(function () { that.joinFixRestore(fix.history.redo()); });
@@ -640,6 +658,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
             that.joinFixNotify("cancel", fix.deckName);
         });
 
+        if (fix.deckName == null) {
+            // what was on the page before the browser signed in again is already back
+            fix.history.reset({deck: [], outside: []});
+            if (this._sessionRestore) {
+                fix.history.record(this.snapshotDeck());
+                this._sessionRestore = null;
+            }
+            fix.loaded = true;
+            this.joinFixRefresh();
+            return;
+        }
         this.comm.getDeck(fix.deckName, function (xml) {
             var root = xml.documentElement;
             var serverCards = root == null ? [] : root.getElementsByTagName("card");
@@ -857,7 +886,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         fix.redoBut.button(fix.history.canRedo() ? "enable" : "disable");
         fix.saveBut.button(fix.loaded ? "enable" : "disable");
         fix.saveAsBut.button(fix.loaded ? "enable" : "disable");
-        $("#editingDeck").text(fix.deckName + (fix.history.isDirty() ? " - modified (unsaved)" : ""));
+        $("#editingDeck").text((fix.deckName || "New deck") + (fix.history.isDirty() ? " - modified (unsaved)" : ""));
     },
 
     /** Legality for the table's format, read from the Deckbuilder's own validation of the current draft. */
@@ -887,7 +916,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             return;
         var targetName = fix.deckName;
         if (asNew) {
-            targetName = prompt("Name for the new deck (the original \"" + fix.deckName + "\" stays unchanged)", fix.deckName + " (copy)");
+            targetName = fix.deckName == null ? prompt("Name of the deck", fix.importedName || "")
+                : prompt("Name for the new deck (the original \"" + fix.deckName + "\" stays unchanged)", fix.deckName + " (copy)");
             if (targetName == null)
                 return;
             var problem = DeckDraftHistory.deckNameProblem(targetName, fix.deckName);
@@ -1978,6 +2008,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
             alert("There was a problem during communication with server");
     },
 
+    /** Puts the cards of a deck file on the page, as if the deck had come from the server. */
+    showImportedDeck:function (xml, deckName) {
+        var xmlDocument = jQuery.parseXML(xml);
+        // The overlay text of a playtest card is HTML that only the server may supply, never a file.
+        $("card, cardOutsideDeck", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText").each(function () {
+            this.setAttribute("blueprintId", Card.CurrentBlueprintId(this.getAttribute("blueprintId") || ""));
+        });
+        this.setupDeck(xmlDocument, deckName, false);
+    },
+
     importDeck:function() {
         var that = this;
 
@@ -1990,15 +2030,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         }
 
         function saveImportedNewDeck(xml, deckName) {
-            var sampleDeck = false;
-
-            // Load the deck locally, just as if we had gotten it from the server
-            var xmlDocument = jQuery.parseXML(xml);
-            // The overlay text of a playtest card is HTML that only the server may supply, never a file.
-            $("card, cardOutsideDeck", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText").each(function () {
-                this.setAttribute("blueprintId", Card.CurrentBlueprintId(this.getAttribute("blueprintId") || ""));
-            });
-            that.setupDeck(xmlDocument, deckName, sampleDeck);
+            that.showImportedDeck(xml, deckName);
 
             // Give the screen a chance to re-layout before importing the deck
             setTimeout(function(){
@@ -2037,6 +2069,19 @@ var GempSwccgDeckBuildingUI = Class.extend({
                         deckName = "importedDeck" + Math.floor(Math.random() * 100000)
                     }
 
+
+                    // In the editor over a table nothing is saved before "Save deck": the cards are put on the page only
+                    if (that._joinFixState != null) {
+                        that._joinFixState.importedName = deckName.substr(0, 40);
+                        try {
+                            that.showImportedDeck(importedXml, null);
+                            that.deckModified(true);
+                            that._joinFixState.statusDiv.text("Imported. Save the deck to use it.");
+                        } catch (e) {
+                            that._joinFixState.statusDiv.text("This file is not a deck that GEMP can read.");
+                        }
+                        return;
+                    }
 
                     // See if we already have a deck with this name. Ask if they want to overwrite
                     that.comm.getDeck(deckName, function (deckFromServerXml) {

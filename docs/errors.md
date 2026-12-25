@@ -23,6 +23,9 @@ Build the server first (`web.jar`), or put a classpath into `CP`.
     tools/game-to-test.sh report-12.json                  # what was on the table, what was asked, what happens now
     tools/game-to-test.sh error-1798.json CantinaNpe      # also writes captured/CantinaNpeTests.java with its file
 
+When the player named a moment of the game, or flagged one, it also prints the table as it was then. In a test,
+`game.playToTheMoment()` stops there instead of at the last answer.
+
 | It says | Meaning |
 |---|---|
 | `SAME` | the same fault in the same place: the test fails until it is fixed |
@@ -48,4 +51,4 @@ It reads only, and prints no names or addresses. Run it once a day on each serve
 2. For each: get the file, run `tools/game-to-test.sh`, read the table and the player's words, and compare with the card's text.
 3. A fault: file a bug ticket with the cause and the test's name. No decks, names or replay links in a public ticket.
 4. Not clear: ask the reporter. The card works as it should: say why.
-5. Mark the report as done.
+5. Mark the report as done. When it is fixed and live, press **Fixed, tell the sender** instead: the player reads in the hall that it is fixed.

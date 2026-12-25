@@ -75,8 +75,18 @@ public class LeagueReplayLinksTests {
     }
 
     @Test
+    public void TheRulesOfARecordedGameAndNoneForAnOldOne() throws Exception {
+        when(recorder.getRecordedRules("41", "leiasview")).thenReturn("{\"format\":\"Open\",\"options\":{}}");
+        when(recorder.getRecordedRules("41", "old")).thenReturn("");
+        when(recorder.getRecordedRules("41", "gone")).thenThrow(new java.io.FileNotFoundException());
+        assertEquals("Open", JsonParser.parseString(replay("41%24leiasview/rules")).getAsJsonObject().get("format").getAsString());
+        assertEquals("{}", replay("41$old/rules"));
+        assertEquals(404, assertThrows(HttpProcessingException.class, () -> replay("41$gone/rules")).getStatus());
+    }
+
+    @Test
     public void ALinkCanNotLeaveTheFolderOfTheReplays() {
-        for (String id : new String[]{"41", "%2E%2E%24x", "..$x", "%2Fetc$x", "a%5Cb$x", "41$x%00", "41$%zz", "1$2$3"})
+        for (String id : new String[]{"41", "%2E%2E%24x", "..$x", "%2Fetc$x", "a%5Cb$x", "41$x%00", "41$%zz", "1$2$3", "../x$y/rules", "41$a/b/rules", "/rules"})
             assertEquals(404, assertThrows(HttpProcessingException.class, () -> replay(id), id).getStatus(), id);
         verifyNoInteractions(recorder);
     }

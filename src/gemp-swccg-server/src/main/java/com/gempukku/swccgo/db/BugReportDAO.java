@@ -26,32 +26,33 @@ public interface BugReportDAO {
      * @param kind       LIKE, IDEA or BROKEN; a report about a player is BROKEN too
      * @param mayQuote   the sender agreed to be quoted, without a name
      * @param moment     the place in the game's log that it is about, as JSON (BugReports.moment), or null
+     * @param cardId     the card that it is about, or null
      */
     record Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
                   String log, String decks, List<String> replays, List<Integer> accounts, Integer reportedId, String reported,
-                  List<String> reasons, List<String> games, String kind, boolean mayQuote, String moment) {
+                  List<String> reasons, List<String> games, String kind, boolean mayQuote, String moment, String cardId) {
         /** A problem in a game. */
         public Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
-                      String log, String decks, List<String> replays, List<Integer> accounts, String moment) {
-            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null, null, List.of(), List.of(), BROKEN, false, moment);
+                      String log, String decks, List<String> replays, List<Integer> accounts, String moment, String cardId) {
+            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null, null, List.of(), List.of(), BROKEN, false, moment, cardId);
         }
 
         /** A problem in a game, without a moment. */
         public Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
                       String log, String decks, List<String> replays, List<Integer> accounts) {
-            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null);
+            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null, null);
         }
 
         /** A report about a player. */
         public static Report player(Date created, int reporterId, int reportedId, String reason, String note, List<String> games) {
             return new Report(0, created, true, reporterId, null, "", null, note, null, null, List.of(), List.of(reporterId, reportedId),
-                    reportedId, null, List.of(reason), games, BROKEN, false, null);
+                    reportedId, null, List.of(reason), games, BROKEN, false, null, null);
         }
 
         /** Words alone, without a game. */
-        public static Report feedback(Date created, String kind, Integer reporterId, String note, boolean mayQuote) {
+        public static Report feedback(Date created, String kind, Integer reporterId, String note, boolean mayQuote, String cardId) {
             return new Report(0, created, true, reporterId, null, "", null, note, null, null, List.of(), reporterId == null ? List.of() : List.of(reporterId),
-                    null, null, List.of(), List.of(), kind, mayQuote, null);
+                    null, null, List.of(), List.of(), kind, mayQuote, null, cardId);
         }
     }
 
@@ -92,6 +93,15 @@ public interface BugReportDAO {
     List<Report> ofKind(String kind, boolean open, String sender, int start, int count);
 
     int countOfKind(String kind, boolean open, String sender);
+
+    /** Whether an open report is about this card. */
+    boolean isCardReported(String cardId);
+
+    /** These reports, without those about the admin who reads them. */
+    List<Report> find(Collection<Long> ids, int reader);
+
+    /** Open and done, newest first, for a download. @param kind LIKE, IDEA or BROKEN; null for the reports about players */
+    List<Report> all(String kind, int most, int reader);
 
     /** The reported accounts, the one with the newest report first. */
     List<Integer> reportedPlayers(boolean open, Filter filter, int start, int count, int reader);

@@ -18,6 +18,7 @@ public class PlayerNotices {
     private static final Logger LOG = LogManager.getLogger(PlayerNotices.class);
     /** What can be said, as stored. js/gemp-016/feedback.js has the words for them. */
     public static final List<String> WORDS = List.of("sport", "learn", "game", "deck");
+    private static final int WORDS_SHOWN = 120;
     private static final int LAST_GAMES = 20, MOST_SHOWN = 100;
 
     public enum Answer { SENT, NOT_AVAILABLE, NO_SUCH_WORDS, NO_SUCH_GAME, ONCE_ALREADY }
@@ -56,6 +57,23 @@ public class PlayerNotices {
             return Answer.ONCE_ALREADY;
         _unseen.remove(other);
         return Answer.SENT;
+    }
+
+    /**
+     * What this player reported is fixed.
+     * @param card  the title of the card it was about, or null
+     * @param words what the player wrote; the start of it tells which report this is
+     * @return false when there is no place for notices, or the player knows already
+     */
+    public boolean fixed(int account, long reportId, String card, String words) {
+        if (!_notices.isAvailable())
+            return false;
+        String start = words.replaceAll("\\s+", " ").trim();
+        if (start.length() > WORDS_SHOWN)
+            start = start.substring(0, WORDS_SHOWN).trim() + "...";
+        boolean told = _notices.addFixed(account, reportId, card == null ? start : card + ": " + start, new Date());
+        _unseen.remove(account);
+        return told;
     }
 
     public List<NoticeDAO.Notice> to(int account) {

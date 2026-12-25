@@ -35,3 +35,11 @@ body.nt-phone .br-line { margin-top: 0; }
 #afterGame .ui-button { vertical-align: top; }
 .bug-report .ui-dialog-buttonpane .ui-button { font-size: 14px; }
 @media (max-width: 700px) { #afterGame .ui-button { min-height: 40px; display: inline-flex; align-items: center; } }
+#flagMoment { position: absolute; top: 34px; right: 20px; z-index: 5; width: 26px; height: 24px; padding: 0; font-size: 15px; color: #ffd76a; background: #222; border: 1px solid #666; border-radius: 4px; cursor: pointer; opacity: 0.75; }
+#flagMoment:hover, #flagMoment:focus { opacity: 1; }
+body.new-table #flagMoment { display: none; }
+#flagSaid { position: fixed; left: 50%; bottom: 20%; transform: translateX(-50%); z-index: 20002; max-width: 90vw; padding: 10px 16px; font: 15px Arial, sans-serif; color: #eee; background: #222; border: 1px solid #ffa84a; border-radius: 6px; }
+#afterGame .fb-flags { margin-top: 12px; }
+#afterGame .fb-flags .ui-button { display: block; width: 100%; box-sizing: border-box; text-align: left; margin: 4px 0; }
+#feedback .fb-known { color: #ffd76a; }
+.card-detail-report { margin-top: 12px; }

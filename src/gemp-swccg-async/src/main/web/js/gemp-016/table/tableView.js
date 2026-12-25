@@ -751,7 +751,7 @@ class TableView {
         if (this.helpOpen)
             return this.bigOpen && this.many() ? this.bigGames() : this.help();
         return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
-            + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + "</div></div>";
+            + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + (this.ui.rulesKnown ? "<button type='button' data-tool='rules'>Game rules</button>" : "") + "</div></div>";
     }
 
     /** The end of the game, or that I am out of it while the others play on: what happened, and the way to the hall. */
@@ -850,6 +850,7 @@ class TableView {
         const html = seats.far + (this.news(model) || this.askingHint(model)) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot" + (model.hand.concat(model.extra).some((c) => c.large) ? " nt-bighand" : "") + "'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
+            + (window.Feedback && !model.spectator && !this.ui.replayMode && !this.ui.lookCheckMode && !model.result ? "<button type='button' class='nt-flag' data-tool='flag' title='Flag this moment: something looks wrong' aria-label='Flag this moment'>&#9873;</button>" : "")
             + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button>" + this.askingControl(model) + "</div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "") + this.askingPanel(model) + stack;
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
@@ -1525,8 +1526,12 @@ class TableView {
                     return this.actions.hall();
                 else if (value === "again")
                     return this.actions.again();
+                else if (value === "flag")
+                    return window.Feedback.flag();
                 else if (value === "hotkeys")
                     return window.GempHotkeys.open("edit");
+                else if (value === "rules")
+                    return this.ui.showGameRules();
                 else if (value === "watch")
                     this.watchesOn = true;
                 else if (value === "log") {

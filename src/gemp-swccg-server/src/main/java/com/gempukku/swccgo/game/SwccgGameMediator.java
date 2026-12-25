@@ -485,7 +485,12 @@ public class SwccgGameMediator {
 
     /** @param id the id to keep it under, or null for a new one */
     public String capture(String id, String kind, Throwable failure) {
-        return _captures == null ? null : _captures.keep(_tape, id, kind, failure);
+        return capture(id, kind, failure, null);
+    }
+
+    /** @param moment the place in the log that it is about (BugReports.moment), or null */
+    public String capture(String id, String kind, Throwable failure, String moment) {
+        return _captures == null ? null : _captures.keep(_tape, id, kind, failure, moment);
     }
 
     /** The seed set with {@link #setRandomSeed}, or null. */

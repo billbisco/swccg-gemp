@@ -160,6 +160,8 @@ public final class GameToTest {
             text.append(" * ").append(escape(line)).append('\n');
         text.append(" * </pre>\n */\npublic class ").append(className).append(" {\n    @Test\n    public void TheGameGoesOnAfterTheLastAnswer() throws Exception {\n");
         text.append("        CapturedGame game = Captures.start(\"").append(resource).append("\");\n");
+        if (capture.moment() != null)
+            text.append("        // For the moment that the player means, use game.playToTheMoment() instead of the next two lines\n");
         text.append("        game.playToTheLastAnswer();\n        game.giveTheLastAnswer();\n");
         text.append("        assertFalse(game.game().isCancelled());\n");
         if (capture.error() == null)
@@ -185,6 +187,15 @@ public final class GameToTest {
         System.out.println(capture.error() == null ? "No error was seen; a player reported a problem." : "Then: " + capture.error().group() + ": " + capture.error().message());
         System.out.println("Now:  " + outcome.result() + (outcome.failure() == null ? "" : ": " + GameCapture.Failure.of(outcome.failure()).group() + ": " + outcome.failure().getMessage()));
         System.out.println("\n" + outcome.table());
+        if (capture.moment() != null) {
+            System.out.println("The player means this line of the log: " + capture.moment());
+            try {
+                CapturedGame there = CapturedGame.start(capture, library, new SwccgoFormatLibrary(library));
+                System.out.println(there.playToTheMoment() ? "The table then:\n\n" + table(there) : "It does not come when the game is played again.\n");
+            } catch (RuntimeException | StackOverflowError | LinkageError exp) {
+                System.out.println("The game takes another course before it: " + exp.getMessage() + "\n");
+            }
+        }
         if (outcome.failure() != null)
             GameCapture.Failure.of(outcome.failure()).stack().stream().limit(12).forEach(frame -> System.out.println("  at " + frame));
         if (args.length == 3 && outcome.result() != Result.DIVERGED) {

@@ -13,12 +13,12 @@ hall = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hall)
 GAMES = [{"game": "r1", "playerId": 13, "player": "Leia Organa", "format": "Open", "time": hall.NOW}, {"game": "r0", "playerId": 14, "player": "Han", "format": "Open", "time": hall.NOW - 86400000}]
 NOTICES = [{"kind": "thanks", "from": "Leia <i>O</i>", "words": "sport", "time": hall.NOW, "new": True}, {"kind": "thanks", "from": "Troll", "words": "deck", "time": hall.NOW, "new": True},
-           {"kind": "thanks", "from": "Han", "words": "learn", "time": hall.NOW - 86400000, "new": False}]
+           {"kind": "fixed", "from": None, "words": "Luke Skywalker: <b>too</b> strong", "time": hall.NOW, "new": False}, {"kind": "thanks", "from": "Han", "words": "learn", "time": hall.NOW - 86400000, "new": False}]
 LOG = ["Start of me's turn #1", "me activates 3 Force", "Start of Leia Organa's turn #1", "<div class='cardHint' value='1_19'>Luke</div> is <b>hit</b>", "Start of me's turn #2", "me draws a card"]
 
 
 class Server(hall.Server):
-    me, seats, notices, gone = "me", "me,Leia Organa", 0, False
+    me, seats, notices, known, rematch = "me", "me,Leia Organa", 0, True, {"gone": "no"}
 
     def hall(self):
         return super().hall().replace("<hall ", '<hall notices="%d" ' % self.notices, 1) if self.notices else super().hall()
@@ -26,6 +26,13 @@ class Server(hall.Server):
     def answer(self, method, path, query, form):
         if path.startswith("/notices") or path.startswith("/bugReports") or path.startswith("/metrics"):
             self.asked.append((method, path, query, form))
+        if path == "/bugReports/card":
+            return "application/json", json.dumps({"known": self.known})
+        if path == "/game/g1/cardDetails":
+            return super().answer(method, "/deck/cardDetails", query, form)
+        if path == "/hall/g1/rematch":
+            self.asked.append((method, path, query, form))
+            return "application/json", json.dumps(self.rematch)
         reply = {"/notices": {"notices": NOTICES}, "/notices/after": {"replay": "12$mine"}, "/notices/games": {"games": GAMES[:1] if "gameId" in query else GAMES}}.get(path)
         if reply:
             return "application/json", json.dumps(reply)
@@ -45,7 +52,7 @@ class Server(hall.Server):
         return super().answer(method, path, query, form)
 
     def sent(self, *paths):
-        return [(path, form) for method, path, query, form in self.asked if method == "POST" and (not paths or path in paths) and path != "/metrics/visit"]
+        return [(path, form) for method, path, query, form in self.asked if method == "POST" and (not paths or path in paths) and path not in ("/metrics/visit", "/hall/g1/rematch")]
 
 
 BOX = ".bug-report"
@@ -126,13 +133,26 @@ def in_hall(browser, width, height):
     page.locator("#notices-button").click()
     page.wait_for_timeout(500)
     lines = page.locator(".fb-notices span").all_inner_texts()
-    hall.check(f"{width}: who thanks and for what, as text, and nobody who is muted", lines == ["Leia iOi thanked you: Good sport.", "Han thanked you: Helped me learn."], lines)
+    hall.check(f"{width}: who thanks and for what, as text, and nobody who is muted", lines == ["Leia iOi thanked you: Good sport.", 'You told us about this: "Luke Skywalker: <b>too</b> strong" It is fixed. Thank you.', "Han thanked you: Helped me learn."], lines)
     hall.check(f"{width}: read once, and the button is gone", server.sent()[-1][0] == "/notices/read" and page.locator("#notices-button").count() == 0)
     hall.picture(page, f"notices-{width}")
     hall.check(f"{width}: no script errors in the hall", not page.errors, page.errors)
 
-    # the Play now page, for guests
+    # the deck builder: a card's details
     page.evaluate("() => { hall.updateHall = () => {}; }")
+    page.goto("http://page.test/gemp-swccg/deckBuild.html")
+    page.wait_for_timeout(1500)
+    page.evaluate("() => { new CardDetailsPanel(new CardInfoDialog(innerWidth, innerHeight), {load: (id, done) => done({id: id, title: 'Luke', version: {kind: 'current', label: 'x'}, errata: '', texts: [], formats: [], versions: []}), canAdd: () => false, feedback: () => ({signedIn: true})}).show(new Card('1_19', '', '', false, 'x', 'collection', 'me')); }")
+    page.wait_for_timeout(500)
+    server.known = False
+    page.locator(".card-detail-report button").first.click()
+    page.wait_for_timeout(700)
+    page.fill("#feedbackNote", "Wrong text")
+    hall.check(f"{width}: in the deck builder too", "They see your name" in text() and "already" not in text(), text())
+    press(page, "Send")
+    hall.check(f"{width}: without a game", server.sent()[-1] == ("/bugReports/feedback", {"kind": "broken", "note": "Wrong text", "mayQuote": "false", "cardId": "1_19"}), server.sent()[-1])
+
+    # the Play now page, for guests
     page.goto("http://page.test/gemp-swccg/guest.html")
     page.wait_for_timeout(500)
     page.locator("#feedbackButton").click()
@@ -176,7 +196,61 @@ def in_game(browser, width, height):
     press(page, "Send")
     hall.check(f"{width}: with its line of the log", asked("/bugReports")[-1] == {"gameId": "g1", "note": "Luke", "turn": "Start of me's turn #2", "after": "1", "line": "me draws a card"}, asked("/bugReports"))
     press(page, "Close")
+    page.evaluate("() => { ui.cardInspector.show(new Card('1_19', '', '', false, 'x', 'collection', 'me')); }")
+    page.wait_for_timeout(600)
+    page.locator(".card-detail-report button").first.click()
+    page.wait_for_timeout(500)
+    hall.check(f"{width}: a card is reported from its details, and it says when it is known", "About a card" in page.locator(".bug-report .ui-dialog-title").last.inner_text() and "told us about this card already" in text(), text())
+    hall.picture(page, f"card-{width}")
+    page.fill("#feedbackNote", "Too strong")
+    press(page, "Send")
+    hall.check(f"{width}: with the card and the moment", {k: asked("/bugReports")[-1].get(k) for k in ("cardId", "note", "line")} == {"cardId": "1_19", "note": "Too strong", "line": "me draws a card"}, asked("/bugReports")[-1])
+    press(page, "Close")
+    page.evaluate("() => ui.cardInfoDialog.close()")
+    count = len(server.sent())
+    tap = lambda: (page.locator("#flagMoment, .nt-flag").locator("visible=true").first.click(), page.wait_for_timeout(200))
+    tap()
+    hall.check(f"{width}: one tap flags the moment and the game goes on", "Flagged. You will be asked" in page.locator("#flagSaid").inner_text() and page.locator(BOX).locator("visible=true").count() == 0 and len(server.sent()) == count)
+    hall.picture(page, f"flag-{width}")
+    tap()
+    say("Leia Organa loses 2 Force")
+    tap()
+    page.reload()
+    page.wait_for_function("() => window.ui && ui.allPlayerIds && ui.allPlayerIds.length")
+    page.wait_for_timeout(800)
+    say(*LOG)
+    server.rematch = {"opponentAsks": False}
     over()
+    flags = page.locator(".fb-flags button").all_inner_texts()
+    hall.check(f"{width}: the panel asks about each flag, also after the page was loaded again", flags == ["Turn 2, me: me draws a card", "Turn 2, me: Leia Organa loses 2 Force"], flags)
+    hall.picture(page, f"over-flags-{width}")
+    page.locator(".fb-flags button").first.click()
+    page.wait_for_timeout(400)
+    hall.check(f"{width}: and the form knows the moment", "You flagged: Turn 2, me: me draws a card" in text() and page.locator("#feedbackTurn").count() == 0, text())
+    page.fill("#feedbackNote", "Drew twice")
+    press(page, "Send")
+    hall.check(f"{width}: a flag that is told about is gone", asked("/bugReports")[-1]["after"] == "1" and asked("/bugReports")[-1]["note"] == "Drew twice" and page.locator(".fb-flags button").count() == 1, asked("/bugReports")[-1])
+    press(page, "Close")
+    server.rematch = {"opponentAsks": True}
+    page.wait_for_timeout(4300)
+    hall.check(f"{width}: the panel says that the opponent would like a rematch", "Leia Organa would like a rematch." in text() and page.url.endswith("g1"), text())
+    server.rematch = {"opponentAsks": False}
+    page.locator("#afterGame button", has_text="Rematch").click()
+    page.wait_for_timeout(400)
+    wishes = [f["wants"] for m, p, q, f in server.asked if p == "/hall/g1/rematch"]
+    hall.check(f"{width}: asking for one waits for the other", wishes[-1] == "true" and set(wishes[:-1]) == {"false"} and "Waiting for Leia Organa. Same decks, same format." in text() and "No rematch" in text(), (wishes, text()))
+    hall.picture(page, f"rematch-{width}")
+    server.rematch = {"gameId": "g1", "opponentAsks": True}
+    with page.expect_navigation(timeout=9000):
+        pass
+    hall.check(f"{width}: and leads into the new game", page.url.endswith("game.html?gameId=g1"), page.url)
+    server.rematch = {"gone": "There is no rematch for this game any more."}
+    page.evaluate("() => sessionStorage.clear()")
+    page.wait_for_function("() => window.ui && ui.allPlayerIds && ui.allPlayerIds.length")
+    page.wait_for_timeout(1000)
+    say(*LOG)
+    over()
+    hall.check(f"{width}: without a rematch there is no button", page.locator("#afterGame button", has_text="Rematch").locator("visible=true").count() == 0)
     hall.check(f"{width}: the panel at the end: the result, the question and what one can do", all(w in text() for w in ("me is the winner due to: Life Force depleted", "How did the game run?", "Fine", "Something was off", "Thank Leia Organa", "Watch the replay", "Go to Game Hall", "Stay here")) and "Play again" not in text(), text())
     hall.check(f"{width}: it fits the screen", fits(page, width, height))
     link = page.locator("#afterGame a").get_attribute("href")
@@ -229,7 +303,7 @@ def in_game(browser, width, height):
     hall.check(f"{width}: more than two players: Play again, and whom to thank is asked", "Play again" in text() and "Thank a player" in text(), text())
     game("spectator", "Leia Organa,Han")
     over()
-    hall.check(f"{width}: a watcher gets no panel", page.locator(BOX).count() == 0)
+    hall.check(f"{width}: a watcher gets no panel and no flag", page.locator(BOX).count() == 0 and page.locator("#flagMoment, .nt-flag").count() == 0)
     moment = urllib.parse.quote(json.dumps({"turn": LOG[2], "after": 1, "line": "Luke is hit"}))
     for replay, at in (("12$mine", 9), ("13$other", 16)):
         page.goto(f"http://page.test/gemp-swccg/game.html?replayId={replay}&moment={moment}")

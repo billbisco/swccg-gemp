@@ -166,4 +166,18 @@ public class MetricsRequestTests {
         assertEquals(200, post("/game", "gameId=g1&answer=fine", guest).status);
         verify(games).answered(bots, true, false);
     }
+
+    @Test
+    public void HowGamesRanIsCountedByWeekBotAndFormat() throws Exception {
+        when(_service.countsSince(any())).thenReturn(Map.of(
+                THURSDAY, Map.of("game_feedback_fine", 3, "game_feedback_off", 1, "feedback_fine_bot_yoda", 3, "feedback_off_bot_none", 1, "feedback_fine_format_open", 3, "feedback_off_format_open", 1),
+                THURSDAY.minusDays(1), Map.of("game_feedback_fine", 2, "feedback_fine_bot_none", 2, "feedback_fine_format_jawa", 2)));
+        JSONObject seen = JSON.parseObject(ask("", Requests.get("/gemp-swccg-server/metrics", signIn("yoda", "ua")), "1.2.3.4").body);
+        assertEquals("[5,1]", seen.getJSONArray("weeks").getJSONObject(0).getString("ran"));
+        assertEquals("[3,1]", seen.getJSONArray("days").getJSONObject(0).getString("ran"));
+        assertEquals("[3,0]", seen.getJSONObject("ranByBot").getString("yoda"));
+        assertEquals("[2,1]", seen.getJSONObject("ranByBot").getString("none"));
+        assertEquals("[3,1]", seen.getJSONObject("ranByFormat").getString("open"));
+        assertEquals("[2,0]", seen.getJSONObject("ranByFormat").getString("jawa"));
+    }
 }

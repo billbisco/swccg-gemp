@@ -1157,7 +1157,7 @@ public class HallServer extends AbstractServer {
     }
 
     private void putSeatGameInPlay(SwccgGameMediator mediator, GameSaveHeader header) {
-        mediator.setGameRulesSummary(mediator.getGameSetup().summaryJson(optionFormat(_formatLibrary, mediator.getFormat())));
+        mediator.setGameRulesSummary(rulesSummary(mediator.getGameSetup(), optionFormat(_formatLibrary, mediator.getFormat())));
         ChatRoomMediator chatRoom = _swccgoServer.getGameChatRoom(mediator.getGameId());
         if (chatRoom != null)
             mediator.setChatRoom(chatRoom);
@@ -1260,6 +1260,53 @@ public class HallServer extends AbstractServer {
             }
             hallChanged();
             return tableId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** What became of the wish for a rematch: the new game, or null; and whether the opponent asks for one. */
+    public record Rematch(String gameId, boolean opponentAsks) {
+    }
+
+    /** A wish counts while its page repeats it: who has left the table is not put into a game. */
+    private static final long REMATCH_WISH_MILLIS = 15_000;
+
+    /**
+     * After a casual game of two people: the same game again, with the same decks, format and options, once both ask for it. The
+     * page of each asks every few seconds.
+     * @param wants false only looks whether the opponent asks
+     */
+    public Rematch rematch(String gameId, Player player, boolean wants) throws HallException {
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            RunningTable game = null;
+            for (RunningTable running : _runningTables.values())
+                if (running.getRematchTable() != null && running.getSwccgoGameMediator().getGameId().equals(gameId))
+                    game = running;
+            if (game == null || !game.getSwccgoGameMediator().isFinished() || !game.getRematchTable().hasPlayer(player.getName()))
+                throw new HallException("There is no rematch for this game any more. Open a new table with Play.");
+            if (game.getRematchGameId() != null)
+                return new Rematch(game.getRematchGameId(), true);
+            long now = System.currentTimeMillis();
+            Map<String, Long> wishes = game.getWantRematch();
+            if (wants)
+                wishes.put(player.getName(), now);
+            else
+                wishes.remove(player.getName());
+            wishes.values().removeIf(asked -> asked < now - REMATCH_WISH_MILLIS);
+            boolean opponentAsks = wishes.keySet().stream().anyMatch(name -> !name.equals(player.getName()));
+            if (!wants || !opponentAsks)
+                return new Rematch(null, opponentAsks);
+            if (_shutdown)
+                throw new HallException("Server is in shutdown mode. No games may be started.");
+            for (String name : game.getRematchTable().getPlayerNames())
+                verifyNotExceedingMaxTables(_playerDAO.getPlayer(name), false);
+            AwaitingTable again = game.getRematchTable().rematch();
+            createGameFromAwaitingTable(new SwccgUuid().generateNewTableId(), again);
+            game.setRematchGameId(again.getStartedGameId());
+            hallChanged();
+            return new Rematch(again.getStartedGameId(), true);
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
@@ -1396,7 +1443,7 @@ public class HallServer extends AbstractServer {
         mediator.setGameSetup(savedSetup);
         mediator.restorePassing(header.passing);
         mediator.continueTape(header, loaded.getLog());
-        mediator.setGameRulesSummary(savedSetup.summaryJson(_formatLibrary.getFormat(savedSetup.getFormatCode())));
+        mediator.setGameRulesSummary(rulesSummary(savedSetup, _formatLibrary.getFormat(savedSetup.getFormatCode())));
         SwccgAiController ai = root.bots().get(botSeat.playerId);
         AiRegistry.register(gameId, botSeat.playerId, ai != null ? ai : bot.newController());
         ChatRoomMediator chatRoom = _swccgoServer.getGameChatRoom(gameId);
@@ -1761,6 +1808,28 @@ public class HallServer extends AbstractServer {
                 return queue.getGameSetup(_formatLibrary);
             Tournament tournament = _runningTournaments.get(eventId);
             return tournament != null ? tournament.getGameSetup(_formatLibrary) : null;
+        } finally {
+            _hallDataAccessLock.readLock().unlock();
+        }
+    }
+
+    private String rulesSummary(GameSetup setup, SwccgFormat format) {
+        return setup.summaryJson(format, _formatLibrary.describePool(setup));
+    }
+
+    /**
+     * All the rules of a table or an event, as in the game itself and its replay ({@link GameSetup#summaryJson}). For a
+     * game that has started it is the summary made at its start, whatever changed since. Null when there is no such one.
+     */
+    public String getRulesSummary(String tableId, String eventId) {
+        _hallDataAccessLock.readLock().lock();
+        try {
+            RunningTable running = tableId != null ? _runningTables.get(tableId) : null;
+            if (running != null)
+                return running.getSwccgoGameMediator().getGameRulesSummary();
+            GameSetup setup = getDeckPickerSetup(tableId, eventId);
+            SwccgFormat format = setup != null ? _formatLibrary.getFormat(setup.getFormatCode()) : null;
+            return format != null ? rulesSummary(setup, format) : null;
         } finally {
             _hallDataAccessLock.readLock().unlock();
         }
@@ -3104,6 +3173,8 @@ public class HallServer extends AbstractServer {
                         mediator.setLeaguePairingId(awaitingTable.getLeaguePairingId());
                 });
         awaitingTable.setStartedGameId(gameId);
+        if (league == null && awaitingTable.getLeaguePairingId() == null && !awaitingTable.hasAi())
+            _runningTables.get(tableId).setRematchTable(awaitingTable);
         _awaitingTables.remove(tableId);
         removeWaitingTablesWithPlayers(players);
     }
@@ -3239,7 +3310,7 @@ public class HallServer extends AbstractServer {
             beforeStart.accept(swccgGameMediator);
         GameSetup gameSetup = swccgGameMediator.getGameSetup();
         SwccgFormat optionFormat = optionFormat(_formatLibrary, swccgFormat);
-        swccgGameMediator.setGameRulesSummary(gameSetup.summaryJson(optionFormat));
+        swccgGameMediator.setGameRulesSummary(rulesSummary(gameSetup, optionFormat));
         applySetup(swccgGameMediator.getGameState(), gameSetup, swccgFormat, optionFormat);
         if (gameSetup != null && !gameSetup.chips().isEmpty())
             swccgGameMediator.sendMessageToPlayers("Game options: " + gameSetup.chipsText());

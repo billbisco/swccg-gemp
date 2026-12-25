@@ -36,3 +36,16 @@
     .play-options-body { overflow: visible; }
     .play-options-panel { overflow: visible; }
 }
+
+/* groups of options, and what is said when something else changed them */
+.game-option-group { margin: 6px 0; border: 1px solid #555; border-radius: 4px; }
+.game-option-group > summary { padding: 7px 10px; cursor: pointer; font: 13px/1.4 Arial, sans-serif; }
+.game-option-group > summary:focus-visible, button.game-option-chip:focus-visible { outline: 2px solid #e9c16b; outline-offset: 1px; }
+.game-option-group > .play-form-row { margin: 0; padding: 6px 10px; border-top: 1px solid #333; }
+.game-option-changed { margin-left: 8px; color: #e8c468; font-weight: bold; }
+.game-option-names { margin-left: 8px; color: #aaa; } .game-option-group[open] .game-option-names { display: none; }
+.game-option-from[data-from=wrong] { color: #ffb0b0; }
+button.game-option-chip { color: inherit; font-family: inherit; cursor: pointer; } button.game-option-chip:hover { border-color: #ffb347; }
+.game-options-notice { padding: 8px 10px; border-left: 3px solid #d4af37; font: 13px/1.4 Arial, sans-serif; color: #e8d9b0; overflow-wrap: anywhere; }
+.game-options-notice button { margin-left: 4px; padding: 3px 10px; font: 13px Arial, sans-serif; color: #fff; background: #333; border: 1px solid #777; border-radius: 4px; cursor: pointer; }
+@media (max-width: 700px) { .game-option-group > summary { padding: 12px 10px; font-size: 14px; } .game-options-notice button, button.game-option-chip { min-height: 40px; font-size: 14px; } }

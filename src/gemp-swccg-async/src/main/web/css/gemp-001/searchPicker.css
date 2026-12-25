@@ -121,3 +121,20 @@
 .join-context .format-about { margin-top: 8px; padding-left: 10px; border-left: 3px solid #d4af37; }
 .format-with-options a.format-name-text { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; } .format-with-options a.format-name-text:hover { color: #ffb347; }
 @media (max-width: 700px) { .format-about { font-size: 14px; } .format-about a { padding: 8px 0; } }
+
+/* what to do when a deck field has no deck to offer (deckHelp.js) */
+.deck-help { flex: 1 0 100%; box-sizing: border-box; font: 13px/1.4 Arial, sans-serif; color: #e8d9b0; text-align: left; }
+.deck-help:empty { display: none; }
+.deck-help p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.deck-help button, .join-all-rules { max-width: 100%; margin: 0 8px 4px 0; padding: 4px 10px; font: 13px Arial, sans-serif; color: #ffffff; background: #333333; border: 1px solid #777777; border-radius: 4px; cursor: pointer; overflow-wrap: anywhere; }
+.deck-help-wait { animation: deck-help-late 0.4s step-end; } /* a quick answer shows no "Loading" */
+@keyframes deck-help-late { from { visibility: hidden; } }
+.play-form-row:has(> .deck-help:not(:empty)) { flex-wrap: wrap; }
+.join-all-rules { display: block; margin: 8px 0 0; }
+
+/* all the rules of a game (gameRules.js) and what opens them */
+button.game-option-chips { padding: 0; color: inherit; font: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+button.game-option-chips:hover .game-option-chip, button.game-option-chips:focus-visible .game-option-chip { border-color: #ffb347; }
+.gh-rules { margin-left: 6px; padding: 0; color: inherit; font: inherit; font-size: 85%; text-decoration: underline dotted; background: none; border: 0; cursor: pointer; }
+.game-option-from { flex: 1 0 100%; font-size: 85%; color: #e8c468; } .game-option-from[data-from=default] { display: none; }
+@media (max-width: 700px) { .deck-help { font-size: 14px; } .deck-help button, .join-all-rules { min-height: 40px; font-size: 14px; } .gh-rules { min-height: 32px; padding: 0 8px; } }

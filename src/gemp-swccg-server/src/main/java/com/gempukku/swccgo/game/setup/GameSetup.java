@@ -195,9 +195,16 @@ public final class GameSetup {
 
     /** Frozen, read-only rules labels for a game and its replay. */
     public String summaryJson(SwccgFormat format) {
+        return summaryJson(format, List.of());
+    }
+
+    /** @param poolLines what an event's custom card pool is, line by line; empty for the format's own cards */
+    public String summaryJson(SwccgFormat format, List<String> poolLines) {
         JsonObject root = new JsonObject();
         root.addProperty("format", format.getName());
         root.add("options", GSON.toJsonTree(describe(format)));
+        if (!poolLines.isEmpty())
+            root.add("pool", GSON.toJsonTree(poolLines));
         return GSON.toJson(root);
     }
 

@@ -16,6 +16,8 @@ public interface NoticeDAO {
     }
 
     String THANKS = "thanks";
+    /** Something that the player reported is fixed; the words are the player's own. */
+    String FIXED = "fixed";
 
     /** @param from the sender's name now; null when it comes from the server */
     record Notice(long id, Date created, String kind, String from, String words, boolean seen) {
@@ -32,6 +34,9 @@ public interface NoticeDAO {
 
     /** @return false when this account has thanked the other one for this game already */
     boolean addThanks(int from, int to, String game, String words, Date now);
+
+    /** @return false when the player has been told about this report already */
+    boolean addFixed(int to, long reportId, String words, Date now);
 
     /** Newest first. */
     List<Notice> to(int account, int most);

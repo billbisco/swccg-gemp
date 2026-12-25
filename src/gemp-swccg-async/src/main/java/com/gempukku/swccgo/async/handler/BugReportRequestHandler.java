@@ -5,13 +5,17 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.bugreport.BugReports;
+import com.gempukku.swccgo.bugreport.PlayerNotices;
 import com.gempukku.swccgo.db.BugReportDAO;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.capture.GameCapture;
 import com.gempukku.swccgo.game.capture.GameCaptures;
 import com.gempukku.swccgo.guest.GuestSeatPlayer;
+import com.gempukku.swccgo.logic.GameUtils;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
@@ -31,14 +35,17 @@ import java.util.Map;
 /**
  * Feedback: something a player likes, an idea, something that is broken, and reports about a player.
  * <ul>
- * <li>{@code POST /bugReports/feedback} (kind=like|idea|broken, note, mayQuote): anybody, also a guest. Only the words are kept.</li>
- * <li>{@code POST /bugReports} (gameId, note, and turn, after and line for a moment of its log): something is broken in a game; whoever plays or may watch the game. The answer says only whether it was saved.</li>
+ * <li>{@code POST /bugReports/feedback} (kind=like|idea|broken, note, mayQuote, cardId): anybody, also a guest. Only the words are kept.</li>
+ * <li>{@code GET /bugReports/card?id=}: whether somebody has reported this card already; for anybody.</li>
+ * <li>{@code POST /bugReports} (gameId, cardId, note, and turn, after and line for a moment of its log): something is broken in a game; whoever plays or may watch the game. The answer says only whether it was saved.</li>
  * <li>{@code POST /bugReports/player} (player, reason, note, gameId): "Report a Player", for signed-in players. The same answer.</li>
  * <li>{@code GET /bugReports?kind=like|idea|broken&status=open|done&start=&count=&sender=}: Admins only, as all that follows.</li>
  * <li>{@code GET /bugReports/players?status=&start=&count=&player=&sender=&reason=}: the reports about players, by player.</li>
  * <li>{@code GET /bugReports/errors}: the captured errors of games, by cause; {@code GET /bugReports/capture?id=}: one captured
  * game as a file, for tools/game-to-test.sh (docs/errors.md).</li>
- * <li>{@code POST /bugReports/change} (ids=1,2,3, action=open|done|delete); the answer has how many.</li>
+ * <li>{@code POST /bugReports/change} (ids=1,2,3, action=open|done|fixed|delete); the answer has how many. Fixed is done, and tells who
+ * reported it.</li>
+ * <li>{@code GET /bugReports/export?kind=like|idea|broken|players}: all of them as a table (CSV), without decks and logs.</li>
  * <li>{@code GET /bugReports/from?sender=}: the ids of everything that this account has sent, to delete them.</li>
  * <li>{@code GET /bugReports/blocked}, {@code POST /bugReports/block} (sender, blocked=true|false): who may not send reports.</li>
  * </ul>
@@ -51,11 +58,14 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
     /** Of one player: how many reports a group has, and how many of them are written out. */
     private static final int MOST_IN_GROUP = 500, SHOWN_IN_GROUP = 20;
     private static final int MOST_CHANGED = 2000;
+    private static final int MOST_EXPORTED = 20000;
 
     private final SwccgoServer _swccgoServer;
     private final BugReports _bugReports;
     private final BugReportDAO _reports;
     private final GameCaptures _captures;
+    private final PlayerNotices _notices;
+    private final SwccgCardBlueprintLibrary _library;
 
     public BugReportRequestHandler(Map<Type, Object> context) {
         super(context);
@@ -63,6 +73,8 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         _bugReports = extractObject(context, BugReports.class);
         _reports = extractObject(context, BugReportDAO.class);
         _captures = extractObject(context, GameCaptures.class);
+        _notices = extractObject(context, PlayerNotices.class);
+        _library = extractObject(context, SwccgCardBlueprintLibrary.class);
     }
 
     @Override
@@ -76,6 +88,10 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             feedback(request, responseWriter, remoteIp);
         else if (path.equals("/player") && request.method() == HttpMethod.POST)
             reportPlayer(request, responseWriter);
+        else if (path.equals("/card") && request.method() == HttpMethod.GET)
+            card(request, responseWriter);
+        else if (path.equals("/export") && request.method() == HttpMethod.GET)
+            export(request, responseWriter);
         else if (path.equals("/errors") && request.method() == HttpMethod.GET)
             errors(request, responseWriter);
         else if (path.equals("/capture") && request.method() == HttpMethod.GET)
@@ -100,6 +116,7 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             String gameId = getFormParameterSafely(form, "gameId");
             String note = getFormParameterSafely(form, "note");
             String moment = BugReports.moment(getFormParameterSafely(form, "turn"), getFormParameterSafely(form, "after"), getFormParameterSafely(form, "line"));
+            String card = getFormParameterSafely(form, "cardId");
             if (gameId == null)
                 throw new HttpProcessingException(400);
             Player player = resolveGameParticipant(request, getFormParameterSafely(form, "participantId"), gameId);
@@ -114,7 +131,7 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             // Off this thread: the log is read when the game is not busy
             GameEngineExecutor.execute(() -> {
                 try {
-                    BugReports.Answer answer = _bugReports.report(game, account, guestId, note, moment);
+                    BugReports.Answer answer = _bugReports.report(game, account, guestId, note, moment, card);
                     switch (answer) {
                         case SAVED -> write(responseWriter, Map.of("saved", true));
                         case EMPTY -> responseWriter.writeError(400);
@@ -139,7 +156,7 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
         try {
             refuse(_bugReports.feedback(getFormParameterSafely(form, "kind"), account == null ? null : account.getId(), account == null ? getGuestId(request) : null,
-                    remoteIp, getFormParameterSafely(form, "note"), "true".equals(getFormParameterSafely(form, "mayQuote"))));
+                    remoteIp, getFormParameterSafely(form, "note"), "true".equals(getFormParameterSafely(form, "mayQuote")), getFormParameterSafely(form, "cardId")));
             write(responseWriter, Map.of("saved", true));
         } finally {
             form.destroy();
@@ -157,6 +174,49 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             case NOT_AVAILABLE -> throw new HttpProcessingException(503);
             case BLOCKED -> throw new HttpProcessingException(BLOCKED);
         }
+    }
+
+    private void card(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        String id = BugReports.cardId(getQueryParameterSafely(new QueryStringDecoder(request.uri()), "id"));
+        if (id == null)
+            throw new HttpProcessingException(400);
+        write(responseWriter, Map.of("known", _reports.isAvailable() && _reports.isCardReported(id)));
+    }
+
+    private String title(String cardId) {
+        SwccgCardBlueprint card = cardId == null || _library == null ? null : _library.getSwccgoCardBlueprint(cardId);
+        return card == null ? cardId : GameUtils.getDisplayTitle(card);
+    }
+
+    /** A spreadsheet reads it as a table. The words of players stay words there: none starts a formula. */
+    private void export(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player admin = admin(request);
+        String asked = filter(new QueryStringDecoder(request.uri()), "kind");
+        if (asked == null || !List.of(BugReportDAO.LIKE, BugReportDAO.IDEA, BugReportDAO.BROKEN, "players").contains(asked))
+            throw new HttpProcessingException(400);
+        boolean players = asked.equals("players");
+        StringBuilder table = new StringBuilder("\uFEFF");
+        line(table, "Number", "Time (UTC)", "Status", "Sender", "Player", "Reasons", "May be quoted", "Format", "Card", "Moment", "Words", "Replays");
+        for (BugReportDAO.Report report : _reports.isAvailable() ? _reports.all(players ? null : asked, MOST_EXPORTED, admin.getId()) : List.<BugReportDAO.Report>of())
+            line(table, String.valueOf(report.id()), report.created().toInstant().toString(), report.open() ? "open" : "done", report.reporterId() == null ? "a guest" : report.reporter(),
+                    report.reported(), String.join(" ", report.reasons()), report.kind().equals(BugReportDAO.LIKE) ? report.mayQuote() ? "yes" : "no" : "", report.formatName(),
+                    report.cardId() == null ? "" : report.cardId() + " " + title(report.cardId()), report.moment() == null ? "" : JSON.parseObject(report.moment()).getString("line"),
+                    report.note(), String.join(" ", report.replays()));
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "text/csv; charset=UTF-8");
+        headers.put("Content-Disposition", "attachment; filename=\"gemp-feedback-" + asked + ".csv\"");
+        headers.put("Cache-Control", "no-store");
+        responseWriter.writeByteResponse(table.toString().getBytes(StandardCharsets.UTF_8), headers);
+    }
+
+    private static void line(StringBuilder table, String... cells) {
+        for (int i = 0; i < cells.length; i++) {
+            String cell = cells[i] == null ? "" : cells[i];
+            if (cell.matches("(?s)\\s*[=+\\-@].*"))
+                cell = "'" + cell;
+            table.append(i == 0 ? "" : ",").append('"').append(cell.replace("\"", "\"\"")).append('"');
+        }
+        table.append("\r\n");
     }
 
     private void reportPlayer(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -367,6 +427,8 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         row.put("kind", report.kind());
         row.put("mayQuote", report.mayQuote());
         row.put("moment", report.moment() == null ? null : JSON.parse(report.moment()));
+        row.put("cardId", report.cardId());
+        row.put("card", title(report.cardId()));
         row.put("gameId", report.gameId());
         row.put("format", report.formatName());
         row.put("note", report.note());
@@ -399,6 +461,15 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             int changed;
             switch (action) {
                 case "open", "done" -> changed = _reports.setOpen(ids, action.equals("open"), admin.getId());
+                case "fixed" -> {
+                    int told = 0;
+                    for (BugReportDAO.Report report : _reports.find(ids, admin.getId()))
+                        if (report.reporterId() != null && report.reportedId() == null && _notices != null
+                                && _notices.fixed(report.reporterId(), report.id(), title(report.cardId()), report.note()))
+                            told++;
+                    write(responseWriter, Map.of("changed", _reports.setOpen(ids, false, admin.getId()), "told", told));
+                    return;
+                }
                 case "delete" -> {
                     List<Long> gone = _reports.delete(ids, admin.getId());
                     if (_captures != null)

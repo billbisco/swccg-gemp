@@ -27,11 +27,17 @@ assert.deepStrictEqual(Object.keys(context.ReportPlayer.REASONS), process.argv[3
 assert.deepStrictEqual(Object.keys(context.FeedbackForm.THANKS), process.argv[4].split(','));
 // A moment: the line, and how far it is from the start of its turn
 const log = ['Luke deals', "Start of Leia's turn #1", 'Leia activates', "Start of Luke's turn #1", 'Luke hits', 'Luke hits'];
-const moment = (i) => JSON.parse(JSON.stringify(context.FeedbackForm.momentOf(i, log)));
+context.ReplayControls = {lineText: (line) => line};
+context.playerNameText = (name) => name;
+context.Feedback.lines = log;
+const moment = (i) => JSON.parse(JSON.stringify(context.Feedback.momentOf(i)));
 assert.deepStrictEqual(moment(5), {turn: "Start of Luke's turn #1", after: 2, line: 'Luke hits'});
 assert.deepStrictEqual(moment(3), {turn: "Start of Luke's turn #1", after: 0, line: "Start of Luke's turn #1"});
 assert.deepStrictEqual(moment(0), {turn: '', after: 0, line: 'Luke deals'});
-assert.strictEqual(context.FeedbackForm.momentOf(-1, log), null);
+assert.strictEqual(context.Feedback.momentOf(-1), null);
+assert.strictEqual(context.Feedback.momentName(moment(5)), 'Turn 1, Luke: Luke hits');
+assert.strictEqual(context.Feedback.momentName(moment(3)), 'Turn 1, Luke');
+assert.strictEqual(context.Feedback.momentName(moment(0)), 'Luke deals');
 const idea = admin.asText({id: 9, time: 0, kind: 'idea', reporter: 'Luke', gameId: '', note: 'More music', replays: []});
 assert.ok(idea.includes('Ideas') && idea.includes('More music') && !idea.includes('Luke'), idea);
 console.log('feedback ok');
