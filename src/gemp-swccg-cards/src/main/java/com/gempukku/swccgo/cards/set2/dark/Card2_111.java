@@ -78,7 +78,7 @@ public class Card2_111 extends AbstractLocationDevice {
         if (TriggerConditions.battleEndingAt(game, effectResult, Filters.Death_Star_system)
                 && GameConditions.canSpot(game, self, getTargetFilter(self))
                 && GameConditions.canUseForce(game, playerId, 2)
-                && game.getSide(playerId) == Side.DARK) {
+                && game.getGameState().getDeckSide(playerId) == Side.DARK) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Use tractor beam");

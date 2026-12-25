@@ -8,12 +8,14 @@ import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.ActionsEnvironment;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredRuleTriggerAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.choose.StealCapturedStarshipEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
@@ -47,7 +49,9 @@ public class StealCapturedStarshipWithNoCharactersRule implements Rule {
 
                             // Check all the cards in play to see if there are any captured starships with no characters aboard
                             Filter withoutCharacters = Filters.and(Filters.captured_starship, Filters.not(Filters.hasAboard(null, SpotOverride.INCLUDE_ALL, Filters.character)));
-                            for (String darkSidePlayerId : game.getGameState().getPlayersOnSide(Side.DARK)) {
+                            GameState gameState = game.getGameState();
+                            for (String darkSidePlayerId : gameState.isSameSideGame() ? Arrays.asList(gameState.getDarkPlayer(), gameState.getLightPlayer())
+                                    : gameState.getPlayersOnSide(Side.DARK)) {
                                 Collection<PhysicalCard> starshipsThatShouldBeStolen = Filters.filterAllOnTable(game,
                                         Filters.and(Filters.opponents(darkSidePlayerId), withoutCharacters, heldBy(game, darkSidePlayerId)));
                                 if (starshipsThatShouldBeStolen.isEmpty())

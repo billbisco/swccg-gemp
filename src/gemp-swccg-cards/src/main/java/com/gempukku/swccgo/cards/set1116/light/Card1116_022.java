@@ -127,8 +127,8 @@ public class Card1116_022 extends AbstractUsedOrLostInterrupt {
 
             @Override
             public void performDuelDirections(Action duelAction, SwccgGame game, DuelState duelState) {
-                appendDuelDraw(duelAction, game.getDarkPlayer(), duelState);
-                appendDuelDraw(duelAction, game.getLightPlayer(), duelState);
+                appendDuelDraw(duelAction, duelState.getDarkPlayer(), duelState);
+                appendDuelDraw(duelAction, duelState.getLightPlayer(), duelState);
             }
 
             @Override

@@ -47,7 +47,7 @@ public class CaptureStarshipEffect extends AbstractSubActionEffect implements Pr
 
     @Override
     protected SubAction getSubAction(final SwccgGame game) {
-        final String performingPlayer = game.getDarkPlayer();
+        final String performingPlayer = game.getGameState().getCapturingPlayer(_starship);
         final PhysicalCard source = _action.getActionSource();
         final GameState gameState = game.getGameState();
 

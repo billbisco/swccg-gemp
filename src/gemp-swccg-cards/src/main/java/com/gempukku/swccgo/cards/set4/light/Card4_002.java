@@ -61,7 +61,7 @@ public class Card4_002 extends AbstractJediMaster {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
         Condition darkSideCharacterOfAbilityMoreThanThreePresent = new PresentCondition(self,
-                Filters.and(Filters.Dark_Side, Filters.character, Filters.abilityMoreThan(3)));
+                Filters.and(Filters.ofSideCalled(self, Side.DARK), Filters.character, Filters.abilityMoreThan(3)));
         Condition gimerStickIgnoresRestriction = new GameTextModificationCondition(self,
                 ModifyGameTextType.YODAS_GIMER_STICK__IGNORE_DAGOBAH_YODA_BATTLE_AND_ATTACK_RESTRICTIONS);
         Condition restrictsPlayer = new UnlessCondition(new OrCondition(darkSideCharacterOfAbilityMoreThanThreePresent, gimerStickIgnoresRestriction));

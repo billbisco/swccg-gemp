@@ -1952,7 +1952,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkDeliverCaptiveToPrisonRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
+        if (game.getGameState().getDeckSide(playerId) != Side.DARK || game.getGameState().getDeckSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }
@@ -1979,7 +1979,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkTakeImprisonedCaptiveIntoCustodyRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
+        if (game.getGameState().getDeckSide(playerId) != Side.DARK || game.getGameState().getDeckSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }
@@ -2006,7 +2006,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkLeaveFrozenCaptiveUnattendedRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
+        if (game.getGameState().getDeckSide(playerId) != Side.DARK || game.getGameState().getDeckSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }
@@ -2033,7 +2033,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkTakeUnattendedFrozenCaptiveIntoCustodyRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
+        if (game.getGameState().getDeckSide(playerId) != Side.DARK || game.getGameState().getDeckSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }

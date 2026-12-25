@@ -259,6 +259,11 @@ public class DefaultSwccgGame implements SwccgGame {
     }
 
     @Override
+    public Side getSameSideDeckSide() {
+        return _sameSideDeckSide;
+    }
+
+    @Override
     public Side getSide(String playerId) {
         if (_gameState != null && _gameState.getSeatsInPlay() != null)
             return _gameState.getSide(playerId);

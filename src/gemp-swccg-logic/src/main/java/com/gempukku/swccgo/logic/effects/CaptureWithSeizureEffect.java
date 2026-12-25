@@ -49,7 +49,7 @@ public class CaptureWithSeizureEffect extends AbstractSuccessfulEffect {
 
     @Override
     protected void doPlayEffect(SwccgGame game) {
-        String performingPlayer = game.getDarkPlayer();
+        String performingPlayer = game.getGameState().getCapturingPlayer(_captive);
         PhysicalCard source = _action.getActionSource();
         GameState gameState = game.getGameState();
 

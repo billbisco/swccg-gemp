@@ -347,6 +347,30 @@ public class Filters {
         };
     }
 
+    /**
+     * Filter that accepts cards of the player a card means by "Dark Side" or "Light Side": in a same-side game its own
+     * player for the side printed on it and the opponent for the other side, otherwise the player of that side.
+     *
+     * @param source the card with the text
+     * @param side the side of the Force it names
+     * @return Filter
+     */
+    public static Filter ofSideCalled(PhysicalCard source, final Side side) {
+        final Integer permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                if (gameState.isSameSideGame())
+                    return gameState.getPlayerCalled(side, gameState.findCardByPermanentId(permSourceCardId)).equals(physicalCard.getOwner());
+                return side(side).accepts(gameState, modifiersQuerying, physicalCard);
+            }
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
+                return accepts(gameState, modifiersQuerying, builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
+            }
+        };
+    }
+
     // Gets a filter representing the cards owned by the specified player.
 
     /**
@@ -12399,7 +12423,7 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                if (gameState.getSide(physicalCard.getOwner()) == Side.LIGHT
+                if (gameState.getDeckSide(physicalCard.getOwner()) == Side.LIGHT
                         || physicalCard.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
                     return false;
                 }

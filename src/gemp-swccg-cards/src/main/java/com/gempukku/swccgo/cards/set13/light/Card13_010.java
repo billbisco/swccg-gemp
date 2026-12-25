@@ -50,14 +50,14 @@ public class Card13_010 extends AbstractLostInterrupt {
         }
 
         // LS-only response: opponent's Dark Jedi initiated against your Jedi with no combat cards
-        if (!playerId.equals(game.getLightPlayer())) {
+        if (!playerId.equals(game.getGameState().getPlayerCalled(Side.LIGHT, self))) {
             return null;
         }
-        if (!game.getDarkPlayer().equals(lightsaberCombatState.getPlayerInitiatedLightsaberCombat())) {
+        if (!game.getGameState().getPlayerCalled(Side.DARK, self).equals(lightsaberCombatState.getPlayerInitiatedLightsaberCombat())) {
             return null;
         }
 
-        PhysicalCard darkJedi = lightsaberCombatState.getCharacter(game.getDarkPlayer());
+        PhysicalCard darkJedi = lightsaberCombatState.getCharacter(game.getGameState().getPlayerCalled(Side.DARK, self));
         PhysicalCard jedi = lightsaberCombatState.getCharacter(playerId);
         if (darkJedi == null || jedi == null) {
             return null;

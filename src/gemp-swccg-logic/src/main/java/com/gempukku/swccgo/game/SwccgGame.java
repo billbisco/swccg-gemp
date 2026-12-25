@@ -166,6 +166,14 @@ public interface SwccgGame {
     Side getSide(String playerId);
 
     /**
+     * Gets the side of the Force of both decks in a same-side game.
+     * @return the side, or null if the decks are of different sides
+     */
+    default Side getSameSideDeckSide() {
+        return null;
+    }
+
+    /**
      * Gets the opponent of the specified player.
      * @param playerId the player
      * @return the opponent
