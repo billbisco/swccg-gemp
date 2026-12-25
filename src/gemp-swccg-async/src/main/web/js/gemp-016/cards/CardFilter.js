@@ -1094,7 +1094,8 @@ var CardFilter = Class.extend({
     layoutUi:function (x, y, width, height) {
         this.pageDiv.css({ position:"absolute", left:x, top:y, width:width, height:40 });
         this.countSlider.css({width:width - 100});
-        this.fullFilterDiv.css({position:"absolute", left:x, top:y + 40, width:width, height:height, "overflow-y":"auto"});
+        this.fullFilterDiv.css({position:"absolute", left:x, top:y + 40, width:width, height:height,
+            "overflow-x":"hidden", "overflow-y":"auto", "scrollbar-width":"thin", "scrollbar-color":"#666 #000"});
     },
 
     // Height the filters need to be shown in full, at least the height they always had
