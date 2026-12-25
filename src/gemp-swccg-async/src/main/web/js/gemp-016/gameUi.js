@@ -2091,7 +2091,8 @@ var GempSwccgGameUI = Class.extend({
             // Location groups
             var locationsCount = this.locationDivs.length;
 
-            var zoomedInLocationDivWidth = (width / Math.min(3.25, locationsCount)) - (LOCATION_BORDER_PADDING / 2);
+            // A fight of several players needs more room
+            var zoomedInLocationDivWidth = (width / Math.min(this.classicSeats ? 2.4 : 3.25, locationsCount)) - (LOCATION_BORDER_PADDING / 2);
             var otherLocationDivWidth = zoomedInLocationDivWidth;
             if (locationsCount > 1) {
                 var numZoomedInLocations = 0;
@@ -2113,7 +2114,8 @@ var GempSwccgGameUI = Class.extend({
             var x = 0;
             var y = TABLE_AREA_TOP;
             var locationDivWidth = otherLocationDivWidth;
-            var locationDivHeight = TABLE_AREA_HEIGHT;
+            var seatHands = this.classicSeats ? this.classicSeats.handsHeight(TABLE_AREA_HEIGHT) : 0; // a line for sabacc hands or a Podrace
+            var locationDivHeight = TABLE_AREA_HEIGHT - seatHands;
             var seatLocations = [];
 
             for (var locationIndex = 0; locationIndex < locationsCount; locationIndex++) {
@@ -2370,7 +2372,7 @@ var GempSwccgGameUI = Class.extend({
             }
 
             if (this.classicSeats)
-                this.classicSeats.layoutLocations(seatLocations);
+                this.classicSeats.layoutLocations(seatLocations, {x: 0, y: TABLE_AREA_TOP + locationDivHeight, width: width, height: seatHands});
 
             this.extraActionsGroup.setBounds(CARD_PILE_LEFT_1, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_1, PLAYER_CARD_PILE_HEIGHT_1);
             this.topOfUsedPilePlayer.setBounds(CARD_PILE_LEFT_2, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_2, PLAYER_CARD_PILE_HEIGHT_1);

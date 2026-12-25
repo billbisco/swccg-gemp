@@ -40,6 +40,7 @@ class ClassicSeats {
         this.places = [];
         this.takeOver();
         this.seats = {};
+        this.lines = $(".player", ui.gameStateElem).get();
         this.order().forEach((id) => this.seats[id] = this.seat(id));
         this.fights = typeof ClassicFights === "undefined" ? null : new ClassicFights(this);
         if (this.fights)
@@ -152,7 +153,7 @@ class ClassicSeats {
     // ---- a player's line of numbers and cell
 
     seat(id) {
-        const index = this.index(id), line = $(".player", this.ui.gameStateElem).eq(index), dark = this.deckSide(id) === "dark";
+        const index = this.index(id), line = $(this.lines[index]), dark = this.deckSide(id) === "dark";
         const name = ClassicSeats.esc(playerNameText(id)), team = this.teamName(id);
         line.contents().filter(function () { return this.nodeType === 3; }).remove();
         line.prepend(this.badge(id) + "<b class='cs-name' title='" + name + "'>" + name + "</b>" + (team ? "<span class='cs-team'>" + team + "</span>" : "") + "<span class='cs-state'></span>");
@@ -183,7 +184,7 @@ class ClassicSeats {
     /** The numbers, marks and powers that change without a card moving. */
     update() {
         const ui = this.ui;
-        this.during(() => {
+        this.safely(() => this.during(() => {
             const waits = TableModel.waits(ui, {players: ui.allPlayerIds.map((id) => ({id: id, mine: id === ui.bottomPlayerId})), spectator: ui.spectatorMode === true, result: null}) || [];
             this.order().forEach((id) => {
                 const seat = this.seats[id], index = this.index(id), own = this.numbers(id), choosing = waits.some((w) => w.id === id);
@@ -199,9 +200,8 @@ class ClassicSeats {
                 piles.forEach((pile) => { if (pile.width) pile.layoutCards(); });
             });
             this.places.forEach((place) => $(".cs-power", place.tag).text(this.power(place.id, place.locationIndex)));
-        });
-        if (this.fights && this.fights.update)
-            this.fights.update();
+            if (this.fights) this.fights.update();
+        }));
     }
 
     // ---- choosing cards
@@ -210,17 +210,19 @@ class ClassicSeats {
     choicesChanged() {
         clearTimeout(this.choiceTimer);
         this.choiceTimer = setTimeout(() => {
-            if (this.ui.classicSeats !== this || (window.gameViews && window.gameViews.hidesTable()))
-                return;
-            const before = this.asked;
-            const found = this.during(() => this.others().map((id) => ({id: id, cards: this.toChoose(id)})));
-            found.forEach((f) => this.seats[f.id].head.toggleClass("cs-choose", f.cards.length > 0 || this.pileToChoose(f.id)));
-            const withCards = found.filter((f) => f.cards.length > 0);
-            this.asked = withCards.length !== 1 ? null
-                : withCards[0].id === before || withCards[0].cards.some((elem) => elem.width() < ClassicSeats.SMALL_CARD) ? withCards[0].id : null;
-            if (this.asked !== before)
-                this.ui.layoutUI(false);
+            if (this.ui.classicSeats === this) this.safely(() => this.markChoices());
         }, 0);
+    }
+
+    markChoices() {
+        const before = this.asked;
+        const found = this.during(() => this.others().map((id) => ({id: id, cards: this.toChoose(id)})));
+        found.forEach((f) => this.seats[f.id].head.toggleClass("cs-choose", f.cards.length > 0 || this.pileToChoose(f.id)));
+        const withCards = found.filter((f) => f.cards.length > 0);
+        this.asked = withCards.length !== 1 ? null
+            : withCards[0].id === before || withCards[0].cards.some((elem) => elem.width() < ClassicSeats.SMALL_CARD) ? withCards[0].id : null;
+        if (this.asked !== before)
+            this.ui.layoutUI(false);
     }
 
     static canChoose(elem) { return elem.is(".selectableCard, .selectedCard, .actionableCard, .actionableCardSilent"); }
@@ -254,7 +256,7 @@ class ClassicSeats {
     }
 
     layoutTop(width) {
-        this.during(() => {
+        this.safely(() => this.during(() => {
             $(".cs-count").each(function () {
                 const card = $(this).parent().data("card");
                 if (card && !/^TOP_OF_/.test(card.zone)) $(this).removeClass("cs-count").text("");
@@ -272,8 +274,24 @@ class ClassicSeats {
                 });
                 y += height;
             });
-        });
+        }));
         this.update();
+    }
+
+    /**
+     * Runs a layout only while this table is the one shown. If it fails, the game goes on in the new table, and nothing
+     * here is tried again until the page is built anew.
+     */
+    safely(work) {
+        if (this.failed || (window.gameViews && window.gameViews.hidesTable()))
+            return;
+        try {
+            work();
+        } catch (error) {
+            this.failed = true;
+            if (window.gameViews) window.gameViews.classicFailed(error);
+            else throw error;
+        }
     }
 
     layoutSeat(seat, x, y, width, height) {
@@ -340,14 +358,22 @@ class ClassicSeats {
         return {above: 0.8 * share, location: 0.2, below: 0.8 * (1 - share)};
     }
 
-    layoutLocations(locations) {
-        this.during(() => {
+    /** The line under the locations for sabacc hands or a Podrace; 0 without one. */
+    handsHeight(tableHeight) {
+        let height = 0;
+        if (this.fights) this.safely(() => height = this.fights.bandHeight(tableHeight));
+        return height;
+    }
+
+    layoutLocations(locations, hands) {
+        this.safely(() => this.during(() => {
             this.places.forEach((place) => place.tag.remove());
             this.places = [];
             this.heights = this.split();
             this.bounds = locations;
             locations.forEach((place) => this.layoutLocation(...place));
-        });
+            if (this.fights) this.fights.layoutHands(hands);
+        }));
     }
 
     layoutLocation(locationIndex, x, y, width, height) {
@@ -414,15 +440,17 @@ class ClassicSeats {
 
     /** True if this table has laid out what the card belongs to; otherwise the original does. */
     layoutWith(card) {
+        if (window.gameViews && window.gameViews.hidesTable())
+            return true; // laid out at once when this table is shown
         if (!/^TOP_OF_/.test(card.zone))
             $(".card:cardId(" + card.cardId + ") > .cs-count").removeClass("cs-count").text("");
         if (card.zone === "AT_LOCATION" || card.zone === "LOCATIONS" || card.zone === "BETWEEN_SITES") {
             const bounds = (this.bounds || []).find((place) => place[0] === Number(card.locationIndex));
-            this.during(() => {
+            this.safely(() => this.during(() => {
                 // A player who is new at a location can need more room there, and then all locations move
                 if (bounds && this.split().above === this.heights.above) this.layoutLocation(...bounds);
                 else this.ui.layoutUI(false);
-            });
+            }));
             return true;
         }
         if (card.owner === this.ui.bottomPlayerId)
