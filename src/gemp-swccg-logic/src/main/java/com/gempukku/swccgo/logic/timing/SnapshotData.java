@@ -17,6 +17,7 @@ public class SnapshotData {
 
     // Only when a snapshot is put back in play: the cards of the table that is undone, by permanent id
     private Map<Integer, PhysicalCardImpl> _cardsToKeep = Collections.emptyMap();
+    private boolean _puttingBack;
 
     /**
      * For putting a snapshot back in play. Its cards become the cards there are, each filled with what the snapshot says
@@ -25,6 +26,7 @@ public class SnapshotData {
      */
     static SnapshotData keeping(Iterable<PhysicalCard> cards) {
         SnapshotData data = new SnapshotData();
+        data._puttingBack = true;
         data._cardsToKeep = new HashMap<Integer, PhysicalCardImpl>();
         for (PhysicalCard card : cards) {
             data._cardsToKeep.put(card.getPermanentCardId(), (PhysicalCardImpl) card);
@@ -35,6 +37,8 @@ public class SnapshotData {
 
     private Snapshotable newOrKept(Snapshotable data) throws ReflectiveOperationException {
         PhysicalCardImpl kept = data instanceof PhysicalCardImpl ? _cardsToKeep.remove(((PhysicalCardImpl) data).getPermanentCardId()) : null;
+        if (kept == null && data instanceof PhysicalCardImpl && !_puttingBack)
+            return PhysicalCardImpl.forSnapshot();
         if (kept == null)
             return data.getClass().getDeclaredConstructor().newInstance();
         kept.clearForSnapshot();
