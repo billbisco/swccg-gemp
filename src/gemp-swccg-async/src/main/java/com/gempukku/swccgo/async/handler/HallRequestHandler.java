@@ -27,6 +27,7 @@ import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.DeckSize;
 import com.gempukku.swccgo.game.SwccgFormat;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.game.formats.FormatDefinitions;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.hall.HallChannelVisitor;
 import com.gempukku.swccgo.hall.HallCommunicationChannel;
@@ -55,6 +56,8 @@ import org.w3c.dom.Element;
 public class HallRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private CollectionsManager _collectionManager;
     private SwccgoFormatLibrary _formatLibrary;
+    /** Card names for Help: Format Definitions, with and without the playtesting cards; made when first asked for. */
+    private final Map<Boolean, Map<String, List<String>>> _cardNames = new HashMap<>();
     private HallServer _hallServer;
     private LeagueService _leagueService;
     private SwccgCardBlueprintLibrary _library;
@@ -92,6 +95,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             getFormats(request, responseWriter);
         } else if (uri.equals("/formats/json") && request.method() == HttpMethod.GET) {
             getFormatCatalog(request, responseWriter);
+        } else if (uri.equals("/formats/cards") && request.method() == HttpMethod.GET) {
+            getFormatsOfCard(request, responseWriter);
         } else if (uri.startsWith("/format/") && request.method() == HttpMethod.GET) {
             getFormat(request, uri.substring(8), responseWriter);
         } else if (uri.equals("/players") && request.method() == HttpMethod.GET) {
@@ -935,12 +940,16 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
 
     /**
      * What the format picker shows: every format's code, name, family, one-line description and wiki page. Playtesting
-     * formats are listed only for those who may see them.
+     * formats are listed only for those who may see them. With details=true: the whole definitions, for Help.
      */
     private void getFormatCatalog(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
         Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
         boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        if ("true".equals(getQueryParameterSafely(queryDecoder, "details"))) {
+            responseWriter.writeJsonResponse(new FormatDefinitions(_library, _formatLibrary).all(playtester).toString());
+            return;
+        }
         com.google.gson.JsonArray result = new com.google.gson.JsonArray();
         for (Map.Entry<String, SwccgFormat> format : _formatLibrary.getAllFormats().entrySet()) {
             if (format.getValue().isPlaytesting() && !playtester)
@@ -955,6 +964,31 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                 item.addProperty("wiki", info.wiki());
             result.add(item);
         }
+        responseWriter.writeJsonResponse(result.toString());
+    }
+
+    /** ?q=typed: the card names that match. ?name=a whole name: what every format says about that card. */
+    private void getFormatsOfCard(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        FormatDefinitions definitions = new FormatDefinitions(_library, _formatLibrary);
+        Map<String, List<String>> names;
+        synchronized (_cardNames) {
+            names = _cardNames.computeIfAbsent(playtester, may -> definitions.names(_collectionManager.getDefaultCollection(may).getAll().values()));
+        }
+        String name = getQueryParameterSafely(queryDecoder, "name");
+        if (name != null) {
+            if (!names.containsKey(name))
+                throw new HttpProcessingException(404);
+            responseWriter.writeJsonResponse(definitions.verdicts(name, names.get(name), playtester).toString());
+            return;
+        }
+        String typed = getQueryParameterSafely(queryDecoder, "q");
+        if (typed == null || typed.length() > 100)
+            throw new HttpProcessingException(400);
+        com.google.gson.JsonArray result = new com.google.gson.JsonArray();
+        FormatDefinitions.search(names, typed).forEach(result::add);
         responseWriter.writeJsonResponse(result.toString());
     }
 

@@ -1865,6 +1865,45 @@ var GempSwccgCommunication = Class.extend({
         });
     },
 
+    /** The whole definitions: {formats: [...], cards: {id: {name, side, set, ...}}}. */
+    getFormatDefinitions:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), details:"true"},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The card names that have the typed words. */
+    getFormatCardNames:function (typed, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), q:typed},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** What every format says about the card with this whole name. */
+    getFormatsOfCard:function (name, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), name:name},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
     /** Saves one form's settings for one format on the account (#135); empty options remove them. */
     saveGameSettings:function (form, format, options, callback, errorMap) {
         $.ajax({
