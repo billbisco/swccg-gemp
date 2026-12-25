@@ -11,6 +11,13 @@ var GameOptionsPanel = Class.extend({
         this.panel = $("<section id='play-game-options' class='play-flow-panel play-options-panel' aria-labelledby='play-options-title' hidden><div class='play-options-header'><h2 id='play-options-title'>Game options</h2><button type='button' class='play-close-button' aria-label='Close game options'>×</button></div><div class='play-options-body'><p>Closing this panel keeps your choices. An option without a yellow line is as the format has it.</p><div class='play-options-error' role='alert' hidden></div></div></section>");
         this.panel.find(".play-options-body").append(form.container);
         this.workspace.append(this.panel);
+        // what changed the options is said beside the button, so that it is seen while the panel is closed
+        form.noticeElsewhere = true;
+        this.trigger.after(form.noticeBox);
+        this.summary.on("click", "button", function () {
+            that.show(true);
+            form.focusOption($(this).attr("data-option"));
+        });
         var that = this;
         this.trigger.on("click", function () { that.show(!that.isOpen()); });
         this.panel.find(".play-options-header button").on("click", function () { that.show(false, true); });
@@ -51,7 +58,7 @@ var GameOptionsPanel = Class.extend({
             : "Using format defaults");
         this.summary.empty();
         $.each(keys, function (_, id) {
-            that.summary.append($("<span class='game-option-chip'></span>").text(that.form.valueText(id)).attr("title", that.form.origin(id).text));
+            that.summary.append($("<button type='button' class='game-option-chip' title='Go to this option'></button>").text(that.form.valueText(id)).attr("data-option", id));
         });
         if (this.form.validate() == null)
             this.panel.find(".play-options-error").prop("hidden", true);
@@ -72,7 +79,6 @@ var GameOptionsPanel = Class.extend({
     showValidation: function (message) {
         this.show(true);
         this.panel.find(".play-options-error").text(message).prop("hidden", false);
-        if (this.form.invalidInput)
-            this.form.invalidInput.attr("aria-invalid", "true").trigger("focus");
+        this.form.showInvalid();
     }
 });

@@ -57,15 +57,18 @@ class Server:
     rules = {"format": "Open", "options": {"Deck size": "80", "Timer": "Default (default)"}, "pool": ["Banned: <b>Card</b>"]}
     OPTIONS = (("deckSize", "INTEGER", "Deck size", "60", {"min": 40, "max": 100}, ()), ("noShields", "BOOLEAN", "Shields: none", "false", {}, ()),
                ("timer", "CHOICE", "Timer", "default", {}, (("default", "Default"), ("blitz", "Blitz"))))
+    limits, scopes, presets = {}, {}, ""   # {format: {option: {"min": 60} or None where it is not available}}, {option: scopes}
 
     def hall(self):
-        more, registry = {}, ""
+        more, registry = {f["code"]: {} for f in FORMATS}, self.presets
         for id, type, label, default, limits, choices in self.OPTIONS if self.options else ():
-            shown = {"false": "Off"}.get(default, dict(choices).get(default, default))
-            more.update({"opt-%s-%s" % (id, k): v for k, v in {"available": "true", "default": default, "defaultLabel": shown, **limits}.items()})
-            registry += xml("gameOption", {"id": id, "kind": "RULE", "type": type, "label": label, "help": "", "scopes": "CASUAL,BOT,TOURNAMENT"},
+            shown = {"false": "Off", "true": "On"}.get(default, dict(choices).get(default, default))
+            for code in more:
+                here = self.limits.get(code, {}).get(id, {})
+                more[code].update({"opt-%s-%s" % (id, k): v for k, v in {"available": "false" if here is None else "true", "default": default, "defaultLabel": shown, **limits, **(here or {})}.items()})
+            registry += xml("gameOption", {"id": id, "kind": "RULE", "type": type, "label": label, "help": "What %s does." % label, "scopes": self.scopes.get(id, "CASUAL,BOT,TOURNAMENT")},
                             "".join(xml("choice", {"value": v, "label": t, "shortLabel": label + ": " + t}) for v, t in choices))
-        formats = "".join(xml("format", {"type": f["code"], "minDeckSize": 60, "maxDeckSize": 60, **more}, escape(f["name"])) for f in FORMATS if f.get("hall", True))
+        formats = "".join(xml("format", {"type": f["code"], "minDeckSize": 60, "maxDeckSize": 60, **more[f["code"]]}, escape(f["name"])) for f in FORMATS if f.get("hall", True))
         return xml("hall", {"channelNumber": 1, "privateGamesEnabledBoolean": "true", "aiTablesEnabledBoolean": "true", "serverTimeMs": NOW}, registry + formats + "".join(self.tables))
 
     def decks(self, query):
@@ -821,6 +824,118 @@ def rules(browser):
     close(page)
 
 
+def options(browser):
+    """The game options in groups: what is changed can be seen and reached, and what something else changed is said."""
+    server = Server()
+    server.options, server.failing = True, {}
+    server.OPTIONS = (("deckSize", "INTEGER", "Deck: size", "60", {"min": 40, "max": 100}, ()), ("sameSide", "BOOLEAN", "Deck: same side allowed", "false", {}, ()),
+                      ("noShields", "BOOLEAN", "Shields: none", "false", {}, ()), ("shieldsNoPlayLimit", "BOOLEAN", "Shields: no play limit", "false", {}, ()),
+                      ("objectivesFromHand", "BOOLEAN", "Objectives: deploy from hand", "false", {}, ()), ("operativeRule", "BOOLEAN", "Rules: operative rule", "true", {}, ()),
+                      ("telepathy", "CHOICE", "Rules: Projective Telepathy", "default", {}, (("default", "Format default"), ("printed", "Printed text"))),
+                      ("new1", "CHOICE", "Newly added: first", "a", {}, (("a", "A"), ("b", "<b>B</b>"))), ("new2", "INTEGER", "Newly added: second", "", {"min": 0, "max": 9}, ()), ("odd", "BOOLEAN", "No area", "false", {}, ()))
+    server.limits = {"jawa": {"deckSize": {"min": 60, "max": 60}, "sameSide": None, "shieldsNoPlayLimit": None}}
+    server.scopes = {"telepathy": "CASUAL", "new2": "TOURNAMENT"}
+    server.presets = xml("rulePreset", {"id": "early", "label": "Early rules", "format": "open", "help": "Only two rules."}, xml("value", {"id": "operativeRule", "value": "false"}) + xml("value", {"id": "telepathy", "value": "printed"}))
+    server.mine = [{"name": "My dark deck", "side": "dark"}, {"name": "Light one", "side": "light"}]
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.wait_for_timeout(500)
+    form = "hall.gameOptionsForm"
+    groups = lambda: page.evaluate("() => [...document.querySelectorAll('.game-option-group')].filter((e) => e.offsetParent).map((e) => [e.open, ...[...e.querySelector('summary').children].map((c) => c.textContent)])")
+    change = lambda id, value: (page.evaluate("([id, value]) => %s.rows[id].input.val(value).trigger('change')" % form, [id, value]), page.wait_for_timeout(600))
+    pick = lambda code: (page.evaluate("(code) => hall.supportedFormatsSelect.val(code).trigger('change')", code), page.wait_for_timeout(500))
+    notice = lambda: page.locator(".game-options-notice").first.inner_text() if page.locator(".game-options-notice:visible").count() else ""
+    values = lambda: page.evaluate("() => %s.values()" % form)
+    pick("open")
+    page.locator(".play-options-trigger:visible").click()
+    check("options of one area are a closed group that names them, new ones too", groups() == [[False, "Deck", "size, same side allowed"], [False, "Shields", "none, no play limit"], [False, "Rules", "operative rule, Projective Telepathy"], [False, "Newly added", "first"]], groups())
+    check("an area with one option, or none, is a plain row", page.evaluate("() => ['objectivesFromHand', 'odd'].every((id) => %s.rows[id].row.is(':visible'))" % form))
+    check("each field is described by its help", page.evaluate("() => { const i = %s.rows.deckSize.input; return i.attr('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent)[0]; }" % form).startswith("What Deck: size does."))
+    page.locator(".game-option-group summary:visible").first.focus()
+    page.keyboard.press("Enter")
+    check("the keyboard opens a group", groups()[0][0] is True, groups())
+    page.keyboard.press("Enter")
+    change("deckSize", "80"), change("noShields", "true"), change("new1", "b")
+    check("closed groups count what is changed", [g[2] for g in groups()] == ["1 changed", "1 changed", "operative rule, Projective Telepathy", "1 changed"], groups())
+    picture(page, "options-1280")
+    page.locator(".play-options-header button:visible").click()
+    page.locator(".play-options-summary button", has_text="Shields: none").click()
+    check("a chip of the form leads to its option", groups()[1][0] is True and page.evaluate("() => document.activeElement === %s.rows.noShields.input[0]" % form), groups())
+    check("texts of the server are only text", page.locator(".play-options-summary", has_text="<b>B</b>").count() == 1)
+
+    page.locator(".play-options-header button:visible").click()
+    pick("jawa")
+    check("another format starts with its own settings, and says so", values() == {} and notice().startswith("Your changes for Open are not used in Jawa: Shields: none, Newly added: first: <b>B</b>. Jawa can't have Deck: size: 80."), (values(), notice()))
+    picture(page, "options-format-1280")
+    page.locator(".game-options-notice button:visible").click()
+    page.wait_for_timeout(500)
+    check("one press brings back those that fit", values() == {"noShields": "true", "new1": "b"} and notice().startswith("These are used here too"), (values(), notice()))
+    check("and the decks are asked for with them", json.loads([q for m, p, q, f in server.asked if p == "/deck/list"][-1]["gameOptions"]) == values(), server.asked[-2:])
+    page.locator(".play-options-trigger:visible").click()
+    check("what the format does not have is not there", groups()[0] == [False, "Deck", "size"] and groups()[1][-1] == "none", groups())
+    page.evaluate("() => %s.applyPreset('early')" % form)
+    page.wait_for_timeout(500)
+    check("a preset says what it set, and which changes ended", notice().startswith("The preset Early rules chose the format Open in place of Jawa, and set Rules: operative rule: Off, Rules: Projective Telepathy: Printed text. Your other changes are not used now: Shields: none"), notice())
+    check("with its limits beside it", "Only two rules." in page.locator(".game-rule-presets:visible").inner_text())
+    page.locator(".game-options-defaults-button:visible").click()
+    check("format defaults take the notice away", (values(), notice()) == ({}, ""), (values(), notice()))
+
+    page.locator(".play-options-header button:visible").click()
+    change("noShields", "true"), change("deckSize", "101")
+    page.locator(".play-submit-button:visible").first.click()
+    page.wait_for_timeout(300)
+    check("a wrong value opens its group, has the keyboard and says what is wrong; the others stay", groups()[0][0] is True and page.evaluate("() => { const r = %s.rows; return document.activeElement === r.deckSize.input[0] && r.deckSize.input.attr('aria-invalid') === 'true' && /40 to 100/.test(r.deckSize.from.text()) && r.noShields.input.val() === 'true'; }" % form), groups())
+    check("and no table is made", not any(m == "POST" and p == "/hall" for m, p, q, f in server.asked))
+    picture(page, "options-wrong-1280")
+    change("deckSize", "60")
+    server.failing = {"/hall": 500}
+    page.locator(".play-submit-button:visible").first.dblclick()
+    page.wait_for_timeout(500)
+    check("a refusal is said and keeps the choices", page.locator(".play-form-result.result-error:visible").count() == 1 and values() == {"noShields": "true"}, values())
+    server.failing = {}
+    page.wait_for_timeout(2200)
+    page.locator(".play-submit-button:visible").first.dblclick()
+    page.wait_for_timeout(500)
+    made = [f for m, p, q, f in server.asked if m == "POST" and p == "/hall"]
+    check("pressing twice makes one table, with exactly the changed options", len(made) == 1 and json.loads(made[0]["gameOptions"]) == {"noShields": "true"}, made)
+    page.evaluate("() => { if (!hall.playOverlay.is(':visible')) { hall.playButton.click(); hall.playCasualChoice.click(); } }")
+    page.wait_for_timeout(500)
+    page.evaluate("() => { hall.playerDeckSelect.append($('<option value=Big data-side=dark data-deck-size=80>Big</option>')).val('Big').trigger('change'); }")
+    page.wait_for_timeout(500)
+    check("a deck of another size says that it changed the deck size", values().get("deckSize") == "80" and notice() == "“Big” has 80 cards, so every deck at this table must have 80 now, not 60.", (values(), notice()))
+    check("no script errors with the options", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "hall.html")
+    play_form(page, "playAiChoice")
+    page.wait_for_timeout(400)
+    check("a bot table has only its options", page.evaluate("() => ['telepathy', 'new2'].map((id) => %s.rows[id].input.prop('disabled')).join()" % form) == "true,true")
+    page.evaluate("() => hall.showTournamentForm('constructed')")
+    page.wait_for_timeout(500)
+    page.evaluate("() => { const r = hall.tournamentOptionsForm.rows; r.new2.input.val('12').trigger('change'); }")
+    page.wait_for_timeout(600)
+    page.evaluate("() => hall.submitCreateTournament()")
+    page.wait_for_timeout(200)
+    check("a tournament has the groups too and leads to a wrong value", page.evaluate("() => document.activeElement === hall.tournamentOptionsForm.rows.new2.input[0]"))
+    picture(page, "options-tournament-1280")
+    page.evaluate("() => { const f = hall.tournamentOptionsForm; f.refresh(f.formatOption, 'LEAGUE', true, 'Deck: 80 cards'); }")
+    check("a locked form shows the league's options, no fields, and sends nothing", page.evaluate("() => { const f = hall.tournamentOptionsForm; return [JSON.stringify(f.values()), f.container.find('.game-option-group:visible, input:visible').length, f.lockedNote.text()]; }") == ["{}", 0, "Game options are set by the league: Deck: 80 cards"])
+    check("no script errors with bots, tournaments and leagues", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "hall.html", 390, 780)
+    play_form(page)
+    page.wait_for_timeout(500)
+    page.locator(".play-options-trigger:visible").tap()
+    page.locator(".game-option-group summary:visible").first.tap()
+    page.wait_for_timeout(200)
+    boxes = page.evaluate("() => [...document.querySelectorAll('.game-option-group:not([hidden]) summary, .game-option-group[open] select, .game-option-group[open] input')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right, r.height])")
+    check("with a finger on a phone: groups open and nothing is cut off", groups()[0][0] is True and all(l >= 0 and r <= 390 for l, r, h in boxes) and all(h >= 40 for l, r, h in boxes[:1]), (groups(), boxes))
+    picture(page, "options-390")
+    check("no script errors on the phone with the options", not page.errors, page.errors)
+    close(page)
+
+
 def format_definitions(browser):
     server = Server()
     page = open_page(browser, server, "hall.html#help/formats")
@@ -924,7 +1039,7 @@ def format_definitions(browser):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("rules", rules), ("definitions", format_definitions)):
+        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("rules", rules), ("options", options), ("definitions", format_definitions)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

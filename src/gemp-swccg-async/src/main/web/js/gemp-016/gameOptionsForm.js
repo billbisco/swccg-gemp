@@ -9,6 +9,9 @@
  * A form made with a {@code saveKey} (the Play form, Create Tournament) also offers "Save as my settings for this
  * format" and "Reset to format defaults" (#120). Saved settings are kept in this browser, per account and per format,
  * and come back whenever that format is picked.
+ *
+ * Options whose labels start with the same area ("Deck: size", "Deck: 420") are in one group that opens and closes; the
+ * closed group names its options and says how many are changed. An area with one option is a plain row.
  */
 var GameOptionsForm = Class.extend({
     options: null,      // [{id, kind, type, label, help, scopes:[], choices:[{value,label,shortLabel}]}]
@@ -34,6 +37,9 @@ var GameOptionsForm = Class.extend({
         this.formatSelect = settings && settings.formatSelect ? settings.formatSelect : null;
         this.hasCustomPool = settings && settings.hasCustomPool ? settings.hasCustomPool : function () { return false; };
         this.presets = [];
+        this.groups = [];       // {name, box, summary, ids}
+        this.open = {};         // name of a group -> the player opened or closed it
+        this.noticeBox = $("<div class='game-options-notice' role='status'></div>").hide();
     },
 
     formatCode: function () {
@@ -172,6 +178,7 @@ var GameOptionsForm = Class.extend({
         });
         this.syncPreset();
         this.touched = true;
+        this.tell("");
         this.setSaveNote("Using format defaults for this table. Your saved settings are kept.");
         this.notifyPresentation();
         if (this.onChange) {
@@ -182,6 +189,7 @@ var GameOptionsForm = Class.extend({
 
     notifyPresentation: function () {
         var that = this;
+        this.drawGroups();
         $.each(this.rows, function (id, r) {
             var origin = that.origin(id), def = that.formatOption != null ? that.formatOption.attr("data-opt-" + id + "-defaultLabel") : null;
             r.from.attr("data-from", origin.from).text(origin.text + (origin.from !== "default" && def ? " (format default: " + def + ")" : ""));
@@ -304,8 +312,15 @@ var GameOptionsForm = Class.extend({
 
     build: function () {
         var that = this;
+        var noticeInside = !this.noticeElsewhere && this.noticeBox;
+        if (noticeInside)
+            this.noticeBox.detach();
         this.container.empty();
+        if (noticeInside)
+            this.container.append(this.noticeBox);
         this.rows = {};
+        this.lockedNote = null;
+        this.buildGroups();
         if (this.formatSelect && this.presets.length) {
             this.presetRow = $("<div class='play-form-row game-rule-presets'></div>");
             this.presetSelect = $("<select class='play-form-select' aria-label='Partial rules preset'></select>");
@@ -341,6 +356,9 @@ var GameOptionsForm = Class.extend({
             var from = $("<span class='game-option-from'></span>");
             row.append(input).append(note).append(from);
             var timer = null;
+            note.attr("id", id + "-help");
+            from.attr("id", id + "-from");
+            input.attr("aria-describedby", id + "-help " + id + "-from");
             input.on("input change", function () {
                 input.removeAttr("aria-invalid");
                 that.touched = true;
@@ -358,7 +376,10 @@ var GameOptionsForm = Class.extend({
                 }, option.type === "INTEGER" ? 400 : 0);
             });
             that.rows[option.id] = {row: row, input: input, note: note, from: from, option: option};
-            that.container.append(row);
+            var group = that.groupOf(option.id);
+            if (group != null && group.box.parent().length === 0)
+                that.container.append(group.box);
+            (group != null ? group.box : that.container).append(row);
         });
         if (this.saveKey) {
             var bar = $("<div class='play-form-row game-options-save'></div>");
@@ -375,11 +396,159 @@ var GameOptionsForm = Class.extend({
         }
     },
 
+    /** The area of an option, the words before the colon of its label; the players' options have a place of their own in the hall. */
+    area: function (option) {
+        var parts = /^([^:]+): ./.exec(option.label);
+        return option.kind === "MODE" || parts == null ? null : parts[1];
+    },
+
+    /** One group for each area with two options or more, whatever the server registers. */
+    buildGroups: function () {
+        var that = this, areas = {}, names = [];
+        $.each(this.options, function (i, option) {
+            var area = that.area(option);
+            if (area == null)
+                return;
+            if (!areas[area])
+                names.push(area);
+            (areas[area] = areas[area] || []).push(option);
+        });
+        this.groups = $.map($.grep(names, function (name) { return areas[name].length > 1; }), function (name) {
+            var group = {name: name, options: areas[name], box: $("<details class='game-option-group'></details>"), summary: $("<summary></summary>")};
+            group.box.append(group.summary);
+            group.summary.on("click", function () { that.open[name] = !group.box.prop("open"); });
+            return group;
+        });
+    },
+
+    groupOf: function (id) {
+        return $.grep(this.groups || [], function (group) {
+            return $.grep(group.options, function (option) { return option.id === id; }).length > 0;
+        })[0] || null;
+    },
+
+    /** The closed groups say what is in them and how many of it are changed. */
+    drawGroups: function () {
+        var that = this;
+        $.each(this.groups || [], function (i, group) {
+            var shown = $.grep(group.options, function (option) { return !that.rows[option.id].input.prop("disabled"); });
+            var changed = $.grep(shown, function (option) { return that.value(option.id) !== ""; }).length;
+            group.box.toggle(shown.length > 0);
+            var names = $.map(shown, function (option) { return option.label.substring(group.name.length + 2); }).join(", ");
+            var key = names + "|" + changed;
+            if (key === group.drawn)
+                return;
+            group.drawn = key;
+            group.summary.empty().append($("<b></b>").text(group.name))
+                .append(changed ? $("<span class='game-option-changed'></span>").text(changed + " changed") : "")
+                .append($("<span class='game-option-names'></span>").text(names));
+        });
+    },
+
+    /** Goes to an option, in its opened group. */
+    focusOption: function (id) {
+        var r = this.rows[id], group = this.groupOf(id);
+        if (r == null || r.input.prop("disabled"))
+            return;
+        if (group != null)
+            group.box.prop("open", this.open[group.name] = true);
+        r.input.trigger("focus");
+        if (r.row[0].scrollIntoView)
+            r.row[0].scrollIntoView({block: "nearest"});
+    },
+
+    /** Goes to the value that validate() refused; message stands at the option as well. */
+    showInvalid: function () {
+        var that = this, message = this.validate();
+        if (message == null)
+            return;
+        $.each(this.rows, function (id, r) {
+            if (r.input !== that.invalidInput)
+                return;
+            that.focusOption(id);
+            r.input.attr("aria-invalid", "true");
+            r.from.attr("data-from", "wrong").text(message);
+        });
+    },
+
+    /**
+     * Says what happened to the player's choices when something else changed them. again: {id: value}, choices that can be
+     * brought back with one press. No text takes the notice away.
+     */
+    tell: function (text, again) {
+        var that = this;
+        if (!this.noticeBox)
+            return;
+        this.noticeBox.empty().toggle(!!text);
+        if (!text)
+            return;
+        this.noticeBox.append($("<span></span>").text(text));
+        if (again && !$.isEmptyObject(again))
+            this.noticeBox.append(" ", $("<button type='button'></button>").text("Use them here too").on("click", function () {
+                that.setValues(again);
+                that.touched = true;
+                that.syncPreset();
+                that.notifyPresentation();
+                that.tell("These are used here too: " + that.listed(again) + ".");
+                if (that.onChange) {
+                    that.onChange("deckSize");
+                    that.onChange("sameSide");
+                }
+            }));
+    },
+
+    /** "Deck: size: 80, Shields: none" */
+    listed: function (values) {
+        var that = this;
+        return $.map(Object.keys(values), function (id) {
+            return (that.rows[id].option.label + ": " + that.label(id, values[id])).replace(/: On$/, "");
+        }).join(", ");
+    },
+
+    /** What the player had changed for this table before the format or the kind of table changed; saved settings are not among it. */
+    changesHere: function () {
+        var that = this, changes = {};
+        if (this.touched && this.formatOption != null && !this.locked)
+            $.each(this.values(), function (id, value) {
+                var from = that.origin(id).from;
+                if ((from === "changed" || from === "preset") && that.rows[id].option.kind !== "MODE" && that.fits(id, value))
+                    changes[id] = value;
+            });
+        return changes;
+    },
+
+    /** Whether an option can have this value with the format and the kind of table chosen now. */
+    fits: function (id, value) {
+        var r = this.rows[id];
+        if (r.input.prop("disabled"))
+            return false;
+        if (r.option.type !== "INTEGER")
+            return r.input.find("option").filter(function () { return this.value === value; }).length > 0;
+        return /^[0-9]{1,6}$/.test(value) && Number(value) >= Number(r.input.attr("min")) && Number(value) <= Number(r.input.attr("max"));
+    },
+
+    /** Every option starts again with the new format's settings (#116); the player hears which of theirs that ended. */
+    tellReset: function (before, name) {
+        var that = this, again = {}, lost = {};
+        $.each(before, function (id, value) {
+            if (that.effective(id) === value && that.fits(id, value))
+                return;
+            (that.fits(id, value) ? again : lost)[id] = value;
+        });
+        var parts = [];
+        if (!$.isEmptyObject(again))
+            parts.push("Your changes for " + name + " are not used in " + this.formatLabel() + ": " + this.listed(again) + ".");
+        if (!$.isEmptyObject(lost))
+            parts.push(this.formatLabel() + " can't have " + this.listed(lost) + ".");
+        this.tell(parts.join(" "), again);
+    },
+
     /**
      * Resets the rows for a selected format (a jQuery <option> carrying the format's data-opt-* attributes) and a
      * scope ("CASUAL", "BOT", "TOURNAMENT", "LEAGUE"). A locked form (league tables) only shows the league's options.
      */
     refresh: function (formatOption, scope, locked, lockedText, ignoreSaved) {
+        var before = this.changesHere(), beforeName = this.formatLabel(), beforeKey = this.formatCode() + "/" + this.scope;
         this.scope = scope || "CASUAL";
         this.locked = !!locked;
         this.lockedText = lockedText;
@@ -436,6 +605,10 @@ var GameOptionsForm = Class.extend({
         }
         this.syncPreset();
         this.notifyPresentation();
+        if (this.formatCode() + "/" + this.scope !== beforeKey)
+            this.tellReset(this.locked ? {} : before, beforeName);
+        else
+            this.tell("");
     },
 
     /** Fill ordinary controls. Format and deck checks still run through the existing creation path. */
@@ -456,11 +629,20 @@ var GameOptionsForm = Class.extend({
             this.presetNote.text("This preset's base format is not available here.");
             return false;
         }
+        var that = this, before = this.changesHere(), dropped = {};
+        var name = this.formatCode() !== preset.format ? $.trim(select.find("option:selected").text()) : null;
         select.val(preset.format).trigger("change");
         this.setValues(preset.values);
         this.touched = true;
         this.syncPreset();
         this.notifyPresentation();
+        $.each(before, function (id, value) {
+            if (that.effective(id) !== value && !(id in preset.values) && that.fits(id, value))
+                dropped[id] = value;
+        });
+        this.tell("The preset " + preset.label + (name ? " chose the format " + this.formatLabel() + " in place of " + name + ", and" : "")
+            + " set " + this.listed(preset.values) + "."
+            + ($.isEmptyObject(dropped) ? "" : " Your other changes are not used now: " + this.listed(dropped) + "."), dropped);
         if (this.onChange)
             this.onChange("projectiveTelepathy");
         return true;
