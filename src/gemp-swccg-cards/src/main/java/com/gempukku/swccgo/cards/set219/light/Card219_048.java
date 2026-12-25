@@ -71,12 +71,17 @@ public class Card219_048 extends AbstractObjective {
         return action;
     }
 
+    /** The deploy cost change that lasts for the remainder of the game (older text states change it). */
+    protected DeployCostModifier getDeployCostModifier(PhysicalCard self, String playerId) {
+        return new DeployCostModifier(self, Filters.or(Filters.Harc, Filters.and(Filters.Jedi, Filters.except(Filters.or(Filters.Ahsoka, Filters.Kanan))), Filters.and(Filters.your(playerId), Filters.or(Icon.EPISODE_I, Icon.EPISODE_VII), Filters.hasAbilityOrHasPermanentPilotWithAbility)), 2);
+    }
+
     @Override
     protected RequiredGameTextTriggerAction getGameTextAfterDeploymentCompletedAction(String playerId, SwccgGame game, final PhysicalCard self, final int gameTextSourceCardId) {
         RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
         action.appendEffect(
                 new AddUntilEndOfGameModifierEffect(action,
-                        new DeployCostModifier(self, Filters.or(Filters.Harc, Filters.and(Filters.Jedi, Filters.except(Filters.or(Filters.Ahsoka, Filters.Kanan))), Filters.and(Filters.your(playerId), Filters.or(Icon.EPISODE_I, Icon.EPISODE_VII), Filters.hasAbilityOrHasPermanentPilotWithAbility)), 2),
+                        getDeployCostModifier(self, playerId),
                         null));
         action.appendEffect(
                 new AddUntilEndOfGameModifierEffect(action,
