@@ -768,8 +768,34 @@ class TableView {
             || this.model.players.some((p) => !p.mine && p.side.concat(Object.keys(p.piles).map((k) => p.piles[k])).some(chosen));
     }
 
+    /**
+     * On a phone the open hand covers the table. A new question closes it when only other cards can be chosen, and opens it
+     * when nothing but cards of the hand can be the answer. After that it stays as the player wants it.
+     */
+    handForQuestion(model) {
+        const can = (c) => c.state === "can" || c.state === "picked" || (c.attached || []).some(can);
+        const inHand = model.hand.concat(model.extra).filter(can), all = TableModel.everyCard(model).filter(can);
+        const fighting = model.fight != null;
+        if (fighting && !this.wasFighting && this.phone())
+            this.handOpen = false; // a battle begins: that is what there is to see
+        this.wasFighting = fighting;
+        const key = this.ui.pendingDecisionId == null ? null : this.ui.pendingDecisionId + " " + (all.length > 0);
+        if (!this.phone() || key === null || key === this.handAsked)
+            return;
+        this.handAsked = key;
+        if (!all.length)
+            return;
+        if (!inHand.length)
+            this.handOpen = false;
+        else if (inHand.length === all.length && !$("button", this.ui.alertButtons || document.createElement("div")).length) {
+            this.handOpen = true;
+            if (this.settings.get("log")) this.settings.toggle("log");
+        }
+    }
+
     draw(model) {
         this.model = model;
+        this.handForQuestion(model);
         if (this.coversChoice()) this.seatPointed = null; // also when the mouse has been there since before the question
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
         this.opening = model.locations.every((p) => TableView.isBare(p)); // nobody anywhere yet: the locations are the table
@@ -787,8 +813,13 @@ class TableView {
         const line = this.askingControl(model) !== "";
         body.toggleClass("nt-large", this.large).toggleClass("nt-askline", line).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
-        body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
+        body.toggleClass("nt-flat", this.phone() && window.innerWidth > 1.2 * window.innerHeight).toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
             .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
+        // A window with cards that is open while a phone is turned gets its cards placed again
+        const shape = [this.phone(), window.innerWidth, window.innerHeight].join();
+        if (this.phone() && shape !== this.shape && this.ui.cardActionDialog && this.ui.cardActionDialog.dialog("isOpen"))
+            this.ui.arbitraryDialogResize(false);
+        this.shape = shape;
         this.root.attr("data-ground", model.background).toggleClass("nt-foils", model.foil !== "");
         this.root[0].style.setProperty("--nt-foil", model.foil ? "url('" + model.foil + "')" : "none");
         const focus = this.focused();
@@ -895,11 +926,14 @@ class TableView {
     /** The hand never scrolls: see TableLayout.hand. */
     fitHand() {
         const hand = $(".nt-hand", this.board)[0], cards = hand ? hand.querySelectorAll(".nt-handcard").length : 0;
-        if (!cards || hand.offsetParent === null)
+        if (!cards || !hand.getClientRects().length)
             return;
         const extra = hand.querySelector(".nt-extra"), lines = this.phone(), edge = lines ? 20 : 8;
         const label = extra ? (lines ? 0 : 84) : 0; // "Also possible" and its line
-        const height = lines ? Math.floor(window.innerHeight * .62) - edge - (extra ? 40 : 0) : hand.clientHeight - edge;
+        // My own strip stays in sight below the open hand: Force can be lost from the piles as well as from the hand
+        const strip = lines ? Array.from(this.board[0].querySelectorAll(".nt-seats, .nt-yours")).pop() : null, mine = strip && strip.offsetHeight < 110 ? strip.offsetHeight + 3 : 0;
+        this.measureTo("--nt-mine", mine);
+        const height = lines ? Math.floor(window.innerHeight * (window.innerWidth > 1.2 * window.innerHeight ? .98 : .66)) - mine - 18 - edge - (extra ? 40 : 0) : hand.clientHeight - edge;
         if (hand.parentNode.classList.contains("nt-bighand")) {
             const big = Array.from(hand.querySelectorAll(".nt-handcard")).map((e) => e.classList.contains("nt-oversized"));
             const grid = TableLayout.handGrid(big, hand.clientWidth - edge, height - (extra && !lines ? 20 : 0), lines);

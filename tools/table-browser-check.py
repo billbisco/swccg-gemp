@@ -19,7 +19,9 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
      the words on cards (Hit, Missing, ...), the end of a big game, being out of it early, a watcher who changes places;
   6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar;
   7. pictures: the small ones, the whole scan where a card is shown large or has no small one; simple graphics: by itself
-     only when the browser asks for less movement, and the same cards in the same places, seen as long.
+     only when the browser asks for less movement, and the same cards in the same places, seen as long;
+  8. real phones, whose page is as wide as it says: the New table unless the player chose Classic, upright and sideways; the
+     hand makes room for a question about the table, opens for one about the hand, and leaves my piles in sight.
 """
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
@@ -836,6 +838,56 @@ def pictures_and_simple(p, report):
         report(f"simple graphics on the {view} table: the same cards in the same places, a played card is seen as long", usual["places"] == simple["places"] and abs(usual["took"] - simple["took"]) < 400 and not usual["errors"] + simple["errors"], str([usual["took"], simple["took"]] + simple["errors"]))
 
 
+def phones(p, report):
+    start = '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>'
+    table = re.search(r"<ge .*/>", start)[0] + PUT % ("1_290", 1, "me", "me", "LOCATIONS") + "".join(PUT % ("1_%d" % (20 + i), 20 + i, "me", "me", "HAND") for i in range(18)) + PUT % ("1_60", 60, "you", "you", "AT_LOCATION") \
+        + "".join(PUT % ("-1_1", 70 + i, "me", "me", zone) for i, zone in enumerate(("TOP_OF_RESERVE_DECK", "TOP_OF_FORCE_PILE")))
+    ask = lambda n, *ids: f'<ge type="D" id="{n}" participantId="me" decisionType="CARD_SELECTION" text="Choose"><parameter name="min" value="1"/><parameter name="max" value="1"/>' + "".join(f'<parameter name="cardId" value="{i}"/>' for i in ids) + "</ge>"
+    seen = "[$('body').hasClass('new-table') ? 'new' : 'original', innerWidth, document.querySelectorAll('meta[name=viewport]').length]"
+    for size, expected in (((390, 734), ["new", 390, 1]), ((844, 330), ["new", 844, 1]), ((320, 460), ["new", 320, 1]), ((768, 950), ["original", 980, 0]), ((1440, 860), ["original", 1440, 0])):
+        with Page(p, start, size, "", touch=size[0] < 1000, is_mobile=size[0] < 1000) as t:
+            page, name = t.page, f"{size[0]}x{size[1]}"
+            first = page.evaluate(seen)
+            report(f"the table at first, {name}", first == expected and not t.errors, str(first + t.errors))
+            if expected[0] != "new":
+                continue
+            page.evaluate("ui.replayMode = false; ui.decisionFunction = () => {}; gameViews.view.handOpen = true; $('.replay').remove(); 0")
+            state = "[$('body').hasClass('nt-handopen'), innerWidth === document.scrollingElement.scrollWidth]"
+            t.feed(table + ask(1, 1, 60))
+            closed, missed = page.evaluate(state), page.evaluate(COVERED, False)
+            page.evaluate("ui.cleanupDecision()")
+            t.feed(ask(2, 20, 21, 70, 71))
+            page.locator("#newTable [data-tool=hand]").tap()
+            page.wait_for_timeout(300)
+            both, missed2 = page.evaluate(state), page.evaluate(COVERED, False) + page.evaluate(COVERED, True)
+            page.evaluate("ui.cleanupDecision(); gameViews.view.handOpen = false")
+            t.feed(ask(3, *range(20, 38)))
+            opened, missed3 = page.evaluate(state), page.evaluate(COVERED, True)
+            page.screenshot(path=f"/tmp/phone-{name}.png")
+            report(f"the hand on a phone gives way to the question, {name}", [closed, both, opened] == [[False, True], [True, True], [True, True]] and not missed + missed2 + missed3 and not t.errors, str([closed, both, opened, missed, missed2, missed3, t.errors]))
+            page.evaluate("ui.cleanupDecision(); gameViews.view.handOpen = false")
+            many = range(38)
+            values = lambda what, of: "".join(f'<parameter name="{what}" value="{v}"/>' for v in of)
+            t.feed('<ge type="D" id="4" participantId="me" decisionType="ARBITRARY_CARDS" text="Opponent\'s hand">' + values("cardId", [f"temp{i}" for i in many]) + values("blueprintId", [f"1_{20 + i}" for i in many]) + values("horizontal", ["false"] * 38)
+                   + values("selectable", ["false"] * 38) + values("testingText", ["null"] * 38) + values("backSideTestingText", ["null"] * 38) + values("min", [0]) + values("max", [0]) + "</ge>")
+            cut = "[$('.ui-dialog .card').filter(function () { const r = this.getBoundingClientRect(), c = $(this).closest('.ui-dialog-content')[0].getBoundingClientRect(); return r.right > c.right; }).length, $('.ui-dialog:visible button').last()[0].getBoundingClientRect().bottom <= innerHeight]"
+            whole = [page.evaluate(cut)]
+            page.set_viewport_size({"width": size[1], "height": size[0]})
+            page.wait_for_timeout(500)
+            whole.append(page.evaluate(cut))
+            page.set_viewport_size({"width": size[0], "height": size[1]})
+            page.wait_for_timeout(500)
+            report(f"many cards in a window, and its button, also when the phone is turned: {name}", whole == [[0, True]] * 2, str(whole))
+            page.evaluate("ui.cleanupDecision()")
+            page.evaluate("gameViews.use('original')")
+            page.wait_for_timeout(500)
+            changed = page.evaluate(seen)
+            page.reload()
+            page.wait_for_timeout(700)
+            kept = page.evaluate(seen)
+            report(f"Classic when the player chooses it, as wide as before, also next time: {name}", changed == kept == ["original", 980, 1], str([changed, kept]))
+
+
 def main(files):
     failed = 0
 
@@ -893,6 +945,7 @@ def main(files):
         whom_help_keys(p, report)
         battles_of_several(p, report)
         pictures_and_simple(p, report)
+        phones(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

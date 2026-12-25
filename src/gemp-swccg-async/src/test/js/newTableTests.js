@@ -300,9 +300,9 @@ const AutoZoom = load(['../autoZoomHandler'], {})('AutoZoom');
 }))));
 assert.deepStrictEqual(plain(AutoZoom.placeBeside({left: 100, right: 200, top: 300, bottom: 400}, 300, 400, 1040, 992)), {left: 185, top: 150, width: 300}, 'beside the card when there is room');
 // Classic or new: which table a game opens in, what is remembered, and what happens when one fails (swccg-guild/work#1806)
-const viewsWith = (saved, asked, classicSeats) => {
+const viewsWith = (saved, asked, classicSeats, screen) => {
     const kept = {data: Object.assign({}, saved), getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; }};
-    const GameViews = load(['../bigGames', 'gameViews'], {window: {localStorage: kept}, getUrlParam: () => asked || null})('GameViews');
+    const GameViews = load(['phoneScreen', '../bigGames', 'gameViews'], {screen: screen || {width: 1440, height: 900}, window: {localStorage: kept}, getUrlParam: () => asked || null})('GameViews');
     const views = Object.create(GameViews.prototype), said = [];
     Object.assign(views, {ui: {classicSeats, chatBox: {appendMessage: (text) => said.push(text)}}, big: false, broken: {}, current: null});
     views.show = function (id) { this.current = id; };
@@ -312,6 +312,11 @@ const viewsWith = (saved, asked, classicSeats) => {
 };
 assert.strictEqual(viewsWith({}).opens(2), 'original');
 assert.strictEqual(viewsWith({}, null, {}).opens(4), 'new', 'the usual table of a big game');
+[[390, 844], [932, 430]].forEach(([width, height]) => {
+    assert.strictEqual(viewsWith({}, null, {}, {width, height}).opens(2), 'new', 'a phone opens the table that has a layout for it');
+    assert.strictEqual(viewsWith({gempTableView: 'original'}, null, {}, {width, height}).opens(2), 'original', 'unless the player chose the other one');
+});
+assert.strictEqual(viewsWith({}, null, {}, {width: 768, height: 1024}).opens(2), 'original', 'a tablet is no phone');
 assert.strictEqual(viewsWith({gempTableView: 'new'}).opens(2), 'new', 'a choice from before counts for two players');
 assert.strictEqual(viewsWith({gempTableView: 'original'}, null, {}).opens(4), 'new', 'and only for two');
 assert.strictEqual(viewsWith({gempTableViewBig: 'original'}, null, {}).opens(8), 'original');

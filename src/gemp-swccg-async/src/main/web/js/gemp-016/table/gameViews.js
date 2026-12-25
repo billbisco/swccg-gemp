@@ -20,9 +20,11 @@ class GameViews {
         this.big = false;       // more than two players
         this.broken = {};       // views that failed in this game
         const phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : {matches: false};
-        this.settings = new DisplaySettings(GameViews.storage(), phone.matches);
+        // A phone held sideways is wider, and still a phone
+        const small = () => phone.matches || typeof PhoneScreen !== "undefined" && PhoneScreen.is();
+        this.settings = new DisplaySettings(GameViews.storage(), small());
         if (phone.addEventListener)
-            phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.lookChanged(); });
+            phone.addEventListener("change", () => { this.settings.phone = small(); this.lookChanged(); });
         const still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {};
         if (still.addEventListener)
             still.addEventListener("change", () => this.lookChanged());
@@ -150,6 +152,7 @@ class GameViews {
     show(id, starting) {
         const unplaced = this.hidesTable();
         this.current = id;
+        if (typeof PhoneScreen !== "undefined") PhoneScreen.fit(id);
         this.showSwitch();
         $("body").toggleClass("new-table", id === "new").toggleClass("nt-unplaced", this.hidesTable());
         this.observer.disconnect();

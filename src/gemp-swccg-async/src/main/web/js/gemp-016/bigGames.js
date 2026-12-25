@@ -5,12 +5,18 @@
 var BigGames = {
     /**
      * The table a player chose for the game page ("original" is called Classic there), apart for games for two and for
-     * bigger ones, in this browser. With nothing chosen a game for two opens in the classic table, a bigger one in the new.
+     * bigger ones, in this browser. With nothing chosen a game for two opens in the classic table, a bigger one in the new;
+     * on a phone every game opens in the new one, which has a layout for phones.
      */
     savedTable: function (big, store) {
         var saved = null;
         try { saved = (store || window.localStorage).getItem(big ? "gempTableViewBig" : "gempTableView"); } catch (e) { /* the usual one */ }
-        return saved === "new" || saved === "original" ? saved : big ? "new" : "original";
+        return saved === "new" || saved === "original" ? saved : big || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
+    },
+    /** The table that the address asks for (?view=classic or new), else the saved one. */
+    wantedTable: function (big, search, store) {
+        var asked = /[?&]view=(classic|original|new)(&|$)/.exec(search || "");
+        return asked == null ? BigGames.savedTable(big, store) : asked[1] === "new" ? "new" : "original";
     },
     saveTable: function (big, id, store) {
         try { (store || window.localStorage).setItem(big ? "gempTableViewBig" : "gempTableView", id); } catch (e) { /* this page only */ }
