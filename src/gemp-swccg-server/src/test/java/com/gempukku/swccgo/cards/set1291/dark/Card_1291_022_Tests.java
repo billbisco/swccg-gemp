@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -64,7 +65,6 @@ public class Card_1291_022_Tests {
             add(Icon.EPISODE_I);
             add(Icon.PLANET);
             add(Icon.EXTERIOR_SITE);
-            add(Icon.INTERIOR_SITE);
             add(Icon.DARK_FORCE);
             add(Icon.LIGHT_FORCE);
             add(Icon.LEGACY_BLOCK_9);
@@ -124,5 +124,19 @@ public class Card_1291_022_Tests {
     public void MuunilinstCityOfHarnaidanCurrentCardIsTheLatestText() {
         assertCurrentCard("1291_22", "Muunilinst: City Of Harnaidan",
                 "Dark: Your combat vehicles here are power +1 and may move to and from here for free. Light: Unless your [Clone Army] card or combat vehicle here, Force drain -1 here.");
+    }
+
+    /** The printed card (both halves) shows only the Exterior and Planet icons. */
+    @Test
+    public void MuunilinstCityOfHarnaidanIsAnExteriorSiteOnly() {
+        var scn = GetScenario();
+        var harnaidan = scn.GetDSCard("harnaidan");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("muunilinst"));
+        scn.MoveLocationToTable(harnaidan);
+
+        assertTrue(Filters.exterior_site.accepts(scn.game(), harnaidan));
+        assertFalse(Filters.interior_site.accepts(scn.game(), harnaidan));
     }
 }

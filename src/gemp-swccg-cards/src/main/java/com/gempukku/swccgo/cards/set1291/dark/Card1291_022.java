@@ -34,7 +34,7 @@ public class Card1291_022 extends AbstractSite {
         setGameText("Dark: Your combat vehicles here are power +1 and may move to and from here for free. Light: Unless your [Clone Army] card or combat vehicle here, Force drain -1 here.");
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcon(Icon.DARK_FORCE, 2);
-        addIcons(Icon.EPISODE_I, Icon.PLANET, Icon.EXTERIOR_SITE, Icon.INTERIOR_SITE);
+        addIcons(Icon.EPISODE_I, Icon.PLANET, Icon.EXTERIOR_SITE);
     }
 
     @Override

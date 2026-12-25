@@ -236,4 +236,49 @@ public class Card_213_032_Tests {
         assertTrue(scn.IsAttachedTo(keder, blaster)); //test3
     }
 
+
+    /** Another Maul (Darth Maul, 11_54) and the [Set 13] Maul are in Reserve Deck. */
+    private static VirtualTableScenario mauls(String lightSiteId) {
+        return new VirtualTableScenario(
+                new HashMap<>(),
+                new HashMap<>() {{
+                    put("maul", "213_10");
+                    put("otherMaul", "11_54");
+                }},
+                10,
+                10,
+                StartingSetup.LSStartingLocation(lightSiteId),
+                StartingSetup.ShadowCollectiveObjective,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void ShadowCollectiveDeploysOnlyTheSet13MaulIfMassassiThroneRoomOnTable() {
+        var scn = mauls("1_138"); // Yavin 4: Massassi Throne Room
+        var maul = scn.GetDSCard("maul");
+        var chambers = scn.GetDSCard("chambers");
+
+        scn.StartGame();
+        assertTrue(scn.DSDecisionAvailable("Choose Maul to deploy"));
+        assertTrue(scn.DSHasCardChoiceAvailable(maul));
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("otherMaul")));
+        scn.DSChooseCard(maul);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(chambers, maul));
+    }
+
+    @Test
+    public void ShadowCollectiveDeploysNoMaulWithoutMassassiThroneRoom() {
+        var scn = mauls("1_128"); // Tatooine: Cantina
+
+        scn.StartGame();
+        assertFalse(scn.DSDecisionAvailable("Choose Maul to deploy"));
+        assertFalse(scn.CardsAtLocation(scn.GetDSCard("chambers"), scn.GetDSCard("maul")));
+        assertTrue(scn.AwaitingDSActivatePhaseActions());
+    }
 }
