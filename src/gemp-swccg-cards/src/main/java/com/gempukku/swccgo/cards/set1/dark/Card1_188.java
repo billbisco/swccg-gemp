@@ -61,7 +61,7 @@ public class Card1_188 extends AbstractDroid {
      * Packages Mouse may treat as Utinni Effects for deploy / relocate reach.
      * Elom-changed Plastoid Armor is a normal Effect and is intentionally excluded.
      */
-    private Filter getMouseReachableUtinniFilter(boolean forDeploy) {
+    protected Filter getMouseReachableUtinniFilter(boolean forDeploy) {
         Filter exceptFilter = forDeploy
                 ? Filters.Kessel_Run
                 : Filters.or(Filters.Kessel_Run, Filters.Spice_Mines_Of_Kessel);

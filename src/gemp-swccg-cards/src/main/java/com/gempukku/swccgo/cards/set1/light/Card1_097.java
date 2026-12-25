@@ -54,7 +54,7 @@ public class Card1_097 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         // Check condition(s)
-        if (!GameConditions.isDuringBattle(game) && !GameConditions.isDuringAttack(game)
+        if ((mayBePlayedDuringBattle() || (!GameConditions.isDuringBattle(game) && !GameConditions.isDuringAttack(game)))
                 && (GameConditions.isPhaseForPlayer(game, Phase.MOVE, playerId) || !GameConditions.hasGameTextModification(game, self, ModifyGameTextType.NABRUN_LEIDS_ELIS_HELROT__LIMIT_USAGE))) {
             final Filter overallSiteFilter = Filters.and(GameConditions.hasGameTextModification(game, self, ModifyGameTextType.NABRUN_LEIDS_ELIS_HELROT__LIMIT_USAGE) ? Filters.exterior_site : Filters.site,
                     Filters.notProhibitedFromUsingCardToTransportToOrFromLocation(self));
@@ -195,5 +195,10 @@ public class Card1_097 extends AbstractUsedInterrupt {
             }
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean mayBePlayedDuringBattle() {
+        return false;
     }
 }
