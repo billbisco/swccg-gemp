@@ -342,7 +342,8 @@ public class LongRunningEventService {
 
     /**
      * Moves an existing Challenger League's formats onto the Championship's Series dates (#1430). A format
-     * whose games are already published keeps its games and is refused, so nothing played moves.
+     * whose games are already published keeps its dates, so nothing scheduled or played moves; it is refused
+     * only when no format could move.
      *
      * @return how many formats moved
      */
@@ -354,14 +355,19 @@ public class LongRunningEventService {
         for (EventLeg leg : legs(championshipId))
             byFormat.put(leg.formatCode(), leg);
         int moved = 0;
+        List<String> kept = new ArrayList<>();
         for (EventLeg leg : legs(challengerId)) {
             EventLeg target = byFormat.get(leg.formatCode());
             if (target == null || (target.windowStart() == leg.windowStart() && target.windowEnd() == leg.windowEnd()))
                 continue;
+            boolean hasGames = false;
             for (EventPairing pairing : pairings(challengerId)) {
                 if (pairing.legId() == leg.id() && pairing.state() != PairingState.VOID)
-                    throw new IllegalArgumentException(formatLabel(leg.formatCode())
-                            + " already has games, so its dates stay. Void them first or move them one by one.");
+                    hasGames = true;
+            }
+            if (hasGames) {
+                kept.add(formatLabel(leg.formatCode()));
+                continue;
             }
             repository.updateLeg(new EventLeg(leg.id(), leg.eventId(), target.order(), leg.formatCode(), leg.gameSetup(),
                     target.windowStart(), target.windowEnd()));
@@ -370,6 +376,10 @@ public class LongRunningEventService {
                     "{\"start\":" + target.windowStart() + ",\"end\":" + target.windowEnd() + "}", null, why));
             moved++;
         }
+        if (moved == 0 && !kept.isEmpty())
+            throw new IllegalArgumentException(String.join(", ", kept)
+                    + " already " + (kept.size() == 1 ? "has" : "have") + " games, so " + (kept.size() == 1 ? "its" : "their")
+                    + " dates stay. Nothing else needed moving.");
         reload();
         return moved;
     }

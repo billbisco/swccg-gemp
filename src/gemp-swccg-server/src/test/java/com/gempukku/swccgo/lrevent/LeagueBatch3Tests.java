@@ -168,7 +168,10 @@ public class LeagueBatch3Tests {
         int a = service.addParticipant(withGames, 1, null);
         int b = service.addParticipant(withGames, 2, null);
         service.addPublishedPairing(withGames, first.id(), a, b, first.windowStart(), first.windowStart() + WEEK - 1);
-        refused(() -> service.alignChallenger(withGames, ids[0], "TD", "align"), "already has games");
+        int movedAround = service.alignChallenger(withGames, ids[0], "TD", "align");
+        assertTrue(movedAround > 0);
+        assertEquals("a format with games keeps its dates", 7 * WEEK, service.legs(withGames).get(0).windowStart());
+        refused(() -> service.alignChallenger(withGames, ids[0], "TD", "again"), "already has games");
     }
 
     @Test
