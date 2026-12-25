@@ -1,0 +1,83 @@
+package com.gempukku.swccgo.async.handler;
+
+import com.gempukku.swccgo.async.HttpProcessingException;
+import com.gempukku.swccgo.db.vo.StoredLeagueGame;
+import com.gempukku.swccgo.game.GameHistoryService;
+import com.gempukku.swccgo.game.GameRecorder;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.lrevent.LeagueKind;
+import com.gempukku.swccgo.lrevent.LegSettings;
+import com.gempukku.swccgo.lrevent.LongRunningEventService;
+import com.gempukku.swccgo.lrevent.MemoryLongRunningEventRepository;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+/** A finished league game has the replays of both players in the event's games by itself, and anybody can open them. */
+public class LeagueReplayLinksTests {
+    private static final int LEIA = 41, LUKE = 42;
+    private final LongRunningEventService events = new LongRunningEventService(new MemoryLongRunningEventRepository());
+    private final GameHistoryService history = mock(GameHistoryService.class);
+    private final GameRecorder recorder = mock(GameRecorder.class);
+    private GuestHandlerFixture f;
+    private int event, game;
+
+    @BeforeEach
+    public void setup() throws Exception {
+        f = new GuestHandlerFixture(GuestHandlerFixture.enabled());
+        f.context.put(LongRunningEventService.class, events);
+        f.context.put(GameHistoryService.class, history);
+        f.context.put(GameRecorder.class, recorder);
+        when(f.playerDao.getPlayer(LEIA)).thenReturn(new Player(LEIA, "Leia", "x", "u", null, null, null, null));
+        when(f.playerDao.getPlayer(LUKE)).thenReturn(new Player(LUKE, "Luke", "x", "u", null, null, null, null));
+        event = events.createEvent("Challenger League", "", "[\"TD\"]", LeagueKind.CHALLENGER);
+        long week = 7 * 24 * 3_600_000L;
+        int leg = events.addLeg(event, 1, "premiere_cc_m", LegSettings.DEFAULT.toJson(), 0L, 4 * week - 1);
+        game = events.addPublishedPairing(event, leg, events.addParticipant(event, LEIA, null), events.addParticipant(event, LUKE, null), 0L, week - 1);
+    }
+
+    /** The game in the public games of the event, for somebody who is not signed in. */
+    private JsonObject row() throws Exception {
+        var writer = new RecordingResponseWriter();
+        new LongRunningEventRequestHandler(f.context).handleRequest("/" + event, Requests.get("/gemp-swccg-server/lr-event/" + event, null), f.context, writer, null);
+        return JsonParser.parseString(writer.body).getAsJsonObject().getAsJsonArray("games").get(0).getAsJsonObject();
+    }
+
+    private String replay(String id) throws Exception {
+        var writer = new RecordingResponseWriter();
+        new ReplayRequestHandler(f.context).handleRequest("/" + id, Requests.get("/gemp-swccg-server/replay/" + id, null), f.context, writer, null);
+        return writer.body;
+    }
+
+    @Test
+    public void AFinishedGameHasBothReplaysWithoutADirector() throws Exception {
+        assertEquals("", row().get("aReplay").getAsString());
+        when(history.getStoredGame(9001)).thenReturn(new StoredLeagueGame(9001, "Luke", "Leia", LUKE, LEIA, "lukesview", "leiasview", "", "", "", "", ""));
+        events.recordFinishedGame(game, LUKE, LEIA, "9001");
+        assertEquals("PLAYED", row().get("state").getAsString());
+        assertEquals("41$leiasview", row().get("aReplay").getAsString());
+        assertEquals("42$lukesview", row().get("bReplay").getAsString());
+    }
+
+    @Test
+    public void AnybodyCanOpenTheLinkAlsoWhenTheDollarIsWrittenAsACode() throws Exception {
+        when(recorder.getRecordedGame("41", "leiasview")).thenAnswer(call -> new ByteArrayInputStream("the game".getBytes()));
+        when(recorder.getRecordedGame("Leia Organa", "old")).thenAnswer(call -> new ByteArrayInputStream("an old game".getBytes()));
+        assertEquals("the game", replay("41$leiasview"));
+        assertEquals("the game", replay("41%24leiasview"));
+        assertEquals("an old game", replay("Leia%20Organa$old"));
+    }
+
+    @Test
+    public void ALinkCanNotLeaveTheFolderOfTheReplays() {
+        for (String id : new String[]{"41", "%2E%2E%24x", "..$x", "%2Fetc$x", "a%5Cb$x", "41$x%00", "41$%zz", "1$2$3"})
+            assertEquals(404, assertThrows(HttpProcessingException.class, () -> replay(id), id).getStatus(), id);
+        verifyNoInteractions(recorder);
+    }
+}
