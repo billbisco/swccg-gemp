@@ -57,6 +57,8 @@ assert(requests.at(-1).includes('format:anything_goes'));
 assert(!requests.at(-1).includes('set:601'));
 assert(!requests.at(-1).includes('name:Superficial'));
 
+assert(!/more ?filters|fewer filters/i.test(source), 'every filter is always shown, with no button to open or close some of them');
+
 // The newer filters: uniqueness, system, characteristic, species, second icon, numbers and exact phrases
 const set = (id, value) => { fields[id].value = value; fields[id].change(); };
 set('uniquenessSelect', 'DIAMOND_1');
