@@ -46,6 +46,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
     
     autoZoom: null,
     cardInfoDialog: null,
+    cardDetails: null,
 
     // work#221: set when the page is the join screen's deck editor (deckBuild.html?joinFix=1&deckName=..&format=..)
     _joinFix: null,
@@ -305,7 +306,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.normalCollectionGroup.maxCardHeight = 200;
         this.collectionDiv.append(this.normalCollectionDiv);
 
-        this.drawDeckLabelDiv = $("<div id='deckZoneLabel'>Cards in deck</div>");
+        this.drawDeckLabelDiv = $("<div id='deckZoneLabel'>Cards in deck <span class='card-details-hint'></span></div>");
+        $(".card-details-hint", this.drawDeckLabelDiv).text(onTouchDevice() ? "(hold a card for its details)" : "(right-click a card for its details)");
         this.drawDeckDiv = $("<div id=\"cards-in-deck\"></div>");
         this.drawDeckDiv.click(
                 function () {
@@ -390,6 +392,26 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
 
         this.cardInfoDialog = new CardInfoDialog(window.innerWidth, window.innerHeight);
+        this.cardDetails = new CardDetailsPanel(this.cardInfoDialog, {
+            load:function (blueprintId, callback, failed) {
+                that.comm.getCardDetails(blueprintId, that.getDeckFormatCode(), callback, {
+                    "0":failed, "400":failed, "404":failed, "500":failed, "502":failed, "503":failed, "504":failed
+                });
+            },
+            // A league's cards come from its own list: only All cards and My cards can add any version
+            canAdd:function () {
+                return that.collectionType === "default" || that.collectionType === "permanent";
+            },
+            addLabel:function () {
+                return that.selectionFunc === that.addCardToOutsideDeckAndLayout ? "Add outside of deck" : "Add to deck";
+            },
+            add:function (card) {
+                that.addShownCard(card);
+            }
+        });
+        CardAccess.install($("body"), function (cardElem) {
+            that.showCardDetails(cardElem.data("card"));
+        });
 
         // #1713: put a stashed deck back before the collection fetch counts copies.
         this.takeSessionRestore();
@@ -1255,6 +1277,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (tar.length == 1 && tar[0].tagName == "A")
             return true;
 
+        // The details are for reading and pressing; a click anywhere else closes them
+        if (this.cardInfoDialog.isOpen() && tar.closest(".card-info-detailed #cardEffects").length > 0)
+            return true;
+
         if (!this.successfulDrag && this.cardInfoDialog.isOpen()) {
             this.cardInfoDialog.mouseUp();
             event.stopPropagation();
@@ -1266,7 +1292,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             if (event.which >= 1) {
                 if (!this.successfulDrag) {
                     if (event.shiftKey || event.which > 1) {
-                        this.cardInfoDialog.showCard(selectedCardElem.data("card"));
+                        this.showCardDetails(selectedCardElem.data("card"));
                         return false;
                     } else if (selectedCardElem.hasClass("cardInCollection")) {
                         var cardData = selectedCardElem.data("card");
@@ -1344,6 +1370,31 @@ var GempSwccgDeckBuildingUI = Class.extend({
         return true;
     },
 
+    showCardDetails:function (card) {
+        if (card != null)
+            this.cardDetails.show(card);
+    },
+
+    /** The format the deck is built for: the table's in the join editor, otherwise the Format filter's; null for All. */
+    getDeckFormatCode:function () {
+        if (this._joinFixState != null && this._joinFixState.format)
+            return this._joinFixState.format;
+        var format = $("#formatSelect").val();
+        return format && format !== "all" ? format : null;
+    },
+
+    /** Adds the card shown in the details, as a click on it in the collection does. */
+    addShownCard:function (card) {
+        this.selectionFunc(card.blueprintId, card.testingText, card.backSideTestingText, card.blueprintHorizontal, card.cardTitle);
+        $(".cardInCollection", this.normalCollectionDiv).each(function () {
+            var cardData = $(this).data("card");
+            if (cardData.blueprintId === card.blueprintId) {
+                cardData.tokens = {count:(parseInt(cardData.tokens["count"]) - 1)};
+                layoutTokens($(this));
+            }
+        });
+    },
+
     dragCardData:null,
     dragStartX:null,
     dragStartY:null,
@@ -1367,7 +1418,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
     dragStopCardFunction:function (event) {
         if (this.dragCardData != null) {
             if (this.dragStartY - event.clientY >= 20) {
-                this.cardInfoDialog.showCard(this.dragCardData);
+                this.showCardDetails(this.dragCardData);
                 this.successfulDrag = true;
             }
             this.dragCardData = null;
@@ -1422,6 +1473,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         card.cardTitle = title;
         var cardDiv = Card.CreateCardDiv(card.imageUrl, card.testingText, null, card.isFoil(), tokens, card.isPack(), card.incomplete);
         cardDiv.data("card", card);
+        CardAccess.describe(cardDiv, card);
         container.append(cardDiv);
         return cardDiv;
     },
@@ -1657,6 +1709,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var cardDiv = Card.CreateCardDiv(card.imageUrl, card.testingText, null, card.isFoil(), true, false, card.incomplete);
             cardDiv.data("card", card);
             cardDiv.addClass("cardInCollection");
+            CardAccess.describe(cardDiv, card);
             this.normalCollectionDiv.append(cardDiv);
         }
     },

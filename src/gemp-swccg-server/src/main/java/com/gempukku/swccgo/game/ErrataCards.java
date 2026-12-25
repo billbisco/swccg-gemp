@@ -73,7 +73,7 @@ class ErrataCards {
         return _issuers.getOrDefault(library.getBaseBlueprintId(getCurrentId(blueprintId, library)), "");
     }
 
-    private static String getCurrentId(String blueprintId, SwccgCardBlueprintLibrary library) {
+    static String getCurrentId(String blueprintId, SwccgCardBlueprintLibrary library) {
         String id = library.stripBlueprintModifiers(blueprintId);
         if (TextState.isTextStateBlueprint(id))
             return TextState.currentIdOf(id);
