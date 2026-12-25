@@ -95,6 +95,21 @@ public class LocationTextSideTests extends ModernTextStateSupport {
     }
 
     @Test
+    public void CloneBirthingCenterFettsMoveForFreeIsDarkSideText() {
+        for (String canceled : new String[] {null, DS, LS}) {
+            var scn = table(cards("site=211_42", "other=211_41"), cards("boba=5_91"));
+            var site = scn.GetLSCard("site");
+            var other = scn.GetLSCard("other");
+            scn.MoveLocationToTable(site);
+            scn.MoveLocationToTable(other);
+            scn.MoveCardsToLocation(site, scn.GetDSCard("boba"));
+            if (canceled != null) scn.ApplyAdHocModifier(new CancelsGameTextOnSideOfLocationModifier(site, site, canceled));
+            stepTo(scn, DS, Phase.MOVE);
+            assertEquals(DS.equals(canceled) ? 1 : 0, querying(scn).getMoveUsingLandspeedCost(scn.gameState(), scn.GetDSCard("boba"), site, other, false, 0), E);
+        }
+    }
+
+    @Test
     public void ChasmWalkwayRelocatesInsteadOfHitFromEitherSidesText() {
         for (String walkway : new String[] {"5_79", "5_167"}) {
             for (String canceled : new String[] {null, DS, LS}) {
