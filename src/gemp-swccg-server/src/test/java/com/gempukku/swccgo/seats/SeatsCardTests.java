@@ -238,10 +238,10 @@ public class SeatsCardTests {
 
     @Test
     public void EachPlayersReserveDeckIsRevealed() throws Exception {
-        //test10: Echo Base Trooper, "reveal the top card of each player's Reserve Deck"
+        //test10: Echo Base Trooper on Hoth, "reveal the top card of each player's Reserve Deck"
         SeatsTable table = table(new Side[]{L, D, D}, "p1", "222_20");
         table.playTo("p1", Phase.CONTROL);
-        table.state().playCardToLocation(table.take("p1", "222_20"), table.site(), "p1");
+        table.state().playCardToLocation(table.take("p1", "222_20"), table.newLocation("p1", "3_62"), "p1"); //Hoth: North Ridge
         table.playTo("p1", Phase.DEPLOY);
         table.picks("p1", "Reveal top card of Reserve Decks");
         assertTrue(table.playUntil(() -> table.messages().stream().filter(message -> message.contains("reveals")).count() >= 3, 60));
