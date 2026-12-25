@@ -32,7 +32,7 @@ public class Card5_136 extends AbstractLostInterrupt {
     public Card5_136() {
         super(Side.DARK, 3, Title.Double_Back, Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.U);
         setLore("Having lost sight of Boba Fett, Luke was surprised by his sudden reappearance.");
-        setGameText("If a Bounty Hunter is lost, use 1 Force to retrieve one bounty hunter from your Lost Pile. OR Use 3 Force to search your Reserve Deck, take one bounty hunter into hand and reshuffle.");
+        setGameText("If a bounty hunter is lost, use 1 Force to retrieve one bounty hunter from your Lost Pile. OR Use 3 Force to search your Reserve Deck, take one bounty hunter into hand and reshuffle.");
         addIcons(Icon.CLOUD_CITY);
     }
 
@@ -44,7 +44,8 @@ public class Card5_136 extends AbstractLostInterrupt {
 
         // Check condition(s)
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)
-                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)
+                && !Filters.filter(game.getGameState().getLostPile(playerId), game, Filters.bounty_hunter).isEmpty()) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Retrieve a bounty hunter");
