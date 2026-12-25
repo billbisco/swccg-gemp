@@ -77,7 +77,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("events", events);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private void detail(int eventId, HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
@@ -357,7 +357,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             games = mine;
         }
         body.put("games", games);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private void direct(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -387,7 +387,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             }
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("ok", true);
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
         } finally {
             post.destroy();
         }
@@ -407,7 +407,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             body.put("ok", true);
             body.put("championshipId", ids[0]);
             body.put("challengerId", ids[1]);
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
         } catch (IllegalArgumentException ex) {
             refused(responseWriter, ex.getMessage());
         }
@@ -592,7 +592,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     private static void refused(ResponseWriter responseWriter, String message) {
         Map<String, Object> error = new LinkedHashMap<>();
         error.put("error", message);
-        responseWriter.writeJsonResponse(JSON.toJSONString(error));
+        responseWriter.writeJsonResponse(toJson(error));
     }
 
     private void gameRecord(int pairingId, ResponseWriter responseWriter) throws HttpProcessingException {
@@ -612,7 +612,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         seats.add(seatRecord(pairing.eventId(), pairing.playerA(), pairing.lightPlayerId(), game, names));
         seats.add(seatRecord(pairing.eventId(), pairing.playerB(), pairing.lightPlayerId(), game, names));
         body.put("seats", seats);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private Map<String, Object> seatRecord(int eventId, int seatId, Integer lightSeat, StoredLeagueGame game, Map<Integer, String> names) {
@@ -726,7 +726,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             }
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("opened", true);
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
         } finally {
             post.destroy();
         }
@@ -746,6 +746,14 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                 best = other.id();
         }
         return best;
+    }
+
+    /**
+     * The same name in two lists (one player's tokens on two games, say) must come out as the name, not as
+     * fastjson's {"$ref": ...} to the first occurrence, which the pages showed as "[object Object]".
+     */
+    static String toJson(Object body) {
+        return JSON.toJSONString(body, com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
     }
 
     private static int fieldInt(String json, String key) {
@@ -988,7 +996,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         if (q == null || q.trim().length() < 2) {
             body.put("exact", null);
             body.put("matches", new ArrayList<>());
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
             return;
         }
         q = q.trim();
@@ -1003,7 +1011,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                 matches.add(accountRow(player.getName(), player.getId()));
         }
         body.put("matches", matches);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private java.util.Set<String> prefixCandidates(String q) {
