@@ -74,7 +74,6 @@
     <script type="text/javascript" src="js/gemp-016/table/classicFights.js"></script>
     <script type="text/javascript" src="js/gemp-016/table/classicSeats.js"></script>
     <script type="text/javascript" src="js/gemp-016/table/gameViews.js"></script>
-    <script type="text/javascript" src="js/gemp-016/lookCheck.js"></script>
     <script type="text/javascript" src="js/gemp-016/bugReport.js"></script>
     <script type="text/javascript" src="js/gemp-016/visitStats.js"></script>
 
@@ -111,9 +110,13 @@
                 window.gameViews = new GameViews(ui, GEMP_SERVER);
                 GempHotkeys.start("game", ui, ui.communication);
 
-                if (replay == null && getUrlParam("lookcheck") == "1")
-                    new LookCheckPanel(ui).start();
-                else if (replay == null)
+                if (replay == null && getUrlParam("lookcheck") == "1") {
+                    // Only the Test server has look checks, so other games do not load them
+                    var lookCheck = document.createElement("script");
+                    lookCheck.src = "js/gemp-016/lookCheck.js";
+                    lookCheck.onload = function () { new LookCheckPanel(ui).start(); };
+                    document.head.appendChild(lookCheck);
+                } else if (replay == null)
                     ui.startGameSession();
                 else
                     ui.startReplaySession(replay);
