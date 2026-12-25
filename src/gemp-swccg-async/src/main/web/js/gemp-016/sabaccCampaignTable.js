@@ -1,0 +1,119 @@
+// The Sabacc Campaign at the table (swccg-guild/work#1802, #1803). Loaded after sabaccTable.js: when the view
+// carries `campaign` (a campaign table), the table shows the chapter, the opponent's bank meter and your purse,
+// and every way out leads back to campaign.html instead of the Hall.
+(function () {
+    if (typeof SabaccTablePage === "undefined")
+        return;
+    var P = SabaccTablePage.prototype;
+
+    function campaignUrl() {
+        var url = "campaign.html";
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            url += "?participantId=" + encodeURIComponent(participantId);
+        return url;
+    }
+
+    var draw = P.draw;
+    P.draw = function () {
+        draw.apply(this, arguments);
+        var v = this.view;
+        if (v && v.campaign)
+            this.drawCampaign(v);
+    };
+
+    P.drawCampaign = function (v) {
+        var c = v.campaign;
+        var t = v.table || {};
+        var that = this;
+        if (!this.campaignDressed) {
+            this.campaignDressed = true;
+            $("body").addClass("sb-campaign");
+            var title = this.$(".sb-game").empty().text(c.chapterTitle || "Sabacc Campaign");
+            if (c.role === "boss")
+                title.append($("<span class='sb-camp-boss'>Boss</span>"));
+            this.$(".sb-place").text((t.lair || "") + (t.variant ? " · " + t.variant + " Sabacc" : "") + " · Campaign");
+            // every way out goes back to the journey
+            this.$(".sb-leave").unbind("click").bind("click", function () {
+                var cur = that.view || {};
+                if (cur.role !== "punter" || cur.finished) {
+                    window.location.href = campaignUrl();
+                    return;
+                }
+                if (cur.handInProgress)
+                    return;
+                if (that.leaveHandler)
+                    that.leaveHandler();
+            });
+            this.$(".sb-pane-options").find("a[href='hall.html']").attr("href", campaignUrl()).text("Back to the campaign");
+            this.$(".sb-opponent-name").after("<div class='sb-camp-bank'><div class='sb-camp-bank-label'><span class='sb-camp-bank-who'></span><span class='sb-camp-bank-amount'></span></div><div class='sb-camp-bank-bar'><div class='sb-camp-bank-fill'></div></div></div>");
+        }
+        if (v.role === "spectator")
+            this.$(".sb-leave").text("Back to the campaign");
+        // the bank meter, under the dealer's name
+        var bank = c.bank || 0, left = c.bankLeft == null ? bank : Math.max(0, c.bankLeft);
+        var share = bank > 0 ? Math.max(0, Math.min(1, left / bank)) : 0;
+        var meter = this.$(".sb-camp-bank");
+        meter.find(".sb-camp-bank-who").text((t.dealer ? this.shortName(t.dealer) + "'s" : "Their") + " bank");
+        meter.find(".sb-camp-bank-amount").text(c.beaten ? "broken!" : this.money(left, v.currency) + " / " + this.money(bank, v.currency));
+        meter.find(".sb-camp-bank-fill").css("width", (c.beaten ? 0 : share * 100) + "%");
+        meter.toggleClass("sb-camp-bank-low", share < 0.25 && !c.beaten);
+        if (this.lastBankLeft != null && left < this.lastBankLeft) {
+            meter.removeClass("sb-camp-hit");
+            setTimeout(function () { meter.addClass("sb-camp-hit"); }, 20);
+        }
+        this.lastBankLeft = left;
+        // your money here is the campaign purse
+        var balance = this.$(".sb-balance");
+        if (v.role === "punter" && balance.length && !balance.find(".sb-camp-purse").length)
+            balance.prepend($("<span class='sb-camp-purse'>Purse </span>"));
+    };
+
+    P.shortName = function (name) {
+        var clean = String(name || "").replace(/^[•\s]+/, "");
+        var first = clean.split(/[\s,(]/)[0];
+        return first || clean;
+    };
+
+    var showClosed = P.showClosed;
+    P.showClosed = function (v) {
+        if (!v || !v.campaign) {
+            showClosed.apply(this, arguments);
+            return;
+        }
+        if (this.closedShown)
+            return;
+        this.closedShown = true;
+        this.closedForGood = true;
+        var c = v.campaign;
+        var who = this.shortName((v.table || {}).dealer) || "the dealer";
+        var net = (v.balance || 0) - (v.startingBalance || 0);
+        var overlay = this.$(".sb-overlay").empty().show();
+        var card = $("<div class='sb-closed sb-camp-result'></div>");
+        if (c.beaten) {
+            card.addClass("sb-camp-won");
+            card.append($("<div class='sb-camp-result-kicker'></div>").text(c.role === "boss" ? "Boss beaten" : "Bank broken"));
+            card.append($("<div class='sb-closed-title'></div>").text("You broke " + who + "'s bank!"));
+        } else {
+            card.append($("<div class='sb-closed-title'></div>").text("You leave the table"));
+            card.append($("<div class='sb-closed-line'></div>").text(who + " still has " + this.plain(c.bankLeft, v.currency) + " in the bank."));
+        }
+        if (v.role === "punter")
+            card.append($("<div class='sb-closed-line'></div>").text(net > 0 ? "You're up " + this.plain(net, v.currency) + "." : net < 0 ? "You're down " + this.plain(-net, v.currency) + "." : "You broke even."));
+        card.append($("<div class='sb-closed-line sb-camp-purse-line'></div>").text("Purse: " + this.money(c.purse != null ? c.purse : v.balance, v.currency)));
+        card.append($("<a class='sb-btn sb-btn-primary'></a>").attr("href", campaignUrl()).text("Back to the campaign"));
+        overlay.append(card);
+    };
+
+    P.plain = function (amount, currency) {
+        var n = Math.round(amount || 0);
+        return n.toLocaleString("en-US") + (currency === "points" ? (n === 1 ? " point" : " points") : (n === 1 ? " credit" : " credits"));
+    };
+
+    var fatal = P.fatal;
+    P.fatal = function (text) {
+        fatal.apply(this, arguments);
+        if (getUrlParam("campaign") === "1")
+            this.$(".sb-overlay a[href='hall.html']").attr("href", campaignUrl()).text("Back to the campaign");
+    };
+})();

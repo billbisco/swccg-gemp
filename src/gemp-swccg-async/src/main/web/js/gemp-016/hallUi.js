@@ -831,6 +831,26 @@ var GempSwccgHallUI = Class.extend({
         this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc <span class='sabacc-beta-tag'>Beta</span></h1>");
         this.sabaccMoney = $("<p class='play-subtitle'></p>");
         this.playSabaccPanel.append(this.sabaccMoney);
+        // The campaign (swccg-guild/work#1802): Lando left you stranded on Tatooine; win your way back to Cloud City
+        var campaignBanner = $("<div class='sabacc-campaign-banner'></div>");
+        campaignBanner.append($("<div class='sabacc-campaign-text'></div>")
+            .append($("<div class='sabacc-campaign-title'></div>").text("Campaign: The Long Way Back"))
+            .append($("<div class='sabacc-campaign-blurb'></div>").text("Lando left you stranded on Tatooine. Win your way to Cloud City.")));
+        var campaignButton = $("<button type='button'>Campaign</button>");
+        campaignButton.button().click(function () {
+            var url = "campaign.html";
+            var participantId = getUrlParam("participantId");
+            if (participantId != null)
+                url += "?participantId=" + encodeURIComponent(participantId);
+            window.open(url, "_blank");
+        });
+        campaignBanner.append(campaignButton);
+        this.playSabaccPanel.append(campaignBanner);
+        // shown once the server has the campaign (Test first, then Play)
+        campaignBanner.hide();
+        $.ajax({ type: "GET", url: GEMP_SERVER + "/sabacc/campaign", cache: false, dataType: "json",
+            data: getUrlParam("participantId") != null ? { participantId: getUrlParam("participantId") } : {},
+            success: function () { campaignBanner.show(); } });
         this.sabaccDealerRow = $("<div class='play-form-row'></div>");
         this.sabaccDealerRow.append("<span class='play-form-label'>Dealer</span>");
         this.sabaccDealerSelect = $("<select class='play-form-select'></select>");

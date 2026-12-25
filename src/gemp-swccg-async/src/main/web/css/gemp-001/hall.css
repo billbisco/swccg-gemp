@@ -2576,3 +2576,9 @@ td.gemp-table-empty {
     .passing-row select { justify-self: stretch; min-height: 44px; font-size: 16px; }
     #passing-cards .mute-remove { min-height: 40px; }
 }
+/* Sabacc Campaign entry in the Sabacc panel (swccg-guild/work#1802) */
+.sabacc-campaign-banner { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; padding: 10px 12px; border-radius: 10px;
+    background: linear-gradient(90deg, rgba(226,177,90,0.22), rgba(226,177,90,0.06)); border: 1px solid rgba(226,177,90,0.55); }
+.sabacc-campaign-text { flex: 1; }
+.sabacc-campaign-title { font-weight: bold; color: #f6dc9e; }
+.sabacc-campaign-blurb { font-size: 12px; color: #d6cbb3; }
