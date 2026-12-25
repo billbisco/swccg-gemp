@@ -25,6 +25,8 @@ public class Card_1_186_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("mine", "1_162");
+                    put("mine2", "1_162");
+                    put("mine2", "1_162");
                     put("mos", "1_133");
                 }},
                 new HashMap<>() {{
@@ -127,7 +129,7 @@ public class Card_1_186_Tests {
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
         scn.MoveCardsToLocation(site, lin);
-        scn.MoveCardsToLocation(site, mine);
+        scn.MoveCardsToLocation(site, mine, scn.GetLSCard("mine2"));
         scn.DSActivateForceCheat(3);
         scn.SkipToPhase(Phase.CONTROL);
         int force = scn.GetDSForcePileCount();

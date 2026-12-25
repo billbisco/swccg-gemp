@@ -176,4 +176,30 @@ public class Card_1272_011_Tests {
         return scn.game().getModifiersQuerying().getDeployCost(
                 scn.gameState(), card, card, target, false, null, false, 0, null, false);
     }
+
+    @Test
+    public void CorulagISBLogisticsOfficeRelocatesOnlyOnceEachMovePhase() {
+        var scn = GetScenario();
+        var office = scn.GetDSCard("office");
+        var sector = scn.GetDSCard("sector");
+        var agent = scn.GetDSCard("agent");
+        var agent2 = scn.GetDSCard("agent2");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(office);
+        scn.MoveLocationToTable(sector);
+        scn.MoveCardsToLocation(office, agent, agent2);
+        scn.ApplyAdHocModifier(new KeywordModifier(office, Filters.or(Filters.sameCardId(agent), Filters.sameCardId(agent2)), Keyword.ISB_AGENT));
+        scn.DSActivateForceCheat(4);
+        scn.SkipToDSTurn(Phase.MOVE);
+        scn.DSUseCardAction(office, "Relocate ISB agents");
+        scn.DSChooseCard(office);
+        scn.DSChooseCard(sector);
+        scn.DSChooseCard(agent);
+        scn.PassAllResponses();
+        assertAtLocation(sector, agent);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertFalse(scn.DSCardActionAvailable(office, "Relocate ISB agents"));
+    }
 }

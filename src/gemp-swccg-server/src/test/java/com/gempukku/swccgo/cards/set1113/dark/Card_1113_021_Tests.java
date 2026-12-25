@@ -238,4 +238,17 @@ public class Card_1113_021_Tests {
         assertTrue(scn.IsStackedOn(memorial, droid));
         assertInZone(Zone.LOCATIONS, scn.GetDSCard("office"));
     }
+
+    @Test
+    public void ExtractionFacilityDarkPlacesOnlyOneSpiceCardEachControlPhase() {
+        var scn = Operations();
+        StackOwnSpice(scn);
+        var mined = MineLightSpice(scn);
+        NextDarkControl(scn, 2);
+        UseAndChoose(scn, scn.DS, USED, mined);
+        scn.LSPass();
+        assertEquals(1, scn.GetDSForcePileCount());
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("facility"), USED));
+    }
 }

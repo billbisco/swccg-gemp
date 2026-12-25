@@ -176,4 +176,21 @@ public class Card_1291_008_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, luke);
     }
+
+    @Test
+    public void ArenaPillarsTargetsOnlyOneCaptiveEachControlPhase() {
+        var scn = GetScenario();
+        var pillars = scn.GetDSCard("pillars");
+        setUpCaptiveAtArena(scn);
+        scn.gameState().imprisonCharacter(scn.game(), scn.GetLSCard("rebeltrooper"), scn.GetDSCard("petranaki"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.PrepareDSDestiny(1);
+        scn.PrepareLSDestiny(5);
+        scn.DSUseCardAction(pillars, "execute");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(pillars, "execute"));
+    }
 }
