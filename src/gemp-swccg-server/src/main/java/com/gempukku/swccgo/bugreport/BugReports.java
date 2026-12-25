@@ -39,15 +39,18 @@ public class BugReports {
     static final int PER_HOUR = 6;
     /** A guest is known by a cookie only, which is easily thrown away, so guests also share a limit. */
     static final int GUESTS_PER_HOUR = 40;
-    private static final long HOUR = 60 * 60 * 1000L;
+    private static final long HOUR = 60 * 60 * 1000L, DAY = 24 * HOUR;
     private static final long LOG_WAIT_MILLIS = 3000;
     private static final String ALL_GUESTS = "guests";
 
     static final int PLAYERS_PER_DAY = 5;
+    /** With the words that are added to a report, and with deleted ones. */
+    static final int SENT_PER_DAY = 10;
+    private static final int NOTES_LENGTH = 8000;
     /** Why a player is reported, as stored. js/gemp-016/reportPlayer.js has the words for them. */
     public static final List<String> REASONS = List.of("cheating", "abuse", "stalling", "name", "other");
 
-    public enum Answer { SAVED, EMPTY, TOO_MANY, NOT_AVAILABLE, NO_SUCH_PLAYER, YOURSELF }
+    public enum Answer { SAVED, EMPTY, TOO_MANY, NOT_AVAILABLE, BLOCKED, NO_SUCH_PLAYER, YOURSELF }
 
     private final BugReportDAO _reports;
     private final PlayerDAO _players;
@@ -76,6 +79,8 @@ public class BugReports {
             return Answer.EMPTY;
         if (!_reports.isAvailable())
             return Answer.NOT_AVAILABLE;
+        if (account != null && _reports.isBlocked(account))
+            return Answer.BLOCKED;
         if (!mayReport(account, guestId))
             return Answer.TOO_MANY;
 
@@ -104,8 +109,12 @@ public class BugReports {
         return Answer.SAVED;
     }
 
-    /** One player reports another one. The limit is counted in the database, so a restart does not start it anew. */
-    public synchronized Answer reportPlayer(Player reporter, String name, String reason, String words) {
+    /**
+     * One player reports another one. A second report about the same player within a day adds its words to the first. New
+     * reports are counted in the database, so a restart does not start the limit anew; deleted ones and added words in memory.
+     * @param game the game it is about, or null
+     */
+    public synchronized Answer reportPlayer(Player reporter, String name, String reason, String words, SwccgGameMediator game) {
         String note = cut(clean(words), NOTE_LENGTH);
         if (note.isEmpty() || !REASONS.contains(reason))
             return Answer.EMPTY;
@@ -116,12 +125,47 @@ public class BugReports {
             return Answer.YOURSELF;
         if (!_reports.isAvailable() || !_reports.takesPlayerReports())
             return Answer.NOT_AVAILABLE;
+        if (_reports.isBlocked(reporter.getId()))
+            return Answer.BLOCKED;
+
         long now = _clock.getAsLong();
-        if (_reports.countPlayerReports(reporter.getId(), new Date(now - 24 * HOUR)) >= PLAYERS_PER_DAY)
+        Date dayAgo = new Date(now - DAY);
+        String who = "about players " + reporter.getId();
+        if (sentSince(who, now - DAY) >= SENT_PER_DAY)
             return Answer.TOO_MANY;
-        _reports.add(new BugReportDAO.Report(0, new Date(now), true, reporter.getId(), null, "", null, note, null, null, List.of(),
-                List.of(reporter.getId(), reported.getId()), reported.getId(), null, reason));
+        List<String> games = game == null ? List.of() : List.of(game.getGameId());
+        BugReportDAO.Report before = _reports.findPlayerReport(reporter.getId(), reported.getId(), dayAgo);
+        if (before != null) {
+            String all = before.note() + "\n\n" + note;
+            if (all.length() > NOTES_LENGTH)
+                return Answer.TOO_MANY;
+            if (!_reports.changePlayerReport(before.id(), all, both(before.reasons(), List.of(reason)), fitting(both(before.games(), games))))
+                before = null;
+        }
+        if (before == null) {
+            if (_reports.countPlayerReports(reporter.getId(), dayAgo) >= PLAYERS_PER_DAY)
+                return Answer.TOO_MANY;
+            _reports.add(BugReportDAO.Report.player(new Date(now), reporter.getId(), reported.getId(), reason, note, games));
+        }
+        _sent.computeIfAbsent(who, key -> new ArrayDeque<>()).addLast(now);
+        // Asked for after the report is stored: a game that ends in between is not missed
+        if (game != null && !game.getReplayIds().isEmpty())
+            replaysKept(game.getGameId(), game.getReplayIds());
         return Answer.SAVED;
+    }
+
+    private static List<String> both(List<String> first, List<String> second) {
+        Set<String> all = new LinkedHashSet<>(first);
+        all.addAll(second);
+        return new ArrayList<>(all);
+    }
+
+    /** The games that fit the column, the first ones. */
+    private static List<String> fitting(List<String> games) {
+        List<String> kept = new ArrayList<>(games);
+        while (String.join(" ", kept).length() > 250)
+            kept.remove(kept.size() - 1);
+        return kept;
     }
 
     /** The game has ended, and these are its replays. Never fails: the end of a game must not depend on this. */
@@ -136,13 +180,8 @@ public class BugReports {
 
     private synchronized boolean mayReport(Integer account, String guestId) {
         long now = _clock.getAsLong();
-        _sent.values().removeIf(times -> {
-            while (!times.isEmpty() && times.peekFirst() <= now - HOUR)
-                times.removeFirst();
-            return times.isEmpty();
-        });
         String who = account != null ? "account " + account : "guest " + guestId;
-        if (sent(who) >= PER_HOUR || account == null && sent(ALL_GUESTS) >= GUESTS_PER_HOUR)
+        if (sentSince(who, now - HOUR) >= PER_HOUR || account == null && sentSince(ALL_GUESTS, now - HOUR) >= GUESTS_PER_HOUR)
             return false;
         _sent.computeIfAbsent(who, key -> new ArrayDeque<>()).addLast(now);
         if (account == null)
@@ -150,9 +189,15 @@ public class BugReports {
         return true;
     }
 
-    private int sent(String who) {
-        Deque<Long> times = _sent.get(who);
-        return times == null ? 0 : times.size();
+    /** What is older than a day is forgotten here, for everybody. */
+    private int sentSince(String who, long since) {
+        long dayAgo = _clock.getAsLong() - DAY;
+        _sent.values().removeIf(times -> {
+            while (!times.isEmpty() && times.peekFirst() <= dayAgo)
+                times.removeFirst();
+            return times.isEmpty();
+        });
+        return (int) _sent.getOrDefault(who, new ArrayDeque<>()).stream().filter(time -> time > since).count();
     }
 
     private Map<String, Object> describe(String name, Player player, SwccgDeck deck) {

@@ -2826,6 +2826,7 @@ var GempSwccgGameUI = Class.extend({
             this.animations.gameStats(gameEvent, animate);
         } else if (eventType == "M") {
             this.animations.message(gameEvent, animate);
+            ReportPlayer.gameOver(this, gameEvent.getAttribute("message"));
             if (this.playNowMode && PlayNow.isGameOverMessage(gameEvent.getAttribute("message")))
                 this.showPlayNowEnd(gameEvent.getAttribute("message"));
         } else if (eventType == "W") {
@@ -3041,6 +3042,7 @@ var GempSwccgGameUI = Class.extend({
         this.layoutUI(true);
         if (window.gameViews)
             window.gameViews.seatsKnown(this.allPlayerIds.length);
+        ReportPlayer.addButton(this);
         // When the game asks this player: again after going back, which may have changed it
         if (!this.replayMode && !this.spectatorMode && this.communication) {
             if (!this.passing)

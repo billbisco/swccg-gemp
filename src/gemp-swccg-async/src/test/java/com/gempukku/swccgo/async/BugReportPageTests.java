@@ -26,6 +26,7 @@ public class BugReportPageTests {
         String game = read("game.html");
         assertTrue(game.contains("js/gemp-016/bugReport.js\""));
         assertTrue(game.contains("BugReport.addButton("));
+        assertTrue(game.contains("js/gemp-016/reportPlayer.js\""));
         String hall = read("hall.html");
         assertTrue(hall.contains("href=\"howtotest.html\""));
         assertTrue(hall.contains("js/gemp-016/bugReportsAdmin.js\""));

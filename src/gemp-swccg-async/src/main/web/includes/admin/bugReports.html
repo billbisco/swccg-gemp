@@ -5,15 +5,31 @@
 
 <div id="bugReportsAdmin" class="admin-page">
 	<h1>Problem Reports</h1>
-	<p>What players sent with "Report a problem" in a game, and with "Report a Player" in the Game Hall. The reported player is not
-		told: keep the name of who reported them to yourself. The decks and the replays show hidden cards: do not pass them on to
-		players while the game is running, and leave them out of public tickets. The file of a game holds both decks too, but no names.</p>
+	<p>What players sent with "Report a Player" and with "Report a problem" in a game. A reported player is not told: keep the
+		name of who sent it to yourself. The decks and the replays show hidden cards: do not pass them on to players while the
+		game is running, and leave them out of public tickets. The file of a game holds both decks too, but no names.</p>
 	<div class="bug-report-buttons">
+		<button type="button" id="bug-reports-players">Reported players</button>
+		<button type="button" id="bug-reports-problems">Problems in games</button>
+		<button type="button" id="bug-reports-errors">Games that failed</button>
+		<button type="button" id="bug-reports-blocked">Stopped senders</button>
+	</div>
+	<form id="bug-reports-filter">
+		<label class="bug-reports-only-players">Player <input type="text" id="bug-reports-player" maxlength="50" autocomplete="off"></label>
+		<label>Sender <input type="text" id="bug-reports-sender" maxlength="50" autocomplete="off"></label>
+		<label class="bug-reports-only-players">Reason <select id="bug-reports-reason"><option value="">Any</option></select></label>
+		<button type="submit">Find</button>
+	</form>
+	<div class="bug-report-buttons" id="bug-reports-states">
 		<button type="button" id="bug-reports-open">Open</button>
 		<button type="button" id="bug-reports-done">Done</button>
-		<button type="button" id="bug-reports-errors">Games that failed</button>
 	</div>
 	<p id="bug-reports-message" role="status"></p>
+	<div id="bug-reports-bar">
+		<span id="bug-reports-ticked" role="status"></span>
+		<button type="button" id="bug-reports-mark">Mark as done</button>
+		<button type="button" id="bug-reports-delete">Delete</button>
+	</div>
 	<div id="bug-reports-list"></div>
 	<div class="bug-report-buttons">
 		<button type="button" id="bug-reports-newer" style="display:none">Newer</button>

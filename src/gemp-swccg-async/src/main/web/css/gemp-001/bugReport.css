@@ -11,3 +11,6 @@ body.nt-phone .br-line { margin-top: 0; }
 :is(#bugReport, #reportPlayer) .br-done { font-size: 16px; }
 @media (max-width: 700px) { .bug-report .ui-dialog-buttonpane button { min-height: 44px; } }
 #reportPlayer label { margin-top: 10px; }
+#reportPlayer .br-mute { color: #bbb; font-size: 12px; }
+#reportPlayer .br-mute button { font-size: 12px; }
+@media (max-width: 700px) { #reportPlayer .br-mute button { min-height: 40px; } }

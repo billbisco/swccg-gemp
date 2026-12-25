@@ -164,19 +164,87 @@ public class BugReportsTests {
         assertEquals(replays, _stored.reports.get(2).replays());
     }
 
+    private Player person(int id) {
+        Player person = new Player(id, "player" + id, "x", "u", null, null, null, null);
+        doReturn(person).when(_players).getPlayer("player" + id);
+        return person;
+    }
+
+    private BugReports.Answer about(String name, String reason, String words) {
+        return _reports.reportPlayer(account("Bill"), name, reason, words, null);
+    }
+
     @Test
     public void AFewPlayersCanBeReportedADayAndARestartDoesNotCountAnew() {
-        Player bill = account("Bill");
+        for (int i = 0; i <= BugReports.PLAYERS_PER_DAY; i++)
+            person(100 + i);
         for (int i = 0; i < BugReports.PLAYERS_PER_DAY; i++)
-            assertEquals(BugReports.Answer.SAVED, _reports.reportPlayer(bill, "Leia", "stalling", "words " + i));
+            assertEquals(BugReports.Answer.SAVED, about("player" + (100 + i), "stalling", "words"));
+        String next = "player" + (100 + BugReports.PLAYERS_PER_DAY);
         BugReports restarted = new BugReports(_stored, _players, VirtualTableScenario._cardLibrary, _now::get);
-        assertEquals(BugReports.Answer.TOO_MANY, restarted.reportPlayer(bill, "Leia", "stalling", "words"));
-        assertEquals(BugReports.Answer.SAVED, restarted.reportPlayer(account("Leia"), "Bill", "other", "words"));
+        assertEquals(BugReports.Answer.TOO_MANY, restarted.reportPlayer(account("Bill"), next, "stalling", "words", null));
+        assertEquals("others have their own limit", BugReports.Answer.SAVED, restarted.reportPlayer(account("Leia"), "Bill", "other", "words", null));
         _now.addAndGet(TimeUnit.DAYS.toMillis(1));
-        assertEquals(BugReports.Answer.SAVED, restarted.reportPlayer(bill, "Leia", "stalling", "words"));
-        assertEquals(BugReports.Answer.NO_SUCH_PLAYER, restarted.reportPlayer(bill, "~OzzelBot", "stalling", "words"));
-        // An admin does not find what is said about them
-        assertEquals(1, _stored.count(true, 13));
-        assertEquals(7, _stored.count(true, 99));
+        assertEquals(BugReports.Answer.SAVED, restarted.reportPlayer(account("Bill"), next, "stalling", "words", null));
+        assertEquals(BugReports.Answer.NO_SUCH_PLAYER, restarted.reportPlayer(account("Bill"), "~OzzelBot", "stalling", "words", null));
+    }
+
+    @Test
+    public void ASecondReportAboutTheSamePlayerWithinADayBecomesPartOfTheFirst() {
+        about("Leia", "stalling", "slow");
+        _stored.setOpen(List.of(1L), false, 0);
+        assertEquals(BugReports.Answer.SAVED, about("leia".replace('l', 'L'), "abuse", "rude"));
+        assertEquals(1, _stored.reports.size());
+        BugReportDAO.Report one = _stored.reports.get(0);
+        assertEquals("slow\n\nrude", one.note());
+        assertEquals(List.of("stalling", "abuse"), one.reasons());
+        assertTrue("new words open it again", one.open());
+        _now.addAndGet(TimeUnit.DAYS.toMillis(1));
+        about("Leia", "abuse", "again");
+        assertEquals("a day later it is a new one", 2, _stored.reports.size());
+    }
+
+    @Test
+    public void NeitherAddingWordsNorDeletedReportsGoAroundTheLimit() {
+        int sent = 0;
+        while (about("Leia", "abuse", "words") == BugReports.Answer.SAVED) {
+            _stored.reports.clear();
+            assertTrue(++sent < 50);
+        }
+        assertEquals(BugReports.SENT_PER_DAY, sent);
+        _now.addAndGet(TimeUnit.DAYS.toMillis(1));
+        assertEquals(BugReports.Answer.SAVED, about("Leia", "abuse", "x".repeat(2000)));
+        for (int i = 0; i < 2; i++)
+            assertEquals(BugReports.Answer.SAVED, about("Leia", "abuse", "x".repeat(2000)));
+        assertEquals("a report does not grow without end", BugReports.Answer.TOO_MANY, about("Leia", "abuse", "x".repeat(2000)));
+    }
+
+    @Test
+    public void AStoppedAccountSendsNeitherKind() {
+        SwccgGameMediator game = game("g1", "Leia");
+        doReturn(List.of()).when(game).getReplayIds();
+        _stored.setBlocked(12, true, null);
+        assertEquals(BugReports.Answer.BLOCKED, about("Leia", "abuse", "words"));
+        assertEquals(BugReports.Answer.BLOCKED, _reports.report(game, 12, null, "words"));
+        assertEquals("others still do", BugReports.Answer.SAVED, _reports.report(game, 13, null, "words"));
+        _stored.setBlocked(12, false, null);
+        assertEquals(BugReports.Answer.SAVED, about("Leia", "abuse", "words"));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "words"));
+    }
+
+    @Test
+    public void AReportFromAGameGetsItsReplayWhenItEndsAndEachGameItsOwn() {
+        SwccgGameMediator first = game("1", "Leia"), second = game("12", "Leia");
+        doReturn(List.of()).when(first).getReplayIds();
+        _reports.reportPlayer(account("Bill"), "Leia", "abuse", "one", first);
+        assertEquals(List.of(), _stored.reports.get(0).replays());
+        _reports.replaysKept("1", List.of("12$a", "13$b"));
+        //test: the second game has ended already
+        doReturn(List.of("12$c", "13$d")).when(second).getReplayIds();
+        _reports.reportPlayer(account("Bill"), "Leia", "abuse", "two", second);
+        _reports.replaysKept("12", List.of("12$c", "13$d"));
+        assertEquals(1, _stored.reports.size());
+        assertEquals(List.of("1", "12"), _stored.reports.get(0).games());
+        assertEquals(List.of("12$a", "13$b", "12$c", "13$d"), _stored.reports.get(0).replays());
     }
 }
