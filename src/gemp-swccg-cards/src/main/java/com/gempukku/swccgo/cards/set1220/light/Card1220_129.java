@@ -87,7 +87,7 @@ public class Card1220_129 extends AbstractNormalEffect {
             action.setText("Cancel Trample or Walker Barrage");
             CancelCardActionBuilder.buildCancelCardAction(action, cancelFilter, "Trample or Walker Barrage");
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 2));
+                    new LoseForceEffect(action, playerId, 2, true));
             actions.add(action);
         }
         return actions;
@@ -101,7 +101,7 @@ public class Card1220_129 extends AbstractNormalEffect {
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 2));
+                    new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }
         return null;

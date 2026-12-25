@@ -83,7 +83,7 @@ public class Card1103_049 extends AbstractImperial {
                 retrieveAction.appendUsage(
                         new OncePerPhaseEffect(retrieveAction));
                 retrieveAction.appendCost(
-                        new LoseForceEffect(retrieveAction, playerId, 1));
+                        new LoseForceEffect(retrieveAction, playerId, 1, true));
                 retrieveAction.appendEffect(
                         new RetrieveCardIntoHandEffect(retrieveAction, playerId, Filters.or(Filters.Local_Trouble, Filters.Look_Sir_Droids)));
                 actions.add(retrieveAction);

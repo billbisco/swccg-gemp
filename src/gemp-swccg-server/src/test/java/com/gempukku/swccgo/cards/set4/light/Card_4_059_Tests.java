@@ -117,4 +117,25 @@ public class Card_4_059_Tests {
         assertFalse(scn.LSCardPlayAvailable(shoo));
     }
 
+    @Test
+    public void ShooShooCancelsAttackJustInitiatedByCreature() {
+        var scn = GetScenario();
+        var r2 = scn.GetLSCard("r2");
+        var rebel = scn.GetLSCard("rebel");
+        var shoo = scn.GetLSCard("shoo");
+        var snake = scn.GetDSCard("snake");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), snake, rebel);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), r2);
+        scn.MoveCardsToLSHand(shoo);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSUseCardAction(snake, "attack");
+        scn.PassResponses("ATTACK_TARGET_SELECTED");
+        scn.DSPass();
+        scn.LSPlayCard(shoo, "Cancel attack");
+        scn.PassAllResponses();
+        assertFalse(scn.IsAttachedTo(rebel, snake));
+        assertInZone(Zone.USED_PILE, shoo);
+    }
 }

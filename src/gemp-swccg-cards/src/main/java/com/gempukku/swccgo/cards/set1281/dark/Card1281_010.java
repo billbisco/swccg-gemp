@@ -126,6 +126,11 @@ public class Card1281_010 extends AbstractUtinniEffect {
                                             float opponentsTotal = (totalDestiny != null ? totalDestiny : 0) + game.getModifiersQuerying().getDefenseValue(gameState, mark)
                                                     + DeathMarkTotalModifier.getDeathMarkTotalModifier(gameState, game.getModifiersQuerying(), mark);
                                             gameState.sendMessage(opponent + "'s total: " + GuiUtils.formatAsString(opponentsTotal));
+                                            if (yourDrawFailed && totalDestiny == null) {
+                                                // Neither player has a destiny total: the action has no result
+                                                gameState.sendMessage("Result: No result");
+                                                return;
+                                            }
                                             if (!yourDrawFailed && (totalDestiny == null || yourTotal > opponentsTotal)) {
                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(mark) + " is 'assassinated'");
                                                 action.appendEffect(

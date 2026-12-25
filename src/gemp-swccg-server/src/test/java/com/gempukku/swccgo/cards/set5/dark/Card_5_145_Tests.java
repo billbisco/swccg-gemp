@@ -12,6 +12,11 @@ import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
 
 public class Card_5_145_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "5_145";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
@@ -27,7 +32,7 @@ public class Card_5_145_Tests {
                     put("stormtrooper", "1_194");
                     put("fett", "5_91");
                     put("jungle", "1_298");
-                    put("shield", "5_145");
+                    put("shield", CardId());
                 }},
                 30, 30,
                 StartingSetup.DefaultLSGroundLocation,
@@ -60,6 +65,10 @@ public class Card_5_145_Tests {
         scn.BlueprintKeywordCheck(bp, new ArrayList<>());
     }
 
+    /** Passes from the end of the weapon destiny draw to the moment the card may be played. */
+    protected void PassToHumanShieldWindow(VirtualTableScenario scn) {
+    }
+
     @Test
     public void HumanShieldUsedMakesCaptiveHitInsteadOfImperialEscort() {
         var scn = GetScenario();
@@ -85,6 +94,7 @@ public class Card_5_145_Tests {
         scn.PassForceUseResponses();
         scn.PassResponses("Fire ");
         scn.PassDestinyDrawResponses();
+        PassToHumanShieldWindow(scn);
         assertTrue(scn.DSPlayUsedInterruptAvailable(shield));
         scn.DSPlayUsedInterrupt(shield);
         scn.DSChooseCard(leia);

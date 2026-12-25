@@ -69,7 +69,7 @@ public class Card4_120 extends AbstractUtinniEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new CancelsGameTextModifier(self, Filters.jediTestTargetingApprentice(Filters.targetedByCardOnTableAsTargetId(self, TargetId.UTINNI_EFFECT_TARGET_1))));
+        modifiers.add(new CancelsGameTextModifier(self, Filters.Jedi_Test));
         return modifiers;
     }
 

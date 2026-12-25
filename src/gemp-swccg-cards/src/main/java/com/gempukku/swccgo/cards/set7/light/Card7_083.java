@@ -63,7 +63,7 @@ public class Card7_083 extends AbstractUsedInterrupt {
             actions.add(action);
         }
 
-        Filter filter = Filters.and(Filters.opponents(self), Filters.or(Filters.starfighter, Filters.combat_vehicle), Filters.participatingInBattle);
+        Filter filter = Filters.and(Filters.opponents(self), Filters.or(Filters.starfighter, Filters.combat_vehicle), Filters.presentInBattle);
         TargetingReason targetingReason = TargetingReason.TO_BE_EXCLUDED_FROM_BATTLE;
 
         // Check condition(s)

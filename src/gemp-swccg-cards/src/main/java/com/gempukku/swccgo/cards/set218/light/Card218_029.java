@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set218.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.HereCondition;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -73,12 +73,12 @@ public class Card218_029 extends AbstractAlien {
         if (GameConditions.isHere(game, self, Filters.Wookiee_Homestead)
                 && TriggerConditions.wonBattle(game, effectResult, playerId)
                 && TriggerConditions.wonBattle(game, effectResult, Filters.Wookiee)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Retrieve a Wookiee");
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new RetrieveCardEffect(action, playerId, Filters.Wookiee));

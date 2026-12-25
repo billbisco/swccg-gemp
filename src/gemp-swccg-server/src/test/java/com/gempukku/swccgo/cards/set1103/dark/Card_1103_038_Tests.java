@@ -19,6 +19,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1103_038_Tests {
@@ -115,5 +116,27 @@ public class Card_1103_038_Tests {
         scn.DSChooseCard(bay);
         scn.PassAllResponses();
         assertTrue(bay.getZone() == Zone.LOCATIONS || bay.getZone() == Zone.AT_LOCATION);
+    }
+
+    @Test
+    public void KetMalissDeploysOnlyOneDockingBayEachDeployPhase() {
+        var scn = GetScenario();
+        var ket = scn.GetDSCard("ket");
+        var bay = scn.GetDSCard("bay");
+
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(ket);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(bay);
+        assertTrue(scn.DSCardActionAvailable(ket, "Deploy docking bay from Reserve Deck"));
+        scn.DSUseCardAction(ket, "Deploy docking bay from Reserve Deck");
+        scn.PassAllResponses();
+        scn.PassCardAndForceUseResponses();
+        scn.DSChooseCard(bay);
+        scn.PassAllResponses();
+        assertTrue(bay.getZone() == Zone.LOCATIONS || bay.getZone() == Zone.AT_LOCATION);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(ket, "Deploy docking bay"));
     }
 }

@@ -31,7 +31,7 @@ public class Card_1116_051_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>(Map.ofEntries(
-                        Map.entry("spy", "2_5"),
+                        Map.entry("spy", "2_5"), Map.entry("spy2", "3_11"),
                         Map.entry("wookiee", "7_50"),
                         Map.entry("blaster", "6_89"))),
                 new HashMap<>(Map.ofEntries(
@@ -176,5 +176,20 @@ public class Card_1116_051_Tests {
     public void Droid3B310ForfeitMayNotBeReduced() {
         assertEquals(0, ForfeitAfterMosEisleyBlaster("trooper"));
         assertEquals(3, ForfeitAfterMosEisleyBlaster("droid"));
+    }
+
+    @Test
+    public void Droid3B310BreaksCoverOfOnlyOneSpyEachMovePhase() {
+        var scn = MovePhase(true, true, 3);
+        var secondSpy = scn.GetLSCard("spy2");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), secondSpy);
+        scn.MakeCardGoUndercover(secondSpy);
+        scn.DSUseCardAction(scn.GetDSCard("droid"), BREAK_COVER);
+        scn.DSChooseCard(scn.GetLSCard("spy"));
+        scn.PassAllResponses();
+        scn.LSPass();
+        assertTrue(secondSpy.isUndercover());
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("droid"), BREAK_COVER));
     }
 }

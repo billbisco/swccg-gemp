@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1210.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -60,10 +61,13 @@ public class Card1210_034 extends AbstractNormalEffect {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
         GameTextActionId deployId = GameTextActionId.LEGACY__COME_WITH_ME_V__DEPLOY_IMPERIAL_PILOT;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, deployId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, deployId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, deployId);
             action.setText("Deploy Imperial pilot from Reserve Deck");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.appendEffect(
                     new DeployCardToLocationFromReserveDeckEffect(action, Filters.and(Filters.Imperial, Filters.pilot), Filters.here(self), true));
             actions.add(action);

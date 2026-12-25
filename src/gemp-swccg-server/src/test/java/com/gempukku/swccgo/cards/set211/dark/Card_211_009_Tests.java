@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static org.junit.Assert.assertEquals;
@@ -187,20 +188,15 @@ public class Card_211_009_Tests {
 
     @Test
     public void PrideOfTheEmpireRetrievesBlackSquadronPilotIfPilotJustWonBattle() {
-        //test1: won: DS-61-3 is retrieved, the other pilot stays; test2: lost: no such action
+        //test1: won: DS-61-3 is retrieved without a choice, the other pilot stays; test2: lost: nothing is retrieved
         var scn = Fight(true);
-        assertTrue(OfferedUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("card"), "Retrieve", () -> !scn.IsActiveBattle()));
-        scn.DSUseCardAction(scn.GetDSCard("card"), "Retrieve");
-        for (int i = 0; i < 20 && scn.GetDSLostPile().contains(scn.GetDSCard("ds3")); i++) {
-            if (DSMayChoose(scn, "ds3")) scn.DSChooseCard(scn.GetDSCard("ds3"));
-            else Step(scn);
-        }
-        assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("ds3"))); //test1
-        assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("atst")));
+        for (int i = 0; i < 100 && scn.IsActiveBattle(); i++) Step(scn);
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("ds3")); //test1
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("atst"));
         var lost = Fight(false);
-        assertFalse(OfferedUntil(lost, VirtualTableScenario.DS, lost.GetDSCard("card"), "Retrieve", () -> lost.IsReachedDamageSegment())); //test2
-        assertTrue(lost.LSWonBattle());
-        assertFalse(OfferedUntil(lost, VirtualTableScenario.DS, lost.GetDSCard("card"), "Retrieve", () -> !lost.IsActiveBattle()));
+        for (int i = 0; i < 100 && !lost.IsReachedDamageSegment(); i++) Step(lost);
+        assertTrue(lost.IsReachedDamageSegment());
+        assertInZone(Zone.LOST_PILE, lost.GetDSCard("ds3")); //test2
     }
 
     private VirtualTableScenario Start() {

@@ -609,6 +609,46 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Gets the draws that this effect has completed so far and that count (not canceled, not one of several to choose from).
+     * To be used in response to a completed draw: that draw is the last one of the list.
+     * @return the destiny cards, null for a substituted destiny
+     */
+    public List<PhysicalCard> getCompletedDestinyCards() {
+        List<PhysicalCard> cards = new ArrayList<PhysicalCard>(_destinyCardDraws);
+        if (isCurrentDrawCounted())
+            cards.add(_drawnDestinyCard);
+        return cards;
+    }
+
+    /** Gets the values of the draws of getCompletedDestinyCards, in the same order. */
+    public List<Float> getCompletedDestinyValues() {
+        List<Float> values = new ArrayList<Float>(_destinyDrawValues);
+        if (isCurrentDrawCounted())
+            values.add(_drawnDestinyValue);
+        return values;
+    }
+
+    private boolean isCurrentDrawCounted() {
+        return !isDrawAndChoose() && !_choseY && !_canceled && _drawnDestinyValue != null;
+    }
+
+    /**
+     * Cancels some of the draws of getCompletedDestinyCards. Draws still to be made are not affected.
+     * @param playerId the player canceling them
+     * @param indexes the indexes in that list
+     */
+    public void cancelCompletedDraws(String playerId, Set<Integer> indexes) {
+        if (indexes.contains(_destinyDrawValues.size()))
+            cancelDestiny(playerId, false);
+        for (int i = _destinyDrawValues.size() - 1; i >= 0; i--) {
+            if (indexes.contains(i)) {
+                _destinyCardDraws.remove(i);
+                _destinyDrawValues.remove(i);
+            }
+        }
+    }
+
+    /**
      * Gets the number of draws remaining.
      * @return the number of draws remaining
      */

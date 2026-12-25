@@ -44,7 +44,7 @@ import java.util.List;
 public class Card219_029 extends AbstractAlien {
     public Card219_029() {
         super(Side.LIGHT, 4, 1, 0, 2, 3, "Babu Frik", Uniqueness.UNIQUE, ExpansionSet.SET_19, Rarity.V);
-        setLore("Droidsmith. Spice Runner. Anzellan.");
+        setLore("Anzellan droidsmith. Spice runner.");
         setGameText("When deployed, may search your Lost Pile and move one card there to the top of that pile (if that card is a droid, may retrieve it into hand). " +
                     "Once per game, may use 2 Force to target a droid here; for remainder of turn, target's game text is canceled.");
         addKeywords(Keyword.DROIDSMITH, Keyword.SPICE_RUNNER);

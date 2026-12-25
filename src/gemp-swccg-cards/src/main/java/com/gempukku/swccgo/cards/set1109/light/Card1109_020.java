@@ -78,7 +78,7 @@ public class Card1109_020 extends AbstractNormalEffect {
             final OptionalGameTextTriggerAction place = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             place.setText("Place up to two cards from hand on Force Pile");
             place.appendEffect(
-                    new PutCardsFromHandOnForcePileEffect(place, playerId, 0, 2));
+                    new PutCardsFromHandOnForcePileEffect(place, playerId, 1, 2));
             return Collections.singletonList(place);
         }
 

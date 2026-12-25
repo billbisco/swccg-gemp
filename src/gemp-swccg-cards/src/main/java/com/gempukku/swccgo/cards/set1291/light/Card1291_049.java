@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1291.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -75,12 +76,15 @@ public class Card1291_049 extends AbstractNormalEffect {
         Filter toReveal = Filters.and(Filters.or(vehicle, pilot), Filters.isUniquenessOnTableNotReached);
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__A_GRAND_ARMY_OF_THE_REPUBLIC__DEPLOY_VEHICLE_AND_CLONE_PILOT;
 
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.hasInHand(game, playerId, toReveal)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Reveal [Clone Army] vehicle or clone pilot from hand");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.appendTargeting(
                     new ChooseCardFromHandEffect(action, playerId, toReveal) {
                         @Override

@@ -72,7 +72,7 @@ public class Achievement_weve_been_ambushed_Tests {
         scn.DSDecided("");
         // Dark's Reserve Deck is reshuffled; then the Rebel Trooper may 'escape' to Used Pile, and Light keeps it on table.
         scn.PassAllResponses();
-        scn.LSChooseNo();
+        scn.LSDecline();
         scn.PassAllResponses();
         assertFalse(scn.IsActiveForceDrain());
 

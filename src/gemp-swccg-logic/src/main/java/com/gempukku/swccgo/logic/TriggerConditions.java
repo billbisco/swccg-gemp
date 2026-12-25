@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
 import com.gempukku.swccgo.common.CaptureOption;
 import com.gempukku.swccgo.common.CardState;
 import com.gempukku.swccgo.common.DestinyType;
@@ -99,7 +100,7 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsTurn(SwccgGame game, EffectResult effectResult, PhysicalCard card) {
-        return effectResult.getType() == EffectResult.Type.START_OF_TURN && game.getGameState().isOpponentsTurn(card);
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_TURN && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -110,8 +111,8 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
-        return effectResult.getType() == EffectResult.Type.START_OF_TURN
-                && game.getGameState().isOpponentsTurn(playerId);
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_TURN
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
     /**
@@ -160,9 +161,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsPhase(SwccgGame game, PhysicalCard card, EffectResult effectResult, Phase phase) {
-        return effectResult.getType() == EffectResult.Type.START_OF_PHASE
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && game.getGameState().isOpponentsTurn(card);
+                && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -174,9 +175,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
-        return effectResult.getType() == EffectResult.Type.START_OF_PHASE
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.START_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && game.getGameState().isOpponentsTurn(playerId);
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
     /**
@@ -249,9 +250,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsPhase(SwccgGame game, PhysicalCard card, EffectResult effectResult, Phase phase) {
-        return effectResult.getType() == EffectResult.Type.END_OF_PHASE
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && game.getGameState().isOpponentsTurn(card);
+                && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -263,9 +264,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
-        return effectResult.getType() == EffectResult.Type.END_OF_PHASE
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && game.getGameState().isOpponentsTurn(playerId);
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
     /**
@@ -309,7 +310,7 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsTurn(SwccgGame game, EffectResult effectResult, PhysicalCard card) {
-        return effectResult.getType() == EffectResult.Type.END_OF_TURN && game.getGameState().isOpponentsTurn(card);
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_TURN && game.getGameState().isOpponentsTurn(card));
     }
 
     /**
@@ -320,8 +321,8 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
-        return effectResult.getType() == EffectResult.Type.END_OF_TURN
-                && game.getGameState().isOpponentsTurn(playerId);
+        return OpponentsMoment.is(effectResult.getType() == EffectResult.Type.END_OF_TURN
+                && game.getGameState().isOpponentsTurn(playerId));
     }
 
 
@@ -4489,6 +4490,28 @@ public class TriggerConditions {
     public static boolean isBattleDestinyDrawingJustCompletedForPlayer(SwccgGame game, EffectResult effectResult, String playerId) {
         return effectResult.getType() == EffectResult.Type.BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER
                 && playerId.equals(effectResult.getPerformingPlayerId());
+    }
+
+    /**
+     * Determines if the specified player just drew more than the specified number of battle destinies: right after a draw
+     * was completed while more are still to be made, or after the player's last draw. Canceled draws count as drawn.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player drawing battle destiny
+     * @param number the number to exceed
+     * @return true or false
+     */
+    public static boolean justDrewMoreThanBattleDestinies(SwccgGame game, EffectResult effectResult, String playerId, int number) {
+        BattleState battleState = game.getGameState().getBattleState();
+        if (battleState == null)
+            return false;
+        if (isBattleDestinyDrawingJustCompletedForPlayer(game, effectResult, playerId))
+            return battleState.getNumBattleDestinyDrawn(playerId) > number;
+        return effectResult.getType() == EffectResult.Type.COMPLETE_DESTINY_DRAW
+                && ((DestinyDrawCompleteResult) effectResult).getDestinyType() == DestinyType.BATTLE_DESTINY
+                && playerId.equals(effectResult.getPerformingPlayerId())
+                && !((DestinyDrawCompleteResult) effectResult).isOneOfSeveralToChooseFrom()
+                && battleState.getNumBattleDestinyDrawn(playerId) + ((DestinyDrawCompleteResult) effectResult).getNumCompletedDraws() > number;
     }
 
     /**

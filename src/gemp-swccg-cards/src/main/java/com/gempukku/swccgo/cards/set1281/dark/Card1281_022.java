@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1281.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.PresentCondition;
@@ -56,7 +57,7 @@ public class Card1281_022 extends AbstractSite {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__CORUSCANT_SUB_CITY_LAIR__RELOCATE_ASSASSIN;
 
         // Check condition(s)
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)) {
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.MOVE)) {
             List<PhysicalCard> validAssassins = new ArrayList<PhysicalCard>();
             for (PhysicalCard assassin : Filters.filterActive(game, self,
                     Filters.and(Filters.your(playerId), Filters.assassin, Filters.here(self), Filters.hasNotPerformedRegularMove))) {
@@ -67,6 +68,9 @@ public class Card1281_022 extends AbstractSite {
             if (!validAssassins.isEmpty()) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Relocate an assassin as a regular move");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerPhaseEffect(action));
                 // Choose target(s)
                 action.appendTargeting(
                         new TargetCardOnTableEffect(action, playerId, "Choose assassin", Filters.in(validAssassins)) {

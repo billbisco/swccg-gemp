@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -42,6 +43,7 @@ public class Card1281_013 extends AbstractNormalEffect {
         setLore("Imperial officers aboard the Death Star considered the Rebellion a minor threat.");
         setGameText("Deploy on Conference Room (only at start of game); deploy Sim Aloo here and [Virtual Block 4] There is No Try from Reserve Deck; reshuffle. Players may initiate battle here for free. Once per game may deploy Ord Mantell from Reserve Deck; reshuffle. May not be canceled (except by opponent) or placed in Used Pile. Immune to Ineffective Manuever.");
         addIcons(Icon.REFLECTIONS_III, Icon.SETUP);
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addImmuneToCardTitle(Title.Ineffective_Maneuver);
     }
 

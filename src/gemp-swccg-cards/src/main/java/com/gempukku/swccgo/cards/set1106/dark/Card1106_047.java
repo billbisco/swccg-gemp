@@ -76,6 +76,8 @@ public class Card1106_047 extends AbstractUtinniEffect {
                 && GameConditions.canSpot(game, self, Filters.personaPresentAt(Filters.Vader, Filters.battleground_site))) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Make opponent lose 1 Force");
+            // Nothing is lost by passing: it happens by itself when the phase ends
+            action.setAskHint(null);
             action.appendUsage(
                     new OncePerPhaseEffect(action));
             action.appendEffect(

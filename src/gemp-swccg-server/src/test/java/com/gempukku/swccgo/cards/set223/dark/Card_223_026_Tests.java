@@ -148,6 +148,22 @@ public class Card_223_026_Tests {
     }
 
     @Test
+    public void WellLetFateADecideHuhMayLoseForceToCancelYourOwnSabacc() {
+        var scn = ReadyForSabacc();
+        int lost = scn.GetDSLostPileCount();
+        scn.LSPass();
+        scn.DSPlayCard(scn.GetDSCard("sabaccDS1"));
+        scn.DSChooseCard(scn.GetDSCard("st1"));
+        PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("shield"), "Cancel");
+        scn.DSUseCardAction(scn.GetDSCard("shield"), "Cancel");
+        scn.PassAllResponses();
+        scn.DSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("sabaccDS1"));
+        assertEquals(lost + 1 + 1, scn.GetDSLostPileCount()); // the Force and the canceled card
+    }
+
+    @Test
     public void WellLetFateADecideHuhMayDeclineToCancelSabacc() {
         var scn = ReadyForSabacc();
         int lost = scn.GetDSLostPileCount();

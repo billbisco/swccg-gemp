@@ -30,6 +30,7 @@ public class Card_200_034_Tests {
                     put("dunes", "1_130");
                 }},
                 new HashMap<>() {{
+                    put("eweb", "3_159"); // E-web Blaster
                     put("vader", "1_168");
                     put("levitation", "5_160"); // Weapon Levitation
                     put("alter", "1_234");
@@ -208,5 +209,17 @@ public class Card_200_034_Tests {
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
         var decision = scn.GetAwaitingDecision(player);
         return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.ActionAvailable(player, card, text);
+    }
+
+    @Test
+    public void AGoodBlasterAtYourSideDoesNotCountOpponentsBlasterAtSiteYouControl() {
+        //test1: opponent's artillery blaster with nobody to fire it; test2: your own blaster at the same site
+        var scn = StartWithEffect();
+        scn.MoveCardsToLocation(scn.GetLSCard("dunes"), scn.GetLSCard("han"), scn.GetDSCard("eweb"));
+        assertEquals(0, Loss(scn)); //test1
+        scn = StartWithEffect();
+        scn.MoveCardsToLocation(scn.GetLSCard("dunes"), scn.GetLSCard("han"));
+        scn.AttachCardsTo(scn.GetLSCard("han"), scn.GetLSCard("gun1"));
+        assertEquals(1, Loss(scn)); //test2
     }
 }

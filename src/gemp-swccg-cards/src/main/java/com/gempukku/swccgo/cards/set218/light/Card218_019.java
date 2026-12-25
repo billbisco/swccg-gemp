@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
@@ -56,6 +57,7 @@ public class Card218_019 extends AbstractUsedInterrupt {
             if (justLostCharacter != null) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
                 action.setText("Take card into hand from Used Pile");
+                action.setAskHint(AskHint.GAIN);
 
                 action.allowResponses(new RespondablePlayCardEffect(action) {
                     @Override
@@ -70,7 +72,7 @@ public class Card218_019 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if (TriggerConditions.justRetrievedForce(game, effectResult, opponent)) {
+        if (TriggerConditions.justFinishedRetrievingForce(game, effectResult, opponent)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Make opponent lose 1 Force");

@@ -391,6 +391,34 @@ public class SeatsSaveTests extends SeatsHallGame {
     }
 
     @Test
+    public void PassesInAdvanceAreReplayedWithoutTheSettings() throws Exception {
+        //test1: Bill is passed for, changes the setting in between; the save, by snapshot and by log, gives the same game
+        for (boolean snapshot : new boolean[]{true, false}) {
+            _people.clear();
+            openTheHall();
+            saveGames();
+            _database.snapshots = snapshot;
+            start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+            _game.getPassing("Bill").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.QUICK);
+            // pressed again and again: nearly everything Bill could do is passed
+            assertTrue(playUntil(() -> {
+                _game.getPassing("Bill").setUntil(com.gempukku.swccgo.game.asking.AskingSettings.Until.TURN);
+                return turns() >= 4;
+            }));
+            _game.getPassing("Bill").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.EVERY_TIME);
+            assertTrue(playUntil(() -> turns() >= 6));
+            assertTrue(_game.getPassing("Bill").getPassedCount() > 0);
+            stopServer();
+            int turn = _database.header().turn;
+            newServer();
+            everyoneIsBack();
+            assertEquals(turn, turns());
+            assertTrue(playUntil(() -> turns() >= turn + 3));
+            stopServer();
+        }
+    }
+
+    @Test
     public void TheClocksGoOn() throws Exception {
         //test1: used time is kept, the time while the server was down and the first minutes after are free
         for (boolean snapshot : new boolean[]{true, false}) {

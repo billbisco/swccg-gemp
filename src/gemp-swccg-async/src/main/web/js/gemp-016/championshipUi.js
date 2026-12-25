@@ -116,7 +116,10 @@ var ChampionshipUI = Class.extend({
                 .append($("<td></td>").text(row.extensions))
                 .append($("<td></td>").text(row.concedes || 0)));
         });
-        box.append($("<h3></h3>").text("Standings")).append(standings);
+        box.append($("<h3></h3>").text("Standings"));
+        if (typeof LeaguePages !== "undefined")
+            box.append(LeaguePages.scoringBox(body));
+        box.append(standings);
         if (body.director) {
             box.append(LeagueRoster.panel(this.server, this.eventId, body, function () { that.open(that.eventId); }));
             box.append(this.directorPanel(body));
@@ -139,6 +142,8 @@ var ChampionshipUI = Class.extend({
             var result = game.winner ? game.winner + " won" : (game.state === "PUBLISHED" ? "Not yet played" : game.state);
             if (game.week20)
                 result = "Week 20. " + result;
+            if (game.playoff)
+                result = "Playoff. " + result;
             var row = $("<tr></tr>")
                 .append($("<td></td>").text(that.weekLabel(game.windowStart)))
                 .append($("<td></td>").text(that.formatName(game.format)))
@@ -197,6 +202,8 @@ var ChampionshipUI = Class.extend({
         var week20 = $("<button type='button'>Fill week 20</button>");
         week20.bind("click", function () { that.direct({action: "week20"}, note); });
         panel.append(week20).append(" ");
+        if (typeof LeaguePages !== "undefined")
+            panel.append(LeaguePages.playoffControls(body, function (fields, n) { that.direct(fields, n); }, note));
         var outgoing = $("<input type='text' size='12' placeholder='Leaving'>");
         var incoming = $("<input type='text' size='12' placeholder='Taking the seat'>");
         var challenger = $("<input type='text' size='4' placeholder='League 2 id'>");

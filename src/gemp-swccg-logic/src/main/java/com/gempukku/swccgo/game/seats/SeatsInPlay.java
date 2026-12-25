@@ -51,7 +51,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     /** Location, draining team and drained player of each Force drain of this round. */
     private final Set<String> _drainedThisRound = new HashSet<>();
     /** Player and use of a card that activated Force in an opponent's turn, since the player's own last turn. */
-    private final Set<String> _forceInOpponentsTurns = new HashSet<>();
+    private final Map<String, Integer> _forceInOpponentsTurns = new HashMap<>();
     private boolean _teamDrainsAgain;
     private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
     private boolean _partnersMayJoinAttack;
@@ -102,7 +102,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._lostInRound.putAll(_lostInRound);
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
-        snapshot._forceInOpponentsTurns.addAll(_forceInOpponentsTurns);
+        snapshot._forceInOpponentsTurns.putAll(_forceInOpponentsTurns);
         snapshot._teamDrainsAgain = _teamDrainsAgain;
         snapshot._paymentOrder = _paymentOrder;
         snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
@@ -208,21 +208,23 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     /** Called when a turn starts. A new round starts when the turn comes back to an earlier seat; the first is round 1. */
     public void turnPasses(String fromPlayerId, String toPlayerId) {
-        _forceInOpponentsTurns.removeIf(use -> use.startsWith(toPlayerId + "|"));
+        _forceInOpponentsTurns.keySet().removeIf(use -> use.startsWith(toPlayerId + "|"));
         if (_plan.getSeat(toPlayerId).getIndex() <= _plan.getSeat(fromPlayerId).getIndex()) {
             _round++;
             _drainedThisRound.clear();
         }
     }
 
-    // Cards that activate Force "during opponent's turn": once between two turns of the player, unless the table chose otherwise
+    // Cards that activate or retrieve Force, or make somebody lose Force, "during opponent's turn" or "once per turn": in the
+    // turns of others once between two turns of the player, unless the table chose otherwise
 
-    public void activatedForceInOpponentsTurn(String playerId, String use) {
-        _forceInOpponentsTurns.add(playerId + "|" + use);
+    public void usedForForceInOthersTurn(String playerId, String use) {
+        _forceInOpponentsTurns.merge(playerId + "|" + use, 1, Integer::sum);
     }
 
-    public boolean mayActivateForceInOpponentsTurn(String playerId, String use) {
-        return _forceEachOpponentsTurn || !_forceInOpponentsTurns.contains(playerId + "|" + use);
+    /** @param times how often the card may do it in one turn */
+    public boolean mayUseForForceInOthersTurn(String playerId, String use, int times) {
+        return _forceEachOpponentsTurn || _forceInOpponentsTurns.getOrDefault(playerId + "|" + use, 0) < times;
     }
 
     // Force drains: a team drains the same player at most once a round from one location, unless the table chose otherwise
@@ -327,7 +329,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         _everyTurnCounted = everyTurn;
     }
 
-    /** Whether cards that activate Force "during opponent's turn" do so in each opponent's turn, not once between two turns of their owner. */
+    /** Whether cards with Force "during opponent's turn" or "once per turn" work in the turn of each other player, not once between two turns of their owner. */
     public boolean isForceEachOpponentsTurn() {
         return _forceEachOpponentsTurn;
     }

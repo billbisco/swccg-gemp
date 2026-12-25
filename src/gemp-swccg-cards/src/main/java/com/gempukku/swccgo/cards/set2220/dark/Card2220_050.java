@@ -1,9 +1,5 @@
 package com.gempukku.swccgo.cards.set2220.dark;
 
-import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.effects.ModifyTotalWeaponDestinyEffect;
-import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.set1220.dark.Card1220_050;
@@ -19,10 +15,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardInLostPileFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.DestinyWhenDrawnForBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.DestinyWhenDrawnForWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.TotalWeaponDestinyModifier;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -66,16 +65,16 @@ public class Card2220_050 extends AbstractNormalEffect {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        // One total weapon destiny, so it is used while Boba Fett's weapon destiny is being drawn
-        if (TriggerConditions.isAboutToCompleteWeaponDestinyDraw(game, effectResult)
-                && GameConditions.isDuringWeaponFiringAtTarget(game, Filters.weaponBeingFiredBy(Filters.Boba_Fett), Filters.any)) {
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
+        if (GameConditions.canSpot(game, self, Filters.Boba_Fett)) {
+            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Place in Lost Pile to add 3 to Boba Fett's total weapon destiny");
             action.appendCost(
                     new PlaceCardInLostPileFromTableEffect(action, self));
             action.appendEffect(
-                    new ModifyTotalWeaponDestinyEffect(action, 3));
+                    new AddUntilEndOfTurnModifierEffect(action,
+                            new TotalWeaponDestinyModifier(self, Filters.any, Filters.Boba_Fett, 3),
+                            "Boba Fett's total weapon destiny is +3"));
             return Collections.singletonList(action);
         }
         return null;

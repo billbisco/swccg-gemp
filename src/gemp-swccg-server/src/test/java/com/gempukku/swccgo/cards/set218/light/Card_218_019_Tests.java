@@ -33,6 +33,9 @@ public class Card_218_019_Tests {
                     put("handle", "13_46"); // We'll Handle This / Duel Of The Fates
                 }},
                 new HashMap<>() {{
+                    put("scum", "6_149");
+                    put("chamber", "6_162");
+                    put("weequay", "6_131");
                     put("motti", "1_164"); // (leader)
                     put("maul", "11_54"); // Darth Maul (Dark Jedi, may duel)
                     put("storm", "1_194");
@@ -245,5 +248,24 @@ public class Card_218_019_Tests {
             Step(scn);
         }
         assertTrue(Offered(scn, player, card, text));
+    }
+
+    @Test
+    public void FallOfTheLegendMayBePlayedOnceAfterTheLastCardOfARetrieval() {
+        //test1: both cards were retrieved when it is offered; test2: the Force lost is not retrieved again
+        var scn = Start();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveLocationToTable(scn.GetDSCard("chamber"));
+        scn.AttachCardsTo(scn.GetDSCard("chamber"), scn.GetDSCard("scum")); // retrieves 2 Force when you initiate battle
+        scn.MoveCardsToLocation(site, scn.GetDSCard("weequay"), scn.GetLSCard("momaw"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("fall"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("motti"), scn.GetDSCard("storm"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("fall"), "lose 1");
+        assertEquals(0, scn.GetDSLostPileCount()); //test1
+        scn.LSPlayCard(scn.GetLSCard("fall"), "lose 1");
+        for (int i = 0; i < 40 && !scn.AwaitingDSWeaponsSegmentActions(); i++) Step(scn);
+        assertEquals(1, scn.GetDSLostPileCount()); //test2
     }
 }

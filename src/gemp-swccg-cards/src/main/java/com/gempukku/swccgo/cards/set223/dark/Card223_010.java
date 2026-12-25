@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set223.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -45,7 +46,7 @@ public class Card223_010 extends AbstractNormalEffect {
 
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         // Check condition(s)
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canTarget(game, self, Filters.Main_Power_Generators)
                 && GameConditions.hasHand(game, playerId)
                 && GameConditions.canActivateForce(game, playerId)) {
@@ -55,7 +56,7 @@ public class Card223_010 extends AbstractNormalEffect {
             action.setActionMsg("Activate 1 Force");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
 
             action.appendCost(
                     new PutCardFromHandOnBottomOfReserveDeckEffect(action, playerId));

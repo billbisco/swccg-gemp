@@ -61,8 +61,8 @@ public class Card1230_082 extends AbstractAlien {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, locations, bothSites, null, playerId));
         modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.here(self), onlyThisSite, null, playerId));
-        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, bothSites, Filters.or(Filters.your(self), Filters.location), locations));
-        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, onlyThisSite, Filters.or(Filters.your(self), Filters.location), Filters.here(self)));
+        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, bothSites, Filters.your(self), locations));
+        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, onlyThisSite, Filters.your(self), Filters.here(self)));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 3));
         return modifiers;
     }

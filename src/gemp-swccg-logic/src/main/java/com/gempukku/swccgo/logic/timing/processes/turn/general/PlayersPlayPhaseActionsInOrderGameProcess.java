@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.processes.turn.general;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -104,7 +105,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
                             }
                         }
                     }
-                }
+                }.about(Happening.PHASE)
         );
     }
 

@@ -179,4 +179,35 @@ public class Card_1272_002_Tests {
         }
         return false;
     }
+
+    @Test
+    public void IsbCentralCommanderExchangesOnlyOneImperialEachDeployPhase() {
+        var scn = GetScenario();
+        var commander = scn.GetDSCard("commander");
+        var hand = scn.GetDSCard("hand");
+        var yularen = scn.GetDSCard("yularen");
+        var vader = scn.GetDSCard("vader");
+        var site = scn.GetDSCard("site");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(site);
+        scn.MoveCardsToLocation(site, commander);
+        scn.MoveCardsToDSHand(hand);
+        scn.MoveCardsToTopOfDSLostPile(yularen, vader);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+
+        assertTrue(scn.DSCardActionAvailable(commander, "Exchange an Imperial"));
+        scn.DSUseCardAction(commander, "Exchange an Imperial");
+        assertTrue("Yularen (ability 2) should be selectable in Lost Pile", selectable(scn, yularen));
+        assertFalse("Vader (ability 6) should be shown but not selectable", selectable(scn, vader));
+        scn.DSChooseCard(yularen);
+        scn.PassAllResponses();
+
+        assertEquals(Zone.HAND, yularen.getZone());
+        assertTrue(hand.getZone() == Zone.LOST_PILE || hand.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertTrue(vader.getZone() == Zone.LOST_PILE || vader.getZone() == Zone.TOP_OF_LOST_PILE);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(commander, "Exchange an Imperial"));
+    }
 }

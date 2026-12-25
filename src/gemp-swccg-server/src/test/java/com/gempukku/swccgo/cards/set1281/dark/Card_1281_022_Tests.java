@@ -138,4 +138,37 @@ public class Card_1281_022_Tests {
 
         assertFalse(scn.DSCardActionAvailable(lair, "Relocate an assassin as a regular move"));
     }
+
+    @Test
+    public void CoruscantSubCityLairRelocatesOnlyOneAssassinEachMovePhase() {
+        var scn = GetScenario();
+        var lair = scn.GetDSCard("lair");
+        var coruscant = scn.GetDSCard("coruscant");
+        var stormtrooper = scn.GetDSCard("stormtrooper");
+        var marketplace = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(coruscant);
+        scn.MoveLocationToTable(lair);
+        var assassin = MissionTestSupport.putInReserve(scn, 98301, scn.DS, Vb81RestTestSupport.assassin("Test Assassin"));
+        scn.MoveCardsToLocation(lair, assassin);
+        var secondAssassin = MissionTestSupport.putInReserve(scn, 98302, scn.DS, Vb81RestTestSupport.assassin("Second Assassin"));
+        scn.MoveCardsToLocation(lair, secondAssassin);
+        scn.MoveCardsToLocation(marketplace, stormtrooper);
+        scn.DSActivateForceCheat(3);
+        scn.SkipToDSTurn(Phase.MOVE);
+
+        assertTrue(scn.DSCardActionAvailable(lair, "Relocate an assassin as a regular move"));
+        scn.DSUseCardAction(lair, "Relocate an assassin as a regular move");
+        scn.DSExpectDecision("Choose assassin");
+        scn.DSChooseCard(assassin);
+        scn.DSExpectDecision("Choose site");
+        scn.DSChooseCard(marketplace);
+        scn.PassAllResponses();
+        assertAtLocation(marketplace, assassin);
+        assertFalse(Vb81RestTestSupport.dsCardActionAvailable(scn, lair, "Relocate an assassin as a regular move"));
+        scn.LSPass();
+        assertTrue(scn.DSAnyDecisionsAvailable());
+        assertFalse(scn.DSCardActionAvailable(lair, "Relocate an assassin"));
+    }
 }

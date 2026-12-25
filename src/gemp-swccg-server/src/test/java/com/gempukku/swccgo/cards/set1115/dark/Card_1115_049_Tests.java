@@ -35,6 +35,7 @@ public class Card_1115_049_Tests {
                     put("detainment", "1115_49");
                     put("prisoner", "2_142");
                     put("besieged", "1210_32");
+                    put("besieged2", "1210_32");
                     put("launch", "4_165");
                     put("scout", "1_305");
                     put("vader", "1_168");
@@ -345,5 +346,45 @@ public class Card_1115_049_Tests {
             }
             break;
         }
+    }
+
+    @Test
+    public void ImperialDetainmentDeploysOrRetrievesOnlyOneCardEachDeployPhase() {
+        var scn = GetScenario();
+        var detainment = scn.GetDSCard("detainment");
+        var besieged = scn.GetDSCard("besieged");
+
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(detainment);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("besieged2"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.EnsureDSForcePile(5);
+        scn.MoveCardsToTopOfDSReserveDeck(besieged);
+
+        assertTrue(scn.DSCardActionAvailable(detainment, "Deploy Besieged or Launch Bay"));
+        scn.DSUseCardAction(detainment, "Deploy Besieged or Launch Bay");
+        for (int i = 0; i < 20; i++) {
+            if (besieged.getZone() == Zone.SIDE_OF_TABLE) {
+                break;
+            }
+            if (scn.DSHasCardChoiceAvailable(besieged)) {
+                scn.DSChooseCard(besieged);
+                continue;
+            }
+            if (scn.LSGetDecision() != null) {
+                scn.LSPass();
+                continue;
+            }
+            if (scn.DSGetDecision() != null) {
+                scn.PassAllResponses();
+                continue;
+            }
+            break;
+        }
+
+        assertInZone(Zone.SIDE_OF_TABLE, besieged);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(detainment, "Besieged or Launch Bay"));
     }
 }

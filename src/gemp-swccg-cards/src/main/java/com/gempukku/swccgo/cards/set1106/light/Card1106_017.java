@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1106.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
@@ -69,12 +70,15 @@ public class Card1106_017 extends AbstractRebel {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__LEIA_V__DEPLOY_EFFECT_OR_BLASTER;
 
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             Filter effectFilter = Filters.or(Filters.Leia_Of_Alderaan, Filters.Reflection);
             final TopLevelGameTextAction effectAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             effectAction.setText("Deploy Leia Of Alderaan or Reflection");
+            // Update usage limit(s)
+            effectAction.appendUsage(
+                    new OncePerPhaseEffect(effectAction));
             effectAction.setActionMsg("Deploy Leia Of Alderaan or Reflection from Reserve Deck");
             effectAction.appendEffect(
                     new DeployCardFromReserveDeckEffect(effectAction, effectFilter, true));
@@ -83,6 +87,9 @@ public class Card1106_017 extends AbstractRebel {
             Filter matchingBlaster = Filters.and(Filters.blaster, Filters.matchingWeaponForCharacter(self));
             final TopLevelGameTextAction blasterAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             blasterAction.setText("Deploy matching blaster on Leia");
+            // Update usage limit(s)
+            blasterAction.appendUsage(
+                    new OncePerPhaseEffect(blasterAction));
             blasterAction.setActionMsg("Deploy a matching blaster on " + GameUtils.getCardLink(self) + " from Reserve Deck");
             blasterAction.appendEffect(
                     new DeployCardToTargetFromReserveDeckEffect(blasterAction, matchingBlaster, Filters.sameCardId(self), true));

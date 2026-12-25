@@ -28,7 +28,7 @@ public class Card_1283_004_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
-                    put("saber", "9_90"); // Luke's Lightsaber
+                    put("saber", "9_90"); put("saber2", "1_155"); // Luke's Lightsaber
                 }},
                 new HashMap<>() {{
                     put("luuke", "1283_4");
@@ -205,5 +205,17 @@ public class Card_1283_004_Tests {
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), luke);
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertFalse(scn.DSCardActionAvailable(luuke, "Cancel Luke's game text"));
+    }
+
+    @Test
+    public void LuukeMayStealOnlyOneLightsaberEachBattle() {
+        var scn = GetScenario();
+        battleWithLuukeAndLuke(scn);
+        scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("saber2"));
+        stealSaber(scn);
+        scn.LSPass();
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("saber2"));
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("luuke"), "Steal lightsaber from Lost Pile"));
     }
 }

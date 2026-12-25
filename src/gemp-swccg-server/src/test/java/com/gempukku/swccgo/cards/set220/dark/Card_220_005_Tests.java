@@ -33,6 +33,8 @@ public class Card_220_005_Tests {
                     put("destroyer", "1_302");
                     put("storm", "1_194");
                     put("gun", "1_317");
+                    put("vader", "1_168");
+                    put("saber", "1_324"); // Vader's Lightsaber (draws two destiny)
                     put("dantooine", "1_282");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -192,6 +194,24 @@ public class Card_220_005_Tests {
         for (int i = 0; i < 100 && later.IsActiveBattle(); i++) Step(later);
         assertAtLocation(later.GetDSStartingLocation(), later.GetDSCard("zuckuss"));
         assertEquals(2, AttritionImmunity(later, later.GetDSCard("zuckuss")), later.epsilon); //test2
+    }
+
+    @Test
+    public void ZuckussImmunityToAttritionGrowsByTwoWhenOneWeaponDrawsTwoDestiny() {
+        var scn = Start();
+        var zuckuss = scn.GetDSCard("zuckuss");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), zuckuss, scn.GetDSCard("vader"), scn.GetLSCard("luke"));
+        scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        scn.EnsureDSForcePile(4);
+        scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
+        assertEquals(2, AttritionImmunity(scn, zuckuss), scn.epsilon);
+        scn.PrepareDSDestiny(0);
+        scn.PrepareDSDestiny(1);
+        scn.DSUseCardAction(scn.GetDSCard("saber"), "Fire");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertEquals(2 + 2, AttritionImmunity(scn, zuckuss), scn.epsilon);
     }
 
     private float AttritionImmunity(VirtualTableScenario scn, PhysicalCardImpl card) {

@@ -1,11 +1,11 @@
 package com.gempukku.swccgo.cards.set2274.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.common.LegacyVersion;
 import java.time.LocalDate;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -103,14 +103,14 @@ public class Card2274_008 extends AbstractNormalEffect {
         }
 
         gameTextActionId = GameTextActionId.LEGACY__SHADOWS_OF_THE_EMPIRE_V74__DRAW_FROM_FORCE_PILE;
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasForcePile(game, playerId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Emperor, Filters.at(Filters.Coruscant_Imperial_Square)))) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Draw a card from Force Pile");
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             action.appendEffect(
                     new DrawCardIntoHandFromForcePileEffect(action, playerId) {
                         @Override

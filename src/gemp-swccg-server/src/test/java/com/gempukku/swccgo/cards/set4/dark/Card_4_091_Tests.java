@@ -99,7 +99,6 @@ public class Card_4_091_Tests {
         assertTrue(scn.LSCanInitiateBattle(dsSite));
     }
 
-
     @Test
     public void FourLOMNeedsZuckussPresentToSearchUsedPile() {
         var scn = GetScenario();
@@ -116,5 +115,33 @@ public class Card_4_091_Tests {
         scn.MoveCardsToTopOfOwnUsedPile(trooper);
         scn.DSStartBattleAndSkipToWeaponsSegment(dsSite);
         assertFalse(scn.DSCardActionAvailable(lom));
+    }
+
+    @Test
+    public void FourLOMMovesCharacterFromAnyUsedPileToLostPileWithZuckuss() {
+        var scn = GetScenario();
+        var trooper = scn.GetLSCard("trooper");
+        var lom = scn.GetDSCard("lom");
+        var dsSite = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        //test1: only a character, for 1 Force
+        //test2: once each battle
+        scn.MoveCardsToLocation(dsSite, lom, scn.GetDSCard("zuckuss"), scn.GetLSCard("luke"));
+        scn.DSActivateForceCheat(4);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(dsSite);
+        scn.PassBattleStartResponses();
+        scn.MoveCardsToTopOfOwnUsedPile(trooper);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(lom);
+        scn.DSChooseCard(trooper); //the Used Pile
+        scn.PassAllResponses();
+        scn.DSChooseCard(trooper);
+        scn.PassAllResponses();
+        assertEquals(force - 1, scn.GetDSForcePileCount()); //test1
+        assertInZone(Zone.TOP_OF_LOST_PILE, trooper); //test1
+        scn.LSPass();
+        assertFalse(scn.DSCardActionAvailable(lom)); //test2
     }
 }

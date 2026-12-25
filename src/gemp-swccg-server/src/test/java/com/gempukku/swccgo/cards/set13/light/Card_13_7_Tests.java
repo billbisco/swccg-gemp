@@ -390,7 +390,7 @@ public class Card_13_7_Tests {
 	}
 
 	@Test
-	public void ArmamentDismantledNotPlayableWithMaulOnlyAsPermanentPilot() {
+	public void ArmamentDismantledPlayableWithMaulAsPermanentPilotPresentWithObiWan() {
 		var scn = GetScenario();
 		var site = scn.GetDSStartingLocation();
 
@@ -399,6 +399,6 @@ public class Card_13_7_Tests {
 		scn.MoveCardsToLSHand(scn.GetLSCard("armament"));
 
 		skipToLSDeployWithForce(scn, 5);
-		assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("armament")));
+		assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("armament")));
 	}
 }

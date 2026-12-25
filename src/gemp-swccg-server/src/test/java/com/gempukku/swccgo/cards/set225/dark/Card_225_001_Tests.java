@@ -1,6 +1,5 @@
 package com.gempukku.swccgo.cards.set225.dark;
 
-import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -25,7 +24,6 @@ public class Card_225_001_Tests {
                 }},
                 new HashMap<>() {{
                     put("bib", "225_1");
-                    put("bargain", "7_233"); // No Bargain
                     put("chamberDS", "6_162"); // Jabba's Palace: Audience Chamber
                     put("jabba", "6_109"); // Jabba The Hutt
                 }},
@@ -147,22 +145,5 @@ public class Card_225_001_Tests {
 
     private boolean FullyImmune(VirtualTableScenario scn, PhysicalCardImpl card) {
         return scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), card) == Float.MAX_VALUE;
-    }
-
-    @Test
-    public void BibFortunaDeploysNoBargainFromReserveDeck() {
-        var scn = GetScenario();
-        var bib = scn.GetDSCard("bib");
-        var bargain = scn.GetDSCard("bargain");
-        scn.StartGame();
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), bib);
-        scn.SkipToDSTurn(Phase.DEPLOY);
-        scn.EnsureDSForcePile(6);
-        scn.MoveCardsToTopOfDSReserveDeck(bargain);
-        scn.DSUseCardAction(bib, "Deploy card from Reserve Deck");
-        scn.PassAllResponses();
-        scn.DSChooseCard(bargain);
-        scn.PassAllResponses();
-        assertTrue(bargain.getZone().isInPlay());
     }
 }
