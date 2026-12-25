@@ -82,12 +82,12 @@ final class PassingRequests {
         JsonArray passes = new JsonArray();
         for (AskingSettings.Passed passed : asking.getPassed()) {
             JsonObject pass = new JsonObject();
-            pass.addProperty("what", passed.what());
+            pass.addProperty("what", plain(passed.what()));
             JsonArray could = new JsonArray();
             for (AskingSettings.Option option : passed.could()) {
                 JsonObject card = new JsonObject();
                 card.addProperty("card", option.blueprintId());
-                card.addProperty("title", option.title());
+                card.addProperty("title", plain(option.title()));
                 could.add(card);
             }
             pass.add("could", could);
@@ -139,6 +139,14 @@ final class PassingRequests {
         } catch (CardNotFoundException | RuntimeException exp) {
             return id;
         }
+    }
+
+    /** The words of a question without its card links. */
+    static String plain(String html) {
+        if (html == null)
+            return "";
+        return html.replaceAll("<[^>]*>", "").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'")
+                .replace("&nbsp;", " ").replace("&amp;", "&").replaceAll("\\s+", " ").trim();
     }
 
     /** A card that exists, without the marks of its foil. */
