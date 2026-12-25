@@ -489,24 +489,35 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
             })});
     },
 
-    showPlayed: function (start, whenWanted) {
+    /** year: only the decks of that year, the one before and the one after it */
+    showPlayed: function (start, whenWanted, year) {
         var that = this;
+        var ask = this.asks = (this.asks || 0) + 1;
         this.lists.text("Loading...");
-        this.ui.comm.getPlayedCards(start, function (played) {
-            whenWanted(function () { that.drawPlayed(start, played); });
+        this.ui.comm.getPlayedCards(start, year, function (played) {
+            if (ask === that.asks)
+                whenWanted(function () { that.drawPlayed(start, played, whenWanted, year); });
         }, this.failing(function () { this.lists.text("These decks could not be loaded. Please try again."); }));
     },
 
     /** How many of those decks have each card, and which of them are in the deck here. */
-    drawPlayed: function (start, played) {
+    drawPlayed: function (start, played, whenWanted, year) {
         var that = this, box = $("<div class='deckPlayed'></div>");
+        if (!year)
+            this.span = played.from == null ? null : [played.from, played.to];
+        if (this.span != null && this.span[1] - this.span[0] > 1) {
+            var years = $("<select aria-label='Years'></select>").append($("<option value=''>All years</option>"));
+            for (var y = this.span[1]; y >= this.span[0]; y--)
+                years.append($("<option></option>").attr("value", y).text("Around " + y));
+            years.val(year || "").change(function () { that.showPlayed(start, whenWanted, years.val()); });
+            box.append($("<div class='deckCompareWith'></div>").append($("<span>Played</span>"), years));
+        }
         if (!played.decks) {
-            this.lists.text("GEMP has no other decks with " + start + " from its events, and no sample deck.");
+            this.lists.empty().append(box.append($("<p class='deckNote'></p>").text(year ? "No deck with " + start + " is known from those years." : "No other deck with " + start + " is known here.")));
             return;
         }
-        var years = played.from == null ? "" : played.from === played.to ? ", " + played.from : ", " + played.from + " to " + played.to;
         box.append($("<p class='deckNote'></p>").text((played.decks === 1 ? "1 deck" : played.decks + " decks") + " with " + start
-            + " from GEMP's events and sample decks" + years + ". The number is the share of them with at least one copy. Yellow: in your deck."));
+            + (played.from == null ? "" : played.from === played.to ? ", " + played.from : ", " + played.from + " to " + played.to) + ", from the wiki, GEMP's events and the sample decks. The number is the share of them with at least one copy. Yellow: in your deck."));
         var have = {}, all = this.all = {}, list = $("<div class='deckPlayedList'></div>");
         this.ui.snapshotDeck().deck.forEach(function (card) {
             // The card's own title: some printings show another one
@@ -520,7 +531,7 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
                 $("<span class='deckName'></span>").text(card.title), mine ? $("<small>in your deck</small>")
                     : $("<button type='button' data-do='more'>+</button>").attr({"aria-label": "Add one to the deck: " + card.title, title: "Add one to the deck: " + card.title})));
         });
-        this.redraw = function () { that.drawPlayed(start, played); };
+        this.redraw = function () { that.drawPlayed(start, played, whenWanted, year); };
         this.lists.empty().append(box.append(list));
     },
 

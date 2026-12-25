@@ -507,7 +507,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             new DeckFinder($("<div></div>").appendTo(this.finderDialog), {
                 mine: true,
                 buttons: function (deck) {
-                    return [{text: deck.kind === "mine" ? "Open" : "Open a copy", run: function () {
+                    return deck.listed ? [] : [{text: deck.kind === "mine" ? "Open" : "Open a copy", run: function () {
                         if (deck.kind !== "mine") {
                             if (that.showFoundDeck(deck.xml, deck.name))
                                 that.finderDialog.dialog("close");

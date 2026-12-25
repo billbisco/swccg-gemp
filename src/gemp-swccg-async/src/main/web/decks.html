@@ -28,7 +28,11 @@
                 search: location.search,
                 // The address says the search, so it can be sent to somebody
                 changed: function (search) { history.replaceState(null, "", location.pathname + search); },
-                buttons: function (deck) { return [{text: "Open in the deck builder", href: "deckBuild.html?finddeck=" + encodeURIComponent(deck.id)}]; }
+                buttons: function (deck) { 
+                    // A deck of the wiki opens from its deck file; a page with a part of the cards has none
+                    var from = deck.page ? "wikideck=" + encodeURIComponent(deck.file) : "finddeck=" + encodeURIComponent(deck.id);
+                    return deck.page && !deck.file ? [] : [{text: "Open in the deck builder", href: "deckBuild.html?" + from}];
+                }
             });
         });
     </script>
@@ -36,7 +40,7 @@
 <body>
 <main>
     <h1>Find a deck</h1>
-    <p>Decks from GEMP's finished tournaments and league games, and its sample decks.</p>
+    <p>Decklists from the SWCCG wiki, decks from GEMP's finished tournaments and league games, and sample decks.</p>
     <div id="finder"></div>
     <nav><a href="deckBuild.html">Deck builder</a><a href="hall.html">Game Hall</a><a href="https://wiki.swccg.com/Category:Decklists">Decklists on the wiki</a></nav>
 </main>
