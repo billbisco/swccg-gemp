@@ -104,9 +104,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.finishCollection();
                 },
                 deferInitialCollection);
-        this.cardFilter.heightChangedFunc = function () {
-            that.layoutUI(true);
-        };
         
         this.autoZoom = new AutoZoom("autoZoomInDeckbuilder");
 
