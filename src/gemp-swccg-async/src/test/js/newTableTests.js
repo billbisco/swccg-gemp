@@ -262,6 +262,40 @@ const AutoZoom = load(['../autoZoomHandler'], {})('AutoZoom');
     assert.ok(at.left >= 0 && at.top >= 0 && at.left + at.width <= width && at.top + h * at.width / w <= height, JSON.stringify([width, left, top, at]));
 }))));
 assert.deepStrictEqual(plain(AutoZoom.placeBeside({left: 100, right: 200, top: 300, bottom: 400}, 300, 400, 1040, 992)), {left: 185, top: 150, width: 300}, 'beside the card when there is room');
+// Classic or new: which table a game opens in, what is remembered, and what happens when one fails (swccg-guild/work#1806)
+const viewsWith = (saved, asked, classicSeats) => {
+    const kept = {data: Object.assign({}, saved), getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; }};
+    const GameViews = load(['../bigGames', 'gameViews'], {window: {localStorage: kept}, getUrlParam: () => asked || null})('GameViews');
+    const views = Object.create(GameViews.prototype), said = [];
+    Object.assign(views, {ui: {classicSeats, chatBox: {appendMessage: (text) => said.push(text)}}, big: false, broken: {}, current: null});
+    views.show = function (id) { this.current = id; };
+    views.showSwitch = () => {};
+    views.show(views.wanted());
+    return {views, kept: kept.data, said, opens: (count) => { views.seatsKnown(count); return views.current; }};
+};
+assert.strictEqual(viewsWith({}).opens(2), 'original');
+assert.strictEqual(viewsWith({}, null, {}).opens(4), 'new', 'the usual table of a big game');
+assert.strictEqual(viewsWith({gempTableView: 'new'}).opens(2), 'new', 'a choice from before counts for two players');
+assert.strictEqual(viewsWith({gempTableView: 'original'}, null, {}).opens(4), 'new', 'and only for two');
+assert.strictEqual(viewsWith({gempTableViewBig: 'original'}, null, {}).opens(8), 'original');
+assert.strictEqual(viewsWith({gempTableViewBig: 'original'}).opens(8), 'new', 'no classic seats on this page');
+assert.strictEqual(viewsWith({gempTableViewBig: 'original'}, null, {}).opens(2), 'original');
+assert.strictEqual(viewsWith({}, 'new').opens(2), 'new');
+assert.strictEqual(viewsWith({}, 'classic', {}).opens(3), 'original');
+let page = viewsWith({}, null, {});
+page.opens(3);
+page.views.use('original');
+assert.deepStrictEqual(page.kept, {gempTableViewBig: 'original'}, 'the choice for two players stays as it was');
+page.opens(3); // after going back in the game
+assert.strictEqual(page.views.current, 'original');
+page.views.classicFailed(null);
+assert.strictEqual(page.views.current, 'new');
+assert.ok(page.said[0].startsWith('The classic table had a problem') && page.kept.gempTableViewBig === 'original');
+page.views.use('original');
+assert.strictEqual(page.views.current, 'new', 'it stays away from a table that failed');
+page.views.failed('new', '');
+assert.ok(page.views.current === 'new' && page.said[1].includes('reload'), 'nothing else is left');
+
 console.log('new table passed');
 
 // What was passed in advance: repeats are one entry, newest first
