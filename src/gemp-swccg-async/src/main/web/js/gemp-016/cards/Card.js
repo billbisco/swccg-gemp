@@ -42,6 +42,43 @@ class Card {
         return blueprintId.replace(/[\^*~]/g, "");
     }
 
+    /**
+     * Card ids the Players Committee retired. GEMP has these cards under a new id, so a deck file from that time still
+     * finds them. The same table as occupancy-virtual-modern.json ("blanked") on the server; a test compares the two.
+     */
+    static FormerBlueprintIds = {
+        "200_25": "702_200025",
+        "200_27": "702_200027",
+        "200_30": "702_200030",
+        "200_31": "702_200031",
+        "200_37": "702_200037",
+        "200_68": "702_200068",
+        "200_93": "702_200093",
+        "200_94": "702_200094",
+        "200_96": "702_200096",
+        "200_97": "702_200097",
+        "200_98": "702_200098",
+        "200_102": "702_200102",
+        "203_16": "702_203016",
+        "203_30": "702_203030",
+        "208_12": "702_208012",
+        "210_37": "702_210037",
+        "210_42": "702_210042",
+        "213_45": "702_213045",
+        "213_48": "702_213048",
+        "213_52": "702_213052",
+        "217_43": "702_217043",
+        "218_14": "702_218014",
+        "225_4": "702_225004"
+    };
+
+    /** "200_93*" -> "702_200093*"; any other id stays as it is. */
+    static CurrentBlueprintId(blueprintId) {
+        var id = Card.StripBlueprintId(blueprintId);
+        var now = Card.FormerBlueprintIds[id];
+        return now ? now + blueprintId.substring(id.length) : blueprintId;
+    }
+
     /** "7_297~*" -> "7_297*~". A name that is not a card id stays as it is. */
     static NormalizeBlueprintId(blueprintId) {
         if (!/^\d+_[^/]*[\^*~]/.test(blueprintId))

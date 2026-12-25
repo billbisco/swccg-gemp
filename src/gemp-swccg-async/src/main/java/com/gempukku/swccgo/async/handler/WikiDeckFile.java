@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.async.handler;
 
 import com.gempukku.swccgo.common.BlueprintModifiers;
+import com.gempukku.swccgo.game.formats.OccupancyRewriter;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -133,7 +134,16 @@ final class WikiDeckFile {
                 throw new UnreadableDeckException("too many cards");
 
             String id = card.getAttribute("blueprintId").trim();
-            if (CARD_ID.matcher(id).matches() && isCard.test(id)) {
+            boolean known = CARD_ID.matcher(id).matches() && isCard.test(id);
+            if (!known && CARD_ID.matcher(id).matches()) {
+                // A retired card: files keep its old id (200_93), GEMP has it under a new one (702_200093).
+                String current = OccupancyRewriter.currentIdOf(id);
+                if (current != null && isCard.test(current)) {
+                    id = current;
+                    known = true;
+                }
+            }
+            if (known) {
                 id = BlueprintModifiers.normalize(id);
                 (outside ? deck.cardsOutsideDeck : deck.cards).add(id);
                 if (playedCard != null)
