@@ -127,7 +127,7 @@ public class Card_200_013_Tests {
         scn.LSStartBattleAndSkipToWeaponsSegment(site);
         scn.MoveCardsToTopOfLSReserveDeck(beru);
         int force = scn.GetLSForcePileCount();
-        scn.LSUseCardAction(solo, "Play an Interrupt from Reserve Deck");
+        scn.LSUseCardAction(solo, "Take an Interrupt into hand from Reserve Deck and play it");
         scn.PassAllResponses();
         assertEquals(force - 1, scn.GetLSForcePileCount());
         scn.LSChooseCard(beru);

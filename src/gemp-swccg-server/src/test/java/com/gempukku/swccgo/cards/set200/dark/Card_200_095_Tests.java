@@ -68,6 +68,7 @@ public class Card_200_095_Tests {
             add(Icon.DEFENSIVE_SHIELD);
             add(Icon.VIRTUAL_DEFENSIVE_SHIELD);
             add(Icon.REFLECTIONS_III);
+            add(Icon.EPISODE_I);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }

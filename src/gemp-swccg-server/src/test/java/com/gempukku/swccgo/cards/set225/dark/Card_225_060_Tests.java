@@ -50,7 +50,7 @@ public class Card_225_060_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.DEFENSIVE_SHIELD);
             add(Icon.REFLECTIONS_III);
-            add(Icon.VIRTUAL_SET_25);
+            add(Icon.VIRTUAL_DEFENSIVE_SHIELD);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
