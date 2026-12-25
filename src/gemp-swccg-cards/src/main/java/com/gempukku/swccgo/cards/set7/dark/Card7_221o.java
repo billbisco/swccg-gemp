@@ -21,7 +21,7 @@ public class Card7_221o extends Card7_221 {
         setGameText("Deploy on an exterior Tatooine site. Specify starting direction. During your control phase, moves to next adjacent exterior site (reversing direction as necessary). During battle, if your Tusken Raider or bantha here, may add one battle destiny.");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_221", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
     }
 }

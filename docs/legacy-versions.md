@@ -384,3 +384,30 @@ set was never released) have a `15_No` id with their own scan (`RG-C1-*.jpg` on 
 order `^*~` (`7_297*~`) and read in any order (`BlueprintModifiers`). A marked id is an entry of its own, with its own
 count, in collections and decks; for deck legality, copy limits, bans and play it is the bare card. Large cards players
 can use are listed in `LargeCardPool`: the box-topper Objectives of Reflections, 7_138 and 7_297.
+### Printed texts of Cloud City to Coruscant (24 Dec 2026)
+
+Tests `cards/textstates/PrintedRules*Tests.java`. Coded because a game can go differently from the current card:
+`5_26o` Hindsight (end of every turn), `5_48o` Gambler's Luck (any gambler), `5_50o` Higher Ground (target of your weapon;
+battle destiny canceled before it is drawn), `5_139o` End This Destructive Conflict (same LOST function), `5_65o` Put That
+Down and `5_142o` Force Field (any targeting in battle), `5_91o` Boba Fett (starships only; aboard Slave I), `5_110o`
+Ability, Ability, Ability (2 Force at any time of the deploy phase), `5_123o` Special Delivery (no limit per captive),
+`6_1o` 8D8 (no once per turn), `6_10o 6_42o 6_125o` (power to starships only), `6_12o` Elom (only the armor he deploys),
+`6_33o` Pucumir Thryss (related sites, not his own), `6_66o` Fallen Portal (total ability; not only present), `6_124o` Taym
+Dren-garen (lifts the limit printed on `1_196o`), `6_132o` Weequay Marksman (any character still 'hit'), `7_4d` Ben Kenobi
+(any battle just ended), `7_159o` Intruder Missile (YT-class freighters), `12_50o` We're Leaving and `12_136o` Mind Tricks
+Don't Work On Me (just forfeited your last participant), `106_6o` Rebel Trooper Recruit and `106_16o` Stormtrooper Cadet
+(+1 all the time to one warrior).
+
+Readings taken from Decipher's own rulings (Glossary 2.0, 1998; Glossary Supplement, 2002), so no state was made:
+
+- "May add 6 passengers" on a transport vehicle: one of them is the driver ("If more than one character is aboard a
+  transport vehicle, you must designate which one is driving"), the same as "1 driver and 5 passengers" (`6_88 6_172 6_173`).
+- "To move requires +2 Force" (Jabba The Hutt `6_109`) "applies only when Jabba is using his own landspeed".
+- "Sumner" on Lieutenant Sheckil `5_101` "is a misprint and should read Sheckil"; the Dodge misprints "play the same".
+- Lone Rogue `104_2`: "must be played on your own lone T-47".
+- An action that deploys a card is used in your deploy phase unless it says otherwise (Atmospheric Assault `5_131`).
+- Moving with landspeed because of game text is a regular move (Run Luke, Run! `101_3`).
+- "During your control phase, may take one ..." is once during that phase (Artoo `6_3`): "the context indicates that the
+  action is singular".
+- The players re-circulate before GEMP's "end of turn" result, so "at the end of every turn" for the Used Pile is the end of
+  the draw phase (`5_26o`).

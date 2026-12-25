@@ -66,14 +66,13 @@ public class Card6_001 extends AbstractDroid {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (isReleaseAvailable(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isWith(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.imprisoned)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Release a random captive");
             // Update usage limit(s)
-            action.appendUsage(
-                    new OncePerTurnEffect(action));
+            appendReleaseUsageLimit(action);
             // Perform result(s)
             action.appendEffect(
                     new DrawDestinyEffect(action, playerId) {
@@ -109,5 +108,20 @@ public class Card6_001 extends AbstractDroid {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Determines if the "release a captive" action is available now (an older text state has no once per turn limit).
+     */
+    protected boolean isReleaseAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+    }
+
+    /**
+     * Appends the once per turn limit (an older text state has none).
+     */
+    protected void appendReleaseUsageLimit(TopLevelGameTextAction action) {
+        action.appendUsage(
+                new OncePerTurnEffect(action));
     }
 }

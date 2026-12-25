@@ -40,8 +40,8 @@ public class Card7_123o extends Card7_123 {
         setLocationLightSideGameText("Your starships deploy -2 here and are hyperspeed +2 when moving to or from here. Opponent's Force drains here are canceled. You may not Force drain here.");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_123", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
     }
 
     @Override
