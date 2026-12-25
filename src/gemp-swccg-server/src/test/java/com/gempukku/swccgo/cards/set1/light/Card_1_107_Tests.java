@@ -109,6 +109,7 @@ public class Card_1_107_Tests {
         scn.MoveCardsToTopOfLSLostPile(luke);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.DrainLSForcePileTo(2);
+        // Offered although Obi-Wan is not in Lost Pile (Advanced Rulebook, Double Back)
         scn.LSPass();
         scn.DSPass();
         assertTrue(scn.LSCardPlayAvailable(jedi, "Retrieve Obi-Wan"));

@@ -601,6 +601,7 @@ public class Card_1291_029_Tests {
         assertTrue(scn.LSDecisionAvailable("RETRIEVED_FORCE"));
         scn.PassResponses("RETRIEVED_FORCE");
         assertInHand(lost1);
+        scn.PassResponses("FORCE_RETRIEVAL_COMPLETED");
 
         assertEquals(0, scn.GetDSLostPileCount());
         assertTrue(scn.LSDecisionAvailable("DOUBLE_SIDED_CARD_FLIPPED"));

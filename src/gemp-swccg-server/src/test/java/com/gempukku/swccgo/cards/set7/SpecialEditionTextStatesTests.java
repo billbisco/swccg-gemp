@@ -29,6 +29,8 @@ import static org.junit.Assert.assertTrue;
  * Fleet Systems have their own Card_7_NNN_TextStates_Tests.
  */
 public class SpecialEditionTextStatesTests {
+    private static final java.util.Set<String> SAME_WORDS_AS_BARE = java.util.Set.of("7_12o");
+
 
     /** id -> printed game text (for a location: "DARK|LIGHT", an empty part where that side keeps the bare text). */
     private static final Map<String, String> PRINTED = new HashMap<>() {{
@@ -92,7 +94,9 @@ public class SpecialEditionTextStatesTests {
                 assertEquals(id, sides[1].isEmpty() ? bare.getLocationLightSideGameText() : sides[1], card.getLocationLightSideGameText());
             } else {
                 assertEquals(id, text, card.getGameText());
-                assertFalse(id + " differs from the bare text", text.equals(bare.getGameText()));
+                // A card without errata shows the printed words itself
+                if (!SAME_WORDS_AS_BARE.contains(id))
+                    assertFalse(id + " differs from the bare text", text.equals(bare.getGameText()));
             }
             assertEquals(id, bare.getTitle(), card.getTitle());
             assertEquals(id, bare.getUniqueness(), card.getUniqueness());

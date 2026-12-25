@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -34,6 +35,9 @@ public class PeekAtCardsEffect extends AbstractSuccessfulEffect {
 
     @Override
     protected void doPlayEffect(SwccgGame game) {
+        if (LegacyPeekProhibited.check(game, _playerId))
+            return;
+
         final GameState gameState = game.getGameState();
 
         if (!_cards.isEmpty()) {

@@ -7,7 +7,6 @@ import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -25,6 +24,8 @@ import java.util.List;
  * Set: Virtual Shields
  * Type: Defensive Shield
  * Title: Reactor Terminal (V)
+ * Destiny and uniqueness: the Virtual Cards Master List slip (2013-04-27) prints destiny 0 and a uniqueness dot. The PC
+ * card image before it prints destiny 3 and no dot (2200_4).
  */
 public class Card1200_004 extends AbstractDefensiveShield {
     public Card1200_004() {
@@ -32,16 +33,6 @@ public class Card1200_004 extends AbstractDefensiveShield {
         setVirtualSuffix(true);
         setLore("The Death Star has many terminals coupled to the main reactor for power distribution throughout the immense space station.");
         setGameText("Plays on table. 'Three' on Fear Is My Ally is treated as 'Four'. You lose no Force to Boonta Eve Podrace. Opponent's retrieval from Boonta Eve Podrace may not be canceled. While you occupy more battlegrounds than opponent, I Did It! is suspended.");
-    }
-
-    @Override
-    public Uniqueness getUniqueness() {
-        return Uniqueness.UNRESTRICTED;
-    }
-
-    @Override
-    public Float getDestiny() {
-        return 3f;
     }
 
     @Override

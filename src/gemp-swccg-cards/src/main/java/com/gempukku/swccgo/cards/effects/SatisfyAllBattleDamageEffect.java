@@ -27,6 +27,10 @@ public class SatisfyAllBattleDamageEffect extends AbstractSuccessfulEffect {
     protected void doPlayEffect(SwccgGame game) {
         GameState gameState = game.getGameState();
         BattleState battleState = gameState.getBattleState();
+        if (game.getModifiersQuerying().mayNotIgnoreBattleDamageUsingCard(gameState, _playerId, _action.getActionSource())) {
+            gameState.sendMessage(_playerId + " may not use an Effect's game text to ignore battle damage");
+            return;
+        }
 
         gameState.sendMessage(_playerId + "'s remaining battle damage is satisfied");
         // Achievements: how much battle damage the card canceled (Houjix, Ghhhk).

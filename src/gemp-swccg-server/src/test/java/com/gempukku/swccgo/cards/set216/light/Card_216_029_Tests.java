@@ -30,7 +30,9 @@ public class Card_216_029_Tests {
                 }},
                 new HashMap<>() {{
                     put("charge", "1_274"); // Trooper Charge
-                    put("sacrifice", "209_48"); // Lana Dobreed & Sacrifice (immune to Sense)
+                    put("sacrifice", "209_48"); // Lana Dobreed & Sacrifice (only "Cancel Disarmed" is immune to Sense)
+                    put("immune", "7_259"); // its Used function is immune to Sense
+                    put("corridor", "1_286"); // Death Star: Level 4 Military Corridor
                     put("st1", "1_194");
                     put("vader", "1_168");
                     put("mandalorianDS", "217_10"); // Gar Saxon (Mandalorian)
@@ -84,6 +86,10 @@ public class Card_216_029_Tests {
         var scn = GetScenario();
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
+        if ("immune".equals(interrupt)) {
+            site = scn.GetDSCard("corridor");
+            scn.MoveLocationToTable(site);
+        }
         scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetLSCard("infantry"), scn.GetDSCard("vader"), scn.GetDSCard("st1"));
         scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("blaster"));
         scn.MoveCardsToLocation(groguInBattle ? site : scn.GetLSStartingLocation(), scn.GetLSCard("grogu"));
@@ -126,6 +132,15 @@ public class Card_216_029_Tests {
 
     @Test
     public void GroguMayNotCancelInterruptImmuneToSense() {
+        var scn = StartBattle(true, "immune");
+        PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("immune"), "Target a Rebel");
+        scn.DSPlayCard(scn.GetDSCard("immune"), "Target a Rebel");
+        if (mayChoose(scn, VirtualTableScenario.DS, scn.GetLSCard("luke"))) scn.DSChooseCard(scn.GetLSCard("luke"));
+        assertFalse(OfferedUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("grogu"), "Cancel", () -> scn.GetDSUsedPile().contains(scn.GetDSCard("immune"))));
+    }
+
+    @Test
+    public void GroguMayCancelFunctionOfInterruptThatIsNotTheOneImmuneToSense() {
         var scn = StartBattle(true, "sacrifice");
         PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("blaster"), "Fire");
         scn.PrepareLSDestiny(7);
@@ -133,7 +148,7 @@ public class Card_216_029_Tests {
         scn.LSChooseCard(scn.GetDSCard("st1"));
         PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("sacrifice"), "Prevent forfeit");
         scn.DSPlayCard(scn.GetDSCard("sacrifice"), "Prevent forfeit");
-        assertFalse(OfferedUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("grogu"), "Cancel", () -> scn.GetDSUsedPile().contains(scn.GetDSCard("sacrifice"))));
+        assertTrue(OfferedUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("grogu"), "Cancel", () -> scn.GetDSUsedPile().contains(scn.GetDSCard("sacrifice"))));
     }
 
     /** Light Side's named character is lost during the battle; returns the scenario at that point. */

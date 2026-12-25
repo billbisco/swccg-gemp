@@ -77,7 +77,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("events", events);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private void detail(int eventId, HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
@@ -93,6 +93,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         body.put("status", event.status().name());
         body.put("you", viewer == null ? null : viewer.getName());
         body.put("director", viewer != null && _events.isDirector(eventId, viewer.getName()));
+        body.put("championshipId", pairedChampionship(event));
         List<Map<String, Object>> formats = new ArrayList<>();
         for (EventLeg format : _events.legs(eventId)) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -120,6 +121,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             formatNames.put(format.formatCode(), formatName(format.formatCode()));
         body.put("formatNames", formatNames);
         List<Map<String, Object>> standings = new ArrayList<>();
+        Map<Integer, int[]> scores = _events.scores(eventId);
         for (Week20Pairing.Seed seed : _events.standings(eventId)) {
             Map<String, Object> row = new LinkedHashMap<>();
             EventParticipant standing = seat(eventId, seed.playerId());
@@ -127,6 +129,10 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("wins", seed.wins());
             row.put("losses", seed.losses());
             row.put("extensions", _events.extensionsLeft(eventId, seed.playerId()));
+            int[] score = scores.get(seed.playerId());
+            row.put("differential", score == null ? 0 : score[0]);
+            row.put("lostPile", score == null ? 0 : score[1]);
+            row.put("concedes", _events.concedes(eventId, seed.playerId()));
             row.put("withdrawn", standing != null && standing.status() == com.gempukku.swccgo.lrevent.ParticipantStatus.WITHDRAWN);
             row.put("seatOpen", _events.isHeld(eventId, seed.playerId()));
             standings.add(row);
@@ -166,8 +172,27 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                 tokenUses.add(seatName(eventId, token.seatId(), names));
             row.put("tokens", tokenUses);
             row.put("directorExtensions", _events.directorExtensionsOn(pairing.id()));
-            row.put("tokenWeek", leg != null && pairing.windowStart() + PlayWindow.WEEK_MS <= leg.windowEnd()
-                    && pairing.windowEnd() + PlayWindow.WEEK_MS <= leg.windowEnd());
+            row.put("tokenWeek", _events.canMoveLate(pairing.id()));
+            row.put("tokenEarly", _events.canMoveEarly(pairing.id(), now));
+            boolean early = _events.movedEarly(pairing.id());
+            row.put("movedEarly", early);
+            row.put("scheduledStart", early ? pairing.windowStart() + PlayWindow.WEEK_MS : pairing.windowStart());
+            row.put("conceded", _events.concededBeforePlay(pairing.id()));
+            com.gempukku.swccgo.lrevent.EventAudit scoreRow = _events.scoreRow(pairing);
+            if (scoreRow != null) {
+                row.put("differential", fieldInt(scoreRow.afterJson(), "diff"));
+                row.put("lostPile", fieldInt(scoreRow.afterJson(), "lostPile"));
+            }
+            List<Map<String, Object>> problems = new ArrayList<>();
+            for (com.gempukku.swccgo.lrevent.EventAudit problem : _events.openProblems(pairing.id())) {
+                Map<String, Object> line = new LinkedHashMap<>();
+                line.put("by", problem.actor());
+                line.put("at", problem.at());
+                line.put("note", problem.note());
+                problems.add(line);
+            }
+            row.put("problems", problems);
+            row.put("review", _events.openReview(pairing.id()) != null);
             StoredLeagueGame finished = stored(pairing.gameId());
             row.put("aReplay", replayFor(sideA, finished));
             row.put("bReplay", replayFor(sideB, finished));
@@ -184,7 +209,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             List<com.gempukku.swccgo.lrevent.EventAudit> history = _events.pairingHistory(pairing.id());
             Map<String, Object> lastChange = null;
             for (com.gempukku.swccgo.lrevent.EventAudit audit : history) {
-                if (audit.note() != null)
+                // A problem report shows under the game (problems) until answered; it is not a change.
+                if (audit.note() != null && !"problem".equals(audit.action()))
                     lastChange = auditRow(audit, eventId, names, null);
             }
             row.put("lastChange", lastChange);
@@ -226,6 +252,54 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                 line.put("game", gameLabel(eventId, late, legs, names));
                 line.put("deadline", late.windowEnd());
                 attention.add(line);
+            }
+            for (EventPairing pairing : _events.pairings(eventId)) {
+                List<com.gempukku.swccgo.lrevent.EventAudit> open = _events.openProblems(pairing.id());
+                if (!open.isEmpty()) {
+                    Map<String, Object> line = new LinkedHashMap<>();
+                    line.put("kind", "problem");
+                    line.put("pairingId", pairing.id());
+                    line.put("game", gameLabel(eventId, pairing, legs, names));
+                    List<String> notes = new ArrayList<>();
+                    for (com.gempukku.swccgo.lrevent.EventAudit problem : open)
+                        notes.add(problem.actor() + ": " + problem.note());
+                    line.put("notes", notes);
+                    line.put("at", open.get(open.size() - 1).at());
+                    StoredLeagueGame finished = stored(pairing.gameId());
+                    line.put("aReplay", replayFor(seat(eventId, pairing.playerA()), finished));
+                    line.put("bReplay", replayFor(seat(eventId, pairing.playerB()), finished));
+                    line.put("state", pairing.state().name());
+                    line.put("playerA", seatName(eventId, pairing.playerA(), names));
+                    line.put("playerB", seatName(eventId, pairing.playerB(), names));
+                    attention.add(line);
+                }
+                com.gempukku.swccgo.lrevent.EventAudit flagged = _events.openReview(pairing.id());
+                if (flagged != null) {
+                    Map<String, Object> line = new LinkedHashMap<>();
+                    line.put("kind", "review");
+                    line.put("pairingId", pairing.id());
+                    line.put("game", gameLabel(eventId, pairing, legs, names));
+                    line.put("reason", fieldText(flagged.afterJson(), "why"));
+                    line.put("winner", pairing.winnerId() == null ? "" : seatName(eventId, pairing.winnerId(), names));
+                    line.put("at", flagged.at());
+                    line.put("state", pairing.state().name());
+                    line.put("playerA", seatName(eventId, pairing.playerA(), names));
+                    line.put("playerB", seatName(eventId, pairing.playerB(), names));
+                    StoredLeagueGame finished = stored(pairing.gameId());
+                    line.put("aReplay", replayFor(seat(eventId, pairing.playerA()), finished));
+                    line.put("bReplay", replayFor(seat(eventId, pairing.playerB()), finished));
+                    attention.add(line);
+                }
+            }
+            for (EventParticipant participant : _events.participants(eventId)) {
+                int conceded = _events.concedes(eventId, participant.id());
+                if (conceded > com.gempukku.swccgo.lrevent.LongRunningEventService.CONCEDE_ALERT) {
+                    Map<String, Object> line = new LinkedHashMap<>();
+                    line.put("kind", "concedes");
+                    line.put("player", seatName(eventId, participant.id(), names));
+                    line.put("count", conceded);
+                    attention.add(line);
+                }
             }
             List<Map<String, Object>> audit = new ArrayList<>();
             List<com.gempukku.swccgo.lrevent.EventAudit> rows = _events.audit(eventId);
@@ -284,7 +358,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             games = mine;
         }
         body.put("games", games);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private void direct(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -302,7 +376,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             LongRunningEvent event = _events.event(eventId);
             if (event == null)
                 throw new HttpProcessingException(404);
-            boolean ownFormat = "join".equals(action) || "leave".equals(action) || "token".equals(action);
+            boolean ownFormat = "join".equals(action) || "leave".equals(action) || "token".equals(action)
+                    || "concede".equals(action) || "problem".equals(action);
             if (!ownFormat && !_events.isDirector(eventId, actor.getName()))
                 throw new HttpProcessingException(403);
             try {
@@ -313,7 +388,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             }
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("ok", true);
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
         } finally {
             post.destroy();
         }
@@ -333,7 +408,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             body.put("ok", true);
             body.put("championshipId", ids[0]);
             body.put("challengerId", ids[1]);
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
         } catch (IllegalArgumentException ex) {
             refused(responseWriter, ex.getMessage());
         }
@@ -380,7 +455,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     /** Director changes that must carry a reason (swccg-guild/work#1431 R2, #1433 R3). */
     static final java.util.Set<String> NEEDS_REASON = java.util.Set.of(
             "void", "swap", "release", "extend", "result", "forfeit", "withdraw", "seat", "assign", "replay",
-            "leg-settings", "change-seat", "claim-seat", "reinstate", "season-dates");
+            "leg-settings", "change-seat", "claim-seat", "reinstate", "season-dates", "close-problem", "reviewed",
+            "align-dates");
 
     private void run(String action, int eventId, Player actor, HttpPostRequestDecoder post) throws Exception {
         int pairingId = integer(getFormParameterSafely(post, "pairingId"));
@@ -401,7 +477,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             _events.releaseTable(pairingId, actor.getName(), reason);
         else if ("extend".equals(action))
             _events.grantExtension(pairingId, seatId(eventId, text(post, "player")), actor.getName(), reason,
-                    "token".equals(text(post, "kind")));
+                    "token".equals(text(post, "kind")), "early".equals(text(post, "move")));
         else if ("result".equals(action) || "forfeit".equals(action)) {
             com.gempukku.swccgo.lrevent.PairingState state = "forfeit".equals(action)
                     ? com.gempukku.swccgo.lrevent.PairingState.FORFEIT
@@ -416,7 +492,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                     "wins".equals(mode) ? LongRunningEventService.DropMode.OPPONENTS_WIN
                             : LongRunningEventService.DropMode.HOLD_FOR_REPLACEMENT);
         } else if ("token".equals(action)) {
-            _events.useExtension(pairingId, actor.getId(), actor.getName(), System.currentTimeMillis());
+            _events.useExtension(pairingId, actor.getId(), actor.getName(), System.currentTimeMillis(),
+                    "early".equals(text(post, "move")));
+        } else if ("concede".equals(action)) {
+            _events.concedeBeforePlay(pairingId, actor.getId(), actor.getName());
+        } else if ("problem".equals(action)) {
+            _events.reportProblem(pairingId, actor.getId(), actor.getName(), text(post, "note"));
+        } else if ("close-problem".equals(action) || "reviewed".equals(action)) {
+            _events.closeProblem(pairingId, actor.getName(), reason, "reviewed".equals(action));
+        } else if ("align-dates".equals(action)) {
+            _events.alignChallenger(eventId, integer(getFormParameterSafely(post, "championshipId")), actor.getName(), reason);
         } else if ("reinstate".equals(action)) {
             _events.reinstate(eventId, integer(getFormParameterSafely(post, "seatId")), actor.getName(), reason);
         } else if ("claim-seat".equals(action)) {
@@ -508,7 +593,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     private static void refused(ResponseWriter responseWriter, String message) {
         Map<String, Object> error = new LinkedHashMap<>();
         error.put("error", message);
-        responseWriter.writeJsonResponse(JSON.toJSONString(error));
+        responseWriter.writeJsonResponse(toJson(error));
     }
 
     private void gameRecord(int pairingId, ResponseWriter responseWriter) throws HttpProcessingException {
@@ -528,7 +613,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         seats.add(seatRecord(pairing.eventId(), pairing.playerA(), pairing.lightPlayerId(), game, names));
         seats.add(seatRecord(pairing.eventId(), pairing.playerB(), pairing.lightPlayerId(), game, names));
         body.put("seats", seats);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private Map<String, Object> seatRecord(int eventId, int seatId, Integer lightSeat, StoredLeagueGame game, Map<Integer, String> names) {
@@ -642,10 +727,56 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             }
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("opened", true);
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
         } finally {
             post.destroy();
         }
+    }
+
+    /**
+     * For a Challenger League, the Championship it follows: the newest Championship opened before it (a season
+     * opens the two together). Null for a Championship or when there is none.
+     */
+    private Integer pairedChampionship(LongRunningEvent event) {
+        if (!"Challenger League".equals(leagueLabel(event.scoringConfig())))
+            return null;
+        Integer best = null;
+        for (LongRunningEvent other : _events.events()) {
+            if (other.id() < event.id() && "Players Championship".equals(leagueLabel(other.scoringConfig()))
+                    && (best == null || other.id() > best))
+                best = other.id();
+        }
+        return best;
+    }
+
+    /**
+     * The same name in two lists (one player's tokens on two games, say) must come out as the name, not as
+     * fastjson's {"$ref": ...} to the first occurrence, which the pages showed as "[object Object]".
+     */
+    static String toJson(Object body) {
+        return JSON.toJSONString(body, com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+    }
+
+    private static int fieldInt(String json, String key) {
+        String value = fieldText(json, key);
+        if (value == null)
+            return 0;
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    /** One value from a flat audit JSON object, without quotes; null when absent. */
+    private static String fieldText(String json, String key) {
+        if (json == null)
+            return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("\"" + java.util.regex.Pattern.quote(key) + "\"\\s*:\\s*(\"([^\"]*)\"|(-?\\d+))").matcher(json);
+        if (!m.find())
+            return null;
+        return m.group(2) != null ? m.group(2) : m.group(3);
     }
 
     /** "Week 2027-02-01 · Cloud City (Modified) · Ann vs Ben", for the audit and the attention list. */
@@ -866,7 +997,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         if (q == null || q.trim().length() < 2) {
             body.put("exact", null);
             body.put("matches", new ArrayList<>());
-            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            responseWriter.writeJsonResponse(toJson(body));
             return;
         }
         q = q.trim();
@@ -881,7 +1012,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                 matches.add(accountRow(player.getName(), player.getId()));
         }
         body.put("matches", matches);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(toJson(body));
     }
 
     private java.util.Set<String> prefixCandidates(String q) {

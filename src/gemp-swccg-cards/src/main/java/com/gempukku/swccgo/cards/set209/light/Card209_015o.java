@@ -39,6 +39,7 @@ public class Card209_015o extends Card209_015 {
     public Card209_015o() {
         super();
         setGameText("Plays on Your Destiny unless Leia or Luke has been deployed this game (even as a captive). [Death Star II] Luke and We're The Bait are lost. Opponent's Objective and [Death Star II] Effects target Leia instead of Luke. Force loss from Take Your Father's Place is -1.");
+        addIcons(Icon.REFLECTIONS_III);
         setTextState(new TextState("209_15", "Printed",
                 "PC card image by 8 July 2018; same words on the image of 10 July 2022",
                 LocalDate.of(2018, 7, 8), LocalDate.of(2022, 12, 12)));

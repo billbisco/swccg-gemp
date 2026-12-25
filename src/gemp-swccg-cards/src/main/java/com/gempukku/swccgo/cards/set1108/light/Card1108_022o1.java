@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;

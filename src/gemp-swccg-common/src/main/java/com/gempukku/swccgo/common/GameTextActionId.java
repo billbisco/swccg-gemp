@@ -6,6 +6,7 @@ package com.gempukku.swccgo.common;
 public enum GameTextActionId {
     // Used for card actions that are not searching a card pile and not "per game", "per captive", nor "per Force drain"
 
+    PLAY_INTERRUPT_TO_CANCEL_FORCE_DRAIN,
     OTHER_CARD_ACTION_DEFAULT, // Default value
     OTHER_CARD_ACTION_1,
     OTHER_CARD_ACTION_2,
@@ -287,6 +288,7 @@ public enum GameTextActionId {
     HIDDEN_COMPARTMENT__DOWNLOAD_CHARACTER_WEAPON_AS_REACT(true),
     HOLOPROJECTOR__UPLOAD_HOLOGRAM_OR_DEJARIK(true),
     HOLONET_TRANSMISSION__UPLOAD_IMPERIAL_OR_VISAGE_OF_THE_EMPEROR_FROM_USED_PILE(true),
+    HOLONET_TRANSMISSION__UPLOAD_IMPERIAL_OR_VISAGE_OF_THE_EMPEROR(true),
     HONORING_WHAT_THEY_FIGHT_FOR__UPLOAD_WEAPON_FROM_LOST_PILE(true),
     HOPPING_MAD__UPLOAD_CARD(true),
     HOW_LIBERTY_DIES__TARGET_AGENDA(true),

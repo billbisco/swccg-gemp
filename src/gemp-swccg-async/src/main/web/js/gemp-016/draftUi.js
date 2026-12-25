@@ -176,7 +176,8 @@ var GempSwccgDraftUI = Class.extend({
         if (event.shiftKey || event.which > 1) {
             var card = selectedCardElem.data("card");
             if (card != null)
-                this.infoDialog.html("").append($("<div></div>").append(Card.CreateFullCardDiv(card.imageUrl, null, card.isFoil(), card.horizontal, false))).dialog("open");
+                this.infoDialog.html("").append($("<div></div>").append(Card.CreateFullCardDiv(card.imageUrl, null, card.isFoil(), card.horizontal, false)), card.createWikiFooter() || "")
+                    .dialog({width: Math.min((card.horizontal ? 500 : 360) + this.DIALOG_HORIZONTAL_SPACE, $(window).width())}).dialog("open");
             return false;
         }
         var blueprintId = selectedCardElem.data("blueprintId");

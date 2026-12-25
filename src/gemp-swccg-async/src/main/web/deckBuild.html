@@ -5,12 +5,13 @@
     <title>Gemp-Swccg</title>
 
     <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/deckBuild.css?v=20261224-filters2">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/deckBuild.css?v=20261224-wikideck">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css?v=20261006h">
     <link rel="stylesheet" type="text/css" href="css/jquery.contextMenu.css">
     <link rel="stylesheet" type="text/css" href="js/jquery/styles/jquery.spinnercontrol.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/autoZoom.css?v=20261224-1">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/hallPages.css?v=20261019a">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css?v=20261224-hotkeys">
 
     <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
@@ -28,16 +29,16 @@
     <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
     <script type="text/javascript" src="js/gemp-016/chatReconnect.js?v=20261219-stay"></script>
     <script type="text/javascript" src="js/gemp-016/chat.js?v=20261219-stay"></script>
-    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261224-big"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261224-wikideck"></script>
     <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510" defer></script>
     <script type="text/javascript" src="js/gemp-016/deliveryService.js?v=20261006h"></script>
     <script type="text/javascript" src="js/gemp-016/commonUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js?v=20261224-filters2-rgo"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js?v=20261225-allfilters"></script>
 
     <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261224-large2"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261224-wiki"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardDisplay.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js?v=20261224-large2"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js?v=20261224-wiki"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
 
@@ -52,11 +53,14 @@
     <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js?v=20261224-1"></script>
     <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js?v=20261112-221"></script>
     <script type="text/javascript" src="js/gemp-016/deckSessionRestore.js?v=20261219-session"></script>
-    <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261223-look"></script>
+    <script type="text/javascript" src="js/gemp-016/wikiDeck.js?v=20261224-wikideck"></script>
+    <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261225-safe-hotkeys"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-wiki-hotkeys"></script>
+    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261224-hotkeys"></script>
     <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
 
+    <script type="text/javascript" src="js/gemp-016/hotkeys.js?v=20261224-hotkeys"></script>
+    <script type="text/javascript" src="js/gemp-016/hotkeyActions.js?v=20261224-hotkeys"></script>
     <script type="text/javascript">
 
         $(document).keydown(function (e) {
@@ -68,6 +72,7 @@
         $(document).ready(
                 function () {
                     var ui = new GempSwccgDeckBuildingUI();
+                    GempHotkeys.start("deck", ui, ui.comm);
 
                     $('body').layout({
                         applyDefaultStyles:true,

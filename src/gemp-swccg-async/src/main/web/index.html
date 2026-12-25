@@ -49,13 +49,13 @@
     <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
     <script type="text/javascript" src="js/gemp-016/chatReconnect.js?v=20261219-stay"></script>
     <script type="text/javascript" src="js/gemp-016/chat.js?v=20261219-stay"></script>
-    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261224-big"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261224-wikideck"></script>
     <script type="text/javascript" src="js/gemp-016/deliveryService.js?v=20261006h"></script>
     <script type="text/javascript" src="js/gemp-016/commonUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js?v=20261224-filters2-rgo"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js?v=20261225-allfilters"></script>
 
     <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261224-large2"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261224-wiki"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
 
@@ -68,9 +68,9 @@
     <script type="text/javascript" src="js/gemp-016/statsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/playerStatsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js?v=20261224-phone"></script>
-    <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261223-look"></script>
+    <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261225-safe-hotkeys"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-wiki-hotkeys"></script>
+    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261224-hotkeys"></script>
     <script type="text/javascript" src="js/gemp-016/merchantUi.js?v=20261213-credits"></script>
 
     <script type="text/javascript">
@@ -90,10 +90,22 @@
         // Discord, passkeys, password, "Forgot your password?" and "Create an account" all live.
         // ?return=/play/... (same origin, checked again by the server) brings you back to that page.
         function signInHref() {
+            var ret = returnPath();
+            return GEMP_SERVER + "/oidc/start" + (ret ? "?return=" + encodeURIComponent(ret) : "");
+        }
+
+        // The page to go back to after signing in, or "". Only a page of this GEMP: /play/... on swccg.com,
+        // /gemp-swccg/... on the Test server.
+        function returnPath() {
             var m = /[?&]return=([^&#]*)/.exec(window.location.search);
-            var ret = m ? decodeURIComponent(m[1]) : "";
-            var ok = /^\/play\/[A-Za-z0-9._~!&()*+=:@%\/?-]*$/.test(ret) && ret.indexOf("..") < 0;
-            return GEMP_SERVER + "/oidc/start" + (ok ? "?return=" + encodeURIComponent(ret) : "");
+            var ret = "";
+            try {
+                ret = m ? decodeURIComponent(m[1]) : "";
+            } catch (e) {
+            }
+            var ok = ret.indexOf(GEMP_UI_ROOT) === 0 && /^\/[a-z-]+\/[A-Za-z0-9._~!&()*+=:@%\/?-]*$/.test(ret) &&
+                ret.indexOf("..") < 0 && ret.indexOf("//") < 0;
+            return ok ? ret : "";
         }
 
         function signInScreen() {
@@ -111,7 +123,7 @@
         // simple name + password form for agents and testers from js/test-accounts.js. Play never loads it.
         function testAccountForm() {
             $.ajax({ type: "GET", url: GEMP_SERVER + "/testAccounts", cache: false, timeout: 4000,
-                success: function () { $.getScript("js/test-accounts.js"); }
+                success: function () { $.getScript("js/test-accounts.js?v=20261224-return"); }
             });
         }
 
@@ -136,10 +148,8 @@
                         cache: false,
                         timeout: 4000,
                         success: function () {
-                            var m = /[?&]return=([^&#]*)/.exec(window.location.search);
-                            var ret = m ? decodeURIComponent(m[1]) : "";
-                            var ok = /^\/play\/[A-Za-z0-9._~!&()*+=:@%\/?-]*$/.test(ret) && ret.indexOf("..") < 0 &&
-                                !/^\/play\/(?:index\.html)?(?:\?|$)/.test(ret);
+                            var ret = returnPath();
+                            var ok = ret && !/^\/[a-z-]+\/(?:index\.html)?(?:\?|$)/.test(ret);
                             window.location.replace(ok ? ret : "hall.html");
                         },
                         error: function () {

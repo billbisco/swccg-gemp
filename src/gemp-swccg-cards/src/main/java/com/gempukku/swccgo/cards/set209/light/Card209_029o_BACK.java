@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set209.light;
 
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -38,6 +39,7 @@ public class Card209_029o_BACK extends Card209_029_BACK {
     public Card209_029o_BACK() {
         super();
         setGameText("While this side up, your spies are defense value +2 (and power +1 if with Stardust) and are immune to Undercover. While Stardust on your spy, opponent may not cancel your Force drains at battlegrounds. Once per turn, may place a Rebel in your Lost Pile out of play to cancel a just drawn destiny targeting the ability or defense value of your Rebel or to make a regular move with your spy during your control phase. Flip this card if you do not occupy two Scarif locations (unless Rogue One at a Scarif site you occupy).");
+        addIcons(Icon.PREMIUM);
         setTextState(new TextState("209_29_BACK", "Printed",
                 "PC card image by 8 July 2018 (Virtual Set 9, 6 July 2018)",
                 LocalDate.of(2018, 7, 6), LocalDate.of(2019, 9, 26)));

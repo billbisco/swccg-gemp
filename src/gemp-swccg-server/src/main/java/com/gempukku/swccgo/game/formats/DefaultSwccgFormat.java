@@ -457,6 +457,9 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     }
 
     private boolean isValidInSets(String blueprintId, List<Integer> validSets) {
+        // A white-border reprint with its own text (53_44) belongs to the set it reprints
+        if (TextState.isTextStateBlueprint(blueprintId))
+            blueprintId = TextState.currentIdOf(blueprintId);
         for (int validSet : validSets)
             if (blueprintId.startsWith(validSet + "_")
                     || _library.hasAlternateInSet(blueprintId, validSet))

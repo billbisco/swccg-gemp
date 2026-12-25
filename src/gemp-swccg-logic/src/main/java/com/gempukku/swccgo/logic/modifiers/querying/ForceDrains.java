@@ -46,6 +46,9 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
     }
 
     default boolean cantCancelForceDrainAtLocation(GameState gameState, PhysicalCard location, PhysicalCard cardCanceling, String playerCanceling, String playerDraining) {
+        if (hasFlagActive(gameState, ModifierFlag.LEGACY__MAY_CANCEL_FORCE_DRAINS_REGARDLESS_OF_GAME_TEXT, playerCanceling))
+            return false;
+
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_CANCEL_FORCE_DRAIN_AT_LOCATION, location)) {
             if (modifier.cantCancelForceDrain(gameState, query(), playerCanceling, playerDraining))
                 return true;
@@ -228,7 +231,8 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
                 return true;
             }
 
-            // Check if opponent's Force drain bonuses are canceled
+            // Check if opponent's Force drain bonuses are canceled: only bonuses from opponent's cards (Advanced Rulebook,
+            // "Opponent's Force Drain Modifiers"), so a bonus printed on your own location stays
             if (playerModifying.equals(playerDraining)) {
                 for (Modifier modifier : getModifiers(gameState, ModifierType.CANCEL_OPPONENTS_FORCE_DRAIN_BONUSES)) {
                     if (isForAnOpponentOf(gameState, modifier, playerDraining)) {

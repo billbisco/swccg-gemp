@@ -31,6 +31,8 @@ import java.util.List;
  * Set: Virtual Shields
  * Type: Defensive Shield
  * Title: After Her! (V)
+ * Destiny 0, as the Virtual Cards Master List slip prints (Virtual Shields sheet, 2013-05-21, page 1). The PC card image
+ * prints 5: 2200_16.
  */
 public class Card1200_016 extends AbstractDefensiveShield {
     public Card1200_016() {
@@ -39,11 +41,6 @@ public class Card1200_016 extends AbstractDefensiveShield {
         setLore("'This one's a decoy!'");
         setGameText("Plays on table. Unless present at a site, [Reflections 3] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Block 1] Astromech Shortage into hand from Reserve Deck; reshuffle.");
         addIcons(Icon.EPISODE_I, Icon.THEED_PALACE);
-    }
-
-    @Override
-    public Float getDestiny() {
-        return 5f;
     }
 
     @Override

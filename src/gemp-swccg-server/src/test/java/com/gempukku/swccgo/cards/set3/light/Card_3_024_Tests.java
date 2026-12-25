@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set3.light;
 
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.ForfeitCardFromTableEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -29,6 +32,7 @@ public class Card_3_024_Tests {
                 }},
                 new HashMap<>() {{
                     put("rifle", "1_312"); //Blaster Rifle
+                    put("bike", "8_169"); //Speeder Bike
                 }},
                 10,
                 10,
@@ -159,5 +163,46 @@ public class Card_3_024_Tests {
         scn.PassAllResponses();
 
         assertEquals(Zone.TOP_OF_LOST_PILE, landspeeder.getZone());
+    }
+
+    @Test
+    public void WED1016TechieDroidMayPlaceOpponentsHitVehicleInUsedPile() {
+        var scn = GetScenario();
+        var techie = scn.GetLSCard("techie");
+        var bike = scn.GetDSCard("bike");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, techie, bike);
+        scn.BoardAsPilot(bike, scn.GetDSFiller(1));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        bike.setHit(true);
+        scn.LSExecuteAdHocEffect(bike, new ForfeitCardFromTableEffect(new TopLevelGameTextAction(bike, scn.LS, bike.getCardId()), bike));
+        for (int i = 0; i < 20 && !(scn.LSDecisionAvailable("esponses") && scn.LSCardActionAvailable(techie, "Used Pile")); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSUseCardAction(techie, "Used Pile");
+        scn.LSChooseCard(bike);
+        scn.PassAllResponses();
+        scn.LSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertEquals(Zone.TOP_OF_USED_PILE, bike.getZone());
+    }
+
+    /** The errata text saves only what is forfeited; the printed text says "instead of Lost Pile" however it is lost. */
+    @Test
+    public void WED1016TechieDroidDoesNotSaveHitVehicleLostWithoutBeingForfeited() {
+        var scn = GetScenario();
+        var techie = scn.GetLSCard("techie");
+        var bike = scn.GetDSCard("bike");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), techie, bike);
+        scn.BoardAsPilot(bike, scn.GetDSFiller(1));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        bike.setHit(true);
+        scn.LSExecuteAdHocEffect(bike, new LoseCardFromTableEffect(new TopLevelGameTextAction(bike, scn.LS, bike.getCardId()), bike));
+        for (int i = 0; i < 20 && bike.getZone() != Zone.TOP_OF_LOST_PILE && bike.getZone() != Zone.LOST_PILE; i++) {
+            assertFalse(scn.LSDecisionAvailable("esponses") && scn.LSCardActionAvailable(techie, "Used Pile"));
+            if (scn.DSHasCardChoiceAvailable(bike)) scn.DSChooseCard(bike);
+            else scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(bike.getZone() == Zone.TOP_OF_LOST_PILE || bike.getZone() == Zone.LOST_PILE);
     }
 }

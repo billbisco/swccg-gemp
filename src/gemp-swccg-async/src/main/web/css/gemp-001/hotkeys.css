@@ -1,0 +1,38 @@
+/* Keyboard shortcuts (hotkeys.js): their window, the lobby's table filter, and the marks of the keyboard's place. */
+.hk-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; background: rgba(0, 0, 0, .65); }
+.hk-panel { display: flex; flex-direction: column; width: 660px; max-width: 100%; max-height: 100%; box-sizing: border-box; border: 1px solid #888; border-radius: 6px; background: #222; color: #eee; font: 14px/1.4 sans-serif; text-align: left; box-shadow: 0 8px 32px #000; }
+.hk-panel:focus { outline: none; }
+.hk-panel * { box-sizing: border-box; }
+.hk-head, .hk-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
+.hk-head { border-bottom: 1px solid #555; } .hk-foot { border-top: 1px solid #555; justify-content: flex-end; }
+.hk-head h2 { margin: 0; font-size: 17px; color: #fff; }
+.hk-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 14px; overscroll-behavior: contain; }
+.hk-panel button, .hk-filter button, .hk-open { padding: 5px 10px; border: 1px solid #888; border-radius: 4px; background: #333; color: #fff; font: 13px sans-serif; cursor: pointer; }
+.hk-panel button:hover:not(:disabled), .hk-filter button:hover, .hk-open:hover { background: #484848; }
+.hk-panel button:disabled { opacity: .4; cursor: default; }
+.hk-panel :is(button, input):focus-visible, .hk-filter :is(button, input):focus-visible { outline: 2px solid #e9c16b; outline-offset: 1px; }
+.hk-panel input[type=search], .hk-filter input { padding: 6px 8px; border: 1px solid #888; border-radius: 4px; background: #111; color: #fff; font: 14px sans-serif; }
+.hk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .hk-top input[type=search] { flex: 0 1 260px; min-width: 0; }
+.hk-note { margin: 8px 0; color: #bbb; font-size: 13px; }
+.hk-list h3 { margin: 14px 0 4px; font-size: 14px; color: #e9c16b; }
+.hk-off .hk-row { opacity: .6; }
+.hk-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 0; border-top: 1px solid #3c3c3c; }
+.hk-what { flex: 1 1 240px; min-width: 0; } .hk-what small { display: block; color: #aaa; font-size: 12px; }
+.hk-buttons { display: flex; gap: 6px; } .hk-set { min-width: 100px; } .hk-panel .hk-asking { border-color: #e9c16b; background: #5a4517; }
+.hk-says { flex: 1 0 100%; padding: 8px; border: 1px solid #b87373; background: #3a1818; color: #ffd0d0; font-size: 13px; } .hk-says > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hk-key { display: inline-flex; gap: 3px; } .hk-key kbd { min-width: 20px; padding: 1px 5px; border: 1px solid #999; border-bottom-width: 2px; border-radius: 3px; background: #111; color: #fff; font: bold 12px sans-serif; text-align: center; }
+.hk-reference { margin: 0; } .hk-reference > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; border-bottom: 1px solid #3c3c3c; } .hk-reference dd { margin: 0; flex: none; } .hk-unset { color: #999; }
+.hk-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; color: #eee; font-size: 14px; } .hk-filter[hidden], tr.hk-filtered { display: none; } .hk-filter input { width: 220px; max-width: 100%; }
+#tablesDiv tr:focus { outline: 2px solid #e9c16b; outline-offset: -2px; }
+#tablesDiv td:last-child > :is(a, button):focus-visible { outline: 2px solid #e9c16b; outline-offset: 1px; }
+.card.hk-card:focus { outline: 3px solid #e9c16b; outline-offset: 1px; }
+.contextMenu a:focus { outline: 2px solid #e9c16b; outline-offset: -2px; }
+.alertButtons button::after { display: inline-block; margin: 0 6px 0 -4px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 3px; font: bold 11px sans-serif; vertical-align: middle; }
+.alertButtons button > .ui-button-text { display: inline-block; vertical-align: middle; }
+.page-hall-links .hk-open { min-height: 0; margin: 0 4px; padding: 0; border: 0; background: none; color: #8cc8ff; font: inherit; text-decoration: underline; }
+#settingsBox .hk-open { margin: 6px 0; }
+@media (max-width: 700px) {
+    .hk-overlay { padding: 0; } .hk-panel { width: 100%; height: 100%; border: 0; border-radius: 0; }
+    .hk-panel button, .hk-filter button, .hk-open { min-height: 44px; } .hk-buttons { flex: 1 0 100%; } .hk-set { flex: 1; } .hk-top input[type=search] { flex: 1 0 100%; min-height: 40px; font-size: 16px; }
+}
+@media (hover: none) and (pointer: coarse) { #infoButtons .hk-open { display: none; } }

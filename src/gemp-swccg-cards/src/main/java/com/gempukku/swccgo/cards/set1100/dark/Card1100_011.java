@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -26,10 +27,19 @@ import java.util.List;
  * Set: Virtual Set: Defensive Shields
  * Type: Defensive Shield
  * Title: Come Here You Big Coward
+ * The face prints no uniqueness dot: the shield is placed on the Special Edition Effect, whose title has none (the
+ * Players Committee made that Effect unique later, by 2017), and virtual cards keep the uniqueness of the card
+ * under them (PC Advanced Rules 1.7.1, 2007). Only the margin and the sheet heading of later prints have a dot.
  */
 public class Card1100_011 extends AbstractDefensiveShield {
     public Card1100_011() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Come_Here_You_Big_Coward, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        this(ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS);
+    }
+
+    /** The same shield as a later sheet printed it (Virtual Shields 1200_21). */
+    protected Card1100_011(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Come_Here_You_Big_Coward, expansionSet, Rarity.V);
+        setUniqueness(Uniqueness.UNRESTRICTED);
         setVirtualSuffix(true);
         setLore("\"Chewie! Come here!\"");
         setGameText("Plays on table. While you occupy a battleground and opponent occupies less than two battlegrounds, cancel: Asteroid Sanctuary, opponent's Force drains at non-battleground locations, and opponent's Force retrieval.");

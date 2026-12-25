@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -29,6 +30,8 @@ public class Card301_002o extends Card301_002 {
     public Card301_002o() {
         super();
         setGameText("Deploy Bespin system and a Cloud City battleground site. While this side up, once per turn, may use 1 Force to [download] a Cloud City battleground site. Flip this card if you control two Cloud City battleground sites and occupy Bespin system, and opponent controls no Cloud City sites.");
+        removeIcon(Icon.CLOUD_CITY);
+        addIcons(Icon.PREMIUM);
         setTextState(new TextState("301_2", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b), the earliest found",
                 LocalDate.of(2018, 7, 8), LocalDate.of(2022, 12, 12)));

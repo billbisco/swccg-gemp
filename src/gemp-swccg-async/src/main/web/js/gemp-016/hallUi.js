@@ -826,7 +826,6 @@ var GempSwccgHallUI = Class.extend({
         // watch and chat unless Private Mode is on. This panel only sets the table up.
         this.sabaccYourSelect = $("<select class='play-form-select'></select>");
         this.sabaccLibrarySelect = $("<select class='play-form-select'></select>");
-        this.bindExclusiveDeckPair(this.sabaccYourSelect, this.sabaccLibrarySelect, null);
         this.playSabaccPanel = $("<div id='create-sabacc-table' class='table-form inner-table-form' style='display:none'></div>");
         this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc <span class='sabacc-beta-tag'>Beta</span></h1>");
         this.sabaccMoney = $("<p class='play-subtitle'></p>");
@@ -842,17 +841,36 @@ var GempSwccgHallUI = Class.extend({
         this.sabaccStakesSelect.append("<option value='credits'>Credits</option><option value='fun'>For fun</option>");
         this.sabaccStakesRow.append(this.sabaccStakesSelect);
         this.playSabaccPanel.append(this.sabaccStakesRow);
-        var sabaccYourRow = $("<div class='play-form-row play-form-deck-row'></div>");
-        sabaccYourRow.append("<span class='play-form-label'>Your Deck</span>");
-        sabaccYourRow.append(this.sabaccYourSelect);
-        var sabaccLibraryRow = $("<div class='play-form-row play-form-deck-row'></div>");
-        sabaccLibraryRow.append("<span class='play-form-label'>Library Deck</span>");
-        sabaccLibraryRow.append(this.sabaccLibrarySelect);
-        this.playSabaccPanel.append(sabaccYourRow);
-        this.playSabaccPanel.append(sabaccLibraryRow);
+        // One deck of three (Bill, 24 Dec 2026): the house's Sabacc Deck (recommended), one of your decks, or a
+        // library deck. Picking from a list chooses that row; the lists stay clickable (a disabled list could not be).
+        this.sabaccDeckRows = {};
+        var sabaccDeckGroup = $("<div class='sabacc-deck-choice' role='radiogroup' aria-label='Deck'></div>");
+        var thatDeck = this;
+        var addDeckRow = function (value, label, control) {
+            var row = $("<label class='play-form-row play-form-deck-row sabacc-deck-row'></label>");
+            var radio = $("<input type='radio' name='sabaccDeckChoice'>").attr("value", value);
+            row.append(radio).append($("<span class='play-form-label'></span>").text(label));
+            if (control) {
+                row.append(control);
+                control.bind("mousedown focus", function () { thatDeck.sabaccChooseDeck(value); });
+                control.bind("change", function () { thatDeck.sabaccChooseDeck(value); });
+            }
+            radio.bind("change", function () { thatDeck.sabaccChooseDeck(value); });
+            thatDeck.sabaccDeckRows[value] = { row: row, radio: radio, control: control };
+            sabaccDeckGroup.append(row);
+            return row;
+        };
+        this.sabaccHouseDeckNote = $("<span class='sabacc-deck-note'></span>");
+        addDeckRow("sabacc", "Sabacc Deck", null).append(this.sabaccHouseDeckNote);
+        addDeckRow("own", "Your Deck", this.sabaccYourSelect);
+        addDeckRow("library", "Library Deck", this.sabaccLibrarySelect);
+        this.playSabaccPanel.append(sabaccDeckGroup);
         this.sabaccFairCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccFairDecks'> No wild or clone cards (every card counts its destiny)</label>");
         this.sabaccPrivateCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccPrivate'> Private Mode (no one may watch)</label>");
         this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccFairCheckbox));
+        // A game option (Bill and WormTime, 24 Dec 2026): players learn to set their own values, so the aid is off
+        this.sabaccAidCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccBestValuesAid'> Aid: Best values (the table can set your wild and clone values for you)</label>");
+        this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccAidCheckbox));
         this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccPrivateCheckbox));
         this.sabaccResult = $("<div class='play-form-result' role='status'></div>");
         this.playSabaccPanel.append(this.sabaccResult);
@@ -2137,26 +2155,42 @@ var GempSwccgHallUI = Class.extend({
         var dealers = info.dealers || [];
         var dealer = this.sabaccDealer(this.sabaccDealerSelect.val());
         var yourValue = this.sabaccYourSelect.val();
+        var libraryValue = this.sabaccLibrarySelect.val();
         this.sabaccYourSelect.empty();
-        this.sabaccYourSelect.append($("<option></option>").attr("value", "").text("Choose one of your decks"));
+        this.sabaccYourSelect.append($("<option></option>").attr("value", "").text((info.decks || []).length ? "Choose one of your decks" : "You have no decks yet"));
         var i;
         for (i = 0; i < (info.decks || []).length; i++)
             this.sabaccYourSelect.append($("<option></option>").attr("value", info.decks[i]).text(info.decks[i]));
         this.sabaccLibrarySelect.empty();
-        this.sabaccLibrarySelect.append($("<option></option>").attr("value", "").text("Select a Library Deck"));
-        var opposite = "";
+        this.sabaccLibrarySelect.append($("<option></option>").attr("value", "").text("Choose a library deck"));
+        var house = null;
         for (i = 0; i < dealers.length; i++) {
             this.sabaccLibrarySelect.append($("<option></option>").attr("value", dealers[i].id).text(dealers[i].name + "'s deck (" + dealers[i].variant + ")"));
             if (dealer != null && dealers[i].id !== dealer.id && dealers[i].variant === dealer.variant)
-                opposite = dealers[i].id;
+                house = dealers[i];
         }
-        if (yourValue) {
+        if (yourValue)
             this.sabaccYourSelect.val(yourValue);
-            this.sabaccLibrarySelect.val("");
-        } else
-            this.sabaccLibrarySelect.val(opposite);
-        this.refreshExclusiveDeckPairHighlight(this.sabaccYourSelect, this.sabaccLibrarySelect);
+        if (libraryValue)
+            this.sabaccLibrarySelect.val(libraryValue);
+        this.sabaccHouseDeckNote.text(house ? house.name + "'s " + house.variant + " deck \u00b7 recommended" : "the house deck \u00b7 recommended");
+        this.sabaccChooseDeck(this.sabaccDeckChoice || "sabacc");
         this.sabaccRefreshStakeNote();
+    },
+
+    /** Choose one of the three decks: "sabacc", "own" or "library". Only one is ever chosen. */
+    sabaccChooseDeck:function(choice) {
+        if (this.sabaccDeckRows == null || this.sabaccDeckRows[choice] == null)
+            return;
+        this.sabaccDeckChoice = choice;
+        for (var key in this.sabaccDeckRows) {
+            if (!this.sabaccDeckRows.hasOwnProperty(key))
+                continue;
+            var entry = this.sabaccDeckRows[key];
+            var on = key === choice;
+            entry.radio.prop("checked", on);
+            entry.row.toggleClass("play-form-row--selected", on).toggleClass("play-form-row--dim", !on);
+        }
     },
 
     sabaccCredits:function() {
@@ -2165,24 +2199,9 @@ var GempSwccgHallUI = Class.extend({
     },
 
     sabaccRefreshStakeNote:function() {
-        // For credits the house deals you its own deck (the dealer's opposite number), so the house odds hold;
-        // your own deck or another library deck is for fun only.
         var credits = this.sabaccStakesSelect.val() === "credits";
-        this.sabaccYourSelect.prop("disabled", credits);
-        this.sabaccLibrarySelect.prop("disabled", credits);
-        if (credits) {
-            this.sabaccYourSelect.val("");
-            var dealer = this.sabaccDealer(this.sabaccDealerSelect.val());
-            var dealers = (this.sabaccInfo || {}).dealers || [];
-            for (var i = 0; dealer != null && i < dealers.length; i++)
-                if (dealers[i].id !== dealer.id && dealers[i].variant === dealer.variant)
-                    this.sabaccLibrarySelect.val(dealers[i].id);
-            this.refreshExclusiveDeckPairHighlight(this.sabaccYourSelect, this.sabaccLibrarySelect);
-        }
         if (credits && this.sabaccInfo != null && this.sabaccCredits() <= 0)
             this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
-        else if (credits)
-            this.sabaccShowResult("Credits tables deal you the house deck. Choose For fun to bring your own deck.");
         else
             this.sabaccShowResult("");
     },
@@ -2204,13 +2223,15 @@ var GempSwccgHallUI = Class.extend({
             this.sabaccShowResult("Choose a dealer.", true);
             return;
         }
-        var deckName = this.sabaccYourSelect.val() || "";
-        var libraryDeck = this.sabaccLibrarySelect.val() || "";
-        if (this.sabaccStakesSelect.val() === "credits") {
-            deckName = ""; // the house deck: the server picks it
-            libraryDeck = "";
-        } else if (!deckName && !libraryDeck) {
-            this.sabaccShowResult("You must select a deck.", true);
+        var choice = this.sabaccDeckChoice || "sabacc";
+        var deckName = choice === "own" ? (this.sabaccYourSelect.val() || "") : "";
+        var libraryDeck = choice === "library" ? (this.sabaccLibrarySelect.val() || "") : "";
+        if (choice === "own" && !deckName) {
+            this.sabaccShowResult("Choose one of your decks, or play with the Sabacc Deck.", true);
+            return;
+        }
+        if (choice === "library" && !libraryDeck) {
+            this.sabaccShowResult("Choose a library deck, or play with the Sabacc Deck.", true);
             return;
         }
         var stakes = this.sabaccStakesSelect.val();
@@ -2227,13 +2248,16 @@ var GempSwccgHallUI = Class.extend({
         }
         this.sabaccSitButton.button("disable");
         this.sabaccShowResult("Opening the table...", false);
+        this.sabaccOpening = true;
         var data = {
             dealer: dealer,
+            deckChoice: choice,
             deckName: deckName,
-            libraryDeck: deckName ? "" : libraryDeck,
+            libraryDeck: libraryDeck,
             stakes: stakes,
             fairDecks: this.sabaccFairCheckbox.find("input").prop("checked") ? "true" : "false",
-            isPrivate: this.sabaccPrivateCheckbox.find("input").prop("checked") ? "true" : "false"
+            isPrivate: this.sabaccPrivateCheckbox.find("input").prop("checked") ? "true" : "false",
+            bestValuesAid: this.sabaccAidCheckbox.find("input").prop("checked") ? "true" : "false"
         };
         var participantId = getUrlParam("participantId");
         if (participantId != null)
@@ -2246,8 +2270,10 @@ var GempSwccgHallUI = Class.extend({
             timeout: 30000,
             success: function (body) {
                 that.sabaccSitButton.button("enable");
+                that.sabaccOpening = false;
                 if (body && body.gameId) {
                     that.sabaccShowResult("");
+                    that.markSabaccGame(body.gameId);
                     that.openStartedGame(body.gameId, gameWin);
                     that.closePlayOverlay();
                 } else {
@@ -2258,6 +2284,7 @@ var GempSwccgHallUI = Class.extend({
             },
             error: function () {
                 that.sabaccSitButton.button("enable");
+                that.sabaccOpening = false;
                 if (gameWin && !gameWin.closed)
                     gameWin.close();
                 that.sabaccShowResult("The table could not be opened.", true);
@@ -4179,6 +4206,25 @@ var GempSwccgHallUI = Class.extend({
             win.close();
     },
 
+    /** A sabacc table's game: opened on the sabacc page, never the game page first (swccg-guild/work#89). */
+    markSabaccGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.sabaccGameIds == null)
+            this.sabaccGameIds = {};
+        this.sabaccGameIds[gameId] = true;
+    },
+
+    /** The page a game opens on: "sabacc.html" for a sabacc table, else "game.html". */
+    gamePage:function(gameId) {
+        if (this.sabaccGameIds != null && this.sabaccGameIds[gameId])
+            return "sabacc.html";
+        // The table being opened from the Sabacc panel (its newGame can come before the panel's answer)
+        if (this.sabaccOpening)
+            return "sabacc.html";
+        return "game.html";
+    },
+
     openStartedGame:function(gameId, existingWin) {
         if (gameId == null || gameId === "") {
             if (existingWin && !existingWin.closed)
@@ -4198,7 +4244,7 @@ var GempSwccgHallUI = Class.extend({
             win = this.pendingBotWin;
         this.pendingBotWin = null;
         var participantId = getUrlParam("participantId");
-        var url = GEMP_UI_ROOT + "game.html?gameId=" + encodeURIComponent(gameId);
+        var url = GEMP_UI_ROOT + this.gamePage(gameId) + "?gameId=" + encodeURIComponent(gameId);
         if (participantId != null)
             url += "&participantId=" + encodeURIComponent(participantId);
         if (win && !win.closed) {
@@ -5467,6 +5513,12 @@ var GempSwccgHallUI = Class.extend({
                             lastField.append(but);
                         }
                     } else if (status == "PLAYING") {
+                        // a sabacc table opens on its own page (swccg-guild/work#89)
+                        var gamePage = "game.html";
+                        if (table.getAttribute("formatCode") === "sabacc") {
+                            gamePage = "sabacc.html";
+                            this.markSabaccGame(gameId);
+                        }
                         if (playing == "true") {
                             var participantId = getUrlParam("participantId");
                             var participantIdAppend = "";
@@ -5474,7 +5526,7 @@ var GempSwccgHallUI = Class.extend({
                                 participantIdAppend = "&participantId=" + participantId;
 
                             lastField.append($("<a class='hall-row-link' target='_blank' rel='noopener noreferrer'></a>")
-                                .attr("href", "game.html?gameId=" + gameId + participantIdAppend)
+                                .attr("href", gamePage + "?gameId=" + gameId + participantIdAppend)
                                 .text("Play the game")
                                 .button());
                         } else if (watchable == "true") {
@@ -5484,7 +5536,7 @@ var GempSwccgHallUI = Class.extend({
                                 participantIdAppend = "&participantId=" + participantId;
 
                             lastField.append($("<a class='hall-row-link' target='_blank' rel='noopener noreferrer'></a>")
-                                .attr("href", "game.html?gameId=" + gameId + participantIdAppend)
+                                .attr("href", gamePage + "?gameId=" + gameId + participantIdAppend)
                                 .text("Watch game")
                                 .button());
                         }

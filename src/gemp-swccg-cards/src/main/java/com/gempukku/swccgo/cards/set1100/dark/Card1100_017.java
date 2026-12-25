@@ -27,7 +27,12 @@ import java.util.List;
  */
 public class Card1100_017 extends AbstractDefensiveShield {
     public Card1100_017() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.There_Is_No_Try, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        this(ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS);
+    }
+
+    /** The same shield as a later sheet printed it (Virtual Shields 1200_25). */
+    protected Card1100_017(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.There_Is_No_Try, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("\"Always with you what cannot be done.\"");
         setGameText("Plays on table. Sense and Alter are Lost Interrupts. When any player makes a successful destiny draw for Sense or Alter, that player loses 2 Force.");
