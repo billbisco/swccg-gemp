@@ -500,14 +500,39 @@ var GempSwccgCommunication = Class.extend({
         var cacheBreaker = Math.round(Math.random()*1000000);
         return this.url + "/deck?deckName="+deckName+"&cacheBreaker=" + cacheBreaker + "&pretty=true";
     },
-    getDeck:function (deckName, callback, errorMap) {
+    /** What my deck was before each of the last saves: {"available", "versions": [{"id", "saved", "replaced", "contents"}]}. */
+    getDeckVersions:function (deckName, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/versions",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+    getDeckVersion:function (deckName, id, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/version",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName, id:id},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** withExtras: also the Maybe pile and the notes (deckExtras.js). */
+    getDeck:function (deckName, callback, errorMap, withExtras) {
+        var data = {participantId:getUrlParam("participantId"), deckName:deckName};
+        if (withExtras)
+            data.extras = "true";
         $.ajax({
             type:"GET",
             url:this.url + "/deck",
             cache:false,
-            data:{
-                participantId:getUrlParam("participantId"),
-                deckName:deckName },
+            data:data,
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
@@ -702,6 +727,10 @@ var GempSwccgCommunication = Class.extend({
             data.createOnly = "true";
         if (options != null && options.expectedRevision)
             data.expectedRevision = options.expectedRevision;
+        if (options != null && options.maybe != null)
+            data.maybe = options.maybe;
+        if (options != null && options.notes != null)
+            data.notes = options.notes;
         $.ajax({
             type:"POST",
             url:this.url + "/deck",

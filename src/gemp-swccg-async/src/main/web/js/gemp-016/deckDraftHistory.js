@@ -1,6 +1,7 @@
 /*
  * Undo / redo history of the deck being edited: in the deck builder, and in the join screen's deck editor.
- * A state is {deck: [card], outside: [card]} where card is {blueprintId, testingText, backSideTestingText, horizontal, title}.
+ * A state is {deck: [card], outside: [card], maybe: [card]} where maybe is the Maybe pile (deckExtras.js; none in the join
+ * editor) and card is {blueprintId, testingText, backSideTestingText, horizontal, title}.
  * Each recorded state is one edit step, so a grouped edit (e.g. adding all shields) is undone in one step and a move
  * between the deck and outside-of-deck zones is one step. No jQuery or DOM use, so tests run it under node.
  */
@@ -8,7 +9,7 @@ var DeckDraftHistory = function (initialState) {
     this.reset(initialState);
 };
 
-/** The deck contents string the server takes ("ids in deck|ids outside"), used to compare states. */
+/** "ids in deck|ids outside", as the server takes a deck, and "|ids of the Maybe pile" if there are any; used to compare states. */
 DeckDraftHistory.contentsOf = function (state) {
     var ids = function (cards) {
         var result = [];
@@ -18,7 +19,7 @@ DeckDraftHistory.contentsOf = function (state) {
     };
     if (state == null)
         return "|";
-    return ids(state.deck) + "|" + ids(state.outside);
+    return ids(state.deck) + "|" + ids(state.outside) + (state.maybe && state.maybe.length ? "|" + ids(state.maybe) : "");
 };
 
 DeckDraftHistory.prototype = {

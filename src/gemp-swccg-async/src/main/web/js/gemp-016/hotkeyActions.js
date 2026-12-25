@@ -208,7 +208,7 @@ class DeckHotkeys {
 
     toRemove() {
         const card = this.free() ? this.card() : null;
-        return !card ? null : card.matches(DeckHotkeys.DECK) ? card : card.classList.contains("cardInCollection") ? this.same(card, DeckHotkeys.DECK) : null;
+        return !card || card.classList.contains("cardInMaybe") ? null : card.matches(DeckHotkeys.DECK) ? card : card.classList.contains("cardInCollection") ? this.same(card, DeckHotkeys.DECK) : null;
     }
 
     remove() {
