@@ -108,10 +108,20 @@ public final class AskingRule {
         return new AskingRule(game, player, settings).decide(happening, what, actions);
     }
 
+    /**
+     * Tells the settings of a player where the game is. For all players with every question, whoever is asked: "pass for
+     * this phase" may be pressed at any time.
+     */
+    public static AskingSettings.Moment tellNow(GameState state, String player, AskingSettings settings) {
+        String current = state.getCurrentPlayerId();
+        AskingSettings.Moment now = new AskingSettings.Moment(current, state.getCurrentPhase(),
+                current == null ? 0 : state.getPlayersLatestTurnNumber(current), state.getPlayersLatestTurnNumber(player));
+        settings.setNow(now);
+        return now;
+    }
+
     private Decision decide(Happening happening, String what, List<Action> actions) {
-        AskingSettings.Moment now = new AskingSettings.Moment(_state.getCurrentPlayerId(), _state.getCurrentPhase(),
-                _state.getCurrentPlayerId() == null ? 0 : _state.getPlayersLatestTurnNumber(_state.getCurrentPlayerId()), _state.getPlayersLatestTurnNumber(_player));
-        _settings.setNow(now);
+        AskingSettings.Moment now = tellNow(_state, _player, _settings);
 
         boolean start = _state.getCurrentPhase() == Phase.PLAY_STARTING_CARDS;
         boolean everyTime = _settings.isAskedEveryTime();

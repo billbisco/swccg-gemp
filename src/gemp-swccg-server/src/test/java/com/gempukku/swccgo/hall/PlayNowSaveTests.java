@@ -236,12 +236,14 @@ public class PlayNowSaveTests {
 
     @Test
     public void PassesInAdvanceAreOrdinaryAnswersForTwoPlayersToo() throws Exception {
-        //test1: the player is passed for by "Quick", then changes to "every time": the page is never asked what was passed
+        //test1: "Quick" and "pass until my next turn", pressed early in the own turn, then "every time" again
         start(new MoveLogOnlyDAO(), 20);
         String gameId = _server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.DARK, PlayNowBot.OZZEL, IP);
         SwccgGameMediator m = game(gameId);
         assertNull(m.getPassing("somebody"));
         m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.QUICK);
+        playUntilTurn(m, "Dark Side", 3);
+        m.getPassing("Dark Side").setUntil(com.gempukku.swccgo.game.asking.AskingSettings.Until.TURN);
         playUntilTurn(m, "Dark Side", 4);
         m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.EVERY_TIME);
         playUntilTurn(m, "Dark Side", 5);

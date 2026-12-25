@@ -2830,6 +2830,9 @@ var GempSwccgGameUI = Class.extend({
             this.waitsFor = {players: gameEvent.getAttribute("allParticipantIds"), seconds: gameEvent.getAttribute("seconds"), at: Date.now()};
             if (window.gameViews)
                 window.gameViews.changed();
+        } else if (eventType == "PS") {
+            if (this.passing)
+                this.passing.event(gameEvent);
         } else if (eventType == "ACH") {
             this.enqueueAchievement(gameEvent);
         }
@@ -3017,6 +3020,13 @@ var GempSwccgGameUI = Class.extend({
         this.layoutUI(true);
         if (window.gameViews)
             window.gameViews.seatsKnown(this.allPlayerIds.length);
+        // When the game asks this player: again after going back, which may have changed it
+        if (!this.replayMode && !this.spectatorMode && this.communication) {
+            if (!this.passing)
+                this.passing = new Passing(this, function (method, data, done) { that.communication.passing(method, data, done); },
+                    function () { if (window.gameViews) window.gameViews.changed(); });
+            this.passing.load();
+        }
     },
 
     getDecisionParameter: function (decision, name) {
@@ -3476,6 +3486,11 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
         this.isDecisionDuringYourTurn = isDecisionDuringYourTurn;
         this.decisionTimeoutFunction = decisionTimeout;
+        if (this.passing && !this.passing.countdownAllowed()) {
+            this.decisionCountdownReadyToRestart = false;
+            this.decisionCountdownInProgress = false;
+            return;
+        }
 
         if (this.mouseInAlertBox && ((isDecisionDuringYourTurn && this.settingsAutoPassYourTurnEnabled) || (!isDecisionDuringYourTurn && this.settingsAutoPassOpponentsTurnEnabled))) {
             this.decisionCountdownId++;
@@ -3594,6 +3609,19 @@ var GempSwccgGameUI = Class.extend({
                 $("#Pass").button().click(function () {
                     finishChoice(false);
                 });
+                // The new table: nothing but what could be done at any time, so never again is an answer too
+                var standing = that.passing && isYourTurn != "true" && $("body").hasClass("new-table") ? that.passing.standingCards(decision) : [];
+                if (standing.length > 0 && that.alertButtons != null) {
+                    $("<button type='button' class='dontAskAgain'></button>").text(standing.length == 1 ? "Don't ask me about this again" : "Don't ask me about these again").appendTo(that.alertButtons).click(function () {
+                        // The answer goes out once the server knows, or the same card could be asked about at once
+                        var button = $(this).prop("disabled", true), left = standing.length;
+                        standing.forEach(function (blueprintId) {
+                            that.passing.mark(blueprintId, "NEVER", undefined, function () {
+                                if (--left == 0 && button.closest("body").length && that.pendingDecisionId == id) finishChoice(false);
+                            });
+                        });
+                    });
+                }
                 if (isRevertEligible == "true") {
                     $("#Revert").button().click(function () {
                         finishChoice(true);
@@ -3832,6 +3860,13 @@ var GempSwccgGameUI = Class.extend({
             prevActionText = text;
         }
 
+        // The new table, when it is another player's move: whether to be asked about this card at all
+        if (this.passing && this.passing.state && $("body").hasClass("new-table") && this.currentPlayerId != this.bottomPlayerId && !/^TOP_OF_/.test(card.zone)) {
+            var blueprintId = this.passing.blueprintOf(card), marked = (this.passing.markOf(blueprintId) || {}).value;
+            div.append("<li class='askAbout'><a href='#' data-ask='" + (marked == "ALWAYS" ? "NONE" : "ALWAYS") + "'>" + (marked == "ALWAYS" ? "Take back: always ask me" : "Always ask me about this") + "</a></li>"
+                + "<li class='askAbout'><a href='#' data-ask='" + (marked == "NEVER" ? "NONE" : "NEVER") + "'>" + (marked == "NEVER" ? "Take back: never ask me" : "Never ask me about this") + "</a></li>");
+        }
+
         $("#main").append(div);
         // While an action choice menu is being shown, disable the click to zoom location
         that.clickToZoomLocationDisabled = true;
@@ -3871,6 +3906,10 @@ var GempSwccgGameUI = Class.extend({
             // Now that an action choice menu is no longer being shown, enable the click to zoom location
             that.clickToZoomLocationDisabled = false;
 
+            if ($(this).attr("data-ask")) {
+                that.passing.mark(that.passing.blueprintOf(card), $(this).attr("data-ask"));
+                return false;
+            }
             var actionId = $(this).attr('href').substr(1);
             selectActionFunction(actionId);
             return false;

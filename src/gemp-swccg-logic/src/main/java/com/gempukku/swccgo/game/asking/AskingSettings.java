@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.asking;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.common.Phase;
 
 import java.util.ArrayDeque;
@@ -47,7 +48,7 @@ public final class AskingSettings {
     }
 
     /** Where the game is, for "until". */
-    record Moment(String turnOf, Phase phase, int turn, int ownTurn) {
+    public record Moment(String turnOf, Phase phase, int turn, int ownTurn) {
     }
 
     private static final int KEPT = 50;
@@ -98,8 +99,12 @@ public final class AskingSettings {
         return new TreeMap<>(_marks);
     }
 
-    /** @param mark null takes the mark away */
-    public void setMark(String blueprintId, Mark mark) {
+    /**
+     * Every printing of a card counts as the same card, foil or not.
+     * @param mark null takes the mark away
+     */
+    public void setMark(String printing, Mark mark) {
+        String blueprintId = BlueprintModifiers.strip(printing);
         if (mark == null)
             _marks.remove(blueprintId);
         else
@@ -107,7 +112,7 @@ public final class AskingSettings {
     }
 
     Mark getMark(String blueprintId) {
-        return blueprintId == null ? null : _marks.get(blueprintId);
+        return blueprintId == null ? null : _marks.get(BlueprintModifiers.strip(blueprintId));
     }
 
     public synchronized Until getUntil() {
