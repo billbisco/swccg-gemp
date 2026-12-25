@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays the whole Sabacc campaign (swccg-guild/work#1802) through the real web protocol, as a careful player would.
 
-Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart|resume] [play|skip|prologue-only]
+Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart|resume] [play|skip|prologue-only|grind [dealerId [tables]]]
   The prologue is played by following the coach (default), or skipped. It resumes from the server's saved campaign,
   so a restart costs nothing. PROGRESS_LOG=file appends a line per table.
   BASE_URL  the server root, e.g. http://127.0.0.1:17002/gemp-swccg-server
@@ -184,6 +184,7 @@ def play_table(dealer_id, chapter_id, resume=None):
     stats = {"dealer": dealer_id, "chapter": chapter_id, "game": gid, "hands": 0, "wins": 0, "losses": 0, "draws": 0,
              "start": None, "end": None, "closed": None, "oddsText": None}
     seen_says, last_hand, idle = set(), 0, 0
+    called = set()
     started = time.time()
     while time.time() - started < 3600:
         try:
@@ -211,6 +212,12 @@ def play_table(dealer_id, chapter_id, resume=None):
             if "\u00ab" in txt or "\u00bb" in txt:
                 problem("guillemets in %s line: %s" % (dealer_id, txt))
         lr = view.get("lastResult")
+        if lr and lr.get("hand") in called and not lr.get("callPending"):
+            # The hand's result once the call is settled: the punter's if the cheat was real, the dealer's if not
+            called.discard(lr["hand"])
+            outcome = "right" if lr.get("winner") == "punter" else "wrong"
+            log.setdefault("callOutcomes", []).append({"dealer": dealer_id, "hand": lr["hand"], "outcome": outcome})
+            print("  CALL", outcome, "hand", lr["hand"], flush=True)
         if lr and lr.get("hand") and lr["hand"] != last_hand:
             last_hand = lr["hand"]; stats["hands"] += 1
             stats[{"punter": "wins", "dealer": "losses"}.get(lr.get("winner"), "draws")] += 1
@@ -235,6 +242,8 @@ def play_table(dealer_id, chapter_id, resume=None):
             continue
         idle = 0
         value, _ = answer(view, d)
+        if (d.get("text") or "").startswith("Call the cheat?"):
+            called.add((lr or {}).get("hand") or view.get("hand"))
         if d["type"]=="INTEGER" and not globals().get("_pp"): globals()["_pp"]=1; print("  PARAMS", p if False else d.get("params"), flush=True)
         print("  D %-18s %-55s -> %s" % (d["type"], (d.get("text") or "")[:55], value), flush=True)
         try:
@@ -294,6 +303,15 @@ log["prologueCompleted"] = c.get("prologueCompleted")
 print("PROLOGUE done; completed =", c.get("prologueCompleted"), flush=True)
 save()
 if mode == "prologue-only":
+    sys.exit(0)
+if mode == "grind":
+    # Play Lando's ordinary tables again and again (after the campaign is finished) to see Call the cheat, right and wrong
+    target = sys.argv[6] if len(sys.argv) > 6 else "lando-dark"
+    for i in range(int(sys.argv[7]) if len(sys.argv) > 7 else 10):
+        c = campaign()
+        play_table("resume", "cloudcity", resume=c["activeGameId"]) if c.get("activeGameId") else play_table(target, "cloudcity")
+    print("CALLS", json.dumps(log.get("callOutcomes")), flush=True)
+    save()
     sys.exit(0)
 lando = None
 guard = 0
