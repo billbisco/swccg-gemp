@@ -30,7 +30,7 @@ public class Card_1210_143_Tests {
                 new HashMap<>() {{
                     put("yerka", "1210_143");
                     put("ship", "10_20"); // independent starship
-                    put("tatooine", "1_127");
+                    put("yavin", "1_135");
                     put("cantina", "1_128");
                     put("boshek", "1_4");
                     put("momaw", "1_20");
@@ -305,10 +305,10 @@ public class Card_1210_143_Tests {
             var ship = scn.GetLSCard("ship");
             scn.StartGame();
             scn.MoveLocationToTable(cantina);
-            scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
+            scn.MoveLocationToTable(scn.GetLSCard("yavin"));
             scn.AttachCardsTo(cantina, scn.GetLSCard("yerka"));
             scn.MoveCardsToLocation(cantina, momaw, scn.GetDSCard("vader"));
-            scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), ship);
+            scn.MoveCardsToLocation(scn.GetLSCard("yavin"), ship);
             assertTrue(ship.getBlueprint().hasIcon(Icon.INDEPENDENT));
             // Luke is not an alien
             if (piloting) scn.BoardAsPilot(ship, scn.GetLSCard("luke"));
@@ -318,7 +318,7 @@ public class Card_1210_143_Tests {
             scn.PrepareDSDestiny(0);
             scn.PrepareLSDestiny(0);
             scn.SkipToEndOfPowerSegment(true);
-            totals[piloting ? 1 : 0] = scn.GetLSTotalPower();
+            totals[piloting ? 1 : 0] = scn.GetLSTotalPower() - scn.GetPower(momaw);
         }
         assertEquals(totals[0] + 3, totals[1], 0.001);
     }
