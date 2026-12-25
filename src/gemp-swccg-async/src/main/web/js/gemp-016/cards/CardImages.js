@@ -7317,7 +7317,7 @@ const fixedImages = {
 "2210_1008":"https://res.starwarsccg.org/cards/legacy/VirtualBlock1-Dark/large/deathstargunner.gif",
 // Batch B10 (Virtual Block 6): CardMaker recreations of the latest text (601_258 / 601_169 / 601_250 / 601_253 = current classes of 1261_94 / 1261_96 / 1261_106 / 1261_107; 1261_87 shows PC-E2).
 "1261_82":"https://res.starwarsccg.org/cards/legacy/VirtualBlock6-Light/large/maneuveringflaps&nickoftime.gif",
-"1261_87":"https://res.starwarsccg.org/cards/legacy/VirtualBlock6-Light/large/strongisvader.gif",
+"1261_87":"https://swccg.com/wiki/images/7/76/VB6-89-Strong_Is_Vader-PC-E1-cardmaker.png",
 "1261_94":"https://res.starwarsccg.org/cards/legacy/VirtualBlock6-Light/large/dontunderestimateourchances.gif",
 "601_258":"https://wiki.swccg.com/images/b/b8/VB6-94-Dont_Underestimate_Our_Chances-PC-E1-cardmaker.png",
 "1261_96":"https://res.starwarsccg.org/cards/legacy/VirtualBlock6-Light/large/ivedecidedtogoback.gif",
@@ -7658,7 +7658,7 @@ const fixedImages = {
 "2261_67":"https://wiki.swccg.com/images/3/35/VB6-65-Jabbas_Prize.png",
 "2261_81":"https://wiki.swccg.com/images/0/03/VB6-80-Incom_Corporation_Koensayr_Manufacturing.png",
 "2261_82":"https://wiki.swccg.com/images/c/c3/VB6-81-Maneuvering_Flaps_Nick_Of_Time.png",
-"2261_1087":"https://res.starwarsccg.org/cards/legacy/VirtualBlock6-Light/large/strongisvader.gif",
+"2261_1087":"https://swccg.com/wiki/images/7/76/VB6-89-Strong_Is_Vader-PC-E1-cardmaker.png",
 "2261_93":"https://wiki.swccg.com/images/c/cd/VB6-91-Armed_And_Dangerous_Krayt_Dragon_Howl.png",
 "2261_97":"https://wiki.swccg.com/images/8/88/VB6-98-Let_The_Wookiee_Win-original-cardmaker.png",
 "2261_98":"https://res.starwarsccg.org/cards/legacy/VirtualBlock6-Light/large/outofsomewhere.gif",
