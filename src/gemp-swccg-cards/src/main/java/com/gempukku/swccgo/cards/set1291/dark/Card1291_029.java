@@ -57,7 +57,7 @@ public class Card1291_029 extends AbstractObjective {
     }
 
     static Filter remainderLostFilter() {
-        return Filters.or(Filters.title("Galen"), Filters.Imperial, Filters.Imperial_starship);
+        return Filters.or(Filters.Galen, Filters.Imperial, Filters.Imperial_starship);
     }
 
     static Filter grantSeparatist(String playerId) {

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1230.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractCapitalStarship;
 import com.gempukku.swccgo.cards.AbstractPermanentAboard;
 import com.gempukku.swccgo.cards.AbstractPermanentPilot;
@@ -54,11 +55,14 @@ public class Card1230_119 extends AbstractCapitalStarship {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         Filter targetFilter = Filters.and(Filters.opponents(self), Filters.capital_starship, Filters.present(self), Filters.canBeTargetedBy(self));
         TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
-        if (GameConditions.isDuringBattle(game)
+        if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isInBattle(game, self)
                 && GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Target opponent's capital starship");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Target opponent's capital starship", targetingReason, targetFilter) {
                         @Override

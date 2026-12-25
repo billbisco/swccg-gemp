@@ -17,7 +17,7 @@ import com.gempukku.swccgo.logic.modifiers.MayMoveOtherCardsAsReactToLocationMod
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
-import com.gempukku.swccgo.logic.timing.results.AboutToLoseCardFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToLeaveTableResult;
 
 import java.util.List;
 
@@ -53,10 +53,11 @@ public class Card1271_015 extends LegacyVaderEquipment {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game,
             EffectResult result, PhysicalCard self, int sourceId) {
         PhysicalCard vader = self.getAttachedTo();
-        if (vader == null || !TriggerConditions.isAboutToBeLost(game, result, vader)
+        if (vader == null
+                || !(TriggerConditions.isAboutToBeLost(game, result, vader) || TriggerConditions.isAboutToBeForfeitedToLostPile(game, result, vader))
                 || game.getGameState().getPlayerLifeForce(playerId) + game.getGameState().getHand(playerId).size() < 4) return null;
 
-        AboutToLoseCardFromTableResult pendingLoss = (AboutToLoseCardFromTableResult) result;
+        AboutToLeaveTableResult pendingLoss = (AboutToLeaveTableResult) result;
         OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, sourceId);
         action.setText("Lose 4 Force to take Vader into hand");
         action.appendCost(new LoseForceEffect(action, playerId, 4, true));

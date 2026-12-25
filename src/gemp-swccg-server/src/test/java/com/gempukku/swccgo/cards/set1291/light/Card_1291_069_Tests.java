@@ -638,12 +638,14 @@ public class Card_1291_069_Tests {
 
         assertInHand(clonePilot);
         assertEquals(forceBefore - 2, scn.GetLSForcePileCount());
-        // No "once" limit on the printed card
+        // "During your control phase, may ... a [Clone Army] character": once in each control phase
         assertTrue(scn.AwaitingDSControlPhaseActions() || scn.AwaitingLSControlPhaseActions());
         if (scn.AwaitingDSControlPhaseActions()) {
             scn.DSPass();
         }
-        assertTrue(scn.LSCardActionAvailable(raw, "Take [Clone Army] card into hand from Reserve Deck"));
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertTrue(scn.GetLSForcePileCount() >= 2);
+        assertFalse(scn.LSCardActionAvailable(raw, "Take [Clone Army] card into hand from Reserve Deck"));
     }
 
     @Test

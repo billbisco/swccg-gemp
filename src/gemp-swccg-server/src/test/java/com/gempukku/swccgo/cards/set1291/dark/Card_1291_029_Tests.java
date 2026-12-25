@@ -72,6 +72,7 @@ public class Card_1291_029_Tests {
                     put("defense", "1291_27"); // Defense Of Muunilinst ([Separatist] Mission, deploys on War Has Begun)
                     put("junk", "12_181"); // any card to stack on the Mission to make it 'complete'
                     put("vader", "1_168"); // Darth Vader (Imperial)
+                    put("galen", "1117_13"); // Galen
                     put("tie", "1_304"); // Black 2 (Imperial starship)
                     put("geonosis", "1291_15"); // Geonosis system ([Episode I] battleground)
                     put("muunilinst", "1291_20"); // Muunilinst system ([Episode I] battleground)
@@ -293,6 +294,21 @@ public class Card_1291_029_Tests {
         EndActivatePhaseAndLoseToObjective(scn, vader);
 
         assertInZone(Zone.LOST_PILE, vader);
+        assertEquals(1, scn.GetDSLostPileCount());
+    }
+
+    @Test
+    public void SeparatistUprisingMakesGalenLost() {
+        var scn = GetScenario();
+        var galen = scn.GetDSCard("galen");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSCard("council"), galen);
+        assertTrue(scn.IsCardActive(galen));
+
+        EndActivatePhaseAndLoseToObjective(scn, galen);
+
+        assertInZone(Zone.LOST_PILE, galen);
         assertEquals(1, scn.GetDSLostPileCount());
     }
 

@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set1112.dark;
 
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.logic.effects.ReleaseCaptiveEffect;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -23,6 +26,7 @@ public class Card_1112_026_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("cape", "2_35"); // Luke's Cape
                 }},
                 new HashMap<>() {{
                     put("bounty", "1112_26");
@@ -80,5 +84,29 @@ public class Card_1112_026_Tests {
         scn.AttachCardsTo(luke, bounty);
         assertEquals(before + 1, scn.game().getModifiersQuerying().getForceDrainAmount(
                 scn.gameState(), site, scn.DS), scn.epsilon);
+    }
+
+    @Test
+    public void BountyPlacesAReleasedCaptiveAndCardsOnThemInOwnersUsedPile() {
+        var scn = GetScenario();
+        var bounty = scn.GetDSCard("bounty");
+        var vader = scn.GetDSCard("vader");
+        var luke = scn.GetLSCard("luke");
+        var cape = scn.GetLSCard("cape");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader);
+        scn.CaptureCardWith(vader, luke);
+        scn.AttachCardsTo(luke, bounty, cape);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSExecuteAdHocEffect(vader, new ReleaseCaptiveEffect(new TopLevelGameTextAction(vader, vader.getCardId()), luke));
+        scn.LSChoose("Rally");
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Choose card to put on Used Pile");
+        scn.LSChooseCard(cape);
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSUsedPile().contains(luke));
+        assertTrue(scn.GetLSUsedPile().contains(cape));
+        assertTrue(scn.GetDSUsedPile().contains(bounty));
     }
 }

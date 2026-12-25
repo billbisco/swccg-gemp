@@ -39,7 +39,7 @@ public class Card1105_038o extends Card1105_038 {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendEffect(
-                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.or(Filters.admiral, Filters.title("Tactical Recall"), Filters.Field_Promotion, Filters.gameTextContains("Executor")), true));
+                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.or(Filters.admiral, Filters.title("Tactical Re-Call"), Filters.Field_Promotion, Filters.gameTextContains("Executor")), true));
             return Collections.singletonList(action);
         }
         return null;

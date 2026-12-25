@@ -59,7 +59,7 @@ public class Card_1108_032_Tests {
                 new HashMap<>() {{
                     put("extra", extraLightCard);
                     put("thrown", "12_49");
-                    put("thrownv", "1262_23");
+                    put("thrownLater", "220_10"); // Thrown Back, another Virtual version
                     put("wedge", "2_23");
                     put("slip1", "2_47");
                     put("slip2", "2_47");
@@ -276,8 +276,17 @@ public class Card_1108_032_Tests {
     }
 
     @Test
-    public void DropGivesNothingWithThrownBackVirtualOnTable() {
-        var scn = twoUploadsWith("thrownv");
+    public void DropGivesNothingWithTheSet8ThrownBackOnTable() {
+        var scn = GetScenario("1108_21");
+        scn.StartGame();
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("extra"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("search1"), scn.GetDSCard("search2"));
+        scn.SkipToDSTurn();
+        scn.EnsureDSForcePile(4);
+        scn.SkipToPhase(Phase.CONTROL);
+        darkUploads(scn, 1);
+        scn.LSPass();
+        darkUploads(scn, 2);
         assertFalse(clauseOffered(scn, scn.LS));
     }
 
@@ -294,5 +303,11 @@ public class Card_1108_032_Tests {
         scn.LSPass();
         darkUploads(scn, 2);
         assertFalse(clauseOffered(scn, scn.LS));
+    }
+
+    @Test
+    public void DropStillWorksWithAnotherVirtualThrownBackOnTable() {
+        var scn = twoUploadsWith("thrownLater");
+        assertTrue(clauseOffered(scn, scn.LS));
     }
 }

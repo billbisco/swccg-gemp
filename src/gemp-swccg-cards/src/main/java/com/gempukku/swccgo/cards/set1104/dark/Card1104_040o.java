@@ -128,7 +128,7 @@ public class Card1104_040o extends Card1104_040 {
             action1.appendUsage(
                     new OncePerPhaseEffect(action1));
             action1.appendEffect(
-                    new TakeCardIntoHandFromReserveDeckEffect(action1, playerId, Filters.or(Filters.AT_AT, Filters.title("Target The Main Generators"), Filters.title(Title.AT_AT_Cannon), Filters.title(Title.Death_Squadron), Filters.title("Electro-Rangefinder")), true));
+                    new TakeCardIntoHandFromReserveDeckEffect(action1, playerId, Filters.or(Filters.AT_AT, Filters.Target_The_Main_Generator, Filters.title(Title.AT_AT_Cannon), Filters.title(Title.Death_Squadron), Filters.title("Electro-Rangefinder")), true));
             actions.add(action1);
         }
         return actions;

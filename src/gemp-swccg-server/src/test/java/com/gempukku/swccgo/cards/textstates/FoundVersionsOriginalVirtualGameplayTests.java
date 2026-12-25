@@ -541,6 +541,20 @@ public class FoundVersionsOriginalVirtualGameplayTests {
     }
 
     @Test
+    public void ImperialOccupationFirstSlipTakesTargetTheMainGeneratorIntoHand() {
+        var scn = withObjective(false, objective(false, "1104_40o", "3_143", "3_148", "222_9"), Map.of("target", "3_115"));
+        var target = scn.GetDSCard("target");
+        scn.StartGame();
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(target);
+        scn.DSUseCardAction(scn.GetDSCard("objective"), "into hand");
+        scn.PassAllResponses();
+        scn.DSChooseCard(target);
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSHand().contains(target));
+    }
+
+    @Test
     public void LocalUprisingFirstSlipStartsEchoCommandCenterAndKeepsT47BattleFormationAUsualInterrupt() {
         for (String id : new String[]{"1104_11", "1104_11o"}) {
             var scn = withObjective(true, objective(true, id, "3_55", "3_57", "3_61", "3_62"), Map.of("formation", "7_107"));
