@@ -58,6 +58,8 @@ public class Card_226_028_TextStates_Tests {
                     put("anakin", "15_2"); // Anakin Skywalker, ability 4
                     put("lukesSaber", "9_90"); // Luke's Lightsaber
                     put("luke", "1_19"); // Luke Skywalker
+                    put("jediSaber", "1_155"); // Jedi Lightsaber (non-unique)
+                    put("council", "12_76"); // cancels Force drain bonuses of non-unique lightsabers
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168"); // Darth Vader
@@ -244,5 +246,29 @@ public class Card_226_028_TextStates_Tests {
             scn.SkipToPhase(Phase.BATTLE);
             assertFalse(id, scn.GetLSCard("objective").isFlipped());
         }
+    }
+
+    // PlayedClauses
+    /** A Jedi survivor's Force drain at the Cantina with a non-unique lightsaber, while Jedi Council Chamber is on table. */
+    private int DrainWithLightsaber(String id) {
+        var scn = StartFlipped(id);
+        var cantina = scn.GetLSCard("cantina");
+        var saber = scn.GetLSCard("jediSaber");
+        scn.MoveLocationToTable(scn.GetLSCard("council"));
+        scn.AttachCardsTo(scn.GetLSCard("kelleran"), saber);
+        SkipToLSTurn(scn, Phase.CONTROL);
+        scn.LSForceDrainAt(cantina);
+        int without = scn.GetForceDrainTotal();
+        for (int i = 0; i < 6 && !(scn.GetDecidingPlayer().equals(scn.LS) && scn.LSCardActionAvailable(saber)); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSUseCardAction(saber);
+        scn.PassAllResponses();
+        return scn.GetForceDrainTotal() - without;
+    }
+
+    @Test
+    public void GatherAlliesAndTrainFirstTextKeepsLightsaberForceDrainBonuses() {
+        // each text's Force drain has the same other changes
+        assertEquals(1, DrainWithLightsaber("226_28o") - DrainWithLightsaber("226_28o1"));
     }
 }

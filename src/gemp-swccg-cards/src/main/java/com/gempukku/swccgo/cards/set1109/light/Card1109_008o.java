@@ -39,6 +39,7 @@ public class Card1109_008o extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("As the Empire advances, Rebels retreat to fortified positions to marshal their resources and redeploy the troops.");
         setGameText("Deploy on table. Imperial Atrocity is canceled. Whenever opponent Force drains, if you control two battlegrounds (a site and a system), or Jedi Test 1 completed, you may lose Force equal to the number of Light Side icons at that location instead of losing Force to the Force drain. [Immune to Alter]");
+        addImmuneToCardTitle(Title.Alter);
         
         addIcons(Icon.SPECIAL_EDITION);
         setTextState(new TextState("1109_8", "Printed",

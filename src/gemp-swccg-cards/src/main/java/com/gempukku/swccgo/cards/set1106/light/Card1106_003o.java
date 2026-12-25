@@ -21,6 +21,8 @@ import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardCombinationFromHandAndOrReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardFromHandEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardFromHandEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
@@ -52,6 +54,7 @@ public class Card1106_003o extends Card1106_003 {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.BELDONS_EYE__DEPLOY_STARFIGHTER_AND_MATCHING_PILOT;
 
+        List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
         // Check condition(s)
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
@@ -61,7 +64,7 @@ public class Card1106_003o extends Card1106_003 {
             final List<PhysicalCard> validStarfighters = new ArrayList<PhysicalCard>();
             Collection<PhysicalCard> starfighters = Filters.filter(cardsInHand, game, Filters.and(Filters.unique, Filters.starfighter, Icon.INDEPENDENT));
             for (PhysicalCard starfighter : starfighters) {
-                if (Filters.canSpot(cardsInHand, game, Filters.and(Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(self, starfighter, true, 0, true, 0)))) {
+                if (Filters.canSpot(cardsInHand, game, Filters.and(Filters.unique, Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(self, starfighter, true, 0, true, 0)))) {
                     validStarfighters.add(starfighter);
                 }
             }
@@ -94,7 +97,7 @@ public class Card1106_003o extends Card1106_003 {
                                                         }
                                                         @Override
                                                         protected void cardSelected(SwccgGame game, final PhysicalCard starfighter) {
-                                                            Collection<PhysicalCard> pilots = Filters.filter(cardsInHand, game, Filters.and(Filters.matchingPilot(starfighter),
+                                                            Collection<PhysicalCard> pilots = Filters.filter(cardsInHand, game, Filters.and(Filters.unique, Filters.matchingPilot(starfighter),
                                                                     Filters.deployableSimultaneouslyWith(self, starfighter, true, 0, true, 0)));
                                                             action.appendTargeting(
                                                                     new ChooseCardFromHandEffect(action, playerId, Filters.in(pilots)) {
@@ -123,10 +126,42 @@ public class Card1106_003o extends Card1106_003 {
                     // Perform result(s)
                     action.appendEffect(getChooseCardsEffect(action));
                 }
-                return Collections.singletonList(action);
+                actions.add(action);
             }
+
+            // "and/or": the starfighter alone, or alone a unique matching pilot of your unique Independent starfighter on table
+            Filter starfighter = Filters.and(Filters.unique, Filters.starfighter, Icon.INDEPENDENT);
+            Filter pilot = Filters.none;
+            for (PhysicalCard onTable : Filters.filterActive(game, self, Filters.and(Filters.your(self), starfighter)))
+                pilot = Filters.or(pilot, Filters.matchingPilot(onTable));
+            addDeployOne(actions, playerId, game, self, gameTextSourceCardId, gameTextActionId, "Independent starfighter", starfighter);
+            addDeployOne(actions, playerId, game, self, gameTextSourceCardId, gameTextActionId, "matching pilot", Filters.and(Filters.unique, Filters.character, pilot));
         }
-        return null;
+        return actions;
+    }
+
+    /** Deploys one of the two cards for free, from hand or from Reserve Deck; shares the once per game with the pair. */
+    private static void addDeployOne(List<TopLevelGameTextAction> actions, String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId, GameTextActionId gameTextActionId, String what, Filter filter) {
+        if (GameConditions.hasInHand(game, playerId, Filters.and(filter, Filters.deployable(self, null, true, 0)))) {
+            TopLevelGameTextAction fromHand = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            fromHand.setText("Deploy " + what + " from hand");
+            fromHand.setActionMsg("Deploy a unique " + what + " for free from hand");
+            fromHand.appendUsage(
+                    new OncePerGameEffect(fromHand));
+            fromHand.appendEffect(
+                    new DeployCardFromHandEffect(fromHand, playerId, filter, true));
+            actions.add(fromHand);
+        }
+        if (GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
+            TopLevelGameTextAction fromReserveDeck = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            fromReserveDeck.setText("Deploy " + what + " from Reserve Deck");
+            fromReserveDeck.setActionMsg("Deploy a unique " + what + " for free from Reserve Deck");
+            fromReserveDeck.appendUsage(
+                    new OncePerGameEffect(fromReserveDeck));
+            fromReserveDeck.appendEffect(
+                    new DeployCardFromReserveDeckEffect(fromReserveDeck, filter, true, true));
+            actions.add(fromReserveDeck);
+        }
     }
 
     private StandardEffect getChooseCardsEffect(final TopLevelGameTextAction action) {
@@ -147,14 +182,14 @@ public class Card1106_003o extends Card1106_003 {
                     final List<PhysicalCard> validStarfighters = new ArrayList<PhysicalCard>();
                     Collection<PhysicalCard> starfighters = Filters.filter(cardsToChooseFrom, game, Filters.and(Filters.unique, Filters.starfighter, Icon.INDEPENDENT));
                     for (PhysicalCard starfighter : starfighters) {
-                        if (Filters.canSpot(cardsToChooseFrom, game, Filters.and(Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(action.getActionSource(), starfighter, true, 0, true, 0)))) {
+                        if (Filters.canSpot(cardsToChooseFrom, game, Filters.and(Filters.unique, Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(action.getActionSource(), starfighter, true, 0, true, 0)))) {
                             validStarfighters.add(starfighter);
                         }
                     }
                     return Filters.in(validStarfighters);
                 } else if (cardsSelected.size() == 1) {
                     PhysicalCard starfighter = cardsSelected.iterator().next();
-                    return Filters.and(Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(action.getActionSource(), starfighter, true, 0, true, 0));
+                    return Filters.and(Filters.unique, Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(action.getActionSource(), starfighter, true, 0, true, 0));
                 }
                 return Filters.none;
             }
@@ -185,7 +220,8 @@ public class Card1106_003o extends Card1106_003 {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         Filter alienPilotedStarfighter = Filters.and(Filters.your(self), Icon.INDEPENDENT, Filters.starfighter, Filters.hasPiloting(self, Filters.alien));
         // Check condition(s)
-        if (TriggerConditions.isWeaponDestinyJustDrawnTargeting(game, effectResult, Filters.starship_weapon, alienPilotedStarfighter)
+        if (GameConditions.canSpot(game, self, Filters.or(Filters.Quiet_Mining_Colony, Filters.Independent_Operation))
+                && TriggerConditions.isWeaponDestinyJustDrawnTargeting(game, effectResult, Filters.starship_weapon, alienPilotedStarfighter)
                 && game.getGameState().getWeaponFiringState() != null) {
             float ability = 0;
             for (PhysicalCard target : game.getGameState().getWeaponFiringState().getTargets()) {

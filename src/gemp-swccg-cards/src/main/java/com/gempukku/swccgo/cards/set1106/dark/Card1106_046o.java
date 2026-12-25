@@ -13,6 +13,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
@@ -22,6 +23,7 @@ import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.DefenseValueModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotHaveGameTextCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.PoliticsModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
@@ -41,6 +43,7 @@ public class Card1106_046o extends Card1106_046 {
     public Card1106_046o() {
         super();
         setGameText("May not deploy or move to a site opponent occupies (except the Senate). Once per turn, may lose 1 Force to target character present at same site (free, if in a battle): character is defense value -4 until end of turn. OR Draw destiny. If destiny +1 > defense value, character lost. At opponent's senate, politics = 4 and game text may not be canceled.");
+        setPolitics(0);
         setTextState(new TextState("1106_46", "Printed",
                 "Original Virtual Set 6 slip (31 December 2003)",
                 LocalDate.of(2003, 12, 31), LocalDate.of(2006, 12, 4)));
@@ -50,7 +53,9 @@ public class Card1106_046o extends Card1106_046 {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String opponent = game.getOpponent(self.getOwner());
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotHaveGameTextCanceledModifier(self, new AtCondition(self, Filters.and(Filters.opponents(self), Filters.Galactic_Senate))));
+        Condition atOpponentsSenate = new AtCondition(self, Filters.and(Filters.opponents(self), Filters.Galactic_Senate));
+        modifiers.add(new PoliticsModifier(self, atOpponentsSenate, 4));
+        modifiers.add(new MayNotHaveGameTextCanceledModifier(self, atOpponentsSenate));
         return modifiers;
     }
 

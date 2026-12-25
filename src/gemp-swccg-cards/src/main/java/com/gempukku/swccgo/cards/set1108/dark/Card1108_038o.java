@@ -35,7 +35,6 @@ public class Card1108_038o extends Card1108_038 {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ImmuneToAttritionModifier(self, new OnTableCondition(self, Filters.Passenger_Deck)));
         return modifiers;
     }
 
@@ -45,6 +44,8 @@ public class Card1108_038o extends Card1108_038 {
         String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ScumAndVillainyMayDeployAttachedModifier(self, self));
+        // no driver may be added, so the barge is always "unpiloted"
+        modifiers.add(new ImmuneToAttritionModifier(self, new OnTableCondition(self, Filters.Passenger_Deck)));
         modifiers.add(new DeployCostToTargetModifier(self, Filters.and(Filters.your(self), Filters.alien), -1, Filters.sameCardId(self)));
         return modifiers;
     }

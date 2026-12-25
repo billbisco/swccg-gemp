@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1107.light;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
+import com.gempukku.swccgo.cards.evaluators.StackedEvaluator;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
@@ -56,7 +57,7 @@ public class Card1107_010o1 extends Card1107_010 {
         Condition atBattleground = new AtCondition(self, Filters.battleground);
         modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, sites, atBattleground, playerId));
         modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, atBattleground, Filters.your(self), sites));
-        modifiers.add(new PowerModifier(self, atBattleground, valueOfX(game, self)));
+        modifiers.add(new PowerModifier(self, atBattleground, new StackedEvaluator(self, Filters.and(Filters.your(self), Filters.title("Weapons Display")))));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 3));
         return modifiers;
     }
