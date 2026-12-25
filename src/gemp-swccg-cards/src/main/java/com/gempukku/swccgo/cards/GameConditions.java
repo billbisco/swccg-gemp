@@ -4904,9 +4904,9 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canUseCombatCard(SwccgGame game, String playerId) {
-        return (!game.getModifiersQuerying().isCombatCardUsedThisTurn(playerId)
-                || !game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_USE_ONE_COMBAT_CARD_PER_TURN, playerId))
-                && canSubstituteDestiny(game);
+        return !game.getModifiersQuerying().isCombatCardUsedThisTurn(playerId)
+                || !game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_USE_ONE_COMBAT_CARD_PER_TURN, playerId)
+                || !canSubstituteDestiny(game);
     }
 
     /**
