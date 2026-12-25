@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.decisions;
 
 import java.util.ArrayList;
+import java.util.Map;
 
 /**
  * A decision that involves choosing from a choice of string values on the User Interface.
@@ -69,8 +70,22 @@ public abstract class MultipleChoiceAwaitingDecision extends AbstractAwaitingDec
         setParam("results", _possibleResults);
     }
 
+    /**
+     * For choices that take long to work out: called before they are first needed. A decision is made with every action that
+     * is offered, and most of them are never asked.
+     */
+    protected void preparePossibleResults() {
+    }
+
+    @Override
+    public Map<String, String[]> getDecisionParameters() {
+        preparePossibleResults();
+        return super.getDecisionParameters();
+    }
+
     @Override
     public final void decisionMade(String result) throws DecisionResultInvalidException {
+        preparePossibleResults();
         if (result == null)
             throw new DecisionResultInvalidException();
 

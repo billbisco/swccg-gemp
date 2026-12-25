@@ -51,7 +51,8 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     private List<Integer> _validSets = new ArrayList<Integer>();
     private List<String> _bannedRarity = new ArrayList<String>();
     private Map<Integer, SetRarity> _rarity = new HashMap<Integer, SetRarity>();
-    private List<SwccgCardBlueprint> _allCardBlueprints;
+    private volatile List<SwccgCardBlueprint> _allCardBlueprints;
+    private final Object _allCardBlueprintsLock = new Object();
     private String _tenetsLink;
 
     public DefaultSwccgFormat(SwccgCardBlueprintLibrary library, String name, boolean downloadBattlegroundRule, boolean loreHeroicRule, boolean jpSealedRule, boolean playtesting) {
@@ -649,27 +650,36 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
 
     @Override
     public List<SwccgCardBlueprint> getAllCardBlueprintsValidInFormat() {
-        if (_allCardBlueprints != null) {
+        List<SwccgCardBlueprint> known = _allCardBlueprints;
+        if (known != null)
+            return known;
+        // Games of one format share it: nobody may see the list before it is complete
+        synchronized (_allCardBlueprintsLock) {
+            if (_allCardBlueprints == null)
+                _allCardBlueprints = findAllCardBlueprintsValidInFormat();
             return _allCardBlueprints;
         }
-        _allCardBlueprints = new ArrayList<SwccgCardBlueprint>();
+    }
+
+    private List<SwccgCardBlueprint> findAllCardBlueprintsValidInFormat() {
+        List<SwccgCardBlueprint> blueprints = new ArrayList<SwccgCardBlueprint>();
 
         // Add cards valid for the format
-        addCardsToDefaultCollection(_library, CardCounts.FULL_SETS_CARD_COUNTS, 1, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.PREMIUM_SETS_CARD_COUNTS, 101, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_SETS_CARD_COUNTS, 200, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.ORIGINAL_VIRTUAL_SETS_CARD_COUNTS, 1100, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_PREMIUM_SETS_CARD_COUNTS, 301, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.DREAM_CARD_SETS_CARD_COUNTS, 401, _allCardBlueprints);
-        addCardsToDefaultCollection(_library, CardCounts.PLAYTESTING_SETS_CARD_COUNTS, 501, _allCardBlueprints);
-        LegacyCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
-        com.gempukku.swccgo.collection.ReplacedCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
-        com.gempukku.swccgo.collection.TextStateCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
+        addCardsToDefaultCollection(_library, CardCounts.FULL_SETS_CARD_COUNTS, 1, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.PREMIUM_SETS_CARD_COUNTS, 101, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_SETS_CARD_COUNTS, 200, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.ORIGINAL_VIRTUAL_SETS_CARD_COUNTS, 1100, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.VIRTUAL_PREMIUM_SETS_CARD_COUNTS, 301, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.DREAM_CARD_SETS_CARD_COUNTS, 401, blueprints);
+        addCardsToDefaultCollection(_library, CardCounts.PLAYTESTING_SETS_CARD_COUNTS, 501, blueprints);
+        LegacyCardPool.appendValidBlueprints(_library, this, blueprints);
+        com.gempukku.swccgo.collection.ReplacedCardPool.appendValidBlueprints(_library, this, blueprints);
+        com.gempukku.swccgo.collection.TextStateCardPool.appendValidBlueprints(_library, this, blueprints);
 
         if (_cardTexts != null)
-            _cardTexts.selectPool(_allCardBlueprints);
+            _cardTexts.selectPool(blueprints);
 
-        return _allCardBlueprints;
+        return blueprints;
     }
 
     /**
