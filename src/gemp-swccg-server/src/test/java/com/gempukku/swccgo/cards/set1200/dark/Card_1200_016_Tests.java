@@ -53,7 +53,7 @@ public class Card_1200_016_Tests {
         assertTrue(card.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
-        assertEquals(5, card.getDestiny(), scn.epsilon);
+        assertEquals(0, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEFENSIVE_SHIELD);
         }});

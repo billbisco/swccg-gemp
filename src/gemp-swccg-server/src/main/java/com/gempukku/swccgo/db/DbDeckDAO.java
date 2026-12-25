@@ -46,11 +46,12 @@ public class DbDeckDAO implements DeckDAO {
         SwccgDeck deck = getDeckForPlayer(player, oldName);
         if (deck == null)
             return null;
-        saveDeckForPlayer(player, newName, deck);
-        setDeckTags(player, newName, deck.getTags());
-        deleteDeckForPlayer(player, oldName);
-
-        return deck;
+        try {
+            renameDeckInDB(player.getId(), oldName, newName);
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to rename player deck in DB", exp);
+        }
+        return getDeckForPlayer(player, newName);
     }
 
     public synchronized Set<String> getPlayerDeckNames(Player player) {
@@ -218,6 +219,24 @@ public class DbDeckDAO implements DeckDAO {
             try {
                 statement.setInt(1, playerId);
                 statement.setString(2, name);
+                statement.execute();
+            } finally {
+                statement.close();
+            }
+        } finally {
+            connection.close();
+        }
+    }
+
+    /** Only the name changes. The table's unique key on player and name refuses a name that another deck has. */
+    private void renameDeckInDB(int playerId, String oldName, String newName) throws SQLException {
+        Connection connection = _dbAccess.getDataSource().getConnection();
+        try {
+            PreparedStatement statement = connection.prepareStatement("update deck set name=? where player_id=? and name=?");
+            try {
+                statement.setString(1, newName);
+                statement.setInt(2, playerId);
+                statement.setString(3, oldName);
                 statement.execute();
             } finally {
                 statement.close();

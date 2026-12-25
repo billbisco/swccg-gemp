@@ -17,6 +17,8 @@ import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
 import org.apache.commons.text.StringEscapeUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -33,11 +35,13 @@ import java.util.*;
 import java.io.StringWriter;
 
 public class DeckRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
+    private static final Logger LOG = LogManager.getLogger(DeckRequestHandler.class);
     private SortAndFilterCards _sortAndFilterCards;
     private SwccgCardBlueprintLibrary _library;
     private SwccgoFormatLibrary _formatLibrary;
     private SwccgoServer _swccgoServer;
     private HallServer _hallServer;
+    private final WikiDeckFetcher _wikiDecks;
 
     private String selectedTextSummary(SwccgFormat format, SwccgDeck deck) {
         SwccgDeck resolved = format.resolveDeck(deck);
@@ -54,7 +58,12 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     }
 
     public DeckRequestHandler(Map<Type, Object> context) {
+        this(context, WikiDeckFetcher.fromSettings());
+    }
+
+    DeckRequestHandler(Map<Type, Object> context, WikiDeckFetcher wikiDecks) {
         super(context);
+        _wikiDecks = wikiDecks;
         _sortAndFilterCards = new SortAndFilterCards();
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
         _formatLibrary = extractObject(context, SwccgoFormatLibrary.class);
@@ -88,6 +97,12 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
          */
         } else if (uri.equals("/library") && request.method() == HttpMethod.GET) {
             getLibraryDeck(request, responseWriter);
+        /*
+         * GET /gemp-swccg-server/deck/wiki?file=PANH TRM Sorgjerd LS 1996 Worlds.txt
+         * a deck file from the wiki, as an XML format deck list; nothing is saved.
+         */
+        } else if (uri.equals("/wiki") && request.method() == HttpMethod.GET) {
+            getWikiDeck(request, responseWriter);
         /*
          * POST /gemp-swccg-server/deck
          */
@@ -204,6 +219,58 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    private void getWikiDeck(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        String fileName = getQueryParameterSafely(queryDecoder, "file");
+        if (!WikiDeckFile.isValidName(fileName))
+            throw new HttpProcessingException(400);
+
+        // The answer is written when the wiki has answered; this thread serves other connections meanwhile.
+        _wikiDecks.fetch(fileName).whenComplete((content, failure) -> {
+            try {
+                if (failure != null)
+                    responseWriter.writeError(failure instanceof HttpProcessingException ? ((HttpProcessingException) failure).getStatus() : 502);
+                else
+                    responseWriter.writeXmlResponse(serializeWikiDeck(fileName, WikiDeckFile.read(content, this::isCard)));
+            } catch (WikiDeckFile.UnreadableDeckException e) {
+                responseWriter.writeError(422);
+            } catch (Exception e) {
+                LOG.error("Error opening a wiki deck", e);
+                responseWriter.writeError(500);
+            }
+        });
+    }
+
+    private boolean isCard(String blueprintId) {
+        return _library.getSwccgoCardBlueprint(blueprintId) != null;
+    }
+
+    /** The deck as {@link #serializeDeck} writes any deck, plus what the player has to know about it. */
+    private Document serializeWikiDeck(String fileName, WikiDeckFile file) throws ParserConfigurationException {
+        SwccgDeck deck = new SwccgDeck(WikiDeckFile.deckNameOf(fileName));
+        file.cards.forEach(deck::addCard);
+        file.cardsOutsideDeck.forEach(deck::addCardOutsideDeck);
+        Document doc = serializeDeck(deck);
+        Element root = doc.getDocumentElement();
+        root.setAttribute("name", deck.getDeckName());
+        file.missing.forEach((title, count) -> {
+            Element missing = doc.createElement("missingCard");
+            missing.setAttribute("title", title);
+            missing.setAttribute("count", String.valueOf(count));
+            root.appendChild(missing);
+        });
+        file.standIns.forEach((blueprintId, playedCards) -> {
+            for (String played : playedCards) {
+                Element standIn = doc.createElement("standIn");
+                standIn.setAttribute("title", GameUtils.getDisplayTitle(_library.getSwccgoCardBlueprint(blueprintId)));
+                standIn.setAttribute("played", played);
+                root.appendChild(standIn);
+            }
+        });
+        return doc;
+    }
+
     private void deleteDeck(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
         try {
@@ -247,6 +314,10 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             String oldDeckName = getFormParameterSafely(postDecoder, "oldDeckName");
 
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
+
+            // Renaming never replaces another deck of the player
+            if (deckName != null && !deckName.equals(oldDeckName))
+                DeckSaveGuard.check(_deckDao.getDeckForPlayer(resourceOwner, deckName), true, null);
 
             SwccgDeck deck = _deckDao.renameDeck(resourceOwner, oldDeckName, deckName);
             if (deck == null)

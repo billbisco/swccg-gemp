@@ -3040,7 +3040,7 @@
     "slug": "come-here-you-big-coward",
     "slugWithSetName": "come-here-you-big-coward-virtual-set-defensive-shields",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Come Here You Big Coward",
@@ -7210,7 +7210,7 @@
     ],
     "cardSubtype": "CAPITAL",
     "lore": "Controlled by state-of-the-art-voice-activated X10-D computers. Internal sensors and security systems monitor prisoner activity. Modified for Bossk's Trandoshan physiology.",
-    "gameText": "May add 1 pilot (must be smuggler or bounty hunter), 6 passengers and 1 vehicle. Immune to attrition < 4 if Bossk piloting. Deploys and moves like a starfighter. Has ship-docking capability.",
+    "gameText": "May add 1 alien pilot, 6 passengers, and 1 vehicle. Deploys (even using Combat Response) and moves like a starfighter. While Bossk piloting, adds one battle destiny and immune to attrition < 4.",
     "deployCost": 3.0,
     "destiny": 2.0,
     "credits": 0,
@@ -20864,7 +20864,7 @@
     "lore": "'This one's a decoy!'",
     "gameText": "Plays on table. Unless present at a site, [Reflections 3] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Block 1] Astromech Shortage into hand from Reserve Deck; reshuffle.",
     "deployCost": 0.0,
-    "destiny": 5.0,
+    "destiny": 0.0,
     "credits": 0,
     "icons": [
       {
@@ -20968,7 +20968,7 @@
     "slug": "come-here-you-big-coward",
     "slugWithSetName": "come-here-you-big-coward-virtual-shields",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Come Here You Big Coward",
@@ -83961,7 +83961,6 @@
     "hyperspeed": 2.0,
     "pilotCapacity": 6,
     "passengerCapacity": 8,
-    "vehicleCapacity": 2,
     "icons": [
       {
         "icon": "DEATH_STAR_II",
@@ -84605,6 +84604,46 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "2200_1001",
+    "title": "Firepower",
+    "slug": "firepower",
+    "slugWithSetName": "firepower-legacy",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Firepower",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "'About twenty guns. Some on the surface, some on the towers.'",
+    "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
+    "deployCost": 0.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "2200_15",
     "title": "Abyss",
     "slug": "abyss",
@@ -84639,6 +84678,50 @@
       },
       {
         "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2200_16",
+    "title": "After Her!",
+    "slug": "after-her",
+    "slugWithSetName": "after-her-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "After Her!",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "'This one's a decoy!'",
+    "gameText": "Plays on table. Unless present at a site, [Reflections 3] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Block 1] Astromech Shortage into hand from Reserve Deck; reshuffle.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -134654,7 +134737,7 @@
     "lore": "'About twenty guns. Some on the surface, some on the towers.'",
     "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
     "deployCost": 0.0,
-    "destiny": 3.0,
+    "destiny": 0.0,
     "credits": 0,
     "icons": [
       {

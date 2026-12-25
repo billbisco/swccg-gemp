@@ -28,6 +28,16 @@ public final class SeasonStandings {
      */
     public static List<Week20Pairing.Seed> rank(List<Integer> seats, List<EventPairing> pairings, long seed,
                                                 boolean countFinalWeek) {
+        return rank(seats, pairings, seed, countFinalWeek, null);
+    }
+
+    /**
+     * As above, with each seat's {differential, lost-pile differential} (#1433 R1). Equal records are ordered by
+     * differential, then lost-pile differential, then the event's random seed, as the rules doc breaks ties.
+     */
+    public static List<Week20Pairing.Seed> rank(List<Integer> seats, List<EventPairing> pairings, long seed,
+                                                boolean countFinalWeek, Map<Integer, int[]> scores) {
+        Map<Integer, int[]> tie = scores == null ? Map.of() : scores;
         Map<Integer, int[]> table = new LinkedHashMap<>();
         if (seats != null) {
             for (Integer seatId : seats) {
@@ -49,8 +59,15 @@ public final class SeasonStandings {
         }
         seeds.sort(Comparator.comparingInt(Week20Pairing.Seed::wins).reversed()
                 .thenComparingInt(Week20Pairing.Seed::losses)
+                .thenComparing(Comparator.comparingInt((Week20Pairing.Seed s) -> score(tie, s.playerId(), 0)).reversed())
+                .thenComparing(Comparator.comparingInt((Week20Pairing.Seed s) -> score(tie, s.playerId(), 1)).reversed())
                 .thenComparingLong(s -> tieKey(seed, s.playerId())));
         return seeds;
+    }
+
+    private static int score(Map<Integer, int[]> scores, int seatId, int column) {
+        int[] values = scores.get(seatId);
+        return values == null ? 0 : values[column];
     }
 
     public static boolean isFinalWeek(EventPairing pairing) {

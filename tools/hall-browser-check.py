@@ -390,11 +390,16 @@ def decks(browser):
     page.wait_for_timeout(700)
     rows = page.locator("#create-table-popup .play-form-deck-row:visible")
     check("a tournament has one field for each side", rows.count() == 2, rows.all_inner_texts())
-    for panel in ("showLeaguePanel", "showSabaccPanel"):
-        found = page.evaluate("(panel) => { if (!hall[panel]) return -1; hall[panel](); return 0; }", panel)
-        page.wait_for_timeout(500)
-        if found == 0:
-            check(panel + ": one deck field", page.locator("#create-table-popup .play-form-deck-row:visible .sp-button").count() == 1, rows.all_inner_texts())
+    page.evaluate("() => hall.showLeaguePanel()")
+    page.wait_for_timeout(500)
+    check("a league table has one deck field", page.locator("#create-table-popup .play-form-deck-row:visible .sp-button").count() == 1)
+    page.evaluate("() => { hall.showSabaccPanel(); hall.sabaccInfo = {decks: ['One', 'Two'], dealers: [{id: 'o', name: 'OzzelBot', variant: 'x'}]}; hall.fillSabaccDealers(); }")
+    page.wait_for_timeout(500)
+    page.locator(".sabacc-deck-row .sp-button:visible").first.click()
+    page.locator(".sp-search").fill("two")
+    page.keyboard.press("Enter")
+    check("sabacc: picking one of my decks chooses that row", page.evaluate("() => [hall.sabaccDeckChoice, hall.sabaccYourSelect.val()].join()") == "own,Two", page.evaluate("() => [hall.sabaccDeckChoice, hall.sabaccYourSelect.val()].join()"))
+    picture(page, "decks-sabacc-1280")
     check("no script errors with bots and tournaments", not page.errors, page.errors)
     close(page)
 

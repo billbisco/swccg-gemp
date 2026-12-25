@@ -46,6 +46,7 @@ public class CachedDeckDAO implements DeckDAO, Cached {
     @Override
     public void deleteDeckForPlayer(Player player, String name) {
         _delegate.deleteDeckForPlayer(player, name);
+        _decks.remove(constructDeckKey(player, name));
         _playerDeckNames.remove(constructPlayerDeckNamesKey(player));
     }
 
