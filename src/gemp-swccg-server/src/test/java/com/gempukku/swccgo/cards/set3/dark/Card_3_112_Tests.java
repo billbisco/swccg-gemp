@@ -69,8 +69,7 @@ public class Card_3_112_Tests {
         assertTrue(scn.DSHasCardChoicesAvailable(scn.GetDSCard("trooper"), scn.GetLSCard("luke")));
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetLSCard("leia")));
         scn.DSChooseCard(scn.GetDSCard("trooper"));
-        if (scn.DSDecisionAvailable("target"))
-    scn.DSChooseCard(scn.GetLSCard("leia"));
+        scn.DSChooseCard(scn.GetLSCard("leia"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("trooper"), scn.GetDSCard("card")));
         return scn;

@@ -74,17 +74,20 @@ public class Card_4_107o_Tests {
         assertEquals(Species.GAND, card.getSpecies());
     }
 
-    @Test
-    public void ZuckussPrintedAddsTwoToPowerOfStarshipHePilotsButNotOfVehicle() {
+    private int GetPowerWhenPiloted(String craft) {
         var scn = GetScenario();
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
         scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("black2"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("walker"));
-        scn.BoardAsPilot(scn.GetDSCard("black2"), scn.GetDSCard("card"));
-        assertEquals(1 + 2, scn.GetPower(scn.GetDSCard("black2")));
-        scn.BoardAsPilot(scn.GetDSCard("walker"), scn.GetDSCard("card"));
-        assertEquals(6, scn.GetPower(scn.GetDSCard("walker")));
+        scn.BoardAsPilot(scn.GetDSCard(craft), scn.GetDSCard("card"));
+        return scn.GetPower(scn.GetDSCard(craft));
+    }
+
+    @Test
+    public void ZuckussPrintedAddsTwoToPowerOfStarshipHePilotsButNotOfVehicle() {
+        assertEquals(1 + 2, GetPowerWhenPiloted("black2"));
+        assertEquals(6, GetPowerWhenPiloted("walker"));
     }
 
     @Test
@@ -99,8 +102,7 @@ public class Card_4_107o_Tests {
         scn.LSPass();
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("card"));
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()))
-    scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.DSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"));
         assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("card")));

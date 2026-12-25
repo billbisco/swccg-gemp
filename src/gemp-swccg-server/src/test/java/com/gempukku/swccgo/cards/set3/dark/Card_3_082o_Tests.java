@@ -70,17 +70,20 @@ public class Card_3_082o_Tests {
         }});
     }
 
-    @Test
-    public void AdmiralOzzelPrintedAddsTwoToPowerOfStarshipHePilotsButNotOfVehicle() {
+    private int GetPowerWhenPiloted(String craft) {
         var scn = GetScenario();
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
         scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("black2"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("walker"));
-        scn.BoardAsPilot(scn.GetDSCard("black2"), scn.GetDSCard("card"));
-        assertEquals(1 + 2, scn.GetPower(scn.GetDSCard("black2")));
-        scn.BoardAsPilot(scn.GetDSCard("walker"), scn.GetDSCard("card"));
-        assertEquals(6, scn.GetPower(scn.GetDSCard("walker")));
+        scn.BoardAsPilot(scn.GetDSCard(craft), scn.GetDSCard("card"));
+        return scn.GetPower(scn.GetDSCard(craft));
+    }
+
+    @Test
+    public void AdmiralOzzelPrintedAddsTwoToPowerOfStarshipHePilotsButNotOfVehicle() {
+        assertEquals(1 + 2, GetPowerWhenPiloted("black2"));
+        assertEquals(6, GetPowerWhenPiloted("walker"));
     }
 
     private int GetForceUsedToDeployDestroyer(String system) {
@@ -114,11 +117,8 @@ public class Card_3_082o_Tests {
     scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(scn.GetDSStartingLocation());
-        if (!scn.LSAnyDecisionsAvailable())
-    scn.DSPass();
         scn.LSUseCardAction(scn.GetLSCard("scout"));
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetDSStartingLocation()))
-    scn.LSChooseCard(scn.GetDSStartingLocation());
+        scn.LSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("scout"));
         return scn.GetDSCard("card").getZone();

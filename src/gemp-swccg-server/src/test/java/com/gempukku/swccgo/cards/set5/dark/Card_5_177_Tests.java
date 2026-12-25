@@ -119,13 +119,10 @@ public class Card_5_177_Tests {
         scn.LSInitiateBattle(scn.GetLSCard("tatooine"));
         scn.LSPass();
         scn.DSPlayCard(scn.GetDSCard("card"));
-        for (int i = 0; i < 6 && !scn.AwaitingLSWeaponsSegmentActions(); i++) {
-    if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetLSCard("tatooine")))
-        scn.DSChooseCard(scn.GetLSCard("tatooine"));
-    else if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard("dengar")))
+        scn.PassAllResponses();
         scn.DSChooseCard(scn.GetDSCard("dengar"));
-    scn.PassAllResponses();
-        }
+        scn.DSChooseCard(scn.GetLSCard("tatooine"));
+        scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("tatooine"), scn.GetDSCard("card"));
         assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("dengar")));
         assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("card")));
