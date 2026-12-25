@@ -490,10 +490,23 @@ public class SabaccCampaign {
         CampaignState state = CampaignState.fromJson(_dao.load(player));
         if (table.getGameId() != null && table.getGameId().equals(state.prologueGameId))
             state.prologueGameId = null;
-        boolean completed = state.inPrologue() && state.prologueStep == step && advancePrologue(state);
+        boolean atStep = state.inPrologue() && state.prologueStep == step;
+        // Fleeced (#1660) is earned at the prologue's last table, played through to its last hand and not skipped:
+        // the awards are kept with a game, and only the scenes after it are left (they are watched on the map page)
+        if (atStep && table.playedThrough() && lastTable(step))
+            table.onPrologueEvent(com.gempukku.swccgo.achievements.SabaccCampaignAwards.PROLOGUE_COMPLETED);
+        boolean completed = atStep && advancePrologue(state);
         save(player, state);
         if (completed)
             _events.accept(player, "prologueCompleted");
+    }
+
+    /** True if no scripted table comes after the item at this step. */
+    private boolean lastTable(int step) {
+        for (int i = step + 1; i < _prologue.sequence().size(); i++)
+            if (_prologue.sequence().get(i).isTable())
+                return false;
+        return true;
     }
 
     /** The coach and scenes the table page shows at a prologue table, or null for any other table. */

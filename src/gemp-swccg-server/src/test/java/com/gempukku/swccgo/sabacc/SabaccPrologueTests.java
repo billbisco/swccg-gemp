@@ -7,6 +7,7 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
@@ -311,6 +312,51 @@ public class SabaccPrologueTests {
         assertTrue(events.isEmpty());
         // and the campaign's own tables open after a skip
         assertNotNull(campaign.view("bill").get("chapters"));
+    }
+
+    @Test
+    public void fleecedIsEarnedOnlyWhenTheLastTableIsPlayedThrough() throws Exception {
+        SabaccCampaign campaign = new SabaccCampaign(new SabaccCampaignDAO.InMemory(), CampaignBook.parse(BOOK),
+                SabaccDealers.get(), new Random(1), () -> 1000L);
+        campaign.setPrologue(PrologueBook.parse(PROLOGUE));
+        List<String> earned = new ArrayList<>();
+        List<PrologueTable> opened = new ArrayList<>();
+        campaign.setPrologueOpener((player, dealer, house, table) -> {
+            table.setEarner(earned::add);
+            opened.add(table);
+            return "g" + opened.size();
+        });
+        campaign.start("bill", false);
+        campaign.prologueNext("bill", 0);
+        // Left before its last hand (the table timed out): nothing
+        campaign.prologueSit("bill");
+        opened.get(0).onTableEvent(null, "close", null);
+        assertTrue(earned.isEmpty());
+        // Played through: Fleeced
+        campaign.prologueReplay("bill");
+        campaign.prologueNext("bill", 0);
+        campaign.prologueSit("bill");
+        PrologueTable table = opened.get(1);
+        table.settle(1, 1, null, 1);
+        table.onTableEvent(null, "close", null);
+        assertEquals(List.of(com.gempukku.swccgo.achievements.SabaccCampaignAwards.FLEECED), earned);
+        // Skipped from the table: never
+        campaign.prologueReplay("bill");
+        campaign.prologueNext("bill", 0);
+        campaign.prologueSit("bill");
+        campaign.prologueSkip("bill");
+        opened.get(2).settle(1, 1, null, 1);
+        opened.get(2).onTableEvent(null, "close", null);
+        assertEquals(1, earned.size());
+    }
+
+    @Test
+    public void aScriptedTableGivesOnlyTheCampaignsAwards() {
+        SabaccTable table = new SabaccTable(DEALER, SabaccVariant.CLOUD_CITY, true, 1, null, 1).withScripted(true);
+        assertTrue(com.gempukku.swccgo.achievements.PlaysGroupAwards.atSabaccTable(table, PUNTER, com.gempukku.swccgo.achievements.SabaccCampaignAwards.FLEECED));
+        for (String sabacc : com.gempukku.swccgo.achievements.PlaysGroupAwards.SABACC)
+            assertFalse(sabacc, com.gempukku.swccgo.achievements.PlaysGroupAwards.atSabaccTable(table, PUNTER, sabacc));
+        assertFalse(com.gempukku.swccgo.achievements.PlaysGroupAwards.atSabaccTable(table, DEALER, com.gempukku.swccgo.achievements.SabaccCampaignAwards.FLEECED));
     }
 
     @Test

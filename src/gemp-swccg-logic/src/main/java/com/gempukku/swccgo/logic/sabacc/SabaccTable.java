@@ -157,6 +157,18 @@ public class SabaccTable {
     }
 
     /** Called during each hand (the dealer's sleight of hand, for one), or null. */
+    private boolean _scripted;
+
+    /** True for a scripted table (the campaign's prologue, swccg-guild/work#1830): its hands are rigged. */
+    public boolean isScripted() {
+        return _scripted;
+    }
+
+    public SabaccTable withScripted(boolean scripted) {
+        _scripted = scripted;
+        return this;
+    }
+
     public SabaccHandHook getHandHook() {
         return _handHook;
     }

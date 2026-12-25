@@ -29,8 +29,14 @@ public final class PlaysGroupAwards {
     /** May this player earn this achievement here? Anywhere but a sabacc table, yes; at a table only the punter, and
      *  only the sabacc achievements (swccg-guild/work#1670) and the campaign's (#1660). */
     public static boolean atSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable table, String playerId, String achievementId) {
-        return table == null || (!table.getDealerPlayerId().equals(playerId)
-                && (SABACC.contains(achievementId) || SabaccCampaignAwards.ALL.contains(achievementId)));
+        if (table == null)
+            return true;
+        if (table.getDealerPlayerId().equals(playerId))
+            return false;
+        // A scripted table (the campaign's prologue) has rigged hands: only the campaign's own awards, such as Fleeced
+        if (table.isScripted())
+            return SabaccCampaignAwards.ALL.contains(achievementId);
+        return SABACC.contains(achievementId) || SabaccCampaignAwards.ALL.contains(achievementId);
     }
     public static final String THE_WAGER = "the-wager";
     public static final String THE_HOUSE = "the-house";
