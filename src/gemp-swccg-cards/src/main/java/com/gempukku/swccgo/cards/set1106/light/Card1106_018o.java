@@ -60,7 +60,7 @@ public class Card1106_018o extends Card1106_018 {
 
         GameTextActionId deployId = GameTextActionId.OVS__REBEL_PLANNERS__DEPLOY_SYSTEM_FROM_STARTING_EFFECT;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, deployId)
-                && hasStacked(game, startingEffect, system)) {
+                && GameConditions.canDeployStackedCard(game, self, startingEffect, system, true, false)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, deployId);
             action.setText("Deploy system from under Starting Effect");
             action.setActionMsg("Deploy a system from under " + GameUtils.getCardLink(startingEffect));

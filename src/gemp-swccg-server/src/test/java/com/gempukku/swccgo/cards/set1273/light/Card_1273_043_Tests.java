@@ -313,4 +313,20 @@ public class Card_1273_043_Tests {
         assertEquals(force - printed / 2, scn.GetLSForcePileCount());
         assertFalse(Vb81RestTestSupport.lsCardActionAvailable(scn, rst, "Deploy Rebel starship from Reserve Deck"));
     }
+
+    @Test
+    public void GarrisonDestroyedVDoesNotOfferAStarshipInHandWithoutHalfItsDeployCost() {
+        var scn = GetScenario();
+        var rst = scn.GetLSCard("rst");
+        var bwing = scn.GetLSCard("bwing");
+        scn.StartGame();
+        flip(scn);
+        scn.MoveLocationToTable(scn.GetLSCard("yavin"));
+        scn.MoveCardsToLSHand(bwing);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int half = (int) (float) bwing.getBlueprint().getDeployCost() / 2;
+        scn.DrainLSForcePileTo(half - 1);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(Vb81RestTestSupport.lsCardActionAvailable(scn, rst, "Deploy Rebel starship from hand"));
+    }
 }

@@ -81,7 +81,7 @@ public class Card4_015 extends AbstractCharacterDevice {
                 && GameConditions.canUseForce(game, playerId, 1)
                 && self.getAttachedTo() != null) {
             TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN;
-            final Filter filter = Filters.and(Filters.or(Filters.device, Filters.weapon), Filters.present(self), Filters.canBeTargetedBy(self.getAttachedTo(), targetingReason));
+            final Filter filter = Filters.and(Filters.opponents(self), Filters.or(Filters.device, Filters.weapon), Filters.present(self), Filters.canBeTargetedBy(self.getAttachedTo(), targetingReason));
             if (GameConditions.canTarget(game, self, targetingReason, filter)) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);

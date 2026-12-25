@@ -81,7 +81,7 @@ public class Card702_204048 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (TriggerConditions.isAboutToBeCanceledFromTableBy(game, effectResult, opponent, self)
-                && GameConditions.hasStackedCards(game, self, Filters.and(Filters.your(self), Filters.character))) {
+                && GameConditions.canDeployStackedCard(game, self, self, Filters.and(Filters.your(self), Filters.character), false, true)) {
 
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy stacked characters for free");

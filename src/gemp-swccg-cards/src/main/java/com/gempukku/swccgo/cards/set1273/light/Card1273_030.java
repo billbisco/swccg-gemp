@@ -92,7 +92,7 @@ public class Card1273_030 extends AbstractRebel {
                         new DeployCardToTargetFromReserveDeckEffect(action, disruptorPistol(), onWes, true, true));
                 actions.add(action);
             }
-            if (GameConditions.hasInHand(game, playerId, disruptorPistol())) {
+            if (GameConditions.hasInHand(game, playerId, Filters.and(disruptorPistol(), Filters.deployableToTarget(self, onWes, true, 0)))) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Deploy Disruptor Pistol from hand");
                 action.setActionMsg("Deploy Disruptor Pistol on " + GameUtils.getCardLink(self) + " from hand");

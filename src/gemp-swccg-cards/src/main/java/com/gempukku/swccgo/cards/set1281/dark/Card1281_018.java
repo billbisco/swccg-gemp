@@ -218,8 +218,8 @@ public class Card1281_018 extends AbstractEpicEventDeployable {
         }
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__GIVE_YOURSELF_TO_THE_DARK_SIDE__DEPLOY_SON_OF_VADER;
 
-        // Deploy Son Of Vader from here as if from hand
-        {
+        // Deploy Son Of Vader from here as if from hand (only if he can deploy, e.g. enough Force)
+        if (GameConditions.canDeployStackedCard(game, self, self, yourSonOfVader(self), false, false)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy Son Of Vader from here");
             // Perform result(s)
