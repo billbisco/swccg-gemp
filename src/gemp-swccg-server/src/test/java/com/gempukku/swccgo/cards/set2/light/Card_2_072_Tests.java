@@ -115,6 +115,7 @@ public class Card_2_072_Tests {
     @Test
     public void Red6LetsOpponentAddTwoToDestinyForIveGotAProblemHere() {
         var scn = GetProblem("red6");
+        scn.PassResponses("Use 1 Force");
         scn.PassResponses("Playing");
         scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
