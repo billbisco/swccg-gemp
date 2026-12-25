@@ -31,6 +31,7 @@ WATCH = """() => {
   console.error = (...a) => { seen.errors.push(String(a.map((x) => x && x.stack || x)).slice(0, 300)); error.apply(console, a); };
   view.draw = (model) => {
     draw(model);
+    view.fit(true); // a new plan of the table is otherwise drawn a moment later
     const drawn = {};
     document.querySelectorAll('#newTable [data-card]').forEach((e) => { const id = e.getAttribute('data-card'); drawn[id] = (drawn[id] || 0) + 1; });
     document.querySelectorAll('.card').forEach((e) => {
