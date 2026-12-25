@@ -52,8 +52,8 @@ var SwccgDeckSessionRestore = {
     },
 
     /**
-     * @param snapshot {deck, outside} from the on-screen deck
-     * @param meta {deckName, sampleDeck, path}
+     * @param snapshot {deck, outside, maybe} from the on-screen deck; maybe: the Maybe pile, if the page has one
+     * @param meta {deckName, sampleDeck, path, notes}
      * @return the object to store, or null when there is nothing worth putting back
      */
     payload: function (snapshot, meta, now) {
@@ -63,12 +63,13 @@ var SwccgDeckSessionRestore = {
             return null;
         var deck = this.cards(snapshot.deck);
         var outside = this.cards(snapshot.outside);
-        if (deck == null || outside == null || deck.length + outside.length > this.MAX_CARDS)
+        var maybe = this.cards(snapshot.maybe || []), notes = this.text(meta.notes);
+        if (deck == null || outside == null || maybe == null || notes === undefined || deck.length + outside.length + maybe.length > this.MAX_CARDS)
             return null;
         var name = this.deckName(meta.deckName);
         if (name === undefined)
             return null;
-        if (deck.length + outside.length === 0 && name == null)
+        if (deck.length + outside.length + maybe.length === 0 && !notes && name == null)
             return null;
         return {
             v: 1,
@@ -77,7 +78,9 @@ var SwccgDeckSessionRestore = {
             deckName: name,
             sampleDeck: meta.sampleDeck === true,
             deck: deck,
-            outside: outside
+            outside: outside,
+            maybe: maybe,
+            notes: notes || ""
         };
     },
 

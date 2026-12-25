@@ -203,7 +203,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             });
             $("body").append(this.tabs);
             // The buttons say what they do: a finger gets no tooltip
-            var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
+            var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Maybe pile: cards you may want, beside the deck": "Maybe", "Notes, earlier versions and compare": "Notes", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
                 "Import Deck": "Import", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields"};
             this.ui.manageDecksDiv.children("button").each(function () {
                 $(this).attr("data-word", words[$(this).attr("title")] || null);
@@ -213,7 +213,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         // The page closes a card on any click, also on the one that opened it: these clicks end here
         this.list.click(function (event) {
             if ($(event.target).hasClass("deckName")) {
-                that.showCard(that.titles[$(event.target).closest(".deckRow").attr("data-id")]);
+                var row = $(event.target).closest(".deckRow"), id = row.attr("data-id");
+                that.showCard(row.attr("data-in") === "maybe" ? that.ui.extras.copies(".cardInMaybe", id).data("card") : that.titles[id]);
                 return false;
             }
             that.listClicked($(event.target));
@@ -378,13 +379,14 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         var id = function (card) { return card.blueprintId; };
         this.rows = DeckNumbers.count(deck.deck.map(id));
         this.outside = DeckNumbers.count(deck.outside.map(id));
+        this.maybe = DeckNumbers.count(deck.maybe.map(id));
         // Other cards in the deck: the hand drawn from it is gone. Saving or renaming leaves it.
         var cards = this.rows.map(function (row) { return row.id + "x" + row.count; }).sort().join();
         if (cards !== this.cards)
             this.forgetHand();
         this.cards = cards;
         this.titles = {};
-        $(".card", this.ui.drawDeckDiv).add($(".card", this.ui.outsideDeckDiv)).each(function () {
+        $(".card", this.ui.drawDeckDiv).add($(".card", this.ui.outsideDeckDiv)).add(this.ui.extras.cards()).each(function () {
             var card = $(this).data("card");
             that.titles[card.blueprintId] = that.titles[card.blueprintId] || card;
         });
@@ -408,7 +410,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     tellTabs: function () {
         var outside = this.total(this.outside);
         this.tabs.children("[data-tab=deck]").text("Deck: " + this.total(this.rows) + (outside ? " + " + outside : ""));
-        this.tabs.children("[data-tab=cards]").text(this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout ? "Cards (outside)" : "Cards");
+        this.tabs.children("[data-tab=cards]").text(this.ui.extras.chosen() ? "Cards (Maybe)" : this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout ? "Cards (outside)" : "Cards");
     },
 
     ask: function (ids) {
@@ -486,9 +488,9 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
 
     drawList: function () {
         var that = this, columns = $("<div class='deckColumns'></div>"), scroll = this.list.scrollTop();
-        var adding = this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout;
-        var bar = $("<div class='deckButtons'></div>").append($("<span></span>").text(this.total(this.rows) + " in the deck, " + this.total(this.outside) + " outside. New cards go: "));
-        $.each([["deck", "in the deck", !adding], ["outside", "outside the deck", adding]], function (i, zone) {
+        var adding = this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout, maybe = this.ui.extras.chosen();
+        var bar = $("<div class='deckButtons'></div>").append($("<span></span>").text(this.total(this.rows) + " in the deck, " + this.total(this.outside) + " outside" + (this.maybe.length ? ", " + this.total(this.maybe) + " in the Maybe pile" : "") + ". New cards go: "));
+        $.each([["deck", "in the deck", !adding && !maybe], ["outside", "outside the deck", adding], ["maybe", "in the Maybe pile", maybe]], function (i, zone) {
             bar.append($("<button type='button'></button>").attr({"data-zone": zone[0], "aria-pressed": zone[2]}).text(zone[1]));
         });
         var group = function (name, rows, zone) {
@@ -497,6 +499,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
                 var line = $("<div class='deckRow'></div>").attr({"data-id": row.id, "data-in": zone}).append($("<b></b>").text(row.count), that.name(row.id));
                 if (that.start[row.id] && zone === "deck")
                     line.append($("<span class='deckStar' title='Starts on the table'>&#9733;</span>"));
+                if (zone === "maybe")
+                    line.append($("<button type='button' class='deckUse' data-do='use'>To deck</button>").attr("aria-label", "Put one into the deck: " + that.title(row.id)));
                 box.append(line.append(
                     $("<span class='deckDestiny' title='Destiny'></span>").text(that.destiny(row.id)),
                     $("<button type='button' data-do='less'>&minus;</button>").attr("aria-label", "Remove one " + that.title(row.id)),
@@ -507,6 +511,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         this.groups(this.rows).forEach(function (g) { group(g.name, g.rows, "deck"); });
         if (this.outside.length)
             group("Outside the deck", this.outside, "outside");
+        if (this.maybe.length)
+            group("Maybe pile", this.maybe, "maybe");
         var focus = this.focusIn(this.list);
         this.list.empty().append(bar, columns);
         $(".deckRow", this.list).each(function () { $(this).data("card", that.titles[$(this).attr("data-id")]); });
@@ -546,7 +552,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     listClicked: function (target) {
         var ui = this.ui, zone = target.attr("data-zone");
         if (zone != null) {
-            ui.selectionFunc = zone === "outside" ? ui.addCardToOutsideDeckAndLayout : ui.addCardToDeckAndLayout;
+            ui.selectionFunc = zone === "maybe" ? ui.addCardToMaybeAndLayout : zone === "outside" ? ui.addCardToOutsideDeckAndLayout : ui.addCardToDeckAndLayout;
+            ui.extras.tell();
             if (this.phone)
                 this.tellTabs();
             this.drawList();
@@ -556,7 +563,12 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (id == null)
             return;
         var outside = row.attr("data-in") === "outside", card = this.titles[id], what = target.attr("data-do");
-        if (what === "more") {
+        if (row.attr("data-in") === "maybe") {
+            if (what === "more")
+                ui.addCardToMaybeAndLayout(id, card.testingText, card.backSideTestingText, ui.extras.horizontal(card), card.cardTitle);
+            else if (what === "less" || what === "use")
+                ui.extras[what === "use" ? "use" : "remove"](ui.extras.copies(".cardInMaybe", id).last());
+        } else if (what === "more") {
             (outside ? ui.addCardToOutsideDeckAndLayout : ui.addCardToDeckAndLayout).call(ui, id, card.testingText, card.backSideTestingText, card.blueprintHorizontal != null ? card.blueprintHorizontal : card.horizontal, card.cardTitle);
             // One less to take from the search results, as after a click there
             $(".cardInCollection", ui.normalCollectionDiv).each(function () {

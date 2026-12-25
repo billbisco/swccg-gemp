@@ -66,6 +66,14 @@ h.forgetSaved();
 assert.strictEqual(h.isDirty(), true);
 h.reset(start);
 
+//test7c: the Maybe pile is a part of the draft, and no part of what the server takes as the deck
+var parked = Object.assign({}, start, {maybe: [{blueprintId: "1_9"}]});
+assert.strictEqual(H.contentsOf(Object.assign({}, start, {maybe: []})), H.contentsOf(start));
+assert.strictEqual(H.contentsOf(parked), H.contentsOf(start) + "|1_9");
+assert.strictEqual(h.record(parked), true);
+assert.strictEqual(h.isDirty(), true);
+h.reset(start);
+
 //test8: deck-specific join failures are told apart from table problems
 assert.ok(H.isDeckJoinFailure("Your selected deck is not valid for this format: Deck must contain 60 cards"));
 assert.ok(!H.isDeckJoinFailure("Table is already taken or was removed"));
