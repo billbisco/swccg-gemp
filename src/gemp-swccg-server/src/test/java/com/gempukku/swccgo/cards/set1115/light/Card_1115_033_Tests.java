@@ -80,7 +80,7 @@ public class Card_1115_033_Tests {
     }
 
     @Test
-    public void UnchartedSettlementsCancelsRevolutionOnTable() {
+    public void UnchartedSettlementsDoesNotCancelRevolutionOnTable() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
                     put("yavin", "1_135");
@@ -226,7 +226,7 @@ public class Card_1115_033_Tests {
     }
 
     @Test
-    public void UnchartedSettlementsOpponentCombatVehiclesDeployPlus2ToRebelCellSites() {
+    public void UnchartedSettlementsOpponentsImperialsDeployPlus2ToRebelCellSites() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
                     put("yavin", "1_135");
@@ -470,7 +470,7 @@ public class Card_1115_033_Tests {
     }
 
     @Test
-    public void UnchartedSettlementsMayNotDeployMaintenanceCards() {
+    public void UnchartedSettlementsDoesNotStopMaintenanceCards() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
                     put("yavin", "1_135");
@@ -499,7 +499,7 @@ public class Card_1115_033_Tests {
     }
 
     @Test
-    public void UnchartedSettlementsEndorForceGenerationMayNotBeCanceled() {
+    public void UnchartedSettlementsDoesNotChangeEndorForceGeneration() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
                     put("yavin", "1_135");
@@ -534,7 +534,7 @@ public class Card_1115_033_Tests {
     }
 
     @Test
-    public void UnchartedSettlementsNoPlus2WithLeaveThemToMe() {
+    public void UnchartedSettlementsPlus2StaysWithLeaveThemToMe() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
                     put("yavin", "1_135");
@@ -608,37 +608,8 @@ public class Card_1115_033_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("starting")) {
-                scn.LSChooseCard(scn.GetLSCard("hiddenbase"));
-            }
-            for (int i = 0; i < 20; i++) {
-                boolean progressed = false;
-                if (scn.LSDecisionAvailable("battleground")
-                        || scn.LSDecisionAvailable("Choose card to deploy from Reserve Deck")) {
-                    scn.LSChooseCard(scn.GetLSCard("yavin"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Hidden Landing Site")) {
-                    scn.LSChooseCard(scn.GetLSCard("hls"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Uncharted Settlements")) {
-                    scn.LSChooseCard(scn.GetLSCard("uncharted"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Choose pair")
-                        || scn.LSDecisionAvailable("Choose pair you may deploy")) {
-                    scn.LSChoose("Rebel / Rebel starship");
-                    progressed = true;
-                }
-                if (!progressed) {
-                    break;
-                }
-            }
+            scn.LSExpectDecision("Choose pair");
+            scn.LSChoose("Rebel / Rebel starship");
         }
     };
 
@@ -652,37 +623,8 @@ public class Card_1115_033_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("starting")) {
-                scn.LSChooseCard(scn.GetLSCard("hiddenbase"));
-            }
-            for (int i = 0; i < 20; i++) {
-                boolean progressed = false;
-                if (scn.LSDecisionAvailable("battleground")
-                        || scn.LSDecisionAvailable("Choose card to deploy from Reserve Deck")) {
-                    scn.LSChooseCard(scn.GetLSCard("yavin"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Hidden Landing Site")) {
-                    scn.LSChooseCard(scn.GetLSCard("hls"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Uncharted Settlements")) {
-                    scn.LSChooseCard(scn.GetLSCard("uncharted"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Choose pair")
-                        || scn.LSDecisionAvailable("Choose pair you may deploy")) {
-                    scn.LSChoose("Alien / Independent starship");
-                    progressed = true;
-                }
-                if (!progressed) {
-                    break;
-                }
-            }
+            scn.LSExpectDecision("Choose pair");
+            scn.LSChoose("Alien / Independent starship");
         }
     };
 

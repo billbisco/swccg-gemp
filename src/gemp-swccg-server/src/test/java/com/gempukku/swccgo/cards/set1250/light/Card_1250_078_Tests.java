@@ -93,13 +93,7 @@ public class Card_1250_078_Tests {
         var prison = s.GetLSCard("prison"); var palpatine = s.GetLSCard("palpatine");
         assertFace(s, objective.getBlueprint(), Title.We_Have_A_Plan, 0);
         assertFace(s, objective.getOtherSideBlueprint(), Title.They_Will_Be_Lost_And_Confused, 7);
-        assertTrue("Startup zones: " + List.of(s.GetLSCard("coruscant").getZone(), prison.getZone(), palpatine.getZone())
-                        + "; keyword=" + Filters.prison.accepts(s.game(), prison)
-                        + "; persona=" + Filters.Palpatine.accepts(s.game(), palpatine)
-                        + "; legal actions=" + palpatine.getBlueprint().getPlayCardActions(s.LS, s.game(), palpatine,
-                                objective, true, 0, null, null, DeployAsCaptiveOption.deployAsImprisonedCaptive(),
-                                null, null, false, 0, Filters.sameCardId(prison), null).size(),
-                objective.isObjectiveDeploymentComplete());
+        assertTrue(objective.isObjectiveDeploymentComplete());
         assertFalse(objective.isFlipped());
         assertEquals(Zone.LOCATIONS, s.GetLSCard("coruscant").getZone()); assertEquals(Zone.LOCATIONS, prison.getZone());
         assertEquals(prison, palpatine.getAttachedTo()); assertTrue(palpatine.isImprisoned());
@@ -216,8 +210,7 @@ public class Card_1250_078_Tests {
 
     private VirtualTableScenario resolveMonnok(int handSize) {
         var s = scenario(false); s.StartGame();
-        assertTrue("Actual startup is required to test the permanent Monnok clause",
-                s.GetLSCard("objective").isObjectiveDeploymentComplete());
+        assertTrue(s.GetLSCard("objective").isObjectiveDeploymentComplete());
         var clone = s.GetLSCard("clone"); var second = s.GetLSCard("secondclone");
         var monnok = s.GetDSCard("monnok");
         s.MoveCardsToHand(clone, second, monnok);
@@ -356,7 +349,7 @@ public class Card_1250_078_Tests {
 
     private void assertFlippedAndImprisoned(VirtualTableScenario s) {
         var palpatine = s.GetLSCard("palpatine"); var prison = s.GetLSCard("prison");
-        assertFalse("objective flipped back; palpatine " + palpatine.getZone() + " decision " + s.GetCurrentDecision().getText() + " by " + s.GetDecidingPlayer(), s.GetLSCard("objective").isFlipped());
+        assertFalse(s.GetLSCard("objective").isFlipped());
         assertTrue(palpatine.isImprisoned()); assertEquals(prison, palpatine.getAttachedTo());
         assertFalse(palpatine.isMissing());
         assertFalse(s.GetLSLostPile().contains(palpatine));

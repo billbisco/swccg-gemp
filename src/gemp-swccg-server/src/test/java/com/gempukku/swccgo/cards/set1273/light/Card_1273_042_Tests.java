@@ -225,12 +225,7 @@ public class Card_1273_042_Tests {
         assertTrue(scn.LSCardActionAvailable(cot, "Deploy a Coruscant battleground site from Reserve Deck"));
         scn.LSUseCardAction(cot, "Deploy a Coruscant battleground site from Reserve Deck");
         Vb81RestTestSupport.passUntil(scn, () -> Vb81RestTestSupport.holdsDecision(scn, scn.LS, "Choose card to deploy"));
-        if (scn.LSHasCardChoiceAvailable(dockingbay)) {
-            scn.LSChooseCard(dockingbay);
-        }
-        else {
-            Vb73LightTestSupport.chooseFirstSelectable(scn, scn.LS);
-        }
+        scn.LSChooseCard(dockingbay);
         for (int i = 0; i < 10 && !dockingbay.getZone().isInPlay() && scn.GetCurrentDecision() != null; ++i) {
             var type = scn.GetCurrentDecision().getDecisionType();
             if (type == com.gempukku.swccgo.logic.decisions.AwaitingDecisionType.MULTIPLE_CHOICE) {
@@ -248,7 +243,7 @@ public class Card_1273_042_Tests {
         }
         scn.PassAllResponses();
         assertTrue(dockingbay.getZone().isInPlay());
-        assertEquals("used=" + scn.GetLSUsedPileCount(), force - 1, scn.GetLSForcePileCount());
+        assertEquals(force - 1, scn.GetLSForcePileCount());
         //test2: "a ... site" during your deploy phase is once per deploy phase
         scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("dockingbay"));
         if (scn.AwaitingDSDeployPhaseActions()) {
@@ -366,9 +361,6 @@ public class Card_1273_042_Tests {
         scn.PrepareLSDestiny(destiny);
         assertTrue(scn.LSCardPlayAvailable(sabotage));
         scn.LSPlayCard(sabotage);
-        if (scn.LSDecisionAvailable("Choose an option") || (scn.LSGetMultipleChoices() != null && !scn.LSGetMultipleChoices().isEmpty())) {
-            scn.LSChooseOption(scn.LSGetMultipleChoices().get(0));
-        }
         scn.LSChooseCard(blaster);
         scn.PassAllResponses();
     }

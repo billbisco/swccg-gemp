@@ -72,9 +72,9 @@ public class Card_1261_052_Tests {
         scn.MoveCardsToLocation(from, trooper); scn.SkipToDSTurn(Phase.DEPLOY); scn.DrainDSForcePileTo(0); scn.SkipToPhase(Phase.MOVE);
         assertEquals(0, scn.GetDSForcePileCount());
         scn.DSUseCardAction(plains, reverse ? "Move from Mountains to here" : "Move from here to Mountains");
-        if (scn.DSHasCardChoiceAvailable(from)) scn.DSChooseCard(from);
-        if (scn.DSHasCardChoiceAvailable(to)) scn.DSChooseCard(to);
-        if (scn.DSHasCardChoiceAvailable(trooper)) scn.DSChooseCard(trooper);
+        scn.DSChooseCard(from);
+        scn.DSChooseCard(to);
+        scn.DSChooseCard(trooper);
         scn.PassAllResponses(); assertEquals(to, trooper.getAtLocation()); assertEquals(0, scn.GetDSForcePileCount());
     }
 
@@ -118,7 +118,7 @@ public class Card_1261_052_Tests {
     @Test public void LegacyIcePlainsCancelsActualIceStormDeployment() {
         var scn = sites(); scn.MoveCardsToDSHand(scn.GetDSCard("storm")); scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(scn.GetDSCard("storm"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("mountains"))) scn.DSChooseCard(scn.GetDSCard("mountains"));
+        scn.DSChooseCard(scn.GetDSCard("mountains"));
         scn.PassAllResponses(); com.gempukku.swccgo.framework.Assertions.assertInZone(Zone.LOST_PILE, scn.GetDSCard("storm"));
     }
 
@@ -131,10 +131,8 @@ public class Card_1261_052_Tests {
         else if (name.equals("occupation")) scn.AttachCardsTo(scn.GetDSCard("hoth"), effect);
         else scn.MoveCardsToDSSideOfTable(effect);
         scn.DSDeployCard(scn.GetDSCard("officer"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation())) scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.DSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(effect)) scn.DSChooseCard(effect);
-        if (scn.LSHasCardChoiceAvailable(effect)) scn.LSChooseCard(effect);
         scn.PassAllResponses(); com.gempukku.swccgo.framework.Assertions.assertInZone(Zone.LOST_PILE, effect);
     }
 

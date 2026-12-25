@@ -96,11 +96,10 @@ public class Card_1261_092_Tests {
         assertFalse(selectable(scn, leia));
         assertFalse(selectable(scn, admiral));
         scn.LSChooseCard(trooper);
-        if (scn.LSHasCardChoiceAvailable(home)) scn.LSChooseCard(home);
         if (scn.LSGetMultipleChoices() != null && scn.LSGetMultipleChoices().contains("Passenger")) scn.LSChoose("Passenger");
         scn.PassForceUseResponses();
         scn.PassAllResponses();
-        assertEquals("Pending after deploy: " + scn.GetCurrentDecision(), home, trooper.getAttachedTo());
+        assertEquals(home, trooper.getAttachedTo());
         assertEquals(before - 2, scn.GetLSForcePileCount());
         assertFalse(scn.gameState().isCardRevealedFromPile(marker));
         assertEquals(Zone.RESERVE_DECK, admiral.getZone());
@@ -117,8 +116,8 @@ public class Card_1261_092_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSActivateForceCheat(8);
         scn.DSPlayCard(scn.GetDSCard("damage"));
-        if (scn.DSHasCardChoiceAvailable(dsSystem)) scn.DSChooseCard(dsSystem);
-        if (scn.DSHasCardChoiceAvailable(ship)) scn.DSChooseCard(ship);
+        scn.DSChooseCard(dsSystem);
+        scn.DSChooseCard(ship);
         return scn;
     }
 
@@ -127,7 +126,7 @@ public class Card_1261_092_Tests {
         passResponsesUntil(scn, () -> available(scn, "Cancel Lateral Damage"));
         assertTrue(available(scn, "Cancel Lateral Damage"));
         scn.LSPlayCard(scn.GetLSCard("combo"), "Cancel Lateral Damage");
-        assertFalse("Sense must stay unavailable through all cancellation response windows", senseCanRespond(scn));
+        assertFalse(senseCanRespond(scn));
         scn.PassAllResponses();
         assertFalse(scn.GetDSCard("damage").getZone().isInPlay());
         assertTrue(scn.GetPower(scn.GetLSCard("home")) > 0);
@@ -141,7 +140,7 @@ public class Card_1261_092_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         assertTrue(scn.GetLSAvailableActions().toString(), available(scn, "Cancel Lateral Damage"));
         scn.LSPlayCard(scn.GetLSCard("combo"), "Cancel Lateral Damage");
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("damage"))) scn.LSChooseCard(scn.GetDSCard("damage"));
+        scn.LSChooseCard(scn.GetDSCard("damage"));
         scn.PassAllResponses();
         assertFalse(scn.GetDSCard("damage").getZone().isInPlay());
         assertTrue(scn.GetPower(home) > 0); assertTrue(scn.GetForfeit(home) > 0);
@@ -208,7 +207,7 @@ public class Card_1261_092_Tests {
             }
             break;
         }
-        assertTrue("The actual retrieval must offer the optional hand selection: " + trace, handChoice);
+        assertTrue(handChoice);
         if (takeOne) assertEquals(Zone.HAND, trooper.getZone());
         else assertTrue(scn.GetLSUsedPile().contains(trooper));
         if (amount == 2) assertTrue(scn.GetLSUsedPile().contains(red));
@@ -234,7 +233,7 @@ public class Card_1261_092_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("trooper"));
         if (scn.DSGetDecision() != null) scn.DSPass();
         scn.LSPlayCard(scn.GetLSCard("combo"), DEPLOY);
-        assertTrue("Sense should be offered against this Used mode", senseCanRespond(scn));
+        assertTrue(senseCanRespond(scn));
         assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("sense")));
     }
 
@@ -266,8 +265,8 @@ public class Card_1261_092_Tests {
         assertEquals(Zone.HAND, copy.getZone());
         // Hand the action window back to LS (DS acts next after LS played the Interrupt).
         if (scn.LSGetDecision() == null && scn.DSGetDecision() != null) scn.DSPass();
-        assertNotNull("LS should have a card-action decision again", scn.LSGetDecision());
-        assertTrue("Control-phase action window should be back with LS", scn.GetLSAvailableActions() != null);
+        assertNotNull(scn.LSGetDecision());
+        assertTrue(scn.GetLSAvailableActions() != null);
         assertFalse(scn.LSCardPlayAvailable(copy, RETRIEVE));
     }
 

@@ -53,26 +53,11 @@ public class Card_1240_107_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("starting")) {
-                scn.LSChooseCard(scn.GetLSCard("hiddenbase"));
-            }
             for (int i = 0; i < 20; i++) {
                 boolean progressed = false;
                 if (scn.LSDecisionAvailable("battleground")
                         || scn.LSDecisionAvailable("Choose card to deploy from Reserve Deck")) {
                     scn.LSChooseCard(scn.GetLSCard("yavin"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Hidden Landing Site")) {
-                    scn.LSChooseCard(scn.GetLSCard("hls"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Uncharted Settlements")) {
-                    scn.LSChooseCard(scn.GetLSCard("uncharted"));
                     progressed = true;
                 }
                 else if (scn.LSDecisionAvailable("Choose pair")
@@ -782,7 +767,7 @@ public class Card_1240_107_Tests {
         assertTrue(scn.LSCardActionAvailable(koensayr, "Retrieve a Y-wing"));
         scn.LSUseCardAction(koensayr, "Retrieve a Y-wing");
         scn.PassAllResponses();
-        assertTrue("decision=" + scn.LSGetDecision(), scn.LSDecisionAvailable("Choose card"));
+        assertTrue(scn.LSDecisionAvailable("Choose card"));
         assertFalse(scn.LSDecisionAvailable("Verify"));
         scn.LSChooseCard(awing2);
         scn.PassAllResponses();
@@ -807,8 +792,7 @@ public class Card_1240_107_Tests {
         assertTrue(scn.LSCardActionAvailable(koensayr, "Retrieve a Y-wing"));
         scn.LSUseCardAction(koensayr, "Retrieve a Y-wing");
         scn.PassAllResponses();
-        assertTrue("A-wing must not match printed Y-wing retrieve, decision=" + scn.LSGetDecision(),
-                scn.LSDecisionAvailable("Verify"));
+        assertTrue(scn.LSDecisionAvailable("Verify"));
         scn.LSPass();
         scn.DSPass();
         assertEquals(Zone.TOP_OF_LOST_PILE, awing2.getZone());

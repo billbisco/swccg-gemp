@@ -59,15 +59,13 @@ public class Card_1261_095_Tests {
     }
     private void playDestiny(VirtualTableScenario scn, String ship) {
         scn.LSPlayCard(scn.GetLSCard("scum"), "Falcon draws two");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard(ship))) scn.LSChooseCard(scn.GetLSCard(ship));
+        scn.LSChooseCard(scn.GetLSCard(ship));
         scn.PassAllResponses(); assertInZone(Zone.USED_PILE, scn.GetLSCard("scum"));
     }
     private void draw(VirtualTableScenario scn) {
         scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSDestiny(4), scn.GetLSDestiny(3), scn.GetLSDestiny(2)); scn.PrepareDSDestiny(0);
         for (int i = 0; i < 4; i++) {
             scn.SkipToEndOfPowerSegment(true);
-            if (scn.LSDecisionAvailable("Do you want to draw") && scn.LSDecisionAvailable("battle destiny")) scn.LSChooseYes();
-            if (scn.DSDecisionAvailable("Do you want to draw") && scn.DSDecisionAvailable("battle destiny")) scn.DSChooseYes();
             scn.PassDestinyDrawResponses();
         }
     }
@@ -84,8 +82,6 @@ public class Card_1261_095_Tests {
         var scn = spaceSetup("falcon", "lando", true);
         scn.BoardAsPassenger(scn.GetLSCard("falcon"), scn.GetLSCard("leia")); scn.MoveCardsToLSHand(scn.GetLSCard("skywalkers"));
         startSpaceBattle(scn); scn.LSPlayCard(scn.GetLSCard("skywalkers"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.LSChooseCard(scn.GetLSCard("luke"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("leia"))) scn.LSChooseCard(scn.GetLSCard("leia"));
         scn.PassAllResponses(); scn.DSPass(); playDestiny(scn, "falcon"); draw(scn); assertEquals(9, scn.GetLSTotalDestiny());
     }
     @Test public void ScumUniqueSecondCopyUnavailableAndUsedDispositionDoesNotRemoveDuration() {
@@ -177,7 +173,7 @@ public class Card_1261_095_Tests {
         scn.LSDeployCard(scn.GetLSCard("eject")); scn.LSChooseCard(scn.GetDSCard("tie")); scn.PassAllResponses(); scn.PassDestinyDrawResponses(); scn.PassAllResponses();
         assertEquals(scn.GetDSCard("tie"), scn.GetLSCard("eject").getAttachedTo()); assertEquals(0, scn.GetBattleDestinyAbility(scn.GetDSCard("tie")));
         scn.DSPass(); scn.LSPlayCard(scn.GetLSCard("scum"), "Place Eject!");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("eject"))) scn.LSChooseCard(scn.GetLSCard("eject")); scn.PassAllResponses();
+        scn.LSChooseCard(scn.GetLSCard("eject")); scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, scn.GetLSCard("eject")); assertInZone(Zone.LOST_PILE, scn.GetLSCard("scum"));
         assertEquals(1, scn.GetBattleDestinyAbility(scn.GetDSCard("tie")));
     }
