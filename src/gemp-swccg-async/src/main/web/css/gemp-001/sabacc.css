@@ -182,3 +182,7 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-closed-line { font: 500 16px Inter, sans-serif; color: #f3ecdc; }
 .sb-toast { position: absolute; right: 30px; bottom: 170px; padding: 10px 16px; border-radius: 8px; background: rgba(12,9,5,0.92); border: 1px solid #c0624a; color: #ffcfc4; font: 600 14px Inter, sans-serif; z-index: 10; }
 .sbTableMessage .sb-table-line, .sb-table-line { color: #f3d28f; }
+.sb-rules-card-wrap { display: flex; justify-content: center; margin: 4px 0 8px; }
+.sb-rules-card { width: 150px; border-radius: 7px; box-shadow: 0 6px 16px rgba(0,0,0,0.6); }
+.sb-rules-panel .sb-rules .sb-rules-text + .sb-rules-text { margin-top: 3px; }
+.sb-rules-aid { color: #d6cbb3; }

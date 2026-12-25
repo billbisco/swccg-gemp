@@ -381,24 +381,36 @@ var SabaccTablePage = (function () {
         show();
     };
 
+    // The house rules, short (Bill, 24 Dec 2026): the variant's own Sabacc card, then a line each for wild cards,
+    // clone cards, the gambler perk, the goal, the odds and limit, and the Best values aid.
     SabaccTablePage.prototype.rulesCard = function (v) {
         var t = v.table || {};
         var box = $("<div class='sb-rules'></div>");
-        box.append($("<div class='sb-rules-text'></div>").text(t.fairDecks ? "No wild or clone cards: every card counts its destiny." : (t.rules || "")));
-        if (t.tablePerks)
-            box.append($("<div class='sb-rules-text sb-rules-perks'></div>").text(t.tablePerks));
-        box.append($("<div class='sb-rules-text sb-rules-aid'></div>").text(t.bestValuesAid
-            ? "Aid: Best values is on. The table can set your wild and clone values for you."
-            : "Aid: Best values is off. You set your own wild and clone values."));
-        box.append($("<div class='sb-rules-text sb-rules-goal'></div>").text("Closest to 11 without going over wins. Same total: fewer cards wins."));
+        if (t.card) {
+            var card = this.cardImg(t.card, 150, "sb-rules-card");
+            card.css("height", "auto").attr("alt", (t.variant || "") + " Sabacc");
+            box.append($("<div class='sb-rules-card-wrap'></div>").append(card));
+        }
+        var line = function (text, cls) {
+            if (text)
+                box.append($("<div class='sb-rules-text'></div>").addClass(cls || "").text(text));
+        };
+        if (t.fairDecks)
+            line("No wild or clone cards: every card counts its destiny");
+        else {
+            line(t.wild || t.rules);
+            line(t.clone);
+            line(t.perk || t.tablePerks, "sb-rules-perks");
+        }
+        line("Closest to 11 wins. A tie: fewer cards wins.", "sb-rules-goal");
         var odds = this.oddsText(t.housePays);
         var limits = [];
         if (odds)
             limits.push(odds);
         if (t.maxBet)
             limits.push("Bets up to " + t.maxBet);
-        if (limits.length)
-            box.append($("<div class='sb-rules-text sb-rules-odds'></div>").text(limits.join(" \u00b7 ")));
+        line(limits.join(" \u00b7 "), "sb-rules-odds");
+        line("Best values: " + (t.bestValuesAid ? "on" : "off"), "sb-rules-aid");
         return box;
     };
 
