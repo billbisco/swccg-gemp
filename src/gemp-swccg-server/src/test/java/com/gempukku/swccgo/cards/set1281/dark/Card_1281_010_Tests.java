@@ -257,4 +257,41 @@ public class Card_1281_010_Tests {
         assertEquals(Zone.SIDE_OF_TABLE, scn.GetDSCard("deathmark").getZone());
         assertEquals(lsLost + 1 + 2, scn.GetLSLostPileCount());
     }
+
+    @Test
+    public void DeathMarkStaysOnMarkAndAssassinStaysWhenBothDestinyDrawsFail() {
+        var scn = DeployDeathMarkOn("luke", 98108);
+        var luke = scn.GetLSCard("luke");
+        var bane = scn.GetDSCard("bane");
+        var cantina = scn.GetLSCard("cantina");
+        int lsLost = scn.GetLSLostPileCount();
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSActivateForceCheat(scn.GetLSReserveDeckCount());
+        scn.DSActivateForceCheat(scn.GetDSReserveDeckCount());
+        scn.DSMoveCard(bane, cantina);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(luke, scn.GetDSCard("deathmark")));
+        assertEquals(cantina, luke.getAtLocation());
+        assertEquals(cantina, bane.getAtLocation());
+        assertEquals(lsLost, scn.GetLSLostPileCount());
+        assertFalse(scn.DSDecisionAvailable("in Used Pile?"));
+    }
+
+    @Test
+    public void DeathMarkGoesToUsedPileWhenOnlyYourDestinyDrawFails() {
+        var scn = DeployDeathMarkOn("luke", 98109);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.PrepareLSDestiny(0);
+        scn.PrepareLSDestiny(1);
+        scn.DSActivateForceCheat(scn.GetDSReserveDeckCount());
+        scn.DSMoveCard(scn.GetDSCard("bane"), scn.GetLSCard("cantina"));
+        for (int i = 0; i < 40 && !scn.DSDecisionAvailable("in Used Pile?"); i++) {
+            if (scn.LSGetCardChoices() != null && !scn.LSGetCardChoices().isEmpty()) scn.LSDecided(scn.LSGetCardChoices().getFirst());
+            else scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.DSChooseNo();
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("deathmark"));
+        assertEquals(scn.GetLSCard("cantina"), scn.GetLSCard("luke").getAtLocation());
+        assertEquals(scn.GetLSCard("cantina"), scn.GetDSCard("bane").getAtLocation());
+    }
 }

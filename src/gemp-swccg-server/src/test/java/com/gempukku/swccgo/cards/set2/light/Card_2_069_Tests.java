@@ -21,6 +21,10 @@ public class Card_2_069_Tests {
                     put("trench", "2_62");
                     put("ywing", "1_147");
                     put("pilot", "1_27");
+                    put("attackRun", "2_42");
+                    put("torpedoes", "1_158");
+                    put("luke", "1_19");
+                    put("wingman", "1_27");
                 }},
                 new HashMap<>() {{
                     put("tie", "1_304");
@@ -150,5 +154,92 @@ public class Card_2_069_Tests {
         scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(xwing));
         assertAtLocation(scn.GetDSStartingLocation(), gold2);
+    }
+
+    /** Attack Run with Luke's X-wing in the lead; Dark Side fires at the Y-wing beside Gold 2 (or at Gold 2 itself). */
+    private VirtualTableScenario AttackRunWithWingmanHit(String target, boolean gold2InTrench) {
+        var scn = GetScenario();
+        var gold2 = scn.GetLSCard("gold2");
+        var xwing = scn.GetLSCard("xwing");
+        var ywing = scn.GetLSCard("ywing");
+        var trench = scn.GetLSCard("trench");
+        var tie = scn.GetDSCard("advanced1");
+        var cannon = scn.GetDSCard("cannon");
+        var deathstar = scn.GetDSCard("deathstar");
+        scn.StartGame();
+        scn.MoveLocationToTable(deathstar);
+        scn.MoveLocationToTable(trench);
+        scn.AttachCardsTo(trench, scn.GetLSCard("attackRun"));
+        scn.MoveCardsToLocation(deathstar, xwing, ywing, gold2);
+        scn.BoardAsPilot(xwing, scn.GetLSCard("luke"));
+        scn.BoardAsPilot(ywing, scn.GetLSCard("wingman"));
+        scn.BoardAsPilot(gold2, scn.GetLSCard("pilot"));
+        scn.AttachCardsTo(xwing, scn.GetLSCard("torpedoes"));
+        scn.MoveCardsToLocation(trench, tie);
+        scn.AttachCardsTo(tie, cannon);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.EnsureDSForcePile(3);
+        scn.LSUseCardAction(scn.GetLSCard("attackRun"), "Attempt to 'blow away' Death Star");
+        scn.LSChooseCards(gold2InTrench ? new PhysicalCardImpl[] {xwing, ywing, gold2} : new PhysicalCardImpl[] {xwing, ywing});
+        for (int i = 0; i < 60 && !scn.LSDecisionAvailable("provide cover"); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.LSPass();
+        scn.DSExpectDecision("provide cover");
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(cannon, "Fire");
+        if (gold2InTrench) scn.DSChooseCard(scn.GetLSCard(target));
+        return scn;
+    }
+
+    private boolean PassUntilGold2IsOffered(VirtualTableScenario scn) {
+        for (int i = 0; i < 40 && !scn.LSDecisionAvailable("Lost Pile") && !scn.LSDecisionAvailable("provide cover"); i++) {
+            if (scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("gold2"))) {
+                return true;
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    @Test
+    public void Gold2IsForfeitedInPlaceOfYourStarfighterHitDuringAttackRun() {
+        var scn = AttackRunWithWingmanHit("ywing", true);
+        var gold2 = scn.GetLSCard("gold2");
+        var ywing = scn.GetLSCard("ywing");
+        assertTrue(PassUntilGold2IsOffered(scn));
+        scn.LSUseCardAction(gold2, "Forfeit to restore");
+        scn.PassAllResponses();
+        if (scn.LSDecisionAvailable("Lost Pile")) {
+            scn.LSChooseCard(scn.GetLSCard("pilot"));
+            scn.PassAllResponses();
+        }
+        scn.LSExpectDecision("provide cover");
+        assertTrue(scn.GetLSLostPile().contains(gold2));
+        assertFalse(ywing.isHit());
+        assertAtLocation(scn.GetLSCard("trench"), ywing);
+        assertTrue(scn.IsAboardAsPilot(ywing, scn.GetLSCard("wingman")));
+    }
+
+    @Test
+    public void Gold2DeclinedDuringAttackRunLetsHitStarfighterBeLost() {
+        var scn = AttackRunWithWingmanHit("ywing", true);
+        assertTrue(PassUntilGold2IsOffered(scn));
+        scn.LSPass();
+        assertFalse(PassUntilGold2IsOffered(scn));
+        scn.LSChooseCard(scn.GetLSCard("wingman"));
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("ywing")));
+        assertAtLocation(scn.GetLSCard("trench"), scn.GetLSCard("gold2"));
+    }
+
+    @Test
+    public void Gold2DuringAttackRunHelpsNeitherItselfNorFromOutsideTheTrench() {
+        var itself = AttackRunWithWingmanHit("gold2", true);
+        assertFalse(PassUntilGold2IsOffered(itself));
+        assertTrue(itself.GetLSCard("gold2").isHit() || itself.GetLSLostPile().contains(itself.GetLSCard("gold2")));
+        var outside = AttackRunWithWingmanHit("ywing", false);
+        assertFalse(PassUntilGold2IsOffered(outside));
+        assertAtLocation(outside.GetDSCard("deathstar"), outside.GetLSCard("gold2"));
     }
 }

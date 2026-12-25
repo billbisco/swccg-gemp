@@ -28,6 +28,7 @@ public class Card_219_034_Tests {
                     put("fett", "105_4"); // Boba Fett (ability 3)
                     put("storm", "1_194"); // Stormtrooper
                     put("rifle", "200_141"); // Blaster Rifle (V)
+                    put("rifle2", "200_141");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -168,6 +169,41 @@ public class Card_219_034_Tests {
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("ezra"), scn.GetLSCard("saber")));
         scn = OpponentFiresAt("kabe");
         assertFalse(Offered(scn, VirtualTableScenario.LS, scn.GetLSCard("saber"), "re-draw")); //test2
+    }
+
+    /** The opponent fires at Luke twice this turn and misses; the lightsaber is back on Ezra for the second shot. */
+    private boolean MayRedrawSecondDestinyThisTurn(boolean usedForFirst) {
+        var scn = Battle("luke");
+        var saber = scn.GetLSCard("saber");
+        scn.AttachCardsTo(scn.GetDSCard("fett"), scn.GetDSCard("rifle2"));
+        FireAtLuke(scn, "rifle");
+        assertTrue(Offered(scn, VirtualTableScenario.LS, saber, "re-draw"));
+        if (usedForFirst) {
+            scn.PrepareDSDestiny(1);
+            scn.LSUseCardAction(saber, "re-draw");
+        }
+        for (int i = 0; i < 30 && !scn.AwaitingLSWeaponsSegmentActions(); i++) Step(scn);
+        if (usedForFirst) {
+            assertInHand(saber);
+            scn.AttachCardsTo(scn.GetLSCard("ezra"), saber);
+        }
+        scn.LSPass();
+        FireAtLuke(scn, "rifle2");
+        return Offered(scn, VirtualTableScenario.LS, saber, "re-draw");
+    }
+
+    private void FireAtLuke(VirtualTableScenario scn, String weapon) {
+        scn.PrepareDSDestiny(1);
+        scn.DSUseCardAction(scn.GetDSCard(weapon), "Fire");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        for (int i = 0; i < 12 && !scn.DecisionAvailable(VirtualTableScenario.LS, "Just drew") && !scn.DecisionAvailable(VirtualTableScenario.LS, "DESTINY_DRAWN"); i++) Step(scn);
+        assertTrue(scn.DecisionAvailable(VirtualTableScenario.LS, "Just drew") || scn.DecisionAvailable(VirtualTableScenario.LS, "DESTINY_DRAWN"));
+    }
+
+    @Test
+    public void EzrasBlasterLightsaberReturnsToHandOnlyOncePerTurnEvenIfRedeployed() {
+        assertTrue(MayRedrawSecondDestinyThisTurn(false));
+        assertFalse(MayRedrawSecondDestinyThisTurn(true));
     }
 
     private void Step(VirtualTableScenario scn) {

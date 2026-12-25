@@ -162,7 +162,10 @@ public class Card15_302 extends Card11_090 {
                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                                             GameState gameState = game.getGameState();
                                             if (totalDestiny == null) {
+                                                // A failed draw resolves in the opponent's favor, the same as an odd destiny
                                                 gameState.sendMessage("Result: Failed destiny draw");
+                                                action.appendEffect(
+                                                        new ResetTotalBattleDestinyEffect(action, playerId, 0));
                                                 return;
                                             }
 

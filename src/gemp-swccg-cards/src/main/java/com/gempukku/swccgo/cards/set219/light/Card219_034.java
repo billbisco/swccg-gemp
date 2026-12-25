@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set219.light;
 
+import com.gempukku.swccgo.logic.modifiers.LimitCounter;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.cards.AbstractCharacterWeapon;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -58,19 +60,32 @@ public class Card219_034 extends AbstractCharacterWeapon {
         // Check condition(s)
         if (TriggerConditions.isDestinyJustDrawnTargeting(game, effectResult, Filters.any, Filters.and(Filters.Rebel, Filters.here(self)))
                 && GameConditions.canCancelDestinyAndCauseRedraw(game, playerId)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
+                && getReturnToHandLimitCounter(game, self).getUsedLimit() < 1) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Cancel destiny and cause re-draw");
             // Update usage limit(s)
+            action.appendUsage(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            getReturnToHandLimitCounter(game, self).incrementToLimit(1, 1);
+                        }
+                    });
+            // Perform result(s)
             action.appendEffect(
                     new ReturnCardToHandFromTableEffect(action, self));
-            // Perform result(s)
             action.appendEffect(
                     new CancelDestinyAndCauseRedrawEffect(action));
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** The card gets a new card id when it returns to hand, so its use is counted for the physical card. */
+    private LimitCounter getReturnToHandLimitCounter(SwccgGame game, PhysicalCard self) {
+        return game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(self.getTitle() + "|" + self.getPermanentCardId(),
+                GameTextActionId.ANY_CARD__CANCEL_AND_REDRAW_A_DESTINY);
     }
 
     @Override

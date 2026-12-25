@@ -22,7 +22,6 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotForceDrainAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -51,7 +50,6 @@ public class Card219_031 extends AbstractSite {
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.opponents(playerOnLightSideOfLocation), Filters.character), new HereCondition(self, Filters.Jedi), 2, self));
-        modifiers.add(new MayNotForceDrainAtLocationModifier(self, Filters.Jedi_Council_Chamber, new HereCondition(self, Filters.Jedi), game.getOpponent(playerOnLightSideOfLocation)));
         return modifiers;
     }
 
@@ -83,9 +81,9 @@ public class Card219_031 extends AbstractSite {
     }
 
     @Override
-    protected List<RequiredGameTextTriggerAction> getGameTextDarkSideRequiredAfterTriggers(String playerOnDarkSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+    protected List<RequiredGameTextTriggerAction> getGameTextLightSideRequiredAfterTriggers(String playerOnLightSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, playerOnDarkSideOfLocation, Filters.Jedi_Council_Chamber)
+        if (TriggerConditions.forceDrainInitiatedAt(game, effectResult, Filters.Jedi_Council_Chamber)
                 && GameConditions.isHere(game, self, Filters.Jedi)
                 && GameConditions.canCancelForceDrain(game, self)) {
 
