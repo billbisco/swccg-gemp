@@ -69,6 +69,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -429,7 +430,34 @@ public class SwccgGameMediator {
         return _writeLock;
     }
 
+    /** Not everybody may watch: only its players, those named by the host, and administrators. */
     public boolean isPrivate() { return _isPrivate;};
+
+    private volatile Set<String> _watchers = Set.of();
+
+    /** Who may watch a private game, by name. */
+    public void setWatchers(Collection<String> names) {
+        Set<String> watchers = new HashSet<String>();
+        for (String name : names)
+            watchers.add(name.toLowerCase(Locale.ROOT));
+        _watchers = watchers;
+    }
+
+    /** Whether this player may see the game: everything that shows a game asks this. */
+    public boolean canWatch(Player player) {
+        return isPlayerPlaying(player.getName()) || maySpectate(player);
+    }
+
+    /** Whether this player may watch a game that they don't play in. */
+    public boolean maySpectate(Player player) {
+        if (player.hasType(Player.Type.ADMIN))
+            return true;
+        if (_swccgoGame.getFormat().isPlaytesting() && !player.hasType(Player.Type.PLAYTESTER))
+            return false;
+        if (_isPrivate)
+            return _watchers.contains(player.getName().toLowerCase(Locale.ROOT));
+        return _allowSpectators || player.hasType(Player.Type.COMMENTATOR);
+    }
 
     public boolean isDestroyed() {
         return _destroyed;
@@ -794,6 +822,8 @@ public class SwccgGameMediator {
      * @return the card information
      */
     public String produceCardInfo(Player player, int cardId) {
+        if (!canWatch(player))
+            return "";
         // Write lock, not read lock: modifier queries change ModifiersLogic's skip set, so two of them on different threads
         // can leave a modifier in it, lost for the rest of the game.
         _writeLock.lock();
@@ -1819,10 +1849,7 @@ public class SwccgGameMediator {
 
     public GameCommunicationChannel getCommunicationChannel(Player player, int channelNumber) throws PrivateInformationException, SubscriptionConflictException, SubscriptionExpiredException {
         String playerName = player.getName();
-        if(_isPrivate&&!isPlayerPlaying(playerName))
-            throw new PrivateInformationException();
-        if(!player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR)
-                && !_allowSpectators && !isPlayerPlaying(playerName))
+        if (!canWatch(player))
             throw new PrivateInformationException();
 
         _readLock.lock();
@@ -1862,10 +1889,7 @@ public class SwccgGameMediator {
 
     public void signupUserForGame(Player player, ParticipantCommunicationVisitor visitor) throws PrivateInformationException {
         String playerName = player.getName();
-        if(_isPrivate&&!isPlayerPlaying(playerName))
-            throw new PrivateInformationException();
-        if (!player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR)
-                && !_allowSpectators && !isPlayerPlaying(playerName))
+        if (!canWatch(player))
             throw new PrivateInformationException();
 
         // Only allow viewing of playtesting formats game if player is a playtester or admin

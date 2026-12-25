@@ -2417,6 +2417,12 @@ td.gemp-table-empty {
 .invitee-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .invitee-list li { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #888; border-radius: 12px; }
 .invitee-list button { background: none; border: 0; color: #fff; font-size: 16px; min-width: 28px; min-height: 28px; cursor: pointer; }
+/* Who can join and watch a table (tableAccess.js) */
+.table-access { display: flex; flex-direction: column; gap: 8px; }
+.table-access-note { margin: 0; }
+.table-access-chip { margin-top: 3px; font-size: 12px; color: #ffd76a; overflow-wrap: anywhere; }
+.table-invite-more .play-form-label { flex-basis: 100%; }
+@media (max-width: 700px) { .table-invite-more button, .table-invite-more input, .ui-dialog:has(> .table-invite-more) .ui-dialog-buttonpane button { min-height: 44px; font-size: 16px; } }
 .seat-bot-rows { display: flex; flex-direction: column; gap: 12px; }
 .seats-count { font-weight: bold; }
 .seats-button { margin: 0 4px 4px 0; }

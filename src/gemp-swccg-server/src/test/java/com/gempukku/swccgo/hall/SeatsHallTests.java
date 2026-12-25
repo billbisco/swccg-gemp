@@ -486,14 +486,16 @@ public class SeatsHallTests {
     public void InviteOnlyTakesSeveralNames() throws Exception {
         Hall hall = new Hall(true);
         Player bill = hall.member(1, "Bill"), leia = hall.member(2, "Leia"), han = hall.member(3, "Han Solo"), luke = hall.member(4, "Luke");
-        //test1: unknown names, yourself, nobody and too many are refused
+        //test1: unknown names, yourself, nobody and more than twenty are refused
         assertTrue(message(() -> invite(hall, bill, "ffa3", "Leia, Nobody Here")).contains("no player named 'Nobody Here'"));
         assertTrue(message(() -> invite(hall, bill, "ffa3", "Leia, bill")).contains("invite yourself"));
         assertTrue(message(() -> invite(hall, bill, "ffa3", " , ")).contains("at least one"));
-        assertTrue(message(() -> invite(hall, bill, "ffa3", "Leia, Han Solo, Luke")).contains("at most 2"));
+        assertTrue(message(() -> invite(hall, bill, "ffa3", "Leia" + ", Leia".repeat(40) + String.join("", twentyMore(hall)))).contains("at most 20"));
         //test2: the invited see it, others can't join
         AwaitingTable table = invite(hall, bill, "ffa3", "Leia,  Han Solo");
-        assertEquals("Leia, Han Solo", table.getTableDesc());
+        assertEquals(List.of("Leia", "Han Solo"), table.getInvitees());
+        assertEquals("the description is not for names", "", table.getTableDesc());
+        assertEquals("Leia, Han Solo", hall.row(luke).get("invited"));
         assertEquals("true", hall.row(leia).get("invitedYou"));
         assertEquals("true", hall.row(han).get("invitedYou"));
         assertFalse(hall.row(luke).containsKey("invitedYou"));
@@ -504,6 +506,15 @@ public class SeatsHallTests {
         hall.hallServer.leaveAwaitingTable(bill, table.getTableId());
         hall.join(table, bill, "dark", null);
         assertEquals(2, table.getSeats().countTaken());
+    }
+
+    private static List<String> twentyMore(Hall hall) {
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            hall.member(100 + i, "Friend" + i);
+            names.add(", Friend" + i);
+        }
+        return names;
     }
 
     private static AwaitingTable invite(Hall hall, Player host, String players, String names) throws HallException {

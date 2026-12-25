@@ -40,10 +40,22 @@ public class ChatRoomMediator {
         _chatCommandCallbacks.put(command.toLowerCase(), callback);
     }
 
+    /** Lets more people into a room that is only for some. */
+    public void allow(Collection<String> players) {
+        _lock.writeLock().lock();
+        try {
+            if (_allowedPlayers != null)
+                _allowedPlayers.addAll(players);
+        } finally {
+            _lock.writeLock().unlock();
+        }
+    }
+
+    /** A private room is for those it was made for, and for administrators, as its game is (SwccgGameMediator.canWatch). */
     public List<ChatMessage> joinUser(String playerId, boolean admin, boolean playtester) throws PrivateInformationException {
         _lock.writeLock().lock();
         try {
-            if(_allowedPlayers != null && !_allowedPlayers.contains(playerId) && _privateRoom)
+            if(_allowedPlayers != null && !_allowedPlayers.contains(playerId) && _privateRoom && !admin)
                 throw new PrivateInformationException();
             if(_allowedPlayers != null && !_allowedPlayers.contains(playerId) && _playtesting && !admin && !playtester)
                 throw new PrivateInformationException();

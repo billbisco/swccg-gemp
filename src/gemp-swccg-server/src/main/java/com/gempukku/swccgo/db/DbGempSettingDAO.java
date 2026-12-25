@@ -11,7 +11,6 @@ import java.sql.SQLException;
 public class DbGempSettingDAO implements GempSettingDAO {
     private final DbAccess _dbAccess;
 
-    public static String PrivateGamesEnabledFlag = "privateGamesEnabled";
     public static String InGameStatisticsFlag = "inGameStatistics";
     public static String BonusAbilitiesEnabledFlag = "bonusAbilitiesEnabled";
     public static String NewAccountRegistrationEnabled = "newAccountRegistrationEnabled";
@@ -25,16 +24,6 @@ public class DbGempSettingDAO implements GempSettingDAO {
      */
     public DbGempSettingDAO(DbAccess dbAccess) {
         _dbAccess = dbAccess;
-    }
-
-    @Override
-    public boolean privateGamesEnabled() {
-        return getFlag(PrivateGamesEnabledFlag);
-    }
-
-    @Override
-    public void setPrivateGamesEnabled(boolean enabled) {
-        setFlag(PrivateGamesEnabledFlag, enabled);
     }
 
     @Override

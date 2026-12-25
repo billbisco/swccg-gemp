@@ -144,6 +144,17 @@ public class HallCommunicationChannel implements LongPollableResource {
                     }
 
                     @Override
+                    public void visitTableAccess(String tableId, List<String> invited, TableAccess.Watch watch, boolean host) {
+                        Map<String, String> props = tablesOnServer.get(tableId);
+                        if (!invited.isEmpty())
+                            props.put("invited", String.join(", ", invited));
+                        if (watch != TableAccess.Watch.ANYONE)
+                            props.put("watch", watch.name().toLowerCase(java.util.Locale.ROOT));
+                        if (host)
+                            props.put("youAreHost", "true");
+                    }
+
+                    @Override
                     public void visitTableSeats(String tableId, String seatsJson) {
                         tablesOnServer.get(tableId).put("seats", seatsJson);
                     }

@@ -108,6 +108,16 @@ public class SwccgoServer extends AbstractServer {
         return _chatServer.getChatRoom(getChatRoomName(gameId));
     }
 
+    /** Lets these players watch a private game, and read and write in its chat. */
+    public void setWatchers(SwccgGameMediator mediator, java.util.Collection<String> names) {
+        if (names.isEmpty())
+            return;
+        mediator.setWatchers(names);
+        ChatRoomMediator chatRoom = getGameChatRoom(mediator.getGameId());
+        if (chatRoom != null)
+            chatRoom.allow(names);
+    }
+
     public SwccgGameMediator createNewGame(SwccgFormat swccgFormat, League league, String tournamentName, final SwccgGameParticipant[] participants, boolean allowSpectators, boolean cancelIfNoActions, boolean allowCancelling, boolean allowSpectatorsToViewChat, boolean allowSpectatorsToChat, boolean allowExtendGameTimer, int decisionTimeoutSeconds, int timePerPlayerMinutes, boolean isPrivate, boolean inGameStatisticsOn, boolean bonusAbilitiesEnabled) {
         return createNewGame(swccgFormat, league, tournamentName, participants, allowSpectators, cancelIfNoActions,
                 allowCancelling, allowSpectatorsToViewChat, allowSpectatorsToChat, allowExtendGameTimer,
