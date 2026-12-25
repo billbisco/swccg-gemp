@@ -1,9 +1,9 @@
-/* The Players Championship and the Challenger League (leagueUi.js) on a phone or a tablet: in the hall and on the pages of their own */
-@media (pointer: coarse) {
+/* The Players Championship and the Challenger League (leagueUi.js) on a phone, a tablet or a page made much larger: in the hall and on the pages of their own */
+@media (pointer: coarse), (max-width: 700px) {
     .league-page { box-sizing: border-box; padding: 8px; }
-    .league-page :is(button, select, input) { box-sizing: border-box; min-height: 40px; max-width: 100%; font-size: 16px; }
-    .league-page button { min-width: 40px; font-size: 14px; }
-    .league-page p > a, .league-games a, .league-achievements a { display: inline-flex; align-items: center; min-width: 40px; min-height: 40px; }
+    :is(.league-page, .championship-leagues) :is(button, select, input, textarea) { box-sizing: border-box; min-height: 40px; max-width: 100%; font-size: 16px; }
+    :is(.league-page, .championship-leagues) button { min-width: 40px; font-size: 14px; }
+    :is(.league-page, .championship-leagues) p > a, .league-games a, .league-achievements a { display: inline-flex; align-items: center; min-width: 40px; min-height: 40px; }
     .league-player-actions button { margin: 0 4px 6px 0; }
     .league-standings td:nth-child(2) { overflow-wrap: anywhere; }
 
@@ -17,6 +17,20 @@
     .league-games .league-record { order: 2; }
     .league-games .league-record:not(:empty)::before { content: "Record "; }
     .league-games tr.league-change-row { margin-top: -8px; border-top: 0; border-radius: 0 0 4px 4px; }
+
+    /* the lists of the director: a row is a card, with the head of its column before each value */
+    .league-cards, .league-cards tbody { display: block; }
+    .league-cards tr { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0 0 8px; padding: 6px 8px; border: 1px solid #777777; border-radius: 4px; }
+    .league-cards tr:has(> th) { display: none; }
+    .league-cards tr > td { min-width: 0; border: 0; padding: 0; overflow-wrap: anywhere; }
+    .league-cards tr > td:empty { display: none; }
+    .league-cards tr > td:not([data-label]) { flex: 1 0 100%; }
+    .league-cards tr > td[data-label]::before { content: attr(data-label) " "; opacity: 0.75; }
+    .league-cards td > a, .league-attention li > a { display: inline-flex; align-items: center; min-width: 40px; min-height: 40px; }
+    :is(.league-page, .championship-leagues) :is(.league-cards, .league-attention, .league-director, .league-roster-editor, p) :is(button, input, select) { margin: 0 4px 6px 0; overflow-wrap: anywhere; }
+    :is(.league-page, .championship-leagues) :is(p, ul) { overflow-wrap: anywhere; }
+    :is(.league-page, .championship-leagues) input[size='4'] { min-width: 110px; }
+    .league-attention ul { padding-left: 18px; }
 }
 @media (max-width: 700px) {
     .league-standings { font-size: 12px; }

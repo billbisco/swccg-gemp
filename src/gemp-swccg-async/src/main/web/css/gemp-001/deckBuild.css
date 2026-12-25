@@ -537,3 +537,18 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckTouch .deckFindMore { min-height: 40px; }
 .deckTablet .ui-layout-toggler { overflow: visible !important; }
 .deckTablet .ui-layout-toggler::after { content: ""; position: absolute; inset: 0 -12px; }
+
+/* A narrow window of a computer, or a page made much larger, is laid out as on a phone; its links stand below the buttons */
+.deckNarrow .page-hall-links { display: flex; flex-wrap: wrap; gap: 4px 14px; position: static; grid-column: 1 / -1; order: 80; padding: 4px; border: 0; }
+.deckNarrow #manageDecks:has(#joinFixBar) > .page-hall-links { display: none; }
+#deckOffer { position: fixed; top: 0; left: 0; right: 0; z-index: 1500; padding: 4px; text-align: center; background: #000; }
+#deckOffer button { min-height: 32px; padding: 4px 12px; font: bold 14px Arial, sans-serif; color: #1b1405; background: #ffcc66; border: 1px solid #fff; border-radius: 4px; cursor: pointer; }
+/* Hardly any height: the deck, the cards and the numbers keep theirs, and the page scrolls */
+@media (max-height: 340px) {
+    body.deckPhone { height: 602px; overflow: hidden auto; }
+    .deckPhone #deckDiv, .deckPhone #collectionDiv, .deckPhone #deckNumbers { position: absolute; bottom: auto; height: 560px !important; isolation: isolate; }
+    .deckPhone #deckDiv, .deckPhone #collectionDiv { overflow: hidden; }
+    .deckPhone #deckTabs { height: 42px; }
+}
+/* the handle of a slider is seen on its bar */
+body .ui-slider .ui-slider-handle { border-color: #dddddd; }

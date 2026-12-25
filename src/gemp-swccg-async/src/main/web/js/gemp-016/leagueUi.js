@@ -233,7 +233,7 @@ var LeaguePages = {
     dropControls: function (direct, note) {
         var line = $("<p></p>");
         var who = $("<input type='text' size='14' placeholder='Player who drops'>");
-        var mode = $("<select></select>")
+        var mode = $("<select aria-label='What happens to their remaining games'></select>")
             .append($("<option></option>").attr("value", "").text("Their remaining games…"))
             .append($("<option></option>").attr("value", "wins").text("Opponents get wins"))
             .append($("<option></option>").attr("value", "hold").text("Hold the seat for a replacement"));
@@ -303,6 +303,18 @@ var LeaguePages = {
      * gameNotes until the director answers it, so it is not repeated as the last change.
      */
     playerActions: {"concede": 1, "problem": "skip"},
+
+    /** Each cell knows the head of its column: a phone shows a row as a card, without the heads (leagues.css). */
+    labelCells: function (table) {
+        var heads = table.find("th").map(function () { return $(this).text(); });
+        table.find("tr").each(function () {
+            $(this).children("td:not([colspan])").each(function (i) {
+                if (heads[i])
+                    $(this).attr("data-label", heads[i]);
+            });
+        });
+        return table.addClass("league-cards");
+    },
 
     /** Under a game: the last director change and its reason, so players see why (#1431 R2). */
     changeNote: function (game) {
@@ -571,7 +583,7 @@ LeaguePages.playoffControls = function (body, direct, note) {
 /** The league's directors, editable by a director (#1428 R4). */
 LeaguePages.directorList = function (body, direct, note) {
     var box = $("<div class='league-directors'></div>").css({margin: "8px 0"});
-    var input = $("<input type='text' size='40'>").val(((body && body.directors) || []).join(", "));
+    var input = $("<input type='text' size='40' aria-label='Directors'>").val(((body && body.directors) || []).join(", "));
     var save = $("<button type='button'>Save directors</button>");
     save.bind("click", function () { direct({action: "directors", names: input.val()}, note); });
     return box.append($("<b></b>").text("Directors: ")).append(input).append(" ").append(save);
@@ -992,7 +1004,7 @@ LeagueDirectorUI.prototype.show = function (body) {
         .attr("href", LeaguePages.withParticipant("league.html?event=" + encodeURIComponent(this.eventId)))
         .text("Schedule");
     root.append($("<p></p>").append(back));
-    var note = $("<p class='league-note'></p>");
+    var note = $("<p class='league-note' role='status'></p>");
     root.append(note);
     if (body.director) {
         var director = this;
@@ -1093,7 +1105,7 @@ LeagueDirectorUI.prototype.auditPanel = function (body) {
     });
     if (!rows.length)
         table.append($("<tr></tr>").append($("<td colspan='7'></td>").text("No changes yet.")));
-    panel.append(table);
+    panel.append(LeaguePages.labelCells(table));
     return panel;
 };
 
@@ -1150,7 +1162,7 @@ LeagueDirectorUI.prototype.formatPanel = function (body, note) {
         });
         var dates = $("<p></p>").text("Season starts " + LeaguePages.weekText(first) + " ");
         if (!started) {
-            var start = $("<input type='date'>").val(LeaguePages.weekText(first));
+            var start = $("<input type='date' aria-label='The season starts on'>").val(LeaguePages.weekText(first));
             var move = $("<button type='button'>Move season</button>");
             move.bind("click", function () {
                 that.direct({action: "season-dates", start: start.val()}, note);
@@ -1174,8 +1186,8 @@ LeagueDirectorUI.prototype.formatPanel = function (body, note) {
         var line = $("<p></p>").text(LeaguePages.formatName(format.code) + " (" + format.id + ") \u00b7 "
             + LeaguePages.dateRange(format.windowStart, format.windowEnd) + " \u00b7 ");
         if (format.gameMinutes) {
-            var gameMinutes = $("<input type='number' min='10' max='180' size='4'>").css("width", "4.5em").val(format.gameMinutes);
-            var decisionMinutes = $("<input type='number' min='1' max='30' size='3'>").css("width", "3.5em").val(format.decisionMinutes);
+            var gameMinutes = $("<input type='number' min='10' max='180' size='4' aria-label='Minutes a side'>").css("width", "4.5em").val(format.gameMinutes);
+            var decisionMinutes = $("<input type='number' min='1' max='30' size='3' aria-label='Minutes to act'>").css("width", "3.5em").val(format.decisionMinutes);
             line.append(gameMinutes).append(document.createTextNode(" min a side, ")).append(decisionMinutes).append(document.createTextNode(" min to act "));
             if (body.director && !format.started) {
                 var save = $("<button type='button'>Save timers</button>");
@@ -1265,7 +1277,7 @@ LeagueDirectorUI.prototype.gamesTable = function (body, note) {
     });
     if (!games.length)
         table.append($("<tr></tr>").append($("<td></td>").text("No games.")));
-    return table;
+    return LeaguePages.labelCells(table);
 };
 
 LeagueDirectorUI.prototype.directorGame = function (game, note) {
@@ -1440,7 +1452,7 @@ var LeagueRoster = {
         });
         if (!roster.length)
             table.append($("<tr></tr>").append($("<td></td>").attr("colspan", 6).text("No seats yet.")));
-        box.append(table).append(editor);
+        box.append(LeaguePages.labelCells(table)).append(editor);
         return box;
     },
 

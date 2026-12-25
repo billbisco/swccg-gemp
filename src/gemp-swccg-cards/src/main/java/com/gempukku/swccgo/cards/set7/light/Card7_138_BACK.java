@@ -52,7 +52,7 @@ import java.util.List;
 public class Card7_138_BACK extends AbstractObjective {
     public Card7_138_BACK() {
         super(Side.LIGHT, 7, Title.Save_You_It_Can, ExpansionSet.SPECIAL_EDITION, Rarity.R);
-        setGameText("Immediately retrieve 10 Force and place destiny card from Jedi Test #5 on that Jedi Test. While this side up, during your move phase, may use 3 Force to take Luke into hand from a location you control (cards on Luke go to owner's Used Pile). Luke's Jedi Test are suspended (not lost) whenever Luke not on table. Luke may ignore location deployment restrictions. Opponent may not play Sense or Alter. Place out of play if you Force drain at Dagobah or if Luke is placed out of play. Cancel Luke's Jedi Tests.");
+        setGameText("Immediately retrieve 10 Force and place destiny card from Jedi Test #5 on that Jedi Test. While this side up, during your move phase, may use 3 Force to take Luke into hand from a location you control (cards on Luke go to owner's Used Pile). Luke's Jedi Tests are suspended (not lost) whenever Luke not on table. Luke may ignore location deployment restrictions. Opponent may not play Sense or Alter. Place out of play if you Force drain at Dagobah or if Luke is placed out of play. Cancel Luke's Jedi Tests.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

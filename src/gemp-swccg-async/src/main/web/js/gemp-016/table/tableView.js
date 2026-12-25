@@ -13,6 +13,7 @@ class TableView {
     static CROWDED = 3;
     static STACK = 3; // from so many on, cards on a card are counted, and stacked ones become one line
     // Below this picture width the systems where nothing concerns me fold into tiles
+    static LOW = 420;
     static COMFORT = {desktop: 44, phone: 36};
 
     constructor(ui, facts, settings, actions) {
@@ -61,6 +62,16 @@ class TableView {
 
     phone() {
         return this.settings.phone;
+    }
+
+    /** A phone held sideways: the question stands beside the table. It needs its width. */
+    flat() {
+        return this.phone() && window.innerWidth >= 440 && window.innerWidth > 1.2 * window.innerHeight;
+    }
+
+    /** Hardly any height, as a page made four times as large on a computer: the table keeps its least height, and the page scrolls. */
+    low() {
+        return this.phone() && !this.flat() && window.innerHeight < TableView.LOW;
     }
 
     /** More than two seats: every player has a number and a color of their own, the same on everybody's screen. */
@@ -857,7 +868,7 @@ class TableView {
         const line = this.askingControl(model) !== "";
         body.toggleClass("nt-large", this.large).toggleClass("nt-askline", line).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
-        body.toggleClass("nt-flat", this.phone() && window.innerWidth > 1.2 * window.innerHeight).toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
+        body.toggleClass("nt-flat", this.flat()).toggleClass("nt-low", this.low()).toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
             .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
         // A window with cards that is open while a phone is turned gets its cards placed again
         const shape = [this.phone(), window.innerWidth, window.innerHeight].join();
@@ -977,7 +988,7 @@ class TableView {
         // My own strip stays in sight below the open hand: Force can be lost from the piles as well as from the hand
         const strip = lines ? Array.from(this.board[0].querySelectorAll(".nt-seats, .nt-yours")).pop() : null, mine = strip && strip.offsetHeight < 110 ? strip.offsetHeight + 3 : 0;
         this.measureTo("--nt-mine", mine);
-        const height = lines ? Math.floor(window.innerHeight * (window.innerWidth > 1.2 * window.innerHeight ? .98 : .66)) - mine - 18 - edge - (extra ? 40 : 0) : hand.clientHeight - edge;
+        const height = lines ? Math.floor(this.flat() ? window.innerHeight * .98 : (this.low() ? this.root[0].offsetHeight : window.innerHeight) * .66) - mine - 18 - edge - (extra ? 40 : 0) : hand.clientHeight - edge;
         if (hand.parentNode.classList.contains("nt-bighand")) {
             const big = Array.from(hand.querySelectorAll(".nt-handcard")).map((e) => e.classList.contains("nt-oversized"));
             const grid = TableLayout.handGrid(big, hand.clientWidth - edge, height - (extra && !lines ? 20 : 0), lines);

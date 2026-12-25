@@ -17,6 +17,7 @@ import java.time.LocalDate;
 public class Card2_124o extends Card2_124 {
     public Card2_124o() {
         super();
+        setLore("Imperial slicers imbed a secret command in a droid's primary performance banks. A predetermined trigger causes a power overload, destroying the droid and anything nearby.");
         setGameText("Use 2 Force to deploy on an opponent's droid (except R2-D2 and C-3PO), 1 on your droid. The next time either player draws a destiny matching the number of characters at same site, droid explodes, causing all characters present to be lost.");
         setTextState(new TextState("2_124", "Printed",
                 "A New Hope printing (Decipher, July 1997)",

@@ -1,9 +1,10 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
     <title>League director</title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <style type="text/css">
         html, body { margin: 0; background: #111; color: #eee; font: 14px Verdana, Arial, sans-serif; }
         .league-page { max-width: none; padding: 16px 24px; }
@@ -15,7 +16,10 @@
         pre.league-deck { white-space: pre-wrap; margin: 0; background: #1b1b1b; color: #eee; padding: 12px; }
         .league-note { color: #fc8; }
         td.league-actions button { margin: 0 4px 4px 0; }
+        /* what was saved, or why not: the page is long, so the line stays in sight */
+        .league-page > div > .league-note:not(:empty) { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px; background: #111; border: 1px solid #fc8; }
     </style>
+    <link rel="stylesheet" type="text/css" href="../css/gemp-001/leagues.css"/>
     <script type="text/javascript" src="../js/jquery/jquery-1.6.2.js"></script>
     <script type="text/javascript" src="../js/gemp-016/playPaths.js"></script>
     <script type="text/javascript" src="../js/gemp-016/common.js"></script>

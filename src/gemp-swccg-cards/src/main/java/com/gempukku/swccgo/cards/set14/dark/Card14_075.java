@@ -35,7 +35,7 @@ public class Card14_075 extends AbstractAlien {
     public Card14_075() {
         super(Side.DARK, 3, 2, 1, 2, 4, "Bok Askol", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setLore("At birth, a Pacithhips gene configuration usually indicates if they're to become a farmer, an intellectual, or a warrior. Bok Askol's destiny remained a mystery for years.");
-        setGameText("Once during your deploy phase, may draw destiny: (0-2) no result; (3-4) Askol draws one battle destiny if unable to otherwise for remainder of turn; (5+) Askol is power +4 for remainder of turn.");
+        setGameText("Once during your deploy phase, may draw destiny: (0-2) no result; (3-4) for remainder of turn, Askol draws one battle destiny if unable to otherwise; (5+) Askol is power +4 for remainder of turn.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         setSpecies(Species.PACITHHIP);
     }
