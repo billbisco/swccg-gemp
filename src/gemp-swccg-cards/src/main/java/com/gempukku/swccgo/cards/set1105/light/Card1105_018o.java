@@ -10,6 +10,8 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.CancelCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
@@ -19,9 +21,14 @@ import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckE
 import com.gempukku.swccgo.logic.modifiers.MayNotLookAtOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotRemoveCardsFromOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.StackedCardResult;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -48,6 +55,7 @@ public class Card1105_018o extends Card1105_018 {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayNotRemoveCardsFromOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.any));
         modifiers.add(new MayNotLookAtOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.any));
+        modifiers.add(new ModifyGameTextModifier(self, Filters.Youre_A_Slave, ModifyGameTextType.SCRAMBLED_TRANSMISSION_V__MAY_PEEK_AT_CARD_PLACED_BY_YOURE_A_SLAVE));
         return modifiers;
     }
 
@@ -70,22 +78,8 @@ public class Card1105_018o extends Card1105_018 {
             actions.add(upload);
         }
 
-        if (Filters.canSpot(game, self, Filters.any)) {
-            final List<PhysicalCard> stacked = new LinkedList<PhysicalCard>(Filters.filterStacked(game, Filters.face_down));
-            if (!stacked.isEmpty()) {
-                final TopLevelGameTextAction peek = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
-                peek.setText("Peek at a face-down card");
-                peek.appendUsage(
-                        new OncePerTurnEffect(peek));
-                peek.appendEffect(
-                        new PeekAtCardEffect(peek, playerId, stacked.get(0)));
-                actions.add(peek);
-            }
-        }
-
         Filter politicalEffect = Filters.Political_Effect;
         if (GameConditions.canSpot(game, self, politicalEffect)
-                && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canTargetToCancel(game, self, politicalEffect)) {
             final TopLevelGameTextAction cancel = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             cancel.setText("Lose 2 Force to cancel a Political Effect");
@@ -112,5 +106,24 @@ public class Card1105_018o extends Card1105_018 {
         }
 
         return actions;
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        GameTextActionId gameTextActionId = GameTextActionId.OVS__SCRAMBLED_TRANSMISSION__ONCE_PER_TURN;
+
+        if (effectResult instanceof StackedCardResult
+                && TriggerConditions.justStackedCardOn(game, effectResult, Filters.face_down, Filters.any)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setText("Peek at face-down card");
+            action.setActionMsg("Peek at the face-down card just placed on table");
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
+            action.appendEffect(
+                    new PeekAtCardEffect(action, playerId, ((StackedCardResult) effectResult).getCard()));
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 }
