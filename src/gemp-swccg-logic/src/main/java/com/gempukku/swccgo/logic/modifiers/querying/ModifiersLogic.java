@@ -1203,29 +1203,6 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
             list.removeAll(modifiers);
     }
 
-    void replaceModifier(Modifier modifier, Modifier replacement) {
-        replacement.setPersistent(modifier.isPersistent());
-        List<Modifier> list = _modifiers.get(modifier.getModifierType());
-        if (list != null)
-            list.replaceAll(each -> each == modifier ? replacement : each);
-        Set<Integer> excluded = _excludedFromBeingAffected.remove(modifier);
-        if (excluded != null)
-            _excludedFromBeingAffected.put(replacement, excluded);
-    }
-
-    /** Determines if both lists are the modifiers of the same lines of a card, one for one. */
-    public static boolean areSameLines(List<Modifier> some, List<Modifier> others) {
-        if (some.size() != others.size())
-            return false;
-        Iterator<Modifier> other = others.iterator();
-        for (Modifier one : some) {
-            Modifier two = other.next();
-            if (one.getClass() != two.getClass() || one.getModifierType() != two.getModifierType())
-                return false;
-        }
-        return true;
-    }
-
     protected void removeModifier(Modifier modifier) {
         for (List<Modifier> list : _modifiers.values())
             list.remove(modifier);

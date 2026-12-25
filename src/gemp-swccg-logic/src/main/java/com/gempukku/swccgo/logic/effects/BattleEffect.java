@@ -107,8 +107,6 @@ public class BattleEffect extends AbstractSubActionEffect {
         subAction.appendEffect(
                 new TriggeringResultEffect(subAction, new BattleInitiatedResult(subAction, _location)));
 
-        // From here on an undo may put another table in place of this one: ask the game for its cards, not this effect
-
         // 3) Weapons segment
         subAction.appendEffect(
                 new PassthruEffect(subAction) {
@@ -197,7 +195,7 @@ public class BattleEffect extends AbstractSubActionEffect {
                         // Check if battle can continue
                         if (gameState.getBattleState() != null && gameState.getBattleState().canContinue(game)) {
                             SubAction subAction = (SubAction) getAction();
-                            game.getActionsEnvironment().emitEffectResult(new BattleEndingResult(subAction, gameState.getBattleState().getBattleLocation()));
+                            game.getActionsEnvironment().emitEffectResult(new BattleEndingResult(subAction, _location));
                         }
                     }
                 }
@@ -215,10 +213,10 @@ public class BattleEffect extends AbstractSubActionEffect {
                     protected void doPlayEffect(SwccgGame game) {
                         GameState gameState = game.getGameState();
                         if (gameState.getBattleState() != null && !gameState.getBattleState().isCanceled()) {
-                            String msgText = (_isBesieged ? "Besieged battle" : (_isLocalTrouble ? "Local Trouble battle" : "Battle")) + " at " + GameUtils.getCardLink(gameState.getBattleState().getBattleLocation()) + " ends";
+                            String msgText = (_isBesieged ? "Besieged battle" : (_isLocalTrouble ? "Local Trouble battle" : "Battle")) + " at " + GameUtils.getCardLink(_location) + " ends";
                             game.getGameState().sendMessage(msgText);
                             SubAction subAction = (SubAction) getAction();
-                            game.getActionsEnvironment().emitEffectResult(new BattleEndedResult(subAction, gameState.getBattleState().getBattleLocation(), gameState.getBattleState()));
+                            game.getActionsEnvironment().emitEffectResult(new BattleEndedResult(subAction, _location, gameState.getBattleState()));
                         }
                         game.getGameState().endBattle();
                     }

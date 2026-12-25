@@ -792,13 +792,12 @@ public class DefaultSwccgGame implements SwccgGame {
      */
     private void restoreSnapshot() {
         if (_snapshotToRestore != null) {
+            _snapshotToRestore = _snapshotToRestore.putBack(_gameState);
             _gameState = _snapshotToRestore.getGameState();
             _modifiersLogic = _snapshotToRestore.getModifiersLogic();
             _actionsEnvironment = _snapshotToRestore.getActionsEnvironment();
             _turnProcedure = _snapshotToRestore.getTurnProcedure();
             _gameState.sendMessage("Reverted to previous game state");
-            for (PhysicalCard card : _gameState.getAllPermanentCards())
-                card.renewModifiers(this);
             _snapshotToRestore = null;
             for (Map.Entry<String, GameEndReason> gaveUp : _gaveUp.entrySet())
                 playerIsOut(gaveUp.getKey(), gaveUp.getValue());

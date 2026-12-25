@@ -9,9 +9,9 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierHook;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersLogic;
 import com.gempukku.swccgo.logic.timing.SnapshotData;
 
+import java.lang.reflect.Field;
 import java.util.*;
 
 // This class is the implementation of a PhysicalCard.
@@ -135,6 +135,21 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     public PhysicalCardImpl() {
     }
 
+    /** Makes this card as empty as a new one, to be filled from a snapshot. */
+    public void clearForSnapshot() {
+        PhysicalCardImpl empty = new PhysicalCardImpl();
+        try {
+            for (Field field : PhysicalCardImpl.class.getDeclaredFields()) {
+                if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    field.set(this, field.get(empty));
+                }
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     @Override
     public void generateSnapshot(PhysicalCard selfSnapshot, SnapshotData snapshotData) {
         PhysicalCardImpl snapshot = (PhysicalCardImpl) selfSnapshot;
@@ -192,7 +207,7 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._isHit = _isHit;
         snapshot._damaged = _damaged;
         snapshot._disarmed = _disarmed;
-        snapshot._ionization = _ionization;
+        snapshot._ionization.addAll(_ionization);
         snapshot._gameTextCanceled = _gameTextCanceled;
         snapshot._suspended = _suspended;
         snapshot._binaryOff = _binaryOff;
@@ -451,21 +466,6 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         for (Modifier modifier : getModifiersToApply(game)) {
             _modifierHooks.add(game.getModifiersEnvironment().addAlwaysOnModifier(modifier));
         }
-    }
-
-    @Override
-    public void renewModifiers(SwccgGame game) {
-        if (_modifierHooks.isEmpty())
-            return;
-        List<Modifier> modifiers = new ArrayList<Modifier>();
-        for (ModifierHook modifierHook : _modifierHooks)
-            modifiers.add(modifierHook.getModifier());
-        List<Modifier> renewed = getModifiersToApply(game);
-        // Another list than when the card began to affect the game: it goes on with the one it had
-        if (!ModifiersLogic.areSameLines(modifiers, renewed))
-            return;
-        for (int i = 0; i < renewed.size(); i++)
-            _modifierHooks.get(i).replaceWith(renewed.get(i));
     }
 
     private List<Modifier> getModifiersToApply(SwccgGame game) {

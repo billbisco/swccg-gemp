@@ -6,7 +6,6 @@ import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.AbstractAction;
 import com.gempukku.swccgo.game.state.actions.DefaultActionsEnvironment;
-import com.gempukku.swccgo.logic.effects.BattleEffect;
 import com.gempukku.swccgo.logic.timing.ActionStack;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
@@ -190,9 +189,6 @@ public final class WholeGame {
         // An action tells its effect whose it is before the effect is performed (AbstractAction.getNextEffect); the effect of
         // a battle keeps the action it started, and what follows a phase action keeps that action, only to ask if it was carried out
         if (holder instanceof Effect && Set.of("_action", "_subAction", "val$action").contains(field))
-            return true;
-        // Where the battle was started; from the weapons segment on the battle itself is asked for that
-        if (holder instanceof BattleEffect && field.equals("_location"))
             return true;
         // While an action goes on: whom to ask after it is decided when it is over
         return holder instanceof GameProcess && field.equals("_nextProcess") && !_waitingActions.isEmpty();

@@ -97,9 +97,6 @@ public interface PhysicalCard extends Filterable, Snapshotable<PhysicalCard> {
     void startAffectingGame(SwccgGame game);
     void stopAffectingGame();
 
-    /** Makes the modifiers of this card anew after an undo, each in the place it had: the old ones ask the card that was undone. */
-    void renewModifiers(SwccgGame game);
-
     /** Whether modifiers of this card are in effect. */
     boolean isAffectingGame();
 

@@ -43,15 +43,4 @@ public class ModifierHookImpl implements ModifierHook {
     public void stop() {
         _modifiersLogic.removeModifier(_modifier);
     }
-
-    @Override
-    public Modifier getModifier() {
-        return _modifier;
-    }
-
-    @Override
-    public void replaceWith(Modifier modifier) {
-        _modifiersLogic.replaceModifier(_modifier, modifier);
-        _modifier = modifier;
-    }
 }

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.common.IonizationType;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.ClientTable;
@@ -41,12 +42,14 @@ public class UndoInBattleTests {
                         put("luke", "1_19");
                         put("chewie", "1_4");
                         put("blaster", "1_152");
+                        put("failed", "3_53"); // You Have Failed Me For The Last Time: its leader is lost at the end of the battle
                         put("ready", "1_64"); // Sai'torr Kal Fas: that warrior is power +1
                     }},
                     new HashMap<>() {{
                         put("vader", "1_168");
                         put("saber", "1_324");
                         put("trooper", "1_180"); // Imperial Pilot
+                        put("tarkin", "1_179");
                         put("bubo", "6_138"); // a creature
                     }},
                     20, 20,
@@ -331,5 +334,48 @@ public class UndoInBattleTests {
         table.deployEffect();
         table.undo("Light Side Player: Deploy");
         assertTrue(table.scn.GetDSStartingLocation().isRotated());
+    }
+
+    @Test
+    public void whatLastsUntilTheEndOfTheBattleMeansTheCardOnTable() throws Exception {
+        //test15: played before the undone step, so it still counts; it holds the card that was targeted
+        for (boolean undo : new boolean[]{false, true}) {
+            Table table = new Table();
+            var scn = table.scn;
+            var tarkin = scn.GetDSCard("tarkin");
+            var failed = scn.GetLSCard("failed");
+            scn.MoveCardsToLSHand(failed);
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), tarkin);
+            scn.SkipToDSTurn(Phase.BATTLE);
+            scn.DSInitiateBattle(scn.GetDSStartingLocation());
+            scn.LSPlayCard(failed);
+            scn.LSChooseCard(tarkin);
+            scn.PassAllResponses();
+            assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+            if (undo) {
+                scn.PlayerPass(VirtualTableScenario.DS);
+                table.undo("Dark Side Player (weapons segment): Pass");
+                assertSame(tarkin, scn.GetDSCard("tarkin"), "an undo keeps the cards there are");
+            }
+            scn.SkipToDamageSegment(false);
+            scn.PassAllResponses();
+            assertTrue(scn.gameState().getLostPile(VirtualTableScenario.DS).contains(scn.GetDSCard("tarkin")), "undo " + undo);
+        }
+    }
+
+    @Test
+    public void whatHappenedToACardIsUndone() throws Exception {
+        //test16: ionized after the step
+        Table table = new Table();
+        table.deployEffect();
+        table.scn.GetDSCard("trooper").setIonization(java.util.Set.of(IonizationType.values()[0]));
+        table.undo("Light Side Player: Deploy");
+        assertTrue(table.scn.GetDSCard("trooper").getIonization().isEmpty());
+        table.scn.GetDSCard("trooper").addIonization(IonizationType.values()[0]);
+        table.deployEffect();
+        table.scn.GetDSCard("trooper").resetIonization();
+        table.undo("Light Side Player: Deploy");
+        assertEquals(1, table.scn.GetDSCard("trooper").getIonization().size());
     }
 }
