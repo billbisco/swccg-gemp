@@ -93,7 +93,7 @@ public class Card2_126 extends AbstractNormalEffect {
         // Dark Reconnaissance (Virtual Block 4 / Virtual Set 15): 'Stolen' is treated as 'placed in owner's Used Pile'
         // and it may target a weapon instead of a device.
         final boolean darkReconnaissance = isDarkReconnaissanceOnTable(game, self);
-        final Filter filter = Filters.and(darkReconnaissance ? Filters.or(Filters.device, Filters.weapon) : Filters.device,
+        final Filter filter = Filters.and(Filters.opponents(self), darkReconnaissance ? Filters.or(Filters.device, Filters.weapon) : Filters.device,
                 Filters.atSameSite(self), Filters.canBeTargetedBy(self.getAttachedTo(), TargetingReason.TO_BE_STOLEN));
         TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN;
 

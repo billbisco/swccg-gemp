@@ -219,4 +219,44 @@ public class OfferedActionsTests {
             assertTrue(id, offered(scn, scn.DS, scan, "Peek at opponent's hand"));
         }
     }
+
+    @Test
+    public void ThiefDevicesAndEffectsOfferNoTheftOfYourOwnCards() {
+        String[][] cases = {{"2_36", "Steal device"}, {"4_15", "Steal weapon or device"}};
+        for (String[] each : cases) {
+            var scn = scenario(cards("thief", each[0], "droid", "2_15", "luke", "1_19", "mine", "1_40"),
+                    cards("trooper", "1_194", "comlink", "1_201"));
+            var thief = scn.GetLSCard("thief");
+            var site = scn.GetLSStartingLocation();
+            scn.MoveCardsToLocation(site, scn.GetLSCard("droid"), scn.GetLSCard("luke"), scn.GetDSCard("trooper"));
+            scn.AttachCardsTo(scn.GetLSCard("droid"), thief);
+            thief.setPlayCardOptionId(com.gempukku.swccgo.common.PlayCardOptionId.PLAY_CARD_OPTION_1);
+            scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("mine"));
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.EnsureLSForcePile(1);
+            assertFalse(each[0], offered(scn, scn.LS, thief, each[1]));
+
+            scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("comlink"));
+            scn.LSPass();
+            scn.DSPass();
+            scn.SkipToLSTurn(Phase.CONTROL);
+            assertTrue(each[0], offered(scn, scn.LS, thief, each[1]));
+        }
+    }
+
+    @Test
+    public void KaminoOffersNoSiteWithoutTheForceItUses() {
+        var scn = scenario(cards("kamino", "211_43"), cards());
+        var kamino = scn.GetLSCard("kamino");
+        scn.MoveLocationToTable(kamino);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.DrainLSForcePileTo(0);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(offered(scn, scn.LS, kamino, "Deploy a Kamino site"));
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(1);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(offered(scn, scn.LS, kamino, "Deploy a Kamino site"));
+    }
 }
