@@ -49,11 +49,8 @@ public class Card227_023 extends AbstractNormalEffect {
 
     @Override
     protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        // Double-sided card: may only deploy at the start of the game (e.g. via a starting interrupt like
-        // Heading For The Medical Frigate, which deploys free "deploy on table" Effects from Reserve Deck),
-        // never floated in mid-game. Requires your Zero Hour on table.
-        return GameConditions.isDuringStartOfGame(game)
-            && Filters.canSpot(game, self, Filters.and(Filters.your(self), Filters.title("Zero Hour")));
+        // "If Zero Hour on table, deploy on table": at the start of the game or later.
+        return Filters.canSpot(game, self, Filters.and(Filters.your(self), Filters.title("Zero Hour")));
     }
 
     @Override

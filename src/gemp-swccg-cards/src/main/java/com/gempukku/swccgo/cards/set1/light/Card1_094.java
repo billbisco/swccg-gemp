@@ -41,7 +41,8 @@ public class Card1_094 extends AbstractLostInterrupt {
 
         // Check condition(s)
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)
-                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)
+                && !Filters.filter(game.getGameState().getLostPile(playerId), game, Filters.Leia).isEmpty()) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Retrieve Leia");

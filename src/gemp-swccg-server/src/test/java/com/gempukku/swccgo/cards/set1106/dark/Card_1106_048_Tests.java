@@ -91,20 +91,14 @@ public class Card_1106_048_Tests {
     }
 
     @Test
-    public void VadersBountyMayPlaceInLostPileToAddThreeToBobaFettsWeaponDestinyOutsideBattle() {
+    public void VadersBountyMayNotBePlacedInLostPileWhenBobaFettIsNotFiring() {
         var scn = GetScenario();
         var bounty = scn.GetDSCard("bounty");
-        var boba = scn.GetDSCard("boba");
-        var site = scn.GetDSStartingLocation();
-
         scn.StartGame();
         scn.MoveCardsToDSSideOfTable(bounty);
-        scn.MoveCardsToLocation(site, boba);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("boba"));
         scn.SkipToDSTurn(Phase.CONTROL);
-        assertTrue(scn.DSCardActionAvailable(bounty, "Place in Lost Pile to add 3 to Boba Fett's total weapon destiny"));
-        scn.DSUseCardAction(bounty, "Place in Lost Pile to add 3 to Boba Fett's total weapon destiny");
-        scn.PassAllResponses();
-        assertTrue(bounty.getZone() == Zone.LOST_PILE || bounty.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertFalse(scn.DSCardActionAvailable(bounty));
     }
 
     @Test
@@ -190,16 +184,11 @@ public class Card_1106_048_Tests {
             scn.SkipToDSTurn(Phase.BATTLE);
             scn.EnsureDSForcePile(6);
             scn.DSStartBattleAndSkipToWeaponsSegment(site);
-            if (place) {
-                scn.DSUseCardAction(bounty, "Place in Lost Pile");
-                scn.PassAllResponses();
-                assertTrue(scn.GetDSLostPile().contains(bounty));
-                scn.LSPass();
-            }
             scn.PrepareDSDestiny(2);
             scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
             scn.DSChooseCard(luke);
-            scn.PassAllResponses();
+            if (place) useBountyWhenOffered(scn, bounty);
+            else scn.PassAllResponses();
             assertEquals(place, luke.isHit());
         }
     }
@@ -212,5 +201,13 @@ public class Card_1106_048_Tests {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("vader"));
         scn.SkipToDSTurn(Phase.CONTROL);
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bounty")));
+    }
+
+    /** Boba Fett fires; at the end of his weapon destiny draw Dark Side places the Effect in Lost Pile. */
+    private void useBountyWhenOffered(VirtualTableScenario scn, PhysicalCardImpl bounty) {
+        for (int i = 0; i < 20 && !(scn.DSDecisionAvailable("esponses") && scn.DSCardActionAvailable(bounty, "Lost Pile")); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSUseCardAction(bounty, "Lost Pile");
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSLostPile().contains(bounty));
     }
 }

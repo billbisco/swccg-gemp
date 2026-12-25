@@ -9352,11 +9352,11 @@
     "slug": "cane-adiss",
     "slugWithSetName": "cane-adiss-virtual-set-8-jabbas-court",
     "side": "DARK",
-    "uniqueness": "RESTRICTED_2",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Cane Adiss",
-        "uniqueness": "RESTRICTED_2"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_8",

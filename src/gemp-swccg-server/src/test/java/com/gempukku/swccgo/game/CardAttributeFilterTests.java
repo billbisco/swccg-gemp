@@ -5,7 +5,9 @@ import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.common.Species;
+import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import org.junit.BeforeClass;
@@ -92,6 +94,65 @@ public class CardAttributeFilterTests {
             assertTrue(id, library.getSwccgoCardBlueprint(id).getUniqueness().isPerSystem());
         assertFalse(sites.contains("1_123")); // •Death Star: Detention Block Control Room
         assertEquals(find("uniqueness:DIAMOND_1").size() + find("uniqueness:DIAMOND_3").size(), find("uniqueness:ANY_DIAMOND").size());
+    }
+
+    private static boolean isOlderText(String id) {
+        return TextState.isTextStateBlueprint(id) || LegacyVersion.isVersionBlueprint(id);
+    }
+
+    /** The playtest texts of Reflections Gold are older texts, but the remaster is not errata. */
+    private static boolean isReflectionsGold(String id) {
+        return id.startsWith("15_");
+    }
+
+    @Test
+    public void EveryOlderTextBelongsToACardOnTheErrataList() {
+        // Fails for a new older text: run tools/errata-list/build_errata_list.py
+        for (CardItem item : pool) {
+            String id = item.getBlueprintId();
+            if (isOlderText(id) && !isReflectionsGold(id))
+                assertFalse(id + " is missing in errata.txt", ErrataCards.getIssuers(id, library).isEmpty());
+            if (LegacyVersion.isVersionBlueprint(id) || "PC-E1".equals(labelOf(id)))
+                assertTrue(id, ErrataCards.getIssuers(id, library).contains("P"));
+            if ("D-E1".equals(labelOf(id)))
+                assertTrue(id, ErrataCards.getIssuers(id, library).contains("D"));
+        }
+    }
+
+    private static String labelOf(String id) {
+        TextState state = library.getSwccgoCardBlueprint(id).getTextState();
+        return state != null ? state.label() : null;
+    }
+
+    @Test
+    public void ErrataFiltersSplitThePool() {
+        List<String> all = find("");
+        List<String> errata = find("errata:HAS_ERRATA"), old = find("errata:OLD"), never = find("errata:NO_ERRATA");
+        assertEquals(all.size(), errata.size() + old.size() + never.size());
+        assertFalse(errata.stream().anyMatch(CardAttributeFilterTests::isOlderText));
+        assertTrue(old.stream().allMatch(CardAttributeFilterTests::isOlderText));
+        assertFalse(never.stream().anyMatch(CardAttributeFilterTests::isOlderText));
+
+        Set<String> both = new HashSet<>(errata);
+        old.stream().filter(id -> !isReflectionsGold(id)).forEach(both::add);
+        assertEquals(both, new HashSet<>(find("errata:OLD_AND_NEW")));
+
+        Set<String> issued = new HashSet<>(find("errata:DECIPHER"));
+        issued.addAll(find("errata:PLAYERS_COMMITTEE"));
+        assertEquals(new HashSet<>(errata), issued);
+    }
+
+    @Test
+    public void ErrataExamples() {
+        // Luke Skywalker: Decipher Glossary; Aayla Secura: Players Committee E1; Blast The Door, Kid!: printed, D-E1 and today's text
+        assertTrue(find("errata:DECIPHER").contains("1_19"));
+        assertTrue(find("errata:PLAYERS_COMMITTEE").contains("200_1"));
+        assertFalse(find("errata:DECIPHER").contains("200_1"));
+        assertEquals(Set.of("2_45", "2_45o", "2_45d"), new HashSet<>(find("errata:OLD_AND_NEW set:2 name:Blast_The_Door")));
+        assertEquals(Set.of("2_45o", "2_45d"), new HashSet<>(find("errata:OLD set:2 name:Blast_The_Door")));
+        assertTrue(find("errata:NONSENSE").isEmpty());
+        // An older Legacy text and its current card, which GEMP lists under another id
+        assertFalse(find("errata:HAS_ERRATA set:601").isEmpty());
     }
 
     @Test
