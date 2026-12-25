@@ -6,6 +6,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -51,6 +52,7 @@ public class Card1_282o extends Card1_282 {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId);
             action.setText("Move a starship here");
+            action.setAskHint(AskHint.MOMENT);
             // Choose target(s)
             action.appendTargeting(
                     new ChooseCardOnTableEffect(action, playerOnDarkSideOfLocation, "Choose starship to move here", starshipFilter) {

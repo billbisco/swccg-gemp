@@ -16,6 +16,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -80,6 +81,7 @@ public class Card1103_046 extends AbstractNormalEffect {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SPICE_MINES_OF_KESSEL_V__RETRIEVE_FORCE);
             action.setText("Retrieve " + forfeit + " Force");
+            action.setAskHint(AskHint.GAIN);
             action.setActionMsg("Place " + GameUtils.getCardLink(self) + " in Lost Pile to retrieve " + forfeit + " Force");
             action.appendCost(
                     new PlaceCardInLostPileFromTableEffect(action, self));
