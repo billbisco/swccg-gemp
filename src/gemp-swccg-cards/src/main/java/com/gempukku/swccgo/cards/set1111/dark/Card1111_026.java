@@ -24,13 +24,11 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromLostPileEffect;
-import com.gempukku.swccgo.logic.effects.choose.StealCardAndAttachFromLostPileEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.DefenseValueModifier;
 import com.gempukku.swccgo.logic.modifiers.IconModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.MayBeTargetedByModifier;
-import com.gempukku.swccgo.logic.modifiers.MayUseWeaponModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -60,8 +58,6 @@ public class Card1111_026 extends AbstractImperial {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));
-        // he may use an opponent's lightsaber put on him by his game text
-        modifiers.add(new MayUseWeaponModifier(self, Filters.and(Filters.stolen, Filters.lightsaber)));
         modifiers.add(new IconModifier(self, new DeployedLightsaberOnSelfCondition(self), Icon.WARRIOR));
         modifiers.add(new DefenseValueModifier(self, new ArmedWithCondition(self, Filters.any), 2));
         modifiers.add(new MayBeTargetedByModifier(self, Filters.Jedi, new OnTableCondition(self, Filters.Epic_Duel), Title.The_Circle_Is_Now_Complete));
@@ -77,28 +73,21 @@ public class Card1111_026 extends AbstractImperial {
             return null;
         }
 
-        // A lightsaber just lost, by itself or along with the card carrying it
+        // Your lightsaber just lost, by itself or along with the card carrying it (the text does not say 'steal')
         PhysicalCard justLostCard = ((LostFromTableResult) effectResult).getCard();
         List<PhysicalCard> justLost = new LinkedList<PhysicalCard>(justLostCard.getCardsPreviouslyAttached());
         justLost.add(0, justLostCard);
         Filter yours = Filters.and(Filters.your(self), Filters.inLostPile(playerId), Filters.deployableToTarget(self, Filters.sameCardId(self), true, 0));
-        Filter opponents = Filters.inLostPile(game.getOpponent(playerId));
 
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
-        for (final PhysicalCard saber : Filters.filter(justLost, game, Filters.and(Filters.lightsaber, Filters.or(yours, opponents)))) {
+        for (final PhysicalCard saber : Filters.filter(justLost, game, Filters.and(Filters.lightsaber, yours))) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy " + GameUtils.getFullName(saber) + " on Vader");
             action.setActionMsg("Deploy " + GameUtils.getCardLink(saber) + " on " + GameUtils.getCardLink(self) + " for free");
             action.appendEffect(
                     new SetWhileInPlayDataEffect(action, self, new WhileInPlayData(saber)));
-            if (yours.accepts(game, saber)) {
-                action.appendEffect(
-                        new DeployCardToTargetFromLostPileEffect(action, saber, Filters.sameCardId(self), true, false));
-            }
-            else {
-                action.appendEffect(
-                        new StealCardAndAttachFromLostPileEffect(action, playerId, self, Filters.sameCardId(saber)));
-            }
+            action.appendEffect(
+                    new DeployCardToTargetFromLostPileEffect(action, saber, Filters.sameCardId(self), true, false));
             actions.add(action);
         }
         return actions;
