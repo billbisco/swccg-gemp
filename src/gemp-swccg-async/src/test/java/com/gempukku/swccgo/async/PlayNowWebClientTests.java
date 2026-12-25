@@ -112,6 +112,6 @@ public class PlayNowWebClientTests {
         assertTrue(read("js/gemp-016/communication.js").contains("callback(xml, request.status, request);"));
         String html = read("index.html");
         assertTrue(!html.contains("register.html") && !html.contains("registrationForm.html"));
-        assertTrue(html.contains("js/gemp-016/communication.js?v="));
+        assertTrue(html.contains("js/gemp-016/communication.js\""));
     }
 }

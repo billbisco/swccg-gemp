@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.async;
 
 import com.gempukku.swccgo.async.handler.UriRequestHandler;
+import com.gempukku.swccgo.async.handler.WebRequestHandler;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
 
 import com.gempukku.swccgo.db.IpBanDAO;
@@ -13,7 +14,6 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.util.CharsetUtil;
-import org.apache.commons.io.IOUtils;
 import org.json.simple.JSONObject;
 import org.w3c.dom.Document;
 
@@ -42,7 +42,6 @@ public class SwccgoHttpRequestHandler extends SimpleChannelInboundHandler<FullHt
     private static final long SIX_MONTHS = 1000L*60L*60L*24L*30L*6L;
     private final Logger _log = LogManager.getLogger(SwccgoHttpRequestHandler.class);
     private static final Logger _accesslog = LogManager.getLogger("access");
-    private final Map<String, byte[]> _fileCache = Collections.synchronizedMap(new HashMap<>());
     private final Map<Type, Object> _objects;
     private final UriRequestHandler _uriRequestHandler;
 
@@ -156,13 +155,11 @@ public class SwccgoHttpRequestHandler extends SimpleChannelInboundHandler<FullHt
     }
 
 
-    private Map<String, String> getHeadersForFile(Map<String, String> headers, File file) {
+    private Map<String, String> getHeadersForFile(Map<String, String> headers, String fileName) {
         Map<String, String> fileHeaders = new HashMap<>(headers);
 
-        boolean disableCaching = false;
         boolean cache = false;
 
-        String fileName = file.getName();
         String contentType;
         if (fileName.endsWith(".html")) {
             contentType = "text/html; charset=UTF-8";
@@ -202,14 +199,13 @@ public class SwccgoHttpRequestHandler extends SimpleChannelInboundHandler<FullHt
             contentType = "application/octet-stream";
         }
 
-        if (disableCaching) {
-            fileHeaders.put(CACHE_CONTROL, "no-cache");
-            fileHeaders.put(PRAGMA, "no-cache");
-            fileHeaders.put(EXPIRES, String.valueOf(-1));
-        } else if (cache) {
+        if (cache) {
             SimpleDateFormat dateFormat = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz");
             long sixMonthsFromNow = System.currentTimeMillis()+SIX_MONTHS;
             fileHeaders.put(EXPIRES, dateFormat.format(new Date(sixMonthsFromNow)));
+        } else {
+            // A browser keeps the file but asks every time whether it is still the same (WebRequestHandler)
+            fileHeaders.put(CACHE_CONTROL, WebRequestHandler.ASK_EVERY_TIME);
         }
 
         fileHeaders.put(CONTENT_TYPE.toString(), contentType);
@@ -343,39 +339,10 @@ public class SwccgoHttpRequestHandler extends SimpleChannelInboundHandler<FullHt
         }
 
         @Override
-        public void writeFile(File file, Map<String, String> headers) {
-            try {
-                String canonicalPath = file.getCanonicalPath();
-                byte[] fileBytes = _fileCache.get(canonicalPath);
-                if (fileBytes == null) {
-                    if (!file.exists() || !file.isFile()) {
-                        byte[] content = new byte[0];
-                        // Build the response object.
-                        FullHttpResponse response = new DefaultFullHttpResponse(HTTP_1_1, HttpResponseStatus.valueOf(404), Unpooled.wrappedBuffer(content), convertToHeaders(null), EmptyHttpHeaders.INSTANCE);
-                        sendResponse(ctx, request, response);
-                        return;
-                    }
-
-                    try (FileInputStream fis = new FileInputStream(file)) {
-                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        IOUtils.copy(fis, baos);
-                        fileBytes = baos.toByteArray();
-                        _fileCache.put(canonicalPath, fileBytes);
-                    }
-                }
-
-                HttpHeaders headers1 = convertToHeaders(getHeadersForFile(headers, file));
-
-                // Build the response object.
-                FullHttpResponse response = new DefaultFullHttpResponse(HTTP_1_1, HttpResponseStatus.OK, Unpooled.wrappedBuffer(fileBytes), headers1, EmptyHttpHeaders.INSTANCE);
-                sendResponse(ctx, request, response);
-            } catch (IOException exp) {
-                byte[] content = new byte[0];
-                // Build the response object.
-                _log.error("Error response for " + request.uri(), exp);
-                FullHttpResponse response = new DefaultFullHttpResponse(HTTP_1_1, HttpResponseStatus.valueOf(500), Unpooled.wrappedBuffer(content), convertToHeaders(null), EmptyHttpHeaders.INSTANCE);
-                sendResponse(ctx, request, response);
-            }
+        public void writeFile(String fileName, byte[] bytes, Map<String, String> headers) {
+            FullHttpResponse response = new DefaultFullHttpResponse(HTTP_1_1, HttpResponseStatus.OK, Unpooled.wrappedBuffer(bytes),
+                    convertToHeaders(getHeadersForFile(headers, fileName)), EmptyHttpHeaders.INSTANCE);
+            sendResponse(ctx, request, response);
         }
     }
 }

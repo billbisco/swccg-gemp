@@ -38,7 +38,7 @@ class SwccgoHttpRequestHandlerTest {
         when(ipBans.getIpBans()).thenReturn(Set.of());
         when(ipBans.getIpPrefixBans()).thenReturn(Set.of());
         var handler = new SwccgoHttpRequestHandler(Map.of(IpBanDAO.class, ipBans),
-                (uri, request, context, writer, remoteIp) -> writer.writeFile(icon.toFile(), Map.of()));
+                (uri, request, context, writer, remoteIp) -> writer.writeFile("bug-solid.svg", Files.readAllBytes(icon), Map.of()));
         EmbeddedChannel channel = new EmbeddedChannel(handler) {
             @Override
             protected SocketAddress remoteAddress0() {
