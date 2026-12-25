@@ -60,7 +60,7 @@ public class Card_1100_011_Tests {
 
         assertEquals("Come Here You Big Coward", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{

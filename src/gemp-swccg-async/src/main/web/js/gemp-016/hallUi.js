@@ -2191,8 +2191,6 @@ var GempSwccgHallUI = Class.extend({
             var on = key === choice;
             entry.radio.prop("checked", on);
             entry.row.toggleClass("play-form-row--selected", on).toggleClass("play-form-row--dim", !on);
-            if (entry.control)
-                entry.control.attr("aria-disabled", on ? null : "true");
         }
     },
 
