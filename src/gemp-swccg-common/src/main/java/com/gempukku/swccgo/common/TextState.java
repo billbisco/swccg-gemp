@@ -58,7 +58,7 @@ public record TextState(String currentId, String label, String source, LocalDate
 
     /**
      * The bare id of the card a text state belongs to ("2_45d" -> "2_45", "1250_45aio" -> "1250_45ai",
-     * "2_45o_BACK" -> "2_45_BACK"), or null if the id is not a text state. Modifiers * and ^ are dropped.
+     * "2_45o_BACK" -> "2_45_BACK"), or null if the id is not a text state. Modifiers *, ^ and ~ are dropped.
      */
     public static String currentIdOf(String blueprintId) {
         Matcher m = cardNumberMatcher(blueprintId);
@@ -108,6 +108,6 @@ public record TextState(String currentId, String label, String source, LocalDate
     }
 
     private static String strip(String blueprintId) {
-        return blueprintId.replace("*", "").replace("^", "");
+        return BlueprintModifiers.strip(blueprintId);
     }
 }

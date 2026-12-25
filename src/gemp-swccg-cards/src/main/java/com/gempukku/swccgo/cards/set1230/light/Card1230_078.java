@@ -131,6 +131,17 @@ public class Card1230_078 extends AbstractRebel {
     }
 
     @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextLeavesTableRequiredTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        // Released to Used Pile ('escape')
+        return getGameTextRequiredAfterTriggers(game, effectResult, self, gameTextSourceCardId);
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextLeavesTableOptionalTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        return getGameTextOptionalAfterTriggers(playerId, game, effectResult, self, gameTextSourceCardId);
+    }
+
+    @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggersWhenInactiveInPlay(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         return getGameTextRequiredAfterTriggers(game, effectResult, self, gameTextSourceCardId);
     }

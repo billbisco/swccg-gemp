@@ -190,6 +190,18 @@ public class LoseForceEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Satisfies part of the Force loss without a card being lost for it (a card lost satisfies more than 1).
+     * @param game the game
+     * @param amount the amount satisfied
+     */
+    public void satisfyAdditional(SwccgGame game, int amount) {
+        _amountLostSoFar += (int) Math.min(getForceLossRemaining(game), amount);
+        if (_forceDrainState != null) {
+            _forceDrainState.updatePaid(_amountLostSoFar);
+        }
+    }
+
+    /**
      * Gets the amount of Force loss remaining.
      * @param game the game
      * @return the amount of Force loss remaining
@@ -249,6 +261,14 @@ public class LoseForceEffect extends AbstractSubActionEffect {
 
         final GameState gameState = game.getGameState();
         final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
+
+        // Printed text state "must come from Reserve Deck only": no more Force is lost once the Reserve Deck is empty
+        if (isForceDrain() && gameState.getReserveDeckSize(_playerToLoseForce) == 0
+                && modifiersQuerying.hasFlagActive(gameState, ModifierFlag.FORCE_DRAIN_LOST_FROM_RESERVE_DECK_ONLY, _playerToLoseForce)) {
+            gameState.sendMessage(_playerToLoseForce + "'s Reserve Deck is empty, so no more Force is lost from the Force drain");
+            _forceLossComplete = true;
+            return true;
+        }
 
         // Get the maximum amount of Force that can be lost
         _maxForceLossAllowed = Integer.MAX_VALUE;

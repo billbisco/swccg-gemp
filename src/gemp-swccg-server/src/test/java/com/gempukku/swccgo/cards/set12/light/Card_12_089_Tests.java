@@ -600,6 +600,7 @@ public class Card_12_089_Tests {
 
         assertTrue(atWindow(scn, scn.LS, DRAWN));
         retrieveIntoHand(scn, objective); //test1
+        scn.PassResponses("FORCE_RETRIEVAL_COMPLETED");
 
         passResponse(scn, scn.DS, DRAWN);
         assertTrue(atWindow(scn, scn.LS, DRAWN));

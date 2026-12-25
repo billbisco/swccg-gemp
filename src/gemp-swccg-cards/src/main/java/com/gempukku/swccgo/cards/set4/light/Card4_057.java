@@ -41,10 +41,10 @@ public class Card4_057 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.starfighter, Filters.participatingInBattle);
+        Filter filter = Filters.and(getStarfighterFilter(self), Filters.participatingInBattle);
 
         // Check condition(s)
-        if (GameConditions.isDuringBattleAt(game, Filters.or(Filters.system, Filters.sector))
+        if (GameConditions.isDuringBattleAt(game, getLocationTypeFilter())
                 && GameConditions.canTarget(game, self, filter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -84,5 +84,19 @@ public class Card4_057 extends AbstractLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the starfighters that may be targeted.
+     */
+    protected Filter getStarfighterFilter(PhysicalCard self) {
+        return Filters.starfighter;
+    }
+
+    /**
+     * Gets the filter for the locations where the battle may be.
+     */
+    protected Filter getLocationTypeFilter() {
+        return Filters.or(Filters.system, Filters.sector);
     }
 }

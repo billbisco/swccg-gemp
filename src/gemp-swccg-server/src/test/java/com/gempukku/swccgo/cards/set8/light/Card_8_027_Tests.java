@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set8.light;
 
+import static org.junit.Assert.assertFalse;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -151,6 +152,37 @@ public class Card_8_027_Tests {
         scn.PassAllResponses();
 
         assertAtLocation(eisley, carlson);
+        assertAtLocation(site, scout);
+    }
+
+    @Test
+    public void SergeantBrooksCarlsonDoesNotLetAScoutWhoAlreadyMovedMoveAgain() {
+        var scn = GetScenario();
+        var carlson = scn.GetLSCard("carlson");
+        var scout = scn.GetLSCard("scout");
+        var scout2 = scn.GetLSCard("scout2");
+        var eisley = scn.GetLSCard("eisley");
+
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveLocationToTable(eisley);
+        scn.MoveCardsToLocation(eisley, scout);
+        scn.MoveCardsToLocation(site, carlson, scout2);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(scout, site);
+        scn.PassAllResponses();
+        assertAtLocation(site, scout);
+        scn.DSPass();
+
+        scn.LSUseCardAction(carlson, "Move");
+        scn.LSChooseCard(eisley);
+        scn.PassForceUseResponses();
+        scn.DSPass();
+        scn.LSUseCardAction(carlson, "Move with other scouts");
+        assertFalse(scn.LSHasCardChoiceAvailable(scout));
+        scn.LSChooseCards(scout2);
+        scn.PassAllResponses();
+        assertAtLocation(eisley, carlson, scout2);
         assertAtLocation(site, scout);
     }
 }

@@ -104,7 +104,7 @@ public class Card4_142 extends AbstractLostInterrupt {
                                                             // object after revert, so a captured boolean would stay "already satisfied".
                                                             self.setForRemainderOfGameData(playCardId, new ForRemainderOfGameData(true));
                                                             game.getGameState().sendMessage(playerId + " targets " + GameUtils.getCardLink(targetedCard)
-                                                                    + ". " + opponent + " must deploy a card of that title by the end of " + playerId + "'s next turn, or lose a card of that title from hand (if possible)");
+                                                                    + ". " + opponent + " must deploy " + getObligationText(playerId));
 
                                                             // Until-end-of-game proxy so overlapping plays are not collapsed when the
                                                             // unique copy is replayed, and so "your next turn" is per-instance.
@@ -119,7 +119,7 @@ public class Card4_142 extends AbstractLostInterrupt {
                                                                             }
 
                                                                             // Opponent deployed a card of the targeted title, which satisfies this Frustration play
-                                                                            if (TriggerConditions.justDeployed(game, effectResult, opponent, Filters.sameTitleAs(targetedCard, true))) {
+                                                                            if (TriggerConditions.justDeployed(game, effectResult, opponent, getObligationFilter(targetedCard))) {
                                                                                 source.setForRemainderOfGameData(playCardId, new ForRemainderOfGameData(false));
                                                                                 return actions;
                                                                             }
@@ -128,7 +128,7 @@ public class Card4_142 extends AbstractLostInterrupt {
                                                                             if (TriggerConditions.isEndOfYourTurn(game, effectResult, playerId)
                                                                                     && game.getGameState().getPlayersLatestTurnNumber(playerId) == nextTurnNumber) {
                                                                                 source.setForRemainderOfGameData(playCardId, new ForRemainderOfGameData(false));
-                                                                                Collection<PhysicalCard> inHand = Filters.filter(game.getGameState().getHand(opponent), game, Filters.sameTitleAs(targetedCard, true));
+                                                                                Collection<PhysicalCard> inHand = Filters.filter(game.getGameState().getHand(opponent), game, getObligationFilter(targetedCard));
                                                                                 if (!inHand.isEmpty()) {
                                                                                     // Rule trigger with a per-play id so retrieving/replaying unique Frustration
                                                                                     // cannot swallow an earlier play's obligation.
@@ -141,7 +141,7 @@ public class Card4_142 extends AbstractLostInterrupt {
                                                                                     action1.setText("Make " + opponent + " lose a " + targetedTitle + " from hand");
                                                                                     action1.setPerformingPlayer(opponent);
                                                                                     action1.appendEffect(
-                                                                                            new ChooseAndLoseCardFromHandEffect(action1, opponent, Filters.sameTitleAs(targetedCard, true)));
+                                                                                            new ChooseAndLoseCardFromHandEffect(action1, opponent, getObligationFilter(targetedCard)));
                                                                                     actions.add(action1);
                                                                                 }
                                                                             }
@@ -259,5 +259,19 @@ public class Card4_142 extends AbstractLostInterrupt {
     private boolean isModifierFromThisCard(GameState gameState, Modifier modifier, PhysicalCard card) {
         PhysicalCard source = modifier.getSource(gameState);
         return source != null && source.getCardId() == card.getCardId();
+    }
+
+    /**
+     * Gets the filter for the cards that opponent may deploy, or else must lose from hand.
+     */
+    protected Filter getObligationFilter(PhysicalCard targetedCard) {
+        return Filters.sameTitleAs(targetedCard, true);
+    }
+
+    /**
+     * Gets the text of what opponent must deploy, or else lose.
+     */
+    protected String getObligationText(String playerId) {
+        return "a card of that title by the end of " + playerId + "'s next turn, or lose a card of that title from hand (if possible)";
     }
 }

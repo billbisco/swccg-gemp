@@ -36,6 +36,10 @@ public class Card_3_044_Tests {
 				{{
 					put("trooper1", "1_194");
 					put("trooper2", "1_194");
+					put("tarkin", "1_179");
+					put("pilot", "1_180");
+					put("tie", "1_304");
+					put("system", "1_289");
 				}},
 				10,
 				10,
@@ -216,5 +220,30 @@ public class Card_3_044_Tests {
 
 	private int DeployActionCount(VirtualTableScenario scn, PhysicalCardImpl card) {
 		return scn.GetADParamEqualsCount(scn.DS, "cardId", String.valueOf(card.getCardId()));
+	}
+
+	@Test
+	public void ItCanWaitLetsTheReturnedPilotDeployFreeSimultaneouslyWithAStarship() {
+		var scn = GetScenario();
+		var pilot = scn.GetDSCard("pilot");
+		var tie = scn.GetDSCard("tie");
+		var system = scn.GetDSCard("system");
+		scn.StartGame();
+		scn.MoveLocationToTable(system);
+		scn.MoveCardsToLSHand(scn.GetLSCard("itCanWait"));
+		scn.MoveCardsToDSHand(pilot, tie);
+		scn.LSActivateForceCheat(5);
+		scn.DSActivateForceCheat(8);
+		scn.SkipToDSTurn(Phase.DEPLOY);
+		scn.DSDeployCard(pilot);
+		scn.DSChooseCard(scn.GetDSStartingLocation());
+		scn.PassForceUseResponses();
+		scn.LSPlayCard(scn.GetLSCard("itCanWait"));
+		scn.PassAllResponses();
+		assertInHand(pilot);
+		scn.SkipToDSTurn(Phase.DEPLOY);
+		var query = scn.game().getModifiersQuerying();
+		float together = query.getSimultaneousDeployCost(scn.gameState(), tie, tie, false, 0, pilot, false, 0, system, null, false);
+		assertEquals(query.getDeployCost(scn.gameState(), tie, tie, system, false, null, false, 0, null, false), together, scn.epsilon);
 	}
 }

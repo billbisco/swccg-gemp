@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardType;
@@ -14,7 +15,7 @@ import com.gempukku.swccgo.logic.modifiers.*;
 import java.util.HashMap;
 import java.util.Map;
 
-public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Locations, Captives, Piloting, Prohibited {
+public interface Deploy extends MayDeploy, BaseQuery, Attributes, CardTraits, Destiny, Locations, Captives, Piloting, Prohibited {
 
     /**
      * Determines if the card is deployable.
@@ -198,6 +199,11 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
         if (!skipFreeCheck) {
             // Check if the card deploys for free
             if (grantedDeployForFree(gameState, cardToDeploy, targetCard, modifierCollector)) {
+                return extraCost;
+            }
+            // A card that may deploy for free: from hand the player chooses, from a card pile it is free
+            Zone zone = GameUtils.getZoneFromZoneTop(cardToDeploy.getZone());
+            if (zone != null && (zone.isLifeForce() || zone == Zone.LOST_PILE) && mayDeployForFree(gameState, cardToDeploy)) {
                 return extraCost;
             }
         }
@@ -441,13 +447,14 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
         }
 
         float starshipDeployCost = 0;
-        if (!starshipForFree) {
+        // Deployed together a card that may deploy for free does so
+        if (!starshipForFree && !mayDeployForFree(gameState, starship)) {
             starshipDeployCost = getDeployCost(gameState, sourceCard, starship, targetCard, false, false, null, false, starshipChangeInCost, reactActionOption, pilot, false, new ModifierCollectorImpl());
         }
         starshipDeployCost = (starshipDeployCost + extraCostForStarship);
 
         // Check if pilot deploys for free
-        if (pilotForFree || grantedDeployForFree(gameState, pilot, starship) || grantedDeployForFree(gameState, pilot, targetCard)) {
+        if (pilotForFree || mayDeployForFree(gameState, pilot) || grantedDeployForFree(gameState, pilot, starship) || grantedDeployForFree(gameState, pilot, targetCard)) {
             return starshipDeployCost + extraCostForPilot;
         }
 

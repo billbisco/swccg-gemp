@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set106.light;
 
+import static org.junit.Assert.assertTrue;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -307,5 +308,21 @@ public class Card_106_003_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertTrue(condition.getAsBoolean());
+    }
+
+    @Test
+    public void FaithfulServiceStillLetsScompLinkAccessCancelAfterItWasPlayedForItsOwnText() {
+        var scn = GetScenario();
+        var scomp = scn.GetLSCard("scomp");
+        var moseisley = scn.GetLSCard("moseisley");
+        scn.StartGame();
+        // Played this turn, but not to cancel a Force drain
+        scn.game().getModifiersQuerying().cardBeingPlayed(scn.GetLSCard("scomp2"));
+        DSDrainsWithDroidAt(scn, moseisley);
+        assertTrue(scn.game().getModifiersQuerying().getCardsPlayedThisTurn(scn.LS).contains(scn.GetLSCard("scomp2")));
+        PassResponsesUntil(scn, () -> scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scomp));
+        scn.LSPlayCard(scomp);
+        scn.PassAllResponses();
+        assertFalse(scn.IsActiveForceDrain());
     }
 }

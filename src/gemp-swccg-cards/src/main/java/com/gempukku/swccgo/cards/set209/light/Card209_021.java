@@ -288,7 +288,7 @@ public class Card209_021 extends AbstractUsedInterrupt {
             if (GameConditions.canTarget(game, self, cardAboutToBeHit)) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
 
-                action.setText("Prevent forfeit from being reduced, being used to satisfy attrition, and grant immunity to Dr. Evazan");
+                action.setText(preventsUseToSatisfyAttrition() ? "Prevent forfeit from being reduced, being used to satisfy attrition, and grant immunity to Dr. Evazan" : "Prevent forfeit from being reduced and grant immunity to Dr. Evazan");
                 action.setImmuneTo(Title.Sense);
                 action.appendTargeting(
                         new TargetCardOnTableEffect(action, playerId, "Choose target", cardAboutToBeHit) {
@@ -300,7 +300,7 @@ public class Card209_021 extends AbstractUsedInterrupt {
                                         new UseForceEffect(action, playerId, TriggerConditions.isAboutToBeHitBy(game, effectResult, yourCharacter, Filters.character_with_permanent_character_weapon) ? 0 : 1));
 
                                 // Allow response(s)
-                                action.allowResponses("Prevent forfeit from being reduced, being used to satisfy attrition, and grant immunity to Dr. Evazan",
+                                action.allowResponses(preventsUseToSatisfyAttrition() ? "Prevent forfeit from being reduced, being used to satisfy attrition, and grant immunity to Dr. Evazan" : "Prevent forfeit from being reduced and grant immunity to Dr. Evazan",
                                         new RespondablePlayCardEffect(action) {
                                             @Override
                                             protected void performActionResults(Action targetingAction) {
@@ -311,10 +311,12 @@ public class Card209_021 extends AbstractUsedInterrupt {
                                                         new AddUntilEndOfTurnModifierEffect(action,
                                                                 new MayNotHaveForfeitValueReducedModifier(self, finalTarget),
                                                                 "Makes " + GameUtils.getCardLink(finalTarget) + "'s forfeit not be able to be reduced"));
-                                                action.appendEffect(
-                                                        new AddUntilEndOfTurnModifierEffect(action,
-                                                                new MayNotBeUsedToSatisfyAttritionModifier(self, finalTarget),
-                                                                GameUtils.getCardLink(finalTarget) + " may not be used to satisfy attrition"));
+                                                if (preventsUseToSatisfyAttrition()) {
+                                                    action.appendEffect(
+                                                            new AddUntilEndOfTurnModifierEffect(action,
+                                                                    new MayNotBeUsedToSatisfyAttritionModifier(self, finalTarget),
+                                                                    GameUtils.getCardLink(finalTarget) + " may not be used to satisfy attrition"));
+                                                }
                                                 action.appendEffect(new ImmuneToUntilEndOfTurnEffect(action, finalTarget, Title.Dr_Evazan));
                                             }
                                         }
@@ -331,5 +333,10 @@ public class Card209_021 extends AbstractUsedInterrupt {
             }
         }
         return null;
+    }
+
+    /** False for the text state (209_21o) that only keeps the character's forfeit from being reduced. */
+    protected boolean preventsUseToSatisfyAttrition() {
+        return true;
     }
 }

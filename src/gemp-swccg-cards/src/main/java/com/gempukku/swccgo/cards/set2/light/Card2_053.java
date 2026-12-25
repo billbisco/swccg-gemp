@@ -74,9 +74,9 @@ public class Card2_053 extends AbstractLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         // Check condition(s)
-        if (TriggerConditions.lostBattle(game, effectResult, playerId)) {
+        if (isDisarmMoment(game, effectResult, playerId)) {
             Filter targetFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.abilityLessThan(5),
-                    Filters.presentWith(self, Filters.and(Filters.your(self), Filters.Wookiee, Filters.participatingInBattle)));
+                    Filters.presentWith(self, getWookieeFilter(self)));
             TargetingReason targetingReason = TargetingReason.TO_BE_DISARMED;
             if (GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
@@ -127,5 +127,15 @@ public class Card2_053 extends AbstractLostInterrupt {
             }
         }
         return null;
+    }
+
+    /** When the character may be Disarmed: you just lost a battle (before the damage segment) (overridden by the printed text state). */
+    protected boolean isDisarmMoment(SwccgGame game, EffectResult effectResult, String playerId) {
+        return TriggerConditions.lostBattle(game, effectResult, playerId);
+    }
+
+    /** The Wookiee the character must be present with (overridden by the printed text state). */
+    protected Filter getWookieeFilter(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.Wookiee, Filters.participatingInBattle);
     }
 }

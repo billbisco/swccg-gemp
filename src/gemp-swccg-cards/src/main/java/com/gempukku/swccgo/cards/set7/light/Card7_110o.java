@@ -22,7 +22,7 @@ public class Card7_110o extends Card7_110 {
         setLocationLightSideGameText("Your spies deploy -1 here and at related sites. If you control, Undercover is immune to Hutt Smooch.");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_110", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
     }
 }

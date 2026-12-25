@@ -65,7 +65,8 @@ public class Card5_033 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)
-                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)
+                && !Filters.filter(game.getGameState().getLostPile(playerId), game, Filters.R2D2).isEmpty()) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.LOST);
             action.setText("Retrieve R2-D2");

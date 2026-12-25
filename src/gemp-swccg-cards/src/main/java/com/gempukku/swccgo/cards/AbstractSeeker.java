@@ -81,8 +81,16 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
      */
     protected abstract Filter getEligibleSeekerTargetFilter(SwccgGame game, PhysicalCard self);
 
+    /**
+     * Gets the filter for where a character must be for this Seeker to make it lost: present with the Seeker.
+     * Printed text states (docs/legacy-versions.md "Text states") say "at same location".
+     */
+    protected Filter getSeekerRangeFilter(PhysicalCard self) {
+        return Filters.presentWith(self);
+    }
+
     private Filter getFullEligibleTargetFilter(SwccgGame game, PhysicalCard self) {
-        return Filters.and(getEligibleSeekerTargetFilter(game, self), Filters.presentWith(self),
+        return Filters.and(getEligibleSeekerTargetFilter(game, self), getSeekerRangeFilter(self),
                 Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
     }
 
@@ -121,7 +129,7 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
         if (ignoreList.isEmpty()) {
             return;
         }
-        Collection<PhysicalCard> presentWithSeeker = Filters.filterActive(game, self, Filters.presentWith(self));
+        Collection<PhysicalCard> presentWithSeeker = Filters.filterActive(game, self, getSeekerRangeFilter(self));
         Set<String> presentIds = new HashSet<String>();
         for (PhysicalCard card : presentWithSeeker) {
             presentIds.add(String.valueOf(card.getCardId()));
