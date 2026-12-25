@@ -18,9 +18,13 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.ChooseStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.PlayStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardsFromOutsideDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
+import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -36,6 +40,13 @@ public class Card1115_052 extends AbstractStartingEffect {
         setLore("'A Jedi uses the Force for knowledge and defense, never for attack.'");
         setGameText("Deploy on table with 12 cards from outside your deck face-down under here. Thrice per game, may play a Defensive Shield or deploy (at any time) [Virtual Set 11] Restricted Access from here (as if from hand). Players do not draw or activate using Thrown Back. Each time a player attempts to deploy or take a card for free (except their first time per game) they must first use 1 Force.");
         addIcons(Icon.DAGOBAH);
+    }
+
+    @Override
+    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
+        List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new SpecialFlagModifier(self, ModifierFlag.LEGACY__REPEATED_FREE_RESERVE_DECK_SEARCHES_COST_FORCE));
+        return modifiers;
     }
 
     @Override

@@ -12,7 +12,6 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
@@ -148,7 +147,7 @@ public class Card4_015 extends AbstractCharacterDevice {
                 && GameConditions.canUseDevice(game, self)
                 && self.getAttachedTo() != null) {
             final Filter yourCharacterPresent = Filters.and(Filters.your(self), Filters.character, Filters.present(self));
-            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterActive(game, self, SpotOverride.INCLUDE_STOLEN,
+            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterAllOnTable(game,
                     Filters.and(Filters.or(Filters.device, Filters.weapon), Filters.stolen, Filters.attachedTo(self.getAttachedTo()), Filters.deviceOrWeaponCanBeTransferredTo(true, yourCharacterPresent)));
             if (!stolenDevicesAndWeapons.isEmpty()) {
 

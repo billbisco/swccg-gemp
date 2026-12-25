@@ -15,7 +15,6 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
@@ -75,36 +74,27 @@ public class Card1_220 extends AbstractUtinniEffect {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        PhysicalCard alien = MouseDroidUtinniCarry.getEffectSubjectHost(game.getGameState(), self);
+
         // Check condition(s)
-        if (!GameConditions.cardHasWhileInPlayDataSet(self)) {
+        if (alien != null
+                && TriggerConditions.moved(game, effectResult, Filters.or(alien, Filters.hasAboard(alien)))
+                && effectResult.getType() != EffectResult.Type.EMBARKED
+                && effectResult.getType() != EffectResult.Type.DISEMBARKED
+                && effectResult.getType() != EffectResult.Type.CHANGED_CAPACITY_SLOT
+                && !TriggerConditions.moved(game, effectResult, Filters.and(Filters.vehicle, Filters.hasDriving(alien)))
+                && GameConditions.isAtLocation(game, alien, Filters.or(Filters.Cantina, Filters.Mos_Eisley,
+                        Filters.sameSiteAs(self, Filters.Jabbas_Sail_Barge), Filters.siteOfStarshipOrVehicle(Persona.JABBAS_SAIL_BARGE, false)))
+                && GameConditions.canBeCanceled(game, self)) {
 
-            // Check condition(s)
-            PhysicalCard attachedTo = MouseDroidUtinniCarry.getEffectSubjectHost(game.getGameState(), self);
-            if (attachedTo != null
-                    && TriggerConditions.movedUsingLandspeed(game, effectResult, Filters.and(Filters.vehicle, Filters.hasDriving(attachedTo)))) {
-                // Set Utinni Effect info which just means that the alien drove a vehicle
-                game.getGameState().sendMessage(GameUtils.getCardLink(attachedTo) + " drove a vehicle, so " + GameUtils.getCardLink(self) + " cannot be canceled using its game text");
-                game.getGameState().activatedCard(null, self);
-                self.setWhileInPlayData(new WhileInPlayData());
-                return null;
-            }
-
-            // Check condition(s)
-            if (TriggerConditions.isTableChanged(game, effectResult)
-                    && !GameConditions.cardHasWhileInPlayDataSet(self)
-                    && GameConditions.isAtLocation(game, (MouseDroidUtinniCarry.getEffectSubjectHost(game.getGameState(), self) != null ? MouseDroidUtinniCarry.getEffectSubjectHost(game.getGameState(), self) : self), Filters.or(Filters.Cantina, Filters.Mos_Eisley,
-                    Filters.sameSiteAs(self, Filters.Jabbas_Sail_Barge), Filters.siteOfStarshipOrVehicle(Persona.JABBAS_SAIL_BARGE, false)))
-                    && GameConditions.canBeCanceled(game, self)) {
-
-                final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-                action.setSingletonTrigger(true);
-                action.setText("Cancel");
-                action.setActionMsg("Cancel " + GameUtils.getCardLink(self));
-                // Perform result(s)
-                action.appendEffect(
-                        new CancelCardOnTableEffect(action, self));
-                return Collections.singletonList(action);
-            }
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setSingletonTrigger(true);
+            action.setText("Cancel");
+            action.setActionMsg("Cancel " + GameUtils.getCardLink(self));
+            // Perform result(s)
+            action.appendEffect(
+                    new CancelCardOnTableEffect(action, self));
+            return Collections.singletonList(action);
         }
         return null;
     }

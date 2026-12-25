@@ -69,9 +69,9 @@ public class Card1_037 extends AbstractLocationDevice {
         // Check condition(s)
         if (TriggerConditions.forceActivated(game, effectResult, playerId)
                 && GameConditions.canUseDevice(game, self, self)
-                && GameConditions.isPhaseForPlayer(game, Phase.ACTIVATE, playerId)
-                && (GameConditions.forceActivatedThisPhase(game, playerId) == 1
-                    || (GameConditions.forceActivatedThisPhase(game, playerId) == 2)
+                && mayDrawForceActivatedNow(game, playerId)
+                && (getForceActivatedCount(game, playerId) == 1
+                    || (getForceActivatedCount(game, playerId) == 2)
                     && GameConditions.canSpot(game, self, Filters.Vaporator))) {
             PhysicalCard cardActivated = ((ActivatedForceResult) effectResult).getCard();
             if (cardActivated.getZone() == Zone.TOP_OF_FORCE_PILE) {
@@ -88,5 +88,14 @@ public class Card1_037 extends AbstractLocationDevice {
             }
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean mayDrawForceActivatedNow(SwccgGame game, String playerId) {
+        return GameConditions.isPhaseForPlayer(game, Phase.ACTIVATE, playerId);
+    }
+
+    protected int getForceActivatedCount(SwccgGame game, String playerId) {
+        return GameConditions.forceActivatedThisPhase(game, playerId);
     }
 }

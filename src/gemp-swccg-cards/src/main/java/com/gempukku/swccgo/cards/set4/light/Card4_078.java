@@ -171,7 +171,7 @@ public class Card4_078 extends AbstractJediTest {
                 if (stackedDestinyCard != null) {
                     boolean mustLoseForceToSubstitute = GameConditions.hasGameTextModification(game, self,
                             ModifyGameTextType.SON_OF_SKYWALKER_V__LOSE_1_FORCE_TO_SUBSTITUTE_DESTINY);
-                    if (mustLoseForceToSubstitute && !GameConditions.canUseForce(game, playerId, 1)) {
+                    if (mustLoseForceToSubstitute && GameConditions.hasLifeForceLessThan(game, playerId, 1) && !GameConditions.hasHand(game, playerId)) {
                         return actions;
                     }
 

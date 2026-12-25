@@ -57,7 +57,7 @@ public class Card2_016 extends AbstractDroid {
 
         // Check condition(s)
         if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)) {
-            final Filter yourCharactersPresent = Filters.and(Filters.your(self), Filters.character, Filters.presentWith(self));
+            final Filter yourCharactersPresent = Filters.and(Filters.your(self), getReceiverFilter(), Filters.presentWith(self));
             final Filter characterWeaponsHeld = Filters.and(Filters.character_weapon, Filters.attachedTo(self));
             final Collection<PhysicalCard> transferableWeaponsHeld = Filters.filterAllOnTable(game, false, Filters.and(characterWeaponsHeld, Filters.deviceOrWeaponCanBeTransferredTo(true, yourCharactersPresent)));
 
@@ -132,5 +132,10 @@ public class Card2_016 extends AbstractDroid {
         }
 
         return actions;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getReceiverFilter() {
+        return Filters.character;
     }
 }

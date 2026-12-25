@@ -74,6 +74,7 @@ public class Card14_045 extends AbstractLostInterrupt {
         if (GameConditions.canSpotLocation(game, locationFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Target battle droids at interior Naboo site");
             action.setActionMsg("Target an interior Naboo site");
             // Choose target(s)
             action.appendTargeting(

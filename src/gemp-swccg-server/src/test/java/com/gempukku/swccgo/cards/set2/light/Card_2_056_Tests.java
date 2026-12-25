@@ -809,4 +809,276 @@ public class Card_2_056_Tests {
 		assertEquals(spy2, blaster.getAttachedTo());
 		assertNotEquals(spy, blaster.getAttachedTo());
 	}
+
+	/** Scenario with Sabotage, an Undercover spy and the given extra cards. */
+	private VirtualTableScenario GetScenarioWith(HashMap<String, String> lightCards, HashMap<String, String> darkCards) {
+		lightCards.put("sabotage", sabotageBlueprint());
+		lightCards.put("spy", "7_5"); // Bothan Spy
+		lightCards.put("undercover", "2_40");
+		return new VirtualTableScenario(
+			lightCards,
+			darkCards,
+			20,
+			20,
+			StartingSetup.DefaultLSGroundLocation,
+			StartingSetup.DefaultDSGroundLocation,
+			StartingSetup.NoLSStartingInterrupts,
+			StartingSetup.NoDSStartingInterrupts,
+			StartingSetup.NoLSShields,
+			StartingSetup.NoDSShields,
+			VirtualTableScenario.Open
+		);
+	}
+
+	/** In your control phase, Sabotage with the given destiny on top of Reserve Deck targets the card. */
+	private void SabotageTarget(VirtualTableScenario scn, PhysicalCardImpl target, int destiny) {
+		var sabotage = scn.GetLSCard("sabotage");
+		scn.MoveCardsToLSHand(sabotage);
+		scn.SkipToLSTurn(Phase.CONTROL);
+		scn.PrepareLSDestiny(destiny);
+		scn.LSPlayCard(sabotage);
+		scn.LSChooseCard(target);
+		scn.PassAllResponses();
+		scn.PassCardLeavingTable();
+		assertTrue(scn.GetLSUsedPile().contains(sabotage));
+	}
+
+	private void AssertDeployCostBeatenOnlyBy(VirtualTableScenario scn, PhysicalCardImpl target, int destiny) {
+		Zone zone = target.getZone();
+		SabotageTarget(scn, target, destiny - 1);
+		assertEquals(zone, target.getZone());
+		SabotageTarget(scn, target, destiny);
+		assertEquals(Zone.TOP_OF_LOST_PILE, target.getZone());
+	}
+
+	@Test
+	public void SabotageTargetsOneOfWeaponDeviceAndVehicleAndLeavesTheOthers() {
+		// Mercenary Armor costs 2, although it would be free on Leia
+		var scn = GetScenarioWith(new HashMap<>() {{
+			put("leia", "1_17");
+			put("armor", "10_11");
+		}}, new HashMap<>() {{
+			put("trooper", "1_194");
+			put("blaster", "1_317");
+			put("liftTube", "1_308");
+		}});
+		var sabotage = scn.GetLSCard("sabotage");
+		var leia = scn.GetLSCard("leia");
+		var armor = scn.GetLSCard("armor");
+		var trooper = scn.GetDSCard("trooper");
+		var blaster = scn.GetDSCard("blaster");
+		var liftTube = scn.GetDSCard("liftTube");
+		var site = scn.GetLSStartingLocation();
+
+		scn.StartGame();
+		scn.MoveCardsToLocation(site, scn.GetLSCard("spy"), leia, trooper, liftTube);
+		scn.AttachCardsTo(leia, armor);
+		scn.AttachCardsTo(trooper, blaster);
+		PlayLightUndercoverOnSpy(scn);
+
+		//test1: device, weapon and vehicle may each be chosen, characters may not
+		scn.MoveCardsToLSHand(sabotage);
+		scn.SkipToLSTurn(Phase.CONTROL);
+		scn.PrepareLSDestiny(2);
+		scn.LSPlayCard(sabotage);
+		assertTrue(scn.LSHasCardChoicesAvailable(armor, blaster, liftTube)); //test1
+		assertEquals(3, scn.LSGetCardChoiceCount()); //test1
+
+		//test2: destiny 2 does not exceed 2
+		scn.LSChooseCard(armor);
+		scn.PassAllResponses();
+		assertTrue(scn.IsAttachedTo(leia, armor)); //test2
+		assertTrue(scn.GetLSUsedPile().contains(sabotage)); //test2
+
+		//test3: destiny 3 does, and only the chosen card is lost
+		SabotageTarget(scn, armor, 3);
+		assertEquals(Zone.TOP_OF_LOST_PILE, armor.getZone()); //test3
+		assertTrue(scn.IsAttachedTo(trooper, blaster)); //test3
+		assertTrue(scn.CardsAtLocation(site, leia, trooper, liftTube)); //test3
+	}
+
+	@Test
+	public void SabotageFailsIfDestinyCannotBeDrawn() {
+		var scn = GetScenario();
+		var sabotage = scn.GetLSCard("sabotage");
+		var trooper = scn.GetDSCard("trooper");
+		var blaster = scn.GetDSCard("blaster");
+		scn.StartGame();
+		scn.MoveCardsToLSHand(sabotage);
+		SetupSpyAndDarkTargetAtSite(scn);
+		scn.AttachCardsTo(trooper, blaster);
+		scn.SkipToLSTurn(Phase.CONTROL);
+		scn.LSActivateForceCheat(scn.GetLSReserveDeckCount());
+		assertEquals(0, scn.GetLSReserveDeckCount());
+
+		scn.LSPlayCard(sabotage);
+		scn.LSChooseCard(blaster);
+		scn.PassAllResponses();
+		assertTrue(scn.IsAttachedTo(trooper, blaster));
+		assertTrue(scn.GetLSUsedPile().contains(sabotage));
+	}
+
+	@Test
+	public void SabotageOnlyPlayableInYourControlPhase() {
+		var scn = GetScenario();
+		var sabotage = scn.GetLSCard("sabotage");
+		scn.StartGame();
+		scn.MoveCardsToLSHand(sabotage);
+		SetupSpyAndDarkTargetAtSite(scn);
+		scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("blaster"));
+
+		scn.SkipToDSTurn(Phase.CONTROL);
+		scn.DSPass();
+		assertTrue(scn.LSAnyDecisionsAvailable());
+		assertFalse(scn.LSCardPlayAvailable(sabotage));
+
+		scn.SkipToLSTurn(Phase.CONTROL);
+		assertTrue(scn.LSCardPlayAvailable(sabotage));
+		for (Phase phase : new Phase[]{Phase.DEPLOY, Phase.BATTLE, Phase.MOVE, Phase.DRAW}) {
+			scn.SkipToPhase(phase);
+			assertTrue(scn.LSAnyDecisionsAvailable());
+			assertFalse(scn.LSCardPlayAvailable(sabotage));
+		}
+	}
+
+	@Test
+	public void SabotageOffersOnlySpiesWithSomethingToTarget() {
+		// two Undercover spies at different sites, a weapon only at the site of the first
+		var scn = GetScenario();
+		var sabotage = scn.GetLSCard("sabotage");
+		var spy = scn.GetLSCard("spy");
+		var spy2 = scn.GetLSCard("spy2");
+		var undercover2 = scn.GetLSCard("undercover2");
+		var trooper = scn.GetDSCard("trooper");
+		var blaster = scn.GetDSCard("blaster");
+		scn.StartGame();
+		scn.MoveCardsToLSHand(sabotage, undercover2);
+		scn.MoveCardsToLocation(scn.GetLSStartingLocation(), spy, trooper);
+		scn.MoveCardsToLocation(scn.GetDSStartingLocation(), spy2);
+		scn.AttachCardsTo(trooper, blaster);
+		PlayLightUndercoverOnSpy(scn);
+		scn.DSPass();
+		scn.LSPlayCard(undercover2);
+		scn.LSChooseCard(spy2);
+		scn.PassAllResponses();
+		assertTrue(spy2.isUndercover());
+
+		scn.SkipToLSTurn(Phase.CONTROL);
+		scn.PrepareLSDestiny(2);
+		scn.LSPlayCard(sabotage);
+		assertFalse(scn.LSHasCardChoiceAvailable(spy2));
+		scn.LSChooseCard(blaster);
+		scn.PassAllResponses();
+		scn.PassCardLeavingTable();
+		assertEquals(Zone.TOP_OF_LOST_PILE, blaster.getZone());
+	}
+
+	@Test
+	public void SabotageUsesLowerCostOfLukesHuntingRifle() {
+		// 1 on Luke or Owen Lars, 3 on other non-droid character: on the Rebel Trooper the lower cost still counts
+		var scn = GetScenarioWith(new HashMap<>() {{
+			put("rebel", "1_28");
+			put("rifle", "2_79");
+		}}, new HashMap<>());
+		var rifle = scn.GetLSCard("rifle");
+		scn.StartGame();
+		scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("spy"), scn.GetLSCard("rebel"));
+		scn.AttachCardsTo(scn.GetLSCard("rebel"), rifle);
+		PlayLightUndercoverOnSpy(scn);
+		AssertDeployCostBeatenOnlyBy(scn, rifle, 2);
+	}
+
+	@Test
+	public void SabotageUsesLowerCostOfJawaIonGun() {
+		// 1 on Jawa, 3 on warrior
+		var scn = GetScenarioWith(new HashMap<>() {{
+			put("rebel", "1_28");
+			put("ionGun", "2_78");
+		}}, new HashMap<>());
+		var ionGun = scn.GetLSCard("ionGun");
+		scn.StartGame();
+		scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("spy"), scn.GetLSCard("rebel"));
+		scn.AttachCardsTo(scn.GetLSCard("rebel"), ionGun);
+		PlayLightUndercoverOnSpy(scn);
+		AssertDeployCostBeatenOnlyBy(scn, ionGun, 2);
+	}
+
+	@Test
+	public void SabotageCountsCostReductionForWeaponsAtTheSameSite() {
+		// Murr Danod: your weapons and devices deploy -1 to same site
+		//test1: with Murr elsewhere the rifle costs 1 and destiny 1 fails
+		//test2: with Murr here it costs 0 and destiny 1 succeeds
+		for (boolean murrHere : new boolean[]{false, true}) {
+			var scn = GetScenarioWith(new HashMap<>() {{
+				put("rebel", "1_28");
+				put("rifle", "2_79");
+				put("murr", "12_18");
+			}}, new HashMap<>());
+			var rifle = scn.GetLSCard("rifle");
+			scn.StartGame();
+			scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("spy"), scn.GetLSCard("rebel"));
+			scn.MoveCardsToLocation(murrHere ? scn.GetLSStartingLocation() : scn.GetDSStartingLocation(), scn.GetLSCard("murr"));
+			scn.AttachCardsTo(scn.GetLSCard("rebel"), rifle);
+			PlayLightUndercoverOnSpy(scn);
+			SabotageTarget(scn, rifle, 1);
+			assertEquals(murrHere ? Zone.TOP_OF_LOST_PILE : Zone.ATTACHED, rifle.getZone()); //test1 test2
+		}
+	}
+
+	@Test
+	public void SabotageCountsCostReductionFromEffectOnTable() {
+		// An Entire Legion Of My Best Troops: your blaster rifles are deploy -1 (Blaster Rifle: 2 -> 1)
+		for (boolean legion : new boolean[]{false, true}) {
+			var scn = GetScenarioWith(new HashMap<>(), new HashMap<>() {{
+				put("trooper", "1_194");
+				put("rifle", "1_312");
+				put("legion", "8_116");
+			}});
+			var rifle = scn.GetDSCard("rifle");
+			scn.StartGame();
+			scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("spy"), scn.GetDSCard("trooper"));
+			scn.AttachCardsTo(scn.GetDSCard("trooper"), rifle);
+			if (legion) {
+				scn.MoveCardsToDSSideOfTable(scn.GetDSCard("legion"));
+			}
+			PlayLightUndercoverOnSpy(scn);
+			SabotageTarget(scn, rifle, 2);
+			assertEquals(legion ? Zone.TOP_OF_LOST_PILE : Zone.ATTACHED, rifle.getZone());
+		}
+	}
+
+	@Test
+	public void SabotageCountsCostIncreaseForVehiclesAtTheSameSite() {
+		// Corporal Kensaric with another scout adds 2 to opponent's vehicles here: Speeder Bike 1 -> 3
+		var scn = GetScenarioWith(new HashMap<>() {{
+			put("kensaric", "8_7");
+			put("scout", "1_30");
+			put("casino", "7_111"); // exterior battleground
+		}}, new HashMap<>() {{
+			put("speeder", "8_169");
+		}});
+		var casino = scn.GetLSCard("casino");
+		scn.StartGame();
+		scn.MoveLocationToTable(casino);
+		scn.MoveCardsToLocation(casino, scn.GetLSCard("spy"), scn.GetLSCard("kensaric"), scn.GetLSCard("scout"), scn.GetDSCard("speeder"));
+		PlayLightUndercoverOnSpy(scn);
+		AssertDeployCostBeatenOnlyBy(scn, scn.GetDSCard("speeder"), 4);
+	}
+
+	@Test
+	public void SabotageCountsCostReductionOfTheSiteForArtilleryWeapon() {
+		// Hoth: Snow Trench (2nd Marker) (V): your artillery weapons deploy -2 here. Golan Laser Battery 3 -> 1
+		var scn = GetScenarioWith(new HashMap<>() {{
+			put("trench", "222_22");
+			put("golan", "3_75");
+		}}, new HashMap<>());
+		var trench = scn.GetLSCard("trench");
+		var golan = scn.GetLSCard("golan");
+		scn.StartGame();
+		scn.MoveLocationToTable(trench);
+		scn.MoveCardsToLocation(trench, scn.GetLSCard("spy"));
+		scn.AttachCardsTo(trench, golan);
+		PlayLightUndercoverOnSpy(scn);
+		AssertDeployCostBeatenOnlyBy(scn, golan, 2);
+	}
 }

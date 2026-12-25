@@ -57,6 +57,7 @@ public class Card12_106 extends AbstractAlien {
                 && GameConditions.canUseForce(game, playerId, 1)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
+            action.setText("Make opponent draw destiny");
             action.setActionMsg("Make opponent draw destiny");
             // Update usage limit(s)
             action.appendUsage(

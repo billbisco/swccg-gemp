@@ -61,6 +61,11 @@ public class CardsLeavePlayUtils {
 
             for (PhysicalCard nonuniqueStarshipVehicleSite : nonuniqueStarshipVehicleSites) {
 
+                // Unique starship/vehicle sites (e.g. Executor: Main Corridor) do not leave play with their starship/vehicle
+                if (nonuniqueStarshipVehicleSite.getBlueprint().getRelatedStarshipOrVehiclePersona() != null) {
+                    continue;
+                }
+
                 // If card not already checked.
                 if (!cardsLeavingPlay.contains(nonuniqueStarshipVehicleSite)
                         && !additionalToLeavePlay.contains(nonuniqueStarshipVehicleSite)

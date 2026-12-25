@@ -181,6 +181,23 @@ public interface ModifiersState {
     int reserveDeckSearched(String playerId);
 
     /**
+     * Records that the player searched own Reserve Deck to take a card into hand or deploy a card without using or losing
+     * Force as a cost of the action.
+     *
+     * @param playerId the player
+     */
+    void reserveDeckSearchedForFree(String playerId);
+
+    /**
+     * Gets the number of times this game that the player searched own Reserve Deck to take a card into hand or deploy a
+     * card without using or losing Force as a cost of the action.
+     *
+     * @param playerId the player
+     * @return the number of searches
+     */
+    int getReserveDeckSearchesForFree(String playerId);
+
+    /**
      * Records that a Force drain was initiated (or that something was done "instead of Force draining") at the specified
      * location.
      *

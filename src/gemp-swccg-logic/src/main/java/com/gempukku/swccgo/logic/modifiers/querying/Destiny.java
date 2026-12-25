@@ -1324,6 +1324,29 @@ public interface Destiny extends BattleSideQuery {
         return Math.max(0, result);
     }
 
+    /**
+     * Determines if every one of the specified weapon targets is immune to the total weapon destiny, so that the weapon
+     * has no result ("immunity to weapon destiny < X").
+     * @param gameState the game state
+     * @param weaponTargets the weapon targets
+     * @param totalWeaponDestiny the total weapon destiny
+     * @return true or false
+     */
+    default boolean isImmuneToTotalWeaponDestiny(GameState gameState, Collection<PhysicalCard> weaponTargets, float totalWeaponDestiny) {
+        if (weaponTargets == null || weaponTargets.isEmpty())
+            return false;
+
+        for (PhysicalCard weaponTarget : weaponTargets) {
+            boolean isImmune = false;
+            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.IMMUNE_TO_WEAPON_DESTINY_LESS_THAN, weaponTarget)) {
+                isImmune |= ((ImmuneToWeaponDestinyLessThanModifier) modifier).isImmuneTo(totalWeaponDestiny);
+            }
+            if (!isImmune)
+                return false;
+        }
+        return true;
+    }
+
     default float getTotalWeaponDestinyForCombinedFiring(GameState gameState, String playerId, PhysicalCard weaponTarget, float baseTotalDestiny) {
         float result = baseTotalDestiny;
         //if (!gameState.getWeaponFiringState().isCombinedFiring())
