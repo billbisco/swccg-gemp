@@ -539,6 +539,42 @@ public class SabaccTableTests {
         assertEquals(com.gempukku.swccgo.achievements.AchievementGrants.SILVER, com.gempukku.swccgo.achievements.AchievementGrants.metal("Sabacc", null));
     }
 
+    /**
+     * Wild cards are valued before clone cards (swccg-guild/work#89): a clone copies its card's value as it stands, so
+     * every card a clone may copy must already have one. A punter who picks at random, clone cards included, never
+     * meets a clone prompt offering a card without a value, and every hand still settles.
+     */
+    @Test
+    public void wildCardsAreValuedBeforeCloneCards() throws Exception {
+        JSONArray decks = dealerDecks();
+        int clonePrompts = 0;
+        for (int d = 0; d < decks.size(); d += 2) {
+            final Table[] holder = new Table[1];
+            final int[] seen = new int[1];
+            Bot bot = new Bot(11 + d, 3) {
+                @Override
+                String answer(AwaitingDecision decision) {
+                    if (decision.getText() != null && decision.getText().startsWith("Choose card to clone value")) {
+                        seen[0]++;
+                        for (String id : decision.getDecisionParameters().get("cardId")) {
+                            PhysicalCard card = holder[0].game.getGameState().findCardById(Integer.parseInt(id));
+                            if (card != null && (card.getZone() == Zone.SABACC_HAND || card.getZone() == Zone.REVEALED_SABACC_HAND))
+                                assertTrue(card.getTitle() + " offered to clone without a value", card.getSabaccValue() != -1);
+                        }
+                    }
+                    return super.answer(decision);
+                }
+            };
+            Bank bank = new Bank(100_000);
+            Table table = new Table(decks.getJSONObject(d), decks.getJSONObject(d + 1), bank, bot, 150, true, true);
+            holder[0] = table;
+            table.start().playOut();
+            assertEquals(150, bank.results.size());
+            clonePrompts += seen[0];
+        }
+        assertTrue("some clone prompts were met (" + clonePrompts + ")", clonePrompts > 20);
+    }
+
     private static int indexOf(JSONArray decks, String id) {
         for (int i = 0; i < decks.size(); i++)
             if (id.equals(decks.getJSONObject(i).getString("id")))

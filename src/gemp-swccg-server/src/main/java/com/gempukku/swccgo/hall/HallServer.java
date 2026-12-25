@@ -663,16 +663,18 @@ public class HallServer extends AbstractServer {
      */
     public String createSabaccTable(Player player, String dealerId, String deckName, String libraryDeck, boolean forFun,
                                     boolean fairDecks, boolean isPrivate) throws HallException {
-        return createSabaccTable(player, dealerId, null, deckName, libraryDeck, forFun, fairDecks, isPrivate, false);
+        return createSabaccTable(player, dealerId, null, null, deckName, libraryDeck, null, forFun, fairDecks, isPrivate, false);
     }
 
     /**
      * As above, with the player's deck choice (swccg-guild/work#89): "sabacc" (the house's sabacc deck, the default),
-     * "own" (deckName) or "library" (libraryDeck, a dealer's id). Any of them may play for credits or for fun.
+     * with sabaccDeck (a dealer's id; the table's dealer's own deck if none), "own" (deckName) or "library"
+     * (libraryDeck, a GEMP library deck of the {@code librarian}). Any of them may play for credits or for fun.
      * {@code bestValuesAid} turns on the "Best values" aid (off by default: players learn to set their own values).
      */
-    public String createSabaccTable(Player player, String dealerId, String deckChoice, String deckName, String libraryDeck,
-                                    boolean forFun, boolean fairDecks, boolean isPrivate, boolean bestValuesAid) throws HallException {
+    public String createSabaccTable(Player player, String dealerId, String deckChoice, String sabaccDeck, String deckName,
+                                    String libraryDeck, Player librarian, boolean forFun, boolean fairDecks, boolean isPrivate,
+                                    boolean bestValuesAid) throws HallException {
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -688,7 +690,7 @@ public class HallServer extends AbstractServer {
         // or a library deck; any of them for credits or for fun.
         com.gempukku.swccgo.sabacc.SabaccDeckChoice.Chosen chosen;
         try {
-            chosen = com.gempukku.swccgo.sabacc.SabaccDeckChoice.read(deckChoice, deckName, libraryDeck, dealers);
+            chosen = com.gempukku.swccgo.sabacc.SabaccDeckChoice.read(deckChoice, sabaccDeck, deckName, libraryDeck, dealer.getId(), dealers);
         } catch (IllegalArgumentException e) {
             throw new HallException(e.getMessage());
         }
@@ -696,14 +698,18 @@ public class HallServer extends AbstractServer {
             puntersDeck = _swccgoServer.getParticipantDeck(player, chosen.deckName());
             if (puntersDeck == null)
                 throw new HallException("You have no deck named '" + chosen.deckName() + "'");
-            if (puntersDeck.getCards().size() < 20)
-                throw new HallException("A sabacc deck needs at least 20 cards in it");
+        } else if (chosen.choice() == com.gempukku.swccgo.sabacc.SabaccDeckChoice.LIBRARY) {
+            puntersDeck = librarian != null ? _swccgoServer.getParticipantDeck(librarian, chosen.libraryDeck()) : null;
+            if (puntersDeck == null)
+                throw new HallException("There is no library deck named '" + chosen.libraryDeck() + "'");
         } else {
-            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer borrowed = chosen.libraryDeck() != null ? dealers.byId(chosen.libraryDeck()) : null;
+            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer borrowed = chosen.sabaccDeck() != null ? dealers.byId(chosen.sabaccDeck()) : null;
             if (borrowed == null)
-                borrowed = oppositeNumber(dealers, dealer);
+                borrowed = dealer;
             puntersDeck = borrowed.deck(borrowed.getName() + "'s sabacc deck");
         }
+        if (puntersDeck.getCards().size() < 20)
+            throw new HallException("A sabacc deck needs at least 20 cards in it");
         com.gempukku.swccgo.sabacc.SabaccBank bank = new com.gempukku.swccgo.sabacc.SabaccBank(_collectionsManager, player, forFun);
         if (bank.balance(player.getName()) < 1)
             throw new HallException("You have no credits to bet. Play for fun instead.");
@@ -821,6 +827,11 @@ public class HallServer extends AbstractServer {
         info.put("lair", dealer.getLairTitle());
         info.put("rules", dealer.getVariant().describeRules());
         info.put("tablePerks", dealer.getVariant().describeTablePerks(!fairDecks));
+        // The rules panel, short (Bill, 24 Dec 2026): the variant's Interrupt card, wild, clone, the gambler perk
+        info.put("card", "DARK".equals(dealer.getSide()) ? dealer.getVariant().getDarkBlueprintId() : dealer.getVariant().getLightBlueprintId());
+        info.put("wild", dealer.getVariant().shortWild());
+        info.put("clone", dealer.getVariant().shortClone());
+        info.put("perk", dealer.getVariant().shortTablePerk(!fairDecks));
         info.put("dealerSide", dealer.getSide());
         info.put("variant", dealer.getVariant().getName());
         info.put("portrait", "images/sabacc/" + dealer.getArt());
