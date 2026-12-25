@@ -7,10 +7,11 @@ name: selfplay
 on:
   schedule:
     - cron: '23 5 * * *'
-  # try a change of the script or of this file at once, briefly
+  # try a change of the script, the player or this file at once, briefly
   push:
     paths:
       - 'tools/selfplay.sh'
+      - 'src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/ai/RandomPlayFuzzer.java'
       - '.github/workflows/selfplay.yml'
   workflow_dispatch:
     inputs:
