@@ -21,6 +21,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/achievements.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/announcement.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/bugReport.css">
 
     <!-- The hall runs on jQuery 3.6 + Migrate 1.4.1 + jQuery UI 1.13 (as the LOTR hall does); the other pages stay on
          jQuery 1.6.2 + jQuery UI 1.8, so JS shared with them must work on both. -->
@@ -88,6 +89,7 @@
     <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/achievementsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/tournamentAchievementsUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/reportPlayer.js"></script>
     <script type="text/javascript" src="js/gemp-016/bugReportsAdmin.js"></script>
     <script type="text/javascript" src="js/gemp-016/hallLinks.js"></script>
     <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js"></script>
@@ -125,6 +127,10 @@
                     <a id="bug-button" class="toolbar-button" href="https://github.com/billbisco/swccg-gemp/issues" target="_blank" rel="noopener noreferrer">
                         <span class="custom-icon icon-bug"></span><span>Report a Bug</span>
                     </a>
+
+                    <button type="button" id="report-player-button" class="toolbar-button">
+                        <span class="custom-icon icon-report"></span><span>Report a Player</span>
+                    </button>
 
                     <a id="how-to-test-button" class="toolbar-button" href="howtotest.html" target="_blank">
                         <span>How to test</span>

@@ -163,4 +163,20 @@ public class BugReportsTests {
         _reports.report(game, 13, null, "y");
         assertEquals(replays, _stored.reports.get(2).replays());
     }
+
+    @Test
+    public void AFewPlayersCanBeReportedADayAndARestartDoesNotCountAnew() {
+        Player bill = account("Bill");
+        for (int i = 0; i < BugReports.PLAYERS_PER_DAY; i++)
+            assertEquals(BugReports.Answer.SAVED, _reports.reportPlayer(bill, "Leia", "stalling", "words " + i));
+        BugReports restarted = new BugReports(_stored, _players, VirtualTableScenario._cardLibrary, _now::get);
+        assertEquals(BugReports.Answer.TOO_MANY, restarted.reportPlayer(bill, "Leia", "stalling", "words"));
+        assertEquals(BugReports.Answer.SAVED, restarted.reportPlayer(account("Leia"), "Bill", "other", "words"));
+        _now.addAndGet(TimeUnit.DAYS.toMillis(1));
+        assertEquals(BugReports.Answer.SAVED, restarted.reportPlayer(bill, "Leia", "stalling", "words"));
+        assertEquals(BugReports.Answer.NO_SUCH_PLAYER, restarted.reportPlayer(bill, "~OzzelBot", "stalling", "words"));
+        // An admin does not find what is said about them
+        assertEquals(1, _stored.count(true, 13));
+        assertEquals(7, _stored.count(true, 99));
+    }
 }

@@ -139,19 +139,19 @@ public class BugReportRequestTests {
 
     @Test
     public void OnlyAdminsReadAndTheirOwnRunningGameStaysHidden() throws Exception {
-        when(_stored.count(true)).thenReturn(1);
-        when(_stored.list(eq(true), anyInt(), anyInt())).thenReturn(List.of(new BugReportDAO.Report(3, new Date(5), true, 12, "luke", "t1", "Open",
+        when(_stored.count(eq(true), anyInt())).thenReturn(1);
+        when(_stored.list(eq(true), anyInt(), anyInt(), anyInt())).thenReturn(List.of(new BugReportDAO.Report(3, new Date(5), true, 12, "luke", "t1", "Open",
                 "words", "log", "[{\"player\":\"vader\",\"cards\":[\"1x 1_168\"]}]", List.of(), List.of(12, 13))));
         //test1: a player, even one with other rights, and a stranger get nothing
         assertEquals(403, get("", signIn(12, "luke", "u")).status);
         assertEquals(403, get("", signIn(15, "lando", "ulpm")).status);
         assertEquals(401, get("", null).status);
         assertEquals(403, post("/status", "id=3&status=done", signIn(12, "luke", "u")).status);
-        verify(_stored, never()).list(anyBoolean(), anyInt(), anyInt());
-        verify(_stored, never()).setOpen(anyLong(), anyBoolean());
+        verify(_stored, never()).list(anyBoolean(), anyInt(), anyInt(), anyInt());
+        verify(_stored, never()).setOpen(anyLong(), anyBoolean(), anyInt());
         //test2: an admin gets all of it
         JSONObject seen = JSON.parseObject(get("?status=open&start=0&count=9999", signIn(20, "yoda", "ua")).body);
-        verify(_stored).list(true, 0, 50);
+        verify(_stored).list(true, 0, 50, 20);
         assertEquals("words", seen.getJSONArray("reports").getJSONObject(0).getString("note"));
         assertEquals("vader", seen.getJSONArray("reports").getJSONObject(0).getJSONArray("decks").getJSONObject(0).getString("player"));
         //test3: an admin at this table waits for the end of the game
@@ -162,13 +162,38 @@ public class BugReportRequestTests {
         when(_game.isFinished()).thenReturn(true);
         assertTrue(get("", vader).body.contains("1_168"));
         //test4: done; no such report; no such status
-        when(_stored.setOpen(3, false)).thenReturn(true);
+        when(_stored.setOpen(3, false, 13)).thenReturn(true);
         assertEquals(200, post("/status", "id=3&status=done", vader).status);
         assertEquals(404, post("/status", "id=4&status=done", vader).status);
         assertEquals(400, post("/status", "id=3&status=lost", vader).status);
         //test5: a database without the table says so
         when(_stored.isAvailable()).thenReturn(false);
         assertFalse(JSON.parseObject(get("", vader).body).getBooleanValue("available"));
+    }
+
+    @Test
+    public void APlayerIsReportedBySomebodyWhoIsSignedIn() throws Exception {
+        String luke = signIn(12, "luke", "u");
+        signIn(13, "vader", "u");
+        String form = "player=+vader+&reason=abuse&note=He+said+%3Cb%3Eno%3C%2Fb%3E";
+        //test1: a guest or a stranger can't, and a database without the columns says so
+        assertEquals(401, post("/player", form, null).status);
+        assertEquals(401, post("/player", form, GuestIdentity.COOKIE + "=" + GuestIdentity.newToken()).status);
+        assertEquals(503, post("/player", form, luke).status);
+        //test2: saved, and nothing else is told; nobody can report in another name
+        when(_stored.takesPlayerReports()).thenReturn(true);
+        assertEquals("{\"saved\":true}", post("/player", form + "&participantId=vader", luke).body);
+        ArgumentCaptor<BugReportDAO.Report> report = ArgumentCaptor.forClass(BugReportDAO.Report.class);
+        verify(_stored).add(report.capture());
+        assertEquals(List.of(12, 13, "abuse", "He said <b>no</b>"), List.of(report.getValue().reporterId(), report.getValue().reportedId(), report.getValue().reason(), report.getValue().note()));
+        //test3: no such player, oneself, no words, no such reason, too many
+        assertEquals(404, post("/player", "player=nobody&reason=abuse&note=x", luke).status);
+        assertEquals(409, post("/player", "player=luke&reason=abuse&note=x", luke).status);
+        assertEquals(400, post("/player", "player=vader&reason=abuse&note=+", luke).status);
+        assertEquals(400, post("/player", "player=vader&reason=looks&note=x", luke).status);
+        when(_stored.countPlayerReports(eq(12), any())).thenReturn(5);
+        assertEquals(429, post("/player", form, luke).status);
+        verify(_stored, times(1)).add(any());
     }
 
     @Test
@@ -185,7 +210,7 @@ public class BugReportRequestTests {
         assertEquals("report-3", report);
         _f.context.put(GameCaptures.class, captures);
         _handler = new BugReportRequestHandler(_f.context);
-        when(_stored.list(eq(true), anyInt(), anyInt())).thenReturn(List.of(new BugReportDAO.Report(3, new Date(5), true, 12, "luke", "t1", "Open",
+        when(_stored.list(eq(true), anyInt(), anyInt(), anyInt())).thenReturn(List.of(new BugReportDAO.Report(3, new Date(5), true, 12, "luke", "t1", "Open",
                 "words", "log", "[]", List.of(), List.of(12, 13))));
         //test1: nobody but admins
         String luke = signIn(12, "luke", "u"), yoda = signIn(20, "yoda", "ua"), vader = signIn(13, "vader", "ua");

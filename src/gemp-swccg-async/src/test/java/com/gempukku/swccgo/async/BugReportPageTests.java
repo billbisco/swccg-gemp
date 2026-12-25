@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.async;
 
+import com.gempukku.swccgo.bugreport.BugReports;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +35,7 @@ public class BugReportPageTests {
 
     @Test
     public void WhatPlayersTypedIsNeverPutIntoAPageAsHtml() throws IOException {
-        for (String script : new String[]{"bugReport.js", "bugReportsAdmin.js", "howToTest.js"})
+        for (String script : new String[]{"bugReport.js", "reportPlayer.js", "bugReportsAdmin.js", "howToTest.js"})
             assertFalse(read("js/gemp-016/" + script).contains(".html("), script);
     }
 
@@ -42,7 +43,7 @@ public class BugReportPageTests {
     public void TheScriptsPassTheirNodeTests() throws Exception {
         Assumptions.assumeTrue(nodeAvailable(), "node not installed");
         Process p = new ProcessBuilder("node", Paths.get("src", "test", "js", "bugReportTests.js").toString(),
-                WEB.resolve("js/gemp-016").toAbsolutePath().toString()).redirectErrorStream(true).start();
+                WEB.resolve("js/gemp-016").toAbsolutePath().toString(), String.join(",", BugReports.REASONS)).redirectErrorStream(true).start();
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(p.waitFor(60, TimeUnit.SECONDS));
         assertEquals(0, p.exitValue(), out);

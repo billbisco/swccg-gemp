@@ -1,5 +1,5 @@
 /*
- * Admin > Problem Reports: what players sent with "Report a problem" in a game. Everything in a report was typed by players
+ * Admin > Problem Reports: what players sent with "Report a problem" in a game or "Report a Player" in the hall. Everything in a report was typed by players
  * (words, names, deck names), so it is only ever shown as text.
  */
 var BugReportsAdmin = {
@@ -21,8 +21,19 @@ var BugReportsAdmin = {
         return "Replay";
     },
 
+    about: function (report) {
+        return (report.reported || "a closed account") + " (Player ID " + report.reportedId + ")";
+    },
+
+    reason: function (report) {
+        return ReportPlayer.REASONS[report.reason] || report.reason;
+    },
+
     /** The whole report as text, for a ticket or for an AI. */
     asText: function (report) {
+        if (report.reportedId != null)
+            return ["Report " + report.id + " about a player", "Time: " + new Date(report.time).toISOString(), "Player: " + this.about(report),
+                "Reason: " + this.reason(report), "", report.note].join("\n");
         var lines = ["Problem report " + report.id, "Time: " + new Date(report.time).toISOString(), "Game: " + report.gameId, "Format: " + (report.format || "?"),
             "Replays: " + (report.replays.length ? report.replays.join(", ") : "none"), "", report.note];
         $.each(report.decks || [], function (i, deck) {
@@ -121,6 +132,11 @@ var BugReportsAdmin = {
         var that = this;
         var card = $("<div class='bug-report-card'></div>");
         var who = report.reporterId == null ? "a guest" : (report.reporter || "a closed account") + " (Player ID " + report.reporterId + ")";
+        if (report.reportedId != null)
+            return card.append($("<h2></h2>").text("Report " + report.id + ": player " + (report.reported || "of a closed account")),
+                $("<p class='page-hint'></p>").text(new Date(report.time).toLocaleString() + ", from " + who + "."),
+                $("<p></p>").text("About " + this.about(report) + ". Reason: " + this.reason(report) + "."),
+                $("<p class='bug-report-note'></p>").text(report.note), this.buttons(report));
         card.append($("<h2></h2>").text("Report " + report.id),
             $("<p class='page-hint'></p>").text(new Date(report.time).toLocaleString() + ", from " + who + ". Game " + report.gameId + (report.format ? ", " + report.format : "") + "."),
             $("<p class='bug-report-note'></p>").text(report.note));
@@ -142,7 +158,11 @@ var BugReportsAdmin = {
             card.append(that.fold("Deck of " + deck.player + (deck.deck ? ": " + deck.deck : ""), lines.join("\n")));
         });
         card.append(this.fold("Last lines of the log", report.log == null ? "Not there: the game was too busy to be read, or an account in it was closed." : this.plainText(report.log)));
+        return card.append(this.buttons(report));
+    },
 
+    buttons: function (report) {
+        var that = this;
         var said = $("<span class='bug-report-said' role='status'></span>");
         var mark = $("<button type='button'></button>").text(report.open ? "Mark as done" : "Open again").button().click(function () {
             $.ajax({
@@ -155,11 +175,11 @@ var BugReportsAdmin = {
         var copy = $("<button type='button'></button>").text("Copy as text").button().click(function () {
             var failed = function () { said.text("This browser does not allow copying."); };
             if (navigator.clipboard)
-                navigator.clipboard.writeText(that.asText(report)).then(function () { said.text("Copied. It holds both decks: keep it private."); }, failed);
+                navigator.clipboard.writeText(that.asText(report)).then(function () { said.text(report.reportedId != null ? "Copied. Keep it private." : "Copied. It holds both decks: keep it private."); }, failed);
             else
                 failed();
         });
-        return card.append($("<div class='bug-report-buttons'></div>").append(mark, " ", copy, " ", said));
+        return $("<div class='bug-report-buttons'></div>").append(mark, " ", copy, " ", said);
     },
 
     fold: function (title, text) {

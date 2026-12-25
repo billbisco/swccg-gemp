@@ -29,6 +29,7 @@ import java.util.function.LongSupplier;
 /**
  * "Report a problem" in a game. The player sends a few words; the server itself adds the last lines of the game's log and
  * the decks, and the replays once the game has ended. None of that ever goes back to the player: only admins read reports.
+ * "Report a Player" in the Game Hall is kept with them: who, a reason, and a few words. The reported player is not told.
  */
 public class BugReports {
     private static final Logger LOG = LogManager.getLogger(BugReports.class);
@@ -42,7 +43,11 @@ public class BugReports {
     private static final long LOG_WAIT_MILLIS = 3000;
     private static final String ALL_GUESTS = "guests";
 
-    public enum Answer { SAVED, EMPTY, TOO_MANY, NOT_AVAILABLE }
+    static final int PLAYERS_PER_DAY = 5;
+    /** Why a player is reported, as stored. js/gemp-016/reportPlayer.js has the words for them. */
+    public static final List<String> REASONS = List.of("cheating", "abuse", "stalling", "name", "other");
+
+    public enum Answer { SAVED, EMPTY, TOO_MANY, NOT_AVAILABLE, NO_SUCH_PLAYER, YOURSELF }
 
     private final BugReportDAO _reports;
     private final PlayerDAO _players;
@@ -96,6 +101,26 @@ public class BugReports {
         List<String> replays = game.getReplayIds();
         if (!replays.isEmpty())
             replaysKept(gameId, replays);
+        return Answer.SAVED;
+    }
+
+    /** One player reports another one. The limit is counted in the database, so a restart does not start it anew. */
+    public synchronized Answer reportPlayer(Player reporter, String name, String reason, String words) {
+        String note = cut(clean(words), NOTE_LENGTH);
+        if (note.isEmpty() || !REASONS.contains(reason))
+            return Answer.EMPTY;
+        Player reported = name == null || name.isBlank() || Player.isBot(name.trim()) ? null : _players.getPlayer(name.trim());
+        if (reported == null)
+            return Answer.NO_SUCH_PLAYER;
+        if (reported.getId() == reporter.getId())
+            return Answer.YOURSELF;
+        if (!_reports.isAvailable() || !_reports.takesPlayerReports())
+            return Answer.NOT_AVAILABLE;
+        long now = _clock.getAsLong();
+        if (_reports.countPlayerReports(reporter.getId(), new Date(now - 24 * HOUR)) >= PLAYERS_PER_DAY)
+            return Answer.TOO_MANY;
+        _reports.add(new BugReportDAO.Report(0, new Date(now), true, reporter.getId(), null, "", null, note, null, null, List.of(),
+                List.of(reporter.getId(), reported.getId()), reported.getId(), null, reason));
         return Answer.SAVED;
     }
 

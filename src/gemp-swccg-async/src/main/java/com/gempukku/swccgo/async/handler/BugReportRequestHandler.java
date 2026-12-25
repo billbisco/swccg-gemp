@@ -30,6 +30,7 @@ import java.util.Map;
  * "Report a problem" in a game.
  * <ul>
  * <li>{@code POST /bugReports} (gameId, note): whoever plays or may watch the game. The answer says only whether it was saved.</li>
+ * <li>{@code POST /bugReports/player} (player, reason, note): "Report a Player", for signed-in players. The same answer.</li>
  * <li>{@code GET /bugReports?status=open|done&start=&count=}: admins only.</li>
  * <li>{@code GET /bugReports/errors}: the captured errors of games, by cause; {@code GET /bugReports/capture?id=}: one captured
  * game as a file, for tools/game-to-test.sh (docs/errors.md). Admins only.</li>
@@ -60,6 +61,8 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             report(request, responseWriter);
         else if (path.isEmpty() && request.method() == HttpMethod.GET)
             list(request, responseWriter);
+        else if (path.equals("/player") && request.method() == HttpMethod.POST)
+            reportPlayer(request, responseWriter);
         else if (path.equals("/errors") && request.method() == HttpMethod.GET)
             errors(request, responseWriter);
         else if (path.equals("/capture") && request.method() == HttpMethod.GET)
@@ -95,12 +98,30 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
                         case EMPTY -> responseWriter.writeError(400);
                         case TOO_MANY -> responseWriter.writeError(429);
                         case NOT_AVAILABLE -> responseWriter.writeError(503);
+                        default -> responseWriter.writeError(500);
                     }
                 } catch (RuntimeException exp) {
                     LOG.error("A bug report about game " + gameId + " was not saved", exp);
                     responseWriter.writeError(500);
                 }
             });
+        } finally {
+            form.destroy();
+        }
+    }
+
+    private void reportPlayer(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player reporter = getResourceOwnerSafely(request, null);
+        HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
+        try {
+            switch (_bugReports.reportPlayer(reporter, getFormParameterSafely(form, "player"), getFormParameterSafely(form, "reason"), getFormParameterSafely(form, "note"))) {
+                case SAVED -> write(responseWriter, Map.of("saved", true));
+                case EMPTY -> throw new HttpProcessingException(400);
+                case NO_SUCH_PLAYER -> throw new HttpProcessingException(404);
+                case YOURSELF -> throw new HttpProcessingException(409);
+                case TOO_MANY -> throw new HttpProcessingException(429);
+                case NOT_AVAILABLE -> throw new HttpProcessingException(503);
+            }
         } finally {
             form.destroy();
         }
@@ -131,9 +152,9 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         answer.put("available", _reports.isAvailable());
         List<Map<String, Object>> shown = new ArrayList<>();
         if (_reports.isAvailable()) {
-            answer.put("open", _reports.count(true));
-            answer.put("done", _reports.count(false));
-            for (BugReportDAO.Report report : _reports.list(open, start, count))
+            answer.put("open", _reports.count(true, admin.getId()));
+            answer.put("done", _reports.count(false, admin.getId()));
+            for (BugReportDAO.Report report : _reports.list(open, start, count, admin.getId()))
                 shown.add(describe(report, admin));
         }
         answer.put("reports", shown);
@@ -183,6 +204,9 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         row.put("open", report.open());
         row.put("reporter", report.reporter());
         row.put("reporterId", report.reporterId());
+        row.put("reported", report.reported());
+        row.put("reportedId", report.reportedId());
+        row.put("reason", report.reason());
         row.put("gameId", report.gameId());
         row.put("format", report.formatName());
         row.put("note", report.note());
@@ -201,14 +225,14 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
     }
 
     private void setStatus(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        admin(request);
+        Player admin = admin(request);
         HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
         try {
             int id = number(getFormParameterSafely(form, "id"), 0, Integer.MAX_VALUE);
             String status = getFormParameterSafely(form, "status");
             if (!"open".equals(status) && !"done".equals(status))
                 throw new HttpProcessingException(400);
-            if (!_reports.isAvailable() || !_reports.setOpen(id, "open".equals(status)))
+            if (!_reports.isAvailable() || !_reports.setOpen(id, "open".equals(status), admin.getId()))
                 throw new HttpProcessingException(404);
             write(responseWriter, Map.of("saved", true));
         } finally {
