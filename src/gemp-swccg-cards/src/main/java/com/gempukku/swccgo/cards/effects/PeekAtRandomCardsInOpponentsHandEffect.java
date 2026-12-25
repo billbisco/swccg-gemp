@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -66,6 +67,9 @@ public class PeekAtRandomCardsInOpponentsHandEffect extends AbstractStandardEffe
 
     @Override
     protected FullEffectResult playEffectReturningResult(SwccgGame game) {
+        if (LegacyPeekProhibited.check(game, _playerId))
+            return new FullEffectResult(false);
+
         String opponent = game.getOpponent(_playerId);
 
         if (game.getModifiersQuerying().mayNotLookAtOpponentsHand(game.getGameState(), getCardAllowingScan(), _playerId)) {

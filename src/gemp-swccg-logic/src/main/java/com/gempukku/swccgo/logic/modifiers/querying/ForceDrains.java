@@ -46,6 +46,9 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
     }
 
     default boolean cantCancelForceDrainAtLocation(GameState gameState, PhysicalCard location, PhysicalCard cardCanceling, String playerCanceling, String playerDraining) {
+        if (hasFlagActive(gameState, ModifierFlag.LEGACY__MAY_CANCEL_FORCE_DRAINS_REGARDLESS_OF_GAME_TEXT, playerCanceling))
+            return false;
+
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_CANCEL_FORCE_DRAIN_AT_LOCATION, location)) {
             if (modifier.cantCancelForceDrain(gameState, query(), playerCanceling, playerDraining))
                 return true;
