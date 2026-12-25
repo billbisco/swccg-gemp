@@ -445,3 +445,10 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
 .ui-dialog:has(> .card-info-stacked) .ui-dialog-titlebar { padding: 0; font-size: calc(14px * var(--page-shrunk, 1)); line-height: 2.4; }
 .ui-dialog:has(> .card-info-stacked) .ui-dialog-title { margin-left: 0.7em; }
 .ui-dialog:has(> .card-info-stacked) .ui-dialog-titlebar-close { zoom: calc(1.6 * var(--page-shrunk, 1)); }
+
+/* The format the deck builder opens on (deckStartFormat.js) */
+.startFormat details { color: #ffffff; font-size: 80%; }
+.startFormat summary { cursor: pointer; padding: 2px 0; color: #cccccc; }
+.startFormat summary:focus-visible { outline: 2px solid #E88104; }
+.startFormat label { display: block; padding: 3px 0; cursor: pointer; }
+.startFormat input { vertical-align: middle; }

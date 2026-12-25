@@ -80,7 +80,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         // Someone who follows a wiki link without being signed in goes to the sign-in page, and comes back to this deck.
         window.swccgAskToSignIn = this._wikiDeckLink != null;
 
-        var deferInitialCollection = !!this._deepLinkCollection;
+        var deferInitialCollection = !!this._deepLinkCollection || (!!window.DeckStartFormat && this._joinFix == null);
 
         this.cardFilter = new CardFilter($("#collectionDiv"), $("#collectionDiv"),
                 function (filter, start, count, callback) {
@@ -116,7 +116,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 deferInitialCollection);
         if (window.FormatPicker)
             FormatPicker.attach($("#formatSelect"), this.comm);
-        if (window.PickerSettings)
+        // The format it opens on. A table's join screen has a format of its own, so nothing is chosen or kept there.
+        this.startFormat = window.DeckStartFormat && this._joinFix == null ? new DeckStartFormat(this.comm, function () { that.layoutUI(true); }) : null;
+        if (this.startFormat == null && window.PickerSettings)
             PickerSettings.of(this.comm).refresh();
         
         this.autoZoom = new AutoZoom("autoZoomInDeckbuilder");
@@ -403,10 +405,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         // Product-only deep-link: apply now. Collection deep-link: defer product+collection
         // until getCollectionTypes → applyDeepLinkCollection (avoids default-fetch race).
-        if (!this._deepLinkCollection) {
+        var firstCards = function () {
+            if (!that._deepLinkCollection)
+                that.cardFilter.getCollection();
+        };
+        if (!this._deepLinkCollection)
             this.applyDeckBuildDeepLinkProduct();
-            this.cardFilter.getCollection();
-        }
+        if (this.startFormat != null)
+            this.startFormat.open(firstCards);
+        else
+            firstCards();
 
         this.getCollectionTypes(false);
 

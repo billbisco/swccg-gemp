@@ -31,6 +31,29 @@ public class SavedPickerSettingsTests {
     }
 
     @Test
+    public void TheFormatTheDeckBuilderOpensOnIsKept() {
+        for (String key : new String[]{"last", "format"}) {
+            assertEquals("{\"" + key + "\":\"open\"}", SavedPickerSettings.normalize(LIBRARY, "deckbuilder", Map.of(key, "open,jawa")));
+            assertEquals("{}", SavedPickerSettings.normalize(LIBRARY, "deckbuilder", Map.of(key, "<b>")));
+        }
+        for (String open : new String[]{"last", "chosen"})
+            assertEquals("{\"open\":\"" + open + "\"}", SavedPickerSettings.normalize(LIBRARY, "deckbuilder", Map.of("open", open)));
+        assertEquals("{}", SavedPickerSettings.normalize(LIBRARY, "deckbuilder", Map.of("open", "nonsense")));
+    }
+
+    /** Every choice of the deck builder's own list (CardFilter.js) can be kept. */
+    @Test
+    public void EveryFormatOfTheDeckBuilderCanBeKept() throws Exception {
+        String js = java.nio.file.Files.readString(java.nio.file.Path.of("../gemp-swccg-async/src/main/web/js/gemp-016/cards/CardFilter.js"));
+        String list = js.substring(js.indexOf("<select id='formatSelect'"), js.indexOf("this.setLabel"));
+        java.util.regex.Matcher option = java.util.regex.Pattern.compile("\\+ \"<option value='([^']+)'").matcher(list);
+        int count = 0;
+        for (; option.find(); count++)
+            assertEquals("{\"last\":\"" + option.group(1) + "\"}", SavedPickerSettings.normalize(LIBRARY, "deckbuilder", Map.of("last", option.group(1))));
+        assertTrue(count > 30);
+    }
+
+    @Test
     public void TheLastDeckOfAFormatIsKeptForTheNewestFormats() {
         assertEquals("{\"open light\":\"mine:Speeders <1>\"}", SavedPickerSettings.normalize(LIBRARY, "decks", Map.of("open light", "mine:Speeders <1>")).replace("\\u003c", "<").replace("\\u003e", ">"));
         Map<String, String> many = new java.util.LinkedHashMap<>();

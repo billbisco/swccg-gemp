@@ -20,6 +20,8 @@ public final class SavedPickerSettings {
     public static final String HALL = "hall";
     /** The deck picker: per format (and side, for a tournament) the last deck used, "mine:name" or "library:name". */
     public static final String DECKS = "decks";
+    /** The format the deck builder opens on: {@code open} is "last" or "chosen", {@code last} the one last used there, {@code format} the chosen one. */
+    public static final String DECK_BUILDER = "deckbuilder";
     private static final int MAX_RECENT = 5;
     private static final int MAX_DECKS = 40;
     private static final int MAX_TEXT = 60;
@@ -47,6 +49,8 @@ public final class SavedPickerSettings {
                 case HALL + " player", HALL + " text" -> DeckTags.plain(value, MAX_TEXT);
                 case HALL + " status" -> STATUSES.contains(value) ? value : "";
                 case HALL + " sort" -> SORTS.contains(value) ? value : "";
+                case DECK_BUILDER + " open" -> value.equals("last") || value.equals("chosen") ? value : "";
+                case DECK_BUILDER + " last", DECK_BUILDER + " format" -> formatCodes(formats, value, 1);
                 default -> throw new IllegalArgumentException("Unknown setting: " + picker + " " + entry.getKey());
             };
             if (!kept.isEmpty())
