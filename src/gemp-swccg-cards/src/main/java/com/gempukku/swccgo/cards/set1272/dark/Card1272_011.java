@@ -1,6 +1,5 @@
 package com.gempukku.swccgo.cards.set1272.dark;
 
-import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
@@ -63,7 +62,7 @@ public class Card1272_011 extends AbstractSite {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ISB_LOGISTICS_OFFICE__RELOCATE_ISB_AGENTS;
         Filter isbSite = Filters.and(Filters.site, Filters.titleContains("ISB"));
 
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId, Phase.MOVE)
+        if (GameConditions.isDuringYourPhase(game, playerOnDarkSideOfLocation, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerOnDarkSideOfLocation, 1)
                 && GameConditions.canSpotLocation(game, 2, isbSite)) {
 
@@ -71,9 +70,6 @@ public class Card1272_011 extends AbstractSite {
             if (!fromSites.isEmpty()) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId);
                 action.setText("Relocate ISB agents");
-                // Update usage limit(s)
-                action.appendUsage(
-                        new OncePerPhaseEffect(action));
                 action.appendTargeting(
                         new ChooseCardOnTableEffect(action, playerOnDarkSideOfLocation, "Choose site to relocate from", Filters.in(fromSites)) {
                             @Override

@@ -1,7 +1,5 @@
 package com.gempukku.swccgo.cards.set2.light;
 
-import com.gempukku.swccgo.logic.timing.results.AboutToLoseCardFromTableResult;
-import com.gempukku.swccgo.logic.timing.StandardEffect;
 import com.gempukku.swccgo.cards.AbstractStarfighter;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -52,33 +50,6 @@ public class Card2_069 extends AbstractStarfighter {
         Filter targetFilter = Filters.and(Filters.your(self), Filters.other(self), Filters.hit, Filters.starfighter, Filters.here(self));
 
         // Check condition(s)
-        // Outside battle a 'hit' starfighter is lost at once, so in an Attack Run this responds to it being about to be lost
-        if (GameConditions.isAtLocation(game, self, Filters.Death_Star_Trench)
-                && game.getGameState().isDuringAttackRun()
-                && TriggerConditions.isAboutToBeLost(game, effectResult, targetFilter)) {
-            final AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;
-            final PhysicalCard hitStarfighter = result.getCardToBeLost();
-
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Forfeit to restore " + GameUtils.getFullName(hitStarfighter));
-            action.addAnimationGroup(hitStarfighter);
-            // Pay cost(s)
-            action.appendCost(
-                    new ForfeitCardFromTableEffect(action, self));
-            // Allow response(s)
-            action.allowResponses("Restore " + GameUtils.getCardLink(hitStarfighter) + " to normal",
-                    new UnrespondableEffect(action) {
-                        @Override
-                        protected void performActionResults(Action targetingAction) {
-                            // Perform result(s)
-                            result.getPreventableCardEffect().preventEffectOnCard(hitStarfighter);
-                            action.appendEffect(
-                                    getSaveStarfighterEffect(action, self, hitStarfighter));
-                        }
-                    });
-            return Collections.singletonList(action);
-        }
-        // Check condition(s)
         if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
                 && GameConditions.isAtLocation(game, self, Filters.Death_Star_Trench)
                 && GameConditions.canTarget(game, self, targetFilter)) {
@@ -101,7 +72,7 @@ public class Card2_069 extends AbstractStarfighter {
                                         protected void performActionResults(Action targetingAction) {
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    getSaveStarfighterEffect(action, self, cardTargeted));
+                                                    new RestoreCardToNormalEffect(action, cardTargeted));
                                         }
                                     });
                         }
@@ -110,10 +81,5 @@ public class Card2_069 extends AbstractStarfighter {
             return Collections.singletonList(action);
         }
         return null;
-    }
-
-    /** What happens to the 'hit' starfighter that Gold 2 is forfeited for. */
-    protected StandardEffect getSaveStarfighterEffect(Action action, PhysicalCard self, PhysicalCard hitStarfighter) {
-        return new RestoreCardToNormalEffect(action, hitStarfighter);
     }
 }

@@ -1,7 +1,5 @@
 package com.gempukku.swccgo.cards.set2.light;
 
-import com.gempukku.swccgo.logic.timing.results.AboutToLoseCardFromTableResult;
-import com.gempukku.swccgo.logic.timing.StandardEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
@@ -45,33 +43,6 @@ public class Card2_069o extends Card2_069 {
         Filter targetFilter = Filters.and(Filters.your(self), Filters.other(self), Filters.hit, Filters.starfighter, Filters.here(self));
 
         // Check condition(s)
-        // Outside battle a 'hit' starfighter is lost at once, so in an Attack Run this responds to it being about to be lost
-        if (GameConditions.isAtLocation(game, self, Filters.Death_Star_Trench)
-                && game.getGameState().isDuringAttackRun()
-                && TriggerConditions.isAboutToBeLost(game, effectResult, targetFilter)) {
-            final AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;
-            final PhysicalCard hitStarfighter = result.getCardToBeLost();
-
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Forfeit in place of " + GameUtils.getFullName(hitStarfighter));
-            action.addAnimationGroup(hitStarfighter);
-            // Pay cost(s)
-            action.appendCost(
-                    new ForfeitCardFromTableEffect(action, self));
-            // Allow response(s)
-            action.allowResponses("Forfeit in place of " + GameUtils.getCardLink(hitStarfighter),
-                    new UnrespondableEffect(action) {
-                        @Override
-                        protected void performActionResults(Action targetingAction) {
-                            // Perform result(s)
-                            result.getPreventableCardEffect().preventEffectOnCard(hitStarfighter);
-                            action.appendEffect(
-                                    getSaveStarfighterEffect(action, self, hitStarfighter));
-                        }
-                    });
-            return Collections.singletonList(action);
-        }
-        // Check condition(s)
         if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
                 && GameConditions.isAtLocation(game, self, Filters.Death_Star_Trench)
                 && GameConditions.canTarget(game, self, targetFilter)) {
@@ -94,7 +65,17 @@ public class Card2_069o extends Card2_069 {
                                         protected void performActionResults(Action targetingAction) {
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    getSaveStarfighterEffect(action, self, cardTargeted));
+                                                    new PassthruEffect(action) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            game.getGameState().sendMessage(GameUtils.getCardLink(self) + " is forfeited in place of " + GameUtils.getCardLink(cardTargeted) + ", which is no longer 'hit'");
+                                                            cardTargeted.setHit(false);
+                                                            if (cardTargeted.isSideways()) {
+                                                                game.getGameState().turnCardSideways(game, cardTargeted, true);
+                                                            }
+                                                            game.getModifiersQuerying().clearHitOrMadeLostByWeapon(cardTargeted);
+                                                        }
+                                                    });
                                         }
                                     });
                         }
@@ -103,20 +84,5 @@ public class Card2_069o extends Card2_069 {
             return Collections.singletonList(action);
         }
         return null;
-    }
-
-    @Override
-    protected StandardEffect getSaveStarfighterEffect(Action action, final PhysicalCard self, final PhysicalCard hitStarfighter) {
-        return new PassthruEffect(action) {
-            @Override
-            protected void doPlayEffect(SwccgGame game) {
-                game.getGameState().sendMessage(GameUtils.getCardLink(self) + " is forfeited in place of " + GameUtils.getCardLink(hitStarfighter) + ", which is no longer 'hit'");
-                hitStarfighter.setHit(false);
-                if (hitStarfighter.isSideways()) {
-                    game.getGameState().turnCardSideways(game, hitStarfighter, true);
-                }
-                game.getModifiersQuerying().clearHitOrMadeLostByWeapon(hitStarfighter);
-            }
-        };
     }
 }
