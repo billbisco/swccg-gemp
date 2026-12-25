@@ -213,7 +213,23 @@ public final class WholeGame {
             return number(n.intValue());
         if (key instanceof Enum<?> constant)
             return constant.name();
-        return key == null || key instanceof String ? String.valueOf(key) : name(key.getClass());
+        return key == null || key instanceof String ? String.valueOf(key) : name(key.getClass()) + written(key);
+    }
+
+    /** What an object says of itself, to put the keys of a map in order: many have no order of their own, or another in every run. */
+    private static String written(Object key) {
+        TreeMap<String, String> values = new TreeMap<>();
+        for (Class<?> type = key.getClass(); type != null && type != Object.class && !type.getName().startsWith("java."); type = type.getSuperclass())
+            for (Field field : type.getDeclaredFields()) {
+                Object value = Modifier.isStatic(field.getModifiers()) ? null : read(field, key);
+                if (value instanceof Record)
+                    value = written(value);
+                if (value instanceof String || value instanceof Number || value instanceof Boolean || value instanceof Enum<?>)
+                    values.put(field.getName(), value.toString());
+                else if (value != null && value.getClass().getName().startsWith("com.gempukku") && !(value instanceof SwccgGame) && !(value instanceof PhysicalCard) && key instanceof Record)
+                    values.put(field.getName(), written(value));
+            }
+        return values.toString();
     }
 
     /** Lambdas get a new number in every run. */

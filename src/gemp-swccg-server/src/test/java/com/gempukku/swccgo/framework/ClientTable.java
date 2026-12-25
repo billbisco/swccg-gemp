@@ -29,6 +29,7 @@ public final class ClientTable {
     private final EventSerializer _serializer = new EventSerializer();
     private final TreeMap<Integer, TreeMap<String, String>> _cards = new TreeMap<>();
     private final TreeMap<String, String> _table = new TreeMap<>();
+    private final TreeMap<Integer, String> _fighting = new TreeMap<>();
 
     public ClientTable() {
         try {
@@ -49,6 +50,7 @@ public final class ClientTable {
             case "P" -> {
                 _cards.clear();
                 _table.clear();
+                _fighting.clear();
                 _table.put("players", event.getAttribute("participantId") + " of " + event.getAttribute("allParticipantIds"));
             }
             case "PCIP", "PCIPAR", "RCIP", "MCIP", "FCIP", "TCO", "ROCIP" -> {
@@ -66,16 +68,26 @@ public final class ClientTable {
             case "RCFP" -> {
                 for (String gone : event.getAttribute("otherCardIds").split(",")) {
                     _cards.remove(Integer.parseInt(gone));
+                    _fighting.remove(Integer.parseInt(gone));
                     _table.remove("info " + gone);
                 }
             }
             case "RLFP" -> java.util.Arrays.stream(event.getAttribute("locationIndexes").split(",")).map(Integer::parseInt)
                     .sorted(java.util.Comparator.reverseOrder()).forEach(index -> move(index + 1, -1));
-            case "SB", "SA", "SD", "SLC" -> _table.put("fight", type + " at " + event.getAttribute("locationIndex") + " with "
-                    + sorted(event.getAttribute("otherCardIds")) + " against " + sorted(event.getAttribute("otherCardIds2")));
-            case "ATB" -> _table.merge("fight", " and " + event.getAttribute("cardId"), String::concat);
-            case "RFB" -> _table.merge("fight", " without " + event.getAttribute("cardId"), String::concat);
-            case "EB", "EA", "ED", "ELC" -> _table.remove("fight");
+            case "SB", "SA", "SD", "SLC" -> {
+                _table.put("fight", type + " at " + event.getAttribute("locationIndex"));
+                _fighting.clear();
+                for (String ids : List.of(event.getAttribute("otherCardIds"), event.getAttribute("otherCardIds2")))
+                    for (String id : ids.split(","))
+                        if (!id.isEmpty())
+                            _fighting.put(Integer.parseInt(id), ids.equals(event.getAttribute("otherCardIds2")) ? "against" : "with");
+            }
+            case "ATB" -> _fighting.put(Integer.parseInt(event.getAttribute("cardId")), "with");
+            case "RFB" -> _fighting.remove(Integer.parseInt(event.getAttribute("cardId")));
+            case "EB", "EA", "ED", "ELC" -> {
+                _table.remove("fight");
+                _fighting.clear();
+            }
             case "GPC" -> _table.put("phase", event.getAttribute("phase"));
             case "TC" -> _table.put("turn", event.getAttribute("participantId"));
             case "GS" -> _table.put("statistics", xml(event));
@@ -104,10 +116,6 @@ public final class ClientTable {
         }
     }
 
-    private static List<String> sorted(String ids) {
-        return java.util.Arrays.stream(ids.split(",")).sorted().toList();
-    }
-
     /** The question is asked of one player; when it was answered, the page has it no longer. */
     public void answered() {
         _table.remove("question");
@@ -115,6 +123,8 @@ public final class ClientTable {
 
     public TreeMap<String, String> lines() {
         TreeMap<String, String> lines = new TreeMap<>(_table);
+        if (_table.containsKey("fight"))
+            lines.put("fight", _table.get("fight") + " " + _fighting);
         for (Map.Entry<Integer, TreeMap<String, String>> card : _cards.entrySet())
             lines.put("card " + String.format("%04d", card.getKey()), card.getValue().toString());
         return lines;
