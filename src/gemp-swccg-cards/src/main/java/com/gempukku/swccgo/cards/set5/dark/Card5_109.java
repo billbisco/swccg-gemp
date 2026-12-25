@@ -29,7 +29,7 @@ import java.util.List;
 public class Card5_109 extends AbstractCharacterDevice {
     public Card5_109() {
         super(Side.DARK, 3, Title.Mandalorian_Armor, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
-        setLore("Contains wrist lasers, rocket dart launchers, a flame projector, a projected grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.");
+        setLore("Contains wrist lasers, rocket dart launchers, a flame projector, a projectable grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.");
         setGameText("Use 3 Force to deploy on any alien or Imperial (except Vader or Boba Fett). Character is power +2, has armor = 5 and is immune to attrition < 3.");
         addIcons(Icon.CLOUD_CITY);
     }

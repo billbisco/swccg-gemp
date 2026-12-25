@@ -45,7 +45,7 @@ public class Card12_031 extends AbstractRepublic {
         setAlternateImageSuffix(true);
         setPolitics(5);
         setLore("Although Finis Valorum maintains the Galactic Senate's ultimate title, his real power is mired by endless bureaucracy, petty corruption, and incessant plotting.");
-        setGameText("Agendas: justice, order. While in a senate majority, once per turn may use 2 Force to cancel a battle destiny just drawn at another site where you have a Republic Character. Opponent may use X Force; Valorum is politics -X for remainder of turn.");
+        setGameText("Agendas: justice, order. While in a senate majority, once per turn may use 2 Force to cancel a just drawn battle destiny at another site where you have a Republic Character. Opponent may use X Force; Valorum is politics -X for remainder of turn.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }
 

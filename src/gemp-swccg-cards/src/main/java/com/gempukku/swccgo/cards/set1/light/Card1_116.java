@@ -33,7 +33,7 @@ public class Card1_116 extends AbstractLostInterrupt {
     public Card1_116() {
         super(Side.LIGHT, 5, Title.The_Force_Is_Strong_With_This_One, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("Luke's piloting skills and Force abilities made his X-wing a difficult target for Darth Vader as they raced down the Death Star trench.");
-        setGameText("If Luke and an Imperial with ability > 2 are involved in the same battle, you may add one battle destiny (add 2 if Imperial is Vader).");
+        setGameText("If Luke and an Imperial with ability > 2 are involved in the same battle, you may add one battle destiny (add two destiny if Imperial is Vader).");
     }
 
     @Override
