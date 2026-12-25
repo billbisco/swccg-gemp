@@ -1,6 +1,6 @@
 package com.gempukku.swccgo.achievements;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -10,35 +10,49 @@ import java.util.Set;
 public final class SabaccCampaignAwards {
     public static final String RKIK = "sabacc-campaign-rkik";
     public static final String JABBA = "sabacc-campaign-jabba";
-    public static final String TREIDUM = "sabacc-campaign-treidum";
-    public static final String DERLIN = "sabacc-campaign-derlin";
+    public static final String DEATH_STAR = "sabacc-campaign-death-star";
+    public static final String REBEL_BASE = "sabacc-campaign-rebel-base";
     public static final String LANDO = "sabacc-campaign-lando";
     public static final String FINISHED = "sabacc-campaign-finished";
     public static final String NEVER_BROKE = "sabacc-campaign-never-broke";
-    /**
-     * Prologue hooks for the scripted prologue table (swccg-guild/work#1802 prologue engine): award these with
-     * {@code SabaccCampaign.Sitting#earn(String)} (or {@code SwccgGameMediator#earnAchievement}) when the prologue's
-     * last scene is reached by playing (not by Skip), and when the player calls Lando's cheat in the finale.
-     */
+    /** Finishing the playable prologue (never for skipping it): the prologue engine's {@code prologueCompleted} event. */
     public static final String FLEECED = "sabacc-campaign-fleeced";
+    /** A correct "Call the cheat" against Lando: the prologue engine's {@code cheatCalled} event. */
     public static final String CALLED_IT = "sabacc-campaign-called-it";
 
-    /** Every campaign achievement: the only other ones (besides the sabacc set) a campaign table may give. */
-    public static final Set<String> ALL = Set.of(RKIK, JABBA, TREIDUM, DERLIN, LANDO, FINISHED, NEVER_BROKE, FLEECED, CALLED_IT);
+    public static final String PROLOGUE_COMPLETED = "prologueCompleted";
+    public static final String CHEAT_CALLED = "cheatCalled";
 
-    /** The boss achievement for each chapter of campaign.json, by chapter id. */
-    private static final Map<String, String> BOSS_BY_CHAPTER = Map.of(
-            "tatooine", RKIK,
-            "palace", JABBA,
-            "deathstar", TREIDUM,
-            "echobase", DERLIN,
-            "cloudcity", LANDO);
+    /** Every campaign achievement: the only other ones (besides the sabacc set) a campaign table may give. */
+    public static final Set<String> ALL = Set.of(RKIK, JABBA, DEATH_STAR, REBEL_BASE, LANDO, FINISHED, NEVER_BROKE, FLEECED, CALLED_IT);
+
+    /**
+     * The boss achievements in chapter order: the boss of campaign.json's first chapter earns the first, and so on.
+     * Keyed by position, not by chapter or dealer id, so a chapter can move (Hoth to Yavin 4) or change its boss.
+     */
+    private static final List<String> BOSS_BY_CHAPTER = List.of(RKIK, JABBA, DEATH_STAR, REBEL_BASE, LANDO);
 
     private SabaccCampaignAwards() {
     }
 
-    /** The achievement for breaking this chapter's boss's bank, or null if the chapter has none. */
-    public static String forBoss(String chapterId) {
-        return chapterId == null ? null : BOSS_BY_CHAPTER.get(chapterId);
+    /**
+     * The achievement for breaking the boss's bank in the chapter at this position (0 = first), or null past the
+     * fifth. The last chapter's boss is always Lando's, whatever the chapter count.
+     */
+    public static String forBoss(int chapterIndex, int chapterCount) {
+        if (chapterIndex < 0)
+            return null;
+        if (chapterIndex == chapterCount - 1)
+            return LANDO;
+        return chapterIndex < BOSS_BY_CHAPTER.size() - 1 ? BOSS_BY_CHAPTER.get(chapterIndex) : null;
+    }
+
+    /** The achievement for a prologue engine event, or null for any other event (a Skip earns nothing). */
+    public static String forPrologueEvent(String event) {
+        if (PROLOGUE_COMPLETED.equals(event))
+            return FLEECED;
+        if (CHEAT_CALLED.equals(event))
+            return CALLED_IT;
+        return null;
     }
 }

@@ -389,6 +389,14 @@ public class SabaccCampaign {
                 earner.accept(achievementId);
         }
 
+        /**
+         * A prologue engine event at this table: {@code prologueCompleted} earns Fleeced, {@code cheatCalled} earns
+         * Called It; anything else (a Skip) earns nothing (#1660).
+         */
+        public void onPrologueEvent(String event) {
+            earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.forPrologueEvent(event));
+        }
+
         /** True once this sitting has broken the opponent's bank. */
         public boolean brokeBank() {
             return _brokeBank;
@@ -445,11 +453,11 @@ public class SabaccCampaign {
                 return;
             // The chapter's boss: the outro, then the next chapter (or the epilogue)
             state.doneChapters.add(_chapter.id());
-            earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.forBoss(_chapter.id()));
             for (CampaignBook.Page page : _chapter.outro())
                 state.pending.add(page.id());
             List<CampaignBook.Chapter> chapters = _book.chapters();
             int index = chapters.indexOf(_chapter);
+            earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.forBoss(index, chapters.size()));
             if (index >= 0 && index + 1 < chapters.size())
                 openChapter(state, chapters.get(index + 1));
             else if (!state.finished) {

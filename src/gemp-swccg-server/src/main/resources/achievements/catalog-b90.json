@@ -16,17 +16,17 @@
     "side": "Generic"
   },
   {
-    "id": "sabacc-campaign-treidum",
+    "id": "sabacc-campaign-death-star",
     "name": "Inspection Passed",
-    "description": "You break Lieutenant Pol Treidum's bank in the Sabacc campaign.",
+    "description": "You break the Death Star boss's bank in the Sabacc campaign.",
     "points": 3,
     "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
-    "id": "sabacc-campaign-derlin",
+    "id": "sabacc-campaign-rebel-base",
     "name": "The Tip",
-    "description": "You break Major Bren Derlin's bank in the Sabacc campaign.",
+    "description": "You break the Rebel base boss's bank in the Sabacc campaign.",
     "points": 3,
     "group": "Podracing & Sabacc",
     "side": "Generic"

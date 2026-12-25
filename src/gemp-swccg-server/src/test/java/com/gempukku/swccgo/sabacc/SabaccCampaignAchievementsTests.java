@@ -76,10 +76,23 @@ public class SabaccCampaignAchievementsTests {
     }
 
     @Test
-    public void everyRealChapterHasItsBossAchievement() {
-        for (String chapter : List.of("tatooine", "palace", "deathstar", "echobase", "cloudcity"))
-            assertNotNull(chapter, SabaccCampaignAwards.forBoss(chapter));
-        assertNull(SabaccCampaignAwards.forBoss("nowhere"));
+    public void bossAchievementsFollowTheChaptersOrderNotTheirNames() {
+        assertEquals(SabaccCampaignAwards.RKIK, SabaccCampaignAwards.forBoss(0, 5));
+        assertEquals(SabaccCampaignAwards.JABBA, SabaccCampaignAwards.forBoss(1, 5));
+        assertEquals(SabaccCampaignAwards.DEATH_STAR, SabaccCampaignAwards.forBoss(2, 5));
+        assertEquals(SabaccCampaignAwards.REBEL_BASE, SabaccCampaignAwards.forBoss(3, 5));
+        assertEquals(SabaccCampaignAwards.LANDO, SabaccCampaignAwards.forBoss(4, 5));
+        assertEquals("the last chapter is always Lando's", SabaccCampaignAwards.LANDO, SabaccCampaignAwards.forBoss(1, 2));
+        assertNull(SabaccCampaignAwards.forBoss(-1, 5));
+    }
+
+    @Test
+    public void theRealBookGivesEveryBossAnAchievement() {
+        java.util.List<CampaignBook.Chapter> chapters = CampaignBook.get().chapters();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < chapters.size(); i++)
+            assertTrue(chapters.get(i).id(), seen.add(SabaccCampaignAwards.forBoss(i, chapters.size())));
+        assertTrue(seen.contains(SabaccCampaignAwards.LANDO));
     }
 
     @Test
@@ -139,12 +152,15 @@ public class SabaccCampaignAchievementsTests {
     }
 
     @Test
-    public void thePrologueHookAwardsThroughTheSitting() throws Exception {
+    public void thePrologueEventsAwardFleecedAndCalledItButSkipNothing() throws Exception {
         Opener opener = new Opener();
         SabaccCampaign campaign = campaign(opener);
         campaign.start("han", false);
         campaign.sit("han", "iasa");
-        opener.last().earn(SabaccCampaignAwards.FLEECED);
-        assertEquals(List.of(SabaccCampaignAwards.FLEECED), opener.earned);
+        opener.last().onPrologueEvent("prologueSkipped");
+        assertTrue(opener.earned.isEmpty());
+        opener.last().onPrologueEvent(SabaccCampaignAwards.PROLOGUE_COMPLETED);
+        opener.last().onPrologueEvent(SabaccCampaignAwards.CHEAT_CALLED);
+        assertEquals(List.of(SabaccCampaignAwards.FLEECED, SabaccCampaignAwards.CALLED_IT), opener.earned);
     }
 }
