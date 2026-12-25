@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.logic.podrace.PodraceTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardCounts;
@@ -65,6 +66,7 @@ public class DefaultSwccgGame implements SwccgGame {
     private Set<String> _requestedDisableActionTimer = new HashSet<String>();
     private boolean _finished;
     private SabaccTable _sabaccTable;
+    private PodraceTable _podraceTable;
     private Map<String, Integer> _playerClocks;
 
     private Map<String, Set<Phase>> _autoPassConfiguration = new HashMap<String, Set<Phase>>();
@@ -579,8 +581,36 @@ public class DefaultSwccgGame implements SwccgGame {
         gameWon(winner, reason);
     }
 
+    /**
+     * Makes this game a single Podrace. Call before {@link #startGame()}.
+     * @param podraceTable the race's settings
+     */
+    public void setPodraceTable(PodraceTable podraceTable) {
+        _podraceTable = podraceTable;
+    }
+
+    @Override
+    public PodraceTable getPodraceTable() {
+        return _podraceTable;
+    }
+
+    @Override
+    public void endPodraceTable(String winner, String reason) {
+        if (_finished)
+            return;
+        if (_gameState != null)
+            _gameState.sendMessage(reason);
+        String loser = getOpponent(winner);
+        if (_losers.get(loser) == null)
+            _losers.put(loser, "Lost the Podrace");
+        gameWon(winner, reason);
+    }
+
     @Override
     public void checkLifeForceDepleted() {
+        // Force is only the fuel in a Podrace; nobody is out of the race for want of it
+        if (_podraceTable != null)
+            return;
         // A sabacc table has no Life Force to lose: cards only move between the Reserve Deck, sabacc hand and Used Pile
         if (_sabaccTable != null)
             return;

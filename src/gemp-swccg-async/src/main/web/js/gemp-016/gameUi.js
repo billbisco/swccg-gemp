@@ -2658,6 +2658,15 @@ var GempSwccgGameUI = Class.extend({
         $("<br/>").insertAfter(box.find(".gameRulesButton"));
     },
 
+    // A Podrace has its own page; send live races there (replays stay here)
+    readPodrace: function (root) {
+        if (!root.getAttribute("podrace") || this.replayMode || !getUrlParam("gameId"))
+            return;
+        var participant = getUrlParam("participantId");
+        window.location.replace("podrace.html?gameId=" + encodeURIComponent(getUrlParam("gameId"))
+            + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
+    },
+
     // swccg-guild/work#89: a sabacc table is dressed as the dealer's lair, with the dealer at the table and the
     // table's song (off until the player turns it on; browsers do not let pages start sound by themselves).
     readSabaccTable: function (root) {
@@ -2744,6 +2753,7 @@ var GempSwccgGameUI = Class.extend({
         if (root.tagName == 'gameState' || root.tagName == 'update') {
             this.readGameRules(root);
             this.readSabaccTable(root);
+            this.readPodrace(root);
             this.processGameEventsXml(root, animate);
         }
     },
