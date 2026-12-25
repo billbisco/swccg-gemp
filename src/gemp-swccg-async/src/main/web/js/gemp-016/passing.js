@@ -108,14 +108,33 @@ var Passing = Class.extend({
         return this.state === null || this.state.preset === "EVERY_TIME";
     },
 
-    /** The state in a few words, for the control. */
-    words: function () {
+    /** The state in a few words, for the control. @param myTurn then "until your turn" means the one after this */
+    words: function (myTurn) {
         var state = this.state;
         if (state.next)
             return "Asks you next";
         if (this.isPassing())
-            return state.until === "TURN" ? "Passing until your turn" : "Passing this phase";
+            return state.until === "TURN" ? (myTurn ? "Passing until your next turn" : "Passing until your turn") : "Passing this phase";
         return this.PRESETS.filter(function (p) { return p.value === state.preset; }).map(function (p) { return p.now; })[0] || "";
+    },
+
+    /**
+     * What was passed, newest first, with repeats as one: a loss of 10 Force is asked about ten times ("Just lost 1
+     * Force" to "Just lost 10 Force"), so what differs only by a number that went up belongs together.
+     */
+    passed: function () {
+        var found = [], number = function (text) { var n = /\d+/.exec(text); return n ? Number(n[0]) : null; };
+        ((this.state || {}).passed || []).forEach(function (p) {
+            var what = String(p.what).replace(/\s*-\s*Optional responses\s*$/i, "").replace(/^Choose (.+) action or Pass$/, "$1 phase");
+            var key = what.replace(/\d+/, "#") + "|" + (p.could || []).map(function (c) { return c.card; }).join();
+            var last = found[found.length - 1], now = number(what);
+            if (last && last.key === key && (what === last.what || now < last.least)) {
+                last.times++;
+                last.least = now;
+            } else
+                found.push({key: key, what: what, could: p.could || [], times: 1, least: now});
+        });
+        return found;
     },
 
     // ---- a question on the screen
