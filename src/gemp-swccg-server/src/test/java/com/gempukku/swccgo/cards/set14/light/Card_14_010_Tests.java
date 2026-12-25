@@ -82,6 +82,7 @@ public class Card_14_010_Tests {
     public void GeneralJarJarTakesBriskyMorningMunchenIntoHandOncePerGame() {
         var scn = GetScenario();
         scn.StartGame();
+        scn.MoveCardsToBottomOfOwnReserveDeck(scn.GetLSCard("munchen"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("munchen"));

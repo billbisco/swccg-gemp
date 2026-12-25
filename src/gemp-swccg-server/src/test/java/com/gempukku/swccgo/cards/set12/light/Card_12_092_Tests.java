@@ -96,7 +96,7 @@ public class Card_12_092_Tests {
             scn.MoveLocationToTable(scn.GetLSCard("yavin"));
             scn.MoveCardsToLocation(scn.GetLSCard("yavin"), scn.GetLSCard("card"));
             scn.BoardAsPilot(scn.GetLSCard("card"), scn.GetLSCard("han"));
-            assertFalse(scn.IsImmuneToAttrition(scn.GetLSCard("card")));
+            assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.game().getGameState(), scn.GetLSCard("card")), scn.epsilon);
             assertFalse(Filters.immuneToCardTitle(Title.Lateral_Damage).accepts(scn.game(), scn.GetLSCard("card")));
             scn.BoardAsPilot(scn.GetLSCard("card"), scn.GetLSCard(pilot));
             assertEquals(5, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.game().getGameState(), scn.GetLSCard("card")), scn.epsilon);

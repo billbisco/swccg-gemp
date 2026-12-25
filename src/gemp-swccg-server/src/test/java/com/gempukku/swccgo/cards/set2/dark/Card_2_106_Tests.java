@@ -85,6 +85,11 @@ public class Card_2_106_Tests {
         scn.DSDismissRevealedCards();
         scn.LSDismissRevealedCards();
         scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetLSCard("r2"));
+        scn.PassAllResponses();
+        scn.DSDismissRevealedCards();
+        scn.LSDismissRevealedCards();
+        scn.PassAllResponses();
         return scn;
     }
 

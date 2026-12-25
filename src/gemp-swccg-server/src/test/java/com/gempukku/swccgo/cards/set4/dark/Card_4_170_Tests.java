@@ -108,7 +108,7 @@ public class Card_4_170_Tests {
         scn.MoveLocationToTable(scn.GetDSCard("yavin"));
         scn.MoveCardsToLocation(scn.GetDSCard("yavin"), scn.GetDSCard("card"));
         scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("dengar"));
-        assertFalse(scn.IsImmuneToAttrition(scn.GetDSCard("card")));
+        assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.game().getGameState(), scn.GetDSCard("card")), scn.epsilon);
         scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("zuckuss"));
         assertEquals(3, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.game().getGameState(), scn.GetDSCard("card")), scn.epsilon);
     }

@@ -84,6 +84,7 @@ public class Card_12_047_Tests {
     public void SecurityControlDeploysOneDockingBayFromReserveDeckEachDeployPhase() {
         var scn = GetScenario();
         scn.StartGame();
+        scn.MoveCardsToBottomOfOwnReserveDeck(scn.GetLSCard("bay"), scn.GetLSCard("leia"));
         scn.MoveCardsToLSSideOfTable(scn.GetLSCard("card"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("bay"), scn.GetLSCard("leia"));

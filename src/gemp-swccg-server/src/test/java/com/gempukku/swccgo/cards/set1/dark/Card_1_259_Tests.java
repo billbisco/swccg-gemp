@@ -74,6 +74,13 @@ public class Card_1_259_Tests {
         scn.DSDismissRevealedCards();
         scn.LSDismissRevealedCards();
         scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetLSCard("r2"));
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetLSCard("threepio"));
+        scn.PassAllResponses();
+        scn.DSDismissRevealedCards();
+        scn.LSDismissRevealedCards();
+        scn.PassAllResponses();
         assertEquals(force - 1, scn.GetDSForcePileCount());
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("r2")));
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("threepio")));

@@ -112,6 +112,7 @@ public class Card_8_174_Tests {
         assertTrue(IsReactOffered(scn, scn.GetDSCard("backdoor")));
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("card"));
+        scn.DSChooseCard(scn.GetDSCard("backdoor"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSCard("backdoor"), scn.GetDSCard("card"));
         assertEquals(force - 3, scn.GetDSForcePileCount());
