@@ -67,12 +67,11 @@ public class Card1107_011o1 extends Card1107_011 {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
         final int sites = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controlsWith(playerId, self, Filters.musician)));
         GameTextActionId id1 = GameTextActionId.EARLIER_VERSION__SEARCH_1;
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, id1, Phase.DEPLOY)
+        // No time frame is given, so there is no limit (Advanced Rulebook, the One Rule).
+        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, id1)) {
             final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, gameTextSourceCardId, id1);
             action1.setText("Deploy Clak'dor VII, Neb Dulo, or a musician from Reserve Deck");
-            action1.appendUsage(
-                    new OncePerPhaseEffect(action1));
             action1.appendEffect(
                     new DeployCardFromReserveDeckEffect(action1, Filters.or(Filters.Clakdor_VII_system, Filters.title("Neb Dulo"), Filters.musician), true));
             actions.add(action1);
