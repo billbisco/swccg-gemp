@@ -37,7 +37,7 @@ public class Card8_140 extends AbstractUsedInterrupt {
     public Card8_140() {
         super(Side.DARK, 3, "Don't Move!", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.C);
         setLore("Stormtroopers rely on an intimidating presence and technologically superiority.");
-        setGameText("If a battle was just initiated, and two of your troopers are armed with weapons, target one opponent's character present. Draw destiny: (0-2) no effect, (3-4) target is power = 0 for remainder of turn, (5+) target captured.");
+        setGameText("If a battle was just initiated, and two of your troopers present are armed with weapons, target one opponent's character present. Draw destiny: (0-2) no effect, (3-4) target is power = 0 for remainder of turn, (5+) target captured.");
         addIcons(Icon.ENDOR);
     }
 
@@ -45,7 +45,7 @@ public class Card8_140 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult)
-                && GameConditions.canSpot(game, self, 2, Filters.and(Filters.your(self), Filters.trooper, Filters.armedWith(Filters.weapon), Filters.participatingInBattle))) {
+                && GameConditions.canSpot(game, self, 2, Filters.and(Filters.your(self), Filters.trooper, Filters.armedWith(Filters.weapon), Filters.presentInBattle))) {
             Filter filter = Filters.and(Filters.opponents(self), Filters.character, Filters.presentInBattle);
             TargetingReason targetingReason = TargetingReason.TO_BE_CAPTURED;
             if (GameConditions.canTarget(game, self, targetingReason, filter)) {

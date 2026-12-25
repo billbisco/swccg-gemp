@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractDroid;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -43,12 +44,15 @@ public class Card1_018 extends AbstractDroid {
         TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
 
         // Check condition(s)
-        if (GameConditions.isDuringYourTurn(game, playerId)
+        if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("'Defuse' mine");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Target mine to 'defuse'", targetingReason, targetFilter) {

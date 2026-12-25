@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1112.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.TurnStackedCardsFaceDownInsteadOfUsingForce;
@@ -184,13 +185,16 @@ public class Card1112_013 extends AbstractEpicEventDeployable {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(
             String playerId, SwccgGame game, PhysicalCard self, int sourceId) {
         if (!playerId.equals(self.getOwner()) || !onJediSide(self)
-                || !GameConditions.isDuringYourTurn(game, playerId) || !GameConditions.hasHand(game, playerId)) return List.of();
+                || !GameConditions.isOnceDuringYourTurn(game, self, playerId, sourceId) || !GameConditions.hasHand(game, playerId)) return List.of();
         int cost = game.getGameState().getStackedCards(self).size();
         // Force available includes face-up cards here, which may be turned face down instead of using that Force
         // (see TurnStackedCardsFaceDownInsteadOfUsingForce; applies to any Force used during your turn).
         if (cost > 0 && !GameConditions.canUseForce(game, playerId, cost)) return List.of();
         var action = new TopLevelGameTextAction(self, playerId, sourceId);
         action.setText("Stack a card from hand face up");
+        // Update usage limit(s)
+        action.appendUsage(
+                new OncePerTurnEffect(action));
         if (cost > 0) action.appendCost(new UseForceEffect(action, playerId, cost));
         action.appendEffect(new StackCardFromHandEffect(action, playerId, self));
         return List.of(action);

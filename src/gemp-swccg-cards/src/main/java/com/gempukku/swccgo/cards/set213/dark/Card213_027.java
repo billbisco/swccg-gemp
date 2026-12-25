@@ -49,7 +49,7 @@ public class Card213_027 extends AbstractUniqueStarshipSite {
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        Condition smugglerHere = new HereCondition(self, Filters.smuggler);
+        Condition smugglerHere = new HereCondition(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.smuggler));
         modifiers.add(new ForceDrainModifier(self, new UnlessCondition(smugglerHere), -1, playerOnLightSideOfLocation));
         modifiers.add(new ForceDrainModifier(self, smugglerHere, 1, playerOnLightSideOfLocation));
         return modifiers;

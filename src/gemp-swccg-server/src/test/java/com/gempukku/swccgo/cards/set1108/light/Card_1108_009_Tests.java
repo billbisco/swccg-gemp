@@ -184,10 +184,15 @@ public class Card_1108_009_Tests {
     }
 
     @Test
-    public void KalitMayTakeACardMoreThanOnceDuringYourTurn() {
+    public void KalitMayTakeACardOnlyOnceDuringYourTurn() {
         var scn = GetScenario();
         kalitSearches(scn, scn.GetLSCard("siesta"));
+        scn.EnsureLSForcePile(2);
         scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("kalit"), "Take card into hand"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(2);
         assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("kalit"), "Take card into hand"));
     }
 

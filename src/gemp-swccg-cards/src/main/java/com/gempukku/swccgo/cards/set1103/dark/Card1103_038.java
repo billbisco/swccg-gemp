@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1103.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
@@ -70,11 +71,14 @@ public class Card1103_038 extends AbstractNormalEffect {
         }
 
         GameTextActionId bayId = GameTextActionId.OVS__KET_MALISS__DEPLOY_DOCKING_BAY;
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, bayId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, bayId)) {
 
             final TopLevelGameTextAction deploy = new TopLevelGameTextAction(self, gameTextSourceCardId, bayId);
             deploy.setText("Deploy docking bay from Reserve Deck");
+            // Update usage limit(s)
+            deploy.appendUsage(
+                    new OncePerPhaseEffect(deploy));
             deploy.setActionMsg("Deploy a docking bay from Reserve Deck");
             deploy.appendEffect(
                     new DeployCardFromReserveDeckEffect(deploy, Filters.docking_bay, true));

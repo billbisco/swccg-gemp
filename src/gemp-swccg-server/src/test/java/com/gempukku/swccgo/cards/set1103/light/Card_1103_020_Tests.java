@@ -189,4 +189,33 @@ public class Card_1103_020_Tests {
         assertEquals(13, scn.GetLSHandCount());
         assertFalse(scn.game().getModifiersQuerying().mayNotBePlacedInUsedPile(scn.gameState(), political, scn.DS));
     }
+
+    @Test
+    public void ScannerTechsPeeksOnlyOnceEachMovePhase() {
+        var scn = GetScenario();
+        var scanner = scn.GetLSCard("scanner");
+        var trooper = scn.GetDSCard("trooper");
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scanner);
+        scn.MoveCardsToDSHand(trooper);
+        scn.EnsureLSForcePile(4);
+        scn.SkipToLSTurn();
+        scn.SkipToDSTurn(Phase.MOVE);
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(scanner, "Peek"));
+        scn.LSUseCardAction(scanner, "Peek");
+        scn.PassForceUseResponses();
+        if (scn.LSChoiceAvailable("Peek at opponent's hand")) {
+            scn.LSChoose("Peek at opponent's hand");
+        }
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Opponent's hand");
+        scn.LSDecided("");
+        scn.PassAllResponses();
+        assertEquals(Zone.HAND, trooper.getZone());
+        scn.DSPass();
+        assertTrue(scn.LSAnyDecisionsAvailable());
+        assertFalse(scn.LSCardActionAvailable(scanner, "Peek"));
+    }
 }

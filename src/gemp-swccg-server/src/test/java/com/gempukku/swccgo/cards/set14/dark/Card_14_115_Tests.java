@@ -113,4 +113,21 @@ public class Card_14_115_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card")));
     }
+
+    @Test
+    public void DFSSquadronStarfighterDeploysOnlyOneLaserCannonsEachDeployPhase() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"), scn.GetDSCard("battleship"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("cannons"));
+        scn.DSUseCardAction(scn.GetDSCard("card"), "from Reserve Deck");
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSCard("cannons"));
+        scn.PassAllResponses();
+        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("cannons2"));
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card"), "from Reserve Deck"));
+    }
 }

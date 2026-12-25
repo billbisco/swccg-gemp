@@ -32,6 +32,7 @@ public class Card_209_002_Tests {
                     put("trooper", "1_28");
                     put("pilot", "1_27");
                     put("leia", "1_17");
+                    put("trooper2", "1_28");
                 }},
                 new HashMap<>()
                 {{
@@ -296,5 +297,35 @@ public class Card_209_002_Tests {
         scn.DSPass();
         assertEquals(1, scn.GetLSForcePileCount());
         assertFalse(scn.LSCardActionAvailable(melshi));
+    }
+
+    @Test
+    public void CommanderRuescottMelshiReleasesOnlyOneCaptiveEachMovePhase() {
+        var scn = GetScenario();
+
+        var melshi = scn.GetLSCard("melshi");
+        var leia = scn.GetLSCard("leia");
+        var prison = scn.GetDSCard("prison");
+
+        scn.StartGame();
+
+        scn.MoveLocationToTable(prison);
+        scn.MoveCardsToLocation(prison, melshi);
+        scn.gameState().imprisonCharacter(scn.game(), leia, prison);
+        scn.gameState().imprisonCharacter(scn.game(), scn.GetLSCard("trooper2"), prison);
+        assertTrue(leia.isImprisoned());
+        scn.LSActivateForceCheat(5);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSPass();
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(melshi);
+        assertTrue(scn.LSHasCardChoiceAvailable(leia));
+        scn.LSChooseCard(leia);
+        scn.PassAllResponses();
+        assertFalse(leia.isCaptive());
+        assertEquals(force - 2, scn.GetLSForcePileCount());
+        scn.DSPass();
+        assertTrue(scn.LSAnyDecisionsAvailable());
+        assertFalse(scn.LSCardActionAvailable(melshi, "Release an imprisoned captive"));
     }
 }

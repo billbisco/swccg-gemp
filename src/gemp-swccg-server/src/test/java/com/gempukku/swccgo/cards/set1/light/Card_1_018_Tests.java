@@ -28,6 +28,7 @@ public class Card_1_018_Tests {
                 }},
                 new HashMap<>() {{
                     put("mine", "1_322");
+                    put("mine2", "1_322");
                     put("mos", "1_295");
                 }},
                 40, 40,
@@ -116,5 +117,28 @@ public class Card_1_018_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(lin));
+    }
+
+    @Test
+    public void LinV8kDefusesOnlyOneMineEachTurn() {
+        var scn = GetScenario();
+        var lin = scn.GetLSCard("lin");
+        var mine = scn.GetDSCard("mine");
+
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, lin);
+        scn.MoveCardsToLocation(site, mine, scn.GetDSCard("mine2"));
+        scn.LSActivateForceCheat(3);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(lin, "'Defuse' mine");
+        scn.LSChooseCard(mine);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, mine);
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(lin, "'Defuse' mine"));
     }
 }
