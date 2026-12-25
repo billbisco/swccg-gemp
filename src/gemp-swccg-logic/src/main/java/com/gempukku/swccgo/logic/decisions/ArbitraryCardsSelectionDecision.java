@@ -259,7 +259,7 @@ public abstract class ArbitraryCardsSelectionDecision extends AbstractAwaitingDe
         List<PhysicalCard> result = new LinkedList<PhysicalCard>();
         try {
             for (String cardId : cardIds) {
-                PhysicalCard card = getPhysicalCardByIndex(Integer.parseInt(cardId.substring(4)));
+                PhysicalCard card = getPhysicalCardByIndex(indexOf(cardId));
                 if (result.contains(card) || !_selectable.contains(card))
                     throw new DecisionResultInvalidException();
                 result.add(card);
@@ -292,7 +292,7 @@ public abstract class ArbitraryCardsSelectionDecision extends AbstractAwaitingDe
         List<Integer> result = new LinkedList<Integer>();
         try {
             for (String cardId : cardIds) {
-                Integer index = Integer.parseInt(cardId.substring(4));
+                Integer index = indexOf(cardId);
                 PhysicalCard card = getPhysicalCardByIndex(index);
                 if (result.contains(index) || !_selectable.contains(card))
                     throw new DecisionResultInvalidException();
@@ -306,5 +306,11 @@ public abstract class ArbitraryCardsSelectionDecision extends AbstractAwaitingDe
 
         return result;
     }
-}
 
+    /** The place of a card among those shown, from the id the page has for it ("temp3"). */
+    private static int indexOf(String cardId) {
+        if (!cardId.startsWith("temp"))
+            throw new NumberFormatException("Not the id of a shown card: " + cardId);
+        return Integer.parseInt(cardId.substring(4));
+    }
+}
