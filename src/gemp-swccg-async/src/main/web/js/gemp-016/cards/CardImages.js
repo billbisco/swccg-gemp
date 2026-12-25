@@ -9304,4 +9304,5 @@ const fixedImages = {
 "2_27o":"https://swccg.com/wiki/images/7/7f/ANH-L-rectenna-decipher-archive.gif",
 "2_31o":"https://swccg.com/wiki/images/8/85/ANH-L-commencerecharging-decipher-archive.gif",
 "2_32o":"https://swccg.com/wiki/images/1/18/ANH-L-ejecteject-decipher-archive.gif",
+"200_13o":"https://wiki.swccg.com/images/9/9a/V0-L-generalsolo-2018-07-08.gif",
 };
