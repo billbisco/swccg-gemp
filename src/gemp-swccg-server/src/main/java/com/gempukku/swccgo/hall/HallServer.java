@@ -889,7 +889,8 @@ public class HallServer extends AbstractServer {
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
                     dealerSeat, dealer.getVariant(), true, Math.max(1, minBet), host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
                     .withMaximumBet(maximum)
-                    .withHousePays(dealer.getHousePays(false));
+                    .withHousePays(extraInfo != null && extraInfo.get("housePays") instanceof Number && ((Number) extraInfo.get("housePays")).doubleValue() > 0
+                            ? ((Number) extraInfo.get("housePays")).doubleValue() : dealer.getHousePays(false));
             if (dealer.getCheatRate() > 0)
                 sabaccTable.withHandHook(new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host));
             host.setTable(sabaccTable);
