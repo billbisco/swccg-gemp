@@ -71,7 +71,6 @@ public class Card_601_025_Tests {
         scn.LSInitiateBattle(scn.GetDSStartingLocation());
         scn.DSPlayUsedInterrupt(scn.GetDSCard("card"));
         scn.PassAllResponses();
-        scn.DSChooseCard(scn.GetDSCard("vader"));
         assertInZone(Zone.TOP_OF_RESERVE_DECK, scn.GetDSCard("vader"));
     }
 
