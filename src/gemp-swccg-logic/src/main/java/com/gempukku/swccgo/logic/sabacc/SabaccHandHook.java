@@ -15,4 +15,23 @@ public interface SabaccHandHook {
      * @param punter the punter's player id
      */
     void afterDrawing(SwccgGame game, String dealer, String punter);
+
+    /**
+     * A hand is about to be dealt (the shoe has been refilled if it needed to be): a scripted table stacks its shoe here.
+     * @param game   the game
+     * @param dealer the dealer's player id
+     * @param punter the punter's player id
+     */
+    default void beforeDeal(SwccgGame game, String dealer, String punter) {
+    }
+
+    /**
+     * Every wild and clone value has been chosen and the hands are about to be revealed: the last moment the house can
+     * change a card (a scripted cheat, such as the prologue's Lando turning a 5 into a 6).
+     * @param game   the game
+     * @param dealer the dealer's player id
+     * @param punter the punter's player id
+     */
+    default void beforeReveal(SwccgGame game, String dealer, String punter) {
+    }
 }

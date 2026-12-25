@@ -83,6 +83,7 @@ public final class CampaignBook {
     private Map<String, Double> _landoPays = Map.of();
     private boolean _bankRefills = true;
     private int _pityBets = 3;
+    private java.util.Set<String> _hidden = java.util.Set.of();
 
     private CampaignBook(int startPurse, int pityBelow, int pityGrant, String pityFrom, List<Page> pityPages,
                          List<Page> prologue, List<Chapter> chapters, List<String> landoDealers, List<Page> epilogue) {
@@ -121,10 +122,13 @@ public final class CampaignBook {
         JSONObject pity = root.getJSONObject("pity");
         JSONObject finale = root.getJSONObject("finale");
         List<Chapter> chapters = new ArrayList<>();
+        java.util.Set<String> hidden = new java.util.HashSet<>();
         JSONArray chapterArray = root.getJSONArray("chapters");
         if (chapterArray != null)
             for (int i = 0; i < chapterArray.size(); i++) {
                 JSONObject c = chapterArray.getJSONObject(i);
+                if (c.getBooleanValue("hidden"))
+                    hidden.add(c.getString("id"));
                 List<Opponent> opponents = new ArrayList<>();
                 JSONArray opponentArray = c.getJSONArray("opponents");
                 if (opponentArray != null)
@@ -170,6 +174,7 @@ public final class CampaignBook {
                 pays.put(id.toLowerCase(), finale.getJSONObject("landoPays").getDoubleValue(id));
             book._landoPays = Collections.unmodifiableMap(pays);
         }
+        book._hidden = Collections.unmodifiableSet(hidden);
         if (root.containsKey("bankRefills"))
             book._bankRefills = root.getBooleanValue("bankRefills");
         if (pity != null && pity.containsKey("bets"))
@@ -239,6 +244,14 @@ public final class CampaignBook {
 
     public List<Page> epilogue() {
         return _epilogue;
+    }
+
+    /**
+     * True for a chapter the journey map keeps out of sight until it opens ("hidden": true in campaign.json; Bill,
+     * 25 Dec 2026: show the way to Jabba's Palace, not what comes after).
+     */
+    public boolean isHidden(String chapterId) {
+        return _hidden.contains(chapterId);
     }
 
     /** The chapter with this id, or null. */

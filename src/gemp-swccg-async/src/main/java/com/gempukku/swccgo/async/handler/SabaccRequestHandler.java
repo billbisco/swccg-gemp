@@ -33,7 +33,8 @@ import java.util.*;
  *   <li>GET /sabacc/view/{gameId}: the table as this viewer sees it, for the sabacc table page</li>
  *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
  *   <li>The campaign (swccg-guild/work#1802): GET /sabacc/campaign; POST /sabacc/campaign/start (restart=true to start
- *   over), /sabacc/campaign/seen (pageId), /sabacc/campaign/sit (dealerId, answers {gameId})</li>
+ *   over), /sabacc/campaign/seen (pageId), /sabacc/campaign/sit (dealerId, answers {gameId}); the playable prologue:
+ *   /sabacc/campaign/prologue/next (step), /prologue/sit (answers {gameId}), /prologue/skip, /prologue/replay</li>
  * </ul>
  */
 public class SabaccRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
@@ -118,6 +119,9 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             Map<String, Object> campaign = _campaign.tableView(gameId);
             if (campaign != null)
                 table.put("campaign", campaign);
+            Map<String, Object> prologue = _campaign.prologueView(gameId);
+            if (prologue != null)
+                table.put("prologue", prologue);
         }
         responseWriter.writeJsonResponse(JSON.toJSONString(table,
                 com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect,
@@ -148,6 +152,20 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
                         break;
                     case "/sit":
                         answer = Map.of("gameId", _campaign.sit(player.getName(), getFormParameterSafely(post, "dealerId")));
+                        break;
+                    case "/prologue/next": {
+                        String step = getFormParameterSafely(post, "step");
+                        answer = _campaign.prologueNext(player.getName(), step == null ? -1 : Integer.parseInt(step.trim()));
+                        break;
+                    }
+                    case "/prologue/sit":
+                        answer = Map.of("gameId", _campaign.prologueSit(player.getName()));
+                        break;
+                    case "/prologue/skip":
+                        answer = _campaign.prologueSkip(player.getName());
+                        break;
+                    case "/prologue/replay":
+                        answer = _campaign.prologueReplay(player.getName());
                         break;
                     default:
                         throw new HttpProcessingException(404);

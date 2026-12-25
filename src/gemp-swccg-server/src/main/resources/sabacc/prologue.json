@@ -1,0 +1,209 @@
+{
+  "_comment": "PLACEHOLDER for the prologue engine (swccg-guild/work#1802). The real prologue's story, cast, art and music are still being agreed with Bill; another agent replaces this file. Engine reference: PrologueBook.java (items, hands, steps) and sabaccScenes.js (beats).",
+  "music": "audio/sabacc-song.m4a",
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "arrival",
+      "beats": [
+        {
+          "bg": "images/sabacc/bg-cloud-ls.png",
+          "transition": "eyelid",
+          "text": "Cloud City. The casino is bright, loud and full of other people's money."
+        },
+        {
+          "speaker": "Lobot",
+          "portrait": "card:5_6",
+          "text": "(placeholder) Welcome to the Cloud City Casino."
+        },
+        {
+          "speaker": "You",
+          "text": "(placeholder) I'm feeling lucky tonight."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "lando-demo",
+      "dealer": "lando-light",
+      "playerDeck": "lando-dark",
+      "purse": 100,
+      "housePays": 1.0,
+      "portrait": "images/sabacc/lando-light.png",
+      "background": "images/sabacc/bg-cloud-ls.png",
+      "hands": [
+        {
+          "bet": 10,
+          "punter": [
+            "1_318",
+            "1_201",
+            "1_312"
+          ],
+          "dealer": [
+            "1_152",
+            "1_84",
+            "1_40"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "open": {
+              "say": "(placeholder) Welcome, friend. Let's see what you've got.",
+              "mood": "happy"
+            },
+            "win": {
+              "say": "(placeholder) Beginner's luck.",
+              "mood": "surprised"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "10",
+              "coach": "Bet 10 credits to start: type 10 and press Deal."
+            },
+            {
+              "do": "draw",
+              "coach": "You're at 8. The goal is 11 without going over: Draw."
+            },
+            {
+              "do": "stand",
+              "coach": "11! You can't do better: Stand."
+            }
+          ]
+        },
+        {
+          "addToPurse": 1000,
+          "portrait": "images/sabacc/lando-dark.png",
+          "background": "images/sabacc/bg-cloud-ds.png",
+          "punter": [
+            "1_318",
+            "1_235"
+          ],
+          "dealer": [
+            "2_54",
+            "2_81"
+          ],
+          "dealerDraws": 0,
+          "cheat": {
+            "out": "2_54",
+            "in": "1_78",
+            "tell": "(placeholder) Lando's hands move a little too quickly...",
+            "reveal": "(placeholder) Lando's Out Of Commission became a Droid Shutdown: a 5 turned into a 6."
+          },
+          "sceneBefore": {
+            "beats": [
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-light.png",
+                "text": "(placeholder) That's enough luck for one night.",
+                "effect": "shake"
+              },
+              {
+                "transition": "transform",
+                "bg": "images/sabacc/bg-cloud-ds.png",
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "(placeholder) Let's raise the stakes."
+              },
+              {
+                "stake": {
+                  "image": "card:5_5",
+                  "label": "(placeholder) The {ship} goes onto the table",
+                  "credits": 1000
+                },
+                "text": "(placeholder) You put everything on the table."
+              }
+            ]
+          },
+          "says": {
+            "lose": {
+              "say": "(placeholder) Sorry, friend. Sabacc.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "all",
+              "coach": "Go all in: bet everything you have."
+            },
+            {
+              "do": "stand",
+              "coach": "You're at 10. Lando can't beat that... can he? Stand."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "exile",
+      "beats": [
+        {
+          "speaker": "You",
+          "text": "(placeholder) That's cheating!"
+        },
+        {
+          "bg": "images/sabacc/bg-cloud-ds.png",
+          "transition": "fade",
+          "cast": [
+            {
+              "name": "Cloud City Trooper",
+              "portrait": "card:5_95"
+            },
+            {
+              "name": "Lobot",
+              "portrait": "card:7_187"
+            },
+            {
+              "name": "Cloud City Trooper ",
+              "portrait": "card:5_95"
+            }
+          ],
+          "speaker": "Lobot",
+          "portrait": "card:7_187",
+          "text": "(placeholder) Lobot says nothing. The troopers walk you to the landing platform."
+        },
+        {
+          "cast": null,
+          "text": "(placeholder) The {ship} stays behind. You don't."
+        },
+        {
+          "travel": {
+            "steps": [
+              {
+                "image": "card:7_111",
+                "zoom": "out",
+                "hold": 1400
+              },
+              {
+                "image": "images/sabacc/bg-cloud-ds.png",
+                "zoom": "out",
+                "hold": 1400
+              },
+              {
+                "image": "images/sabacc/bg-cloud-ls.png",
+                "zoom": "out",
+                "hold": 1600
+              },
+              {
+                "image": "images/sabacc/bg-dune-ls.png",
+                "zoom": "in",
+                "hold": 1600
+              }
+            ],
+            "label": "(placeholder) Bespin to Tatooine"
+          }
+        },
+        {
+          "bg": "images/sabacc/bg-dune-ls.png",
+          "transition": "eyelid",
+          "text": "(placeholder) You wake up in the desert with 50 credits."
+        }
+      ]
+    }
+  ],
+  "ship": {
+    "name": "(placeholder) Stardust Gambit"
+  }
+}

@@ -245,6 +245,8 @@ public class ServerBuilder {
             final SwccgoServer games = extract(objectMap, SwccgoServer.class);
             campaign.setTableOpener((player, dealer, playersDeck, minBet, maxBet, money, info) ->
                     hall.createSabaccCampaignTable(players.getPlayer(player), dealer, playersDeck, minBet, maxBet, money, info));
+            campaign.setPrologueOpener((player, dealer, house, table) ->
+                    hall.createSabaccPrologueTable(players.getPlayer(player), dealer, house, table));
             campaign.setGameRunning(gameId -> games.getGameById(gameId) != null);
             objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class, campaign);
         }

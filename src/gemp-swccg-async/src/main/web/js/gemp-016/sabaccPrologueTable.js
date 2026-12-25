@@ -1,0 +1,208 @@
+// The Sabacc campaign's playable prologue at the table (swccg-guild/work#1802; Bill, 25 Dec 2026). Loaded after
+// sabaccTable.js and sabaccScenes.js. When the view carries `prologue` (a scripted tutorial table), the page:
+//   - shows the coach's line for the move to make, glows that one control and dims the others (the server refuses
+//     any other move anyway, and says what to do);
+//   - follows the script's dealer portrait, background and music (Lando turning to the Dark side mid-table);
+//   - plays the scenes the script puts before or after a hand (the ship going onto the table, the cheat);
+//   - keeps a Skip button on screen, straight to the campaign map;
+//   - goes back to the campaign page when the table closes, where the prologue carries on.
+(function () {
+    if (typeof SabaccTablePage === "undefined")
+        return;
+    var P = SabaccTablePage.prototype;
+
+    function campaignUrl() {
+        var url = "campaign.html";
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            url += "?participantId=" + encodeURIComponent(participantId);
+        return url;
+    }
+
+    function played(key) {
+        try { return window.sessionStorage.getItem("sabaccScene:" + key) === "1"; } catch (e) { return false; }
+    }
+
+    function markPlayed(key) {
+        try { window.sessionStorage.setItem("sabaccScene:" + key, "1"); } catch (e) { /* storage off */ }
+    }
+
+    var draw = P.draw;
+    P.draw = function () {
+        var v = this.view;
+        if (v && v.prologue && this.prologueBusy) {
+            // A scene is playing over the table: draw underneath, but nothing to coach yet
+            draw.apply(this, arguments);
+            return;
+        }
+        draw.apply(this, arguments);
+        if (v && v.prologue)
+            this.drawPrologue(v);
+    };
+
+    P.drawPrologue = function (v) {
+        var that = this;
+        var pr = v.prologue;
+        if (!this.prologueDressed) {
+            this.prologueDressed = true;
+            $("body").addClass("sb-prologue");
+            this.$(".sb-leave").hide();
+            var skip = $("<button type='button' class='sb-prologue-skip'>Skip prologue</button>");
+            skip.bind("click", function () { that.skipPrologue(); });
+            $("#sabacc-stage").append(skip);
+            this.$(".sb-place").text(((v.table || {}).lair || "") + " · Prologue");
+        }
+        // The script's dealer and room (Lando turns to the Dark side mid-table)
+        if (pr.background && pr.background !== this.prologueBg) {
+            this.prologueBg = pr.background;
+            this.$(".sb-scene").css("background-image", "url('" + pr.background + "')");
+        }
+        if (pr.portrait && pr.portrait !== this.prologuePortrait) {
+            this.prologuePortrait = pr.portrait;
+            this.$(".sb-portrait").attr("src", pr.portrait);
+        }
+        if (pr.music && this.audio && this.audio.src.indexOf(pr.music) < 0) {
+            var wasPlaying = !this.audio.paused;
+            this.audio.src = pr.music;
+            if (wasPlaying)
+                this.audio.play();
+        }
+        // Scenes after the last hand, then before the next one
+        if (pr.sceneAfter && pr.sceneAfterKey && !played(this.gameId + "/" + pr.sceneAfterKey)) {
+            this.playPrologueScene(pr.sceneAfter, pr.sceneAfterKey, 2600);
+            return;
+        }
+        if (v.finished) {
+            this.backToCampaign();
+            return;
+        }
+        if (pr.sceneBefore && pr.sceneKey && !played(this.gameId + "/" + pr.sceneKey)) {
+            this.playPrologueScene(pr.sceneBefore, pr.sceneKey, 0);
+            return;
+        }
+        this.drawCoach(v);
+    };
+
+    P.playPrologueScene = function (scene, key, delay) {
+        var that = this;
+        this.prologueBusy = true;
+        this.$(".sb-coach").remove();
+        markPlayed(this.gameId + "/" + key);
+        setTimeout(function () {
+            if (that.audio)
+                that.audio.pause();
+            SabaccScenes.play(scene, {
+                vars: { ship: ((that.view && that.view.prologue && that.view.prologue.ship) || {}).name },
+                onDone: function () {
+                    that.prologueBusy = false;
+                    if (that.audio && that.musicLevel && that.musicLevel() > 0)
+                        that.audio.play();
+                    SabaccScenes.music.stop();
+                    that.draw();
+                },
+                onSkip: function () { that.skipPrologue(); }
+            });
+        }, delay || 0);
+    };
+
+    P.drawCoach = function (v) {
+        var pr = v.prologue;
+        var box = this.$(".sb-coach");
+        var step = pr.step;
+        var decision = v.decision && String(v.decision.id) !== String(this.answeredDecisionId) ? v.decision : null;
+        if (!pr.coach || v.finished || !decision) {
+            box.remove();
+            return;
+        }
+        if (!box.length) {
+            box = $("<div class='sb-coach' role='status' aria-live='polite'></div>");
+            $("#sabacc-stage").append(box);
+        }
+        box.empty().append($("<span class='sb-coach-hand'></span>").text("Hand " + pr.hand + " of " + pr.hands))
+            .append(document.createTextNode(SabaccScenes.fill(pr.coach, { ship: (pr.ship || {}).name })));
+        if (pr.refused && pr.refused !== this.lastRefused) {
+            box.removeClass("sb-coach-refused");
+            setTimeout(function () { box.addClass("sb-coach-refused"); }, 20);
+        }
+        this.lastRefused = pr.refused || null;
+        if (step)
+            this.coachControls(v, step, decision);
+    };
+
+    /** Glows the control for the coached move and dims the rest. */
+    P.coachControls = function (v, step, decision) {
+        var kind = step["do"];
+        var controls = this.$(".sb-controls");
+        controls.find(".sb-coached").removeClass("sb-coached");
+        if (kind === "bet") {
+            var p = decision.params || {};
+            var amount = step.answer === "all" ? (p.max || ["0"])[0] : step.answer;
+            var input = controls.find(".sb-bet-box");
+            if (amount != null && input.length && String(input.val()) !== String(amount)) {
+                this.betDraft = parseInt(amount, 10);
+                input.val(amount);
+            }
+            controls.find(".sb-quick").addClass("sb-uncoached");
+            controls.find(".sb-btn-primary").addClass("sb-coached");
+            return;
+        }
+        if (kind === "draw" || kind === "stand") {
+            var buttons = controls.find(".sb-btn-mid");
+            buttons.each(function () {
+                var isDraw = /^draw$/i.test($(this).text());
+                $(this).toggleClass("sb-coached", isDraw === (kind === "draw")).toggleClass("sb-uncoached", isDraw !== (kind === "draw"));
+            });
+            return;
+        }
+        var centre = this.$(".sb-centre");
+        if (kind === "wild") {
+            centre.find(".sb-pick").each(function () {
+                var on = String($(this).text()) === String(step.answer);
+                $(this).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on);
+            });
+            return;
+        }
+        if (kind === "useWild" || kind === "cloneValue") {
+            var want = /^y/i.test(String(step.answer || "yes")) ? "yes" : "no";
+            centre.find(".sb-panel-actions .sb-btn").each(function () {
+                var on = String($(this).text()).toLowerCase() === want;
+                $(this).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on);
+            });
+            return;
+        }
+        if (kind === "pick") {
+            var cards = ((v.punterHand || {}).cards) || [];
+            var boxes = this.$(".sb-my-cards .sb-card-box");
+            for (var i = 0; i < cards.length && i < boxes.length; i++) {
+                var on = String(cards[i].blueprintId).replace("*", "") === String(step.answer).replace("*", "");
+                $(boxes[i]).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on && $(boxes[i]).hasClass("sb-selectable"));
+            }
+        }
+    };
+
+    P.skipPrologue = function () {
+        var data = {};
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            data.participantId = participantId;
+        $.ajax({
+            type: "POST", url: GEMP_SERVER + "/sabacc/campaign/prologue/skip", data: data, dataType: "json",
+            complete: function () { window.location.href = campaignUrl(); }
+        });
+    };
+
+    P.backToCampaign = function () {
+        if (this.leavingForCampaign)
+            return;
+        this.leavingForCampaign = true;
+        this.closedForGood = true;
+        setTimeout(function () { window.location.href = campaignUrl(); }, 1200);
+    };
+
+    var showClosed = P.showClosed;
+    P.showClosed = function (v) {
+        if (v && v.prologue)
+            return; // drawPrologue plays the closing scene, then goes back to the campaign
+        showClosed.apply(this, arguments);
+    };
+})();
