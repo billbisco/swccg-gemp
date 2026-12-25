@@ -461,3 +461,13 @@ current card; tests `cards/textstates/HothDagobahCloudCityTextStatesTests.java` 
 - "Considered matching pilot ... adds at least 2 to maneuver" (`4_14o 4_14d`): raises what the pilot adds to 2, no limit.
 - One rule each: `3_91o 3_130o 3_134o 3_160o 4_10o 4_15o 4_17o 4_20o 4_39o 4_49o 4_50o 4_57o 4_84o 4_93d 4_120o 4_127o
   4_142o 4_142d` (see each class).
+Done (24 Dec 2026, bare Decipher cards checked against their latest errata: every wiki errata page of the Decipher era, the
+Advanced Rulebook 2023 Appendix A and the D-E marked card images). The bare id follows the latest marked text; what it
+played before is a text state: `1_55o` Mantellian Savrip (cards are forfeited from hand; bare: placed in Lost Pile),
+`1_65o` Special Modifications (any starship; bare: yours), `1_142o 1_145o` Gold 5 and Red 3 (no Nav Computer icon),
+`3_24d` WED-1016 'Techie' Droid (any lost 'hit' starship or vehicle; bare: only when forfeited), `3_108o` Mournful Roar
+(canceled when Han is deployed or found; bare: whenever he is on table), `4_10o 4_10d` Han's Toolkit (no exception; bare:
+not those immune to Alter or Control), `4_19o` At Peace (relocates by itself; bare: at any time, by choice). The 2019
+"disc" cards reprint older texts, so they do not outrank the 2018 E card or the rulebook. Not changed because the sources
+disagree: Luke's Blaster Pistol `5_90` and Commence Recharging `2_31`. Bare cards without errata show Decipher's printed
+wording. Tests: `cards/PcErrataBareCardsTests.java` and `cards/set1|set3|set4/*/Card_<set>_<nnn>_TextStates_Tests.java`.

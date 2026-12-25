@@ -32,6 +32,8 @@ public class PcErrataBareCardsTests {
 
     /** bare id, game text (or null for a location), Light Side text, Dark Side text. */
     private static final String[][] BARE_TEXTS = {
+        {"2_57", "During your control phase, fire one of your weapons. If Han firing, may add 1 to each weapon destiny draw. (A seeker may be targeted by a character weapon, as if a character with defense value of 4.) Any 'hit' targets are immediately lost.", null, null},
+        {"2_139", "During your control phase, fire one of your weapons. If URoRRuR'R'R firing, may add 2 to each weapon destiny draw. (A seeker may be targeted by a character weapon, as if a character with defense value of 4.) Any 'hit' targets are immediately lost.", null, null},
         {"1_60", "Use 1 Force to deploy at Massassi War Room or any docking bay. Adds X to your total power at the related system and related sectors, where X = the number of your starships present there.", null, null},
         {"1_142", "May add 2 pilots or passengers, and 1 astromech.", null, null},
         {"1_145", "May add 1 pilot and 1 astromech.", null, null},
