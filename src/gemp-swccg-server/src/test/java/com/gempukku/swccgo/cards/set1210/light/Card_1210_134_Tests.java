@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1210.light;
 
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -223,5 +225,32 @@ public class Card_1210_134_Tests {
 
     private boolean lsHasCardActions134(VirtualTableScenario scn) {
         return scn.LSGetDecision() != null && scn.LSGetADParam("cardId") != null;
+    }
+
+    private VirtualTableScenario loseFromTable(String name) {
+        var scn = GetScenario();
+        var card = scn.GetLSCard(name);
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("leia"));
+        scn.AttachCardsTo(scn.GetLSCard("leia"), scn.GetLSCard("hour"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSExecuteAdHocEffect(card, new LoseCardFromTableEffect(new TopLevelGameTextAction(card, card.getCardId()), card));
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    @Test
+    public void OurMostDesperateHourPlacesBothInUsedPileWhenLeiaIsAboutToBeLost() {
+        var scn = loseFromTable("leia");
+        assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("leia")));
+        assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("hour")));
+        assertEquals(0, scn.GetLSLostPileCount());
+    }
+
+    @Test
+    public void OurMostDesperateHourGoesToLostPileWhenOnlyTheEffectIsLost() {
+        var scn = loseFromTable("hour");
+        assertEquals(scn.GetLSStartingLocation(), scn.GetLSCard("leia").getAtLocation());
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("hour")));
     }
 }

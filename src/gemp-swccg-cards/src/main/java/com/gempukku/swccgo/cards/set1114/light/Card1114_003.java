@@ -46,7 +46,7 @@ public class Card1114_003 extends AbstractUsedInterrupt {
         if (TriggerConditions.isPlayingCard(game, effect, Filters.and(Filters.opponents(self), Filters.Interrupt, Filters.not(Filters.immune_to_Sense)))
                 && GameConditions.isDuringBattle(game)
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.corvette))
-                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Star_Cruiser))
+                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.cruiser))
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), LegacyFilters.frigate))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
@@ -63,7 +63,7 @@ public class Card1114_003 extends AbstractUsedInterrupt {
 
         GameTextActionId frigateId = GameTextActionId.LEGACY__BALANCED_ATTACK_V__DEPLOY_FRIGATE;
         Filter corvetteAndCruiserSystem = Filters.sameSystemAs(self, Filters.and(Filters.your(self), Filters.corvette));
-        Filter alsoCruiserSystem = Filters.sameSystemAs(self, Filters.and(Filters.your(self), Filters.Star_Cruiser));
+        Filter alsoCruiserSystem = Filters.sameSystemAs(self, Filters.and(Filters.your(self), Filters.cruiser));
         if (GameConditions.canDeployCardFromReserveDeck(game, playerId, self, frigateId)
                 && GameConditions.canSpotLocation(game, Filters.and(corvetteAndCruiserSystem, alsoCruiserSystem))) {
 
@@ -76,7 +76,7 @@ public class Card1114_003 extends AbstractUsedInterrupt {
                             action.appendEffect(
                                     new DeployCardToTargetFromReserveDeckEffect(action, LegacyFilters.frigate,
                                             Filters.and(Filters.system, Filters.sameSystemAs(self, Filters.and(Filters.your(self), Filters.corvette)),
-                                                    Filters.sameSystemAs(self, Filters.and(Filters.your(self), Filters.Star_Cruiser))),
+                                                    Filters.sameSystemAs(self, Filters.and(Filters.your(self), Filters.cruiser))),
                                             -2, true));
                         }
                     }
@@ -97,7 +97,7 @@ public class Card1114_003 extends AbstractUsedInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             action.appendEffect(
-                                    new DeployCardToTargetFromReserveDeckEffect(action, Filters.Star_Cruiser,
+                                    new DeployCardToTargetFromReserveDeckEffect(action, Filters.cruiser,
                                             Filters.and(Filters.system, Filters.sameSystemAs(self, Filters.and(Filters.your(self), Filters.corvette)),
                                                     Filters.sameSystemAs(self, Filters.and(Filters.your(self), LegacyFilters.frigate))),
                                             -3, true));

@@ -1,5 +1,9 @@
 package com.gempukku.swccgo.cards.set1115.light;
 
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
+import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -681,4 +685,66 @@ public class Card_1115_033_Tests {
             }
         }
     };
+
+    private int DeployCostTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl site) {
+        return Math.round(scn.game().getModifiersQuerying().getDeployCost(
+                scn.gameState(), card, card, site, false, null, false, 0, null, false));
+    }
+
+    private VirtualTableScenario StartedWithVader() {
+        var scn = new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("yavin", "1_135");
+                    put("hls", "1115_22");
+                    put("uncharted", "1115_33");
+                }},
+                new HashMap<>() {{
+                    put("vader", "1_168");
+                    put("emperor", "9_109");
+                }},
+                10, 10,
+                HiddenBaseVObjective,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+        scn.StartGame();
+        return scn;
+    }
+
+    @Test
+    public void UnchartedSettlementsDeployPlus2IsNotFurtherIncreasedByYourCards() {
+        var scn = StartedWithVader();
+        var vader = scn.GetDSCard("vader");
+        var hls = scn.GetLSCard("hls");
+        var start = scn.GetDSStartingLocation();
+        var yavin = scn.GetLSCard("yavin");
+        int printed = Math.round(vader.getBlueprint().getDeployCost());
+        assertEquals(printed + 2, DeployCostTo(scn, vader, hls));
+
+        //test1: another Light Side increase counts elsewhere, but not on top of the +2 at a Rebel Cell site
+        scn.ApplyAdHocModifier(new DeployCostToLocationModifier(yavin, vader, 3, Filters.any));
+        assertEquals(printed + 3, DeployCostTo(scn, vader, start));
+        assertEquals(printed + 2, DeployCostTo(scn, vader, hls));
+
+        //test2: the same for an increase that is not tied to a location
+        scn.ApplyAdHocModifier(new DeployCostModifier(yavin, vader, 1));
+        assertEquals(printed + 4, DeployCostTo(scn, vader, start));
+        assertEquals(printed + 2, DeployCostTo(scn, vader, hls));
+    }
+
+    @Test
+    public void UnchartedSettlementsDeployCostMayStillBeIncreasedByOpponentsCardsAndReduced() {
+        var scn = StartedWithVader();
+        var vader = scn.GetDSCard("vader");
+        var hls = scn.GetLSCard("hls");
+        int printed = Math.round(vader.getBlueprint().getDeployCost());
+        scn.ApplyAdHocModifier(new DeployCostModifier(scn.GetDSStartingLocation(), vader, 1));
+        assertEquals(printed + 3, DeployCostTo(scn, vader, hls));
+        scn.ApplyAdHocModifier(new DeployCostModifier(scn.GetLSCard("yavin"), vader, -2));
+        assertEquals(printed + 1, DeployCostTo(scn, vader, hls));
+    }
 }

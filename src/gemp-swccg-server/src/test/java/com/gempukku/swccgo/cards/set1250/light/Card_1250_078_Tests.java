@@ -417,4 +417,17 @@ public class Card_1250_078_Tests {
         s.PassAllResponses();
         assertTrue(objective.isFlipped()); assertTrue(s.GetLSLostPile().contains(clone));
     }
+
+    @Test
+    public void OpponentsPalpatineOnCoruscantFlipsTheFront() {
+        var s = scenario(false, false); s.StartGame(); var objective = s.GetLSCard("objective");
+        var dock = s.GetLSCard("dock"); var trooper = s.GetLSCard("trooper");
+        s.MoveCardsToLSSideOfTable(objective); objective.setObjectiveDeploymentComplete(true);
+        s.MoveLocationToTable(dock); s.MoveCardsToHand(trooper); s.LSActivateForceCheat(8);
+        s.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(objective.isFlipped());
+        s.MoveCardsToLocation(dock, s.GetDSCard("emperor"));
+        s.LSDeployCard(trooper); s.LSChooseCard(dock); s.PassAllResponses();
+        assertTrue(objective.isFlipped());
+    }
 }

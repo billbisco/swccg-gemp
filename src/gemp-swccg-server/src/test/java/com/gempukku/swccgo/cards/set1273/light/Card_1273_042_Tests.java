@@ -249,6 +249,14 @@ public class Card_1273_042_Tests {
         scn.PassAllResponses();
         assertTrue(dockingbay.getZone().isInPlay());
         assertEquals("used=" + scn.GetLSUsedPileCount(), force - 1, scn.GetLSForcePileCount());
+        //test2: "a ... site" during your deploy phase is once per deploy phase
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("dockingbay"));
+        if (scn.AwaitingDSDeployPhaseActions()) {
+            scn.DSPass();
+        }
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertTrue(scn.GetLSForcePileCount() > 0);
+        assertFalse(scn.LSCardActionAvailable(cot, "Deploy a Coruscant battleground site from Reserve Deck"));
     }
 
     @Test
@@ -344,7 +352,7 @@ public class Card_1273_042_Tests {
         assertTrue(scn.gameState().getHand(scn.LS).contains(black2));
     }
 
-    // swccg-guild/work#346: "Your destiny draws for [Virtual Block 1] Sabotage are -1 and may not be further reduced."
+    // "Your destiny draws for [Virtual Block 1] Sabotage are -1 and may not be further reduced."
     // Sabotage (1210_162) targets the Imperial Blaster (destiny 3): lost if destiny < 3.
     private void playSabotageOnBlaster(VirtualTableScenario scn, String sabotageName, int destiny) {
         var sabotage = scn.GetLSCard(sabotageName);
@@ -401,7 +409,7 @@ public class Card_1273_042_Tests {
         assertTrue(blaster.getZone() == Zone.LOST_PILE || blaster.getZone() == Zone.TOP_OF_LOST_PILE);
     }
 
-    // swccg-guild/work#346: "While this side up, '1' on Declaration of Rebellion is treated as '2'."
+    // "While this side up, '1' on Declaration of Rebellion is treated as '2'."
     @Test
     public void ALiberatedWorldTreatsOneOnDeclarationOfRebellionAsTwo() {
         var scn = GetScenario();
