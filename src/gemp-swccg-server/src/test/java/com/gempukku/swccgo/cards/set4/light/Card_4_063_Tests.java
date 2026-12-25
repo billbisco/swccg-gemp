@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.modifiers.MayNotMoveModifier;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -417,5 +418,69 @@ public class Card_4_063_Tests {
 
         assertFalse(scn.LSCardPlayAvailable(caveInterrupt, "Corrosive"));
         assertFalse(scn.LSCardPlayAvailable(caveInterrupt));
+    }
+
+    /** Dark Side draws asteroid destiny 7 against the Millennium Falcon that just left the belly; true if it survives. */
+    private boolean FalconSurvivesAsteroidDestinySeven(boolean smugglerAboard) {
+        var scn = GetScenario();
+        var falcon = scn.GetLSCard("falcon");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("caveInterrupt"));
+        putBigOneAndBelly(scn);
+        scn.MoveCardsToLocation(scn.GetLSCard("belly"), falcon);
+        if (smugglerAboard)
+            scn.BoardAsPilot(falcon, scn.GetLSCard("han"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPlayCard(scn.GetLSCard("caveInterrupt"));
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(scn.GetLSCard("bigOne"), falcon));
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(falcon, "asteroid");
+        scn.PassAllResponses();
+        return falcon.getZone().isInPlay();
+    }
+
+    @Test
+    public void ThisIsNoCaveSubtractsFiveFromAsteroidDestinyOnlyWithSmugglerAboard() {
+        assertTrue(FalconSurvivesAsteroidDestinySeven(true));
+        assertFalse(FalconSurvivesAsteroidDestinySeven(false));
+    }
+
+    @Test
+    public void ThisIsNoCaveMayNotRelocateStarfighterThatMayNotMove() {
+        var scn = GetScenario();
+        var interrupt = scn.GetLSCard("caveInterrupt");
+        var falcon = scn.GetLSCard("falcon");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(interrupt);
+        putBigOneAndBelly(scn);
+        scn.MoveCardsToLocation(scn.GetLSCard("bigOne"), falcon);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSCardPlayAvailable(interrupt));
+        scn.ApplyAdHocModifier(new MayNotMoveModifier(falcon));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.LSCardPlayAvailable(interrupt));
+    }
+
+    @Test
+    public void ThisIsNoCaveStarfighterHasNoPowerInTheBellyAndRegainsItOutside() {
+        var scn = GetScenario();
+        var falcon = scn.GetLSCard("falcon");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("caveInterrupt"));
+        putBigOneAndBelly(scn);
+        scn.MoveCardsToLocation(scn.GetLSCard("belly"), falcon);
+        scn.BoardAsPilot(falcon, scn.GetLSCard("han"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(0, scn.GetPower(falcon));
+        scn.LSPlayCard(scn.GetLSCard("caveInterrupt"));
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(scn.GetLSCard("bigOne"), falcon));
+        assertTrue(scn.GetPower(falcon) > 0);
     }
 }

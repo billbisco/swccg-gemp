@@ -26,6 +26,7 @@ public class Card_6_145_Tests {
                 new HashMap<>() {{
                     put("luke", "1_19");
                     put("trooper", "1_28");
+                    put("alter", "1_71");
                 }},
                 new HashMap<>() {{
                     put("exchange", "6_145");
@@ -173,5 +174,24 @@ public class Card_6_145_Tests {
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(marketplace);
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void InformationExchangeMayBeCanceledByAlter() {
+        var scn = GetScenario();
+        var exchange = scn.GetDSCard("exchange");
+        var alter = scn.GetLSCard("alter");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(exchange);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.MoveCardsToLSHand(alter);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareLSDestiny(0);
+        scn.LSPlayCard(alter);
+        scn.LSChooseCard(exchange);
+        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")))
+            scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, exchange);
     }
 }

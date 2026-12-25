@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -33,10 +34,15 @@ public class Card_3_139_Tests {
                     put("wed", "3_024");
                     put("speeder", "1_149");
                     put("rebel", "1_028");
+                    put("xwing", "1_146");
+                    put("medic", "3_009"); // 2-1B
                 }},
                 new HashMap<>() {{
                     put("tio", "3_139");
                     put("tio2", "3_139");
+                    put("tatooine", "1_289");
+                    put("tie", "1_304");
+                    put("devastator", "1_302");
                     put("eppVader", "108_006");
                     put("db94", "1_291");
                     put("vader", "1_168");
@@ -315,5 +321,114 @@ public class Card_3_139_Tests {
             }
         }
         assertEquals(Zone.TOP_OF_USED_PILE, speeder.getZone());
+    }
+
+    @Test
+    public void TurnItOffTurnItOffDoesNotCancelHitNonDroidCharacterToUsedPile() {
+        var scn = GetScenario();
+        var tio = scn.GetDSCard("tio");
+        var blaster = scn.GetDSCard("blaster");
+        var rebel = scn.GetLSCard("rebel");
+        var medic = scn.GetLSCard("medic");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(tio);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), medic, rebel);
+        scn.AttachCardsTo(scn.GetDSCard("vader"), blaster);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.EnsureDSForcePile(4);
+        for (int destiny : new int[]{6, 7, 5})
+            scn.PrepareDSDestiny(destiny);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        scn.DSUseCardAction(blaster);
+        scn.DSChooseCard(rebel);
+        scn.PassAllResponses();
+        assertTrue(rebel.isHit());
+
+        scn.SkipToEndOfPowerSegment(true);
+        scn.PassAllResponses();
+        scn.LSChooseCard(rebel);
+        for (int i = 0; i < 15 && rebel.getZone().isInPlay(); i++) {
+            assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(tio));
+            if (scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(medic))
+                scn.LSUseCardAction(medic);
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertEquals(Zone.TOP_OF_USED_PILE, rebel.getZone());
+    }
+
+    @Test
+    public void TurnItOffTurnItOffCancelsTechieDroidHitStarshipToUsedPile() {
+        var scn = GetScenario();
+        var tio = scn.GetDSCard("tio");
+        var wed = scn.GetLSCard("wed");
+        var xwing = scn.GetLSCard("xwing");
+        var tatooine = scn.GetDSCard("tatooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveLocationToTable(scn.GetDSCard("db94"));
+        scn.MoveCardsToDSHand(tio);
+        scn.MoveCardsToLocation(tatooine, xwing, scn.GetDSCard("tie"), scn.GetDSCard("devastator"));
+        scn.MoveCardsToLocation(scn.GetDSCard("db94"), wed);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(tatooine);
+        xwing.setHit(true);
+        assertTrue(xwing.isHit());
+        scn.SkipToDamageSegment(false);
+        for (int i = 0; i < 6 && !scn.LSHasCardChoiceAvailable(xwing); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSChooseCard(xwing);
+        for (int i = 0; i < 6 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(wed)); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSUseCardAction(wed);
+        scn.LSChooseCard(xwing);
+        for (int i = 0; i < 8 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(tio)); i++) {
+            if (scn.AwaitingLSForceLossPayment())
+                scn.LSPayForceLossFromReserveDeck();
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.DSPlayCard(tio);
+        scn.DSChooseCard(xwing);
+        scn.PassAllResponses();
+        assertEquals(Zone.TOP_OF_LOST_PILE, xwing.getZone());
+    }
+
+    /** The Light Side deploys the card; the Dark Side answers with Turn It Off! Turn It Off! before it reaches the table. */
+    private void CancelWhileBeingPlayed(String title, boolean onHan) {
+        var scn = GetScenario();
+        var tio = scn.GetDSCard("tio");
+        PhysicalCardImpl card = scn.GetLSCard(title);
+        var han = scn.GetLSCard("han");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), han);
+        scn.MoveCardsToDSHand(tio);
+        scn.MoveCardsToLSHand(card);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSPlayCard(card);
+        if (onHan)
+            scn.LSChooseCard(han);
+        for (int i = 0; i < 6 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(tio)); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertFalse(card.getZone().isInPlay());
+        scn.DSPlayCard(tio);
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSLostPile().contains(card));
+        assertEquals(onHan ? Zone.TOP_OF_USED_PILE : Zone.TOP_OF_LOST_PILE, tio.getZone());
+    }
+
+    @Test
+    public void TurnItOffTurnItOffCancelsHansToolkitBeingPlayed() {
+        CancelWhileBeingPlayed("toolkit", true);
+    }
+
+    @Test
+    public void TurnItOffTurnItOffCancelsCrashSiteMemorialBeingPlayed() {
+        CancelWhileBeingPlayed("crash", false);
     }
 }

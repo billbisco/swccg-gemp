@@ -34,7 +34,7 @@ public class Card4_008 extends AbstractDevice {
     public Card4_008() {
         super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, Title.Astromech_Translator, Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.C);
         setLore("Standard technology found on hyperdrive-capable starfighters. Many manufacturers. Converts electronic impulses and high-density electronic languages into readable text.");
-        setGameText("Deploy on any starfighter. While an astromech character is aboard: If not piloted, starfighter may move and may use power, maneuver and hyperspeed. OR if piloted, starfighter is immune to attrition < 3 (< 6 if matching pilot aboard).");
+        setGameText("Deploy on any starfighter. While an astromech character is aboard: If not piloted, starfighter may move and may use power, maneuver and hyperspeed. OR If piloted, starfighter is immune to attrition < 3 (< 6 if matching pilot aboard).");
         addIcons(Icon.DAGOBAH);
     }
 

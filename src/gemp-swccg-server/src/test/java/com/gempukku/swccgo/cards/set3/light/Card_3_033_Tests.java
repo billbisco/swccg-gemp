@@ -109,7 +109,7 @@ public class Card_3_033_Tests {
          * Destiny: 6
          * Icons: Effect, Hoth
          * Game Text: If you have a character with a weapon at same site as any creature (except Space Slug),
-         *      deploy on that creature during any deploy phase, Creature is Disarmed (each time ferocity is calculated,
+         *      deploy on that creature during any deploy phase. Creature is Disarmed (each time ferocity is calculated,
          *      draw destiny, subtract that amount). (Immune to Control.)
          * Lore: Luke's defensive maneuver put him out of arm's way.
          * Set: Hoth
