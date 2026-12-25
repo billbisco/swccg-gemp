@@ -543,7 +543,7 @@ public class Card9_151_BACK extends AbstractObjective {
                 action.setText("Deploy Leia from Lost Pile");
                 // Perform result(s)
                 action.appendEffect(
-                        new DeployCardFromLostPileEffect(action, Filters.Leia, true));
+                        new DeployCardFromLostPileEffect(action, Filters.Leia, false));
                 actions.add(action);
             }
 
@@ -569,7 +569,7 @@ public class Card9_151_BACK extends AbstractObjective {
                 action.setText("Deploy Kanan from Lost Pile");
                 // Perform result(s)
                 action.appendEffect(
-                        new DeployCardFromLostPileEffect(action, Filters.Kanan, true));
+                        new DeployCardFromLostPileEffect(action, Filters.Kanan, false));
                 actions.add(action);
             }
 
@@ -596,7 +596,7 @@ public class Card9_151_BACK extends AbstractObjective {
                 action.setText("Deploy Luke from Lost Pile");
                 // Perform result(s)
                 action.appendEffect(
-                        new DeployCardFromLostPileEffect(action, Filters.Luke, true));
+                        new DeployCardFromLostPileEffect(action, Filters.Luke, false));
                 actions.add(action);
             }
 

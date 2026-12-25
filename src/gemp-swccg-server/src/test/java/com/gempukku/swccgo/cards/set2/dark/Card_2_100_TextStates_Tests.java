@@ -48,11 +48,15 @@ public class Card_2_100_TextStates_Tests extends TextStateTestBase {
             scn.MoveCardsToLocation(scn.GetDSCard("core"), r3t6);
             assertEquals(id.equals("2_100o") ? 3 : 2, scn.GetHyperspeed(deathStar));
 
-            scn.BoardAsPassenger(destroyer, r3t6);
-            assertEquals(2, scn.GetHyperspeed(deathStar));
-            assertEquals(9, scn.GetPower(destroyer));
-            assertEquals(5, scn.GetHyperspeed(destroyer));
-            assertEquals(4, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), destroyer), 0.01f);
+            var aboard = space(Map.of(), Map.of("r3t6", id, "destroyer", "1_302", "pilot", "1_180"));
+            aboard.StartGame();
+            aboard.MoveCardsToLocation(aboard.GetDSStartingLocation(), aboard.GetDSCard("destroyer"));
+            aboard.BoardAsPassenger(aboard.GetDSCard("destroyer"), aboard.GetDSCard("r3t6"));
+            aboard.BoardAsPilot(aboard.GetDSCard("destroyer"), aboard.GetDSCard("pilot"));
+            // 8, Imperial Pilot 2, R3-T6 1
+            assertEquals(11, aboard.GetPower(aboard.GetDSCard("destroyer")));
+            assertEquals(5, aboard.GetHyperspeed(aboard.GetDSCard("destroyer")));
+            assertEquals(4, aboard.game().getModifiersQuerying().getImmunityToAttritionLessThan(aboard.gameState(), aboard.GetDSCard("destroyer")), 0.01f);
         }
     }
 }

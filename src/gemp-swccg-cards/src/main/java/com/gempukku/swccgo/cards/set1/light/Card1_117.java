@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.logic.timing.StandardEffect;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.RetargetWeaponEffect;
@@ -71,7 +72,7 @@ public class Card1_117 extends AbstractUsedInterrupt {
                             protected void cardTargeted(int targetGroupId, PhysicalCard targetedCard) {
                                 // Pay cost(s)
                                 action.appendCost(
-                                        new LoseCardFromTableEffect(action, targetedCard, true));
+                                        getDroidCost(action, targetedCard));
                                 // Allow response(s)
                                 action.allowResponses("Cancel all attrition",
                                         new RespondablePlayCardEffect(action) {
@@ -177,5 +178,10 @@ public class Card1_117 extends AbstractUsedInterrupt {
             }
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected StandardEffect getDroidCost(PlayInterruptAction action, PhysicalCard droid) {
+        return new LoseCardFromTableEffect(action, droid, true);
     }
 }

@@ -210,6 +210,7 @@ public abstract class EffectResult implements Snapshotable<EffectResult> {
         SABACC_WINNER_DETERMINED,
 
         // Card attribute changed
+        ABOUT_TO_MODIFY_POWER,
         ATTRIBUTE_RESET_OR_MODIFIED,
         FORFEIT_REDUCED_TO_ZERO,
 

@@ -50,7 +50,7 @@ public class Card5_032 extends AbstractLostInterrupt {
             matchingWeapons.addAll(Filters.filter(game.getGameState().getReserveDeck(playerId), game, Filters.matchingWeaponForCharacter(character)));
             matchingWeapons.addAll(Filters.filter(game.getGameState().getHand(playerId), game, Filters.matchingWeaponForCharacter(character)));
         }
-        final Filter weaponFilter = Filters.in(matchingWeapons);
+        final Filter weaponFilter = Filters.and(Filters.unique, Filters.in(matchingWeapons));
 
         // Check condition(s)
         if ((TriggerConditions.battleInitiatedAt(game, effectResult, Filters.site)

@@ -72,6 +72,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     private Float _substitutedDestiny;
     private boolean _substitutedDestinyInitially;
     private PhysicalCard _drawnDestinyCard;
+    private PhysicalCard _cardUsedInsteadOfDraw;
     private Float _drawnDestinyValue;
     private float _drawnDestinyValueModification;
     private final Set<String> _playersModifyingDrawnDestiny = new HashSet<String>();
@@ -221,6 +222,23 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
         if (value != null) {
             _drawnDestinyCard = null;
         }
+    }
+
+    /**
+     * Uses the specified card (already moved to the unresolved destiny draw) instead of the destiny that is about to be
+     * drawn. The card becomes an unresolved destiny draw, but it was not drawn, so nothing may respond to it as "just drawn".
+     * @param card the card
+     */
+    public void useCardInsteadOfDraw(PhysicalCard card) {
+        _cardUsedInsteadOfDraw = card;
+    }
+
+    /**
+     * Determines if a card is used instead of drawing the current destiny.
+     * @return true or false
+     */
+    public boolean isCardUsedInsteadOfDraw() {
+        return _cardUsedInsteadOfDraw != null;
     }
 
     /**
@@ -539,7 +557,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
         if (isDrawAndChoose())
             return false;
 
-        if (getSubstituteDestiny() != null)
+        if (getSubstituteDestiny() != null || isCardUsedInsteadOfDraw())
             return false;
 
         GameState gameState = game.getGameState();
@@ -870,6 +888,15 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
 
                         gameState.endDrawDestiny();
 
+                        // "Immunity to weapon destiny < X": the weapon has no result
+                        if (totalDestiny != null && _destinyType == DestinyType.WEAPON_DESTINY
+                                && (gameState.getSeparatelyOrCombinedFiringState() == null || !gameState.getSeparatelyOrCombinedFiringState().isCombined())
+                                && gameState.getWeaponFiringState() != null
+                                && game.getModifiersQuerying().isImmuneToTotalWeaponDestiny(gameState, gameState.getWeaponFiringState().getTargets(), totalDestiny)) {
+                            gameState.sendMessage("Target is immune to a total weapon destiny of " + GuiUtils.formatAsString(totalDestiny));
+                            totalDestiny = null;
+                        }
+
                         SeparatelyOrCombinedFiringState soc = gameState.getSeparatelyOrCombinedFiringState();
                         if (soc != null && soc.isCombined()
                                 && (_destinyType == DestinyType.WEAPON_DESTINY || _destinyType == DestinyType.EPIC_EVENT_AND_WEAPON_DESTINY)) {
@@ -917,6 +944,10 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                             gameState.sendMessage(soc.getCombinedDestiniesMathMessage(
                                     GuiUtils.formatAsString(combined), GuiUtils.formatAsString(totalDestiny),
                                     GuiUtils.formatAsString(socDefense)));
+                            if (socTarget != null && game.getModifiersQuerying().isImmuneToTotalWeaponDestiny(gameState, Collections.singletonList(socTarget), totalDestiny)) {
+                                gameState.sendMessage("Target is immune to a total weapon destiny of " + GuiUtils.formatAsString(totalDestiny));
+                                totalDestiny = null;
+                            }
                         }
 
                         // Callback
@@ -1138,6 +1169,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                             _substitutedDestiny = null;
                             _substitutedDestinyInitially = false;
                             _drawnDestinyCard = null;
+                            _cardUsedInsteadOfDraw = null;
                             _drawnDestinyValue = null;
                             _drawnDestinyValueModification = 0;
                             _playersModifyingDrawnDestiny.clear();
@@ -1215,6 +1247,17 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                 return;
                                             }
 
+                                            if (isCardUsedInsteadOfDraw()) {
+                                                _drawnDestinyCard = _cardUsedInsteadOfDraw;
+                                                _drawnDestinyValue = modifiersQuerying.getDestiny(gameState, _drawnDestinyCard);
+                                                // Increment number drawn (but not against limit)
+                                                _numDrawnSoFar++;
+                                                if (isDrawAndChoose()) {
+                                                    _numDrawnSoFarWithinDrawX++;
+                                                }
+                                                return;
+                                            }
+
                                             if (checkIfComplete(game))
                                                 return;
 
@@ -1261,6 +1304,10 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                 return;
 
                                             if (_drawnDestinyCard == null && _substitutedDestiny == null)
+                                                return;
+
+                                            // A card used instead of a draw is not "just drawn"
+                                            if (isCardUsedInsteadOfDraw())
                                                 return;
 
                                             // Automatic actions and Just actions (for destiny drawn trigger)

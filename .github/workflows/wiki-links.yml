@@ -1,0 +1,32 @@
+---
+# "Go to Wiki Page" opens Card:<id> on the wiki. This checks every day, and after card changes, that each card id has a
+# live address there. A failed run lists the ids; the repair is on the wiki (see tools/wiki-links/check.mjs).
+name: wiki-links
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  push:
+    branches:
+      - master
+    paths:
+      - 'src/gemp-swccg-cards/src/main/**'
+      - 'src/gemp-swccg-async/src/main/web/js/gemp-016/cards/CardImages.js'
+      - 'tools/wiki-links/**'
+      - '.github/workflows/wiki-links.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-links
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Every card has a live wiki address
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tools/wiki-links/check.mjs

@@ -63,15 +63,20 @@ public class Card_3_075_TextStates_Tests extends TextStateTestBase {
     @Test
     public void GolanLaserBatteryPrintedTargetsNoCreatures() {
         for (String id : List.of("3_75o", "3_75")) {
-            var scn = ground(Map.of("golan", id, "eg4", "3_8", "remote", "3_28"), Map.of("bubo", "6_138"));
+            var scn = ground(Map.of("golan", id, "eg4", "3_8"), Map.of("bubo", "6_138"));
             var site = scn.GetDSStartingLocation();
             scn.StartGame();
-            scn.MoveCardsToLocation(site, scn.GetLSFiller(1), scn.GetLSCard("eg4"), scn.GetDSCard("bubo"));
+            scn.MoveCardsToLocation(site, scn.GetLSFiller(1), scn.GetLSCard("eg4"));
             scn.AttachCardsTo(site, scn.GetLSCard("golan"));
-            scn.AttachCardsTo(scn.GetLSFiller(1), scn.GetLSCard("remote"));
             scn.LSActivateForceCheat(4);
-            scn.SkipToLSTurn(Phase.CONTROL);
-            assertEquals(id.equals("3_75"), lightMay(scn, scn.GetLSCard("remote"), "Fire"));
+            scn.SkipToLSTurn(Phase.DEPLOY);
+            scn.MoveCardsToLocation(site, scn.GetDSCard("bubo"));
+            scn.PassDeployActions();
+            scn.PassAllResponses();
+            scn.LSUseCardAction(site, "Initiate attack on creature");
+            scn.PassAllResponses();
+            assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+            assertEquals(id.equals("3_75"), lightMay(scn, scn.GetLSCard("golan"), "Fire"));
         }
     }
 }

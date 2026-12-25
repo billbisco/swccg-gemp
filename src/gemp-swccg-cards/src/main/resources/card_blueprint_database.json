@@ -5821,7 +5821,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "One of Xizor's hand-picked lieutenants. Ascended as Black Sun agent from gangster to manager. Earned title of Vigo from old Tionese for 'nephew'.",
+    "lore": "One of Xizor's hand-picked lieutenants. Ascended as Black Sun agent from gangster to manager. Earned title of Vigo, from old Tionese for 'nephew.'",
     "gameText": "Deploys for free on Coruscant. Adds 2 to power of anything he pilots. While at a non-Coruscant battleground site and Vengeance Of The Dark Prince is on table, Force drain +1 here. Forfeit +2 when present with Xizor or another Vigo.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -12908,6 +12908,10 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "LEADER",
+      "SNOWTROOPER"
     ],
     "hasVirtualSuffix": true
   },
@@ -28449,7 +28453,8 @@
       }
     ],
     "keywords": [
-      "ADMIRAL"
+      "ADMIRAL",
+      "LEADER"
     ],
     "personas": [
       "OZZEL"
@@ -49522,7 +49527,8 @@
       }
     ],
     "keywords": [
-      "ADMIRAL"
+      "ADMIRAL",
+      "LEADER"
     ],
     "personas": [
       "OZZEL"
@@ -51928,6 +51934,10 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "LEADER",
+      "SNOWTROOPER"
     ],
     "hasVirtualSuffix": true
   },
@@ -88424,7 +88434,7 @@
     "cardTypes": [
       "REPUBLIC"
     ],
-    "lore": "Commanding Viceroy of the Trade Federation forces assigned to the blockade of Naboo. Takes for his own actions. Neimoidian leader.",
+    "lore": "Commanding Viceroy of the Trade Federation forces assigned to the blockade of Naboo. Takes responsibility for his own actions. Neimoidian leader.",
     "gameText": "Your destroyer droids and battle droids are each forfeit +1 at same and related sites. While aboard Blockade Flagship, opponent's Jedi may not move or deploy to Bridge, and your destroyer droids are destiny +3 if drawn for battle destiny.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -92497,7 +92507,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Good-natured former pilot whose family owns a galactic transportation company. Years of travel has her to learn many loopholes in spaceport protocol.",
+    "lore": "Good-natured former pilot whose family owns a galactic transportation company. Years of travel has enabled her to learn many loopholes in spaceport protocol.",
     "gameText": "Deploys for free at a docking bay. Adds 2 to the power of anything she pilots. While at opponent's docking bay, adds 2 to your Force drains there, and your other characters there are defense value +1 and immune to attrition < 4.",
     "deployCost": 4.0,
     "destiny": 2.0,
@@ -98848,7 +98858,7 @@
       "ALIEN"
     ],
     "lore": "The most feared bounty hunter in the galaxy. Justifiably, his fee is as large as his reputation.",
-    "gameText": "Text: Adds 3 to power of anything he pilots. Adds one battle destiny if with your alien or Imperial (or adds two battle destiny if with your bounty hunter or Vader). Immune to attrition < 5. End of your turn: Use 2 Force to maintain OR Lose 2 Force to place in Used Pile OR Place out of play.",
+    "gameText": "Adds 3 to power of anything he pilots. Adds one battle destiny if with your alien or Imperial (or adds two battle destiny if with your bounty hunter or Vader). Immune to attrition < 5. End of your turn: Use 2 Force to maintain OR Lose 2 Force to place in Used Pile OR Place out of play.",
     "deployCost": 5.0,
     "destiny": 3.0,
     "credits": 0,
@@ -100061,7 +100071,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Huge creature that is feline in nature and moves on its hind legs. Slow movement makes it difficult for the monster to feed but whenever a confrontation arises it always wins.",
+    "lore": "Huge creature that is feline in nature and moves on its hind legs. Slow movement makes it difficult for the monster to feed, but whenever a confrontation arises it always wins.",
     "gameText": "Deploy on table. Cancels Colo Claw Fish. While no card here, you may draw destiny and place it face-up here. If you are about to draw a card for weapon or battle destiny, you may instead use card here, then place it in Lost Pile. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
@@ -125678,11 +125688,11 @@
     "slug": "local-trouble",
     "slugWithSetName": "local-trouble-premiere",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Local Trouble",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "PREMIERE",
@@ -238397,7 +238407,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The Guiderhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
+    "lore": "The Guidenhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
     "gameText": "Use 1 Force to target a starfighter having one or more permanent pilots. Draw destiny. If destiny > 2, deploy on starfighter to remove all permanent pilots (otherwise, Effect is lost). May add one pilot for each permanent pilot removed. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -250947,7 +250957,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "2 kilo lifting capacity and 85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.",
+    "lore": "2 kilo lifting capacity and .85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.",
     "gameText": "Deploy on any R-unit droid to give that droid thief skill. Once during each of your control phases, you may use 1 Force to target a weapon or device present. Draw destiny. If destiny > 2, target is 'stolen.' Target may then be transferred for free. Droid may not be Disarmed.",
     "destiny": 4.0,
     "credits": 0,
@@ -252015,7 +252025,7 @@
       }
     ],
     "keywords": [
-      "DEPLOYS_ON_SITE"
+      "DEPLOYS_ON_LOCATION"
     ]
   },
   {
@@ -257294,11 +257304,11 @@
     "slug": "epic-duel",
     "slugWithSetName": "epic-duel-cloud-city",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Epic Duel",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "CLOUD_CITY",
@@ -309680,7 +309690,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "By recruiting the Mon Calamari, a race of master shipwrights, the Rebel starfleet gained capital starships rivaling the dreaded Imperial Star Destroyers.",
-    "gameText": "Deploy on any system. Once per game, may take Home One into from Reserve Deck; reshuffle. Your Force drains are +1 at battleground systems where you have a Star Cruiser piloted by a character. Effect canceled when Rendezvous Point on table. (Immune to Alter.)",
+    "gameText": "Deploy on any system. Once per game, may take one Home One into hand from Reserve Deck; reshuffle. Your Force drains are +1 at battleground systems where you have a Star Cruiser piloted by a character. Effect canceled when Rendezvous Point on table. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -312504,7 +312514,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Weapon of a truly powerful warrior. Constructed by Luke as part of his training.",
+    "lore": "Weapon of a truly powerful warrior. Constructed by Luke as part of his Jedi training.",
     "gameText": "Deploy on Luke. Adds 1 to defense value and training destiny. May add 1 to Force drain where present. May target a character, creature, speeder bike, or swoop for free. Draw 2 destiny. Target hit, and its forfeit = 0 if total destiny > defense value.",
     "destiny": 1.0,
     "credits": 0,

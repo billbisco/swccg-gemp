@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set2281.dark;
 
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
@@ -15,6 +17,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static com.gempukku.swccgo.cards.Vb89VersionAsserts.assertSameCard;
 import static com.gempukku.swccgo.cards.Vb89VersionAsserts.assertVersion;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
@@ -182,4 +185,72 @@ public class Card_2281_017_Tests {
         assertFalse(scn.DSCardPlayAvailable(sonic, "Affect opponent's battle destiny draws"));
     }
 
+    private VirtualTableScenario GetSpaceScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("precise", "7_99");
+                    put("xwing", "1_146");
+                    put("cannon", "7_162");
+                }},
+                new HashMap<>() {{
+                    put("sonic", "2281_17");
+                    put("custom", "1_306");
+                    put("dengar", "4_100");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSSpaceSystem,
+                StartingSetup.DefaultDSSpaceSystem,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** Your alien pilots Vader's Custom TIE against an X-wing armed with an X-wing Laser Cannon. Opponent has just played Precise Hit on "target". */
+    private void OpponentPlaysPreciseHit(VirtualTableScenario scn, PhysicalCardImpl target) {
+        scn.LSPlayUsedInterrupt(scn.GetLSCard("precise"));
+        scn.LSChooseCard(scn.GetLSCard("cannon"));
+        scn.LSChooseCard(target);
+        scn.PassCardPlayResponses();
+    }
+
+    private void StartSpaceBattle(VirtualTableScenario scn, PhysicalCardImpl pilot, PhysicalCardImpl... otherStarships) {
+        var system = scn.GetLSStartingLocation();
+        var custom = scn.GetDSCard("custom");
+        var xwing = scn.GetLSCard("xwing");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("precise"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("sonic"));
+        scn.MoveCardsToLocation(system, xwing, custom);
+        scn.MoveCardsToLocation(system, otherStarships);
+        scn.BoardAsPilot(custom, pilot);
+        scn.AttachCardsTo(xwing, scn.GetLSCard("cannon"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.EnsureLSForcePile(5);
+        scn.LSStartBattleAndSkipToWeaponsSegment(system);
+    }
+
+    @Test
+    public void SonicBombardmentCancelsOpponentsAttemptToModifyPowerOfAStarfighterPilotedByYourAlien() {
+        //test1: power is not reduced
+        //test2: Sonic Bombardment is a Used Interrupt
+        //test3: Precise Hit was still played
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var custom = scn.GetDSCard("custom");
+
+        StartSpaceBattle(scn, scn.GetDSCard("dengar"));
+        int power = scn.GetPower(custom);
+        OpponentPlaysPreciseHit(scn, custom);
+        scn.DSPlayCard(sonic, "Cancel attempt to modify power");
+        scn.PassAllResponses();
+
+        assertEquals(power, scn.GetPower(custom)); //test1
+        assertInZone(Zone.USED_PILE, sonic); //test2
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("precise")); //test3
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
 }

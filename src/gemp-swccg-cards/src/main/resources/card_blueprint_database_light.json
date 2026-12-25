@@ -45046,7 +45046,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Good-natured former pilot whose family owns a galactic transportation company. Years of travel has her to learn many loopholes in spaceport protocol.",
+    "lore": "Good-natured former pilot whose family owns a galactic transportation company. Years of travel has enabled her to learn many loopholes in spaceport protocol.",
     "gameText": "Deploys for free at a docking bay. Adds 2 to the power of anything she pilots. While at opponent's docking bay, adds 2 to your Force drains there, and your other characters there are defense value +1 and immune to attrition < 4.",
     "deployCost": 4.0,
     "destiny": 2.0,
@@ -120505,7 +120505,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The Guiderhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
+    "lore": "The Guidenhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
     "gameText": "Use 1 Force to target a starfighter having one or more permanent pilots. Draw destiny. If destiny > 2, deploy on starfighter to remove all permanent pilots (otherwise, Effect is lost). May add one pilot for each permanent pilot removed. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -126799,7 +126799,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "2 kilo lifting capacity and 85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.",
+    "lore": "2 kilo lifting capacity and .85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.",
     "gameText": "Deploy on any R-unit droid to give that droid thief skill. Once during each of your control phases, you may use 1 Force to target a weapon or device present. Draw destiny. If destiny > 2, target is 'stolen.' Target may then be transferred for free. Droid may not be Disarmed.",
     "destiny": 4.0,
     "credits": 0,
@@ -126888,7 +126888,7 @@
       }
     ],
     "keywords": [
-      "DEPLOYS_ON_SITE"
+      "DEPLOYS_ON_LOCATION"
     ]
   },
   {
@@ -154877,7 +154877,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "By recruiting the Mon Calamari, a race of master shipwrights, the Rebel starfleet gained capital starships rivaling the dreaded Imperial Star Destroyers.",
-    "gameText": "Deploy on any system. Once per game, may take Home One into from Reserve Deck; reshuffle. Your Force drains are +1 at battleground systems where you have a Star Cruiser piloted by a character. Effect canceled when Rendezvous Point on table. (Immune to Alter.)",
+    "gameText": "Deploy on any system. Once per game, may take one Home One into hand from Reserve Deck; reshuffle. Your Force drains are +1 at battleground systems where you have a Star Cruiser piloted by a character. Effect canceled when Rendezvous Point on table. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -157701,7 +157701,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Weapon of a truly powerful warrior. Constructed by Luke as part of his training.",
+    "lore": "Weapon of a truly powerful warrior. Constructed by Luke as part of his Jedi training.",
     "gameText": "Deploy on Luke. Adds 1 to defense value and training destiny. May add 1 to Force drain where present. May target a character, creature, speeder bike, or swoop for free. Draw 2 destiny. Target hit, and its forfeit = 0 if total destiny > defense value.",
     "destiny": 1.0,
     "credits": 0,

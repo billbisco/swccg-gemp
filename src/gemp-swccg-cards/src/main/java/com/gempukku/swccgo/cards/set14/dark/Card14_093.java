@@ -14,7 +14,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.ActivateForceEffect;
 import com.gempukku.swccgo.logic.effects.ChooseEffectEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
@@ -45,14 +45,13 @@ public class Card14_093 extends AbstractNormalEffect {
     }
 
     @Override
-    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        String playerId = self.getOwner();
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         Filter filter = Filters.and(Filters.planet_site, Filters.relatedSite(self), Filters.sameSiteAs(self, Filters.and(Filters.your(self), Filters.battle_droid)));
 
         // Check condition(s)
         if (TriggerConditions.battleInitiatedAt(game, effectResult, playerId, filter)) {
 
-            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Activate 2 Force or retrieve 1 Force");
             // Perform result(s)
             List<StandardEffect> effectChoices = new ArrayList<StandardEffect>();

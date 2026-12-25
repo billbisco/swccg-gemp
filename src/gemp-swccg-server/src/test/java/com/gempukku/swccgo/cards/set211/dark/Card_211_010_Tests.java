@@ -134,7 +134,6 @@ public class Card_211_010_Tests {
 
     private void Finish(VirtualTableScenario scn) {
         for (int i = 0; i < 20 && !scn.AwaitingLSControlPhaseActions(); i++) {
-            if (scn.GetAwaitingDecision(scn.GetDecidingPlayer()).getText().contains("eveal")) DBG(scn);
             Step(scn);
         }
         assertTrue(scn.AwaitingLSControlPhaseActions());
@@ -221,10 +220,5 @@ public class Card_211_010_Tests {
         else if (prompt.startsWith("Choose card to p")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
-    }
-
-    private static void DBG(VirtualTableScenario scn) {
-        var m = scn.gameState().getLastMessages().stream().filter(x -> !x.contains("activated 1 Force")).toList();
-        System.out.println("DBG L" + new Throwable().getStackTrace()[1].getLineNumber() + " LS:" + scn.DescribeDecision(VirtualTableScenario.LS) + scn.GetLSAvailableActions() + " DS:" + scn.DescribeDecision(VirtualTableScenario.DS) + scn.GetDSAvailableActions() + " MSG:" + m.subList(Math.max(0, m.size() - 3), m.size()));
     }
 }

@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.layout.LocationPlacement;
@@ -19,6 +20,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.BlowAwayEffect;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -46,9 +48,13 @@ public class Card_5_122_Tests {
                     put("liftTube", "1_148");
                     put("alter", "1_71");
                     put("opponentInsert", "1_42");
+                    put("secondOpponentInsert", "1_42");
                     put("relocator", "4_52");
                     put("jungle", "4_86");
                     put("revolution", "1_62");
+                    put("sandcrawler", "1_150");
+                    put("loadingBay", "2_66");
+                    put("reactor", "1_30");
                 }},
                 new HashMap<>() {{
                     put("effect", "5_122");
@@ -542,5 +548,148 @@ public class Card_5_122_Tests {
         assertInZone(Zone.LOST_PILE, corridor, warRoom);
         assertInZone(Zone.LOST_PILE, effect);
         assertTrue(scn.GetDSLostPile().contains(effect));
+    }
+
+    @Test
+    public void RestrictedAccessLosesEveryInsertCardOfOpponent() {
+        var scn = GetScenario();
+        var effect = scn.GetDSCard("effect");
+        var opponentInsert = scn.GetLSCard("opponentInsert");
+        var secondOpponentInsert = scn.GetLSCard("secondOpponentInsert");
+        scn.StartGame();
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(opponentInsert, scn.GetDSCard("ownCharacter"), secondOpponentInsert, effect);
+        opponentInsert.setInserted(true);
+        secondOpponentInsert.setInserted(true);
+        effect.setInserted(true);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.GetDSLostPile().contains(effect));
+        assertTrue(scn.GetLSLostPile().contains(opponentInsert));
+        assertTrue(scn.GetLSLostPile().contains(secondOpponentInsert));
+        assertTrue(scn.GetDSReserveDeck().contains(scn.GetDSCard("ownCharacter")));
+    }
+
+    @Test
+    public void RestrictedAccessLosesInsertCardBeneathItWithoutResolvingIt() {
+        //the opponent's 'insert' card directly beneath would stop you from activating Force if it were revealed on its own
+        var scn = GetScenario();
+        var effect = scn.GetDSCard("effect");
+        var opponentInsert = scn.GetLSCard("opponentInsert");
+        scn.StartGame();
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(opponentInsert, effect);
+        opponentInsert.setInserted(true);
+        effect.setInserted(true);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.GetDSLostPile().contains(effect));
+        assertTrue(scn.GetLSLostPile().contains(opponentInsert));
+        assertFalse(scn.game().getModifiersQuerying().hasFlagActive(scn.gameState(), ModifierFlag.MAY_NOT_ACTIVATE_FORCE, scn.DS));
+    }
+
+    @Test
+    public void RestrictedAccessIsNotALocation() {
+        //test1: no location and no Force icons
+        //test2: nothing may deploy to it, or move to it
+        var scn = GetScenario();
+        var effect = scn.GetDSCard("effect");
+        var ownCharacter = scn.GetDSCard("ownCharacter");
+        var opponentCharacter = scn.GetLSCard("opponentCharacter");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("warRoom");
+        var conference = scn.GetDSCard("conference");
+        scn.StartGame();
+        PutLocationsOnTable(scn, corridor, warRoom, conference);
+        scn.MoveCardsToDSHand(effect, ownCharacter);
+        scn.MoveCardsToLocation(corridor, opponentCharacter);
+        scn.SkipToPhase(Phase.DEPLOY);
+        DeployBetween(scn, effect, warRoom, conference);
+        assertFalse(Filters.location.accepts(scn.game(), effect)); //test1
+        assertEquals(0, scn.GetIconCount(effect, Icon.DARK_FORCE)); //test1
+        assertEquals(0, scn.GetIconCount(effect, Icon.LIGHT_FORCE)); //test1
+
+        scn.EnsureDSForcePile(6);
+        scn.LSPass();
+        scn.DSDeployCard(ownCharacter);
+        assertTrue(scn.DSHasCardChoiceAvailable(warRoom));
+        assertFalse(scn.DSHasCardChoiceAvailable(effect)); //test2
+        scn.DSChooseCard(warRoom);
+        scn.PassAllResponses();
+
+        scn.EnsureLSForcePile(3);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(opponentCharacter, "Move using landspeed");
+        assertFalse(scn.LSHasCardChoiceAvailable(effect)); //test2
+    }
+
+    @Test
+    public void RestrictedAccessIsUnaffectedByVehicleSite() {
+        //Sandcrawler with its Loading Bay at Cloud City: Casino
+        //test1: only mobile sites may be chosen
+        //test2: the Effect lies between the two, and an opponent's character pays for passing it
+        var scn = GetScenario();
+        var effect = scn.GetDSCard("effect");
+        var casino = scn.GetDSCard("casino");
+        var plaza = scn.GetDSCard("plaza");
+        var sandcrawler = scn.GetLSCard("sandcrawler");
+        var loadingBay = scn.GetLSCard("loadingBay");
+        var opponentCharacter = scn.GetLSCard("opponentCharacter");
+        scn.StartGame();
+        PutLocationsOnTable(scn, casino, plaza);
+        scn.MoveCardsToLocation(casino, sandcrawler);
+        scn.MoveLocationToTable(loadingBay);
+        scn.MoveCardsToDSHand(effect);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSPlayCard(effect, BETWEEN_SITES);
+        assertTrue(scn.DSHasCardChoicesAvailable(casino, plaza)); //test1
+        assertFalse(scn.DSHasCardChoiceAvailable(loadingBay)); //test1
+        scn.DSChooseCard(casino);
+        scn.DSChooseCard(plaza);
+        scn.PassAllResponses();
+        assertInZone(Zone.BETWEEN_SITES, effect); //test2
+        assertTrue(scn.IsAdjacentTo(casino, plaza)); //test2
+
+        scn.MoveCardsToLocation(casino, opponentCharacter);
+        scn.EnsureLSForcePile(3);
+        scn.SkipToLSTurn(Phase.MOVE);
+        int force = scn.GetLSForcePileCount();
+        scn.LSMoveCard(opponentCharacter, plaza);
+        scn.PassAllResponses();
+        assertAtLocation(plaza, opponentCharacter);
+        assertEquals(force - 2, scn.GetLSForcePileCount()); //test2
+    }
+
+    @Test
+    public void RestrictedAccessCostsOneExtraForceWhenMovingPastItAsReact() {
+        //Shistavanen Wolfman may move to an adjacent site as a 'react'
+        //test1: with 1 Force not possible
+        //test2: with 2 Force both are used
+        for (int available = 1; available <= 2; ++available) {
+            var scn = GetScenario();
+            var effect = scn.GetDSCard("effect");
+            var reactor = scn.GetLSCard("reactor");
+            var corridor = scn.GetDSCard("corridor");
+            var warRoom = scn.GetDSCard("warRoom");
+            scn.StartGame();
+            PutLocationsOnTable(scn, corridor, warRoom);
+            scn.MoveCardsToDSHand(effect);
+            scn.MoveCardsToLocation(corridor, reactor);
+            scn.MoveCardsToLocation(warRoom, scn.GetLSCard("opponentCharacter"), scn.GetDSCard("ownCharacter"));
+            scn.SkipToPhase(Phase.DEPLOY);
+            DeployBetween(scn, effect, corridor, warRoom);
+            scn.EnsureLSForcePile(available);
+            scn.DrainLSForcePileTo(available);
+            scn.SkipToPhase(Phase.BATTLE);
+            scn.DSInitiateBattle(warRoom);
+            if (available == 1) {
+                assertTrue(scn.AwaitingDSWeaponsSegmentActions()); //test1
+            }
+            else {
+                scn.LSUseCardAction(reactor, "'react'");
+                scn.LSChooseCard(warRoom);
+                scn.PassAllResponses();
+                assertTrue(scn.IsParticipatingInBattle(reactor)); //test2
+                assertEquals(0, scn.GetLSForcePileCount()); //test2
+            }
+        }
     }
 }

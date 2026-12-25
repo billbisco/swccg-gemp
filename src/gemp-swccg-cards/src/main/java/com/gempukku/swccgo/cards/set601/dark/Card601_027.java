@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set601.dark;
 
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.PreventEffectOnCardEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -10,9 +11,12 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
@@ -20,7 +24,10 @@ import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.EachBattleDestinyModifier;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToModifyPowerResult;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -33,7 +40,7 @@ import java.util.List;
  * Text: PC-E3, the Players Committee card image sonicbombardment.gif (folder upload date 2013-05-07, after the Master List;
  * Bill 2026-11-11: the server date places the image): the Master List words with a comma after "Once per game".
  * Older texts: original 2281_17 (sheet), PC-E1 2281_1017 (card list), PC-E2 2281_2017 (Master List). Same play as the
- * Master List (the card list's "starship" option is not implemented; see TODO).
+ * Master List. An attempt to modify power is an action that adds to or subtracts from it (not a reset or a continuous modifier).
  */
 public class Card601_027 extends AbstractUsedInterrupt {
     public Card601_027() {
@@ -45,8 +52,41 @@ public class Card601_027 extends AbstractUsedInterrupt {
         setAsLegacy(true);
     }
 
-    //TODO Cancel opponent's attempt to modify the power of a starfighter piloted by your alien (no engine hook for
-    // canceling an attempt to modify power yet; this option is not offered).
+    /**
+     * Gets the filter for the starships that must be piloted by your alien for the last option.
+     * @return the filter
+     */
+    protected Filter getStarshipFilter() {
+        return Filters.starfighter;
+    }
+
+    @Override
+    protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
+        Filter pilotedByYourAlien = Filters.and(getStarshipFilter(), Filters.hasPiloting(self, Filters.and(Filters.your(self), Filters.alien)));
+
+        // Check condition(s)
+        if (TriggerConditions.isAboutToModifyPowerBy(game, effectResult, game.getOpponent(playerId), pilotedByYourAlien)) {
+            final AboutToModifyPowerResult result = (AboutToModifyPowerResult) effectResult;
+            final PhysicalCard starship = result.getCard();
+
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Cancel attempt to modify power of " + GameUtils.getFullName(starship));
+            // Allow response(s)
+            action.allowResponses("Cancel attempt to modify power of " + GameUtils.getCardLink(starship),
+                    new RespondablePlayCardEffect(action) {
+                        @Override
+                        protected void performActionResults(Action targetingAction) {
+                            // Perform result(s)
+                            action.appendEffect(
+                                    new PreventEffectOnCardEffect(action, result.getPreventableCardEffect(), starship,
+                                            "Cancels attempt to modify power of " + GameUtils.getCardLink(starship)));
+                        }
+                    }
+            );
+            return Collections.singletonList(action);
+        }
+        return null;
+    }
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {

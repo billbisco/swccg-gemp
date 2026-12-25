@@ -40,4 +40,7 @@ public enum ModifierFlag {
 
     /** A card on table responds to repeated [upload] and [download] attempts in a turn */
     LEGACY__REPORT_REPEATED_RESERVE_DECK_SEARCHES,
+
+    /** Each player must first use 1 Force for each free [upload] or [download] attempt after the first per game */
+    LEGACY__REPEATED_FREE_RESERVE_DECK_SEARCHES_COST_FORCE,
 }

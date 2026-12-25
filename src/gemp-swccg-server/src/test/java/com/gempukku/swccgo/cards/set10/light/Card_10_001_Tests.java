@@ -118,7 +118,7 @@ public class Card_10_001_Tests {
             scn.PassForceUseResponses();
             scn.DSPass();
             scn.PrepareLSDestiny(destiny);
-            scn.LSPlayCard(scn.GetLSCard("combo"));
+            scn.LSPlayCard(scn.GetLSCard("combo"), "LOST: Make opponent's character lost");
             scn.PassAllResponses();
         }
 

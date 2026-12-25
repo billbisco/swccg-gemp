@@ -162,6 +162,7 @@ public class Card214_013 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.canSpot(game, self, 4, characterFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setText("Make opponent's character lost");
             action.setActionMsg("Make opponent lose a character");
             // Count-set is specified at initiation but is not targeted to be lost.
             // Oh, Switch Off answers targeting to be lost when one character is chosen after destiny.

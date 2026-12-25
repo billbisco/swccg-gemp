@@ -111,7 +111,7 @@ public class Card_5_157_Tests {
         var scn = GetBattleScenario(true, true);
         assertTrue(MayRespond(scn));
         assertEquals(0, scn.GetDSBattleDestinyCount());
-        scn.DSPlayCard(scn.GetDSCard("card"));
+        scn.DSPlayCard(scn.GetDSCard("card"), "Add one battle destiny");
         scn.PassAllResponses();
         assertEquals(1, scn.GetDSBattleDestinyCount());
         assertInZone(Zone.USED_PILE, scn.GetDSCard("card"));

@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set1115.light;
 
 import com.gempukku.swccgo.cards.AbstractStartingEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.conditions.AfterPlayersTurnNumberCondition;
+import com.gempukku.swccgo.cards.conditions.OnTableCondition;
 import com.gempukku.swccgo.cards.effects.usage.ThreeTimesPerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -14,6 +14,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -22,8 +23,9 @@ import com.gempukku.swccgo.logic.effects.choose.ChooseStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.PlayStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardsFromOutsideDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
-import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
+import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -37,6 +39,13 @@ import java.util.List;
  * Title: Anger, Fear, Aggression (V)
  */
 public class Card1115_001 extends AbstractStartingEffect {
+    private static final Filter SET_15_KNOWLEDGE_AND_DEFENSE = Filters.and(Filters.title("Knowledge And Defense"), new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_15;
+        }
+    });
+
     public Card1115_001() {
         super(Side.LIGHT, 4, Title.Anger_Fear_Aggression, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
@@ -48,9 +57,9 @@ public class Card1115_001 extends AbstractStartingEffect {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        String playerId = self.getOwner();
-
         List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new SpecialFlagModifier(self, new NotCondition(new OnTableCondition(self, SET_15_KNOWLEDGE_AND_DEFENSE)),
+                ModifierFlag.LEGACY__REPEATED_FREE_RESERVE_DECK_SEARCHES_COST_FORCE));
         return modifiers;
     }
 

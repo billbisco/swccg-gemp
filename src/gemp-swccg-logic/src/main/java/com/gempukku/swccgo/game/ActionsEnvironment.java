@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -196,4 +197,12 @@ public interface ActionsEnvironment extends Snapshotable<ActionsEnvironment> {
      * @return true if gathering responses, otherwise false
      */
     boolean isGatheringResponses();
+
+    /**
+     * Notes, while actions are being gathered, that the card's game text action takes a card into hand or deploys a card
+     * from the player's own Reserve Deck.
+     * @param card the card
+     * @param gameTextActionId the game text action id
+     */
+    void noteReserveDeckSearch(PhysicalCard card, GameTextActionId gameTextActionId);
 }

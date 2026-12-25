@@ -295,6 +295,7 @@ known): the 2016 errata notice says which two immunities it added. Hoth: Ice Pla
 keeps it on the Light Side. No state for wording-only texts: `203_31` Coruscant, `204_34`, `205_13`, `207_13` (first titled
 I Can Take Care Of Myself), `207_21` ("suspended" / "canceled"), `207_27`.
 Done (24 Dec 2026, A New Hope 2_38 on and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
+Done (24 Dec 2026, A New Hope from 2_38 and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
 texts that play differently from the bare card. Interrupts and Effects: `2_38o 2_42o 2_44o 2_48o 2_50o 2_50d 2_53o 2_57o 2_117o 2_118o
 2_132o 2_139o 3_42o 3_43o 3_44o 3_50o`; characters, starships and vehicles: `2_69o 2_82o 2_84o 2_92o 2_97o 2_100o 2_107o 2_154o 3_3o
 3_4o 3_16o 3_17o 3_19o 3_24o 3_26o 3_67o`; devices and weapons: `2_80o 2_111o 2_112o 2_115o 2_160o 3_71o 3_75o 3_76o 3_77d`. What differs is
@@ -343,6 +344,28 @@ Done (tests `cards/PrintedWeaponTextStatesTests.java` one per state, `cards/Prin
   creatures) and Zuckuss' Snare Rifle `4_180o` (may target any card, only a character or creature is affected;
   "may be immediately captured" is the target owner's choice, `captureIsTargetOwnersChoice()`; a vehicle target still
   counts as the rifle firing for Jabba's Through With You). Timer Mine (`1_162`, `1_322`) has no errata.
+
+### Premiere and A New Hope, printed texts that play differently (24 Dec 2026)
+
+Tests `cards/textstates/PremiereNewHopePrinted*Tests.java`. Texts read from the card scans.
+
+- Light: `1_11o 1_33o 1_36o 1_37o 1_48o 1_49o 1_59o 1_75o 1_79o 1_88o 1_97o 1_117o 1_123o 1_160o 1_161o 2_16o 2_18o 2_25o
+  2_27o 2_31o`. Dark: `1_164o 1_175o 1_187o 1_188o 1_195o 1_199o 1_203o 1_209o 1_211o 1_212o 1_214o 1_218o 1_243o 1_245o
+  1_265o 1_270o 1_271o 1_282o 1_316o 1_321o`. Errata texts: `1_88d` (still cancels the battle), `1_199d` (Imperial Blaster
+  or Blaster Rifle only), `1_199o1` (PC card marked E, 2018: any blaster, not 4-LOM's Concussion Rifle), `1_321d`.
+- "at a system" excludes sectors; "at same site" / "at same location" includes characters aboard an enclosed vehicle,
+  where the errata says "present".
+- "any starship" / "any astromech" on a **device** is your own, as on weapons (see "Printed weapons"); "any character" on an
+  **Effect** is either player's (as `1_221o`). "any just-lost capital starship" (Escape Pod, Evacuate?) is either player's.
+- Seekers: move during your control phase and find targets at the same location (`AbstractSeeker.movesDuringYourControlPhase`,
+  `getTargetProximityFilter`). "Han or alien of ability < 3": the limit applies to both, as Decipher read it (its 2002
+  errata raised the limit for Luke).
+- Immunity to weapon destiny < X (Plastoid Armor): `ImmuneToWeaponDestinyLessThanModifier`; a total weapon destiny below X has
+  no result. A number the weapon adds in its own comparison ("hit if destiny +1 > ...") is not part of the weapon destiny.
+  With several targets in one firing the weapon is stopped only if all of them are immune.
+- Wording only, no state: `1_2 1_25 1_57 1_65 1_85 1_91 1_149 1_150 1_151 1_193 1_204 1_206 1_288 1_309 1_310 2_12 2_15
+  2_32` as printed, and Decipher's `1_19 1_75 1_168`. "May carry N passengers" is the current 1 driver and N - 1
+  passengers. "May relocate only to planet sites" equals "cannot move to mobile sites": every site is one or the other.
 
 ### Printed readings ruled by Bill (12 Nov 2026)
 
