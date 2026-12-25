@@ -1,5 +1,5 @@
 // Execute the actual shared game UI handlers against a small DOM adapter.
-const assert=require('assert'),fs=require('fs'),vm=require('vm');
+const assert=require('assert'),fs=require('fs'),path=require('path'),vm=require('vm');
 let nodes=[],byId={};
 function node(id,classes=[]){const n={id,classes:new Set(classes),data:{},options:{},html:'',children:[]};nodes.push(n);if(id)byId[id]=n;return n;}
 function wrap(list){return {
@@ -15,7 +15,8 @@ function wrap(list){return {
 };}
 function $(s){if(typeof s!=='string')return wrap([s]);if(s.includes(', '))return wrap(nodes.filter(n=>s.split(', ').some(c=>n.classes.has(c.slice(1)))));let m=s.match(/^\.card:cardId\((.*)\)$/);if(m)return wrap(nodes.filter(n=>n.classes.has('card')&&m[1].split(',').includes(n.data.card.cardId)));if(s[0]==='#')return wrap([byId[s.slice(1)]||node(s.slice(1))]);if(s[0]==='.')return wrap(nodes.filter(n=>n.classes.has(s.slice(1))));return wrap([]);}
 const ctx={Class:{extend:x=>x},$,openSizeDialog(){},Card:function(b,t,bt,h,z,id){this.cardId=id;this.zone=z;}};
-vm.runInNewContext(fs.readFileSync(process.argv[2],'utf8'),ctx);
+const uiPath=process.argv[2];
+vm.runInNewContext(fs.readFileSync(path.join(path.dirname(uiPath),'common.js'),'utf8')+'\n'+fs.readFileSync(uiPath,'utf8'),ctx);
 const methods=ctx.GempSwccgGameUI;
 function decision(params={}){return {getAttribute:k=>k==='id'?'choice':'Choose cards',getElementsByTagName:()=>Object.entries(params).flatMap(([k,v])=>(Array.isArray(v)?v:[v]).map(x=>({getAttribute:a=>a==='name'?k:String(x)})))};}
 function setup(auto=false){nodes=[];byId={};const sent=[];const ui=Object.assign({},methods,{settingsAutoAccept:auto,replayMode:false,successfulDrag:false,cardInfoDialog:{isOpen:()=>false},
@@ -44,7 +45,7 @@ for(const temporary of [false,true]){const {ui,sent}=setup();if(!temporary)card(
 {const {ui,sent}=setup();ui.actionChoiceDecision(decision({blueprintId:['1_1'],actionId:['act'],actionText:['Use action']}));click(ui,'temp0');assert(selected('temp0'));click(ui,'temp0');assert(!selected('temp0'));click(ui,'temp0');byId.dialog.options.buttons.Done();assert.deepStrictEqual(sent,['act']);}
 {const {ui}=setup();ui.settingsCardActionsSilent=true;const n=card('a','TOP_OF_RESERVE_DECK');ui.cardActionChoiceDecision(decision({cardId:['a'],blueprintId:['inPlay'],actionId:['act'],actionText:['Use action']}));for(let i=0;i<3;i++){click(ui,'a');click(ui,'a');assert.equal(n.data.action.length,1);assert(n.classes.has('actionableCardSilent'));}}
 // Symbol markup is numeric-only, carries an accessible unit, and appears in both cost and budget.
-{const {ui}=setup();arbitrary(ui,{startingCredits:5});const cost=nodes.find(n=>n.data.card?.cardId==='a').text;assert(cost.startsWith('3<img'));assert(cost.includes("alt=' credits'"));assert(cost.includes('reflections-gold-credit.png'));assert(byId.arbitraryChoice.children[0].includes('Budget: 5<img'));assert.equal(ui.creditCostHtml('<script>'),'');}
+{const {ui}=setup();arbitrary(ui,{startingCredits:5});const cost=nodes.find(n=>n.data.card?.cardId==='a').text;assert(cost.startsWith('3<img'));assert(cost.includes("alt=' credits'"));assert(cost.includes('credit.svg'));assert(byId.arbitraryChoice.children[0].includes('Budget: 5<img'));assert.equal(ui.creditCostHtml('<script>'),'');}
 // Over-budget Done keeps the dialog, selected cards and handler intact for correction.
 for(const auto of [false,true]){const {ui,sent}=setup(auto);arbitrary(ui,{startingCredits:4});click(ui,'a');click(ui,'b');if(!auto)byId.dialog.options.buttons.Done();assert.deepStrictEqual(sent,[]);assert(selected('a')&&selected('b'));assert.equal(byId.creditSelectionError.text,'Too many credits selected. Please try again.');click(ui,'b');assert(selected('a')&&!selected('b'));byId.dialog.options.buttons.Done();assert.deepStrictEqual(sent,['a']);}
 console.log('card selection interactions passed');
