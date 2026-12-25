@@ -8,6 +8,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.ActionSelectionDecision;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 
 import java.time.LocalDate;
@@ -65,6 +66,43 @@ public abstract class TextStateTestBase {
         return card.getZone() == Zone.LOST_PILE || card.getZone() == Zone.TOP_OF_LOST_PILE;
     }
 
+    /** Passes for whoever has to decide; a decision that cannot be passed is named in the failure. */
+    protected static void pass(VirtualTableScenario scn) {
+        String player = scn.GetDecidingPlayer();
+        String decision = scn.DescribeDecision(player);
+        try {
+            scn.PlayerPass(player);
+        } catch (RuntimeException e) {
+            throw new AssertionError(player + " cannot pass: " + decision, e);
+        }
+    }
+
+    /** Passes responses and answers "choose the next card" questions with the first card, until something else is asked. */
+    protected static void settle(VirtualTableScenario scn) {
+        for (int i = 0; i < 40 && scn.GetCurrentDecision() != null; ++i) {
+            String player = scn.GetDecidingPlayer();
+            var type = scn.GetCurrentDecision().getDecisionType();
+            if (type == AwaitingDecisionType.CARD_SELECTION || type == AwaitingDecisionType.ARBITRARY_CARDS) {
+                String[] cards = scn.GetADParam(player, "cardId");
+                String[] selectable = scn.GetADParam(player, "selectable");
+                int first = 0;
+                while (selectable != null && !"true".equals(selectable[first])) {
+                    first++;
+                }
+                scn.PlayerDecided(player, cards[first]);
+            }
+            else if (scn.GetCurrentDecision().getText().contains("to be performed first")) {
+                scn.PlayerDecided(player, "0");
+            }
+            else if (scn.GetCurrentDecision().getText().toLowerCase().contains("response")) {
+                pass(scn);
+            }
+            else {
+                return;
+            }
+        }
+    }
+
     /** Passes responses (either player) until the condition holds, or until something other than a response is asked. */
     protected static boolean passResponsesUntil(VirtualTableScenario scn, BooleanSupplier condition) {
         for (int i = 0; i < 60; ++i) {
@@ -74,7 +112,7 @@ public abstract class TextStateTestBase {
             if (scn.GetCurrentDecision() == null || !scn.GetCurrentDecision().getText().toLowerCase().contains("response")) {
                 return false;
             }
-            scn.PlayerPass(scn.GetDecidingPlayer());
+            pass(scn);
         }
         return condition.getAsBoolean();
     }

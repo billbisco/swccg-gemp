@@ -93,7 +93,7 @@ public class Card_3_044_TextStates_Tests extends TextStateTestBase {
                     scn.DSChooseCard(scn.GetDSStartingLocation());
                 }
                 else {
-                    scn.PlayerPass(scn.GetDecidingPlayer());
+                    pass(scn);
                 }
             }
             if (id.equals("3_44o")) {

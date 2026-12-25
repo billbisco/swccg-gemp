@@ -3,13 +3,14 @@ package com.gempukku.swccgo.cards.set3.light;
 import com.gempukku.swccgo.cards.textstates.TextStateTestBase;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -32,48 +33,52 @@ public class Card_3_077_TextStates_Tests extends TextStateTestBase {
         assertEquals(1, blueprint.getForfeit(), VirtualTableScenario.epsilon);
     }
 
-    /** The cannon's fire actions, as the set of cards that may be chosen together, for a Stormtrooper and a Bubo at same site. */
-    private static VirtualTableScenario cannon(String id) {
-        var scn = ground(Map.of("cannon", id, "eg4", "3_8", "remote", "3_28"), Map.of("bubo", "6_138", "bubo2", "1_194"));
+    /** A Rebel Trooper fires the cannon in the control phase (Sorry About The Mess) with only a Stormtrooper and Bubo, a creature, to target. */
+    private static boolean mayTargetCharacterAndCreature(String id) {
+        var scn = ground(Map.of("cannon", id, "eg4", "3_8", "mess", "2_57"), Map.of("bubo", "6_138"));
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
-        scn.MoveCardsToLocation(site, scn.GetLSFiller(1), scn.GetLSCard("eg4"), scn.GetDSFiller(1), scn.GetDSCard("bubo"));
+        scn.MoveCardsToLocation(site, scn.GetLSFiller(1), scn.GetLSCard("eg4"), scn.GetDSFiller(1));
         scn.AttachCardsTo(site, scn.GetLSCard("cannon"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("mess"));
         scn.LSActivateForceCheat(4);
-        return scn;
-    }
-
-    /** How many of the possible fire actions take two targets: with one character and one creature there, the mixed pair is the only pair. */
-    private static long pairs(VirtualTableScenario scn) {
         scn.SkipToLSTurn(Phase.CONTROL);
-        var actions = scn.GetLSCard("cannon").getBlueprint().getFireWeaponActions(scn.LS, scn.game(), scn.GetLSCard("cannon"), false, 0, scn.GetLSCard("cannon"), false, Filters.none, null, Filters.any, true);
-        return actions == null ? 0 : actions.size();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("bubo"));
+        scn.LSPlayCard(scn.GetLSCard("mess"));
+        scn.LSChooseCard(scn.GetLSCard("cannon"));
+        passResponsesUntil(scn, () -> false);
+        String decision = scn.DescribeDecision(scn.LS);
+        return List.of(scn.LSGetADParam("results") != null ? scn.LSGetADParam("results") : new String[0]).toString().contains("2 targets")
+                || List.of(scn.LSGetADParam("actionText") != null ? scn.LSGetADParam("actionText") : new String[0]).toString().contains("2 targets")
+                || decision.contains("2 targets");
     }
 
     @Test
     public void MediumRepeatingBlasterCannonDecipherErrataDoesNotTargetACharacterTogetherWithACreature() {
-        assertEquals(1, pairs(cannon("3_77d")));
-        assertEquals(2, pairs(cannon("3_77")));
+        assertFalse(mayTargetCharacterAndCreature("3_77d"));
+        assertTrue(mayTargetCharacterAndCreature("3_77"));
     }
 
     @Test
     public void MediumRepeatingBlasterCannonDecipherErrataTargetsTwoCharacters() {
-        var scn = cannon("3_77d");
+        var scn = ground(Map.of("cannon", "3_77d", "eg4", "3_8"), Map.of("target", "1_194"));
         var site = scn.GetDSStartingLocation();
         var trooper1 = scn.GetDSFiller(1);
-        var trooper2 = scn.GetDSCard("bubo2");
-        scn.MoveCardsToLocation(site, trooper2);
+        var trooper2 = scn.GetDSCard("target");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSFiller(1), scn.GetLSCard("eg4"), trooper1, trooper2);
+        scn.AttachCardsTo(site, scn.GetLSCard("cannon"));
+        scn.LSActivateForceCheat(4);
         scn.LSStartBattleAndSkipToWeaponsSegment(site);
         scn.PrepareLSDestiny(3);
         scn.PrepareLSDestiny(3);
-        scn.LSUseCardAction(scn.GetLSCard("cannon"), "two");
+        scn.LSUseCardAction(scn.GetLSCard("cannon"), "2 targets");
         if (scn.LSHasCardChoiceAvailable(scn.GetLSFiller(1))) {
             scn.LSChooseCard(scn.GetLSFiller(1));
         }
-        assertTrue(scn.LSHasCardChoicesAvailable(trooper1, trooper2));
-        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetDSCard("bubo")));
+        assertTrue(scn.DescribeDecision(scn.LS), scn.LSHasCardChoicesAvailable(trooper1, trooper2));
         scn.LSChooseCards(trooper1, trooper2);
-        scn.PassAllResponses();
+        settle(scn);
         assertTrue(trooper1.isHit());
         assertTrue(trooper2.isHit());
     }

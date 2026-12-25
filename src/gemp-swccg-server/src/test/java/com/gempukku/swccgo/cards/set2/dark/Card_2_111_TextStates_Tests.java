@@ -54,7 +54,7 @@ public class Card_2_111_TextStates_Tests extends TextStateTestBase {
                 scn.DSPayBattleDamageFromReserveDeck();
             }
             else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
+                pass(scn);
             }
         }
         return scn;

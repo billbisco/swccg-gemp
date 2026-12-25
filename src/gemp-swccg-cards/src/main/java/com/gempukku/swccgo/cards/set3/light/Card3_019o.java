@@ -3,6 +3,11 @@ package com.gempukku.swccgo.cards.set3.light;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
+import com.gempukku.swccgo.logic.modifiers.MayMakeAdditionalMovesModifier;
 
 import java.time.LocalDate;
 
@@ -28,8 +33,18 @@ public class Card3_019o extends Card3_019 {
         return Filters.any;
     }
 
+    /** A trooper that already moved this turn makes an additional move. */
     @Override
-    protected boolean isAdditionalMove() {
-        return true;
+    protected boolean isAdditionalMove(SwccgGame game, PhysicalCard trooper) {
+        return game.getModifiersQuerying().hasPerformedRegularMoveThisTurn(trooper);
+    }
+
+    /** One that did not move yet keeps its regular move for later this turn. */
+    @Override
+    protected void beforeTrooperMoves(OptionalGameTextTriggerAction action, SwccgGame game, PhysicalCard self, PhysicalCard trooper) {
+        if (!game.getModifiersQuerying().hasPerformedRegularMoveThisTurn(trooper)) {
+            action.appendEffect(
+                    new AddUntilEndOfTurnModifierEffect(action, new MayMakeAdditionalMovesModifier(self, trooper, 1), null));
+        }
     }
 }

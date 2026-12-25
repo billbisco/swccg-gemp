@@ -59,7 +59,7 @@ public class Card_3_042_TextStates_Tests extends TextStateTestBase {
                 scn.LSChooseCard(scn.GetDSCard("ridge"));
             }
             else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
+                pass(scn);
             }
         }
         assertFalse(scn.IsActiveBattle());
