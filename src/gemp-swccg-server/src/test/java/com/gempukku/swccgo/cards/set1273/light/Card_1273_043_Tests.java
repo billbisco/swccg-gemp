@@ -245,7 +245,7 @@ public class Card_1273_043_Tests {
                 scn.PlayerPass(scn.GetDecidingPlayer());
             }
         }
-        assertEquals("decision=" + (scn.GetCurrentDecision() == null ? null : scn.GetCurrentDecision().getText()), "Garrison Destroyed", rst.getBlueprint().getTitle());
+        assertEquals("Garrison Destroyed", rst.getBlueprint().getTitle());
     }
 
     @Test
@@ -298,10 +298,7 @@ public class Card_1273_043_Tests {
         assertTrue(scn.LSCardActionAvailable(rst, "Deploy Rebel starship from hand"));
         scn.LSUseCardAction(rst, "Deploy Rebel starship from hand");
         for (int i = 0; i < 10 && !redone.getZone().isInPlay(); ++i) {
-            if (scn.LSHasCardChoiceAvailable(redone)) {
-                scn.LSChooseCard(redone);
-            }
-            else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("yavin"))) {
+            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("yavin"))) {
                 scn.LSChooseCard(scn.GetLSCard("yavin"));
             }
             else {

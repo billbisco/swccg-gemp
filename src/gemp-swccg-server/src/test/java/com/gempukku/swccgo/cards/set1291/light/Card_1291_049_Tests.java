@@ -174,15 +174,11 @@ public class Card_1291_049_Tests {
 
         assertTrue(scn.LSCardActionAvailable(army, "Reveal [Clone Army] vehicle or clone pilot from hand"));
         scn.LSUseCardAction(army, "Reveal [Clone Army] vehicle or clone pilot from hand");
-        if (scn.LSDecisionAvailable("Choose card from hand")) {
-            scn.LSChooseCard(atte);
-        }
+        scn.LSExpectDecision("Choose card from hand");
+        scn.LSChooseCard(atte);
         scn.PassAllResponses();
         assertTrue(scn.LSHasCardChoiceAvailable(clonePilot));
         scn.LSChooseCard(clonePilot);
-        if (scn.LSDecisionAvailable("Choose where to deploy")) {
-            scn.LSChooseCard(site);
-        }
         scn.PassAllResponses();
 
         assertAtLocation(site, atte);
@@ -209,15 +205,11 @@ public class Card_1291_049_Tests {
 
         assertTrue(scn.LSCardActionAvailable(army, "Reveal [Clone Army] vehicle or clone pilot from hand"));
         scn.LSUseCardAction(army, "Reveal [Clone Army] vehicle or clone pilot from hand");
-        if (scn.LSDecisionAvailable("Choose card from hand")) {
-            scn.LSChooseCard(clonePilot);
-        }
+        scn.LSExpectDecision("Choose card from hand");
+        scn.LSChooseCard(clonePilot);
         scn.PassAllResponses();
         assertTrue(scn.LSHasCardChoiceAvailable(atte));
         scn.LSChooseCard(atte);
-        if (scn.LSDecisionAvailable("Choose where to deploy")) {
-            scn.LSChooseCard(site);
-        }
         scn.PassAllResponses();
 
         assertAtLocation(site, atte);
@@ -259,15 +251,11 @@ public class Card_1291_049_Tests {
 
         assertTrue(scn.LSCardActionAvailable(army, "Reveal [Clone Army] vehicle or clone pilot from hand"));
         scn.LSUseCardAction(army, "Reveal [Clone Army] vehicle or clone pilot from hand");
-        if (scn.LSDecisionAvailable("Choose card from hand")) {
-            scn.LSChooseCard(clonePilot);
-        }
+        scn.LSExpectDecision("Choose card from hand");
+        scn.LSChooseCard(clonePilot);
         scn.PassAllResponses();
         assertTrue(scn.LSHasCardChoiceAvailable(atte));
         scn.LSChooseCard(atte);
-        if (scn.LSDecisionAvailable("Choose where to deploy")) {
-            scn.LSChooseCard(site);
-        }
         scn.PassAllResponses();
 
         assertAtLocation(site, atte);

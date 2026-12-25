@@ -53,10 +53,8 @@ public class Card_1291_029_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            assertFalse("Objective could not find Separatist Council Room in Reserve Deck",
-                    scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Separatist Council Room to deploy'"));
-            assertFalse("Objective could not find War Has Begun in Reserve Deck",
-                    scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose War Has Begun to deploy'"));
+            assertFalse(scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose Separatist Council Room to deploy'"));
+            assertFalse(scn.DSDecisionAvailable("Verify Reserve Deck after unsuccessful attempt to 'Choose War Has Begun to deploy'"));
             assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("uprising"));
             assertInZone(Zone.LOCATIONS, scn.GetDSCard("council"));
             assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("war"));
@@ -219,8 +217,7 @@ public class Card_1291_029_Tests {
         assertTrue(scn.AwaitingDSControlPhaseActions());
         assertInZone(Zone.LOST_PILE, card);
         String title = card.getBlueprint().getTitle();
-        assertTrue("Expected the objective's required trigger to make " + title + " lost",
-                messageSent(scn, "Separatist Uprising required response is initiated"));
+        assertTrue(messageSent(scn, "Separatist Uprising required response is initiated"));
         assertTrue(messageSent(scn, "causes", title, "on table to be lost using Separatist Uprising"));
     }
 
