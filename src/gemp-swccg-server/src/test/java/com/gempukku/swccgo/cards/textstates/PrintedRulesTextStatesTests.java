@@ -113,4 +113,11 @@ public class PrintedRulesTextStatesTests {
                 assertEquals(id + " " + keyword, bare.hasKeyword(keyword), card.hasKeyword(keyword));
         }
     }
+
+    /** Clauses these current cards already played but their text left out. */
+    @Test
+    public void CurrentTextsNameTheClausesTheyPlay() {
+        assertTrue(LIBRARY.getSwccgoCardBlueprint("10_28").getGameText().endsWith("cancel game text of one Rebel present for remainder of turn."));
+        assertTrue(LIBRARY.getSwccgoCardBlueprint("7_139_BACK").getGameText().endsWith("Place out of play if Leia is lost from table."));
+    }
 }
