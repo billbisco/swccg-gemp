@@ -109,7 +109,9 @@ var SabaccTablePage = (function () {
             "401": function () { that.fatal("Your sign-in has ended. Sign in again, then reopen the table from the Hall."); },
             "403": function () { that.fatal("This table is private."); },
             "404": function () { that.fatal("This table has closed."); },
-            "409": function () { that.fatal("This table is open in another window."); },
+            // 409: this player's table was opened again (another tab, the campaign's "Back to your table", a second
+            // device), and the server now talks to that window. Offer to take it back here rather than a dead end.
+            "409": function () { that.openElsewhere(); },
             "410": function () { that.fatal("You were away too long and the table let you go. Reopen it from the Hall."); }
         };
     };
@@ -919,6 +921,17 @@ var SabaccTablePage = (function () {
             card.append($("<div class='sb-closed-line'></div>").text(v.closedReason));
         card.append($("<a class='sb-btn sb-btn-primary' href='hall.html'>Back to the Hall</a>"));
         overlay.append(card);
+    };
+
+    SabaccTablePage.prototype.openElsewhere = function () {
+        if (this.closedForGood)
+            return;
+        this.fatal("This table is open in another window.");
+        var back = this.$(".sb-overlay .sb-closed a").removeClass("sb-btn-primary");
+        var here = $("<button type='button' class='sb-btn sb-btn-primary sb-play-here'>Play here instead</button>");
+        // Reopening the page opens a fresh session for this window; the other window is the one let go then
+        here.bind("click", function () { window.location.reload(); });
+        back.before(here);
     };
 
     SabaccTablePage.prototype.fatal = function (text) {
