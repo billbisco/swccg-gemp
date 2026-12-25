@@ -43,36 +43,32 @@ Defaults: more than two players: **When it concerns me**, and a teammate's actio
 Questions for each player and round, waiting time in a round, and how often a player would have acted on something the preset passed, for each preset: with scripted people, and by replaying the finished games on Play from the ticket.
 
 ## What server and page say to each other
-Proposed by the page, 24 December 2026; the page is built against it. Only this player gets these events, never the others and never who watches; they are not in saved games or recordings.
+Agreed between the page and the hall, 24 December 2026. Only the player of a seat gets any of this, never the others and never who watches; nothing of it is in saved games' events or recordings.
 
-**The state**, once when the page connects and after every change. A page that never got it shows nothing about passing (old server, watchers, replays).
+**The page asks** `GET /game/<game id>/passing?participantId=` when it opens and when the player opens "Passed for you". The answer to this and to every change is JSON:
 
-`<ge type="PS" preset="concerns" until="turn" askNext="true" passed="12"><mark blueprintId="1_82" title="Gift Of The Mentor" ask="never" remember="true"/></ge>`
+`{"preset":"CONCERNS_ME","until":"NONE","next":false,"kept":true,"cards":[{"card":"1_44","title":"Beggar","value":"ALWAYS","kept":false}],"passedCount":12,"passed":[{"what":"p3 plays Sense","could":[{"card":"1_44","title":"Beggar"}]}]}`
 
-| Attribute | Meaning |
+- `passed`: newest first, 50 at most; plain texts. `kept` at the top: the account can store settings; if not, the browser keeps preset and marks and sends them again.
+- 401, 403 (not a player of this game), 404 (no such game, or an old server): the page shows nothing about passing.
+
+**The page changes** something with `POST /game/<game id>/passing`:
+
+| `do` | More |
 |---|---|
-| `preset` | `every`, `concerns` or `quick` |
-| `until` | `turn` ("until my next turn"), `phase` ("this phase"), or missing: no pass in advance. The server takes it away when it is over |
-| `askNext` | `true` until the next question has come; missing: off |
-| `passed` | How often it passed for this player in this game |
-| `<mark>` | A marked card, by blueprint, for all copies of it: `ask` = `always` or `never`; `remember="true"`: also in later games |
+| `preset` | `value` = `EVERY_TIME`, `CONCERNS_ME`, `QUICK`; `keep` = `true`: also with the account, for games of this kind (two players, or more) |
+| `card` | `card` = blueprint id, `value` = `ALWAYS`, `NEVER`, `NONE` (takes the mark away); `keep` = `true`: also in later games |
+| `until` | `value` = `TURN`, `PHASE`, `NONE` |
+| `next` | `value` = `true`, `false`: "Ask me next" |
 
-**What was passed**, one event for each pass that a setting made (not where there was nothing to choose). When the page connects: the last 50 at most, before `PS`.
+**The server tells** the page what changes while it waits, with one event, only when something of it is another:
 
-`<ge type="PP" index="12" text="p3 plays Sense"><option blueprintId="1_82" title="Gift Of The Mentor" text="Add two battle destiny"/></ge>`
+`<ge type="PS" preset="CONCERNS_ME" until="TURN" next="true" passed="12"/>`
 
-**In a question** (`CARD_ACTION_CHOICE`): the parameter `standing`, one for each action, `true` or `false`. If all are standing, the page shows "Don't ask me about this again".
+It comes when a setting was changed (also from another window), when a pass in advance is over or was used up, and with the next events after a setting passed. `passed` is the count of the game; the page fetches the list when it is opened.
 
-**From the page**: `POST /game/<game id>/passing` with `participantId` and any of these; the answer is empty, the new `PS` comes with the next events.
+**In a question** (`CARD_ACTION_CHOICE`): the parameter `standing`, one for each action, `true` or `false`. If all are standing, the page shows "Don't ask me about this again" (`card` with `NEVER`).
 
-| Parameter | Values |
-|---|---|
-| `preset` | `every`, `concerns`, `quick` |
-| `until` | `turn`, `phase`, `none` |
-| `askNext` | `true`, `false` |
-| `blueprintId` with `ask` | `always`, `never`, `none` (takes the mark away) |
-| `blueprintId` with `remember` | `true`, `false` |
-
-- It counts from the next question on. The question on the screen stays: the page answers it with a pass itself when the player presses "Pass until my next turn" there and may pass.
-- `askNext` wins over `until` once; `until` goes on afterwards. Being attacked, drained or targeted asks in spite of `until`; whether `until` goes on after that is for the server to say in `PS`.
-- The old countdown of the page ("Enable auto-pass during ...") only runs with `every`: with another preset, a question that still comes is one to think about, and must not run out by itself.
+- A change counts from the next question on. The question on the screen stays: the page answers it with a pass itself when the player presses "Pass until my next turn" there and may pass.
+- "Ask me next" wins over a pass in advance once; the pass in advance goes on afterwards. Being attacked, drained or targeted asks in spite of it; whether it goes on after that is for the server to say in `PS`.
+- The old countdown of the page ("Enable auto-pass during ...") only runs with `EVERY_TIME`: with another preset a question that still comes is one to think about, and must not run out by itself.
