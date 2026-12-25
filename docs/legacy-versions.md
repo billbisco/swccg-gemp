@@ -548,10 +548,17 @@ its text plays differently from every black-border state of the card; otherwise 
   sets and the deck builder's set filter count it with the set it reprints. No new `ExpansionSet`.
 - **To add one:** class `cards/set53/light/Card53_044` with `setTextState(new TextState("3_44", "Revised", ...))`, the id
   in `textStates.txt`, its picture in `CardImages.js`, a line in both tests.
-- **Coded:** `51_142 51_145 52_80 52_160 53_44 53_127 54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
+- **Coded:** `51_142 51_145 52_80 52_125 52_160 53_28 53_31 53_44 53_127
+  54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
 - `51_142` and `51_145` (Gold 5, Red 3) are the exception: they play as `1_142o` and `1_145o`. Premiere Unlimited added
   "Must have pilot aboard to use power, maneuver or hyperspeed", which the rules say of every starship.
 - `53_44` and `53_127`: "same target(s)" is the card it was attached to, otherwise its location.
+- `3_28o` and `53_28` Artillery Remote: the artillery weapon fires by itself (`ArtilleryWeaponMayFireByItselfModifier`), so
+  the warrior with the remote may also fire a weapon of his own, and several artillery weapons may fire in one battle.
+- `52_125` Spice Mines Of Kessel: the captive is not released because the targeted trooper is lost, only by rule when its
+  own escort leaves the table.
+- `52_65` Ralltiir: no picture of the Light Side reprint is known (the files under that name show the Dark Side card), so
+  it has no card.
 - The anthology previews (`57_` to `59_`) stay aliases of `105_` and `107_` in `blueprintMapping.txt`.
 Done (24 Dec 2026, bare Decipher cards checked against their latest errata: every wiki errata page of the Decipher era, the
 Advanced Rulebook 2023 Appendix A and the D-E marked card images). The bare id follows the latest marked text; what it
