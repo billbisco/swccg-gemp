@@ -11,6 +11,7 @@ class DisplaySettings {
         {key: "owner", label: "Whose card", on: true},
         {key: "icons", label: "Force icons", on: true},
         {key: "power", label: "Total power", on: true},
+        {key: "asking", label: "Always/never ask signs", on: true},
         {key: "log", label: "Chat and actions", on: true, phone: false}
     ];
     static STORE = "gempTableDisplay";
