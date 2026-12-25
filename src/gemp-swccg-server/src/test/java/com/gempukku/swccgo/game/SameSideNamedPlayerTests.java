@@ -47,7 +47,7 @@ public class SameSideNamedPlayerTests {
     private static final long[] SEATINGS = {ALICE_DARK, ALICE_LIGHT};
 
     /** What is checked in one game: the player is the owner of the card. */
-    private interface Check {
+    interface Check {
         void in(Game g, String player, String opponent);
     }
 
@@ -62,22 +62,22 @@ public class SameSideNamedPlayerTests {
             }
     }
 
-    private static void light(String[] extra, Check check) {
+    static void light(String[] extra, Check check) {
         everySeat("1_138", "1_130", extra, check);
     }
 
-    private static void dark(String[] extra, Check check) {
+    static void dark(String[] extra, Check check) {
         everySeat("4_154", "12_176", extra, check);
     }
 
-    private static PhysicalCard card(Game g, String player, String blueprintId) {
+    static PhysicalCard card(Game g, String player, String blueprintId) {
         for (PhysicalCard c : g.state().getAllPermanentCards())
             if (c.getBlueprintId(true).equals(blueprintId) && c.getOwner().equals(player) && !c.getZone().isInPlay())
                 return c;
         throw new AssertionError(blueprintId + " is not in " + player + "'s deck");
     }
 
-    private static PhysicalCard attach(Game g, String player, String blueprintId, PhysicalCard to) {
+    static PhysicalCard attach(Game g, String player, String blueprintId, PhysicalCard to) {
         PhysicalCard c = card(g, player, blueprintId);
         g.state().removeCardsFromZone(List.of(c));
         g.state().attachCard(c, to);
@@ -85,7 +85,7 @@ public class SameSideNamedPlayerTests {
         return c;
     }
 
-    private static PhysicalCard putOnTable(Game g, String player, String locationId) {
+    static PhysicalCard putOnTable(Game g, String player, String locationId) {
         // not from the deck, where it could be chosen as the starting location
         PhysicalCard c = g.state().createPhysicalCard(player, VirtualTableScenario._cardLibrary, locationId);
         g.state().addLocationToTable(g.game, c, g.state().getLocationPlacement(g.game, c, null, null).get(0));

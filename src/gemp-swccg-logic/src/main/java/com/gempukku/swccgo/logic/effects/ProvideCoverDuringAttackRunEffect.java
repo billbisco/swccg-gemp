@@ -46,7 +46,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
     protected SubAction getSubAction(SwccgGame game) {
         final GameState gameState = game.getGameState();
         final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        final String lightSidePlayerId = game.getLightPlayer();
+        final String lightSidePlayerId = game.getGameState().getAttackingPlayer(_action.getPerformingPlayer());
 
         final SubAction subAction = new SubAction(_action);
 
@@ -77,7 +77,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
                                                     @Override
                                                     protected void doPlayEffect(SwccgGame game) {
                                                         if (attackRunState.getLeadStarfighter() != null) {
-                                                            PlayOrder playOrder = game.getGameState().getPlayerOrder().getPlayOrder(game.getGameState().getLightPlayer(), true);
+                                                            PlayOrder playOrder = game.getGameState().getPlayerOrder().getPlayOrder(lightSidePlayerId, true);
                                                             subAction.appendEffect(
                                                                     new PlayerPlaysNextActionEffect(subAction, attackRunState, playOrder, 0));
                                                         }

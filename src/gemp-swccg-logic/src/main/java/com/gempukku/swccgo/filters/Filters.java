@@ -8693,8 +8693,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (gameState.getSide(physicalCard.getOwner()) == Side.DARK
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, physicalCard.getOwner(), modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
                     return false;
 
                 if (cardToMove.getBlueprint().getValidMoveTargetFilter(cardToMove.getOwner(), gameState.getGame(), cardToMove, false).accepts(gameState, modifiersQuerying, physicalCard)) {
@@ -13386,8 +13385,7 @@ public class Filters {
                     return false;
 
                 // Check Hoth Energy Shield
-                if (gameState.getSide(playerId) == Side.DARK
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, physicalCard))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, physicalCard))
                     return false;
 
                 return true;
@@ -13463,8 +13461,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (gameState.getSide(playerId) == Side.DARK
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, physicalCard))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, physicalCard))
                     return false;
 
                 final List<PhysicalCard> lostCards = new LinkedList<PhysicalCard>();
@@ -13504,8 +13501,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (gameState.getSide(playerId) == Side.DARK
-                        && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
+                if (modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
                     return false;
 
                 final List<PhysicalCard> lostCards = new LinkedList<PhysicalCard>();
@@ -14053,6 +14049,20 @@ public class Filters {
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 return (physicalCard.getBlueprint().getCardCategory()==CardCategory.LOCATION
                         && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, physicalCard));
+            }
+        };
+    }
+
+    /**
+     * Filter that accepts locations under the Hoth Energy Shield. In a same-side game only those where the shield stops
+     * the player's cards.
+     */
+    public static Filter underHothEnergyShieldFor(final String playerId) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return underHothEnergyShield().accepts(gameState, modifiersQuerying, physicalCard)
+                        && (!gameState.isSameSideGame() || modifiersQuerying.isStoppedByHothEnergyShield(gameState, playerId, physicalCard));
             }
         };
     }

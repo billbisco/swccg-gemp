@@ -1,6 +1,5 @@
 package com.gempukku.swccgo.logic.effects;
 
-import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -39,8 +38,8 @@ public class PullUpDuringAttackRunEffect extends AbstractSubActionEffect {
 
     @Override
     protected SubAction getSubAction(SwccgGame game) {
-        final String lightSidePlayerId = game.getLightPlayer();
-        final String darkSidePlayerId = game.getDarkPlayer();
+        final String lightSidePlayerId = game.getGameState().getAttackingPlayer(_action.getPerformingPlayer());
+        final String darkSidePlayerId = game.getGameState().getDefendingPlayer(_action.getPerformingPlayer());
         _lightSideStarfighterFilter = Filters.and(Filters.owner(lightSidePlayerId), Filters.starfighter, Filters.canMoveAtEndOfAttackRun(lightSidePlayerId));
         _darkSideStarfighterFilter = Filters.and(Filters.owner(darkSidePlayerId), Filters.starfighter, Filters.canMoveAtEndOfAttackRun(darkSidePlayerId));
 
@@ -125,7 +124,7 @@ public class PullUpDuringAttackRunEffect extends AbstractSubActionEffect {
                         new PassthruEffect(_subAction) {
                             @Override
                             protected void doPlayEffect(SwccgGame game) {
-                                if (game.getSide(_playerId) == Side.LIGHT) {
+                                if (game.getGameState().isAttackingInAttackRun(_playerId)) {
                                     if (Filters.canSpot(_game, _attackRun, _lightSideStarfighterFilter)) {
                                         _subAction.appendEffect(
                                                 new PullUpDuringAttackRunEffect.ChooseNextCardToMove(_subAction, game, _lightSideStarfighterFilter));
