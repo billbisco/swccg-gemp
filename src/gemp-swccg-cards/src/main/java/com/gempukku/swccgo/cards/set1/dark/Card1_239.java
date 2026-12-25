@@ -31,7 +31,7 @@ import java.util.List;
 public class Card1_239 extends AbstractLostInterrupt {
     public Card1_239() {
         super(Side.DARK, 5, Title.Dark_Collaboration, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
-        setLore("Imperial leaders are ruthlessly effective when working together. Tarkin, Motti and Tagge presented a deadly combination as they plotted to 'crush the Rebellion.'");
+        setLore("Imperial leaders are ruthlessly effective when working together. Tarkin, Motti amd Tagge presented a deadly combination as they plotted to, 'crush the Rebellion.'");
         setGameText("If Tarkin and either Tagge or Motti are in a battle together, you may add two battle destiny. OR Cancel Restricted Deployment or Rebel Barrier.");
     }
 

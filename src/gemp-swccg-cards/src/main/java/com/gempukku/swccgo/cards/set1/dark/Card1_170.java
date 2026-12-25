@@ -28,8 +28,8 @@ import java.util.List;
 public class Card1_170 extends AbstractImperial {
     public Card1_170() {
         super(Side.DARK, 3, 2, 2, 1, 3, "Death Star Trooper", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("Elite soldiers trained in combat techniques and weapons skills. Devin Cant augmented security personnel guarding Princess Leia in Detention Block AA-23.");
-        setGameText("Deploy only on Death Star, but may move elsewhere. Power -1 at a site other than a Death Star site.");
+        setLore("Elite soldiers trained in combat techniques and weapons skills. Trooper Devin Cant augmented security personnel guarding Princess Leia in Detention Block AA-23.");
+        setGameText("Deploy only on Death Star, but may move elsewhere. Power -1 when at a site other than a Death Star site.");
         addIcons(Icon.WARRIOR);
         addKeywords(Keyword.DEATH_STAR_TROOPER, Keyword.GUARD);
     }

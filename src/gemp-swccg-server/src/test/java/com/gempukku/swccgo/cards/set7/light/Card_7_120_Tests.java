@@ -56,9 +56,9 @@ public class Card_7_120_Tests {
          * Subtype: Site
          * Destiny: 0
          * Icons: Special Edition, Planet, Exterior
-         * Game Text: Light: During your deploy phase, Hydroponics Station or Vaporator may deploy here from
-         *              Reserve Deck; reshuffle. May not be deployed to Bespin, Coruscant, Dagobah, Hoth, Kessel.
-         *          Dark: May not be deployed to Bespin, Coruscant, Dagobah, Hoth, Kessel.
+         * Game Text: Light: May not deploy to Bespin, Coruscant, Dagobah, Hoth or Kessel. During your deploy phase,
+         *              Hydroponics Station or Vaporator may deploy here from Reserve Deck; reshuffle.
+         *          Dark: May not deploy to Bespin, Coruscant, Dagobah, Hoth or Kessel.
          * Light Force Icons: 2
          * Dark Force Icons: 1
          * Set: Special Edition

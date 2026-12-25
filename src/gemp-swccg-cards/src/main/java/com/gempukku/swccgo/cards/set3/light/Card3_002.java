@@ -29,7 +29,7 @@ import java.util.List;
 public class Card3_002 extends AbstractRebel {
     public Card3_002() {
         super(Side.LIGHT, 2, 2, 2, 1, 3, "Cal Alder", Uniqueness.UNIQUE, ExpansionSet.HOTH, Rarity.U2);
-        setLore("An expert Scout originally from Kai'Shebbol in the Kathol sector. Served with Bren Derlin for many years. Patrols the outer perimeter of Echo Base.");
+        setLore("An expert Scout originally from Kal'Shebbol in the Kathol sector. Served with Bren Derlin for many years. Patrols the outer perimeter of Echo Base.");
         setGameText("Power +1 at Defensive Perimeter. Your vehicles move for free if moving toward same site as Cal.");
         addPersona(Persona.CAL);
         addIcons(Icon.HOTH, Icon.WARRIOR);

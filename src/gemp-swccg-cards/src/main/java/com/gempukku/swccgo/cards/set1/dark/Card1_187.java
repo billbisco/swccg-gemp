@@ -34,7 +34,7 @@ import java.util.List;
 public class Card1_187 extends AbstractAlien {
     public Card1_187() {
         super(Side.DARK, 3, 3, 1, 1, 3, Title.Miiyoom_Onith, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.U2);
-        setLore("Female H'nemthe, a species whose females ritually kill their mates. Stranded on Tatooine due to questionable passage tax. Razor-sharp tongue. M'iiyoom means, 'nightlilly'.");
+        setLore("Female H'nemthe, a species whose females ritually kill their mates. Stranded on Tatooine due to questionable passage tax. Razor-sharp tongue. M'iiyoom means, 'nightlily'.");
         setGameText("Once during each of your control phases, may reveal opponent's hand by using X Force, where X = number of cards in opponent's hand. All unique (•) male Rebels and unique (•) male aliens there are lost.");
         addKeywords(Keyword.FEMALE);
         setSpecies(Species.HNEMTHE);

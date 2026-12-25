@@ -31,7 +31,7 @@ import java.util.List;
 public class Card3_122 extends AbstractUsedOrLostInterrupt {
     public Card3_122() {
         super(Side.DARK, 4, "Direct Hit", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.U1);
-        setLore("Snowspeeders move much faster than AT-AT cannons can track, but if approaching on a poor attack vector, the snowspeeder is at the mercy of the well-trained AT-AT gunner.");
+        setLore("Snowspeeders move much faster than AT-AT cannons can track, but, if approaching on a poor attack vector, the snowspeeder is at the mercy of a well-trained AT-AT gunner.");
         setGameText("Add X to one weapon destiny (before weapon destiny is drawn) when targeting a combat vehicle. USED: X = 1. LOST: X = 3.");
         addIcons(Icon.HOTH);
     }

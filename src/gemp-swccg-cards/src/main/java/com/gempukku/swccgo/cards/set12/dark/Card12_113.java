@@ -43,7 +43,7 @@ public class Card12_113 extends AbstractRepublic {
         super(Side.DARK, 4, 1, 1, 3, 4, "Orn Free Taa", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.C);
         setPolitics(2);
         setLore("Obese Rutian Twi'lek senator. Once a tax collector, he has used his connections and political power to fuel a myriad of devious plots for whomever can make him the highest offer.");
-        setGameText("Agendas: taxation, wealth. While in a senate majority, once per turn may take your just drawn battle destiny into hand. During opponent's deploy phase, may use X Force to place Taa in your Used Pile. (X = cards in opponent's Force Pile.)");
+        setGameText("Agendas: taxation, wealth. While in a senate majority, once per turn may take your just drawn battle destiny into hand. During opponent's deploy phase, you may use X Force to place Taa in your Used Pile. (X = cards in opponent's Force Pile.)");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addKeywords(Keyword.SENATOR, Keyword.TAX_COLLECTOR);
         setSpecies(Species.TWILEK);

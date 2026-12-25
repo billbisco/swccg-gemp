@@ -37,7 +37,7 @@ public class Card1_200 extends AbstractCharacterDevice {
     public Card1_200() {
         super(Side.DARK, 6, "Caller", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.U2);
         setLore("Hand-held device that commands restraining bolt. Each caller can be keyed to a specific bolt. Used throughout the galaxy. Also called 'owners.'");
-        setGameText("Deploy on Imperial or Jawa. During your control phase, may steal one droid at same site if it is controlled by a Restraining Bolt. After droid is stolen, Restraining Bolt returns to owner's hand.");
+        setGameText("Deploy on any Imperial or Jawa. During your control phase, may steal one droid at same site if it is controlled by a Restraining Bolt. After droid is stolen, Restraining Bolt returns to owner's hand.");
     }
 
     @Override

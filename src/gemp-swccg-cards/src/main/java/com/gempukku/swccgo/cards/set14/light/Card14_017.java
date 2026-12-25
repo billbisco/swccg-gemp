@@ -30,8 +30,8 @@ import java.util.List;
 public class Card14_017 extends AbstractRepublic {
     public Card14_017() {
         super(Side.LIGHT, 3, 2, 2, 2, 4, "Lieutenant Rya Kirsch", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
-        setLore("Became a member of Bravo Flight after embarrassing himself in front of Amidala as a guard. Has redeemed himself by becoming an expert in defense aviation tactics.");
-        setGameText("Adds 2 to power of anything he pilots. While piloting Bravo 4, draws one battle destiny if not able to otherwise, and opponent's droid starfighters are deploy +2 at same system.");
+        setLore("Became a member of Bravo Flight after embarrassing himself in front of Amidala as a guard. Has redeemed himself by becoming an expert in defensive aviation tactics.");
+        setGameText("Adds 2 to power of anything he pilots. While piloting Bravo 4, draws one battle destiny if unable to otherwise, and opponent's droid starfighters are deploy +2 to same system.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.PILOT);
         addKeywords(Keyword.BRAVO_SQUADRON, Keyword.GUARD);
         setMatchingStarshipFilter(Filters.Bravo_4);
