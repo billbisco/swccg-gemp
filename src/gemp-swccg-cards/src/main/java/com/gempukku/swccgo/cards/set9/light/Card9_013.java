@@ -35,7 +35,7 @@ public class Card9_013 extends AbstractRebel {
     public Card9_013() {
         super(Side.LIGHT, 1, 4, 4, 3, 7, Title.General_Calrissian, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("Leader. Gambler. Fair pilot. Lando was given the rank of General for 'a little maneuver' at the Battle of Taanab. Willing to lead Rebel starfighters in a crazy attack.");
-        setGameText("Deploy -2 aboard Falcon. Adds 3 to power of anything he pilots. When piloting a freighter, adds 1 to maneuver and draws one battle destiny if not able to otherwise. When he attempts to 'blow away' Death Star II, adds 2 to total.");
+        setGameText("Deploys -2 aboard Falcon. Adds 3 to power of anything he pilots. When piloting a freighter, adds 1 to maneuver and draws one battle destiny if not able to otherwise. When he attempts to 'blow away' Death Star II, adds 2 to total.");
         addPersona(Persona.LANDO);
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.GENERAL, Keyword.LEADER, Keyword.GAMBLER);

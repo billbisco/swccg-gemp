@@ -37,7 +37,7 @@ public class Card2_043 extends AbstractUsedOrLostInterrupt {
     public Card2_043() {
         super(Side.LIGHT, 6, Title.Advance_Preparation, Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("Early warning and careful planning allow the Rebels to achieve maximum readiness while still maintaining optimal flexibility.");
-        setGameText("USED: Place out of play any one of the following from your hand: Attack Run, You're All Clear Kid, Death Star: Trench or Rebel Tech. Retrieve 1 Force. LOST: Use 3 Force to retrieve Attack Run.");
+        setGameText("USED: Place out of play any one of the following from your hand: Attack Run, You're All Clear Kid, Death Star: Trench or Rebel Tech. Retrieve 1 Force. LOST: Use 3 Force to retrieve Attack Run from your Lost Pile.");
         addIcons(Icon.A_NEW_HOPE);
     }
 

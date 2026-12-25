@@ -31,7 +31,7 @@ public class Card2_072 extends AbstractStarfighter {
     public Card2_072() {
         super(Side.LIGHT, 6, 2, 3, null, 4, 5, 5, Title.Red_6, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("Jek Porkins' X-wing at Battle of Yavin. Instrumental in success of strafing attacks against Death Star. Skipped last inspection of computer and flight control systems.");
-        setGameText("May add 1 pilot. Opponent may add 2 to destiny drawn for I've Got A Problem Here when targeting Red 6.");
+        setGameText("May add 1 pilot. Opponent may add 2 to destiny drawn for I've Got A Problem Here when played against Red 6. Must have pilot aboard to use power, maneuver or hyperspeed.");
         addIcons(Icon.A_NEW_HOPE, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.X_WING);
         setPilotCapacity(1);

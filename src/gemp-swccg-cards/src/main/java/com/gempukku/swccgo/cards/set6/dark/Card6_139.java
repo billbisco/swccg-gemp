@@ -39,7 +39,7 @@ public class Card6_139 extends AbstractCreature {
     public Card6_139() {
         super(Side.DARK, 1, 6, null, 5, 0, Title.Rancor, Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Indigenous to Dathomir, but found on several dozen worlds throughout the galaxy. Vicious predator. Sometimes kept as pets by eccentrics and crime lords.");
-        setGameText("* Ferocity = 8 + destiny. Habitat: Rancor Pit and exterior planet sites. Deploys only to the rancor pit or a site where Malakili is the only character. Moves towards another Rancor whenever possible.");
+        setGameText("* Ferocity = 8 + destiny. Habitat: Rancor Pit and exterior planet sites. Deploys only to Rancor Pit or a site where Malakili is the only character. Moves toward another Rancor whenever possible.");
         addModelType(ModelType.GIGANTIC_PREDATOR);
         addIcons(Icon.JABBAS_PALACE);
     }
@@ -81,7 +81,7 @@ public class Card6_139 extends AbstractCreature {
                 action.setActionMsg("Move " + GameUtils.getCardLink(self) + " towards another Rancor");
                 // Perform result(s)
                 action.appendEffect(
-                        new StackActionEffect(action, action));
+                        new StackActionEffect(action, moveUsingLandspeedAction));
                 return Collections.singletonList(action);
             }
         }

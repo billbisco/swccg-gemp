@@ -45,7 +45,7 @@ public class Card1_187 extends AbstractAlien {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)) {
+        if (isControlPhaseUseAvailable(game, self, playerId, gameTextSourceCardId)) {
             int numForceToUse = GameConditions.numCardsInHand(game, opponent);
             if (numForceToUse > 0
                     && GameConditions.canUseForce(game, playerId, numForceToUse)) {
@@ -53,8 +53,7 @@ public class Card1_187 extends AbstractAlien {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
                 action.setText("Reveal opponent's hand");
                 // Update usage limit(s)
-                action.appendUsage(
-                        new OncePerPhaseEffect(action));
+                appendControlPhaseUsageLimit(action);
                 // Pay cost(s)
                 action.appendCost(
                         new UseForceEffect(action, playerId, numForceToUse));
@@ -82,5 +81,15 @@ public class Card1_187 extends AbstractAlien {
             }
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean isControlPhaseUseAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL);
+    }
+
+    protected void appendControlPhaseUsageLimit(TopLevelGameTextAction action) {
+        action.appendUsage(
+                new OncePerPhaseEffect(action));
     }
 }

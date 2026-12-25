@@ -10,22 +10,27 @@ import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.TriggerAction;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfWeaponFiringActionProxyEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfWeaponFiringModifierEffect;
+import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.modifiers.TotalWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.AboutToLeaveTableResult;
+import com.gempukku.swccgo.logic.timing.results.HitResult;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -58,9 +63,9 @@ public class Card1273_022 extends AbstractRebel {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, final int gameTextSourceCardId) {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
-        GameTextActionId weaponActionId = GameTextActionId.LEGACY__DACK_RALTER_V__MODIFY_WEAPON_DESTINY;
+        final GameTextActionId weaponActionId = GameTextActionId.LEGACY__DACK_RALTER_V__MODIFY_WEAPON_DESTINY;
         if (GameConditions.isDuringBattle(game)
                 && TriggerConditions.isAboutToCompleteWeaponDestinyDraw(game, effectResult)
                 && game.getGameState().getWeaponFiringState() != null) {
@@ -78,9 +83,24 @@ public class Card1273_022 extends AbstractRebel {
                             "Adds 1 to total weapon destiny"));
                 }
                 if (!targets.isEmpty()) {
-                    action.appendEffect(new AddUntilEndOfTurnModifierEffect(action,
-                            new PowerModifier(self, Filters.and(Filters.in(targets), Filters.hit), -2),
-                            "Hit targets are power -2"));
+                    final Filter targetFilter = Filters.in(targets);
+                    action.appendEffect(new AddUntilEndOfWeaponFiringActionProxyEffect(action,
+                            new AbstractActionProxy() {
+                                @Override
+                                public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
+                                    // Check condition(s)
+                                    if (TriggerConditions.justHit(game, effectResult, targetFilter)) {
+                                        PhysicalCard cardHit = ((HitResult) effectResult).getCardHit();
+
+                                        RequiredGameTextTriggerAction powerAction = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, weaponActionId);
+                                        powerAction.setText("Make " + GameUtils.getFullName(cardHit) + " power -2");
+                                        // Perform result(s)
+                                        powerAction.appendEffect(new ModifyPowerUntilEndOfTurnEffect(powerAction, cardHit, -2));
+                                        return Collections.singletonList((TriggerAction) powerAction);
+                                    }
+                                    return null;
+                                }
+                            }));
                 }
                 actions.add(action);
             }

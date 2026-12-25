@@ -44,6 +44,8 @@ public class BattleState implements Snapshotable<BattleState> {
     private boolean _isBesieged;
     // The captured starship, if a Besieged battle is fought aboard a starship and not at a site; otherwise null
     private PhysicalCard _besiegedAboard;
+    // Only set while isBattleAt evaluates a location filter; never part of a snapshot
+    private boolean _locationCountsAsSite;
     private Set<PhysicalCard> _localTroubleParticipants = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _besiegedParticipants = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _darkCardsParticipants = new HashSet<PhysicalCard>();
@@ -455,6 +457,27 @@ public class BattleState implements Snapshotable<BattleState> {
 
     public PhysicalCard getBesiegedAboard() {
         return _besiegedAboard;
+    }
+
+    /**
+     * Determines if the battle is at a location accepted by the filter. A Besieged battle fought aboard a starship is
+     * recorded at the system the starship is at, but is fought "as if present together at a site": for this question
+     * its location is a site and not a system.
+     */
+    public boolean isBattleAt(SwccgGame game, PhysicalCard location, Filter locationFilter) {
+        if (_besiegedAboard == null)
+            return locationFilter.accepts(game, location);
+
+        _locationCountsAsSite = true;
+        try {
+            return locationFilter.accepts(game, location);
+        } finally {
+            _locationCountsAsSite = false;
+        }
+    }
+
+    public boolean countsAsSite(PhysicalCard location) {
+        return _locationCountsAsSite && location.getCardId() == _location.getCardId();
     }
 
     public Collection<PhysicalCard> getBesiegedParticipants() {

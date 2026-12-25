@@ -138,6 +138,10 @@ public class LoseForceEffect extends AbstractSubActionEffect {
         }
     }
 
+    public String getPlayerToLoseForce() {
+        return _playerToLoseForce;
+    }
+
     @Override
     public String getText(SwccgGame game) {
         return _playerToLoseForce + " loses " + GuiUtils.formatAsString(_initialAmount) + " Force";

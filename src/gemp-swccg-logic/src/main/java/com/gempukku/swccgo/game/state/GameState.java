@@ -1589,6 +1589,12 @@ public class GameState implements Snapshotable<GameState> {
         card.setZone(Zone.ATTACHED);
         card.setZoneOwner(moveTo.getZoneOwner());
 
+        // The modifiers of a device or weapon may refer to its bearer (and owner), so build them again for the new one
+        if (card.isAffectingGame()
+                && (card.getBlueprint().getCardCategory() == CardCategory.DEVICE || card.getBlueprint().getCardCategory() == CardCategory.WEAPON)) {
+            reapplyAffectingForCard(getGame(), card);
+        }
+
         for (GameStateListener listener : getAllGameStateListeners())
             listener.cardMoved(card, this);
     }

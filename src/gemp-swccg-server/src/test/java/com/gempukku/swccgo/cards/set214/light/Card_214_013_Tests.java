@@ -160,6 +160,6 @@ public class Card_214_013_Tests {
         scn.LSUseCardAction(site, "Initiate battle");
         scn.PassForceUseResponses();
         scn.DSPass();
-        scn.LSPlayCard(ff);
+        scn.LSPlayCard(ff, "LOST: Make opponent's character lost");
     }
 }

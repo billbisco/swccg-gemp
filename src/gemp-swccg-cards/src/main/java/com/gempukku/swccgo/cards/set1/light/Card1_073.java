@@ -49,6 +49,7 @@ public class Card1_073 extends AbstractLostInterrupt {
                 && GameConditions.canTarget(game, self, cantina)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Cause a fight to break out in Cantina");
             action.setActionMsg("Cause fight to break out in the Cantina");
             // Choose target(s)
             action.appendTargeting(

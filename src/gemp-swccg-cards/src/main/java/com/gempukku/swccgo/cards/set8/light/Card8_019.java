@@ -40,8 +40,8 @@ public class Card8_019 extends AbstractRebel {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new EachBattleDestinyModifier(self, new OrCondition(new WithCondition(self, Filters.or(Filters.Derlin, Filters.Cracken, Filters.Madine)),
-                new AndCondition(new WithCondition(self, 2, Filters.scout), new AtCondition(self, Filters.exterior_planet_site))), 1, self.getOwner()));
+        modifiers.add(new EachBattleDestinyModifier(self, new OrCondition(new AndCondition(new WithCondition(self, Filters.or(Filters.Derlin, Filters.Cracken, Filters.Madine)), new AtCondition(self, Filters.site)),
+                new AndCondition(new WithCondition(self, 2, Filters.and(Filters.your(self), Filters.scout)), new AtCondition(self, Filters.exterior_planet_site))), 1, self.getOwner()));
         modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(self), Filters.Rebel_scout),
                 new AtCondition(self, Filters.and(Filters.exterior_site, Filters.not(Filters.Rebel_Landing_Site))),
                 -1, Filters.sameSite(self)));

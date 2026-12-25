@@ -116,7 +116,7 @@ public class Card_14_045_Tests {
     public void WeDontHaveTimeForThisOneBattleDroidOfOpponentsChoiceIsLostWhenDestinyIsGreater() {
         var scn = GetSiteScenario(true, "droid1", "droid2", "tarkin", "mechanic");
         scn.PrepareLSDestiny(3); // 3 > 2
-        scn.LSPlayCard(scn.GetLSCard("card"));
+        scn.LSPlayCard(scn.GetLSCard("card"), "Target battle droids");
         scn.LSChooseCard(scn.GetLSCard("hallway"));
         scn.PassAllResponses();
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("tarkin")));

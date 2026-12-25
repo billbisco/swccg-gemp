@@ -27,7 +27,7 @@ public class Card2_153 extends AbstractSquadron {
     public Card2_153() {
         super(Side.DARK, 3, null, 3, null, 3, null, 6, Title.TIE_Assault_Squadron, Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("Imperial strategy relies on quantity over quality. Although many of their pilots have low motivation, this is compensated by 'wolfpack' group tactics.");
-        setGameText("* Replaces 3 TIE/lns at one location (TIE/lns go to Used Pile). Permanent pilots provide total ability of 3.");
+        setGameText("* Replaces 3 TIE/lns at one location (TIE/lns go to Used Pile). Permanent pilots aboard provide total ability of 3.");
         addIcons(Icon.A_NEW_HOPE);
         addIcon(Icon.PILOT, 3);
         addModelTypes(ModelType.TIE_LN, ModelType.TIE_LN, ModelType.TIE_LN);

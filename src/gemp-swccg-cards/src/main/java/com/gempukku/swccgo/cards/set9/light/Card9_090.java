@@ -39,8 +39,8 @@ import java.util.List;
 public class Card9_090 extends AbstractCharacterWeapon {
     public Card9_090() {
         super(Side.LIGHT, 1, "Luke's Lightsaber", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
-        setLore("Weapon of a truly powerful warrior. Constructed by Luke as part of his training.");
-        setGameText("Deploy on Luke. Adds 1 to defense value and training destiny. May add 1 to Force drain where present. May target a character, creature, speeder bike, or swoop for free. Draw 2 destiny. Target hit, and its forfeit = 0 if total destiny > defense value.");
+        setLore("Weapon of a truly powerful warrior. Constructed by Luke as part of his Jedi training.");
+        setGameText("Deploy on Luke. Adds 1 to defense value and training destiny. May add 1 to Force drain where present. May target a character, creature, speeder bike or swoop for free. Draw two destiny. Target hit, and its forfeit = 0, if total destiny > defense value.");
         addPersona(Persona.LUKES_LIGHTSABER);
         addIcons(Icon.DEATH_STAR_II);
         addKeywords(Keyword.LIGHTSABER);

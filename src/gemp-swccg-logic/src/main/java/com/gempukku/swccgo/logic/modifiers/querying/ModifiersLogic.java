@@ -124,6 +124,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     private Map<String, Integer> _forceActivatedThisTurnMap = new HashMap<String, Integer>();
     private Map<Phase, Map<String, Integer>> _forceActivatedPerPhaseMap = new HashMap<Phase, Map<String, Integer>>();
     private Map<String, Integer> _reserveDeckSearchesThisTurnMap = new HashMap<String, Integer>();
+    private Map<String, Integer> _reserveDeckSearchesForFreeMap = new HashMap<String, Integer>();
     private Set<PhysicalCard> _forceDrainStartedSet = new HashSet<PhysicalCard>();
     private Map<PhysicalCard, Float> _forceDrainCompletedMap = new HashMap<PhysicalCard, Float>();
     private Set<Integer> _regularMoveSet = new HashSet<Integer>();
@@ -336,6 +337,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         snapshot._forceGenerationActivatedThisTurnMap.putAll(_forceGenerationActivatedThisTurnMap);
         snapshot._forceActivatedThisTurnMap.putAll(_forceActivatedThisTurnMap);
         snapshot._reserveDeckSearchesThisTurnMap.putAll(_reserveDeckSearchesThisTurnMap);
+        snapshot._reserveDeckSearchesForFreeMap.putAll(_reserveDeckSearchesForFreeMap);
         for (Phase phase : _forceActivatedPerPhaseMap.keySet()) {
             Map<String, Integer> snapshotMap = new HashMap<String, Integer>(_forceActivatedPerPhaseMap.get(phase));
             snapshot._forceActivatedPerPhaseMap.put(phase, snapshotMap);
@@ -1865,6 +1867,16 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      */
     public int reserveDeckSearched(String playerId) {
         return _reserveDeckSearchesThisTurnMap.merge(playerId, 1, Integer::sum);
+    }
+
+    @Override
+    public void reserveDeckSearchedForFree(String playerId) {
+        _reserveDeckSearchesForFreeMap.merge(playerId, 1, Integer::sum);
+    }
+
+    @Override
+    public int getReserveDeckSearchesForFree(String playerId) {
+        return _reserveDeckSearchesForFreeMap.getOrDefault(playerId, 0);
     }
 
     /**

@@ -140,12 +140,8 @@ public class Card10_021 extends AbstractUsedOrLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        final String opponent = game.getOpponent(playerId);
-
         // Check condition(s)
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 3)
-                && GameConditions.hasHand(game, playerId)
-                && GameConditions.hasHand(game, opponent)
                 && !GameConditions.hasGameTextModification(game, self, ModifyGameTextType.RECOIL_IN_FEAR__MAY_NOT_BE_PLAYED_EXCEPT_TO_CANCEL_INTERRUPT)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);

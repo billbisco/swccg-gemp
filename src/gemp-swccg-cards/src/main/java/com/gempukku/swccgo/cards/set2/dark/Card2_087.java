@@ -37,7 +37,7 @@ public class Card2_087 extends AbstractAlien {
     public Card2_087() {
         super(Side.DARK, 3, 3, 3, 1, 2, "Defel", Uniqueness.RESTRICTED_3, ExpansionSet.A_NEW_HOPE, Rarity.C2);
         setLore("Male Defel from Af'El. This species, also known as 'wraiths,' is capable of warping light around themselves, becoming difficult to see at dusk.");
-        setGameText("Under 'nighttime conditions,' may use 1 Force to 'hide' (exclude himself) from a battle. While at a site affected by Revolution, opponent must lose 1 Force during your control phase.");
+        setGameText("Under \"nighttime conditions,\" may use 1 Force to 'hide' from (not participate in) a battle. While at a site affected by Revolution, opponent must lose 1 Force during your control phase.");
         addIcons(Icon.A_NEW_HOPE);
         setSpecies(Species.DEFEL);
     }

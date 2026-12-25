@@ -1692,8 +1692,8 @@ public class GameConditions {
      */
     public static boolean isDuringBattleAt(SwccgGame game, Filterable locationFilter) {
         BattleState battleState = game.getGameState().getBattleState();
-        return battleState != null &&
-                Filters.and(locationFilter).accepts(game, battleState.getBattleLocation());
+        return battleState != null
+                && battleState.isBattleAt(game, battleState.getBattleLocation(), Filters.and(locationFilter));
     }
 
     /**
@@ -3344,6 +3344,9 @@ public class GameConditions {
         if (!canSearchCardPile(game, playerId, cardPile, playerId, self, gameTextActionId, false))
             return false;
 
+        if (cardPile == Zone.RESERVE_DECK)
+            game.getActionsEnvironment().noteReserveDeckSearch(self, gameTextActionId);
+
         // Check if source card is prohibited from allowing player to download cards
         if (modifiersQuerying.isProhibitedFromAllowingPlayerToDownloadCards(gameState, self, playerId))
             return false;
@@ -3423,6 +3426,7 @@ public class GameConditions {
         if (mayNotTakeOrDeployFromReserveDeckNow(game, playerId)) {
             return false;
         }
+        game.getActionsEnvironment().noteReserveDeckSearch(self, gameTextActionId);
         return canSearchReserveDeck(game, playerId, self, gameTextActionId);
     }
 

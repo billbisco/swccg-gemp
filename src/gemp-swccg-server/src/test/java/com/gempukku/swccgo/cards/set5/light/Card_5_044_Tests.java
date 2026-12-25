@@ -16,6 +16,8 @@ public class Card_5_044_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("reach", "5_44");
+                    put("lefty", "5_54");
+                    put("blaster", "1_152");
                     put("vane", "5_30");
                     put("luke", "1_19");
                     put("han", "1_11");
@@ -26,6 +28,8 @@ public class Card_5_044_Tests {
                 new HashMap<>() {{
                     put("darkvane", "5_127");
                     put("vader", "1_168");
+                    put("disarmed", "1_214");
+                    put("rifle", "1_317");
                     put("barrier", "1_249");
                     put("doors", "3_111");
                 }},
@@ -238,5 +242,43 @@ public class Card_5_044_Tests {
         scn.PassAllResponses();
 
         assertInZone(Zone.TOP_OF_LOST_PILE, doors);
+    }
+
+    private VirtualTableScenario LukeRelocatedToWeatherVane(boolean disarm) {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("luke");
+        var vader = scn.GetDSCard("vader");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("plaza"));
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("vane"));
+        scn.MoveCardsToLocation(scn.GetLSCard("plaza"), luke, vader);
+        scn.AttachCardsTo(luke, scn.GetLSCard("blaster"));
+        scn.AttachCardsTo(vader, scn.GetDSCard("rifle"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("disarmed"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("reach"), scn.GetLSCard("lefty"));
+        scn.SkipToPhase(Phase.CONTROL);
+        if (disarm) {
+            scn.DSDeployCard(scn.GetDSCard("disarmed"));
+            scn.DSChooseCard(luke);
+            scn.PassAllResponses();
+        }
+        assertEquals(disarm, luke.isDisarmed());
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSPlayCard(scn.GetLSCard("lefty"), "Relocate");
+        scn.LSChooseCard(luke);
+        scn.PassAllResponses();
+        assertEquals(scn.GetLSCard("vane"), luke.getStackedOn());
+        scn.SkipToPhase(Phase.MOVE);
+        return scn;
+    }
+
+    @Test
+    public void DesperateReachCannotRelocateDisarmedCharacter() {
+        //test1: Luke was Disarmed before he went to Weather Vane
+        //test2: the same journey without Disarmed
+        var disarmed = LukeRelocatedToWeatherVane(true);
+        assertFalse(disarmed.LSCardPlayAvailable(disarmed.GetLSCard("reach"), "Relocate")); //test1
+        var armed = LukeRelocatedToWeatherVane(false);
+        assertTrue(armed.LSCardPlayAvailable(armed.GetLSCard("reach"), "Relocate")); //test2
     }
 }
