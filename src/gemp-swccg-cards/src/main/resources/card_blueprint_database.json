@@ -2569,7 +2569,7 @@
       "REBEL"
     ],
     "lore": "Scoundrel, smuggler, gambler and risk taker. 'Everything's going to be fine. Trust me.'",
-    "gameText": "Adds 3 to power of anything he pilots. Adds one battle destiny if with Luke or Chewie. Permanent weapon is •Han's Heavy Blaster Pistol (may target a character or creature for free; draw destiny; target hit, and its forfeit = 0, if destiny +1 > defense value).",
+    "gameText": "Adds 3 to power of anything he pilots. Adds one battle destiny if with Luke or Chewie. Permanent weapon is •Han's Heavy Blaster Pistol (may target a character or creature for free; draw destiny; target hit and its forfeit = 0, if destiny +1 > defense value).",
     "deployCost": 4.0,
     "destiny": 1.0,
     "credits": 0,
@@ -5933,7 +5933,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time. Corellian.",
+    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time.",
     "gameText": "Adds 3 to power of anything he pilots. When piloting Outrider, draws one battle destiny if not able to otherwise, and once per battle, may reduce power of one opponent's starship in same battle by power of Outrider for remainder of battle.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -8123,6 +8123,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ],
     "hasVirtualSuffix": true
   },
@@ -10664,6 +10667,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ],
     "hasVirtualSuffix": true
   },
@@ -24933,6 +24939,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -26640,6 +26649,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "isComboCard": true,
     "hasVirtualSuffix": true
@@ -34550,6 +34562,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -35995,6 +36010,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -38009,7 +38027,7 @@
     ],
     "cardSubtype": "SITE",
     "locationDarkSideGameText": "Unless you control Hutt Trade Route, your game text on Tatooine: Jabba's Palace is canceled.",
-    "locationLightSideGameText": "Your characters here aboard vehicles are each power +1.",
+    "locationLightSideGameText": "Your characters aboard vehicles here are each power +1.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -47502,6 +47520,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -47705,6 +47726,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ]
   },
   {
@@ -50516,6 +50540,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ],
     "hasVirtualSuffix": true
   },
@@ -62729,6 +62756,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "isComboCard": true,
     "hasVirtualSuffix": true
   },
@@ -65210,6 +65240,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -70306,6 +70339,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -79862,6 +79898,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -80502,6 +80541,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -80576,6 +80618,9 @@
         "icon": "SETUP",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -83144,6 +83189,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -84148,6 +84196,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -87580,6 +87631,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -89499,7 +89553,7 @@
     "cardTypes": [
       "REPUBLIC"
     ],
-    "lore": "Female senator and member of her planet's ruling class. Her original optimism in the political process has been eroded by witnessing bribery, corruption and petty bickering.",
+    "lore": "Female senator and member of her planet's ruling class. Her original optimism in the political process has vanished, and she now partakes in the corrupt activities she once abhorred.",
     "gameText": "Agendas: ambition, taxation, wealth. While in a senate majority, once per turn may add 1 to your total attrition in battle for each character with an ambition agenda at Galactic Senate.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -97699,7 +97753,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Jar Jar had to be instructed on how to use an electropole prior to the battle on the great grass plains. It's not his weapon of choice.",
+    "lore": "Jar Jar had to be instructed on how to use an electropole prior to the battle on the Great Grass Plains. It's not his weapon of choice.",
     "gameText": "Deploys on Jar Jar. May 'throw' (place in Used Pile) to target a character, creature or vehicle. Draw destiny. If destiny +2 > defense value, target is landspeed = 0 and power -2 for remainder of turn.",
     "destiny": 7.0,
     "credits": 0,
@@ -99155,7 +99209,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Staffed by an experienced crew. Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offense thrust and unload troops to hold it. Enclosed.",
+    "lore": "Staffed by an experienced crew, Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offensive thrust and unload troops to hold it. Enclosed.",
     "gameText": "May add 6 passengers. Permanent pilots provide ability of 4. When deployed, you may deploy (for free) an Imperial warrior aboard from your Reserve Deck; reshuffle. End of your turn: Use 1 Force to maintain OR Place out of play.",
     "deployCost": 5.0,
     "destiny": 4.0,
@@ -124736,11 +124790,11 @@
     "slug": "i-find-your-lack-of-faith-disturbing",
     "slugWithSetName": "i-find-your-lack-of-faith-disturbing-premiere",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "I Find Your Lack Of Faith Disturbing",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "PREMIERE",
@@ -140797,7 +140851,8 @@
       }
     ],
     "keywords": [
-      "BLACK_SQUADRON"
+      "BLACK_SQUADRON",
+      "NO_HYPERDRIVE"
     ],
     "modelTypes": [
       "TIE_LN"
@@ -141528,7 +141583,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_3",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -160269,7 +160324,7 @@
     "cardTypes": [
       "SITH"
     ],
-    "lore": "Gangster. Crimson Dawn leader.",
+    "lore": "Crimson Dawn leader. Gangster.",
     "gameText": "Never deploys to a battleground. Once per turn, may add or subtract 1 from a just drawn battle destiny or blaster weapon destiny. Battle destiny draws may not be canceled where you have a non-unique blaster. Immune to attrition < 5.",
     "deployCost": 4.0,
     "destiny": 0.5,
@@ -160864,6 +160919,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "VIRTUAL_SET_13",
+        "count": 1
+      },
       {
         "icon": "DARK_FORCE",
         "count": 2
@@ -161907,7 +161966,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "",
+    "lore": "Qui-Gon's sense of control assisted him in his final confrontation with Darth Maul. The ability to heal one's self in battle, mentally and physically, can be a huge advantage.",
     "gameText": "Once per game, may deploy Meditation on Qui-Gon from Lost Pile. If alone during battle: your total battle destiny is +1 for each weapon destiny draw that was completed while alone this battle, and opponent may not cancel your destiny draws. Immune to attrition.",
     "deployCost": 7.0,
     "destiny": 1.0,
@@ -161983,7 +162042,7 @@
       },
       {
         "icon": "WARRIOR",
-        "count": 1
+        "count": 2
       }
     ],
     "keywords": [
@@ -164756,10 +164815,6 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_15",
         "count": 1
       },
@@ -165338,8 +165393,8 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "While Obi-Wan alone here, he is immune to attrition.",
-    "locationLightSideGameText": "While Obi-Wan alone here, Vader may not Force drain on Death Star.",
+    "locationDarkSideGameText": "While Obi-Wan alone here, Vader may not Force drain on Death Star.",
+    "locationLightSideGameText": "While Obi-Wan alone here, he is immune to attrition.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -167581,7 +167636,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_16",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -167621,7 +167676,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_16",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -171290,7 +171345,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "",
+    "lore": "The lightsaber is an extremely versatile weapon, making a Jedi a rather difficult opponent to slow down. 'This is impossible!'",
     "gameText": "Permanent weapon is •Qui-Gon Jinn's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).",
     "deployCost": 6.0,
     "destiny": 1.0,
@@ -172783,7 +172838,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Droidsmith. Spice Runner. Anzellan.",
+    "lore": "Anzellan droidsmith. Spice runner.",
     "gameText": "When deployed, may search your Lost Pile and move one card there to the top of that pile (if that card is a droid, may retrieve it into hand). Once per game, may use 2 Force to target a droid here; for remainder of turn, target's game text is canceled.",
     "deployCost": 1.0,
     "destiny": 4.0,
@@ -195673,10 +195728,6 @@
         "count": 1
       },
       {
-        "icon": "SCOMP_LINK",
-        "count": 1
-      },
-      {
         "icon": "TRADE_FEDERATION",
         "count": 1
       }
@@ -200741,6 +200792,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "isComboCard": true,
     "hasVirtualSuffix": true
   },
@@ -202701,7 +202755,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "Total ability of 6 required for you to draw battle destiny here.",
+    "locationDarkSideGameText": "Total ability of 6 or more required for you to draw battle destiny here.",
     "locationLightSideGameText": "While Stolen Data Tapes here, Obi-Wan deploys -3 here.",
     "destiny": 0.0,
     "credits": 0,
@@ -203507,6 +203561,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -204685,6 +204742,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -205236,6 +205296,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -209138,7 +209201,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_25",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -210771,7 +210834,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_25",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -227104,6 +227167,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -227663,6 +227729,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -227880,6 +227949,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -230151,6 +230223,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -230913,6 +230988,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -230952,6 +231030,9 @@
         "icon": "SETUP",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -231528,6 +231609,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -250133,7 +250217,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Warrant Officer Bachenkall is typical of the many graduates of the Imperial Training academy on Raithal. The sector naval school trains pilots in capital starship help tactics.",
+    "lore": "Warrant Officer Bachenkall is typical of the many graduates of the Imperial Training Academy on Raithal. The sector naval school trains pilots in capital starship helm tactics.",
     "gameText": "Adds 2 to power of anything he pilots. When piloting a Star Destroyer, also draws one battle destiny if not able to otherwise.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -251561,6 +251645,7 @@
       }
     ],
     "keywords": [
+      "DEPLOYS_ON_SITE",
       "HOLOGRAM"
     ]
   },
@@ -252257,7 +252342,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "As there are very few local authorities on Dagobah, peeping Nav Computers can get away with just about anything.",
+    "lore": "As there are very few local authorities on Dagobah, peeping astromechs can get away with just about anything.",
     "gameText": "Name an Interrupt card. Opponent must reveal entire Used Pile, without shuffling. Then you choose: USED: Opponent must lose 1 Force for each copy of that Interrupt found there. LOST: Each copy of that Interrupt found there is lost.",
     "destiny": 3.0,
     "credits": 0,
@@ -255437,11 +255522,11 @@
     "slug": "theyd-be-crazy-to-follow-us",
     "slugWithSetName": "theyd-be-crazy-to-follow-us-dagobah",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "They'd Be Crazy To Follow Us",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "DAGOBAH",
@@ -259292,7 +259377,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Having lost sight of Boba Fett, Luke was surprised by his sudden reappearance.",
-    "gameText": "If a Bounty Hunter is lost, use 1 Force to retrieve one bounty hunter from your Lost Pile. OR Use 3 Force to search your Reserve Deck, take one bounty hunter into hand and reshuffle.",
+    "gameText": "If a bounty hunter is lost, use 1 Force to retrieve one bounty hunter from your Lost Pile. OR Use 3 Force to search your Reserve Deck, take one bounty hunter into hand and reshuffle.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -261581,6 +261666,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -270062,7 +270150,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_0",
+        "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
       {
@@ -273174,7 +273262,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time. Corellian.",
+    "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time.",
     "gameText": "[Pilot] 3. While piloting alone (or at same location as opponent's AT-AT or Imperial), draws one battle destiny if unable to otherwise and opponent draws no more than one battle destiny here. Dash is a matching pilot for any unique (•) Rogue speeder.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -281686,7 +281774,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Female dancer from Askajia. Very protective mother. Makes sure that all those she cares about are protected.",
+    "lore": "Female dancer from Askajia. Very protective mother. Makes sure that all those she cares about are well protected.",
     "gameText": "Deploy on your side of table. While you have fewer than 13 cards in hand, your non-unique cards in hand (except Effects of any kind and Interrupts) are immune to Monnok. (Immune to Alter while you occupy two battlegrounds).",
     "destiny": 6.0,
     "credits": 0,
@@ -290111,7 +290199,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Equipped for harsh, high-temperature environments. Primarily assigned to search-and-destroy missions, but sometimes beaks up local disputes or recover stolen droids.",
+    "lore": "Equipped for harsh, high-temperature environments. Primarily assigned to search-and-destroy missions, but sometimes break up local disputes or recover stolen droids.",
     "gameText": "Deploys only to Tatooine or any desert. Immune to Sandwhirl. Power -1 when not on Tatooine.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -292798,7 +292886,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Bones strewn around the cave lair of the wampa are proof of the beat's prowess.",
+    "lore": "Bones strewn around the cave lair of the wampa are proof of the beast's prowess.",
     "gameText": "During a battle or attack, place out of play one non-droid character, creature or creature vehicle from your Lost Pile. Add its destiny number to your total power. OR Take one Stop Motion or Yaggle Gakkle into hand from Reserve Deck; reshuffle.",
     "destiny": 5.0,
     "credits": 0,
@@ -308780,7 +308868,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SYSTEM",
-    "locationDarkSideGameText": "X = parsec of current position. Must deploy orbiting Endor. Death Star II locations are immune to revolution. Opponent's Force Drains +3 here unless That Thing's Operational on table.",
+    "locationDarkSideGameText": "X = parsec of current position. Must deploy orbiting Endor. Death Star II locations are immune to Revolution. Opponent's Force drains +3 here unless That Thing's Operational on table.",
     "destiny": 0.0,
     "credits": 0,
     "hyperspeed": 0.0,
@@ -310912,7 +311000,7 @@
       "WEAPON"
     ],
     "cardSubtype": "STARSHIP",
-    "lore": "TIE cannon mass produced at Wakeelmui system. Compatible with multiple TIE models for ease of deployment.",
+    "lore": "TIE cannon mass produced at Wakeelmui system. Compatible with multiple TIE models for ease of deployment throughout the fleet.",
     "gameText": "Use 2 Force to deploy on any TIE (for free if a TIE/ln). May target a starship using 1 Force. Draw Destiny. Target hit if destiny > defense value.",
     "destiny": 5.0,
     "credits": 0,
