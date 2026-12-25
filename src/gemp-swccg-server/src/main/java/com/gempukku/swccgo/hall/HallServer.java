@@ -915,6 +915,12 @@ public class HallServer extends AbstractServer {
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        // The campaign's achievements go to the punter in this game (swccg-guild/work#1660)
+                        if (money instanceof com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) {
+                            final String punter = player.getName();
+                            ((com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) money)
+                                    .setEarner(id -> mediator.earnAchievement(punter, id, null));
+                        }
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, false, false, true, false));
                         info.put("stakes", "campaign");
                         info.put("maxBet", maximum);
