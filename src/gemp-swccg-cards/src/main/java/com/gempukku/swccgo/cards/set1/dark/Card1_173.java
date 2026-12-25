@@ -30,7 +30,7 @@ import java.util.List;
 public class Card1_173 extends AbstractImperial {
     public Card1_173() {
         super(Side.DARK, 2, 2, 2, 2, 4, "DS-61-2", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.U1);
-        setLore("Vader's left wingman. Flies Black 2. Specially trained pilot held in reserve for mission with Vader. Nicknamed 'Mauler Mithel.'");
+        setLore("Pilot DS-61-2. Vader's left wingman. Flies Black 2. Specially trained pilot held in reserve for missions with Vader. Nicknamed 'Mauler Mithel.'");
         setGameText("Adds 3 to power of anything he pilots. When piloting Black 2, also adds 1 to maneuver and may draw one battle destiny if not able to otherwise.");
         addPersona(Persona.DS_61_2);
         addIcons(Icon.PILOT, Icon.WARRIOR);

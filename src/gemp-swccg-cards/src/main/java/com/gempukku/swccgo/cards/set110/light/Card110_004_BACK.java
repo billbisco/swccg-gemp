@@ -45,7 +45,7 @@ import java.util.List;
 public class Card110_004_BACK extends AbstractObjective {
     public Card110_004_BACK() {
         super(Side.LIGHT, 7, Title.Or_Be_Destroyed, ExpansionSet.ENHANCED_JABBAS_PALACE, Rarity.PM);
-        setGameText("Immediately retrieve 5 Force (or 10 if Han has power < 4) once per game. While this side up, cancels the game text of Bad Feeling Have I. Your unpiloted starfighters may deploy to exterior Tatooine locations. During your control phase, opponent loses 1 Force for each battleground location occupied by Han, Luke, Leia, Chewie, or Lando. Flip this card if Han is captured or not on table. Place out of play if Tatooine is 'blown away.'");
+        setGameText("Immediately retrieve 5 Force (or 10 if Han has power < 4) once per game. While this side up, cancels game text of Bad Feeling Have I. Your unpiloted starfighters may deploy to exterior Tatooine locations. During your control phase, opponent loses 1 Force for each battleground location occupied by Han, Luke, Leia, Chewie or your Lando. Flip this card if Han is captured or not on table. Place out of play if Tatooine is 'blown away.'");
         addIcons(Icon.PREMIUM);
     }
 

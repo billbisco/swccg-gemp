@@ -41,7 +41,7 @@ import java.util.List;
 public class Card6_016 extends AbstractAlien {
     public Card6_016() {
         super(Side.LIGHT, 4, 2, 0, 2, 4, "Ghoel", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Wol Cabbasshite. Immobile. Species evolved from parasites. Mistakenly left in Jabba's palace. No one suspects its intelligence. Often tries to lick passersby.");
+        setLore("Wol Cabasshite. Immobile. Species evolved from parasites. Mistakenly left in Jabba's palace. No one suspects his intelligence. Often tries to lick passersby.");
         setGameText("Deploys only at interior sites. Cannot move. During a battle at same site, may target one character present. Draw destiny. If destiny +3 > ability, target may not use ability toward drawing battle destiny this turn.");
         addIcons(Icon.JABBAS_PALACE);
         setSpecies(Species.WOL_CABBASSHITE);

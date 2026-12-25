@@ -30,7 +30,7 @@ public class Card13_015 extends AbstractDefensiveShield {
     public Card13_015() {
         super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Do_Or_Do_Not, ExpansionSet.REFLECTIONS_III, Rarity.PM);
         setLore("A Jedi may choose to intervene in the natural course of events, but must accept responsibility for the consequences.");
-        setGameText("Plays on table. Sense and Alter are now Lost Interrupts. When any player makes a destiny draw for Sense or Alter, and that destiny draw is successful, that player loses 2 Force.");
+        setGameText("Plays on table. Sense and Alter are now Lost Interrupts. When and player makes a destiny draw for Sense or Alter, and that destiny draw is successful, that player loses 2 Force.");
         addIcons(Icon.REFLECTIONS_III);
     }
 

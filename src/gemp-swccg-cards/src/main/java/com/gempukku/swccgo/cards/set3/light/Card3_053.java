@@ -45,7 +45,7 @@ public class Card3_053 extends AbstractLostInterrupt {
     public Card3_053() {
         super(Side.LIGHT, 5, "You Have Failed Me For The Last Time", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.R1);
         setLore("'Lord Vader, the fleet has moved out of lightspeed and we're preparing to aah...ukh...uh...uuuuukkk!'");
-        setGameText("If Vader is on table when opponent has just initiated a battle, target one opponent's leader of ability < 6 involve in that battle. If opponent does not win battle, target is forfeit = 0 and is immediately lost (placed out of play if Ozzel).");
+        setGameText("If Vader is on table when opponent has just initiated a battle, target one opponent's leader of ability < 6 involved in that battle. If opponent does not win battle, target is forfeit = 0 and is immediately lost (placed out of play if Ozzel).");
         addIcons(Icon.HOTH);
     }
 

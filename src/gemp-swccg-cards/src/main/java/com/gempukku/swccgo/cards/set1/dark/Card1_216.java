@@ -32,7 +32,7 @@ import java.util.List;
 public class Card1_216 extends AbstractNormalEffect {
     public Card1_216() {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Fear_Will_Keep_Them_In_Line, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R2);
-        setLore("'The regional governors now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'");
+        setLore("'The regional governers now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'");
         setGameText("Deploy on any capital starship. When that starship is at a system or sector you control, your total power is +1 in battles at related sites.");
     }
 
