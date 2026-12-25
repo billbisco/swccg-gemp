@@ -129,6 +129,7 @@ public class Card_5_173_Tests {
         scn.LSPass();
         scn.DSUseCardAction(corridor, "to here");
         scn.DSChooseCard(lsSite);
+        scn.DSChooseCard(corridor);
         scn.DSChooseCard(trooper);
         scn.PassAllResponses();
         assertAtLocation(corridor, trooper); //test2

@@ -63,6 +63,7 @@ public class Card_1_307_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.VEHICLE);
+            add(Icon.VEHICLE_SITE);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.BANTHA);
