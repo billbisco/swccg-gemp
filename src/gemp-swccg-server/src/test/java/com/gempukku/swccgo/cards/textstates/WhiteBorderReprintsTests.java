@@ -46,10 +46,6 @@ public class WhiteBorderReprintsTests {
                     "Use 1 Force to deploy on opponent's side at any unoccupied site. Moves during your control phase, like a character, at normal use of the Force. When present with Leia or a warrior of ability < 3, choose one to be lost. Seeker also lost."},
             {"52_125", "Spice Mines Of Kessel", "1998,9,1", "2017,3,1",
                     "Deploy on Kessel (may not be moved). Target one captive and one trooper to escort captive. When targets reach Utinni Effect, retrieve Force equal to captive's forfeit (captive and Utinni Effect lost)."},
-            {"53_28", "Artillery Remote", "1998,10,1", "2023,10,7",
-                    "Use 2 Force to deploy on your warrior. Your artillery weapons anywhere on same planet may fire without a warrior present. Also, once during each of your control phases, one of your artillery weapons on same planet may be fired."},
-            {"53_31", "R2 Sensor Array", "1998,10,1", null,
-                    "Deploy on your R-unit droid. Your characters present may move as a 'react' from a creature attack. Also, adds 3 to search party destiny draws at same and adjacent sites."},
             {"54_57", "Moving To Attack Position", "1999,12,1", "2017,5,31",
                     "Target your starfighter participating in a battle at a system or sector. For remainder of turn, starfighter may not move, is immune to attrition and, if piloted by a Corellian, is power +2."},
             {"54_69", "We Can Still Outmaneuver Them", "1999,12,1", "2013,4,16",
@@ -77,8 +73,6 @@ public class WhiteBorderReprintsTests {
     }
 
     private static LocalDate date(String date) {
-        if (date == null)
-            return null;
         String[] parts = date.split(",");
         return LocalDate.of(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
     }

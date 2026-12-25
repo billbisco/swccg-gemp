@@ -659,8 +659,8 @@ public class WhiteBorderReprintsGameplayTests extends TextStateTestBase {
     }
 
     @Test
-    public void ArtilleryRemotePrintedAndRevisedWeaponFiresByItself() {
-        for (String id : new String[]{"3_28", "3_28o", "53_28"}) {
+    public void ArtilleryRemotePrintedWeaponFiresByItself() {
+        for (String id : new String[]{"3_28", "3_28o"}) {
             for (boolean present : new boolean[]{false, true}) {
                 var scn = artillery(id, present);
                 var bay = scn.GetDSCard("bay");
@@ -687,8 +687,8 @@ public class WhiteBorderReprintsGameplayTests extends TextStateTestBase {
     }
 
     @Test
-    public void ArtilleryRemotePrintedAndRevisedWarriorDoesNotFireTheWeaponInTheControlPhase() {
-        for (String id : new String[]{"3_28", "3_28o", "53_28"}) {
+    public void ArtilleryRemotePrintedWarriorDoesNotFireTheWeaponInTheControlPhase() {
+        for (String id : new String[]{"3_28", "3_28o"}) {
             var scn = artillery(id, false);
             scn.SkipToLSTurn(Phase.CONTROL);
             scn.LSActivateForceCheat(4);
@@ -705,8 +705,8 @@ public class WhiteBorderReprintsGameplayTests extends TextStateTestBase {
     }
 
     @Test
-    public void ArtilleryRemotePrintedAlsoDeploysOnOpponentsWarrior() {
-        for (String id : new String[]{"3_28", "3_28o", "53_28"}) {
+    public void ArtilleryRemoteDeploysOnYourOwnWarriorOnly() {
+        for (String id : new String[]{"3_28", "3_28o"}) {
             var scn = ground(Map.of("remote", id, "warrior", "1_28"), Map.of("trooper", "1_194"));
             scn.StartGame();
             scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("warrior"), scn.GetDSCard("trooper"));
@@ -714,29 +714,10 @@ public class WhiteBorderReprintsGameplayTests extends TextStateTestBase {
             scn.SkipToLSTurn(Phase.DEPLOY);
             scn.LSDeployCard(scn.GetLSCard("remote"));
             assertTrue(id, scn.LSHasCardChoiceAvailable(scn.GetLSCard("warrior")));
-            assertEquals(id, id.equals("3_28o"), scn.LSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
+            assertFalse(id, scn.LSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
             scn.LSChooseCard(scn.GetLSCard("warrior"));
             scn.PassAllResponses();
             assertTrue(id, scn.IsAttachedTo(scn.GetLSCard("warrior"), scn.GetLSCard("remote")));
-        }
-    }
-
-    // ---------------------------------------------------------------- R2 Sensor Array
-
-    @Test
-    public void R2SensorArrayRevisedDeploysOnYourOwnDroidOnly() {
-        for (String id : new String[]{"3_31", "53_31"}) {
-            var scn = ground(Map.of("array", id, "artoo", "2_14"), Map.of("artoo2", "2_99"));
-            scn.StartGame();
-            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("artoo"), scn.GetDSCard("artoo2"));
-            scn.MoveCardsToLSHand(scn.GetLSCard("array"));
-            scn.SkipToLSTurn(Phase.DEPLOY);
-            scn.LSDeployCard(scn.GetLSCard("array"));
-            assertTrue(id, scn.LSHasCardChoiceAvailable(scn.GetLSCard("artoo")));
-            assertEquals(id, id.equals("3_31"), scn.LSHasCardChoiceAvailable(scn.GetDSCard("artoo2")));
-            scn.LSChooseCard(scn.GetLSCard("artoo"));
-            scn.PassAllResponses();
-            assertTrue(id, scn.IsAttachedTo(scn.GetLSCard("artoo"), scn.GetLSCard("array")));
         }
     }
 
