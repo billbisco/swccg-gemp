@@ -8,7 +8,7 @@ it (name-taken.xml.gz) and what it heard in a game with the same answers that ne
 Both are played on the page of a live game, as the server sends them, in both tables. Then the pages must show the same:
 every card and where it is drawn, the battle, the numbers, the question; no script may fail.
 """
-import importlib.util, os, re, sys, zlib
+import importlib.util, os, re, sys, time, zlib
 from playwright.sync_api import sync_playwright
 
 SPEC = importlib.util.spec_from_file_location("checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "table-browser-check.py"))
@@ -59,6 +59,7 @@ def show(p, events, view, name):
     def server(what, parameters):
         return '<gameState cn="1">' + "".join(chunks[0]) + "</gameState>" if what == "/start" else '{}' if what == "/passing" else '<update cn="1"/>'
 
+    started = time.time()
     with CHECKS.Page(p, "", (1280, 860), view, server=server) as t:
         t.page.evaluate("ui.animations.replaySpeed = 0.00001; ui.decisionFunction = () => {}; $.fx.off = true; 0")
         for chunk in chunks[1:]:
@@ -66,6 +67,8 @@ def show(p, events, view, name):
             t.page.evaluate(CHECKS.FEED, "".join(chunk))
             t.page.wait_for_function("$('#main').queue().length === 0", timeout=120000)
         t.page.wait_for_timeout(1500)
+        if "--time" in sys.argv:
+            print(f"      {name}: {len(chunks)} parts, {time.time() - started:.0f} s", flush=True)
         live = t.page.evaluate("[ui.replayMode, gameViews.current]")
         return t.page.evaluate(SHOWN), t.errors, live
 
