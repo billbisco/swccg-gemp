@@ -187,6 +187,8 @@ var GempSwccgGameUI = Class.extend({
 
         this.animations = new GameAnimations(this);
 
+        this.serverBack = this.newServerBack();
+
         this.communication = new GempSwccgCommunication(url,
             function (xhr, ajaxOptions, thrownError) {
                 if (!that.replayMode && thrownError != "abort") {
@@ -202,6 +204,8 @@ var GempSwccgGameUI = Class.extend({
                             return;
                         } else if (that.chatBox._tableClosing) {
                             that.chatBox.sayTableClosed();
+                            return;
+                        } else if (that.serverBack.failed(xhr.status)) {
                             return;
                         } else {
                             that.chatBox.appendMessage("There was a problem communicating with the server (" + xhr.status + "), if the game is finished, it has been removed, otherwise you have lost connection to the server.", "warningMessage");
@@ -2453,6 +2457,26 @@ var GempSwccgGameUI = Class.extend({
             });
     },
 
+    /** After a restart of the server the page goes on by itself (serverBack.js). A replay has nothing to go on with. */
+    newServerBack: function () {
+        var that = this;
+        if (this.replayMode || typeof ServerBack === "undefined")
+            return { failed: function () { return false; } };
+        var store = null;
+        try { store = window.sessionStorage; } catch (e) { /* not kept over a reload */ }
+        return new ServerBack({
+            gameId: getUrlParam("gameId"),
+            saved: function () { return that.playNowMode || that.allPlayerIds != null && that.allPlayerIds.length > 2; },
+            say: function (text) { that.chatBox.appendMessage(text, "warningMessage"); },
+            ask: function (done) { that.communication.askIfGameIsThere(done); },
+            reload: function () { window.location.reload(); },
+            giveUp: function (status) {
+                that.chatBox.appendMessage(status == 404 ? "This game is no longer on the server. <a href='" + GEMP_UI_ROOT + "hall.html'>Go to the Game Hall</a>."
+                    : "The server still does not answer. Refresh the page (press F5) later to go on with the game.", "warningMessage");
+            }
+        }, null, null, store);
+    },
+
     startGameSession: function () {
         var that = this;
         this.communication.startGameSession(
@@ -2493,6 +2517,8 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
         return {
             "0": function () {
+                if (that.serverBack.failed(0))
+                    return;
                 that.showErrorDialog("Server connection error", "Unable to connect to server. Either server is down or there is a problem with your internet connection.", true, false, false);
             },
             "401": function () {
