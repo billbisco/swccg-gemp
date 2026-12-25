@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractImmediateEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.LegacyStackCardFaceDownFromHandOrVoidEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -43,6 +44,7 @@ public class Card1274_009 extends AbstractImmediateEffect {
     public Card1274_009() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Where Are You Taking This ... Thing?", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_4, Rarity.V);
         setGameText("If opponent just drew destiny for Nabrun Leids (or removed a just-lost character from Lost Pile), deploy on table and stack that card here face down. Elis Helrot and Nabrun Leids are canceled. Opponent may use 2 Force to place card stacked here in Used Pile. (Immune to Control.)");
+        addIcon(Icon.A_NEW_HOPE);
         addImmuneToCardTitle(Title.Control);
     }
 

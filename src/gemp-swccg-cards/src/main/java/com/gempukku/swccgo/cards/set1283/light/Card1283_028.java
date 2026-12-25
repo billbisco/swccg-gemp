@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1283.light;
 import com.gempukku.swccgo.cards.AbstractCharacterWeapon;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
@@ -36,6 +37,7 @@ public class Card1283_028 extends AbstractCharacterWeapon {
         setVirtualSuffix(true);
         setLore("Black market ties make it possible for the Cloud City quartermaster to acquire powerful weapons such as this. Low refraction index provides minimal beam dispersion.");
         setGameText("Deploy on your alien. When fired in battle, your total power is +1. May target a character for free. Draw destiny. Target hit if destiny +1 > defense value. If carried by Lobot or a trooper, \"1\" on this card is treated as \"2.\"");
+        addIcon(Icon.CLOUD_CITY);
         addKeywords(Keyword.BLASTER);
     }
 

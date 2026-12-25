@@ -40,7 +40,7 @@ public class Card1115_015 extends AbstractAlien {
     public Card1115_015() {
         super(Side.LIGHT, 1, 3, 3, 3, 6, "Lando Calrissian", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility. Scoundrel and Gambler.");
+        setLore("Gambler. Scoundrel. Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility.");
         setGameText("Adds 2 to power of anything he pilots (3 if piloting Falcon). May convert opponent's Lando present at a site. While with Leia, Lando is Heroic. During battle, may use 1 Force to cancel the game text of opponent's character of ability < 5 (or with a [Permanent Weapon]) at same site.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.CLOUD_CITY);
         addKeywords(Keyword.GAMBLER);

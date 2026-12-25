@@ -44,6 +44,7 @@ public class Card1281_022 extends AbstractSite {
         setLocationDarkSideGameText("During your move phase, may relocate an assassin here to a site you occupy as a regular move.");
         setLocationLightSideGameText("Unless your spy present, Force drain -1 here.");
         setGameText("Dark: During your move phase, may relocate an assassin here to a site you occupy as a regular move. Light: Unless your spy present, Force drain -1 here.");
+        addIcon(Icon.JABBAS_PALACE);
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.INTERIOR_SITE, Icon.PLANET, Icon.UNDERGROUND);

@@ -82,6 +82,7 @@ public class Card_1281_011_Tests {
             add(Icon.EFFECT);
             add(Icon.DEATH_STAR_II);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.TATOOINE);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

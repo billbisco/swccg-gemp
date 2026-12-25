@@ -50,7 +50,7 @@ public class Card_2250_002_Tests {
         assertEquals("Bounty hunter. Former student of the Force. After failing her Jedi training, Aurra became known for hunting down and killing Jedi Knights.",b.getLore());
         scn.BlueprintCardTypeCheck(b,new ArrayList<>() {{add(CardType.ALIEN);}});
         scn.BlueprintIconCheck(b,new ArrayList<>() {{add(Icon.ALIEN);add(Icon.WARRIOR);add(Icon.TATOOINE);add(Icon.EPISODE_I);add(Icon.LEGACY_BLOCK_5);}});
-        scn.BlueprintKeywordCheck(b,new ArrayList<>() {{add(Keyword.BOUNTY_HUNTER);}});
+        scn.BlueprintKeywordCheck(b,new ArrayList<>() {{add(Keyword.BOUNTY_HUNTER); add(Keyword.FEMALE);}});
     }
     private void darkActivateWindow(VirtualTableScenario scn) {
         if(scn.AwaitingLSActivatePhaseActions())scn.LSPass();

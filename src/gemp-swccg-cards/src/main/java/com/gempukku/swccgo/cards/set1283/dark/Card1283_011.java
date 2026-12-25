@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -41,6 +42,7 @@ public class Card1283_011 extends AbstractNormalEffect {
         super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, "He Always Wins!", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_3, Rarity.V);
         setLore("Sebulba is willing to utilize a variety of 'tactics' to maintain his lead position. Mars Guo learned this lesson the hard way.");
         setGameText("Deploy on a junkyard. If a Podrace was just initiated, you may draw two cards from Reserve Deck. May deploy Sebulba or Tatooine system from Reserve Deck; reshuffle. If you have won a Podrace, your total power during battle is +3 and 'free' on You're A Slave? may be treated as '2 Force.' (Immune to Alter.)");
+        addIcons(Icon.TATOOINE, Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Alter);
     }
 

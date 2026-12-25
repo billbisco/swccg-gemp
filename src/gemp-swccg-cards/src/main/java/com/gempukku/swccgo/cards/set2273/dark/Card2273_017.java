@@ -31,6 +31,7 @@ public class Card2273_017 extends AbstractSite {
         setLegacyVersion(new LegacyVersion("1273_17", "",
                 "Virtual Block 7.3 release sheet (2011-06-03)", LocalDate.of(2011, 6, 3), LocalDate.of(2013, 4, 27)));
         setGameText("Dark: While Insidious Prisoner on table, Cyborg Commander is immune to attrition. Light: Force drain -1 here . Jedi here may not have their power reduced.");
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.INTERIOR_SITE, Icon.EPISODE_I, Icon.PLANET);

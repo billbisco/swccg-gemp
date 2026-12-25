@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Phase;
@@ -44,6 +45,7 @@ public class Card1281_029 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Jawa scout. Wants to avenge deaths of relatives killed in stormtrooper assault on sandcrawler. Reegesk pilfered the powerpack from his blaster at a critical moment.");
         setGameText("Deploys only on Tatooine. While with another Jawa, your Force drains and Force drain bonuses here may not be canceled. During your control phase, may draw X cards from Reserve Deck, where X = number of deserts you control with a Jawa.");
+        addIcon(Icon.A_NEW_HOPE);
         addKeywords(Keyword.SCOUT);
         setSpecies(Species.JAWA);
         addPersona(Persona.HET);

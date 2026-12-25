@@ -46,7 +46,7 @@ public class Card1282_024 extends AbstractUsedOrLostInterrupt {
         setVirtualSuffix(true);
         setLore("'Deal!'");
         setGameText("USED: Reveal the top four cards of your Reserve Deck and separate them into two piles of any size. Opponent places one pile in your hand and the other on top of your Used Pile in any order. OR Take Control into hand from Reserve Deck; reshuffle. LOST: Place an opponent's just-played Interrupt out of play.");
-        addIcons(Icon.EPISODE_I);
+        addIcons(Icon.TATOOINE, Icon.EPISODE_I);
     }
 
     @Override

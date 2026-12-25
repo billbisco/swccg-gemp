@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -41,7 +42,8 @@ public class Card1103_040o extends AbstractImperial {
         setLore("Senior Navy Commander of Death Star. Believes in technology. Ridiculed the Force. Ambitious leader. Promoted due to support of New Order, not military skills. Hates Vader.");
         setGameText("[Pilot] 2. Once per game, may [download] Kuat Drive Yards. Kuat DriveYards is [Immune to Alter]. Unique (•) Star Destroyers are power +2 (+5 if armed with a starship weapon).");
         addPersona(Persona.MOTTI);
-        addIcons(Icon.A_NEW_HOPE, Icon.PILOT, Icon.WARRIOR);
+        addKeyword(Keyword.LEADER);
+        addIcons(Icon.PREMIUM, Icon.PILOT, Icon.WARRIOR);
         setTextState(new TextState("1103_40", "Printed",
                 "Original Virtual Set 3 slip (by 4 February 2003)",
                 LocalDate.of(2003, 2, 4), LocalDate.of(2006, 12, 4)));

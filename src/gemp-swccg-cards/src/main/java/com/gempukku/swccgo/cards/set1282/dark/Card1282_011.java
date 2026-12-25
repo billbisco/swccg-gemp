@@ -51,7 +51,7 @@ public class Card1282_011 extends AbstractCharacterWeapon {
     public Card1282_011() {
         super(Side.DARK, 3, "Assassin's Blaster Rifle", Uniqueness.RESTRICTED_2, ExpansionSet.VIRTUAL_BLOCK_8_2, Rarity.V);
         setGameText("Deploy on an assassin; assassin is power +1. May target a character at same or adjacent site for free. Draw destiny. If destiny +1 > defense value: target hit, may not be captured, and you may place a bounty on target in Used Pile to retrieve 2 Force.");
-        addIcons(Icon.A_NEW_HOPE);
+        addIcons(Icon.DAGOBAH);
         addKeywords(Keyword.BLASTER_RIFLE);
         setMatchingCharacterFilter(Filters.assassin);
     }

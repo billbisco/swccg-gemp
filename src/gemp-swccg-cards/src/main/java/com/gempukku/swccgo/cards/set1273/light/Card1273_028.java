@@ -43,7 +43,7 @@ public class Card1273_028 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Sullustan gunner. Pilot of Blue 5. Ordered to head a B-wing attack against Imperial command ships at the Battle Of Endor.");
         setGameText("Adds 2 to the power of anything he pilots. Rogue Squadron pilot. While piloting a B-wing or X-wing, draws one battle destiny if unable to otherwise and during battle (unless Outrider on table), may reduce the power of one opponent's starfighter at same system by 4.");
-        addIcons(Icon.PILOT);
+        addIcons(Icon.DEATH_STAR_II, Icon.PILOT);
         addKeywords(Keyword.ROGUE_SQUADRON, Keyword.GUNNER, Keyword.BLUE_SQUADRON);
         setSpecies(Species.SULLUSTAN);
         setMatchingStarshipFilter(Filters.Blue_Squadron_5);

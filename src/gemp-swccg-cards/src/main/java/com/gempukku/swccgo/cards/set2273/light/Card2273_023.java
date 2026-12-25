@@ -37,7 +37,7 @@ public class Card2273_023 extends AbstractRebel {
         setGameText("[Pilot] 2, 3: any corvette. While piloting a corvette, it is immune to attrition < 5 and, once per turn, may peek at a card in opponent's hand. Once per game, during battle (unless Vader here) may use 2 Force to move starship he pilots away (for free).");
         setLegacyVersion(new LegacyVersion("1273_23", "",
                 "Virtual Block 7.3 release sheet (2011-06-03)", LocalDate.of(2011, 6, 3), LocalDate.of(2012, 7, 21)));
-        addIcons(Icon.PILOT);
+        addIcons(Icon.A_NEW_HOPE, Icon.PILOT);
         addKeywords(Keyword.CAPTAIN);
         setMatchingStarshipFilter(Filters.corvette);
     }

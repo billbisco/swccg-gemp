@@ -67,7 +67,7 @@ public class Card_1106_048_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.BOUNTY)));
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.CLOUD_CITY);
             add(Icon.EFFECT);

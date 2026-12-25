@@ -69,7 +69,7 @@ public class Card_1103_047_Tests {
             add(Icon.IMPERIAL);
             add(Icon.PILOT);
             add(Icon.WARRIOR);
-            add(Icon.A_NEW_HOPE);
+            add(Icon.PREMIUM);
         }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

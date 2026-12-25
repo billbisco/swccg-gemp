@@ -38,6 +38,7 @@ public class Card1291_058 extends AbstractSite {
         setLocationLightSideGameText("Amidala, Anakin, and Obi-Wan deploy -1 here.");
         setLocationDarkSideGameText("Once per turn, if you control, may raise your converted Petranaki Arena to the top.");
         setGameText("Light: Amidala, Anakin, and Obi-Wan deploy -1 here. Dark: Once per turn, if you control, may raise your converted Petranaki Arena to the top.");
+        addIcon(Icon.TATOOINE);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.EPISODE_I, Icon.PLANET, Icon.EXTERIOR_SITE);

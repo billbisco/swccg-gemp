@@ -39,6 +39,7 @@ public class Card1291_074 extends AbstractCombatVehicle {
         super(Side.LIGHT, 3, 6, 6, null, 5, 3, 6, "Republic Gunship Wing", Uniqueness.RESTRICTED_2, ExpansionSet.VIRTUAL_BLOCK_9_1, Rarity.V);
         setLore("Enclosed.");
         setGameText("Permanent pilots provide total ability of 6. At cloud sectors: power and maneuver +3, may deploy as a 'react', and may move and be targeted by weapons like a starfighter. Immune to attrition < 5.");
+        addIcon(Icon.JABBAS_PALACE);
         addIcon(Icon.PILOT, 3);
         addIcons(Icon.CLONE_ARMY);
         addModelType(ModelType.LAAT);

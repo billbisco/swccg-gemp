@@ -29,7 +29,7 @@ import java.util.List;
  */
 public class Card1100_005 extends AbstractDefensiveShield {
     public Card1100_005() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"Don't Do That Again", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Don't Do That Again", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Jedi won't tolerate silly behavior for very long.");
         setGameText("Plays on table. Once per game, may ▲ an Immediate Effect. Unless opponent occupies a battleground system, Mobilization Points is suspended.");

@@ -68,6 +68,8 @@ public class Card_1283_011_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.EPISODE_I);
+            add(Icon.TATOOINE);
         }});
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_3, card.getExpansionSet());

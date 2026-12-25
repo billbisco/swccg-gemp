@@ -45,6 +45,7 @@ public class Card1220_039 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("When Vader's forces impose the New Order upon a region, Rebel resources and lifelines are quickly eliminated.");
         setGameText("Deploy on table. If your non-Imperial character (or [Independent Starship] starship) on table, this Effect lost. Unless you occupy fewer locations than opponent: if you initiate or win a battle, retrieve an Imperial; and, during battle, may take an Imperial just drawn for destiny into hand to cancel and redraw that destiny. (Immune to Alter.)");
+        addIcon(Icon.HOTH);
         addImmuneToCardTitle(Title.Alter);
     }
 

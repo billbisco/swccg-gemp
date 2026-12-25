@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -36,6 +37,7 @@ public class Card1104_017 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Corellian pilot. Defected from the Empire shortly after graduation from the Academy. Tech communications officer at Echo Base. Relays orders to nearby Rebel starships.");
         setGameText("Adds 2 to power of anything he pilots. During your deploy phase, if present with a scomp link, may deploy a battleground system on table from Reserve Deck; reshuffle. If at Echo Command Center, may use 1 Force to suspend 'Hoth Energy Shield Rules' until start of your next turn.");
+        setSpecies(Species.CORELLIAN);
         addIcons(Icon.PILOT, Icon.HOTH);
     }
 

@@ -64,6 +64,7 @@ public class Card_1111_009_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
+            add(Icon.SPECIAL_EDITION);
         }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_11, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

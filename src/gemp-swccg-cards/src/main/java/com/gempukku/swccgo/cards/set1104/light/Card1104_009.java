@@ -44,7 +44,7 @@ public class Card1104_009 extends AbstractImmediateEffect {
         setVirtualSuffix(true);
         setLore("The Alliance lost many fine soldiers at conflicts such as the Battle of Hoth. The Rebel High Command is aware of the cost of freedom from Imperial tyranny.");
         setGameText("Deploy on opponent's just deployed [Maintenance] card; opponent loses 1 Force and you may retrieve 1 Force. That card may not apply its ability toward drawing battle destiny, is power -3, and gains (in addition to its own maintenance cost): \"★Lose 1 Force, or Place out of play.\" (Immune to Control.)");
-        addIcons(Icon.HOTH);
+        addIcons(Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Control);
     }
 

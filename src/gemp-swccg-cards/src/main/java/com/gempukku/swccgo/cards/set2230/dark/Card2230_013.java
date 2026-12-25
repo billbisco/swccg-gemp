@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.conditions.OnTableCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
@@ -57,6 +58,7 @@ public class Card2230_013 extends AbstractImperial {
         setLore("Forgiving administrator of Imperial policy. Emperor Palpatine's most trusted leader. Believes converting Skywalker is key to the Alliance's downfall.");
         setGameText("Adds 3 to power of anything he pilots. May deploy an opponent's lightsaber just lost from same site on him (for free); may then use two weapons. While The Quick And Easy Path on table, Jedi Escape and What Was It? may not cancel duels. Immune to attrition < 5.");
         addPersona(Persona.VADER);
+        addKeyword(Keyword.LEADER);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.DEATH_STAR_II);
         setLegacyVersion(new LegacyVersion("1230_13", "",
                 "Virtual Block 3 release sheet (2009-12-07), card #13E; superseded by the PC forum errata (2013-12-30)", LocalDate.of(2009, 12, 7), LocalDate.of(2013, 12, 30)));

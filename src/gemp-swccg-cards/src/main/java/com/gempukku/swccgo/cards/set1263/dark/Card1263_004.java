@@ -41,7 +41,7 @@ public class Card1263_004 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Once a junior traffic controller for an interstellar shipping corporation, Grotto brags that there is nothing about docking bay procedure that he doesn't know. Information broker.");
         setGameText("Adds 2 to power of anything he pilots. If opponent's [Virtual Block 6] card just added a destiny to total power or attrition here, draw two destiny, choose one, and subtract it from their attrition and total power. Your characters here are immune to Clash of Sabers and attrition <3.");
-        addIcons(Icon.PILOT, Icon.EPISODE_I);
+        addIcons(Icon.CORUSCANT, Icon.PILOT, Icon.EPISODE_I);
         addKeywords(Keyword.INFORMATION_BROKER);
     }
 

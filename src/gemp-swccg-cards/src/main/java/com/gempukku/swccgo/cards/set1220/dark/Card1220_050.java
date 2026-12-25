@@ -8,6 +8,7 @@ import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -42,6 +43,7 @@ public class Card1220_050 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("'We would be honored if you would join us.'");
         setGameText("Deploy on table. Slave I is destiny +2 when drawn for weapon or battle destiny. During battle: while non-[Reflections 3] Boba Fett with Vader, neither may be excluded or lost until the damage segment, and may place this Effect in Lost Pile to make Boba Fett's total weapon destiny +3.");
+        addKeyword(Keyword.BOUNTY);
         addIcons(Icon.CLOUD_CITY);
     }
 

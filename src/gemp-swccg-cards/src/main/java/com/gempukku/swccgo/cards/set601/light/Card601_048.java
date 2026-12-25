@@ -46,10 +46,10 @@ public class Card601_048 extends AbstractNormalEffect {
     public Card601_048() {
         super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "K'lor'slug", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Dejarik hologram of venomous swamp creature from Noe'ha'on. Keen senses of smell and vision. Dangerous hunter. Lays eggs - hundreds of ravenously hungry hatchlings.");
+        setLore("Dejarik of venomous swamp creature from Noe'ha'on. Keen senses of smell and vision. Dangerous hunter. Lays eggs - hundreds of ravenously hungry hatchlings.");
         setGameText("Deploy on table. If your character in battle is about to be lost before the damage segment, it is instead lost at end of battle (if forfeited, forfeit for 0). Non-Jedi, non-[Permanent Weapon] characters may not have their deploy cost modified by Bad Feeling Have I. [Immune to Alter.]");
         addIcons(Icon.LEGACY_BLOCK_1);
-        addKeywords(Keyword.DEJARIK, Keyword.HOLOGRAM);
+        addKeywords(Keyword.DEJARIK);
         addImmuneToCardTitle(Title.Alter);
         setAsLegacy(true);
     }

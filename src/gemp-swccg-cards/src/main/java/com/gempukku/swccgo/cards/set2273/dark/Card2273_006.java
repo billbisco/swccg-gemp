@@ -47,7 +47,7 @@ public class Card2273_006 extends AbstractDroid {
         setLegacyVersion(new LegacyVersion("1273_6", "",
                 "Virtual Block 7.3 release sheet (2011-06-03)", LocalDate.of(2011, 6, 3), LocalDate.of(2013, 4, 27)));
         setDisplayTitle("IG Bodyguard Droid");
-        addIcons(Icon.WARRIOR, Icon.PRESENCE);
+        addIcons(Icon.EPISODE_I, Icon.DAGOBAH, Icon.WARRIOR, Icon.PRESENCE);
         addModelType(ModelType.GUARD);
     }
 

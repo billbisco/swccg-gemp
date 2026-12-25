@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -50,6 +51,7 @@ public class Card1107_010o extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Female Nimbanel fortune teller. Roams the wastes of Tatooine. Trained in the ways of a Sakiyan hunter. Now tracks them for the Alliance. Risk-taker.");
         setGameText("Once per game, you may add X to a Force drain, where X = the value of X on Weapons Display (V). Your Force drains and Force drain bonuses at same and related planet sites may not be canceled. Power +X while at a battleground. Immune to attrition < 3.");
+        setSpecies(Species.NIMBANEL);
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.FEMALE);
         setTextState(new TextState("1107_10", "Printed",
