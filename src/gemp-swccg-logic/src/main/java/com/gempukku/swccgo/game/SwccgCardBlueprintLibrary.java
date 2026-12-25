@@ -211,6 +211,8 @@ public class SwccgCardBlueprintLibrary {
             return getBlueprint(_blueprintMapping.get(blueprintId));
 
         String[] blueprintParts = blueprintId.split("_");
+        if (blueprintParts.length < 2) // no card number at all: an unknown card, as any other
+            return null;
 
         String setNumber = blueprintParts[0];
         String cardNumber = stripBlueprintModifiers(blueprintParts[1]);

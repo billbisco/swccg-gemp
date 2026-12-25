@@ -239,10 +239,15 @@ public class DeckFinder {
         }
     }
 
+    /** One deck that can't be read is left out; the others are still found. */
     private void add(List<Found> found, PublicDeckDAO.PublicDeck deck, String kind) {
-        SwccgDeck cards = DeckSerialization.buildDeckFromContents(deck.name(), deck.contents(), _library);
-        if (!cards.getCards().isEmpty())
-            found.add(found(deck.id(), kind, deck.player(), deck.eventId(), deck.event(), deck.format() == null ? null : _formatCode.apply(deck.format()), deck.time(), deck.wins(), cards));
+        try {
+            SwccgDeck cards = DeckSerialization.buildDeckFromContents(deck.name(), deck.contents(), _library);
+            if (!cards.getCards().isEmpty())
+                found.add(found(deck.id(), kind, deck.player(), deck.eventId(), deck.event(), deck.format() == null ? null : _formatCode.apply(deck.format()), deck.time(), deck.wins(), cards));
+        } catch (RuntimeException exp) {
+            LOG.error("The deck " + deck.id() + " can't be read and is left out", exp);
+        }
     }
 
     /** Saved decks of one player, by name. */
