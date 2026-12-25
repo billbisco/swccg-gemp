@@ -1,8 +1,8 @@
 /* The new table (swccg-guild/work#1458). Everything here is under body.new-table or #newTable, so the original page is untouched. */
 .tableViewSwitch { padding: 4px 0 8px; }
-/* The button to the other table, beside the chat's tabs */
-.ui-tabs .ui-tabs-nav li.tableViewTab { margin: 1px 0 0 4px; border: 0; background: none; }
-#tableViewButton { height: 22px; padding: 0 7px; border: 1px solid #8a949e; border-radius: 3px; background: #1a1f25; color: #fff; font: bold 12px Arial, sans-serif; cursor: pointer; white-space: nowrap; }
+/* The button to the new table, beside the chat's tabs; back again it is under Display */
+.ui-tabs .ui-tabs-nav li.tableViewTab { margin: 0 0 0 4px; border: 0; background: none; } body.new-table .tableViewTab { display: none !important; }
+#tableViewButton { height: 20px; padding: 0 7px; border: 1px solid #8a949e; border-radius: 3px; background: #1a1f25; color: #fff; font: bold 12px/18px Arial, sans-serif; cursor: pointer; white-space: nowrap; vertical-align: top; margin-top: -3px; }
 #tableViewButton:hover, #tableViewButton:focus-visible { background: #34404c; }
 
 #newTable { --nt-w: 80px; position: absolute; inset: 0; overflow: hidden; background: var(--nt-ground, #0d1013); color: #eef1f4; font: 14px/1.3 Arial, sans-serif; }
