@@ -254,7 +254,9 @@ public final class AskingRule {
     }
 
     private static boolean mentionsOthers(SwccgCardBlueprint card) {
-        String text = (card.getGameText() + " " + card.getLocationDarkSideGameText() + " " + card.getLocationLightSideGameText()).toLowerCase();
+        // only a location has texts for each side, other cards refuse to be asked
+        String text = (card.getCardCategory() == CardCategory.LOCATION ? card.getLocationDarkSideGameText() + " " + card.getLocationLightSideGameText()
+                : String.valueOf(card.getGameText())).toLowerCase();
         return text.contains("opponent") || text.contains("each player") || text.contains("both players") || text.contains("all players");
     }
 
