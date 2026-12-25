@@ -5,6 +5,7 @@ import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.GameRecorder;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.QueryStringDecoder;
 import io.netty.util.AsciiString;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
@@ -33,11 +34,12 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (uri.startsWith("/") && request.method() == HttpMethod.GET) {
-            String replayId = uri.substring(1);
+            String replayId = decoded(uri.substring(1));
 
             if (!replayId.contains("$"))
                 throw new HttpProcessingException(404);
-            if (replayId.contains("."))
+            // What names a file must stay in the folder of the replays
+            if (replayId.chars().anyMatch(c -> c < ' ' || "./\\".indexOf(c) >= 0))
                 throw new HttpProcessingException(404);
 
             final String[] split = replayId.split("\\$");
@@ -72,6 +74,15 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
             responseWriter.writeByteResponse(baos.toByteArray(), headers);
         } else {
             responseWriter.writeError(404);
+        }
+    }
+
+    /** Pages write the "$" of a link as it is or as %24, and the server in front of this one does not always decode it. */
+    private static String decoded(String id) throws HttpProcessingException {
+        try {
+            return QueryStringDecoder.decodeComponent(id.replace("+", "%2B"));
+        } catch (IllegalArgumentException exp) {
+            throw new HttpProcessingException(404);
         }
     }
 
