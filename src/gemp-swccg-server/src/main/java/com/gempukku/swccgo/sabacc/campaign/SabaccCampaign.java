@@ -667,7 +667,7 @@ public class SabaccCampaign {
             if ("open".equals(key))
                 return _opponent.isBoss() ? "bossIntro" : "campaignIntro";
             if (_cueBroken && ("punterWins".equals(key) || "punterPerfect".equals(key) || "punterStreak".equals(key)
-                    || "dealerBust".equals(key))) {
+                    || "dealerBust".equals(key) || "cheatCalled".equals(key))) {
                 _cueBroken = false;
                 return "bankBroken";
             }

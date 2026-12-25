@@ -74,6 +74,13 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
         onTableEvent(game, "cheat", null);
     }
 
+    /** A tell with clean hands: the same words in chat and the same line, and nothing to reveal after the hand. */
+    @Override
+    public void falseTell(SwccgGame game) {
+        game.getGameState().sendMessage("(" + _dealer.getName() + "'s hands move a little too quickly...)");
+        onTableEvent(game, "cheat", null);
+    }
+
     @Override
     public String currency() {
         return _bank.currency();
@@ -102,7 +109,12 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
     public void onTableEvent(SwccgGame game, String event, SabaccHandResult result) {
         if (_table == null)
             return;
-        if (_sleeveReveal != null && ("dealerWins".equals(event) || "punterWins".equals(event) || "draw".equals(event))) {
+        if ("cheatCalled".equals(event) && _sleeveReveal != null) {
+            game.getGameState().sendMessage("Caught! " + _sleeveReveal.replace("After the hand you spot it: ", ""));
+            _sleeveReveal = null;
+        }
+        if (_sleeveReveal != null && ("dealerWins".equals(event) || "punterWins".equals(event) || "draw".equals(event)
+                || "falseCall".equals(event))) {
             game.getGameState().sendMessage(_sleeveReveal);
             _sleeveReveal = null;
         }
@@ -117,6 +129,10 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
             line = pick(key);
         if (line == null && !key.equals(event))
             line = pick(event);
+        if (line == null && "cheatCalled".equals(event))
+            line = pick("punterWins");
+        if (line == null && "falseCall".equals(event))
+            line = pick("dealerWins");
         if (line != null)
             speak(game, line);
         // The money hears every event too (a campaign saves its purse and notices a broken bank)

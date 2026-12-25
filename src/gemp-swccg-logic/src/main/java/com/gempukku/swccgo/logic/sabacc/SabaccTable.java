@@ -32,6 +32,7 @@ public class SabaccTable {
     private int _maximumBet;
     private double _housePays = 1.0;
     private SabaccHandHook _handHook;
+    private SabaccCheatWatch _cheatWatch;
     private int _fixedBet;
     private boolean _untilDecided;
 
@@ -175,6 +176,19 @@ public class SabaccTable {
 
     public SabaccTable withHandHook(SabaccHandHook handHook) {
         _handHook = handHook;
+        return this;
+    }
+
+    /**
+     * Lets the punter call the dealer's cheat when a tell showed and the dealer won the hand (swccg-guild/work#1828),
+     * or null for no calls (the Hall's tables).
+     */
+    public SabaccCheatWatch getCheatWatch() {
+        return _cheatWatch;
+    }
+
+    public SabaccTable withCheatCalls(SabaccCheatWatch cheatWatch) {
+        _cheatWatch = cheatWatch;
         return this;
     }
 
