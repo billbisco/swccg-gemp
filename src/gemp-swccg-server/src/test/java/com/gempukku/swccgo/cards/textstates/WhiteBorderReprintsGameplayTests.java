@@ -17,6 +17,7 @@ import org.junit.Test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
@@ -249,6 +250,69 @@ public class WhiteBorderReprintsGameplayTests extends TextStateTestBase {
             game.scn.PassAllResponses();
             assertTrue(id, game.scn.IsAttachedTo(first, blaster));
             assertEquals(id, force, game.force());
+        }
+    }
+
+    // ---------------------------------------------------------------- Commanders
+
+    /**
+     * Both players have a Trooper and a leader of the Commander's kind at his site, and a Trooper elsewhere, as at a table
+     * with two players of one side.
+     */
+    private static void checkCommander(String id, boolean dark, String trooper, String leader, boolean opponentsToo) {
+        var cards = Map.of("commander", id, "second", id, "trooper", trooper, "away", trooper, "leader", leader,
+                "othersTrooper", trooper, "othersAway", trooper, "othersLeader", leader);
+        var scn = dark ? ground(Map.of(), cards) : ground(cards, Map.of());
+        Function<String, PhysicalCardImpl> card = name -> dark ? scn.GetDSCard(name) : scn.GetLSCard(name);
+        scn.StartGame();
+        for (String name : List.of("othersTrooper", "othersAway", "othersLeader"))
+            card.apply(name).setOwner(dark ? scn.LS : scn.DS);
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, card.apply("trooper"), card.apply("leader"), card.apply("othersTrooper"), card.apply("othersLeader"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), card.apply("away"), card.apply("othersAway"));
+        int printed = card.apply("trooper").getBlueprint().getForfeit().intValue();
+        assertEquals(id, printed, scn.GetForfeit(card.apply("trooper")));
+        assertEquals(id, printed, scn.GetForfeit(card.apply("othersTrooper")));
+
+        scn.MoveCardsToLocation(site, card.apply("commander"));
+        assertEquals(id + ": your own", printed + 1, scn.GetForfeit(card.apply("trooper")));
+        assertEquals(id + ": the opponent's", opponentsToo ? printed + 1 : printed, scn.GetForfeit(card.apply("othersTrooper")));
+        for (String name : List.of("leader", "othersLeader", "commander"))
+            assertEquals(id + ": " + name, card.apply(name).getBlueprint().getForfeit().intValue(), scn.GetForfeit(card.apply(name)));
+        for (String name : List.of("away", "othersAway"))
+            assertEquals(id + ": at another site", printed, scn.GetForfeit(card.apply(name)));
+
+        // Two cards of the same name are not cumulative
+        scn.MoveCardsToLocation(site, card.apply("second"));
+        assertEquals(id + ": two Commanders", printed + 1, scn.GetForfeit(card.apply("trooper")));
+        assertEquals(id + ": two Commanders", opponentsToo ? printed + 1 : printed, scn.GetForfeit(card.apply("othersTrooper")));
+        assertEquals(id + ": the other Commander is a leader", 2, scn.GetForfeit(card.apply("commander")));
+    }
+
+    @Test
+    public void RebelCommanderAddsToTheOpponentsRebelsExceptOnTheRevisedCard() {
+        checkCommander("2_17", false, "1_28", "1_17", true);
+        checkCommander("52_17", false, "1_28", "1_17", false);
+    }
+
+    @Test
+    public void ImperialCommanderAddsToTheOpponentsImperialsExceptOnTheRevisedCard() {
+        checkCommander("2_91", true, "1_194", "1_164", true);
+        checkCommander("52_91", true, "1_194", "1_164", false);
+    }
+
+    @Test
+    public void RebelCommanderLetsBothanSpiesDeployFreeOnBothCards() {
+        for (String id : new String[]{"2_17", "52_17"}) {
+            var scn = ground(Map.of("commander", id, "spy", "7_5"), Map.of());
+            scn.StartGame();
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("commander"));
+            scn.MoveCardsToLSHand(scn.GetLSCard("spy"));
+            scn.SkipToLSTurn(Phase.DEPLOY);
+            int force = scn.GetLSForcePileCount();
+            scn.LSDeployCardAndPassResponses(scn.GetLSCard("spy"), scn.GetDSStartingLocation());
+            assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("spy"));
+            assertEquals(id, force, scn.GetLSForcePileCount());
         }
     }
 

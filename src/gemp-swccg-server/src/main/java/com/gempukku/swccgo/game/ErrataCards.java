@@ -91,6 +91,9 @@ class ErrataCards {
             return null;
         if (state.label().startsWith("D-E"))
             return DECIPHER;
+        // A white-border reprint that no later text replaced (52_17): Decipher changed the words itself
+        if (state.label().equals("Revised") && state.supersededOn() == null)
+            return DECIPHER;
         return state.supersededOn() != null && !state.supersededOn().isAfter(LAST_DECIPHER_ERRATA) ? DECIPHER : PLAYERS_COMMITTEE;
     }
 
