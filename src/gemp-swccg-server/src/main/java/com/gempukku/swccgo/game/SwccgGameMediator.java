@@ -454,6 +454,27 @@ public class SwccgGameMediator {
         _podraceInfo = podraceInfo;
     }
 
+    /** Makes this game a Lightsaber Combat Dueling match. Call before {@link #startGame()}. */
+    public void setLightsaberTable(com.gempukku.swccgo.logic.lightsaber.LightsaberTable lightsaberTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setLightsaberTable(lightsaberTable);
+    }
+
+    /** The lightsaber match this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.lightsaber.LightsaberTable getLightsaberTable() {
+        return _swccgoGame != null ? _swccgoGame.getLightsaberTable() : null;
+    }
+
+    private String _lightsaberInfo;
+
+    /** What the match page needs to draw the match (duelists, target, sites), as JSON; null for a normal game. */
+    public String getLightsaberInfo() {
+        return _lightsaberInfo;
+    }
+
+    public void setLightsaberInfo(String lightsaberInfo) {
+        _lightsaberInfo = lightsaberInfo;
+    }
+
     /** Where this game is kept when something goes wrong in it. Call before {@link #startGame()} or {@link #resumeGame()}. */
     public void setCaptures(GameCaptures captures) {
         _captures = captures;
@@ -845,6 +866,9 @@ public class SwccgGameMediator {
             return;
         // A Podrace gives only its win and loss achievements, and only to the person who races
         if (!com.gempukku.swccgo.achievements.ShipsGroupAwards.atPodraceTable(getPodraceTable(), playerId, achievementId))
+            return;
+        // A lightsaber match gives only what winning or losing a duel or lightsaber combat gives, and only to the person
+        if (!com.gempukku.swccgo.achievements.LightsaberAwards.atLightsaberTable(getLightsaberTable(), playerId, achievementId))
             return;
         boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));

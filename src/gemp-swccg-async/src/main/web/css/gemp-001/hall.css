@@ -2652,3 +2652,59 @@ td.gemp-table-empty {
 .sabacc-campaign-text { flex: 1; }
 .sabacc-campaign-title { font-weight: bold; color: #f6dc9e; }
 .sabacc-campaign-blurb { font-size: 12px; color: #d6cbb3; }
+
+/* Lightsaber Combat Dueling: choose a duelist, an opponent, the match and the stakes (lightsaberSetup.js) */
+.lightsaber-beta-tag { background: #7cc7ff; }
+.play-flow.play-flow-lightsaber .play-options-workspace { width: min(940px, calc(100vw - 32px)); }
+.play-flow.play-flow-lightsaber .play-flow-panel { width: 100%; max-height: calc(100vh - 32px); }
+.lightsaber-setup.inner-table-form { --saber: #5db8ff; --saber-fill: #13283b; gap: 14px; font-family: Verdana, Arial, sans-serif; font-size: 13px; }
+.lightsaber-setup.lightsaber-dark { --saber: #ff5a52; --saber-fill: #3a1716; }
+.lightsaber-setup .play-form-heading, .lightsaber-setup > .play-subtitle { margin: 0; }
+.lightsaber-label { margin-bottom: 6px; font-weight: bold; color: #e0e0e0; }
+.lightsaber-option { position: relative; display: block; min-width: 0; cursor: pointer; }
+.lightsaber-option > input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.lightsaber-option-body { display: flex; box-sizing: border-box; width: 100%; height: 100%; overflow: hidden; border: 1px solid #666; border-radius: 6px; background: #1c1c1c; color: #fff; }
+.lightsaber-option:hover .lightsaber-option-body { border-color: #aaa; }
+.lightsaber-chosen .lightsaber-option-body { border-color: var(--saber); background: var(--saber-fill); box-shadow: 0 0 0 2px var(--saber); }
+.lightsaber-option > input:focus-visible + .lightsaber-option-body { outline: 2px solid #fff; outline-offset: 3px; }
+.lightsaber-off { cursor: default; opacity: 0.45; }
+.lightsaber-off:hover .lightsaber-option-body { border-color: #666; }
+.lightsaber-duelists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-height: 176px; }
+.lightsaber-side-name { margin-bottom: 6px; padding-bottom: 3px; border-bottom: 2px solid #5db8ff; font-size: 12px; color: #a9d8ff; }
+.lightsaber-side-dark .lightsaber-side-name { border-color: #ff5a52; color: #ffb0ab; }
+.lightsaber-side-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lightsaber-duelist .lightsaber-option-body { flex-direction: column; text-align: center; }
+.lightsaber-duelist img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 15%; background: #0c0c0c; }
+.lightsaber-duelist b { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 30px; padding: 4px 3px 0; font-size: 12px; line-height: 1.2; }
+.lightsaber-numbers { display: flex; justify-content: center; gap: 7px; padding: 3px 2px 6px; font-size: 12px; white-space: nowrap; }
+.lightsaber-numbers i { font-style: normal; color: #a8a8a8; }
+.lightsaber-about { display: flex; flex-direction: column; gap: 4px; min-height: 62px; margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--saber); background: #191919; line-height: 1.4; }
+.lightsaber-about-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.lightsaber-about-name b { font-size: 15px; }
+.lightsaber-about-name span { font-size: 12px; color: #e0e0e0; }
+.lightsaber-perk { color: var(--saber); }
+.lightsaber-blurb { font-size: 12px; color: #cfcfcf; }
+.lightsaber-opponents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; min-height: 48px; }
+.lightsaber-opponent .lightsaber-option-body { align-items: center; gap: 8px; min-height: 48px; padding-right: 6px; font-size: 12px; }
+.lightsaber-opponent img, .lightsaber-any { flex: none; width: 48px; height: 48px; object-fit: cover; object-position: 50% 15%; }
+.lightsaber-any { display: flex; align-items: center; justify-content: center; background: #333; color: #fff; font-size: 22px; font-weight: bold; }
+.lightsaber-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lightsaber-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lightsaber-plain .lightsaber-option-body { flex-direction: column; gap: 2px; padding: 8px 12px; }
+.lightsaber-plain .lightsaber-option-body span { font-size: 12px; color: #cfcfcf; }
+.lightsaber-setup .lightsaber-start.ui-button { min-width: 260px; min-height: 48px; font-size: 18px !important; font-weight: bold; color: #101418; background: var(--saber); border-color: #fff; }
+.lightsaber-setup .lightsaber-start.ui-button:hover { filter: brightness(1.15); }
+.lightsaber-setup .play-form-result:empty { display: none; }
+
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    .play-flow.play-flow-lightsaber .play-options-workspace { width: calc(100vw - 16px); }
+    .lightsaber-duelists, .lightsaber-rules { grid-template-columns: 1fr; gap: 12px; }
+    .lightsaber-side-cards { gap: 6px; }
+    .lightsaber-duelist b { font-size: 11px; }
+    .lightsaber-numbers { gap: 4px; font-size: 11px; }
+    .lightsaber-opponents { gap: 6px; }
+    .lightsaber-opponent .lightsaber-option-body { flex-direction: column; gap: 4px; padding: 0 2px 6px; font-size: 11px; line-height: 1.2; text-align: center; }
+    .lightsaber-opponent img, .lightsaber-any { width: calc(100% + 4px); height: 52px; margin: 0 -2px; }
+    .lightsaber-plain .lightsaber-option-body { padding: 8px 10px; }
+    #create-table-popup .lightsaber-actions { bottom: -18px; }
+}

@@ -1124,6 +1124,87 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /**
+     * Starts a Lightsaber Combat Dueling match: a GEMP game in which the player and one duelist of the computer, always
+     * Light against Dark, fight on the game engine until one has won enough rounds, for credits or for fun. Others may
+     * watch and chat unless it is private.
+     *
+     * @param player     the player
+     * @param duelistId  the player's duelist: "luke", "ben", "quigon", "mace", "vader", "maul", "emperor" or "mara"
+     * @param opponentId the computer's duelist, or null, "" or "random" for any of the other side
+     * @param quick      true for the first to win 2 rounds instead of 3
+     * @param forFun     true for nothing to bet; else the player bets credits before the match
+     * @param isPrivate  true for no spectators ("Private Mode")
+     * @return the game id
+     */
+    public String createLightsaberCombat(Player player, String duelistId, String opponentId, boolean quick, boolean forFun, boolean isPrivate) throws HallException {
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        com.gempukku.swccgo.lightsaber.Duelists duelists = com.gempukku.swccgo.lightsaber.Duelists.get();
+        final com.gempukku.swccgo.lightsaber.Duelists.Entry duelist = duelists.byId(duelistId);
+        if (duelist == null)
+            throw new HallException("Choose your duelist");
+        List<com.gempukku.swccgo.lightsaber.Duelists.Entry> others = duelists.opponentsOf(duelist);
+        final com.gempukku.swccgo.lightsaber.Duelists.Entry opponent;
+        if (opponentId == null || opponentId.trim().isEmpty() || "random".equalsIgnoreCase(opponentId.trim()))
+            opponent = others.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(others.size()));
+        else
+            opponent = duelists.byId(opponentId);
+        if (opponent == null)
+            throw new HallException("Choose an opponent");
+        if (!others.contains(opponent))
+            throw new HallException("Choose an opponent from the other side of the Force");
+        final com.gempukku.swccgo.stakes.CreditPurse purse = forFun ? null : purseFor(player, "Lightsaber combat");
+
+        final String opponentSeat = opponent.getSeatId();
+        final int target = quick ? com.gempukku.swccgo.logic.lightsaber.LightsaberTable.QUICK_MATCH : com.gempukku.swccgo.logic.lightsaber.LightsaberTable.FULL_MATCH;
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), duelist.deck(duelist.getShortName() + "'s deck")),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getShortName() + "'s deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("lightsaber");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = duelist.getShortName() + " vs " + opponent.getShortName() + (quick ? " (quick)" : "");
+            final List<Map<String, Object>> sites = duelists.sitesFor(duelist, opponent, java.util.concurrent.ThreadLocalRandom.current());
+            final com.gempukku.swccgo.lightsaber.LightsaberTableHost host = new com.gempukku.swccgo.lightsaber.LightsaberTableHost();
+            final com.gempukku.swccgo.logic.lightsaber.LightsaberTable lightsaberTable = new com.gempukku.swccgo.logic.lightsaber.LightsaberTable(
+                    duelist.atTable(player.getName(), false), opponent.atTable(opponentSeat, true), target, sites.size(), host);
+            if (purse != null)
+                lightsaberTable.setStakes(new com.gempukku.swccgo.logic.stakes.Stakes(player.getName(), duelists.pays(target, duelist, opponent), purse));
+            Map<String, Object> info = new LinkedHashMap<String, Object>();
+            info.put("youId", duelist.getId());
+            info.put("opponentId", opponent.getId());
+            info.put("target", target);
+            info.put("private", isPrivate);
+            info.put("sites", sites);
+            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info,
+                    com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Lightsaber Combat", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
+                    mediator -> {
+                        mediator.setLightsaberTable(lightsaberTable);
+                        mediator.setLightsaberInfo(infoJson);
+                        host.setAwards(earned -> mediator.earnAchievement(earned.playerId(), earned.achievementId(), earned.detail()));
+                        if (lightsaberTable.getStakes() != null)
+                            mediator.addGameResultListener(lightsaberTable.getStakes());
+                        // Game history and replay like a casual game (no bot statistics)
+                        _swccgoServer.recordGame(mediator, "Lightsaber Combat", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.lightsaber.LightsaberAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** The player's credits to bet with, or an exception when there are none. */
     private com.gempukku.swccgo.stakes.CreditPurse purseFor(Player player, String game) throws HallException {
         com.gempukku.swccgo.stakes.CreditPurse purse = new com.gempukku.swccgo.stakes.CreditPurse(_collectionsManager, player, game);

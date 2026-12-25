@@ -133,6 +133,23 @@ public interface SwccgGame {
     }
 
     /**
+     * The lightsaber match this game is played as, or null for a normal game of the card game.
+     * @return the match, or null
+     */
+    default com.gempukku.swccgo.logic.lightsaber.LightsaberTable getLightsaberTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a lightsaber match.
+     * @param winner the player who won the match
+     * @param reason how it ended, shown to the players
+     */
+    default void endLightsaberTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a lightsaber match");
+    }
+
+    /**
      * Ends the game, by specifying the losing player and reason for losing.
      * @param playerId the player
      * @param reason the reason

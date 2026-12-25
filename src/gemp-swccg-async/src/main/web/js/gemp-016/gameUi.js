@@ -2680,6 +2680,15 @@ var GempSwccgGameUI = Class.extend({
             + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
     },
 
+    // So has a Lightsaber Combat Dueling match
+    readLightsaber: function (root) {
+        if (!root.getAttribute("lightsaber") || this.replayMode || !getUrlParam("gameId"))
+            return;
+        var participant = getUrlParam("participantId");
+        window.location.replace("lightsaber.html?gameId=" + encodeURIComponent(getUrlParam("gameId"))
+            + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
+    },
+
     // swccg-guild/work#89: a sabacc table is dressed as the dealer's lair, with the dealer at the table and the
     // table's song (off until the player turns it on; browsers do not let pages start sound by themselves).
     readSabaccTable: function (root) {
@@ -2767,6 +2776,7 @@ var GempSwccgGameUI = Class.extend({
             this.readGameRules(root);
             this.readSabaccTable(root);
             this.readPodrace(root);
+            this.readLightsaber(root);
             this.processGameEventsXml(root, animate);
         }
     },
