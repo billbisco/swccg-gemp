@@ -15,7 +15,12 @@
   "Jabba",
   "Max",
   "sabacc",
-  "Sabacc"
+  "Sabacc",
+  "Brangus",
+  "Glee",
+  "Lando",
+  "Dor",
+  "Nameth"
  ],
  "languages": {
   "jawaese": {
@@ -65,6 +70,63 @@
     "oomp-oomp",
     "noo-mah",
     "tee-noom"
+   ]
+  },
+  "namethi": {
+   "speakers": [
+    "brangus"
+   ],
+   "about": "Namethi, the tongue of Brangus Glee's unnamed species of travelers from Dor Nameth (his card gives no species name): soft, lilting and fond of doubling a word for emphasis.",
+   "words": [
+    "ethu",
+    "kreeth",
+    "thal-thal",
+    "ossa",
+    "nimeth",
+    "seesh",
+    "eesh",
+    "voren",
+    "pa-thee",
+    "veelu",
+    "oru-oru",
+    "thessa",
+    "kel",
+    "ruuva",
+    "thoom",
+    "saleeth",
+    "vash-vash",
+    "meloo",
+    "kesh-tha",
+    "vael",
+    "teeva",
+    "ploss-ploss",
+    "oo",
+    "tha-veeru",
+    "kevaan",
+    "dresh",
+    "seesh-mu",
+    "ree",
+    "treeva-tha",
+    "oshen-kaith",
+    "ovath",
+    "sinnee-sinnee",
+    "thaan",
+    "doroon",
+    "fesh-fesh",
+    "vaar-thessa",
+    "ossin",
+    "keshan",
+    "ka",
+    "ruuva-tha",
+    "ossin-veesh",
+    "thalla",
+    "vash-tha",
+    "keelu",
+    "neesh",
+    "nooma",
+    "thal-ree",
+    "oru-vel",
+    "vethoo"
    ]
   }
  },
@@ -1196,113 +1258,133 @@
   "brangus": {
    "open": [
     {
-     "say": "Brangus Glee. I have lost money in every casino in the galaxy. Sit.",
+     "say": "Brangus Glee. Ethu kreeth thal-thal ossa nimeth. Seesh.",
+     "means": "Brangus Glee. I have lost money in every casino in the galaxy. Sit.",
      "mood": "happy"
     },
     {
-     "say": "Ah, a new player. The Casino always has room for one more fool.",
+     "say": "Eesh, voren pa-thee! Nimeth ossa veelu oru-oru.",
+     "means": "Ah, a new player. The Casino always has room for one more fool.",
      "mood": "smug"
     }
    ],
    "bet": [
     {
-     "say": "Bet.",
+     "say": "Thessa.",
+     "means": "Bet.",
      "mood": "neutral"
     },
     {
-     "say": "The wheel turns.",
+     "say": "Kel ruuva thoom.",
+     "means": "The wheel turns.",
      "mood": "neutral"
     }
    ],
    "bigBet": [
     {
-     "say": "Splendid! A gambler after my own hearts.",
+     "say": "Saleeth! Pa-thee ethu vash-vash!",
+     "means": "Splendid! A gambler after my own hearts.",
      "mood": "surprised"
     }
    ],
    "dealerWins": [
     {
-     "say": "Delightful.",
+     "say": "Meloo.",
+     "means": "Delightful.",
      "mood": "happy"
     },
     {
-     "say": "The house thanks you. I am the house tonight.",
+     "say": "Nimeth kesh-tha. Ethu nimeth, vael.",
+     "means": "The house thanks you. I am the house tonight.",
      "mood": "smug"
     }
    ],
    "dealerPerfect": [
     {
-     "say": "Pure sabacc! Even on Dor Nameth they'd applaud.",
+     "say": "Sabacc! Dor Nameth teeva ploss-ploss.",
+     "means": "Pure sabacc! Even on Dor Nameth they'd applaud.",
      "mood": "happy"
     }
    ],
    "punterWins": [
     {
-     "say": "Oh, well played.",
+     "say": "Oo, tha-veeru.",
+     "means": "Oh, well played.",
      "mood": "neutral"
     },
     {
-     "say": "My fourth hand of the night. All lost.",
+     "say": "Kevaan dresh vael. Thal-thal.",
+     "means": "My fourth hand of the night. All lost.",
      "mood": "angry"
     }
    ],
    "punterPerfect": [
     {
-     "say": "Pure sabacc! I must sit down. I am sitting down.",
+     "say": "Sabacc! Ethu seesh-mu. Ethu seesh-mu ree.",
+     "means": "Pure sabacc! I must sit down. I am sitting down.",
      "mood": "surprised"
     }
    ],
    "punterStreak": [
     {
-     "say": "Three running. Are you Lando's long-lost cousin?",
+     "say": "Treeva-tha. Lando oshen-kaith?",
+     "means": "Three running. Are you Lando's long-lost cousin?",
      "mood": "angry"
     }
    ],
    "dealerBust": [
     {
-     "say": "Over. My fingers are too nimble for their own good.",
+     "say": "Ovath. Ethu sinnee-sinnee thaan.",
+     "means": "Over. My fingers are too nimble for their own good.",
      "mood": "angry"
     }
    ],
    "draw": [
     {
-     "say": "A draw. How dull.",
+     "say": "Doroon. Fesh-fesh.",
+     "means": "A draw. How dull.",
      "mood": "bored"
     }
    ],
    "close": [
     {
-     "say": "Off to the high-stakes room, then.",
+     "say": "Eesh, vaar-thessa ossin.",
+     "means": "Off to the high-stakes room, then.",
      "mood": "neutral"
     }
    ],
    "leaveUp": [
     {
-     "say": "Take your winnings to Lando. Let him take them back.",
+     "say": "Keshan ka Lando. Lando ruuva-tha.",
+     "means": "Take your winnings to Lando. Let him take them back.",
      "mood": "smug"
     }
    ],
    "leaveDown": [
     {
-     "say": "Thank you. My hotel bill is paid.",
+     "say": "Kesh-tha. Ossin-veesh thalla.",
+     "means": "Thank you. My hotel bill is paid.",
      "mood": "happy"
     }
    ],
    "campaignIntro": [
     {
-     "say": "You want Lando? Beat me first. He doesn't play nobodies.",
+     "say": "Lando? Ethu vash-tha keelu. Lando neesh nooma pa-thee.",
+     "means": "You want Lando? Beat me first. He doesn't play nobodies.",
      "mood": "smug"
     }
    ],
    "bankLow": [
     {
-     "say": "My fortune! Dwindling! Again!",
+     "say": "Keshan! Thal-ree! Oru-vel!",
+     "means": "My fortune! Dwindling! Again!",
      "mood": "angry"
     }
    ],
    "bankBroken": [
     {
-     "say": "Ruined. Splendidly ruined. Lando will see you now.",
+     "say": "Thal-thal. Saleeth thal-thal. Lando vethoo.",
+     "means": "Ruined. Splendidly ruined. Lando will see you now.",
      "mood": "surprised"
     }
    ]
