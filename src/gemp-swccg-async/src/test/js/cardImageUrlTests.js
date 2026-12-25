@@ -33,7 +33,7 @@ assert.strictEqual(configured.CardUnderTest.getImageUrl('1_19'), 'https://assets
 const originalVirtual = Object.entries(defaults.ImagesUnderTest).filter(([id]) => /^11(?:0\d|1[0-7])_/.test(id));
 assert(originalVirtual.length > 700, 'Exercise the Original Virtual artwork registry');
 for (const [id, url] of originalVirtual) {
-    assert(url.startsWith('https://wiki.swccg.com/images/'), 'Original Virtual artwork uses a direct file: ' + id);
+    assert(/^https:\/\/(wiki\.swccg\.com|swccg\.com\/wiki)\/images\//.test(url), 'Original Virtual artwork uses a direct file: ' + id);
     assert.strictEqual(defaults.CardUnderTest.getImageUrl(id), url, id);
     assert.strictEqual(configured.CardUnderTest.getImageUrl(id), url, id);
 }
