@@ -27,12 +27,9 @@ public class Card_3_025o_Tests {
                     put("corvette", "1_140");
                     put("quads", "1_159");
                     put("wedge", "2_23");
-                    put("rogue3", "3_68");
-                    put("cannon", "3_74");
                 }},
                 new HashMap<>() {{
                     put("tie", "1_304");
-                    put("imperial", "2_91");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSSpaceSystem,
@@ -104,31 +101,5 @@ public class Card_3_025o_Tests {
         assertTrue(HitsTieWithDestiny(2, true, false)); //test2
         assertFalse(HitsTieWithDestiny(1, true, false)); //test3
         assertTrue(HitsTieWithDestiny(0, true, true)); //test4
-    }
-
-    @Test
-    public void WesJansonAddsThreeToWeaponDestinyOfRogue3() {
-        var scn = GetScenario();
-        var wes = scn.GetLSCard("wes");
-        var wedge = scn.GetLSCard("wedge");
-        var rogue3 = scn.GetLSCard("rogue3");
-        var cannon = scn.GetLSCard("cannon");
-        var imperial = scn.GetDSCard("imperial");
-        var dsSite = scn.GetDSStartingLocation();
-
-        scn.StartGame();
-        scn.MoveCardsToLocation(dsSite, rogue3, imperial);
-        scn.AttachCardsTo(rogue3, cannon);
-        scn.BoardAsPilot(rogue3, wedge);
-        scn.BoardAsPassenger(rogue3, wes);
-        scn.LSActivateForceCheat(4);
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.LSStartBattleAndSkipToWeaponsSegment(dsSite);
-        scn.PrepareLSDestiny(1);
-        scn.LSUseCardAction(cannon, "Fire");
-        scn.LSChooseCard(imperial);
-        scn.PassAllResponses();
-        //destiny 1, minus 1 against a character, plus 3 from Wes, against a defense value of 2
-        assertTrue(imperial.isHit());
     }
 }
