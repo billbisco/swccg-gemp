@@ -3,7 +3,8 @@
  * list beside it, a search by format or card, and card lists as names or pictures. What a format says about a card is
  * asked of the server (GET /hall/formats/cards), whose deck check answers it; this page never works that out itself.
  *
- * Links (hallLinks.js): #format-<code> opens a format, #help/formats?card=<name> asks about a card.
+ * Links (hallLinks.js): #format-<code> opens a format, #help/formats?card=<name> asks about a card,
+ * #help/formats?compare=<code>&with=<code> shows what differs between two formats.
  */
 class FormatDefinitionsPage {
     constructor(root, comm) {
@@ -36,10 +37,12 @@ class FormatDefinitionsPage {
             element.textContent = text;
             element.addEventListener("click", run);
         };
+        button("Compare two formats", () => this.compare(this.compared ? null : FormatDefinitionsPage.USUAL));
         button("Open all", () => this.openAll(true));
         button("Close all", () => this.openAll(false));
         this.cardNames = find.appendChild(make("div", "fd-card-names"));
         this.status = find.appendChild(make("div", "fd-status", {role: "status"}));
+        this.comparison = this.root.appendChild(make("div", "fd-compare"));
         this.about = this.root.appendChild(make("div", "fd-about"));
         const columns = this.root.appendChild(make("div", "fd-columns"));
         this.index = columns.appendChild(make("nav", "fd-index", {"aria-label": "Formats"}));
@@ -120,7 +123,7 @@ class FormatDefinitionsPage {
 
     /** The formats to show, in the order of their families. */
     formats() {
-        const families = [...new Set(FormatPicker.FAMILIES.concat(this.data.formats.map((format) => format.family)))];
+        const families = FormatPicker.families(this.data.formats);
         let formats = families.flatMap((family) => this.data.formats.filter((format) => format.family === family));
         if (this.verdict) {
             const answers = {};
@@ -130,7 +133,7 @@ class FormatDefinitionsPage {
         }
         const query = this.input.value;
         return SearchPicker.words(query).length === 0 ? formats
-            : SearchPicker.search(formats.map((format) => Object.assign({label: format.name, words: format.family + " " + format.code}, format)), query);
+            : SearchPicker.search(formats.map((format) => Object.assign({label: format.name, words: [format.family, format.code].concat(format.formerCodes || []).join(" ")}, format)), query);
     }
 
     draw() {
@@ -234,8 +237,15 @@ class FormatDefinitionsPage {
             fact("Icons not allowed", format.bannedIcons.join(", "));
         if (format.bannedRarities.length)
             fact("Rarities not allowed", format.bannedRarities.join(", "));
-        if (format.rules.length)
-            fact("Special rules", format.rules.join(" "));
+        fact("Card texts", (format.texts || []).join(" ") || "The current text of every card");
+        fact("Rules", (format.rules.length ? "The game's current rules, and: " + format.rules.join(" ") : "The game's current rules, nothing special")
+            + " A table can choose other settings; they stand beside its format in the Game Hall.");
+        if ((format.formerCodes || []).length)
+            fact("Older codes", format.formerCodes.join(", ") + ": now this format, with a setting of the table");
+        const compare = make("button", "", {type: "button"});
+        compare.textContent = "Compare with another format";
+        compare.addEventListener("click", () => this.compare(format.code));
+        fact("Differences", [compare]);
         if (format.tenets)
             fact("Tenets", [link(format.tenets, format.tenets)]);
         if (format.wiki)
@@ -301,8 +311,10 @@ class FormatDefinitionsPage {
     /** Opens one format and scrolls to it; a search that hides it is cleared. */
     show(code) {
         this.whenLoaded(() => {
+            const asked = code, now = this.data.formats.find((format) => (format.formerCodes || []).includes(code));
+            code = now ? now.code : code;
             if (!this.data.formats.some((format) => format.code === code)) {
-                this.status.textContent = "There is no format with this link.";
+                this.status.textContent = "There is no format with this link. All formats are below.";
                 return;
             }
             this.open.add(code);
@@ -316,7 +328,84 @@ class FormatDefinitionsPage {
             entry.scrollIntoView();
             entry.querySelector(".fd-toggle").focus({preventScroll: true});
             GempLinks.setLink("#format-" + code);
+            if (now)
+                this.status.textContent = "“" + asked + "” is now " + now.name + ", with a setting that is chosen for the table.";
         });
+    }
+
+    // ---- comparing ----
+
+    /** What differs between two formats, in the server's own lists and rules; null closes it. */
+    compare(code, other) {
+        this.whenLoaded(() => {
+            const known = (one) => this.data.formats.find((format) => format.code === one || (format.formerCodes || []).includes(one));
+            const first = code ? known(code) : null;
+            const second = first ? known(other) || this.data.formats.find((format) => format.code === FormatDefinitionsPage.USUAL && format !== first)
+                || this.data.formats.find((format) => format !== first) : null;
+            this.compared = first ? [first, second] : null;
+            this.status.textContent = code && !first ? "There is no format with this link. All formats are below." : "";
+            this.drawComparison();
+            if (!first)
+                return;
+            GempLinks.setLink("#help/formats?" + GempLinks.buildQuery({compare: first.code, with: second.code}));
+            this.comparison.scrollIntoView();
+        });
+    }
+
+    drawComparison() {
+        const box = this.comparison, make = SearchPicker.element;
+        box.textContent = "";
+        if (!this.compared)
+            return;
+        const [first, second] = this.compared, heading = box.appendChild(make("h2", ""));
+        heading.textContent = "What differs";
+        const row = box.appendChild(make("div", "fd-compare-pick"));
+        [first, second].forEach((format, i) => {
+            const label = row.appendChild(make("label", "play-form-row"));
+            label.appendChild(make("span", "play-form-label")).textContent = i ? "and" : "Between";
+            const select = label.appendChild(make("select", "play-form-select", {"data-lookup": "true", "aria-label": i ? "Second format" : "First format"}));
+            FormatPicker.families(this.data.formats).forEach((family) => this.data.formats.filter((one) => one.family === family)
+                .forEach((one) => select.add(new Option(one.name, one.code, false, one === format))));
+            $(select).change(() => i ? this.compare(first.code, select.value) : this.compare(select.value, second.code));
+            FormatPicker.attach(select, this.comm);
+        });
+        const close = row.appendChild(make("button", "", {type: "button"}));
+        close.textContent = "Close";
+        close.addEventListener("click", () => this.compare(null));
+        const rows = FormatDefinitionsPage.differences(first, second, (id) => this.data.cards[id].name);
+        if (first === second || !rows.length) {
+            box.appendChild(make("p", "")).textContent = first === second ? "This is the same format twice. Choose another one." : "Their sets, lists, texts and rules are the same.";
+            return;
+        }
+        const table = box.appendChild(make("div", "fd-differences", {role: "table", "aria-label": first.name + " and " + second.name}));
+        const line = (cells, head) => {
+            const element = table.appendChild(make("div", "fd-difference" + (head ? " fd-difference-head" : ""), {role: "row"}));
+            cells.forEach((text, i) => element.appendChild(make("div", "", head || i === 0 ? {role: head ? "columnheader" : "rowheader"} : {role: "cell", "data-of": [first, second][i - 1].name})).textContent = text);
+        };
+        line(["", first.name, second.name], true);
+        rows.forEach((cells) => line(cells));
+        box.appendChild(make("p", "fd-line")).textContent = "Only what differs is listed. It is what the deck check and the game use; it says nothing about which cards are strong.";
+    }
+
+    /** [[what, in the first, in the second], ...] of everything that is not the same. Sets and cards are named only where they differ. */
+    static differences(first, second, cardName) {
+        const rows = [], add = (what, a, b) => a !== b && rows.push([what, a || "–", b || "–"]);
+        const size = (format) => format.minDeckSize === format.maxDeckSize ? format.minDeckSize + " cards" : format.minDeckSize + " to " + format.maxDeckSize + " cards";
+        const only = (list, others) => list.filter((one) => !others.includes(one));
+        const cards = (ids) => {
+            const names = [...new Set(ids.map(cardName))].sort();
+            return names.length > FormatDefinitionsPage.NAMED ? names.slice(0, FormatDefinitionsPage.NAMED).join(", ") + " and " + (names.length - FormatDefinitionsPage.NAMED) + " more" : names.join(", ");
+        };
+        add("Deck size", size(first), size(second));
+        add("Game timer", first.gameTimer + " minutes", second.gameTimer + " minutes");
+        add("Sets only here", only(first.sets, second.sets).join(", "), only(second.sets, first.sets).join(", "));
+        add("Icons not allowed", first.bannedIcons.join(", "), second.bannedIcons.join(", "));
+        add("Rarities not allowed", first.bannedRarities.join(", "), second.bannedRarities.join(", "));
+        [["Banned only here", "banned"], ["Restricted only here", "restricted"], ["Extra cards only here", "alsoValid"]].forEach(([what, list]) =>
+            add(what, cards(only(first[list], second[list])), cards(only(second[list], first[list]))));
+        add("Card texts", (first.texts || []).join(" ") || "Current", (second.texts || []).join(" ") || "Current");
+        add("Rules only here", only(first.rules, second.rules).join(" "), only(second.rules, first.rules).join(" "));
+        return rows;
     }
 
     /** Runs a link on the page, now or once Help has loaded it: the page of this sub-tab comes after the link. */
@@ -336,7 +425,11 @@ class FormatDefinitionsPage {
     applyLink(params) {
         if (params.card)
             this.askCard(params.card);
+        if (params.compare)
+            this.compare(params.compare, params.with);
     }
 }
 FormatDefinitionsPage.ANSWERS = {banned: "Banned", restricted: "Restricted, one copy", allowed: "Allowed", sets: "Not in its sets"};
+FormatDefinitionsPage.USUAL = "open";
+FormatDefinitionsPage.NAMED = 12;   // cards named in a comparison; the formats themselves have them all
 window.FormatDefinitionsPage = FormatDefinitionsPage;

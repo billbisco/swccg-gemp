@@ -52,11 +52,6 @@ var PlayNow = {
         return "Something went wrong (" + status + "). Please try again.";
     },
 
-    /** Whether a game message is the end of the game ("X is the winner due to: ..."). */
-    isGameOverMessage: function (message) {
-        return message != null && message.indexOf(" is the winner due to: ") > 0;
-    },
-
     /** One line about an unfinished game, e.g. "Light Side vs YodaBot, turn 7". */
     describeGame: function (game) {
         var side = PlayNow.SIDES.hasOwnProperty(game.side) ? PlayNow.SIDES[game.side] : "Your side";

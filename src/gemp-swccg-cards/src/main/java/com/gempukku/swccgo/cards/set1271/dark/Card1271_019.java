@@ -17,6 +17,7 @@ import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.choose.DeployStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardsFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackOneCardFromLostPileEffect;
@@ -56,7 +57,12 @@ public class Card1271_019 extends AbstractEpicEventDeployable {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         return List.of(new MayNotDeployModifier(self, Filters.and(VADER_EFFECT, Filters.not(Filters.stackedOn(self))), self.getOwner()),
-            new MayNotDeployModifier(self, VADER_EFFECT, (state, modifiers) -> GameConditions.canSpot(game, self, Filters.and(VADER_EFFECT, Filters.your(self))), self.getOwner()));
+            new MayNotDeployModifier(self, VADER_EFFECT, new Condition() {
+                @Override
+                public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                    return GameConditions.canSpot(game, self, Filters.and(VADER_EFFECT, Filters.your(self)));
+                }
+            }, self.getOwner()));
     }
 
     @Override

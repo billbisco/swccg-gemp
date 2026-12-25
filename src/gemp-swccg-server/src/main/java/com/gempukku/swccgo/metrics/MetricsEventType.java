@@ -21,6 +21,8 @@ public enum MetricsEventType {
     TURN_REACHED("turn_reached", Set.of("turn", "phase")),
     GAME_END("game_end", Set.of("result", "turns", "active_minutes", "total_minutes")),
     GAME_ABANDONED("game_abandoned", Set.of("last_turn", "last_phase", "waiting_for", "active_minutes", "total_minutes")),
+    /** The one tap after a game: how did it run? The server fills in the bot and the format. */
+    GAME_FEEDBACK("game_feedback", Set.of("answer", "bot", "format")),
     GAME_RESUME("game_resume", Set.of("days_since_last_visit")),
     SIGNUP_AFTER_GUEST("signup_after_guest", Set.of("turns_played")),
     OUTBOUND_CLICK("outbound_click", Set.of("target", "path"));
@@ -108,6 +110,13 @@ public enum MetricsEventType {
                 requireOneOf(details, "waiting_for", "person", "bot", "nobody");
                 requireNumber(details, "active_minutes");
                 requireNumber(details, "total_minutes");
+            }
+            case GAME_FEEDBACK -> {
+                requireOneOf(details, "answer", "fine", "off");
+                requireOneOf(details, "bot", "ozzel", "yoda", "rando", "none", "several");
+                // The code of a format of this server, never what a browser sent
+                if (!details.get("format").matches("[a-z][a-z0-9_]{0,39}"))
+                    throw new IllegalArgumentException("Metrics detail format is not a format");
             }
             case GAME_RESUME -> requireNumber(details, "days_since_last_visit");
             case SIGNUP_AFTER_GUEST -> requireNumber(details, "turns_played");

@@ -48,6 +48,7 @@
     <script type="text/javascript" src="js/gemp-016/searchPicker.js"></script>
     <script type="text/javascript" src="js/gemp-016/pickerSettings.js"></script>
     <script type="text/javascript" src="js/gemp-016/formatPicker.js"></script>
+    <script type="text/javascript" src="js/gemp-016/formatAbout.js"></script>
     <script type="text/javascript" src="js/gemp-016/formatDefinitions.js"></script>
     <script type="text/javascript" src="js/gemp-016/hallLists.js"></script>
     <script type="text/javascript" src="js/gemp-016/deckPicker.js"></script>
@@ -89,6 +90,7 @@
     <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/achievementsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/tournamentAchievementsUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/feedbackButton.js"></script>
     <script type="text/javascript" src="js/gemp-016/reportPlayer.js"></script>
     <script type="text/javascript" src="js/gemp-016/bugReportsAdmin.js"></script>
     <script type="text/javascript" src="js/gemp-016/statisticsAdmin.js"></script>
@@ -126,12 +128,8 @@
             <div id="serverInfo" class="flex-vert">
                 <div id="infoButtons" class="flex-horiz">
                     <!-- links styled as buttons (jQuery UI .button() in hallUi.js), not <button>s nested in <a>s -->
-                    <a id="bug-button" class="toolbar-button" href="https://github.com/billbisco/swccg-gemp/issues" target="_blank" rel="noopener noreferrer">
-                        <span class="custom-icon icon-bug"></span><span>Report a Bug</span>
-                    </a>
-
-                    <button type="button" id="report-player-button" class="toolbar-button">
-                        <span class="custom-icon icon-report"></span><span>Report a Player</span>
+                    <button type="button" id="feedback-button" class="toolbar-button">
+                        <span class="custom-icon icon-feedback"></span><span>Feedback</span>
                     </button>
 
                     <a id="how-to-test-button" class="toolbar-button" href="howtotest.html" target="_blank">

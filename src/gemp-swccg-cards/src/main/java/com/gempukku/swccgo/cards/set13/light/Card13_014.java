@@ -44,7 +44,8 @@ public class Card13_014 extends AbstractLostInterrupt {
         final Filter yourStarfighterFilter = Filters.and(Filters.your(self), Filters.starfighter, Filters.participatingInBattle, Filters.hasAboardExceptRelatedSites(self, Filters.and(Filters.pilot, Filters.character)));
 
         // Check condition(s)
-        if (GameConditions.canTarget(game, self, yourStarfighterFilter)) {
+        if (GameConditions.canTarget(game, self, yourStarfighterFilter)
+                && GameConditions.canTarget(game, self, opponentsStarfighterFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Target two starfighters");

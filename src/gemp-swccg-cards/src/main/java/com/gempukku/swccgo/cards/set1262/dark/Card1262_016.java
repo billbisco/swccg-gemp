@@ -36,8 +36,13 @@ public class Card1262_016 extends AbstractCreatureVehicle {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         Filter rider = Filters.and(Filters.character, Filters.aboardAsPassenger(self));
         Filter witch = Filters.title("Dathomir Witch");
-        Condition ridden = (state, querying) -> state.getPassengerCardsAboard(self).stream()
-                .anyMatch(card -> witch.accepts(state, querying, card));
+        Condition ridden = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying querying) {
+                return state.getPassengerCardsAboard(self).stream()
+                        .anyMatch(card -> witch.accepts(state, querying, card));
+            }
+        };
         Filter protectedMount = new Filter() {
             @Override
             public boolean accepts(GameState state, ModifiersQuerying querying, PhysicalCard card) {

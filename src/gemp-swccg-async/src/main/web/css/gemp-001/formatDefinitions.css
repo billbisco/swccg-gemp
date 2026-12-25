@@ -44,7 +44,15 @@
 .fd-page .fd-found { background: #7a4a1c; border-color: #ffcc33; }
 .fd-card img { display: block; height: 150px; min-width: 60px; max-width: 100%; object-fit: contain; }
 
+/* two formats side by side */
+.fd-compare:not(:empty) { margin: 10px 0 16px; padding: 10px; border: 1px solid #d4af37; border-radius: 6px; } .fd-compare h2 { margin: 0 0 8px; font-size: 130%; }
+.fd-compare-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .fd-compare-pick label { flex: 1 1 280px; } .fd-page .fd-compare .play-form-label { flex: none; width: auto; min-width: 0; }
+.fd-page .sp-button { text-align: left; }
+.fd-differences { margin-top: 10px; } .fd-difference { display: grid; grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; padding: 6px 0; border-top: 1px solid #444444; overflow-wrap: anywhere; }
+.fd-difference > :first-child, .fd-difference-head { font-weight: bold; } .fd-difference-head { color: #e2b15a; border-top: 0; }
+
 @media (max-width: 700px) {
+    .fd-difference { grid-template-columns: minmax(0, 1fr); } .fd-difference-head { display: none; } .fd-difference [data-of]::before { content: attr(data-of) ": "; color: #e2b15a; }
     .fd-columns { grid-template-columns: minmax(0, 1fr); }
     .fd-index { display: none; }
     .fd-page { padding: 0 4px 2em; }

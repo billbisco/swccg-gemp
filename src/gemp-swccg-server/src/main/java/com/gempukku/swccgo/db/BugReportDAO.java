@@ -5,10 +5,12 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Problems that players report from inside a game, and reports about a player. Only admins read them: a report holds the
+ * Feedback: something a player likes, an idea, something that is broken, and reports about a player. Only admins read them: a report holds the
  * decks of everybody in the game. An admin ("reader") neither gets nor changes the reports about themselves.
  */
 public interface BugReportDAO {
+    String LIKE = "like", IDEA = "idea", BROKEN = "broken";
+
     /**
      * @param id         0 for a new report
      * @param reporterId the account of the reporter, or null for a guest
@@ -21,20 +23,35 @@ public interface BugReportDAO {
      * @param reported   that account's name now; read, never stored
      * @param reasons    the codes of the reasons to report a player
      * @param games      the games that a report about a player names
+     * @param kind       LIKE, IDEA or BROKEN; a report about a player is BROKEN too
+     * @param mayQuote   the sender agreed to be quoted, without a name
+     * @param moment     the place in the game's log that it is about, as JSON (BugReports.moment), or null
      */
     record Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
                   String log, String decks, List<String> replays, List<Integer> accounts, Integer reportedId, String reported,
-                  List<String> reasons, List<String> games) {
+                  List<String> reasons, List<String> games, String kind, boolean mayQuote, String moment) {
         /** A problem in a game. */
         public Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
+                      String log, String decks, List<String> replays, List<Integer> accounts, String moment) {
+            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null, null, List.of(), List.of(), BROKEN, false, moment);
+        }
+
+        /** A problem in a game, without a moment. */
+        public Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
                       String log, String decks, List<String> replays, List<Integer> accounts) {
-            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null, null, List.of(), List.of());
+            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null);
         }
 
         /** A report about a player. */
         public static Report player(Date created, int reporterId, int reportedId, String reason, String note, List<String> games) {
             return new Report(0, created, true, reporterId, null, "", null, note, null, null, List.of(), List.of(reporterId, reportedId),
-                    reportedId, null, List.of(reason), games);
+                    reportedId, null, List.of(reason), games, BROKEN, false, null);
+        }
+
+        /** Words alone, without a game. */
+        public static Report feedback(Date created, String kind, Integer reporterId, String note, boolean mayQuote) {
+            return new Report(0, created, true, reporterId, null, "", null, note, null, null, List.of(), reporterId == null ? List.of() : List.of(reporterId),
+                    null, null, List.of(), List.of(), kind, mayQuote, null);
         }
     }
 
@@ -53,6 +70,9 @@ public interface BugReportDAO {
     /** False when the database has no place for reports about players and for blocked accounts. */
     boolean takesPlayerReports();
 
+    /** False when the database has no place for what players like and for ideas. */
+    boolean takesFeedback();
+
     /** @return the number of the new report */
     long add(Report report);
 
@@ -68,10 +88,10 @@ public interface BugReportDAO {
     /** Stores the words, reasons and games of a report about a player again, and opens it. False when it is gone. */
     boolean changePlayerReport(long id, String note, List<String> reasons, List<String> games);
 
-    /** Problems in games, newest first. @param sender a part of the name, or null for all */
-    List<Report> problems(boolean open, String sender, int start, int count);
+    /** Of one kind, without the reports about players, newest first. @param sender a part of the name, or null for all */
+    List<Report> ofKind(String kind, boolean open, String sender, int start, int count);
 
-    int countProblems(boolean open, String sender);
+    int countOfKind(String kind, boolean open, String sender);
 
     /** The reported accounts, the one with the newest report first. */
     List<Integer> reportedPlayers(boolean open, Filter filter, int start, int count, int reader);

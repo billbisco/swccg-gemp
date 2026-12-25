@@ -11,6 +11,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +28,7 @@ public class DbBugReportDAO implements BugReportDAO {
     private final DbAccess _dbAccess;
     private volatile boolean _available;
     private volatile boolean _takesPlayerReports;
+    private volatile boolean _takesFeedback;
 
     public DbBugReportDAO(DbAccess dbAccess) {
         _dbAccess = dbAccess;
@@ -61,6 +63,29 @@ public class DbBugReportDAO implements BugReportDAO {
             LOG.warn("Unable to look for the columns of the reports about players", exp);
         }
         return _takesPlayerReports;
+    }
+
+    /** The columns of db-scripts/update_add_feedback.sql, all of them. */
+    private static boolean hasFeedback(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.COLUMNS"
+                + " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bug_report' AND COLUMN_NAME IN ('kind', 'may_quote', 'moment', 'card_id')");
+             ResultSet rs = statement.executeQuery()) {
+            return rs.next() && rs.getInt(1) == 4;
+        }
+    }
+
+    @Override
+    public boolean takesFeedback() {
+        if (_takesFeedback)
+            return true;
+        if (!takesPlayerReports())
+            return false;
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            _takesFeedback = hasFeedback(connection);
+        } catch (SQLException exp) {
+            LOG.warn("Unable to look for the columns of the feedback", exp);
+        }
+        return _takesFeedback;
     }
 
     @Override
@@ -116,8 +141,16 @@ public class DbBugReportDAO implements BugReportDAO {
                 report.formatName(), report.note(), report.log(), report.decks(), join(report.replays()), accounts(report.accounts())));
         if (aboutPlayer)
             values.addAll(Arrays.asList(report.reportedId(), String.join(",", report.reasons()), games(report.games())));
+        boolean feedback = !BROKEN.equals(report.kind());
+        if (feedback)
+            values.addAll(List.of(report.kind(), report.mayQuote()));
+        // Without its column the report is worth keeping all the same
+        boolean moment = report.moment() != null && takesFeedback();
+        if (moment)
+            values.add(report.moment());
         return with("INSERT INTO bug_report (created_at, status, reporter_id, game_id, format_name, note, game_log, decks, replays, accounts"
-                + (aboutPlayer ? ", reported_id, reason, games) VALUES (?, ?, ?, " : ") VALUES (") + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", values, statement -> {
+                + (aboutPlayer ? ", reported_id, reason, games" : "") + (feedback ? ", kind, may_quote" : "") + (moment ? ", moment" : "")
+                + ") VALUES (" + String.join(", ", Collections.nCopies(values.size(), "?")) + ")", values, statement -> {
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 return keys.next() ? keys.getLong(1) : 0L;
@@ -155,9 +188,9 @@ public class DbBugReportDAO implements BugReportDAO {
 
     /** @param rest what follows "FROM bug_report r" and the names: p is the sender, about the reported account */
     private List<Report> reports(String rest, List<?> values) {
-        boolean players = takesPlayerReports();
+        boolean players = takesPlayerReports(), feedback = takesFeedback();
         return with("SELECT r.id, r.created_at, r.status, r.reporter_id, p.name, r.game_id, r.format_name, r.note, r.game_log, r.decks, r.replays, r.accounts"
-                + (players ? ", r.reported_id, about.name, r.reason, r.games" : "") + from(players) + rest, values, statement -> {
+                + (players ? ", r.reported_id, about.name, r.reason, r.games" : "") + (feedback ? ", r.kind, r.may_quote, r.moment" : "") + from(players) + rest, values, statement -> {
             List<Report> reports = new ArrayList<>();
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
@@ -166,7 +199,8 @@ public class DbBugReportDAO implements BugReportDAO {
                             rs.getObject(4) == null ? null : (Integer) rs.getInt(4), rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8),
                             rs.getString(9), rs.getString(10), split(rs.getString(11), " "), split(rs.getString(12), ",").stream().map(Integer::valueOf).toList(),
                             about ? (Integer) rs.getInt(13) : null, about ? rs.getString(14) : null,
-                            about ? split(rs.getString(15), ",") : List.of(), about ? split(rs.getString(16), " ") : List.of()));
+                            about ? split(rs.getString(15), ",") : List.of(), about ? split(rs.getString(16), " ") : List.of(),
+                            feedback && rs.getString("kind") != null ? rs.getString("kind") : BROKEN, feedback && rs.getBoolean("may_quote"), feedback ? rs.getString("moment") : null));
                 }
             }
             return reports;
@@ -177,24 +211,28 @@ public class DbBugReportDAO implements BugReportDAO {
         return " FROM bug_report r LEFT JOIN player p ON p.id = r.reporter_id" + (players ? " LEFT JOIN player about ON about.id = r.reported_id" : "");
     }
 
-    /** The condition for the problems in games; its values go into the list. */
-    private String problemsWhere(boolean open, String sender, List<Object> values) {
+    /** The condition for one kind; its values go into the list. */
+    private String kindWhere(String kind, boolean open, String sender, List<Object> values) {
         values.add(status(open));
-        return " WHERE r.status = ?" + (takesPlayerReports() ? " AND r.reported_id IS NULL" : "") + named("p", sender, values);
+        String where = " WHERE r.status = ?" + (takesPlayerReports() ? " AND r.reported_id IS NULL" : "") + named("p", sender, values);
+        if (BROKEN.equals(kind))
+            return where + (takesFeedback() ? " AND r.kind IS NULL" : "");
+        values.add(kind);
+        return where + (takesFeedback() ? " AND r.kind = ?" : " AND ? IS NULL");
     }
 
     @Override
-    public List<Report> problems(boolean open, String sender, int start, int count) {
+    public List<Report> ofKind(String kind, boolean open, String sender, int start, int count) {
         List<Object> values = new ArrayList<>();
-        String where = problemsWhere(open, sender, values);
+        String where = kindWhere(kind, open, sender, values);
         values.addAll(List.of(start, count));
         return reports(where + " ORDER BY r.id DESC LIMIT ?, ?", values);
     }
 
     @Override
-    public int countProblems(boolean open, String sender) {
+    public int countOfKind(String kind, boolean open, String sender) {
         List<Object> values = new ArrayList<>();
-        return number("SELECT COUNT(*)" + from(false) + problemsWhere(open, sender, values), values);
+        return number("SELECT COUNT(*)" + from(false) + kindWhere(kind, open, sender, values), values);
     }
 
     private static String named(String table, String part, List<Object> values) {
@@ -296,7 +334,7 @@ public class DbBugReportDAO implements BugReportDAO {
 
     /**
      * An account is closed: its own reports go. Reports by others about a game it sat in, or about its player, keep the
-     * words of the reporter, but not the log and the decks, which show the name. A closed account
+     * words of the reporter, but not the log, its moment and the decks, which show the name. A closed account
      * can't send anything, so it leaves the list of the blocked ones.
      */
     static void erase(Connection connection, int playerId) throws SQLException {
@@ -307,7 +345,8 @@ public class DbBugReportDAO implements BugReportDAO {
             statement.executeUpdate();
         }
         try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE bug_report SET game_log = NULL, decks = NULL WHERE INSTR(accounts, ?) > 0")) {
+                "UPDATE bug_report SET game_log = NULL, decks = NULL"
+                + (hasFeedback(connection) ? ", moment = NULL" : "") + " WHERE INSTR(accounts, ?) > 0")) {
             statement.setString(1, "," + playerId + ",");
             statement.executeUpdate();
         }

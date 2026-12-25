@@ -18,6 +18,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.FlipCardEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.PreventableCardEffect;
@@ -68,7 +69,12 @@ public class Card1250_078_BACK extends AbstractObjective {
         };
         return List.of(new ImmuneToAttritionLessThanModifier(self, Filters.clone, 4),
                 new MayNotForceDrainAtLocationModifier(self, insufficientCards,
-                        (state, modifiers) -> Filters.countTopLocationsOnTable(game, cloneBattleground) >= 2,
+                        new Condition() {
+                            @Override
+                            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                                return Filters.countTopLocationsOnTable(game, cloneBattleground) >= 2;
+                            }
+                        },
                         opponent));
     }
 

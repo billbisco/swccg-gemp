@@ -31,6 +31,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final ChatRequestHandler _chatRequestHandler;
     private final CollectionRequestHandler _collectionRequestHandler;
     private final AnnouncementRequestHandler _announcementRequestHandler;
+    private final NoticeRequestHandler _noticeRequestHandler;
     private final DeliveryRequestHandler _deliveryRequestHandler;
     private final GameRequestHandler _gameRequestHandler;
     private final LeagueRequestHandler _leagueRequestHandler;
@@ -86,6 +87,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _adminRequestHandler = new AdminRequestHandler(context);
         _chatRequestHandler = new ChatRequestHandler(context, longPollingSystem);
         _collectionRequestHandler = new CollectionRequestHandler(context);
+        _noticeRequestHandler = new NoticeRequestHandler(context);
         _announcementRequestHandler = new AnnouncementRequestHandler(context);
         _deliveryRequestHandler = new DeliveryRequestHandler(context);
         _gameRequestHandler = new GameRequestHandler(context, longPollingSystem);
@@ -327,6 +329,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "announcement")) {
                 _announcementRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 12), request, context,
+                        responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "notices")) {
+                _noticeRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 7), request, context,
                         responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "delivery")) {
                 _deliveryRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 8), request, context,

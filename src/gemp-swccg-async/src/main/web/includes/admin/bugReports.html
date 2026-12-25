@@ -1,16 +1,19 @@
 <script type="text/javascript">
-	// Problem Reports (js/gemp-016/bugReportsAdmin.js). Link: #admin/reports. The server gives them to admins only.
+	// Feedback (js/gemp-016/bugReportsAdmin.js). Link: #admin/reports. The server gives them to admins only.
 	$("#bugReportsAdmin").ready(function () { BugReportsAdmin.init(); });
 </script>
 
 <div id="bugReportsAdmin" class="admin-page">
-	<h1>Problem Reports</h1>
-	<p>What players sent with "Report a Player" and with "Report a problem" in a game. A reported player is not told: keep the
-		name of who sent it to yourself. The decks and the replays show hidden cards: do not pass them on to players while the
-		game is running, and leave them out of public tickets. The file of a game holds both decks too, but no names.</p>
+	<h1>Feedback</h1>
+	<p>What players and guests sent with the Feedback button. A reported player is not told: keep the name of who sent it to
+		yourself. Quote only what may be quoted, and without the name. The decks and the replays show hidden cards: do not pass
+		them on to players while the game is running, and leave them out of public tickets. The file of a game holds both decks
+		too, but no names.</p>
 	<div class="bug-report-buttons">
+		<button type="button" id="bug-reports-like">Liked</button>
+		<button type="button" id="bug-reports-idea">Ideas</button>
+		<button type="button" id="bug-reports-broken">Broken</button>
 		<button type="button" id="bug-reports-players">Reported players</button>
-		<button type="button" id="bug-reports-problems">Problems in games</button>
 		<button type="button" id="bug-reports-errors">Games that failed</button>
 		<button type="button" id="bug-reports-blocked">Stopped senders</button>
 	</div>

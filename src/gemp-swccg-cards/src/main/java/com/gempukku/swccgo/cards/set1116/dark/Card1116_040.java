@@ -15,8 +15,10 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.BattleState;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.AttachCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
@@ -24,6 +26,7 @@ import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotCancelDestinyDrawsModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
@@ -56,8 +59,13 @@ public class Card1116_040 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         return List.of(new MayNotCancelDestinyDrawsModifier(self,
-                (state, querying) -> state.isDuringBattle() && self.getAttachedTo() != null
-                        && state.getBattleLocation().equals(querying.getLocationHere(state, self.getAttachedTo())),
+                new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState state, ModifiersQuerying querying) {
+                        return state.isDuringBattle() && self.getAttachedTo() != null
+                                && state.getBattleLocation().equals(querying.getLocationHere(state, self.getAttachedTo()));
+                    }
+                },
                 self.getOwner(), null));
     }
 

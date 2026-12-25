@@ -1,0 +1,81 @@
+package com.gempukku.swccgo.bugreport;
+
+import com.gempukku.swccgo.db.NoticeDAO;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The small notices that a player reads in the hall. Thanking somebody after a finished game: only fixed words, so that nobody can write something unkind; only the player
+ * who is thanked reads them, with the sender's name. There is no count for others to see.
+ */
+public class PlayerNotices {
+    private static final Logger LOG = LogManager.getLogger(PlayerNotices.class);
+    /** What can be said, as stored. js/gemp-016/feedback.js has the words for them. */
+    public static final List<String> WORDS = List.of("sport", "learn", "game", "deck");
+    private static final int LAST_GAMES = 20, MOST_SHOWN = 100;
+
+    public enum Answer { SENT, NOT_AVAILABLE, NO_SUCH_WORDS, NO_SUCH_GAME, ONCE_ALREADY }
+
+    private final NoticeDAO _notices;
+    /** The hall asks for every player at every refresh, so the number of new ones is kept. */
+    private final Map<Integer, Integer> _unseen = new ConcurrentHashMap<>();
+
+    public PlayerNotices(NoticeDAO notices) {
+        _notices = notices;
+    }
+
+    /**
+     * Whom this account can thank, for which game.
+     * @param game only for this game, which is over; null for the last ones
+     */
+    public List<NoticeDAO.Partner> partners(int account, SwccgGameMediator game) {
+        if (!_notices.isAvailable())
+            return List.of();
+        List<NoticeDAO.Partner> partners = _notices.partners(account, LAST_GAMES);
+        if (game == null)
+            return partners;
+        // Replay ids are "<account>$<replay>"
+        List<String> replays = game.getReplayIds();
+        return partners.stream().filter(partner -> replays.contains(account + "$" + partner.game())).toList();
+    }
+
+    public Answer thank(int account, String game, int other, String words) {
+        if (!_notices.isAvailable())
+            return Answer.NOT_AVAILABLE;
+        if (!WORDS.contains(words))
+            return Answer.NO_SUCH_WORDS;
+        if (game == null || account == other || !_notices.playedTogether(account, game, other))
+            return Answer.NO_SUCH_GAME;
+        if (!_notices.addThanks(account, other, game, words, new Date()))
+            return Answer.ONCE_ALREADY;
+        _unseen.remove(other);
+        return Answer.SENT;
+    }
+
+    public List<NoticeDAO.Notice> to(int account) {
+        return _notices.isAvailable() ? _notices.to(account, MOST_SHOWN) : List.of();
+    }
+
+    /** How many this account has not read. Never fails: the hall must not depend on it. */
+    public int unseen(int account) {
+        try {
+            return _notices.isAvailable() ? _unseen.computeIfAbsent(account, _notices::countUnseen) : 0;
+        } catch (RuntimeException exp) {
+            LOG.warn("The new notices of account " + account + " can't be counted", exp);
+            return 0;
+        }
+    }
+
+    public void read(int account) {
+        if (!_notices.isAvailable())
+            return;
+        _notices.setSeen(account);
+        _unseen.remove(account);
+    }
+}

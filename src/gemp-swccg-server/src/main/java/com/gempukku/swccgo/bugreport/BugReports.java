@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.bugreport;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.db.BugReportDAO;
 import com.gempukku.swccgo.db.PlayerDAO;
@@ -39,6 +40,8 @@ public class BugReports {
     static final int PER_HOUR = 6;
     /** A guest is known by a cookie only, which is easily thrown away, so guests also share a limit. */
     static final int GUESTS_PER_HOUR = 40;
+    /** Guests from one address, which a family or a club can share. */
+    static final int ADDRESS_PER_HOUR = 12;
     private static final long HOUR = 60 * 60 * 1000L, DAY = 24 * HOUR;
     private static final long LOG_WAIT_MILLIS = 3000;
     private static final String ALL_GUESTS = "guests";
@@ -47,6 +50,8 @@ public class BugReports {
     /** With the words that are added to a report, and with deleted ones. */
     static final int SENT_PER_DAY = 10;
     private static final int NOTES_LENGTH = 8000;
+    /** Of a moment; js/gemp-016/feedbackButton.js cuts the lines there too. */
+    private static final int LOG_LINE = 160;
     /** Why a player is reported, as stored. js/gemp-016/reportPlayer.js has the words for them. */
     public static final List<String> REASONS = List.of("cheating", "abuse", "stalling", "name", "other");
 
@@ -72,8 +77,9 @@ public class BugReports {
     /**
      * @param account the reporter's account, or null for a guest
      * @param guestId who the guest is; only counted in memory, never stored
+     * @param moment  what moment() made, or null
      */
-    public Answer report(SwccgGameMediator game, Integer account, String guestId, String words) {
+    public Answer report(SwccgGameMediator game, Integer account, String guestId, String words, String moment) {
         String note = cut(clean(words), NOTE_LENGTH);
         if (note.isEmpty())
             return Answer.EMPTY;
@@ -81,7 +87,7 @@ public class BugReports {
             return Answer.NOT_AVAILABLE;
         if (account != null && _reports.isBlocked(account))
             return Answer.BLOCKED;
-        if (!mayReport(account, guestId))
+        if (!mayReport(account, guestId, null))
             return Answer.TOO_MANY;
 
         Set<Integer> accounts = new LinkedHashSet<>();
@@ -99,13 +105,35 @@ public class BugReports {
         String gameId = game.getGameId();
         long reportId = _reports.add(new BugReportDAO.Report(0, new Date(_clock.getAsLong()), true, account, null, gameId,
                 game.getFormat() == null ? null : cut(game.getFormat().getName(), 255), note, log == null ? null : clean(join(log)),
-                plain(JSON.toJSONString(decks, SerializerFeature.DisableCircularReferenceDetect)), List.of(), new ArrayList<>(accounts)));
+                plain(JSON.toJSONString(decks, SerializerFeature.DisableCircularReferenceDetect)), List.of(), new ArrayList<>(accounts), moment));
         // The game itself, to play it again up to here (docs/errors.md)
         game.capture(GameCapture.REPORT + "-" + reportId, GameCapture.REPORT, null);
         // Asked for after the report is stored: a game that ends in between is not missed
         List<String> replays = game.getReplayIds();
         if (!replays.isEmpty())
             replaysKept(gameId, replays);
+        return Answer.SAVED;
+    }
+
+    /**
+     * What a player likes, an idea, or something broken outside a game: only the words are kept.
+     * @param account   the sender's account, or null for a guest
+     * @param guestId   who the guest is, or null; like the address only counted in memory, never stored
+     * @param address   where a guest sends from: a cookie is easily thrown away
+     * @param mayQuote  only counts for something the player likes
+     */
+    public Answer feedback(String kind, Integer account, String guestId, String address, String words, boolean mayQuote) {
+        String note = cut(clean(words), NOTE_LENGTH);
+        boolean broken = BugReportDAO.BROKEN.equals(kind), like = BugReportDAO.LIKE.equals(kind);
+        if (note.isEmpty() || !broken && !like && !BugReportDAO.IDEA.equals(kind))
+            return Answer.EMPTY;
+        if (!_reports.isAvailable() || !broken && !_reports.takesFeedback())
+            return Answer.NOT_AVAILABLE;
+        if (account != null && _reports.isBlocked(account))
+            return Answer.BLOCKED;
+        if (!mayReport(account, guestId != null ? guestId : "at " + address, address))
+            return Answer.TOO_MANY;
+        _reports.add(BugReportDAO.Report.feedback(new Date(_clock.getAsLong()), kind, account, note, like && mayQuote));
         return Answer.SAVED;
     }
 
@@ -154,6 +182,25 @@ public class BugReports {
         return Answer.SAVED;
     }
 
+    /**
+     * A place in the log of a game. Every seat's replay has the same log, so it is found in all of them.
+     * @param turn  the line that starts the turn, as "Start of Leia's turn #3"; empty before the first one
+     * @param after how many lines after that one
+     * @param line  the line itself
+     * @return JSON, or null for no moment
+     */
+    public static String moment(String turn, String after, String line) {
+        String text = cut(clean(line).replace('\n', ' '), LOG_LINE), start = cut(clean(turn).replace('\n', ' '), LOG_LINE);
+        if (text.isEmpty() || after == null || !after.matches("\\d{1,5}"))
+            return null;
+        JSONObject moment = new JSONObject(true);
+        moment.put("turn", start);
+        moment.put("after", Integer.parseInt(after));
+        moment.put("line", text);
+        String json = moment.toJSONString();
+        return json.length() <= 500 ? json : null;
+    }
+
     private static List<String> both(List<String> first, List<String> second) {
         Set<String> all = new LinkedHashSet<>(first);
         all.addAll(second);
@@ -178,12 +225,18 @@ public class BugReports {
         }
     }
 
-    private synchronized boolean mayReport(Integer account, String guestId) {
+    private synchronized boolean mayReport(Integer account, String guestId, String address) {
         long now = _clock.getAsLong();
         String who = account != null ? "account " + account : "guest " + guestId;
+        String from = "address " + address;
+        boolean addressCounts = account == null && address != null;
+        if (addressCounts && sentSince(from, now - HOUR) >= ADDRESS_PER_HOUR)
+            return false;
         if (sentSince(who, now - HOUR) >= PER_HOUR || account == null && sentSince(ALL_GUESTS, now - HOUR) >= GUESTS_PER_HOUR)
             return false;
         _sent.computeIfAbsent(who, key -> new ArrayDeque<>()).addLast(now);
+        if (addressCounts)
+            _sent.computeIfAbsent(from, key -> new ArrayDeque<>()).addLast(now);
         if (account == null)
             _sent.computeIfAbsent(ALL_GUESTS, key -> new ArrayDeque<>()).addLast(now);
         return true;

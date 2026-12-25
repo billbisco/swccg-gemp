@@ -22,6 +22,7 @@ Detailed rows (`metrics_event`) are deleted after 90 days. Daily totals (`metric
 | `turn_reached` | The game got to turn 3, 5 or 10 |
 | `game_end` | `person_won` or `bot_won` with one person in it, `finished` with more, `cancelled` |
 | `game_abandoned` | Nobody was there for 30 minutes, or the game was saved and put away. Once, and once more if it is taken up and left again |
+| `game_feedback` | One tap after a game, once from each player: it ran `fine` or something was `off`, with the bot and the format. Without the game and without an id |
 | `game_resume` | A person took up a saved Play now game again, and after how many days |
 | `signup_after_guest` | A guest got an account, and the turn they had got to |
 | `outbound_click` | A link to the wiki or swccg.com, by kind of page (`/card`, `/article`, `/forum` ...), never its address |

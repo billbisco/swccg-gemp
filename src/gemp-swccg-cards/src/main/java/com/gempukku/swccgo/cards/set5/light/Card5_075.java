@@ -103,7 +103,7 @@ public class Card5_075 extends AbstractLostInterrupt {
                                                                                             float opponentsAbility = game.getModifiersQuerying().getAbility(gameState, finalTarget);
                                                                                             gameState.sendMessage(GameUtils.getCardLink(finalTarget) + "'s ability: " + GuiUtils.formatAsString(opponentsAbility));
                                                                                             float opponentsPower = game.getModifiersQuerying().getPower(gameState, finalTarget);
-                                                                                            gameState.sendMessage(GameUtils.getCardLink(finalTarget) + "'s power: " + GuiUtils.formatAsString(opponentsAbility));
+                                                                                            gameState.sendMessage(GameUtils.getCardLink(finalTarget) + "'s power: " + GuiUtils.formatAsString(opponentsPower));
 
 
                                                                                             if (playersTotalDestiny == null && opponentsTotalDestiny == null) {

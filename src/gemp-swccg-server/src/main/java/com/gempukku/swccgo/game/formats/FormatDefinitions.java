@@ -31,6 +31,7 @@ import java.util.TreeMap;
  */
 public final class FormatDefinitions {
     public static final int MAX_MATCHES = 12;
+    private static final int MAX_NAMED_TEXTS = 8;
     private static final String PLAYTESTING_CARD = ExpansionSet.PLAYTESTING.getSetNumber() + "_";
 
     private final SwccgCardBlueprintLibrary _library;
@@ -88,13 +89,77 @@ public final class FormatDefinitions {
         json.add("banned", cardIds(format.getBannedCards(), listed, mayPlaytest));
         json.add("restricted", cardIds(format.getRestrictedCards(), listed, mayPlaytest));
         json.add("alsoValid", cardIds(format.getValidCards(), listed, mayPlaytest));
-        JsonArray rules = new JsonArray();
+        json.add("rules", array(rules(format)));
+        json.add("texts", array(texts(format)));
+        json.add("formerCodes", array(_formats.getRetiredCodes(format.getCode())));
+        return json;
+    }
+
+    /** The rules that only some formats have, each as a sentence. Empty when nothing but the game's usual rules applies. */
+    static List<String> rules(SwccgFormat format) {
+        List<String> rules = new ArrayList<>();
         if (format.hasDownloadBattlegroundRule())
             rules.add("Once per game, may \u25BC a unique battleground not already on table.");
         if (format.hasJpSealedRule())
             rules.add("Any character of ability 1 who has a printed deploy number of 3 or greater is considered, for all purposes, to be ability 2.");
-        json.add("rules", rules);
-        return json;
+        if (format.allowsMultipleObjectives())
+            rules.add("A deck may have more than one Objective.");
+        if (format.supportsStartingCredits())
+            rules.add("Players choose cards for their starting hand with " + format.getDefaultStartingCredits() + " starting credits, unless the table says otherwise.");
+        if (format.hasLoreHeroicRule())
+            rules.add("The few cards whose lore says \"heroic\" are Heroic.");
+        return rules;
+    }
+
+    /** Which cards are played with another text than their current one. Empty when none are. */
+    List<String> texts(SwccgFormat format) {
+        List<String> texts = new ArrayList<>();
+        if (!(format instanceof DefaultSwccgFormat defaults))
+            return texts;
+        if (defaults.allowsTextStates())
+            texts.add("Older texts of a card may be played beside its current one.");
+        Map<String, Integer> bySet = new TreeMap<>();
+        List<String> names = new ArrayList<>();
+        for (String id : defaults.getCardTextOverrides().keySet()) {
+            bySet.merge(setName(id), 1, Integer::sum);
+            names.add(GameUtils.getFullName(_library.getSwccgoCardBlueprint(id)));
+        }
+        if (names.size() > MAX_NAMED_TEXTS)
+            bySet.forEach((set, count) -> texts.add(count + " cards of " + set + " have an older text."));
+        else if (!names.isEmpty())
+            texts.add("An older text is used for: " + String.join(", ", names) + ".");
+        return texts;
+    }
+
+    /**
+     * What a player should know before choosing a deck or a table, in a few short lines: only what is not so in every
+     * format, and only what the format itself says.
+     */
+    public List<String> notes(SwccgFormat format) {
+        List<String> notes = new ArrayList<>();
+        int least = format.getMinimumDeckSize(), most = format.getMaximumDeckSize();
+        if (least != 60 || most != 60)
+            notes.add("Decks of " + (least == most ? least : least + " to " + most) + " cards.");
+        long banned = format.getBannedCards().stream().filter(id -> !id.startsWith(PLAYTESTING_CARD) && _library.getSwccgoCardBlueprint(id) != null).count();
+        if (banned > 0)
+            notes.add(banned == 1 ? "1 card is banned." : banned + " cards are banned.");
+        if (!format.getRestrictedCards().isEmpty())
+            notes.add(format.getRestrictedCards().size() + " restricted: one copy in a deck.");
+        List<String> icons = format.getBannedIcons().stream().map(Icon::getIconFromName).filter(icon -> icon != null).map(Icon::getHumanReadable).toList();
+        if (!icons.isEmpty())
+            notes.add("No cards with: " + String.join(", ", icons) + ".");
+        List<String> rarities = format.getBannedRarities().stream().map(Rarity::getRarityFromString).filter(rarity -> rarity != null).map(Rarity::getHumanReadable).toList();
+        if (!rarities.isEmpty())
+            notes.add("No cards of these rarities: " + String.join(", ", rarities) + ".");
+        notes.addAll(texts(format));
+        notes.addAll(rules(format));
+        return notes;
+    }
+
+    private static JsonArray array(List<String> texts) {
+        JsonArray result = new JsonArray();
+        texts.forEach(result::add);
+        return result;
     }
 
     private JsonArray cardIds(List<String> ids, Set<String> listed, boolean mayPlaytest) {

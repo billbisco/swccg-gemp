@@ -14,6 +14,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.evaluators.Evaluator;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
@@ -22,6 +23,7 @@ import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -42,7 +44,12 @@ public class Card1116_009 extends AbstractRepublic {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
-        Condition onCoruscant = (gameState, modifiersQuerying) -> Filters.On_Coruscant.accepts(gameState, modifiersQuerying, self);
+        Condition onCoruscant = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                return Filters.On_Coruscant.accepts(gameState, modifiersQuerying, self);
+            }
+        };
         Condition withJediOrLeader = new WithCondition(self, Filters.or(Filters.Jedi, Filters.leader));
         Evaluator oneOrTwo = new ConditionEvaluator(1, 2, withJediOrLeader);
         Filter objective = Filters.and(Filters.Objective, Filters.title("They Will Be Lost And Confused"), new Filter() {

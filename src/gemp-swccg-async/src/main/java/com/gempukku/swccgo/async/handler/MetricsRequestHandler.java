@@ -5,6 +5,8 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.metrics.GameMetrics;
 import com.gempukku.swccgo.metrics.MetricsEventType;
 import com.gempukku.swccgo.metrics.MetricsRecorder;
@@ -31,6 +33,7 @@ import java.util.Map;
  * <ul>
  * <li>{@code POST /metrics/visit} (page=hall|start) and {@code POST /metrics/click} (target, path): from anyone's browser,
  * through js/gemp-016/visitStats.js. The answer is always the same and says nothing.</li>
+ * <li>{@code POST /metrics/game} (gameId, answer=fine|off): how a finished game ran, from its players, once from each.</li>
  * <li>{@code GET /metrics}: the totals by day and week, for admins only.</li>
  * </ul>
  */
@@ -51,11 +54,22 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
     /** How much each address sent in this hour. In memory only, and forgotten every hour. */
     private final Map<String, Integer> _sent = new HashMap<>();
     private long _hour;
+    /** The seats that have answered; a game can be asked about for a few minutes only. */
+    private final Map<String, Boolean> _answered = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+            return size() > 2000;
+        }
+    };
+    private final GameMetrics _gameMetrics;
+    private final SwccgoServer _swccgoServer;
 
     public MetricsRequestHandler(Map<Type, Object> context) {
         super(context);
         _recorder = extractObject(context, MetricsRecorder.class);
         _service = extractObject(context, MetricsService.class);
+        _gameMetrics = extractObject(context, GameMetrics.class);
+        _swccgoServer = extractObject(context, SwccgoServer.class);
     }
 
     /** Whether the browser sends Do Not Track or Global Privacy Control. */
@@ -72,8 +86,32 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
             count(MetricsEventType.VISIT, request, responseWriter, remoteIp, "page");
         else if (path.equals("/click") && request.method() == HttpMethod.POST)
             count(MetricsEventType.OUTBOUND_CLICK, request, responseWriter, remoteIp, "target", "path");
+        else if (path.equals("/game") && request.method() == HttpMethod.POST)
+            game(request, responseWriter);
         else
             responseWriter.writeError(404);
+    }
+
+    private void game(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
+        try {
+            String gameId = getFormParameterSafely(form, "gameId"), answer = getFormParameterSafely(form, "answer");
+            if (gameId == null || !"fine".equals(answer) && !"off".equals(answer))
+                throw new HttpProcessingException(400);
+            Player player = resolveGameParticipant(request, null, gameId);
+            SwccgGameMediator game = _swccgoServer.getGameById(gameId);
+            if (game == null || !game.isFinished() || !game.isPlayerPlaying(player.getName()))
+                throw new HttpProcessingException(404);
+            if (_gameMetrics != null && firstAnswer(gameId + " " + player.getName()))
+                _gameMetrics.answered(game, "fine".equals(answer), getLoggedUser(request) != null);
+        } finally {
+            form.destroy();
+        }
+        json(responseWriter, "{}");
+    }
+
+    private synchronized boolean firstAnswer(String seat) {
+        return _answered.put(seat, true) == null;
     }
 
     private void count(MetricsEventType event, HttpRequest request, ResponseWriter responseWriter, String remoteIp, String... keys) throws Exception {

@@ -49,32 +49,33 @@ public class DbBugReportDAOTests {
                 assertTrue(reports.isAvailable());
                 statement.execute("ALTER TABLE bug_report DROP COLUMN IF EXISTS reported_id, DROP COLUMN IF EXISTS reason, DROP COLUMN IF EXISTS games");
                 statement.execute("DROP TABLE IF EXISTS report_blocked");
+                statement.execute("ALTER TABLE bug_report DROP COLUMN IF EXISTS kind, DROP COLUMN IF EXISTS may_quote, DROP COLUMN IF EXISTS moment, DROP COLUMN IF EXISTS card_id");
                 try {
                     //test2: newest first, as stored; a guest has no account
-                    int before = reports.countProblems(true, null);
+                    int before = reports.countOfKind("broken", true, null);
                     long first = reports.add(report("bug-test-1", BILL, List.of(BILL, LEIA)));
                     long guest = reports.add(report("bug-test-1", null, List.of(LEIA)));
-                    assertEquals(before + 2, reports.countProblems(true, null));
-                    List<BugReportDAO.Report> two = reports.problems(true, null, 0, 2);
+                    assertEquals(before + 2, reports.countOfKind("broken", true, null));
+                    List<BugReportDAO.Report> two = reports.ofKind("broken", true, null, 0, 2);
                     assertEquals(List.of(guest, first), two.stream().map(BugReportDAO.Report::id).toList());
                     assertNull(two.get(0).reporterId());
                     assertEquals(List.of(BILL, LEIA), two.get(1).accounts());
                     assertEquals(List.of(), two.get(1).replays());
                     //test3: the replays of the game, and done and open again
                     reports.setReplays("bug-test-1", List.of("1$a", "2$b"));
-                    assertEquals(List.of("1$a", "2$b"), reports.problems(true, null, 0, 1).get(0).replays());
+                    assertEquals(List.of("1$a", "2$b"), reports.ofKind("broken", true, null, 0, 1).get(0).replays());
                     assertEquals(1, reports.setOpen(List.of(first), false, NOBODY));
-                    assertEquals(first, reports.problems(false, null, 0, 1).get(0).id());
+                    assertEquals(first, reports.ofKind("broken", false, null, 0, 1).get(0).id());
                     assertEquals(1, reports.setOpen(List.of(first), true, NOBODY));
                     //test4: a merged account's reports belong to the other one
                     DbBugReportDAO.merge(connection, BILL, MAIN);
-                    assertEquals(Integer.valueOf(MAIN), reports.problems(true, null, 1, 1).get(0).reporterId());
-                    assertEquals(List.of(MAIN, LEIA), reports.problems(true, null, 1, 1).get(0).accounts());
+                    assertEquals(Integer.valueOf(MAIN), reports.ofKind("broken", true, null, 1, 1).get(0).reporterId());
+                    assertEquals(List.of(MAIN, LEIA), reports.ofKind("broken", true, null, 1, 1).get(0).accounts());
                     //test5: a closed account's own reports go; others' lose what shows the name
                     DbBugReportDAO.erase(connection, MAIN);
-                    assertEquals(before + 1, reports.countProblems(true, null));
+                    assertEquals(before + 1, reports.countOfKind("broken", true, null));
                     DbBugReportDAO.erase(connection, LEIA);
-                    BugReportDAO.Report left = reports.problems(true, null, 0, 1).get(0);
+                    BugReportDAO.Report left = reports.ofKind("broken", true, null, 0, 1).get(0);
                     assertEquals("words", left.note());
                     assertNull(left.log());
                     assertNull(left.decks());
@@ -89,6 +90,7 @@ public class DbBugReportDAOTests {
                     statement.execute("INSERT INTO player (id, name, password, type) VALUES (" + BILL + ", 'rp-Bill', 'x', 'u'), (" + LEIA + ", 'rp-Leia', 'x', 'u'), ("
                             + MAIN + ", 'rp-Main', 'x', 'u')");
                     ReportsAboutPlayers(reports, connection);
+                    Feedback(reports, connection, statement);
                 } finally {
                     if (reports.takesPlayerReports()) {
                         statement.execute("DELETE FROM bug_report WHERE reported_id IN (" + LEIA + ", " + MAIN + ")");
@@ -101,21 +103,59 @@ public class DbBugReportDAOTests {
         }
     }
 
+    private void Feedback(DbBugReportDAO reports, Connection connection, Statement statement) throws Exception {
+        //test14: without its columns a moment is left out, and there are no other kinds; they come without a restart, twice
+        assertFalse(reports.takesFeedback());
+        assertEquals(0, reports.countOfKind("like", true, null));
+        String moment = "{\"after\":2,\"line\":\"Leia hits\",\"turn\":\"Start of Leia's turn #1\"}";
+        BugReportDAO.Report about = new BugReportDAO.Report(0, new Date(1), true, BILL, null, "bug-test-3", null, "off", null, null, List.of(), List.of(BILL, LEIA), moment);
+        long old = reports.add(about);
+        for (int i = 0; i < 2; i++)
+            for (String one : script("update_add_feedback.sql").split(";"))
+                if (!one.isBlank())
+                    statement.execute(one);
+        assertTrue(reports.takesFeedback());
+        //test15: each kind for itself
+        int broken = reports.countOfKind("broken", true, null), likes = reports.countOfKind("like", true, null);
+        long like = reports.add(BugReportDAO.Report.feedback(new Date(2), "like", BILL, "nice", true));
+        long idea = reports.add(BugReportDAO.Report.feedback(new Date(3), "idea", null, "music", false));
+        long outside = reports.add(BugReportDAO.Report.feedback(new Date(4), "broken", BILL, "the hall", false));
+        long inGame = reports.add(about);
+        assertEquals(broken + 2, reports.countOfKind("broken", true, null));
+        assertEquals(likes + 1, reports.countOfKind("like", true, null));
+        BugReportDAO.Report stored = reports.ofKind("like", true, "rp-bill", 0, 5).get(0);
+        assertEquals(List.of(like, "nice", "like", true), List.of(stored.id(), stored.note(), stored.kind(), stored.mayQuote()));
+        assertEquals(idea, reports.ofKind("idea", true, null, 0, 1).get(0).id());
+        List<BugReportDAO.Report> latest = reports.ofKind("broken", true, null, 0, 3);
+        assertEquals(List.of(inGame, outside, old), latest.stream().map(BugReportDAO.Report::id).toList());
+        assertEquals(moment, latest.get(0).moment());
+        assertNull(latest.get(2).moment());
+        //test16: the moment is a line of the log, which can name a player: it goes with a closed account, the words stay
+        DbBugReportDAO.erase(connection, LEIA);
+        latest = reports.ofKind("broken", true, null, 0, 1);
+        assertNull(latest.get(0).moment());
+        assertEquals("off", latest.get(0).note());
+        //test17: done and deleted like the others
+        assertEquals(1, reports.setOpen(List.of(idea), false, NOBODY));
+        assertEquals(idea, reports.ofKind("idea", false, null, 0, 1).get(0).id());
+        assertEquals(5, reports.delete(List.of(old, like, idea, outside, inGame), NOBODY).size());
+    }
+
     private static List<Long> ids(DbBugReportDAO reports, int player, BugReportDAO.Filter filter, int reader) {
         return reports.aboutPlayer(player, true, filter, 100, reader).stream().map(BugReportDAO.Report::id).toList();
     }
 
     private void ReportsAboutPlayers(DbBugReportDAO reports, Connection connection) throws Exception {
         BugReportDAO.Filter all = BugReportDAO.Filter.ALL;
-        int problems = reports.countProblems(true, null), players = reports.countReportedPlayers(true, all, NOBODY);
+        int problems = reports.countOfKind("broken", true, null), players = reports.countReportedPlayers(true, all, NOBODY);
         long rude = reports.add(BugReportDAO.Report.player(new Date(5000), BILL, LEIA, "abuse", "rude", List.of("1")));
         long other = reports.add(BugReportDAO.Report.player(new Date(6000), LEIA, MAIN, "cheating", "cheats", List.of()));
         long slow = reports.add(BugReportDAO.Report.player(new Date(7000), MAIN, LEIA, "stalling", "slow", List.of("12")));
         long problem = reports.add(report("bug-test-2", BILL, List.of(BILL, LEIA)));
         //test7: by player, the newest first; a problem in a game is not among them, nor they among the problems
-        assertEquals(problems + 1, reports.countProblems(true, null));
-        assertEquals(problem, reports.problems(true, "P-BILL", 0, 1).get(0).id());
-        assertEquals(1, reports.countProblems(true, "rp-bill"));
+        assertEquals(problems + 1, reports.countOfKind("broken", true, null));
+        assertEquals(problem, reports.ofKind("broken", true, "P-BILL", 0, 1).get(0).id());
+        assertEquals(1, reports.countOfKind("broken", true, "rp-bill"));
         assertEquals(players + 2, reports.countReportedPlayers(true, all, NOBODY));
         assertEquals(List.of(LEIA, MAIN), reports.reportedPlayers(true, all, 0, 2, NOBODY));
         assertEquals(List.of(MAIN), reports.reportedPlayers(true, all, 1, 1, NOBODY));
@@ -173,6 +213,6 @@ public class DbBugReportDAOTests {
         assertFalse(reports.isBlocked(MAIN));
         assertEquals(List.of(), reports.sentBy(MAIN, NOBODY));
         assertEquals("the words of others about it stay", List.of(left), ids(reports, MAIN, all, NOBODY));
-        assertEquals(problems, reports.countProblems(true, null));
+        assertEquals(problems, reports.countOfKind("broken", true, null));
     }
 }

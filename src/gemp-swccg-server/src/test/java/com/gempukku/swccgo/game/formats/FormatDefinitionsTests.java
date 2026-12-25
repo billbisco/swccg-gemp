@@ -81,6 +81,40 @@ public class FormatDefinitionsTests {
     }
 
     @Test
+    public void TheShortNotesSayWhatTheFormatDoes() {
+        assertEquals(List.of(), notes("premiere"));
+        assertTrue(notes("anything_goes").contains("Decks of 40 to 60 cards."));
+        assertTrue(notes("anything_goes").contains("Older texts of a card may be played beside its current one."));
+        assertTrue(notes("anything_goes").contains("A deck may have more than one Objective."));
+        assertTrue(notes("premiere_ds2").contains("An older text is used for: Projective Telepathy."));
+        assertTrue(notes("reflections_gold_original").toString(), notes("reflections_gold_original").stream().anyMatch(note -> note.matches("\\d+ cards of Reflections Gold have an older text\\.")));
+        assertTrue(notes("sealed").contains("Decks of 40 cards."));
+        for (Map.Entry<String, SwccgFormat> entry : FORMATS.getAllFormats().entrySet()) {
+            SwccgFormat format = entry.getValue();
+            String said = String.join(" ", notes(entry.getKey()));
+            assertEquals(entry.getKey(), format.getBannedCards().stream().anyMatch(id -> !id.startsWith("501_") && LIBRARY.getSwccgoCardBlueprint(id) != null), said.contains("banned."));
+            assertEquals(entry.getKey(), !format.getBannedIcons().isEmpty(), said.contains("No cards with: "));
+            assertEquals(entry.getKey(), !format.getBannedRarities().isEmpty(), said.contains("rarities"));
+            assertEquals(entry.getKey(), format.hasLoreHeroicRule(), said.contains("Heroic"));
+            assertEquals(entry.getKey(), format.supportsStartingCredits(), said.contains("starting credits"));
+            assertEquals(entry.getKey(), format.getMinimumDeckSize() != 60 || format.getMaximumDeckSize() != 60, said.contains("Decks of"));
+        }
+    }
+
+    private static List<String> notes(String code) {
+        return DEFINITIONS.notes(FORMATS.getFormat(code));
+    }
+
+    @Test
+    public void AnOldCodeBelongsToTheFormatItNowMeans() {
+        assertEquals(List.of("open40card", "open_100_card", "open_45_card", "open_no_shields"), FORMATS.getRetiredCodes("open"));
+        for (String code : FORMATS.getAllFormats().keySet())
+            for (String old : FORMATS.getRetiredCodes(code))
+                assertTrue(old, FORMATS.isRetiredCode(old) && !FORMATS.getAllFormats().containsKey(old));
+        assertEquals(List.of(), FORMATS.getRetiredCodes("jawa"));
+    }
+
+    @Test
     public void ACardIsFoundByTheBeginningOfItsWords() {
         Map<String, List<String>> names = new TreeMap<>();
         for (String name : List.of("Jabba's Palace", "Jabba's Palace (V)", "Palace Raider", "Jabba The Hutt"))

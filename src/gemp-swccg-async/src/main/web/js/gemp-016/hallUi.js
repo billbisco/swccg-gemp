@@ -509,9 +509,8 @@ var GempSwccgHallUI = Class.extend({
         this.serverTimeDiv = $(".hall-server-time");
         this.serverTimeValue = $(".hall-server-time-value");
 
-        // The Game Hall sub-bar: Report a Bug, the SWCCG Wiki and the Merchant, as buttons.
-        $("#bug-button").button();
-        $("#report-player-button").button().click(function () { ReportPlayer.open(that, null); });
+        // The Game Hall sub-bar: Feedback, the SWCCG Wiki and the Merchant, as buttons.
+        $("#feedback-button").button().click(function () { Feedback.open({hall: that}); });
         $("#how-to-test-button").button();
         $("#wiki-button").button();
         $("#merchant-button").button();
@@ -932,8 +931,7 @@ var GempSwccgHallUI = Class.extend({
         var formatRow = $("<div class='play-form-row'></div>");
         formatRow.append("<span class='play-form-label'>Format</span>");
         formatRow.append(this.supportedFormatsSelect);
-        if (window.FormatPicker)
-            FormatPicker.attach(this.supportedFormatsSelect, this.comm);
+        this.attachFormatPicker(formatRow, this.supportedFormatsSelect);
 
         this.botPlayerDeckRow = $("<div class='play-form-row play-form-deck-row'></div>");
         this.botPlayerDeckRow.append("<span class='play-form-label'>Bot Deck from your Decks</span>");
@@ -1134,8 +1132,7 @@ var GempSwccgHallUI = Class.extend({
         tFormatRow.append("<span class='play-form-label'>Format</span>");
         this.tournamentFormatSelect = $("<select id='tournament-format' class='play-form-select'></select>");
         tFormatRow.append(this.tournamentFormatSelect);
-        if (window.FormatPicker)
-            FormatPicker.attach(this.tournamentFormatSelect, this.comm);
+        this.attachFormatPicker(tFormatRow, this.tournamentFormatSelect);
         tFields.append(tFormatRow);
         // #119: a tournament's game options (deck size, starting credits, ...) from the same registry as tables
         var thatSize = this;
@@ -1440,6 +1437,15 @@ var GempSwccgHallUI = Class.extend({
         this.buildDeckPickers();
     },
 
+    /** The searchable list of formats, and below it what the chosen one is. */
+    attachFormatPicker:function(row, select) {
+        if (!window.FormatPicker)
+            return;
+        var about = window.FormatAbout ? $("<div class='format-about'></div>") : null;
+        FormatPicker.attach(select, this.comm, about);
+        row.append(about);
+    },
+
     /** One searchable list (deckPicker.js) for every pair of "Your Deck" and "Library Deck". */
     buildDeckPickers:function() {
         var that = this;
@@ -1667,6 +1673,11 @@ var GempSwccgHallUI = Class.extend({
             this.joinContextDiv.html(pending.contextLabel).show();
         } else {
             this.joinContextDiv.hide().empty();
+        }
+        // what is played there, before the player picks a deck; the table's own settings stand after the format's name
+        if (window.FormatAbout && pending.formatCode) {
+            var about = $("<div class='format-about'></div>").appendTo(this.joinContextDiv.show());
+            FormatAbout.show(about, pending.formatCode, this.comm, String(pending.formatName || "").split(" \u00b7 ").slice(1));
         }
         // #222: a custom card pool's rules, before the player picks decks
         if (pending.kind === "playerTournament" && pending.hasCardPool && typeof CardPoolForm !== "undefined") {
@@ -4889,7 +4900,7 @@ var GempSwccgHallUI = Class.extend({
         var formatCode = queue.getAttribute("formatCode");
 
         var row = $("<tr class='queue" + id + "'></tr>");
-        row.append($("<td></td>").append(gameFormatWithChips(formatName, queue.getAttribute("options"))));
+        row.append($("<td></td>").append(gameFormatWithChips(formatName, queue.getAttribute("options"), queue.getAttribute("formatCode"))));
         this.appendCardPoolRulesLink(row.children().last(), id, queue.getAttribute("options"), queueName);
         row.append(this.cell(queueName));
         var statusCell = $("<td></td>");
@@ -5288,6 +5299,7 @@ var GempSwccgHallUI = Class.extend({
                 $("#motd").html("<b>MOTD:</b> " + motd);
 
             Announcement.update(root.getAttribute("announcement"), this.comm);
+            Feedback.noticed(root.getAttribute("notices"), this);
 
             var serverTimeMs = parseInt(root.getAttribute("serverTimeMs"), 10);
             if (!isNaN(serverTimeMs)) {
@@ -5340,7 +5352,7 @@ var GempSwccgHallUI = Class.extend({
                     }
 
                     var row = $("<tr class='queue" + id + "'></tr>");
-                    row.append($("<td></td>").append(gameFormatWithChips(queue.getAttribute("format"), queue.getAttribute("options"))));
+                    row.append($("<td></td>").append(gameFormatWithChips(queue.getAttribute("format"), queue.getAttribute("options"), queue.getAttribute("formatCode"))));
                     row.append(this.cell(queue.getAttribute("collection")));
                     row.append(this.cell(queue.getAttribute("queue")));
                     row.append(this.cell(queue.getAttribute("start")));
@@ -5434,7 +5446,7 @@ var GempSwccgHallUI = Class.extend({
                     }
 
                     var row = $("<tr class='tournament" + id + "'></tr>");
-                    row.append($("<td></td>").append(gameFormatWithChips(tournament.getAttribute("format"), tournament.getAttribute("options"))));
+                    row.append($("<td></td>").append(gameFormatWithChips(tournament.getAttribute("format"), tournament.getAttribute("options"), tournament.getAttribute("formatCode"))));
                     this.appendCardPoolRulesLink(row.children().last(), id, tournament.getAttribute("options"), tournament.getAttribute("name"));
                     row.append(this.cell(tournament.getAttribute("collection")));
                     row.append(this.cell(tournament.getAttribute("name")));
@@ -5483,7 +5495,7 @@ var GempSwccgHallUI = Class.extend({
                     // #116: the format name, plus chips for the options that differ from its defaults
                     var tableOptions = table.getAttribute("options") || "";
 
-                    row.append($("<td></td>").append(gameFormatWithChips(formatName, tableOptions)));
+                    row.append($("<td></td>").append(gameFormatWithChips(formatName, tableOptions, table.getAttribute("formatCode"))));
                     var infoCell = this.cell(tournamentName);
                     TableAccess.show(infoCell, table);
                     row.append(infoCell);

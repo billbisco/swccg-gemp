@@ -7,6 +7,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -17,6 +18,7 @@ import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwiseModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.List;
@@ -33,10 +35,13 @@ public class Card1271_016 extends LegacyVaderEquipment {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         Filter wearer = Filters.hasAttached(self);
-        Condition withHighAbilityOpponent = (state, modifiers) -> {
-            PhysicalCard vader = self.getAttachedTo();
-            return vader != null && GameConditions.canSpot(game, self, Filters.and(
-                Filters.opponents(self), Filters.character, Filters.abilityMoreThan(4), Filters.presentWith(vader)));
+        Condition withHighAbilityOpponent = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                PhysicalCard vader = self.getAttachedTo();
+                return vader != null && GameConditions.canSpot(game, self, Filters.and(
+                    Filters.opponents(self), Filters.character, Filters.abilityMoreThan(4), Filters.presentWith(vader)));
+            }
         };
         return List.of(new PowerModifier(self, wearer, withHighAbilityOpponent, 1),
             new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, wearer, withHighAbilityOpponent, 2));

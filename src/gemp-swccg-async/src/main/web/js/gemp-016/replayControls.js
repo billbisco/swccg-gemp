@@ -69,6 +69,29 @@ class ReplayControls {
         return before.length ? before[before.length - 1] : 0;
     }
 
+    /** A line of the log as text, cut as in a report (BugReports.moment). The parser runs nothing and loads nothing. */
+    static lineText(message) {
+        return new DOMParser().parseFromString(message || "", "text/html").body.textContent.replace(/\s+/g, " ").trim().slice(0, 160);
+    }
+
+    /** Just after the line of the log that a report names: {turn, after, line} as JSON. 0 if it is not there. */
+    placeOf(json) {
+        let moment;
+        try { moment = JSON.parse(json); } catch (e) { return 0; }
+        const places = [], log = [];
+        this.types.forEach((type, i) => { if (type === "M") { places.push(i + 1); log.push(ReplayControls.lineText(this.events[i].getAttribute("message"))); } });
+        const last = (text, from, to) => { for (let i = to - 1; i >= from; i--) if (log[i] === text) return i; return -1; };
+        // A turn that was undone and played again is there twice
+        for (let start = moment.turn ? last(moment.turn, 0, log.length) : 0; start >= 0; start = last(moment.turn, 0, start)) {
+            if (log[start + moment.after] === moment.line)
+                return places[start + moment.after];
+            if (!moment.turn)
+                break;
+        }
+        const line = last(moment.line, 0, log.length), turn = last(moment.turn, 0, log.length);
+        return line >= 0 ? places[line] : turn >= 0 ? places[turn] : 0;
+    }
+
     /** The turn on the screen: its place in the list, or -1 before the first. */
     turnIndex() {
         let index = -1;

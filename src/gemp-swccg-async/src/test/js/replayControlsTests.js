@@ -33,6 +33,18 @@ assert.strictEqual(replay.startFor(15), 14);
 assert.strictEqual(replay.startFor(9), 7);
 //test4: a link to a moment keeps the address of the replay
 assert.strictEqual(Replay.linkTo('https://swccg.com/gemp/game.html?replayId=17$abc&achievement=x#y', 42), 'https://swccg.com/gemp/game.html?replayId=17$abc&at=42');
+//test4b: the place of a line of the log; the replays of the two seats have different events and the same log
+Replay.lineText = (text) => text || '';
+const say = (message) => ['M', {message: message}];
+const one = new Replay({}, events(['P'], say("Start of a's turn #1"), say('a hits'), ['RCFP'], say('undone'), say("Start of a's turn #1"), say('a hits'), say('a hits'), ['X'], say('a wins')));
+const other = new Replay({}, events(['P'], ['GS'], ['X'], say("Start of a's turn #1"), say('a hits'), say('undone'), say("Start of a's turn #1"), say('a hits'), ['X'], ['X'], say('a hits'), say('a wins')));
+const place = (turn, after, line) => [one, other].map((r) => r.placeOf(JSON.stringify({turn: turn, after: after, line: line})));
+assert.deepStrictEqual(place("Start of a's turn #1", 2, 'a hits'), [8, 11]);
+assert.deepStrictEqual(place("Start of a's turn #1", 0, "Start of a's turn #1"), [6, 7]);
+assert.deepStrictEqual(place("Start of a's turn #1", 2, 'undone'), [5, 6], 'in the turn that was undone');
+assert.deepStrictEqual(place('', 400, 'a wins'), [10, 12], 'the page was loaded again during the game');
+assert.deepStrictEqual(place("Start of a's turn #1", 9, 'not there'), [6, 7], 'at least the turn');
+assert.deepStrictEqual([place('', 0, 'nothing'), one.placeOf('{no')], [[0, 0], 0]);
 //test5: what the table shows; a face-down card is counted, not named, and a title cannot break the page
 const site = {cardId: '1', zone: 'LOCATIONS', locationIndex: 2, blueprintId: '1_128', bareBlueprint: '1_128', blueprintHorizontal: true, owner: 'a', attachedCards: []};
 const saber = {cardId: '3', zone: 'ATTACHED', blueprintId: '1_324', bareBlueprint: '1_324', owner: 'b', attachedCards: []};
