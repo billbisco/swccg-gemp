@@ -37,6 +37,8 @@ public class Card_8_054_Tests {
                     put("wolfman", "1_30");
                     put("blaster", "1_153");
                     put("farm", "1_132");
+                    put("blast-door", "2_45");
+                    put("rebel-barrier", "1_105");
                 }},
                 new HashMap<>() {{
                     put("counterattack", "8_138");
@@ -46,6 +48,7 @@ public class Card_8_054_Tests {
                     put("speederbike", "8_169");
                     put("bikerscout", "8_92");
                     put("sense", "1_267");
+                    put("st2", "1_194");
                 }},
                 10,
                 10,
@@ -416,5 +419,90 @@ public class Card_8_054_Tests {
         assertTrue(scn.IsParticipatingInBattle(speederbike, bikerscout));
         assertAtLocation(farm, wolfman);
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void HereWeGoAgainAfterBattleThatEndedEarlyLetsTheExcludedCharactersBattle() {
+        //test1: a battle that ends because everybody on one side is excluded counts as just ended
+        //test2: the characters excluded from that battle take part in the new one
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var luke = scn.GetLSCard("luke");
+        var st = scn.GetDSCard("st");
+        var blastTheDoor = scn.GetLSCard("blast-door");
+        SetupSiteBattle(scn);
+        scn.MoveCardsToLSHand(blastTheDoor);
+        scn.LSActivateForceCheat(4);
+
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.LSPlayCard(blastTheDoor);
+        scn.PassCardPlayResponses();
+        scn.PassForceUseResponses();
+        passUntilLSMayPlay(scn, scn.GetLSCard("hwga"));
+        assertFalse(scn.IsActiveBattle());
+
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("hwga"))); //test1
+        PlayHwgaAndStartRebattle(scn);
+        assertTrue(scn.IsParticipatingInBattle(luke, st)); //test2
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void HereWeGoAgainDoesNotLetACardThatMayNotBattleJoin() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var st2 = scn.GetDSCard("st2");
+        var barrier = scn.GetLSCard("rebel-barrier");
+        SetupSiteBattle(scn);
+        scn.MoveCardsToLSHand(barrier);
+        scn.MoveCardsToDSHand(st2);
+        scn.LSActivateForceCheat(4);
+        scn.DSActivateForceCheat(6);
+
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.DSDeployCard(st2);
+        scn.DSChooseCard(site);
+        passUntilLSMayPlay(scn, barrier);
+        scn.LSPlayCard(barrier);
+        scn.PassAllResponses();
+        assertAtLocation(site, st2);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        assertFalse(scn.IsParticipatingInBattle(st2));
+        FinishBattlePayingDamage(scn);
+        PlayHwgaAndStartRebattle(scn);
+
+        assertTrue(scn.IsParticipatingInBattle(scn.GetLSCard("luke"), scn.GetDSCard("st")));
+        assertFalse(scn.IsParticipatingInBattle(st2));
+    }
+
+    @Test
+    public void HereWeGoAgainNotPlayableWithoutPresenceLeftAtTheLocation() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var luke = scn.GetLSCard("luke");
+        var r2 = scn.GetLSCard("r2");
+        SetupSiteBattle(scn, r2, scn.GetDSCard("vader"));
+
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.SkipToDamageSegment(false);
+        scn.LSPayBattleDamageFromCardInPlay(luke);
+        scn.PassDamageSegmentActions();
+
+        assertFalse(scn.IsActiveBattle());
+        assertAtLocation(site, r2);
+        assertTrue(scn.GetLSForcePileCount() > 0);
+        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("hwga")));
+    }
+
+    private void passUntilLSMayPlay(VirtualTableScenario scn, PhysicalCardImpl card) {
+        for (int i = 0; i < 12 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(card)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.LSCardPlayAvailable(card));
     }
 }

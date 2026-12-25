@@ -81,7 +81,7 @@ public class Card6_139 extends AbstractCreature {
                 action.setActionMsg("Move " + GameUtils.getCardLink(self) + " towards another Rancor");
                 // Perform result(s)
                 action.appendEffect(
-                        new StackActionEffect(action, action));
+                        new StackActionEffect(action, moveUsingLandspeedAction));
                 return Collections.singletonList(action);
             }
         }

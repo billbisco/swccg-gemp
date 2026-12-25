@@ -17,6 +17,7 @@ import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.PlaceCardsOutOfPlayFromLostPileEffect;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -77,7 +78,7 @@ public class Card13_022 extends AbstractDefensiveShield {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        String opponent = game.getOpponent(playerId);
+        final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
@@ -92,10 +93,13 @@ public class Card13_022 extends AbstractDefensiveShield {
                     new OncePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new PlaceCardsOutOfPlayFromLostPileEffect(action, playerId, opponent, Integer.MAX_VALUE, Integer.MAX_VALUE, Filters.docking_bay, false) {
+                    new PassthruEffect(action) {
                         @Override
-                        public boolean isPerformedEvenIfMinimumNotReached() {
-                            return true;
+                        protected void doPlayEffect(SwccgGame game) {
+                            // All docking bays found there (the search fails only if there are none)
+                            int dockingBays = Math.max(1, Filters.filter(game.getGameState().getLostPile(opponent), game, Filters.docking_bay).size());
+                            action.appendEffect(
+                                    new PlaceCardsOutOfPlayFromLostPileEffect(action, playerId, opponent, dockingBays, dockingBays, Filters.docking_bay, false));
                         }
                     }
             );

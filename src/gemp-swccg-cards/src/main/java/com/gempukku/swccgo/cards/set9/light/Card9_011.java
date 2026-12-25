@@ -43,9 +43,9 @@ public class Card9_011 extends AbstractRebel {
         Condition allAbilityProvidedByScouts = new AllAbilityAtLocationProvidedByCondition(self, playerId, Filters.here(self), Filters.scout);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new EachWeaponDestinyForWeaponFiredByModifier(self, 1, Filters.not(Filters.rifle), Filters.any));
-        modifiers.add(new EachWeaponDestinyForWeaponFiredByModifier(self, new NotCondition(allAbilityProvidedByScouts), 1, Filters.rifle, Filters.any));
-        modifiers.add(new EachWeaponDestinyForWeaponFiredByModifier(self, allAbilityProvidedByScouts, 2, Filters.rifle, Filters.any));
+        modifiers.add(new EachWeaponDestinyForWeaponFiredByModifier(self, 1, Filters.and(Filters.character_weapon, Filters.not(Filters.rifle)), Filters.any));
+        modifiers.add(new EachWeaponDestinyForWeaponFiredByModifier(self, new NotCondition(allAbilityProvidedByScouts), 1, Filters.and(Filters.character_weapon, Filters.rifle), Filters.any));
+        modifiers.add(new EachWeaponDestinyForWeaponFiredByModifier(self, allAbilityProvidedByScouts, 2, Filters.and(Filters.character_weapon, Filters.rifle), Filters.any));
         modifiers.add(new ForceDrainModifier(self, Filters.and(Filters.your(self), Filters.exterior_Endor_site,
                 Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.scout, Filters.abilityMoreThan(2))),
                 Filters.not(Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.Ewok)))),

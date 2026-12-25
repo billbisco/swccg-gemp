@@ -69,18 +69,24 @@ public class Card2_056 extends AbstractUsedInterrupt {
 				});
 		Filter targetFilter = Filters.and(weaponDeviceOrVehicleWithNumericCost,
 				Filters.at(Filters.sameSiteAs(self, SpotOverride.INCLUDE_UNDERCOVER, yourUndercoverSpy)));
-		TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
+		final TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
+		final Filter spyWithTarget = Filters.and(yourUndercoverSpy, new Filter() {
+			@Override
+			public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard spy) {
+				return GameConditions.canTarget(game, self, targetingReason, Filters.and(weaponDeviceOrVehicleWithNumericCost, Filters.atSameSite(spy)));
+			}
+		});
 
 		// Check condition(s)
 		if (GameConditions.isDuringYourPhase(game, self, Phase.CONTROL)
-				&& GameConditions.canSpot(game, self, SpotOverride.INCLUDE_UNDERCOVER, yourUndercoverSpy)
+				&& GameConditions.canSpot(game, self, SpotOverride.INCLUDE_UNDERCOVER, spyWithTarget)
 				&& GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
 			final PlayInterruptAction action = new PlayInterruptAction(game, self);
 			action.setText("Target weapon, device or vehicle");
 			// Doc: choose Undercover spy before destiny (auto if only 1); then target EWDV at that site.
 			action.appendTargeting(
-					new ChooseCardOnTableEffect(action, playerId, "Choose Undercover spy", SpotOverride.INCLUDE_UNDERCOVER, yourUndercoverSpy) {
+					new ChooseCardOnTableEffect(action, playerId, "Choose Undercover spy", SpotOverride.INCLUDE_UNDERCOVER, spyWithTarget) {
 						@Override
 						protected boolean getUseShortcut() {
 							return true;

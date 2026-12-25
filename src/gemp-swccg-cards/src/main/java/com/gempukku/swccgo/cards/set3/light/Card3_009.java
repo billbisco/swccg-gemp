@@ -45,12 +45,18 @@ public class Card3_009 extends AbstractDroid {
         addModelType(ModelType.MEDICAL);
     }
 
+    /** "... when forfeited": a 'hit' character that is lost in another way goes to the Lost Pile. */
+    protected boolean appliesWhenLostWithoutBeingForfeited() {
+        return false;
+    }
+
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         Filter filter = Filters.and(Filters.your(self), Filters.hit, Filters.non_droid_character, Filters.atSameOrAdjacentSite(self));
 
         // Check condition(s)
-        if (TriggerConditions.isAboutToBeLost(game, effectResult, filter)
+        if (appliesWhenLostWithoutBeingForfeited()
+                && TriggerConditions.isAboutToBeLost(game, effectResult, filter)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
             final AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;
             final PhysicalCard cardToBeLost = result.getCardToBeLost();

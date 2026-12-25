@@ -13,7 +13,10 @@ import com.gempukku.swccgo.logic.modifiers.DuelTotalModifier;
 import com.gempukku.swccgo.logic.timing.results.EatenResult;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -141,6 +144,43 @@ public class SeatsObjectiveTests extends SeatsCardScenario {
         String draws = String.join("\n", table.messages().subList(said, table.messages().size()));
         assertTrue(draws, draws.contains("p1 draws") && draws.contains("p3 draws"));
         assertFalse(draws, draws.contains("p2 draws"));
+    }
+
+    @Test
+    public void AnotherPlayersLukeDeploysFromLostPileWithoutReshufflingIt() throws Exception {
+        //test6: Take Your Father's Place: while p2's Luke is present with Vader, p3 deploys his own Luke from Lost Pile; the other lost cards stay in order
+        freeForAll(new Side[]{D, L, L}, "p1", "9_151,9_147," + VADER, "p2", LUKE, "p3", LUKE);
+        PhysicalCard objective = objective("9_151", true);
+        PhysicalCard throneRoom = location("p1", "9_147");
+        table.at(throneRoom, "p1", VADER);
+        table.at(throneRoom, "p2", LUKE);
+
+        PhysicalCard luke = table.take("p3", LUKE);
+        for (int i = 0; i < 12; i++) {
+            PhysicalCard card = table.state().getReserveDeck("p3").get(0);
+            table.state().removeCardsFromZone(Collections.singleton(card));
+            table.state().addCardToTopOfZone(card, Zone.LOST_PILE, "p3");
+        }
+        table.state().addCardToTopOfZone(luke, Zone.LOST_PILE, "p3");
+        table.playTo("p3", Phase.CONTROL);
+        table.giveForce("p3", 10);
+        table.playTo("p3", Phase.DEPLOY);
+        assertTrue(objective.isFlipped());
+        List<PhysicalCard> others = new ArrayList<>(table.state().getLostPile("p3"));
+        others.remove(luke);
+        assertTrue(table.pending(), isOffered("p3", "Deploy Luke from Lost Pile"));
+        table.picks("p3", "Deploy Luke from Lost Pile");
+        for (int i = 0; i < 12 && !Filters.in_play.accepts(table.game, luke); i++) {
+            var decision = table.feedback.getAwaitingDecision("p3");
+            if (decision != null && decision.getDecisionParameters().get("cardId") != null && decision.getText().startsWith("Choose")) {
+                var ids = Arrays.asList(decision.getDecisionParameters().get("cardId"));
+                String lukeId = String.valueOf(luke.getCardId());
+                table.answers("p3", ids.contains(lukeId) ? lukeId : ids.get(0));
+            } else
+                table.playUntil(() -> asked("p3", "Choose") || Filters.in_play.accepts(table.game, luke), 5);
+        }
+        assertTrue(table.pending() + table.messages(), Filters.in_play.accepts(table.game, luke));
+        assertEquals(others, new ArrayList<>(table.state().getLostPile("p3")));
     }
 
     private int lifeForce(String player) {

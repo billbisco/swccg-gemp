@@ -676,4 +676,52 @@ public class Card_3_159_Tests {
         assertEquals(0, scn.GetPower(neighbor));
         assertEquals(0, scn.GetPower(trooper));
     }
+
+    @Test
+    public void EwebAndBothWarriorsMoveSimultaneously() {
+        var scn = GetScenario();
+        var eweb = scn.GetDSCard("eweb");
+        var cantina = scn.GetDSCard("cantina");
+        var marketplace = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetDSFiller(1), scn.GetDSFiller(2));
+        scn.AttachCardsTo(cantina, eweb);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSUseCardAction(eweb, "Move using two warriors");
+        scn.DSChooseCard(marketplace);
+        scn.DSChooseCard(scn.GetDSFiller(1));
+        scn.DSChooseCard(scn.GetDSFiller(2));
+        scn.PassResponses(" Force - Optional responses");
+        scn.PassResponses(" Force - Optional responses");
+        scn.PassResponses(" Force - Optional responses");
+
+        scn.LSExpectDecision("Optional responses");
+        assertEquals(0, scn.GetDSForcePileCount()); //1 for each warrior and 1 additional
+        assertTrue(scn.CardsAtLocation(cantina, scn.GetDSFiller(1), scn.GetDSFiller(2)));
+        assertTrue(scn.IsAttachedTo(cantina, eweb));
+
+        scn.PassResponses("Optional responses");
+        scn.LSExpectDecision("Optional responses");
+        assertTrue(scn.CardsAtLocation(marketplace, scn.GetDSFiller(1), scn.GetDSFiller(2)));
+        assertTrue(scn.IsAttachedTo(marketplace, eweb));
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSMovePhaseActions());
+    }
+
+    @Test
+    public void EwebCannotBeCarriedByOnlyOneWarrior() {
+        var scn = GetScenario();
+        var eweb = scn.GetDSCard("eweb");
+        var cantina = scn.GetDSCard("cantina");
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetDSFiller(1));
+        scn.AttachCardsTo(cantina, eweb);
+        scn.SkipToPhase(Phase.MOVE);
+
+        assertEquals(3, scn.GetDSForcePileCount());
+        assertTrue(scn.DSMoveAvailable(scn.GetDSFiller(1)));
+        assertFalse(scn.DSCardActionAvailable(eweb));
+    }
 }

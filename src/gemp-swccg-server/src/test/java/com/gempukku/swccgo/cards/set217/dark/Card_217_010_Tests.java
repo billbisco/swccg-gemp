@@ -157,7 +157,6 @@ public class Card_217_010_Tests {
         scn.LSPlayCard(scn.GetLSCard("fallback"));
         scn.LSChooseCard(scn.GetDSCard("hothsite4"));
         scn.PassAllResponses();
-        if (companions.length == 0) scn.LSChooseCard(scn.GetLSCard("trooper1"));
         scn.PassAllResponses();
         return scn;
     }

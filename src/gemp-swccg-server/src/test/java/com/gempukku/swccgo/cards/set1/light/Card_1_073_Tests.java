@@ -63,7 +63,7 @@ public class Card_1_073_Tests {
         scn.PrepareDSDestiny(1);
 
         assertTrue(scn.LSCardPlayAvailable(brawl));
-        scn.LSPlayCard(brawl);
+        scn.LSPlayCard(brawl, "Cause a fight");
         scn.PassAllResponses();
         // Release happens before escort is placed in Lost Pile
         assertTrue(scn.LSReleaseDecisionAvailable());

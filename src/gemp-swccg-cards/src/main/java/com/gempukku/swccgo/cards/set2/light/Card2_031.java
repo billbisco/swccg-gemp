@@ -72,7 +72,7 @@ public class Card2_031 extends AbstractNormalEffect {
             }
         };
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new MayNotBeTargetedByModifier(self, Filters.planet_system, new UnlessCondition(condition), Filters.or(Filters.Superlaser, Filters.Commence_Primary_Ignition)));
+        modifiers.add(new MayNotBeTargetedByModifier(self, Filters.planet_system, new UnlessCondition(condition), Filters.hasAttached(self)));
         return modifiers;
     }
 

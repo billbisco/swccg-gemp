@@ -65,6 +65,13 @@ public class Card209_045 extends AbstractEpicEventDeployable {
     }
 
     @Override
+    protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
+        // "Once per game, deploy": no second copy, even when the first has left table
+        return Filters.filter(game.getModifiersQuerying().getCardsPlayedThisGame(playerId), game,
+                Filters.and(Filters.Commence_Primary_Ignition, Icon.VIRTUAL_SET_9)).isEmpty();
+    }
+
+    @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
 
