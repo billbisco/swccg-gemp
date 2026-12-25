@@ -1368,6 +1368,7 @@
       }
     ],
     "keywords": [
+      "BLACK_SQUADRON",
       "NO_HYPERDRIVE"
     ],
     "personas": [
@@ -21397,6 +21398,9 @@
         "icon": "WEAPON",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CANNON"
     ],
     "hasVirtualSuffix": true
   },
@@ -59638,6 +59642,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "CANNON"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -76222,7 +76229,8 @@
       }
     ],
     "keywords": [
-      "NO_HYPERDRIVE"
+      "NO_HYPERDRIVE",
+      "SABER_SQUADRON"
     ],
     "modelTypes": [
       "TIE_INTERCEPTOR"
@@ -103411,7 +103419,7 @@
       }
     ],
     "keywords": [
-      "CANNON",
+      "LASER_CANNON",
       "STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS"
     ]
   },
@@ -122075,6 +122083,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "GOLD_SQUADRON"
+    ],
     "modelTypes": [
       "Y_WING"
     ]
@@ -139531,6 +139542,9 @@
         "icon": "SCOMP_LINK",
         "count": 1
       }
+    ],
+    "keywords": [
+      "GREEN_SQUADRON"
     ],
     "personas": [
       "GREEN_SQUADRON_1"
@@ -158569,6 +158583,9 @@
         "icon": "SCOMP_LINK",
         "count": 1
       }
+    ],
+    "keywords": [
+      "BLACK_SQUADRON"
     ],
     "personas": [
       "BLACK_1"
@@ -197752,6 +197769,7 @@
       }
     ],
     "keywords": [
+      "MEDIUM_TRANSPORT",
       "SHIP_DOCKING_CAPABILITY"
     ],
     "modelTypes": [
@@ -209401,6 +209419,9 @@
         "icon": "WEAPON",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CANNON"
     ],
     "hasVirtualSuffix": true
   },
@@ -258475,6 +258496,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "GOLD_SQUADRON"
+    ],
     "modelTypes": [
       "Y_WING"
     ]
@@ -296585,6 +296609,7 @@
       }
     ],
     "keywords": [
+      "BLACK_SQUADRON",
       "NO_HYPERDRIVE"
     ],
     "personas": [
@@ -304358,6 +304383,9 @@
         "icon": "WEAPON",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CANNON"
     ]
   },
   {
@@ -312549,9 +312577,6 @@
         "icon": "WEAPON",
         "count": 1
       }
-    ],
-    "keywords": [
-      "CANNON"
     ]
   },
   {
