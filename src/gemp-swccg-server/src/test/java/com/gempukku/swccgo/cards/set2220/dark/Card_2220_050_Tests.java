@@ -82,14 +82,22 @@ public class Card_2220_050_Tests {
     }
 
     @Test
-    public void NotOfferedWhileBobaFettIsNotFiring() {
+    public void MayPlaceInLostPileOutsideBattleWithoutVader() {
         var scn = GetScenario();
         var bounty = scn.GetDSCard("version");
+        var current = scn.GetDSCard("current");
+        var boba = scn.GetDSCard("boba");
+
+        //test2: offered with Boba Fett alone, outside battle (the current card needs a battle with Vader)
+        //test3: placed in Lost Pile
         scn.StartGame();
         scn.MoveCardsToDSSideOfTable(bounty);
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("boba"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), boba);
         scn.SkipToDSTurn(Phase.DEPLOY);
-        assertFalse(scn.DSCardActionAvailable(bounty, "Place in Lost Pile"));
+        assertTrue(scn.DSCardActionAvailable(bounty, "Place in Lost Pile")); //test2
+        scn.DSUseCardAction(bounty, "Place in Lost Pile");
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, bounty); //test3
     }
 
     @Test
