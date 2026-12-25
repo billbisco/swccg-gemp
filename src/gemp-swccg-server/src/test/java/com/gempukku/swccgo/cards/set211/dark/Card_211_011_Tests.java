@@ -70,9 +70,9 @@ public class Card_211_011_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("republica"));
         float light = scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), scn.GetDSCard("republica"), scn.LS);
-        int icons = scn.game().getModifiersQuerying().getIconCount(scn.gameState(), scn.GetDSCard("republica"), Icon.DARK_FORCE);
+        float dark = scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), scn.GetDSCard("republica"), scn.DS);
         scn.AttachCardsTo(scn.GetDSCard("republica"), scn.GetDSCard("card"));
-        assertEquals(icons + 1, scn.game().getModifiersQuerying().getIconCount(scn.gameState(), scn.GetDSCard("republica"), Icon.DARK_FORCE));
+        assertEquals(dark + 1, scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), scn.GetDSCard("republica"), scn.DS), scn.epsilon);
         assertEquals(Math.max(0, light - 1), scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), scn.GetDSCard("republica"), scn.LS), scn.epsilon);
     }
 
