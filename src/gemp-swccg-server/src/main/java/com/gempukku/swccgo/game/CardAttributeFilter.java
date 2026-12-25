@@ -62,7 +62,7 @@ class CardAttributeFilter {
      * Uniqueness and errata belong to the whole card, so they are checked once for a double-sided card.
      */
     boolean acceptsCard(String blueprintId, SwccgCardBlueprint front, SwccgCardBlueprintLibrary library) {
-        return _uniqueness.test(front) && (_errata == null || ErrataCards.accepts(_errata, blueprintId, library));
+        return _uniqueness.test(front) && (_errata == null || ErrataCards.of(library).accepts(_errata, blueprintId, library));
     }
 
     /**
