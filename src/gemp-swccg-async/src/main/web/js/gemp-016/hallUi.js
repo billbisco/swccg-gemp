@@ -5286,6 +5286,8 @@ var GempSwccgHallUI = Class.extend({
             if (motd != null)
                 $("#motd").html("<b>MOTD:</b> " + motd);
 
+            Announcement.update(root.getAttribute("announcement"), this.comm);
+
             var serverTimeMs = parseInt(root.getAttribute("serverTimeMs"), 10);
             if (!isNaN(serverTimeMs)) {
                 var newOffset = serverTimeMs - Date.now();
