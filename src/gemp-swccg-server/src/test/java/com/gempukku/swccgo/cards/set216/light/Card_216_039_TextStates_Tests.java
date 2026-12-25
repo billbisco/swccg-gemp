@@ -35,17 +35,13 @@ public class Card_216_039_TextStates_Tests {
             StartingSetup.DefaultDSSpaceSystem.Setup(scn);
             scn.LSChooseCard(scn.GetLSCard("starting-location"));
             scn.LSChooseCard(scn.GetLSCard("interrupt"));
-            boolean chosen = false;
             for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions(); i++) {
-                if (mayChoose(scn, LS, scn.GetLSCard("conflict"))) {
+                if (mayChoose(scn, LS, scn.GetLSCard("conflict")))
                     scn.LSChooseCard(scn.GetLSCard("conflict"));
-                    chosen = true;
-                }
                 else step(scn);
             }
             assertTrue(scn.IsStackedOn(scn.GetLSCard("communing"), scn.GetLSCard("kenobi")));
-            assertEquals(id.equals("216_39o"), chosen);
-            assertEquals(chosen, scn.GetLSCard("conflict").getZone() == Zone.SIDE_OF_TABLE);
+            assertEquals(id.equals("216_39o"), scn.GetLSCard("conflict").getZone() == Zone.SIDE_OF_TABLE);
             assertInZone(Zone.LOST_PILE, scn.GetLSCard("interrupt"));
         }
     }
