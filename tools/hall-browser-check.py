@@ -142,7 +142,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
         path = urllib.parse.unquote(u.path)
         if "/gemp-swccg-server" in path:
             path = path.split("/gemp-swccg-server", 1)[1]
-            if request.method == "POST" and path == "/hall/update":
+            if request.method == "POST" and path == "/hall/update" or path.startswith("/hall/draft/") and path.endswith("/update"):
                 return page.held.append(route)   # the long poll: nothing new until the check says so
             form = dict(urllib.parse.parse_qsl(request.post_data or "", keep_blank_values=True)) if request.method == "POST" else {}
             if path in server.failing:
@@ -158,7 +158,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
 
     page.route("**/*", answer)
     page.goto("http://page.test/gemp-swccg/" + url)
-    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index).html/.test(location.pathname))", timeout=60000)
+    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|raft|includes\\/.*).html/.test(location.pathname))", timeout=60000)
     page.wait_for_timeout(800)
     return page
 

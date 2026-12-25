@@ -76,3 +76,8 @@
 .icon-merchant {
 	background-image: url("../../images/icons/store-solid.svg");
 }
+
+/* a system that brings its own colors (Windows' high contrast): the filter would make the names white on white */
+@media (forced-colors: active) {
+	.custom-icon, .bigger-icon { filter: none; }
+}

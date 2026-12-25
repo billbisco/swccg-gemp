@@ -647,7 +647,7 @@ LeaguePages.noticeBadge = function (server) {
             if (count > 0) {
                 tab.append($("<span class='league-notice-badge'></span>").text(count)
                     .attr("title", count + " new league notice" + (count === 1 ? "" : "s"))
-                    .css({marginLeft: "6px", background: "#b91c1c", color: "#fff", borderRadius: "9px",
+                    .css({marginLeft: "6px", border: "1px solid", color: "#fff", borderRadius: "9px",   // the tab's icon filter makes all of it white
                         padding: "0 6px", fontSize: "80%", fontWeight: "bold"}));
             }
         }
@@ -700,7 +700,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
     LeaguePages.learnFormats(body);
     box.append(LeaguePages.standingsTable(body));
     var games = body.games || [];
-    var who = $("<select></select>");
+    var who = $("<select aria-label='Player'></select>");
     var me = body.you || "";
     that.placeholders = LeagueRoster.placeholderNames(body);
     who.append($("<option></option>").attr("value", "all").text("Everyone"));
@@ -712,7 +712,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
             option.attr("selected", "selected");
         who.append(option);
     });
-    var format = $("<select></select>").append($("<option></option>").attr("value", "all").text("All formats"));
+    var format = $("<select aria-label='Format'></select>").append($("<option></option>").attr("value", "all").text("All formats"));
     var seen = {};
     $.each(games, function (i, game) {
         var name = LeaguePages.formatName(game.format);
@@ -721,7 +721,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
             format.append($("<option></option>").attr("value", name).text(name));
         }
     });
-    var status = $("<select></select>");
+    var status = $("<select aria-label='Games'></select>");
     status.append($("<option></option>").attr("value", "all").text("All games"));
     status.append($("<option></option>").attr("value", "open").text("Still to play"));
     status.append($("<option></option>").attr("value", "done").text("Finished"));
@@ -771,7 +771,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
     }
     var wins = 0;
     var losses = 0;
-    var table = $("<table></table>").css("width", "100%");
+    var table = $("<table class='league-games'></table>").css("width", "100%");
     var head = $("<tr></tr>")
         .append($("<th></th>").text("Week"))
         .append($("<th></th>").text("Format"));
@@ -835,7 +835,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         for (c = 0; c < cells.length; c++) row.append(cells[c]);
         for (c = 0; c < other.length; c++) row.append(other[c]);
         if (personal)
-            row.append($("<td></td>").text(played ? (wins + "\u2013" + losses) : ""));
+            row.append($("<td class='league-record'></td>").text(played ? (wins + "\u2013" + losses) : ""));
         var notes = LeaguePages.gameNotes(game);
         var yours = body.you && (game.playerA === body.you || game.playerB === body.you);
         if (yours)

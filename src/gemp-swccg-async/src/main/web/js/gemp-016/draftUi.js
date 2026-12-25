@@ -66,12 +66,12 @@ var GempSwccgDraftUI = Class.extend({
             href += "?collection=" + encodeURIComponent(this.collectionCode) + "&product=" + encodeURIComponent("all");
         $("#deckbuilderButton").attr("href", href);
 
+        DraftCards.install(function (cardElem) { that.displayCardInfo(cardElem.data("card")); });
         this.signup();
     },
 
-    layoutUI:function (dontUseCachedLayouts) {
-        this.picksCardGroup.layoutCards();
-        this.draftedCardGroup.layoutCards();
+    layoutUI:function () {
+        DraftCards.layout(this);
     },
 
     signup:function () {
@@ -134,6 +134,7 @@ var GempSwccgDraftUI = Class.extend({
             var cardDiv = Card.CreateCardDiv(card.imageUrl, null, null, card.isFoil(), false, false, card.incomplete);
             cardDiv.data("card", card);
             cardDiv.data("blueprintId", blueprintId);
+            CardAccess.describe(cardDiv, card);
             this.picksDiv.append(cardDiv);
         }
         var cards = root.getElementsByTagName("card");
@@ -144,6 +145,7 @@ var GempSwccgDraftUI = Class.extend({
                 var drafted = new Card(draftedId, null, null, false, "drafted", "deck", "player");
                 var draftedDiv = Card.CreateCardDiv(drafted.imageUrl, null, null, drafted.isFoil(), false, false, drafted.incomplete);
                 draftedDiv.data("card", drafted);
+                CardAccess.describe(draftedDiv, drafted);
                 this.draftedDiv.append(draftedDiv);
             }
         }
@@ -173,22 +175,31 @@ var GempSwccgDraftUI = Class.extend({
         if (!tar.hasClass("actionArea"))
             return true;
         var selectedCardElem = tar.closest(".card");
-        if (event.shiftKey || event.which > 1) {
-            var card = selectedCardElem.data("card");
-            if (card != null)
-                this.infoDialog.html("").append($("<div></div>").append(Card.CreateFullCardDiv(card.imageUrl, null, card.isFoil(), card.horizontal, false)), card.createWikiFooter() || "")
-                    .dialog({width: Math.min((card.horizontal ? 500 : 360) + this.DIALOG_HORIZONTAL_SPACE, $(window).width())}).dialog("open");
+        var that = this;
+        var blueprintId = selectedCardElem.data("blueprintId");
+        if (event.shiftKey || event.which > 1 || DraftCards.touch) {
+            this.displayCardInfo(selectedCardElem.data("card"));
+            if (DraftCards.touch)
+                DraftCards.ask(this, blueprintId == null ? null : function () { that.pick(blueprintId); });
             return false;
         }
-        var blueprintId = selectedCardElem.data("blueprintId");
-        if (blueprintId == null)
-            return false;
+        if (blueprintId != null)
+            this.pick(blueprintId);
+        return false;
+    },
+
+    displayCardInfo:function (card) {
+        if (card != null)
+            this.infoDialog.html("").append($("<div></div>").append(Card.CreateFullCardDiv(card.imageUrl, null, card.isFoil(), card.horizontal, false)), card.createWikiFooter() || "")
+                .dialog({width: Math.min((card.horizontal ? 500 : 360) + this.DIALOG_HORIZONTAL_SPACE, $(window).width())}).dialog("open");
+    },
+
+    pick:function (blueprintId) {
         var that = this;
         this.comm.pickHallDraft(this.tournamentId, blueprintId, function () {
             that.messageDiv.text("Waiting for other players.");
         }, {
             "204": function () { that.showFinished(); }
         });
-        return false;
     }
 });

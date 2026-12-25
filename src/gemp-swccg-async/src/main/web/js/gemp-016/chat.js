@@ -78,7 +78,7 @@ var ChatBoxUI = Class.extend({
             if (this.staticLayout)
                 this.chatTalkDiv = $("#chatTalk", this.div);
             else
-                this.chatTalkDiv = $("<input type='text' class='chatTalk'>");
+                this.chatTalkDiv = $("<input type='text' class='chatTalk' aria-label='Write in the chat'>");
 
             if (showHideSystemButton) {
                 this.hideSystemButton = $("<button id='showSystemMessages'>Toggle system messages</button>").button(

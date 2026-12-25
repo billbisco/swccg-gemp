@@ -39,7 +39,9 @@ var GempLinks = {
         {slug: "events", panel: "#eventsMain", subs: [
             {slug: "calendar", match: ["#events-calendar"]},
             {slug: "leagues", match: ["#events-leagues"]},
-            {slug: "tournaments", match: ["#events-tournaments"]}
+            {slug: "tournaments", match: ["#events-tournaments"]},
+            {slug: "championship", match: ["#events-championship"]},
+            {slug: "challenger", match: ["#events-challenger"]}
         ]},
         {slug: "info", aliases: ["server-info"], panel: "#infoMain", subs: [
             {slug: "stats", match: ["#server-stats"]},

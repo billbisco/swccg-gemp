@@ -525,7 +525,10 @@ var GempSwccgGameUI = Class.extend({
                     return function () {
                         openSizeDialog(that.outOfPlayPileDialogs[that.allPlayerIds[index]]);
                     };
-                })(i));
+                })(i)).attr({role: "button", tabindex: "0", "aria-label": "Cards out of play, " + playerNameText(this.allPlayerIds[i])}).keydown(function (event) {
+                    if (event.which === 13)
+                        $(this).click();
+                });
         }
 
         if (!this.spectatorMode) {
@@ -1104,9 +1107,11 @@ var GempSwccgGameUI = Class.extend({
             change: function (event, ui) {
                 that.animationSpeedValue = ui.value;
                 that.animations.replaySpeed = Math.pow(2, -1 * ui.value);
+                $(ui.handle).attr("aria-valuenow", ui.value);
                 that.persistGameSettings();
             }
         });
+        $("#animation-slider .ui-slider-handle").attr({role: "slider", "aria-label": "Animation speed", "aria-valuemin": -4, "aria-valuemax": 4, "aria-valuenow": animSpeed});
 
 
         if (!this.spectatorMode && !this.replayMode) {
@@ -1822,6 +1827,18 @@ var GempSwccgGameUI = Class.extend({
         elements = elements.concat($(".nt-whom").get()); // the new table's own question: which player
         return elements.filter(function (element) {
             return element && element.offsetWidth > 0 && window.getComputedStyle(element).visibility !== "hidden";
+        });
+    },
+
+    /** For a screen reader: a new question is said, and the window that asks it has it as its name. */
+    tellQuestion: function (text) {
+        var words = $("<textarea></textarea>").html(String(text || "").replace(/<[^>]*>/g, " ")).val().replace(/\s+/g, " ").trim();
+        if (this.questionSaid == null)
+            this.questionSaid = $("<div class='onlySaid' role='status'></div>").appendTo("body");
+        this.questionSaid.text(words);
+        $.each([this.smallDialog, this.cardActionDialog], function (i, dialog) {
+            if (dialog != null)
+                dialog.closest(".ui-dialog").removeAttr("aria-labelledby").attr("aria-label", words || "Question");
         });
     },
 
