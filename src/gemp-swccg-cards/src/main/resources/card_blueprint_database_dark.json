@@ -140956,7 +140956,7 @@
       "DEFENSIVE_SHIELD"
     ],
     "lore": "'About twenty guns. Some on the surface, some on the towers.'",
-    "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and a system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
+    "gameText": "Plays on table. If opponent moves from a location you occupy during your turn (unless 'moving through' the location), they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
     "deployCost": 0.0,
     "destiny": 0.0,
     "credits": 0,
@@ -141049,6 +141049,46 @@
         "count": 1
       }
     ]
+  },
+  {
+    "cardId": "702_200102",
+    "title": "Ability, Ability, Ability",
+    "slug": "ability-ability-ability",
+    "slugWithSetName": "ability-ability-ability-virtual-modern-blanked",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Ability, Ability, Ability",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_MODERN_BLANKED",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "Enhanced steering mechanisms on Rebel T-47s provide increased maneuverability in planetary atmospheres.",
+    "gameText": "Deploy on table. You may not play Imperial Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-[Permanent Weapon], non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. Immune to Alter.",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_0",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "702_203030",
