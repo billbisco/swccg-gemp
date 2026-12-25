@@ -102,6 +102,6 @@ The judge here: Advanced bots that use at once whatever they think is good (847 
 1. **"When it concerns me" is a good default for big tables.** It removes nearly all the asking and passed nothing about the player's own cards.
 2. **One gap: cards that work once per turn.** We Have A Plan (activate 1 Force), Threepio With His Parts Showing, This Place Can Be A Little Rough, Janus Greejatus, Boonta Eve Podrace (race destiny), Deep Hatred, Inner Strength. Asking for these once a round, at the first chance, adds 0.3 to 0.6 questions a round. The total then stays at about 1 a round or less. Suggested to the engine, not built when this was measured. Until then: mark such a card "Always ask me about this".
 3. **"Quick" is not quicker than "When it concerns me".** On others' turns both ask the same, and in the player's own turn a question with Defensive Shields only hardly ever comes up. Either it leaves out the once-per-turn cards of point 2, or two presets are enough.
-4. The next thing that would save time is not on others' turns but asking everybody at once (#1733).
+4. With a preset, asking everybody at once (#1733) saves little more: hardly anybody is still waited for on others' turns, except when several players have to choose what to lose.
 
 Limits: bots, not people, judge what is worth using; 3 to 8 games a mode; 3 seconds is an assumption; games on Play were not replayed.
