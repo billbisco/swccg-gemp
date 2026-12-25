@@ -22,9 +22,9 @@ class CardAccess {
 			const cardElem = $(event.target);
 			if (!cardElem.is(".card[tabindex]") || event.ctrlKey || event.metaKey || event.altKey)
 				return;
-			if (event.key === "i" || event.key === "I") {
+			if ((event.key === "i" || event.key === "I") && !window.GempHotkeys || event.key === "Enter" && event.shiftKey) {
 				event.preventDefault();
-				showDetails(cardElem);
+				showDetails(cardElem); // with hotkeys.js, I is one of its keys
 			} else if (event.key === "Enter" || event.key === " ") {
 				event.preventDefault();
 				const next = cardElem.nextAll(".card[tabindex]")[0] || cardElem.prevAll(".card[tabindex]")[0];
@@ -34,16 +34,17 @@ class CardAccess {
 					next.focus();
 			}
 		});
-		CardAccess.installHold(body[0], showDetails);
+		CardAccess.installHold(body[0], ".card[tabindex]", showDetails);
 	}
 
-	static installHold(body, showDetails) {
+	/** Holding a finger on what the selector names. Two fingers, or a finger that moves, do what they did before. */
+	static installHold(body, selector, showDetails) {
 		let timer = null, start = null, held = false;
 		const stop = () => { clearTimeout(timer); timer = null; };
 		body.addEventListener("touchstart", (event) => {
 			stop();
 			held = false;
-			const cardElem = $(event.target).closest(".card[tabindex]");
+			const cardElem = $(event.target).closest(selector);
 			if (event.touches.length !== 1 || cardElem.length === 0)
 				return;
 			start = event.touches[0];
@@ -61,10 +62,13 @@ class CardAccess {
 		// Letting go after holding is no click: it would close the details again
 		body.addEventListener("touchend", (event) => {
 			stop();
-			if (held && event.cancelable)
-				event.preventDefault();
+			if (held) {
+				if (event.cancelable)
+					event.preventDefault();
+				event.stopPropagation();
+			}
 			held = false;
-		}, { passive: false });
+		}, { passive: false, capture: true });
 		// The phone's own menu for a held picture
 		body.addEventListener("contextmenu", (event) => {
 			if (held || timer) {

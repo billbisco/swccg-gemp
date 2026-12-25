@@ -8,10 +8,13 @@ import com.gempukku.swccgo.SubscriptionExpiredException;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.game.CardDetails;
 import com.gempukku.swccgo.game.ParticipantCommunicationVisitor;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.state.EventSerializer;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
@@ -36,11 +39,15 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
     private final SwccgoServer _swccgoServer;
     private final Set<Phase> _autoPassDefault = new HashSet<>();
     private final LongPollingSystem _longPollingSystem;
+    private final SwccgCardBlueprintLibrary _library;
+    private final SwccgoFormatLibrary _formatLibrary;
 
     public GameRequestHandler(Map<Type, Object> context, LongPollingSystem longPollingSystem) {
         super(context);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _longPollingSystem = longPollingSystem;
+        _library = (SwccgCardBlueprintLibrary) context.get(SwccgCardBlueprintLibrary.class);
+        _formatLibrary = (SwccgoFormatLibrary) context.get(SwccgoFormatLibrary.class);
 
         _autoPassDefault.add(Phase.ACTIVATE);
         _autoPassDefault.add(Phase.CONTROL);
@@ -54,6 +61,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (uri.startsWith("/") && uri.endsWith("/cardInfo") && request.method() == HttpMethod.GET) {
             getCardInfo(request, uri.substring(1, uri.length() - 9), responseWriter);
+        }
+        else if (uri.startsWith("/") && uri.endsWith("/cardDetails") && request.method() == HttpMethod.GET) {
+            getCardDetails(request, uri.substring(1, uri.length() - 12), responseWriter);
         }
         else if (uri.startsWith("/") && uri.endsWith("/question") && request.method() == HttpMethod.GET) {
             getQuestionStatus(request, uri.substring(1, uri.length() - 9), responseWriter);
@@ -298,6 +308,23 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
 
             responseWriter.writeHtmlResponse(gameMediator.produceCardInfo(resourceOwner, cardId));
         }
+    }
+
+    /**
+     * The game text of a card id, for the inspector. It is asked by the id that the page was sent, never by the card's
+     * number in the game, so it cannot tell which card a face-down card is.
+     */
+    private void getCardDetails(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = resolveGameParticipant(request, getQueryParameterSafely(queryDecoder, "participantId"), gameId);
+        if (_swccgoServer.getGameById(gameId) == null)
+            throw new HttpProcessingException(404);
+        boolean mayPlaytest = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
+                getQueryParameterSafely(queryDecoder, "blueprintId"), mayPlaytest);
+        if (details == null)
+            throw new HttpProcessingException(404);
+        responseWriter.writeJsonResponse(DeckRequestHandler.cardDetailsJson(details).toString());
     }
 
     private void getGameState(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {

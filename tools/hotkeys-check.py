@@ -402,6 +402,9 @@ def game(kind, name, view):
         same = len(server.answers) == 6
         t.key("i")
         report(f"{label}: I shows a card's details; under them nothing is answered", info == 1 and same and t.visible(".ui-dialog") == 0, [info, same, server.answers])
+        back = t.see("document.activeElement.matches('[data-card], .card')")  # closing gives the keyboard back to the card
+        report(f"{label}: the keyboard is on the card again after its details", back)
+        t.see("document.activeElement.blur()")
         t.see("ui.pendingDecisionId = null")  # the question has ended, its buttons are still there
         t.key("Space")
         report(f"{label}: a question that has ended is not answered", len(server.answers) == 6, server.answers)

@@ -9,6 +9,8 @@ class CardInfoDialog {
 	footerDiv = null;
 	hasFooter = false;
 	stacked = false;
+	// Where the dialog has to stay, {left, top, width, height}; null: anywhere in the window
+	area = null;
 
 	cardDisplay = null;
 
@@ -159,7 +161,8 @@ class CardInfoDialog {
 	updateMaxBoundaries(width, height) {
 		this.maxWidth = this.stacked ? width - CardInfoDialog.DialogPadding * 2 : width - CardInfoDialog.DetailsWidth - CardInfoDialog.DialogPadding;
 
-		this.maxHeight = height - (CardInfoDialog.DialogPadding * 3);
+		// Title bar, slider and the line under the card
+		this.maxHeight = height - (CardInfoDialog.DialogPadding * 3) - CardInfoDialog.FooterHeight;
 
 		this.resize();
 	}
@@ -180,6 +183,11 @@ class CardInfoDialog {
 		}
 		else {
 			this.cardDisplay.resize(horizontal, maxLong, maxLong);
+		}
+
+		if(this.area) {
+			this.resizeInArea();
+			return;
 		}
 
 		if(this.stacked) {
@@ -213,6 +221,23 @@ class CardInfoDialog {
 		}
 	}
 
+	/** As resize, in a part of the window: in its middle, and never outside it. */
+	resizeInArea() {
+		const area = this.area, widget = this.infoDialog.dialog("widget");
+		const wanted = this.cardDisplay.width() + CardInfoDialog.DialogPadding * 2 + (this.hasDetails ? CardInfoDialog.DetailsWidth : 0);
+		const room = area.width - (widget.outerWidth() - widget.width());
+		const width = this.stacked ? room : Math.min(room, Math.max(wanted, CardInfoDialog.MinWidth));
+		const height = this.cardDisplay.height() + CardInfoDialog.DialogPadding * 2 + CardInfoDialog.FooterHeight;
+		this.infoDialog.dialog({ width: width, height: this.stacked ? "auto" : height });
+		if(this.stacked)
+			this.infoDialog.css("max-height", area.height - (widget.outerHeight() - this.infoDialog.height()));
+		widget.css({
+			position: "fixed",
+			left: area.left + Math.max(0, (area.width - widget.outerWidth()) / 2),
+			top: area.top + Math.max(0, (area.height - widget.outerHeight()) / 2)
+		});
+	}
+
 	setDetails(html) {
 		this.detailsDiv.html(html);
 		this.detailsDiv.css({
@@ -240,6 +265,8 @@ class CardInfoDialog {
 
 	open() {
 		this.infoDialog.dialog("open");
+		if(this.area && this.card)
+			this.resizeInArea();
 	}
 
 	mouseUp() {

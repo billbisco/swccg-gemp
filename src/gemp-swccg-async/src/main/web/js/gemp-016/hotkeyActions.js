@@ -234,7 +234,7 @@ class DeckHotkeys {
         if (this.infoIsOpen())
             this.ui.cardInfoDialog.close();
         else
-            this.ui.cardInfoDialog.showCard($(card).data("card"));
+            this.ui.showCardDetails($(card).data("card"));
     }
 
     /** The same card in the search results, or in the deck. */

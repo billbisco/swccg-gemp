@@ -344,6 +344,20 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
+    /** The game text of a card by its id (inspector); a replay has no game to ask, so the deck builder's address answers. */
+    getInspectedCard:function (blueprintId, inGame, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + (inGame ? "/game/" + getUrlParam("gameId") + "/cardDetails" : "/deck/cardDetails"),
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                blueprintId:blueprintId},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     gameDecisionMade:function (decisionId, response, channelNumber, callback, errorMap) {
         $.ajax({
             type:"POST",

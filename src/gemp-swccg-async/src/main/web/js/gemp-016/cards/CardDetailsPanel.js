@@ -4,6 +4,11 @@
 	the page says how to load the details and, if cards can be added there, how to add one:
 
 	load(blueprintId, callback, failed), canAdd(), addLabel(), add(card)
+
+	In a game (the inspector) the page also gives:
+
+	loadState(card, callback)  what the server tells this player about the card now, as HTML; without it only the text is shown
+	keepClear()                the elements the dialog must not cover, e.g. the question that waits for an answer
 */
 class CardDetailsPanel {
 	// On a screen narrower than this the details stand under the card
@@ -26,6 +31,11 @@ class CardDetailsPanel {
 		return /^\d+_\d+\w*[\^*~]*$/.test(card.blueprintId) && !card.isPack();
 	}
 
+	/** The id to ask about: a card that lies on its back side is asked by its front. */
+	static idOf(card) {
+		return card.blueprintId.replace("_BACK", "");
+	}
+
 	show(card) {
 		this.opener = document.activeElement;
 		this.display(card, false);
@@ -37,6 +47,10 @@ class CardDetailsPanel {
 		const dialog = this.dialog;
 		this.arrange();
 
+		if (this.page.loadState) {
+			this.inspect(card, request);
+			return;
+		}
 		if (!CardDetailsPanel.hasDetails(card)) {
 			dialog.showCard(card);
 			return;
@@ -61,26 +75,86 @@ class CardDetailsPanel {
 		});
 	}
 
+	/** In a game: the text and what the server says about the card now, whichever comes first. */
+	inspect(card, request) {
+		const dialog = this.dialog;
+		const hasText = CardDetailsPanel.hasDetails(card), state = $("<div>"), text = $("<div>");
+		const waiting = $("<p>", { role: "status" }).text("Loading the card's details…");
+		if (!hasText && !this.page.hasState(card)) {
+			dialog.showCard(card);
+			return;
+		}
+		const current = () => request === this.request && dialog.isOpen();
+		dialog.showCard(card, $("<div>", { "class": "card-detail" }).append(waiting, text, state));
+		if (hasText)
+			this.page.load(CardDetailsPanel.idOf(card), (details) => {
+				if (!current())
+					return;
+				waiting.remove();
+				$("<h3>").text(details.title).appendTo(text);
+				this.drawVersion(text, details);
+				this.drawText(text, details, /_BACK/.test(card.bareBlueprint));
+				dialog.resize();
+			}, () => waiting.remove());
+		if (this.page.hasState(card))
+			this.page.loadState(card, (html) => {
+				if (current())
+					waiting.remove();
+				if (current() && html) {
+					state.append($("<h4>").text("In this game"), $("<div>").html(html));
+					dialog.resize();
+				}
+			});
+	}
+
+	/** The largest part of the window beside, above or below what must stay free; the whole window if nothing must. */
+	static freeArea(width, height, rects) {
+		const margin = 6, whole = { left: 0, top: 0, width: width, height: height };
+		const boxes = rects.filter((r) => r.width > 0 && r.height > 0);
+		if (boxes.length === 0)
+			return whole;
+		const left = Math.min(...boxes.map((r) => r.left)) - margin, top = Math.min(...boxes.map((r) => r.top)) - margin;
+		const right = Math.max(...boxes.map((r) => r.right)) + margin, bottom = Math.max(...boxes.map((r) => r.bottom)) + margin;
+		const best = [
+			{ left: 0, top: 0, width: left, height: height },
+			{ left: right, top: 0, width: width - right, height: height },
+			{ left: 0, top: 0, width: width, height: top },
+			{ left: 0, top: bottom, width: width, height: height - bottom }
+		].map((a) => Object.assign(a, { room: Math.max(0, Math.min(a.width, 960)) * Math.max(0, Math.min(a.height, 700)) }))
+			.reduce((a, b) => b.room > a.room ? b : a);
+		// No room anywhere to read a card in: the question is a window over the whole page
+		return best.width < 260 || best.height < 200 ? whole : { left: best.left, top: best.top, width: best.width, height: best.height };
+	}
+
 	/** A phone lays the page out wider than its screen and shrinks it: there the card and the words are made larger again. */
 	arrange() {
 		const dialog = this.dialog;
 		const pageWidth = document.documentElement.clientWidth;
 		const screenWidth = Math.min(pageWidth, onTouchDevice() ? window.screen.width : pageWidth);
-		const narrow = screenWidth < CardDetailsPanel.StackWidth;
-		const shrunk = narrow ? pageWidth / screenWidth : 1;
+		const area = this.page.keepClear ? CardDetailsPanel.freeArea(pageWidth, window.innerHeight,
+			this.page.keepClear().map((element) => element.getBoundingClientRect())) : null;
+		const narrow = Math.min(screenWidth, area ? area.width : screenWidth) < CardDetailsPanel.StackWidth;
+		const shrunk = screenWidth < CardDetailsPanel.StackWidth ? pageWidth / screenWidth : 1;
+		dialog.area = area;
+		dialog.infoDialog.toggleClass("card-info-placed", area !== null);
+		dialog.infoDialog.css("max-height", "");
 		dialog.stacked = narrow;
 		dialog.infoDialog.toggleClass("card-info-stacked", narrow);
 		dialog.infoDialog.dialog("widget")[0].style.setProperty("--page-shrunk", shrunk);
 		if (shrunk > 1)
 			dialog.currentLongSetting = CardDisplay.MaxTarget;
-		dialog.updateMaxBoundaries(pageWidth, window.innerHeight);
+		if (!area)
+			dialog.updateMaxBoundaries(pageWidth, window.innerHeight);
+		else
+			// Under each other the card takes at most half the height, so that its words are seen too
+			dialog.updateMaxBoundaries(area.width, narrow ? area.height / 2 + 100 : area.height);
 	}
 
 	closed() {
 		// The dialog closes and opens itself when it has to move; only a real close gives the keyboard back
 		setTimeout(() => {
 			if (!this.dialog.isOpen() && this.opener && this.opener.isConnected) {
-				if ($(this.opener).is(".card"))
+				if ($(this.opener).is(".card, [data-card]"))
 					this.opener.focus();
 				this.opener = null;
 			}
@@ -115,11 +189,13 @@ class CardDetailsPanel {
 			$("<div>", { "class": "card-detail-note" }).text("This card has errata from " + issuers.join(" and ") + ".").appendTo(panel);
 	}
 
-	drawText(panel, details) {
+	/** backFirst: the card lies on its back side, so the text in force comes first. */
+	drawText(panel, details, backFirst) {
 		const box = $("<div>", { "class": "card-detail-text" }).appendTo(panel);
 		if (details.texts.length === 0)
 			box.text("This card has no game text.");
-		details.texts.forEach((part) => {
+		const texts = backFirst ? details.texts.filter((part) => part.back).concat(details.texts.filter((part) => !part.back)) : details.texts;
+		texts.forEach((part) => {
 			const line = $("<p>").appendTo(box);
 			if (part.heading)
 				$("<b>").text(part.heading + ": ").appendTo(line);
