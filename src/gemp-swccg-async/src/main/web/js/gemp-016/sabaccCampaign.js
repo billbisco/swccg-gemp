@@ -251,7 +251,7 @@ var SabaccCampaignPage = (function () {
             body.append($("<div class='cp-opp-stakes'></div>").html("Bets " + this.money(o.minBet || 1) + " to " + this.money(o.maxBet || o.minBet || 1)));
         body.append(this.bankMeter(o));
         if (state === "locked")
-            body.append(this.needs(o, names));
+            body.append(o.why ? $("<div class='cp-opp-need'></div>").text(o.why) : this.needs(o, names));
         var sit = $("<button type='button' class='cp-btn'></button>");
         if (state === "beaten")
             sit.text("Play again");
@@ -259,8 +259,14 @@ var SabaccCampaignPage = (function () {
             sit.addClass("cp-btn-primary").text(o.role === "boss" ? "Face " + this.firstName(o.name) : "Sit down");
         else
             sit.text("Locked").attr("disabled", "disabled");
-        if (state !== "locked" && (this.state.purse || 0) < (o.minBet || 1))
-            sit.attr("disabled", "disabled").attr("title", "Your purse can't cover the minimum bet");
+        if (state !== "locked" && (o.canSit === false || (this.state.purse || 0) < (o.minBet || 1)))
+            sit.attr("disabled", "disabled").attr("title", o.why || "Your purse can't cover the minimum bet");
+        if (this.state.activeGameId && state !== "locked") {
+            sit.removeAttr("disabled").removeClass("cp-btn-primary").text("Back to your table");
+            sit.unbind("click").click(function () { that.goToTable(that.state.activeGameId); });
+            card.append(body.append(sit));
+            return card;
+        }
         sit.click(function () { that.sit(o, sit); });
         body.append(sit);
         card.append(body);
@@ -309,17 +315,21 @@ var SabaccCampaignPage = (function () {
         this.post("/sabacc/campaign/sit", { dealerId: o.dealerId }, function (body) {
             that.busy = false;
             if (body && body.gameId) {
-                var url = "sabacc.html?gameId=" + encodeURIComponent(body.gameId) + "&campaign=1";
-                var participantId = getUrlParam("participantId");
-                if (participantId != null)
-                    url += "&participantId=" + encodeURIComponent(participantId);
-                window.location.href = url;
+                that.goToTable(body.gameId);
                 return;
             }
             if (body && body.error)
                 that.toast(body.error);
             that.drawChapter();
         });
+    };
+
+    SabaccCampaignPage.prototype.goToTable = function (gameId) {
+        var url = "sabacc.html?gameId=" + encodeURIComponent(gameId) + "&campaign=1";
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            url += "&participantId=" + encodeURIComponent(participantId);
+        window.location.href = url;
     };
 
     SabaccCampaignPage.prototype.restart = function () {
