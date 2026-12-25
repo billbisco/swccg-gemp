@@ -2,10 +2,13 @@ package com.gempukku.swccgo.logic.timing;
 
 import com.gempukku.swccgo.communication.UserFeedback;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskingRule;
 import com.gempukku.swccgo.game.asking.AskingSettings;
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,7 +24,9 @@ public class DefaultUserFeedback implements UserFeedback {
     private Set<String> _playersWhoDecided = new HashSet<String>();
 
     private transient boolean _passWithoutChoice;
+    private transient boolean _askEverybody;
     private transient volatile Map<String, AskingSettings> _asking;
+    private transient Map<String, AwaitingDecision> _passedInAdvance;
 
     public void setGame(SwccgGame game) {
         _game = game;
@@ -53,8 +58,39 @@ public class DefaultUserFeedback implements UserFeedback {
     @Override
     public void sendAwaitingDecision(String playerId, AwaitingDecision awaitingDecision) {
         _awaitingDecisionMap.put(playerId, awaitingDecision);
+        if (awaitingDecision instanceof CardActionSelectionDecision actions)
+            considerPass(playerId, actions);
         if (!isToBePassed(playerId))
             _game.getGameState().playerDecisionStarted(playerId, awaitingDecision);
+    }
+
+    /** The one place where a pass given in advance counts. */
+    private void considerPass(String playerId, CardActionSelectionDecision decision) {
+        Happening happening = decision.takeHappening();
+        if (happening == null)
+            return;
+        AskingSettings asking = getAsking(playerId);
+        AskingRule.Decision result = AskingRule.decide(_game, playerId, asking, happening, decision.getText(), decision.getActions());
+        decision.setStanding(result.standing());
+        // Who is passed for at once must not take longer when there is nothing to choose: that would show the others which it was
+        boolean passed = !result.asked() || decision.getActions().isEmpty() && !asking.isAskedEveryTime();
+        if (passed && !_askEverybody) {
+            if (_passedInAdvance == null)
+                _passedInAdvance = new HashMap<>();
+            _passedInAdvance.put(playerId, decision);
+        }
+    }
+
+    /** Asks in spite of all settings. */
+    public void setAskEverybody(boolean askEverybody) {
+        _askEverybody = askEverybody;
+    }
+
+    /** After loading a game: whoever was about to be passed for then, and is not now, is asked. */
+    public void showPending() {
+        for (Map.Entry<String, AwaitingDecision> pending : _awaitingDecisionMap.entrySet())
+            if (!isToBePassed(pending.getKey()))
+                _game.getGameState().playerDecisionStarted(pending.getKey(), pending.getValue());
     }
 
     /**
@@ -67,10 +103,10 @@ public class DefaultUserFeedback implements UserFeedback {
         _passWithoutChoice = passWithoutChoice;
     }
 
-    /** Whether the player's question has no choice and is to be passed for them. */
+    /** Whether the player's question has no choice, or a pass given in advance counts, so that it is to be passed for them. */
     public boolean isToBePassed(String playerId) {
         AwaitingDecision decision = _awaitingDecisionMap.get(playerId);
-        return _passWithoutChoice && decision != null && hasNoChoice(decision);
+        return decision != null && (_passWithoutChoice && hasNoChoice(decision) || _passedInAdvance != null && _passedInAdvance.get(playerId) == decision);
     }
 
     /** Takes such a question away. It does not count as something the player answered. */

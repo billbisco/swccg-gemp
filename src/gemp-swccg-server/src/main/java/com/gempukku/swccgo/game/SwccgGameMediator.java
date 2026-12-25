@@ -498,6 +498,7 @@ public class SwccgGameMediator {
     /** Asks the players in every phase, whatever their own auto-pass settings: a look check must not run past the moment to look at. */
     public void stopAtEveryPhase() {
         _stopsAtEveryPhase = true;
+        _userFeedback.setAskEverybody(true);
         _userFeedback.setPassWithoutChoice(false);
     }
 
@@ -1554,6 +1555,7 @@ public class SwccgGameMediator {
         try {
             if (_manySeats)
                 _swccgoGame.holdGameStats(false);
+            _userFeedback.showPending();
             startClocksForUsersPendingDecision();
         } finally {
             _writeLock.unlock();
@@ -1963,6 +1965,11 @@ public class SwccgGameMediator {
             return;
         }
         while (true) {
+            String person = nextToBePassed();
+            if (person != null) {
+                passFor(person);
+                continue;
+            }
             String bot = nextBotAsked();
             if (bot == null)
                 return;
@@ -2055,7 +2062,7 @@ public class SwccgGameMediator {
         return _seatOrder.size();
     }
 
-    /** A person whose question has no choice, or null. */
+    /** A person to pass for, because the question has no choice or because they passed in advance; or null. */
     private String nextToBePassed() {
         if (_destroyed || _swccgoGame.isFinished())
             return null;
@@ -2069,14 +2076,16 @@ public class SwccgGameMediator {
         AwaitingDecision decision = _userFeedback.takeToBePassed(playerId);
         _askedAt.remove(playerId);
         _decisionQuerySentTimes.remove(playerId);
-        _pace.personPassed();
+        if (_pace != null)
+            _pace.personPassed();
         try {
             decision.decisionMade("");
         } catch (DecisionResultInvalidException e) {
             throw new IllegalStateException("No pass for " + playerId + " on " + decision.getText(), e);
         }
         _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
-        answered(DecisionLog.Mark.PASS.of(playerId), "");
+        // a pass given in advance is an answer like any other: what the settings were is not needed to repeat the game
+        answered(_manySeats && DefaultUserFeedback.hasNoChoice(decision) ? DecisionLog.Mark.PASS.of(playerId) : playerId, "");
         startClocks();
     }
 

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -157,7 +158,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
                                 playerPassed();
                             }
                         }
-                    });
+                    }.about(Happening.ATTACK_RUN));
         }
 
         /**
