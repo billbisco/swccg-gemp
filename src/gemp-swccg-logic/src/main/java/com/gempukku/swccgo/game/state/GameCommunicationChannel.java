@@ -81,6 +81,18 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
         appendEvent(new GameEvent(WF).allParticipantIds(new ArrayList<>(secondsAsked.keySet())).seconds(new ArrayList<>(secondsAsked.values())));
     }
 
+    /**
+     * What this player has passed in advance, and how often it passed. Only the latest one waits for the page, and it
+     * comes with whatever comes next: a pass must not wake a waiting page on its own. Never in a recording.
+     */
+    public synchronized void passing(Map<String, String> settings) {
+        List<GameEvent> events = _events;
+        synchronized (events) {
+            events.removeIf(event -> event.getType() == PS);
+            events.add(new GameEvent(PS).passing(settings));
+        }
+    }
+
     private boolean alwaysShowCardFront(PhysicalCard card, GameState gameState) {
         return GameUtils.canExamineFaceDownStackedCard(gameState, _self, card);
     }

@@ -467,6 +467,44 @@ public class SwccgGameMediator {
         return _leaguePairingId;
     }
 
+    /** Tells this player's page how their passes in advance are now. Needs no lock. */
+    public void tellPassing(String playerId) {
+        com.gempukku.swccgo.game.asking.AskingSettings asking = getPassing(playerId);
+        GameCommunicationChannel channel = _communicationChannels.get(playerId);
+        if (asking == null || channel == null)
+            return;
+        Map<String, String> settings = new LinkedHashMap<>();
+        settings.put("preset", asking.getPreset().name());
+        settings.put("until", asking.getUntil().name());
+        settings.put("next", String.valueOf(asking.isNext()));
+        settings.put("passed", String.valueOf(asking.getPassedCount()));
+        channel.passing(settings);
+    }
+
+    /** From now on the pages hear when a setting passed or ended by itself. */
+    private void watchPassing() {
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            String player = participant.getPlayerId();
+            if (!Player.isBot(player))
+                getPassing(player).setListener(() -> tellPassing(player));
+        }
+    }
+
+    /** After a load from a save: everybody's settings as they were. Null for a save without any. */
+    public void restorePassing(Map<String, String> saved) {
+        if (saved == null)
+            return;
+        saved.forEach((player, text) -> {
+            com.gempukku.swccgo.game.asking.AskingSettings asking = getPassing(player);
+            try {
+                if (asking != null)
+                    asking.fromText(text);
+            } catch (RuntimeException exp) {
+                LOG.warn("The passing settings of " + player + " in game " + _gameId + " can't be read", exp);
+            }
+        });
+    }
+
     /** When this player is asked, and what was passed for them (docs/passing.md); null for somebody who does not play here. Needs no lock. */
     public com.gempukku.swccgo.game.asking.AskingSettings getPassing(String playerId) {
         return isPlayerPlaying(playerId) ? _userFeedback.getAsking(playerId) : null;
@@ -1538,6 +1576,7 @@ public class SwccgGameMediator {
     public void startGame() {
         _writeLock.lock();
         try {
+            watchPassing();
             _swccgoGame.startGame();
             SaveHooks hooks = _saveHooks;
             if (hooks != null)
@@ -1552,6 +1591,7 @@ public class SwccgGameMediator {
     public void resumeGame() {
         _writeLock.lock();
         try {
+            watchPassing();
             if (_manySeats)
                 _swccgoGame.holdGameStats(false);
             startClocksForUsersPendingDecision();

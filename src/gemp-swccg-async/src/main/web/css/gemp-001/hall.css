@@ -801,6 +801,32 @@ body.hall-chat-resizing * {
     margin: 0;
 }
 
+.passing-row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: center;
+    margin: 0.8em 0;
+}
+
+.passing-row label {
+    font-weight: bold;
+}
+
+.passing-row select {
+    justify-self: start;
+    max-width: 100%;
+}
+
+.passing-row .account-help {
+    grid-column: 1 / -1;
+}
+
+#account-passing h3 {
+    margin: 0.8em 0 0.3em;
+    font-size: 100%;
+}
+
 .account-help {
     color: #bbbbbb;
     font-size: 90%;
@@ -2543,3 +2569,9 @@ td.gemp-table-empty {
 .sabacc-deck-row.play-form-row--dim { opacity: 0.62; }
 .sabacc-deck-row.play-form-row--dim:hover { opacity: 0.9; }
 .sabacc-deck-row .play-form-label { min-width: 120px; }
+
+@media (max-width: 700px) {
+    .passing-row { grid-template-columns: minmax(0, 1fr); }
+    .passing-row select { justify-self: stretch; min-height: 44px; font-size: 16px; }
+    #passing-cards .mute-remove { min-height: 40px; }
+}

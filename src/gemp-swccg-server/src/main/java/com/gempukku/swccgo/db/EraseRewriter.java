@@ -89,6 +89,13 @@ final class EraseRewriter {
         }
         if (!seated)
             return null;
+        if (h.passing != null) {
+            Map<String, String> passing = new java.util.TreeMap<>();
+            // whose turn it was when somebody passed in advance is the last part of the fourth field
+            h.passing.forEach((player, text) -> passing.put(player.equals(oldName) ? placeholder : player,
+                    (text + "|").replace("," + oldName + "|", "," + placeholder + "|").replaceAll("\\|$", "")));
+            h.passing = passing;
+        }
         // a game for more than two players
         if (h.clocks != null && h.clocks.containsKey(oldName))
             h.clocks.put(placeholder, h.clocks.remove(oldName));
