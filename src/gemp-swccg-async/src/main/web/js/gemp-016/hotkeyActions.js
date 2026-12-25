@@ -393,6 +393,7 @@ class GameHotkeys {
     actions() {
         const free = () => this.free(), own = "Answers the game, so it has no key until you choose one";
         const tabs = () => free() && !!document.getElementById("bottomLeftTabs");
+        const replay = () => free() && !!this.ui.replay;
         return [
             {id: "game.log", key: "L", label: "Open the game log", help: "On the new table it also closes it", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=log]") : document.querySelector("#bottomLeftTabs a[href='#chatBox']"), enabled: tabs, run: () => this.log()},
             {id: "game.panel", key: "S", label: "Open or close the display settings", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=menu]") : document.querySelector("#bottomLeftTabs a[href='#settingsBox']"), enabled: tabs, run: () => this.panel()},
@@ -400,6 +401,11 @@ class GameHotkeys {
                 enabled: () => this.info().isOpen() ? !HotkeyPage.covered(HotkeyPage.dialogOf(this.info().infoDialog), ...this.questions().filter(Boolean)) : free() && !!this.card() && (this.isNew() || !!$(this.card()).data("card")), run: () => this.inspect(this.card())},
             {id: "game.next", key: "N", label: "Go to the next choice", help: "Then Enter chooses it", enabled: () => free() && this.ui.spectatorMode === false && this.choices().length > 0, run: () => this.go(1)},
             {id: "game.previous", key: "Shift+N", label: "Go to the previous choice", enabled: () => free() && this.ui.spectatorMode === false && this.choices().length > 0, run: () => this.go(-1)},
+            {id: "replay.play", key: "K", label: "Replay: play or pause", control: () => document.getElementById("replayButton"), enabled: replay, run: () => this.ui.replay.toggle()},
+            {id: "replay.step", key: ".", label: "Replay: one event forward", control: () => document.getElementById("replayStep"), enabled: replay, run: () => this.ui.replay.stepForward()},
+            {id: "replay.stepBack", key: ",", label: "Replay: one event back", control: () => document.getElementById("replayStepBack"), enabled: replay, run: () => this.ui.replay.stepBack()},
+            {id: "replay.turn", key: "]", label: "Replay: the next turn", control: () => document.getElementById("replayTurn"), enabled: replay, run: () => this.ui.replay.turnForward()},
+            {id: "replay.turnBack", key: "[", label: "Replay: start of this turn, or the turn before", control: () => document.getElementById("replayTurnBack"), enabled: replay, run: () => this.ui.replay.turnBack()},
             {id: "game.clear", key: "", answers: true, label: "Clear my choice", help: own, control: () => this.clear(), enabled: () => this.asked() && !!this.clear(), run: () => this.clear().click()},
             {id: "game.confirm", key: "", answers: true, label: "Confirm: choose where I am, or Done", help: own, control: () => this.done(), enabled: () => this.asked() && !!(this.active() || this.done()), run: () => this.confirm()},
             {id: "game.pass", key: "", answers: true, label: "Pass", help: own, control: () => this.pass(), enabled: () => this.asked() && !!this.pass(), run: () => this.pass().click()}

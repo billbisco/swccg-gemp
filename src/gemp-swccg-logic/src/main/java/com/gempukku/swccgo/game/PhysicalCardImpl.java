@@ -11,6 +11,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierHook;
 import com.gempukku.swccgo.logic.timing.SnapshotData;
 
+import java.lang.reflect.Field;
 import java.util.*;
 
 // This class is the implementation of a PhysicalCard.
@@ -134,6 +135,21 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     public PhysicalCardImpl() {
     }
 
+    /** Makes this card as empty as a new one, to be filled from a snapshot. */
+    public void clearForSnapshot() {
+        PhysicalCardImpl empty = new PhysicalCardImpl();
+        try {
+            for (Field field : PhysicalCardImpl.class.getDeclaredFields()) {
+                if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    field.set(this, field.get(empty));
+                }
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     @Override
     public void generateSnapshot(PhysicalCard selfSnapshot, SnapshotData snapshotData) {
         PhysicalCardImpl snapshot = (PhysicalCardImpl) selfSnapshot;
@@ -183,13 +199,15 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._startingLocationBattleground = _startingLocationBattleground;
         snapshot._isCrossedOver = _isCrossedOver;
         snapshot._isInverted = _isInverted;
+        snapshot._isRotated = _isRotated;
+        snapshot._isRotatedByTurboliftComplex = _isRotatedByTurboliftComplex;
         snapshot._isBlownAway = _isBlownAway;
         snapshot._isCollapsed = _isCollapsed;
         snapshot._isSideways = _isSideways;
         snapshot._isHit = _isHit;
         snapshot._damaged = _damaged;
         snapshot._disarmed = _disarmed;
-        snapshot._ionization = _ionization;
+        snapshot._ionization.addAll(_ionization);
         snapshot._gameTextCanceled = _gameTextCanceled;
         snapshot._suspended = _suspended;
         snapshot._binaryOff = _binaryOff;
@@ -445,21 +463,21 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     public void startAffectingGame(SwccgGame game) {
         // Stop first so a second start cannot duplicate hooks (lost-modifier / Frozen Assets paths).
         stopAffectingGame();
-        SwccgCardBlueprint blueprint = getBlueprint();
-
-        List<Modifier> modifiers;
-        if (_zone == Zone.STACKED)
-            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileStackedModifiers(game, this));
-        else if (_zone == Zone.OUT_OF_PLAY)
-            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileOutOfPlayModifiers(game, this));
-        else if (blueprint.getCardCategory() == CardCategory.LOCATION)
-            modifiers = blueprint.getWhileInPlayModifiers(game, this); // for the players on each side, not for the owner
-        else
-            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileInPlayModifiers(game, this));
-
-        for (Modifier modifier : modifiers) {
+        for (Modifier modifier : getModifiersToApply(game)) {
             _modifierHooks.add(game.getModifiersEnvironment().addAlwaysOnModifier(modifier));
         }
+    }
+
+    private List<Modifier> getModifiersToApply(SwccgGame game) {
+        SwccgCardBlueprint blueprint = getBlueprint();
+        if (_zone == Zone.STACKED)
+            return OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileStackedModifiers(game, this));
+        else if (_zone == Zone.OUT_OF_PLAY)
+            return OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileOutOfPlayModifiers(game, this));
+        else if (blueprint.getCardCategory() == CardCategory.LOCATION)
+            return blueprint.getWhileInPlayModifiers(game, this); // for the players on each side, not for the owner
+        else
+            return OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileInPlayModifiers(game, this));
     }
 
     @Override

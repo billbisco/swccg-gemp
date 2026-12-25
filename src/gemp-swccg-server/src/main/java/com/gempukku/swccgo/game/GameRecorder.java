@@ -172,9 +172,10 @@ public class GameRecorder {
                                               final Map<String, String> accountNames) {
         final Date startData = new Date();
         final Map<String, GameCommunicationChannel> recordingChannels = new HashMap<String, GameCommunicationChannel>();
+        final CardInfoRecording cardInfos = new CardInfoRecording(swccgoGame);
         for (SwccgGameParticipant player : swccgoGame.getPlayersPlaying()) {
             String playerId = player.getPlayerId();
-            GameCommunicationChannel recordChannel = new GameCommunicationChannel(playerId, 0);
+            GameCommunicationChannel recordChannel = cardInfos.channelFor(playerId);
             swccgoGame.addGameStateListener(playerId, recordChannel);
             recordingChannels.put(playerId, recordChannel);
         }

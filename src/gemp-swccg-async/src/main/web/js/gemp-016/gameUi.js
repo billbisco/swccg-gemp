@@ -22,6 +22,8 @@ var GempSwccgGameUI = Class.extend({
     mouseInAlertBox: false,
     cardInfoDialog: null,
     cardInspector: null,
+    // True while the events up to a moment of a replay are put on the table
+    replaySeeking: false,
 
     sideOfTableOpponent: null,
     sideOfTablePlayer: null,
@@ -155,7 +157,6 @@ var GempSwccgGameUI = Class.extend({
     autoZoom: null,
 
     animations: null,
-    replayPlay: false,
     
     awaitActionSound: "awaitAction",
 
@@ -304,6 +305,11 @@ var GempSwccgGameUI = Class.extend({
                 .children('div')
                 .not('.replay,#bottomLeftTabs')
                 .remove();
+            // A battle, duel or sabacc game that goes on is sent again; one that was undone is not
+            this.battleLocationIndex = this.attackLocationIndex = this.duelOrLightsaberCombatLocationIndex = null;
+            this.battleGroupDiv = this.attackGroupDiv = this.duelOrLightsaberCombatGroupDiv = null;
+            this.showSabaccHand = this.showRevealedSabaccHands = false;
+            this.zoomedInLocationIndex = null;
         }
 
         var playerSide = null;
@@ -1885,7 +1891,29 @@ var GempSwccgGameUI = Class.extend({
     hasCardState: function (card) {
         var cardId = String(card.cardId);
         var hiddenFaceDown = card.zone == "STACKED_FACE_DOWN" && !(card.canExamineFaceDown && card.canExamineFaceDown());
-        return !this.replayMode && cardId != "hint" && cardId.substring(0, 4) != "temp" && !hiddenFaceDown;
+        return cardId != "hint" && cardId.substring(0, 4) != "temp" && !hiddenFaceDown && !(this.replayMode && /^-1_/.test(card.bareBlueprint));
+    },
+
+    /** In a replay: what was written down about the card at this moment, or what the table shows. */
+    replayCardState: function (card, callback) {
+        var info = this.replay && this.replay.infoOf(card);
+        if (info) {
+            callback(info);
+            return;
+        }
+        var all = $(".card").map(function () { return $(this).data("card"); }).get();
+        var facts = this.replayFacts = this.replayFacts || new CardFacts(GEMP_SERVER, function () {});
+        var idOf = function (c) { return CardDetailsPanel.idOf(c).replace(/[\^*~]/g, ""); };
+        var tell = function () {
+            callback(ReplayControls.describe(card, all, function (c) { var known = facts.get(idOf(c)); return known && known.title; }));
+        };
+        var ids = all.map(idOf);
+        if (ids.every(function (id) { return facts.asked[id] || !/^\d+_\d+/.test(id); })) {
+            tell();
+            return;
+        }
+        facts.changed = tell;
+        facts.want(ids);
     },
 
     /** What the player has to press to answer the question of the moment, if there is one. */
@@ -1937,7 +1965,10 @@ var GempSwccgGameUI = Class.extend({
                 return that.hasCardState(card);
             },
             loadState: function (card, callback) {
-                that.getCardModifiersFunction(card.cardId, callback);
+                if (that.replayMode)
+                    that.replayCardState(card, callback);
+                else
+                    that.getCardModifiersFunction(card.cardId, callback);
             },
             keepClear: function () {
                 return that.decisionElements();
@@ -1958,6 +1989,9 @@ var GempSwccgGameUI = Class.extend({
     // Performs the layout of the UI for the game.
     // sizeChanged is set to true if the size of the window was changed, otherwise false
     layoutUI: function (sizeChanged) {
+        // On the way to a moment of a replay nobody sees the table; it is laid out once, there
+        if (this.replaySeeking && !sizeChanged)
+            return;
         var width = $(window).width();
         var height = $(window).height();
 
@@ -2051,7 +2085,7 @@ var GempSwccgGameUI = Class.extend({
         var HAND_WITH_SABACC_WIDTH = (width - HAND_WITH_SABACC_LEFT) - BORDER_PADDING;
 
         // The hand ends before the buttons of a replay (or of watching) in the bottom right corner, placed below
-        var CORNER_BUTTONS_WIDTH = this.replayMode ? 70 + 4 + BORDER_PADDING : this.watchMode ? 64 + 8 + BORDER_PADDING : 0;
+        var CORNER_BUTTONS_WIDTH = this.replayMode ? 244 + 4 + BORDER_PADDING : this.watchMode ? 64 + 8 + BORDER_PADDING : 0;
 
         // Sets the side of table left and width (for with and without Sabacc)
         var SIDE_OF_TABLE_LEFT = CARD_PILE_LEFT_3 + CARD_PILE_WIDTH_3 + BORDER_PADDING - 1;
@@ -2071,7 +2105,7 @@ var GempSwccgGameUI = Class.extend({
         }
 
         if (this.replayMode) {
-            $(".replay").css({ position: "absolute", left: width - 70 - 4 - BORDER_PADDING, top: height - 97 - 2 - BORDER_PADDING, width: 70, height: 97, "z-index": 1000 });
+            $(".replay").css({ position: "absolute", left: width - 244 - 4 - BORDER_PADDING, top: height - 97 - 2 - BORDER_PADDING, width: 244, height: 97, "z-index": 1000 });
         }
         if (this.watchMode) {
             $(".watch-play").css({ position: "absolute", left: width - 64 - 8 - BORDER_PADDING, top: height - 64 - 8 - BORDER_PADDING, width: 64, height: 64, "z-index": 12050 });
@@ -2784,74 +2818,26 @@ var GempSwccgGameUI = Class.extend({
         }
     },
 
-    replayGameEventNextIndex: 0,
-    replayGameEvents: null,
+    /** The replay on this page (replayControls.js). */
+    replay: null,
 
     processXmlReplay: function (xml, animate) {
-        var that = this;
         log(xml);
         var root = xml.documentElement;
         if (root.tagName == 'gameReplay') {
             this.readGameRules(root);
-            this.replayGameEvents = root.getElementsByTagName("ge");
-            this.replayGameEventNextIndex = 0;
-
-            $("#replayButton").click(
-                function() {
-                    if (that.replayPlay) {
-                        that.replayPlay = false;
-                        $("#replayButton").attr("src", "https://swccg.com/gemp/play.png");
-                    } else {
-                        that.replayPlay = true;
-                        $("#replayButton").attr("src", "https://swccg.com/gemp/pause.png");
-                        that.playNextReplayEvent();
-                    }
+            this.replay = new ReplayControls(this, root.getElementsByTagName("ge"));
+            this.replay.draw($(".replay"));
+            var at = getUrlParam("at"), achievement = this.replaySeekAchievement;
+            if (achievement) {
+                // Up to the achievement; it shows when the replay is played on
+                var earned = this.replay.types.findIndex(function (type, i) {
+                    return type == "ACH" && root.getElementsByTagName("ge")[i].getAttribute("achievementId") == achievement;
                 });
-
-            this.playNextReplayEvent();
-        }
-    },
-
-    shouldPlay: function () {
-        return this.replayPlay;
-    },
-
-    playNextReplayEvent: function () {
-        if (this.shouldPlay() && this.replaySeekAchievement) {
-            var target = this.replaySeekAchievement;
-            while (this.replayGameEventNextIndex < this.replayGameEvents.length) {
-                var skipped = this.replayGameEvents[this.replayGameEventNextIndex];
-                this.replayGameEventNextIndex++;
-                var type = skipped.getAttribute("type");
-                if (type == "ACH" && skipped.getAttribute("achievementId") == target) {
-                    this.replaySeekAchievement = null;
-                    this.processGameEvent(skipped, true);
-                    break;
-                }
-                if (type != "ACH")
-                    this.processGameEvent(skipped, false);
-            }
-            if (this.replaySeekAchievement)
-                this.replaySeekAchievement = null;
-        }
-        if (this.shouldPlay()) {
-            var that = this;
-            if (this.replayGameEventNextIndex < this.replayGameEvents.length) {
-                $("#main").queue(
-                    function (next) {
-                        that.cleanupDecision();
-                        next();
-                    });
-                var gameEvent = this.replayGameEvents[this.replayGameEventNextIndex];
-                this.processGameEvent(gameEvent, true);
-
-                this.replayGameEventNextIndex++;
-
-                $("#main").queue(
-                    function (next) {
-                        that.playNextReplayEvent();
-                        next();
-                    });
+                if (earned >= 0)
+                    this.replay.seek(earned);
+            } else if (at != null && /^\d+$/.test(at)) {
+                this.replay.seek(Number(at));
             }
         }
     },

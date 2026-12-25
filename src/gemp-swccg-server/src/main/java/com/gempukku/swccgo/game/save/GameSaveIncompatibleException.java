@@ -11,6 +11,12 @@ public class GameSaveIncompatibleException extends Exception {
         _step = step;
     }
 
+    /** An answer failed in the engine, one of the first {@code steps}. */
+    GameSaveIncompatibleException(int steps, Throwable failure) {
+        super("Replay failed within " + steps + " answers: " + failure, failure);
+        _step = steps;
+    }
+
     /** The answer (0-based) where the replay diverged. */
     public int getStep() {
         return _step;

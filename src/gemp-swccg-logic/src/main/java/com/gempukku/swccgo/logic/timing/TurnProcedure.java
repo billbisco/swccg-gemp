@@ -52,8 +52,11 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
         snapshot._game = _game;
         snapshot._userFeedback = _userFeedback;
         snapshot._actionStack = snapshotData.getDataForSnapshot(_actionStack);
-        snapshot._gameProcess = _gameProcess;
-        snapshot._playedGameProcess = _playedGameProcess;
+        // A player has answered a question of the game process and nothing came of it yet. The snapshot cannot share that
+        // process: when the action is over, it tells the process whom to ask next, and that would be true of the undo too.
+        GameProcess askingAgain = _playedGameProcess && _actionStack.isEmpty() ? _gameProcess.askingAgain() : null;
+        snapshot._gameProcess = askingAgain != null ? askingAgain : _gameProcess;
+        snapshot._playedGameProcess = askingAgain == null && _playedGameProcess;
         snapshot._gameStats = _gameStats;
     }
 
