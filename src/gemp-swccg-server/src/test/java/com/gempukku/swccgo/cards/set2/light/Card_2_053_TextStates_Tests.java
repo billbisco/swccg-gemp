@@ -23,7 +23,7 @@ public class Card_2_053_TextStates_Tests extends TextStateTestBase {
         var card = scn.GetLSCard("card");
         assertTextState(card, "2_53", "Printed",
                 "During a 'dejarik battle,' add one battle destiny. OR If a Wookiee survived a battle you just lost, deploy on one opponent's character of ability < 5 present. Character is Disarmed (power -1 and may no longer carry weapons).",
-                LocalDate.of(1996, 7, 1), LocalDate.of(2002, 1, 29));
+                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1));
         var blueprint = card.getBlueprint();
         assertEquals(Uniqueness.UNIQUE, blueprint.getUniqueness());
         assertEquals(5, blueprint.getDestiny(), VirtualTableScenario.epsilon);

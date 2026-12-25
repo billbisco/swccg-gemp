@@ -91,7 +91,8 @@ public abstract class TextStateTestBase {
                 }
                 scn.PlayerDecided(player, cards[first]);
             }
-            else if (scn.GetCurrentDecision().getText().contains("to be performed first")) {
+            else if (scn.GetCurrentDecision().getText().contains("to be performed first")
+                    || (type == AwaitingDecisionType.ACTION_CHOICE && scn.GetCurrentDecision().getText().contains("Required responses"))) {
                 scn.PlayerDecided(player, "0");
             }
             else if (scn.GetCurrentDecision().getText().toLowerCase().contains("response")) {

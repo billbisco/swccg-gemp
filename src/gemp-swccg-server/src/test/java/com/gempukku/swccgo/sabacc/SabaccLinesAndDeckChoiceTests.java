@@ -151,4 +151,12 @@ public class SabaccLinesAndDeckChoiceTests {
         assertFalse(SabaccTableView.bestValuesAid("{\"bestValuesAid\":false}"));
         assertTrue(SabaccTableView.bestValuesAid("{\"bestValuesAid\":true}"));
     }
+
+    @Test
+    public void amountsAreSingularForOne() {
+        assertEquals("1 credit", com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.amountForTests(1, "credits"));
+        assertEquals("5 credits", com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.amountForTests(5, "credits"));
+        assertEquals("1 point", com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.amountForTests(1, "points"));
+        assertFalse(SabaccVariant.DUNE_SEA.describeRules().contains("!."));
+    }
 }

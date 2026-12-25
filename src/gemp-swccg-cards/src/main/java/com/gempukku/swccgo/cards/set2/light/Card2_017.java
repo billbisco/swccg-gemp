@@ -28,7 +28,7 @@ public class Card2_017 extends AbstractRebel {
     public Card2_017() {
         super(Side.LIGHT, 2, 3, 1, 2, 2, "Rebel Commander", Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.C2);
         setLore("Commander Bob Hudsol. Typical of hard-line Corellian officers known for caution in battle. Leader of resistance in Bothan space. Developed strong ties to Bothan spynet.");
-        setGameText("Adds 1 to forfeit of each of your other Rebels (except leaders) at same site. Bothan spies deploy free to same location.");
+        setGameText("Other Rebels (except leaders) at same site are forfeit +1. Bothan spies deploy free to same location.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.COMMANDER, Keyword.LEADER);
         setSpecies(Species.CORELLIAN);

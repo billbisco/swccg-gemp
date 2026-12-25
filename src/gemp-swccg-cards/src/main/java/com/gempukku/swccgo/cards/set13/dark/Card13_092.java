@@ -44,7 +44,7 @@ public class Card13_092 extends AbstractAlien {
         addComboCardTitles("Thok", "Thug");
         setArmor(4);
         setLore("Jabba the Hutt knew that having a big, strong, dumb guard was good, but having lots of them is better.");
-        setGameText("Deploys -2 to a Jabba's Palace site.  If opponent just initiated battle at same site, may use X Force (limit 2) to add twice X to power. Your alien leaders present may not be targeted by weapons. End of your turn: Use 2 Force to maintain OR Lose 1 Force to place in Used Pile OR Place out of play.");
+        setGameText("Deploys -2 to a Jabba's Palace site. If opponent just initiated battle at same site, may use X Force (limit 2) to add twice X to total power. Your alien leaders present may not be targeted by weapons. End of your turn: Use 2 Force to maintain OR Lose 1 Force to place in Used Pile OR Place out of play.");
         addIcons(Icon.REFLECTIONS_III, Icon.WARRIOR, Icon.MAINTENANCE);
         setSpecies(Species.GAMORREAN);
         addKeywords(Keyword.GUARD);

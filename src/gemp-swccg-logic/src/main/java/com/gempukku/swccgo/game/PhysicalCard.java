@@ -197,6 +197,8 @@ public interface PhysicalCard extends Filterable, Snapshotable<PhysicalCard> {
     void setHit(boolean hit);
     boolean isHit();
     boolean wasPreviouslyHit();
+    /** True if this starship or vehicle was piloted just before it last left play. */
+    boolean wasPreviouslyPiloted();
     boolean wasPreviouslyArmedWithLightsaber();
 
     float getLatestInPlayForfeitValue();

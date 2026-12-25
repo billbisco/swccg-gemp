@@ -51,6 +51,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
     _joinFix: null,
     _joinFixState: null,
 
+    // The deck opened from the wiki (deckBuild.html?wikideck=<file name>) until it is saved or replaced: {name, title}
+    _wikiDeck: null,
+    _unsavedChanges: false,
+    _restoredFromStash: false,
 
     init:function () {
         var that = this;
@@ -58,7 +62,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (typeof Card !== "undefined" && Card.applyFoilPresentation)
             Card.applyFoilPresentation();
 
-        this.comm = new GempSwccgCommunication(GEMP_SERVER, that.processError);
+        this.comm = new GempSwccgCommunication(GEMP_SERVER, function (xhr, ajaxOptions, thrownError) {
+            that.processError(xhr, ajaxOptions, thrownError);
+        });
         this.installSessionRestoreHook();
 
         this.collectionType = "default";
@@ -69,6 +75,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this._deepLinkProduct = deepLinkParams.product || null;
         this._collectionFetchGen = 0;
         this._joinFix = (deepLinkParams.joinFix === "1" && deepLinkParams.deckName) ? deepLinkParams : null;
+        this._wikiDeckLink = this._joinFix == null && deepLinkParams.wikideck != null ? deepLinkParams.wikideck : null;
+        // Someone who follows a wiki link without being signed in goes to the sign-in page, and comes back to this deck.
+        window.swccgAskToSignIn = this._wikiDeckLink != null;
 
         var deferInitialCollection = !!this._deepLinkCollection;
 
@@ -174,26 +183,26 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         newDeckBut.click(
                 function () {
+                    if (!that.okToReplaceDeck())
+                        return;
                     that.deckName = null;
                     that.sampleDeck = false;
+                    that.forgetWikiDeck();
                     $("#editingDeck").text("New deck");
                     that.clearDeck();
+                    that._unsavedChanges = false;
                 });
 
         saveDeckBut.click(
                 function () {
                     if (that.deckName == null || that.sampleDeck) {
-                        var newDeckName = prompt("Enter the name of the deck", "");
+                        var newDeckName = prompt("Enter the name of the deck", that._wikiDeck != null ? SwccgWikiDeck.deckName(that._wikiDeck.name) : "");
                         if (newDeckName == null)
                             return;
                         if (newDeckName.length < 3 || newDeckName.length > 40)
                             alert("Deck name has to have at least 3 characters and at most 40 characters.");
-                        else {
-                            that.deckName = newDeckName;
-                            that.sampleDeck = false;
-                            $("#editingDeck").text(newDeckName);
-                            that.saveDeck(true);
-                        }
+                        else
+                            that.saveDeckAs(newDeckName, false);
                     } else {
                         that.saveDeck(false);
                     }
@@ -211,32 +220,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     if (newDeckName.length < 3 || newDeckName.length > 40) {
                         alert("Deck name has to have at least 3 characters and at most 40 characters.");
                     }
-                    else if (that.sampleDeck) {
-                        that.deckName = newDeckName;
-                        that.sampleDeck = false;
-                        $("#editingDeck").text(newDeckName);
-                        that.saveDeck(true);
-                    }
-                    else {
-                        var oldDeckName = that.deckName;
-                        that.deckName = newDeckName;
-                        $("#editingDeck").text(newDeckName);
-                        that.comm.renameDeck(oldDeckName, newDeckName,
-                                function () {
-                                    if (confirm("Do you wish to save this deck?"))
-                                        that.saveDeck(false);
-                                }, {
-                            "404":function () {
-                                alert("Couldn't find the deck to rename on the server.");
-                            }
-                        });
-                    }
+                    else if (that.sampleDeck)
+                        that.saveDeckAs(newDeckName, false);
+                    else if (newDeckName != that.deckName)
+                        that.renameDeckTo(newDeckName);
                 });
 
         copyDeckBut.click(
                 function () {
                     that.deckName = null;
                     that.sampleDeck = false;
+                    that.forgetWikiDeck();
                     $("#editingDeck").text("New deck");
                 });
 
@@ -252,7 +246,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         importDeckBut.click(
                 function () {
-                    that.importDeck();
+                    if (that.okToReplaceDeck())
+                        that.importDeck();
                 });
 
         validateDeckBut.click(
@@ -393,6 +388,147 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         if (this._joinFix != null)
             this.initJoinFix(this._joinFix);
+        else if (this._wikiDeckLink != null)
+            this.openWikiDeckLink(this._wikiDeckLink);
+    },
+
+    /** The page was opened from a wiki deck page. A deck put back after a silent sign-in is this same deck, with edits. */
+    openWikiDeckLink:function (fileName) {
+        if (this._restoredFromStash) {
+            if (this.deckName == null && SwccgWikiDeck.isValidName(fileName)) {
+                this._wikiDeck = {name: fileName, title: SwccgWikiDeck.title(fileName)};
+                this.deckModified(true);
+            }
+            return;
+        }
+        this.openWikiDeck(fileName);
+    },
+
+    /** Shows a deck file from the wiki as an unsaved deck. The saved decks are not touched. */
+    openWikiDeck:function (fileName) {
+        var that = this;
+        if (!SwccgWikiDeck.isValidName(fileName)) {
+            this.showWikiDeckNotice([SwccgWikiDeck.problem(400)]);
+            return;
+        }
+        var failed = function (status) {
+            return function () { that.showWikiDeckNotice([SwccgWikiDeck.problem(status)]); };
+        };
+        this.comm.getWikiDeck(fileName, function (xml) {
+            that.showWikiDeck(fileName, xml);
+        }, {
+            "0": failed(0), "400": failed(400), "404": failed(404), "422": failed(422),
+            "500": failed(500), "502": failed(502), "503": failed(503), "504": failed(504),
+            "401": function () { that.showSignInNotice(); }
+        });
+    },
+
+    showWikiDeck:function (fileName, xml) {
+        var root = xml != null ? xml.documentElement : null;
+        if (root == null || root.tagName !== "deck") {
+            this.showWikiDeckNotice([SwccgWikiDeck.problem(422)]);
+            return;
+        }
+        if (this._unsavedChanges && !confirm("The deck you're working on has unsaved changes. Replace it with \"" + SwccgWikiDeck.title(fileName) + "\" and lose them?"))
+            return;
+        this._wikiDeck = {name: fileName, title: SwccgWikiDeck.title(fileName)};
+        this.setupDeck(xml, null, false);
+        var missing = [], standIns = [], i;
+        var missingCards = root.getElementsByTagName("missingCard");
+        for (i = 0; i < missingCards.length; i++)
+            missing.push({title: missingCards[i].getAttribute("title"), count: parseInt(missingCards[i].getAttribute("count"), 10) || 1});
+        var standInCards = root.getElementsByTagName("standIn");
+        for (i = 0; i < standInCards.length; i++)
+            standIns.push({title: standInCards[i].getAttribute("title"), played: standInCards[i].getAttribute("played")});
+        this.showWikiDeckNotice(SwccgWikiDeck.lines({
+            title: this._wikiDeck.title,
+            missing: missing,
+            standIns: standIns,
+            outside: root.getElementsByTagName("cardOutsideDeck").length
+        }));
+    },
+
+    /** False when the deck being worked on has unsaved changes and the player wants to keep it. */
+    okToReplaceDeck:function () {
+        return !this._unsavedChanges || confirm("The deck you're working on has unsaved changes. Continue and lose them?");
+    },
+
+    /** The new name shows once the server has it. Another deck that already has the name is left alone. */
+    renameDeckTo:function (newDeckName) {
+        var that = this;
+        this.comm.renameDeck(this.deckName, newDeckName, function () {
+            that.deckName = newDeckName;
+            that.deckModified(!!that._unsavedChanges);
+            if (that._unsavedChanges && confirm("Do you wish to save the changes to this deck?"))
+                that.saveDeck(false);
+        }, {
+            "404":function () {
+                alert("Couldn't find the deck to rename on the server.");
+            },
+            "409":function () {
+                alert("You already have a deck of this name. Choose another name.");
+            }
+        });
+    },
+
+    /** Saves the deck under a new name. A deck the player already has under that name is replaced only after asking. */
+    saveDeckAs:function (deckName, overwrite) {
+        var that = this;
+        var deckContents = this.getDeckContents();
+        if (deckContents == null) {
+            alert("Deck has no cards");
+            return;
+        }
+        this.comm.saveDeck(deckName, deckContents, function () {
+            that.deckName = deckName;
+            that.sampleDeck = false;
+            that.forgetWikiDeck();
+            that.deckModified(false);
+            alert("Deck was saved");
+        }, {
+            "400":function () {
+                alert("Invalid deck format.");
+            },
+            "409":function () {
+                if (confirm("You already have a deck of this name. Do you want to overwrite it?"))
+                    that.saveDeckAs(deckName, true);
+            }
+        }, this.collectionType, {createOnly: !overwrite});
+    },
+
+    forgetWikiDeck:function () {
+        this._wikiDeck = null;
+        this.hideWikiDeckNotice();
+    },
+
+    /** A short notice between the buttons and the deck. The lines are plain text. */
+    showWikiDeckNotice:function (lines) {
+        var that = this;
+        this.hideWikiDeckNotice();
+        var close = $("<button type='button' class='wikiDeckNoticeClose' aria-label='Close'>&times;</button>").click(function () {
+            that.hideWikiDeckNotice();
+            return false;
+        });
+        this.wikiDeckNotice = $("<div id='wikiDeckNotice' role='status'></div>").append(close);
+        for (var i = 0; i < lines.length; i++)
+            this.wikiDeckNotice.append($("<p></p>").text(lines[i]));
+        this.deckDiv.append(this.wikiDeckNotice);
+        this.layoutUI(true);
+        return this.wikiDeckNotice;
+    },
+
+    hideWikiDeckNotice:function () {
+        if (this.wikiDeckNotice == null)
+            return;
+        this.wikiDeckNotice.remove();
+        this.wikiDeckNotice = null;
+        this.layoutUI(true);
+    },
+
+    showSignInNotice:function () {
+        var link = $("<a>Sign in</a>").attr("href", SwccgWikiDeck.signInHref(GEMP_UI_ROOT, window.location.search));
+        this.showWikiDeckNotice([]).append($("<p></p>").append(link).append(document.createTextNode(" to open this deck in GEMP. You'll come straight back to it.")));
+        this.layoutUI(true);
     },
 
     /*
@@ -503,8 +639,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
     installSessionRestoreHook:function () {
         var that = this;
         window.swccgDeckBuilderBeforeSessionRestore = function () {
+            that._leavingToSignIn = true;
             that.stashSessionRestore();
         };
+        // Leaving with unsaved changes: the browser asks first. Not when the page reloads by itself to sign in again.
+        window.addEventListener("beforeunload", function (event) {
+            if (!that._unsavedChanges || that._leavingToSignIn || that._joinFix != null)
+                return;
+            event.preventDefault();
+            event.returnValue = "";
+        });
     },
 
     stashSessionRestore:function () {
@@ -538,6 +682,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (payload == null)
             return;
         this.applySessionRestore(payload);
+        this._restoredFromStash = true;
         if (this._joinFix != null)
             this._sessionRestore = payload;
     },
@@ -988,15 +1133,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         that.validateDeckDialog.dialog("open");
 
         var deckContents = this.getDeckContents();
-        console.log("deckContents: [",deckContents,"] (",typeof deckContents,")");
         if ((deckContents != null) && (deckContents != "|")) {
             this.comm.getDeckStats(deckContents,
                     function (html) {
                         $("#validate-deck-dialog").html(html);
-                        setTimeout(
-                                function () {
-                                    that.checkDeckStatsDirty();
-                                }, that.checkDirtyInterval);
                     }, {
                 "400":function () {
                     $("#validate-deck-dialog").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
@@ -1004,10 +1144,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
             });
         } else {
             $("#validate-deck-dialog").html("<span id=\"deckstats-deck-has-no-cards\">Deck has no cards</span>");
-            setTimeout(
-                    function () {
-                        that.checkDeckStatsDirty();
-                    }, that.checkDirtyInterval);
         }
 
 
@@ -1062,6 +1198,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             openDeckBut.click(
                     (function (deckName) {
                         return function () {
+                            if (!that.okToReplaceDeck())
+                                return;
                             if (sampleDeck) {
                                 that.comm.getLibraryDeck(deckName,
                                         function (xml) {
@@ -1318,10 +1456,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
     // Charlie Code
     loadShields: function (side) {
-        $(".cardOutsideDeck").remove();
+        var outside = $(".cardOutsideDeck").length;
+        if (outside > 0 && !confirm("This replaces the " + outside + " card" + (outside == 1 ? "" : "s") + " outside the deck with all " + (side === "LIGHT" ? "Light" : "Dark") + " Defensive Shields. Continue?"))
+            return;
         var that = this;
         var shieldUrl = GEMP_SERVER + "/collection/default?participantId=null&filter=side%3A" + side + "+format%3Aall+cardType%3ADEFENSIVE_SHIELD+sort%3Aname%2Cset%2CcardType+product%3Acard&start=0&count=100&_=1726509590294"
         this.comm.loadShields(shieldUrl, function (xml) {
+              $(".cardOutsideDeck").remove();
               var $xml = $(xml);
               $xml.find('card').each(function() {
                   var cardDiv = that.addCardToContainer($(this).attr('blueprintId'), null, null, false, "outsideDeck", that.outsideDeckDiv, false, $(this).attr('title'));
@@ -1350,7 +1491,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.joinFixRefresh();
             return;
         }
+        this._unsavedChanges = value;
         var name = (this.deckName == null) ? "New deck" : this.deckName;
+        if (this.deckName == null && this._wikiDeck != null)
+            name = this._wikiDeck.title + " (from the wiki, not saved)";
         if (this.sampleDeck) {
             name = "[Sample Deck] " + name;
         }
@@ -1398,26 +1542,27 @@ var GempSwccgDeckBuildingUI = Class.extend({
     updateDeckStats:function () {
         var that = this;
         var deckContents = this.getDeckContents();
+        // Checking goes on whatever the server answers. An answer for an earlier state of the deck is dropped.
+        var request = this._statsRequest = (this._statsRequest || 0) + 1;
+        setTimeout(
+                function () {
+                    that.checkDeckStatsDirty();
+                }, that.checkDirtyInterval);
         if (deckContents != null) {
             this.comm.getDeckStats(deckContents,
                     function (html) {
+                        if (request != that._statsRequest)
+                            return;
                         $("#deckStats").html(html);
                         that.joinFixShowLegality(html);
-                        setTimeout(
-                                function () {
-                                    that.checkDeckStatsDirty();
-                                }, that.checkDirtyInterval);
                     }, {
                 "400":function () {
-                    $("#deckStats").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
+                    if (request == that._statsRequest)
+                        $("#deckStats").html("<span id=\"deckstats-invalid-deck\">Invalid deck for getting stats.</span>");
                 }
             });
         } else {
             $("#deckStats").html("<span id=\"deckstats-deck-has-no-cards\">Deck has no cards</span>");
-            setTimeout(
-                    function () {
-                        that.checkDeckStatsDirty();
-                    }, that.checkDirtyInterval);
         }
     },
 
@@ -1468,6 +1613,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.clearDeck();
             this.deckName = deckName;
             this.sampleDeck = sampleDeck;
+            if (deckName != null)
+                this.forgetWikiDeck();
             if (sampleDeck) {
                 $("#editingDeck").text("[Sample Deck] " + deckName);
             }
@@ -1541,11 +1688,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var collectionHeight = this.collectionDiv.height();
 
             var deckWidth = this.deckDiv.width();
-            var deckHeight = this.deckDiv.height() - (manageHeight + padding);
-
-            var rowHeight = Math.floor((deckHeight - 6 * padding) / 10);
 
             this.manageDecksDiv.css({position:"absolute", left:padding, top:padding, width:deckWidth, height:manageHeight});
+
+            // The notice about a wiki deck takes its room from the deck below it
+            if (this.wikiDeckNotice != null) {
+                this.wikiDeckNotice.css({left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding});
+                manageHeight += this.wikiDeckNotice.outerHeight() + padding;
+            }
+
+            var deckHeight = this.deckDiv.height() - (manageHeight + padding);
+            var rowHeight = Math.floor((deckHeight - 6 * padding) / 10);
 
             this.drawDeckLabelDiv.css({ position:"absolute", left:padding * 2 + 10, top:manageHeight + 2 * padding + 10, width:deckWidth - 2 * padding - 10, height:10 });
             this.drawDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding, height:(5 * (deckHeight - 2 * padding - 50) / 6) - padding });
@@ -1577,6 +1730,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     processError:function (xhr, ajaxOptions, thrownError) {
+        if (xhr != null && xhr.status === 401 && this._wikiDeckLink != null) {
+            this.showSignInNotice();
+            return;
+        }
         if (thrownError != "abort")
             alert("There was a problem during communication with server");
     },
@@ -1597,6 +1754,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
             // Load the deck locally, just as if we had gotten it from the server
             var xmlDocument = jQuery.parseXML(xml);
+            // The overlay text of a playtest card is HTML that only the server may supply, never a file.
+            $("card, cardOutsideDeck", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText");
             that.setupDeck(xmlDocument, deckName, sampleDeck);
 
             // Give the screen a chance to re-layout before importing the deck

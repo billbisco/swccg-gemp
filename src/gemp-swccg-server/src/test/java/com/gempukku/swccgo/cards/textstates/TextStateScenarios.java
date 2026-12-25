@@ -99,6 +99,8 @@ public final class TextStateScenarios {
         var parameters = scn.GetAwaitingDecision(decider).getDecisionParameters();
         if (prompt.contains("battle destiny?") || prompt.contains("still want to forfeit"))
             scn.PlayerChooseYes(decider);
+        else if (prompt.startsWith("Choose Activate action") && parameters.get("actionId").length == 0)
+            scn.PlayerPass(decider);
         else if (prompt.startsWith("Choose Activate action") && dark)
             scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action"))

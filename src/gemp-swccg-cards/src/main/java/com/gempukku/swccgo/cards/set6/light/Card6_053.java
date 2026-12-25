@@ -35,7 +35,7 @@ public class Card6_053 extends AbstractNormalEffect {
     public Card6_053() {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Bargaining Table", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("The alcoves of Jabba's palace are good places to make deals and place bets. Jabba gets a cut of the profits, of course.");
-        setGameText("Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand, one non-unique alien. Aliens may deploy from here as if from hand. (If effect canceled by opponent, any aliens here may immediately deploy for free).");
+        setGameText("Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand any non-unique alien. Aliens may deploy from here as if from hand (if Effect canceled by opponent, any aliens here may immediately deploy for free).");
         addIcons(Icon.JABBAS_PALACE);
     }
 

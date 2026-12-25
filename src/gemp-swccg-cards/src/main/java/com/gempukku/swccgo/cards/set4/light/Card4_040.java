@@ -39,7 +39,7 @@ public class Card4_040 extends AbstractNormalEffect {
     public Card4_040() {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.The_Professor, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
         setLore("Protocol droids are programmed to interface with a variety of computer technologies. Quick and precise interpretation can dramatically increase operational efficiency.");
-        setGameText("Use 3 Force to deploy on your side of the table (free if C-3PO on table). If you have a protocol droid aboard a starship or vehicle in a battle, you may use X Force to reduce the battle damage against you by X (by X + 1 if an astromech character is also aboard).");
+        setGameText("Use 3 Force to deploy on your side of table (free if C-3PO on table). If you have a protocol droid aboard a starship or vehicle in a battle, you may use X Force to reduce the battle damage against you by X (by X+1 if an astromech character also aboard).");
         addIcons(Icon.DAGOBAH);
     }
 

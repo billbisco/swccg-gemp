@@ -48,8 +48,8 @@ public class Card_1104_037_Tests {
         assertTrue(card.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
-        assertEquals(3, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getDeployCost(), scn.epsilon);
+        assertEquals(1, card.getDestiny(), scn.epsilon);
+        assertEquals(3, card.getDeployCost(), scn.epsilon);
         assertEquals(3, card.getPower(), scn.epsilon);
         assertEquals(3, card.getAbility(), scn.epsilon);
         assertEquals(5, card.getForfeit(), scn.epsilon);

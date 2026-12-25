@@ -661,6 +661,16 @@ public interface Deploy extends MayDeploy, BaseQuery, Attributes, CardTraits, De
     }
 
     /**
+     * Determines if the specified interrupt plays for free when played as a Used Interrupt.
+     * @param gameState the game state
+     * @param card the card
+     * @return true if interrupt plays for free as a Used Interrupt, otherwise false
+     */
+    default boolean isUsedInterruptPlayForFree(GameState gameState, PhysicalCard card) {
+        return !getModifiersAffectingCard(gameState, ModifierType.USED_INTERRUPT_PLAYS_FOR_FREE, card).isEmpty();
+    }
+
+    /**
      * Gets the amount of extra Force required to play the specified Interrupt.
      * @param gameState the game state
      * @param card the Interrupt card

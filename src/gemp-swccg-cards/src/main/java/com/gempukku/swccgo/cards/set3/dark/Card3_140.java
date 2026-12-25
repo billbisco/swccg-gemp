@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set3.dark;
 
+import java.util.LinkedList;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -25,9 +27,9 @@ import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -48,6 +50,8 @@ public class Card3_140 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         final TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
         Filter atatFilter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, getAtAtLocationFilter(self, Filters.and(getArtilleryWeaponFilter(self), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST))));
+
+        List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         // Check condition(s)
         if (GameConditions.canTarget(game, self, targetingReason, atatFilter)) {
@@ -90,23 +94,30 @@ public class Card3_140 extends AbstractUsedInterrupt {
                                                                             gameState.sendMessage("Total: " + GuiUtils.formatAsString(totalToCheck));
                                                                             gameState.sendMessage("Forfeit: " + GuiUtils.formatAsString(forfeit));
 
+                                                                            // The two results are independent: "Also, one opponent's character at same site as target
+                                                                            // (random selection) lost if destiny +1 > 6"
+                                                                            List<PhysicalCard> cardsToLose = new LinkedList<PhysicalCard>();
                                                                             if (totalDestiny != null && totalToCheck > forfeit) {
-                                                                                if (totalToCheck > 6) {
-                                                                                    Collection<PhysicalCard> characters = Filters.filterActive(game, self, Filters.and(Filters.opponents(self), Filters.character, Filters.atSameSite(finalTarget)));
-                                                                                    if (!characters.isEmpty()) {
-                                                                                        PhysicalCard randomCharacter = GameUtils.getRandomCards(game, characters, 1).get(0);
-                                                                                        gameState.sendMessage("Result: Succeeded (and random character " + GameUtils.getCardLink(randomCharacter) + " lost)");
-                                                                                        gameState.cardAffectsCard(playerId, self, randomCharacter);
-                                                                                        action.appendEffect(
-                                                                                                new LoseCardsFromTableEffect(action, Arrays.asList(finalTarget, randomCharacter)));
-                                                                                        return;
-                                                                                    }
-                                                                                }
                                                                                 gameState.sendMessage("Result: Succeeded");
-                                                                                action.appendEffect(
-                                                                                        new LoseCardFromTableEffect(action, finalTarget));
-                                                                            } else {
+                                                                                cardsToLose.add(finalTarget);
+                                                                            }
+                                                                            else {
                                                                                 gameState.sendMessage("Result: Failed");
+                                                                            }
+                                                                            if (totalDestiny != null && totalToCheck > 6) {
+                                                                                        boolean noJedi = Filters.and(Filters.hasGameTextModification(ModifyGameTextType.LEGACY__WALKER_BARRAGE__NEED_NOT_TARGET_WEAPON),
+                                                                                                Filters.atSameSite(finalTarget)).accepts(game, atat);
+                                                                                Collection<PhysicalCard> characters = Filters.filterActive(game, self, Filters.and(Filters.opponents(self), Filters.character, Filters.atSameSite(finalTarget), noJedi ? Filters.not(Filters.Jedi) : Filters.any));
+                                                                                if (!characters.isEmpty()) {
+                                                                                    PhysicalCard randomCharacter = GameUtils.getRandomCards(game, characters, 1).get(0);
+                                                                                    gameState.sendMessage("Result: Random character " + GameUtils.getCardLink(randomCharacter) + " lost");
+                                                                                    gameState.cardAffectsCard(playerId, self, randomCharacter);
+                                                                                    cardsToLose.add(randomCharacter);
+                                                                                }
+                                                                            }
+                                                                            if (!cardsToLose.isEmpty()) {
+                                                                                action.appendEffect(
+                                                                                        new LoseCardsFromTableEffect(action, cardsToLose));
                                                                             }
                                                                         }
                                                                     }
@@ -120,9 +131,56 @@ public class Card3_140 extends AbstractUsedInterrupt {
                         }
                     }
             );
-            return Collections.singletonList(action);
+            actions.add(action);
         }
-        return null;
+
+        // An AT-AT may let this be played without targeting a weapon
+        final Filter noWeaponNeeded = Filters.hasGameTextModification(ModifyGameTextType.LEGACY__WALKER_BARRAGE__NEED_NOT_TARGET_WEAPON);
+        Filter atatWithoutWeaponFilter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, noWeaponNeeded, Filters.at(Filters.site),
+                Filters.at(Filters.sameSiteAs(self, Filters.and(Filters.opponents(self), Filters.character, Filters.not(Filters.Jedi)))));
+        if (GameConditions.canTarget(game, self, targetingReason, atatWithoutWeaponFilter)) {
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Play without targeting a weapon");
+            // Choose target(s)
+            action.appendTargeting(
+                    new TargetCardOnTableEffect(action, playerId, "Choose AT-AT", atatWithoutWeaponFilter) {
+                        @Override
+                        protected void cardTargeted(final int targetGroupId, final PhysicalCard atat) {
+                            action.addAnimationGroup(atat);
+                            // Allow response(s)
+                            action.allowResponses("Make a random opponent's character lost while targeting " + GameUtils.getCardLink(atat),
+                                    new RespondablePlayCardEffect(action) {
+                                        @Override
+                                        protected void performActionResults(Action targetingAction) {
+                                            final PhysicalCard finalAtat = action.getPrimaryTargetCard(targetGroupId);
+                                            // Perform result(s)
+                                            action.appendEffect(
+                                                    new DrawDestinyEffect(action, playerId) {
+                                                        @Override
+                                                        protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
+                                                            GameState gameState = game.getGameState();
+                                                            float totalToCheck = game.getModifiersQuerying().getCalculationTotal(gameState, self, (totalDestiny != null ? totalDestiny : 0) + 1);
+                                                            gameState.sendMessage("Total: " + GuiUtils.formatAsString(totalToCheck));
+                                                            Collection<PhysicalCard> characters = Filters.filterActive(game, self,
+                                                                    Filters.and(Filters.opponents(self), Filters.character, Filters.not(Filters.Jedi), Filters.atSameSite(finalAtat)));
+                                                            if (totalDestiny == null || totalToCheck <= 6 || characters.isEmpty()) {
+                                                                gameState.sendMessage("Result: Failed");
+                                                                return;
+                                                            }
+                                                            PhysicalCard randomCharacter = GameUtils.getRandomCards(game, characters, 1).get(0);
+                                                            gameState.sendMessage("Result: Succeeded (random character " + GameUtils.getCardLink(randomCharacter) + " lost)");
+                                                            gameState.cardAffectsCard(playerId, self, randomCharacter);
+                                                            action.appendEffect(
+                                                                    new LoseCardFromTableEffect(action, randomCharacter));
+                                                        }
+                                                    });
+                                        }
+                                    });
+                        }
+                    });
+            actions.add(action);
+        }
+        return actions;
     }
 
     /**

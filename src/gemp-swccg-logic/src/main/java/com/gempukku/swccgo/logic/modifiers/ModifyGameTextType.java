@@ -170,6 +170,9 @@ public enum ModifyGameTextType {
     LEGACY__BANE_MALAR_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HIS_SITE("Affects Force drains only at his site"),
     LEGACY__TAWSS_KHAA_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HER_SITE("Affects Force drains only at her site"),
     LEGACY__ELLORRS_MADAK_V__TREAT_2_AS_1("Each '2' treated as '1'"),
+    LEGACY__WALKER_BARRAGE__NEED_NOT_TARGET_WEAPON("Walker Barrage here need not target a weapon and may not randomly select Jedi"),
+    LEGACY__BOUNTY__MAY_DEPLOY_ON_CAPTIVES_AT_NON_PRISON_SITES("May deploy on captives at non-prison sites"),
+    LEGACY__DISARMED__CONTROL_PHASE_MAY_BE_TREATED_AS_MOVE_PHASE("'Control phase' may be treated as 'move phase'"),
     ;
 
 

@@ -46,7 +46,7 @@ public class Card1103_028 extends AbstractNormalEffect {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String opponent = game.getOpponent(playerId);
-        Filter forfeitedFilter = Filters.and(Filters.opponents(self), Filters.or(Filters.character, Filters.and(Filters.starship, Filters.unpiloted)));
+        Filter forfeitedFilter = Filters.and(Filters.opponents(self), Filters.or(Filters.character, Filters.and(Filters.starship, Filters.wasUnpilotedInPlay)));
         Filter locationFilter = Filters.and(Filters.or(Filters.system, Filters.sector),
                 Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.Imperial_starship, Filters.capital_starship)));
 

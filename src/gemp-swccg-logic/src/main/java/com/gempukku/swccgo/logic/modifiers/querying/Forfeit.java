@@ -261,7 +261,24 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
             return false;
 
         PhysicalCard location = battleState.getBattleLocation();
-        return !getModifiersForSide(gameState, ModifierType.NO_BATTLE_DAMAGE, location, getSideInBattle(gameState, playerId)).isEmpty();
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NO_BATTLE_DAMAGE, location, getSideInBattle(gameState, playerId))) {
+            if (!mayNotIgnoreBattleDamageUsingCard(gameState, playerId, forSide.modifier().getSource(gameState)))
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * Determines if the player may not use the game text of the card to ignore battle damage, since it is an Effect.
+     * @param gameState the game state
+     * @param playerId the player
+     * @param source the card
+     * @return true or false
+     */
+    default boolean mayNotIgnoreBattleDamageUsingCard(GameState gameState, String playerId, PhysicalCard source) {
+        return source != null && playerId.equals(source.getOwner())
+                && source.getBlueprint().getCardCategory() == CardCategory.EFFECT
+                && hasFlagActive(gameState, ModifierFlag.LEGACY__EFFECTS_MAY_NOT_IGNORE_BATTLE_DAMAGE, playerId);
     }
 
     default float getTotalBattleDamage(GameState gameState, String playerId) {
@@ -283,13 +300,16 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
         PhysicalCard location = battleState.getBattleLocation();
 
         for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.BATTLE_DAMAGE, location, side)) {
-            result *= forSide.modifier().getMultiplierValue(gameState, query(), location);
-            result += forSide.modifier().getValue(gameState, query(), location);
+            float changed = result * forSide.modifier().getMultiplierValue(gameState, query(), location);
+            changed += forSide.modifier().getValue(gameState, query(), location);
+            if (changed >= result || !mayNotIgnoreBattleDamageUsingCard(gameState, playerId, forSide.modifier().getSource(gameState)))
+                result = changed;
         }
 
         // Last, check if battle damage has a limit
         for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.BATTLE_DAMAGE_LIMIT, location, side))
-            result = Math.min(result, forSide.modifier().getValue(gameState, query(), location));
+            if (!mayNotIgnoreBattleDamageUsingCard(gameState, playerId, forSide.modifier().getSource(gameState)))
+                result = Math.min(result, forSide.modifier().getValue(gameState, query(), location));
 
         return Math.max(0, result);
     }

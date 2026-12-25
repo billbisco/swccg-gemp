@@ -42,7 +42,7 @@ public class Card6_057 extends AbstractMobileEffect {
     public Card6_057() {
         super(Side.LIGHT, 4, Title.Sandwhirl, Uniqueness.DIAMOND_1, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Jawa shamans often predict when and where a sandstorm is going to take place. Even when caught in such a storm, the Jawas know how to avoid misfortune.");
-        setGameText("Deploy on a desert. Specify starting direction. All characters (except Jawas and Tusken Raiders) present at same non-interior site are missing. During your control phase, moves to next adjacent site (reversing directions as necessary), but lost if at an interior site.");
+        setGameText("Deploy on a desert. Specify starting direction. All characters (except Jawas and Tusken Raiders) present at same non-interior site are missing. During your control phase, moves to next adjacent site (reversing direction as necessary), but lost if at an interior site.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

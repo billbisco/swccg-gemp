@@ -80,7 +80,19 @@ public class Card_219_022_Tests {
     }
 
     @Test
-    public void ThunderflareCarriesNoVehicles() {
+    public void ThunderflareCarriesPilotsPassengersAndTIEsButNoVehicles() {
+        var scn = GetScenario();
+        var thunderflare = scn.GetDSCard("thunderflare");
+        var card = thunderflare.getBlueprint();
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(6, card.getPilotCapacity());
+        assertEquals(8, card.getPassengerCapacity());
+        assertEquals(4, card.getStarfighterOrTIECapacity());
+        assertEquals(0, card.getVehicleCapacity());
+    }
+
+    @Test
+    public void ThunderflareVehicleMayNotDeployAboard() {
         var scn = GetScenario();
         var thunderflare = scn.GetDSCard("thunderflare");
         var tatooine = scn.GetDSCard("tatooine");

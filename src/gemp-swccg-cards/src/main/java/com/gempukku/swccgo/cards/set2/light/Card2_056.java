@@ -51,7 +51,7 @@ public class Card2_056 extends AbstractUsedInterrupt {
 	public Card2_056() {
 		super(Side.LIGHT, 5, Title.Sabotage, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U1);
 		setLore("Poorly equipped Rebels must rely on clandestine strikes against the massive Imperial military. Computer 'slicing' and system tampering have proven most effective.");
-		setGameText("During your control phase, target one weapon, device or vehicle at same site as your Undercover spy. Draw destiny. If destiny > target's deploy cost, target is lost (may be stolen instead if spy also a thief). OR Cancel Informant.");
+		setGameText("During your control phase, target one weapon, device or vehicle at same site as one of your Undercover spies. Draw destiny. If destiny > target's deploy cost, target is lost (may be stolen instead if spy also a thief). OR Cancel Informant.");
 		addIcons(Icon.A_NEW_HOPE);
 	}
 

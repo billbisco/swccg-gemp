@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -45,7 +46,9 @@ public class Card1_048 extends AbstractNormalEffect {
 
     @Override
     protected boolean canPlayCardDuringCurrentPhase(String playerId, SwccgGame game, PhysicalCard self) {
-        return GameConditions.isDuringEitherPlayersPhase(game, Phase.CONTROL);
+        return GameConditions.isDuringEitherPlayersPhase(game, Phase.CONTROL)
+                || (GameConditions.isDuringEitherPlayersPhase(game, Phase.MOVE)
+                && game.getModifiersQuerying().hasGameTextModification(game.getGameState(), self, ModifyGameTextType.LEGACY__DISARMED__CONTROL_PHASE_MAY_BE_TREATED_AS_MOVE_PHASE));
     }
 
     @Override

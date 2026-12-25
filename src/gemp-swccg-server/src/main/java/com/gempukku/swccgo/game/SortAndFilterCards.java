@@ -626,7 +626,9 @@ public class SortAndFilterCards {
                     return false;
                 }
             } else {
-                if (blueprintId.startsWith(set + "_") || library.hasAlternateInSet(library.stripBlueprintModifiers(blueprintId), Integer.parseInt(set)))
+                // A white-border reprint with its own text (53_44) is listed with the set it reprints
+                String reprinted = com.gempukku.swccgo.common.TextState.currentIdOf(blueprintId);
+                if (blueprintId.startsWith(set + "_") || (reprinted != null && reprinted.startsWith(set + "_")) || library.hasAlternateInSet(library.stripBlueprintModifiers(blueprintId), Integer.parseInt(set)))
                     return true;
             }
         }
