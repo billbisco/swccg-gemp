@@ -149,12 +149,13 @@ public class Card_1116_014_Tests {
     }
 
     @Test
-    public void GrrrghrrrghEachStackedCardMayAddAnotherPowerDestinyInTheSameBattle() {
+    public void GrrrghrrrghAddsOnlyOnePowerDestinyInABattleWithMoreCardsStacked() {
         var s = battle(true); var roar = s.GetLSCard("roar");
         s.LSUseCardAction(roar, SPEND); s.PassAllResponses();
         s.LSChooseCard(s.GetLSCard("marker")); s.PassAllResponses();
         if (s.DSAnyDecisionsAvailable()) s.DSPass();
-        assertTrue(offered(s, SPEND));
+        assertFalse(s.GetStackedCards(roar).isEmpty());
+        assertFalse(offered(s, SPEND));
     }
 
     @Test

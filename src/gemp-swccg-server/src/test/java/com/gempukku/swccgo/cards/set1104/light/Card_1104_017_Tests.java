@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1104_017_Tests {
@@ -133,5 +134,27 @@ public class Card_1104_017_Tests {
             }
         }
         scn.LSChooseCard(card);
+    }
+
+    @Test
+    public void RomasLockNavanderDeploysOnlyOneBattlegroundSystemEachDeployPhase() {
+        var scn = GetScenario();
+        var romas = scn.GetLSCard("romas");
+        var echo = scn.GetLSCard("echo");
+        var tatooine = scn.GetLSCard("tatooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(echo);
+        scn.MoveCardsToLocation(echo, romas);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(tatooine);
+        assertTrue(scn.LSCardActionAvailable(romas, "Deploy battleground system"));
+        scn.LSUseCardAction(romas, "Deploy battleground system");
+        chooseFromSearch(scn, tatooine);
+        scn.PassAllResponses();
+        assertTrue(tatooine.getZone().isInPlay());
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(romas, "Deploy battleground system"));
     }
 }

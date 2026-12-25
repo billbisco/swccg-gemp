@@ -297,4 +297,29 @@ public class Card_1112_042_Tests {
                 VirtualTableScenario.Open
         );
     }
+
+    @Test
+    public void ThereIsNoTryTakesOnlyOneCardIntoHandEachControlPhase() {
+        var scn = GetPlayScenario();
+        var effect = scn.GetDSCard("try");
+        var room = scn.GetDSCard("room");
+        var blown = scn.GetDSCard("blown");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(room);
+        scn.AttachCardsTo(room, effect);
+        scn.SkipToDSTurn(com.gempukku.swccgo.common.Phase.CONTROL);
+        scn.EnsureDSForcePile(4);
+        scn.MoveCardsToTopOfDSReserveDeck(blown);
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertTrue(scn.DSCardActionAvailable(effect, "Take Laser Gate"));
+        scn.DSUseCardAction(effect, "Take Laser Gate");
+        scn.PassCardAndForceUseResponses();
+        scn.DSChooseCard(blown);
+        scn.PassAllResponses();
+        assertEquals(com.gempukku.swccgo.common.Zone.HAND, blown.getZone());
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(effect, "Take Laser Gate"));
+    }
 }

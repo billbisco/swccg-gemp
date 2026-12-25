@@ -12,7 +12,6 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -44,7 +43,6 @@ public class Card11_078 extends AbstractNormalEffect {
         setLore("'I can feel the hate swelling in you now...'");
         setGameText("Deploy on table. Once per turn may place a card from hand here (lost if Effect canceled). If Luke's Lightsaber on table, its gametext is canceled and opponent's battle destiny draws are -X, where X = number of cards here. Opponent may lose 2 Force to cancel Effect.");
         addIcons(Icon.TATOOINE);
-        addImmuneToCardTitle(Title.Alter);
     }
 
     @Override

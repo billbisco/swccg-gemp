@@ -117,4 +117,27 @@ public class Card_1_186_Tests {
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(lin));
     }
+
+    @Test
+    public void LinV8mDefusesOnlyOneMineEachTurn() {
+        var scn = GetScenario();
+        var lin = scn.GetDSCard("lin");
+        var mine = scn.GetLSCard("mine");
+
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, lin);
+        scn.MoveCardsToLocation(site, mine);
+        scn.DSActivateForceCheat(3);
+        scn.SkipToPhase(Phase.CONTROL);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(lin, "'Defuse' mine");
+        scn.DSChooseCard(mine);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, mine);
+        assertEquals(force - 1, scn.GetDSForcePileCount());
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(lin, "'Defuse' mine"));
+    }
 }

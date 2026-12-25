@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1291.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -55,11 +56,14 @@ public class Card1291_008 extends AbstractNormalEffect {
         final Filter imprisonedCaptiveHere = Filters.and(Filters.captive, Filters.imprisoned, Filters.at(Filters.hasAttached(self)));
 
         // Check condition(s)
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.CONTROL)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
                 && GameConditions.canTarget(game, self, SpotOverride.INCLUDE_CAPTIVE, imprisonedCaptiveHere)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Target an imprisoned captive to 'execute'");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose imprisoned captive", SpotOverride.INCLUDE_CAPTIVE, TargetingReason.TO_BE_LOST, imprisonedCaptiveHere) {

@@ -33,7 +33,7 @@ public class Card9_073 extends AbstractStarfighter {
     public Card9_073() {
         super(Side.LIGHT, 3, 4, 3, null, 5, 4, 3, "Green Squadron A-wing", Uniqueness.RESTRICTED_3, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("A-wing starfighters from Green Squadron. Assigned mission of screening Rebel capital starships from enemy fighters and bombers.");
-        setGameText("Deploy -1 to Sullust or same system or sector as Green Leader. Permanent pilot provides ability of 2 and adds 2 to power. Power -1 when opponent has a starfighter present with a higher maneuver.");
+        setGameText("Deploy -2 to Sullust or same system or sector as Green Leader. Permanent pilot provides ability of 2 and adds 2 to power. Power -1 when opponent has a starfighter present with a higher maneuver.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.A_WING);
         addKeywords(Keyword.GREEN_SQUADRON);

@@ -38,7 +38,7 @@ public class Card223_044 extends AbstractCapitalStarship {
     public Card223_044() {
         super(Side.LIGHT, 3, 3, 2, 4, null, 4, 5, "Quantum Storm", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
         setLore("Passenger and cargo transport built by Gallofree Yards. Enormous cargo bays can be outfitted to safely accommodate large numbers of troops, munitions or supplies.");
-        setGameText("May add 2 pilots and 6 passengers. Permanent pilot provides ability of 2. Rebels on Hoth fire weapons for free. During battle, if a [H] Cannon at a related site, may cancel a character's game text here.");
+        setGameText("May add 2 pilots and 6 passengers. Permanent pilot provides ability of 2. Your weapons on Hoth fire for free. During battle, if your [Hoth] cannon at a related site, may cancel a character's game text here.");
         addIcons(Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_23);
         addModelType(ModelType.TRANSPORT);
         setPilotCapacity(2);
@@ -59,7 +59,7 @@ public class Card223_044 extends AbstractCapitalStarship {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         Filter targetFilter = Filters.and(Filters.character, Filters.here(self));
-        Filter hothCannon = Filters.and(Filters.icon(Icon.HOTH), Filters.cannon, Filters.atRelatedSite(self));
+        Filter hothCannon = Filters.and(Filters.your(self), Filters.icon(Icon.HOTH), Filters.cannon, Filters.atRelatedSite(self));
 
         // Check condition(s)
         if (GameConditions.isInBattle(game, self)
