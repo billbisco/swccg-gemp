@@ -29,6 +29,7 @@ public class Card_1115_031_Tests {
                     put("han", "1_11");
                     put("owenberu", "10_18");
                     put("cliegg", "217_32");
+                    put("droid", "1240_71");
                     put("leia", "1_17");
                 }},
                 new HashMap<>() {{
@@ -74,12 +75,13 @@ public class Card_1115_031_Tests {
         var scn = GetScenario();
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
-        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetLSCard("han"), scn.GetLSCard("owenberu"), scn.GetLSCard("cliegg"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetLSCard("han"), scn.GetLSCard("owenberu"), scn.GetLSCard("cliegg"), scn.GetLSCard("droid"));
         scn.MoveCardsToLSHand(scn.GetLSCard("belt"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSPlayCard(scn.GetLSCard("belt"));
         assertTrue(scn.LSHasCardChoicesAvailable(scn.GetLSCard("han"), scn.GetLSCard("owenberu"), scn.GetLSCard("cliegg")));
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("droid")));
         scn.LSChooseCard(scn.GetLSCard("cliegg"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("cliegg"), scn.GetLSCard("belt")));
