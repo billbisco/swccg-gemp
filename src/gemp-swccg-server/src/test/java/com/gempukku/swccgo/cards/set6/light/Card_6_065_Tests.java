@@ -21,6 +21,10 @@ public class Card_6_065_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("loadingBay", "2_66"); // Sandcrawler: Loading Bay
+                    put("docking", "1_129"); // Tatooine: Docking Bay 94
+                    put("crawler", "1_150"); // Sandcrawler
+                    put("gun", "2_78"); // Jawa Ion Gun
                     put("jawa", "1_12"); // Jawa
                     put("siesta", "1_51"); // Jawa Siesta
                     put("belt", "1_40"); // Tatooine Utility Belt
@@ -29,6 +33,9 @@ public class Card_6_065_Tests {
                     put("card", "6_65"); // Dune Sea Sabacc
                 }},
                 new HashMap<>() {{
+                    put("pack", "1_219"); // Jawa Pack
+                    put("droid", "2_99"); // R2-Q2 (Artoo-Kyootoo)
+                    put("armored", "3_90"); // Probe Droid
                     put("djawa", "1_182"); // Jawa
                     put("trooper", "1_194"); // Stormtrooper
                     put("cantina", "1_290"); // Tatooine: Cantina
@@ -140,5 +147,63 @@ public class Card_6_065_Tests {
         Play(scn.GetLSDestiny(6), scn.GetLSDestiny(4), belt, scn.GetDSDestiny(3), scn);
         PassUntil(scn, "Choose card to place in Used Pile");
         assertEquals(scn.LS, belt.getOwner());
+    }
+
+    /** Light Side holds this card and a 5; it is a wild card of 0-7. */
+    private void CheckWildCard(String name) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var wild = scn.GetLSCard(name);
+        Play(wild, scn.GetLSDestiny(5), scn.GetDSDestiny(3), scn.GetDSDestiny(4), scn);
+        scn.LSChooseCard(wild);
+        scn.LSExpectDecision("Choose wild card value");
+        scn.LSDecided(7);
+        assertEquals(name, 5 + 7, scn.GetLSSabaccTotal());
+    }
+
+    /** Light Side holds this card and a 5, which it copies. */
+    private void CheckCloneCard(String name) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var clone = scn.GetLSCard(name);
+        var five = scn.GetLSDestiny(5);
+        Play(clone, five, scn.GetDSDestiny(3), scn.GetDSDestiny(4), scn);
+        scn.LSChooseCard(clone);
+        scn.LSChooseCard(five);
+        assertEquals(name, 5 + 5, scn.GetLSSabaccTotal());
+    }
+
+    /** Magnetic Suction Tube and Jawa Pack are Dark Side cards, here in Dark Side's hand of cards. */
+    @Test
+    public void DuneSeaSabaccSandcrawlerSitesMagneticSuctionTubeAndJawaPackAreWildCards() {
+        CheckWildCard("loadingBay");
+        for (String name : new String[] {"tube", "pack"}) {
+            var scn = GetScenario();
+            scn.StartGame();
+            var wild = scn.GetDSCard(name);
+            Play(scn.GetLSDestiny(3), scn.GetLSDestiny(4), wild, scn.GetDSDestiny(5), scn);
+            scn.DSChooseCard(wild);
+            scn.DSExpectDecision("Choose wild card value");
+            assertEquals("0", scn.DSGetFirstADParam("min"));
+            assertEquals("7", scn.DSGetFirstADParam("max"));
+        }
+    }
+
+    @Test
+    public void DuneSeaSabaccTatooineLocationsSandcrawlersAndJawaWeaponsAreCloneCards() {
+        for (String name : new String[] {"docking", "crawler", "gun"})
+            CheckCloneCard(name);
+    }
+
+    @Test
+    public void DuneSeaSabaccWinnerTakesADroidWithoutArmorAsTheStakes() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var droid = scn.GetDSCard("droid");
+        var armored = scn.GetDSCard("armored");
+        Play(scn.GetLSDestiny(6), scn.GetLSDestiny(4), droid, armored, scn);
+        PassUntil(scn, "Choose card to place in Used Pile");
+        assertEquals(scn.LS, droid.getOwner());
+        assertEquals(scn.DS, armored.getOwner());
     }
 }

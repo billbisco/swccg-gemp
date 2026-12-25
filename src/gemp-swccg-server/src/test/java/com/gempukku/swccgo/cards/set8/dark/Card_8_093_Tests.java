@@ -5,6 +5,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -22,6 +23,7 @@ public class Card_8_093_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("hut", "8_71"); // Endor: Chief Chirpa's Hut
                     put("luke", "1_19"); // Luke Skywalker
                     put("leia", "1_17"); // Leia Organa
                     put("han", "1_11"); // Han Solo
@@ -114,5 +116,31 @@ public class Card_8_093_Tests {
     public void ColonelDyerKeepsOminousRumorsFromBeingCanceledWhileAtBunker() {
         assertTrue(RumorsStays(true));
         assertFalse(RumorsStays(false));
+    }
+
+    /** The same while Dyer is at an Endor battleground site, but not at an Endor site that is no battleground. */
+    @Test
+    public void ColonelDyerKeepsOminousRumorsFromBeingCanceledWhileAtAnEndorBattlegroundSite() {
+        for (boolean battleground : new boolean[] {true, false}) {
+            var scn = GetScenario();
+            scn.StartGame();
+            var endor = scn.GetDSCard("endor");
+            var forest = scn.GetDSCard("forest");
+            var hut = scn.GetLSCard("hut");
+            scn.MoveLocationToTable(endor);
+            scn.MoveLocationToTable(forest);
+            for (String location : new String[] {"hut", "dense", "great"})
+                scn.MoveLocationToTable(scn.GetLSCard(location));
+            assertTrue(Filters.battleground_site.accepts(scn.game(), forest));
+            assertFalse(Filters.battleground_site.accepts(scn.game(), hut));
+            scn.AttachCardsTo(endor, scn.GetDSCard("rumors"));
+            scn.MoveCardsToLocation(battleground ? forest : hut, scn.GetDSCard("card"));
+            scn.SkipToPhase(Phase.CONTROL);
+            scn.MoveCardsToLocation(battleground ? hut : forest, scn.GetLSCard("luke"));
+            scn.MoveCardsToLocation(scn.GetLSCard("dense"), scn.GetLSCard("leia"));
+            scn.MoveCardsToLocation(scn.GetLSCard("great"), scn.GetLSCard("han"));
+            scn.SkipToPhase(Phase.DEPLOY);
+            assertEquals(battleground, scn.IsAttachedTo(endor, scn.GetDSCard("rumors")));
+        }
     }
 }

@@ -24,10 +24,13 @@ public class Card_14_066_Tests {
                     put("ship", "14_58"); // Bravo Fighter
                     put("wrong", "1_146"); // X-wing
                     put("biggs", "1_3"); // Biggs Darklighter
+                    put("naboo", "12_78"); // Naboo (Light)
+                    put("bay", "14_48"); // Blockade Flagship: Docking Bay
                     put("card", "14_66"); // Proton Torpedoes
                 }},
                 new HashMap<>() {{
                     put("tie", "1_304"); // TIE Fighter
+                    put("flagship", "14_114"); // Blockade Flagship
                 }},
                 20, 20,
                 StartingSetup.DefaultLSSpaceSystem, StartingSetup.DefaultDSGroundLocation,
@@ -98,5 +101,32 @@ public class Card_14_066_Tests {
     public void ProtonTorpedoesHitsAStarshipForOneForceIfDestinyExceedsDefenseValue() {
         assertTrue(IsTieHit(4));
         assertFalse(IsTieHit(3));
+    }
+
+    /** Bravo Fighter, landed aboard the Blockade Flagship, needs more than 6 to 'blow it away'. */
+    private boolean BlowsAwayFlagship(boolean torpedoes, int destiny) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("naboo"));
+        scn.MoveCardsToLocation(scn.GetLSCard("naboo"), scn.GetDSCard("flagship"));
+        scn.MoveLocationToTable(scn.GetLSCard("bay"));
+        scn.MoveCardsToLocation(scn.GetLSCard("bay"), scn.GetLSCard("ship"));
+        if (torpedoes)
+            scn.AttachCardsTo(scn.GetLSCard("ship"), scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareLSDestiny(destiny);
+        scn.LSUseCardAction(scn.GetLSCard("ship"));
+        scn.PassAllResponses();
+        if (scn.AwaitingDSForceLossPayment())
+            scn.DSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        return !scn.GetDSCard("flagship").getZone().isInPlay();
+    }
+
+    @Test
+    public void ProtonTorpedoesAddsTwoWhenBravoFighterTriesToBlowAwayTheBlockadeFlagship() {
+        assertFalse(BlowsAwayFlagship(false, 5));
+        assertTrue(BlowsAwayFlagship(true, 5));
+        assertFalse(BlowsAwayFlagship(true, 4));
     }
 }
