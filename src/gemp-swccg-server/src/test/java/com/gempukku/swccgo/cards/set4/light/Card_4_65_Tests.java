@@ -13,6 +13,8 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.effects.ExcludeFromBattleEffect;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -41,11 +43,15 @@ public class Card_4_65_Tests {
                     put("deathStar", "7_117");
                     put("trench", "2_62");
                     put("attackRun", "2_42");
+                    put("canyon", "7_130");
+                    put("speeder", "3_69");
                 }},
                 new HashMap<>() {{
                     put("tie1", "1_304");
                     put("tie2", "1_304");
                     put("tie3", "1_304");
+                    put("walker1", "8_171");
+                    put("walker2", "8_171");
                 }},
                 10,
                 10,
@@ -229,5 +235,108 @@ public class Card_4_65_Tests {
 
         //test2: only once; the last TIE pulls up
         assertAtLocation(deathStar, red2, tie3);
+    }
+
+    /** Plays the battle to its end; the Dark Side pays with Reserve Deck and forfeits the given cards only for Tight Squeeze. */
+    private void FinishBattle(VirtualTableScenario scn, PhysicalCardImpl... forfeited) {
+        scn.SkipToDamageSegment(false);
+        for (int i = 0; i < 30 && scn.IsActiveBattle(); i++) {
+            if (scn.AwaitingLSBattleDamagePayment())
+                scn.LSPayRemainingBattleDamageFromReserveDeck();
+            else if (scn.AwaitingDSBattleDamagePayment())
+                scn.DSPayRemainingBattleDamageFromReserveDeck();
+            else if (scn.DSDecisionAvailable("Choose vehicle or starfighter to forfeit"))
+                scn.DSChooseCards(forfeited);
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+    }
+
+    @Test
+    public void TightSqueezeNotPlayableWithoutForce() {
+        var scn = GetScenario();
+        var asteroid = scn.GetLSCard("asteroid");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        scn.MoveCardsToLSHand(scn.GetLSCard("squeeze"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToLocation(asteroid, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.EnsureLSForcePile(1);
+        scn.DrainLSForcePileTo(1); // initiating the battle uses it
+        scn.LSInitiateBattle(asteroid);
+        assertEquals(0, scn.GetLSForcePileCount());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+    }
+
+    @Test
+    public void TightSqueezeMakesOpponentForfeitTheOnlyStarfighterLeft() {
+        var scn = GetScenario();
+        var asteroid = scn.GetLSCard("asteroid");
+        var tie1 = scn.GetDSCard("tie1");
+        var tie2 = scn.GetDSCard("tie2");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        StartBattle(scn, asteroid, scn.GetLSCard("ywing"), tie1, tie2);
+        scn.LSPlayCard(scn.GetLSCard("squeeze"));
+        scn.PassAllResponses();
+        scn.MoveCardsToTopOfDSLostPile(tie1);
+        FinishBattle(scn, tie2);
+        assertInZone(Zone.LOST_PILE, tie1, tie2);
+        assertFalse(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void TightSqueezeMakesOpponentForfeitTwoVehiclesAtBeggarsCanyon() {
+        var scn = GetScenario();
+        var canyon = scn.GetLSCard("canyon");
+        var speeder = scn.GetLSCard("speeder");
+        var bike1 = scn.GetDSCard("walker1");
+        var bike2 = scn.GetDSCard("walker2");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(canyon);
+        StartBattle(scn, canyon, speeder, bike1, bike2);
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+        scn.LSPlayCard(scn.GetLSCard("squeeze"));
+        scn.PassAllResponses();
+        FinishBattle(scn, bike1, bike2);
+        assertInZone(Zone.LOST_PILE, bike1, bike2);
+        assertAtLocation(canyon, speeder);
+    }
+
+    @Test
+    public void TightSqueezePlayableInBattleAtTheTrench() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("deathStar"));
+        scn.MoveLocationToTable(scn.GetLSCard("trench"));
+        StartBattle(scn, scn.GetLSCard("trench"), scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+    }
+
+    @Test
+    public void TightSqueezeDoesNotCountStarfighterExcludedFromBattle() {
+        var scn = GetScenario();
+        var asteroid = scn.GetLSCard("asteroid");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveLocationToTable(asteroid);
+        StartBattle(scn, asteroid, scn.GetLSCard("ywing"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
+        scn.LSPass();
+        var tie2 = scn.GetDSCard("tie2");
+        var exclude = new TopLevelGameTextAction(tie2, VirtualTableScenario.DS, tie2.getCardId());
+        exclude.appendEffect(new ExcludeFromBattleEffect(exclude, tie2));
+        scn.carryOutEffectInPhaseActionByPlayer(VirtualTableScenario.DS, exclude);
+        for (int i = 0; i < 6 && !scn.AwaitingLSWeaponsSegmentActions(); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("squeeze")));
     }
 }

@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -37,6 +38,10 @@ public class Card_4_008_Tests {
                     put("biggs", "1_3");
                     put("luke", "1_19");
                     put("red10", "7_145");
+                    put("squadron", "7_150"); // X-wing Assault Squadron
+                    put("xwing1", "1_146");
+                    put("xwing2", "1_146");
+                    put("xwing3", "1_146");
                 }},
                 new HashMap<>() {{
                     put("tie", "1_304");
@@ -63,7 +68,7 @@ public class Card_4_008_Tests {
          * Destiny: 3
          * Icons: Device, Dagobah
          * Game Text: Deploy on any starfighter. While an astromech character is aboard: If not piloted, starfighter
-         * may move and may use power, maneuver and hyperspeed. OR if piloted, starfighter is immune to attrition < 3
+         * may move and may use power, maneuver and hyperspeed. OR If piloted, starfighter is immune to attrition < 3
          * (< 6 if matching pilot aboard).
          * Lore: Standard technology found on hyperdrive-capable starfighters. Many manufacturers. Converts electronic
          * impulses and high-density electronic languages into readable text.
@@ -309,5 +314,44 @@ public class Card_4_008_Tests {
         assertEquals(0, scn.GetPower(gold1));
         assertEquals(0, scn.GetManeuver(gold1));
         assertFalse(scn.game().getModifiersQuerying().mayPilotWithAstromech(scn.gameState(), gold1));
+    }
+
+    @Test
+    public void AstromechTranslatorGoesToUsedPileWhenSquadronReplacesItsStarfighter() {
+        var scn = GetScenario();
+        var translator = scn.GetLSCard("translator");
+        var squadron = scn.GetLSCard("squadron");
+        var system = scn.GetLSStartingLocation();
+        var xwings = new PhysicalCardImpl[]{scn.GetLSCard("xwing1"), scn.GetLSCard("xwing2"), scn.GetLSCard("xwing3")};
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(squadron);
+        scn.MoveCardsToLocation(system, xwings);
+        scn.AttachCardsTo(xwings[0], translator);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSPlayCard(squadron);
+        scn.LSChooseCard(system);
+        scn.LSChooseCards(xwings);
+        // it works only on a starfighter, so it is not offered for transfer to the squadron
+        assertFalse(scn.LSDecisionAvailable("Choose cards to transfer to"));
+        for (var card : new PhysicalCardImpl[]{xwings[0], xwings[1], xwings[2], translator})
+            if (scn.LSHasCardChoiceAvailable(card))
+                scn.LSChooseCard(card);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(system, squadron));
+        assertTrue(scn.GetLSUsedPile().contains(translator));
+    }
+
+    @Test
+    public void AstromechTranslatorDoesNotDeployOnSquadron() {
+        var scn = GetScenario();
+        var translator = scn.GetLSCard("translator");
+        var system = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(translator);
+        scn.MoveCardsToLocation(system, scn.GetLSCard("squadron"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSCardPlayAvailable(translator));
     }
 }

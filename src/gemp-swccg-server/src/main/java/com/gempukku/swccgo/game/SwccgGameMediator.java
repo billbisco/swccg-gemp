@@ -472,7 +472,7 @@ public class SwccgGameMediator {
     private void trying(String playerId, String answer, AwaitingDecision decision) {
         GameTape tape = _tape;
         if (tape != null)
-            tape.trying(playerId, answer, decision.getText());
+            tape.trying(playerId, answer, decision);
     }
 
     /**

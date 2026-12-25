@@ -83,7 +83,7 @@ public class Card_3_031_Tests {
          * Type: Device
          * Destiny: 6
          * Icons: Device, Hoth
-         * Game Text: Deploy on any R-unit droid. Your character present may move as a 'react' from a creature attack.
+         * Game Text: Deploy on any R-unit droid. Your characters present may move as a 'react' from a creature attack.
          *      Also, adds 3 to search party destiny draws at same and adjacent sites.
          * Lore: Popular R2 astromech accessory manufactured by Industrial Automaton. Can monitor radiation levels and detect nearby lifeforms.
          * Set: Hoth

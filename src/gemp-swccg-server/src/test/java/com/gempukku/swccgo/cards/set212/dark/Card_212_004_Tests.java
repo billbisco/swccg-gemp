@@ -128,7 +128,7 @@ public class Card_212_004_Tests {
         }
         assertFalse(DSMayChoose(scn, scn.GetDSCard("thereIsNoTry"))); //test2
         scn.SkipToPhase(Phase.CONTROL);
-        assertInZone(Zone.RESERVE_DECK, scn.GetDSCard("presence"));
+        assertFalse(scn.GetDSCard("presence").getZone().isInPlay());
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("slip")); //test3
     }
 

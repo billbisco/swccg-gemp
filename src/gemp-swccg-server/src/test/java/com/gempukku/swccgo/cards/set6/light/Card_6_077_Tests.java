@@ -77,8 +77,9 @@ public class Card_6_077_Tests {
         var scn = GetStart();
         scn.LSPass();
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
+        // under the cards that become Force: the deck was shuffled again after the starting interrupts
+        scn.MoveCardsToBottomOfLSReserveDeck(scn.GetLSCard("free"), scn.GetLSCard("cost"), scn.GetLSCard("other"));
         scn.SkipToLSTurn(Phase.CONTROL);
-        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("free"), scn.GetLSCard("cost"), scn.GetLSCard("other"));
         int force = scn.GetLSForcePileCount();
         scn.LSPlayUsedInterrupt(scn.GetLSCard("card"));
         scn.PassAllResponses();

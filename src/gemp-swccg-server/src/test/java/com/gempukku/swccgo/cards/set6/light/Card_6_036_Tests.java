@@ -587,4 +587,33 @@ public class Card_6_036_Tests {
         assertEquals(1, scn.GetDSLostPileCount()); //test1
     }
 
+    @Test
+    public void R_kik_D_necLosesOnlyOneStakeAtDuneSeaSabacc() {
+        var scn = GetScenario();
+        var rkik = scn.GetLSCard("rkik");
+        var dune_sabacc = scn.GetLSCard("dune_sabacc");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), rkik);
+        scn.MoveCardsToLSHand(dune_sabacc);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("ds_destiny2"), scn.GetDSCard("ds_destiny3"));
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSFiller(1), scn.GetLSFiller(2));
+        scn.DSPass();
+        scn.DSChoose("yes"); //pass without activating Force
+        scn.LSPlayCard(dune_sabacc);
+        scn.LSChooseCard(rkik);
+        for (int i = 0; i < 40 && !scn.DSHasCardChoiceAvailable(scn.GetLSFiller(1)); i++) {
+            if (scn.LSChoiceAvailable("no"))
+                scn.LSChoose("no");
+            else if (scn.DSChoiceAvailable("no"))
+                scn.DSChoose("no");
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertEquals(1, scn.DSGetChoiceMax());
+        scn.DSChooseCard(scn.GetLSFiller(1));
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSFiller(1)));
+        assertFalse(scn.GetLSLostPile().contains(scn.GetLSFiller(2)));
+    }
 }

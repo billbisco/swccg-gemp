@@ -33,6 +33,8 @@ public class Card_8_018_Tests {
                     put("blaster", "1_153");
                     put("janse", "8_6");
                     put("cantina", "1_128");
+                    put("golan", "3_75"); // Golan Laser Battery
+                    put("eg4", "3_8"); // EG-4, its power source
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
@@ -239,5 +241,30 @@ public class Card_8_018_Tests {
         assertTrue(scn.GetLSForcePileCount() >= 4);
         FireAt(scn, blaster, tarkin, 0);
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void LieutenantGreeveDoesNotAddToArtilleryWeaponDestiny() {
+        for (int destiny : new int[]{1, 2}) {
+            var scn = GetScenario();
+            var site = scn.GetDSStartingLocation();
+            var tarkin = scn.GetDSCard("tarkin");
+            var golan = scn.GetLSCard("golan");
+            scn.StartGame();
+            scn.MoveCardsToLocation(site, scn.GetLSCard("greeve"), scn.GetLSCard("eg4"), tarkin);
+            scn.AttachCardsTo(site, golan);
+            scn.LSActivateForceCheat(6);
+            scn.SkipToLSTurn(Phase.BATTLE);
+            scn.LSInitiateBattle(site);
+            scn.PrepareLSDestiny(destiny);
+            scn.LSUseCardAction(golan, "Fire");
+            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("greeve")))
+                scn.LSChooseCard(scn.GetLSCard("greeve"));
+            if (scn.LSHasCardChoiceAvailable(tarkin))
+                scn.LSChooseCard(tarkin);
+            scn.PassAllResponses();
+            // the Golan Laser Battery adds 2 itself: 1 + 2 = 3 does not exceed Tarkin's 3
+            assertEquals(destiny == 2, tarkin.isHit());
+        }
     }
 }

@@ -73,10 +73,11 @@ public class Card_13_062_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("card"));
         scn.LSPass();
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("door"), scn.GetDSCard("trap"));
         scn.DSUseCardAction(scn.GetDSCard("card"), "from Reserve Deck");
         scn.PassAllResponses();
         assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("door")));
-        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("trap")));
+        assertFalse(com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("trap"))); // an Interrupt
 
         scn.DSChooseCard(scn.GetDSCard("door"));
         scn.PassAllResponses();

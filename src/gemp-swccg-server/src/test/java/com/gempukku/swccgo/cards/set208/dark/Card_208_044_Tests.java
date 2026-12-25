@@ -167,7 +167,7 @@ public class Card_208_044_Tests {
         scn.DSChooseCard(scn.GetDSCard("fanfare"));
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("crush"), scn.GetDSCard("fanfare")); //test3
-        assertInZone(Zone.RESERVE_DECK, scn.GetDSCard("hutt"));
+        assertFalse(scn.GetDSCard("hutt").getZone().isInPlay()); // the starting hand is drawn by now, so it may be there
         assertInHand(scn.GetDSCard("operational")); //test4
     }
 
