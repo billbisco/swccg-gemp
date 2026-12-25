@@ -89,7 +89,11 @@ public class Card1115_060 extends AbstractCharacterWeapon {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(sourceCard, self, null, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(game));
         action.appendTargeting(
-                new TargetCardOnTableEffect(action, playerId, "Choose target", Filters.and(Filters.or(Filters.character, targetedAsCharacter, Filters.vehicle), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_HIT), fireAtTargetFilter != null ? fireAtTargetFilter : Filters.any)) {
+                new TargetCardOnTableEffect(action, playerId, "Choose target", actionBuilder.getTargetFiltersMap(action.getCardFiringWeapon())) {
+                    @Override
+                    protected boolean isIncludeStackedCardsTargetedByWeaponsAsIfPresent() {
+                        return true;
+                    }
                     @Override
                     protected void cardTargeted(final int targetGroupId, PhysicalCard cardTargeted) {
                         action.addAnimationGroup(cardTargeted);

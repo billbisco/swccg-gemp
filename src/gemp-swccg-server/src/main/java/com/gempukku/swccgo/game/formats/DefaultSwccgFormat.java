@@ -29,6 +29,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     private boolean _skipFormatPool;
     // Older text states of printings (2_45o, 2_45d; docs/legacy-versions.md "Text states") are legal here
     private boolean _textStates;
+    private boolean _packRule;
     // swccg-guild/work#141: Anything Goes decks may hold several Objectives; the player chooses one at game start
     private boolean _multipleObjectives;
     private int _defaultGameTimerMinutes = 60;
@@ -186,6 +187,15 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     }
 
     /** Allows older text states of printings (e.g. 2_45o, 2_45d); Anything Goes only (docs/legacy-versions.md). */
+    protected void setPackRule(boolean packRule) {
+        _packRule = packRule;
+    }
+
+    @Override
+    public boolean hasPackRule() {
+        return _packRule;
+    }
+
     protected void setTextStates(boolean textStates) {
         _textStates = textStates;
     }
@@ -426,6 +436,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
                 .append(_minDeckSize).append('|').append(_maxDeckSize).append('|')
                 .append(_skipFormatPool).append('|')
                 .append(_textStates ? "textStates|" : "")
+                .append(_packRule ? "packRule|" : "")
                 .append(_multipleObjectives ? "multipleObjectives|" : "")
                 .append(_occupancyDate != null ? _occupancyDate.toString() + "|" : "")
                 .append(_downloadBattlegroundRule).append('|')

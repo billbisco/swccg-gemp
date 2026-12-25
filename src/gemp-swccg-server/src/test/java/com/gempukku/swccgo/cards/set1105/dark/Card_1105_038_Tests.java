@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1105.dark;
 
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.cards.textstates.OlderVmTexts;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -176,7 +178,12 @@ public class Card_1105_038_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.EnsureDSForcePile(2);
         scn.LSForceDrainAt(scn.GetLSStartingLocation());
-        assertFalse(Offered(scn, scn.DS, scn.GetDSCard("assault")));
+        // It may be played, and is canceled then: the Force drain goes on
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("assault")));
+        int life = scn.GetDSLifeForceRemaining();
+        scn.DSPlayCard(scn.GetDSCard("assault"));
+        OlderVmTexts.stepUntil(scn, () -> OlderVmTexts.zone(scn.GetDSCard("assault")) == Zone.LOST_PILE);
+        OlderVmTexts.stepUntil(scn, () -> scn.GetDSLifeForceRemaining() < life);
     }
 
     @Test
@@ -188,8 +195,10 @@ public class Card_1105_038_Tests {
         scn.AttachCardsTo(scn.GetDSCard("devastator"), scn.GetDSCard("flagship"));
         scn.AttachCardsTo(scn.GetLSCard("xwing"), scn.GetLSCard("claw"));
         scn.SkipToPhase(Phase.DEPLOY);
-        assertFalse(scn.GetLSCard("claw").isGameTextCanceled());
+        assertEquals(Zone.ATTACHED, scn.GetLSCard("claw").getZone());
+        // Canceled, not only its game text: it is lost
         scn.SkipToPhase(Phase.MOVE);
-        assertTrue(scn.GetLSCard("claw").isGameTextCanceled());
+        scn.PassAllResponses();
+        assertEquals(Zone.LOST_PILE, OlderVmTexts.zone(scn.GetLSCard("claw")));
     }
 }

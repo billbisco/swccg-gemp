@@ -16,7 +16,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceGenerationModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotHavePowerReducedModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotHavePowerModifiedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 
@@ -52,7 +52,7 @@ public class Card1240_065 extends AbstractAdmiralsOrder {
                 new AddEvaluator(1,
                         new CardMatchesEvaluator(0, 1, Filters.hasPiloting(self, Filters.and(Filters.Corellian, Filters.or(Filters.smuggler, Filters.gambler)))),
                         new CardMatchesEvaluator(0, 1, Filters.hasPiloting(self, Filters.and(Filters.Corellian, Filters.smuggler, Filters.gambler))))));
-        modifiers.add(new MayNotHavePowerReducedModifier(self, corellianPiloted, opponent));
+        modifiers.add(new MayNotHavePowerModifiedModifier(self, corellianPiloted, opponent));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, corellianPiloted, 4));
         modifiers.add(new ForceDrainModifier(self, Filters.and(Filters.battleground_site, Filters.relatedSiteTo(self, Filters.Corellia_system)),
                 new OccupiesCondition(playerId, Filters.Corellia_system), 1, playerId));

@@ -10,6 +10,8 @@ import java.util.List;
 public interface SwccgFormat {
     boolean hasDownloadBattlegroundRule();
     boolean hasLoreHeroicRule();
+    /** Whether packhunters attack as one pack: Advanced Rulebook 1.7.1 and 2.0 only, no longer in the 2023 edition. */
+    boolean hasPackRule();
     boolean hasJpSealedRule();
     boolean isPlaytesting();
     String getName();

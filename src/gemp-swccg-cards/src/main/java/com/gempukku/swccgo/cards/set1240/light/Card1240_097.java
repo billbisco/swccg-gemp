@@ -31,8 +31,6 @@ import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.effects.RelocateBetweenLocationsEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
-import com.gempukku.swccgo.logic.modifiers.DefenseValueModifier;
-import com.gempukku.swccgo.logic.modifiers.FerocityModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeTargetedByWeaponsModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -63,25 +61,6 @@ public class Card1240_097 extends AbstractUsedInterrupt {
         addIcons(Icon.JABBAS_PALACE);
     }
 
-    /**
-     * Your pack at the same site as this packhunter (selective creature with landspeed > 1, not a parasite). A single
-     * packhunter is a pack too (Advanced Rulebook, "Creatures - Packhunters").
-     */
-    private static Filter packWith(String playerId, PhysicalCard packhunter) {
-        return Filters.and(Filters.your(playerId), LegacyCreatureFilters.packhunter, Filters.atSameSite(packhunter));
-    }
-
-    /** The creature with the highest ferocity is the lead creature; if several have it, you pick one. */
-    private static boolean mayLead(SwccgGame game, PhysicalCard self, String playerId, PhysicalCard packhunter) {
-        float ferocity = game.getModifiersQuerying().getFerocity(game.getGameState(), packhunter, null);
-        for (PhysicalCard other : Filters.filterActive(game, self, packWith(playerId, packhunter))) {
-            if (game.getModifiersQuerying().getFerocity(game.getGameState(), other, null) > ferocity) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
@@ -91,7 +70,7 @@ public class Card1240_097 extends AbstractUsedInterrupt {
                 && !GameConditions.isDuringBattle(game)) {
             Collection<PhysicalCard> leads = new LinkedList<PhysicalCard>();
             for (PhysicalCard creature : Filters.filterActive(game, self, Filters.and(Filters.your(playerId), LegacyCreatureFilters.packhunter, Filters.at(Filters.site)))) {
-                if (mayLead(game, self, playerId, creature)
+                if (LegacyCreatureFilters.leadsOf(game, LegacyCreatureFilters.packOf(game, creature)).contains(creature)
                         && Filters.canSpot(game, creature, SpotOverride.INCLUDE_ALL, Filters.nonCreatureCanBeAttackedByCreature(creature, false))) {
                     leads.add(creature);
                 }
@@ -107,7 +86,7 @@ public class Card1240_097 extends AbstractUsedInterrupt {
                                     @Override
                                     protected void performActionResults(Action targetingAction) {
                                         final PhysicalCard finalLead = action.getPrimaryTargetCard(leadGroupId);
-                                        final Collection<PhysicalCard> packMembers = Filters.filterActive(game, self, packWith(playerId, finalLead));
+                                        final Collection<PhysicalCard> packMembers = LegacyCreatureFilters.packOf(game, finalLead);
                                         final Filter pack = Filters.in(packMembers);
                                         // Weapons may only target the lead creature.
                                         final int leadCardId = finalLead.getCardId();
@@ -130,16 +109,8 @@ public class Card1240_097 extends AbstractUsedInterrupt {
                                                 new AddUntilEndOfTurnModifierEffect(action,
                                                         new MayNotBeTargetedByWeaponsModifier(self, Filters.and(pack, Filters.not(finalLead)), duringThisPacksAttack),
                                                         "Weapons may only target " + GameUtils.getCardLink(finalLead)));
-                                        // The lead creature is ferocity +X and each other creature is defense value +X, where X = creatures in the pack
-                                        action.appendEffect(
-                                                new AddUntilEndOfTurnModifierEffect(action,
-                                                        new FerocityModifier(self, finalLead, duringThisPacksAttack, packMembers.size()),
-                                                        "Makes " + GameUtils.getCardLink(finalLead) + " ferocity +" + packMembers.size()));
-                                        action.appendEffect(
-                                                new AddUntilEndOfTurnModifierEffect(action,
-                                                        new DefenseValueModifier(self, Filters.and(pack, Filters.not(finalLead)), duringThisPacksAttack, packMembers.size()),
-                                                        null));
-                                        action.appendEffect(new CreatureAttacksEffect(action, finalLead));
+                                        // The rest of the pack rule is the attack's own: see PackRule
+                                        action.appendEffect(new CreatureAttacksEffect(action, finalLead, true));
                                         // Pack may then move to an adjacent site.
                                         action.appendEffect(
                                                 new PassthruEffect(action) {

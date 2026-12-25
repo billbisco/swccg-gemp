@@ -52,7 +52,7 @@ public class ModifyPowerUntilEndOfTurnEffect extends AbstractModifyPowerEffect {
         PhysicalCard actionSourceCard = _action.getActionSource();
 
         // Check if card's power may not be reduced
-        if (_modifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReduced(gameState, _cardToModify, performingPlayerId)) {
+        if (_modifierAmount < 0 && modifiersQuerying.isProhibitedFromHavingPowerReducedByModifier(gameState, _cardToModify, performingPlayerId)) {
             gameState.sendMessage(GameUtils.getCardLink(_cardToModify) + "'s power is prevented from being reduced");
             return;
         }

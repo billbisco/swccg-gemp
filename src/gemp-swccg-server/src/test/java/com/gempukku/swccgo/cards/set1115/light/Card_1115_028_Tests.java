@@ -161,7 +161,9 @@ public class Card_1115_028_Tests {
                 com.gempukku.swccgo.logic.modifiers.ModifierType.MAY_NOT_BE_TARGETED_BY, scurrier1).size());
         // Lead creature: ferocity 2, +1 for each creature in the pack
         assertEquals(4, mq.getFerocity(scn.gameState(), scurrier1, null), scn.epsilon);
-        assertEquals(2, mq.getFerocity(scn.gameState(), scurrier2, null), scn.epsilon);
+        // The others have none
+        assertEquals(0, mq.getFerocity(scn.gameState(), scurrier2, null), scn.epsilon);
+        assertEquals(2 + 2, mq.getDefenseValue(scn.gameState(), scurrier2), scn.epsilon);
     }
 
     @Test

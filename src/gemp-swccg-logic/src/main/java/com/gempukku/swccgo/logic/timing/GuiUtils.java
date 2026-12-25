@@ -249,7 +249,7 @@ public class GuiUtils {
             if (attackState.getCardsAttacking().isEmpty()) {
                 return 0;
             }
-            PhysicalCard creature = attackState.getCardsAttacking().iterator().next();
+            PhysicalCard creature = attackState.getAttackingCreature();
             if (creature == null || attackState.getFerocityDestinyTotal(creature) != null) {
                 return 0;
             }
@@ -279,7 +279,7 @@ public class GuiUtils {
             if (attackState.getCardsDefending().isEmpty()) {
                 return 0;
             }
-            PhysicalCard creature = attackState.getCardsDefending().iterator().next();
+            PhysicalCard creature = attackState.getDefendingCreature();
             if (creature == null || attackState.getFerocityDestinyTotal(creature) != null) {
                 return 0;
             }
