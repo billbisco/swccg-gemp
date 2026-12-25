@@ -45,7 +45,7 @@ public class Card101_001 extends AbstractSite {
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        for (String each : game.getGameState().getPlayersOnSide(Side.LIGHT))
+        for (String each : game.getGameState().getPlayersCalled(Side.LIGHT, self))
             modifiers.add(new PowerModifier(self, Filters.or(Filters.Luke, Filters.ObiWan), new ControlsCondition(each, self), 2));
         return modifiers;
     }

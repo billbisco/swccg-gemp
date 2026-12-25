@@ -52,9 +52,9 @@ public class BlownAwayDeathStarOrDeathStarIIRule implements Rule {
                         if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, Filters.or(Filters.Death_Star_system, Filters.Death_Star_II_system))) {
                             PhysicalCard blownAwayCard = ((BlownAwayCalculateForceLossStepResult) effectResult).getBlownAwayCard();
                             // Same-side game: the player losing Force is the opponent of the player who blew it away
-                            PhysicalCard sourceCard = ((BlownAwayCalculateForceLossStepResult) effectResult).getSourceCard();
-                            String losingPlayerId = gameState.isSameSideGame() && sourceCard != null
-                                    ? game.getOpponent(sourceCard.getOwner()) : gameState.getPlayerWhoLoses(Side.DARK, blownAwayCard);
+                            String performingPlayerId = effectResult.getPerformingPlayerId();
+                            String losingPlayerId = gameState.isSameSideGame() && performingPlayerId != null
+                                    ? game.getOpponent(performingPlayerId) : gameState.getPlayerWhoLoses(Side.DARK, blownAwayCard);
                             Icon forceIcon = game.getSide(losingPlayerId) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE;
                             int iconCount = 0;
                             if (Filters.Death_Star_system.accepts(game, blownAwayCard)) {

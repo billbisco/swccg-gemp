@@ -102,7 +102,7 @@ public class Card1250_029 extends Card1110_013 {
 
             @Override
             public void performDuelDirections(Action action, SwccgGame game, DuelState duel) {
-                drawDuelDestiny(action, game, duel, game.getDarkPlayer(), game.getLightPlayer());
+                drawDuelDestiny(action, game, duel, duel.getDarkPlayer(), duel.getLightPlayer());
             }
 
             @Override

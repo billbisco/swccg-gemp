@@ -52,7 +52,7 @@ public class Card1106_014 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Filter yourUniqueRebels = Filters.and(Filters.your(self), Filters.unique, Filters.Rebel);
-        Filter darkRepublicCharacters = Filters.and(Filters.Republic_character, Filters.Dark_Side);
+        Filter darkRepublicCharacters = Filters.and(Filters.Republic_character, Filters.ofSideCalled(self, Side.DARK));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostToLocationModifier(self, yourUniqueRebels, -1, Filters.sameLocation(self)));

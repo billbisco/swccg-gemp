@@ -950,6 +950,8 @@ public class GameState implements Snapshotable<GameState> {
      * owner when that is their side, else the player of that side who is involved.
      */
     public String getPlayerWhoLoses(Side side, PhysicalCard blownAway) {
+        if (_sameSideGame)
+            return getPlayerCalled(side, blownAway);
         return _seatsInPlay != null && getPlayersOnSide(side).contains(blownAway.getOwner()) ? blownAway.getOwner() : getPlayer(side);
     }
 
@@ -1049,6 +1051,52 @@ public class GameState implements Snapshotable<GameState> {
         if (_seatsInPlay != null)
             return _seatsInPlay.getPlayer(this, side);
         return side == Side.DARK ? _darkSidePlayer : _lightSidePlayer;
+    }
+
+    /**
+     * Who a card means by "Dark Side" or "Light Side" when it names a player. In a same-side game the side printed on the
+     * card is its own player and the other side is the opponent, whatever their seats; otherwise the player of that side.
+     */
+    public String getPlayerCalled(Side side, PhysicalCard card) {
+        if (!_sameSideGame)
+            return getPlayer(side);
+        return card.getBlueprint().getSide() == side ? card.getOwner() : getOpponent(card.getOwner());
+    }
+
+    /** Everyone a card means by "Dark Side" or "Light Side": see {@link #getPlayerCalled} and {@link #getPlayersOnSide}. */
+    public List<String> getPlayersCalled(Side side, PhysicalCard card) {
+        return _sameSideGame ? Collections.singletonList(getPlayerCalled(side, card)) : getPlayersOnSide(side);
+    }
+
+    /** The side of the player's deck. {@link #getSide} is the seat, which differs for one player of a same-side game. */
+    public Side getDeckSide(String playerId) {
+        return _sameSideGame ? _game.getSameSideDeckSide() : getSide(playerId);
+    }
+
+    /**
+     * Whether the card is one that can be captured: a card of the Light Side player. In a game of two Dark decks that is
+     * a card of the opponent of whoever captures it.
+     * @param capturer the card that captures, or null
+     */
+    public boolean isCapturableBy(PhysicalCard card, PhysicalCard capturer) {
+        if (!_sameSideGame)
+            return getSide(card.getOwner()) == Side.LIGHT;
+        return getDeckSide(card.getOwner()) == Side.DARK && (capturer == null || areOpponents(capturer.getOwner(), card.getOwner()));
+    }
+
+    /** The player who captures the card: the Dark Side player, or in a same-side game the opponent of its owner. */
+    public String getCapturingPlayer(PhysicalCard captive) {
+        return _sameSideGame ? getOpponent(captive.getOwner()) : getDarkPlayer();
+    }
+
+    /**
+     * The captives that count as cards of this player on table when uniqueness is checked: every captive for the Light
+     * Side player, the player's own in a same-side game.
+     */
+    public Filter getCaptivesCountedForUniqueness(String playerId) {
+        if (_sameSideGame)
+            return Filters.and(Filters.captive, Filters.owner(playerId));
+        return getSide(playerId) == Side.LIGHT ? Filters.captive : Filters.none;
     }
 
     public String getLightPlayer() {

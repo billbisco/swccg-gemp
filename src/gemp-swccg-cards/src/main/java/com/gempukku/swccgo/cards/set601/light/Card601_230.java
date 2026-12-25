@@ -64,7 +64,7 @@ public class Card601_230 extends AbstractRepublic {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DefinedByGameTextLandspeedModifier(self, new OnCondition(self, Title.Tatooine), 2));
-        for (String each : game.getGameState().getPlayersOnSide(Side.LIGHT))
+        for (String each : game.getGameState().getPlayersCalled(Side.LIGHT, self))
             modifiers.add(new CancelsGameTextOnSideOfLocationModifier(self, opponentWattosJunkyard, new AtCondition(self, opponentWattosJunkyard), each));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 4));
         return modifiers;

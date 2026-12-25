@@ -40,7 +40,7 @@ public class Card209_025 extends AbstractSite {
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         Filter stardustAndCarrier = Filters.or(Filters.Stardust, Filters.hasAttached(Filters.Stardust));
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        for (String each : game.getGameState().getPlayersOnSide(Side.DARK))
+        for (String each : game.getGameState().getPlayersCalled(Side.DARK, self))
             modifiers.add(new MayNotMoveFromLocationModifier(self, stardustAndCarrier, new OccupiesCondition(each, self), self));
         return modifiers;
     }

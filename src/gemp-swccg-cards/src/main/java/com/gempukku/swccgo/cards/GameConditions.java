@@ -3471,8 +3471,7 @@ public class GameConditions {
                     continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.opponents(playerId), Filters.stolen, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
-                if (game.getSide(playerId) == Side.LIGHT
-                        && Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.captive, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
+                if (Filters.canSpotForUniquenessChecking(game, Filters.and(game.getGameState().getCaptivesCountedForUniqueness(playerId), persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
 
                 return true;
@@ -5899,9 +5898,10 @@ public class GameConditions {
      */
     public static boolean canReleaseUnattendedFrozenCaptiveAtLocation(SwccgGame game, String player, PhysicalCard self) {
         // Check that player controls the location and there is an unattended frozen captive at the location
-        if (game.getSide(player) == Side.LIGHT
+        if ((game.getGameState().isSameSideGame() || game.getSide(player) == Side.LIGHT)
                 && controls(game, player, self)
-                && Filters.canSpot(game, null, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.unattendedFrozenCaptive, Filters.at(self))))
+                && Filters.canSpot(game, null, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.unattendedFrozenCaptive, Filters.at(self),
+                game.getGameState().isSameSideGame() ? Filters.owner(player) : Filters.any)))
             return true;
 
         return false;
