@@ -348,7 +348,7 @@ in each class comment. Readings used for all of them: "any" follows the rule und
 "at same location / site" also covers cards aboard vehicles and starships there, "present" does not; a printed "during your control
 phase, may" has no per-phase limit (as `2_126o`); a move not called a regular move is an additional move (`3_19o`); "must come from
 Reserve Deck only" (`2_97o`) ends the loss when the Reserve Deck is empty (`ModifierFlag.FORCE_DRAIN_LOST_FROM_RESERVE_DECK_ONLY`).
-Wording only, so no class: `2_49o 2_52o 2_76d 2_100d 2_101o 2_115d 2_116o 2_126d 2_131o 2_133o 2_134o 2_136d 2_142o 2_157o 3_28o 3_64o 3_70d
+Wording only, so no class: `2_49o 2_52o 2_76d 2_100d 2_101o 2_115d 2_116o 2_131o 2_133o 2_134o 2_136d 2_142o 2_157o 3_64o 3_70d
 3_79o 3_81o 3_87o`.
 
 ### Printed weapons (o)
@@ -475,7 +475,9 @@ files are the same scans straightened onto a 745 x 1039 card with the border in 
   allowed to by the card itself)" (Decipher Rulebook 2.0 and Glossary 2.0, Advanced Rulebook). `AbstractWeapon`,
   `AbstractCharacterDevice` and `AbstractDevice` enforce it. Exceptions: Homing Beacon (`7_217`, "opponent's starship") and
   Restraining Bolt (`1_38`, `1_205`; Advanced Rulebook: "This device may deploy on an opponent's droid").
-- **Effects of any kind** "deploy according to their game text" (Rulebook 2.0): without "your", either player's card.
+- **Effects of any kind** "deploy according to their game text" (Rulebook 2.0): without "your", either player's card. So the
+  printed Effects "deploy on any non-..." (`1_49o 1_63o 1_64o 1_209o 1_221o 2_36o 2_38o 2_126o`, and `2_126d`) go on
+  opponent's characters too. With `2_36o 2_126o 2_126d` you steal only by your own character.
 - Tests: `AnyCardDeploysOnTests`.
 
 ## Markers after an id

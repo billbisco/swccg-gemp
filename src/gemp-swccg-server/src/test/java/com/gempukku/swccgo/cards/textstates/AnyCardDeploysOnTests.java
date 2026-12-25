@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.textstates;
 
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
@@ -82,9 +83,9 @@ public class AnyCardDeploysOnTests extends TextStateTestBase {
 
     @Test
     public void MercSunletAndSwillaCoreyPrintedDeployOnOpponentsNonThiefToo() {
-        for (String id : new String[]{"2_36", "2_36o", "2_126", "2_126o"}) {
+        for (String id : new String[]{"2_36", "2_36o", "2_126", "2_126o", "2_126d"}) {
             boolean dark = id.startsWith("2_126");
-            boolean printed = id.endsWith("o");
+            boolean printed = id.endsWith("o") || id.endsWith("d");
             var scn = effect(id, dark, "Deploy on non-thief");
             var opponents = dark ? scn.GetLSCard("rebel") : scn.GetDSCard("trooper");
             var own = dark ? scn.GetDSCard("trooper") : scn.GetLSCard("rebel");
@@ -131,5 +132,22 @@ public class AnyCardDeploysOnTests extends TextStateTestBase {
         scn.LSChooseCard(scn.GetDSCard("tie"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("bigOne"), scn.GetLSCard("run")));
+    }
+
+    @Test
+    public void ThiefEffectOnOpponentsCharacterGivesYouNoTheft() {
+        for (String id : new String[]{"2_126o", "2_126d"}) {
+            for (boolean own : new boolean[]{true, false}) {
+                var scn = ground(Map.of("rebel", "1_28", "gear", "3_30", "luke", "1_19"), Map.of("effect", id, "trooper", "1_194"));
+                var thief = own ? scn.GetDSCard("trooper") : scn.GetLSCard("rebel");
+                scn.StartGame();
+                scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("rebel"), scn.GetLSCard("luke"), scn.GetDSCard("trooper"));
+                scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("gear"));
+                scn.AttachCardsTo(thief, scn.GetDSCard("effect"));
+                scn.GetDSCard("effect").setPlayCardOptionId(PlayCardOptionId.PLAY_CARD_OPTION_1);
+                scn.SkipToPhase(Phase.CONTROL);
+                assertEquals(id, own, scn.DSCardActionAvailable(scn.GetDSCard("effect"), "Steal device"));
+            }
+        }
     }
 }
