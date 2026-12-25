@@ -1,0 +1,227 @@
+package com.gempukku.swccgo.sabacc.campaign;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The Sabacc campaign's story and structure (swccg-guild/work#1802), read from resources/sabacc/campaign.json:
+ * the prologue, five chapters (each a location, a variant, its regular opponents and a boss, with story pages before
+ * and after), the pity grant for a player who goes broke, and the finale (Lando, Light or Dark at random).
+ */
+public final class CampaignBook {
+    /** A page of the story: a title, a few sentences, an optional picture. */
+    public record Page(String id, String title, String text, String art) {
+        Map<String, Object> toJson() {
+            Map<String, Object> page = new LinkedHashMap<>();
+            page.put("id", id);
+            page.put("title", title);
+            page.put("text", text);
+            if (art != null)
+                page.put("art", art);
+            return page;
+        }
+    }
+
+    /** An opponent in a chapter. {@code requires} lists who must be beaten first and the purse needed to sit down. */
+    public record Opponent(String dealerId, String role, int bank, int minBet, int maxBet, String blurb,
+                           List<String> requiresBeaten, int requiresPurse) {
+        public boolean isBoss() {
+            return "boss".equals(role);
+        }
+    }
+
+    /** A chapter: one location, one variant of sabacc, its opponents in order (the boss last). */
+    public record Chapter(String id, String title, String location, SabaccVariant variant, String art,
+                          List<Page> intro, List<Page> outro, String prizeTitle, String prizeText,
+                          List<Opponent> opponents) {
+        public Opponent opponent(String dealerId) {
+            for (Opponent opponent : opponents)
+                if (opponent.dealerId().equals(dealerId))
+                    return opponent;
+            return null;
+        }
+
+        public Opponent boss() {
+            for (Opponent opponent : opponents)
+                if (opponent.isBoss())
+                    return opponent;
+            return opponents.isEmpty() ? null : opponents.get(opponents.size() - 1);
+        }
+    }
+
+    private final int _startPurse;
+    private final int _pityBelow;
+    private final int _pityGrant;
+    private final String _pityFrom;
+    private final List<Page> _pityPages;
+    private final List<Page> _prologue;
+    private final List<Chapter> _chapters;
+    private final List<String> _landoDealers;
+    private final List<Page> _epilogue;
+
+    private CampaignBook(int startPurse, int pityBelow, int pityGrant, String pityFrom, List<Page> pityPages,
+                         List<Page> prologue, List<Chapter> chapters, List<String> landoDealers, List<Page> epilogue) {
+        _startPurse = startPurse;
+        _pityBelow = pityBelow;
+        _pityGrant = pityGrant;
+        _pityFrom = pityFrom;
+        _pityPages = pityPages;
+        _prologue = prologue;
+        _chapters = chapters;
+        _landoDealers = landoDealers;
+        _epilogue = epilogue;
+    }
+
+    private static volatile CampaignBook _default;
+
+    /** The campaign in resources/sabacc/campaign.json. */
+    public static CampaignBook get() {
+        CampaignBook book = _default;
+        if (book == null) {
+            try (InputStream in = CampaignBook.class.getResourceAsStream("/sabacc/campaign.json")) {
+                if (in == null)
+                    throw new IllegalStateException("No /sabacc/campaign.json");
+                book = parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new IllegalStateException("Cannot read the sabacc campaign", e);
+            }
+            _default = book;
+        }
+        return book;
+    }
+
+    /** Reads a campaign from its JSON text (tests use their own). */
+    public static CampaignBook parse(String json) {
+        JSONObject root = JSON.parseObject(json);
+        JSONObject pity = root.getJSONObject("pity");
+        JSONObject finale = root.getJSONObject("finale");
+        List<Chapter> chapters = new ArrayList<>();
+        JSONArray chapterArray = root.getJSONArray("chapters");
+        if (chapterArray != null)
+            for (int i = 0; i < chapterArray.size(); i++) {
+                JSONObject c = chapterArray.getJSONObject(i);
+                List<Opponent> opponents = new ArrayList<>();
+                JSONArray opponentArray = c.getJSONArray("opponents");
+                if (opponentArray != null)
+                    for (int j = 0; j < opponentArray.size(); j++) {
+                        JSONObject o = opponentArray.getJSONObject(j);
+                        JSONObject requires = o.getJSONObject("requires");
+                        List<String> beaten = new ArrayList<>();
+                        int purse = 0;
+                        if (requires != null) {
+                            JSONArray b = requires.getJSONArray("beaten");
+                            if (b != null)
+                                for (Object id : b)
+                                    beaten.add(String.valueOf(id).toLowerCase());
+                            purse = requires.getIntValue("purse");
+                        }
+                        opponents.add(new Opponent(o.getString("dealerId").toLowerCase(),
+                                o.getString("role") != null ? o.getString("role") : "regular",
+                                Math.max(1, o.getIntValue("bank")), Math.max(1, o.containsKey("minBet") ? o.getIntValue("minBet") : 1),
+                                o.containsKey("maxBet") ? o.getIntValue("maxBet") : 0, o.getString("blurb"),
+                                Collections.unmodifiableList(beaten), purse));
+                    }
+                JSONObject prize = c.getJSONObject("prize");
+                SabaccVariant variant = SabaccVariant.forName(c.getString("variant"));
+                if (variant == null)
+                    throw new IllegalArgumentException("Chapter " + c.getString("id") + " has no sabacc variant '" + c.getString("variant") + "'");
+                chapters.add(new Chapter(c.getString("id"), c.getString("title"), c.getString("location"), variant,
+                        c.getString("art"), pages(c.getJSONArray("intro")), pages(c.getJSONArray("outro")),
+                        prize != null ? prize.getString("title") : null, prize != null ? prize.getString("text") : null,
+                        Collections.unmodifiableList(opponents)));
+            }
+        List<String> landos = new ArrayList<>();
+        if (finale != null && finale.getJSONArray("landoDealers") != null)
+            for (Object id : finale.getJSONArray("landoDealers"))
+                landos.add(String.valueOf(id).toLowerCase());
+        return new CampaignBook(root.containsKey("startPurse") ? root.getIntValue("startPurse") : 50,
+                pity != null ? pity.getIntValue("below") : 5, pity != null ? pity.getIntValue("grant") : 25,
+                pity != null ? pity.getString("from") : null, pity != null ? pages(pity.getJSONArray("pages")) : List.of(),
+                pages(root.getJSONArray("prologue")), Collections.unmodifiableList(chapters),
+                Collections.unmodifiableList(landos), finale != null ? pages(finale.getJSONArray("epilogue")) : List.of());
+    }
+
+    private static List<Page> pages(JSONArray array) {
+        List<Page> pages = new ArrayList<>();
+        if (array != null)
+            for (int i = 0; i < array.size(); i++) {
+                JSONObject p = array.getJSONObject(i);
+                pages.add(new Page(p.getString("id"), p.getString("title"), p.getString("text"), p.getString("art")));
+            }
+        return Collections.unmodifiableList(pages);
+    }
+
+    public int startPurse() {
+        return _startPurse;
+    }
+
+    public int pityBelow() {
+        return _pityBelow;
+    }
+
+    public int pityGrant() {
+        return _pityGrant;
+    }
+
+    /** Who sends the pity money (a dealer id), or null. */
+    public String pityFrom() {
+        return _pityFrom;
+    }
+
+    public List<Page> pityPages() {
+        return _pityPages;
+    }
+
+    public List<Page> prologue() {
+        return _prologue;
+    }
+
+    public List<Chapter> chapters() {
+        return _chapters;
+    }
+
+    /** The dealers Lando may be in the finale (one is picked per playthrough). */
+    public List<String> landoDealers() {
+        return _landoDealers;
+    }
+
+    public List<Page> epilogue() {
+        return _epilogue;
+    }
+
+    /** The chapter with this id, or null. */
+    public Chapter chapter(String id) {
+        for (Chapter chapter : _chapters)
+            if (chapter.id().equals(id))
+                return chapter;
+        return null;
+    }
+
+    /** Any page of the book by id (to show a pending page), or null. */
+    public Page page(String id) {
+        List<List<Page>> all = new ArrayList<>();
+        all.add(_prologue);
+        all.add(_pityPages);
+        all.add(_epilogue);
+        for (Chapter chapter : _chapters) {
+            all.add(chapter.intro());
+            all.add(chapter.outro());
+        }
+        for (List<Page> pages : all)
+            for (Page page : pages)
+                if (page.id().equals(id))
+                    return page;
+        return null;
+    }
+}

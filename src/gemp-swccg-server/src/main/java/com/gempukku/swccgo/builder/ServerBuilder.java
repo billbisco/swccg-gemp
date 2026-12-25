@@ -210,6 +210,20 @@ public class ServerBuilder {
         GuestSettings guestSettings = GuestSettings.fromConfiguration();
         objectMap.put(GuestSettings.class, guestSettings);
         extract(objectMap, HallServer.class).setLeagueEvents(leagueEvents);
+        // The Sabacc campaign (swccg-guild/work#1802): its tables are opened by the Hall
+        {
+            Object campaignDao = objectMap.get(com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.class);
+            com.gempukku.swccgo.sabacc.campaign.SabaccCampaign campaign = new com.gempukku.swccgo.sabacc.campaign.SabaccCampaign(
+                    campaignDao != null ? (com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO) campaignDao
+                            : new com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.InMemory());
+            final HallServer hall = extract(objectMap, HallServer.class);
+            final PlayerDAO players = extract(objectMap, PlayerDAO.class);
+            final SwccgoServer games = extract(objectMap, SwccgoServer.class);
+            campaign.setTableOpener((player, dealer, playersDeck, minBet, maxBet, money, info) ->
+                    hall.createSabaccCampaignTable(players.getPlayer(player), dealer, playersDeck, minBet, maxBet, money, info));
+            campaign.setGameRunning(gameId -> games.getGameById(gameId) != null);
+            objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class, campaign);
+        }
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());
         if (com.gempukku.swccgo.game.seats.Multiplayer.enabled()) {

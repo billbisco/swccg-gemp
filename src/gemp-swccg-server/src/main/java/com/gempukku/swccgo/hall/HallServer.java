@@ -809,6 +809,59 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /**
+     * Opens a table for a Sabacc campaign sitting (swccg-guild/work#1802): a private table against the opponent, with
+     * the campaign's purse as the punter's money ({@code money}), the opponent's bet limits, wild and clone cards on.
+     * Used as the campaign's {@link com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.TableOpener}.
+     */
+    public String createSabaccCampaignTable(Player player, com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer,
+                                            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer playersDeck, int minBet, int maxBet,
+                                            com.gempukku.swccgo.logic.sabacc.SabaccTableListener money,
+                                            Map<String, Object> extraInfo) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        final String dealerSeat = dealer.getSeatId();
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), playersDeck.deck(playersDeck.getName() + "'s sabacc deck")),
+                    new SwccgGameParticipant(dealerSeat, dealer.deck(dealer.getName() + "'s sabacc deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("sabacc");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName() + " (campaign)";
+            final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(money, dealer);
+            final int maximum = maxBet > 0 ? maxBet : com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET;
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
+                    dealerSeat, dealer.getVariant(), true, Math.max(1, minBet), host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+                    .withMaximumBet(maximum)
+                    .withHousePays(dealer.getHousePays(false));
+            if (dealer.getCheatRate() > 0)
+                sabaccTable.withHandHook(new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host));
+            host.setTable(sabaccTable);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
+                    false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
+                    mediator -> {
+                        mediator.setSabaccTable(sabaccTable);
+                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, false, false, true, false));
+                        info.put("stakes", "campaign");
+                        info.put("maxBet", maximum);
+                        info.put("minBet", Math.max(1, minBet));
+                        if (extraInfo != null)
+                            info.putAll(extraInfo);
+                        mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                        _swccgoServer.recordGame(mediator, "Sabacc", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** What the game page shows at a sabacc table: the dealer, the variant, the dealer's lair art. */
     private static String sabaccTableInfo(com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer, boolean forFun,
                                           boolean fairDecks, boolean isPrivate, boolean bestValuesAid) {
