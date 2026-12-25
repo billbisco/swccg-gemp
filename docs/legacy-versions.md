@@ -294,6 +294,16 @@ known): the 2016 errata notice says which two immunities it added. Hoth: Ice Pla
 30 August 2022) prints "Ice Storm is canceled at Hoth sites" on the Dark Side; bare `208_49` now follows it and `208_49o`
 keeps it on the Light Side. No state for wording-only texts: `203_31` Coruscant, `204_34`, `205_13`, `207_13` (first titled
 I Can Take Care Of Myself), `207_21` ("suspended" / "canceled"), `207_27`.
+Done (24 Dec 2026, A New Hope 2_38 on and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
+texts that play differently from the bare card. Interrupts and Effects: `2_38o 2_42o 2_44o 2_48o 2_50o 2_50d 2_53o 2_57o 2_117o 2_118o
+2_132o 2_139o 3_42o 3_43o 3_44o 3_50o`; characters, starships and vehicles: `2_69o 2_82o 2_84o 2_92o 2_97o 2_100o 2_107o 2_154o 3_3o
+3_4o 3_16o 3_17o 3_19o 3_24o 3_26o 3_67o`; devices and weapons: `2_80o 2_111o 2_112o 2_115o 2_160o 3_71o 3_75o 3_76o 3_77d`. What differs is
+in each class comment. Readings used for all of them: "any" warrior, scout or non-thief on a card you deploy is your own (as `2_126o`);
+"at same location / site" also covers cards aboard vehicles and starships there, "present" does not; a printed "during your control
+phase, may" has no per-phase limit (as `2_126o`); a move not called a regular move is an additional move (`3_19o`); "must come from
+Reserve Deck only" (`2_97o`) ends the loss when the Reserve Deck is empty (`ModifierFlag.FORCE_DRAIN_LOST_FROM_RESERVE_DECK_ONLY`).
+Wording only, so no class: `2_49o 2_52o 2_76d 2_100d 2_101o 2_115d 2_116o 2_126d 2_131o 2_133o 2_134o 2_136d 2_142o 2_157o 3_28o 3_64o 3_70d
+3_79o 3_81o 3_87o`.
 
 ### Printed weapons (o)
 

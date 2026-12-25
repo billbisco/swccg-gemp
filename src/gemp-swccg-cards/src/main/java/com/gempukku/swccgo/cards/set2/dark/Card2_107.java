@@ -59,7 +59,7 @@ public class Card2_107 extends AbstractDroid {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         for (final String player : getPlayersHelped(game, self)) {
-            modifiers.add(new TotalPowerModifier(self, Filters.battleLocation, new AndCondition(new UndercoverCondition(self),
+            modifiers.add(new TotalPowerModifier(self, Filters.battleLocation, new AndCondition(getAddsPowerCondition(self),
                     new DuringBattleAtCondition(Filters.sameLocation(self)), new Condition() {
                         @Override
                         public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
@@ -184,5 +184,10 @@ public class Card2_107 extends AbstractDroid {
                         }
                 )
         );
+    }
+
+    /** When his power is added to Light Side: while Undercover (overridden by the printed text state). */
+    protected Condition getAddsPowerCondition(PhysicalCard self) {
+        return new UndercoverCondition(self);
     }
 }
