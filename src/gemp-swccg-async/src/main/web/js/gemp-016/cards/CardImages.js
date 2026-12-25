@@ -9803,6 +9803,8 @@ const fixedImages = {
 "4_6o":"https://swccg.com/wiki/images/4/42/Dagobah-L-spaceslug-decipher-archive.gif",
 "4_112o":"https://swccg.com/wiki/images/f/f8/Dagobah-D-spaceslug-decipher-archive.gif",
 "4_146o":"https://swccg.com/wiki/images/e/ea/Dagobah-D-reslukraauf-decipher-archive.gif",
+"52_17":"https://swccg.com/wiki/images/d/db/ANH-R-L-rebelcommanderwb-card.png",
+"52_91":"https://swccg.com/wiki/images/f/f4/ANH-R-D-imperialcommanderwb-card.png",
 "52_80":"https://swccg.com/wiki/images/f/ff/ANH-R-L-mottiseekerwb.gif",
 "52_160":"https://swccg.com/wiki/images/b/bb/ANH-R-D-leiaseekerwb.gif",
 "54_57":"https://swccg.com/wiki/images/1/15/Dagobah-Revised-L-movingtoattackposition-physical-photo.png",
