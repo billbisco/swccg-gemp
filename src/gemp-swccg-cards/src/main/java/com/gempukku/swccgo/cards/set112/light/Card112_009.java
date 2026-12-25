@@ -30,7 +30,7 @@ public class Card112_009 extends AbstractSite {
     public Card112_009() {
         super(Side.LIGHT, Title.Hutt_Trade_Route, Title.Tatooine, Uniqueness.UNIQUE, ExpansionSet.JPSD, Rarity.PM);
         setLocationDarkSideGameText("Unless you control Hutt Trade Route, your game text on Tatooine: Jabba's Palace is canceled.");
-        setLocationLightSideGameText("Your characters here aboard vehicles are each power +1.");
+        setLocationLightSideGameText("Your characters aboard vehicles here are each power +1.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcons(Icon.PREMIUM, Icon.EXTERIOR_SITE, Icon.PLANET);
