@@ -40,7 +40,7 @@ public class Card_1281_018_Tests {
                     put("combat", "9_121");
                     put("mobilization", "9_129");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 dsStart,
                 StartingSetup.NoLSStartingInterrupts,
