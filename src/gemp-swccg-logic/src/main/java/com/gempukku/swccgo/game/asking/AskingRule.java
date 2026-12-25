@@ -47,6 +47,8 @@ public final class AskingRule {
         DONE_TO_ME
     }
 
+    private static final String OPTIONAL = " - Optional responses";
+
     /** Things that happen to a card. */
     private static final Set<EffectResult.Type> DONE_TO_CARD = EnumSet.of(ABOUT_TO_BE_CANCELED_ON_TABLE, ABOUT_TO_BE_LOST_FROM_TABLE,
             ABOUT_TO_BE_FORFEITED_TO_FROM_TABLE, ABOUT_TO_BE_PLACED_OUT_OF_PLAY_FROM_TABLE, ABOUT_TO_BE_RETURNED_TO_HAND_FROM_TABLE,
@@ -82,8 +84,9 @@ public final class AskingRule {
     /**
      * @param asked whether the player is asked
      * @param standing for each action whether it could be used at every such moment
+     * @param whenPassed to be done when the player is asked and passes
      */
-    public record Decision(boolean asked, boolean[] standing) {
+    public record Decision(boolean asked, boolean[] standing, Runnable whenPassed) {
     }
 
     private final SwccgGame _game;
@@ -133,13 +136,10 @@ public final class AskingRule {
         Set<String> isNew = happening.kind() == Happening.Kind.PHASE && _settings.getPreset() != AskingSettings.Preset.EVERY_TIME
                 ? _settings.noteOptions(now.phase() + (_ownTurn ? " own" : ""), getCards(), cancelOptions(actions)) : Set.of();
         if (actions.isEmpty())
-            return new Decision(true, standing);
+            return new Decision(true, standing, null);
 
         boolean asked = everyTime || isAsked(happening, concern, standing, actions, isNew, now);
         if (asked) {
-            for (Action action : actions)
-                if (action.getAskHint() == AskHint.ONCE_A_ROUND || action.getAskHint() == AskHint.MOMENT)
-                    _settings.noteAsked(key(action), window(action, now));
             _settings.asked(!start && concern == Concern.DONE_TO_ME);
         } else {
             List<AskingSettings.Option> could = new ArrayList<>();
@@ -147,9 +147,14 @@ public final class AskingRule {
                 PhysicalCard card = card(action);
                 could.add(new AskingSettings.Option(card.getBlueprintId(true), card.getCardId(), card.getTitle(), action.getText()));
             }
-            _settings.passed(what, could);
+            _settings.passed(describe(happening, what), could);
         }
-        return new Decision(asked, standing);
+        // Not when they are asked: who uses one of several cards is asked about the others
+        return new Decision(asked, standing, () -> {
+            for (Action action : actions)
+                if (isOnce(action.getAskHint()))
+                    _settings.noteDeclined(key(action), window(action, now));
+        });
     }
 
     private boolean isStandingMoment(Happening happening) {
@@ -193,7 +198,7 @@ public final class AskingRule {
         for (Action action : wanted) {
             AskHint hint = action.getAskHint();
             concerned |= !quick && (hint == AskHint.GAIN || isNew.contains(key(action)))
-                    || (hint == AskHint.ONCE_A_ROUND || hint == AskHint.MOMENT) && !_settings.wasAsked(key(action), window(action, now));
+                    || isOnce(hint) && !(quick && hint == AskHint.EACH_TURN) && !_settings.wasDeclined(key(action), window(action, now));
         }
         return concerned && (!quick || _settings.isFirstInPhase());
     }
@@ -365,6 +370,24 @@ public final class AskingRule {
         return doer;
     }
 
+    /** The question as the player's own list of passes shows it: it names who did it, or to whom it happened. */
+    private String describe(Happening happening, String what) {
+        if (happening.kind() == Happening.Kind.PHASE)
+            return _state.getCurrentPlayerId() + ": " + _state.getCurrentPhase().getHumanReadable() + " phase";
+        String who = getDoer(happening);
+        for (EffectResult result : happening.after()) {
+            if (result instanceof ForceLossInitiatedResult loss)
+                who = loss.getPlayerToLoseForce();
+            else if (result instanceof AboutToLoseForceResult loss)
+                who = loss.getPlayerToLoseForce();
+        }
+        String text = what.endsWith(OPTIONAL) ? what.substring(0, what.length() - OPTIONAL.length()) : what;
+        if (who == null || text.contains(who))
+            return text;
+        return text.startsWith("Just ") || text.startsWith("About to ") || text.startsWith("Drew ")
+                ? who + " " + Character.toLowerCase(text.charAt(0)) + text.substring(1) : who + ": " + text;
+    }
+
     private static Concern most(Concern one, Concern other) {
         return one.compareTo(other) >= 0 ? one : other;
     }
@@ -382,8 +405,12 @@ public final class AskingRule {
         return card(action).getCardId() + "|" + action.getText();
     }
 
+    private static boolean isOnce(AskHint hint) {
+        return hint == AskHint.ONCE_A_ROUND || hint == AskHint.EACH_TURN || hint == AskHint.MOMENT;
+    }
+
     private static Object window(Action action, AskingSettings.Moment now) {
-        return action.getAskHint() == AskHint.ONCE_A_ROUND ? (Object) now.ownTurn() : now.turnOf() + " " + now.turn();
+        return action.getAskHint() == AskHint.MOMENT ? now.turnOf() + " " + now.turn() : (Object) now.ownTurn();
     }
 
     /** Actions that cancel a card appear because an opponent put it on table. */

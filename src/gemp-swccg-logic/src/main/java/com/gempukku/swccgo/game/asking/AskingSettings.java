@@ -68,7 +68,7 @@ public final class AskingSettings {
 
     // Only the thread that plays the game
     private Moment _askedInPhase;
-    private final Map<String, Object> _askedIn = new HashMap<>();
+    private final Map<String, Object> _declinedIn = new HashMap<>();
     private final Map<String, Set<Integer>> _cardsHeld = new HashMap<>();
     private final Map<String, Set<String>> _optionsSeen = new HashMap<>();
 
@@ -195,13 +195,13 @@ public final class AskingSettings {
         return first;
     }
 
-    /** Whether the player was asked about this option in this window of time already. */
-    boolean wasAsked(String option, Object window) {
-        return window.equals(_askedIn.get(option));
+    /** Whether the player was asked about this option in this window of time already, and passed. */
+    boolean wasDeclined(String option, Object window) {
+        return window.equals(_declinedIn.get(option));
     }
 
-    void noteAsked(String option, Object window) {
-        _askedIn.put(option, window);
+    void noteDeclined(String option, Object window) {
+        _declinedIn.put(option, window);
     }
 
     /**

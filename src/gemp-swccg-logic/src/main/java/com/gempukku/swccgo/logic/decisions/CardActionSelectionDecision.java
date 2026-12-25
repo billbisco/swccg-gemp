@@ -13,6 +13,7 @@ import java.util.List;
 public abstract class CardActionSelectionDecision extends AbstractAwaitingDecision {
     private List<Action> _actions;
     private transient Happening _happening;
+    private transient Runnable _whenPassed;
 
     /**
      * Creates a decision that involves choosing a card from the table (or hand) on the User Interface to perform an action.
@@ -53,6 +54,10 @@ public abstract class CardActionSelectionDecision extends AbstractAwaitingDecisi
         Happening happening = _happening;
         _happening = null;
         return happening;
+    }
+
+    public void setWhenPassed(Runnable whenPassed) {
+        _whenPassed = whenPassed;
     }
 
     public List<Action> getActions() {
@@ -192,8 +197,11 @@ public abstract class CardActionSelectionDecision extends AbstractAwaitingDecisi
      * @throws DecisionResultInvalidException
      */
     protected Action getSelectedAction(String result) throws DecisionResultInvalidException {
-        if (result.isEmpty())
+        if (result.isEmpty()) {
+            if (_whenPassed != null)
+                _whenPassed.run();
             return null;
+        }
 
         try {
             int actionIndex = Integer.parseInt(result);
