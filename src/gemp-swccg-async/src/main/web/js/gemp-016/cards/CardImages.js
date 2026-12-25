@@ -8644,4 +8644,5 @@ const fixedImages = {
 "702_200098o":"https://wiki.swccg.com/images/f/fc/VD-D-imperialdetention-2016-08-02-master-set-slip.png",
 "301_2o_BACK":"https://wiki.swccg.com/images/b/bb/VP-L-youtrulybelongherewithus-2018-07-08.gif",
 "301_4o_BACK":"https://wiki.swccg.com/images/6/6c/VP-D-welltrainedinthejediarts-2018-07-08.gif",
+"200_13o":"https://wiki.swccg.com/images/9/9a/V0-L-generalsolo-2018-07-08.gif",
 };
