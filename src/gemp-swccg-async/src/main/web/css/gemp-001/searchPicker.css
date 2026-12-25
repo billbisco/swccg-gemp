@@ -101,3 +101,23 @@
 
 /* the row of a library deck: its decks are in the list of the row above */
 .sp-merged { display: none !important; }
+
+/* one group only, e.g. a family of formats: a line of buttons that scrolls sideways */
+.sp-groups { flex: none; display: flex; gap: 6px; padding: 0 8px 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #666666 #1a1a1a; }
+.sp-popup .sp-groups button, .sp-popup .sp-all { flex: none; padding: 3px 9px; font: 12px Arial, sans-serif; color: #ffffff; background: #333333; border: 1px solid #777777; border-radius: 11px; cursor: pointer; }
+.sp-popup .sp-groups button[aria-pressed=true] { background: #554400; border-color: #d4af37; }
+.sp-popup .sp-all { display: block; margin-top: 10px; }
+.sp-popup .sp-tool { padding: 0; font-size: 12px; color: #dddddd; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+@media (max-width: 700px) {
+    .sp-popup .sp-groups button, .sp-popup .sp-all { min-height: 36px; padding: 3px 12px; font-size: 14px; border-radius: 18px; }
+    .sp-popup .sp-tool { min-height: 36px; }
+}
+
+/* what the chosen format is (formatAbout.js), below its field and before joining a table */
+.format-about { flex: 1 0 100%; box-sizing: border-box; font: 13px/1.4 Arial, sans-serif; color: #cfcfcf; text-align: left; }
+.format-about:empty { display: none; }
+.format-about p { margin: 0 0 3px; overflow-wrap: anywhere; }
+.format-about a { display: inline-block; margin-right: 14px; color: #ffb347; }
+.join-context .format-about { margin-top: 8px; padding-left: 10px; border-left: 3px solid #d4af37; }
+.format-with-options a.format-name-text { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; } .format-with-options a.format-name-text:hover { color: #ffb347; }
+@media (max-width: 700px) { .format-about { font-size: 14px; } .format-about a { padding: 8px 0; } }

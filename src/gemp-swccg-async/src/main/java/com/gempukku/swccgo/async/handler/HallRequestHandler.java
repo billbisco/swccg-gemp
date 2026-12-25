@@ -975,8 +975,9 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
         Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
         boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        FormatDefinitions definitions = new FormatDefinitions(_library, _formatLibrary);
         if ("true".equals(getQueryParameterSafely(queryDecoder, "details"))) {
-            responseWriter.writeJsonResponse(new FormatDefinitions(_library, _formatLibrary).all(playtester).toString());
+            responseWriter.writeJsonResponse(definitions.all(playtester).toString());
             return;
         }
         com.google.gson.JsonArray result = new com.google.gson.JsonArray();
@@ -991,6 +992,12 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             item.addProperty("description", info.description());
             if (info.wiki() != null)
                 item.addProperty("wiki", info.wiki());
+            com.google.gson.JsonArray notes = new com.google.gson.JsonArray();
+            definitions.notes(format.getValue()).forEach(notes::add);
+            item.add("notes", notes);
+            com.google.gson.JsonArray formerCodes = new com.google.gson.JsonArray();
+            _formatLibrary.getRetiredCodes(format.getKey()).forEach(formerCodes::add);
+            item.add("formerCodes", formerCodes);
             result.add(item);
         }
         responseWriter.writeJsonResponse(result.toString());

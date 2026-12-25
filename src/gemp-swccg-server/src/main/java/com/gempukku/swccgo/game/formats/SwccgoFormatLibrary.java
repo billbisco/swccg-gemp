@@ -247,6 +247,21 @@ public class SwccgoFormatLibrary {
         return _aliases.containsKey(formatCode) || _optionAliasBase.containsKey(formatCode);
     }
 
+    /** The older codes that now mean this format, with a setting: {@code open_no_shields} is Open. */
+    public List<String> getRetiredCodes(String formatCode) {
+        List<String> codes = new java.util.ArrayList<>();
+        _aliases.forEach((old, now) -> {
+            if (now.equals(formatCode) || now.startsWith(formatCode + "@"))
+                codes.add(old);
+        });
+        _optionAliasBase.forEach((old, now) -> {
+            if (now.equals(formatCode))
+                codes.add(old);
+        });
+        java.util.Collections.sort(codes);
+        return codes;
+    }
+
     public Map<String, SwccgFormat> getHallFormats() {
         return Collections.unmodifiableMap(_hallFormats);
     }

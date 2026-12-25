@@ -14,6 +14,9 @@
  *   extra        function (): items to show that can't be chosen, with disabled: true
  *   keepOrder    a search keeps the order of the sections
  *   empty        what to say when there is nothing to choose
+ *   groups       function (items): [names]: buttons that show one group only; an item says its own with "group"
+ *   tools        function (): [{text, run}], buttons below the list
+ *   onShow       function (value): the field shows this value now, whoever set it
  * Works with the hall's jQuery 3 and the deck builder's jQuery 1.6. Player text is only ever set as text.
  */
 class SearchPicker {
@@ -69,6 +72,8 @@ class SearchPicker {
         this.button.disabled = this.select.disabled;
         this.button.style.display = this.select.style.display === "none" ? "none" : "";
         this.button.setAttribute("aria-label", [this.name(), text].filter(Boolean).join(": "));
+        if (this.settings.onShow && this.shown !== select.value)
+            this.settings.onShow(this.shown = select.value);
     }
 
     name() {
@@ -99,6 +104,9 @@ class SearchPicker {
         const close = head.appendChild(make("button", "sp-close", {type: "button", "aria-label": "Close"}));
         close.textContent = "×";
         close.addEventListener("click", () => this.close(true));
+        this.group = null;
+        if (this.settings.groups)
+            this.groups = popup.appendChild(make("div", "sp-groups", {role: "toolbar", "aria-label": "Show only"}));
         this.list = popup.appendChild(make("div", "sp-list", {role: "listbox", tabindex: "-1", id: this.id + "-list", "aria-label": this.settings.title}));
         this.foot = popup.appendChild(make("div", "sp-foot"));
         this.count = popup.appendChild(make("div", "sp-count", {role: "status"}));
@@ -142,7 +150,7 @@ class SearchPicker {
         document.removeEventListener("scroll", this.moved, true);
         window.removeEventListener("resize", this.moved);
         const popup = this.popup;
-        this.popup = this.input = this.list = this.foot = null;
+        this.popup = this.input = this.list = this.foot = this.groups = null;
         SearchPicker.opened = null;
         popup.remove();
         this.button.setAttribute("aria-expanded", "false");
@@ -168,6 +176,9 @@ class SearchPicker {
             return;
         const query = this.input.value, searching = SearchPicker.words(query).length > 0;
         let items = this.items();
+        this.drawGroups(items);
+        if (this.group)
+            items = items.filter((item) => item.group === this.group);
         const all = items.length;
         if (searching)
             items = SearchPicker.search(items, query);
@@ -185,12 +196,55 @@ class SearchPicker {
             section.items.forEach((item) => group.appendChild(this.row(item)));
         });
         if (this.rows.length === 0)
-            this.list.appendChild(SearchPicker.element("div", "sp-nothing")).textContent = all === 0 ? this.settings.empty : "Nothing found. Try fewer letters.";
+            this.drawNothing(all, searching);
         const found = items.length;
-        this.count.textContent = searching ? found + " of " + all + " found" : all + " to choose from";
+        this.count.textContent = (searching ? found + " of " + all + " found" : all + " to choose from") + (this.group ? " in " + this.group : "");
         const at = searching ? 0 : this.rows.findIndex((row) => kept ? row.item.value === kept.value && row.item.select === kept.select : this.isChosen(row.item));
         this.mark(at >= 0 ? at : 0);
         this.place();
+    }
+
+    /** One button for each group and one for all; not when there is only one group. One stop for the Tab key, then left and right. */
+    drawGroups(items) {
+        if (!this.groups)
+            return;
+        const names = this.settings.groups(items), key = names.join("|") + "/" + this.group;
+        if (key === this.groupsDrawn && this.groups.childNodes.length)
+            return;
+        const focused = this.groups.contains(document.activeElement), scrolled = this.groups.scrollLeft;
+        this.groupsDrawn = key;
+        this.groups.textContent = "";
+        this.groups.style.display = names.length > 1 ? "" : "none";
+        [null].concat(names).forEach((name) => {
+            const button = this.groups.appendChild(SearchPicker.element("button", "", {type: "button", "aria-pressed": String(this.group === name), tabindex: this.group === name ? "0" : "-1"}));
+            button.textContent = name || "All";
+            button.addEventListener("click", () => this.show(name, this.input.value));
+        });
+        this.groups.scrollLeft = scrolled;
+        if (focused)
+            this.groups.querySelector("[aria-pressed=true]").focus();
+    }
+
+    show(group, query) {
+        this.group = group;
+        this.input.value = query;
+        this.active = null;
+        this.draw(true);
+        this.list.scrollTop = 0;
+    }
+
+    /** Says that nothing was found, and offers the way back to the whole list. */
+    drawNothing(all, searching) {
+        const nothing = this.list.appendChild(SearchPicker.element("div", "sp-nothing"));
+        nothing.textContent = all === 0 && !this.group ? this.settings.empty : "Nothing found" + (this.group ? " in " + this.group : "") + ". Try fewer letters, or see the whole list.";
+        if (!searching && !this.group)
+            return;
+        const button = nothing.appendChild(SearchPicker.element("button", "sp-all", {type: "button"}));
+        button.textContent = "Show all";
+        button.addEventListener("click", () => {
+            this.show(null, "");
+            this.input.focus();
+        });
     }
 
     row(item) {
@@ -252,6 +306,15 @@ class SearchPicker {
             const link = this.foot.appendChild(SearchPicker.element("a", "sp-link", {href: page.href, target: "_blank", rel: "noopener noreferrer"}));
             link.textContent = page.text;
         });
+        (this.settings.tools ? this.settings.tools() : []).forEach((tool) => {
+            const button = this.foot.appendChild(SearchPicker.element("button", "sp-tool", {type: "button"}));
+            button.textContent = tool.text;
+            button.addEventListener("click", () => {
+                tool.run();
+                if (this.input)
+                    this.input.focus();
+            });
+        });
         this.foot.style.display = this.foot.childNodes.length ? "" : "none";
         if (focused)
             (this.foot.firstChild || this.input).focus();
@@ -262,6 +325,13 @@ class SearchPicker {
         if (event.key === "Escape") {
             event.preventDefault();
             this.close(true);
+        }
+        if (this.groups && this.groups.contains(event.target)) {
+            const next = {ArrowRight: event.target.nextSibling, ArrowLeft: event.target.previousSibling}[event.key];
+            if (next) {
+                event.preventDefault();
+                next.focus();
+            }
         }
         if (event.target !== this.input)
             return;

@@ -215,6 +215,11 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
         return OccupancyRewriter.applyDeck(deck, _occupancyDate);
     }
 
+    /** The cards that are played with another text here than their current one: {card id: id of the text}. */
+    public Map<String, String> getCardTextOverrides() {
+        return _cardTexts == null ? Map.of() : _cardTexts.choices();
+    }
+
     protected void setCardTextOverrides(Map<String, String> choices) {
         _cardTexts = new CardTextSelection(_library, choices);
         _allCardBlueprints = null;
