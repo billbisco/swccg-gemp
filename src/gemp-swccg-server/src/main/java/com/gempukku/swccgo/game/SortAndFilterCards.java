@@ -451,12 +451,17 @@ public class SortAndFilterCards {
         return result;
     }
 
+    /** A card id typed in place of a title, with or without markers: 7_297, 7_297*~. */
+    private static boolean isCardId(String word) {
+        return word.matches("\\d+_\\d+[a-zA-Z0-9]*[*^~]*");
+    }
+
     /**
      * Gets the text to find for one word param. An exact phrase is sent as one param with "_" for each space, since the
      * params are separated by spaces.
      */
     private static String getTextToFind(String word) {
-        return word.replace('_', ' ');
+        return isCardId(word) ? word : word.replace('_', ' ');
     }
 
     /**
@@ -711,12 +716,9 @@ public class SortAndFilterCards {
      * @return true or false
      */
     private boolean isNamedById(String blueprintId, List<String> words) {
-        if (words.size() != 1)
+        if (words.size() != 1 || !isCardId(words.get(0)))
             return false;
-        // getTextToFind reads "_" as the space of an exact phrase, so an id arrives as "7 297"
-        String wanted = words.get(0).replace(' ', '_').toLowerCase(java.util.Locale.ROOT);
-        if (!wanted.matches("\\d+_\\d+[a-z0-9]*[*^~]*"))
-            return false;
+        String wanted = words.get(0).toLowerCase(java.util.Locale.ROOT);
         return BlueprintModifiers.isModified(wanted)
                 ? BlueprintModifiers.normalize(wanted).equals(BlueprintModifiers.normalize(blueprintId))
                 : wanted.equals(BlueprintModifiers.strip(blueprintId));
