@@ -610,8 +610,13 @@ var SabaccTablePage = (function () {
         var m = /\((\d+) to (\d+)/.exec(decision.text || "");
         if (m)
             min = parseInt(m[1], 10);
-        var last = this.view && this.view.bet ? this.view.bet : min;
-        return Math.max(min, Math.min(max, last));
+        // the last bet: at this table, else at the one before
+        return this.view && this.view.bet ? Math.max(min, Math.min(max, this.view.bet)) : LastBet.get(this.betGame(), min, max);
+    };
+
+    /** Credits and for-fun points are remembered apart. */
+    SabaccTablePage.prototype.betGame = function () {
+        return this.view && this.view.currency === "points" ? "sabacc.fun" : "sabacc";
     };
 
     SabaccTablePage.prototype.drawControls = function (v, decision) {
@@ -665,6 +670,7 @@ var SabaccTablePage = (function () {
                         return;
                     }
                     that.betDraft = bet;
+                    LastBet.set(that.betGame(), bet);
                     that.decide(decision.id, String(bet));
                 });
             row.append(deal);

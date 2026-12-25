@@ -1037,16 +1037,17 @@ public class HallServer extends AbstractServer {
 
     /**
      * Starts a Podrace: a GEMP game in which the player and one racer of the computer draw race destinies on the game
-     * engine until a race total wins. It is for fun; others may watch and chat unless it is private.
+     * engine until a race total wins, for credits or for fun. Others may watch and chat unless it is private.
      *
      * @param player     the player
      * @param racerId    the player's racer: "anakin", "sebulba", "teemto", "dud" or "ben"
      * @param opponentId the computer's racer, or null, "" or "random" for any other one
      * @param longRace   true to race over 49 instead of over 24
+     * @param forFun     true for nothing to bet; else the player bets credits before the first leg
      * @param isPrivate  true for no spectators ("Private Mode")
      * @return the game id
      */
-    public String createPodrace(Player player, String racerId, String opponentId, boolean longRace, boolean isPrivate) throws HallException {
+    public String createPodrace(Player player, String racerId, String opponentId, boolean longRace, boolean forFun, boolean isPrivate) throws HallException {
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -1068,6 +1069,7 @@ public class HallServer extends AbstractServer {
             throw new HallException("Choose an opponent");
         if (opponent == racer)
             throw new HallException("Choose another racer as your opponent");
+        final com.gempukku.swccgo.stakes.CreditPurse purse = forFun ? null : purseFor(player, "Podrace");
 
         final String opponentSeat = opponent.getSeatId();
         final int target = longRace ? com.gempukku.swccgo.logic.podrace.PodraceTable.LONG_RACE : com.gempukku.swccgo.logic.podrace.PodraceTable.BOONTA_EVE;
@@ -1086,6 +1088,8 @@ public class HallServer extends AbstractServer {
                     new com.gempukku.swccgo.logic.podrace.PodraceRacer(player.getName(), racer.getId(), racer.getName(), racer.getPodracer(), false),
                     new com.gempukku.swccgo.logic.podrace.PodraceRacer(opponentSeat, opponent.getId(), opponent.getName(), opponent.getPodracer(), true),
                     target, new com.gempukku.swccgo.podrace.PodraceTableHost());
+            if (purse != null)
+                podraceTable.setStakes(new com.gempukku.swccgo.logic.stakes.Stakes(player.getName(), racers.pays(target, racer, opponent), purse));
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", racer.getId());
             info.put("opponentId", opponent.getId());
@@ -1099,6 +1103,8 @@ public class HallServer extends AbstractServer {
                     mediator -> {
                         mediator.setPodraceTable(podraceTable);
                         mediator.setPodraceInfo(infoJson);
+                        if (podraceTable.getStakes() != null)
+                            mediator.addGameResultListener(podraceTable.getStakes());
                         // Game history and replay like a casual game (no bot statistics)
                         _swccgoServer.recordGame(mediator, "Podrace", Collections.<String, String>emptyMap());
                         AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.podrace.PodraceAi());
@@ -1108,6 +1114,14 @@ public class HallServer extends AbstractServer {
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
+    }
+
+    /** The player's credits to bet with, or an exception when there are none. */
+    private com.gempukku.swccgo.stakes.CreditPurse purseFor(Player player, String game) throws HallException {
+        com.gempukku.swccgo.stakes.CreditPurse purse = new com.gempukku.swccgo.stakes.CreditPurse(_collectionsManager, player, game);
+        if (purse.balance() < 1)
+            throw new HallException("You have no credits left. For fun does not spend credits.");
+        return purse;
     }
 
     /** The title of a racer's Podracer card: "Sebulba's Podracer". */

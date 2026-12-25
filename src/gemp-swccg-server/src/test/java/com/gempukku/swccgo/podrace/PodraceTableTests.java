@@ -470,6 +470,7 @@ public class PodraceTableTests {
         int races = more != null ? Integer.parseInt(more) : 40;
         StringBuilder report = new StringBuilder("\n");
         Map<String, Double> average = new LinkedHashMap<>();
+        Map<Integer, Map<String, Map<String, Double>>> odds = new TreeMap<>();
         for (int target : new int[]{PodraceTable.BOONTA_EVE, PodraceTable.LONG_RACE}) {
             int legs = 0, count = 0, decisions = 0;
             Map<String, Integer> played = new TreeMap<>();
@@ -499,6 +500,7 @@ public class PodraceTableTests {
                     }
                     double rate = 100.0 * wins / races;
                     report.append(String.format(" %5.1f", rate));
+                    odds.computeIfAbsent(target, t -> new TreeMap<>()).computeIfAbsent(yours, y -> new TreeMap<>()).put(theirs, Math.round(rate * 10) / 10.0);
                     sum += rate;
                 }
                 average.put(yours + target, sum / (RACERS.size() - 1));
@@ -509,6 +511,7 @@ public class PodraceTableTests {
             report.append(String.format("%n%s%n", played));
         }
         System.out.println(report);
+        System.out.println("odds.json " + com.alibaba.fastjson.JSON.toJSONString(odds));
         for (Map.Entry<String, Double> entry : average.entrySet())
             assertTrue(report.toString(), entry.getValue() > 30 && entry.getValue() < 70);
     }
