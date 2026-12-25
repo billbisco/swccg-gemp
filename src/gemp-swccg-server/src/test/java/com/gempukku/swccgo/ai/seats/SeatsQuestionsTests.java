@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  * What the players of whole games are asked, and what they do with it (docs/passing-measured.md). Does nothing without
  * questions.modes. Settings: questions.modes (such as ffa3,2v2), questions.games (first-last of each mode),
  * questions.pass, questions.decks (a pattern for deck names), questions.person (a seat for the scripted person),
- * questions.tsv (gets one line for each question, tabs between the fields).
+ * questions.patient (true: nobody uses anything in others' phases), questions.tsv (gets one line for each question, tabs between the fields).
  */
 public class SeatsQuestionsTests {
     /** What is at stake for the player who is asked. */
@@ -225,6 +225,7 @@ public class SeatsQuestionsTests {
                 config.seatDecks = deal.decks();
                 config.skills = List.of(BotIds.ADVANCED);
                 config.personSeat = Integer.getInteger("questions.person", -1);
+                config.patient = Boolean.getBoolean("questions.patient");
                 config.maxDecisions = 8_000 * deal.mode().getSeats();
                 config.maxMillis = 600_000L;
                 // A game's lines are written when it is over, so that a run that is stopped leaves whole games
