@@ -49,7 +49,7 @@ public class TextStatesTests {
      * Printed text states of a card whose errata changed its type (one lineage, so still the same card):
      * Working Much More Closely was a Lost Interrupt until its errata of 29 December 2024 made it an Effect.
      */
-    public static final Set<String> PRINTED_WITH_ANOTHER_CARD_TYPE = Set.of("213_22o");
+    public static final Set<String> PRINTED_WITH_ANOTHER_CARD_TYPE = Set.of("213_22o", "1109_15o" /* no Republic icon on the 2005 slip */);
 
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;

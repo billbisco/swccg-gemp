@@ -68,6 +68,8 @@ public class FoundVersionsTextTests {
             stats += stat("power", bare.hasPowerAttribute() ? bare.getPower() : null, state.hasPowerAttribute() ? state.getPower() : null);
             stats += stat("deploy", deployCost(bare), deployCost(state));
             stats += stat("forfeit", bare.hasForfeitAttribute() ? bare.getForfeit() : null, state.hasForfeitAttribute() ? state.getForfeit() : null);
+            stats += stat("politics", bare.hasPoliticsAttribute() ? bare.getPolitics() : null, state.hasPoliticsAttribute() ? state.getPolitics() : null);
+            stats += bare.getCardTypes().equals(state.getCardTypes()) ? "" : "types=" + state.getCardTypes().toString().replace(" ", "") + " ";
             stats += bare.getUniqueness() == state.getUniqueness() ? "" : "uniqueness=" + state.getUniqueness() + " ";
             assertEquals(id, row[4], stats.trim());
             if (stats.isEmpty())
