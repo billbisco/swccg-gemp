@@ -6,11 +6,17 @@ import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
+import com.gempukku.swccgo.framework.StartingSetup;
+import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -18,11 +24,13 @@ import org.junit.rules.TemporaryFolder;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -78,5 +86,34 @@ public class SelfPlayTests {
         String details = Files.readString(folder.getRoot().toPath().resolve("11.txt"));
         for (String part : new String[]{"planted fault", "Last events:", "Deck of alpha", "Deck of bravo", "On table:"})
             assertTrue(part, details.contains(part));
+    }
+
+    /** What the check of the cards says after something was broken in a game that was fine before. */
+    private static String problemAfter(java.util.function.BiConsumer<VirtualTableScenario, PhysicalCardImpl> breakIt) {
+        var scn = new VirtualTableScenario(new HashMap<>(Map.of("luke", "1_19", "rebel", "1_28", "rifle", "1_153")), new HashMap<>(Map.of("vader", "1_168")), 10, 10,
+                StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation, StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
+        scn.StartGame();
+        var luke = scn.GetLSCard("luke");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), luke, scn.GetLSCard("rebel"), scn.GetDSCard("vader"));
+        scn.AttachCardsTo(luke, scn.GetLSCard("rifle"));
+        var game = (DefaultSwccgGame) scn.game();
+        var deckOf = RandomPlayFuzzer.deckOf(game);
+        var counts = RandomPlayFuzzer.countByDeck(deckOf.values());
+        assertNull(RandomPlayFuzzer.checkCards(game, deckOf, counts));
+        assertTrue(RandomPlayFuzzer.checkCards(game, deckOf, Map.of(scn.LS, 1, scn.DS, 1)).startsWith("cards of each deck"));
+        breakIt.accept(scn, luke);
+        return String.valueOf(RandomPlayFuzzer.checkCards(game, deckOf, counts));
+    }
+
+    @Test
+    public void BrokenCardsAreReported() {
+        assertTrue(problemAfter((scn, luke) -> {
+            luke.setZone(null);
+            scn.gameState().addCardToZone(luke, Zone.HAND, scn.LS);
+        }).matches("1_19 Luke Skywalker is in hand of .* and play"));
+        assertTrue(problemAfter((scn, luke) -> luke.setZone(Zone.LOST_PILE)).contains("but its zone is LOST_PILE"));
+        assertTrue(problemAfter((scn, luke) -> scn.GetLSCard("rifle").attachTo(null, false, false, false, false, false)).contains("is attached to nothing"));
+        assertTrue(problemAfter((scn, luke) -> scn.ApplyAdHocModifier(new PowerModifier(luke, luke, Float.NaN))).contains("has power NaN"));
     }
 }

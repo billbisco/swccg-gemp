@@ -336,9 +336,7 @@ public final class RandomPlayFuzzer {
             game.getGameState().setRandomSeed(seed);
             answeredAt = System.currentTimeMillis();
             game.startGame();
-            Map<PhysicalCard, String> deckOf = new IdentityHashMap<>();
-            for (PhysicalCard card : game.getGameState().getAllPermanentCards())
-                deckOf.put(card, card.getOwner());
+            Map<PhysicalCard, String> deckOf = deckOf(game);
             Map<String, Integer> cardCounts = countByDeck(deckOf.values());
             String previous = "";
             int repeats = 0;
@@ -484,7 +482,15 @@ public final class RandomPlayFuzzer {
         }
     }
 
-    private static Map<String, Integer> countByDeck(Collection<String> owners) {
+    /** Whose deck every card is from, before anything can change its owner. */
+    static Map<PhysicalCard, String> deckOf(DefaultSwccgGame game) {
+        Map<PhysicalCard, String> deckOf = new IdentityHashMap<>();
+        for (PhysicalCard card : game.getGameState().getAllPermanentCards())
+            deckOf.put(card, card.getOwner());
+        return deckOf;
+    }
+
+    static Map<String, Integer> countByDeck(Collection<String> owners) {
         Map<String, Integer> counts = new TreeMap<>();
         owners.forEach(owner -> counts.merge(owner, 1, Integer::sum));
         return counts;
@@ -510,7 +516,7 @@ public final class RandomPlayFuzzer {
 
         Map<PhysicalCard, String> seen = new IdentityHashMap<>();
         Map<String, List<PhysicalCard>> places = new TreeMap<>();
-        for (String player : new String[]{DS, LS}) {
+        for (String player : new String[]{state.getDarkPlayer(), state.getLightPlayer()}) {
             places.put("hand of " + player, state.getHand(player));
             places.put("Reserve Deck of " + player, state.getReserveDeck(player));
             places.put("Force Pile of " + player, state.getForcePile(player));
