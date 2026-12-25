@@ -76,7 +76,9 @@ public final class SabaccTableView {
             SabaccHandResult last = table.getLastResult();
             if (last != null) {
                 Map<String, Object> result = new LinkedHashMap<>();
-                result.put("hand", table.getHandNumber());
+                // The hand this result is for: during a Call the cheat prompt it's the hand being decided (#1828)
+                result.put("hand", table.getLastResultHand() > 0 ? table.getLastResultHand() : table.getHandNumber());
+                result.put("callPending", "call".equals(table.getPhase()));
                 result.put("winner", last.isDraw() ? "draw" : last.winner().equals(dealer) ? "dealer" : "punter");
                 result.put("perfect", last.perfect());
                 result.put("winsDouble", last.winsDouble());

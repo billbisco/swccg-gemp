@@ -75,8 +75,40 @@ def best_value(known_sum, options):
     return max(under) if under else min(options)
 
 
+def coached(view, d):
+    """At a scripted table (the last stand), the coach's move."""
+    pr = view.get("prologue") or {}
+    step = pr.get("step") or {}
+    kind = step.get("do")
+    if not kind:
+        return None
+    p = d.get("params") or {}
+    results = p.get("results") or []
+    def idx(word):
+        for i, r in enumerate(results):
+            if r.lower().startswith(word):
+                return str(i)
+        return "0"
+    if kind == "bet" and d["type"] == "INTEGER":
+        return (p.get("max") or ["0"])[0] if step.get("answer") == "all" else str(step.get("answer"))
+    if kind == "stand" and d["type"] == "MULTIPLE_CHOICE":
+        return idx("no")
+    if kind == "draw" and d["type"] == "MULTIPLE_CHOICE":
+        return idx("yes")
+    if kind == "callCheat" and d["type"] == "MULTIPLE_CHOICE":
+        return idx("call")
+    return None
+
+
 def answer(view, d):
+    c = coached(view, d)
+    if c is not None:
+        log.setdefault("coached", []).append((d.get("text") or "")[:40])
+        return c, None
     t, text, p = d["type"], (d.get("text") or ""), d.get("params") or {}
+    if t == "MULTIPLE_CHOICE" and text.startswith("Call the cheat?"):
+        log.setdefault("calls", 0)
+        log["calls"] += 1
     values, cards = hand_values(view)
     known = sum(v for v in values if isinstance(v, (int, float)))
     if t == "INTEGER":
@@ -213,6 +245,8 @@ if (restart and not c.get("activeGameId")) or not c.get("started"):
     c = jget("/sabacc/campaign/start", {"restart": "true"} if c.get("started") else {})
     if "error" in c:
         problem("start: " + c["error"])
+if c.get("prologue"):
+    c = jget("/sabacc/campaign/prologue/skip", {})
 lando = None
 guard = 0
 while guard < 400:

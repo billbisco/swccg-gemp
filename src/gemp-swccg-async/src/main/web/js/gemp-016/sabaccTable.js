@@ -342,7 +342,11 @@ var SabaccTablePage = (function () {
         var why = function (winnerTotal, loserTotal) {
             return tie ? "Both " + that.totalText(Math.round(winnerTotal)) + ": fewer cards wins" : that.totalText(Math.round(winnerTotal)) + " beats " + that.totalText(Math.round(loserTotal));
         };
-        if (r.winner === "draw") {
+        if (r.callPending) {
+            // Lando won after a tell: the hand isn't settled until the punter calls it or lets it go (#1828)
+            title = (t.dealer || "The dealer") + " takes the hand…";
+            line = why(r.dealerTotal, r.punterTotal) + " · unless you call the cheat";
+        } else if (r.winner === "draw") {
             title = "A draw";
             line = "The bet is returned";
         } else if (r.winner === "punter") {
