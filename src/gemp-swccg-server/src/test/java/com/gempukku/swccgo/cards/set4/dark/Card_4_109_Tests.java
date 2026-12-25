@@ -21,11 +21,15 @@ public class Card_4_109_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("swamp", "12_80"); // Naboo: Swamp
                     put("droid", "2_14"); // R2-D2 (Artoo-Detoo)
                     put("warroom", "1_139"); // Yavin 4: Massassi War Room
                     put("ruins", "2_68"); // Yavin 4: Massassi Ruins
                 }},
                 new HashMap<>() {{
+                    put("wet", "8_164"); // Endor: Forest Clearing
+                    put("dry", "8_162"); // Endor: Dense Forest
+                    put("waters", "2_119"); // Dark Waters
                     put("jungle", "1_298"); // Yavin 4: Jungle
                     put("card", "4_109"); // Dragonsnake
                 }},
@@ -95,5 +99,26 @@ public class Card_4_109_Tests {
         var scn = Defeat("warroom");
         scn.PassAllResponses();
         assertFalse(scn.GetLSCard("droid").getZone().isInPlay());
+    }
+
+    /** "Habitat: swamps, jungles and Dark Waters." */
+    @Test
+    public void DragonsnakeDeploysToSwampsJunglesAndDarkWaters() {
+        var scn = GetScenario();
+        scn.StartGame();
+        for (String site : new String[] {"jungle", "wet", "dry"})
+            scn.MoveLocationToTable(scn.GetDSCard(site));
+        scn.MoveLocationToTable(scn.GetLSCard("swamp"));
+        scn.AttachCardsTo(scn.GetDSCard("wet"), scn.GetDSCard("waters"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("card"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.EnsureDSForcePile(6);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSDeployCard(scn.GetDSCard("card"));
+        assertTrue(scn.DSHasCardChoicesAvailable(scn.GetDSCard("jungle"), scn.GetDSCard("wet"), scn.GetLSCard("swamp")));
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("dry")));
+        scn.DSChooseCard(scn.GetDSCard("wet"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("wet"), scn.GetDSCard("card"));
     }
 }

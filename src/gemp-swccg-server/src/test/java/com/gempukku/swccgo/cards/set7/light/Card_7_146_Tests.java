@@ -23,6 +23,7 @@ public class Card_7_146_Tests {
                     put("torp", "1_158"); // Proton Torpedoes
                     put("dutch", "2_23"); // Wedge Antilles
                     put("luke", "1_19"); // Luke Skywalker
+                    put("match", "7_16"); // Elyhek Rue
                     put("home", "2_65"); // Ralltiir
                     put("other", "3_64"); // Ord Mantell
                     put("card", "7_146"); // Red 7
@@ -104,6 +105,20 @@ public class Card_7_146_Tests {
             scn.LSChooseCard(scn.GetDSCard("isd"));
             scn.PassAllResponses();
             assertEquals(name, force - cost, scn.GetLSForcePileCount());
+        }
+    }
+
+    /** Its matching pilot, against another Red Squadron pilot. */
+    @Test
+    public void Red7IsImmuneToAttritionLessThanFourWithItsMatchingPilot() {
+        for (String pilot : new String[] {"match", "dutch"}) {
+            var scn = GetScenario();
+            scn.StartGame();
+            var card = scn.GetLSCard("card");
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), card);
+            scn.BoardAsPilot(card, scn.GetLSCard(pilot));
+            scn.SkipToPhase(Phase.CONTROL);
+            assertEquals(pilot, pilot.equals("match") ? 4 : 0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), card), VirtualTableScenario.epsilon);
         }
     }
 }

@@ -109,4 +109,19 @@ public class Card_11_096_Tests {
         without.LSPayRemainingForceLossFromReserveDeck();
         assertFalse(ResponseSteps.isOfferedInResponses(without, without.GetDSCard("card")));
     }
+
+    @Test
+    public void DudBoltsPodracerMayBeLostToCancelLosingTrack() {
+        var scn = Race(true);
+        scn.MoveCardsToLSHand(scn.GetLSCard("track"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSPlayCard(scn.GetLSCard("track"), "damaged");
+        scn.LSChooseCard(scn.GetDSCard("sebulba"));
+        ResponseSteps.passUntilOffered(scn, scn.GetDSCard("card"));
+        scn.DSUseCardAction(scn.GetDSCard("card"));
+        scn.PassAllResponses();
+        assertFalse(scn.GetDSCard("sebulba").isDamaged());
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("card"));
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("one"));
+    }
 }

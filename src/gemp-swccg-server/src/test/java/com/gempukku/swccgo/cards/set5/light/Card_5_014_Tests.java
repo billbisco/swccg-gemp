@@ -86,4 +86,30 @@ public class Card_5_014_Tests {
         var elsewhere = Initiate(false);
         assertFalse(ResponseSteps.isOfferedInResponses(elsewhere, elsewhere.GetLSCard("card")));
     }
+
+    /** Dark Side initiates a battle against Luke; the troopers and Lobot are at another Cloud City site next to it. */
+    @Test
+    public void LandosWristComlinkLobotAndCloudCityTroopersMayMoveAsAReact() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetLSStartingLocation();
+        var casino = scn.GetLSCard("casino");
+        scn.MoveLocationToTable(casino);
+        assertTrue(scn.IsAdjacentTo(site, casino));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("card"));
+        scn.MoveCardsToLocation(casino, scn.GetLSCard("trooper"), scn.GetLSCard("lobot"), scn.GetLSCard("plain"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(5);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        ResponseSteps.passUntilOffered(scn, scn.GetLSCard("card"));
+        scn.LSUseCardAction(scn.GetLSCard("card"), "Move");
+        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetLSCard("trooper"), scn.GetLSCard("lobot")));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("plain")));
+        scn.LSChooseCard(scn.GetLSCard("lobot"));
+        scn.PassAllResponses();
+        assertAtLocation(site, scn.GetLSCard("lobot"));
+        assertAtLocation(casino, scn.GetLSCard("trooper"));
+    }
 }

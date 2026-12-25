@@ -7,6 +7,8 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -101,5 +103,18 @@ public class Card_4_119_Tests {
         scn.LSPayForceLossFromReserveDeck();
         scn.PassAllResponses();
         assertEquals(light - 2, scn.GetLSLifeForceRemaining());
+    }
+
+    @Test
+    public void CorrosiveDamageIsCanceledWhenTheSpaceSlugIsLost() {
+        var scn = GetBelly();
+        scn.AttachCardsTo(scn.GetDSCard("belly"), scn.GetDSCard("card"));
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("belly"), scn.GetDSCard("card")));
+        var slug = scn.GetDSCard("slug");
+        scn.DSExecuteAdHocEffect(slug, new LoseCardFromTableEffect(new TopLevelGameTextAction(slug, 1), slug));
+        scn.PassAllResponses();
+        assertFalse(scn.GetDSCard("slug").getZone().isInPlay());
+        assertFalse(scn.GetDSCard("card").getZone().isInPlay());
     }
 }

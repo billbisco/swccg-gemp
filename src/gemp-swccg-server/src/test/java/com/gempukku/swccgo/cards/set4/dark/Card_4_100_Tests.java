@@ -25,6 +25,7 @@ public class Card_4_100_Tests {
                     put("trooper", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
+                    put("car", "5_178"); // Cloud Car
                     put("tie", "7_308"); // TIE Defender Mark I
                     put("vader", "1_168"); // Darth Vader
                     put("card", "4_100"); // Dengar
@@ -92,5 +93,17 @@ public class Card_4_100_Tests {
         scn.LSPass();
         scn.DSPass();
         assertEquals(6, scn.GetForfeit(scn.GetLSCard("han")));
+    }
+
+    @Test
+    public void DengarAddsTwoToPowerOfAnythingHePilots() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var car = scn.GetDSCard("car");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), car);
+        assertEquals(2, scn.GetPower(car));
+        scn.BoardAsPilot(car, scn.GetDSCard("card"));
+        scn.SkipToPhase(Phase.CONTROL);
+        assertEquals(2 + 2, scn.GetPower(car));
     }
 }
