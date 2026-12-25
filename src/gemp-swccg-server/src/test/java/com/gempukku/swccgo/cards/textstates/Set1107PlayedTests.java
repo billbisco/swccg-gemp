@@ -276,7 +276,7 @@ public class Set1107PlayedTests extends PlayedTextStateTestBase {
     }
 
     @Test
-    public void UhOhOlderTextsDownloadAMusicianOncePerTurn() {
+    public void UhOhPrintedDownloadsOncePerTurnTheErratumWithoutLimit() {
         for (String id : List.of("1107_11o", "1107_11o1")) {
             var scn = game(cards("uhoh", id, "m0", BAND[0], "neb", "7_34", "clakdor", "2_60"), cards());
             var uhoh = scn.GetLSCard("uhoh");
@@ -288,7 +288,7 @@ public class Set1107PlayedTests extends PlayedTextStateTestBase {
             chooseUntil(scn, LS, () -> scn.AwaitingDSDeployPhaseActions(), light(scn));
             assertAtLocation(light(scn), scn.GetLSCard("m0"));
             scn.DSPass();
-            assertFalse(scn.LSCardActionAvailable(uhoh, "from Reserve Deck"));
+            assertEquals(id, id.equals("1107_11o1"), scn.LSCardActionAvailable(uhoh, "from Reserve Deck"));
         }
     }
 

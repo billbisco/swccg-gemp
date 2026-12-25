@@ -650,15 +650,15 @@ public class DefaultSwccgGame implements SwccgGame {
         if (gameState != null) {
             if (gameState.getSeatsInPlay() != null) {
                 for (String playerId : gameState.getSeatsInPlay().getPlayersIn()) {
-                    if (!_finished && gameState.getPlayerLifeForce(playerId) <= 0)
+                    if (!_finished && !gameState.hasLifeForce(playerId))
                         playerLost(playerId, GameEndReason.LOSS__FORCE_DEPLETED);
                 }
                 return;
             }
             // No remaining life force
-            if (gameState.getPlayerLifeForce(_darkPlayerId) <= 0)
+            if (!gameState.hasLifeForce(_darkPlayerId))
                 playerLost(_darkPlayerId, GameEndReason.LOSS__FORCE_DEPLETED);
-            else if (gameState.getPlayerLifeForce(_lightPlayerId) <= 0)
+            else if (!gameState.hasLifeForce(_lightPlayerId))
                 playerLost(_lightPlayerId, GameEndReason.LOSS__FORCE_DEPLETED);
         }
     }

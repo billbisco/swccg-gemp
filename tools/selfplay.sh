@@ -24,4 +24,5 @@ for module in common logic cards server; do classes="$classes$root/gemp-swccg-$m
 # as in the manifest of web.jar: saved games are read and written with these
 opens=""
 for package in util lang util.concurrent util.concurrent.atomic util.regex lang.invoke; do opens="$opens --add-opens=java.base/java.$package=ALL-UNNAMED"; done
-exec java $opens -XX:-OmitStackTraceInFastThrow -Xmx1500m -cp "$root/gemp-swccg-server/target/test-classes:$classes$libs" com.gempukku.swccgo.ai.RandomPlayFuzzer "$kind" "$1" "$2" "$out" "${4:-60}"
+# SELFPLAY_OPTIONS: further options, for example to measure big decks (docs/large-games.md)
+exec java $opens ${SELFPLAY_OPTIONS:-} -XX:-OmitStackTraceInFastThrow -Xmx1500m -cp "$root/gemp-swccg-server/target/test-classes:$classes$libs" com.gempukku.swccgo.ai.RandomPlayFuzzer "$kind" "$1" "$2" "$out" "${4:-60}"

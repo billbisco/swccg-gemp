@@ -22,7 +22,7 @@ import java.util.*;
 public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     private int _permanentCardId;
     private int _cardId;
-    private List<Integer> _additionalCardIds = new LinkedList<Integer>();
+    private List<Integer> _additionalCardIds;
     private String _frontBlueprintId;
     private String _backBlueprintId;
     private SwccgCardBlueprint _frontBlueprint;
@@ -42,10 +42,10 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     private boolean _isStackedAsInactive;
     private boolean _isStackedViaJediTest5;
     private PhysicalCard _atLocation;
-    private List<PhysicalCard> _cardsAttached = new LinkedList<PhysicalCard>();
-    private List<PhysicalCard> _cardsEscorting = new LinkedList<PhysicalCard>();
-    private List<PhysicalCard> _cardsStacked = new LinkedList<PhysicalCard>();
-    private List<PhysicalCard> _cardsAtLocation = new LinkedList<PhysicalCard>();
+    private List<PhysicalCard> _cardsAttached;
+    private List<PhysicalCard> _cardsEscorting;
+    private List<PhysicalCard> _cardsStacked;
+    private List<PhysicalCard> _cardsAtLocation;
     private boolean _inPilotCapacitySlot;
     private boolean _inPassengerCapacitySlot;
     private boolean _inCargoHoldVehicleCapacitySlot;
@@ -62,14 +62,14 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     private boolean _isHit;
     private boolean _damaged;
     private boolean _disarmed;
-    private Set<IonizationType> _ionization = new HashSet<IonizationType>();
+    private Set<IonizationType> _ionization;
     private boolean _gameTextCanceled;
     private boolean _suspended;
     private boolean _binaryOff;
     private boolean _mouthClosed;
-    private Set<String> _gameTextCanceledForPlayer = new HashSet<String>();
-    private Map<Side, Integer> _gameTextExpandedToSideFromCardId = new HashMap<Side, Integer>();
-    private Map<Side, Side> _gameTextExpandedToSideFromSide = new HashMap<Side, Side>();
+    private Set<String> _gameTextCanceledForPlayer;
+    private Map<Side, Integer> _gameTextExpandedToSideFromCardId;
+    private Map<Side, Side> _gameTextExpandedToSideFromSide;
     private float _latestInPlayForfeitValue;
     private boolean _isCrashed;
     private boolean _isConcealed;
@@ -104,16 +104,16 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     private boolean _previouslyHit;
     private boolean _previouslyPiloted;
     private boolean _previouslyCanceledGameText;
-    private Collection<PhysicalCard> _cardsPreviouslyAttached = new LinkedList<PhysicalCard>();
-    private List<ModifierHook> _modifierHooks = new LinkedList<ModifierHook>();
+    private Collection<PhysicalCard> _cardsPreviouslyAttached;
+    private List<ModifierHook> _modifierHooks;
     private WhileInPlayData _whileInPlayData;
     private boolean _leavingTable;
     private PhysicalCard _deployedSimultaneouslyWith;
     private JediTestStatus _jediTestStatus;
     private UtinniEffectStatus _utinniEffectStatus;
-    private Map<TargetId, Integer> _targetGroupIds = new HashMap<TargetId, Integer>();
-    private Map<TargetId, Integer> _targetedCardIds = new HashMap<TargetId, Integer>();
-    private Map<TargetId, Filter> _targetedCardFilters = new HashMap<TargetId, Filter>();
+    private Map<TargetId, Integer> _targetGroupIds;
+    private Map<TargetId, Integer> _targetedCardIds;
+    private Map<TargetId, Filter> _targetedCardFilters;
     private float _sabaccValue;
     private PhysicalCard _sabaccCardCloned;
     private String _raceDestinyForPlayer;
@@ -127,12 +127,57 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     // _forRemainderOfGameData stores card data, mapping cardId to an Object, that remains for the rest of the game,
     // which can be used to persist information long after the card leaves play (Example: Anger, Fear, Aggression from Dagobah)
     // and can be access by an ActionProxy created by that card.
-    private Map<Integer, ForRemainderOfGameData> _forRemainderOfGameData = new HashMap<Integer, ForRemainderOfGameData>();
+    private Map<Integer, ForRemainderOfGameData> _forRemainderOfGameData;
 
     /**
      * Needed to generate snapshot.
      */
     public PhysicalCardImpl() {
+        createCollections();
+    }
+
+    private void createCollections() {
+        _additionalCardIds = new LinkedList<Integer>();
+        _cardsAttached = new LinkedList<PhysicalCard>();
+        _cardsEscorting = new LinkedList<PhysicalCard>();
+        _cardsStacked = new LinkedList<PhysicalCard>();
+        _cardsAtLocation = new LinkedList<PhysicalCard>();
+        _ionization = new HashSet<IonizationType>();
+        _gameTextCanceledForPlayer = new HashSet<String>();
+        _gameTextExpandedToSideFromCardId = new HashMap<Side, Integer>();
+        _gameTextExpandedToSideFromSide = new HashMap<Side, Side>();
+        _cardsPreviouslyAttached = new LinkedList<PhysicalCard>();
+        _modifierHooks = new LinkedList<ModifierHook>();
+        _targetGroupIds = new HashMap<TargetId, Integer>();
+        _targetedCardIds = new HashMap<TargetId, Integer>();
+        _targetedCardFilters = new HashMap<TargetId, Filter>();
+        _forRemainderOfGameData = new HashMap<Integer, ForRemainderOfGameData>();
+    }
+
+    /**
+     * A card of a snapshot that is kept. There are many of them (every card of the game in each snapshot) and nearly all
+     * their collections are empty, so these share one that is always empty and get their own when something goes in.
+     */
+    private PhysicalCardImpl(boolean inSnapshot) {
+        _additionalCardIds = Collections.emptyList();
+        _cardsAttached = Collections.emptyList();
+        _cardsEscorting = Collections.emptyList();
+        _cardsStacked = Collections.emptyList();
+        _cardsAtLocation = Collections.emptyList();
+        _ionization = Collections.emptySet();
+        _gameTextCanceledForPlayer = Collections.emptySet();
+        _gameTextExpandedToSideFromCardId = Collections.emptyMap();
+        _gameTextExpandedToSideFromSide = Collections.emptyMap();
+        _cardsPreviouslyAttached = Collections.emptyList();
+        _modifierHooks = Collections.emptyList();
+        _targetGroupIds = Collections.emptyMap();
+        _targetedCardIds = Collections.emptyMap();
+        _targetedCardFilters = Collections.emptyMap();
+        _forRemainderOfGameData = Collections.emptyMap();
+    }
+
+    public static PhysicalCardImpl forSnapshot() {
+        return new PhysicalCardImpl(true);
     }
 
     /** Makes this card as empty as a new one, to be filled from a snapshot. */
@@ -157,7 +202,10 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         // Set each field
         snapshot._permanentCardId = _permanentCardId;
         snapshot._cardId = _cardId;
-        snapshot._additionalCardIds.addAll(_additionalCardIds);
+        if (!_additionalCardIds.isEmpty()) {
+            snapshot._additionalCardIds = new LinkedList<Integer>();
+            snapshot._additionalCardIds.addAll(_additionalCardIds);
+        }
         snapshot._frontBlueprintId = _frontBlueprintId;
         snapshot._backBlueprintId = _backBlueprintId;
         snapshot._frontBlueprint = _frontBlueprint;
@@ -177,15 +225,23 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._isStackedAsInactive = _isStackedAsInactive;
         snapshot._isStackedViaJediTest5 = _isStackedViaJediTest5;
         snapshot._atLocation = snapshotData.getDataForSnapshot(_atLocation);
+        if (!_cardsAttached.isEmpty())
+            snapshot._cardsAttached = new LinkedList<PhysicalCard>();
         for (PhysicalCard card : _cardsAttached) {
             snapshot._cardsAttached.add(snapshotData.getDataForSnapshot(card));
         }
+        if (!_cardsEscorting.isEmpty())
+            snapshot._cardsEscorting = new LinkedList<PhysicalCard>();
         for (PhysicalCard card : _cardsEscorting) {
             snapshot._cardsEscorting.add(snapshotData.getDataForSnapshot(card));
         }
+        if (!_cardsStacked.isEmpty())
+            snapshot._cardsStacked = new LinkedList<PhysicalCard>();
         for (PhysicalCard card : _cardsStacked) {
             snapshot._cardsStacked.add(snapshotData.getDataForSnapshot(card));
         }
+        if (!_cardsAtLocation.isEmpty())
+            snapshot._cardsAtLocation = new LinkedList<PhysicalCard>();
         for (PhysicalCard card : _cardsAtLocation) {
             snapshot._cardsAtLocation.add(snapshotData.getDataForSnapshot(card));
         }
@@ -207,14 +263,26 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._isHit = _isHit;
         snapshot._damaged = _damaged;
         snapshot._disarmed = _disarmed;
-        snapshot._ionization.addAll(_ionization);
+        if (!_ionization.isEmpty()) {
+            snapshot._ionization = new HashSet<IonizationType>();
+            snapshot._ionization.addAll(_ionization);
+        }
         snapshot._gameTextCanceled = _gameTextCanceled;
         snapshot._suspended = _suspended;
         snapshot._binaryOff = _binaryOff;
         snapshot._mouthClosed = _mouthClosed;
-        snapshot._gameTextCanceledForPlayer.addAll(_gameTextCanceledForPlayer);
-        snapshot._gameTextExpandedToSideFromCardId.putAll(_gameTextExpandedToSideFromCardId);
-        snapshot._gameTextExpandedToSideFromSide.putAll(_gameTextExpandedToSideFromSide);
+        if (!_gameTextCanceledForPlayer.isEmpty()) {
+            snapshot._gameTextCanceledForPlayer = new HashSet<String>();
+            snapshot._gameTextCanceledForPlayer.addAll(_gameTextCanceledForPlayer);
+        }
+        if (!_gameTextExpandedToSideFromCardId.isEmpty()) {
+            snapshot._gameTextExpandedToSideFromCardId = new HashMap<Side, Integer>();
+            snapshot._gameTextExpandedToSideFromCardId.putAll(_gameTextExpandedToSideFromCardId);
+        }
+        if (!_gameTextExpandedToSideFromSide.isEmpty()) {
+            snapshot._gameTextExpandedToSideFromSide = new HashMap<Side, Side>();
+            snapshot._gameTextExpandedToSideFromSide.putAll(_gameTextExpandedToSideFromSide);
+        }
         snapshot._latestInPlayForfeitValue = _latestInPlayForfeitValue;
         snapshot._isCrashed = _isCrashed;
         snapshot._isConcealed = _isConcealed;
@@ -247,9 +315,13 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._previouslyHit = _previouslyHit;
         snapshot._previouslyPiloted = _previouslyPiloted;
         snapshot._previouslyCanceledGameText = _previouslyCanceledGameText;
+        if (!_cardsPreviouslyAttached.isEmpty())
+            snapshot._cardsPreviouslyAttached = new LinkedList<PhysicalCard>();
         for (PhysicalCard card : _cardsPreviouslyAttached) {
             snapshot._cardsPreviouslyAttached.add(snapshotData.getDataForSnapshot(card));
         }
+        if (!_modifierHooks.isEmpty())
+            snapshot._modifierHooks = new LinkedList<ModifierHook>();
         for (ModifierHook modifierHook : _modifierHooks) {
             snapshot._modifierHooks.add(snapshotData.getDataForSnapshot(modifierHook));
         }
@@ -258,9 +330,18 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._deployedSimultaneouslyWith = snapshotData.getDataForSnapshot(_deployedSimultaneouslyWith);
         snapshot._jediTestStatus = _jediTestStatus;
         snapshot._utinniEffectStatus = _utinniEffectStatus;
-        snapshot._targetGroupIds.putAll(_targetGroupIds);
-        snapshot._targetedCardIds.putAll(_targetedCardIds);
-        snapshot._targetedCardFilters.putAll(_targetedCardFilters);
+        if (!_targetGroupIds.isEmpty()) {
+            snapshot._targetGroupIds = new HashMap<TargetId, Integer>();
+            snapshot._targetGroupIds.putAll(_targetGroupIds);
+        }
+        if (!_targetedCardIds.isEmpty()) {
+            snapshot._targetedCardIds = new HashMap<TargetId, Integer>();
+            snapshot._targetedCardIds.putAll(_targetedCardIds);
+        }
+        if (!_targetedCardFilters.isEmpty()) {
+            snapshot._targetedCardFilters = new HashMap<TargetId, Filter>();
+            snapshot._targetedCardFilters.putAll(_targetedCardFilters);
+        }
         snapshot._sabaccValue = _sabaccValue;
         snapshot._sabaccCardCloned = snapshotData.getDataForSnapshot(_sabaccCardCloned);
         snapshot._raceDestinyForPlayer = _raceDestinyForPlayer;
@@ -271,12 +352,15 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._planetOrbited = _planetOrbited;
         snapshot._relatedStarshipOrVehicle = snapshotData.getDataForSnapshot(_relatedStarshipOrVehicle);
         snapshot._direction = _direction;
+        if (!_forRemainderOfGameData.isEmpty())
+            snapshot._forRemainderOfGameData = new HashMap<Integer, ForRemainderOfGameData>();
         for (Map.Entry<Integer, ForRemainderOfGameData> entry : _forRemainderOfGameData.entrySet()) {
             snapshot._forRemainderOfGameData.put(entry.getKey(), snapshotData.getDataForSnapshot(entry.getValue()));
         }
     }
 
     public PhysicalCardImpl(int cardId, String frontBlueprintId, String backBlueprintId, String owner, SwccgCardBlueprint frontBlueprint, SwccgCardBlueprint backBlueprint) {
+        this();
         _permanentCardId = cardId;
         _cardId = cardId;
         _frontBlueprintId = frontBlueprintId;

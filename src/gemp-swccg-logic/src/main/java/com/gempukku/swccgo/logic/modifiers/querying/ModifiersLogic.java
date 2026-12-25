@@ -3085,9 +3085,34 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     public List<Modifier> getKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card) {
+        if (hasNoModifierToCheck(modifierType, keyword, card)) {
+            _queryCache.noteSkipSetTests(modifierType);
+            return Collections.emptyList();
+        }
         // The caller may change the list: the cache keeps its own copy and hands out copies of it.
         return _queryCache.query(ModifierQueryCache.modifiersKey(modifierType, keyword, card), gameState, card, LinkedList::new,
                 () -> computeKeywordModifiersAffectingCard(gameState, modifierType, keyword, card, null));
+    }
+
+    /** Most questions are about a type (or a keyword) that no modifier in the game has: answered without the cache. */
+    private boolean hasNoModifierToCheck(ModifierType modifierType, Keyword keyword, PhysicalCard card) {
+        List<Modifier> modifiers = _modifiers.get(modifierType);
+        if (modifiers != null) {
+            if (keyword == null && !modifiers.isEmpty())
+                return false;
+            for (Modifier modifier : modifiers) {
+                if (((KeywordAffectingModifier) modifier).getKeyword() == keyword)
+                    return false;
+            }
+        }
+        List<Modifier> alwaysOn = card == null ? null : _alwaysOnModifiersMap.get(card.getPermanentCardId());
+        if (alwaysOn != null) {
+            for (Modifier modifier : alwaysOn) {
+                if (modifier.getModifierType() == modifierType && (keyword == null || ((KeywordAffectingModifier) modifier).getKeyword() == keyword))
+                    return false;
+            }
+        }
+        return true;
     }
 
     /**

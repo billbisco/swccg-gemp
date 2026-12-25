@@ -583,3 +583,15 @@ not those immune to Alter or Control), `4_19o` At Peace (relocates by itself; ba
 "disc" cards reprint older texts, so they do not outrank the 2018 E card or the rulebook. Not changed because the sources
 disagree: Luke's Blaster Pistol `5_90` and Commence Recharging `2_31`. Bare cards without errata show Decipher's printed
 wording. Tests: `cards/PcErrataBareCardsTests.java` and `cards/set1|set3|set4/*/Card_<set>_<nnn>_TextStates_Tests.java`.
+
+Done (versions that real decklists name; tests `cards/textstates/PlayedVersionsTests.java`), each played against the
+current card: `201_32o` Ng'ok War Beast (characters only), `1101_8o` Black 2 (two Interrupts may not be played),
+`1102_12o` K'lor'slug and `1102_42o` Molator (the saved character is forfeited, and must be present), `1102_32o1` Fear
+Will Keep Them In Line (one on each Death Star), `1102_46o` Sunsdown, `1103_20o` Scanner Techs and `1103_34o` Hyperwave
+Scan (no card of yours goes to your Used Pile by opponent), `1103_32o` Greedo, `1103_33o` Hem Dazon, `1103_38o` Ket
+Maliss (any Emperor of destiny > 5), `1106_46o1` The Emperor ("never": also with his game text canceled; `1106_46o` "may
+not" only while it is active), `1107_11o2` Uh-oh! (no limit per deploy phase), `1108_6o1` Don't Forget The Droids
+(cancels the draws), `1108_26o1` All Wrapped Up, `1108_28o` Boba Fett (captures when a battle was just initiated),
+`1109_4o` Corellian Retort, `1109_11o1` I Wonder Who They Found, `1109_26o` A Bright Center To The Universe (free
+retrieval), `1109_27o` Aratech Corporation (piloted vehicles), `1109_41o` Lieutenant Renz (adds to any of your Force
+drains) and `1110_5o` Luke (immune to attrition < 3).
