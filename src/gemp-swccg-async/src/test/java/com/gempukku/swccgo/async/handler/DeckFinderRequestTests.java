@@ -125,6 +125,23 @@ public class DeckFinderRequestTests {
                 .replaceAll("\\{\"count\":(\\d+),\"label\":(\"\\w+\"),\"value\":(\"\\w+\")}", "{\"value\":$3,\"label\":$2,\"count\":$1}"));
     }
 
+    /** The wiki makes drafts of its decklist pages from these answers (docs/find-a-deck.md). */
+    @Test
+    public void TheDecksOfAnEventCanBeReadByItsId() throws Exception {
+        JSONObject event = find("kind=tournament&list=event", null).getJSONArray("choices").getJSONObject(0);
+        assertEquals(List.of("e1", "Cup & Co", 1), List.of(event.get("value"), event.get("label"), event.get("count")));
+        assertEquals(0, find("kind=league&list=event", null).getJSONArray("choices").size());
+        JSONObject answer = find("event=e1&from=0", null), deck = answer.getJSONArray("decks").getJSONObject(0);
+        assertEquals(1, answer.getIntValue("count"));
+        assertEquals(List.of("t12", "tournament", "<b>Hunt</b>", "leia", "Open", 1_700_000_000_000L, "DARK"),
+                List.of(deck.get("id"), deck.get("kind"), deck.get("name"), deck.get("player"), deck.get("format"), deck.get("time"), deck.get("side")));
+        assertEquals(0, find("event=Cup+%26+Co", null).getIntValue("count"), "the id, not the name: two events can have one name");
+        Element cards = get("/found", "id=t12", null).xml.getDocumentElement(), outside = (Element) cards.getElementsByTagName("cardOutsideDeck").item(0);
+        assertEquals("1_168 7_297", ((Element) cards.getElementsByTagName("card").item(0)).getAttribute("blueprintId") + " " + ((Element) cards.getElementsByTagName("card").item(1)).getAttribute("blueprintId"));
+        assertEquals("13_54", outside.getAttribute("blueprintId"));
+        assertFalse(outside.getAttribute("title").isEmpty());
+    }
+
     @Test
     public void AFoundDeckIsReadByAnybodyAndOpenedByMembers() throws Exception {
         Element deck = get("/found", "id=t12", null).xml.getDocumentElement();
