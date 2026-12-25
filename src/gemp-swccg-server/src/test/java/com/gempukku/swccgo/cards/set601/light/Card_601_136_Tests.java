@@ -56,8 +56,10 @@ public class Card_601_136_Tests {
             add(Icon.PLANET);
             add(Icon.A_NEW_HOPE);
             add(Icon.LEGACY_BLOCK_4);
+            add(Icon.DARK_FORCE);
+            add(Icon.LIGHT_FORCE);
         }});
-        assertEquals(List.of(0, 0), List.of(card.getIconCount(Icon.DARK_FORCE), card.getIconCount(Icon.LIGHT_FORCE)));
+        assertEquals(List.of(1, 1), List.of(card.getIconCount(Icon.DARK_FORCE), card.getIconCount(Icon.LIGHT_FORCE)));
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 

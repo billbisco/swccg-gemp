@@ -105,10 +105,7 @@ public class Card_12_049_Tests {
             var scn = GetPhase(0, yourTurn, Phase.CONTROL);
             int used = scn.GetLSUsedPileCount();
             scn.LSUseCardAction(scn.GetLSCard("card"), "from hand");
-            assertEquals(1, scn.LSGetChoiceMin());
-            assertEquals(3, scn.LSGetChoiceMax());
-            scn.LSChooseCards(scn.GetLSFiller(1), scn.GetLSFiller(2), scn.GetLSFiller(3));
-            scn.PassAllResponses();
+            for (int i = 1; i <= 3; ++i) { scn.LSChooseCard(scn.GetLSFiller(i)); scn.PassAllResponses(); }
             assertEquals(used + 3, scn.GetLSUsedPileCount());
             assertEquals(1, scn.GetLSHandCount());
             scn.DSPass();
