@@ -70,9 +70,12 @@
     };
 
     P.shortName = function (name) {
-        var clean = String(name || "").replace(/^[•\s]+/, "");
-        var first = clean.split(/[\s,(]/)[0];
-        return first || clean;
+        var clean = String(name || "").replace(/^[•\s]+/, "").replace(/\s*\(.*$/, "");
+        var words = clean.split(/[\s,]+/).filter(function (w) { return w; });
+        // A rank is not a name: "Corporal Grenwick" is Grenwick, "Lt. Pol Treidum" is Treidum (not "Lt.")
+        if (words.length > 1 && /^(Lieutenant|Lt\.?|Corporal|Cpl\.?|Major|Trooper|Sergeant|Sgt\.?|Captain|Capt\.?|General|Commander|Admiral|Officer|Private)$/i.test(words[0]))
+            return words[words.length - 1];
+        return words[0] || clean;
     };
 
     var showClosed = P.showClosed;

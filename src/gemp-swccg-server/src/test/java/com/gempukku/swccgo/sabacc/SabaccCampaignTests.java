@@ -91,6 +91,22 @@ public class SabaccCampaignTests {
         assertEquals("a restart starts the story over", 0, ((List<Object>) campaign.start("han", true).get("storySoFar")).size());
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    public void theStorySoFarIsInTheStorysOrderWithoutThePityNotes() throws Exception {
+        // Read out of order, with a pity note between: the replay follows the book (prologue, intro, outro), as the
+        // saved state (a JSON set) doesn't keep the order the pages were read in
+        SabaccCampaign campaign = campaign(new SabaccCampaignDAO.InMemory(), new Opener(), 1);
+        campaign.start("han", false);
+        for (String id : new String[]{"t-out", "pity-1", "t-in", "c-in", "prologue-1"})
+            campaign.seen("han", id);
+        List<String> ids = new ArrayList<>();
+        for (Map<String, Object> page : (List<Map<String, Object>>) campaign.view("han").get("storySoFar"))
+            ids.add((String) page.get("id"));
+        // seen() only records pages that were pending: t-out and c-in weren't yet, so they stay out
+        assertEquals(List.of("prologue-1", "t-in"), ids);
+    }
+
     private static void close(SabaccCampaign.Sitting sitting) {
         sitting.onTableEvent(null, "close", null);
     }

@@ -147,7 +147,7 @@ public class SabaccCampaign {
 
     /**
      * Gives the pity grant if the purse can't cover the current chapter's cheapest table and no table is open; true
-     * when the state changed. The grant is the book's, or enough for three of the chapter's smallest bets if that's
+     * when the state changed. The grant is the book's, or enough for pity.bets of the chapter's smallest bets if that's
      * more, so a broke player is never stuck in a later chapter where the smallest bet is bigger than the grant.
      */
     private boolean pity(CampaignState state) {
@@ -162,7 +162,7 @@ public class SabaccCampaign {
         }
         // No "once per drop" flag is needed: a grant always lifts the purse over the line, so a second grant takes a
         // real drop (a flag that only reset when the journey page was viewed missed drops at back-to-back tables)
-        state.purse = Math.max(state.purse + _book.pityGrant(), 3 * line);
+        state.purse = Math.max(state.purse + _book.pityGrant(), _book.pityBets() * line);
         state.pityGiven = true;
         state.brokeEver = true;
         if (!_book.pityPages().isEmpty())
@@ -504,13 +504,13 @@ public class SabaccCampaign {
                 pending.add(page.toJson());
         }
         body.put("pendingStory", pending);
-        // The pages already read, in the order they were read (the story so far), for "Read the story so far"
+        // The pages already read, in the story's own order (prologue, each chapter's intro and outro, epilogue), for
+        // "Read the story so far". Not the order read: the saved state doesn't keep it (a JSON set loads back in any
+        // order). Lando's pity notes are left out: they repeat, and they aren't the story.
         List<Map<String, Object>> soFar = new ArrayList<>();
-        for (String id : state.seen) {
-            CampaignBook.Page page = _book.page(id);
-            if (page != null)
+        for (CampaignBook.Page page : _book.storyPages())
+            if (state.seen.contains(page.id()))
                 soFar.add(page.toJson());
-        }
         body.put("storySoFar", soFar);
         List<Map<String, Object>> chapters = new ArrayList<>();
         for (CampaignBook.Chapter chapter : _book.chapters()) {

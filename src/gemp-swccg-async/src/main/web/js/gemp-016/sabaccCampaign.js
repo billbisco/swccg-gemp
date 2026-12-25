@@ -142,6 +142,8 @@ var SabaccCampaignPage = (function () {
     };
 
     SabaccCampaignPage.prototype.drawPurse = function () {
+        // Before Begin there is no purse yet (Lando's pity money comes with the prologue): don't show a 0
+        $(".cp-purse").toggle(!!this.state.started);
         var purse = this.state.purse || 0;
         var el = $(".cp-purse-amount").html(this.money(purse));
         var before = null;
@@ -279,8 +281,12 @@ var SabaccCampaignPage = (function () {
     SabaccCampaignPage.prototype.firstName = function (name) {
         if (!name)
             return "them";
-        var clean = name.replace(/^[•\s]+/, "");
-        return clean.split(/[\s,(]/)[0] || clean;
+        var clean = String(name || "").replace(/^[•\s]+/, "").replace(/\s*\(.*$/, "");
+        var words = clean.split(/[\s,]+/).filter(function (w) { return w; });
+        // A rank is not a name: "Corporal Grenwick" is Grenwick, "Lt. Pol Treidum" is Treidum (not "Lt.")
+        if (words.length > 1 && /^(Lieutenant|Lt\.?|Corporal|Cpl\.?|Major|Trooper|Sergeant|Sgt\.?|Captain|Capt\.?|General|Commander|Admiral|Officer|Private)$/i.test(words[0]))
+            return words[words.length - 1];
+        return words[0] || clean;
     };
 
     SabaccCampaignPage.prototype.bankMeter = function (o) {
@@ -424,6 +430,8 @@ var SabaccCampaignPage = (function () {
     };
 
     SabaccCampaignPage.prototype.fatal = function (text, href, label) {
+        // Logged out or broken: nothing to reread or restart, and no purse to show
+        $(".cp-story-again, .cp-restart, .cp-dot, .cp-purse").hide();
         $(".cp-route").empty();
         $(".cp-chapter").empty().append($("<div class='cp-start'></div>").append($("<p></p>").text(text))
             .append($("<a class='cp-btn cp-btn-primary'></a>").attr("href", href).text(label)));

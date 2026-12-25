@@ -258528,6 +258528,44 @@
     ]
   },
   {
+    "cardId": "52_125",
+    "title": "Spice Mines Of Kessel",
+    "slug": "spice-mines-of-kessel",
+    "slugWithSetName": "spice-mines-of-kessel-a-new-hope",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Spice Mines Of Kessel",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "A_NEW_HOPE",
+    "rarity": "R1",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "UTINNI",
+    "lore": "Captives sent to the Kessel spice mines spend the rest of their lives digging for glitterstim, a spice sold throughout the galaxy by smugglers and crime lords.",
+    "gameText": "Deploy on Kessel (may not be moved). Target one captive and one trooper to escort captive. When targets reach Utinni Effect, retrieve Force equal to captive's forfeit (captive and Utinni Effect lost).",
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "UTINNI_EFFECT_THAT_RETRIEVES_FORCE"
+    ]
+  },
+  {
     "cardId": "52_160",
     "title": "Leia Seeker",
     "slug": "leia-seeker",
