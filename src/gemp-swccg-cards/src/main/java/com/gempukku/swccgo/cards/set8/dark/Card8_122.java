@@ -53,6 +53,7 @@ public class Card8_122 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.relatedSystem(self))
+                && GameConditions.occupies(game, playerId, Filters.sameLocation(self))
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 

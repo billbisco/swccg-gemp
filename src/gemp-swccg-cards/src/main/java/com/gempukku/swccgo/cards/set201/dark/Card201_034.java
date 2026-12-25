@@ -55,7 +55,7 @@ public class Card201_034 extends AbstractStartingInterrupt {
                                     new DeployCardToLocationFromReserveDeckEffect(action, Filters.Emperor, yourSiteEvenIfConverted, true, false));
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.deploysForFree, Filters.immune_to_Alter,
-                                            Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))), 0, 3, true, false));
+                                            Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))), 1, 3, true, false));
                             action.appendEffect(
                                     new LightSideGoesFirstEffect(action));
                             action.appendEffect(

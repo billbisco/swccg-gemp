@@ -21,6 +21,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_7_104_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "7_104";
+    }
+
     private static final String ADD_TWO = "Add 2 to total weapon destiny";
     private static final String REDRAW = "Cancel destiny and cause re-draw";
 
@@ -28,7 +33,7 @@ public class Card_7_104_Tests {
         return new VirtualTableScenario(
                 new HashMap<>()
                 {{
-                    put("stay_sharp", "7_104");
+                    put("stay_sharp", CardId());
                     put("htb", "9_089");
                     put("cruiser", "9_079");
                     put("han", "1_011");

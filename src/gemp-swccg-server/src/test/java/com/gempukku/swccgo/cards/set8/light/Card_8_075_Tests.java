@@ -91,7 +91,6 @@ public class Card_8_075_Tests {
         return scn;
     }
 
-
     @Test
     public void EndorHiddenForestTrailTextIsCanceledWhileDarkSideOccupies() {
         for (boolean occupied : new boolean[]{true, false}) {
@@ -100,5 +99,30 @@ public class Card_8_075_Tests {
             scn.SkipToLSTurn(Phase.MOVE);
             assertEquals(!occupied, scn.LSCardActionAvailable(scn.GetLSCard("trail"), "Move from here"));
         }
+    }
+
+    @Test
+    public void EndorHiddenForestTrailLetsScoutsMoveToAndFromExteriorEndorSites() {
+        var scn = GetMoveScenario(false);
+        var trail = scn.GetLSCard("trail");
+        var scout = scn.GetLSCard("scout");
+        scn.MoveCardsToLocation(trail, scout, scn.GetLSCard("luke"));
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(trail, "Move from here to exterior Endor site");
+        scn.LSChooseCard(trail);
+        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("forest"), scn.GetDSCard("great")));
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("bunker")));
+        scn.LSChooseCard(scn.GetDSCard("great"));
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("luke")));
+        scn.LSChooseCard(scout);
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("great"), scout);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(trail, "Move from exterior Endor site to here");
+        scn.LSChooseCard(scn.GetDSCard("great"));
+        scn.LSChooseCard(trail);
+        scn.LSChooseCard(scout);
+        scn.PassAllResponses();
+        assertAtLocation(trail, scout);
     }
 }

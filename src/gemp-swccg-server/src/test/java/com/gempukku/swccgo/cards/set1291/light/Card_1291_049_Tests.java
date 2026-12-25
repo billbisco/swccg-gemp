@@ -32,7 +32,8 @@ public class Card_1291_049_Tests {
                     put("army", "1291_49");
                     put("atte", "1291_72"); // AT-TE ([Clone Army] combat vehicle, may add 1 pilot)
                     put("atte2", "1291_72");
-                    put("clonepilot", "1116_8"); // Clone Pilot: clone, pilot, ability 2
+                    put("clonepilot", "1116_8");
+                    put("clonepilot2", "1116_8"); // Clone Pilot: clone, pilot, ability 2
                     put("odd", "200_6"); // Cody: clone, ability 2, not a pilot
                     put("obi", "11_6"); // Obi-Wan: pilot, not a clone
                     put("luke", "1_19");
@@ -239,5 +240,40 @@ public class Card_1291_049_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(atte);
         assertTrue(scn.AwaitingLSDeployPhaseActions());
         assertFalse(scn.LSCardActionAvailable(army, "Reveal [Clone Army] vehicle or clone pilot from hand"));
+    }
+
+    @Test
+    public void AGrandArmyOfTheRepublicRevealsOnlyOneCardEachDeployPhase() {
+        var scn = GetScenario();
+        var army = scn.GetLSCard("army");
+        var atte = scn.GetLSCard("atte");
+        var clonePilot = scn.GetLSCard("clonepilot");
+        var site = scn.GetDSStartingLocation(); // AT-TE may not deploy to the Light Side Cloud City site
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(army);
+        scn.MoveCardsToLSHand(clonePilot, scn.GetLSCard("clonepilot2"));
+        scn.EnsureLSForcePile(10);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(atte);
+
+        assertTrue(scn.LSCardActionAvailable(army, "Reveal [Clone Army] vehicle or clone pilot from hand"));
+        scn.LSUseCardAction(army, "Reveal [Clone Army] vehicle or clone pilot from hand");
+        if (scn.LSDecisionAvailable("Choose card from hand")) {
+            scn.LSChooseCard(clonePilot);
+        }
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoiceAvailable(atte));
+        scn.LSChooseCard(atte);
+        if (scn.LSDecisionAvailable("Choose where to deploy")) {
+            scn.LSChooseCard(site);
+        }
+        scn.PassAllResponses();
+
+        assertAtLocation(site, atte);
+        assertTrue(scn.IsAboardAsPilot(atte, clonePilot));
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(army, "Reveal"));
     }
 }

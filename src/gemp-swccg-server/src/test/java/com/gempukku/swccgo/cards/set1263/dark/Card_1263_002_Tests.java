@@ -101,12 +101,12 @@ public class Card_1263_002_Tests {
         assertEquals(0, scn.GetDSForcePileCount()); assertInZone(Zone.HAND, scn.GetDSCard("lost1")); assertEquals(hand, scn.GetDSHandCount()); assertEquals(1, scn.GetDSLostPileCount());
         darkActions(scn); assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("brangus"), EXCHANGE));
     }
-    @Test public void BrangusGleeCasinoExchangeIsFreeWithZeroForceAndMayRepeat() {
+    @Test public void BrangusGleeCasinoExchangeIsFreeWithZeroForceButOnlyOnceEachControlPhase() {
         var scn = exchangeSetup("casino", 0, true, 1); exchange(scn, scn.GetDSCard("hand1")); assertEquals(0, scn.GetDSForcePileCount());
-        darkActions(scn); exchange(scn, scn.GetDSCard("hand2")); assertEquals(0, scn.GetDSForcePileCount()); assertEquals(1, scn.GetDSLostPileCount());
+        assertEquals(1, scn.GetDSLostPileCount()); darkActions(scn); assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("brangus"), EXCHANGE));
     }
-    @Test public void BrangusGleeNoncasinoExchangeMayRepeatIfForceAvailable() {
-        var scn = exchangeSetup("ordinary", 2, true, 1); exchange(scn, scn.GetDSCard("hand1")); darkActions(scn); exchange(scn, scn.GetDSCard("hand2")); assertEquals(0, scn.GetDSForcePileCount());
+    @Test public void BrangusGleeNoncasinoExchangeUsesOneForceAndMayNotRepeat() {
+        var scn = exchangeSetup("ordinary", 2, true, 1); exchange(scn, scn.GetDSCard("hand1")); assertEquals(1, scn.GetDSForcePileCount()); darkActions(scn); assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("brangus"), EXCHANGE));
     }
     @Test public void BrangusGleeZeroForceOutsideCasinoCannotExchange() { var scn = exchangeSetup("ordinary", 0, true, 1); assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("brangus"), EXCHANGE)); }
     @Test public void BrangusGleeEmptyHandCannotExchange() { var scn = exchangeSetup("ordinary", 1, false, 1); assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("brangus"), EXCHANGE)); }

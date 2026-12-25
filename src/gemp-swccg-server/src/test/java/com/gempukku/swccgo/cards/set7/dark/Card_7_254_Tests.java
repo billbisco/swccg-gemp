@@ -18,6 +18,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_7_254_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "7_254";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
@@ -26,7 +31,7 @@ public class Card_7_254_Tests {
                     put("goldLeader", "103_1");
                 }},
                 new HashMap<>() {{
-                    put("inRange", "7_254");
+                    put("inRange", CardId());
                     put("devastator", "1_301");
                     put("beam", "2_115");
                     put("tatooine", "1_289");

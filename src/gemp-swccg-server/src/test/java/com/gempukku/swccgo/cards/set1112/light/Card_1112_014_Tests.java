@@ -172,13 +172,15 @@ public class Card_1112_014_Tests {
     }
 
     @Test
-    public void JeroenWebbVInfluenceReductionWorksWhileUndercoverAndCountsUndercoverSpies() {
+    public void JeroenWebbVInfluenceReductionWorksWhileUndercoverAndDoesNotCountInactiveUndercoverSpies() {
         var scn = GetFullScenario(); var webb = scn.GetLSCard("webb"); var bay = scn.GetDSCard("bay");
         scn.StartGame(); scn.MoveLocationToTable(scn.GetDSCard("deathstar")); scn.MoveLocationToTable(bay);
         scn.MoveCardsToLocation(bay, scn.GetDSCard("sim")); scn.MoveCardsToLSHand(webb);
         scn.EnsureLSForcePile(5); scn.SkipToLSTurn(Phase.DEPLOY);
         assertEquals(3, Influence(scn, bay), scn.epsilon);
         scn.LSDeployCard(webb); scn.LSChooseCard(bay); scn.PassAllResponses(); assertTrue(webb.isUndercover());
+        assertEquals(3, Influence(scn, bay), scn.epsilon);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("leia"));
         assertEquals(2, Influence(scn, bay), scn.epsilon);
     }
 

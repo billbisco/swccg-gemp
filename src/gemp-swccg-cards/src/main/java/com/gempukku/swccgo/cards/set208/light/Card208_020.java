@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set208.light;
 
+import com.gempukku.swccgo.logic.timing.results.DestinyDrawCompleteResult;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -106,10 +107,10 @@ public class Card208_020 extends AbstractUsedInterrupt {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.isBattleDestinyDrawingJustCompletedForPlayer(game, effectResult, opponent)
-                && GameConditions.didDrawMoreThanBattleDestinies(game, opponent, 2)
+        if (TriggerConditions.justDrewMoreThanBattleDestinies(game, effectResult, opponent, 2)
                 && GameConditions.canCancelOpponentsPreviouslyDrawnBattleDestiny(game, playerId)) {
-            final int numToRemain = game.getGameState().getBattleState().getNumUncanceledBattleDestinyDrawn(opponent) - 1;
+            final int numToRemain = game.getGameState().getBattleState().getNumUncanceledBattleDestinyDrawn(opponent)
+                    + (effectResult instanceof DestinyDrawCompleteResult ? ((DestinyDrawCompleteResult) effectResult).getNumCompletedDraws() : 0) - 1;
             if (numToRemain > 0) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);

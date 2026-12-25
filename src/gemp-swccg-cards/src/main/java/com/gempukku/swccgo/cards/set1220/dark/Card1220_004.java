@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1220.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.Agenda;
@@ -86,13 +87,16 @@ public class Card1220_004 extends AbstractImperial {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__CAPTAIN_BEWIL_V__UPLOAD_INTERRUPT_FROM_FORCE_PILE;
 
-        if (GameConditions.isDuringYourTurn(game, playerId)
+        if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isAtLocation(game, self, Filters.Death_Star_Conference_Room)
                 && game.getModifiersQuerying().getTotalInfluenceAtLocation(game.getGameState(), playerId, game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self)) > 3
                 && GameConditions.canTakeCardsIntoHandFromForcePile(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take Interrupt into hand from Force Pile");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             action.setActionMsg("Take an Interrupt into hand from Force Pile");
             action.appendEffect(
                     new TakeCardIntoHandFromForcePileEffect(action, playerId, Filters.Interrupt, true));

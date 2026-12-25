@@ -69,11 +69,10 @@ public class Card_9_121_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("black2"));
         scn.DSUseCardAction(scn.GetDSCard("card"));
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("from hand")) scn.DSChooseCard(scn.GetDSCard("pilot2"));
+        scn.DSChooseCard(scn.GetDSCard("pilot2"));
         scn.PassAllResponses();
         scn.DSChooseCard(scn.GetDSCard("black2"));
         scn.PassAllResponses();
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard("tatooine"))) scn.DSChooseCard(scn.GetDSCard("tatooine"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("black2"));
         assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("black2"), scn.GetDSCard("pilot2")));
@@ -88,5 +87,27 @@ public class Card_9_121_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.MoveCardsToHand(scn.GetDSCard("tie"));
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card")));
+    }
+
+    @Test
+    public void CombatResponseDeploysMatchingPilotFromReserveDeckSimultaneouslyWithStarfighterFromHand() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("card"));
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("black2"));
+        scn.DSActivateForceCheat(6);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("pilot2"), scn.GetDSCard("pilot3"));
+        scn.DSUseCardAction(scn.GetDSCard("card"));
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSCard("black2"));
+        scn.PassAllResponses();
+        assertEquals(1, scn.DSGetSelectableCount()); //not DS-61-3
+        scn.DSChooseCard(scn.GetDSCard("pilot2"));
+        scn.PassAllResponses();
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("black2"));
+        assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("black2"), scn.GetDSCard("pilot2")));
     }
 }

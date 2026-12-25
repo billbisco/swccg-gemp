@@ -63,7 +63,7 @@ public class Card216_039 extends AbstractStartingInterrupt {
                                                 );
                                                 action.appendEffect(
                                                         new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.always_immune_to_Alter, Filters.deploysForFree,
-                                                                Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))), 0, 3, true, false));
+                                                                Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))), 1, 3, true, false));
                                             }
 
                                             action.appendEffect(

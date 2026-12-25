@@ -163,4 +163,20 @@ public class Card_1116_007_Tests {
         scn.LSChooseCard(scn.GetDSStartingLocation()); scn.PassAllResponses();
         assertEquals(scn.GetDSStartingLocation(), revolution.getAttachedTo());
     }
+
+    @Test
+    public void BlockadeFlagshipPrisonReleasesOnlyOneCaptiveEachControlPhase() {
+        var scn = scenario(); scn.StartGame(); var prison = prisonOnTable(scn);
+        scn.MoveCardsToLocation(prison, scn.GetLSCard("trooper"));
+        scn.gameState().imprisonCharacter(scn.game(), scn.GetLSCard("leia"), prison);
+        scn.gameState().imprisonCharacter(scn.game(), scn.GetLSCard("palpatine"), prison);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSUseCardAction(prison, "Release an imprisoned captive");
+        scn.LSChooseCard(scn.GetLSCard("leia"));
+        scn.PassAllResponses();
+        scn.DSPass();
+        assertTrue(scn.GetLSCard("palpatine").isImprisoned());
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(prison, "Release an imprisoned captive"));
+    }
 }

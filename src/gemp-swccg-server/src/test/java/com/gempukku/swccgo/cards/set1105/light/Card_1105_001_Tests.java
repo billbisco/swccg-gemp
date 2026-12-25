@@ -20,6 +20,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1105_001_Tests {
@@ -130,5 +131,44 @@ public class Card_1105_001_Tests {
         }
         scn.PassAllResponses();
         assertTrue(field.getZone() == Zone.LOCATIONS || field.getZone().isInPlay());
+    }
+
+    @Test
+    public void AsteroidsDoNotConcernMeDeploysOnlyOneCardEachDeployPhase() {
+        var scn = GetScenario();
+        var asteroids = scn.GetLSCard("asteroids");
+        var field = scn.GetLSCard("field");
+        var hoth = scn.GetLSCard("hoth");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(hoth);
+        scn.MoveCardsToLSSideOfTable(asteroids);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(field);
+        assertTrue(scn.LSCardActionAvailable(asteroids, "Deploy Rycar's Run or asteroid sector"));
+        scn.LSUseCardAction(asteroids, "Deploy Rycar's Run or asteroid sector");
+        for (int i = 0; i < 20; i++) {
+            if (field.getZone() == Zone.LOCATIONS || field.getZone().isInPlay()) {
+                break;
+            }
+            if (scn.LSHasCardChoiceAvailable(field)) {
+                scn.LSChooseCard(field);
+                continue;
+            }
+            if (scn.LSHasCardChoiceAvailable(hoth)) {
+                scn.LSChooseCard(hoth);
+                continue;
+            }
+            if (scn.LSDecisionAvailable("which side") || scn.LSDecisionAvailable("On which side")) {
+                scn.LSChoose("Left");
+                continue;
+            }
+            scn.PassAllResponses();
+        }
+        scn.PassAllResponses();
+        assertTrue(field.getZone() == Zone.LOCATIONS || field.getZone().isInPlay());
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(asteroids, "Deploy Rycar"));
     }
 }

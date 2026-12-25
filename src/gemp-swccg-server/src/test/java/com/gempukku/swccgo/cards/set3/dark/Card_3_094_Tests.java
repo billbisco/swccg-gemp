@@ -25,7 +25,7 @@ public class Card_3_094_Tests {
                 new HashMap<>() {{
                     put("card", "3_94"); // Deflector Shield Generators
                     put("destroyer", "1_302"); // Imperial-Class Star Destroyer
-                    put("devastator", "3_153"); // Tyrant
+                    put("executor", "4_167"); // Executor
                     put("tie", "1_304"); // TIE Fighter
                     put("vader", "1_168"); // Darth Vader
                 }},
@@ -72,5 +72,16 @@ public class Card_3_094_Tests {
         assertEquals(force - 3, scn.GetDSForcePileCount());
         assertEquals(6 + 2, scn.GetArmor(scn.GetDSCard("destroyer")));
         assertFalse(scn.game().getModifiersQuerying().hasAnyImmunityToAttrition(scn.gameState(), scn.GetDSCard("destroyer")));
+    }
+
+    @Test
+    public void DeflectorShieldGeneratorsAddsTwoToImmunityToAttritionThatStarshipHas() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("executor"));
+        float immunity = scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetDSCard("executor"));
+        assertTrue(immunity > 0);
+        scn.AttachCardsTo(scn.GetDSCard("executor"), scn.GetDSCard("card"));
+        assertEquals(immunity + 2, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetDSCard("executor")), scn.epsilon);
     }
 }

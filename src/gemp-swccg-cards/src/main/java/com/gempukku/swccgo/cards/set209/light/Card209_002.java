@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set209.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -108,12 +109,15 @@ public class Card209_002 extends AbstractRebel {
         Filter targetFilter = Filters.and(Filters.your(playerId), Filters.captive, Filters.imprisoned, Filters.at(Filters.here(self)));
         Map<InactiveReason, Boolean> spotOverride = SpotOverride.INCLUDE_CAPTIVE;
 
-        if (GameConditions.isDuringEitherPlayersPhase(game, Phase.MOVE)
+        if (GameConditions.isOnceDuringEitherPlayersPhase(game, self, playerId, gameTextSourceCardId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canTarget(game, self, spotOverride, targetFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
             action.setText("Release an imprisoned captive");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Target captive", spotOverride, targetFilter) {

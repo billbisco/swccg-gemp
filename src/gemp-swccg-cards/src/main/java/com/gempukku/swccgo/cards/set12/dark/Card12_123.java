@@ -35,7 +35,7 @@ public class Card12_123 extends AbstractRepublic {
     public Card12_123() {
         super(Side.DARK, 3, 2, 2, 3, 3, "Toonbuck Toora", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.U);
         setPolitics(2);
-        setLore("Female senator and member of her planet's ruling class. Her original optimism in the political process has been eroded by witnessing bribery, corruption and petty bickering.");
+        setLore("Female senator and member of her planet's ruling class. Her original optimism in the political process has vanished, and she now partakes in the corrupt activities she once abhorred.");
         setGameText("Agendas: ambition, taxation, wealth. While in a senate majority, once per turn may add 1 to your total attrition in battle for each character with an ambition agenda at Galactic Senate.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addKeywords(Keyword.FEMALE, Keyword.SENATOR);

@@ -17,10 +17,13 @@ public class Card_3_122_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("blaster", "1_152");
                     put("speeder", "3_69");
                     put("luke", "1_19");
                 }},
                 new HashMap<>() {{
+                    put("atst", "8_172");
+                    put("arnet", "8_110");
                     put("hit", "3_122");
                     put("rifle", "1_312");
                 }},
@@ -135,5 +138,28 @@ public class Card_3_122_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertFalse(luke.isHit());
+    }
+
+    @Test
+    public void DirectHitWorksForAnyWeaponDestinyWhenTargetingACombatVehicle() {
+        //test1: opponent's weapon that targets your combat vehicle
+        var scn = GetScenario();
+        var hit = scn.GetDSCard("hit");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(hit);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("atst"), scn.GetLSCard("luke"));
+        scn.BoardAsPilot(scn.GetDSCard("atst"), scn.GetDSCard("arnet"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("blaster"));
+        scn.SkipToLSTurn();
+        scn.LSActivateForceCheat(4);
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        scn.LSUseCardAction(scn.GetLSCard("blaster"));
+        scn.LSChooseCard(scn.GetDSCard("atst"));
+        PassResponsesUntil(scn, () -> scn.DSAnyDecisionsAvailable() && scn.GetDSAvailableActions().stream().anyMatch(x -> x.contains("Add 1 to weapon destiny")));
+        scn.DSPlayUsedInterrupt(hit);
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, hit); //test1
     }
 }

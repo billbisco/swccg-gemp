@@ -65,7 +65,7 @@ public class RevealTopCardOfCardPilesEffect extends AbstractSuccessfulEffect {
                     if (_cardPiles.size() > 2) {
                         cardPileText.append(",");
                     }
-                    cardPileText.append(" and").append(cardPile.getHumanReadable());
+                    cardPileText.append(" and ").append(cardPile.getHumanReadable());
                 }
                 else {
                     cardPileText.append(", ").append(cardPile.getHumanReadable());

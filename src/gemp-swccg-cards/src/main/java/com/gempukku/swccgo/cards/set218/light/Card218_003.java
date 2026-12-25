@@ -31,7 +31,7 @@ import java.util.List;
 public class Card218_003 extends AbstractJediMaster {
     public Card218_003() {
         super(Side.LIGHT, 1, 6, 6, 7, 7, "Master Qui-Gon With Lightsaber", Uniqueness.UNIQUE, ExpansionSet.SET_18, Rarity.V);
-        setLore("");
+        setLore("The lightsaber is an extremely versatile weapon, making a Jedi a rather difficult opponent to slow down. 'This is impossible!'");
         setGameText("Permanent weapon is •Qui-Gon Jinn's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).");
         addPersona(Persona.QUIGON);
         addIcons(Icon.EPISODE_I, Icon.WARRIOR, Icon.PERMANENT_WEAPON, Icon.VIRTUAL_SET_18);

@@ -102,11 +102,6 @@ public class Card601_051 extends AbstractUsedOrStartingInterrupt {
     }
 
     /** Master List (PC-E3) and 2009 sheet: "any number of <> sites" (the card list, 2261_1097, says "two <> sites"). */
-    /** "any number of <> sites". */
-    protected int minStartingSites() {
-        return 0;
-    }
-
     protected int maxStartingSites() {
         return Integer.MAX_VALUE;
     }
@@ -143,7 +138,7 @@ public class Card601_051 extends AbstractUsedOrStartingInterrupt {
                                     new DeployCardFromReserveDeckEffect(action, startingEffectFilter(), true, false));
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.generic_site, withinForceIconLimit(game)),
-                                            minStartingSites(), maxStartingSites(), true, false));
+                                            1, maxStartingSites(), true, false));
                             action.appendEffect(
                                     new TakeCardFromVoidIntoHandEffect(action, playerId, self));
                         }

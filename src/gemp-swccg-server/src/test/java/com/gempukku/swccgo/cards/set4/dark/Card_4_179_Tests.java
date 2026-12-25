@@ -130,4 +130,46 @@ public class Card_4_179_Tests {
         assertFalse(cantina.isCollapsed());
     }
 
+    @Test
+    public void ProtonBombsMakeCardsWithDrawnDestinyNumberLostInBombingRunBattle() {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("luke");
+        var trooper = scn.GetLSCard("trooper");
+        var bombs = scn.GetDSCard("bombs");
+        var bomber = scn.GetDSCard("bomber");
+        var tatooine = scn.GetDSCard("tatooine");
+        var run = scn.GetDSCard("run");
+        var evazan = scn.GetDSCard("evazan");
+        var dsSite = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        //test1: every card of destiny 1 at the site
+        //test2: other destiny numbers stay
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, bomber);
+        scn.AttachCardsTo(bomber, bombs);
+        scn.AttachCardsTo(dsSite, run);
+        scn.MoveCardsToLocation(dsSite, luke, trooper, evazan);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSUseCardAction(bomber);
+        scn.DSChooseCard(dsSite);
+        scn.PassAllResponses();
+        assertAtLocation(dsSite, bomber);
+        scn.LSPass();
+        scn.SkipToPhase(Phase.DRAW);
+        scn.PassDrawActions();
+        scn.PassAllResponses();
+        assertEquals(scn.LS, scn.GetCurrentPlayer());
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSInitiateBattle(dsSite);
+        scn.PassBattleStartResponses();
+        scn.LSPass();
+        scn.PrepareDSDestiny(1);
+        scn.DSUseCardAction(bombs);
+        scn.PassAllResponsesUntil("Choose card to be lost");
+        scn.LSChooseCard(luke);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, luke, trooper); //test1
+        assertAtLocation(dsSite, evazan); //test2
+    }
 }

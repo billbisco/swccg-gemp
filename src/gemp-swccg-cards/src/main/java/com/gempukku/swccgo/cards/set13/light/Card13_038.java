@@ -32,7 +32,7 @@ public class Card13_038 extends AbstractDefensiveShield {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.site;
+        return Filters.interior_site;
     }
 
     @Override

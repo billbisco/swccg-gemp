@@ -113,10 +113,14 @@ public class Card_1108_045_Tests {
     }
 
     @Test
-    public void TwilekAdvisorMayTakeNoEffectAtAll() {
+    public void TwilekAdvisorTakesAtLeastOneEffectAndMayStopThere() {
         var scn = GetScenario();
         scn.StartGame();
         scn.DSChooseCard(scn.GetDSCard("advisor"));
+        scn.PassAllResponses();
+        assertEquals(1, scn.DSGetChoiceMin());
+        scn.DSChooseCard(scn.GetDSCard("den"));
+        scn.DSChooseNo();
         scn.PassAllResponses();
         assertEquals(0, scn.DSGetChoiceMin());
     }

@@ -1,0 +1,101 @@
+package com.gempukku.swccgo.cards.set3.dark;
+
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.framework.StartingSetup;
+import com.gempukku.swccgo.framework.VirtualTableScenario;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+
+/** Hoth: Echo Corridor */
+public class Card_3_146_Tests {
+    private VirtualTableScenario GetScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("bay", "3_59");
+                    put("hoth", "3_55");
+                }},
+                new HashMap<>() {{
+                    put("card", "3_146");
+                    put("dbay", "3_147");
+                    put("dhoth", "3_143");
+                    put("vader", "1_168");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open);
+    }
+
+    @Test
+    public void HothEchoCorridorDarkStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("card").getBlueprint();
+
+        assertEquals("Hoth: Echo Corridor", card.getTitle());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(ExpansionSet.HOTH, card.getExpansionSet());
+        assertEquals(Rarity.U2, card.getRarity());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.LOCATION);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.DARK_FORCE);
+            add(Icon.LIGHT_FORCE);
+            add(Icon.HOTH);
+            add(Icon.UNDERGROUND);
+            add(Icon.INTERIOR_SITE);
+            add(Icon.PLANET);
+            add(Icon.SCOMP_LINK);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+    }
+
+    /** Two of Dark Side's Hoth locations are converted by Light Side's. */
+    private VirtualTableScenario GetConverted() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("dhoth"));
+        scn.MoveLocationToTable(scn.GetDSCard("card"));
+        scn.MoveLocationToTable(scn.GetDSCard("dbay"));
+        scn.MoveLocationToTable(scn.GetLSCard("bay"));
+        scn.MoveLocationToTable(scn.GetLSCard("hoth"));
+        assertInZone(Zone.CONVERTED_LOCATIONS, scn.GetDSCard("dhoth"), scn.GetDSCard("dbay"));
+        return scn;
+    }
+
+    @Test
+    public void HothEchoCorridorDarkRaisesAllOfYourConvertedHothLocationsIfYouOccupy() {
+        var scn = GetConverted();
+        scn.MoveCardsToLocation(scn.GetDSCard("card"), scn.GetDSCard("vader"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(scn.GetDSCard("card"));
+        scn.PassAllResponses();
+        assertInZone(Zone.LOCATIONS, scn.GetDSCard("dhoth"), scn.GetDSCard("dbay"));
+        assertInZone(Zone.CONVERTED_LOCATIONS, scn.GetLSCard("hoth"), scn.GetLSCard("bay"));
+    }
+
+    @Test
+    public void HothEchoCorridorDarkMayNotRaiseLocationsUnlessYouOccupy() {
+        var scn = GetConverted();
+        scn.SkipToPhase(Phase.CONTROL);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card")));
+    }
+}

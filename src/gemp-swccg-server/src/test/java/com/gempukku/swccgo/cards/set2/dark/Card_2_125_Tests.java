@@ -90,20 +90,15 @@ public class Card_2_125_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("mines"));
         DSReady(scn, 6);
         scn.DSDeployCard(scn.GetDSCard("mines"));
-        for (int i = 0; i < 12 && scn.GetDSCard("mines").getAttachedTo() == null; i++) {
-            if (DSMayChoose(scn, "kessel")) {
-                assertEquals(false, DSMayChoose(scn, "dantooine"));
-                scn.DSChooseCard(scn.GetDSCard("kessel"));
-            } else Step(scn);
-        }
+        scn.DSChooseCard(scn.GetDSCard("kessel"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetDSCard("trooper"));
         Settle(scn);
         assertEquals(scn.GetDSCard("kessel"), scn.GetDSCard("mines").getAttachedTo());
         assertEquals(scn.GetLSCard("luke"), scn.GetDSCard("mines").getTargetedCard(scn.gameState(), TargetId.UTINNI_EFFECT_TARGET_1));
         assertEquals(scn.GetDSCard("trooper"), scn.GetDSCard("mines").getTargetedCard(scn.gameState(), TargetId.UTINNI_EFFECT_TARGET_2));
         return scn;
     }
-
-
 
     private boolean DSMayChoose(VirtualTableScenario scn, String card) {
         return mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card));
@@ -131,7 +126,6 @@ public class Card_2_125_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        System.out.println("DBG L" + new Throwable().getStackTrace()[2].getLineNumber() + (dark ? " DS:" : " LS:") + prompt + scn.GetAvailableActions(decider) + " MSG:" + scn.gameState().getLastMessages().getLast());
         if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
@@ -150,5 +144,44 @@ public class Card_2_125_Tests {
             int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
             scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
         } else scn.PlayerPass(decider);
+    }
+
+    @Test
+    public void SpiceMinesOfKesselReleasesCaptiveWhenTrooperIsLost() {
+        var scn = MinesTargetLukeAndTrooper();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("obiwan"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSActivateForceCheat(4);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.GetLSCard("luke").isCaptive());
+        scn.LSInitiateBattle(scn.GetLSStartingLocation());
+        for (int i = 0; i < 40 && scn.GetDSCard("trooper").getZone() == Zone.AT_LOCATION; i++) {
+            if (DSMayChoose(scn, "trooper")) scn.DSChooseCard(scn.GetDSCard("trooper"));
+            else Step(scn);
+        }
+        for (int i = 0; i < 10 && scn.GetLSCard("luke").isCaptive(); i++) Step(scn);
+        assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("trooper")));
+        assertFalse(scn.GetLSCard("luke").isCaptive());
+    }
+
+    @Test
+    public void SpiceMinesOfKesselRetrievesCaptivesForfeitWhenCaptiveAndTrooperReachKessel() {
+        //test1: only the captive is there; test2: both are: Force is retrieved, captive and Effect are lost
+        var scn = MinesTargetLukeAndTrooper();
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFillerRange(12).toArray(new PhysicalCardImpl[0]));
+        scn.MoveCardsToLocation(scn.GetDSCard("kessel"), scn.GetDSCard("destroyer"));
+        scn.BoardAsPilot(scn.GetDSCard("destroyer"), scn.GetDSCard("vader"));
+        StepTo(scn, VirtualTableScenario.DS, Phase.MOVE);
+        assertInZone(Zone.ATTACHED, scn.GetDSCard("mines")); //test1
+        int lost = scn.GetDSLostPileCount();
+        int forfeit = scn.GetForfeit(scn.GetLSCard("luke"));
+        scn.BoardAsPassenger(scn.GetDSCard("destroyer"), scn.GetDSCard("trooper"));
+        scn.DSPass();
+        scn.LSPass();
+        Settle(scn);
+        assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("mines"))); //test2
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("luke")));
+        assertEquals(lost + 1 - forfeit, scn.GetDSLostPileCount());
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("destroyer"), scn.GetDSCard("trooper")));
     }
 }

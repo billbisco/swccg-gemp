@@ -112,13 +112,12 @@ public class Card_1113_010_Tests {
     }
 
     @Test
-    public void PerimeterScanPeeksAtAFaceDownCardOnTable() {
+    public void PerimeterScanPeeksAtAFaceDownCardAtALocation() {
         var scn = GetScenario();
         var scan = scn.GetLSCard("scan");
         var combat = scn.GetLSCard("combat");
         scn.StartGame();
-        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("inner"));
-        scn.StackCardsFaceDownOn(scn.GetLSCard("inner"), combat);
+        scn.StackCardsFaceDownOn(scn.GetDSStartingLocation(), combat);
         scn.MoveCardsToLSHand(scan);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(scan, "Peek at face-down card");
@@ -130,6 +129,20 @@ public class Card_1113_010_Tests {
         assertInZone(Zone.STACKED_FACE_DOWN, combat);
         assertInZone(Zone.TOP_OF_USED_PILE, scan);
     }
+
+    @Test
+    public void PerimeterScanCannotPeekAtACardStackedFaceDownUnderACardAtTheSideOfTheTable() {
+        var scn = GetScenario();
+        var scan = scn.GetLSCard("scan");
+        var inner = scn.GetLSCard("inner");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(inner);
+        scn.StackCardsFaceDownOn(inner, scn.GetLSCard("combat"));
+        scn.MoveCardsToLSHand(scan);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardPlayAvailable(scan));
+    }
+
     @Test
     public void PerimeterScanResetsAJustReducedPowerToItsPrintedPowerForTheTurn() {
         var scn = GetScenario();

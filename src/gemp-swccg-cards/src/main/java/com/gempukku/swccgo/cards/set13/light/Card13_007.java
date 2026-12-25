@@ -52,7 +52,7 @@ public class Card13_007 extends AbstractNormalEffect {
 
     @Override
     protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return GameConditions.canSpot(game, self, Filters.and(Filters.Maul, Filters.character, Filters.presentWith(self, Filters.and(Filters.ObiWan, Filters.character))));
+        return GameConditions.canSpot(game, self, Filters.and(Filters.Maul, Filters.presentWith(self, Filters.ObiWan)));
     }
 
     @Override

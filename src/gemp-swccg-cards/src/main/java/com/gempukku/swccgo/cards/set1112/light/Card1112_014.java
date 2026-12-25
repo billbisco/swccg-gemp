@@ -7,7 +7,6 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
@@ -61,7 +60,7 @@ public class Card1112_014 extends AbstractRebel implements ConditionalUndercover
         modifiers.add(new TotalInfluenceAtLocationModifier(self, Filters.here(self), null, new Evaluator() {
             @Override
             public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
-                return -Filters.countActive(game, self, SpotOverride.INCLUDE_UNDERCOVER, Filters.and(Filters.your(self), Keyword.SPY, Filters.at(Filters.site)));
+                return -Filters.countActive(game, self, Filters.and(Filters.your(self), Keyword.SPY, Filters.at(Filters.site)));
             }
 
             @Override

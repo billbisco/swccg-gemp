@@ -138,12 +138,12 @@ public class Card_1220_050_Tests {
         var scn = GetScenario();
         var bounty = scn.GetDSCard("bounty");
         weaponsSegment(scn, "boba", true);
-        assertFalse(scn.DSCardActionAvailable(bounty));
+        scn.DSUseCardAction(bounty, "Lost Pile");
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSLostPile().contains(bounty));
+        scn.LSPass();
         // 3 + 1 (blaster rifle) + 3 against Obi-Wan's defense value of 6
-        scn.PrepareDSDestiny(3);
-        scn.DSUseCardAction(scn.GetDSCard("rifle"), "Fire");
-        scn.DSChooseCard(scn.GetLSCard("obi"));
-        useBountyWhenOffered(scn, bounty);
+        bobaFiresAtObiWan(scn, 3);
         assertTrue(scn.GetLSCard("obi").isHit());
     }
 
@@ -160,11 +160,15 @@ public class Card_1220_050_Tests {
         var scn = GetScenario();
         var bounty = scn.GetDSCard("bounty");
         weaponsSegment(scn, "boba", true);
+        scn.DSUseCardAction(bounty, "Lost Pile");
+        scn.PassAllResponses();
+        scn.MoveCardsToDSSideOfTable(bounty);
+        scn.LSPass();
         // Slave I: (1 + 2) + 1 + 3 = 7
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("slave"));
         scn.DSUseCardAction(scn.GetDSCard("rifle"), "Fire");
         scn.DSChooseCard(scn.GetLSCard("obi"));
-        useBountyWhenOffered(scn, bounty);
+        scn.PassAllResponses();
         assertTrue(scn.GetLSCard("obi").isHit());
     }
 
@@ -228,13 +232,5 @@ public class Card_1220_050_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return false;
-    }
-
-    /** Boba Fett fires; at the end of his weapon destiny draw Dark Side places the Effect in Lost Pile. */
-    private void useBountyWhenOffered(VirtualTableScenario scn, PhysicalCardImpl bounty) {
-        for (int i = 0; i < 20 && !(scn.DSDecisionAvailable("esponses") && scn.DSCardActionAvailable(bounty, "Lost Pile")); i++) scn.PlayerPass(scn.GetDecidingPlayer());
-        scn.DSUseCardAction(bounty, "Lost Pile");
-        scn.PassAllResponses();
-        assertTrue(scn.GetDSLostPile().contains(bounty));
     }
 }

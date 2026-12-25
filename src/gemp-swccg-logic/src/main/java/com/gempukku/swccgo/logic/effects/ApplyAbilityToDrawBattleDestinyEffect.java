@@ -64,11 +64,9 @@ public class ApplyAbilityToDrawBattleDestinyEffect extends AbstractSuccessfulEff
             }
             if (_amountToApply > 0) {
                 gameState.sendMessage(_playerId + " applies " + GuiUtils.formatAsString(_amountToApply) + " of " + GameUtils.getCardLink(_card) + "'s ability to draw battle destiny");
-                // Ability applied (and used up) by separate copies of the same card adds together, since it is not a modifier
-                // printed on the card
-                TotalAbilityForBattleDestinyModifier abilityApplied = new TotalAbilityForBattleDestinyModifier(source, Filters.battleLocation, _amountToApply, _playerId);
-                abilityApplied.setCumulative(true);
-                modifiersEnvironment.addUntilEndOfBattleModifier(abilityApplied);
+                modifiersEnvironment.addUntilEndOfBattleModifier(
+                                new TotalAbilityForBattleDestinyModifier(source, Filters.battleLocation, _amountToApply, _playerId));
+                // Ability used by each copy of a card stays used
                 AbilityForBattleDestinyModifier abilityUsed = new AbilityForBattleDestinyModifier(source, _card, -_amountToApply);
                 abilityUsed.setCumulative(true);
                 modifiersEnvironment.addUntilEndOfTurnModifier(abilityUsed);

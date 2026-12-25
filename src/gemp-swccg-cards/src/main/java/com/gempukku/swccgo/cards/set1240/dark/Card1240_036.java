@@ -56,6 +56,7 @@ public class Card1240_036 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         addComboCardTitles(Title.There_Is_No_Try, Title.Oppressive_Enforcement);
         setGameText("Deploy on Conference Room. Revolution is canceled. You may not deploy aliens (except bounty hunters and Mara Jade) or [Episode I] cards. Emperor and your admirals, generals, and moffs are Imperial Council Members and influence +1. While present here, each Imperial Council Member adds one [Dark Side Force]. Once per turn, may use 1 Force to deploy one Laser Gate or a Political Effect from Reserve Deck; reshuffle. Your cards may deploy to table from Political Effects. May place your canceled Political Effect in Used Pile. (Immune to Alter.)");
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.REFLECTIONS_II);
         addImmuneToCardTitle(Title.Alter);
     }

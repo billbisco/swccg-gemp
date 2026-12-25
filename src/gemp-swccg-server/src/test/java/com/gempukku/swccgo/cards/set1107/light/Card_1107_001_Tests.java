@@ -377,4 +377,28 @@ public class Card_1107_001_Tests {
         if (scn.DecisionAvailable(player, "You have not activated Force")) scn.ChooseOption(player, "Yes");
         scn.PassActivateActions();
     }
+
+    @Test
+    public void ChewbaccaProtectorDeploysOnlyOneOfBoushhAndVibroAxEachDeployPhase() {
+        var scn = GetScenario();
+        var chewie = scn.GetLSCard("chewie");
+        var boushh = scn.GetLSCard("boushh");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), chewie);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.EnsureLSForcePile(8);
+        scn.MoveCardsToTopOfLSReserveDeck(boushh);
+        assertTrue(scn.LSCardActionAvailable(chewie, "Deploy Vibro-Ax on Chewie"));
+        scn.LSUseCardAction(chewie, "Deploy Boushh from Reserve Deck");
+        scn.PassAllResponses();
+        scn.LSChooseCard(boushh);
+        scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSStartingLocation(), boushh);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(chewie, "Deploy Boushh from Reserve Deck"));
+        assertFalse(scn.LSCardActionAvailable(chewie, "Deploy Vibro-Ax on Chewie"));
+    }
 }

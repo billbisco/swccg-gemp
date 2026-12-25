@@ -62,7 +62,9 @@ public class Card_1116_044_Tests {
         assertEquals("The Emperor disbanded the Imperial Senate 'for the duration of the emergency,' seizing absolute power. He planned to extend rule by terrorizing planets into submission.", b.getLore());
         scn.BlueprintCardTypeCheck(b, new ArrayList<>(List.of(CardType.EFFECT)));
         scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.EFFECT, Icon.EPISODE_I)));
-        scn.BlueprintKeywordCheck(b, new ArrayList<>());
+        scn.BlueprintKeywordCheck(b, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_SITE);
+        }});
     }
 
     @Test public void ExpandTheEmpireDeploysOnSenateAndCanRaiseOwnConvertedSenate() {

@@ -27,7 +27,7 @@ import java.util.List;
 public class Card6_059 extends AbstractNormalEffect {
     public Card6_059() {
         super(Side.LIGHT, 6, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Yarna_dal_Gargan, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
-        setLore("Female dancer from Askajia. Very protective mother. Makes sure that all those she cares about are protected.");
+        setLore("Female dancer from Askajia. Very protective mother. Makes sure that all those she cares about are well protected.");
         setGameText("Deploy on your side of table. While you have fewer than 13 cards in hand, your non-unique cards in hand (except Effects of any kind and Interrupts) are immune to Monnok. (Immune to Alter while you occupy two battlegrounds).");
         addIcons(Icon.JABBAS_PALACE);
     }

@@ -2,7 +2,6 @@ package com.gempukku.swccgo.cards.set1108.light;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -67,7 +66,7 @@ public class Card1108_004 extends AbstractNormalEffect {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OVS__BARGAINING_TABLE__DEPLOY_ALIEN;
 
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
+        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             Filter aliens = Filters.or(
@@ -82,8 +81,6 @@ public class Card1108_004 extends AbstractNormalEffect {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy alien from Reserve Deck");
             action.setActionMsg("Deploy Attark, Crell, Ghoel, Laudica, Leslomy, Loje, or Vul from Reserve Deck");
-            action.appendUsage(
-                    new OncePerPhaseEffect(action));
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, aliens, true));
             return Collections.singletonList(action);
