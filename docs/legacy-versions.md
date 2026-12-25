@@ -527,13 +527,15 @@ its text plays differently from every black-border state of the card; otherwise 
   sets and the deck builder's set filter count it with the set it reprints. No new `ExpansionSet`.
 - **To add one:** class `cards/set53/light/Card53_044` with `setTextState(new TextState("3_44", "Revised", ...))`, the id
   in `textStates.txt`, its picture in `CardImages.js`, a line in both tests.
-- **Coded:** `52_80 52_160 53_44 53_127 54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
+- **Coded:** `51_142 51_145 52_80 52_160 53_44 53_127 54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
+- `51_142` and `51_145` (Gold 5, Red 3) are the exception: they play as `1_142o` and `1_145o`. Premiere Unlimited added
+  "Must have pilot aboard to use power, maneuver or hyperspeed", which the rules say of every starship.
 - `53_44` and `53_127`: "same target(s)" is the card it was attached to, otherwise its location.
 - The anthology previews (`57_` to `59_`) stay aliases of `105_` and `107_` in `blueprintMapping.txt`.
 Done (24 Dec 2026, bare Decipher cards checked against their latest errata: every wiki errata page of the Decipher era, the
 Advanced Rulebook 2023 Appendix A and the D-E marked card images). The bare id follows the latest marked text; what it
 played before is a text state: `1_55o` Mantellian Savrip (cards are forfeited from hand; bare: placed in Lost Pile),
-`1_65o` Special Modifications (any starship; bare: yours), `1_142o 1_145o` Gold 5 and Red 3 (no Nav Computer icon),
+`1_65o` Special Modifications (any starship; bare: yours), `1_142o 1_145o` Gold 5 and Red 3 (no Nav Computer icon; the white-border `51_142 51_145` also have no icon),
 `3_24d` WED-1016 'Techie' Droid (any lost 'hit' starship or vehicle; bare: only when forfeited), `3_108o` Mournful Roar
 (canceled when Han is deployed or found; bare: whenever he is on table), `4_10o 4_10d` Han's Toolkit (no exception; bare:
 not those immune to Alter or Control), `4_19o` At Peace (relocates by itself; bare: at any time, by choice). The 2019
