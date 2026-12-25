@@ -175,7 +175,7 @@ public class Card211_036_BACK extends AbstractObjective {
     }
 
     protected boolean mayCancelDestinyInThisBattle(SwccgGame game, PhysicalCard self) {
-        return Filters.countActive(game, self, Filters.and(Filters.unique, Filters.Resistance_character, Filters.participatingInBattle)) >= 2;
+        return Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.unique, Filters.Resistance_character, Filters.participatingInBattle)) >= 2;
     }
 
     protected final Filter whereYouHaveTwoUniqueResistanceCharacters(PhysicalCard self) {

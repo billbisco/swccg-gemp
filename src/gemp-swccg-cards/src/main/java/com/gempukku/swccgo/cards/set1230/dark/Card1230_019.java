@@ -103,7 +103,7 @@ public class Card1230_019 extends AbstractDarkJediMasterImperial {
                             action.addAnimationGroup(targetedCard);
                             if (!freeInBattle) {
                                 action.appendCost(
-                                        new LoseForceEffect(action, playerId, 1));
+                                        new LoseForceEffect(action, playerId, 1, true));
                             }
                             action.allowResponses("Make " + GameUtils.getCardLink(targetedCard) + " lost",
                                     new RespondableEffect(action) {

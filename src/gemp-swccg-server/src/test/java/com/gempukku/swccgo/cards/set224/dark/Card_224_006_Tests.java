@@ -180,4 +180,19 @@ public class Card_224_006_Tests {
     private boolean DSMayChoose(VirtualTableScenario scn, String card) {
         return mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card));
     }
+
+    @Test
+    public void SecondSisterDoesNotReshuffleLostPileWhenDeployingLightsaber() {
+        //test1: "reshuffle" is printed for the Used Pile only
+        var scn = WithHatred(true);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFillerRange(12).toArray(new PhysicalCardImpl[0]));
+        scn.DSUseCardAction(scn.GetDSCard("sister"), "Deploy a lightsaber");
+        scn.DSChooseCard(scn.GetDSCard("hatred"));
+        scn.PassAllResponses();
+        var order = new ArrayList<>(scn.GetDSLostPile());
+        order.remove(scn.GetDSCard("saber"));
+        scn.DSChooseCard(scn.GetDSCard("saber"));
+        scn.PassAllResponses();
+        assertEquals(order, scn.GetDSLostPile()); //test1
+    }
 }
