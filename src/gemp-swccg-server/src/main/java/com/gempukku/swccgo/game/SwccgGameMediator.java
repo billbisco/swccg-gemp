@@ -467,6 +467,11 @@ public class SwccgGameMediator {
         return _leaguePairingId;
     }
 
+    /** When this player is asked, and what was passed for them (docs/passing.md); null for somebody who does not play here. Needs no lock. */
+    public com.gempukku.swccgo.game.asking.AskingSettings getPassing(String playerId) {
+        return isPlayerPlaying(playerId) ? _userFeedback.getAsking(playerId) : null;
+    }
+
     public void setPlayerAutoPassSettings(String playerId, Set<Phase> phases) {
         if (!isPlayerPlaying(playerId))
             return;
