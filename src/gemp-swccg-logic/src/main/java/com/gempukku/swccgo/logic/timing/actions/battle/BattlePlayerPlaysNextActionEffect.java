@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.actions.battle;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.game.seats.SideTurns;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
@@ -88,7 +89,7 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                             }
                         }
                     }
-                }
+                }.about(Happening.FIGHT)
         );
     }
 

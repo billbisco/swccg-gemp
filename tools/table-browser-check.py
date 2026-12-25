@@ -86,7 +86,8 @@ class Page:
             if server and "/gemp-swccg-server/game/1" in path:
                 request = route.request
                 what = path.split("/game/1")[1] or ("/start" if request.method == "GET" else "/poll")
-                route.fulfill(body=server(what, urllib.parse.parse_qs(request.post_data or "")), content_type="text/xml")
+                body = server(what, urllib.parse.parse_qs(request.post_data or "", keep_blank_values=True))
+                route.fulfill(body=body, content_type="application/json" if body.startswith("{") else "text/xml")
             elif server and "/chat/" in path:
                 route.fulfill(body='<chat roomName="Game1"/>', content_type="text/xml")
             elif "/replay/" in path:
@@ -341,6 +342,65 @@ def clicks(p, report):
         t.feed('<ge type="RCFP" otherCardIds="6" participantId="you"/>')
         report("the enlarged card stays while its card does", shown and not page.evaluate("document.querySelector('#newTableReader').classList.contains('nt-open')"))
         report("no errors in all this", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
+def passing_in_advance(p, report):
+    """docs/passing.md against a stand-in server: the control, its choices, marks, the quiet offer in a question, no countdown."""
+    import json
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="%s" phase="Deploy"%s/>'
+    many = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
+    ask = lambda number, standing: f'<ge type="D" id="{number}" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Optional responses">' + many("cardId", [1]) + many("blueprintId", ["inPlay"]) + many("actionId", [0]) + many("actionText", ["x"]) \
+        + many("testingText", ["null"]) + many("backSideTestingText", ["null"]) + many("horizontal", ["false"]) + many("noPass", ["false"]) + many("yourTurn", ["false"]) + many("autoPassEligible", ["true"]) + many("standing", [standing]) + "</ge>"
+    for players, view, size in (("you,me,her", "new", (1280, 860)), ("you,me,her", "new", (390, 844)), ("you,me", "original", (1280, 860))):
+        state = {"preset": "CONCERNS_ME" if "her" in players else "EVERY_TIME", "until": "NONE", "next": False, "kept": True, "cards": [], "passedCount": 2, "passed": [{"what": "you plays <b>Sense", "could": [{"card": "1_3", "title": "Biggs <i>"}]}]}
+        log = []
+
+        def server(what, parameters):
+            if what == "/passing":
+                d = {k: v[0] for k, v in parameters.items()}
+                if "do" in d:
+                    log.append(" ".join(d[k] for k in ("do", "value", "card", "keep") if k in d))
+                    if d["do"] in ("preset", "until"):
+                        state[d["do"]] = d["value"]
+                    elif d["do"] == "card":
+                        state["cards"] = [{"card": d["card"], "title": "Biggs", "value": d["value"], "kept": d["keep"] == "true"}] if d["value"] != "NONE" else []
+                return json.dumps(state)
+            if what == "/start":
+                return f'<gameState cn="1"><ge type="P" allParticipantIds="{players}" participantId="me"/><ge type="TC" participantId="you"/>' + put % (125, 9, "me", "me", "LOCATIONS", "true", ' systemName="Hoth"') + put % (3, 1, "me", "me", "AT_LOCATION", "false", "") + "</gameState>"
+            if "decisionId" in parameters:
+                log.append("answer " + parameters.get("decisionValue", [""])[0])
+            return '<update cn="1"/>'
+
+        with Page(p, "", size, view, server=server) as t:
+            page = t.page
+            page.wait_for_timeout(900)
+            press = lambda selector: (page.locator(selector).first.click(), page.wait_for_timeout(300))
+            if view == "original":
+                seen = page.evaluate("[$('#passingPreset').val(), $('.passingSettings button').length, $('#main .passingSettings').length, ui.passing.countdownAllowed()]")
+                page.evaluate("$('.passingSettings [data-until=TURN]').click()")
+                page.wait_for_timeout(300)
+                report("the original table: preset and two buttons in its settings", seen == ["EVERY_TIME", 2, 1, True] and log == ["until TURN"] and "Stop" in page.evaluate("$('.passingSettings [data-until=TURN]').text()"), str([seen, log]))
+                continue
+            report(f"passing: the hint, once: {size[0]}", page.locator(".nt-passhint").count() == 1)
+            press("[data-tool=hintread]")
+            press(".nt-passed")
+            seen = page.evaluate("[$('.nt-passhint').length, $('.nt-passlist li > div').text(), $('.nt-presets [aria-pressed=true]').attr('data-preset')]")
+            press("[data-mark='ALWAYS 1_3']")
+            report(f"passing: what was passed, and always ask: {size[0]}", seen == [0, "you plays <b>Sense", "CONCERNS_ME"] and log == ["card ALWAYS 1_3 false"] and page.evaluate("document.querySelectorAll('.nt-table .nt-ask-always').length") == 1, str([seen, log]))
+            press(".nt-askpanel [data-tool=asking]")
+            page.evaluate("ui.mouseInAlertBox = true; ui.settingsAutoPassOpponentsTurnEnabled = true")
+            t.feed(ask(5, "false"))
+            plain = page.locator(".dontAskAgain").count()
+            press(".nt-askstate")
+            press("[data-tool=passturn]")
+            page.wait_for_timeout(300)
+            report(f"passing until my turn passes the open question, after the server knows: {size[0]}", plain == 0 and log[1:] == ["until TURN", "answer "] and page.evaluate("$('.nt-askstate span').text()") == "Passing until your turn", str(log))
+            press(".nt-askstate")
+            t.feed(ask(6, "true"))
+            waits = page.evaluate("ui.decisionCountdownInProgress || ui.decisionCountdownReadyToRestart")
+            press(".dontAskAgain")
+            page.wait_for_timeout(300)
+            report(f"a question of standing options only: never again, and no countdown: {size[0]}", not waits and log[3] == "until NONE" and sorted(log[4:]) == ["answer ", "card NEVER 1_3 false"] and not t.errors, str([waits, log, t.errors[:2]]))
 
 
 def no_long_wait(p, report):
@@ -774,6 +834,7 @@ def main(files):
         big_log_and_strips(p, report)
         teams_and_races(p, report)
         clicks(p, report)
+        passing_in_advance(p, report)
         no_long_wait(p, report)
         questions(p, report)
         original_offers(p, report)

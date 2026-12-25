@@ -320,7 +320,7 @@ public class LoseForceEffect extends AbstractSubActionEffect {
             // 0) notify that force loss was initiated
 
             subAction.appendEffect(
-                    new TriggeringResultEffect(subAction, new ForceLossInitiatedResult(subAction, _action.getActionSource(), _initialAmount)));
+                    new TriggeringResultEffect(subAction, new ForceLossInitiatedResult(subAction, _action.getActionSource(), _initialAmount, _playerToLoseForce)));
             if(_forceDrainState != null) {
                 _forceDrainState.updateTotal(_initialAmount);
             }
