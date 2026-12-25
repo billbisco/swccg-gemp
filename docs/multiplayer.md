@@ -114,7 +114,9 @@ The same in every mode:
 - **Two copies do not add up**: the rule that modifiers of cards with the same title count once unless they say "cumulatively" stays, so with no limit two Lukes add 1 to Force generation, not 2. What each copy does to itself (its power, its immunity) counts for each.
 
 ## What the game page reads with more than two seats
-Everything is added to what is sent today; with two seats nothing changes. The original page has places for two players, so a bigger game opens in the new table (`table/tableModel.js` is the one reader).
+Everything is added to what is sent today; with two seats nothing changes. `table/tableModel.js` is the one reader for the new table.
+
+**Classic or new.** Both tables show games of every size, and every player can change between them during the game, a watcher and in a replay too: Settings, "Table", or the button beside the chat's tabs; in the new table under Display. With nothing chosen a game for two opens in the classic table (the original page) and a bigger one in the new. The choice is kept in the browser, apart for the two sizes (`BigGames.savedTable`), and the hall offers it where a big table is made or joined; `?view=classic` or `?view=new` in the address sets it for one page. The classic page gets its places for more than two players from `ui.classicSeats`; where that is missing or reports `gameViews.classicFailed(error)`, the new table is shown, and the other way round when the new one fails (`table/gameViews.js`).
 
 | Event | Added | Meaning |
 |---|---|---|

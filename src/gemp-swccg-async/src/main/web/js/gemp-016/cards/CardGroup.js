@@ -41,7 +41,7 @@ var CardGroup = Class.extend({
         return cardsToLayout;
     },
 
-    /** With more than two players the new table is the only view: this table's cards are not placed, dialogs' cards are. */
+    /** While the new table shows a game for more than two players, this table's cards are not placed, dialogs' cards are. */
     isNeverSeen:function () {
         return window.gameViews != null && window.gameViews.hidesTable() && this.container.attr("id") == "main";
     },

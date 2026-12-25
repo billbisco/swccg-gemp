@@ -1,67 +1,75 @@
 /**
  * Which table is on the screen, and switching between them during a game (swccg-guild/work#1458).
  *
- * The original always runs, visible or not: it holds the game and asks the questions. The new table watches it and
- * draws on top. So switching changes only what is shown, a view added later is one more entry in LIST, and if the new
- * table fails the player is back on the original at once.
+ * The original (called Classic on the page) always runs, visible or not: it holds the game and asks the questions. The
+ * new table watches it and draws on top. So switching changes only what is shown, a view added later is one more entry
+ * in LIST, and if the new table fails the player is back on the classic one at once.
  *
- * The original has places for two players only. With more, the new table is the only view (#25).
+ * With more than two players the classic table needs ui.classicSeats (#1806), which gives everybody a place. Without it,
+ * or when it reports a failure with classicFailed(), such a game is shown in the new table.
+ *
+ * Nobody's screen changes unasked: a choice is kept apart for games for two and for bigger ones (BigGames.savedTable).
  */
 class GameViews {
-    static LIST = [{id: "original", label: "Original"}, {id: "new", label: "New (prototype)"}];
-    static STORE = "gempTableView";
+    static LIST = [{id: "original", label: "Classic"}, {id: "new", label: "New"}];
 
     constructor(ui, url) {
         this.ui = ui;
         this.current = "original";
         this.pending = null;
-        this.onlyNew = false;
+        this.big = false;       // more than two players
+        this.broken = {};       // views that failed in this game
         const phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : {matches: false};
         this.settings = new DisplaySettings(GameViews.storage(), phone.matches);
         if (phone.addEventListener)
             phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
+            views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
         window.addEventListener("resize", () => this.changed());
-        if (!GameViews.offered())
-            return;
         this.addSwitch();
-        this.use(GameViews.wanted(), true);
-        if (getUrlParam("view") === "new")
-            this.remember("new");
+        this.show(this.wanted(), true);
     }
 
     static storage() {
         try { return window.localStorage; } catch (e) { return {getItem: () => null, setItem: () => {}}; }
     }
 
-    /** While it is a prototype, the live site offers it only to someone who opened it with ?view=new. */
-    static offered() {
-        let used = false;
-        try { used = GameViews.storage().getItem(GameViews.STORE) !== null; } catch (e) { /* not used */ }
-        return window.location.hostname !== "swccg.com" || getUrlParam("view") === "new" || used;
+    /** What the address asks for, else this player's own choice for games of this size, else the usual table. */
+    wanted() {
+        const asked = getUrlParam("view") === "classic" ? "original" : getUrlParam("view");
+        const id = GameViews.LIST.some((v) => v.id === asked) ? asked : BigGames.savedTable(this.big, GameViews.storage());
+        return this.works(id) ? id : GameViews.other(id);
     }
 
-    static wanted() {
-        const asked = getUrlParam("view");
-        const known = (id) => GameViews.LIST.some((v) => v.id === id);
-        if (known(asked)) return asked;
-        let saved = null;
-        try { saved = GameViews.storage().getItem(GameViews.STORE); } catch (e) { /* the original */ }
-        return known(saved) ? saved : "original";
+    static other(id) {
+        return id === "new" ? "original" : "new";
     }
 
+    /** Whether this table can show this game. */
+    works(id) {
+        return !this.broken[id] && (id !== "original" || !this.big || !!this.ui.classicSeats);
+    }
+
+    /** The choice in the settings, and a button beside the chat's tabs that goes straight to the other table. */
     addSwitch() {
-        const box = $("#settingsBox").length ? $("#settingsBox") : null;
-        const html = $("<div class='tableViewSwitch'><label for='tableView'>Table: </label><select id='tableView'>" + GameViews.LIST.map((v) => "<option value='" + v.id + "'>" + v.label + "</option>").join("") + "</select></div>");
-        if (box) box.prepend(html);
-        else $("#main").before(html.addClass("tableViewCorner")); // replays have no settings tab
-        if (box) box.delegate("select", "change", () => this.changed()); // background and foil
+        $("#settingsBox").prepend("<div class='tableViewSwitch'><label for='tableView'>Table: </label><select id='tableView'>" + GameViews.LIST.map((v) => "<option value='" + v.id + "'>" + v.label + "</option>").join("") + "</select></div>");
+        $("#settingsBox").delegate("select", "change", () => this.changed()); // background and foil
         this.select = $("#tableView");
         this.select.change(() => this.use(this.select.val()));
+        this.button = $("<button type='button' id='tableViewButton'></button>").click(() => this.use(GameViews.other(this.current)));
+        $("<li class='tableViewTab'></li>").append(this.button).insertBefore("#auto-zoom-li");
+    }
+
+    /** The switch says which table is shown, and is there only while there are two to choose from. */
+    showSwitch() {
+        const both = GameViews.LIST.every((v) => this.works(v.id));
+        const other = GameViews.LIST.find((v) => v.id !== this.current);
+        this.select.val(this.current).closest(".tableViewSwitch").toggle(both);
+        this.button.text(other.label + " table").attr("title", "Show the game on the " + other.label.toLowerCase() + " table. You can change back at any time.")
+            .parent().toggle(both);
     }
 
     /** Answers "which player" through the original's own dialog, as if the player had chosen there. */
@@ -101,24 +109,30 @@ class GameViews {
 
     /** The original tells how many players there are, at the start and after every revert. */
     seatsKnown(count) {
-        if (count <= 2 || this.onlyNew)
-            return;
-        this.onlyNew = true;
-        if (this.select)
-            this.select.closest(".tableViewSwitch").hide();
-        this.use("new", true);
+        if (this.big === count > 2)
+            return this.showSwitch();
+        this.big = count > 2;
+        this.show(this.wanted(), true);
     }
 
-    /** The original's table cannot be switched to in this game. */
+    /** A big game's cards on the classic table are not placed while the new one covers them: that would cost time for nothing. */
     hidesTable() {
-        return this.onlyNew && this.current === "new";
+        return this.big && this.current === "new";
     }
 
-    use(id, starting) {
+    /** The player's own choice: shown and remembered. */
+    use(id) {
+        if (!this.works(id))
+            return this.showSwitch();
+        this.show(id);
+        BigGames.saveTable(this.big, id, GameViews.storage());
+    }
+
+    show(id, starting) {
+        const unplaced = this.hidesTable();
         this.current = id;
-        if (this.select)
-            this.select.val(id);
-        $("body").toggleClass("new-table", id === "new").toggleClass("nt-only", this.hidesTable());
+        this.showSwitch();
+        $("body").toggleClass("new-table", id === "new").toggleClass("nt-unplaced", this.hidesTable());
         this.observer.disconnect();
         if (id === "new") {
             this.view.root.show();
@@ -133,14 +147,26 @@ class GameViews {
             this.view.root.hide();
             if (this.ui.cardInfoDialog && this.ui.cardInfoDialog.stacked) this.ui.cardInfoDialog.stack(false);
             this.view.html = null;
-            if (!starting) this.ui.layoutUI(true);
+            if (!starting || unplaced) this.ui.layoutUI(true);
         }
-        if (!starting)
-            this.remember(id);
     }
 
-    remember(id) {
-        try { GameViews.storage().setItem(GameViews.STORE, id); } catch (e) { /* this page only */ }
+    /** The classic table of a big game reports that it cannot go on: the new one takes over, if it still works. */
+    classicFailed(error) {
+        if (window.console && console.error) console.error("The classic table failed; the new one is shown", error);
+        this.failed("original", "The classic table had a problem, so this is the new table. Your game is not affected.");
+    }
+
+    /** Shows the other table for now; what the player chose stays saved for the next game. */
+    failed(id, message) {
+        this.broken[id] = true;
+        const other = GameViews.other(id), helps = this.works(other);
+        if (this.current !== id)
+            return this.showSwitch();
+        if (helps)
+            this.show(other);
+        if (this.ui.chatBox)
+            this.ui.chatBox.appendMessage(helps ? message : "This table had a problem. Your game is not affected: reload the page to go on.", "warningMessage");
     }
 
     // The original's big "card played" pictures are cards too; they stay visible over the new table.
@@ -186,11 +212,8 @@ class GameViews {
             this.waitABit(model);
             this.view.draw(model);
         } catch (e) {
-            if (window.console && console.error) console.error("The new table failed; back to the original", e);
-            this.use("original");
-            if (this.ui.chatBox)
-                this.ui.chatBox.appendMessage("The new table had a problem, so this is the original table. Your game is not affected."
-                    + (this.onlyNew ? " It has places for two players only: reload the page to get the new table back." : ""), "warningMessage");
+            if (window.console && console.error) console.error("The new table failed; the classic one is shown", e);
+            this.failed("new", "The new table had a problem, so this is the classic table. Your game is not affected.");
         }
     }
 }
