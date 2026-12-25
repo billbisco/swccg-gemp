@@ -362,8 +362,9 @@ public final class OpponentChoice {
         Action action = byOpponent.get(opponent);
         action.setActionsByOpponent(playerId, Collections.<String, Action>emptyMap());
         action.setChosenOpponent(opponent);
-        gameState.getSeatsInPlay().faced(playerId, opponent);
         goOn.accept(action);
+        // After the step that can be undone was taken: an undo goes back to whom they faced before
+        gameState.getSeatsInPlay().faced(playerId, opponent);
     }
 
     /** Whether the action can be against one opponent; if it really is shows when it is picked ({@link OpponentInAction}). */

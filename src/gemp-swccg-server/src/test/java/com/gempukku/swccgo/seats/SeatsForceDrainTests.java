@@ -72,6 +72,24 @@ public class SeatsForceDrainTests {
     }
 
     @Test
+    public void AnUndoneDrainLeavesThePlayerFacingWhomTheyFacedBefore() throws Exception {
+        //test1: before the drain p1 faces p2, the next opponent; while it goes on p4; after the undo p2 again
+        SeatsTable table = partnersAtASite(false);
+        assertEquals("p2", table.game.getOpponent("p1"));
+        table.picks("p1", "Force drain");
+        table.answers("p1", String.valueOf(Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")).indexOf("p4")));
+        assertTrue(table.pending(), table.playUntil(() -> !table.state().isDuringForceDrain() && !table.feedback.getUsersPendingDecision().isEmpty()
+                && table.feedback.getAwaitingDecision(table.feedback.getUsersPendingDecision().iterator().next()).getText().startsWith("Choose Control action"), 100));
+        assertEquals("p4", table.game.getOpponent("p1"));
+        var steps = table.game.getSnapshots();
+        var drain = steps.stream().filter(step -> step.getDescription().contains("Force drain")).findFirst().orElseThrow();
+        table.feedback.participantDecided(table.feedback.getUsersPendingDecision().iterator().next());
+        table.game.requestRestoreSnapshot(drain.getId());
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertEquals("p2", table.game.getOpponent("p1"));
+    }
+
+    @Test
     public void NoDrainWhenNobodyIsLeftAndTheQuestionSaysWhy() throws Exception {
         //test1: p4 is out, p1 drained p2: p3 has nobody to drain there, and the question tells why
         SeatsTable table = partnersAtASite(false);
