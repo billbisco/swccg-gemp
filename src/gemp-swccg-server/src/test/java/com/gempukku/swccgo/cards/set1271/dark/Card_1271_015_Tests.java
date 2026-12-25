@@ -98,4 +98,32 @@ public class Card_1271_015_Tests {
         assertTrue(s.CardsAtLocation(farm, vader));
         assertTrue(s.gameState().getBattleState().getCardsParticipating(s.DS).contains(vader));
     }
+
+    @Test public void VadersCyberneticEnhancementsAlsoTakesAForfeitedVaderIntoHand() {
+        var s = board("cybernetic");
+        var vader = s.GetDSCard("vader");
+        var equipment = s.GetDSCard("cybernetic");
+        var site = s.GetDSStartingLocation();
+        s.MoveCardsToLocation(site, s.GetLSCard("luke"), s.GetLSCard("obi"));
+        s.SkipToLSTurn(Phase.CONTROL);
+        s.EnsureLSForcePile(8);
+        s.SkipToPhase(Phase.BATTLE);
+        s.StartBattleAndSkipToWeaponsSegment(s.LS, site);
+        s.PrepareLSDestiny(6);
+        s.PrepareDSDestiny(0);
+        s.SkipToDamageSegment(true);
+        s.LSPass();
+        assertTrue(s.AwaitingDSAttritionPayment() || s.AwaitingDSBattleDamagePayment());
+        s.DSChooseCard(vader);
+        assertTrue(s.DSCardActionAvailable(equipment, "Lose 4 Force to take Vader"));
+        s.DSUseCardAction(equipment, "Lose 4 Force to take Vader");
+        for (int i = 0; i < 4; i++) {
+            s.PassAllResponses();
+            s.DSExpectDecision("Choose Force to lose");
+            s.DSDecided(s.DSGetADParam("cardId")[0]);
+        }
+        s.PassAllResponses();
+        assertEquals(Zone.HAND, vader.getZone());
+        assertFalse(s.GetDSLostPile().contains(vader));
+    }
 }

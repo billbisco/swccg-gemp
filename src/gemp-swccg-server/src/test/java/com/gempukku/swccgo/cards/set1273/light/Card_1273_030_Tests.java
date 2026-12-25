@@ -101,9 +101,6 @@ public class Card_1273_030_Tests {
             if (scn.LSHasCardChoiceAvailable(pistol)) {
                 scn.LSChooseCard(pistol);
             }
-            else if (scn.LSHasCardChoiceAvailable(wes)) {
-                scn.LSChooseCard(wes);
-            }
             else {
                 scn.PlayerPass(scn.GetDecidingPlayer());
             }

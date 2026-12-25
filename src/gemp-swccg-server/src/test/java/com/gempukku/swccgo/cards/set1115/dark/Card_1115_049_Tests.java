@@ -280,10 +280,6 @@ public class Card_1115_049_Tests {
                 scn.DSChooseSeizeCaptive();
                 continue;
             }
-            if (scn.DSHasCardChoiceAvailable(vader)) {
-                scn.DSChooseCard(vader);
-                continue;
-            }
             if (scn.DSHasCardChoiceAvailable(luke)) {
                 scn.DSChooseCard(luke);
                 continue;

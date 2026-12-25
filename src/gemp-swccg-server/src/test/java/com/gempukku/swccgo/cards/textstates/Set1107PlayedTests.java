@@ -46,6 +46,28 @@ public class Set1107PlayedTests extends PlayedTextStateTestBase {
             }
     }
 
+    @Test
+    public void ChewbaccaPrintedDownloadsOneCardEachDeployPhase() {
+        var scn = game(cards("chewie", "1107_1o", "boushh", "110_1", "ax", "6_90"), cards("scout", "3_156"));
+        var chewie = scn.GetLSCard("chewie");
+        var boushh = scn.GetLSCard("boushh");
+        scn.StartGame();
+        scn.MoveCardsToLocation(light(scn), chewie);
+        ready(scn, LS, Phase.DEPLOY, 8);
+        scn.MoveCardsToTopOfLSReserveDeck(boushh);
+        assertTrue(scn.LSCardActionAvailable(chewie, "Vibro-Ax"));
+        use(scn, LS, chewie, "Deploy Boushh");
+        scn.PassAllResponses();
+        scn.LSChooseCard(boushh);
+        scn.LSChooseCard(light(scn));
+        scn.PassAllResponses();
+        assertAtLocation(light(scn), boushh);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(chewie, "Deploy Boushh"));
+        assertFalse(scn.LSCardActionAvailable(chewie, "Vibro-Ax"));
+    }
+
     // ---- 1107_2o Dash Rendar
 
     @Test

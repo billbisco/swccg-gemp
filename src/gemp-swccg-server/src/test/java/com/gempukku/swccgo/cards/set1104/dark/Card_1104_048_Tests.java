@@ -21,7 +21,8 @@ public class Card_1104_048_Tests {
                     put("probe", "1104_43");
                     put("hoth", "3_143");
                     put("ice", "3_148");
-                    put("other", "3_90");
+                    put("other", "213_8"); // ID9 Probe Droid: no [Hoth]
+                    put("printed", "3_90"); // Probe Droid: [Hoth], not Virtual
                     put("system", "1_289");
                 }},
                 20, 20,
@@ -70,7 +71,7 @@ public class Card_1104_048_Tests {
     }
 
     @Test
-    public void StalkerDeploysVirtualProbeDroidToRelatedSiteFromReserveDeck() {
+    public void StalkerDeploysHothProbeDroidToRelatedSiteFromReserveDeck() {
         var scn = GetScenario();
         var stalker = scn.GetDSCard("stalker");
         var probe = scn.GetDSCard("probe");
@@ -83,8 +84,8 @@ public class Card_1104_048_Tests {
         scn.MoveCardsToLocation(hoth, stalker);
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfDSReserveDeck(probe);
-        assertTrue(scn.DSCardActionAvailable(stalker, "Deploy [Virtual] Probe Droid from Reserve Deck"));
-        scn.DSUseCardAction(stalker, "Deploy [Virtual] Probe Droid from Reserve Deck");
+        assertTrue(scn.DSCardActionAvailable(stalker, "Deploy [Hoth] Probe Droid from Reserve Deck"));
+        scn.DSUseCardAction(stalker, "Deploy [Hoth] Probe Droid from Reserve Deck");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
         scn.DSChooseCard(probe);
@@ -106,11 +107,11 @@ public class Card_1104_048_Tests {
         scn.MoveCardsToLocation(hoth, stalker);
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfDSReserveDeck(probe);
-        assertFalse(scn.DSCardActionAvailable(stalker, "Deploy [Virtual] Probe Droid from Reserve Deck"));
+        assertFalse(scn.DSCardActionAvailable(stalker, "Deploy [Hoth] Probe Droid from Reserve Deck"));
     }
 
     @Test
-    public void StalkerDoesNotDeployProbeDroidWithoutVirtualIcon() {
+    public void StalkerDoesNotDeployProbeDroidWithoutHothIcon() {
         var scn = GetScenario();
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("hoth"));
@@ -118,13 +119,13 @@ public class Card_1104_048_Tests {
         scn.MoveCardsToLocation(scn.GetDSCard("hoth"), scn.GetDSCard("stalker"));
         scn.SkipToPhase(Phase.DEPLOY);
         scn.EnsureDSForcePile(5);
-        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("probe"), scn.GetDSCard("other"));
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("probe"), scn.GetDSCard("printed"), scn.GetDSCard("other"));
         scn.DSUseCardAction(scn.GetDSCard("stalker"), "Probe Droid");
         scn.PassAllResponses();
-        assertEquals(1, scn.DSGetSelectableCount());
-        scn.DSChooseCard(scn.GetDSCard("probe"));
+        assertEquals(2, scn.DSGetSelectableCount());
+        scn.DSChooseCard(scn.GetDSCard("printed"));
         scn.PassAllResponses();
-        assertAtLocation(scn.GetDSCard("ice"), scn.GetDSCard("probe"));
+        assertAtLocation(scn.GetDSCard("ice"), scn.GetDSCard("printed"));
     }
 
     @Test

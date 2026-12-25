@@ -41,7 +41,7 @@ public class Card1108_032 extends AbstractStartingEffect {
     private static final Filter THROWN_BACK_V = Filters.and(Filters.title(Title.Thrown_Back), new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-            return physicalCard.getBlueprint().hasVirtualSuffix();
+            return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_8;
         }
     });
 
@@ -49,7 +49,7 @@ public class Card1108_032 extends AbstractStartingEffect {
         super(Side.DARK, 3, Title.Drop, ExpansionSet.VIRTUAL_ORIGINAL_SET_8, Rarity.V);
         setVirtualSuffix(true);
         setLore("Anakin had to heed Qui-Gon's advice to avoid the rapidly approaching storm.");
-        setGameText("Deploy on table with 12 Defensive Shields from outside your deck face-down under here. Four times per game may play a card from here (as if from hand). Unless Thrown Back (V) on table, each player's [upload] or [download] attempt (after the first in a turn) allows their opponent to draw top card from Reserve deck and/or activate 1 Force.");
+        setGameText("Deploy on table with 12 Defensive Shields from outside your deck face-down under here. Four times per game may play a card from here (as if from hand). Unless [Virtual Set 8] Thrown Back on table, each player's [upload] or [download] attempt (after the first in a turn) allows their opponent to draw top card from Reserve deck and/or activate 1 Force.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }
 

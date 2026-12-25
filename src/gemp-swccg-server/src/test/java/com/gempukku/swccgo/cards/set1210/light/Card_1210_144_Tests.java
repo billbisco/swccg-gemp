@@ -55,21 +55,6 @@ public class Card_1210_144_Tests {
 
             @Override
             public void Setup(VirtualTableScenario scn) {
-                for (int i = 0; i < 16; i++) {
-                    if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("yavin4"))) {
-                        scn.LSChooseCard(scn.GetLSCard("yavin4"));
-                        continue;
-                    }
-                    if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("dockingbay"))) {
-                        scn.LSChooseCard(scn.GetLSCard("dockingbay"));
-                        continue;
-                    }
-                    if (scn.LSDecisionAvailable("On which side") || scn.LSDecisionAvailable("which side")) {
-                        scn.LSChoose("Left");
-                        continue;
-                    }
-                    break;
-                }
             }
         };
         return new VirtualTableScenario(
@@ -126,12 +111,6 @@ public class Card_1210_144_Tests {
         var uncertain = scn.GetDSCard("uncertain");
 
         scn.StartGame();
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            scn.LSPass();
-        }
-        if (scn.DSDecisionAvailable("Choose starting interrupt")) {
-            scn.DSPass();
-        }
         scn.MoveCardsToLSHand(advance);
         scn.MoveCardsToDSHand(uncertain);
         scn.EnsureDSForcePile(4);
@@ -143,11 +122,8 @@ public class Card_1210_144_Tests {
         for (int i = 0; i < 24; i++) {
             if (hasCardActions(scn, false) && (scn.LSCardPlayAvailable(advance)
                     || scn.LSActionAvailable("Cancel Uncertain Is The Future"))) {
-                if (scn.LSCardPlayAvailable(advance)) {
-                    scn.LSPlayCard(advance);
-                } else {
-                    scn.LSChooseAction("Cancel Uncertain Is The Future");
-                }
+                assertTrue(scn.LSCardPlayAvailable(advance));
+                scn.LSPlayCard(advance);
                 scn.PassAllResponses();
                 canceled = true;
                 break;
@@ -206,11 +182,6 @@ public class Card_1210_144_Tests {
                 scn.LSChoose("Left");
                 continue;
             }
-            if (scn.LSDecisionAvailable("Choose card to deploy") && !scn.LSHasCardChoiceAvailable(warroom)
-                    && !scn.LSHasCardChoiceAvailable(aimhigh) && !scn.LSHasCardChoiceAvailable(battleplan)) {
-                scn.LSPass();
-                continue;
-            }
             if (scn.DSGetDecision() != null) {
                 scn.DSPass();
                 continue;
@@ -233,12 +204,7 @@ public class Card_1210_144_Tests {
         var advance = scn.GetLSCard("advance");
 
         scn.StartGame();
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            assertFalse(scn.LSHasCardChoiceAvailable(advance));
-            scn.LSPass();
-        } else {
-            assertFalse(scn.LSDecisionAvailable("Choose starting interrupt"));
-        }
+        assertFalse(scn.LSDecisionAvailable("Choose starting interrupt"));
     }
 
     private boolean hasCardActions(VirtualTableScenario scn, boolean dark) {

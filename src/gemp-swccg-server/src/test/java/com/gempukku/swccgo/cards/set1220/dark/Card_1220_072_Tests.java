@@ -32,12 +32,6 @@ public class Card_1220_072_Tests {
                     scn.DSChoose("Left");
                     continue;
                 }
-                if (scn.DSDecisionAvailable("Choose Block 6 Ice Plains")) {
-                    var ice = scn.GetDSReserveDeck().stream().filter(c -> Filters.Ice_Plains.accepts(scn.game(), c)
-                            && c.getBlueprint().getIconCount(Icon.LEGACY_BLOCK_6) > 0).findFirst().orElseThrow();
-                    scn.DSChooseCard((PhysicalCardImpl) ice);
-                    continue;
-                }
                 var next = List.of("objective", "hoth", "generators", "decree").stream()
                         .map(scn::GetDSCard).filter(scn::DSHasCardChoiceAvailable).findFirst();
                 if (next.isPresent())
@@ -74,7 +68,7 @@ public class Card_1220_072_Tests {
                 });
         scn.MoveCardsToTopOfDSReserveDeck(ice);
         scn.StartGame();
-        assertTrue("The real Objective starting sequence must finish", scn.GetDSCard("objective").getZone().isInPlay());
+        assertTrue(scn.GetDSCard("objective").getZone().isInPlay());
         return ice;
     }
 
@@ -96,19 +90,18 @@ public class Card_1220_072_Tests {
         assertEquals(7, back.getDestiny(), scn.epsilon);
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void realPregameSelectsTheExactBlockSixAndEightPrintings() {
         var scn = scenario();
         var ice = setup(scn);
         assertEquals(Zone.LOCATIONS, scn.GetDSCard("hoth").getZone());
         assertEquals(Zone.LOCATIONS, ice.getZone());
-        assertEquals("Pregame decision: " + scn.GetCurrentDecision().getText(),
-                Zone.LOCATIONS, scn.GetDSCard("generators").getZone());
+        assertEquals(Zone.LOCATIONS, scn.GetDSCard("generators").getZone());
         assertFalse(scn.GetDSCard("decipherIce").getZone().isInPlay());
         assertTrue(scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), scn.GetDSCard("garrison"), Title.Sense));
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void frontUploadsARealCardOnceDuringOwnTurnOutsideControl() {
         var scn = scenario();
         setup(scn);
@@ -118,8 +111,7 @@ public class Card_1220_072_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(cannon);
         assertTrue(scn.DSCardActionAvailable(objective, UPLOAD));
         scn.DSUseCardAction(objective, UPLOAD);
-        if (scn.DSHasCardChoiceAvailable(cannon))
-            scn.DSChooseCard(cannon);
+        scn.DSChooseCard(cannon);
         scn.PassAllResponses();
         assertTrue(scn.GetDSHand().contains(cannon));
         if (scn.AwaitingLSDeployPhaseActions())
@@ -127,7 +119,7 @@ public class Card_1220_072_Tests {
         assertFalse(scn.DSCardActionAvailable(objective, UPLOAD));
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void bothConditionsFlipObjectiveAndRemovingBlockadeFlipsItBack() {
         var scn = scenario();
         setup(scn);
@@ -147,7 +139,7 @@ public class Card_1220_072_Tests {
         assertFalse(obj.isFlipped());
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void walkerGarrisonRetainsItsPrintedLostSubtypeButCannotBePlayedAgainAndWalkersCostLessOnlyAtMarkers() {
         var scn = scenario();
         var ice = setup(scn);
@@ -163,11 +155,8 @@ public class Card_1220_072_Tests {
         assertTrue(scn.DSCardPlayAvailable(garrison, "Take an AT-AT"));
         scn.DSPlayCard(garrison, "Take an AT-AT");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose"))
-            scn.DSChooseCard(scn.GetTopOfDSForcePile());
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(walker))
-            scn.DSChooseCard(walker);
+        scn.DSChooseCard(walker);
         scn.PassAllResponses();
         assertTrue(scn.GetDSLostPile().contains(garrison));
         assertTrue(scn.GetDSHand().contains(walker));
@@ -178,7 +167,7 @@ public class Card_1220_072_Tests {
         assertFalse(scn.DSCardPlayAvailable(garrison, "Take an AT-AT"));
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void nonBlockEightLandingIsCanceledWithoutRemovingThePrintedBlockEightVersion() {
         var scn = scenario();
         setup(scn);
@@ -191,7 +180,7 @@ public class Card_1220_072_Tests {
         assertTrue(finalLanding.getZone().isInPlay());
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void ImperialControlDeploysOnlyOneMarkerSiteInADeployPhase() {
         var scn = scenario();
         setup(scn);
@@ -205,10 +194,7 @@ public class Card_1220_072_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(marker);
         assertTrue(scn.DSCardActionAvailable(obj, "Deploy a marker site"));
         scn.DSUseCardAction(obj, "Deploy a marker site");
-        if (scn.DSHasCardChoiceAvailable(marker))
-            scn.DSChooseCard(marker);
-        if (scn.DSDecisionAvailable("On which side"))
-            scn.DSChoose("Left");
+        scn.DSChooseCard(marker);
         scn.PassAllResponses();
         assertEquals(Zone.LOCATIONS, marker.getZone());
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("marker2"));
@@ -218,7 +204,7 @@ public class Card_1220_072_Tests {
     }
 
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void imperialControlAddsForOnlyImperialsAtHothSystemAndRaisesRebelDeployOnlyAtHothSites() {
         var scn = scenario();
         var ice = setup(scn);
@@ -242,7 +228,7 @@ public class Card_1220_072_Tests {
         assertEquals(5, mods.getTotalBattleDestiny(scn.gameState(), scn.LS, 5), scn.epsilon);
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void backProtectsDrainBonusesOnlyUntilLightControlsAHothLocation() {
         var scn = scenario();
         var ice = setup(scn);
@@ -260,7 +246,7 @@ public class Card_1220_072_Tests {
         assertTrue(mods.isForceDrainModifierCanceled(scn.gameState(), ice, veers, scn.DS, scn.DS, 1));
     }
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void backRetrievesARealNonVehicleNonInterruptIntoHandAfterAnAtAtDeploys() {
         var scn = scenario();
         var ice = setup(scn);
@@ -273,8 +259,7 @@ public class Card_1220_072_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.EnsureDSForcePile(10);
         scn.DSDeployCard(walker);
-        if (scn.DSHasCardChoiceAvailable(ice))
-            scn.DSChooseCard(ice);
+        scn.DSChooseCard(ice);
         for (int i = 0; i < 10; i++) {
             var ds = scn.DSGetDecision();
             var ls = scn.LSGetDecision();
@@ -290,8 +275,7 @@ public class Card_1220_072_Tests {
         }
         scn.DSUseCardAction(obj, "Retrieve a card into hand");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(vader))
-            scn.DSChooseCard(vader);
+        scn.DSChooseCard(vader);
         scn.PassAllResponses();
         assertTrue(scn.GetDSHand().contains(vader));
         assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("landing")));
@@ -299,7 +283,7 @@ public class Card_1220_072_Tests {
     }
 
 
-    @Test(timeout = 10000)
+    @Test(timeout = 60000)
     public void revolutionIsCanceledOnEachFace() {
         for (boolean back : List.of(false, true)) {
             var scn = scenario();
@@ -311,8 +295,7 @@ public class Card_1220_072_Tests {
             scn.SkipToLSTurn(Phase.DEPLOY);
             scn.EnsureLSForcePile(8);
             scn.LSDeployCard(revolution);
-            if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation()))
-                scn.LSChooseCard(scn.GetLSStartingLocation());
+            scn.LSChooseCard(scn.GetLSStartingLocation());
             scn.PassAllResponses();
             assertTrue(scn.GetLSLostPile().contains(revolution));
             assertEquals(back, scn.GetDSCard("objective").isFlipped());

@@ -188,6 +188,53 @@ public class Card_1240_079_Tests {
     }
 
     @Test
+    public void CorellianEngineeringCorporationBattleDestinyCountsOnlyYourSpaceportSites() {
+        var scn = new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("cec", "1240_79");
+                    put("corellia", "2_61");
+                    put("falcon", "1_143");
+                    put("han", "1_11");
+                    put("city", "7_125");
+                    put("commander", "2_17");
+                    put("luke", "1_19");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("dsCity", "7_288"); // a Dark Side spaceport site
+                }},
+                10, 10,
+                WatchYourStepVObjective,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+        var cec = scn.GetLSCard("cec");
+        var city = scn.GetDSCard("dsCity");
+        var commander = scn.GetLSCard("commander");
+        var luke = scn.GetLSCard("luke");
+        var trooper = scn.GetDSCard("trooper");
+
+        var dsStart = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(cec);
+        scn.MoveLocationToTable(city);
+        scn.MoveCardsToLocation(city, commander);
+        scn.MoveCardsToLocation(dsStart, luke);
+        scn.MoveCardsToLocation(dsStart, trooper);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(dsStart);
+        scn.PrepareLSDestiny(4);
+        scn.SkipToEndOfPowerSegment(true);
+        assertEquals(4, scn.GetLSTotalDestiny());
+    }
+
+    @Test
     public void CorellianEngineeringCorporationBattleDestinyNotPlusXWithoutCorellia() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
@@ -358,32 +405,9 @@ public class Card_1240_079_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("starting")) {
-                scn.LSChooseCard(scn.GetLSCard("wys"));
-            }
             for (int i = 0; i < 20; i++) {
                 boolean progressed = false;
-                if (scn.LSDecisionAvailable("Choose Corellia system")) {
-                    scn.LSChooseCard(scn.GetLSCard("corellia"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("unpiloted freighter")) {
-                    scn.LSChooseCard(scn.GetLSCard("falcon"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Corellian pilot")) {
-                    scn.LSChooseCard(scn.GetLSCard("han"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("Spaceport City")) {
-                    scn.LSChooseCard(scn.GetLSCard("city"));
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                    progressed = true;
-                }
-                else if (scn.LSDecisionAvailable("capacity slot")) {
+                if (scn.LSDecisionAvailable("capacity slot")) {
                     scn.LSChoose("Pilot");
                     progressed = true;
                 }

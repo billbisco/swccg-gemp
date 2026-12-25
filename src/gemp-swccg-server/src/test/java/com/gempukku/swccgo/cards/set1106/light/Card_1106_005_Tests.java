@@ -123,10 +123,6 @@ public class Card_1106_005_Tests {
                 scn.LSChooseYes();
                 continue;
             }
-            if (scn.DSDecisionAvailable("battle destiny?")) {
-                scn.DSChooseYes();
-                continue;
-            }
             if (scn.LSGetDecision() != null) {
                 scn.LSPass();
             } else if (scn.DSGetDecision() != null) {
