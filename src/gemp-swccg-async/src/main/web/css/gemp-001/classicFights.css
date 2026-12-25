@@ -1,0 +1,34 @@
+/* Fights on the classic table with 3 to 8 players (js/gemp-016/table/classicFights.js). --cs-seat is the player's color. */
+.cf-fight, .cf-fight *, .cf-band, .cf-band * { pointer-events: none; }
+.cf-fight [title], .cf-band [title] { pointer-events: auto; }
+.cf-fight .cf-cell[title], .cf-fight .cf-aside[title], .cf-fight .cf-frame[title] { pointer-events: none; }
+.cf-fight, .cf-frame, .cf-head, .cf-cell, .cf-aside, .cf-race, .cf-hand { position: absolute; box-sizing: border-box; overflow: hidden; }
+.cf-fight { color: #fff; }
+.cf-frame { border: 2px solid #f00; border-radius: 7px; background: rgba(0, 0, 0, .25); }
+
+.cf-head, .cf-label, .cf-race, .cf-racer { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.cf-stat { flex: none; display: inline-block; opacity: .85; }
+.cf-stat.cf-large { min-width: 25px; height: 24px; line-height: 24px; font-size: 18px; }
+.cf-stat.cf-small { min-width: 21px; height: 20px; line-height: 20px; font-size: 13px; }
+.cf-stat.cf-immune { background-color: #fc0; }
+.cf-role { flex: 1; min-width: 0; text-align: center; font-size: 12px; overflow: hidden; text-overflow: ellipsis; color: #ccc; }
+.cf-role.cf-go { color: #ffe066; font-weight: bold; }
+
+.cf-cell, .cf-hand { border: 1px solid var(--cs-seat, #888); border-radius: 4px; }
+.cf-cell.cf-turn { box-shadow: inset 0 0 0 1px #ffe066; }
+.cf-label { height: 14px; font-size: 11px; line-height: 14px; padding: 0 2px; }
+.cf-label b, .cf-racer b { flex: none; font-size: 13px; }
+.cf-label .cf-added { font-size: 11px; color: #9fd0ff; }
+.cf-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cf-label em, .cf-race em { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; font-style: normal; color: #bbb; }
+.cf-turn .cf-label em { color: #ffe066; flex-shrink: 0; }
+.cf-aside { border-left: 2px solid var(--cs-seat, #888); opacity: .9; }
+
+.cf-band { position: absolute; color: #fff; background: #111; border-top: 1px solid #666; border-bottom: 1px solid #666; box-sizing: border-box; overflow: hidden; }
+.cf-title { position: absolute; font-size: 13px; font-weight: bold; }
+.cf-race { gap: 12px; padding: 0 6px; font-size: 12px; }
+.cf-race .cf-title { position: static; }
+.cf-racer { min-width: 0; }
+.cf-racer.cf-won b, .cf-racer.cf-won .cf-name { color: #ffe066; }
+.cf-hand .cf-label { height: 19px; font-size: 12px; }
+.cf-hand .cf-total { background: #fff; color: #000; border-radius: 5px; padding: 0 4px; line-height: 17px; }
