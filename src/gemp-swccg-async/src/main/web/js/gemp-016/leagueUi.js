@@ -295,14 +295,24 @@ var LeaguePages = {
             + " " + LeaguePages.pad(date.getHours()) + ":" + LeaguePages.pad(date.getMinutes());
     },
 
+    /**
+     * Changes a player made themselves: named by account, not "Director". A problem report is shown by
+     * gameNotes until the director answers it, so it is not repeated as the last change.
+     */
+    playerActions: {"concede": 1, "problem": "skip"},
+
     /** Under a game: the last director change and its reason, so players see why (#1431 R2). */
     changeNote: function (game) {
         var change = game.lastChange;
         if (!change || !change.reason)
             return null;
-        var who = change.actor === "GEMP" ? "GEMP" : "Director";
+        var byPlayer = LeaguePages.playerActions[change.action];
+        if (byPlayer === "skip")
+            return null;
+        var who = change.actor === "GEMP" ? "GEMP" : byPlayer ? change.actor : "Director";
+        var label = LeaguePages.actionLabel[change.action] || change.action;
         return $("<div class='league-change'></div>").css({color: "#a5b4fc", fontSize: "85%"})
-            .text(who + ": " + (LeaguePages.actionLabel[change.action] || change.action) + " \u2014 " + change.reason);
+            .text(who + ": " + label + (change.reason && change.reason !== label ? " \u2014 " + change.reason : ""));
     },
 
     /** Replay links for games a director sent back for a replay. */

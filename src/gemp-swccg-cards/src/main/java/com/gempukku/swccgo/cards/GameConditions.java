@@ -17,6 +17,7 @@ import com.gempukku.swccgo.cards.conditions.OnCloudCityCondition;
 import com.gempukku.swccgo.cards.conditions.UnderNighttimeConditionConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -104,14 +105,14 @@ public class GameConditions {
     }
 
     /**
-     * Gets the amount of the Force activate this turn by the player.
+     * Gets the amount of the Force activated this phase by the player.
      *
      * @param game     the game
      * @param playerId the player
-     * @return the amount of Force activated this turn
+     * @return the amount of Force activated this phase
      */
     public static int forceActivatedThisPhase(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().getForceActivatedThisTurn(playerId, false);
+        return game.getModifiersQuerying().getForceActivatedThisPhase(playerId);
     }
 
     /**
@@ -136,7 +137,11 @@ public class GameConditions {
      */
     public static boolean canUseForceToPlayInterrupt(SwccgGame game, String playerId, PhysicalCard card, float amount) {
         int cost = additionalForceUseRequiredToPlayInterrupt(game, playerId, card);
-        if (!game.getModifiersQuerying().isInterruptPlayForFree(game.getGameState(), card)) {
+        ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
+        boolean free = modifiersQuerying.isInterruptPlayForFree(game.getGameState(), card)
+                || (modifiersQuerying.getInterruptType(game.getGameState(), card) == CardSubtype.USED
+                && modifiersQuerying.isUsedInterruptPlayForFree(game.getGameState(), card));
+        if (!free) {
             cost += amount;
         }
         return (cost <= forceAvailableToUse(game, playerId));

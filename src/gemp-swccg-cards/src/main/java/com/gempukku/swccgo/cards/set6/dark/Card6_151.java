@@ -38,7 +38,7 @@ public class Card6_151 extends AbstractUsedInterrupt {
     public Card6_151() {
         super(Side.DARK, 5, Title.Abyssin_Ornament, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("The Abyssins are known for their regenerative abilities. Jabba keeps several statue heads of Abyssin creatures on his repulsor sled.");
-        setGameText("Once per game, target one non-unique character on table. Draw destiny. If destiny is less than X, retrieve X Force, where X equals the number of copies of that card you have on table (immune to Sense). OR search your Reserve Deck and take one non-unique alien into hand; reshuffle.");
+        setGameText("Once per game, target one non-unique character on table. Draw destiny. If destiny < X, retrieve X Force, where X = the number of copies of that card you have on table. (Immune to Sense.) OR Search your Reserve Deck and take a non-unique alien into hand; reshuffle.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

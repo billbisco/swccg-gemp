@@ -53,7 +53,7 @@ public class Achievement_its_not_wise_to_upset_a_wookiee_Tests {
         var awards = AchievementRecorder.attach(scn);
         darkWinsBattle(scn);
 
-        scn.LSUseCardAction(scn.GetLSCard("savrip"), "Forfeit a card from hand");
+        scn.LSUseCardAction(scn.GetLSCard("savrip"), "Place a card from hand in Lost Pile");
         scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
 

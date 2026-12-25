@@ -44,7 +44,7 @@ public class Card7_198 extends AbstractAlien {
     public Card7_198() {
         super(Side.DARK, 3, 2, 3, 1, 2, "Rappertunie", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("Shawda Ubb musician from Manpha. Plays growdi. Real name Rapotwanalantonee. When cornered in a fight, he can spit a paralyzing poison.");
-        setGameText("Where present, adds X to Force opponent must use to initiate battle, where X = number of musicians present. May target one non-droid character resent in battle. Draw destiny. If destiny > defense value, target is power = 0 this battle.");
+        setGameText("Where present, adds X to Force opponent must use to initiate battle, where X = number of musicians present. May target one non-droid character present in battle. Draw destiny. If destiny > defense value, target is power = 0 this battle.");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.MUSICIAN);
         setSpecies(Species.SHAWDA_UBB);

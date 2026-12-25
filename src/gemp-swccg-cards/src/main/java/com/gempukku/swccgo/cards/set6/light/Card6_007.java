@@ -33,7 +33,7 @@ public class Card6_007 extends AbstractDroid {
     public Card6_007() {
         super(Side.LIGHT, 4, 2, 1, 2, "BG-J38", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Roche J9 worker drone. Undefeated hologame player. Kept by Jabba as a source of entertainment. Hoping for escape or termination.");
-        setGameText("May add 2 to the destiny of each of your holograms and dejariks drawn for battle destiny or weapon destiny. While at a site you control, adds 1 to power of each of your dejariks and holograms at a holosite.");
+        setGameText("May add 2 to destiny of each of your holograms and dejariks drawn for battle destiny or weapon destiny. While at a site you control, adds 1 to power of each of your dejariks and holograms at a holosite.");
         addModelType(ModelType.MAINTENANCE);
         addIcons(Icon.JABBAS_PALACE);
     }

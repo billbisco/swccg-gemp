@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set2.light;
 
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.TextState;
 
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 public class Card2_070o extends Card2_070 {
     public Card2_070o() {
         super();
+        removeIcon(Icon.NAV_COMPUTER);
         setGameText("May add 1 pilot and 1 astromech. Immune to attrition < 3 if Wedge piloting. Must have pilot aboard to use power, maneuver or hyperspeed.");
         setTextState(new TextState("2_70", "Printed",
                 "A New Hope printing (Decipher, July 1996)",

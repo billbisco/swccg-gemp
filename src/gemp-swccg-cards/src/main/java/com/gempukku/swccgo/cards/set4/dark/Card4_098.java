@@ -34,7 +34,7 @@ public class Card4_098 extends AbstractImperial {
     public Card4_098() {
         super(Side.DARK, 2, 3, 3, 1, 3, "Corporal Derdram", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.U);
         setLore("Member of Imperial Intelligence, Internal Security division. Assigned by IntSec to Executor. Responsible for physical safety of Imperial personnel against Rebel saboteurs.");
-        setGameText("Power +1 when at any Executor site. While at Detention Block Corridor, cancels game text of Detention Block Control Room. May use 1 Force to search your Reserve Deck and take one IT-O or Hypo into hand. Shuffle, cut and replace.");
+        setGameText("Power +1 at any Executor site. While at Detention Block Corridor, cancels game text of Detention Block Control Room. May use 1 Force to search your Reserve Deck and take one IT-O or Hypo into hand. Shuffle, cut and replace.");
         addIcons(Icon.DAGOBAH, Icon.WARRIOR);
     }
 

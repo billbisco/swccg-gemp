@@ -45,7 +45,7 @@ public class Card2_057 extends AbstractLostInterrupt {
     public Card2_057() {
         super(Side.LIGHT, 4, Title.Sorry_About_The_Mess, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("'I've been looking forward to this for a long time.' 'Yes, I'll bet you have.' Han abruptly ended his conversation with Greedo and flipped Wuher a credit to pay for the cleanup.");
-        setGameText("During your control phase, fire one of your weapons. If Han firing, may add 1 to each weapon destiny draw. (A seeker may be targeted by a character weapon using defense value of 4.) Any 'hit' targets are immediately lost.");
+        setGameText("During your control phase, fire one of your weapons. If Han firing, may add 1 to each weapon destiny draw. (A seeker may be targeted by a character weapon, as if a character with defense value of 4.) Any 'hit' targets are immediately lost.");
         addIcons(Icon.A_NEW_HOPE);
     }
 

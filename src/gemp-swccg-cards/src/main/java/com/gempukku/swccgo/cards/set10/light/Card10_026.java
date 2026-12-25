@@ -42,7 +42,7 @@ public class Card10_026 extends AbstractObjective {
     public Card10_026() {
         super(Side.LIGHT, 0, Title.Watch_Your_Step, ExpansionSet.REFLECTIONS_II, Rarity.PM);
         setFrontOfDoubleSidedCard(true);
-        setGameText("Deploy Cantina, Docking Bay 94 and Tatooine system. For remainder of game, opponent activates no Force at your Cantina. Your cards with ability are deploy +6 except Luke, smugglers, freighters, and [Independent] starships. Opponent's game text on Kessel is canceled. While this side up, once during each of your deploy phases, may take Corellia or Kessel into hand from Reserve Deck; reshuffle. Flip this card if you occupy two battlegrounds with smugglers or have completed two Kessel Runs.");
+        setGameText("Deploy Cantina, Docking Bay 94, and Tatooine system. For remainder of game, opponent activates no Force at your Cantina. Your cards with ability are deploy +6 except Luke, smugglers, freighters, and [Independent] starships. Opponent's game text on Kessel system is canceled. While this side up, once during each of your deploy phases, may take Corellia or Kessel into hand from Reserve Deck; reshuffle. Flip this card if you occupy two battlegrounds with smugglers or have completed two Kessel Runs.");
         addIcons(Icon.REFLECTIONS_II);
     }
 

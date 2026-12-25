@@ -42,7 +42,7 @@ public class Card6_148 extends AbstractMobileEffect {
     public Card6_148() {
         super(Side.DARK, 4, Title.Sandwhirl, Uniqueness.DIAMOND_1, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Called 'Teeth Of The Wind' by Tusken Raiders. Only those familiar with Tatooine's vast deserts can navigate successfully during its furious onslaught.");
-        setGameText("Deploy on a desert. Specify starting direction. All characters (except Jawas and Tusken Raiders) present at same non-interior site are missing. During your control phase, moves to next adjacent site (reversing directions as necessary), but lost if at an interior site.");
+        setGameText("Deploy on a desert. Specify starting direction. All characters (except Jawas and Tusken Raiders) present at same non-interior site are missing. During your control phase, moves to next adjacent site (reversing direction as necessary), but lost if at an interior site.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

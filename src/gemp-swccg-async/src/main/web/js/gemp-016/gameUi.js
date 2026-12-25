@@ -1122,6 +1122,8 @@ var GempSwccgGameUI = Class.extend({
         backgroundSettingsToAppend = backgroundSettingsToAppend + "<option value='systems' "+systemsSelected+">Systems</option>";
         backgroundSettingsToAppend = backgroundSettingsToAppend + "</select><br /><br />";
         $("#settingsBox").append(backgroundSettingsToAppend);
+        if (window.GempHotkeys)
+            $("#settingsBox").prepend(GempHotkeys.button());
         gameBackgroundSettingChange();
 
         var foilSettings = "<label for='foilPresentation'>Foil presentation: </label><select id='foilPresentation'>";

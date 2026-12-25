@@ -43,7 +43,7 @@ public class Card7_140 extends AbstractStarfighter {
     public Card7_140() {
         super(Side.LIGHT, 3, 3, 4, null, 2, 3, 4, "B-wing Attack Fighter", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.F);
         setLore("First models designed in Roche asteroid field by Admiral Ackbar's team of Verpine engineers. Early design equipped to detect and neutralize Imperial orbital mines.");
-        setGameText("Permanent pilot provides ability of 1. May fire 2 or more weapons during battle. Each of its destiny draws is +1. During your turn, may use 1 Force to 'defuse' (lose) an Orbital Mine present.");
+        setGameText("Permanent pilot provides ability of 1. May fire two or more weapons during battle. Each of its weapon destiny draws is +1. During your turn, may use 1 Force to 'defuse' (lose) an Orbital Mine present.");
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.B_WING);
     }

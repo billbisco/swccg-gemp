@@ -36,7 +36,7 @@ public class Card6_157 extends AbstractUsedInterrupt {
     public Card6_157() {
         super(Side.DARK, 5, Title.None_Shall_Pass, Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Jabba's Gamorrean guards keep a watchful eye for unwelcome guests.");
-        setGameText("If opponent just deployed a Rebel to a Jabba's Palace site, (and you have no Imperials at a Jabba's Palace site), return Rebel to opponents hand. Any Force used to deploy that Rebel remains used, and Rebel may not be deployed for the remainder of the turn.");
+        setGameText("If opponent just deployed a Rebel to a Jabba's Palace site (and you have no Imperials at any Jabba's Palace site), return Rebel to opponent's hand. Any Force used to deploy that Rebel remains used and Rebel may not be deployed for remainder of turn.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

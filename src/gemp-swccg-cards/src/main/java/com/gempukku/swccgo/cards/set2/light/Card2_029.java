@@ -39,7 +39,7 @@ public class Card2_029 extends AbstractDevice {
     public Card2_029() {
         super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, Title.Sensor_Panel, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U2);
         setLore("Monitors all nearby traffic in exterior locations. Takes advantage of multiple backup systems to minimize breakdowns under harsh conditions.");
-        setGameText("Use 1 Force to deploy on your non-creature vehicle. Adds 1 to power and landspeed. Once per turn, when you play Radar Scanner, you may use 1 Force to move one additional Effect or Interrupt card found in opponent's hand to Used Pile.");
+        setGameText("Use 1 Force to deploy on any non-creature vehicle. Adds 1 to power and landspeed. Once per turn, when you play Radar Scanner, you may use 1 Force to move one additional Effect or Interrupt card found in opponent's hand to Used Pile.");
         addIcons(Icon.A_NEW_HOPE);
     }
 

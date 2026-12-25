@@ -32,7 +32,7 @@ public class Card12_087 extends AbstractSite {
     public Card12_087() {
         super(Side.LIGHT, Title.Wattos_Junkyard, Title.Tatooine, Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.C);
         setLocationDarkSideGameText("If Watto present, Force drain +1 here and opponent's battle destiny draws here are -2.");
-        setLocationLightSideGameText("While you occupy, Force generation +2 here. Immune to Revolution.");
+        setLocationLightSideGameText("While you occupy, your Force generation is +2 here. Immune to Revolution.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.EXTERIOR_SITE, Icon.PLANET);

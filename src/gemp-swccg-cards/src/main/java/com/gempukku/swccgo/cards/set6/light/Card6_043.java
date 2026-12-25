@@ -33,7 +33,7 @@ public class Card6_043 extends AbstractAlien {
     public Card6_043() {
         super(Side.LIGHT, 2, 3, 2, 1, 3, "Tanus Spijek", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Male Elom. Former spy for the Rebellion. Hired by the Alliance to carry messages between Alderaan and the Rebel base on Yavin 4.");
-        setGameText("When at a Yavin 4 site, adds 1 to your Force drains at Alderaan system for each Yavin 4 site you control. While at Audience Chamber, all your other Elom are power and forfeit +1.");
+        setGameText("When at a Yavin 4 site, adds 1 to your Force drains at the Alderaan system for each Yavin 4 site you control. While at Audience Chamber, all your other Elom are power and forfeit +1.");
         addIcons(Icon.JABBAS_PALACE);
         addKeywords(Keyword.SPY);
         setSpecies(Species.ELOM);

@@ -679,7 +679,7 @@ class TableView {
         if (this.helpOpen)
             return this.bigOpen && this.many() ? this.bigGames() : this.help();
         return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
-            + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + "</div></div>";
+            + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + "</div></div>";
     }
 
     /** The end of the game, or that I am out of it while the others play on: what happened, and the way to the hall. */
@@ -1410,6 +1410,8 @@ class TableView {
                     return this.actions.hall();
                 else if (value === "again")
                     return this.actions.again();
+                else if (value === "hotkeys")
+                    return window.GempHotkeys.open("edit");
                 else if (value === "watch")
                     this.watchesOn = true;
                 else if (value === "log") {

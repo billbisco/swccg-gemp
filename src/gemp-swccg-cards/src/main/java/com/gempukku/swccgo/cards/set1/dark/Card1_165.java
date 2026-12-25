@@ -62,7 +62,7 @@ public class Card1_165 extends AbstractImperial {
         Filter otherCharacterFilter = Filters.and(Filters.your(self), Filters.non_droid_character, Filters.presentWith(self), Filters.canBeRelocatedToLocation(relatedSitesFilter, false, false, false, 0, false, true));
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.sameSystem(self))
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, getEvacuationBattleFilter(self))
                 && GameConditions.isAboardAnyStarship(game, self)
                 && GameConditions.canTarget(game, self, otherCharacterFilter)
                 && Filters.canBeRelocatedToLocation(relatedSitesFilter, false, false, false, 0, false, true).accepts(game, self)) {
@@ -104,5 +104,10 @@ public class Card1_165 extends AbstractImperial {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Where the battle must be for him to 'evacuate': at a system (overridden by the older text states). */
+    protected Filter getEvacuationBattleFilter(PhysicalCard self) {
+        return Filters.sameSystem(self);
     }
 }

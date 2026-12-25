@@ -35,7 +35,7 @@ public class Card9_042 extends AbstractNormalEffect {
     public Card9_042() {
         super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Strikeforce", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.C);
         setLore("Admiral Ackbar's hit-and-fade tactics force the Imperial Navy to spread throughout the galaxy in a futile attempt to engage the Rebels.");
-        setGameText("Deploy on table. While you control a battleground site, your Force drain may not be modified or canceled at a system where you have a Star Cruiser or unique(•) starfighter, except by a 'react.' Place Effect in Used Pile if you lose a battle at a system.");
+        setGameText("Deploy on table. While you control a battleground site, your Force drain may not be modified or canceled by opponent at a system where you have a Star Cruiser or unique (•) starfighter, except by a 'react.' Place Effect in Used Pile if you lose a battle at a system.");
         addIcons(Icon.DEATH_STAR_II);
     }
 
