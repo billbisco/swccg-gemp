@@ -17,7 +17,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
-import com.gempukku.swccgo.logic.effects.ReduceForceLossEffect;
+import com.gempukku.swccgo.logic.effects.SatisfyAdditionalForceLossEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -49,7 +49,7 @@ public class Card1220_155 extends AbstractLostInterrupt {
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, self.getCardId());
             action.setText("Satisfy additional 2 Force loss");
             action.appendEffect(
-                    new ReduceForceLossEffect(action, playerId, 2));
+                    new SatisfyAdditionalForceLossEffect(action, playerId, 2));
             return Collections.singletonList(action);
         }
         return null;

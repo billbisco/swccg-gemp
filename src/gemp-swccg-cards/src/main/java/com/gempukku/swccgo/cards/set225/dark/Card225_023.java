@@ -115,8 +115,10 @@ public class Card225_023 extends AbstractUsedInterrupt {
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.isDuringBattle(game)
                 && playerId.equals(effectResult.getPerformingPlayerId())
-                && TriggerConditions.weaponJustFired(game, effectResult, 
-                    Filters.and(Filters.weapon, Filters.icon(Icon.EPISODE_VII), Filters.not(Filters.lightsaber)))) {
+                && (TriggerConditions.weaponJustFired(game, effectResult, 
+                    Filters.and(Filters.weapon, Filters.icon(Icon.EPISODE_VII), Filters.not(Filters.lightsaber)))
+                || TriggerConditions.weaponJustFiredBy(game, effectResult,
+                    Filters.and(Filters.permanentWeaponOf(Filters.icon(Icon.EPISODE_VII)), Filters.not(Filters.lightsaber)), Filters.any))) {
 
             FiredWeaponResult weaponFiredResult = (FiredWeaponResult) effectResult;
             final PhysicalCard weaponCard = (weaponFiredResult.getPermanentWeaponFired() != null) ? weaponFiredResult.getPermanentWeaponFired().getPhysicalCard(game) : weaponFiredResult.getWeaponCardFired();

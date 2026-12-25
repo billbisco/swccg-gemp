@@ -5730,6 +5730,18 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if the specified player just finished retrieving Force (once per retrieval, after the last card).
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player
+     * @return true or false
+     */
+    public static boolean justFinishedRetrievingForce(SwccgGame game, EffectResult effectResult, String playerId) {
+        return effectResult.getType() == EffectResult.Type.FORCE_RETRIEVAL_COMPLETED
+                && playerId.equals(effectResult.getPerformingPlayerId());
+    }
+
+    /**
      * Determines if the specified player just retrieved Force.
      * @param game the game
      * @param effectResult the effect result

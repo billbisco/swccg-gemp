@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set4.light;
 
+import com.gempukku.swccgo.cards.textstates.TextStateScenarios;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -91,7 +92,7 @@ public class Card_4_019_Tests {
     }
 
     @Test
-    public void AtPeaceRestsTheApprenticeUntilEndOfYourNextTurnThenAddsThreeToTheJediTest() {
+    public void AtPeaceRestsTheApprenticeUntilEndOfYourNextTurnAndAddsThreeToTheJediTestItIsRelocatedTo() {
         var scn = GetScenario();
         var card = scn.GetLSCard("card");
         var luke = scn.GetLSCard("luke");
@@ -109,8 +110,14 @@ public class Card_4_019_Tests {
         assertFalse(scn.LSActionAvailable("Attempt Jedi Test"));
         assertTrue(scn.IsAttachedTo(luke, card));
         scn.SkipToDSTurn();
+        assertTrue(scn.IsAttachedTo(luke, card));
+        scn.SkipToLSTurn();
+        scn.SkipToPhase(Phase.ACTIVATE);
+        scn.LSUseCardAction(card, "Relocate to a Jedi Test");
+        scn.LSChooseCard(test1);
+        scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(test1, card));
-        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(TextStateScenarios.offeredBefore(scn, VirtualTableScenario.LS, test1, "Attempt Jedi Test #1", () -> false));
         scn.PrepareLSDestiny(5); //5 + 1 (Yoda) + 3 + ability 4 is more than 12
         scn.LSChooseAction("Attempt Jedi Test #1");
         scn.PassAllResponses();

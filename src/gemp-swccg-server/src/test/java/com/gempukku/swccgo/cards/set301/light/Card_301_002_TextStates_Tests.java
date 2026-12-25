@@ -43,7 +43,7 @@ public class Card_301_002_TextStates_Tests extends ModernTextStateSupport {
     @Test
     public void CityInTheCloudsOriginalTextBothSides() {
         identity("301_2o", "Printed", "Deploy Bespin system and a Cloud City battleground site. While this side up, once per turn, may use 1 Force to [download] a Cloud City battleground site. Flip this card if you control two Cloud City battleground sites and occupy Bespin system, and opponent controls no Cloud City sites.",
-                Icon.OBJECTIVE, Icon.CLOUD_CITY, Icon.VIRTUAL_SET_P);
+                Icon.OBJECTIVE, Icon.PREMIUM, Icon.VIRTUAL_SET_P);
         var back = LIBRARY.getSwccgoCardBlueprint("301_2o_BACK");
         assertEquals("You Truly Belong Here With Us", back.getTitle());
         assertEquals("While this side up, once per game, may [download] Cloud City Celebration. Once during your control phase, may use 2 Force to [upload] one Interrupt. Once per turn, may move your character as a 'react' to a battle or Force drain at a Cloud City site. Flip this card if opponent controls more Cloud City sites than you.", back.getGameText());

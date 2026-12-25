@@ -148,4 +148,19 @@ public class Card_11_038_Tests {
         assertTrue(scn.AwaitingLSDeployPhaseActions());
         assertFalse(scn.LSCardPlayAvailable(neck));
     }
+
+    @Test
+    public void NeckAndNeckPlayedDuringAControlPhaseDoesNotStopRaceDestinyInThatPhase() {
+        var scn = GetScenario();
+        var race = scn.GetDSCard("race");
+        Race(scn, "two", "dsone");
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertTrue(scn.DSCardActionAvailable(race, "Draw race destiny"));
+        scn.DSPass();
+        scn.LSPlayCard(scn.GetLSCard("neck"));
+        scn.PassAllResponses();
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertTrue(scn.DSCardActionAvailable(race, "Draw race destiny"));
+    }
 }

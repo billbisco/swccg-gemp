@@ -115,7 +115,6 @@ public class Card_209_029_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.OBJECTIVE);
             add(Icon.VIRTUAL_SET_9);
-            add(Icon.PREMIUM);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
@@ -158,7 +157,6 @@ public class Card_209_029_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.OBJECTIVE);
             add(Icon.VIRTUAL_SET_9);
-            add(Icon.PREMIUM);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }

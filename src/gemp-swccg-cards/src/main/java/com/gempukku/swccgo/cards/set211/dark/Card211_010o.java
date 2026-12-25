@@ -42,6 +42,7 @@ public class Card211_010o extends Card211_010o1 {
     public Card211_010o() {
         super();
         setGameText("Deploy on table. Aurra, Bossk, and Cad are destiny +2. Once per game, may reveal a unique (•) alien from hand or Reserve Deck (reshuffle); for remainder of game, that card is an assassin and ignores [Reflections II] and [Theed Palace] objective deployment restrictions. [Immune to Alter.]");
+        addIcons(Icon.EPISODE_I);
         setTextState(new TextState("211_10", "Printed",
                 "PC card image, 2 August 2019 (Virtual Set 11 release); same words on the playtest image of 1 August 2019",
                 LocalDate.of(2019, 8, 2), LocalDate.of(2020, 5, 12)));

@@ -49,7 +49,7 @@ public class Card219_029 extends AbstractAlien {
                     "Once per game, may use 2 Force to target a droid here; for remainder of turn, target's game text is canceled.");
         addKeywords(Keyword.DROIDSMITH, Keyword.SPICE_RUNNER);
         setSpecies(Species.ANZELLAN);
-        addIcons(Icon.VIRTUAL_SET_19);
+        addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_19);
     }
 
     @Override

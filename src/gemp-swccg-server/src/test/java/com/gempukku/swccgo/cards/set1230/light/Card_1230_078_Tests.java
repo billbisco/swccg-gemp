@@ -162,13 +162,18 @@ public class Card_1230_078_Tests {
     }
 
     private VirtualTableScenario released() {
+        return released(false);
+    }
+
+    private VirtualTableScenario released(boolean escape) {
         var scn = captiveOfBoba(true);
         scn.LSUseCardAction(scn.GetLSCard("wicket"), "Release");
         scn.LSChooseCard(scn.GetLSCard("leia"));
         while (!scn.LSReleaseDecisionAvailable()) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        scn.LSChooseRally();
+        if (escape) scn.LSChooseEscape();
+        else scn.LSChooseRally();
         return scn;
     }
 
@@ -232,5 +237,14 @@ public class Card_1230_078_Tests {
         //destiny 3 + 1 + 3 is not
         scn = strangles(3);
         assertAtLocation(scn.GetLSCard("forest"), scn.GetDSCard("boba"));
+    }
+
+    @Test
+    public void PrincessLeiaOrganaReleasedToUsedPileAlsoMakesHerEscortLost() {
+        var scn = released(true);
+        assertTrue(mayRetrieve(scn));
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("leia")));
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("boba"));
     }
 }

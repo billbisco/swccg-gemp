@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1.light;
 
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.ForfeitCardFromHandEffect;
 
@@ -25,7 +26,7 @@ public class Card1_055o extends Card1_055 {
     }
 
     @Override
-    protected void appendCardLeavesHand(OptionalGameTextTriggerAction action, String playerId, PhysicalCard selectedCard) {
+    protected void appendCardLeavesHand(OptionalGameTextTriggerAction action, String playerId, SwccgGame game, PhysicalCard selectedCard) {
         action.appendEffect(
                 new ForfeitCardFromHandEffect(action, selectedCard));
     }

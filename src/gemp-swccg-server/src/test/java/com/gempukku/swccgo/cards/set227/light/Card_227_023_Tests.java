@@ -408,4 +408,22 @@ public class Card_227_023_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertInZone(Zone.OUT_OF_PLAY, sacrifice);
     }
+
+    @Test
+    public void SacrificeForSomethingBiggerMayDeployLaterInTheGameWithZeroHour() {
+        var scn = GetScenario();
+        var sacrifice = scn.GetLSCard("sacrifice");
+        var hour = scn.GetLSCard("hour");
+        scn.StartGame();
+        scn.MoveCardsToLSHand(sacrifice);
+        scn.MoveCardsToLSHand(hour);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSDeployAvailable(sacrifice));
+        scn.MoveCardsToLSSideOfTable(hour);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(sacrifice);
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, sacrifice);
+        assertFalse(sacrifice.isFlipped());
+    }
 }
