@@ -21,9 +21,18 @@ public class PodraceWebClientTests {
 
     @Test
     public void theChoices() throws Exception {
+        runNodeTests("podraceSetupTests.js", "podraceSetup.js");
+    }
+
+    @Test
+    public void theRacePage() throws Exception {
+        runNodeTests("podraceTableTests.js", "podraceLogic.js");
+    }
+
+    private static void runNodeTests(String tests, String script) throws Exception {
         Assumptions.assumeTrue(nodeAvailable(), "node not installed");
-        Process process = new ProcessBuilder("node", "src/test/js/podraceSetupTests.js",
-                WEB.resolve("js/gemp-016/podraceSetup.js").toString()).redirectErrorStream(true).start();
+        Process process = new ProcessBuilder("node", "src/test/js/" + tests,
+                WEB.resolve("js/gemp-016/" + script).toString()).redirectErrorStream(true).start();
         String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(process.waitFor(60, TimeUnit.SECONDS), "node timed out");
         assertEquals(0, process.exitValue(), out);
