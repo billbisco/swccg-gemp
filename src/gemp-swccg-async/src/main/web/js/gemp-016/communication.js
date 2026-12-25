@@ -1807,6 +1807,31 @@ var GempSwccgCommunication = Class.extend({
         });
     },
 
+    /** When games ask the player, as kept with the account (docs/passing.md): {kept, two, more, cards: [{card, title, value}]}. */
+    getKeptPassing:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** what: "two" or "more" with a preset, or "card" with the card's blueprint id and ALWAYS, NEVER or NONE. Answers as getKeptPassing. */
+    saveKeptPassing:function (what, value, card, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            data:{"do":what, value:value, card:card || ""},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
     getFormat:function (formatCode, callback, errorMap) {
         $.ajax({
             type:"GET",
