@@ -932,6 +932,60 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /**
+     * A scripted table of the Sabacc campaign's prologue (swccg-guild/work#1802): rigged hands of real sabacc with a
+     * coach. The dealer follows the script ({@link com.gempukku.swccgo.ai.sabacc.ScriptedSabaccAi}), the shoe and the
+     * dealer's cheat are the script's ({@link com.gempukku.swccgo.sabacc.campaign.PrologueTable} as the hand hook), and
+     * the player may only make the moves the coach asks for (the table's decision guard). Private; closes after the
+     * script's last hand.
+     */
+    public String createSabaccPrologueTable(Player player, com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer,
+                                            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer house,
+                                            com.gempukku.swccgo.sabacc.campaign.PrologueTable script) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        final String dealerSeat = dealer.getSeatId();
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), script.playerDeck(house)),
+                    new SwccgGameParticipant(dealerSeat, script.dealerDeck())};
+            SwccgFormat format = _formatLibrary.getFormat("sabacc");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName() + " (prologue)";
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
+                    dealerSeat, dealer.getVariant(), true, 1, script, script.handCount()).withDealerCharacter(dealer.getName())
+                    .withLair(dealer.getLair()).withMaximumBet(1_000_000).withHousePays(script.getItem().table().housePays())
+                    .withChance(() -> 0.0).withHandHook(script);
+            script.setTable(sabaccTable);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
+                    false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
+                    mediator -> {
+                        mediator.setSabaccTable(sabaccTable);
+                        mediator.setDecisionGuard(script);
+                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, false, false, true, false));
+                        info.put("stakes", "prologue");
+                        info.put("prologue", true);
+                        info.put("maxBet", 1_000_000);
+                        info.put("minBet", 1);
+                        info.put("housePays", script.getItem().table().housePays());
+                        if (script.getItem().table().portrait() != null)
+                            info.put("portrait", script.getItem().table().portrait());
+                        if (script.getItem().table().background() != null)
+                            info.put("background", script.getItem().table().background());
+                        mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                        AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.ScriptedSabaccAi(script));
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** What the game page shows at a sabacc table: the dealer, the variant, the dealer's lair art. */
     private static String sabaccTableInfo(com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer, boolean forFun,
                                           boolean fairDecks, boolean isPrivate, boolean bestValuesAid) {

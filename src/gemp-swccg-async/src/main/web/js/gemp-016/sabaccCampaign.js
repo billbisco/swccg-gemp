@@ -29,6 +29,7 @@ var SabaccCampaignPage = (function () {
         var that = this;
         $(".cp-restart").click(function () { that.restart(); });
         $(".cp-story-again").click(function () { that.storySoFar(); });
+        $(".cp-prologue-again").click(function () { that.replayPrologue(); });
         $(document).keydown(function (e) {
             if ($(".cp-story").is(":visible") && (e.which === 13 || e.which === 32 || e.which === 39)) {
                 e.preventDefault();
@@ -82,12 +83,21 @@ var SabaccCampaignPage = (function () {
     SabaccCampaignPage.prototype.show = function (state) {
         if (!state)
             return;
+        // Chapters the server keeps out of sight until they open (Bill, 25 Dec 2026: show the way to Jabba's Palace
+        // only) are left off the map altogether
+        if (state.chapters)
+            state.chapters = $.grep(state.chapters, function (ch) { return !ch.hidden; });
         this.state = state;
         this.drawPurse();
         if (!state.started) {
             this.drawStart();
             return;
         }
+        if (state.prologue && !this.demo) {
+            this.playPrologue(state);
+            return;
+        }
+        $(".cp-prologue-again").toggle(!!state.prologueAvailable);
         var chapters = state.chapters || [];
         if (!this.picked || !this.chapter(this.picked) || this.chapter(this.picked).state === "locked")
             this.picked = this.currentChapterId();
@@ -201,6 +211,16 @@ var SabaccCampaignPage = (function () {
                 stop.click(function () { that.picked = ch.id; that.drawRoute(); that.drawChapter(); });
             route.append(stop);
         });
+        // The prologue stays on the map as its own first stop: replay it any time (Bill, 25 Dec 2026)
+        if (this.state.prologueAvailable) {
+            var pro = $("<button type='button' class='cp-stop cp-stop-done cp-stop-prologue'></button>");
+            pro.append($("<div class='cp-stop-disc'></div>").css("background-image", "url('" + FALLBACK_ART[4] + "')"));
+            pro.append($("<div class='cp-stop-name'></div>").text("Prologue"));
+            pro.append($("<div class='cp-stop-place'></div>").text("Cloud City"));
+            pro.attr("aria-label", "Prologue, replay it");
+            pro.click(function () { that.replayPrologue(); });
+            route.prepend(pro);
+        }
         // the travelled part of the line
         var share = list.length > 1 ? reached / (list.length - 1) : 0;
         route.append($("<div class='cp-route-done'></div>").css("width", (88 * share) + "%"));
@@ -421,6 +441,77 @@ var SabaccCampaignPage = (function () {
             setTimeout(function () { that.load(); }, 250);
         else if (this.storyMarks && this.demo)
             this.show(SabaccCampaignDemo.state());
+    };
+
+    // ---- the playable prologue (prologue.json; sabaccScenes.js plays its scenes, sabacc.html its tables)
+    SabaccCampaignPage.prototype.playPrologue = function (state) {
+        var that = this;
+        var pr = state.prologue || {};
+        var item = pr.item;
+        $("body").addClass("cp-in-prologue");
+        if (!item) {
+            this.post("/sabacc/campaign/prologue/skip", {}, function (body) { that.leavePrologue(body); });
+            return;
+        }
+        if (pr.gameId || item.type === "table") {
+            // The scripted table: straight to it (sitting again returns the same table)
+            if (pr.gameId) {
+                this.goToTable(pr.gameId, true);
+                return;
+            }
+            this.post("/sabacc/campaign/prologue/sit", {}, function (body) {
+                if (body && body.gameId)
+                    that.goToTable(body.gameId, true);
+                else if (body && body.error) {
+                    that.toast(body.error);
+                    that.leavePrologue(null);
+                }
+            });
+            return;
+        }
+        if (this.playingScene === pr.step)
+            return;
+        this.playingScene = pr.step;
+        SabaccScenes.play(item, {
+            music: pr.music,
+            vars: { ship: (pr.ship || {}).name },
+            onDone: function () {
+                that.post("/sabacc/campaign/prologue/next", { step: pr.step }, function (body) {
+                    that.playingScene = null;
+                    if (body && body.prologue)
+                        that.show(body);
+                    else
+                        that.leavePrologue(body);
+                });
+            },
+            onSkip: function () {
+                that.post("/sabacc/campaign/prologue/skip", {}, function (body) { that.leavePrologue(body); });
+            }
+        });
+    };
+
+    SabaccCampaignPage.prototype.leavePrologue = function (body) {
+        this.playingScene = null;
+        SabaccScenes.music.stop();
+        $("body").removeClass("cp-in-prologue");
+        if (body && !body.error)
+            this.show(body);
+        else
+            this.load();
+    };
+
+    SabaccCampaignPage.prototype.replayPrologue = function () {
+        var that = this;
+        if (this.busy)
+            return;
+        this.busy = true;
+        this.post("/sabacc/campaign/prologue/replay", {}, function (body) {
+            that.busy = false;
+            if (body && body.error)
+                that.toast(body.error);
+            else if (body)
+                that.show(body);
+        });
     };
 
     SabaccCampaignPage.prototype.toast = function (text) {

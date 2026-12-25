@@ -39,8 +39,24 @@ public class CampaignState {
     /** The campaign table open now, if any. */
     public String activeGameId;
     public String activeOpponent;
+    /**
+     * The playable prologue (prologue.json): false while it is still to play, true once played or skipped. Null in a
+     * campaign started before there was a prologue, which counts as done.
+     */
+    public Boolean prologueDone;
+    /** The prologue item being played (an index into prologue.json's sequence). */
+    public int prologueStep;
+    /** True once the prologue has been played to its end (a skip doesn't count: Bill's "Fleeced" achievement). */
+    public boolean prologueCompleted;
+    /** The prologue table open now, if any. */
+    public String prologueGameId;
     public long startedAt;
     public long updatedAt;
+
+    /** True while the prologue is still to be played. */
+    public boolean inPrologue() {
+        return started && Boolean.FALSE.equals(prologueDone);
+    }
 
     public static String key(String chapterId, String dealerId) {
         return chapterId + "/" + dealerId;
