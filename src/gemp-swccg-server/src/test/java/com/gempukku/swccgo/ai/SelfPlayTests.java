@@ -59,6 +59,21 @@ public class SelfPlayTests {
         assertTrue("games saved and loaded: " + fuzzer.getSaved(), fuzzer.getSaved() > 1);
     }
 
+    @Test
+    public void ShortGamesOfTwoToSixPlayersEndAsTheyShould() throws Exception {
+        for (String kind : List.of("short", "seats")) {
+            RandomPlayFuzzer fuzzer = RandomPlayFuzzer.everyCard(kind);
+            List<String> failures = new ArrayList<>();
+            for (long seed = 1; seed <= 4; seed++) {
+                String failure = fuzzer.play(seed);
+                if (failure != null)
+                    failures.add(kind + " seed " + seed + ": " + failure);
+            }
+            assertEquals("", String.join("\n", failures));
+            assertTrue(kind + " ended: " + fuzzer.getEndings(), fuzzer.getEndings().size() > 0);
+        }
+    }
+
     /** A planted fault: a Rebel that throws an exception when it is asked where it may deploy. */
     private static class Faulty extends AbstractRebel {
         Faulty() {
