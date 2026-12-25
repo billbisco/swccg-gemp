@@ -54,7 +54,7 @@ public class WikiDeckWebClientTests {
     public void AWikiDeckIsSavedAsANewDeckAndAsksBeforeItReplacesOne() throws IOException {
         String ui = read("js/gemp-016/deckBuildingUi.js");
         assertTrue(ui.contains("{createOnly: !overwrite}"));
-        String show = ui.substring(ui.indexOf("showWikiDeck:function"), ui.indexOf("saveWikiDeck:function"));
+        String show = ui.substring(ui.indexOf("showWikiDeck:function"), ui.indexOf("okToReplaceDeck:function"));
         assertTrue(show.indexOf("this._unsavedChanges && !confirm(") < show.indexOf("this.setupDeck(xml, null, false)"));
     }
 

@@ -364,6 +364,10 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
 
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
 
+            // Renaming never replaces another deck of the player
+            if (deckName != null && !deckName.equals(oldDeckName))
+                DeckSaveGuard.check(_deckDao.getDeckForPlayer(resourceOwner, deckName), true, null);
+
             SwccgDeck deck = _deckDao.renameDeck(resourceOwner, oldDeckName, deckName);
             if (deck == null)
                 throw new HttpProcessingException(404);
