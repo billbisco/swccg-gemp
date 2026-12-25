@@ -60,4 +60,10 @@ public class Card1111_013o extends Card1111_013 {
         }
         return actions;
     }
+
+    /** "each Skywalker at a battleground": also one of opponent's. */
+    @Override
+    protected int countSkywalkers(SwccgGame game, PhysicalCard self, String playerId) {
+        return Filters.countActive(game, self, Filters.and(Filters.Skywalker, Filters.at(Filters.battleground)));
+    }
 }

@@ -28,8 +28,10 @@ import com.gempukku.swccgo.logic.effects.choose.DrawCardsIntoHandFromReserveDeck
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.LegacyMayIgnorePlaceCardFromHandDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.modifiers.ShuttlesFreeFromLocationModifier;
+import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -69,6 +71,7 @@ public class Card1291_009 extends AbstractNormalEffect {
         modifiers.add(new ShuttlesFreeFromLocationModifier(self, yourSeparatistDroids, Filters.battleground_system));
         modifiers.add(new LegacyMayIgnorePlaceCardFromHandDeployCostModifier(self, watchYourStep(),
                 GameTextActionId.LEGACY__BEGIN_LANDING_YOUR_TROOPS__IGNORE_WATCH_YOUR_STEP_DEPLOY_COST));
+        modifiers.add(new SpecialFlagModifier(self, ModifierFlag.LEGACY__JEDI_TESTS_MAY_NOT_MODIFY_BATTLE_OR_WEAPON_DESTINY, self.getOwner()));
         return modifiers;
     }
 

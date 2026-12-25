@@ -131,7 +131,7 @@ public class HitCardAndModifyPowerEffect extends AbstractSubActionEffect impleme
                                                 } else {
                                                     modifiersEnvironment.addUntilEndOfGameModifier(modifier);
                                                 }
-                                                actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), _cardHitAndReset));
+                                                actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), _cardHitAndReset).ofReducedPower());
                                             }
                                         }
                                     }

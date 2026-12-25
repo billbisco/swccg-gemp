@@ -32,6 +32,7 @@ public class SabaccTable {
     private int _maximumBet;
     private double _housePays = 1.0;
     private SabaccHandHook _handHook;
+    private SabaccCheatWatch _cheatWatch;
     private int _fixedBet;
     private boolean _untilDecided;
 
@@ -42,6 +43,7 @@ public class SabaccTable {
     private volatile int _punterBalance;
     private volatile int _punterStartingBalance;
     private volatile SabaccHandResult _lastResult;
+    private volatile int _lastResultHand;
     private volatile int _lastChange;
     private volatile String _closedReason;
     private final java.util.List<SabaccSay> _says = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -179,6 +181,19 @@ public class SabaccTable {
     }
 
     /**
+     * Lets the punter call the dealer's cheat when a tell showed and the dealer won the hand (swccg-guild/work#1828),
+     * or null for no calls (the Hall's tables).
+     */
+    public SabaccCheatWatch getCheatWatch() {
+        return _cheatWatch;
+    }
+
+    public SabaccTable withCheatCalls(SabaccCheatWatch cheatWatch) {
+        _cheatWatch = cheatWatch;
+        return this;
+    }
+
+    /**
      * What a hand does to the punter's balance: a win pays {@code bet * multiple * housePays}, a loss costs
      * {@code bet * multiple}, a draw nothing. The multiple is 2 when the winner wins double. A win worth a fraction
      * of a credit pays the whole credits, plus one more with the chance of the fraction ({@code chance} gives a number
@@ -277,8 +292,27 @@ public class SabaccTable {
 
     public void settled(SabaccHandResult result, int change, int punterBalance) {
         _lastResult = result;
+        _lastResultHand = _handNumber;
         _lastChange = change;
         _punterBalance = punterBalance;
+        if ("call".equals(_phase))
+            _phase = "hand";
+    }
+
+    /**
+     * The dealer won the hand after a tell and the punter is being asked whether to call the cheat
+     * (swccg-guild/work#1828): the page shows this hand's result, not yet settled.
+     */
+    public void callPending(SabaccHandResult result) {
+        _lastResult = result;
+        _lastResultHand = _handNumber;
+        _lastChange = 0;
+        _phase = "call";
+    }
+
+    /** The hand the last result belongs to (0 before any). */
+    public int getLastResultHand() {
+        return _lastResultHand;
     }
 
     public void closed(String reason) {

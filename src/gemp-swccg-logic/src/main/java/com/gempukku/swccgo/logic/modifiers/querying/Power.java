@@ -73,6 +73,7 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
             result *= 2;
         }
 
+        Map<String, Float> increasesByPlayer = new HashMap<>();
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.POWER, physicalCard)) {
             result *= modifier.getPowerMultiplierModifier(gameState, query(), physicalCard);
             PhysicalCard sourceCard = modifier.getSource(gameState);
@@ -86,10 +87,12 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
             if (modifierAmount <= 0 || !isProhibitedFromHavingPowerIncreasedByCard(gameState, physicalCard, playerId, sourceCard, modifierCollector)) {
                 if (modifierAmount >= 0 || !isProhibitedFromHavingPowerReduced(gameState, physicalCard, playerId, modifierCollector)) {
                     result += modifierAmount;
+                    addIncreaseByPlayer(gameState, increasesByPlayer, modifier, modifierAmount);
                     modifierCollector.addModifier(modifier);
                 }
             }
         }
+        result -= getIncreaseAboveLimitByPlayer(gameState, physicalCard, increasesByPlayer, modifierCollector);
 
         // Check if value was reset to an "unmodifiable value", and use lowest found
         Float lowestResetValue = null;

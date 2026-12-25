@@ -103,6 +103,9 @@ public class SabaccAi implements SwccgAiController {
     private boolean multipleChoice(String playerId, String text) {
         if (text.startsWith("Do you want to draw another sabacc card"))
             return shouldDraw(playerId);
+        // A tell and a loss at a campaign table: about two calls in three are right, so the AI always calls
+        if (text.startsWith("Call the cheat?"))
+            return true;
         if (text.startsWith("Do you want use") && text.contains("as a wild card")) {
             SabaccHand.Plan plan = hand(playerId, myHand(playerId)).best();
             return _valuing != null && plan != null && plan.usesAsWild(_valuing);

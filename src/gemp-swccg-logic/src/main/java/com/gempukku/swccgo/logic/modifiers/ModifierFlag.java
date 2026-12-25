@@ -56,4 +56,7 @@ public enum ModifierFlag {
 
     /** The player may not use the game text of Effects to ignore battle damage */
     LEGACY__EFFECTS_MAY_NOT_IGNORE_BATTLE_DAMAGE,
+
+    /** Jedi Tests may not modify the player's battle or weapon destiny draws */
+    LEGACY__JEDI_TESTS_MAY_NOT_MODIFY_BATTLE_OR_WEAPON_DESTINY,
 }

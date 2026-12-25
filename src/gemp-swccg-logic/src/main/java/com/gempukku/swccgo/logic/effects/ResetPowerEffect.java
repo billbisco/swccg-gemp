@@ -71,6 +71,6 @@ public class ResetPowerEffect extends AbstractSuccessfulEffect {
             modifiersEnvironment.addUntilEndOfGameModifier(modifier);
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset));
+        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset).ofReducedPower());
     }
 }

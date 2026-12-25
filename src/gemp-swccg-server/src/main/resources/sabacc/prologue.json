@@ -145,6 +145,11 @@
       "id": "rystall",
       "beats": [
         {
+          "text": "Rystall's table sits by the windows over the Downtown Plaza.",
+          "bg": "images/sabacc/prologue/downtown-plaza.jpg",
+          "transition": "fade"
+        },
+        {
           "speaker": "Rystall",
           "portrait": "card:7_200",
           "text": "A new face at my table. Lando likes new faces. They leave lighter."
@@ -543,7 +548,8 @@
             "beats": [
               {
                 "speaker": "You",
-                "text": "That's cheating! That card was a 5!"
+                "text": "That's cheating! That card was a 5!",
+                "bg": "images/sabacc/bg-cloud-ds.png"
               },
               {
                 "speaker": "Lando Calrissian",
@@ -578,7 +584,7 @@
       "beats": [
         {
           "text": "Lobot and two Wing Guard troopers walk you to the landing platform.",
-          "bg": "card:5_83",
+          "bg": "images/sabacc/prologue/platform-327.jpg",
           "transition": "fade",
           "cast": [
             {
@@ -619,7 +625,7 @@
           "speaker": "Bom Vimdin",
           "portrait": "card:2_82",
           "text": "Hrrask! Vhoka tem, krrik. (In you go, deadbeat.)",
-          "bg": "card:7_307",
+          "bg": "images/sabacc/prologue/sentinel-landing-craft.jpg",
           "transition": "fade",
           "cast": null
         },
@@ -641,36 +647,36 @@
             "label": "Bespin to Tatooine",
             "steps": [
               {
-                "image": "card:5_77",
+                "image": "images/sabacc/prologue/bespin-cloud-city.jpg",
                 "zoom": "out",
-                "hold": 1400
+                "hold": 1600
               },
               {
-                "image": "card:5_85",
+                "image": "images/sabacc/prologue/clouds-light.jpg",
                 "zoom": "out",
-                "hold": 1200
+                "hold": 1300
               },
               {
-                "image": "card:5_174",
+                "image": "images/sabacc/prologue/clouds-dark.jpg",
                 "zoom": "out",
-                "hold": 1200
+                "hold": 1300
               },
               {
-                "image": "card:5_76",
+                "image": "images/sabacc/prologue/bespin-system.jpg",
                 "zoom": "out",
-                "hold": 1800
+                "hold": 1900
               },
               {
-                "image": "card:1_127",
+                "image": "images/sabacc/prologue/tatooine-system.jpg",
                 "zoom": "in",
-                "hold": 1800
+                "hold": 1900
               }
             ]
           }
         },
         {
           "text": "You wake up in the desert.",
-          "bg": "card:6_85",
+          "bg": "images/sabacc/prologue/tatooine-desert.jpg",
           "transition": "eyelid",
           "music": "audio/sabacc/prologue/desert-wind.mp3"
         },
@@ -684,13 +690,13 @@
         },
         {
           "speaker": "You",
-          "text": "Fifty credits. One day, Lando, I'm taking it all back. {ship}, every credit, and then some."
+          "text": "Fifty credits. One day, Lando, I'm taking back {ship}, every credit, and then some."
         },
         {
           "speaker": "Moisture Farmer",
           "portrait": "card:7_33",
           "text": "You look lost. And broke.",
-          "bg": "card:1_132",
+          "bg": "images/sabacc/prologue/lars-moisture-farm.jpg",
           "transition": "fade"
         },
         {
@@ -710,7 +716,7 @@
         {
           "speaker": "You",
           "text": "Then I need enough credits to get into Jabba's Palace.",
-          "bg": "card:1_131",
+          "bg": "images/sabacc/prologue/jawa-camp.jpg",
           "transition": "fade"
         }
       ]

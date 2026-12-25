@@ -73,12 +73,10 @@ public class Card1282_023 extends AbstractUsedInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         // Instead of firing one of your character weapons at a target
-        Filter battleSite = Filters.and(Filters.site, Filters.or(Filters.opponents(self), Filters.and(Filters.your(self), Filters.unique)));
-        final Filter targetFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.presentInBattle);
-        if (GameConditions.isDuringBattleAt(game, battleSite)
-                && GameConditions.canTarget(game, self, targetFilter)) {
+        Filter battleSite = Filters.and(Filters.site, Filters.or(Filters.opponents(self), Filters.and(Filters.your(self), Filters.not(Filters.uniqueness(Uniqueness.DIAMOND_1)))));
+        if (GameConditions.isDuringBattleAt(game, battleSite)) {
             Collection<PhysicalCard> weapons = Filters.filterActive(game, self,
-                    Filters.and(Filters.your(self), Filters.character_weapon_or_character_with_permanent_character_weapon, Filters.canBeFiredForFree(self, 0)));
+                    Filters.and(Filters.your(self), Filters.character_weapon_or_character_with_permanent_character_weapon, Filters.canBeFiredForFreeAt(self, 0, Filters.participatingInBattle)));
             if (!weapons.isEmpty()) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Make a target immunity to attrition -3");
@@ -88,7 +86,7 @@ public class Card1282_023 extends AbstractUsedInterrupt {
                             protected void cardSelected(final PhysicalCard selectedCard) {
                                 action.addAnimationGroup(selectedCard);
                                 action.appendTargeting(
-                                        new TargetCardOnTableEffect(action, playerId, "Choose target", targetFilter) {
+                                        new TargetCardOnTableEffect(action, playerId, "Choose target", Filters.in(InsteadOfFiringWeaponEffect.getTargetsInBattle(game, self, selectedCard))) {
                                             @Override
                                             protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
                                                 action.addAnimationGroup(targetedCard);

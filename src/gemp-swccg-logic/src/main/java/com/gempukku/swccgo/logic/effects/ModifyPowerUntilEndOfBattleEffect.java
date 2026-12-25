@@ -72,6 +72,7 @@ public class ModifyPowerUntilEndOfBattleEffect extends AbstractModifyPowerEffect
         powerModifier.applyClauseIdentityFromAction(_action);
         modifiersEnvironment.addUntilEndOfBattleModifier(powerModifier);
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToModify));
+        ResetOrModifyCardAttributeResult result = new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToModify);
+        actionsEnvironment.emitEffectResult(_modifierAmount < 0 ? result.ofReducedPower() : result);
     }
 }

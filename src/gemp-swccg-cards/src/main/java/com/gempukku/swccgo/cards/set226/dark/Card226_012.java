@@ -77,7 +77,7 @@ public class Card226_012 extends AbstractObjective {
         //For remainder of game
         modifiers.add(new NoForceLossFromCardModifier(self, Filters.Cloud_City_Occupation, opponent));
         modifiers.add(new NoForceLossFromForceDrainModifier(self, Filters.Bespin_system, opponent));
-        modifiers.add(new MayNotDeployModifier(self, Filters.or(Filters.Admirals_Order, Filters.Endor_Shield, Filters.and(Icon.DEATH_STAR_II, Filters.Executor), Filters.and(Icon.EPISODE_I, Filters.hasAbility), Filters.and(Icon.EPISODE_VII, Filters.hasAbility)), playerId));
+        modifiers.add(new MayNotDeployModifier(self, Filters.or(Filters.Admirals_Order, Filters.Endor_Shield, Filters.and(Icon.DEATH_STAR_II, Filters.Executor), Filters.and(Icon.EPISODE_I, Filters.hasAbilityOrHasPermanentPilotWithAbility), Filters.and(Icon.EPISODE_VII, Filters.hasAbilityOrHasPermanentPilotWithAbility)), playerId));
         return modifiers;
     }
 
