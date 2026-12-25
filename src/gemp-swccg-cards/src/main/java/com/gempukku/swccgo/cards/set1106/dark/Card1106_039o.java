@@ -81,7 +81,7 @@ public class Card1106_039o extends Card1106_039 {
                     new OncePerForceLossEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new ReduceForceLossEffect(action, playerId, 1, 1));
+                    new ReduceForceLossEffect(action, playerId, 1, 1).cumulatively());
             actions.add(action);
         }
 

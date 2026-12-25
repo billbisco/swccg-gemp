@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1108.dark;
 import com.gempukku.swccgo.cards.evaluators.MultiplyEvaluator;
 import com.gempukku.swccgo.cards.evaluators.OnTableEvaluator;
 import com.gempukku.swccgo.common.TextState;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -27,6 +28,7 @@ public class Card1108_031o extends Card1108_031 {
     public Card1108_031o() {
         super();
         setGameText("Deploy on table. Your gamblers, smugglers, spies and information brokers are each forfeit +1 and their forfeit may not be reduced. When you activate Force, you may activate 3 additional Force for each character on table with \"plotting to kill Jabba\" in their lore. [Immune to Alter]");
+        addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("1108_31", "Printed",
                 "Original Virtual Set 8 slip (24 November 2004)",
                 LocalDate.of(2004, 11, 24), LocalDate.of(2006, 12, 4)));

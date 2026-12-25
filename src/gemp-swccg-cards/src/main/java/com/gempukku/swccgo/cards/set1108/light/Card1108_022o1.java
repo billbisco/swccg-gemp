@@ -15,10 +15,15 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.ReduceBattleDamageEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.TotalAbilityModifier;
+import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.time.LocalDate;
 import java.util.LinkedList;
@@ -49,19 +54,6 @@ public class Card1108_022o1 extends AbstractNormalEffect {
 
 
 
-    private static int faceUpObjectiveDestiny(SwccgGame game, String playerId) {
-        PhysicalCard objective = game.getGameState().getObjectivePlayed(playerId);
-        if (objective == null) {
-            return 0;
-        }
-        Float destiny = objective.getDestinyValueToUse();
-        return destiny == null ? 0 : destiny.intValue();
-    }
-
-
-
-
-
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
@@ -73,21 +65,42 @@ public class Card1108_022o1 extends AbstractNormalEffect {
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
         GameTextActionId id1 = GameTextActionId.OTHER_CARD_ACTION_1;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id1)
-                && x > 0 && mayChoose && GameConditions.isDuringBattleAt(game, Filters.occupies(playerId))) {
+                && x > 0 && mayChoose && GameConditions.isDuringBattle(game)
+                && GameConditions.canTarget(game, self, Filters.and(Filters.location, Filters.occupies(playerId)))) {
             final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, gameTextSourceCardId, id1);
             action1.setText("Add X to total ability");
             action1.appendUsage(
                     new OncePerTurnEffect(action1));
-            action1.appendEffect(
-                    new AddUntilEndOfBattleModifierEffect(action1,
-                            new TotalAbilityModifier(self, Filters.battleLocation, x, playerId),
-                            "Total ability +" + x));
+            // "at a location you occupy for remainder of turn": any such location, not only the battle's
+            action1.appendTargeting(
+                    new ChooseCardOnTableEffect(action1, playerId, "Choose location you occupy", Filters.and(Filters.location, Filters.occupies(playerId))) {
+                        @Override
+                        protected void cardSelected(PhysicalCard location) {
+                            action1.addAnimationGroup(location);
+                            action1.appendEffect(
+                                    new AddUntilEndOfTurnModifierEffect(action1,
+                                            new TotalAbilityModifier(self, Filters.sameCardId(location), x, playerId),
+                                            "Total ability +" + x + " at " + GameUtils.getCardLink(location)));
+                        }
+                    });
             actions.add(action1);
         }
+        return actions;
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
+        PhysicalCard objective = game.getGameState().getObjectivePlayed(playerId);
+        final int x = objective == null || objective.getDestinyValueToUse() == null ? 0 : objective.getDestinyValueToUse().intValue();
+        // one choice each turn
+        boolean mayChoose = new AllAbilityOnTableProvidedByCondition(self, playerId, Filters.alien).isFulfilled(game.getGameState(), game.getModifiersQuerying())
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
         GameTextActionId id2 = GameTextActionId.OTHER_CARD_ACTION_2;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id2)
-                && x > 0 && mayChoose && GameConditions.isDuringBattle(game)) {
-            final TopLevelGameTextAction action2 = new TopLevelGameTextAction(self, gameTextSourceCardId, id2);
+                && x > 0 && mayChoose && TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId) && GameConditions.isBattleDamageRemaining(game, playerId)) {
+            final OptionalGameTextTriggerAction action2 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, id2);
             action2.setText("Ignore battle damage");
             action2.appendUsage(
                     new OncePerTurnEffect(action2));

@@ -7,18 +7,21 @@ import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.TextState;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.ReduceBattleDamageEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TotalAbilityModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.time.LocalDate;
 import java.util.LinkedList;
@@ -34,6 +37,7 @@ public class Card1108_022o extends Card1108_022 {
     public Card1108_022o() {
         super();
         setGameText("Deploy on a battleground location. X = the face-up destiny number of your Objective. While all your ability on table is provided only by aliens, creature vehicles, and Independent starship pilots, you are considered to have +X in total ability at locations you occupy, and once per turn you may ignore up to X in battle damage. Canceled if opponent controls this location. [Immune to Alter]");
+        addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("1108_22", "Printed",
                 "Original Virtual Set 8 slip (24 November 2004)",
                 LocalDate.of(2004, 11, 24), LocalDate.of(2007, 1, 1)));
@@ -65,14 +69,14 @@ public class Card1108_022o extends Card1108_022 {
     }
 
     @Override
-    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         PhysicalCard objective = game.getGameState().getObjectivePlayed(playerId);
         final int x = objective == null || objective.getDestinyValueToUse() == null ? 0 : objective.getDestinyValueToUse().intValue();
         GameTextActionId id1 = GameTextActionId.OTHER_CARD_ACTION_1;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id1)
-                && x > 0 && GameConditions.isDuringBattle(game) && new AllAbilityOnTableProvidedByCondition(self, playerId, Filters.or(Filters.alien, Filters.creature_vehicle, Filters.and(Filters.starship, Icon.INDEPENDENT))).isFulfilled(game.getGameState(), game.getModifiersQuerying())) {
-            final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, gameTextSourceCardId, id1);
+                && x > 0 && TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId) && GameConditions.isBattleDamageRemaining(game, playerId) && new AllAbilityOnTableProvidedByCondition(self, playerId, Filters.or(Filters.alien, Filters.creature_vehicle, Filters.and(Filters.starship, Icon.INDEPENDENT))).isFulfilled(game.getGameState(), game.getModifiersQuerying())) {
+            final OptionalGameTextTriggerAction action1 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, id1);
             action1.setText("Ignore battle damage");
             action1.appendUsage(
                     new OncePerTurnEffect(action1));

@@ -7,6 +7,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToTargetModifier;
+import com.gempukku.swccgo.logic.modifiers.MayDeployToTargetWithoutPresenceOrForceIconsModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.NoBattleDamageModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -40,6 +41,8 @@ public class Card1109_023o extends Card1109_023 {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<Modifier>();
+        // "your characters may deploy aboard" at any system
+        modifiers.add(new MayDeployToTargetWithoutPresenceOrForceIconsModifier(self, Filters.and(Filters.your(self), Filters.character), self));
         modifiers.add(new DeployCostToTargetModifier(self, Filters.and(Filters.your(self), Filters.scout, Filters.pilot), -2, Filters.sameCardId(self)));
         return modifiers;
     }
