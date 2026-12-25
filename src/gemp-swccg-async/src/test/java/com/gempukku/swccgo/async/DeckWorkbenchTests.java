@@ -27,11 +27,11 @@ public class DeckWorkbenchTests {
     }
 
     @Test
-    public void ClassicComesFirstAndTheJoinEditorGoesWithout() throws IOException {
+    public void ClassicComesFirstAndTheJoinEditorGoesWithoutOnAComputer() throws IOException {
         String workbench = Files.readString(Paths.get("src", "main", "web", "js", "gemp-016", "deckWorkbench.js"));
         assertTrue(workbench.indexOf("{id: \"classic\"") < workbench.indexOf("{id: \"pictures\""));
         String ui = Files.readString(Paths.get("src", "main", "web", "js", "gemp-016", "deckBuildingUi.js"));
-        assertTrue(ui.replace("\r", "").contains("if (this._joinFix == null)\n            this.workbench = new DeckWorkbench(this);"));
+        assertTrue(ui.replace("\r", "").contains("if (this._joinFix == null || window.deckPhone || window.deckTablet)\n            this.workbench = new DeckWorkbench(this);"));
     }
 
     private static boolean nodeAvailable() {

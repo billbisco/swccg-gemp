@@ -51,19 +51,6 @@ class HallPhone {
         this.chat.setAttribute("aria-label", count ? "Chat, " + count + " new" : "Chat");
     }
 
-    /** The deck editor over a form has the layout of a computer: on a narrow screen it is drawn 980 wide and made smaller. */
-    fitWide(frame) {
-        const fit = () => {
-            if (!frame.isConnected)
-                return window.removeEventListener("resize", fit);
-            const scale = Math.min(1, innerWidth / HallPhone.WIDE);
-            Object.assign(frame.style, scale === 1 ? {width: "100%", height: "100%", transform: ""}
-                : {width: HallPhone.WIDE + "px", height: innerHeight / scale + "px", transformOrigin: "0 0", transform: "scale(" + scale + ")"});
-        };
-        window.addEventListener("resize", fit);
-        fit();
-    }
-
     /** The server's clock has no room in a phone's bar: it is with the connection, behind the dot. */
     placeClock() {
         const clock = document.querySelector(".hall-server-time"), bar = clock.parentNode, popup = document.getElementById("hall-connection-popup");
@@ -74,5 +61,4 @@ class HallPhone {
     }
 }
 HallPhone.FIRST = 3000;
-HallPhone.WIDE = 980;
 $(document).ready(() => { window.hallPhone = new HallPhone(); });

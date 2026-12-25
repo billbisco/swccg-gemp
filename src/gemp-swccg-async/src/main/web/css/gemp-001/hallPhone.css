@@ -25,6 +25,10 @@
     /* the pages of the other tabs, but for the admins' */
     #main > .ui-tabs-panel > :not(#adminMain) :is(input:not([type=checkbox]):not([type=radio]), select:not(.sp-native), textarea) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
     #main > .ui-tabs-panel > :not(#adminMain, #gameHallMain) :is(button, .ui-button) { min-height: 40px; }
+    #main > .ui-tabs-panel > :not(#adminMain, #gameHallMain) :is(button, .ui-button) { min-width: 40px; }
+    #main .article { max-width: 100%; box-sizing: border-box; }
+    .fd-pictures { display: inline-flex; align-items: center; min-height: 40px; }
+    .fd-index a { padding: 11px 4px; }
     #main > .ui-tabs-panel > :not(#adminMain) .sub-tabs li a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
 
     .play-flow select:not(.sp-native), .play-flow textarea, .play-flow input:not([type=checkbox]):not([type=radio]), .play-flow .sp-button, .sp-popup .sp-search { box-sizing: border-box; min-height: 40px; font-size: 16px; }
@@ -101,7 +105,6 @@
     .ui-dialog { max-width: calc(100vw - 8px); }
     #main > .ui-tabs-panel > :not(#adminMain) .sub-tabs li a { justify-content: center; }
     #main .article.events-article { min-width: 0; }
-    #eventCalendar { overflow-x: auto; }
     #main :is(.article, .page) { box-sizing: border-box; width: auto; max-width: 100%; margin-left: 4px; margin-right: 4px; }
 }
 

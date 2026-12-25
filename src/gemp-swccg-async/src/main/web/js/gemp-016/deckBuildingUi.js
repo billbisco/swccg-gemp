@@ -347,8 +347,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (this.extras != null)
             this.extras.place();
 
-        // The list view, the numbers and the test hand (deckWorkbench.js); the join screen's editor goes without
-        if (this._joinFix == null)
+        // The list view, the numbers and the test hand (deckWorkbench.js); the join screen's editor goes without on a computer
+        if (this._joinFix == null || window.deckPhone || window.deckTablet)
             this.workbench = new DeckWorkbench(this);
 
         $("body").click(
@@ -653,7 +653,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             fix.reasonDiv.text(params.problem);
         fix.legalityDiv = $("<div id='joinFixLegality'></div>");
         fix.statusDiv = $("<div id='joinFixStatus'></div>");
-        var hint = $("<div style='opacity:0.8'></div>").text(
+        var hint = $("<div class='joinFixHint' style='opacity:0.8'></div>").text(
             "Click a card in the collection to add it; click a deck card to remove it; Alt+click a deck card to move it between the deck and outside of deck. Saving does not need the deck to be legal for this table.");
         bar.append(buttons, fix.reasonDiv, fix.legalityDiv, fix.statusDiv, hint);
         this.manageDecksDiv.append(bar);
@@ -667,7 +667,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.importDeck();
             });
             fix.cancelBut.button("option", "label", "Back");
-            $("<div></div>").text("New deck for " + (fix.formatName || "this table") + ". Your table settings are kept while you are here.").insertAfter(buttons);
+            $("<div class='joinFixNew'></div>").text("New deck for " + (fix.formatName || "this table") + ". Your table settings are kept while you are here.").insertAfter(buttons);
             hint.text("Click a card in the collection to add it; click a deck card to remove it. Undo takes back an import too.");
         }
 
@@ -908,6 +908,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.cardFilter.getCollection();
         this.deckDirty = true;
         fix.restoring = false;
+        if (this.workbench != null)
+            this.workbench.changed();
         this.joinFixRefresh();
     },
 
@@ -1772,6 +1774,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             // Every Deckbuilder edit ends here; each call is one undo step (work#221).
             if (value)
                 fix.history.record(this.snapshotDeck());
+            if (this.workbench != null)
+                this.workbench.changed();
             this.joinFixRefresh();
             return;
         }

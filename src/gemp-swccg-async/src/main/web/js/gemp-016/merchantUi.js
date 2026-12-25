@@ -116,7 +116,68 @@ var GempSwccgMerchantUI = Class.extend({
                     return that.dragStopCardFunction(event);
                 });
 
+        if (window.merchantTouch)
+            this.buildTouch();
+
         this.cardFilter.getCollection();
+    },
+
+    // A phone or a tablet: what stands beside the filters on a computer is in a bar, and on a phone the filters are
+    // behind a button, so the cards have the screen.
+    buildTouch:function () {
+        var that = this;
+        this.touchToggle = $("<button type='button' class='filtersToggle' aria-expanded='false'>Filters</button>").click(function () {
+            that.filtersOpen = !that.filtersOpen;
+            $(this).attr("aria-expanded", String(that.filtersOpen));
+            that.layoutTouch($(window).width(), $(window).height());
+        });
+        this.touchBar = $("<div class='merchantBar'></div>").append(this.touchToggle, this.pocketDiv, this.hideMerchantDiv, this.countDiv);
+        this.filterDiv.append(this.touchBar);
+    },
+
+    touchToggle:null,
+    touchBar:null,
+    filtersOpen:false,
+
+    layoutTouch:function (width, height) {
+        var beside = width >= 700 && height >= 600;   // a tablet has the filters beside the cards
+        var filtersWidth = beside ? 340 : width, open = beside || this.filtersOpen;
+        this.touchToggle.toggle(!beside);
+        this.filterDiv.css({position:"absolute", left:0, top:0, width:width});
+        this.touchBar.css({position:"absolute", left:0, top:44, width:width});
+        var top = 44 + this.touchBar.outerHeight();
+        this.cardFilter.layoutUi(0, 0, width, 0);
+        this.cardFilter.fullFilterDiv.css({top:top, width:filtersWidth, height:height - top}).toggle(open);
+
+        var left = beside ? filtersWidth + 6 : 0;
+        this.cardsDiv.css({position:"absolute", left:left, top:top, width:width - left, height:height - top, overflowX:"hidden", overflowY:"auto"})
+            .toggle(beside || !open);
+        this.layoutTouchCards();
+    },
+
+    // The cards are large enough to read their prices, two or more in a row, and the list scrolls.
+    layoutTouchCards:function () {
+        var cards = this.cardsGroup.getCardElems().length, width = this.cardsDiv.width() - 8;
+        if (cards === 0 || width <= 0)
+            return;
+        var inRow = Math.max(2, Math.floor(width / 170)), rows = Math.ceil(cards / inRow), padding = this.cardsGroup.padding;
+        var cardHeight = Math.floor((width - inRow * (padding + 1)) / inRow * 1.39);
+        this.cardsGroup.maxCardHeight = cardHeight;
+        this.cardsGroup.setBounds(4, 0, width, rows * cardHeight + (rows - 1) * padding);
+        this.cardsGroup.layoutCards();
+    },
+
+    /** The buttons on a card, one above the other from its lower edge, high enough for a finger. */
+    layoutTouchButtons:function (cardElem, width, height) {
+        $(".owned", cardElem).css({position:"absolute", left:4, top:4, width:30, height:30});
+        var bottom = height - 4;
+        $.each([".tradeFoil", ".sellPrice", ".buyPrice", ".sellAll"], function (i, name) {
+            var button = $(name, cardElem);
+            if (button.length === 0)
+                return;
+            bottom -= 42;
+            button.css({position:"absolute", left:4, top:bottom, width:width - 8, height:40, margin:0});
+        });
     },
 
     dragCardData:null,
@@ -170,7 +231,7 @@ var GempSwccgMerchantUI = Class.extend({
             var selectedCardElem = tar.closest(".card");
             if (event.which >= 1) {
                 if (!this.successfulDrag) {
-                    if (event.shiftKey || event.which > 1) {
+                    if (event.shiftKey || event.which > 1 || window.merchantTouch) {
                         this.cardInfoDialog.showCard(selectedCardElem.data("card"));
                         return false;
                     }
@@ -194,9 +255,14 @@ var GempSwccgMerchantUI = Class.extend({
         var tradeFoil = elem.getAttribute("tradeFoil");
         var horizontal = elem.getAttribute("horizontal");
 
+        var that = this;
         var sizeListeners = new Array();
         sizeListeners[0] = {
             sizeChanged:function (cardElem, width, height) {
+                if (window.merchantTouch) {
+                    that.layoutTouchButtons(cardElem, width, height);
+                    return;
+                }
                 $(".owned", cardElem).css({position:"absolute", left:5, top:height - 60, width:30, height:30});
                 $(".buyPrice", cardElem).css({position:"absolute", left:40, top:height - 80, width:width - 45, height:25});
                 $(".sellPrice", cardElem).css({position:"absolute", left:40, top:height - 50, width:width - 45, height:25});
@@ -223,7 +289,6 @@ var GempSwccgMerchantUI = Class.extend({
         }
 
         if (cardDiv != null) {
-            var that = this;
             cardDiv.append("<div class='owned'>" + count + "</div>");
             if (!this.hideMerchant) {
                 if (buyPrice != null) {
@@ -324,10 +389,18 @@ var GempSwccgMerchantUI = Class.extend({
             // 360x500
             this.questionDialog.dialog({width:Math.min(360 + horSpace, windowWidth), height:Math.min(520 + vertSpace, windowHeight)});
         }
+        if (window.merchantTouch) {
+            this.questionDialog.addClass("merchantAsk");
+            this.questionDialog.dialog({width:Math.min(420, windowWidth - 8), height:"auto"});
+        }
         this.questionDialog.dialog("open");
     },
 
     finishList:function () {
+        if (window.merchantTouch) {
+            this.layoutTouchCards();
+            return;
+        }
         this.cardsGroup.layoutCards();
     },
 

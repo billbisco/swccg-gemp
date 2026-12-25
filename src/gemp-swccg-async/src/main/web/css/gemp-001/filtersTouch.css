@@ -1,0 +1,15 @@
+/* The filters for cards (cards/CardFilter.js) on a touch screen: in the deck builder and at the merchant, body.touchFilters */
+.touchFilters #filterTable { width: 100%; margin: 0; table-layout: fixed; }
+.touchFilters #filterTable .filterLabel { padding: 0; font-size: 11px; }
+.touchFilters #filterTable td:nth-child(odd):not([colspan]) { width: 25%; }
+.touchFilters #filterTable select { max-width: 100%; height: 34px; font-size: 14px; }
+.touchFilters #filterTable .filterChoice, .touchFilters #filterTable #raritySelect, .touchFilters #filterTable #sortSelect { width: 100%; }
+.touchFilters #filterTable input { box-sizing: border-box; max-width: 100%; height: 34px; font-size: 16px; }
+.touchFilters #filterTable input[type=number] { width: 44px !important; }
+.touchFilters #filterTable td[colspan='3'] input { width: 100%; }
+.touchFilters #filterTable .buttonHolder { display: flex; gap: 6px; }
+.touchFilters #filterTable .buttonHolder button { flex: 1; min-height: 42px; }
+.touchFilters #filterTable :is(select, input) { height: 40px; font-size: 16px; }
+.touchFilters #filterTable :is(.sp-button, details > summary) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
+.touchFilters #filterTable details > summary { padding: 10px 0; font-size: 14px; }
+.touchFilters #filterTable .filterLabel { letter-spacing: -0.2px; }
