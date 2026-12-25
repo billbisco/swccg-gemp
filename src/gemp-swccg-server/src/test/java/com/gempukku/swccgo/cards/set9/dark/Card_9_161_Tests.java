@@ -170,7 +170,7 @@ public class Card_9_161_Tests {
     @Test
     public void Onyx2AnyStarshipCannonMayDeployAboard() {
         assertTrue(MayDeployAboard("cannon"));
-        assertTrue(MayDeployAboard("ion")); // normally only on a capital starship
+        assertFalse(MayDeployAboard("ion")); // deploys only on capital starships
         assertTrue(MayDeployAboard("droidCannons")); // normally only on a droid starfighter
         assertFalse(MayDeployAboard("battery")); // not a cannon
     }

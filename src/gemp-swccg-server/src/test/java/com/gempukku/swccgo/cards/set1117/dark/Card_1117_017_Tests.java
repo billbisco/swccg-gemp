@@ -660,8 +660,8 @@ public class Card_1117_017_Tests {
             scn.LSUseCardAction(saber, "Add 1 to Force drain");
             scn.PassAllResponses();
             assertTrue(scn.AwaitingDSForceLossPayment());
-            // 1 icon, +1 from the site's own game text and +1 from the lightsaber; the back cancels both bonuses
-            assertEquals(backSideUp ? 1 : 3, scn.GetForceDrainTotal());
+            // 1 icon, +1 from the site's own game text and +1 from the lightsaber; the back cancels only the bonus from opponent's card
+            assertEquals(backSideUp ? 2 : 3, scn.GetForceDrainTotal());
         }
     }
 
