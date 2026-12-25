@@ -83,10 +83,8 @@ public class Card_12_004_Tests {
         scn.EnsureLSForcePile(6);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(scn.GetLSCard("depa"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("council"))) {
-            assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetLSStartingLocation(), scn.GetDSStartingLocation()));
-            scn.LSChooseCard(scn.GetLSCard("council"));
-        }
+        assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetLSStartingLocation(), scn.GetDSStartingLocation()));
+        scn.LSChooseCard(scn.GetLSCard("council"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("council"), scn.GetLSCard("depa"));
         assertTrue(scn.IsImmuneToAttrition(scn.GetLSCard("depa")));

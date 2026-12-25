@@ -73,8 +73,7 @@ public class Card_5_059_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.PrepareLSDestiny(destiny);
         scn.LSPlayCard(scn.GetLSCard("card"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("leesub")))
-            scn.LSChooseCard(scn.GetLSCard("leesub"));
+        scn.LSChooseCard(scn.GetLSCard("leesub"));
         scn.PassAllResponses();
         return scn;
     }

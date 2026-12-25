@@ -119,8 +119,7 @@ public class Card_7_148_Tests {
             scn.LSStartBattleAndSkipToWeaponsSegment(scn.GetLSCard("tatooine"));
             scn.PrepareLSDestiny(destiny);
             scn.LSUseCardAction(scn.GetLSCard("cannon"));
-            if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("tie")))
-                scn.LSChooseCard(scn.GetDSCard("tie"));
+            scn.LSChooseCard(scn.GetDSCard("tie"));
             scn.LSDecided(0);
             scn.PassAllResponses();
             assertEquals(destiny == 2, scn.GetDSCard("tie").isHit());

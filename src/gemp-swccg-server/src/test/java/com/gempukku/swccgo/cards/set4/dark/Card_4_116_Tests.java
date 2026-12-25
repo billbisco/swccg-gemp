@@ -98,8 +98,7 @@ public class Card_4_116_Tests {
             scn.SkipToLSTurn(Phase.BATTLE);
             scn.LSUseCardAction(scn.GetDSStartingLocation(), "Initiate battle");
             scn.PassForceUseResponses();
-            if (scn.DSDecisionAvailable("BATTLE_INITIATED"))
-                scn.DSPass();
+            scn.DSPass();
             assertEquals(!onTable, scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("bad")));
         }
     }

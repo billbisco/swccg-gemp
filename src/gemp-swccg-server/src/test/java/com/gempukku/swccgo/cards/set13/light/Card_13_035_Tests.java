@@ -74,12 +74,10 @@ public class Card_13_035_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSUseCardAction(scn.GetDSStartingLocation(), "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.LSDecisionAvailable("BATTLE_INITIATED"))
-            scn.LSPass();
+        scn.LSPass();
         scn.PrepareDSDestiny(destiny);
         scn.DSPlayCard(scn.GetDSCard("levitation"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("saber")))
-            scn.DSChooseCard(scn.GetLSCard("saber"));
+        scn.DSChooseCard(scn.GetLSCard("saber"));
         scn.DSChooseCard(scn.GetDSCard("vader"));
         scn.PassAllResponses();
         return scn;

@@ -81,8 +81,7 @@ public class Card_11_089_Tests {
         scn.PrepareDSDestiny(2);
         scn.PrepareDSDestiny(2);
         scn.DSUseCardAction(scn.GetDSCard("saber"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke")))
-            scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         for (int i = 0; i < 30 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("card"))); ++i)
             scn.PlayerPass(scn.GetDecidingPlayer());
         if (play) {
@@ -109,6 +108,8 @@ public class Card_11_089_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.MoveCardsToTopOfDSUsedPile(scn.GetDSCard("other"));
         scn.DSPlayCard(scn.GetDSCard("circle"));
+        scn.DSChooseCard(scn.GetLSCard("obi"));
+        scn.DSChooseCard(scn.GetDSCard("vader"));
         for (int i = 0; i < 8 && !(scn.DSAnyDecisionsAvailable() && scn.DSAnyActionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("card"))); ++i)
             scn.PlayerPass(scn.GetDecidingPlayer());
         var top = scn.GetTopOfDSUsedPile();

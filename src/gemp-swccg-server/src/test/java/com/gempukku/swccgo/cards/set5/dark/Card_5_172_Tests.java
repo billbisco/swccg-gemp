@@ -99,11 +99,8 @@ public class Card_5_172_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         assertTrue(scn.LSForceDrainAvailable(scn.GetDSCard("tower")));
         scn.LSUseCardAction(scn.GetDSCard("tower"), "Release");
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("leia")))
-            scn.LSChooseCard(scn.GetLSCard("leia"));
+        scn.LSChooseCard(scn.GetLSCard("leia"));
         scn.PassAllResponses();
-        if (scn.LSReleaseDecisionAvailable())
-            scn.LSChooseRally();
         scn.PassAllResponses();
         assertFalse(scn.GetLSCard("leia").isCaptive());
         assertAtLocation(scn.GetDSCard("tower"), scn.GetLSCard("leia"));

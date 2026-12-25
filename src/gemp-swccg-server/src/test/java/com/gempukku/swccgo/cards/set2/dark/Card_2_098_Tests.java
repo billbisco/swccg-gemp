@@ -98,8 +98,6 @@ public class Card_2_098_Tests {
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSUseCardAction(scn.GetDSCard("deathStar"), "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.LSAnyDecisionsAvailable())
-            scn.LSPass();
         scn.DSExpectDecision("attle");
         return scn.DSActionAvailable("react");
     }

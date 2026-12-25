@@ -74,8 +74,6 @@ public class Card_2_114_Tests {
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.PrepareDSDestiny(destiny);
         scn.DSUseCardAction(scn.GetDSCard("tube"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("victim")))
-            scn.DSChooseCard(scn.GetLSCard("victim"));
         scn.PassAllResponses();
         return scn;
     }
@@ -107,8 +105,7 @@ public class Card_2_114_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("tube"));
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(scn.GetDSCard("tube"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("crawler")))
-            scn.DSChooseCard(scn.GetDSCard("crawler"));
+        scn.DSChooseCard(scn.GetDSCard("crawler"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("crawler"), scn.GetDSCard("tube")));
     }
