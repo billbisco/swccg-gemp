@@ -32,7 +32,7 @@ import java.util.List;
 public class Card1_254 extends AbstractLostInterrupt {
     public Card1_254() {
         super(Side.DARK, 3, "Kintan Strider", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C1);
-        setLore("A dejarik of a ferocious creature with incredible healing abilities. Extinct on the homeworld of Kintan, but used as a guard beasts by many Hutt gangsters.");
+        setLore("A dejarik of a ferocious creature with incredible healing abilities. Extinct on their homeworld of Kintan, but used as guard beasts by many Hutt gangsters.");
         setGameText("If opponent just forfeited or lost a character, use 1 Force to regenerate one of your own characters. Retrieve the character closest to the top of your Lost Pile into your hand.");
         addKeywords(Keyword.DEJARIK);
     }

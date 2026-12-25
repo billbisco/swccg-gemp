@@ -27,6 +27,7 @@ class AdminAuthorizationTests {
     /** Every route in AdminRequestHandler.handleRequest, with the roles allowed past its check. */
     private static final String[][] ROUTES = {
             {"POST", "/clearcache", "a"}, {"POST", "/shutdown", "a"}, {"GET", "/motd/get", "a"}, {"POST", "/motd/update", "a"},
+            {"GET", "/announcement", "a"}, {"POST", "/announcement/preview", "a"}, {"POST", "/announcement/post", "a"}, {"POST", "/announcement/end", "a"},
             {"POST", "/league/sealed/preview", "al"}, {"POST", "/league/sealed/create", "al"},
             {"POST", "/league/constructed/preview", "al"}, {"POST", "/league/constructed/create", "al"},
             {"POST", "/league/solodraft/preview", "al"}, {"POST", "/league/solodraft/create", "al"},

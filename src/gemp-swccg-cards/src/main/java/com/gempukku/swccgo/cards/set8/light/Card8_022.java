@@ -36,7 +36,7 @@ import java.util.List;
 public class Card8_022 extends AbstractRebel {
     public Card8_022() {
         super(Side.LIGHT, 1, 5, 2, 3, 8, "Mon Mothma", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
-        setLore("Native of Chandrila. Leader of the Alliance. A former member of the Imperial Senate where she was a formidable opponent of then-Senator Palpatine. Friend of Bail Organa.");
+        setLore("Native of Chandrila. Leader of the Alliance. A former member of the Imperial Senate where she was a formidable opponent to then-Senator Palpatine. Friend of Bail Organa.");
         setGameText("While at your war room, subtracts 1 from each opponent's battle destiny at all system locations and adds 2 to forfeit of all non-unique Rebels. Once during each of your deploy phases, may deploy one non-unique Rebel from Reserve Deck; reshuffle.");
         addPersona(Persona.MON_MOTHMA);
         addIcons(Icon.ENDOR);

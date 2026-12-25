@@ -26,7 +26,7 @@ import java.util.List;
 public class Card1_194 extends AbstractImperial {
     public Card1_194() {
         super(Side.DARK, 1, 1, 1, 1, 2, "Stormtrooper", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C3);
-        setLore("One of the countless elite shock troops totally loyal to the Emperor. Unquestioningly follows orders. Willing to sacrifice their lives to accomplish a mission. First-strike force.");
+        setLore("One of countless elite shock troops totally loyal to the Emperor. Unquestioningly follow orders. Willing to sacrifice their lives to accomplish a mission. First-strike forces.");
         setGameText("Deploys free to same site as one of your Imperials with ability > 2.");
         addIcons(Icon.WARRIOR);
         addKeywords(Keyword.STORMTROOPER);

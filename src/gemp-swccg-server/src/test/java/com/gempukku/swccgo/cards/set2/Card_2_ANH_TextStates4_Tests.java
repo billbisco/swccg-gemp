@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set2;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.cards.set2.dark.Card2_083;
 import com.gempukku.swccgo.cards.set2.dark.Card2_083o;
 import com.gempukku.swccgo.cards.set2.dark.Card2_114;
@@ -46,10 +47,10 @@ public class Card_2_ANH_TextStates4_Tests {
 
     private static void assertPrintedState(SwccgCardBlueprint printed, SwccgCardBlueprint bare, String currentId, LocalDate supersededOn) {
         assertEquals(bare.getTitle(), printed.getTitle());
-        assertEquals(bare.getUniqueness(), printed.getUniqueness());
+        BaseCardPrintTests.assertPrintedUniqueness(bare, printed);
         assertEquals(bare.getSide(), printed.getSide());
         assertEquals(bare.getCardCategory(), printed.getCardCategory());
-        assertEquals(bare.getLore(), printed.getLore());
+        BaseCardPrintTests.assertPrintedLore(bare, printed);
         assertNull(bare.getTextState());
         TextState state = printed.getTextState();
         assertEquals(currentId, state.currentId());

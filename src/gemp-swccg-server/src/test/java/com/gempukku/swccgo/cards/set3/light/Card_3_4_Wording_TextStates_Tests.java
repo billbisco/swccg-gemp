@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set3.light;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -74,9 +75,9 @@ public class Card_3_4_Wording_TextStates_Tests {
             assertEquals(id, c[4], ts.label());
             assertEquals(id, bare.getTitle() + " [" + c[4] + "]", GameUtils.getFullName(state));
             assertEquals(id, bare.getTitle(), state.getTitle());
-            assertEquals(id, bare.getUniqueness(), state.getUniqueness());
+            BaseCardPrintTests.assertPrintedUniqueness(bare, state);
             assertEquals(id, bare.getPersonas(), state.getPersonas());
-            assertEquals(id, bare.getLore(), state.getLore());
+            BaseCardPrintTests.assertPrintedLore(bare, state);
             assertEquals(id, bare.getSide(), state.getSide());
             assertEquals(id, bare.getCardCategory(), state.getCardCategory());
             assertEquals(id, bare.getRarity(), state.getRarity());

@@ -75,9 +75,7 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
         SwccgGameMediator mediator = _swccgoServer.getGameById(gameId);
         if (mediator == null || mediator.getPodraceTable() == null)
             throw new HttpProcessingException(404);
-        // The same rule as watching a game: private races only for their player, others if spectators may watch
-        if (!mediator.isPlayerPlaying(player.getName()) && (mediator.isPrivate() || (!mediator.isAllowSpectators()
-                && !player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR))))
+        if (!mediator.canWatch(player))
             throw new HttpProcessingException(403);
         responseWriter.writeJsonResponse(JSON.toJSONString(PodraceTableView.build(mediator, player.getName()),
                 SerializerFeature.DisableCircularReferenceDetect, SerializerFeature.WriteMapNullValue));

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.textstates;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Zone;
@@ -59,10 +60,10 @@ public class FollowUpTextStatesTests {
         assertEquals(supersededOn, ts.supersededOn());
         assertNull(bare.getTextState());
         assertEquals(bare.getTitle(), state.getTitle());
-        assertEquals(bare.getUniqueness(), state.getUniqueness());
+        BaseCardPrintTests.assertPrintedUniqueness(bare, state);
         assertEquals(bare.getSide(), state.getSide());
         assertEquals(bare.getCardTypes(), state.getCardTypes());
-        assertEquals(bare.getLore(), state.getLore());
+        BaseCardPrintTests.assertPrintedLore(bare, state);
         assertTrue(bare.getClass().isInstance(state));
         return state;
     }

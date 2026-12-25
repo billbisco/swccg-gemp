@@ -364,6 +364,16 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** Has every open hall page ask again now, for something that is not in the hall itself. */
+    public void refreshEverybody() {
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            hallChanged();
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     public int getTablesCount() {
         _hallDataAccessLock.readLock().lock();
         try {

@@ -139,6 +139,9 @@
 			});
 			
 			
+			AnnouncementAdmin.init($("#announcement-admin"), hall.comm);
+			
+			
 			$("#add-items-button").button().click(
 				function () {
 					let execute = confirm("Are you sure you want to issue these items in these quantities to these players in that collection? THIS CANNOT BE UNDONE, EVEN MANUALLY.");
@@ -385,6 +388,22 @@
 			<div id="motd-preview" class="motd"></div>
 		</div>
 		<br/>
+	</div>
+		
+	<br><br><hr><br>
+		
+	<div id="announcement-admin">
+		<h1>Announcement</h1>
+		<p>A pop-up for everybody in the Game Hall, also for those who come later, until it ends. Plain text; web addresses become links. A new one takes the place of the current one.</p>
+		<p class="announcement-current"></p>
+		<button class="announcement-end admin-button">End it now</button>
+		<label>Title <input type="text" name="title" maxlength="80"></label>
+		<label>Text <textarea name="text" maxlength="1000"></textarea></label>
+		<label>Start, in your time; empty means now <input type="datetime-local" name="start"></label>
+		<label>End, in your time <input type="datetime-local" name="end"></label>
+		<button class="announcement-preview admin-button">Preview</button>
+		<button class="announcement-post admin-button">Post</button>
+		<p class="announcement-response" role="status"></p>
 	</div>
 		
 	<br><br><hr><br>

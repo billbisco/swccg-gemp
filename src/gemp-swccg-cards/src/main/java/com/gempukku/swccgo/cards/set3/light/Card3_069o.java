@@ -13,6 +13,7 @@ import java.time.LocalDate;
 public class Card3_069o extends Card3_069 {
     public Card3_069o() {
         super();
+        setLore("Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of repulsor coil heaters. Rebels typically nickname converted speeders after the intended environment.");
         setGameText("May add 1 pilot or passenger. Permanent pilot aboard provides ability of 1. May move as a 'react' only to Hoth sites.");
         setTextState(new TextState("3_69", "Printed",
                 "Hoth printing (Decipher, November 1996)",

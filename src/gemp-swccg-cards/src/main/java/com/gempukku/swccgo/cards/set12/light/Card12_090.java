@@ -34,7 +34,7 @@ import java.util.List;
 public class Card12_090 extends AbstractStarfighter {
     public Card12_090() {
         super(Side.LIGHT, 3, 1, 2, null, 4, 3, 3, "Naboo Defense Fighter", Uniqueness.UNRESTRICTED, ExpansionSet.CORUSCANT, Rarity.C);
-        setLore("Part of the Royal Naboo Air Security Forces. Designed by Theed Palace Space Vessel Engineering Corps and used in the attack on the Trade Federation Droid Control Ship.");
+        setLore("Part of the Royal Naboo Security Forces. Designed by Theed Palace Space Vessel Engineering Corps and used in the attack on the Trade Federation Droid Control Ship.");
         setGameText("Permanent pilot provides ability of 1. May add 1 pilot (suspends permanent pilot). Power +1 at Naboo system. While with another N-1 starfighter, draws one battle destiny if unable to otherwise.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.REPUBLIC, Icon.PILOT, Icon.NAV_COMPUTER);
         addModelType(ModelType.N_1_STARFIGHTER);

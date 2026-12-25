@@ -30,7 +30,7 @@ import java.util.List;
 public class Card4_177 extends AbstractCharacterWeapon {
     public Card4_177() {
         super(Side.DARK, 1, "IG-88's Neural Inhibitor", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
-        setLore("Menotor DAS-430 electromagnetic projectile launcher. Often mistaken for a blaster rifle. Fires small hollow darts filled with neurotoxin which cause temporary paralysis.");
+        setLore("Mennotor DAS-430 electromagnetic projectile launcher. Often mistaken for a blaster rifle. Fires small hollow darts filled with neurotoxin which cause temporary paralysis.");
         setGameText("Deploy on IG-88, or use 2 Force to deploy on any other bounty hunter. May target a non-droid character using 3 Force. Draw destiny. If destiny +1 > ability, until end of your next turn character is power, forfeit and landspeed = 0.");
         addIcons(Icon.DAGOBAH);
         setMatchingCharacterFilter(Filters.IG88);
