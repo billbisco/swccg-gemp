@@ -676,7 +676,7 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         _previouslyHit = _isHit;
 
         // Remember if this starship or vehicle was piloted
-        CardCategory category = getBlueprint().getCardCategory();
+        CardCategory category = getBlueprint() != null ? getBlueprint().getCardCategory() : null;
         _previouslyPiloted = (category == CardCategory.STARSHIP || category == CardCategory.VEHICLE)
                 && game.getModifiersQuerying().isPiloted(game.getGameState(), this, false);
 
