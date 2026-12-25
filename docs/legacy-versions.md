@@ -248,8 +248,6 @@ title rules see one card. Deck counts (restricted list) and bans count it as the
    behaviour, keep title/uniqueness/persona/set/rarity, and call `setTextState(...)`. If the state plays exactly as
    another class, extend it and change only the text and the text state (e.g. `Card2_045d extends Card2_045`).
 4. List the id in `textStates.txt` (`TextStatesTests.EveryTextStateClassIsListedForTheCardPool` checks it).
-   Then run `python3 tools/errata-list/build_errata_list.py`, so the deck builder's Errata filter knows the card
-   (`CardAttributeFilterTests.EveryOlderTextBelongsToACardOnTheErrataList` checks it; also for a new Legacy version).
 5. Image: add `"<id>":"<url>"` to `CardImages.js` after `// END legacy` (the wiki file that shows that text, from
    `https://wiki.swccg.com/api.php?action=query&prop=imageinfo&iiprop=url&format=json&titles=File:<file>`). Run
    `dupcheck.py` and `node src/test/js/cardImageUrlTests.js`.
