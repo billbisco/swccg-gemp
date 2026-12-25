@@ -50,9 +50,9 @@ var BugReportsAdmin = {
     /** The whole report as text, for a ticket or for an AI. */
     asText: function (report) {
         if (!report.gameId)
-            return ["Feedback " + report.id + ", " + (this.KINDS[report.kind] || "Broken"), "Time: " + new Date(report.time).toISOString(), "", report.note].join("\n");
+            return ["Feedback " + report.id + ", " + (this.KINDS[report.kind] || "Broken"), "Time: " + new Date(report.time).toISOString()].concat(report.cardId ? ["Card: " + report.card + " (" + report.cardId + ")"] : [], "", report.note).join("\n");
         var lines = ["Problem report " + report.id, "Time: " + new Date(report.time).toISOString(), "Game: " + report.gameId, "Format: " + (report.format || "?"),
-            "Replays: " + (report.replays.length ? report.replays.join(", ") : "none")].concat(report.moment ? ["Moment: " + this.momentText(report.moment)] : [], "", report.note);
+            "Replays: " + (report.replays.length ? report.replays.join(", ") : "none")].concat(report.cardId ? ["Card: " + report.card + " (" + report.cardId + ")"] : [], report.moment ? ["Moment: " + this.momentText(report.moment)] : [], "", report.note);
         $.each(report.decks || [], function (i, deck) {
             lines.push("", "Deck of " + deck.player + ": " + (deck.deck || ""));
             lines = lines.concat(deck.cards || []);
@@ -74,6 +74,7 @@ var BugReportsAdmin = {
         $("#bug-reports-newer").button().click(function () { that.show(that.status, Math.max(0, that.start - that.PAGE)); });
         $("#bug-reports-older").button().click(function () { that.show(that.status, that.start + that.PAGE); });
         $("#bug-reports-mark").button().click(function () { that.changeTicked(that.status === "open" ? "done" : "open"); });
+        $("#bug-reports-fixed").button().click(function () { that.changeTicked("fixed"); });
         $("#bug-reports-delete").button().click(function () { that.changeTicked("delete"); });
         $.each(ReportPlayer.REASONS, function (code, words) { $("#bug-reports-reason").append($("<option></option>").attr("value", code).text(words)); });
         $("#bug-reports-filter").submit(function (event) {
@@ -90,7 +91,7 @@ var BugReportsAdmin = {
         var players = shown === "players", list = this.KINDS.hasOwnProperty(shown);
         $("#bug-reports-filter, #bug-reports-states, #bug-reports-bar").toggle(list);
         $(".bug-reports-only-players").toggle(players);
-        $("#bug-reports-newer, #bug-reports-older").hide();
+        $("#bug-reports-newer, #bug-reports-older, #bug-reports-export").hide();
         $.each(["like", "idea", "broken", "players", "errors", "blocked"], function (i, name) { $("#bug-reports-" + name).toggleClass("bug-reports-on", name === shown).attr("aria-pressed", name === shown); });
         $("#bug-reports-message").text("Loading...");
     },
@@ -150,7 +151,8 @@ var BugReportsAdmin = {
         var count = this.ticked().length;
         $("#bug-reports-ticked").text(count === 0 ? "Tick reports to change several at once." : this.reports(count) + " ticked.");
         $("#bug-reports-mark").button("option", "label", this.status === "open" ? "Mark as done" : "Open again");
-        $("#bug-reports-mark, #bug-reports-delete").button("option", "disabled", count === 0);
+        $("#bug-reports-mark, #bug-reports-fixed, #bug-reports-delete").button("option", "disabled", count === 0);
+        $("#bug-reports-fixed").toggle(this.kind === "broken" && this.status === "open");
     },
 
     reports: function (count) {
@@ -163,12 +165,12 @@ var BugReportsAdmin = {
 
     /** Marks or deletes these reports, a part at a time; deleting asks once, with the number. from: " from Luke", or nothing */
     change: function (ids, action, from) {
-        var that = this, changed = 0;
+        var that = this, changed = 0, told = 0;
         if (ids.length === 0 || action === "delete" && !confirm("Delete " + this.reports(ids.length) + from + "? They can't be brought back."))
             return;
         var next = function (at) {
             if (at >= ids.length) {
-                that.said = that.reports(changed) + (action === "delete" ? " deleted." : action === "done" ? " marked as done." : " opened again.");
+                that.said = that.reports(changed) + (action === "delete" ? " deleted." : action === "done" ? " marked as done." : action === "fixed" ? " marked as fixed. " + (told === 1 ? "One player is" : told + " players are") + " told in the hall." : " opened again.");
                 that.show(that.status, 0);
                 return;
             }
@@ -177,6 +179,7 @@ var BugReportsAdmin = {
                 data: {ids: ids.slice(at, at + that.AT_ONCE).join(","), action: action},
                 success: function (answer) {
                     changed += answer.changed;
+                    told += answer.told || 0;
                     next(at + that.AT_ONCE);
                 },
                 error: that.failed
@@ -292,6 +295,7 @@ var BugReportsAdmin = {
         $("#bug-reports-message").text((this.said ? this.said + " " : "") + words);
         this.said = null;
         $("#bug-reports-bar").toggle(items.length > 0);
+        $("#bug-reports-export").show().attr("href", GEMP_SERVER + "/bugReports/export?kind=" + this.kind);
         $("#bug-reports-newer").toggle(this.start > 0);
         $("#bug-reports-older").toggle(this.start + items.length < total);
         $.each(items, function (i, item) { list.append(players ? that.group(item) : that.card(item)); });
@@ -356,6 +360,8 @@ var BugReportsAdmin = {
             $("<div class='page-hint bug-report-from'></div>").append("From ", this.sender(report.reporterId, report.reporter)),
             $("<p class='bug-report-note'></p>").text(report.note));
 
+        if (report.cardId)
+            card.append($("<p></p>").append($("<b></b>").text("Card: " + report.card + " (" + report.cardId + ")")));
         if (!report.gameId)
             return card.append(this.buttons(report));
         if (report.moment)
@@ -387,7 +393,8 @@ var BugReportsAdmin = {
         var said = $("<span class='bug-report-said' role='status'></span>");
         var mark = $("<button type='button'></button>").text(report.open ? "Mark as done" : "Open again").button().click(function () { that.change([report.id], report.open ? "done" : "open", ""); });
         var copy = $("<button type='button'></button>").text("Copy as text").button().click(function () { that.copy(that.asText(report), report.gameId ? "Copied. It holds both decks: keep it private." : "Copied, without who sent it.", said); });
-        return $("<div class='bug-report-buttons'></div>").append(mark, " ", copy, " ", said);
+        var fixed = report.open && this.kind === "broken" ? $("<button type='button'></button>").text(report.reporterId == null ? "Fixed" : "Fixed, tell the sender").button().click(function () { that.change([report.id], "fixed", ""); }) : null;
+        return $("<div class='bug-report-buttons'></div>").append(fixed, " ", mark, " ", copy, " ", said);
     },
 
     fold: function (title, text) {

@@ -5,8 +5,10 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgFormat;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.metrics.GameMetrics;
 import com.gempukku.swccgo.metrics.MetricsEventType;
 import com.gempukku.swccgo.metrics.MetricsRecorder;
@@ -23,6 +25,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -63,6 +66,7 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
     };
     private final GameMetrics _gameMetrics;
     private final SwccgoServer _swccgoServer;
+    private final SwccgoFormatLibrary _formats;
 
     public MetricsRequestHandler(Map<Type, Object> context) {
         super(context);
@@ -70,6 +74,7 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
         _service = extractObject(context, MetricsService.class);
         _gameMetrics = extractObject(context, GameMetrics.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
+        _formats = extractObject(context, SwccgoFormatLibrary.class);
     }
 
     /** Whether the browser sends Do Not Track or Global Privacy Control. */
@@ -167,7 +172,10 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
                     week.add(counts.getOrDefault(monday.plusDays(day), Map.of()));
                 weeks.add(row(monday, week));
             }
+            List<Map<String, Integer>> all = new ArrayList<>(counts.values());
             answer.put("available", true);
+            answer.put("ranByBot", ranBy(all, "bot"));
+            answer.put("ranByFormat", ranBy(all, "format"));
             answer.put("days", days);
             answer.put("weeks", weeks);
         } catch (RuntimeException exp) {
@@ -193,7 +201,32 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
         row.put("turn10", sum(days, "turn_reached_10"));
         row.put("wiki", sum(days, "outbound_click_wiki"));
         row.put("site", sum(days, "outbound_click_site"));
+        row.put("ran", ran(days, ""));
         return row;
+    }
+
+    /** How games ran, by the answers of their players: fine, and something off. */
+    private static int[] ran(List<Map<String, Integer>> days, String of) {
+        return of.isEmpty() ? new int[]{sum(days, "game_feedback_fine"), sum(days, "game_feedback_off")}
+                : new int[]{sum(days, "feedback_fine_" + of), sum(days, "feedback_off_" + of)};
+    }
+
+    /** The same for each bot or each format that was answered about, all the days together, the most answers first. */
+    private Map<String, int[]> ranBy(List<Map<String, Integer>> days, String what) {
+        Map<String, int[]> found = new LinkedHashMap<>();
+        String start = "feedback_(fine|off)_" + what + "_";
+        days.stream().flatMap(day -> day.keySet().stream()).filter(key -> key.matches(start + ".+")).map(key -> key.replaceFirst(start, "")).distinct()
+                .map(key -> Map.entry(key, ran(days, what + "_" + key))).sorted(Comparator.comparing(entry -> -entry.getValue()[0] - entry.getValue()[1]))
+                .forEach(entry -> found.put(what.equals("format") ? formatName(entry.getKey()) : entry.getKey(), entry.getValue()));
+        return found;
+    }
+
+    private String formatName(String code) {
+        if (_formats != null)
+            for (SwccgFormat format : _formats.getAllFormats().values())
+                if (format.getCode().equalsIgnoreCase(code))
+                    return format.getName();
+        return code;
     }
 
     private static int sum(List<Map<String, Integer>> days, String metric) {

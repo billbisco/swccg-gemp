@@ -850,6 +850,7 @@ class TableView {
         const html = seats.far + (this.news(model) || this.askingHint(model)) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot" + (model.hand.concat(model.extra).some((c) => c.large) ? " nt-bighand" : "") + "'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
+            + (window.Feedback && !model.spectator && !this.ui.replayMode && !this.ui.lookCheckMode && !model.result ? "<button type='button' class='nt-flag' data-tool='flag' title='Flag this moment: something looks wrong' aria-label='Flag this moment'>&#9873;</button>" : "")
             + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button>" + this.askingControl(model) + "</div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "") + this.askingPanel(model) + stack;
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
@@ -1525,6 +1526,8 @@ class TableView {
                     return this.actions.hall();
                 else if (value === "again")
                     return this.actions.again();
+                else if (value === "flag")
+                    return window.Feedback.flag();
                 else if (value === "hotkeys")
                     return window.GempHotkeys.open("edit");
                 else if (value === "watch")

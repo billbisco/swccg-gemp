@@ -80,6 +80,11 @@ public class BugReports {
      * @param moment  what moment() made, or null
      */
     public Answer report(SwccgGameMediator game, Integer account, String guestId, String words, String moment) {
+        return report(game, account, guestId, words, moment, null);
+    }
+
+    /** @param card the card that it is about, or null */
+    public Answer report(SwccgGameMediator game, Integer account, String guestId, String words, String moment, String card) {
         String note = cut(clean(words), NOTE_LENGTH);
         if (note.isEmpty())
             return Answer.EMPTY;
@@ -105,9 +110,9 @@ public class BugReports {
         String gameId = game.getGameId();
         long reportId = _reports.add(new BugReportDAO.Report(0, new Date(_clock.getAsLong()), true, account, null, gameId,
                 game.getFormat() == null ? null : cut(game.getFormat().getName(), 255), note, log == null ? null : clean(join(log)),
-                plain(JSON.toJSONString(decks, SerializerFeature.DisableCircularReferenceDetect)), List.of(), new ArrayList<>(accounts), moment));
+                plain(JSON.toJSONString(decks, SerializerFeature.DisableCircularReferenceDetect)), List.of(), new ArrayList<>(accounts), moment, cardId(card)));
         // The game itself, to play it again up to here (docs/errors.md)
-        game.capture(GameCapture.REPORT + "-" + reportId, GameCapture.REPORT, null);
+        game.capture(GameCapture.REPORT + "-" + reportId, GameCapture.REPORT, null, moment);
         // Asked for after the report is stored: a game that ends in between is not missed
         List<String> replays = game.getReplayIds();
         if (!replays.isEmpty())
@@ -121,8 +126,9 @@ public class BugReports {
      * @param guestId   who the guest is, or null; like the address only counted in memory, never stored
      * @param address   where a guest sends from: a cookie is easily thrown away
      * @param mayQuote  only counts for something the player likes
+     * @param card      the card that is broken, or null
      */
-    public Answer feedback(String kind, Integer account, String guestId, String address, String words, boolean mayQuote) {
+    public Answer feedback(String kind, Integer account, String guestId, String address, String words, boolean mayQuote, String card) {
         String note = cut(clean(words), NOTE_LENGTH);
         boolean broken = BugReportDAO.BROKEN.equals(kind), like = BugReportDAO.LIKE.equals(kind);
         if (note.isEmpty() || !broken && !like && !BugReportDAO.IDEA.equals(kind))
@@ -133,7 +139,7 @@ public class BugReports {
             return Answer.BLOCKED;
         if (!mayReport(account, guestId != null ? guestId : "at " + address, address))
             return Answer.TOO_MANY;
-        _reports.add(BugReportDAO.Report.feedback(new Date(_clock.getAsLong()), kind, account, note, like && mayQuote));
+        _reports.add(BugReportDAO.Report.feedback(new Date(_clock.getAsLong()), kind, account, note, like && mayQuote, broken ? cardId(card) : null));
         return Answer.SAVED;
     }
 
@@ -199,6 +205,12 @@ public class BugReports {
         moment.put("line", text);
         String json = moment.toJSONString();
         return json.length() <= 500 ? json : null;
+    }
+
+    /** A card's id without the marks of a deck list and of its back side, or null: "7_12^*" is card 7_12. */
+    public static String cardId(String id) {
+        String plain = id == null ? "" : id.replaceAll("[*^~]", "").replace("_BACK", "");
+        return plain.matches("\\d{1,5}_\\d{1,5}[A-Za-z]{0,4}") ? plain : null;
     }
 
     private static List<String> both(List<String> first, List<String> second) {

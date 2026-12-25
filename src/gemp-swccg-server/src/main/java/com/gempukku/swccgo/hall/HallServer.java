@@ -1265,6 +1265,53 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** What became of the wish for a rematch: the new game, or null; and whether the opponent asks for one. */
+    public record Rematch(String gameId, boolean opponentAsks) {
+    }
+
+    /** A wish counts while its page repeats it: who has left the table is not put into a game. */
+    private static final long REMATCH_WISH_MILLIS = 15_000;
+
+    /**
+     * After a casual game of two people: the same game again, with the same decks, format and options, once both ask for it. The
+     * page of each asks every few seconds.
+     * @param wants false only looks whether the opponent asks
+     */
+    public Rematch rematch(String gameId, Player player, boolean wants) throws HallException {
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            RunningTable game = null;
+            for (RunningTable running : _runningTables.values())
+                if (running.getRematchTable() != null && running.getSwccgoGameMediator().getGameId().equals(gameId))
+                    game = running;
+            if (game == null || !game.getSwccgoGameMediator().isFinished() || !game.getRematchTable().hasPlayer(player.getName()))
+                throw new HallException("There is no rematch for this game any more. Open a new table with Play.");
+            if (game.getRematchGameId() != null)
+                return new Rematch(game.getRematchGameId(), true);
+            long now = System.currentTimeMillis();
+            Map<String, Long> wishes = game.getWantRematch();
+            if (wants)
+                wishes.put(player.getName(), now);
+            else
+                wishes.remove(player.getName());
+            wishes.values().removeIf(asked -> asked < now - REMATCH_WISH_MILLIS);
+            boolean opponentAsks = wishes.keySet().stream().anyMatch(name -> !name.equals(player.getName()));
+            if (!wants || !opponentAsks)
+                return new Rematch(null, opponentAsks);
+            if (_shutdown)
+                throw new HallException("Server is in shutdown mode. No games may be started.");
+            for (String name : game.getRematchTable().getPlayerNames())
+                verifyNotExceedingMaxTables(_playerDAO.getPlayer(name), false);
+            AwaitingTable again = game.getRematchTable().rematch();
+            createGameFromAwaitingTable(new SwccgUuid().generateNewTableId(), again);
+            game.setRematchGameId(again.getStartedGameId());
+            hallChanged();
+            return new Rematch(again.getStartedGameId(), true);
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** Says in the hall that a game is over because it can't be played on after an update. */
     private void tellGameEnded(GameSaveHeader header) {
         StringBuilder people = new StringBuilder();
@@ -3104,6 +3151,8 @@ public class HallServer extends AbstractServer {
                         mediator.setLeaguePairingId(awaitingTable.getLeaguePairingId());
                 });
         awaitingTable.setStartedGameId(gameId);
+        if (league == null && awaitingTable.getLeaguePairingId() == null && !awaitingTable.hasAi())
+            _runningTables.get(tableId).setRematchTable(awaitingTable);
         _awaitingTables.remove(tableId);
         removeWaitingTablesWithPlayers(players);
     }

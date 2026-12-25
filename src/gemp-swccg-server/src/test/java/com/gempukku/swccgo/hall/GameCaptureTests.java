@@ -111,6 +111,31 @@ public class GameCaptureTests extends SeatsHallGame {
     }
 
     @Test
+    public void AReportedMomentIsFoundWhenTheGameIsPlayedAgain() throws Exception {
+        startAgainstABot("Zed");
+        playForTwo("Zed", () -> turns() >= 3);
+        List<String> last = _game.getGameState().getLastMessages();
+        int turn = -1;
+        for (int i = 0; i < last.size() - 1; i++)
+            if (last.get(i).startsWith("Start of "))
+                turn = i;
+        assertTrue("the start of a turn is still in the last lines: " + last, turn >= 0);
+        String moment = com.gempukku.swccgo.bugreport.BugReports.moment(last.get(turn), "0", last.get(turn));
+        assertTrue(moment, moment.contains("turn #"));
+        // The players go on, then one of them reports what happened back then
+        playForTwo("Zed", () -> turns() >= 5);
+        GameCapture capture = GameCapture.fromJson(_captures.read(_game.capture(null, GameCapture.REPORT, null, moment)));
+        assertFalse("no names in a capture", capture.moment().contains("Zed"));
+        CapturedGame again = CapturedGame.start(capture, VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary);
+        assertTrue(again.playToTheMoment());
+        int then = seats(capture.header()).stream().mapToInt(again.game().getGameState()::getPlayersLatestTurnNumber).max().orElseThrow();
+        assertEquals("the turn of the moment, not the last one", Integer.parseInt(last.get(turn).replaceAll(".*#", "")), then);
+        //test2: a line that never came
+        GameCapture lost = GameCapture.fromJson(capture.toJson().replaceFirst("\"line\":\"Start of", "\"line\":\"No start of"));
+        assertFalse(CapturedGame.start(lost, VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary).playToTheMoment());
+    }
+
+    @Test
     public void AGameForThreeIsPlayedAgainToTheSameTable() throws Exception {
         start("ffa3", "Wendy:dark", "Bill:light", "BEGINNER:light");
         playUntil(() -> turns() >= 5);

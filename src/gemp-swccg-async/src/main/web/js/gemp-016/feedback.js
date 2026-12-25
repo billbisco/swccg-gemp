@@ -84,7 +84,7 @@ var FeedbackForm = {
     },
 
     isGuest: function () {
-        return this.where.ui ? !!this.where.ui.guestMode : !this.where.hall;
+        return this.where.ui ? !!this.where.ui.guestMode : !this.where.hall && !this.where.signedIn;
     },
 
     first: function () {
@@ -104,11 +104,19 @@ var FeedbackForm = {
         broken: ["Something is broken", "What went wrong, and what should have happened? If it was a card, name it.", "Thank you. That helps us fix it."]
     },
 
-    words: function (kind) {
+    /** card: {id, title}, when it is about a card; flagged: the moment, when it is about a flagged one. */
+    words: function (kind, card, flagged) {
         var that = this, ask = this.ASK[kind], ui = this.where.ui, inGame = kind === "broken" && ui && !ui.replayMode;
         var note = $("<textarea id='feedbackNote' rows='6'></textarea>").attr("maxlength", this.LENGTH);
-        var parts = [$("<label for='feedbackNote'></label>").text(ask[1]), note], quote = null, when = null;
-        if (inGame && ui.gameIsOver) {
+        var parts = [$("<label for='feedbackNote'></label>").text(card ? "What does it do, and what should it do?" : ask[1]), note], quote = null, when = null;
+        if (card) {
+            var known = $("<p class='fb-known' role='status'></p>");
+            parts.unshift($("<p></p>").append($("<b></b>").text(card.title)), known);
+            this.isKnown(card.id, known);
+        }
+        if (flagged)
+            parts.unshift($("<p></p>").text("You flagged: " + Feedback.momentName(flagged)));
+        else if (inGame && ui.gameIsOver && !card) {
             when = this.moments();
             parts.push(when.root);
         }
@@ -116,14 +124,14 @@ var FeedbackForm = {
             quote = $("<input type='checkbox' id='feedbackQuote'>");
             parts.push($("<label class='fb-check'></label>").append(quote, $("<span></span>").text("May we quote this? We leave out your name.")));
         }
-        parts.push(this.hint((inGame ? "The game's log, the decks and the replays come with it" + (when ? "" : ", and so does this moment of the game") + ". " : "")
+        parts.push(this.hint((inGame ? "The game's log, the decks and the replays come with it" + (when || flagged || ui.gameIsOver ? "" : ", and so does this moment of the game") + ". " : "")
             + (this.isGuest() ? "Only the admins of this site read it. You have no account here, so we can't answer."
                 : "Only the admins of this site read it. They see your name.")));
-        if (kind === "broken" && !inGame)
+        if (kind === "broken" && !inGame && !card)
             parts.push($("<p class='br-hint'></p>").append(document.createTextNode("Was it in a game? Send it from there next time, with Feedback under Options: then the replay comes with it. You can also write it "),
                 $("<a target='_blank' rel='noopener noreferrer'></a>").attr("href", this.ISSUES).text("on GitHub"), document.createTextNode(", where everybody can read it.")));
         parts.push(this.message());
-        this.step(ask[0], parts, {
+        this.step(card ? "About a card" : ask[0], parts, $.extend({
             "Send": function () {
                 var words = $.trim(note.val());
                 if (words === "") {
@@ -132,36 +140,62 @@ var FeedbackForm = {
                     return;
                 }
                 if (inGame)
-                    that.sendGame(words, when ? when.value() : that.momentOf(Feedback.lines.length - 1), ask[2]);
+                    that.sendGame(words, flagged || (when ? when.value() : ui.gameIsOver ? null : Feedback.momentOf(Feedback.lines.length - 1)), ask[2], card, flagged);
                 else
-                    that.send("/bugReports/feedback", {kind: kind, note: words, mayQuote: !!(quote && quote.prop("checked"))}, ask[2]);
-            },
-            "Back": function () { that.first(); }
-        });
+                    that.send("/bugReports/feedback", $.extend({kind: kind, note: words, mayQuote: !!(quote && quote.prop("checked"))}, card ? {cardId: card.id} : {}), ask[2]);
+            }
+        }, card || flagged ? {"Cancel": function () { that.box.dialog("close"); }} : {"Back": function () { that.first(); }}));
         note.focus();
     },
 
+    card: function () {
+        this.words("broken", this.where.card);
+    },
+
+    flagged: function () {
+        this.words("broken", null, this.where.flagged);
+    },
+
+    /** Somebody who sees that it is known already need not write it again. */
+    isKnown: function (id, line) {
+        $.ajax({
+            type: "GET", url: Feedback.server() + "/bugReports/card", cache: false, dataType: "json", data: {id: id},
+            success: function (answer) {
+                if (answer.known)
+                    line.text("Somebody has told us about this card already. Write only if yours is something else, or if you know more.");
+            }
+        });
+    },
+
     /** Something broken in a game. A game that is closed already still leaves the words, and the player's own replay. */
-    sendGame: function (words, moment, thanks) {
+    sendGame: function (words, moment, thanks, card, flagged) {
         var that = this, data = {gameId: getUrlParam("gameId"), note: words};
         if (getUrlParam("participantId") != null)
             data.participantId = decodeURIComponent(getUrlParam("participantId"));
-        this.send("/bugReports", $.extend(data, moment || {}), thanks, function (status) {
+        if (card)
+            data.cardId = card.id;
+        var sent = function () {
+            if (flagged)
+                that.unflag(that.where.ui, flagged);
+        };
+        this.send("/bugReports", $.extend(data, moment || {}), thanks, sent, function (status) {
             if (status !== 404)
                 return false;
             if (that.replay)
                 words = words.substring(0, that.LENGTH - 200) + "\n\nReplay: " + that.replay;
-            that.send("/bugReports/feedback", {kind: "broken", note: words}, thanks);
+            that.send("/bugReports/feedback", $.extend({kind: "broken", note: words}, card ? {cardId: card.id} : {}), thanks, sent);
             return true;
         });
     },
 
-    send: function (path, data, thanks, instead) {
+    send: function (path, data, thanks, sent, instead) {
         var that = this, box = this.box, button = box.closest(".ui-dialog").find(".ui-dialog-buttonpane button").first().prop("disabled", true);
         this.said.removeClass("br-trouble").text("Sending...");
         $.ajax({
             type: "POST", url: Feedback.server() + path, cache: false, dataType: "json", data: data,
             success: function () {
+                if (sent)
+                    sent();
                 that.step("Feedback", [$("<p class='br-done' role='status'></p>").text(thanks)], {"Close": function () { box.dialog("close"); }});
             },
             error: function (xhr) {
@@ -173,31 +207,13 @@ var FeedbackForm = {
         });
     },
 
-    // ---- moments of a game (BugReports.moment on the server, ReplayControls.placeOf in a replay)
-
-    /** Whether a line of the log starts a turn. */
-    TURN: /^Start of (.+)'s turn #(\d+)$/,
-
-    /** The log as text. */
-    log: function () {
-        return $.map(Feedback.lines, function (line) { return ReplayControls.lineText(line); });
-    },
-
-    momentOf: function (index, log) {
-        log = log || this.log();
-        if (index < 0 || !log[index])
-            return null;
-        var start = index;
-        while (start > 0 && !this.TURN.test(log[start]))
-            start--;
-        return {turn: this.TURN.test(log[start]) ? log[start] : "", after: index - start, line: log[index]};
-    },
+    // ---- when it was
 
     /** When was it? A turn, and then a line of its log. */
     moments: function () {
-        var that = this, log = this.log(), turns = [];
+        var log = $.map(Feedback.lines, function (line, i) { return Feedback.line(i); }), turns = [];
         $.each(log, function (i, line) {
-            var turn = that.TURN.exec(line);
+            var turn = Feedback.TURN.exec(line);
             if (turn)
                 turns.push({at: i, name: "Turn " + turn[2] + ": " + playerNameText(turn[1])});
         });
@@ -216,7 +232,7 @@ var FeedbackForm = {
         });
         return {
             root: turns.length === 0 ? $("<div></div>") : $("<div></div>").append($("<label for='feedbackTurn'></label>").text("When was it?"), turn, line.attr("aria-label", "Which line of the log?")),
-            value: function () { return turn.val() ? that.momentOf(line.val() ? Number(line.val()) : turns[turn.val()].at, log) : null; }
+            value: function () { return turn.val() ? Feedback.momentOf(line.val() ? Number(line.val()) : turns[turn.val()].at) : null; }
         };
     },
 
@@ -339,7 +355,9 @@ var FeedbackForm = {
         var more = $("<div class='fb-more'></div>");
         if (!ui.guestMode && others.length > 0)
             more.append(button(others.length === 1 ? "Thank " + playerNameText(others[0]) : "Thank a player", function () { that.open({ui: ui}, "thank"); }), " ");
-        box.append($("<p class='fb-result'></p>").text(ReplayControls.lineText(where.result)), ask, more);
+        var flags = $("<div class='fb-flags'></div>");
+        box.append($("<p class='fb-result'></p>").text(ReplayControls.lineText(where.result)), ask, flags, more);
+        this.drawFlags(ui, flags);
 
         var buttons = {}, go = function (page) { return function () { location.href = GEMP_UI_ROOT + page; }; };
         if (ui.playNowMode)
@@ -359,11 +377,68 @@ var FeedbackForm = {
             buttons: buttons,
             close: function () { $(this).dialog("destroy").remove(); }
         });
+        if (!ui.guestMode && ui.allPlayerIds.length === 2 && others.length === 1)
+            this.rematch(others[0], more);
         // A key that was meant for the game must not answer
         box.closest(".ui-dialog").attr("tabindex", -1).focus();
         this.findReplay(function (id) {
             more.append($("<a target='_blank' rel='noopener noreferrer'></a>").attr("href", GEMP_UI_ROOT + "game.html?replayId=" + encodeURIComponent(id)).text("Watch the replay").button());
         }, 3);
+    },
+
+    /** The moments that were flagged during the game: each asks what was wrong. */
+    drawFlags: function (ui, root) {
+        var that = this, flags = Feedback.flags();
+        root.empty();
+        if (flags.length === 0)
+            return;
+        root.append($("<p></p>").text(flags.length === 1 ? "You flagged a moment. What was off?" : "You flagged " + flags.length + " moments. What was off?"));
+        $.each(flags, function (i, moment) {
+            $("<button type='button'></button>").text(Feedback.momentName(moment)).button().appendTo(root).click(function () { that.open({ui: ui, flagged: moment}, "flagged"); });
+        });
+    },
+
+    unflag: function (ui, moment) {
+        Feedback.keepFlags($.grep(Feedback.flags(), function (one) { return JSON.stringify(one) !== JSON.stringify(moment); }));
+        this.drawFlags(ui, $("#afterGame .fb-flags"));
+    },
+
+    /** The same game again, once both ask for it. The panel asks the server every few seconds while it is open. */
+    REMATCH_EVERY: 4000,
+
+    rematch: function (opponent, root) {
+        var that = this, wants = false, name = playerNameText(opponent), timer = null;
+        var button = $("<button type='button'></button>").text("Rematch").button(), said = $("<p class='fb-rematch' role='status'></p>").hide();
+        var line = $("<div></div>").append(button, said).hide().prependTo(root);
+        var ask = function () {
+            clearTimeout(timer);
+            if (!$("#afterGame").length)
+                return;
+            $.ajax({
+                type: "POST", url: Feedback.server() + "/hall/" + encodeURIComponent(getUrlParam("gameId")) + "/rematch", cache: false, dataType: "json", data: {wants: wants},
+                success: function (answer) {
+                    if (answer.gone) {
+                        button.hide();
+                        said.toggle(wants).text(answer.gone);
+                        return;
+                    }
+                    if (answer.gameId && wants) {
+                        location.href = GEMP_UI_ROOT + "game.html?gameId=" + encodeURIComponent(answer.gameId);
+                        return;
+                    }
+                    line.show();
+                    button.button("option", "label", wants ? "No rematch" : "Rematch");
+                    said.toggle(wants || answer.opponentAsks).text(wants ? "Waiting for " + name + ". Same decks, same format." : name + " would like a rematch.");
+                    timer = setTimeout(ask, that.REMATCH_EVERY);
+                },
+                error: function () { timer = setTimeout(ask, that.REMATCH_EVERY); }
+            });
+        };
+        button.click(function () {
+            wants = !wants;
+            ask();
+        });
+        ask();
     },
 
     /** The player's own replay, which is written when the game ends. The server never names the opponent's. */
