@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.seats.SideTurns;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
@@ -31,6 +32,8 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
         final BattleWeaponsSegmentAction battleWeaponsSegmentAction = (BattleWeaponsSegmentAction) _action;
 
         final SideTurns sideTurns = battleWeaponsSegmentAction.getSideTurns();
+        // Whose turn it is now, for an undo and for asking the same player again: getNextPlayer moves on to the next one
+        final PlayOrder orderBeforeAsking = sideTurns != null ? null : battleWeaponsSegmentAction.getPlayOrder().copy();
         final String playerId = sideTurns != null ? sideTurns.next() : battleWeaponsSegmentAction.getPlayOrder().getNextPlayer();
         // If this is the first weapons segment action, check if the same player performs the second weapons segment action
         if (sideTurns == null && battleWeaponsSegmentAction.isFirstAction() && game.getGameState().getBattleState().isTakingFirstTwoWeaponsSegmentActions(playerId)) {
@@ -50,10 +53,10 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                         // Check if revert to previous game state was chosen
                         if ("revert".equalsIgnoreCase(result)) {
                             game.requestRevert(playerId,
-                                    () -> checkPlayerAgain(battleWeaponsSegmentAction),
+                                    () -> checkPlayerAgain(battleWeaponsSegmentAction, orderBeforeAsking),
                                     () -> {
                                         battleWeaponsSegmentAction.appendEffect(new BattleCheckIfWeaponsSegmentFinishedEffect(battleWeaponsSegmentAction));
-                                        checkPlayerAgain(battleWeaponsSegmentAction);
+                                        checkPlayerAgain(battleWeaponsSegmentAction, orderBeforeAsking);
                                     });
                         } else {
                             battleWeaponsSegmentAction.appendEffect(
@@ -64,7 +67,7 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                                 OpponentChoice.choose(game, picked, action -> {
                                     // Take game snapshot before top-level action performed
                                     String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";
-                                    game.takeSnapshot(playerId + " (weapons segment): " + action.getText() + snapshotSourceCardInfo);
+                                    takeSnapshot(game, battleWeaponsSegmentAction, orderBeforeAsking, playerId + " (weapons segment): " + action.getText() + snapshotSourceCardInfo);
 
                                     action.appendAfterEffect(new PassthruEffect(action) {
                                         @Override
@@ -77,7 +80,7 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                                             }
                                             // Action was aborted, check with same player again
                                             else {
-                                                checkPlayerAgain(battleWeaponsSegmentAction);
+                                                checkPlayerAgain(battleWeaponsSegmentAction, orderBeforeAsking);
                                             }
                                         }
                                     });
@@ -85,7 +88,7 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                                     game.getActionsEnvironment().addActionToStack(action);
                                 });
                             } else {
-                                playerPassed(game, playerId, battleWeaponsSegmentAction);
+                                playerPassed(game, playerId, battleWeaponsSegmentAction, orderBeforeAsking);
                             }
                         }
                     }
@@ -93,15 +96,25 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
         );
     }
 
+    /** Takes a snapshot in which this player has not been asked yet: after an undo it is their turn again. */
+    private static void takeSnapshot(SwccgGame game, BattleWeaponsSegmentAction battleWeaponsSegmentAction, PlayOrder orderBeforeAsking, String description) {
+        PlayOrder orderAfterAsking = battleWeaponsSegmentAction.getPlayOrder();
+        if (orderBeforeAsking != null)
+            battleWeaponsSegmentAction.setPlayOrder(orderBeforeAsking);
+        game.takeSnapshot(description);
+        battleWeaponsSegmentAction.setPlayOrder(orderAfterAsking);
+    }
+
     /**
      * This method is called when the player passes.
      * @param game the game
      * @param playerId the player that passed
      * @param battleWeaponsSegmentAction the weapon segment action
+     * @param orderBeforeAsking the play order from before the player was asked
      */
-    private void playerPassed(SwccgGame game, String playerId, BattleWeaponsSegmentAction battleWeaponsSegmentAction) {
+    private void playerPassed(SwccgGame game, String playerId, BattleWeaponsSegmentAction battleWeaponsSegmentAction, PlayOrder orderBeforeAsking) {
         // Take game snapshot before player passed
-        game.takeSnapshot(playerId + " (weapons segment): Pass");
+        takeSnapshot(game, battleWeaponsSegmentAction, orderBeforeAsking, playerId + " (weapons segment): Pass");
 
         if (battleWeaponsSegmentAction.getSideTurns() != null)
             battleWeaponsSegmentAction.getSideTurns().passed();
@@ -112,11 +125,12 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
     /**
      * This method if the same player should be asked again to choose an action or pass.
      * @param battleWeaponsSegmentAction the weapon segment action
+     * @param orderBeforeAsking the play order from before the player was asked
      */
-    private void checkPlayerAgain(BattleWeaponsSegmentAction battleWeaponsSegmentAction) {
+    private void checkPlayerAgain(BattleWeaponsSegmentAction battleWeaponsSegmentAction, PlayOrder orderBeforeAsking) {
         if (battleWeaponsSegmentAction.getSideTurns() != null)
             battleWeaponsSegmentAction.getSideTurns().askAgain();
         else
-            battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
+            battleWeaponsSegmentAction.setPlayOrder(orderBeforeAsking.copy());
     }
 }

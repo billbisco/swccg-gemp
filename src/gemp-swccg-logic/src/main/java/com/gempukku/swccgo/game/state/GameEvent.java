@@ -33,7 +33,9 @@ public class GameEvent {
         // Whom the table waits for, more than two players only
         WF,
         // The player's own passes in advance (docs/passing.md); only to that player's page
-        PS
+        PS,
+        // What everybody may know about a card now (its card info). Only in recordings, for the inspector of a replay
+        CI
     }
 
     private String _message;
@@ -62,6 +64,7 @@ public class GameEvent {
     private Boolean _collapsed;
     private Integer _count;
     private String _destinyText;
+    private String _cardInfo;
     private Collection<Integer> _seconds;
     private java.util.Map<String, String> _passing;
     private int[] _otherCardIds;
@@ -429,6 +432,16 @@ public class GameEvent {
 
     public GameEvent seconds(Collection<Integer> seconds) {
         _seconds = seconds;
+        return this;
+    }
+
+    public String getCardInfo() {
+        return _cardInfo;
+    }
+
+    public GameEvent cardInfo(int cardId, String cardInfo) {
+        _cardId = cardId;
+        _cardInfo = cardInfo;
         return this;
     }
 

@@ -41,6 +41,7 @@ public abstract class AbstractLocationLayout implements LocationLayout {
         snapshot._parentPersona = _parentPersona;
         snapshot._parentCard = snapshotData.getDataForSnapshot(_parentCard);
         snapshot._orderIndex = _orderIndex;
+        snapshot._groupOrders.clear(); // the constructor of a holosite layout already added its own
         for (LocationGroupOrder locationGroupOrder : _groupOrders) {
             snapshot._groupOrders.add(snapshotData.getDataForSnapshot(locationGroupOrder));
         }

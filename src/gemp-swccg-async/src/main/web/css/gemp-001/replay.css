@@ -1,0 +1,23 @@
+/* The controls of a replay (replayControls.js), bottom right on both tables */
+.replay { box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 4px; background: rgba(10, 13, 16, .85); border: 1px solid #555; border-radius: 6px; font: 13px/18px Arial, sans-serif; color: #fff; }
+.replay.rp-busy { cursor: progress; }
+.replay.rp-busy button, .replay.rp-busy img { opacity: .6; }
+.rp-main, .rp-more { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.replay .rp-main > button, .replay #replayLink { box-sizing: border-box; min-width: 38px; height: 38px; padding: 0 6px; font: 17px/20px Arial, sans-serif; color: #fff; background: #333; border: 1px solid #888; border-radius: 4px; cursor: pointer; }
+.replay #replayLink { height: 26px; font-size: 13px; }
+.replay button:hover:not(:disabled) { border-color: #d4af37; }
+.replay button:disabled { opacity: .4; cursor: default; }
+.replay :is(button, img, select):focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+.replay #replayButton { box-sizing: border-box; width: 46px; height: 46px; padding: 0; cursor: pointer; }
+.replay #replayTurns { flex: 1; min-width: 0; height: 26px; font: 13px Arial, sans-serif; color: #fff; background: #222; border: 1px solid #888; border-radius: 4px; }
+.replay #slowerButton, .replay #fasterButton { width: 24px; height: 24px; margin: 0; }
+.rp-speed { min-width: 32px; text-align: center; }
+.replay #replayMore { display: none; }
+
+/* A phone: one line; the turns and the speed open above it */
+.nt-phone.nt-replaying #main > .replay { overflow: visible; }
+.nt-phone.nt-replaying .replay #replayMore { display: block; }
+.nt-phone.nt-replaying .replay :is(#replayTurnBack, #replayTurn) { display: none; } .nt-phone.nt-replaying .replay .rp-main { gap: 2px; } .nt-phone.nt-replaying .replay #replayButton { width: 38px; height: 38px; }
+.nt-phone.nt-replaying .replay .rp-more { display: none; }
+.nt-phone.nt-replaying .replay.rp-open .rp-more { display: flex; flex-wrap: wrap; position: absolute; right: 0; bottom: 100%; width: 240px; padding: 6px; background: #14181d; border: 1px solid #555; border-radius: 6px; }
+.nt-phone.nt-replaying .replay.rp-open :is(#replayTurns, #replayLink) { height: 36px; }

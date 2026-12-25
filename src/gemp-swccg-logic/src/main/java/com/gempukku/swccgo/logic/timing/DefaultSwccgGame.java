@@ -70,7 +70,7 @@ public class DefaultSwccgGame implements SwccgGame {
     private Map<String, Integer> _playerClocks;
 
     private Map<String, Set<Phase>> _autoPassConfiguration = new HashMap<String, Set<Phase>>();
-    private Set<GameStateListener> _gameStateListeners = new HashSet<GameStateListener>();
+    private Set<GameStateListener> _gameStateListeners = new LinkedHashSet<GameStateListener>();
     private Set<GameResultListener> _gameResultListeners = new HashSet<GameResultListener>();
     private Set<InGameStatisticsListener> _inGameStatisticsListeners = new HashSet<InGameStatisticsListener>();
 
@@ -797,6 +797,8 @@ public class DefaultSwccgGame implements SwccgGame {
             _actionsEnvironment = _snapshotToRestore.getActionsEnvironment();
             _turnProcedure = _snapshotToRestore.getTurnProcedure();
             _gameState.sendMessage("Reverted to previous game state");
+            for (PhysicalCard card : _gameState.getAllPermanentCards())
+                card.renewModifiers(this);
             _snapshotToRestore = null;
             for (Map.Entry<String, GameEndReason> gaveUp : _gaveUp.entrySet())
                 playerIsOut(gaveUp.getKey(), gaveUp.getValue());

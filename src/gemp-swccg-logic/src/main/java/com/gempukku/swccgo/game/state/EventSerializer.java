@@ -104,6 +104,8 @@ public class EventSerializer {
             gameEvent.getPassing().forEach(eventElem::setAttribute);
         if (gameEvent.getSeconds() != null)
             eventElem.setAttribute("seconds", gameEvent.getSeconds().stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(",")));
+        if (gameEvent.getCardInfo() != null)
+            eventElem.setAttribute("info", gameEvent.getCardInfo());
         if (gameEvent.getDestinyText() != null)
             eventElem.setAttribute("destinyText", gameEvent.getDestinyText());
         if (gameEvent.getPlayerAttacking() != null)
