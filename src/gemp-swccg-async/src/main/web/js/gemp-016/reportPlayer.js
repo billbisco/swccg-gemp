@@ -2,7 +2,7 @@
  * "Report a Player" in the Game Hall and "Report this player" in a game: who, why, and what happened. Admins read it under
  * Admin > Problem Reports. The page learns only whether it was saved, and the reported player is not told. A report from a
  * game names the game; the server adds its replay when it ends. The hall and the game have different versions of jQuery.
- * A game loads this file only when its player opens the form: the button is in bugReport.js.
+ * A game loads this file only when its player opens the form: the button is in feedbackButton.js.
  */
 var ReportPlayer = {
     LENGTH: 2000, // as BugReports.NOTE_LENGTH on the server
@@ -65,8 +65,7 @@ var ReportPlayer = {
             label(note, others ? "What happened?"
                 : "What happened, and when? If it was in a game, add the link of its replay (My Account, My Game History)."), note,
             $("<p class='br-hint'></p>").text((others ? "The game and its replay are added for you. " : "")
-                + "The admins of this site see your name. The player does not learn of the report. For a fault of the game itself, use "
-                + (others ? "Report a problem." : "Report a Bug.")), message);
+                + "The admins of this site see your name. The player does not learn of the report. If the game itself went wrong, use Feedback, Something is broken."), message);
 
         var trouble = function (words, field) {
             message.addClass("br-trouble").text(words);

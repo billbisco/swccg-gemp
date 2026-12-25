@@ -61,6 +61,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
     /** Card names for Help: Format Definitions, with and without the playtesting cards; made when first asked for. */
     private final Map<Boolean, Map<String, List<String>>> _cardNames = new HashMap<>();
     private Announcements _announcements;
+    private com.gempukku.swccgo.bugreport.PlayerNotices _notices;
     private HallServer _hallServer;
     private LeagueService _leagueService;
     private SwccgCardBlueprintLibrary _library;
@@ -73,6 +74,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         _collectionManager = extractObject(context, CollectionsManager.class);
         _formatLibrary = extractObject(context, SwccgoFormatLibrary.class);
         _announcements = extractObject(context, Announcements.class);
+        _notices = extractObject(context, com.gempukku.swccgo.bugreport.PlayerNotices.class);
         _hallServer = extractObject(context, HallServer.class);
         _leagueService = extractObject(context, LeagueService.class);
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
@@ -1146,7 +1148,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             hall.setAttribute("minSupportedDeckSize", String.valueOf(DeckSize.MIN_SUPPORTED));
             hall.setAttribute("maxSupportedDeckSize", String.valueOf(DeckSize.MAX_SUPPORTED));
             hall.setAttribute("aiTablesEnabledBoolean", String.valueOf(_hallServer.aiTablesEnabled()));
-            addAnnouncement(hall, resourceOwner);
+            addForPlayer(hall, resourceOwner);
             doc.appendChild(hall);
 
 
@@ -1158,11 +1160,14 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
-    /** Only its id: the page asks for the text when it has not got this one open yet. */
-    private void addAnnouncement(Element hall, Player player) {
+    /** The id of the announcement and the number of new notices: the page asks for the words when it needs them. */
+    private void addForPlayer(Element hall, Player player) {
         Announcements.Announcement announcement = _announcements == null ? null : _announcements.forPlayer(player.getId());
         if (announcement != null)
             hall.setAttribute("announcement", announcement.id());
+        int notices = _notices == null ? 0 : _notices.unseen(player.getId());
+        if (notices > 0)
+            hall.setAttribute("notices", String.valueOf(notices));
     }
 
     private void updateHall(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -1222,7 +1227,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                     hall.setAttribute("currency", String.valueOf(_collectionManager.getPlayerCollection(_resourceOwner, "permanent").getCurrency()));
 
                     hall.setAttribute("aiTablesEnabledBoolean", String.valueOf(_hallServer.aiTablesEnabled()));
-                    addAnnouncement(hall, _resourceOwner);
+                    addForPlayer(hall, _resourceOwner);
                     doc.appendChild(hall);
 
                     Map<String, String> headers = new HashMap<String, String>();

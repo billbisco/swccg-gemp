@@ -23,11 +23,6 @@ assert.ok(PlayNow.errorText(503, "busy", null).indexOf("in use") > 0);
 assert.ok(PlayNow.errorText(503, "disabled", null).indexOf("not available") > 0);
 assert.ok(PlayNow.errorText(429, "rate_limited", null).indexOf("wait") > 0);
 
-//test4: the end of the game is spotted from the engine's message.
-assert.ok(PlayNow.isGameOverMessage("Light Side is the winner due to: Opponent conceded"));
-assert.ok(!PlayNow.isGameOverMessage("Light Side deploys Luke"));
-assert.ok(!PlayNow.isGameOverMessage(null));
-
 console.log("playNow ok");
 
 //test5: unfinished games are described for the Resume list.

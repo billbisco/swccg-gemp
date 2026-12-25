@@ -1,16 +1,37 @@
 .br-line { margin-top: 10px; }
 body.nt-phone .br-line { margin-top: 0; }
 .bug-report { z-index: 20001 !important; }
-:is(#bugReport, #reportPlayer) { font-size: 14px; line-height: 1.4; }
-:is(#bugReport, #reportPlayer) label { display: block; margin-bottom: 6px; }
-:is(#bugReport, #reportPlayer) textarea, #reportPlayer input, #reportPlayer select { width: 100%; box-sizing: border-box; font: 16px/1.4 Arial, sans-serif; padding: 6px; background: #111; color: #eee; border: 1px solid #666; resize: vertical; }
-:is(#bugReport, #reportPlayer) p { margin: 6px 0; }
-:is(#bugReport, #reportPlayer) .br-hint { color: #bbb; font-size: 12px; }
-:is(#bugReport, #reportPlayer) .br-message { min-height: 1.4em; color: #ffd76a; }
-:is(#bugReport, #reportPlayer) .br-trouble { color: #ff9c9c; }
-:is(#bugReport, #reportPlayer) .br-done { font-size: 16px; }
+:is(#feedback, #afterGame, #reportPlayer) { font-size: 14px; line-height: 1.4; }
+:is(#feedback, #afterGame, #reportPlayer) label { display: block; margin-bottom: 6px; }
+:is(#feedback, #afterGame, #reportPlayer) textarea, :is(#feedback, #reportPlayer) :is(input:not([type=checkbox]), select) { width: 100%; box-sizing: border-box; font: 16px/1.4 Arial, sans-serif; padding: 6px; background: #111; color: #eee; border: 1px solid #666; resize: vertical; }
+:is(#feedback, #afterGame, #reportPlayer) p { margin: 6px 0; }
+:is(#feedback, #afterGame, #reportPlayer) .br-hint { color: #bbb; font-size: 12px; }
+:is(#feedback, #afterGame, #reportPlayer) .br-message { min-height: 1.4em; color: #ffd76a; }
+:is(#feedback, #afterGame, #reportPlayer) .br-trouble { color: #ff9c9c; }
+:is(#feedback, #afterGame, #reportPlayer) .br-done { font-size: 16px; }
 @media (max-width: 700px) { .bug-report .ui-dialog-buttonpane button { min-height: 44px; } }
 #reportPlayer label { margin-top: 10px; }
 #reportPlayer .br-mute { color: #bbb; font-size: 12px; }
 #reportPlayer .br-mute button { font-size: 12px; }
 @media (max-width: 700px) { #reportPlayer .br-mute button { min-height: 40px; } }
+#feedback label { margin-top: 10px; }
+#feedbackLine { margin-top: 6px !important; }
+#feedback .fb-check { display: flex; align-items: center; gap: 8px; }
+#feedback .fb-check input { width: 20px; height: 20px; flex: none; }
+#feedback a { color: #8cc4ff; }
+.fb-choices { display: grid; gap: 8px; }
+.fb-choices button, .fb-words button { font: 16px/1.3 Arial, sans-serif; padding: 10px 12px; text-align: left; color: #eee; background: #222; border: 1px solid #666; border-radius: 6px; cursor: pointer; }
+.fb-choices button:hover, .fb-words button:hover { border-color: #ffa84a; }
+.fb-choices b { display: block; font-weight: normal; }
+.fb-choices span { font-size: 12px; color: #bbb; }
+.fb-words { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fb-words button { text-align: center; }
+.fb-words button[aria-pressed=true] { border-color: #ffa84a; background: #4a3413; }
+.fb-notices { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.fb-notices li { padding: 8px 0; border-top: 1px solid #444; overflow-wrap: anywhere; }
+.fb-notices .fb-new { font-weight: bold; }
+.fb-notices small { display: block; color: #bbb; font-weight: normal; }
+#afterGame .fb-ask, #afterGame .fb-more { margin-top: 12px; }
+#afterGame .ui-button { vertical-align: top; }
+.bug-report .ui-dialog-buttonpane .ui-button { font-size: 14px; }
+@media (max-width: 700px) { #afterGame .ui-button { min-height: 40px; display: inline-flex; align-items: center; } }

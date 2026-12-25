@@ -146,7 +146,6 @@ var GempSwccgGameUI = Class.extend({
     guestMode: false,
     lookCheckMode: false,
     guestStartPage: "guest.html",
-    playNowEndShown: false,
     countdownIntervalId: 0,
     decisionLastRemaining: null,
 
@@ -1560,37 +1559,6 @@ var GempSwccgGameUI = Class.extend({
             });
     },
 
-    /** End of a Play now game: offer another one (and, for a guest, an account). */
-    showPlayNowEnd: function (message) {
-        if (this.playNowEndShown)
-            return;
-        this.playNowEndShown = true;
-        var buttons = {
-            "Play again": function () {
-                location.href = GEMP_UI_ROOT + "guest.html";
-            }
-        };
-        if (this.guestMode) {
-            buttons["Create an account"] = function () {
-                location.href = GEMP_UI_ROOT;
-            };
-        } else {
-            buttons["Go to Game Hall"] = function () {
-                location.href = GEMP_UI_ROOT + "hall.html";
-            };
-        }
-        buttons["Stay here"] = function () {
-            $(this).dialog("close");
-        };
-        $("<div></div>").dialog({
-            title: "Game over",
-            resizable: false,
-            modal: true,
-            width: 380,
-            buttons: buttons
-        }).text($("<div>").html(message).text());
-    },
-
     toggleMuteObservers: function (muteObservers) {
 
         var mutedObserverGameString = this.getMutedObserverGameString();
@@ -2804,7 +2772,7 @@ var GempSwccgGameUI = Class.extend({
             this.readGameRules(root);
             this.replay = new ReplayControls(this, root.getElementsByTagName("ge"));
             this.replay.draw($(".replay"));
-            var at = getUrlParam("at"), achievement = this.replaySeekAchievement;
+            var at = getUrlParam("at"), moment = getUrlParam("moment"), achievement = this.replaySeekAchievement;
             if (achievement) {
                 // Up to the achievement; it shows when the replay is played on
                 var earned = this.replay.types.findIndex(function (type, i) {
@@ -2812,6 +2780,9 @@ var GempSwccgGameUI = Class.extend({
                 });
                 if (earned >= 0)
                     this.replay.seek(earned);
+            } else if (moment != null) {
+                // A link of a report: a place in the log, which is the same in the replays of all seats
+                this.replay.seek(this.replay.placeOf(decodeURIComponent(moment)));
             } else if (at != null && /^\d+$/.test(at)) {
                 this.replay.seek(Number(at));
             }
@@ -2869,9 +2840,7 @@ var GempSwccgGameUI = Class.extend({
             this.animations.gameStats(gameEvent, animate);
         } else if (eventType == "M") {
             this.animations.message(gameEvent, animate);
-            BugReport.gameOver(this, gameEvent.getAttribute("message"));
-            if (this.playNowMode && PlayNow.isGameOverMessage(gameEvent.getAttribute("message")))
-                this.showPlayNowEnd(gameEvent.getAttribute("message"));
+            Feedback.logged(this, gameEvent.getAttribute("message"));
         } else if (eventType == "W") {
             this.animations.warning(gameEvent, animate);
         } else if (eventType == "CAC") {
@@ -3085,7 +3054,7 @@ var GempSwccgGameUI = Class.extend({
         this.layoutUI(true);
         if (window.gameViews)
             window.gameViews.seatsKnown(this.allPlayerIds.length);
-        BugReport.addPlayerButton(this);
+        Feedback.addPlayerButton(this);
         // When the game asks this player: again after going back, which may have changed it
         if (!this.replayMode && !this.spectatorMode && this.communication) {
             if (!this.passing)

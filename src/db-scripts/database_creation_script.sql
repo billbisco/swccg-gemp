@@ -546,7 +546,8 @@ COLLATE=utf8_bin;
 
 -- -----------------------------------------------------
 -- Table `gemp-swccg`.`bug_report`
--- Problems that players report from inside a game, and reports about a player (reported_id, reason and games; game_id is empty).
+-- Problems that players report from inside a game, and reports about a player (reported_id, reason and games; game_id is empty),
+-- and feedback (kind: 'like' or 'idea'; NULL for the others).
 -- Only admins read them (they hold both decks).
 -- Never stores an email address or an IP address.
 -- -----------------------------------------------------
@@ -565,10 +566,37 @@ CREATE TABLE IF NOT EXISTS `gemp-swccg`.`bug_report` (
   `reported_id` INT(11) NULL ,
   `reason` VARCHAR(64) NULL ,
   `games` VARCHAR(255) NULL ,
+  `kind` VARCHAR(8) NULL ,
+  `may_quote` TINYINT(1) NOT NULL DEFAULT 0 ,
+  `moment` VARCHAR(500) NULL ,
+  `card_id` VARCHAR(24) NULL ,
   PRIMARY KEY (`id`) ,
   INDEX `idx_bug_report_status` (`status`, `id`) ,
   INDEX `idx_bug_report_game` (`game_id`) ,
-  INDEX `idx_bug_report_reported` (`reported_id`, `status`)
+  INDEX `idx_bug_report_reported` (`reported_id`, `status`) ,
+  INDEX `idx_bug_report_card` (`card_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`player_notice`
+-- Small notices to a player: thanks from another player after a game, once for each game (update_add_feedback.sql).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_notice` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT ,
+  `created_at` BIGINT NOT NULL ,
+  `kind` VARCHAR(8) NOT NULL ,
+  `from_id` INT(11) NOT NULL DEFAULT 0 ,
+  `to_id` INT(11) NOT NULL ,
+  `game` VARCHAR(45) NOT NULL ,
+  `words` VARCHAR(255) NOT NULL ,
+  `seen` TINYINT(1) NOT NULL DEFAULT 0 ,
+  PRIMARY KEY (`id`) ,
+  UNIQUE INDEX `player_notice_once` (`from_id`, `to_id`, `game`) ,
+  INDEX `idx_player_notice_to` (`to_id`, `seen`)
 )
 ENGINE=InnoDB
 DEFAULT CHARSET=utf8

@@ -302,7 +302,7 @@ body.foil-none .foilOverlay {
     border-style: none;
 }
 
-/* the sub-bar above the tables: Report a Bug, the SWCCG Wiki, the Merchant, and the message of the day */
+/* the sub-bar above the tables: Feedback, the SWCCG Wiki, the Merchant, and the message of the day */
 #serverInfo {
     align-items: stretch;
     overflow: visible;

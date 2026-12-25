@@ -64,8 +64,8 @@
 }
 
 /* ---- the Game Hall sub-bar ---- */
-.icon-bug {
-	background-image: url("../../images/icons/bug-solid.svg");
+.icon-feedback {
+	background-image: url("../../images/icons/feedback.svg");
 }
 
 .icon-wiki {
@@ -75,8 +75,4 @@
 /* the Merchant is open here, so it keeps the plain shop icon (LOTR's is struck through) */
 .icon-merchant {
 	background-image: url("../../images/icons/store-solid.svg");
-}
-
-.icon-report {
-	background-image: url("../../images/icons/person-report.svg");
 }

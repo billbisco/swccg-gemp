@@ -49,7 +49,7 @@ public class PlayNowWebClientTests {
         //test5: bot games have no timers, and a guest cannot request a cancel.
         String js = read("js/gemp-016/gameUi.js");
         int start = js.indexOf("addPlayNowOptions: function");
-        int end = js.indexOf("showPlayNowEnd: function", start);
+        int end = js.indexOf("toggleMuteObservers: function", start);
         assertTrue(start > 0 && end > start);
         String options = js.substring(start, end);
         assertTrue(options.contains("that.concedeGame()"));
@@ -66,10 +66,12 @@ public class PlayNowWebClientTests {
         //test6
         String js = read("js/gemp-016/gameUi.js");
         assertTrue(js.contains("if (this.guestMode)\n            gameHallButton = false;"));
-        int end = js.indexOf("showPlayNowEnd: function");
-        String endScreen = js.substring(end, js.indexOf("toggleMuteObservers: function", end));
-        int guestBranch = endScreen.indexOf("if (this.guestMode)");
-        int elseBranch = endScreen.indexOf("} else {", guestBranch);
+        String endScreen = read("js/gemp-016/feedback.js");
+        endScreen = endScreen.substring(endScreen.indexOf("gameOver: function"));
+        assertTrue(endScreen.contains("buttons[\"Play again\"] = go(\"guest.html\")"));
+        int guestBranch = endScreen.indexOf("if (ui.guestMode)");
+        int elseBranch = endScreen.indexOf("else", guestBranch);
+        assertTrue(guestBranch > 0 && elseBranch > guestBranch);
         assertFalse(endScreen.substring(guestBranch, elseBranch).contains("hall.html"));
     }
 

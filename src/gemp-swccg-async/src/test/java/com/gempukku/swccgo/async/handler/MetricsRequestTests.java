@@ -139,4 +139,31 @@ public class MetricsRequestTests {
         verify(games).guestAsked(guestId, false);
         verify(_recorder).record(MetricsEventType.PLAY_CLICK, GameMetrics.anonymousId(guestId), null, false, false, Map.of("source", "direct"));
     }
+
+    @Test
+    public void OneTapAfterAGameCountsOnceForEachPlayer() throws Exception {
+        GameMetrics games = mock(GameMetrics.class);
+        com.gempukku.swccgo.game.SwccgGameMediator game = mock(com.gempukku.swccgo.game.SwccgGameMediator.class);
+        when(_f.swccgoServer.getGameById("t1")).thenReturn(game);
+        _f.context.put(GameMetrics.class, games);
+        _handler = new MetricsRequestHandler(_f.context);
+        String luke = signIn("luke", "u");
+        assertEquals(404, post("/game", "gameId=t1&answer=fine", luke).status);
+        when(game.isPlayerPlaying("luke")).thenReturn(true);
+        assertEquals(404, post("/game", "gameId=t1&answer=fine", luke).status, "not over yet");
+        when(game.isFinished()).thenReturn(true);
+        assertEquals(400, post("/game", "gameId=t1&answer=bad", luke).status);
+        assertEquals(401, post("/game", "gameId=t1&answer=fine", null).status);
+        assertEquals(200, post("/game", "gameId=t1&answer=off", luke).status);
+        assertEquals(200, post("/game", "gameId=t1&answer=fine", luke).status);
+        verify(games, times(1)).answered(game, false, true);
+        verifyNoMoreInteractions(games);
+        //test2: a guest too
+        String guest = GuestIdentity.COOKIE + "=" + Requests.cookieValue(_f.guestStart(new GuestRequestHandler(_f.context), null, "1.2.3.4").headers.get("set-cookie"));
+        com.gempukku.swccgo.game.SwccgGameMediator bots = _f.swccgoServer.getGameById("g1");
+        when(bots.isPlayerPlaying("Light Side")).thenReturn(true);
+        when(bots.isFinished()).thenReturn(true);
+        assertEquals(200, post("/game", "gameId=g1&answer=fine", guest).status);
+        verify(games).answered(bots, true, false);
+    }
 }

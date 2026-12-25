@@ -19,7 +19,9 @@ def report(id, sender, reasons, note, **more):
 GROUPS = [{"playerId": 13, "player": "Leia <i>O</i>", "ids": [40, 38, 35] + list(range(1, 23)), "all": True, "reasons": {"abuse": 24, "stalling": 1}, "senders": {"Luke": 24, "Han": 1},
            "reports": [report(40, "Luke", ["abuse", "stalling"], WORDS, games=["7"], replays=["12$abc", "13$def"]), report(38, "Han", ["abuse"], "Rude in the chat", games=["9"]), report(35, "Luke", ["abuse"], "Again")]},
           {"playerId": 15, "player": "Vader", "ids": [37], "all": True, "reasons": {"cheating": 1}, "senders": {"Luke": 1}, "reports": [report(37, "Luke", ["cheating"], "Knew my hand")]}]
-PROBLEM = {"id": 7, "time": hall.NOW, "open": True, "reporter": "Luke", "reporterId": 12, "gameId": "g1", "format": "Open", "note": "A card is wrong", "log": "a line", "replays": [], "running": False, "decksHidden": False, "decks": []}
+KINDS = {"like": 1, "idea": 3, "broken": 1, "players": 2}
+LIKED = {"id": 5, "time": hall.NOW, "open": True, "kind": "like", "mayQuote": True, "reporter": None, "reporterId": None, "gameId": "", "note": WORDS, "replays": [], "running": False, "decksHidden": False}
+PROBLEM = {"id": 7, "time": hall.NOW, "open": True, "reporter": "Luke", "reporterId": 12, "gameId": "g1", "format": "Open", "note": "A card is wrong", "log": "a line", "moment": {"turn": "Start of Luke's turn #2", "after": 3, "line": "Leia hits"}, "replays": ["12$abc", "14$def"], "running": False, "decksHidden": False, "decks": [{"player": "Luke", "replays": "12"}, {"player": "Leia", "replays": "14"}]}
 EVENTS = "<ge type='P' participantId='%s' allParticipantIds='%s' sides='Dark,Light'/>"
 
 
@@ -32,9 +34,9 @@ class Server(hall.Server):
         if path == "/hall/players":
             return "application/json", '{"players":["Leia Organa"]}'
         if path == "/bugReports/players":
-            return "application/json", json.dumps({"available": True, "open": len(GROUPS), "done": 0, "groups": [] if query.get("reason") == "name" else GROUPS})
+            return "application/json", json.dumps({"available": True, "kinds": KINDS, "open": len(GROUPS), "done": 0, "groups": [] if query.get("reason") == "name" else GROUPS})
         if path == "/bugReports" and method == "GET":
-            return "application/json", json.dumps({"available": True, "open": 1, "done": 0, "reports": [PROBLEM]})
+            return "application/json", json.dumps({"available": True, "kinds": KINDS, "open": 1, "done": 0, "reports": [{"broken": PROBLEM, "like": LIKED}[query["kind"]]]})
         if path == "/bugReports/from":
             return "application/json", json.dumps({"ids": list(range(1, 2001))})
         if path == "/bugReports/blocked":
@@ -56,11 +58,11 @@ class Server(hall.Server):
 def in_hall(browser, width, height):
     server = Server()
     page = hall.open_page(browser, server, "hall.html", width, height)
-    button = page.locator("#report-player-button")
-    order = page.evaluate("() => [...document.querySelectorAll('#infoButtons > *')].map((e) => e.id).slice(0, 2)")
-    hall.check(f"{width}: the button is beside Report a Bug, with its icon", order == ["bug-button", "report-player-button"] and button.is_visible()
-               and "person-report.svg" in page.evaluate("() => getComputedStyle(document.querySelector('#report-player-button .icon-report')).backgroundImage"), order)
+    button = page.locator("#feedback-button")
     button.click()
+    for name in ("About a player", "Report a player"):
+        page.locator(".fb-choices button", has_text=name).click()
+    page.wait_for_timeout(400)
     box = page.locator(".bug-report")
     says = lambda: page.locator("#reportPlayer .br-message").inner_text()
     send = box.get_by_role("button", name="Send report")
@@ -107,6 +109,20 @@ def in_admin(browser, width, height):
     page = hall.open_page(browser, server, "hall.html", width, height)
     page.evaluate("() => $(\"<div style='position:absolute;top:0;left:0;right:0;min-height:100%;z-index:5000;background:#000;color:#fff'></div>\").appendTo('body').load('includes/admin/bugReports.html')")
     page.wait_for_timeout(1000)
+    tabs = page.locator(".bug-report-buttons").first.inner_text()
+    hall.check(f"{width}: the kinds with what is open", all(w in tabs for w in ("Liked (1)", "Ideas (3)", "Broken (1)", "Reported players (2)")), tabs)
+    broken = page.locator(".bug-report-card").first
+    links = broken.locator("a").evaluate_all("(all) => all.map((a) => decodeURIComponent(a.getAttribute('href')))")
+    hall.check(f"{width}: a problem opens both replays at its moment", [l.split("&moment=")[0] for l in links] == ["game.html?replayId=12$abc", "game.html?replayId=14$def"]
+               and all(json.loads(l.split("&moment=")[1]) == PROBLEM["moment"] for l in links) and "Start of Luke's turn #2, then: Leia hits" in broken.inner_text(), links)
+    hall.picture(page, f"admin-broken-{width}")
+    page.locator("#bug-reports-like").click()
+    page.wait_for_timeout(300)
+    liked = page.locator(".bug-report-card").first.inner_text()
+    hall.check(f"{width}: something liked says whether it may be quoted, as text", "May be quoted, without the name" in liked and WORDS in liked and "a guest" in liked and "Game" not in liked, liked)
+    hall.picture(page, f"admin-liked-{width}")
+    page.locator("#bug-reports-players").click()
+    page.wait_for_timeout(300)
     asked = []
     page.on("dialog", lambda d: (asked.append(d.message), d.accept()))
     cards = page.locator(".bug-report-card")
@@ -143,22 +159,22 @@ def in_admin(browser, width, height):
     hall.check(f"{width}: everything from a sender, in parts, asked once", "Delete 2000 reports from Luke" in asked[-1] and len(asked) == 3 and parts == [1500, 500] and "2000 reports deleted" in page.locator("#bug-reports-message").inner_text(), (asked, parts))
     sender = page.locator(".bug-report-sender").first
     sender.locator("summary").click()
-    press("Stop reports from Luke", sender)
-    hall.check(f"{width}: a sender is stopped", server.sent("/bugReports/block") == [{"sender": "12", "blocked": "true"}] and "can't send reports any more" in sender.inner_text(), server.sent("/bugReports/block"))
+    press("Stop feedback from Luke", sender)
+    hall.check(f"{width}: a sender is stopped", server.sent("/bugReports/block") == [{"sender": "12", "blocked": "true"}] and "can't send feedback any more" in sender.inner_text(), server.sent("/bugReports/block"))
     page.fill("#bug-reports-player", "lei")
     page.fill("#bug-reports-sender", "luke")
     page.select_option("#bug-reports-reason", "name")
     page.wait_for_timeout(300)
     query = [q for m, p, q, f in server.asked if p == "/bugReports/players"][-1]
     hall.check(f"{width}: the filters go to the server", (query["player"], query["sender"], query["reason"]) == ("lei", "luke", "name") and "Nothing fits" in page.locator("#bug-reports-message").inner_text(), query)
-    press("Problems in games")
+    press("Broken (1)")
     problem = cards.first.inner_text()
-    hall.check(f"{width}: problems in games as before, with a box to tick", "A card is wrong" in problem and "Game g1" in problem and cards.first.locator(".bug-report-tick").count() == 1 and not page.locator("#bug-reports-player").is_visible(), problem)
+    hall.check(f"{width}: broken things have a box to tick", "A card is wrong" in problem and "Game g1" in problem and cards.first.locator(".bug-report-tick").count() == 1 and not page.locator("#bug-reports-player").is_visible(), problem)
     hall.picture(page, f"admin-problems-{width}")
     press("Stopped senders")
     server.blocked = []
     press("Allow again")
-    hall.check(f"{width}: and allowed again", server.sent("/bugReports/block")[-1] == {"sender": "12", "blocked": "false"} and "Everybody can send reports" in page.locator("#bug-reports-message").inner_text(), server.sent("/bugReports/block"))
+    hall.check(f"{width}: and allowed again", server.sent("/bugReports/block")[-1] == {"sender": "12", "blocked": "false"} and "Everybody can send feedback" in page.locator("#bug-reports-message").inner_text(), server.sent("/bugReports/block"))
     hall.check(f"{width}: no script errors in Admin", not page.errors, page.errors)
     hall.close(page)
 
@@ -174,15 +190,11 @@ def in_game(browser, width, height):
         page.wait_for_function("() => window.ui && ui.allPlayerIds && ui.allPlayerIds.length")
         page.wait_for_timeout(1200)
 
-    over = "() => { const e = document.createElement('ge'); e.setAttribute('type', 'M'); e.setAttribute('message', 'me is the winner due to: Life Force depleted'); ui.processGameEvent(e, false); ui.processGameEvent(e, false); }"
     button = "() => $('#reportThisPlayer').length ? $('#reportThisPlayer').text() : null"
     game("me", "me,Leia Organa")
     hall.check(f"{width}: in a game, under Options", page.evaluate(button) == "Report this player" and page.evaluate("() => $('#gameOptionsBox #reportThisPlayer').length") == 1, page.evaluate(button))
-    page.evaluate(over)
-    page.wait_for_timeout(1000)
-    hall.check(f"{width}: offered once at the end of the game", page.locator(".report-after-game").count() == 1, page.locator(".report-after-game").count())
-    page.evaluate("() => $('.report-after-game').click()")
-    page.wait_for_timeout(300)
+    page.evaluate("() => $('#reportThisPlayer').click()")
+    page.wait_for_timeout(500)
     box = page.locator(".bug-report")
     hall.check(f"{width}: the player is filled in", page.input_value("#reportPlayerName") == "Leia Organa" and "replay are added for you" in box.inner_text(), box.inner_text())
     at = box.bounding_box()
@@ -196,12 +208,11 @@ def in_game(browser, width, height):
     hall.check(f"{width}: no script errors in the game", not page.errors, page.errors)
     game("me", "me,Leia Organa,Han,~OzzelBot")
     page.evaluate("() => $('#reportThisPlayer').click()")
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(500)
     names = page.locator("#reportPlayerName option").all_inner_texts()
     hall.check(f"{width}: with more people one is chosen; bots are not there", page.evaluate(button) == "Report a player" and names == ["Choose a player", "Leia Organa", "Han"], names)
     game("me", "me,~OzzelBot")
-    page.evaluate(over)
-    hall.check(f"{width}: against a bot there is nobody to report", page.evaluate(button) is None and page.locator(".report-after-game").count() == 0)
+    hall.check(f"{width}: against a bot there is nobody to report", page.evaluate(button) is None)
     game("Light Side", "Light Side,Leia Organa", "&playNow=1&guest=1")
     hall.check(f"{width}: a guest has no button", page.evaluate(button) is None)
     page.close()

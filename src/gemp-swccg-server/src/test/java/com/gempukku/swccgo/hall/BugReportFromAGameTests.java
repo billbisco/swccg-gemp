@@ -20,7 +20,7 @@ public class BugReportFromAGameTests extends SeatsHallGame {
         start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:light");
         playUntil(() -> turns() >= 4);
         //test1: the newest lines, in order, and every seat's deck
-        assertEquals(BugReports.Answer.SAVED, reports.report(_game, 1, null, "Something is off"));
+        assertEquals(BugReports.Answer.SAVED, reports.report(_game, 1, null, "Something is off", null));
         BugReportDAO.Report report = stored.reports.get(0);
         List<String> log = _game.getGameState().getLastMessages();
         assertTrue(log.size() > 80);
