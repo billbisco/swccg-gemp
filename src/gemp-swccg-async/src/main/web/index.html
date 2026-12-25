@@ -123,7 +123,7 @@
         // simple name + password form for agents and testers from js/test-accounts.js. Play never loads it.
         function testAccountForm() {
             $.ajax({ type: "GET", url: GEMP_SERVER + "/testAccounts", cache: false, timeout: 4000,
-                success: function () { $.getScript("js/test-accounts.js?v=20261224-return"); }
+                success: function () { $.ajax({url: "js/test-accounts.js", dataType: "script", cache: true}); }
             });
         }
 

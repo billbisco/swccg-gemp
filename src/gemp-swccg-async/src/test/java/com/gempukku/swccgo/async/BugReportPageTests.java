@@ -23,11 +23,11 @@ public class BugReportPageTests {
     @Test
     public void ThePagesAreLinked() throws IOException {
         String game = read("game.html");
-        assertTrue(game.contains("js/gemp-016/bugReport.js?v="));
+        assertTrue(game.contains("js/gemp-016/bugReport.js\""));
         assertTrue(game.contains("BugReport.addButton("));
         String hall = read("hall.html");
         assertTrue(hall.contains("href=\"howtotest.html\""));
-        assertTrue(hall.contains("js/gemp-016/bugReportsAdmin.js?v="));
+        assertTrue(hall.contains("js/gemp-016/bugReportsAdmin.js\""));
         assertTrue(read("includes/admin.html").contains("includes/admin/bugReports.html"));
         assertTrue(read("js/gemp-016/hallLinks.js").contains("match: [\"bugReports\"]"));
     }
