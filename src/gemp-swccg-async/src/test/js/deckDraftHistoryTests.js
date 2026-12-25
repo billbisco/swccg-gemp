@@ -56,6 +56,16 @@ h.reset(start);
 assert.strictEqual(h.canUndo(), false);
 assert.strictEqual(h.isDirty(), false);
 
+//test7b: what was sent to the server counts as saved, not what changed since; and nothing does when that is not known
+h.record(removed);
+h.markSaved(H.contentsOf(start));
+assert.strictEqual(h.isDirty(), true);
+h.undo();
+assert.strictEqual(h.isDirty(), false);
+h.forgetSaved();
+assert.strictEqual(h.isDirty(), true);
+h.reset(start);
+
 //test8: deck-specific join failures are told apart from table problems
 assert.ok(H.isDeckJoinFailure("Your selected deck is not valid for this format: Deck must contain 60 cards"));
 assert.ok(!H.isDeckJoinFailure("Table is already taken or was removed"));
