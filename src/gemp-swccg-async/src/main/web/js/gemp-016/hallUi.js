@@ -1326,6 +1326,8 @@ var GempSwccgHallUI = Class.extend({
         this.playOverlay.append(backdrop);
         this.playOverlay.append(panel);
         this.gameOptionsPanel = new GameOptionsPanel(this.gameOptionsForm, panel, this.playOverlay);
+        if (typeof WindowKeys !== "undefined")
+            WindowKeys.watch(this.playOverlay[0], function () { that.closePlayOverlay(); });
         this.libraryDeckRow.after(this.gameOptionsPanel.trigger, this.gameOptionsForm.noticeBox, this.gameOptionsPanel.summary);
     },
 
@@ -1440,6 +1442,8 @@ var GempSwccgHallUI = Class.extend({
         panel.append(form);
         this.joinOverlay.append(backdrop);
         this.joinOverlay.append(panel);
+        if (typeof WindowKeys !== "undefined")
+            WindowKeys.watch(this.joinOverlay[0], function () { that.closeJoinOverlay(); });
         this.buildDeckPickers();
     },
 

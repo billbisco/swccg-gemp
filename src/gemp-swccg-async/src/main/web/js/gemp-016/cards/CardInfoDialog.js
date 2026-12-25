@@ -71,6 +71,7 @@ class CardInfoDialog {
 			disabled:false,
 			slide:function (event, ui) {
 				that.updateCurrentZoom(ui.value, true);
+				$(ui.handle).attr("aria-valuenow", Math.round(ui.value * 100));
 			},
 			start:function(event, ui) {
 				that.sliding = true;
@@ -82,6 +83,7 @@ class CardInfoDialog {
 				
 			}
 		}).appendTo(this.outerDiv);
+		this.zoomSlider.find(".ui-slider-handle").attr({role: "slider", "aria-label": "Card size", "aria-valuemin": 40, "aria-valuemax": 100, "aria-valuenow": Math.round(sliderCookie * 100)});
 
 		if(onTouchDevice()) {
 			this.zoomSlider.css({

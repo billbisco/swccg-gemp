@@ -700,7 +700,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
     LeaguePages.learnFormats(body);
     box.append(LeaguePages.standingsTable(body));
     var games = body.games || [];
-    var who = $("<select></select>");
+    var who = $("<select aria-label='Player'></select>");
     var me = body.you || "";
     that.placeholders = LeagueRoster.placeholderNames(body);
     who.append($("<option></option>").attr("value", "all").text("Everyone"));
@@ -712,7 +712,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
             option.attr("selected", "selected");
         who.append(option);
     });
-    var format = $("<select></select>").append($("<option></option>").attr("value", "all").text("All formats"));
+    var format = $("<select aria-label='Format'></select>").append($("<option></option>").attr("value", "all").text("All formats"));
     var seen = {};
     $.each(games, function (i, game) {
         var name = LeaguePages.formatName(game.format);
@@ -721,7 +721,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
             format.append($("<option></option>").attr("value", name).text(name));
         }
     });
-    var status = $("<select></select>");
+    var status = $("<select aria-label='Games'></select>");
     status.append($("<option></option>").attr("value", "all").text("All games"));
     status.append($("<option></option>").attr("value", "open").text("Still to play"));
     status.append($("<option></option>").attr("value", "done").text("Finished"));

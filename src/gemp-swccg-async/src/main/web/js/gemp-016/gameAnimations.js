@@ -1720,6 +1720,8 @@ var GameAnimations = Class.extend({
                 that.game.pendingDecisionId = decision.getAttribute("id");
                 that.game.pendingDecisionAt = Date.now(); // hotkeyActions.js: a key pressed for the question before does not answer this one
                 var decisionType = decision.getAttribute("decisionType");
+                if (that.game.tellQuestion && !that.game.replayMode)
+                    that.game.tellQuestion(decision.getAttribute("text"));
                 if (decisionType == "EMPTY") {
                     that.game.emptyDecision(decision);
                 } else if (decisionType == "INTEGER") {

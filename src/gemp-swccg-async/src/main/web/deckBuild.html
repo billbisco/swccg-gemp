@@ -1,6 +1,6 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
     <title>Gemp-Swccg</title>
 
@@ -101,6 +101,7 @@
 
         $(document).ready(
                 function () {
+                    dialogKeys();
                     if (window.deckPhone || window.deckTablet)
                         $("body").addClass(window.deckPhone ? "touchFilters deckTouch deckPhone" : "touchFilters deckTouch deckTablet");
                     var ui = new GempSwccgDeckBuildingUI();
@@ -120,6 +121,12 @@
                     });
 
                     $(".ui-layout-pane").css({"background-color":"#000000"});
+                    $(".ui-layout-toggler").attr({role: "button", tabindex: "0", "aria-label": "Show or hide the cards to choose from"}).keydown(function (event) {
+                        if (event.which === 13 || event.which === 32) {
+                            event.preventDefault();
+                            $(this).click();
+                        }
+                    });
 
                     var wide = $(window).width();
                     $(window).resize(function () {

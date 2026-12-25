@@ -109,7 +109,7 @@
 }
 
 /* ---- a phone held sideways: one row of tabs, and forms from edge to edge ---- */
-@media (max-height: 500px) and (pointer: coarse) {
+@media (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
     #tabs .ui-tabs-nav { flex-wrap: nowrap; }
     #tabs .ui-tabs-nav li { flex: 1 1 auto; min-width: 0; }
     .play-flow .play-flow-panel, .play-options-workspace.play-options-active { max-height: calc(100vh - 8px); }

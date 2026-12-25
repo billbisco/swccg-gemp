@@ -532,3 +532,8 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 /* a phone has no keyboard for hotkeys, and on its side no room for a word of welcome */
 .deckPhone #joinFixBar .hk-open { display: none; }
 @media (max-height: 500px) { .deckPhone .joinFixNew { display: none; } }
+
+#deckNotes::placeholder { color: #a0a0a0; }
+.deckTouch .deckFindMore { min-height: 40px; }
+.deckTablet .ui-layout-toggler { overflow: visible !important; }
+.deckTablet .ui-layout-toggler::after { content: ""; position: absolute; inset: 0 -12px; }

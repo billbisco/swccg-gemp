@@ -133,7 +133,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         this.manageDecksDiv = $("<div id='manageDecks'></div>");
 
-        var collectionSelect = $("<select id='collectionSelect'></select>");
+        var collectionSelect = $("<select id='collectionSelect' aria-label='Cards to choose from'></select>");
         collectionSelect.append("<option value='default'>All cards</option>");
         collectionSelect.append("<option value='permanent'>My cards</option>");
         this.manageDecksDiv.append(collectionSelect);

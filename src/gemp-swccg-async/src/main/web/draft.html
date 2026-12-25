@@ -42,6 +42,7 @@
     <script type="text/javascript">
         $(document).ready(
                 function () {
+                    dialogKeys();
                     var ui = new GempSwccgDraftUI(GEMP_SERVER);
                     $('body').layout(DraftCards.panes(ui));
                     $(".ui-layout-pane").css({"background-color":"#000000"});

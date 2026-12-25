@@ -28,7 +28,7 @@ TROUBLE = """() => {
     if (e.closest('.visually-hidden, [aria-hidden=true]') || e.disabled) return;
     if (e.nodeName === 'INPUT' && /checkbox|radio/.test(e.type) && (e.closest('label') || e.id && document.querySelector('label[for="' + e.id + '"]'))) return;
     if (e.nodeName === 'A' && !e.textContent.trim() && e.querySelector('img') && !e.querySelector('img').naturalWidth) return;    // a picture the stand-in does not have
-    if (e.matches('.info-toggle, .hall-chat-resizer, .ui-slider-handle')) return;    // larger than they look, or no aim needed
+    if (e.matches('.info-toggle, .hall-chat-resizer, .ui-slider-handle, .ui-layout-toggler')) return;    // larger than they look, or no aim needed
     const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     if (r.width < 2 || r.height < 2 || y < 0 || y > innerHeight) return;
     if (r.left < -1 || r.right > innerWidth + 1) { if (!e.closest('.sp-groups')) say('sticks out', e, Math.round(r.left) + '-' + Math.round(r.right)); return; }

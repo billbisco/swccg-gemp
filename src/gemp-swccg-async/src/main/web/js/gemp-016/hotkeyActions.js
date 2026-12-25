@@ -260,6 +260,63 @@ class GameHotkeys {
         this.ui = ui;
         this.at = -1;
         HotkeyPage.enterOnCards((card) => { if (this.asked() && card.matches(GameHotkeys.CHOICE)) this.press(card); }, (card) => this.inspect(card));
+        document.addEventListener("keydown", (e) => {
+            if (this.isNew() || e.ctrlKey || e.altKey || e.metaKey)
+                return;
+            if (e.key === "Tab")
+                this.stops();
+            else if (/^Arrow/.test(e.key) && document.activeElement && document.activeElement.matches(".card.hk-card"))
+                this.beside(e);
+        }, true);
+    }
+
+    /**
+     * On the original table the Tab key stops at the cards that can be chosen now, or else at the first card there is; from
+     * there the arrow keys go to any other. On the new table every card is a stop.
+     */
+    stops() {
+        document.querySelectorAll(".card.hk-stop").forEach((card) => { card.classList.remove("hk-stop"); card.tabIndex = -1; });
+        const choices = this.choices().filter((e) => e.matches(".card"));
+        (choices.length ? choices : HotkeyPage.all("#main .card").slice(0, 1)).forEach((card) => {
+            this.describe(card);
+            card.classList.add("hk-stop");
+            card.tabIndex = 0;
+        });
+    }
+
+    /** The nearest card in the direction of the arrow. */
+    beside(event) {
+        const from = document.activeElement, middle = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+        const at = middle(from), across = /Left|Right/.test(event.key), sign = /Right|Down/.test(event.key) ? 1 : -1;
+        let next = null, least = Infinity;
+        HotkeyPage.all(".card", from.closest(".ui-dialog") || document.getElementById("main")).forEach((card) => {
+            const to = middle(card), ahead = sign * (to[across ? 0 : 1] - at[across ? 0 : 1]), aside = Math.abs(to[across ? 1 : 0] - at[across ? 1 : 0]);
+            if (card !== from && ahead > 4 && ahead + 2 * aside < least) {
+                least = ahead + 2 * aside;
+                next = card;
+            }
+        });
+        event.preventDefault();
+        if (next) {
+            this.describe(next);
+            HotkeyPage.focus(next);
+        }
+    }
+
+    /** What a screen reader says of a card of the original table; the title comes from the server, once for each card. */
+    describe(element) {
+        const card = $(element).data("card"), id = card ? String(card.bareBlueprint || card.blueprintId || "").replace(/[\^*~]/g, "") : "";
+        element.classList.add("hk-card");
+        element.setAttribute("role", "button");
+        const say = () => {
+            const known = this.facts && this.facts.get(id), picked = element.matches(".selectedCard") ? ", chosen" : element.matches(GameHotkeys.CHOICE) ? ", can be chosen" : "";
+            element.setAttribute("aria-label", (known ? known.title + (known.virtual ? " (V)" : "") : /^-1_/.test(id) ? "Face-down card" : "Card") + picked);
+        };
+        say();
+        if (typeof CardFacts === "undefined" || !id)
+            return;
+        this.facts = this.facts || new CardFacts(GEMP_SERVER, () => { const at = document.activeElement; if (at && at.matches(".card.hk-card")) this.describe(at); });
+        this.facts.want([id]);
     }
 
     isNew() {
@@ -335,7 +392,7 @@ class GameHotkeys {
             return;
         this.at = list.indexOf(next);
         if (next.matches(".card"))
-            next.classList.add("hk-card");
+            this.describe(next);
         HotkeyPage.focus(next);
     }
 
