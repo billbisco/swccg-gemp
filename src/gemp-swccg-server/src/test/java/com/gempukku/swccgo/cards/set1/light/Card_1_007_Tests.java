@@ -74,7 +74,7 @@ public class Card_1_007_Tests {
         scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
         scn.DSChooseCard(scn.GetLSCard("luke"));
         for (int i = 0; i < 20 && !(scn.LSAnyDecisionsAvailable() && scn.LSActionAvailable("stinger")) && !scn.AwaitingLSWeaponsSegmentActions(); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         return scn;
     }
 

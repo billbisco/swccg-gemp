@@ -70,7 +70,7 @@ public class Card_211_056_Tests {
         var scn = GetScenario();
         scn.StartGame();
         if (opponentHasMore)
-    scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("trooper"));
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("trooper"));
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
         scn.LSActivateForceCheat(3);
         scn.SkipToLSTurn(Phase.DEPLOY);
@@ -97,7 +97,7 @@ public class Card_211_056_Tests {
         scn.LSPlayCard(scn.GetLSCard("card"));
         scn.PassAllResponses();
         if (!scn.CardsAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card")))
-    scn.LSChooseCard(scn.GetDSStartingLocation());
+            scn.LSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"));
         assertTrue(scn.IsParticipatingInBattle(scn.GetLSCard("card")));

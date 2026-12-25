@@ -76,18 +76,18 @@ public class Card_217_044_Tests {
         var start = from ? scn.GetLSCard("card") : scn.GetLSCard("bay");
         var end = from ? scn.GetLSCard("bay") : scn.GetLSCard("card");
         if (vaderHere)
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("vader"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("vader"));
         scn.EnsureForcePile(player, 14);
         if (player.equals(VirtualTableScenario.DS)) {
-    scn.MoveCardsToLocation(start, scn.GetDSCard("bossk"));
-    scn.SkipToPhase(Phase.MOVE);
-    int force = scn.GetDSForcePileCount();
-    scn.DSUseCardAction(start, "ransit");
-    scn.DSChooseCard(end);
-    scn.DSChooseCard(scn.GetDSCard("bossk"));
-    scn.PassAllResponses();
-    assertAtLocation(end, scn.GetDSCard("bossk"));
-    return force - scn.GetDSForcePileCount();
+            scn.MoveCardsToLocation(start, scn.GetDSCard("bossk"));
+            scn.SkipToPhase(Phase.MOVE);
+            int force = scn.GetDSForcePileCount();
+            scn.DSUseCardAction(start, "ransit");
+            scn.DSChooseCard(end);
+            scn.DSChooseCard(scn.GetDSCard("bossk"));
+            scn.PassAllResponses();
+            assertAtLocation(end, scn.GetDSCard("bossk"));
+            return force - scn.GetDSForcePileCount();
         }
         scn.MoveCardsToLocation(start, scn.GetLSCard("luke"));
         scn.SkipToLSTurn(Phase.MOVE);

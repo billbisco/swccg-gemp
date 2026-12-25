@@ -65,7 +65,7 @@ public class Card_221_029_Tests {
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("card"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard(character));
         if (systemOccupied)
-    scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("tie"));
+            scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("tie"));
         scn.SkipToLSTurn();
         scn.SkipToDSTurn();
         return scn.DSActivateMaxForceAndPass();

@@ -97,7 +97,7 @@ public class Card_12_076_Tests {
         var scn = GetScenario();
         scn.StartGame();
         if (chamberOnTable)
-    scn.MoveLocationToTable(scn.GetLSCard("card"));
+            scn.MoveLocationToTable(scn.GetLSCard("card"));
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
         scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard(saber));
         scn.SkipToPhase(Phase.CONTROL);

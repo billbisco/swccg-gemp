@@ -71,7 +71,7 @@ public class Card_226_003_Tests {
         var site = rebelBase ? scn.GetLSCard("corridor") : scn.GetDSCard("camp");
         scn.MoveLocationToTable(site);
         if (third)
-    scn.MoveCardsToLocation(site, scn.GetDSCard("trooper3"));
+            scn.MoveCardsToLocation(site, scn.GetDSCard("trooper3"));
         scn.MoveCardsToDSHand(scn.GetDSCard("card"), scn.GetDSCard("vader"));
         return scn;
     }
@@ -126,7 +126,7 @@ public class Card_226_003_Tests {
         scn.SkipToDamageSegment(false);
         scn.DSChooseCard(scn.GetDSCard("trooper4"));
         for (int i = 0; i < 20 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("card"))) && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         scn.DSPlayCard(scn.GetDSCard("card"));
         scn.PassAllResponses();
         assertInHand(scn.GetDSCard("trooper4"));

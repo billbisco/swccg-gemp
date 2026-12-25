@@ -71,7 +71,7 @@ public class Card_1_224_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
         if (nighttime)
-    scn.AttachCardsTo(scn.GetLSCard("tatooine"), scn.GetLSCard("nightfall"));
+            scn.AttachCardsTo(scn.GetLSCard("tatooine"), scn.GetLSCard("nightfall"));
         scn.MoveCardsToSideOfTable(VirtualTableScenario.LS, scn.GetDSCard("card"));
         scn.SkipToPhase(Phase.CONTROL);
         int force = scn.GetDSForcePileCount();

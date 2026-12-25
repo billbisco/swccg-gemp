@@ -70,7 +70,7 @@ public class Card_7_129_Tests {
         scn.MoveLocationToTable(scn.GetLSCard("eisley"));
         scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard("luke"));
         if (occupied)
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("trooper"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("trooper"));
         scn.SkipToLSTurn(Phase.MOVE);
         return scn;
     }

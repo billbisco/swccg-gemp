@@ -73,7 +73,7 @@ public class Card_4_020_Tests {
         scn.LSDeployCard(scn.GetLSCard("blaster"));
         scn.LSChooseCard(scn.GetLSCard("luke"));
         for (int i = 0; i < 10 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("card"))); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSPlayCard(scn.GetLSCard("card"));
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("card"));
@@ -100,8 +100,8 @@ public class Card_4_020_Tests {
         scn.DSDeployCard(scn.GetDSCard("rifle"));
         scn.DSChooseCard(scn.GetDSCard("stormtrooper"));
         for (int i = 0; i < 10 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-    assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("card")));
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("card")));
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("stormtrooper"), scn.GetDSCard("rifle")));
     }

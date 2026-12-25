@@ -68,7 +68,7 @@ public class Card_6_087_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("card"));
         if (occupied)
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard("xwing"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard("xwing"));
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("luke"));
         scn.MoveCardsToLSHand(scn.GetLSCard("trooper"), scn.GetLSCard("trooper2"), scn.GetLSCard("leia"));
         scn.SkipToLSTurn(Phase.CONTROL);

@@ -86,7 +86,7 @@ public class Card_225_039_Tests {
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"), scn.GetDSCard("trooper"));
         if (withDroid)
-    scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("droid"));
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("droid"));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.LS, scn.GetDSStartingLocation());
         return scn.GetLSBattleDestinyCount();
     }

@@ -129,14 +129,4 @@ public class Card_5_113_Tests {
         assertEquals(8, scn.GetDSLostPileCount());
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("luke"), scn.GetDSCard("card")));
     }
-
-    @Test
-    public void BountyDoesNothingWhenTheBountyHunterThatSeizedTheCharacterDoesNotDeliverIt() {
-        var scn = GetCapturedBy("bossk");
-        scn.MoveCardsToLocation(scn.GetDSCard("corridor"), scn.GetDSCard("trooper"));
-        scn.CaptureCardWith(scn.GetDSCard("trooper"), scn.GetLSCard("luke"));
-        Deliver(scn, "trooper");
-        assertEquals(8, scn.GetDSLostPileCount());
-        assertTrue(scn.IsAttachedTo(scn.GetLSCard("luke"), scn.GetDSCard("card")));
-    }
 }

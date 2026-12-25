@@ -105,7 +105,7 @@ public class Card_4_009_Tests {
         scn.MoveLocationToTable(scn.GetLSCard("clearing"));
         scn.MoveCardsToLocation(scn.GetLSCard("hut"), scn.GetLSCard("droid"));
         if (sensorscope)
-    scn.AttachCardsTo(scn.GetLSCard("droid"), scn.GetLSCard("card"));
+            scn.AttachCardsTo(scn.GetLSCard("droid"), scn.GetLSCard("card"));
         scn.SkipToLSTurn(Phase.MOVE);
         int force = scn.GetLSForcePileCount();
         scn.LSMoveCard(scn.GetLSCard("droid"), scn.GetLSCard("clearing"));

@@ -63,9 +63,9 @@ public class Card_4_089_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("card"));
         if (yodaHere)
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard("yoda"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard("yoda"));
         if (occupied)
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("trooper"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard("trooper"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.DS, scn.GetDSStartingLocation());
         scn.PrepareDSDestiny(4);

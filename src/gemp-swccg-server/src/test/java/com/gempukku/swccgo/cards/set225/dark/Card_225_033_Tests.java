@@ -120,7 +120,7 @@ public class Card_225_033_Tests {
         scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
         scn.DSChooseCard(scn.GetLSCard("luke"));
         while (!scn.AwaitingLSWeaponsSegmentActions() && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("dodge"))))
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         return scn.LSCardPlayAvailable(scn.GetLSCard("dodge"));
     }
 

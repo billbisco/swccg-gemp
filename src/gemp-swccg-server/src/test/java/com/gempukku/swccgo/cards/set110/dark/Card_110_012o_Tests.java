@@ -73,9 +73,9 @@ public class Card_110_012o_Tests {
         scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetDSCard("card"), scn.GetLSCard("xwing"), scn.GetLSCard("falcon"));
         scn.BoardAsPilot(scn.GetLSCard("xwing"), scn.GetLSCard("luke"));
         if (leiaPiloting)
-    scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("leia"));
+            scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("leia"));
         else
-    scn.BoardAsPassenger(scn.GetLSCard("falcon"), scn.GetLSCard("leia"));
+            scn.BoardAsPassenger(scn.GetLSCard("falcon"), scn.GetLSCard("leia"));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.DS, scn.GetLSCard("tatooine"));
         scn.PrepareLSDestiny(5);
         scn.PrepareDSDestiny(3);

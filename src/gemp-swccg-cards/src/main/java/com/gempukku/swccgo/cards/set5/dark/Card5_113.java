@@ -23,7 +23,6 @@ import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
-import com.gempukku.swccgo.logic.timing.results.CaptureCharacterResult;
 import com.gempukku.swccgo.logic.timing.results.DeliveredCaptiveToPrisonResult;
 
 import java.util.Arrays;
@@ -70,10 +69,8 @@ public class Card5_113 extends AbstractNormalEffect {
         String playerId = self.getOwner();
 
         // Check condition(s)
-        if (TriggerConditions.captured(game, effectResult, Filters.hasAttached(self))) {
-            // Only the bounty hunter that seized the character in its latest capture may complete the bounty
-            PhysicalCard seizedBy = effectResult.getType() == EffectResult.Type.CAPTURED ? ((CaptureCharacterResult) effectResult).getSeizedBy() : null;
-            self.setWhileInPlayData(seizedBy != null && Filters.bounty_hunter.accepts(game, seizedBy) ? new WhileInPlayData(seizedBy) : null);
+        if (TriggerConditions.capturedBy(game, effectResult, Filters.hasAttached(self), Filters.bounty_hunter)) {
+            self.setWhileInPlayData(new WhileInPlayData());
             return null;
         }
         // Check condition(s)
@@ -82,9 +79,6 @@ public class Card5_113 extends AbstractNormalEffect {
             DeliveredCaptiveToPrisonResult result = (DeliveredCaptiveToPrisonResult) effectResult;
             float forfeitValue = result.getForfeitValue();
             final PhysicalCard escort = result.getEscort();
-            if (escort == null || escort.getPermanentCardId() != self.getWhileInPlayData().getPhysicalCard().getPermanentCardId())
-                return null;
-
             final PhysicalCard captive = result.getCaptive();
             float amountToRetrieve = Math.max(0, game.getModifiersQuerying().getForceToRetrieveForBounty(game.getGameState(), playerId, escort, forfeitValue - 2));
 

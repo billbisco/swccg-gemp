@@ -59,12 +59,12 @@ public class Card_601_034_Tests {
         int lost = scn.GetLSLostPileCount();
         scn.LSPlayCard(scn.GetLSCard(interrupt));
         while (scn.DSGetMultipleChoices() == null || !scn.DSGetMultipleChoices().contains("Retrieve 1 Force"))
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         scn.DSChoose("Retrieve 1 Force");
         if (stack) {
-    while (!(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(scn.GetDSCard("card"))))
-        scn.PlayerPass(scn.GetDecidingPlayer());
-    scn.DSUseCardAction(scn.GetDSCard("card"), "Stack");
+            while (!(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(scn.GetDSCard("card"))))
+                scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.DSUseCardAction(scn.GetDSCard("card"), "Stack");
         }
         scn.PassAllResponses();
         return lost - scn.GetLSLostPileCount();

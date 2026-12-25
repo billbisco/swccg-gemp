@@ -114,7 +114,7 @@ public class Card_601_160_Tests {
         int force = scn.GetDSForcePileCount();
         scn.DSPlayCard(scn.GetDSCard("card"), "Reveal");
         for (int i = 0; i < 10 && !scn.AwaitingLSWeaponsSegmentActions(); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         assertEquals(power + 3, scn.GetDSTotalPower());
         assertEquals(force - 1, scn.GetDSForcePileCount());
         assertEquals(scn.GetLSCard("pilot"), scn.GetTopOfLSReserveDeck());

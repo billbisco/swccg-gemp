@@ -69,7 +69,7 @@ public class Card_2_087_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
         if (nighttime)
-    scn.AttachCardsTo(scn.GetLSCard("tatooine"), scn.GetLSCard("nightfall"));
+            scn.AttachCardsTo(scn.GetLSCard("tatooine"), scn.GetLSCard("nightfall"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"), scn.GetDSCard("stormtrooper"), scn.GetLSCard("trooper"));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.DS, scn.GetDSStartingLocation());
         return scn;

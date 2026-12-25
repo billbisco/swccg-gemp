@@ -82,7 +82,7 @@ public class Card_1_199_Tests {
         scn.MoveCardsToLocation(scn.GetDSCard("camp"), scn.GetDSCard("trooper"));
         scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("blaster"));
         if (scope)
-    scn.AttachCardsTo(scn.GetDSCard("blaster"), scn.GetDSCard("card"));
+            scn.AttachCardsTo(scn.GetDSCard("blaster"), scn.GetDSCard("card"));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.DS, scn.GetDSStartingLocation());
         return scn;
     }

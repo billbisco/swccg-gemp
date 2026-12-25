@@ -111,7 +111,7 @@ public class Card_14_065_Tests {
         scn.SkipToDamageSegment(false);
         scn.DSPayRemainingBattleDamageFromReserveDeck();
         for (int i = 0; i < 6 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("card"))); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSUseCardAction(scn.GetLSCard("card"), "Reserve Deck");
         scn.PassAllResponses();
         assertInZone(Zone.TOP_OF_RESERVE_DECK, scn.GetLSCard("card"));

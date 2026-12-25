@@ -85,16 +85,16 @@ public class Card_7_125_Tests {
         scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
         scn.MoveLocationToTable(scn.GetLSCard("card"));
         if (player.equals(VirtualTableScenario.DS)) {
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard(drainer));
-    scn.SkipToPhase(Phase.CONTROL);
-    scn.DSForceDrainAt(scn.GetLSCard("card"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetDSCard(drainer));
+            scn.SkipToPhase(Phase.CONTROL);
+            scn.DSForceDrainAt(scn.GetLSCard("card"));
         }
         else {
-    scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard(drainer));
-    if (helper != null)
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard(helper));
-    scn.SkipToLSTurn(Phase.CONTROL);
-    scn.LSForceDrainAt(scn.GetLSCard("card"));
+            scn.MoveCardsToLocation(scn.GetLSCard("card"), scn.GetLSCard(drainer));
+            if (helper != null)
+                scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard(helper));
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.LSForceDrainAt(scn.GetLSCard("card"));
         }
         scn.PassForceDrainStartResponses();
         return scn.GetForceDrainTotal();

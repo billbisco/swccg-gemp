@@ -78,7 +78,7 @@ public class Card_218_031_Tests {
         scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("card"), scn.GetDSCard("tie"));
         scn.BoardAsPilot(scn.GetLSCard("card"), scn.GetLSCard(pilot));
         if (!alone)
-    scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("xwing"));
+            scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("xwing"));
         boolean immune = alone && pilot.equals("han");
         assertEquals(immune, scn.IsImmuneToAttrition(scn.GetLSCard("card")));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.LS, scn.GetLSCard("tatooine"));

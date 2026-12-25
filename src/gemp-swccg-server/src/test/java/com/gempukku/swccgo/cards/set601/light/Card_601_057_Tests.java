@@ -64,7 +64,7 @@ public class Card_601_057_Tests {
         var scn = GetScenario();
         scn.StartGame();
         if (obiOutOfPlay)
-    scn.MoveOutOfPlay(scn.GetLSCard("obi"));
+            scn.MoveOutOfPlay(scn.GetLSCard("obi"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("trooper"), scn.GetLSCard("luke"));
         scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("blaster"));
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
@@ -73,7 +73,7 @@ public class Card_601_057_Tests {
         scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
         scn.DSChooseCard(scn.GetLSCard("luke"));
         while (!scn.AwaitingLSWeaponsSegmentActions() && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("card"))))
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         return scn;
     }
 
@@ -95,10 +95,10 @@ public class Card_601_057_Tests {
         scn.MoveLocationToTable(scn.GetDSCard("camp"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetLSCard("leia"), scn.GetDSCard("trooper"));
         if (obiInBattle)
-    scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("obi"));
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("obi"));
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
         if (obiInHand)
-    scn.MoveCardsToLSHand(scn.GetLSCard("obi"));
+            scn.MoveCardsToLSHand(scn.GetLSCard("obi"));
         scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.DS, scn.GetDSStartingLocation());
         scn.DSPass();
         return scn;

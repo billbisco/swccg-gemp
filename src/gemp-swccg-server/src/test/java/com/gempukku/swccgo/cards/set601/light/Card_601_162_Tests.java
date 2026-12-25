@@ -63,7 +63,7 @@ public class Card_601_162_Tests {
     private void PlayOpponentsInterrupt(VirtualTableScenario scn, String interrupt) {
         scn.DSPlayCard(scn.GetDSCard(interrupt));
         for (int i = 0; i < 10 && !(scn.LSAnyDecisionsAvailable() && scn.ActionAvailable(VirtualTableScenario.LS, scn.GetLSCard("card"), "Grab")) && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
     }
 
     private VirtualTableScenario GetGrabbed() {

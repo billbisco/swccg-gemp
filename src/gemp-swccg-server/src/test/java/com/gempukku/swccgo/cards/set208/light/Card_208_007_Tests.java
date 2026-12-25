@@ -83,7 +83,7 @@ public class Card_208_007_Tests {
         scn.LSDeployCard(scn.GetLSCard("card"));
         scn.LSChooseCard(scn.GetDSStartingLocation());
         for (int i = 0; i < 10 && !(scn.LSAnyDecisionsAvailable() && scn.LSActionAvailable("into hand")); i++)
-    scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSUseCardAction(scn.GetLSCard("card"), "into hand");
         scn.PassAllResponses();
         assertEquals(1, scn.LSGetSelectableCount());
@@ -105,10 +105,10 @@ public class Card_208_007_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSForceDrainAt(scn.GetLSCard("shipyard"));
         while (!(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(scn.GetLSCard("graveyard")))) {
-    if (scn.AwaitingLSForceLossPayment())
-        scn.LSPayForceLossFromReserveDeck();
-    else
-        scn.PlayerPass(scn.GetDecidingPlayer());
+            if (scn.AwaitingLSForceLossPayment())
+                scn.LSPayForceLossFromReserveDeck();
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
         }
         scn.DSUseCardAction(scn.GetLSCard("graveyard"));
         scn.PassAllResponses();
