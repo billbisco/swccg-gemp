@@ -95,7 +95,7 @@ public class PassingRequestTests {
         verify(game, times(3)).tellPassing("Bill");
         assertTrue(table.rows.isEmpty(), "nothing is stored unless the player says so");
         //test2: a card of any printing is marked by its plain id and shown with its title
-        JsonObject card = post("do=card&card=1_44*&value=NEVER&keep=true", bill).getAsJsonArray("cards").get(0).getAsJsonObject();
+        JsonObject card = post("do=card&card=1_44^*~&value=NEVER&keep=true", bill).getAsJsonArray("cards").get(0).getAsJsonObject();
         assertEquals("{\"card\":\"1_44\",\"title\":\"Beggar\",\"value\":\"NEVER\",\"kept\":true}", card.toString());
         //test3: kept for games of this kind only; the same mark without "remember" is for this game
         post("do=preset&value=QUICK&keep=true", bill);
