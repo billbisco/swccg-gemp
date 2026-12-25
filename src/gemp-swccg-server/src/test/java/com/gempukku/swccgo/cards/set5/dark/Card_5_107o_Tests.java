@@ -15,6 +15,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** Carbonite Chamber Console (printed) */
@@ -77,7 +78,7 @@ public class Card_5_107o_Tests {
     }
 
     @Test
-    public void CarboniteChamberConsolePrintedUsesOneForceToTakeNamedCardIntoHandMoreThanOnceEachTurn() {
+    public void CarboniteChamberConsolePrintedUsesOneForceToTakeNamedCardIntoHandOnceEachTurn() {
         var scn = GetScenario();
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("chamber"));
@@ -94,7 +95,7 @@ public class Card_5_107o_Tests {
         assertInHand(scn.GetDSCard("prepare"));
         assertEquals(force - 1, scn.GetDSForcePileCount());
         scn.LSPass();
-        assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("card"), "Take card into hand"));
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card"), "Take card into hand"));
     }
 
     @Test

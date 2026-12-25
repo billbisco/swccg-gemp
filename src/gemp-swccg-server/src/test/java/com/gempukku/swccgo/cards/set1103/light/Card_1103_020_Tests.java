@@ -213,17 +213,16 @@ public class Card_1103_020_Tests {
     }
 
     @Test
-    public void ScannerTechsMayPeekAgainInTheSameMovePhase() {
+    public void ScannerTechsPeeksOnceEachMovePhase() {
         var scn = GetScenario();
         ReachOpponentsMovePhase(scn);
         Peek(scn);
-        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("scanner"), "Peek"));
-        Peek(scn);
-        assertEquals(6, scn.GetLSUsedPileCount());
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("scanner"), "Peek"));
+        assertEquals(3, scn.GetLSUsedPileCount());
     }
 
     @Test
-    public void ScannerTechsPlacesOnePoliticalEffectEachMovePhaseAndMayStillPeek() {
+    public void ScannerTechsPlacesOnePoliticalEffectInsteadOfPeeking() {
         var scn = GetScenario();
         var scanner = scn.GetLSCard("scanner");
         ReachOpponentsMovePhase(scn);
@@ -234,7 +233,7 @@ public class Card_1103_020_Tests {
         assertEquals(Zone.TOP_OF_USED_PILE, scn.GetDSCard("political").getZone());
         assertEquals(Zone.SIDE_OF_TABLE, scn.GetDSCard("political2").getZone());
         scn.DSPass();
-        assertTrue(scn.LSCardActionAvailable(scanner, "Peek"));
+        assertFalse(scn.LSCardActionAvailable(scanner, "Peek"));
         assertFalse(scn.LSCardActionAvailable(scanner, "Political Effect"));
     }
 }

@@ -58,14 +58,20 @@ public class Card1210_138 extends AbstractNormalEffect {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        if (GameConditions.isDuringOpponentsPhase(game, playerId, Phase.MOVE)
+        // "May use 3 Force to peek at opponent's hand or place a Political Effect": either choice, once per move phase
+        // (Advanced Rulebook, the One Rule).
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__SCANNER_TECHS_V__PEEK_OR_PLACE_POLITICAL_EFFECT;
+        if (GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 3)) {
             List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
             if (GameConditions.hasHand(game, game.getOpponent(playerId))) {
-                final TopLevelGameTextAction peekAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PEEK_OR_PLACE_POLITICAL_EFFECT);
+                final TopLevelGameTextAction peekAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 peekAction.setOpponentMeant(game.getOpponent(playerId));
                 peekAction.setText("Peek at opponent's hand");
+                // Update usage limit(s)
+                peekAction.appendUsage(
+                        new OncePerPhaseEffect(peekAction));
                 peekAction.appendCost(
                         new UseForceEffect(peekAction, playerId, 3));
                 peekAction.appendEffect(
@@ -74,9 +80,8 @@ public class Card1210_138 extends AbstractNormalEffect {
             }
 
             final Collection<PhysicalCard> politicalEffects = findPoliticalEffects(game);
-            if (!politicalEffects.isEmpty()
-                    && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PLACE_POLITICAL_EFFECT, Phase.MOVE)) {
-                final TopLevelGameTextAction placeAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PLACE_POLITICAL_EFFECT);
+            if (!politicalEffects.isEmpty()) {
+                final TopLevelGameTextAction placeAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 placeAction.setText("Place a Political Effect in Used Pile");
                 // Update usage limit(s)
                 placeAction.appendUsage(

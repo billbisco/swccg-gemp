@@ -26,7 +26,7 @@ public class Card_210_006_TextStates_Tests {
     }
 
     @Test
-    public void BoShekSubtractsFromEachDestinyDrawnByOpponent() {
+    public void BoShekSubtractsFromOneDestinyOfOpponentPerBattle() {
         for (String id : new String[]{"210_6o", "210_6"}) {
             var scn = scenario("L:boshek=" + id, "L:luke=1_19", "D:vader=1_168", "D:tarkin=1_171");
             var boshek = scn.GetLSCard("boshek");
@@ -51,7 +51,7 @@ public class Card_210_006_TextStates_Tests {
                     scn.PlayerPass(scn.GetDecidingPlayer());
                 }
             }
-            assertEquals(id, id.endsWith("o") ? 2 : 1, uses);
+            assertEquals(id, 1, uses);
             stepUntil(scn, () -> !scn.IsActiveBattle());
             assertEquals(4 - uses, scn.GetLSForcePileCount());
         }
@@ -70,7 +70,7 @@ public class Card_210_006_TextStates_Tests {
     }
 
     @Test
-    public void BoShekCancelsEachAttemptToCancelAndRedrawADestiny() {
+    public void BoShekCancelsOneAttemptToCancelAndRedrawADestinyPerBattle() {
         for (String id : new String[]{"210_6o", "210_6"}) {
             // Close Call and Commander Igar may each cancel and redraw a destiny of Dark Side
             var scn = scenario("L:boshek=" + id, "L:obiwan=1_21", "D:closeCall=200_116", "D:igar=8_94", "D:tagge=1_178");
@@ -105,9 +105,9 @@ public class Card_210_006_TextStates_Tests {
                     canceled++;
                 }
             }
-            assertEquals(id, id.endsWith("o") ? 2 : 1, canceled);
+            assertEquals(id, 1, canceled);
             stepUntil(scn, () -> scn.GetDSTotalDestiny() > 0 || !scn.IsActiveBattle());
-            assertEquals(id, id.endsWith("o") ? 5 : 3, scn.GetDSTotalDestiny());
+            assertEquals(id, 3, scn.GetDSTotalDestiny());
             assertEquals(force - canceled, scn.GetLSForcePileCount());
         }
     }
