@@ -63,11 +63,9 @@ public class Card1282_004 extends AbstractUsedInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         // Instead of firing a character weapon, reduce (or limit) immunity to attrition
-        final Filter targetFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.presentInBattle);
-        if (GameConditions.isDuringBattleAt(game, battleSiteFilter(self))
-                && GameConditions.canTarget(game, self, targetFilter)) {
+        if (GameConditions.isDuringBattleAt(game, battleSiteFilter(self))) {
             Collection<PhysicalCard> weapons = Filters.filterActive(game, self,
-                    Filters.and(Filters.your(self), Filters.character_weapon_or_character_with_permanent_character_weapon, Filters.canBeFiredForFree(self, 0)));
+                    Filters.and(Filters.your(self), Filters.character_weapon_or_character_with_permanent_character_weapon, Filters.canBeFiredForFreeAt(self, 0, Filters.participatingInBattle)));
             if (!weapons.isEmpty()) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -79,7 +77,7 @@ public class Card1282_004 extends AbstractUsedInterrupt {
                             protected void cardSelected(final PhysicalCard selectedWeapon) {
                                 action.addAnimationGroup(selectedWeapon);
                                 action.appendTargeting(
-                                        new TargetCardOnTableEffect(action, playerId, "Choose target", targetFilter) {
+                                        new TargetCardOnTableEffect(action, playerId, "Choose target", Filters.in(InsteadOfFiringWeaponEffect.getTargetsInBattle(game, self, selectedWeapon))) {
                                             @Override
                                             protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
                                                 action.addAnimationGroup(targetedCard);

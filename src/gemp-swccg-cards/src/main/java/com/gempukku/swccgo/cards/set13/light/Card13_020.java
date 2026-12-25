@@ -85,7 +85,7 @@ public class Card13_020 extends AbstractLostInterrupt {
             final GameTextActionId gameTextActionId = GameTextActionId.FALL_OF_A_JEDI__TAKE_OBIWAN_INTO_HAND;
 
             if (GameConditions.canTarget(game, self, TargetingReason.TO_BE_PLACED_OUT_OF_PLAY, Filters.QuiGon)
-                    && (GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)
+                    && (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)
                     || GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId))) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
@@ -98,7 +98,7 @@ public class Card13_020 extends AbstractLostInterrupt {
                             @Override
                             protected void performActionResults(Action targetingAction) {
                                 action.appendCost(new PlaceCardOutOfPlayFromTableEffect(action, targetedCard));
-                                boolean canSearchReserveDeck = GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId);
+                                boolean canSearchReserveDeck = GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId);
                                 boolean canSearchLostPile = GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId);
                                 if (canSearchReserveDeck
                                         && canSearchLostPile) {

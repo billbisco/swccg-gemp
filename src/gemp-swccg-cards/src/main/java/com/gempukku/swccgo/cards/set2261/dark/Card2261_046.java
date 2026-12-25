@@ -53,7 +53,7 @@ public class Card2261_046 extends AbstractUsedInterrupt {
 
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ONE_BEAUTIFUL_THING__PULL_JUNO;
 
-        if (GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
+        if (GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Take Black Leader into hand from Reserve Deck");

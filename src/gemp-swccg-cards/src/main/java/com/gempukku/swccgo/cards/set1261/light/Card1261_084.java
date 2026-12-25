@@ -39,7 +39,7 @@ public class Card1261_084 extends AbstractNormalEffect {
             action.appendEffect(new DeployCardFromReserveDeckEffect(action, plans, true));
             actions.add(action);
         }
-        Filter cost = Filters.and(Filters.non_unique, Filters.hasAbility);
+        Filter cost = Filters.and(Filters.non_unique, Filters.hasAbilityOrHasPermanentPilotWithAbility);
         GameTextActionId retrieveId = GameTextActionId.LEGACY__REPUBLIC_LOGISTICS__RETRIEVE_UNIQUE;
         if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, retrieveId)
                 && GameConditions.canSearchLostPile(game, playerId, self, retrieveId)

@@ -62,7 +62,7 @@ public class ResetPowerUntilEndOfBattleEffect extends AbstractSuccessfulEffect {
             modifiersEnvironment.addUntilEndOfBattleModifier(
                     new ResetPowerModifier(source, cardFilter, _resetValue));
 
-            actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset));
+            actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset).ofReducedPower());
         }
     }
 }

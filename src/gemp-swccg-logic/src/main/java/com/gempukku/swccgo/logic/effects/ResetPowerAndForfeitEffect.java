@@ -104,6 +104,6 @@ public class ResetPowerAndForfeitEffect extends AbstractSuccessfulEffect {
             }
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset));
+        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset).ofReducedPower());
     }
 }

@@ -164,8 +164,9 @@ public class Card_1113_016_Tests {
         assertInZone(Zone.TOP_OF_USED_PILE, scan);
     }
 
+    /** The card itself excepts the Hidden Base indicator, which lies at the side of table: such cards count as on table. */
     @Test
-    public void ComScanDetectionCannotPeekAtACardStackedFaceDownUnderACardAtTheSideOfTheTable() {
+    public void ComScanDetectionPeeksAtACardStackedFaceDownUnderACardAtTheSideOfTheTable() {
         var scn = GetScenario();
         var scan = scn.GetDSCard("scan");
         var starting = scn.GetDSCard("starting");
@@ -174,7 +175,8 @@ public class Card_1113_016_Tests {
         scn.StackCardsFaceDownOn(starting, scn.GetDSCard("grabber"));
         scn.MoveCardsToDSHand(scan);
         scn.SkipToDSTurn(Phase.CONTROL);
-        assertFalse(scn.DSCardPlayAvailable(scan));
+        scn.DSPlayCard(scan, "Peek");
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("grabber")));
     }
 
     @Test
@@ -185,6 +187,21 @@ public class Card_1113_016_Tests {
         scn.StartGame();
         placeObjective(scn, hidden);
         scn.StackCardsFaceDownOn(hidden, scn.GetLSCard("planet"));
+        scn.MoveCardsToDSHand(scan);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertFalse(scn.DSCardPlayAvailable(scan));
+    }
+
+    @Test
+    public void ComScanDetectionMayNotPeekAtAHiddenBaseIndicatorAfterTheObjectiveFlipped() {
+        var scn = GetScenario();
+        var scan = scn.GetDSCard("scan");
+        var hidden = scn.GetLSCard("objective");
+        scn.StartGame();
+        placeObjective(scn, hidden);
+        scn.StackCardsFaceDownOn(hidden, scn.GetLSCard("planet"));
+        scn.gameState().flipCard(scn.game(), hidden, true);
+        assertEquals("Systems Will Slip Through Your Fingers", hidden.getTitle());
         scn.MoveCardsToDSHand(scan);
         scn.SkipToDSTurn(Phase.CONTROL);
         assertFalse(scn.DSCardPlayAvailable(scan));

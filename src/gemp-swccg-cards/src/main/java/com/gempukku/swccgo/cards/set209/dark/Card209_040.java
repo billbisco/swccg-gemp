@@ -80,7 +80,7 @@ public class Card209_040 extends AbstractImperial {
 
         // Check condition(s) - Once per game, may take a card with 'Vader' in title into hand from Reserve Deck; reshuffle.
         if (GameConditions.isOncePerGame(game, self, uploadVaderTitleActionId)
-                && GameConditions.canSearchReserveDeck(game, playerId, self, uploadVaderTitleActionId)) {
+                && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, uploadVaderTitleActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, uploadVaderTitleActionId);
             action.setText("Take a card with 'Vader' in title into hand");

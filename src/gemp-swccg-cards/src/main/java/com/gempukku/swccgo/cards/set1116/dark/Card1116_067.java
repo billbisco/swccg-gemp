@@ -20,6 +20,9 @@ import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.ShuffleReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeDestinyCardIntoHandEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 
 import java.util.Collections;
 import java.util.List;
@@ -39,6 +42,12 @@ public class Card1116_067 extends AbstractAlien {
         addPersona(Persona.WATTO);
         addKeyword(Keyword.GAMBLER);
         addIcons(Icon.EPISODE_I, Icon.TATOOINE);
+    }
+
+    @Override
+    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
+        return Collections.singletonList(new ModifyGameTextModifier(self, Filters.Youre_A_Slave,
+                ModifyGameTextType.LEGACY__MOS_ESPA_V__YOURE_A_SLAVE_FREE_IS_2_FORCE));
     }
 
     @Override

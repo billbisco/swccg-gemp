@@ -85,6 +85,6 @@ public class ResetPowerAndHyperspeedEffect extends AbstractSuccessfulEffect {
             modifiersEnvironment.addUntilEndOfGameModifier(hyperspeedModifier);
         }
 
-        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset));
+        actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(performingPlayerId, _cardToReset).ofReducedPower());
     }
 }
