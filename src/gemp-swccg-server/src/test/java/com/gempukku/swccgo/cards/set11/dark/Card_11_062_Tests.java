@@ -24,7 +24,7 @@ public class Card_11_062_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("jarjar", "11_4");
-                    put("obiwan", "1_20");
+                    put("momaw", "1_20");
                     put("rebel", "1_28");
                     put("luke", "1_19");
                     put("chewie", "2_3");
@@ -76,7 +76,7 @@ public class Card_11_062_Tests {
     public void SebulbaReducesPowerOfOpponentsCharacterOfAbilityLessThanThreeForRemainderOfTurn() {
         var scn = GetScenario();
         var jarjar = scn.GetLSCard("jarjar");
-        var obiwan = scn.GetLSCard("obiwan");
+        var momaw = scn.GetLSCard("momaw");
         var rebel = scn.GetLSCard("rebel");
         var luke = scn.GetLSCard("luke");
         var chewie = scn.GetLSCard("chewie");
@@ -88,21 +88,21 @@ public class Card_11_062_Tests {
         //test1: only opponent's characters of ability less than 3 may be targeted; test2: power -3
         //test3: uses 1 Force; test4: once per battle; test5: until end of the turn
         scn.StartGame();
-        scn.MoveCardsToLocation(dsSite, sebulba, trooper, luke, obiwan, jarjar, rebel, chewie);
+        scn.MoveCardsToLocation(dsSite, sebulba, trooper, luke, momaw, jarjar, rebel, chewie);
         scn.SkipToPhase(Phase.CONTROL);
         scn.EnsureDSForcePile(5);
         scn.DSStartBattleAndSkipToWeaponsSegment(dsSite);
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(sebulba, "Reduce a character's power");
         assertTrue(scn.DSHasCardChoicesAvailable(rebel, chewie)); //test1
-        assertTrue(scn.DSHasCardChoicesNotAvailable(luke, obiwan, jarjar, trooper, sebulba)); //test1
+        assertTrue(scn.DSHasCardChoicesNotAvailable(luke, momaw, jarjar, trooper, sebulba)); //test1
         scn.DSChooseCard(chewie);
         scn.PassAllResponses();
         assertEquals(6 - 3, scn.GetPower(chewie)); //test2
         assertEquals(force - 1, scn.GetDSForcePileCount()); //test3
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(sebulba, "Reduce")); //test4
-        scn.MoveCardsToLocation(lsSite, luke, obiwan, jarjar, rebel, chewie);
+        scn.MoveCardsToLocation(lsSite, luke, momaw, jarjar, rebel, chewie);
         scn.PassAllResponses();
         scn.SkipToPhase(Phase.MOVE);
         assertEquals(6 - 3, scn.GetPower(chewie)); //test5
