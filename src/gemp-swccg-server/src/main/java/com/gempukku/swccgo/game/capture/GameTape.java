@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game.capture;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.save.DecisionLog;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -19,8 +20,8 @@ import java.util.TreeSet;
 public final class GameTape {
     private final GameSaveHeader _header;
     private final Map<String, String> _names;
-    private final List<DecisionLog.Entry> _moves = new ArrayList<>();
-    private DecisionLog.Entry _trying;
+    private final List<GameCapture.Move> _moves = new ArrayList<>();
+    private GameCapture.Move _trying;
     private String _asked;
 
     /** @param header a new game's header, or that of a saved game that goes on; it is copied */
@@ -56,7 +57,7 @@ public final class GameTape {
             _header.seats.add(copy);
         }
         for (DecisionLog.Entry move : moves)
-            _moves.add(new DecisionLog.Entry(renamed(move.player()), neutral(move.answer()), null));
+            _moves.add(new GameCapture.Move(renamed(move.player()), neutral(move.answer()), null));
     }
 
     /**
@@ -107,14 +108,14 @@ public final class GameTape {
     }
 
     /** This answer is about to be given to the engine. If it fails, this is what it failed on. */
-    public synchronized void trying(String player, String answer, String question) {
-        _trying = new DecisionLog.Entry(renamed(player), neutral(answer), null);
-        _asked = neutral(question);
+    public synchronized void trying(String player, String answer, AwaitingDecision question) {
+        _trying = new GameCapture.Move(renamed(player), neutral(answer), question == null ? null : GameCapture.fingerprint(question));
+        _asked = question == null ? null : neutral(question.getText());
     }
 
     /** The answer was carried out, and the game has run on to its next question. */
     public synchronized void answered(String player, String answer) {
-        _moves.add(new DecisionLog.Entry(renamed(player), neutral(answer), null));
+        _moves.add(new GameCapture.Move(renamed(player), neutral(answer), _trying == null ? null : _trying.question()));
         _trying = null;
         _asked = null;
     }

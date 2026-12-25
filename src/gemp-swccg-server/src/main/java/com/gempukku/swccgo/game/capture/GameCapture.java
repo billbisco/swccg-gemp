@@ -6,9 +6,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.game.save.DecisionLog;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * A game as it was when something went wrong: enough to play it again up to that point (docs/errors.md). It names nobody:
@@ -20,8 +24,32 @@ import java.util.List;
  * @param asked  the text of the question that {@code last} answers, or null
  * @param error  what went wrong, or null
  */
-public record GameCapture(String id, String kind, long time, String gameId, GameSaveHeader header, List<DecisionLog.Entry> moves,
-                          DecisionLog.Entry last, String asked, Failure error) {
+public record GameCapture(String id, String kind, long time, String gameId, GameSaveHeader header, List<Move> moves,
+                          Move last, String asked, Failure error) {
+    /**
+     * One answer.
+     * @param player   who gave it, as {@link DecisionLog.Entry} has it
+     * @param question what kind of question it answered ({@link #fingerprint}), or null when that is not known
+     */
+    public record Move(String player, String answer, String question) {
+    }
+
+    /**
+     * Tells one question from another without naming anybody: its type, how many choices it has, and the cards in it. A game
+     * played again that is asked something else has taken another course, even when the old answers still fit by chance.
+     */
+    public static String fingerprint(AwaitingDecision decision) {
+        int hash = decision.getDecisionType().name().hashCode();
+        for (Map.Entry<String, String[]> choice : new TreeMap<>(decision.getDecisionParameters()).entrySet()) {
+            String[] values = choice.getValue();
+            hash = 31 * hash + choice.getKey().hashCode();
+            hash = 31 * hash + (values == null ? -1 : values.length);
+            if (values != null && (choice.getKey().equals("cardId") || choice.getKey().equals("blueprintId")))
+                hash = 31 * hash + Arrays.hashCode(values);
+        }
+        return Integer.toHexString(hash);
+    }
+
     /** The engine failed on an answer; the game was called off. */
     public static final String ERROR = "error";
     /** A bot's code failed; the bot passed and the game went on. */
@@ -86,11 +114,11 @@ public record GameCapture(String id, String kind, long time, String gameId, Game
             json.put("error", failure);
         }
         json.put("asked", asked);
-        json.put("last", last == null ? null : List.of(last.player(), last.answer() == null ? "" : last.answer()));
+        json.put("last", last == null ? null : texts(last));
         json.put("header", JSON.parseObject(header.toJson()));
         List<List<String>> played = new ArrayList<>();
-        for (DecisionLog.Entry move : moves)
-            played.add(List.of(move.player(), move.answer() == null ? "" : move.answer()));
+        for (Move move : moves)
+            played.add(texts(move));
         json.put("moves", played);
         // Without this a name that comes twice is written as a reference to its first place
         return JSON.toJSONString(json, SerializerFeature.DisableCircularReferenceDetect);
@@ -98,18 +126,23 @@ public record GameCapture(String id, String kind, long time, String gameId, Game
 
     public static GameCapture fromJson(String text) {
         JSONObject json = JSON.parseObject(text);
-        List<DecisionLog.Entry> moves = new ArrayList<>();
+        List<Move> moves = new ArrayList<>();
         JSONArray played = json.getJSONArray("moves");
         for (int i = 0; i < played.size(); i++)
-            moves.add(entry(played.getJSONArray(i)));
+            moves.add(move(played.getJSONArray(i)));
         JSONObject failure = json.getJSONObject("error");
         return new GameCapture(json.getString("id"), json.getString("kind"), json.getLongValue("time"), json.getString("gameId"),
-                GameSaveHeader.fromJson(json.getJSONObject("header").toJSONString()), moves, entry(json.getJSONArray("last")), json.getString("asked"),
+                GameSaveHeader.fromJson(json.getJSONObject("header").toJSONString()), moves, move(json.getJSONArray("last")), json.getString("asked"),
                 failure == null ? null : new Failure(failure.getString("type"), failure.getString("message"), failure.getString("where"),
                         failure.getIntValue("line"), failure.getJSONArray("stack").stream().map(String::valueOf).toList()));
     }
 
-    private static DecisionLog.Entry entry(JSONArray move) {
-        return move == null ? null : new DecisionLog.Entry(move.getString(0), move.getString(1), null);
+    private static List<String> texts(Move move) {
+        String answer = move.answer() == null ? "" : move.answer();
+        return move.question() == null ? List.of(move.player(), answer) : List.of(move.player(), answer, move.question());
+    }
+
+    private static Move move(JSONArray move) {
+        return move == null ? null : new Move(move.getString(0), move.getString(1), move.size() > 2 ? move.getString(2) : null);
     }
 }
