@@ -666,17 +666,17 @@ public final class RandomPlayFuzzer {
     }
 
     /** Where every card is, what its card info says, and what the players are asked and may do. */
-    private static Map<String, String> position(DefaultSwccgGame game, DefaultUserFeedback feedback, CardInfoRecordingAccess inspector) {
+    static Map<String, String> position(DefaultSwccgGame game, DefaultUserFeedback feedback, CardInfoRecordingAccess inspector) {
         Map<String, String> position = new TreeMap<>();
         position.put("places of the cards", GameStateHash.of(game));
-        for (String player : new String[]{DS, LS}) {
+        for (String player : new String[]{game.getDarkPlayer(), game.getLightPlayer()}) {
             AwaitingDecision decision = feedback.getAwaitingDecision(player);
             position.put("question for " + player, decision == null ? "" : String.valueOf(decision.getText()));
             String[] actions = decision == null ? null : decision.getDecisionParameters().get("actionText");
             position.put("actions of " + player, actions == null ? "" : sorted(String.join("\n", actions), "\n"));
         }
         for (PhysicalCard card : List.copyOf(game.getGameState().getCardsInPlay()))
-            position.put("card info of " + name(card) + " (" + card.getPermanentCardId() + ")", sorted(inspector.live(DS, card.getCardId()), "(?=<div)"));
+            position.put("card info of " + name(card) + " (" + card.getPermanentCardId() + ")", sorted(inspector.live(game.getDarkPlayer(), card.getCardId()), "(?=<div)"));
         return position;
     }
 
@@ -686,7 +686,7 @@ public final class RandomPlayFuzzer {
         return String.join("\n", parts);
     }
 
-    private static String difference(Map<String, String> before, Map<String, String> after) {
+    static String difference(Map<String, String> before, Map<String, String> after) {
         for (Map.Entry<String, String> entry : before.entrySet())
             if (!entry.getValue().equals(after.get(entry.getKey())))
                 return entry.getKey() + " was [" + entry.getValue() + "] and is [" + after.get(entry.getKey()) + "]";

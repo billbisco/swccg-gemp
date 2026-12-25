@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.CardInfoRecordingAccess;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
@@ -117,5 +118,25 @@ public class SelfPlayTests {
         assertTrue(problemAfter((scn, luke) -> luke.setZone(Zone.LOST_PILE)).contains("but its zone is LOST_PILE"));
         assertTrue(problemAfter((scn, luke) -> scn.GetLSCard("rifle").attachTo(null, false, false, false, false, false)).contains("is attached to nothing"));
         assertTrue(problemAfter((scn, luke) -> scn.ApplyAdHocModifier(new PowerModifier(luke, luke, Float.NaN))).contains("has power NaN"));
+    }
+
+    /** After an undo or a load the position is compared with this. */
+    @Test
+    public void AChangedPositionIsReported() throws Exception {
+        var scn = new VirtualTableScenario(new HashMap<>(Map.of("luke", "1_19")), new HashMap<>(Map.of("vader", "1_168")), 10, 10,
+                StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation, StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
+        scn.StartGame();
+        var luke = scn.GetLSCard("luke");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), luke, scn.GetDSCard("vader"));
+        var game = (DefaultSwccgGame) scn.game();
+        var inspector = new CardInfoRecordingAccess(game, java.util.List.of(scn.DS, scn.LS));
+        var before = RandomPlayFuzzer.position(game, scn.userFeedback(), inspector);
+        assertNull(RandomPlayFuzzer.difference(before, RandomPlayFuzzer.position(game, scn.userFeedback(), inspector)));
+        scn.ApplyAdHocModifier(new PowerModifier(luke, luke, 2));
+        var stronger = RandomPlayFuzzer.position(game, scn.userFeedback(), inspector);
+        assertTrue(RandomPlayFuzzer.difference(before, stronger).startsWith("card info of 1_19 Luke Skywalker"));
+        scn.MoveCardsToHand(luke);
+        assertTrue(RandomPlayFuzzer.difference(stronger, RandomPlayFuzzer.position(game, scn.userFeedback(), inspector)) != null);
     }
 }
