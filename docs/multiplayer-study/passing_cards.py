@@ -139,6 +139,9 @@ def classify(o):
 
 OUT=os.path.join(DOCS, 'passing-cards.csv')
 HN={'PROFIT':'GAIN'}
+# Looked through by eye: the event is the player's own, though the names in the code do not show it
+OWN_EVENT={'200_22','200_146','1112_16','1109_4','1230_100','1115_5','1210_87','1115_17','1210_118','1283_22','1262_20','216_11o_BACK','7_141','7_142','7_143','12_19'}
+OFTEN={'208_47','1230_52','1116_68'}
 WR={'ONCE_A_ROUND','MOMENT','GAIN','NEAR_ME','NEW','EVERYBODY'}
 rows=[]; seen=set(); own=Counter()
 WHERE=lambda m:'top level' if 'TopLevel' in m or 'InHand' in m or 'Primary' in m or 'Stacked' in m and 'Trigger' not in m else 'before' if 'Before' in m else 'after'
@@ -163,6 +166,8 @@ def text(o):
 for o in opts:
     k=classify(o)
     if k[0]=='own turn': own[o['id']]+=1; continue
+    if k[1]=='PROFIT' and cid(o['n']) in OWN_EVENT: k=('about me','','your own card or your own doing')
+    if k[1]=='PROFIT' and cid(o['n']) in OFTEN: k=('about others','','comes too often to ask: every destiny or hit of others')
     kind,h,why=k; h=HN.get(h,h); head=o['conds'].split(' ## ')[0]
     if kind=='depends' and re.search(r'Retriev|LookedAt|RemoveJustLost|forceActivated|onvert',head) and not h: kind,why='about others','an opponent does something with their own cards'
     if not why and kind=='depends': why='seen from the chosen opponent, the target, the battle or the drain'
