@@ -1,57 +1,76 @@
 {
-  "_comment": "PLACEHOLDER for the prologue engine (swccg-guild/work#1802). The real prologue's story, cast, art and music are still being agreed with Bill; another agent replaces this file. Engine reference: PrologueBook.java (items, hands, steps) and sabaccScenes.js (beats).",
-  "music": "audio/sabacc-song.m4a",
+  "_comment": "The Sabacc campaign's playable prologue (swccg-guild/work#1829, Epic #1802): script, cast and scripted tutorial hands by agent PC; engine by agent PE (PrologueBook.java, sabaccScenes.js). Music is CC0 (see audio/sabacc/prologue/LICENSES.md); a missing file plays silence.",
+  "music": "audio/sabacc/prologue/casino-bright.mp3",
+  "ship": {
+    "name": "the Lucky Break",
+    "card": "8_80"
+  },
   "sequence": [
     {
       "type": "scene",
-      "id": "arrival",
+      "id": "casino",
       "beats": [
         {
+          "text": "Cloud City. High above the clouds of Bespin, your luck is running hot.",
           "bg": "images/sabacc/bg-cloud-ls.png",
           "transition": "eyelid",
-          "text": "Cloud City. The casino is bright, loud and full of other people's money."
+          "music": "audio/sabacc/prologue/casino-bright.mp3"
+        },
+        {
+          "text": "Your purse: 100 credits. Your ship, {ship}, waits on Platform 327."
         },
         {
           "speaker": "Lobot",
           "portrait": "card:5_6",
-          "text": "(placeholder) Welcome to the Cloud City Casino."
+          "text": "Lobot nods once. The lights on his headset blink."
+        },
+        {
+          "speaker": "Cloud City Technician",
+          "portrait": "card:5_2",
+          "text": "Lobot welcomes you to the Casino. He says your credits are very welcome here."
         },
         {
           "speaker": "You",
-          "text": "(placeholder) I'm feeling lucky tonight."
+          "text": "Does he always let you do the talking?"
+        },
+        {
+          "speaker": "Cloud City Technician",
+          "portrait": "card:5_2",
+          "text": "He's got the whole city in his head. Talking would slow him down. Fancy a friendly hand?"
         }
       ]
     },
     {
       "type": "table",
-      "id": "lando-demo",
-      "dealer": "lando-light",
+      "id": "technician",
+      "dealer": "cc-technician",
       "playerDeck": "lando-dark",
       "purse": 100,
       "housePays": 1.0,
-      "portrait": "images/sabacc/lando-light.png",
+      "portrait": "images/sabacc/campaign/cc-technician.png",
       "background": "images/sabacc/bg-cloud-ls.png",
+      "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
           "bet": 10,
           "punter": [
-            "1_318",
+            "5_159",
             "1_201",
-            "1_312"
+            "1_201"
           ],
           "dealer": [
-            "1_152",
-            "1_84",
-            "1_40"
+            "1_74",
+            "1_37",
+            "2_54"
           ],
           "dealerDraws": 1,
           "says": {
             "open": {
-              "say": "(placeholder) Welcome, friend. Let's see what you've got.",
+              "say": "First hand's a friendly one. Watch the total in the middle.",
               "mood": "happy"
             },
             "win": {
-              "say": "(placeholder) Beginner's luck.",
+              "say": "Bust. That's the house being generous. Don't get used to it.",
               "mood": "surprised"
             }
           },
@@ -59,79 +78,497 @@
             {
               "do": "bet",
               "answer": "10",
-              "coach": "Bet 10 credits to start: type 10 and press Deal."
+              "coach": "Every hand starts with a bet. Bet 10 credits and press Deal."
             },
             {
               "do": "draw",
-              "coach": "You're at 8. The goal is 11 without going over: Draw."
+              "coach": "You're at 8. The goal is 11, without going over. Draw a card."
             },
             {
               "do": "stand",
-              "coach": "11! You can't do better: Stand."
+              "coach": "11. You can't do better than that. Stand."
             }
           ]
         },
         {
-          "addToPurse": 1000,
-          "portrait": "images/sabacc/lando-dark.png",
-          "background": "images/sabacc/bg-cloud-ds.png",
+          "bet": 20,
           "punter": [
-            "1_318",
-            "1_235"
+            "1_274",
+            "1_312"
           ],
           "dealer": [
-            "2_54",
-            "2_81"
+            "1_152",
+            "1_84",
+            "2_43"
           ],
-          "dealerDraws": 0,
-          "cheat": {
-            "out": "2_54",
-            "in": "1_78",
-            "tell": "(placeholder) Lando's hands move a little too quickly...",
-            "reveal": "(placeholder) Lando's Out Of Commission became a Droid Shutdown: a 5 turned into a 6."
+          "dealerDraws": 1,
+          "says": {
+            "open": {
+              "say": "Double or nothing on your luck?",
+              "mood": "smug"
+            },
+            "win": {
+              "say": "You've done this before. Lobot, is this one a professional?",
+              "mood": "surprised"
+            }
           },
-          "sceneBefore": {
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "20",
+              "coach": "Feeling lucky? Bet 20."
+            },
+            {
+              "do": "stand",
+              "coach": "9 is close to 11, and most cards would put you over. Stand."
+            }
+          ],
+          "sceneAfter": {
             "beats": [
               {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/lando-light.png",
-                "text": "(placeholder) That's enough luck for one night.",
-                "effect": "shake"
+                "speaker": "Lobot",
+                "portrait": "card:5_6",
+                "text": "Lobot's headset blinks twice."
               },
               {
-                "transition": "transform",
-                "bg": "images/sabacc/bg-cloud-ds.png",
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/lando-dark.png",
-                "text": "(placeholder) Let's raise the stakes."
-              },
-              {
-                "stake": {
-                  "image": "card:5_5",
-                  "label": "(placeholder) The {ship} goes onto the table",
-                  "credits": 1000
-                },
-                "text": "(placeholder) You put everything on the table."
+                "speaker": "Cloud City Technician",
+                "portrait": "card:5_2",
+                "text": "He says: probably."
               }
             ]
-          },
+          }
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "rystall",
+      "beats": [
+        {
+          "speaker": "Rystall",
+          "portrait": "card:7_200",
+          "text": "A new face at my table. Lando likes new faces. They leave lighter."
+        },
+        {
+          "text": "New table, new tricks: wild cards and clone cards."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "rystall-table",
+      "dealer": "rystall",
+      "playerDeck": "lando-light",
+      "purse": 130,
+      "housePays": 1.0,
+      "portrait": "images/sabacc/campaign/rystall.png",
+      "background": "images/sabacc/bg-cloud-ls.png",
+      "music": "audio/sabacc/prologue/casino-bright.mp3",
+      "hands": [
+        {
+          "bet": 25,
+          "punter": [
+            "5_30",
+            "1_78"
+          ],
+          "dealer": [
+            "1_259",
+            "1_199",
+            "1_201"
+          ],
+          "dealerDraws": 1,
           "says": {
-            "lose": {
-              "say": "(placeholder) Sorry, friend. Sabacc.",
+            "open": {
+              "say": "Sing for your supper, spacer.",
+              "mood": "happy"
+            },
+            "win": {
+              "say": "Ten was such a pretty number...",
+              "mood": "bored"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "25",
+              "coach": "Bet 25."
+            },
+            {
+              "do": "stand",
+              "coach": "Weather Vane is a wild card: you'll give it a value from 1 to 6. With a 6 already, stand and set it."
+            },
+            {
+              "do": "pick",
+              "answer": "5_30",
+              "coach": "Pick the Weather Vane to set its value."
+            },
+            {
+              "do": "wild",
+              "answer": "5",
+              "coach": "Make it a 5. 6 + 5 = 11."
+            }
+          ]
+        },
+        {
+          "bet": 40,
+          "punter": [
+            "7_111",
+            "2_54"
+          ],
+          "dealer": [
+            "1_317",
+            "1_312",
+            "1_201"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "open": {
+              "say": "One more. I'm warming up.",
+              "mood": "smug"
+            },
+            "win": {
+              "say": "Lando will want to meet you. That's not a compliment.",
               "mood": "smug"
             }
           },
           "steps": [
             {
               "do": "bet",
-              "answer": "all",
-              "coach": "Go all in: bet everything you have."
+              "answer": "40",
+              "coach": "Bet 40."
             },
             {
               "do": "stand",
-              "coach": "You're at 10. Lando can't beat that... can he? Stand."
+              "coach": "A location is a clone card: it copies the value of another card in your hand. Stand."
+            },
+            {
+              "do": "pick",
+              "answer": "7_111",
+              "coach": "Pick the Casino card, your clone."
+            },
+            {
+              "do": "cloneValue",
+              "answer": "No",
+              "coach": "As a gambler you may make a clone a 0. Not this time: answer No."
+            },
+            {
+              "do": "cloneOf",
+              "answer": "2_54",
+              "coach": "Clone the Out Of Commission. 5 + 5 = 10, and 10 beats her 9."
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "lando-arrives",
+      "beats": [
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/lando-light.png",
+          "text": "Friend, you've cleaned out every table on the floor. Let's see what you've really got."
+        },
+        {
+          "speaker": "You",
+          "text": "Your casino, your rules?"
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/lando-light.png",
+          "text": "My casino, my table. The rules are the same for everybody. Mostly."
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/lando-light.png",
+          "text": "House rule, friend: unless you have a gambler at your side, no wild cards in my Casino. It's on the card.",
+          "card": "card:7_111",
+          "caption": "Cloud City: Casino"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "lando-light-table",
+      "dealer": "lando-light",
+      "playerDeck": "lando-dark",
+      "purse": 195,
+      "housePays": 1.0,
+      "portrait": "images/sabacc/lando-light.png",
+      "background": "images/sabacc/bg-cloud-ls.png",
+      "music": "audio/sabacc/prologue/casino-bright.mp3",
+      "hands": [
+        {
+          "bet": 50,
+          "punter": [
+            "5_159",
+            "7_187",
+            "5_159"
+          ],
+          "dealer": [
+            "1_114",
+            "1_105",
+            "1_84"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "open": {
+              "say": "House rules: I deal, you hope.",
+              "mood": "smug"
+            },
+            "win": {
+              "say": "Lobot was in your hand? I'll have words with him.",
+              "mood": "surprised"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "50",
+              "coach": "Bet 50."
+            },
+            {
+              "do": "draw",
+              "coach": "5 + Lobot's 1 = 6. Draw."
+            },
+            {
+              "do": "stand",
+              "coach": "6 + 5 = 11. Stand."
+            }
+          ]
+        },
+        {
+          "bet": 100,
+          "punter": [
+            "1_274",
+            "5_159"
+          ],
+          "dealer": [
+            "1_118",
+            "1_153"
+          ],
+          "dealerDraws": 0,
+          "says": {
+            "win": {
+              "say": "That's... a lot of luck for one evening.",
+              "mood": "angry"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "100",
+              "coach": "Lando's sweating. Bet 100. Then watch your first two cards."
+            }
+          ],
+          "sceneAfter": {
+            "beats": [
+              {
+                "text": "6 + 5 = 11 with your first two cards: a perfect sabacc. It wins double, on the spot."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "transform",
+      "beats": [
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/lando-light.png",
+          "text": "That's... a lot of luck for one evening.",
+          "effect": "shake"
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/lando-light.png",
+          "text": "Lobot. The good deck.",
+          "effect": "flash"
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/lando-dark.png",
+          "text": "Let's raise the stakes. Now the game gets interesting.",
+          "bg": "images/sabacc/bg-cloud-ds.png",
+          "transition": "transform",
+          "music": "audio/sabacc/prologue/casino-dark.mp3"
+        },
+        {
+          "text": "Lando shuffles a fresh deck. You don't remember Lobot bringing one."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "lando-dark-table",
+      "dealer": "lando-dark",
+      "playerDeck": "lando-light",
+      "purse": 445,
+      "housePays": 1.0,
+      "portrait": "images/sabacc/lando-dark.png",
+      "background": "images/sabacc/bg-cloud-ds.png",
+      "music": "audio/sabacc/prologue/casino-dark.mp3",
+      "hands": [
+        {
+          "bet": 100,
+          "punter": [
+            "1_74",
+            "1_105",
+            "1_118"
+          ],
+          "dealer": [
+            "5_159",
+            "1_235"
+          ],
+          "dealerDraws": 0,
+          "says": {
+            "lose": {
+              "say": "Too greedy, friend.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "100",
+              "coach": "Bet 100."
+            },
+            {
+              "do": "draw",
+              "coach": "8. Draw."
+            },
+            {
+              "do": "stand",
+              "coach": "12. Over 11: a bust. Stand and take your loss."
+            }
+          ]
+        },
+        {
+          "bet": 150,
+          "punter": [
+            "1_78",
+            "1_152"
+          ],
+          "dealer": [
+            "1_274",
+            "5_159"
+          ],
+          "dealerDraws": 0,
+          "says": {
+            "lose": {
+              "say": "Funny how the cards change their mind.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "150",
+              "coach": "Bet 150."
+            }
+          ]
+        },
+        {
+          "bet": 45,
+          "punter": [
+            "2_43",
+            "1_105"
+          ],
+          "dealer": [
+            "5_159",
+            "1_235"
+          ],
+          "dealerDraws": 0,
+          "cheat": {
+            "out": "5_159",
+            "in": "1_274",
+            "tell": "Lando's hands move a little too quickly...",
+            "reveal": "Lando's Trooper Assault was a 5. Now it's a Trooper Charge, a 6. Lando: 11. Sabacc."
+          },
+          "sceneBefore": {
+            "beats": [
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "You look like someone who wants one more hand."
+              },
+              {
+                "speaker": "You",
+                "text": "Everything. All 45 credits."
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "45 credits won't buy a seat at this table."
+              },
+              {
+                "speaker": "You",
+                "text": "Then I'll put up {ship}."
+              },
+              {
+                "text": "Your YT-1300 goes onto the table.",
+                "stake": {
+                  "image": "card:8_80",
+                  "label": "Stake: {ship}",
+                  "credits": 30000
+                }
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "Done."
+              }
+            ]
+          },
+          "says": {
+            "lose": {
+              "say": "Sorry, friend. Just unlucky.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "45",
+              "coach": "All in: bet everything you have."
+            },
+            {
+              "do": "stand",
+              "coach": "10. One short of 11, and you're out of nerve. Stand."
+            }
+          ],
+          "sceneAfter": {
+            "beats": [
+              {
+                "speaker": "You",
+                "text": "That's cheating! That card was a 5!"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "Sorry, friend. Just unlucky."
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "Wait... this bucket isn't worth half that.",
+                "card": "card:8_80",
+                "caption": "YT-1300 Transport"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "A YT-1300 without the modifications? I knew one like it once. Lost her in a sabacc game myself."
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/lando-dark.png",
+                "text": "Lobot. See our guest to the door. The long way."
+              }
+            ]
+          }
         }
       ]
     },
@@ -140,70 +577,143 @@
       "id": "exile",
       "beats": [
         {
-          "speaker": "You",
-          "text": "(placeholder) That's cheating!"
-        },
-        {
-          "bg": "images/sabacc/bg-cloud-ds.png",
+          "text": "Lobot and two Wing Guard troopers walk you to the landing platform.",
+          "bg": "card:5_83",
           "transition": "fade",
           "cast": [
             {
-              "name": "Cloud City Trooper",
-              "portrait": "card:5_95"
+              "name": "Trooper Utris M'Toc",
+              "portrait": "card:5_10"
             },
             {
               "name": "Lobot",
               "portrait": "card:7_187"
             },
             {
-              "name": "Cloud City Trooper ",
-              "portrait": "card:5_95"
+              "name": "Trooper Jerrol Blendin",
+              "portrait": "card:5_103"
             }
-          ],
-          "speaker": "Lobot",
-          "portrait": "card:7_187",
-          "text": "(placeholder) Lobot says nothing. The troopers walk you to the landing platform."
+          ]
         },
         {
-          "cast": null,
-          "text": "(placeholder) The {ship} stays behind. You don't."
+          "speaker": "Trooper Jerrol Blendin",
+          "portrait": "card:5_103",
+          "text": "Move along. People who can't pay their debts don't stay on Cloud City."
+        },
+        {
+          "speaker": "Trooper Utris M'Toc",
+          "portrait": "card:5_10",
+          "text": "Easy, Captain. Sorry, citizen. Orders."
+        },
+        {
+          "speaker": "Trooper Jerrol Blendin",
+          "portrait": "card:5_103",
+          "text": "Unless you've got a little something for me? No? Shame."
+        },
+        {
+          "speaker": "Lobot",
+          "portrait": "card:7_187",
+          "text": "Lobot points at a battered landing craft."
+        },
+        {
+          "speaker": "Bom Vimdin",
+          "portrait": "card:2_82",
+          "text": "Hrrask! Vhoka tem, krrik. (In you go, deadbeat.)",
+          "bg": "card:7_307",
+          "transition": "fade",
+          "cast": null
+        },
+        {
+          "speaker": "Trooper Jerrol Blendin",
+          "portrait": "card:5_103",
+          "text": "Bom flies Lando's deadbeats out. Where to, Bom?"
+        },
+        {
+          "speaker": "Bom Vimdin",
+          "portrait": "card:2_82",
+          "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)"
+        },
+        {
+          "text": "You don't get to keep {ship}."
         },
         {
           "travel": {
+            "label": "Bespin to Tatooine",
             "steps": [
               {
-                "image": "card:7_111",
+                "image": "card:5_77",
                 "zoom": "out",
                 "hold": 1400
               },
               {
-                "image": "images/sabacc/bg-cloud-ds.png",
+                "image": "card:5_85",
                 "zoom": "out",
-                "hold": 1400
+                "hold": 1200
               },
               {
-                "image": "images/sabacc/bg-cloud-ls.png",
+                "image": "card:5_174",
                 "zoom": "out",
-                "hold": 1600
+                "hold": 1200
               },
               {
-                "image": "images/sabacc/bg-dune-ls.png",
+                "image": "card:5_76",
+                "zoom": "out",
+                "hold": 1800
+              },
+              {
+                "image": "card:1_127",
                 "zoom": "in",
-                "hold": 1600
+                "hold": 1800
               }
-            ],
-            "label": "(placeholder) Bespin to Tatooine"
+            ]
           }
         },
         {
-          "bg": "images/sabacc/bg-dune-ls.png",
+          "text": "You wake up in the desert.",
+          "bg": "card:6_85",
           "transition": "eyelid",
-          "text": "(placeholder) You wake up in the desert with 50 credits."
+          "music": "audio/sabacc/prologue/desert-wind.mp3"
+        },
+        {
+          "speaker": "Bom Vimdin",
+          "portrait": "card:2_82",
+          "text": "Zhaal vasha. Krrik ohk-tor. (Fifty credits. Pay Lando back, deadbeat.)"
+        },
+        {
+          "text": "The landing craft lifts off and leaves you in its dust."
+        },
+        {
+          "speaker": "You",
+          "text": "Fifty credits. One day, Lando, I'm taking it all back. {ship}, every credit, and then some."
+        },
+        {
+          "speaker": "Moisture Farmer",
+          "portrait": "card:7_33",
+          "text": "You look lost. And broke.",
+          "bg": "card:1_132",
+          "transition": "fade"
+        },
+        {
+          "speaker": "You",
+          "text": "I need a ship. And I need to find Lando Calrissian."
+        },
+        {
+          "speaker": "Moisture Farmer",
+          "portrait": "card:7_33",
+          "text": "Off this rock, cheap and safe? That's Jabba. But Jabba doesn't see broke nobodies."
+        },
+        {
+          "speaker": "Moisture Farmer",
+          "portrait": "card:7_33",
+          "text": "The Jawas over at their camp will play sabacc with anyone. Start there."
+        },
+        {
+          "speaker": "You",
+          "text": "Then I need enough credits to get into Jabba's Palace.",
+          "bg": "card:1_131",
+          "transition": "fade"
         }
       ]
     }
-  ],
-  "ship": {
-    "name": "(placeholder) Stardust Gambit"
-  }
+  ]
 }

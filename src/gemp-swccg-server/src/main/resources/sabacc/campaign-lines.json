@@ -1855,6 +1855,226 @@
      "mood": "smug"
     }
    ]
+  },
+  "cc-technician": {
+   "open": [
+    {
+     "say": "Lobot says the table is yours. I say good luck.",
+     "mood": "happy"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet's in.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Big money. Lobot noticed. Lobot notices everything.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "The house wins one. It usually does.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Perfect sabacc. Even I'm impressed with me.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Yours. Don't tell the Baron Administrator.",
+     "mood": "neutral"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Perfect sabacc! Lobot's headset just blinked red.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Another one? I'm starting to think you counted the shoe.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. I deal better than I play.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "A draw. The city stays in balance.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Table's closed. Lobot will show you around.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Spend it here, please. Lando likes his credits close.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Better luck at the next table.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Lobot welcomes you to the Casino.",
+     "mood": "happy"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "My float's running low. Lobot is frowning. Inside.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Lobot says to try Rystall's table.",
+     "mood": "surprised"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "This is the friendly table. Enjoy it while it lasts.",
+     "mood": "smug"
+    }
+   ],
+   "pity": [
+    {
+     "say": "On the house. Lobot insists.",
+     "mood": "neutral"
+    }
+   ]
+  },
+  "rystall": {
+   "open": [
+    {
+     "say": "A new face at my table. Lando likes new faces. They leave lighter.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Mmm. The shoe hums.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Ooh. Somebody's showing off.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "And the crowd sighs.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Perfect sabacc. Encore, encore.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Ten was such a pretty number...",
+     "mood": "bored"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Perfect sabacc! I should write a song about you. A short one.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three in a row. Lando will hear about this.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. I always did reach for the high notes.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "A draw. Nobody claps.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Last song of the set.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Lando will want to meet you. That's not a compliment.",
+     "mood": "smug"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Thanks for the tip, sweetheart.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Sit. I sing between hands.",
+     "mood": "happy"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "My purse is thinner than my patience.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Lando's going to love you.",
+     "mood": "surprised"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "You're going to meet the Baron Administrator. Bring your nerve.",
+     "mood": "smug"
+    }
+   ],
+   "pity": [
+    {
+     "say": "For the cab fare.",
+     "mood": "neutral"
+    }
+   ]
   }
  }
 }
