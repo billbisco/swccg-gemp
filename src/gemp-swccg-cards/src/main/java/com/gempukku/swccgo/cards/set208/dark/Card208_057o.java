@@ -12,8 +12,8 @@ import java.time.LocalDate;
  * Title: I Want That Map / And Now You'll Give It To Me
  * Text state: o (Printed, 8 July 2018; docs/legacy-versions.md "Text states")
  * <p>
- * As first printed the opponent reveals a unique (•) Resistance character as the Resistance Agent (droids too, but
- * nobody outside the Resistance); PC-E2 made it a unique character with ability except Luke or a Jedi.
+ * As first printed the opponent reveals a unique (•) Resistance character as the Resistance Agent; PC-E2 made it a
+ * unique character with ability except Luke or a Jedi.
  */
 public class Card208_057o extends Card208_057 {
     public Card208_057o() {

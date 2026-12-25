@@ -10,8 +10,8 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfCardPlayedModifierEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
+import com.gempukku.swccgo.logic.modifiers.ResetAbilityModifier;
 import com.gempukku.swccgo.logic.modifiers.ResetDefenseValueModifier;
-import com.gempukku.swccgo.logic.modifiers.UseSpecificAbilityVsCardModifier;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
@@ -54,14 +54,14 @@ public class Card210_026o extends Card210_026 {
         final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
         action.setText("Have character use vehicle's defense value");
         // Perform result(s)
-        // Interrupts compare with the defense value or, as Trample does, with the ability of the character
+        // Interrupts compare with the defense value or, as Trample and Set For Stun do, with the ability of the character
         action.appendEffect(
                 new AddUntilEndOfCardPlayedModifierEffect(action, interrupt,
                         new ResetDefenseValueModifier(self, pilotOfSelf, defenseValue),
                         "Use vehicle's defense value (" + GuiUtils.formatAsString(defenseValue) + ") vs " + GameUtils.getCardLink(interrupt)));
         action.appendEffect(
                 new AddUntilEndOfCardPlayedModifierEffect(action, interrupt,
-                        new UseSpecificAbilityVsCardModifier(self, pilotOfSelf, defenseValue, interrupt), null));
+                        new ResetAbilityModifier(self, pilotOfSelf, defenseValue), null));
         return Collections.singletonList(action);
     }
 }
