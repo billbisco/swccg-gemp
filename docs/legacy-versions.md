@@ -358,8 +358,9 @@ Tests `cards/textstates/PremiereNewHopePrinted*Tests.java`. Texts read from the 
 - "any starship" / "any astromech" on a **device** is your own, as on weapons (see "Printed weapons"); "any character" on an
   **Effect** is either player's (as `1_221o`). "any just-lost capital starship" (Escape Pod, Evacuate?) is either player's.
 - Seekers: move during your control phase and find targets at the same location (`AbstractSeeker.movesDuringYourControlPhase`,
-  `getTargetProximityFilter`). "Han or alien of ability < 3": the limit applies to both, as Decipher read it (its 2002
-  errata raised the limit for Luke).
+  `getTargetProximityFilter`). "Han or alien of ability < 3": the limit applies to the alien only. Decipher's 1998 text of
+  Leia Seeker says "Leia or a warrior of ability < 3", its 2002 text of Luke Seeker added a limit for Luke, and the
+  printed Luke Seeker could not find the Premiere Luke (ability 4) otherwise.
 - Immunity to weapon destiny < X (Plastoid Armor): `ImmuneToWeaponDestinyLessThanModifier`; a total weapon destiny below X has
   no result. A number the weapon adds in its own comparison ("hit if destiny +1 > ...") is not part of the weapon destiny.
   With several targets in one firing the weapon is stopped only if all of them are immune.
@@ -461,3 +462,18 @@ current card; tests `cards/textstates/HothDagobahCloudCityTextStatesTests.java` 
 - "Considered matching pilot ... adds at least 2 to maneuver" (`4_14o 4_14d`): raises what the pilot adds to 2, no limit.
 - One rule each: `3_91o 3_130o 3_134o 3_160o 4_10o 4_15o 4_17o 4_20o 4_39o 4_49o 4_50o 4_57o 4_84o 4_93d 4_120o 4_127o
   4_142o 4_142d` (see each class).
+### Decipher errata texts that play differently (24 Dec 2026)
+
+Every Decipher errata page of the wiki (Glossary 1998, Supplement 2002) was compared with the coded texts. A text gets a state
+when it plays differently from the current card, also if it plays as the printed text. Tests
+`cards/textstates/DecipherErrataTextStatesTests.java`.
+
+- Final Decipher texts: `1_165d 2_118d 2_132d 2_140d 2_160d 3_19d 3_42d 3_76d 3_160d`. Followed by a later Decipher text:
+  `2_53o1 3_44o1 3_127o1`.
+- `2_160d` Leia Seeker: finds Leia of any ability present with it; moves during your control phase.
+- `3_44o1 3_127o1`: any card except an Immediate Effect; it must be redeployed "using same target" (the card it was on,
+  otherwise the same location). Shared with `3_44o 3_127o` in `cards/ReturnJustDeployedCardToHand.java`.
+- `1_165o 1_165d` Chief Bast: evacuates from a battle at any location where he is aboard a starship (sector, docking bay).
+- `2_42d` Attack Run has the 2002 text ("TIE pilots present").
+- No state, plays as the current card: the 1998 text of `3_138` (every vehicle has either armor or maneuver) and the other
+  errata pages whose words differ.
