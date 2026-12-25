@@ -56,7 +56,7 @@ class HotkeyPage {
     /** On the original pages the click on a card is one on the clear picture that lies over it. */
     static pressCard(ui, card) {
         ui.successfulDrag = false; // no mouse was pressed that could have dragged it
-        HotkeyPage.press(card.querySelector(".actionArea") || card);
+        HotkeyPage.press(card.querySelector(".actionArea, [data-do=less]") || card);
     }
 
     /** The card with the keyboard's focus, else the one under the mouse. */
@@ -73,7 +73,7 @@ class HotkeyPage {
     static enterOnCards(press, details) {
         document.addEventListener("keydown", (e) => {
             const card = document.activeElement;
-            if (e.key !== "Enter" || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || !card || !card.matches(".card.hk-card"))
+            if (e.key !== "Enter" || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || !card || !card.matches(".card.hk-card, .deckRow.hk-card"))
                 return;
             e.preventDefault();
             (e.shiftKey ? details : press)(card);
@@ -176,14 +176,15 @@ class HallTableFilter {
 
 class DeckHotkeys {
     static FOUND = "#collectionDiv .card";
-    static DECK = "#deckDiv .card";
+    static DECK = "#deckDiv .card, #deckDiv .deckRow"; // in the list a row stands for the card
+    static HAND = "#testHand .card";
 
     constructor(ui) {
         this.ui = ui;
         this.at = {};
         HotkeyPage.enterOnCards((card) => HotkeyPage.pressCard(ui, card), (card) => this.inspect(card));
         document.addEventListener("focusin", (e) => {
-            const card = e.target.closest ? e.target.closest(".card") : null;
+            const card = e.target.closest ? e.target.closest(DeckHotkeys.FOUND + ", " + DeckHotkeys.DECK) : null;
             if (card) this.remember(card);
         });
     }
@@ -223,7 +224,7 @@ class DeckHotkeys {
     }
 
     card() {
-        return HotkeyPage.card(DeckHotkeys.FOUND + ", " + DeckHotkeys.DECK);
+        return HotkeyPage.card(DeckHotkeys.FOUND + ", " + DeckHotkeys.DECK + ", " + DeckHotkeys.HAND);
     }
 
     infoIsOpen() {

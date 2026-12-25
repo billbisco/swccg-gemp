@@ -1,0 +1,34 @@
+/* The classic table for games with 3 to 8 players (swccg-guild/work#1806). Everything is under body.cs-on or .cs-, so a game for two is untouched. */
+/* The seats' colors are those of the new table (newTable.css), told apart with every kind of color blindness as well */
+.cs-s0 { --cs-seat: #ffc767; } .cs-s1 { --cs-seat: #c9bcff; } .cs-s2 { --cs-seat: #0f9d80; } .cs-s3 { --cs-seat: #ff67b3; }
+.cs-s4 { --cs-seat: #a0f4ff; } .cs-s5 { --cs-seat: #a8a62a; } .cs-s6 { --cs-seat: #f3f56a; } .cs-s7 { --cs-seat: #c65cfa; }
+.cs-num { flex: none; display: inline-block; min-width: 14px; padding: 0 2px; border-radius: 3px; background: var(--cs-seat); color: #000; font: bold 12px/14px Arial, sans-serif; text-align: center; text-shadow: none; }
+
+/* One player's line */
+.cs-head { position: absolute; z-index: 55; box-sizing: border-box; border-radius: 0; border-left: 4px solid var(--cs-seat); overflow: hidden; cursor: pointer; display: flex; }
+.cs-head.cs-me { cursor: default; }
+.cs-head .player { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 0 4px; font: 13px/20px Arial, sans-serif; }
+.cs-head .cs-name { flex: 0 1 auto; min-width: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-head .cs-team { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11px; opacity: .85; }
+.cs-head .cs-state { flex: none; font-size: 11px; font-weight: bold; color: #ffc767; }
+.cs-head .cs-state:empty { display: none; }
+.cs-head .player.current .cs-state { color: #8a4b00; }
+.cs-head .clock { order: 4; float: none; flex: none; font-size: 12px; }
+.cs-head .phase { order: 3; float: none; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; padding: 0; font-size: 12px; }
+.cs-head:not(.cs-me) .player:not(.current) .phase { display: none; } .cs-me .player:not(.current) .phase { color: #fff; }
+.cs-head .decisionClock { flex: none; float: none; position: static; padding: 0 4px; font: 13px/20px Arial, sans-serif; }
+.cs-head .playerStats { order: 5; flex: none; margin-left: auto; display: flex; gap: 3px; }
+.cs-head .playerStats > div { box-sizing: border-box; width: 22px; height: 20px; background-size: 20px 20px; background-position: center; background-repeat: no-repeat; font-size: 12px; line-height: 20px; text-align: center; }
+.cs-head .playerStats > .showStats, .cs-head .playerStats > div[id^=sabaccHand] { display: none !important; }
+.cs-head .playerStats > .darkForceGeneration { color: darkred !important; } .cs-head .playerStats > .lightForceGeneration { color: darkblue !important; }
+.cs-gone { opacity: .5; } .cs-waits { box-shadow: inset 0 -2px 0 #ffc767; } .cs-choose { outline: 2px solid #00ff00; outline-offset: -2px; }
+.cs-team-short { flex: none; font-size: 11px; opacity: .85; } .cs-head:not(.cs-narrow) .cs-team-short, .cs-narrow .cs-team { display: none; } .cs-narrow .phase { display: none !important; } /* my own line always has it */
+.cs-tiny .playerStats > div[id^=outOfPlay], .cs-tiny .cs-state { display: none; }
+
+.cs-count { display: block; width: 100%; color: #fff; text-align: center; font-size: 75%; }
+
+/* One player's cards at a location: a frame and a line with number and power, behind the cards; clicks go to the location */
+.cs-at { position: absolute; box-sizing: border-box; border-left: 2px solid var(--cs-seat); pointer-events: none; }
+.cs-at > div { display: flex; align-items: center; gap: 3px; height: 15px; padding-left: 1px; overflow: hidden; background: rgba(255, 255, 255, .08); color: #fff; font: 11px/15px Arial, sans-serif; white-space: nowrap; }
+.cs-at .cs-power { font-size: 13px; } .cs-at .cs-who { overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+body.cs-on .powerAtLocationDiv { display: none; }

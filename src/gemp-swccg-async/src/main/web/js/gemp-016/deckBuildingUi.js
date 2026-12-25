@@ -320,6 +320,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         this.selectionFunc = this.addCardToDeckAndLayout;
 
+        // The list view, the numbers and the test hand (deckWorkbench.js); the join screen's editor goes without
+        if (this._joinFix == null)
+            this.workbench = new DeckWorkbench(this);
+
         $("body").click(
                 function (event) {
                     return that.clickCardFunction(event);
@@ -682,6 +686,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (payload == null)
             return;
         this.applySessionRestore(payload);
+        if (this.workbench != null && this.workbench.wasSaved())
+            this.deckModified(false);
         this._restoredFromStash = true;
         if (this._joinFix != null)
             this._sessionRestore = payload;
@@ -1492,6 +1498,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             return;
         }
         this._unsavedChanges = value;
+        if (this.workbench != null)
+            this.workbench.changed();
         var name = (this.deckName == null) ? "New deck" : this.deckName;
         if (this.deckName == null && this._wikiDeck != null)
             name = this._wikiDeck.title + " (from the wiki, not saved)";
@@ -1601,6 +1609,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 });
         $(".cardInDeck").remove();
         $(".cardOutsideDeck").remove();
+        if (this.workbench != null)
+            this.workbench.opened();
 
         this.layoutUI(false);
 
@@ -1690,12 +1700,17 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var deckWidth = this.deckDiv.width();
 
             this.manageDecksDiv.css({position:"absolute", left:padding, top:padding, width:deckWidth, height:manageHeight});
+            if (this.workbench != null)
+                manageHeight = this.workbench.toolbarHeight(manageHeight);
 
             // The notice about a wiki deck takes its room from the deck below it
             if (this.wikiDeckNotice != null) {
                 this.wikiDeckNotice.css({left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding});
                 manageHeight += this.wikiDeckNotice.outerHeight() + padding;
             }
+
+            if (this.workbench != null)
+                deckWidth -= this.workbench.sideWidth(deckWidth);
 
             var deckHeight = this.deckDiv.height() - (manageHeight + padding);
             var rowHeight = Math.floor((deckHeight - 6 * padding) / 10);
@@ -1712,11 +1727,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
             // On a low window the filters scroll, so there is always room for a row of cards
             var filtersHeight = Math.max(200, Math.min(this.cardFilter.getFiltersHeight(), collectionHeight - 40 - 180));
+            if (this.workbench != null)
+                filtersHeight = this.workbench.filtersHeight(filtersHeight, collectionHeight);
             var cardsTop = 40 + filtersHeight;
             this.cardFilter.layoutUi(padding, 0, collectionWidth - padding, filtersHeight);
 
             this.normalCollectionDiv.css({ position:"absolute", left:padding, top:cardsTop, width:collectionWidth - padding, height:collectionHeight - cardsTop });
             this.normalCollectionGroup.setBounds(padding, 0, collectionWidth, collectionHeight - cardsTop);
+
+            if (this.workbench != null)
+                this.workbench.place(padding * 2, manageHeight + 2 * padding, deckWidth - 2 * padding, deckHeight - 50 - 2 * padding);
 
         } else {
             this.layoutDeck();

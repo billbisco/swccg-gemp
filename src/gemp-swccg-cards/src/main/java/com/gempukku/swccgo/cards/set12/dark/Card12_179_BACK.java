@@ -16,6 +16,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -150,6 +151,7 @@ public class Card12_179_BACK extends AbstractObjective {
 
                 OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Place cards on your Political Effects into Used Pile");
+                action.setAskHint(AskHint.MOMENT);
                 action.setActionMsg("Place cards on " + playerId + "'s Political Effects into Used Pile");
                 // Pay cost(s)
                 action.appendCost(

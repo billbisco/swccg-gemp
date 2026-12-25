@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -58,6 +59,7 @@ public class Card6_123 extends AbstractAlien {
 
                     final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
                     action.setText("Steal " + GameUtils.getFullName(cardToSteal) + " from " + GameUtils.getFullName(justLostCard));
+                    action.setAskHint(AskHint.GAIN);
                     action.setActionMsg("Steal " + GameUtils.getCardLink(cardToSteal) + " from " + GameUtils.getCardLink(justLostCard));
                     // Update usage limit(s)
                     action.appendUsage(

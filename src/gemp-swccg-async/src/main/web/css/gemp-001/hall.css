@@ -801,6 +801,32 @@ body.hall-chat-resizing * {
     margin: 0;
 }
 
+.passing-row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: center;
+    margin: 0.8em 0;
+}
+
+.passing-row label {
+    font-weight: bold;
+}
+
+.passing-row select {
+    justify-self: start;
+    max-width: 100%;
+}
+
+.passing-row .account-help {
+    grid-column: 1 / -1;
+}
+
+#account-passing h3 {
+    margin: 0.8em 0 0.3em;
+    font-size: 100%;
+}
+
 .account-help {
     color: #bbbbbb;
     font-size: 90%;
@@ -2408,6 +2434,7 @@ td.gemp-table-empty {
 /* Tables for more than two players (docs/multiplayer.md): the Players choice, the seats of a waiting table */
 .players-rows { display: flex; flex-direction: column; gap: 8px; }
 .players-rows .game-option-note { flex-basis: 100%; margin-left: 0; }
+.big-table-choice { margin: 8px 0; } .big-table-choice select { min-height: 28px; font-size: 14px; }
 .players-help summary { cursor: pointer; padding: 6px 0; color: #ffd76a; }
 .players-help ul { margin: 0 0 6px; padding-left: 20px; line-height: 1.45; }
 .players-rule-group { margin: 0 0 10px; padding: 4px 10px 6px; border: 1px solid #666; border-radius: 4px; min-width: 0; }
@@ -2585,4 +2612,10 @@ td.gemp-table-empty {
     .podrace-racer-text { gap: 2px; padding: 7px 10px; }
     .podrace-opponents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #create-table-popup .podrace-actions { bottom: -18px; }
+}
+
+@media (max-width: 700px) {
+    .passing-row { grid-template-columns: minmax(0, 1fr); }
+    .passing-row select { justify-self: stretch; min-height: 44px; font-size: 16px; }
+    #passing-cards .mute-remove { min-height: 40px; }
 }

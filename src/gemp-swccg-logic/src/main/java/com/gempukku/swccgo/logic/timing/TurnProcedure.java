@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.communication.UserFeedback;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -414,7 +415,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                                     }
                                 }
                             }
-                        });
+                        }.about(Happening.before(_effect)));
             }
             else {
                 // Player had no possible actions, so treat as player passed and check if all players have consecutively

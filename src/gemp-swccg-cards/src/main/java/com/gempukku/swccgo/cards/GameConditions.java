@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
 import com.gempukku.swccgo.logic.effects.CancelPreviousBattleDestinyDrawsEffect;
 import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
@@ -287,8 +288,8 @@ public class GameConditions {
      * player: the owner of the card, or the next opponent after them in turn order.
      */
     public static boolean isOnceDuringPodraceControlPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return isPhaseForPlayer(game, Phase.CONTROL, game.getGameState().getPodraceControlOf())
-                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId, isPhaseForPlayer(game, Phase.CONTROL, game.getGameState().getPodraceControlOf())
+                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL).getUsedLimit() < 1);
     }
 
     /** With more than two players: "when you retrieve Force from Boonta Eve Podrace" is about the owner of the card that says it. */
@@ -526,7 +527,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOncePerTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId,
+                game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1);
     }
 
     /**
@@ -657,8 +659,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringOpponentsTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return isOpponentsTurn(game, playerId)
-                && game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1;
+        return OpponentsMoment.is(isOpponentsTurn(game, playerId)
+                && game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1);
     }
 
 
@@ -1034,18 +1036,45 @@ public class GameConditions {
     }
 
     /**
+     * "Once per turn" on a card that activates or retrieves Force, or makes somebody lose Force: with more than two players
+     * once in the player's own turn and once between two own turns, unless the table chose each turn. With two players the
+     * usual once a turn. The limit is noted by ForcePerTurnEffect.
+     */
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isNumTimesPerTurnForForce(game, self, playerId, 1, gameTextSourceCardId, gameTextActionId);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isOncePerTurnForForce(game, self, null, gameTextSourceCardId, gameTextActionId);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        return isOncePerTurnForForce(game, self, null, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT);
+    }
+
+    /** The same for "twice per turn". */
+    public static boolean isNumTimesPerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int count, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isNumTimesPerTurn(game, self, playerId, count, gameTextSourceCardId, gameTextActionId)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, count);
+    }
+
+    /**
      * "Once during opponent's turn ... may activate Force": with more than two players once between two turns of the player,
      * in an opponent's turn they like, unless the table chose each opponent's turn. With two players the usual once a turn.
      */
     public static boolean isOnceForForceDuringOpponentsTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
         return isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, 1);
     }
 
     /** The same for a card that names a phase of the opponent. */
     public static boolean isOnceForForceDuringOpponentsPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
         return isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, phase)
-                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, 1);
     }
 
     /** "Opponent has more ... on table than you": one opponent who has is enough; the cards of several are never added up. */
@@ -1176,8 +1205,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringEitherPlayersPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isEitherPlayersPhase(game, phase)
-                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId, isEitherPlayersPhase(game, phase)
+                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1);
     }
 
     /**
@@ -1631,12 +1660,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, PhysicalCard card, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(card));
+        return OpponentsMoment.is((game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(card)));
     }
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, String playerId, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(playerId));
+        return OpponentsMoment.is((game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(playerId)));
     }
 
     /**

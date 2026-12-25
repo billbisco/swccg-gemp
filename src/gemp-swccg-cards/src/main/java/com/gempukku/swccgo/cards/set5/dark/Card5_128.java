@@ -102,6 +102,8 @@ public class Card5_128 extends AbstractUtinniEffect {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Make " + opponent + " lose " + amountOfForce + " Force");
+            // Nothing is lost by passing: it happens by itself when the phase ends
+            action.setAskHint(null);
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));

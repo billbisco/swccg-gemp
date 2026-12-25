@@ -31,7 +31,9 @@ public class GameEvent {
         // Achievement
         ACH,
         // Whom the table waits for, more than two players only
-        WF
+        WF,
+        // The player's own passes in advance (docs/passing.md); only to that player's page
+        PS
     }
 
     private String _message;
@@ -61,6 +63,7 @@ public class GameEvent {
     private Integer _count;
     private String _destinyText;
     private Collection<Integer> _seconds;
+    private java.util.Map<String, String> _passing;
     private int[] _otherCardIds;
     private int[] _otherCardIds2;
     private String _playerAttacking;
@@ -406,6 +409,16 @@ public class GameEvent {
 
     public GameEvent collapsed(Boolean collapsed) {
         _collapsed = collapsed;
+        return this;
+    }
+
+    /** PS: the settings as the page reads them, by attribute. */
+    public java.util.Map<String, String> getPassing() {
+        return _passing;
+    }
+
+    public GameEvent passing(java.util.Map<String, String> passing) {
+        _passing = passing;
         return this;
     }
 
