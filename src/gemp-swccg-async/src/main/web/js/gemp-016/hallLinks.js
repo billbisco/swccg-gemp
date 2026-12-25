@@ -54,6 +54,7 @@ var GempLinks = {
         ]},
         {slug: "admin", li: "#admin-tab", panel: "#adminMain", subs: [
             {slug: "general", match: ["generalAdmin"]},
+            {slug: "reports", match: ["bugReports"]},
             {slug: "users", match: ["userAdmin"]},
             {slug: "league", match: ["leagueAdmin"]},
             {slug: "playtesting", match: ["playtestingAdmin"]},

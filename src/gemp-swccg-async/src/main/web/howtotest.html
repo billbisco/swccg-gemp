@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How to test - Gemp-Swccg</title>
+    <style>
+        body { background: #000; color: #ddd; font: 16px/1.5 Arial, sans-serif; margin: 0; }
+        main { max-width: 760px; margin: 0 auto; padding: 16px; }
+        h1 { font-size: 26px; margin: 8px 0; color: #ffd76a; }
+        h2 { font-size: 19px; margin: 26px 0 6px; color: #fff; }
+        a { color: #8ab4f8; }
+        li { margin: 6px 0; }
+        #cards { list-style: none; padding: 0; }
+        #cards li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; background: #1b1b1b; border: 1px solid #444; border-radius: 6px; padding: 10px 14px; margin: 8px 0; }
+        #cards .words { flex: 1 1 260px; min-width: 0; }
+        #cards b { color: #fff; }
+        #cards .try { display: inline-block; padding: 10px 16px; color: #eee; background: #7a5a12; border: 1px solid #d6a531; border-radius: 5px; font-weight: bold; text-decoration: none; }
+    </style>
+    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="js/gemp-016/howToTest.js?v=20261224-bugreport"></script>
+</head>
+<body>
+<main>
+    <h1>How to test</h1>
+    <p>You don't need to know anything about programming. Play a game, and tell us when something is not right.
+        Every report helps.</p>
+
+    <h2>1. Play</h2>
+    <p>Play as you always do, against a person or a bot. Cards you don't use often are the most helpful ones to try.</p>
+
+    <h2>2. When something looks wrong, report it from the game</h2>
+    <ol>
+        <li>Stay at the table. Open <b>Options</b>, next to the chat, and press <b>Report a problem</b>.</li>
+        <li>Write what happened, what you expected, and the names of the cards.</li>
+        <li>Press <b>Send report</b>. Your game goes on.</li>
+    </ol>
+    <p>The game's log, the decks and the replay are added for you, so you don't need to describe the whole table.
+        Only the admins of this site can read them. Your opponent is not told.</p>
+
+    <h2>What makes a good report</h2>
+    <ul>
+        <li><b>Good:</b> "I deployed Luke to the Cantina for 4 Force. His game text makes him cost 2 there."</li>
+        <li><b>Hard to use:</b> "Luke is broken."</li>
+        <li>Not sure whether it is a bug? Report it anyway, and say what you are not sure about.</li>
+        <li>One report for each problem. You can send several in a game.</li>
+    </ul>
+
+    <h2>Try these cards</h2>
+    <p id="cards-message">Loading the list...</p>
+    <ul id="cards"></ul>
+
+    <p><a href="hall.html">Back to the Game Hall</a></p>
+</main>
+</body>
+</html>

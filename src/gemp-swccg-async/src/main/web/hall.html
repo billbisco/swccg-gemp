@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/game-options-panel.css?v=20261224-again">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/icons.css?v=20261020b">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css?v=20261006h">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/admin.css?v=20261021a">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/admin.css?v=20261224-bugreport">
     <link rel="stylesheet" type="text/css" href="css/jquery.contextMenu.css">
     <link rel="stylesheet" type="text/css" href="js/jquery/styles/jquery.spinnercontrol.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/muted-users.css">
@@ -55,7 +55,7 @@
     <script type="text/javascript" src="js/gemp-016/gameOptionsPanel.js?v=20261224-seats2"></script>
     <script type="text/javascript" src="js/gemp-016/tableSeats.js?v=20261224-again"></script>
     <script type="text/javascript" src="js/gemp-016/bigGames.js?v=20261224-6"></script>
-    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261224-cards"></script>
+    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261224-bugreport"></script>
     <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510" defer></script>
     <!-- The Events tab (LOTR hall): the drawer rows, the calendar, the completed-event browser -->
     <script type="text/javascript" src="js/gemp-016/eventDrawer.js?v=20261020d"></script>
@@ -71,7 +71,8 @@
     <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js?v=20261224-phone"></script>
     <script type="text/javascript" src="js/gemp-016/achievementsUi.js?v=20261222-achimg"></script>
     <script type="text/javascript" src="js/gemp-016/tournamentAchievementsUi.js?v=20261222-achimg"></script>
-    <script type="text/javascript" src="js/gemp-016/hallLinks.js?v=20261209c"></script>
+    <script type="text/javascript" src="js/gemp-016/bugReportsAdmin.js?v=20261224-bugreport"></script>
+    <script type="text/javascript" src="js/gemp-016/hallLinks.js?v=20261224-bugreport"></script>
     <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261224-large2"></script>
     <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-large2"></script>
     <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261223-look"></script>
@@ -93,7 +94,7 @@
             <li id="tab-events"><a href="includes/events.html?v=20261212-top" class="custom-icon icon-events">Events</a></li>
             <li id="tab-info"><a href="includes/info.html?v=20261020c" class="custom-icon icon-stats">Server Info</a></li>
             <li id="tab-account"><a href="includes/account.html?v=20261209a" class="custom-icon icon-account">My Account</a></li>
-            <li id="admin-tab"><a href="includes/admin.html?v=20261103-135" class="custom-icon icon-admin">Admin</a></li>
+            <li id="admin-tab"><a href="includes/admin.html?v=20261224-bugreport" class="custom-icon icon-admin">Admin</a></li>
         </ul>
     </div>
 
@@ -104,6 +105,10 @@
                     <!-- links styled as buttons (jQuery UI .button() in hallUi.js), not <button>s nested in <a>s -->
                     <a id="bug-button" class="toolbar-button" href="https://github.com/billbisco/swccg-gemp/issues" target="_blank" rel="noopener noreferrer">
                         <span class="custom-icon icon-bug"></span><span>Report a Bug</span>
+                    </a>
+
+                    <a id="how-to-test-button" class="toolbar-button" href="howtotest.html" target="_blank">
+                        <span>How to test</span>
                     </a>
 
                     <a id="wiki-button" class="toolbar-button" href="https://wiki.swccg.com/" target="_blank" rel="noopener noreferrer">

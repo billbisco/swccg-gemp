@@ -37,6 +37,7 @@ import com.gempukku.swccgo.packagedProduct.DraftPackStorage;
 import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
 import com.gempukku.swccgo.service.AdminService;
 import com.gempukku.swccgo.service.AuthService;
+import com.gempukku.swccgo.bugreport.BugReports;
 import com.gempukku.swccgo.service.LoginThrottle;
 import com.gempukku.swccgo.security.LegacyHashMigration;
 import com.gempukku.swccgo.security.PasswordHasher;
@@ -86,6 +87,10 @@ public class ServerBuilder {
                         extract(objectMap, com.gempukku.swccgo.lrevent.LongRunningEventRepository.class));
         objectMap.put(com.gempukku.swccgo.lrevent.LongRunningEventService.class, leagueEvents);
         gameRecorder.setLeagueEvents(leagueEvents);
+        BugReports bugReports = new BugReports(extract(objectMap, BugReportDAO.class), extract(objectMap, PlayerDAO.class),
+                extract(objectMap, SwccgCardBlueprintLibrary.class));
+        objectMap.put(BugReports.class, bugReports);
+        gameRecorder.setBugReports(bugReports);
         objectMap.put(GameRecorder.class, gameRecorder);
 
         objectMap.put(LeagueService.class,

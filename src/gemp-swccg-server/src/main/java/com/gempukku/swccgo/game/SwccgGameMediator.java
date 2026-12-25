@@ -327,6 +327,34 @@ public class SwccgGameMediator {
         }
     }
 
+    /** The last lines of the game's log, or null when the game stays busy for this long: it may be stuck. */
+    public List<String> getLastMessages(int count, long waitMillis) {
+        try {
+            if (!_readLock.tryLock(waitMillis, java.util.concurrent.TimeUnit.MILLISECONDS))
+                return null;
+        } catch (InterruptedException exp) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+        try {
+            List<String> all = _swccgoGame.getGameState().getLastMessages();
+            return new ArrayList<>(all.subList(Math.max(0, all.size() - count), all.size()));
+        } finally {
+            _readLock.unlock();
+        }
+    }
+
+    private volatile List<String> _replayIds = Collections.emptyList();
+
+    /** The replays of this game, as the page game.html takes them. Empty until the game has ended, and when none is kept. */
+    public List<String> getReplayIds() {
+        return _replayIds;
+    }
+
+    public void setReplayIds(List<String> replayIds) {
+        _replayIds = List.copyOf(replayIds);
+    }
+
     /** The decision a player is being asked, or null. Call under {@link #readSabaccTable}. */
     public AwaitingDecision getAwaitingDecision(String playerName) {
         return _userFeedback.getAwaitingDecision(playerName);

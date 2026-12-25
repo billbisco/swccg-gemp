@@ -1,0 +1,182 @@
+package com.gempukku.swccgo.bugreport;
+
+import com.alibaba.fastjson.JSON;
+import com.gempukku.swccgo.db.BugReportDAO;
+import com.gempukku.swccgo.db.PlayerDAO;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.SwccgGameParticipant;
+import com.gempukku.swccgo.logic.vo.SwccgDeck;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.LongSupplier;
+
+/**
+ * "Report a problem" in a game. The player sends a few words; the server itself adds the last lines of the game's log and
+ * the decks, and the replays once the game has ended. None of that ever goes back to the player: only admins read reports.
+ */
+public class BugReports {
+    private static final Logger LOG = LogManager.getLogger(BugReports.class);
+    public static final int NOTE_LENGTH = 2000;
+    static final int LOG_LINES = 80;
+    private static final int LINE_LENGTH = 1000;
+    static final int PER_HOUR = 6;
+    /** A guest is known by a cookie only, which is easily thrown away, so guests also share a limit. */
+    static final int GUESTS_PER_HOUR = 40;
+    private static final long HOUR = 60 * 60 * 1000L;
+    private static final long LOG_WAIT_MILLIS = 3000;
+    private static final String ALL_GUESTS = "guests";
+
+    public enum Answer { SAVED, EMPTY, TOO_MANY, NOT_AVAILABLE }
+
+    private final BugReportDAO _reports;
+    private final PlayerDAO _players;
+    private final SwccgCardBlueprintLibrary _library;
+    private final LongSupplier _clock;
+    private final Map<String, Deque<Long>> _sent = new HashMap<>();
+
+    public BugReports(BugReportDAO reports, PlayerDAO players, SwccgCardBlueprintLibrary library) {
+        this(reports, players, library, System::currentTimeMillis);
+    }
+
+    public BugReports(BugReportDAO reports, PlayerDAO players, SwccgCardBlueprintLibrary library, LongSupplier clock) {
+        _reports = reports;
+        _players = players;
+        _library = library;
+        _clock = clock;
+    }
+
+    /**
+     * @param account the reporter's account, or null for a guest
+     * @param guestId who the guest is; only counted in memory, never stored
+     */
+    public Answer report(SwccgGameMediator game, Integer account, String guestId, String words) {
+        String note = cut(clean(words), NOTE_LENGTH);
+        if (note.isEmpty())
+            return Answer.EMPTY;
+        if (!_reports.isAvailable())
+            return Answer.NOT_AVAILABLE;
+        if (!mayReport(account, guestId))
+            return Answer.TOO_MANY;
+
+        Set<Integer> accounts = new LinkedHashSet<>();
+        if (account != null)
+            accounts.add(account);
+        List<Map<String, Object>> decks = new ArrayList<>();
+        for (SwccgGameParticipant participant : game.getPlayersPlaying()) {
+            String name = participant.getPlayerId();
+            Player player = Player.isBot(name) ? null : _players.getPlayer(name);
+            if (player != null)
+                accounts.add(player.getId());
+            decks.add(describe(name, player, participant.getDeck()));
+        }
+        List<String> log = game.getLastMessages(LOG_LINES, LOG_WAIT_MILLIS);
+        String gameId = game.getGameId();
+        _reports.add(new BugReportDAO.Report(0, new Date(_clock.getAsLong()), true, account, null, gameId,
+                game.getFormat() == null ? null : cut(game.getFormat().getName(), 255), note, log == null ? null : clean(join(log)),
+                plain(JSON.toJSONString(decks)), List.of(), new ArrayList<>(accounts)));
+        // Asked for after the report is stored: a game that ends in between is not missed
+        List<String> replays = game.getReplayIds();
+        if (!replays.isEmpty())
+            replaysKept(gameId, replays);
+        return Answer.SAVED;
+    }
+
+    /** The game has ended, and these are its replays. Never fails: the end of a game must not depend on this. */
+    public void replaysKept(String gameId, List<String> replays) {
+        try {
+            if (!replays.isEmpty() && _reports.isAvailable())
+                _reports.setReplays(gameId, replays);
+        } catch (RuntimeException exp) {
+            LOG.warn("The replays of game " + gameId + " were not added to its bug reports", exp);
+        }
+    }
+
+    private synchronized boolean mayReport(Integer account, String guestId) {
+        long now = _clock.getAsLong();
+        _sent.values().removeIf(times -> {
+            while (!times.isEmpty() && times.peekFirst() <= now - HOUR)
+                times.removeFirst();
+            return times.isEmpty();
+        });
+        String who = account != null ? "account " + account : "guest " + guestId;
+        if (sent(who) >= PER_HOUR || account == null && sent(ALL_GUESTS) >= GUESTS_PER_HOUR)
+            return false;
+        _sent.computeIfAbsent(who, key -> new ArrayDeque<>()).addLast(now);
+        if (account == null)
+            _sent.computeIfAbsent(ALL_GUESTS, key -> new ArrayDeque<>()).addLast(now);
+        return true;
+    }
+
+    private int sent(String who) {
+        Deque<Long> times = _sent.get(who);
+        return times == null ? 0 : times.size();
+    }
+
+    private Map<String, Object> describe(String name, Player player, SwccgDeck deck) {
+        Map<String, Object> shown = new LinkedHashMap<>();
+        shown.put("player", name);
+        // The folder of this player's replays, to tell which replay is whose
+        shown.put("replays", player != null ? String.valueOf(player.getId()) : name);
+        if (deck != null) {
+            shown.put("deck", deck.getDeckName());
+            shown.put("cards", count(deck.getCards()));
+            shown.put("outside", count(deck.getCardsOutsideDeck()));
+        }
+        return shown;
+    }
+
+    /** "2x 1_19 Luke Skywalker" for each different card, in the order of the deck. */
+    private List<String> count(List<String> cards) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String card : cards)
+            counts.merge(card, 1, Integer::sum);
+        List<String> lines = new ArrayList<>();
+        counts.forEach((card, count) -> lines.add(count + "x " + card + title(card)));
+        return lines;
+    }
+
+    private String title(String card) {
+        try {
+            SwccgCardBlueprint blueprint = _library == null ? null : _library.getSwccgoCardBlueprint(card);
+            return blueprint == null || blueprint.getTitle() == null ? "" : " " + blueprint.getTitle();
+        } catch (RuntimeException exp) {
+            return "";
+        }
+    }
+
+    private static String join(List<String> lines) {
+        StringBuilder text = new StringBuilder();
+        for (String line : lines)
+            text.append(cut(line, LINE_LENGTH).replace('\n', ' ')).append('\n');
+        return text.toString();
+    }
+
+    private static String clean(String text) {
+        if (text == null)
+            return "";
+        return plain(text.replace("\r\n", "\n")).replaceAll("[\\p{Cntrl}&&[^\n\t]]", "").strip();
+    }
+
+    /** The database's text columns take no characters beyond the first Unicode plane, such as emoji. */
+    private static String plain(String text) {
+        return text.replaceAll("[^\\x{0}-\\x{D7FF}\\x{E000}-\\x{FFFF}]", "?");
+    }
+
+    private static String cut(String text, int length) {
+        return text == null || text.length() <= length ? text : text.substring(0, length);
+    }
+}

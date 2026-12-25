@@ -529,6 +529,32 @@ COLLATE=utf8_bin;
 
 
 -- -----------------------------------------------------
+-- Table `gemp-swccg`.`bug_report`
+-- Problems that players report from inside a game. Only admins read them (they hold both decks).
+-- Never stores an email address or an IP address.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`bug_report` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT ,
+  `created_at` BIGINT NOT NULL ,
+  `status` VARCHAR(8) NOT NULL DEFAULT 'open' ,
+  `reporter_id` INT(11) NULL ,
+  `game_id` VARCHAR(64) NOT NULL ,
+  `format_name` VARCHAR(255) NULL ,
+  `note` TEXT NOT NULL ,
+  `game_log` MEDIUMTEXT NULL ,
+  `decks` MEDIUMTEXT NULL ,
+  `replays` TEXT NULL ,
+  `accounts` VARCHAR(255) NOT NULL DEFAULT ',' ,
+  PRIMARY KEY (`id`) ,
+  INDEX `idx_bug_report_status` (`status`, `id`) ,
+  INDEX `idx_bug_report_game` (`game_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
 -- Table `gemp-swccg`.`metrics_event`
 -- Guest/play metrics. Never stores IP, username, email, user agent, location,
 -- chat or decklists. Raw rows are deleted after 90 days.
