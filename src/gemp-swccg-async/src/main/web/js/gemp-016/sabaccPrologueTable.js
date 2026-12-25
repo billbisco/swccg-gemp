@@ -30,6 +30,9 @@
     var draw = P.draw;
     P.draw = function () {
         var v = this.view;
+        // A refused move: the server asks the same decision again (same id), so it isn't "answered" any more
+        if (v && v.prologue && v.prologue.refused && v.decision && String(v.decision.id) === String(this.answeredDecisionId))
+            this.answeredDecisionId = null;
         if (v && v.prologue && this.prologueBusy) {
             // A scene is playing over the table: draw underneath, but nothing to coach yet
             draw.apply(this, arguments);
@@ -141,6 +144,7 @@
             if (amount != null && input.length && String(input.val()) !== String(amount)) {
                 this.betDraft = parseInt(amount, 10);
                 input.val(amount);
+                this.drawCentre(v, decision);
             }
             controls.find(".sb-quick").addClass("sb-uncoached");
             controls.find(".sb-btn-primary").addClass("sb-coached");

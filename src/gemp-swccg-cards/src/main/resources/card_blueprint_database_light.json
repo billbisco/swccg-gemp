@@ -15768,7 +15768,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on [Virtual Set 15] Hidden Base. [Virtual Set 8] Ellorrs Madak, Organized Attack, S-foils, and Your Destiny (unless you chose Rebel/Rebel Starship) are canceled. You may not deploy operatives or [Virtual Set 6] Rebel Planners. Opponent's combat vehicles, droids, Imperials, and Maul are deploy +2 to Rebel Cell sites. (Immune to Alter.)",
+    "gameText": "Deploy on [Virtual Set 15] Hidden Base. [Virtual Set 8] Ellorrs Madak, Organized Attack, S-foils, and Your Destiny (unless you chose Rebel/Rebel Starship) are canceled. You may not deploy operatives or [Virtual Set 6] Rebel Planners. Opponent's combat vehicles, droids, Imperials, and Maul are deploy +2 (cannot be further increased by your cards) to Rebel Cell sites. (Immune to Alter.)",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
