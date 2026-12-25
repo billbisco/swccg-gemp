@@ -1,0 +1,116 @@
+package com.gempukku.swccgo.async.handler;
+
+import com.gempukku.swccgo.common.BlueprintModifiers;
+import org.junit.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+public class WikiDeckFileTests {
+    private static final Set<String> KNOWN = Set.of("1_172", "1_127", "13_54", "200_123", "7_297", "1_19o", "702_210042");
+
+    private static WikiDeckFile read(String xml) throws WikiDeckFile.UnreadableDeckException {
+        return WikiDeckFile.read(xml.getBytes(StandardCharsets.UTF_8), id -> KNOWN.contains(BlueprintModifiers.strip(id)));
+    }
+
+    private static void assertUnreadable(String xml) {
+        assertThrows(WikiDeckFile.UnreadableDeckException.class, () -> read(xml));
+    }
+
+    @Test
+    public void RealNamesAreAllowed() {
+        for (String name : List.of("PANH TRM Sorgjerd LS 1996 Worlds.txt", "2020-worlds-d1-d'AmboiseDS-TTO.txt",
+                "2022-mpc-Drew_L_-_day_1_(I_think)_-_DARK.txt", "PANH_Dark_Side_Super_Control!_Witkowski.txt",
+                "PTat HD .prototype. DS 2001 DeckTech.txt", "Rock & Roll.txt", "M\u00fcller\u2019s Ma\u00f1ana.txt"))
+            assertTrue(name, WikiDeckFile.isValidName(name));
+    }
+
+    @Test
+    public void NamesThatPointElsewhereOrCarryMarkupAreRefused() {
+        for (String name : new String[]{null, "", ".txt", "deck.xml", "a.txt.html", "../a.txt", "a..b.txt", "a/b.txt", "a\\b.txt",
+                "https://evil.example/x.txt", "//evil.example/x.txt", "x@evil.example:80.txt", "a%2Fb.txt", "a?b.txt", "a#b.txt",
+                "a\n.txt", "a\r\nHost: evil.txt", "a\u0000.txt", "<script>.txt", "a\"b.txt", "a|b.txt", "a".repeat(200) + ".txt"})
+            assertFalse(String.valueOf(name), WikiDeckFile.isValidName(name));
+        assertThrows(IllegalArgumentException.class, () -> WikiDeckFile.pathOf("../a.txt"));
+    }
+
+    @Test
+    public void ThePathIsWhereTheWikiKeepsTheFile() {
+        // Addresses the wiki itself gives for these files.
+        assertEquals("1/13/PANH_All_Around_Perfect_Griswold_DS_1996.txt", WikiDeckFile.pathOf("PANH All Around Perfect Griswold DS 1996.txt"));
+        assertEquals("1/13/PANH_All_Around_Perfect_Griswold_DS_1996.txt", WikiDeckFile.pathOf("pANH_All_Around_Perfect_Griswold_DS_1996.txt"));
+        assertEquals("f/f6/2020-worlds-d1-d%27AmboiseDS-TTO.txt", WikiDeckFile.pathOf("2020-worlds-d1-d'AmboiseDS-TTO.txt"));
+        assertEquals("5/56/2022-mpc-Drew_L_-_day_1_%28I_think%29_-_DARK.txt", WikiDeckFile.pathOf("2022-mpc-Drew L - day 1 (I think) - DARK.txt"));
+    }
+
+    @Test
+    public void DeckAndOutsideCardsAreKeptApart() throws Exception {
+        WikiDeckFile deck = read("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?><deck>"
+                + "<card blueprintId=\"1_172\" horizontal=\"false\" title=\"Luke Skywalker\"/><card blueprintId=\"1_172\"/>"
+                + "<card blueprintId=\"7_297~*\"/><cardOutsideDeck blueprintId=\"13_54\"/><card blueprintId=\"13_54\" cardOutsideDeck=\"true\"/></deck>");
+        assertEquals(List.of("1_172", "1_172", "7_297*~"), deck.cards);
+        assertEquals(List.of("13_54", "13_54"), deck.cardsOutsideDeck);
+        assertTrue(deck.missing.isEmpty());
+        assertTrue(deck.standIns.isEmpty());
+    }
+
+    @Test
+    public void EveryKindOfCardIdIsRead() throws Exception {
+        assertEquals(List.of("1_19o", "702_210042", "1_172*"),
+                read("<deck><card blueprintId=\"1_19o\"/><card blueprintId=\"702_210042\"/><card blueprintId=\"1_172*\"/></deck>").cards);
+    }
+
+    @Test
+    public void CardsGempLacksAreCountedAndNamed() throws Exception {
+        WikiDeckFile deck = read("<deck><card blueprintId=\"1_172\"/><card blueprintId=\"999_1\" title=\"New  Card\"/>"
+                + "<card blueprintId=\"999_1\" title=\"New Card\"/><card blueprintId=\"javascript:alert(1)\"/></deck>");
+        assertEquals(List.of("1_172"), deck.cards);
+        assertEquals(Map.of("New Card", 2, "a card without a name", 1), deck.missing);
+    }
+
+    @Test
+    public void StandInCommentsNameTheCardThePlayerUsed() throws Exception {
+        // Files list these comments together at the top, not above the card they are about.
+        WikiDeckFile deck = read("<deck>\n<!-- Sith Fury (V) played: GEMP has no card with its text; 200_123 (Sith Fury) stands in; 1250_27 has the same text -->\n"
+                + "<!-- Goldenrod (Virtual Set D) played: GEMP has no card with its text; 702_200027 (Goldenrod) stands in -->\n"
+                + "<card blueprintId=\"1_172\"/>\n<card blueprintId=\"200_123*\" title=\"Sith Fury\"/>\n<!-- just a note -->\n<card blueprintId=\"1_127\"/>\n"
+                + "<!-- stand-in: Yavin 4 (slip) -->\n<cardOutsideDeck blueprintId=\"13_54\"/></deck>");
+        assertEquals(Map.of("200_123", Set.of("Sith Fury (V)"), "13_54", Set.of("Yavin 4 (slip)")), deck.standIns);
+    }
+
+    @Test
+    public void MarkupInACardNameStaysTextAndIsCutShort() throws Exception {
+        WikiDeckFile deck = read("<deck><card blueprintId=\"x\" title=\"&lt;img src=x onerror=alert(1)&gt;" + "y".repeat(500) + "\"/></deck>");
+        String title = deck.missing.keySet().iterator().next();
+        assertTrue(title.startsWith("<img src=x onerror=alert(1)>y"));
+        assertTrue(title.length() <= 103);
+    }
+
+    @Test
+    public void FilesThatAreNoDeckAreRefused() {
+        assertUnreadable("");
+        assertUnreadable("plain text");
+        assertUnreadable("<html><body>404</body></html>");
+        assertUnreadable("<deck></deck>");
+        assertUnreadable("<deck><card blueprintId=\"1_172\">");
+        assertUnreadable("<deck>" + "<card blueprintId=\"1_172\"/>".repeat(501) + "</deck>");
+    }
+
+    @Test
+    public void EntitiesAreNeverRead() {
+        assertUnreadable("<!DOCTYPE deck [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><deck><card blueprintId=\"9_9\" title=\"a\"/>&x;</deck>");
+        assertUnreadable("<!DOCTYPE deck [<!ENTITY a \"aaaa\"><!ENTITY b \"&a;&a;&a;\">]><deck><card blueprintId=\"9_9\" title=\"&b;\"/></deck>");
+    }
+
+    @Test
+    public void TheDeckNameIsTheFileName() {
+        assertEquals("PANH TRM Sorgjerd LS 1996 Worlds", WikiDeckFile.deckNameOf("PANH_TRM_Sorgjerd_LS_1996_Worlds.txt"));
+    }
+}

@@ -11,7 +11,7 @@
         $.ajax({
             type: "POST", url: GEMP_SERVER + path, cache: false,
             data: {login: name.val(), password: pass.val()},
-            success: function () { window.location.replace("hall.html"); },
+            success: function () { window.location.replace(returnPath() || "hall.html"); },
             error: function (xhr) {
                 msg.text(path === "/register"
                     ? "Couldn't create that account (" + xhr.status + "): " + (xhr.responseText || "name taken or password too short.")
