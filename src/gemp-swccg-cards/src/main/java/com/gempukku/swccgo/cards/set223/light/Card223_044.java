@@ -59,7 +59,7 @@ public class Card223_044 extends AbstractCapitalStarship {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         Filter targetFilter = Filters.and(Filters.character, Filters.here(self));
-        Filter hothCannon = Filters.and(Filters.icon(Icon.HOTH), Filters.cannon, Filters.atRelatedSite(self));
+        Filter hothCannon = Filters.and(Filters.your(self), Filters.icon(Icon.HOTH), Filters.cannon, Filters.atRelatedSite(self));
 
         // Check condition(s)
         if (GameConditions.isInBattle(game, self)
