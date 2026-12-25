@@ -85,7 +85,7 @@ At every question of the same games the engine's rule (`AskingRule`, mp/engine a
 The target was at most a quarter of the questions; 1 to 4 % are left. What still takes time on others' turns are 3 to 4 choices a round that nobody can make for the player (mostly which Force to lose). The rest of the round is everybody's own turn, which the presets hardly touch.
 
 ### What the presets pass although a player would use it
-The judge here: Advanced bots that use at once whatever they think is good (847 rounds of single players, all five modes). On others' turns they used 1182 options.
+The judge here: Advanced bots that use at once whatever they think is good (847 rounds of single players in games for two, ffa3, ffa4 and 2v2; none of ffa8). On others' turns they used 1182 options.
 
 | What was used | Used | Passed by "When it concerns me" | What a pass costs |
 |---|---|---|---|
