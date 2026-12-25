@@ -1246,7 +1246,7 @@ var GempSwccgHallUI = Class.extend({
         this.tournamentPrivateRow = $("<div class='play-form-row play-form-row-check'></div>");
         this.tournamentPrivateCheckbox = $("<input type='checkbox' id='tournament-private' />");
         this.tournamentPrivateRow.append(this.tournamentPrivateCheckbox);
-        this.tournamentPrivateRow.append("<span class='play-form-label'>Private (no spectators)</span>");
+        this.tournamentPrivateRow.append("<label class='play-form-label' for='tournament-private'>Private (no spectators)</label>");
         tFields.append(this.tournamentPrivateRow);
 
         this.tournamentLightPlayerSelect = $("<select class='play-form-select'></select>");
@@ -2016,6 +2016,8 @@ var GempSwccgHallUI = Class.extend({
             url += "&participantId=" + encodeURIComponent(participantId);
         this.joinEditorFrame = $("<iframe style='width:100%;height:100%;border:0'></iframe>").attr({src: url, title: deck != null ? "Edit deck" : "New deck"});
         this.joinEditorOverlay.empty().append(this.joinEditorFrame).show();
+        if (window.hallPhone)
+            hallPhone.fitWide(this.joinEditorFrame[0]);
     },
 
     /** The player has no deck of their own here: a library deck is chosen, and the lines below the field say so. */

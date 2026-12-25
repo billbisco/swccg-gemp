@@ -9,11 +9,11 @@ body.nt-phone .br-line { margin-top: 0; }
 :is(#feedback, #afterGame, #reportPlayer) .br-message { min-height: 1.4em; color: #ffd76a; }
 :is(#feedback, #afterGame, #reportPlayer) .br-trouble { color: #ff9c9c; }
 :is(#feedback, #afterGame, #reportPlayer) .br-done { font-size: 16px; }
-@media (max-width: 700px) { .bug-report .ui-dialog-buttonpane button { min-height: 44px; } }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { .bug-report .ui-dialog-buttonpane button { min-height: 44px; } }
 #reportPlayer label { margin-top: 10px; }
 #reportPlayer .br-mute { color: #bbb; font-size: 12px; }
 #reportPlayer .br-mute button { font-size: 12px; }
-@media (max-width: 700px) { #reportPlayer .br-mute button { min-height: 40px; } }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { #reportPlayer .br-mute button { min-height: 40px; } }
 #feedback label { margin-top: 10px; }
 #feedbackLine { margin-top: 6px !important; }
 #feedback .fb-check { display: flex; align-items: center; gap: 8px; }
@@ -34,7 +34,7 @@ body.nt-phone .br-line { margin-top: 0; }
 #afterGame .fb-ask, #afterGame .fb-more { margin-top: 12px; }
 #afterGame .ui-button { vertical-align: top; }
 .bug-report .ui-dialog-buttonpane .ui-button { font-size: 14px; }
-@media (max-width: 700px) { #afterGame .ui-button { min-height: 40px; display: inline-flex; align-items: center; } }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { #afterGame .ui-button { min-height: 40px; display: inline-flex; align-items: center; } }
 #flagMoment { position: absolute; top: 34px; right: 20px; z-index: 5; width: 26px; height: 24px; padding: 0; font-size: 15px; color: #ffd76a; background: #222; border: 1px solid #666; border-radius: 4px; cursor: pointer; opacity: 0.75; }
 #flagMoment:hover, #flagMoment:focus { opacity: 1; }
 body.new-table #flagMoment { display: none; }

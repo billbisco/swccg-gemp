@@ -48,4 +48,4 @@
 button.game-option-chip { color: inherit; font-family: inherit; cursor: pointer; } button.game-option-chip:hover { border-color: #ffb347; }
 .game-options-notice { padding: 8px 10px; border-left: 3px solid #d4af37; font: 13px/1.4 Arial, sans-serif; color: #e8d9b0; overflow-wrap: anywhere; }
 .game-options-notice button { margin-left: 4px; padding: 3px 10px; font: 13px Arial, sans-serif; color: #fff; background: #333; border: 1px solid #777; border-radius: 4px; cursor: pointer; }
-@media (max-width: 700px) { .game-option-group > summary { padding: 12px 10px; font-size: 14px; } .game-options-notice button, button.game-option-chip { min-height: 40px; font-size: 14px; } }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { .game-option-group > summary { padding: 12px 10px; font-size: 14px; } .game-options-notice button, button.game-option-chip { min-height: 40px; font-size: 14px; } }
