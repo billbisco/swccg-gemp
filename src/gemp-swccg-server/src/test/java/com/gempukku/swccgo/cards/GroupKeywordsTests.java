@@ -17,7 +17,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Cards that name a group ("a cannon", "Gold Squadron", "Dreadnaught") find every card in it, in each text state.
- * Advanced Rulebook, Chapter 10: a card is referred to by its name, subtype or icon (or part of them) and by its game text,
+ * Advanced Rulebook: a card is referred to by its name, subtype or icon (or part of them) and by its game text,
  * not by its lore; squadron designations are "contained in title, lore or game text".
  */
 public class GroupKeywordsTests extends TextStateTestBase {
