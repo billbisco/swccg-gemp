@@ -70,6 +70,13 @@ public class RetiredVirtualCardsTests {
     }
 
     @Test
+    public void FirepowerHasTheTextOfMarch2017AndKeepsTheTextOf2014AsItsOlderVersion() {
+        var library = new SwccgCardBlueprintLibrary();
+        assertTrue(library.getSwccgoCardBlueprint("702_200096").getGameText().contains("(unless 'moving through' the location)"));
+        assertFalse(library.getSwccgoCardBlueprint("702_200096o").getGameText().contains("moving through"));
+    }
+
+    @Test
     public void DropGrabsAnInterruptAndTheOpponentMayBuyItBack() {
         var scn = Scenario(Cards("alter", "1_97"), Cards("drop", "702_203030", "hand", "1_194")); // Nabrun Leids, Stormtrooper
         var drop = scn.GetDSCard("drop");
