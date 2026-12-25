@@ -61,6 +61,8 @@ assert(!requests.at(-1).includes('name:Superficial'));
 const set = (id, value) => { fields[id].value = value; fields[id].change(); };
 set('uniquenessSelect', 'DIAMOND_1');
 assert(requests.at(-1).split(' ').includes('uniqueness:DIAMOND_1'), requests.at(-1));
+set('errataSelect', 'OLD_AND_NEW');
+assert(requests.at(-1).split(' ').includes('errata:OLD_AND_NEW'), requests.at(-1));
 set('systemSelect', 'Yavin_4');
 set('keywordSelect', 'SPY');
 set('speciesSelect', 'WOOKIEE');
@@ -78,6 +80,6 @@ assert(requests.at(-1).includes(' parsecCompare:LESS_THAN parsec:3'), requests.a
 set('gametextInput', 'cancel "Force drain"  site');
 assert(requests.at(-1).includes(' gametext:cancel gametext:Force_drain gametext:site'), requests.at(-1));
 fields.resetAdvancedFiltersButton.click();
-assert(!/uniqueness|system|keyword|species|icon|parsec|gametext/.test(requests.at(-1)), requests.at(-1));
+assert(!/uniqueness|errata|system|keyword|species|icon|parsec|gametext/.test(requests.at(-1)), requests.at(-1));
 console.log('deckbuilder format default and explicit selection requests passed');
 
