@@ -186,6 +186,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             JSONObject part = new JSONObject(true);
             part.put("heading", text.heading());
             part.put("text", text.text());
+            part.put("back", text.back());
             texts.add(part);
         }
         json.put("texts", texts);

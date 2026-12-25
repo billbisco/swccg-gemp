@@ -19,4 +19,13 @@ const has = (blueprintId, pack) => Panel.hasDetails({blueprintId, isPack: () => 
 ['-1_1', 'rules', '(S)Booster'].forEach((id) => assert.ok(!has(id), id));
 assert.ok(!has('1_1', true));
 
+//test4: the dialog takes the largest part of the window beside the question; the whole window when there is none, or no room
+const area = (w, h, ...boxes) => ({...Panel.freeArea(w, h, boxes.map(([left, top, right, bottom]) => ({left, top, right, bottom, width: right - left, height: bottom - top})))});
+assert.deepStrictEqual(area(1280, 800), {left: 0, top: 0, width: 1280, height: 800});
+assert.deepStrictEqual(area(1280, 800, [426, 680, 574, 800]), {left: 0, top: 0, width: 1280, height: 674});
+assert.deepStrictEqual(area(1280, 800, [424, 260, 856, 540], [426, 680, 574, 800]), {left: 0, top: 0, width: 418, height: 800});
+assert.deepStrictEqual(area(390, 800, [5, 5, 385, 795]), {left: 0, top: 0, width: 390, height: 800});
+//test5: a card on its back side is asked by its front
+assert.strictEqual(Panel.idOf({blueprintId: '7_138_BACK'}), '7_138');
+
 console.log('card details passed');
