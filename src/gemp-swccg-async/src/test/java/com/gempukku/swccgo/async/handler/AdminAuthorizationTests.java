@@ -38,7 +38,7 @@ class AdminAuthorizationTests {
             {"POST", "/user/passwordreset", "a"}, {"POST", "/users/deactivate", "a"},
             {"POST", "/user/ban/permanent", "a"}, {"POST", "/users/ban/permanent", "a"}, {"POST", "/user/ban/temporary", "a"},
             {"POST", "/user/ban/acquit", "a"}, {"POST", "/users/detailedsearch", "a"},
-            {"POST", "/settings/privategames", "a"}, {"POST", "/settings/aitables", "a"}, {"POST", "/settings/bonusabilities", "a"},
+            {"POST", "/settings/aitables", "a"}, {"POST", "/settings/bonusabilities", "a"},
             {"POST", "/settings/stattracking", "a"}, {"POST", "/settings/newaccounts", "a"}, {"POST", "/settings/purgestattrackers", "a"},
             {"POST", "/league/deckcheck", "a"},
     };

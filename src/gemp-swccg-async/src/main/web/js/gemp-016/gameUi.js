@@ -21,6 +21,7 @@ var GempSwccgGameUI = Class.extend({
     alertButtons: null,
     mouseInAlertBox: false,
     cardInfoDialog: null,
+    cardInspector: null,
 
     sideOfTableOpponent: null,
     sideOfTablePlayer: null,
@@ -1726,6 +1727,10 @@ var GempSwccgGameUI = Class.extend({
             return false;
         }
 
+        // The details are for reading; a click anywhere else closes them
+        if (this.cardInfoDialog.isOpen() && tar.closest(".card-info-detailed #cardEffects").length > 0)
+            return true;
+
         if (!this.successfulDrag && this.cardInfoDialog.isOpen()) {
             this.cardInfoDialog.mouseUp();
             event.stopPropagation();
@@ -1873,18 +1878,24 @@ var GempSwccgGameUI = Class.extend({
     },
 
     displayCardInfo: function (card) {
-        var showModifiers = false;
-        var cardId = card.cardId;
-        var that = this;
+        this.cardInspector.show(card);
+    },
+
+    /** Whether the server can say more about this card than its id does: a card of this game that the player sees the front of. */
+    hasCardState: function (card) {
+        var cardId = String(card.cardId);
         var hiddenFaceDown = card.zone == "STACKED_FACE_DOWN" && !(card.canExamineFaceDown && card.canExamineFaceDown());
-        if (!this.replayMode && cardId != "hint" && (cardId.length < 4 || cardId.substring(0, 4) != "temp") && !hiddenFaceDown)
-            showModifiers = true;
+        return !this.replayMode && cardId != "hint" && cardId.substring(0, 4) != "temp" && !hiddenFaceDown;
+    },
 
-        this.cardInfoDialog.showCard(card, showModifiers ? "<div>Retrieving data...</div>" : null);
-
-        if (showModifiers)
-            this.getCardModifiersFunction(cardId, function (html) {
-                that.cardInfoDialog.setDetails(html);
+    /** What the player has to press to answer the question of the moment, if there is one. */
+    decisionElements: function () {
+        if (this.replayMode || this.pendingDecisionId == null)
+            return [];
+        var elements = [this.alertBox && this.alertBox[0], this.smallDialog.closest(".ui-dialog")[0], this.cardActionDialog.closest(".ui-dialog")[0]];
+        elements = elements.concat($(".nt-whom").get()); // the new table's own question: which player
+        return elements.filter(function (element) {
+            return element && element.offsetWidth > 0 && window.getComputedStyle(element).visibility !== "hidden";
         });
     },
 
@@ -1916,11 +1927,32 @@ var GempSwccgGameUI = Class.extend({
         $(".ui-dialog-titlebar-close").hide();
 
         this.cardInfoDialog = new CardInfoDialog(window.innerWidth, window.innerHeight);
+        this.cardInspector = new CardDetailsPanel(this.cardInfoDialog, {
+            load: function (blueprintId, callback, failed) {
+                that.communication.getInspectedCard(blueprintId, !that.replayMode, callback, {
+                    "0": failed, "400": failed, "401": failed, "403": failed, "404": failed, "500": failed, "502": failed, "503": failed, "504": failed
+                });
+            },
+            hasState: function (card) {
+                return that.hasCardState(card);
+            },
+            loadState: function (card, callback) {
+                that.getCardModifiersFunction(card.cardId, callback);
+            },
+            keepClear: function () {
+                return that.decisionElements();
+            }
+        });
+        // The new table has its own holding: there it also moves cards
+        CardAccess.installHold($("body")[0], "#main .card, .ui-dialog .card", function (cardElem) {
+            if (cardElem.data("card"))
+                that.displayCardInfo(cardElem.data("card"));
+        });
     },
 
     windowResized: function () {
         this.animations.windowResized();
-        this.cardInfoDialog.updateMaxBoundaries(window.innerWidth, window.innerHeight);
+        this.cardInspector.arrange();
     },
 
     // Performs the layout of the UI for the game.

@@ -192,6 +192,12 @@ PC-E1 → `VB1-123-Faithful_Service-PC-E1-cardmaker.png`; its original version `
    `PILOT_VERSIONS` there only if you want the explicit format/deck-builder checks.
 6. Nothing else: formats, card pool and the set filter pick the new class up by id.
 
+## Card details in the deck builder
+
+Right-click a card (hold it on a phone, or press I on it) for its details: the text GEMP plays, the formats whose deck
+check accepts it, and every version with its date and wiki page (`Card:<id>`). `CardDetails` (server) finds the versions
+from the card pools, so a new text state or Legacy version is listed without further work.
+
 # Text states of one printing (Decipher-era errata)
 
 The same idea for any printing, not only Legacy sheets: an older **text state** of a card is its own blueprint, playable

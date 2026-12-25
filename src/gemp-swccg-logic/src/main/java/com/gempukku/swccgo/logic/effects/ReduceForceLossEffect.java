@@ -25,6 +25,7 @@ public class ReduceForceLossEffect extends AbstractSuccessfulEffect {
     private int _toMinimum;
     private boolean _reduceToAmount;
     private ForceLossState _forceLossState;
+    private boolean _cumulative;
 
     /**
      * Creates an effect that reduces Force loss.
@@ -76,6 +77,12 @@ public class ReduceForceLossEffect extends AbstractSuccessfulEffect {
         _forceLossState = forceLossState;
     }
 
+    /** For "cumulatively": the reduction adds to that of other cards of the same title. */
+    public ReduceForceLossEffect cumulatively() {
+        _cumulative = true;
+        return this;
+    }
+
     @Override
     protected void doPlayEffect(SwccgGame game) {
         if (_amount > 0 || _reduceToAmount) {
@@ -105,8 +112,9 @@ public class ReduceForceLossEffect extends AbstractSuccessfulEffect {
                         } else {
                             gameState.sendMessage(_playerId + "'s Force loss is reduced by " + GuiUtils.formatAsString(_amount));
                         }
-                        modifiersEnvironment.addUntilEndOfForceLossModifier(
-                                new ForceLossModifier(_action.getActionSource(), -_amount, _playerId, forceLossState.getId()));
+                        ForceLossModifier reduction = new ForceLossModifier(_action.getActionSource(), -_amount, _playerId, forceLossState.getId());
+                        reduction.setCumulative(_cumulative);
+                        modifiersEnvironment.addUntilEndOfForceLossModifier(reduction);
                         noteCouldBeWorse(game);
                     }
                 }

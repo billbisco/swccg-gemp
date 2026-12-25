@@ -107,4 +107,12 @@ public class CachedDeckDAO implements DeckDAO, Cached {
             cached.setSourceCollection(sourceCollection);
         }
     }
+
+    @Override
+    public void setDeckTags(Player player, String name, String tags) {
+        _delegate.setDeckTags(player, name, tags);
+        SwccgDeck cached = _decks.get(constructDeckKey(player, name));
+        if (cached != null)
+            cached.setTags(tags);
+    }
 }

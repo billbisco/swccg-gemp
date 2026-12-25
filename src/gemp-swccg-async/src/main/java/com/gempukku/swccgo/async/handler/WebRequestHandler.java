@@ -1,21 +1,35 @@
 package com.gempukku.swccgo.async.handler;
 
 import com.gempukku.swccgo.async.ResponseWriter;
-import com.gempukku.swccgo.common.ApplicationConfiguration;
 
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpRequest;
 
 import java.io.File;
 import java.lang.reflect.Type;
-import java.util.Collections;
+import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static io.netty.handler.codec.http.HttpHeaderNames.IF_NONE_MATCH;
 
+/**
+ * The files of the web folder. Scripts, styles and pages are never out of date in a browser: it asks every time
+ * (Cache-Control: no-cache), with the ETag of the copy it has, and gets the file only if that has changed, else an empty
+ * 304. The ETag is a hash of the bytes sent, so nobody writes version strings such as x.js?v=1 (docs/web-files.md).
+ */
 public class WebRequestHandler implements UriRequestHandler {
     private String _root;
-    private String _uniqueEtag;
+    /** Path -> what its content was when it had this date and size, so that a 304 needs no reading. */
+    private final Map<String, Known> _known = new ConcurrentHashMap<>();
+
+    public static final String ASK_EVERY_TIME = "no-cache";
+
+    private record Known(long modified, long size, String etag) {
+    }
 
     public WebRequestHandler(String root) {
         _root = root;
@@ -42,19 +56,36 @@ public class WebRequestHandler implements UriRequestHandler {
             return;
         }
 
-        if (!file.exists()) {
+        if (!file.isFile()) {
             responseWriter.writeError(404);
             return;
         }
 
-        final String etag = "\"" + file.lastModified() + "\"";
+        byte[] bytes = null;
+        long modified = file.lastModified(), size = file.length();
+        String path = file.getCanonicalPath();
+        Known known = _known.get(path);
+        if (known == null || known.modified != modified || known.size != size) {
+            bytes = Files.readAllBytes(file.toPath());
+            known = new Known(modified, size, etagOf(bytes));
+            _known.put(path, known);
+        }
 
-        if (clientHasCurrentVersion(request, etag)) {
-            responseWriter.writeError(304);
+        if (clientHasCurrentVersion(request, known.etag)) {
+            responseWriter.writeError(304, Map.of(HttpHeaderNames.ETAG.toString(), known.etag,
+                    HttpHeaderNames.CACHE_CONTROL.toString(), ASK_EVERY_TIME));
             return;
         }
 
-        responseWriter.writeFile(file, Collections.singletonMap(HttpHeaderNames.ETAG.toString(), etag));
+        if (bytes == null)
+            bytes = Files.readAllBytes(file.toPath());
+        // of these very bytes: a deploy may have replaced the file since
+        responseWriter.writeFile(file.getName(), bytes, Map.of(HttpHeaderNames.ETAG.toString(), etagOf(bytes)));
+    }
+
+    private static String etagOf(byte[] bytes) throws NoSuchAlgorithmException {
+        byte[] hash = MessageDigest.getInstance("SHA-256").digest(bytes);
+        return "\"" + HexFormat.of().formatHex(hash, 0, 12) + "\"";
     }
 
     private boolean clientHasCurrentVersion(HttpRequest request, String etag) {
@@ -62,7 +93,8 @@ public class WebRequestHandler implements UriRequestHandler {
         if (ifNoneMatch != null) {
             String[] clientKnownVersions = ifNoneMatch.split(",");
             for (String clientKnownVersion : clientKnownVersions) {
-                if (clientKnownVersion.trim().equals(etag))
+                // a proxy that compresses may have marked it as weak: W/"..."
+                if (clientKnownVersion.trim().replaceFirst("^W/", "").equals(etag))
                     return true;
             }
         }

@@ -34,24 +34,6 @@
 					});
 				});
 			
-			$("#enable-private-button").button().click(
-				function () {
-					$("#private-response").html("Processing...");
-					
-					hall.comm.setPrivateMode(true, function (string) {
-						$("#private-response").html(string);
-					});
-				});
-			
-			$("#disable-private-button").button().click(
-				function () {
-					$("#private-response").html("Processing...");
-					
-					hall.comm.setPrivateMode(false, function (string) {
-						$("#private-response").html(string);
-					});
-				});
-
 			$("#enable-bot-tables-button").button().click(
 				function () {
 					$("#bot-tables-response").html("Processing...");
@@ -303,24 +285,6 @@
 			</td>
 		</tr> -->
 		
-		<tr>
-			<td>
-				<button id="enable-private-button" class="" style="padding:4px;">
-					Enable private tables
-				</button>
-				
-				<button id="disable-private-button" class="" style="padding:4px;">
-					Disable private tables
-				</button>
-			</td>
-			<td id="private-response">Ready.</td>
-			<td>
-				Controls whether players are allowed to make private tables (unlisted and unspectatable, except to admins).  The "Private game" checkbox will not display at all if this is not set.
-				<br><br>
-				This setting persists between server restarts.
-			</td>
-		</tr>
-
 		<tr>
 			<td>
 				<button id="enable-bot-tables-button" class="" style="padding:4px;">

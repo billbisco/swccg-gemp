@@ -182,6 +182,7 @@ public class Card_1104_036_Tests {
         assertFalse(scn.DSCardActionAvailable(dsg, "TIE"));
         scn.SkipToPhase(Phase.DEPLOY);
         scn.EnsureDSForcePile(4);
+        scn.MoveCardsToTopOfDSReserveDeck(deckTie); // it may have been activated
         scn.DSUseCardAction(dsg, "TIE");
         scn.PassAllResponses();
         scn.DSChooseCard(deckTie);

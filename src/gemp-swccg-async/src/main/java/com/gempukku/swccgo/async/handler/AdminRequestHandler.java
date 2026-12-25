@@ -140,8 +140,6 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
             unBanUser(request, responseWriter);
         } else if (uri.equals("/users/detailedsearch") && request.method() == HttpMethod.POST) {
             findMultipleAccounts(request, responseWriter);
-        } else if (uri.equals("/settings/privategames") && request.method() == HttpMethod.POST) {
-            setPrivateGames(request, responseWriter);
         } else if (uri.equals("/settings/aitables") && request.method() == HttpMethod.POST) {
             setAiTables(request, responseWriter);
         } else if (uri.equals("/settings/bonusabilities") && request.method() == HttpMethod.POST) {
@@ -1168,22 +1166,6 @@ public class AdminRequestHandler extends SwccgoServerRequestHandler implements U
         _hallServer.cleanup(true);
     }
 
-
-    private void setPrivateGames(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        validateAdmin(request);
-
-        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
-        try {
-            boolean enabled = Boolean.parseBoolean(getFormParameterSafely(postDecoder, "enabled"));
-
-            _hallServer.setPrivateGames(enabled);
-
-            responseWriter.writeHtmlResponse("OK.  Private games enabled: " + _hallServer.privateGamesAllowed());
-        }
-        finally {
-            postDecoder.destroy();
-        }
-    }
 
     private void setAiTables(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         validateAdmin(request);

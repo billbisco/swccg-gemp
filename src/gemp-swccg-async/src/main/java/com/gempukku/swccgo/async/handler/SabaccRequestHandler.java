@@ -111,10 +111,7 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
         Player player = getResourceOwnerSafely(request, null);
         SwccgGameMediator mediator = mediator(gameId);
-        boolean playing = mediator.isPlayerPlaying(player.getName());
-        // The same rule as watching a game: private tables only for their players, others if spectators may watch
-        if (!playing && (mediator.isPrivate() || (!mediator.isAllowSpectators()
-                && !player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR))))
+        if (!mediator.canWatch(player))
             throw new HttpProcessingException(403);
         Map<String, Object> table = SabaccTableView.build(mediator, player.getName());
         if (_campaign != null) {

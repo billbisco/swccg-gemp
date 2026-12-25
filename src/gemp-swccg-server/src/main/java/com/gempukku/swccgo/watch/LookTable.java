@@ -1,8 +1,10 @@
 package com.gempukku.swccgo.watch;
 
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -135,6 +137,14 @@ public final class LookTable {
             offTable(location);
             gameState().addLocationToTable(_game, location, gameState().getLocationPlacement(_game, location, null, null).getLast());
         }
+    }
+
+    /** Whether the table has a place for this location now. */
+    boolean hasPlaceFor(String name) {
+        String planet = card(name).getBlueprint().getCardSubtype() == CardSubtype.SYSTEM ? card(name).getBlueprint().getDeploysOrbitingSystem() : null;
+        if (planet != null && Filters.findFirstFromTopLocationsOnTable(_game, Filters.and(Filters.system, Filters.title(planet))) == null)
+            return false;
+        return !gameState().getLocationPlacement(_game, card(name), null, null).isEmpty();
     }
 
     public void at(PhysicalCard location, String... names) {

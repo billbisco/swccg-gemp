@@ -4,8 +4,11 @@ import com.alibaba.fastjson.JSON;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.guest.GuestIdentity;
@@ -17,12 +20,16 @@ import com.gempukku.swccgo.watch.LookChecks;
 import com.gempukku.swccgo.watch.LookGames;
 import com.gempukku.swccgo.watch.LookResults;
 import com.gempukku.swccgo.watch.LookTable;
+import com.gempukku.swccgo.watch.TryCard;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
 import io.netty.handler.codec.http.cookie.CookieHeaderNames;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
@@ -36,7 +43,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The look checks: open a prepared board in the real game page and say whether it looks right (lookchecks.html).
+ * The look checks: open a prepared board in the real game page and say whether it looks right (lookchecks.html), and
+ * "Try this card": a board for any card by its id (try.html).
  * Test server only, behind the same two locks as the watch scenarios: 404 unless the flag is on and the host is not Play.
  * No sign-in is needed: a visitor without a session gets the guest cookie of Play now with their first game, sits as
  * "Light Side" or "Dark Side", and that cookie opens their own look check and nothing else.
@@ -47,7 +55,10 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
     private static final int GUEST_STARTS_PER_IP_PER_HOUR = 120;
     private static final int GUEST_STARTS_PER_HOUR = 600;
 
+    private static final Logger LOG = LogManager.getLogger(LookCheckRequestHandler.class);
+
     private final LookGames _games;
+    private final SwccgCardBlueprintLibrary _library;
     private final LookResults _results;
     private final GuestLimits _limits;
 
@@ -64,6 +75,7 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
         super(context);
         _games = new LookGames(extractObject(context, SwccgoServer.class), extractObject(context, SwccgoFormatLibrary.class),
                 extractObject(context, PlayNowGames.class));
+        _library = extractObject(context, SwccgCardBlueprintLibrary.class);
         _results = results;
         GuestSettings settings = extractObject(context, GuestSettings.class);
         // LookGames itself limits how many are open at once
@@ -115,6 +127,7 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
                 row.put("step", _games.currentStep(gameId, visitor.owner()));
                 write(responseWriter, row);
             }
+            case "/card" -> write(responseWriter, describeCard(first(query, "card")));
             case "/results" -> {
                 if (!visitor.admin())
                     throw new HttpProcessingException(403);
@@ -132,15 +145,27 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
             String gameId = getFormParameterSafely(form, "gameId");
             switch (path(uri)) {
                 case "/open" -> {
-                    LookCheck check = LookChecks.byId(getFormParameterSafely(form, "id"));
+                    String card = getFormParameterSafely(form, "card");
+                    LookCheck check = card != null ? TryCard.of(_library, card, start(getFormParameterSafely(form, "start")))
+                            : LookChecks.byId(getFormParameterSafely(form, "id"));
                     if (check == null)
                         throw new HttpProcessingException(404);
                     String sideName = getFormParameterSafely(form, "side");
                     Side side = "light".equals(sideName) ? Side.LIGHT : "dark".equals(sideName) ? Side.DARK : check.side();
-                    if (visitor.guest())
-                        openForGuest(check, side, request, responseWriter, remoteIp);
-                    else
-                        write(responseWriter, Map.of("gameId", _games.open(check, owner, side), "guest", false));
+                    if (card != null)
+                        side = check.side();
+                    try {
+                        if (visitor.guest())
+                            openForGuest(check, side, request, responseWriter, remoteIp);
+                        else
+                            write(responseWriter, Map.of("gameId", _games.open(check, owner, side), "guest", false));
+                    } catch (RuntimeException exp) {
+                        // Written boards are tested one by one; one made for any card can meet a rule nobody thought of
+                        if (card == null)
+                            throw exp;
+                        LOG.warn("No board for card " + check.cardIds().get(0), exp);
+                        throw new HttpProcessingException(422);
+                    }
                 }
                 case "/next" -> {
                     if (_games.check(gameId, owner) == null)
@@ -211,6 +236,34 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
         }
     }
 
+    private static TryCard.Start start(String name) {
+        for (TryCard.Start start : TryCard.Start.values())
+            if (start.name().equals(name))
+                return start;
+        return null;
+    }
+
+    /** What try.html shows before the game: the card, how a game with it can start, and the look checks written for it. */
+    private Map<String, Object> describeCard(String cardId) {
+        LookCheck check = TryCard.of(_library, cardId, null);
+        if (check == null)
+            return Map.of("found", false);
+        SwccgCardBlueprint card = _library.getSwccgoCardBlueprint(check.cardIds().get(0));
+        Map<String, Object> shown = new LinkedHashMap<>();
+        shown.put("found", true);
+        shown.put("card", check.cardIds().get(0));
+        shown.put("title", check.title());
+        shown.put("side", check.side().name());
+        shown.put("kind", card.getCardCategory().getHumanReadable());
+        shown.put("starts", TryCard.starts(card).stream().map(Enum::name).toList());
+        List<Map<String, Object>> prepared = new ArrayList<>();
+        for (LookCheck written : LookChecks.all())
+            if (written.cardIds().contains(BlueprintModifiers.strip(check.cardIds().get(0))))
+                prepared.add(Map.of("id", written.id(), "title", written.title()));
+        shown.put("prepared", prepared);
+        return shown;
+    }
+
     private static Map<String, Object> describe(LookCheck check) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("id", check.id());
@@ -222,6 +275,7 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
         for (LookCheck.Step step : check.steps())
             steps.add(step.text());
         row.put("steps", steps);
+        row.put("free", check.steps().stream().allMatch(step -> step.moves().isEmpty()));
         row.put("shouldSee", check.shouldSee());
         return row;
     }

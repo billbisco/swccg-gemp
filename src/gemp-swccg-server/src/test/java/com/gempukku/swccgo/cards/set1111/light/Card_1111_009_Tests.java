@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set1111.light;
 
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.again;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.scenario;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -105,5 +108,22 @@ public class Card_1111_009_Tests {
         scn.PassAllResponses();
         assertTrue(meditation.getZone() == Zone.LOST_PILE || meditation.getZone() == Zone.TOP_OF_LOST_PILE);
         assertEquals(force + 1, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void MeditationPlaysAnInterruptFromUnderYourStartingEffectForOneForce() {
+        var scn = scenario("L:meditation=1111_9", "L:effect=1220_126", "L:interrupt=223_41", "D:x=1_194");
+        var meditation = scn.GetLSCard("meditation");
+        var interrupt = scn.GetLSCard("interrupt");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(meditation);
+        scn.StackCardsFaceDownOn(scn.GetLSCard("effect"), interrupt);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(meditation, "Play Interrupt from Starting Effect");
+        stepUntil(scn, () -> interrupt.getZone() == Zone.OUT_OF_PLAY);
+        again(scn, scn.LS);
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        assertFalse(scn.LSCardActionAvailable(meditation, "Play Interrupt from Starting Effect"));
     }
 }

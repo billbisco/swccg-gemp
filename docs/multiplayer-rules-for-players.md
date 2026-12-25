@@ -91,7 +91,7 @@ Rules 19 to 24f are decided by Bill (24 December 2026).
 
 **26. My Game History** lists these games with your place and your own replay. They count for nothing: no rating, no league, no statistics, no achievements.
 
-**27. Watching.** Everybody may watch a game that is not private, from any moment on, and read and write in its chat. They see what lies open on the table, never a hand or a deck.
+**27. Watching.** Everybody may watch a game, unless its host lets only named players or nobody watch, from any moment on, and read and write in its chat. They see what lies open on the table, never a hand or a deck.
 
 **27a. Classic or new table.** You can play and watch every game on the classic GEMP table or on the new one, and change at any time during the game: with the button beside the chat's tabs, in Settings, or in the new table under Display. It changes only what you see.
 

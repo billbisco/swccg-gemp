@@ -17,6 +17,14 @@ public interface HallInfoVisitor {
 
     void motd(String motd);
 
+    /**
+     * Who may join and watch a waiting table; called after {@link #visitTable}.
+     * @param invited those who may join when it is invite-only
+     * @param host    whether the viewer is its host, who may invite more
+     */
+    default void visitTableAccess(String tableId, List<String> invited, TableAccess.Watch watch, boolean host) {
+    }
+
     void visitTable(String tableId, String gameId, boolean watchable, TableStatus status, String statusDescription, String formatName, String formatCode, String collectionCode, String tournamentName, String tableDesc, List<SwccgGameParticipant> playerIds, Map<String, String> deckArchetypeMap, boolean playing, String winner, boolean hidePlayer, SwccgCardBlueprintLibrary library, boolean hideDesc, boolean hideDecks, boolean hideWinner, long ageAt, String setupChips, boolean isInviteOnly, boolean invitedYou);
 
     /**

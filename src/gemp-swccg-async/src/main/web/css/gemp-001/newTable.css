@@ -252,9 +252,6 @@ body.new-table { overflow: hidden; } .nt-table, .nt-middle, .nt-fbody { overscro
 .nt-phone .nt-grown .nt-fight-panel { height: var(--nt-fight-h); } .nt-phone .nt-grown .nt-fbody { grid-template-rows: auto 1fr 1fr auto; }
 .nt-top.nt-can, .nt-top.nt-picked { min-height: 14px; } .nt-phone .nt-top.nt-can, .nt-phone .nt-top.nt-picked { min-height: 22px; } .nt-phone .nt-pile[data-look] { cursor: pointer; } .nt-phone .nt-clock { font-size: 11px; line-height: 12px; }
 
-/* Card details on a phone: the card, and what the server says about it below */
-body.new-table.nt-phone .ui-dialog:has(.card-info-stacked) { top: 4px !important; max-height: calc(100vh - 8px); } .card-info-stacked { max-height: calc(100vh - 60px); overflow-y: auto; padding: 4px !important; } .card-info-stacked #card-info-inner { flex-direction: column !important; align-items: center; } .card-info-stacked #cardEffects { width: 100%; box-sizing: border-box; padding: 8px !important; } .card-info-stacked #cardEffects:empty { display: none; }
-
 /*
  * A large window (tableView.js says when): my strip and the hand share one line of the height both had, and piles, side
  * cards and hand cards grow in it. The table keeps its size. The opponents' strip starts where mine does.

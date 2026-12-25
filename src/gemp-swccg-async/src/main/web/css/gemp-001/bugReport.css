@@ -1,0 +1,12 @@
+.br-line { margin-top: 10px; }
+body.nt-phone .br-line { margin-top: 0; }
+.bug-report { z-index: 20001 !important; }
+#bugReport { font-size: 14px; line-height: 1.4; }
+#bugReport label { display: block; margin-bottom: 6px; }
+#bugReport textarea { width: 100%; box-sizing: border-box; font: 16px/1.4 Arial, sans-serif; padding: 6px; background: #111; color: #eee; border: 1px solid #666; resize: vertical; }
+#bugReport p { margin: 6px 0; }
+#bugReport .br-hint { color: #bbb; font-size: 12px; }
+#bugReport .br-message { min-height: 1.4em; color: #ffd76a; }
+#bugReport .br-trouble { color: #ff9c9c; }
+#bugReport .br-done { font-size: 16px; }
+@media (max-width: 700px) { .bug-report .ui-dialog-buttonpane button { min-height: 44px; } }

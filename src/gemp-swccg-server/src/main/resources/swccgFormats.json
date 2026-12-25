@@ -3,6 +3,7 @@
     "comment": "Anything Goes is the default Casual/AI format. Structure only; 40-60 cards; Legacy plus non-Legacy. Sets 2200-2292 are pre-errata Legacy versions (docs/legacy-versions.md): Anything Goes only, never Legacy. textStates: older text states of printings (2_45o as printed, 2_45d Decipher errata; docs/legacy-versions.md \"Text states\") are legal here and in no other format.",
     "name":"Anything Goes",
     "code":"anything_goes",
+    "family":"Current play", "description":"Every card in the game, old and new. For casual games and bots.", "wiki":"Anything Goes",
     "startingCredits":true,
     "loreHeroicRule":true,
     "skipFormatPool":true,
@@ -16,43 +17,49 @@
   {
     "name":"Open",
     "code":"open",
+    "family":"Current play", "description":"Decipher cards and the current Virtual Sets.", "wiki":"Open",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "comment":"#90: deck size is chosen at setup. The old size-only formats are aliases of Open at that size. #144: Open (no shields) is Open with the option Shields: none.",
     "aliases":{"open40card":40, "open_45_card":45, "open_100_card":100},
     "optionAliases":{"open_no_shields":{"noShields":"true"}},
     "deckSizeVariants":{"100":{"defaultGameTimerMinutes":90, "tenetsLink":"https://www.starwarsccg.org/100card/"}}
   },
-  {"name": "Sabacc", "code": "sabacc", "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301], "hall": false,
+  {"name": "Sabacc", "code": "sabacc", "family":"Novelty", "description":"A game of sabacc on its own, without a deck battle.", "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301], "hall": false,
    "comment": "swccg-guild/work#89: the format of a sabacc table, so the game is called Sabacc. Not offered in the Hall's format lists."},
   {"name": "Podrace", "code": "podrace", "family":"Novelty", "description":"A Podrace on its own, without a deck battle.", "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301], "hall": false,
    "comment": "The format of a Podrace, so the game is called Podrace. Not offered in the Hall's format lists."},
   {
     "name":"Open (no shields / no v-cards)",
     "code":"open_no_shields_no_virtual",
+    "family":"Decipher-era", "description":"Decipher cards only, without Defensive Shields.", "wiki":"Open (no shields / no v-cards)",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
     "bannedIcons":["DEFENSIVE_SHIELD"]
   },
   {
     "name":"Open (no Episode VII)",
     "code":"open_no_episodevii",
+    "family":"Current play", "description":"Open, without Episode VII cards.", "wiki":"Open (no Episode VII)",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "bannedIcons":["EPISODE_VII"]
   },
   {
     "name":"Classic",
     "code":"classic",
+    "family":"Current play", "description":"Open, without Defensive Shields, Episode I and Maintenance cards.", "wiki":"Classic",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "bannedIcons":["DEFENSIVE_SHIELD", "EPISODE_I", "MAINTENANCE"]
   },
   {
     "name":"Classic (no v-cards)",
     "code":"classic_no_virtual",
+    "family":"Decipher-era", "description":"Decipher cards only, without Defensive Shields, Episode I and Maintenance cards.", "wiki":"Classic (no v-cards)",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
     "bannedIcons":["DEFENSIVE_SHIELD", "EPISODE_I", "MAINTENANCE"]
   },
   {
     "name":"Classic (no v-cards) (Modified)",
     "code":"classic_no_virtual_m",
+    "family":"Decipher-era", "description":"Classic (no v-cards), with some Defensive Shields allowed.", "wiki":"Classic (no v-cards) (Modified)",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
     "bannedIcons":["EPISODE_I", "MAINTENANCE"],
     "valid": [ "13_1", "13_3", "13_5", "13_6", "13_16", "13_35", "13_38", "13_52", "13_68", "13_69", "13_95", "13_96", "13_98", "13_100" ]
@@ -60,6 +67,7 @@
   {
     "name":"Jawa",
     "code":"jawa",
+    "family":"Novelty", "description":"Open, without the few cards behind the strongest decks.", "wiki":"Jawa Format",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "banned": [
       "110_6", "112_15", "217_20", "226_12", "217_50", "211_36", "10_26"
@@ -69,6 +77,7 @@
   {
     "name":"Ewok",
     "code":"ewok",
+    "family":"Novelty", "description":"Premiere to Death Star II, without about a hundred strong cards.", "wiki":"Ewok",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111],
     "banned": ["9_94", "109_6", "7_165", "9_99", "108_5", "7_169", "8_94", "8_97", "7_173", "7_174", "108_6", "7_175", "110_7", "9_109", "7_177", "109_11", "9_110", "7_183", "7_184", "7_185", "9_113", "1_187", "7_190", "7_193", "7_197", "7_203", "4_114", "4_116", "8_126", "1_222", "9_129", "4_128", "3_109", "9_135", "8_135", "5_134", "1_238", "6_153", "1_243", "3_126", "7_259", "1_266", "1_271", "7_267", "5_163", "9_151", "110_6", "7_297", "7_299", "4_167", "110_8", "110_12", "9_4", "7_1", "7_2", "7_4", "7_6", "5_1", "109_1", "7_10", "7_13", "9_13", "108_1", "7_24", "7_25", "7_26", "7_27", "109_3", "108_2", "9_24", "108_3", "108_4", "6_29", "7_39", "7_47", "9_31", "4_16", "4_17", "1_44", "111_3", "3_34", "7_62", "8_40", "7_69", "4_27", "4_30", "1_62", "4_37", "9_40", "5_29", "5_38", "8_57", "1_97", "1_138", "7_136", "7_138", "9_61", "110_4", "111_2", "9_74", "9_81"],
     "tenetsLink": "https://forum.starwarsccg.org/viewtopic.php?t=86581"
@@ -76,6 +85,7 @@
   {
     "name":"Legacy",
     "code":"legacy",
+    "family":"Current play", "description":"Decipher cards and the older Virtual Blocks from before 2014.", "wiki":"Legacy Open",
     "loreHeroicRule":true,
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 601, 1200, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282, 1283, 1291, 1292],
     "banned": ["1220_124", "1220_164", "1210_175", "1230_119", "1230_120", "1261_115", "1261_116", "1261_117", "1261_118", "1261_119"],
@@ -84,6 +94,7 @@
   {
     "name":"Playtesting",
     "code":"playtesting",
+    "family":"Current play", "description":"Open, with the cards now in playtesting.", "wiki":"Playtesting",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301, 501],
     "playtesting":true,
     "banned": [
@@ -92,12 +103,14 @@
   {
     "name": "Premiere - Virtual Set 3",
     "code": "premiere_set3",
+    "family":"Current play", "description":"Decipher cards and current Virtual Sets 0 to 3.", "wiki":"Premiere - Virtual Set 3",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 301],
     "valid": [ "209_15", "213_13", "216_5", "216_50", "220_2", "220_10", "221_68", "223_7", "223_26", "223_29", "223_30", "223_49", "225_3", "225_60" ]
   },
   {
     "name": "Premiere - Reflections Gold",
     "code": "premiere_reflections_gold",
+    "family":"Premiere - Decipher sets", "description":"All Decipher sets and Reflections Gold.", "wiki":"Premiere - Reflections Gold",
     "startingCredits": true,
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
   },
@@ -105,6 +118,7 @@
     "comment": "As Premiere - Reflections Gold, but every Reflections Gold card (set 15) plays the text of the original 2001 playtest card (15_No; docs/legacy-versions.md, Reflections Gold originals). A deck with bare set 15 ids plays their originals.",
     "name": "Reflections Gold Original (2001 playtest)",
     "code": "reflections_gold_original",
+    "family":"Premiere - Decipher sets", "description":"All Decipher sets and Reflections Gold, with its card texts of 2001.",
     "startingCredits": true,
     "originalTextSets": [15],
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
@@ -112,93 +126,111 @@
   {
     "name": "Premiere - Original VS1",
     "code": "premiere_ovs1",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Set 1.", "wiki":"Premiere - Original VS1",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101]
   },
   {
     "name": "Premiere - Original VS2",
     "code": "premiere_ovs2",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 2.", "wiki":"Premiere - Original VS2",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102]
   },
 
   {
     "name": "Premiere - Original VS3",
     "code": "premiere_ovs3",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 3.", "wiki":"Premiere - Original VS3",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103]
   },
   {
     "name": "Premiere - Original VS4",
     "code": "premiere_ovs4",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 4.", "wiki":"Premiere - Original VS4",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104]
   },
   {
     "name": "Premiere - Original VS5",
     "code": "premiere_ovs5",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 5.", "wiki":"Premiere - Original VS5",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105]
   },
   {
     "name": "Premiere - Original VS6",
     "code": "premiere_ovs6",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 6.", "wiki":"Premiere - Original VS6",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106]
   },
   {
     "name": "Premiere - Original VS7",
     "code": "premiere_ovs7",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 7.", "wiki":"Premiere - Original VS7",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107]
   },
   {
     "name": "Premiere - Original VS8",
     "code": "premiere_ovs8",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 8.", "wiki":"Premiere - Original VS8",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108]
   },
   {
     "name": "Premiere - Original VS9",
     "code": "premiere_ovs9",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 9.",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109]
   },
   {
     "name": "Premiere - Original VS10",
     "code": "premiere_ovs10",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 10.",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110]
   },
   {
     "name": "Premiere - Original VS11",
     "code": "premiere_ovs11",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 11.",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111]
   },
   {
     "name": "Premiere - Original VS12",
     "code": "premiere_ovs12",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 12.", "wiki":"Premiere - Original VS12",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112]
   },
   {
     "name": "Premiere - Original VS13",
     "code": "premiere_ovs13",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 13.", "wiki":"Premiere - Original VS13",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113]
   },
   {
     "name": "Premiere - Original VS14",
     "code": "premiere_ovs14",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 14.", "wiki":"Premiere - Original VS14",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114]
   },
   {
     "name": "Premiere - Original VS15",
     "code": "premiere_ovs15",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 15.", "wiki":"Premiere - Original VS15",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114, 1115]
   },
   {
     "name": "Premiere - Original VS16",
     "code": "premiere_ovs16",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 16.", "wiki":"Premiere - Original VS16",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116]
   },
   {
     "name": "Premiere - Original VS17",
     "code": "premiere_ovs17",
+    "family":"Premiere - Virtual Original", "description":"Decipher cards and the original Virtual Sets 1 to 17.", "wiki":"Premiere - Original VS17",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117]
   },
   {
     "comment": "2009 Worlds (8-11 Oct). Rebel Fleet 1261_119 was blanked 21 Sep 2009. 1220_124 still legal. Medium Transport 1230_119 ban lands with work 606 when that class exists.",
     "name": "Premiere - Virtual Block 6.1",
     "code": "premiere_block_6_1",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 6.1, as at the 2009 Worlds.", "wiki":"Premiere - Virtual Block 6.1",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261],
     "banned": ["1261_119"]
@@ -207,6 +239,7 @@
     "comment": "2010 Worlds (12-15 Aug). Medium Transport blanked 26 Apr 2011, so 7.1 does not ban 1230_119.",
     "name": "Premiere - Virtual Block 7.1",
     "code": "premiere_block_7_1",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 7.1, as at the 2010 Worlds.", "wiki":"Premiere - Virtual Block 7.1",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271],
     "banned": ["1261_119"]
@@ -215,6 +248,7 @@
     "comment": "2011 Worlds (11-14 Aug). Medium Transport blanked 26 Apr 2011.",
     "name": "Premiere - Virtual Block 7.3",
     "code": "premiere_block_7_3",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 7.3, as at the 2011 Worlds.", "wiki":"Premiere - Virtual Block 7.3",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273],
     "banned": ["1230_119", "1261_119"]
@@ -223,6 +257,7 @@
     "comment": "2012 Worlds (12-14 Oct). Medium Transport, Block 3 Captain Verrack and Merc Sunlet were blanked before this event.",
     "name": "Premiere - Virtual Block 8.2",
     "code": "premiere_block_8_2",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 8.2, as at the 2012 Worlds.", "wiki":"Premiere - Virtual Block 8.2",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282],
     "banned": ["1230_119", "1230_120", "1210_175", "1261_119"]
@@ -231,6 +266,7 @@
     "comment": "2013 Worlds (9-11 Aug). Virtual Shields set 1200 dated 21 May 2013. Both host printings of both blanked shields were withdrawn by 30 Apr 2013.",
     "name": "Premiere - Virtual Block 8.3",
     "code": "premiere_block_8_3",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 8.3, as at the 2013 Worlds.", "wiki":"Premiere - Virtual Block 8.3",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1200, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282, 1283],
     "banned": ["1230_119", "1230_120", "1210_175", "1261_115", "1261_116", "1261_117", "1261_118", "1261_119"]
@@ -239,6 +275,7 @@
     "comment": "2014 Worlds (21-24 Aug). 1220_124 and 1220_164 blanked 14 Jul 2014. Do not include 1292 (9.2 is later).",
     "name": "Premiere - Virtual Block 9.1",
     "code": "premiere_block_9_1",
+    "family":"Premiere - Virtual Block", "description":"Decipher cards and Virtual Blocks up to 9.1, as at the 2014 Worlds.", "wiki":"Premiere - Virtual Block 9.1",
     "loreHeroicRule": true,
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1200, 1210, 1220, 1230, 1240, 1250, 1261, 1262, 1263, 1271, 1272, 1273, 1274, 1281, 1282, 1283, 1291],
     "banned": ["1220_124", "1220_164", "1210_175", "1230_119", "1230_120", "1261_115", "1261_116", "1261_117", "1261_118", "1261_119"]
@@ -246,38 +283,45 @@
   {
     "name": "Decipher Cards Only",
     "code": "open_no_virtual",
+    "family":"Decipher-era", "description":"Every Decipher card, no virtual cards.",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
   },
   {
     "name": "Decipher Cards Only (Modified)",
     "code": "open_no_virtual_m",
+    "family":"Decipher-era", "description":"Every Decipher card, with five cards banned.", "wiki":"Decipher Cards Only (Modified)",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
     "banned": ["8_116", "11_24", "11_79", "12_75", "12_167"]
   },
   {
     "name": "Premiere - Tatooine",
     "code": "premiere_tatooine",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Tatooine.", "wiki":"Premiere - Tatooine",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
   },
   {
     "name": "Premiere - Reflections II",
     "code": "premiere_ref2",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Reflections II.", "wiki":"Premiere - Reflections II",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
   },
   {
     "name": "Premiere - Reflections II (Modified)",
     "code": "premiere_ref2_m",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Reflections II, with two Objectives banned.", "wiki":"Premiere - Reflections II (Modified)",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
     "banned": ["10_29","10_26"]
   },
   {
     "name": "Premiere - JPSD",
     "code": "premiere_jpsd",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Jabba's Palace Sealed Deck.", "wiki":"Premiere - Jabba's Palace Sealed Deck",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
   },
   {
     "name":"Premiere - Death Star II",
     "code":"premiere_ds2",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Death Star II.", "wiki":"Premiere - Death Star II",
     "cardTextOverrides": {"5_149": "5_149o"},
     "comment": "Explicit original Projective Telepathy selection. Erratum documented by May 2001; exact announcement unknown. This pilot does not imply all historical rules are implemented.",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
@@ -285,57 +329,68 @@
   {
     "name":"Premiere - Enhanced Jabba's Palace",
     "code":"premiere_ejp",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Enhanced Jabba's Palace.", "wiki":"Premiere - Enhanced Jabba's Palace",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
   },
   {
     "name":"Premiere - Endor",
     "code":"premiere_endor",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Endor.", "wiki":"Premiere - Endor",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
   },
   {
     "name":"Premiere - Special Edition",
     "code":"premiere_se",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Special Edition.", "wiki":"Premiere - Special Edition",
     "set":[1, 2, 3, 4, 5, 6, 7, 101, 102, 103, 104, 105, 106, 107, 108]
   },
   {
     "name":"Premiere - Jabba's Palace",
     "code":"premiere_jp",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Jabba's Palace.", "wiki":"Premiere - Jabba's Palace",
     "set":[1, 2, 3, 4, 5, 6, 101, 102, 103, 104, 105, 106, 107]
   },
   {
     "name":"Premiere - Cloud City",
     "code":"premiere_cc",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Cloud City.", "wiki":"Premiere - Cloud City",
     "set":[1, 2, 3, 4, 5, 101, 102, 103, 104, 105]
   },
   {
     "name":"Premiere - Cloud City (Modified)",
     "code":"premiere_cc_m",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Cloud City, with some cards banned.", "wiki":"Premiere - Cloud City (Modified)",
     "set":[1, 2, 3, 4, 5, 101, 102, 103, 104, 105],
     "banned": ["1_266", "4_114", "4_136", "4_140", "4_16", "4_17", "4_27", "5_85", "5_174"]
   },
   {
     "name":"Premiere - Dagobah",
     "code":"premiere_dagobah",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Dagobah.", "wiki":"Premiere - Dagobah",
     "set":[1, 2, 3, 4, 101, 102, 103, 104, 105]
   },
   {
     "name":"Premiere - Hoth",
     "code":"premiere_hoth",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to Hoth.", "wiki":"Premiere - Hoth",
     "set":[1, 2, 3, 101, 102, 103, 104]
   },
   {
     "name":"Premiere - A New Hope",
     "code":"premiere_anh",
+    "family":"Premiere - Decipher sets", "description":"Decipher sets up to A New Hope.", "wiki":"Premiere - A New Hope",
     "set":[1, 2, 101, 102, 103]
   },
   {
     "name":"Premiere",
     "code":"premiere",
+    "family":"Premiere - Decipher sets", "description":"Cards of the first set and its early extras.", "wiki":"Premiere (format)",
     "set":[1, 101, 102, 103]
   },
   {
     "name":"Limited Resources",
     "code":"limited_resources",
+    "family":"Novelty", "description":"Decipher cards without the strongest ones, and some virtual cards.", "wiki":"Limited Resources Format",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 205, 206, 207, 210],
     "banned": ["1_71","1_109","1_234","1_267","2_135","2_49","4_116","7_62", "7_162","7_324",
       "108_1","108_4","109_8","110_1","110_7","110_12",
@@ -366,6 +421,7 @@
   {
     "name":"Scavenger",
     "code":"scavenger_premiere_ds2",
+    "family":"Novelty", "description":"Decipher cards that are easy to find, no rares.", "wiki":"Scavenger Format",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111],
     "bannedRarities":["UR","R","R1","R2","XR","PM","PV"],
     "tenetsLink": "https://www.starwarsccg.org/scavenger/"
@@ -374,6 +430,7 @@
     "comment":"use utinni_maker.py to update the Utinni format. Do not update manually.",
     "name":"Utinni! (Jawas Only)",
     "code":"utinni",
+    "family":"Novelty", "description":"Characters are Jawas, with droids, vehicles and weapons that fit.", "wiki":"Utinni! (Jawas Only)",
     "setComment":"All sets are always valid",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 301, 401, 501],
     "bannedComment":"generate the list of banned cards with utinni_maker.py",
@@ -393,6 +450,7 @@
   {
     "name":"Cube",
     "code":"cube",
+    "family":"Draft and Cube", "description":"Draft a deck from a fixed pool of cards.", "wiki":"Cube",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "tenetsLink": "https://www.starwarsccg.org/cube/",
@@ -401,6 +459,7 @@
   {
     "name":"Jabba's Palace Sealed",
     "code":"jp_sealed",
+    "family":"Sealed", "description":"Build a 40-card deck from Jabba's Palace packs.", "wiki":"Jabba's Palace Sealed Deck (format)",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -410,6 +469,7 @@
   {
     "name":"Sealed",
     "code":"sealed",
+    "family":"Sealed", "description":"Build a 40-card deck from the packs of the league.", "wiki":"Sealed",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -418,6 +478,7 @@
   {
     "name":"Premiere - A New Hope Sealed",
     "code":"premiere_anh_sealed",
+    "family":"Sealed", "description":"Build a 40-card deck from Premiere and A New Hope packs.", "wiki":"Premiere - A New Hope Sealed",
     "set":[1, 2, 101, 102, 103],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -426,6 +487,7 @@
   {
     "name":"Endor - Death Star II Sealed",
     "code":"endor_dsII_sealed",
+    "family":"Sealed", "description":"Build a 40-card deck from Endor and Death Star II packs.", "wiki":"Endor - Death Star II Sealed",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -434,6 +496,7 @@
   {
     "name":"Reflections Sealed",
     "code":"reflections_sealed",
+    "family":"Sealed", "description":"Build a 40-card deck from Reflections packs.", "wiki":"Reflections Sealed",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -442,6 +505,7 @@
   {
     "name":"Episode I Sealed",
     "code":"episode_i_sealed",
+    "family":"Sealed", "description":"Build a 40-card deck from Episode I packs.", "wiki":"Episode I Sealed",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -450,6 +514,7 @@
   {
     "name":"All Of The Jedi Sealed",
     "code":"all_of_the_jedi_sealed",
+    "family":"Sealed", "description":"Build a 40-card deck from packs of every Decipher set.", "wiki":"All Of The Jedi Sealed",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -458,6 +523,7 @@
   {
     "name":"Novelty - Space Sealed",
     "code":"novelty_sealed",
+    "family":"Sealed", "description":"Build a 40-card deck for battles in space.", "wiki":"Novelty - Space Sealed",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "downloadBattlegroundRule":true,
@@ -466,6 +532,7 @@
   {
     "name":"Watto's Cube with objective packs Cube",
     "code":"wattos_cube_with_objective",
+    "family":"Draft and Cube", "description":"Draft from Watto's Cube, with packs of Objectives.", "wiki":"Watto's Cube with objective packs Cube",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "tenetsLink": "https://www.starwarsccg.org/cube/",
@@ -474,6 +541,7 @@
   {
     "name":"Watto's Cube with fixed pack Cube",
     "code":"wattos_cube_with_fixed",
+    "family":"Draft and Cube", "description":"Draft from Watto's Cube, with a fixed starting pack.", "wiki":"Watto's Cube with fixed pack Cube",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "tenetsLink": "https://www.starwarsccg.org/cube/",
@@ -482,6 +550,7 @@
   {
     "name":"Premiere - Death Star II Draft",
     "code":"basic_premds2_draft",
+    "family":"Draft and Cube", "description":"Draft cards from Premiere to Death Star II.", "wiki":"Premiere - Death Star II Draft",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "tenetsLink": "https://www.starwarsccg.org/cube/",
@@ -490,6 +559,7 @@
   {
     "name":"Premiere - Virtual Set 13 Draft",
     "code":"basic_premv13_draft",
+    "family":"Draft and Cube", "description":"Draft Decipher cards and Virtual Sets up to 13.", "wiki":"Premiere - Virtual Set 13 Draft",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "tenetsLink": "https://www.starwarsccg.org/cube/",
@@ -498,6 +568,7 @@
   {
     "name":"Premiere - Virtual Set 25 Draft",
     "code":"holocron_premv25_draft",
+    "family":"Draft and Cube", "description":"Draft Decipher cards and Virtual Sets up to 25.", "wiki":"Premiere - Virtual Set 25 Draft",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "tenetsLink": "https://www.starwarsccg.org/cube/",
@@ -506,6 +577,7 @@
   {
     "name":"Cube v7 + Objectives Draft",
     "code":"c7obj_draft",
+    "family":"Draft and Cube", "description":"Draft from Cube version 7, with Objectives.", "wiki":"Cube v7 + Objectives Draft",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301],
     "deckSize":40,
     "tenetsLink": "https://www.starwarsccg.org/cube/",
@@ -514,6 +586,7 @@
   {
     "name":"Dream Cards",
     "code":"dream_cards",
+    "family":"Novelty", "description":"Open, with the set of Dream Cards.", "wiki":"Dream Cards",
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 301, 401],
     "hall":false
   }

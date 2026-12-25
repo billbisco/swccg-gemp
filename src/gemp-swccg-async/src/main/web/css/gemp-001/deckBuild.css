@@ -361,6 +361,13 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
     margin-top: auto;
 }
 
+/* the lists of saved decks: the search field and the tags */
+.deckSearch { width: 100%; box-sizing: border-box; margin: 0 0 6px; padding: 5px 7px; }
+.deckTag { display: inline-block; margin: 0 0 2px 4px; padding: 0 7px; font-size: 80%; color: #1a1a1a; background: #ffcc66; border-radius: 8px; overflow-wrap: anywhere; }
+.deckTagEdit { margin: 4px 0 8px; padding: 6px; border: 1px solid #777777; border-radius: 4px; }
+.deckTagEdit input { width: 100%; box-sizing: border-box; margin-bottom: 5px; padding: 4px 6px; }
+.deckTagNote { margin-top: 4px; font-size: 80%; }
+
 /* The notice about a deck opened from the wiki (wikiDeck.js); deckBuildingUi.js places it */
 #wikiDeckNotice {
     position: absolute;
@@ -399,6 +406,13 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
     font-size: 20px;
     cursor: pointer;
 }
+
+/* The format the deck builder opens on (deckStartFormat.js) */
+.startFormat details { color: #ffffff; font-size: 80%; }
+.startFormat summary { cursor: pointer; padding: 2px 0; color: #cccccc; }
+.startFormat summary:focus-visible { outline: 2px solid #E88104; }
+.startFormat label { display: block; padding: 3px 0; cursor: pointer; }
+.startFormat input { vertical-align: middle; }
 
 /* The list view, the numbers and the test hand (deckWorkbench.js) */
 #deckLayout { float: right; margin: 2px 0 0 8px; font-size: 13px; }

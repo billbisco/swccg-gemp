@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1116.dark;
 
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.again;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.scenario;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -93,5 +95,21 @@ public class Card_1116_060_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
 
         assertFalse(scn.LSCardActionAvailable(scanner, "Peek"));
+    }
+
+    @Test
+    public void OrganasCeremonialNecklaceLosesTwoForceToTargetTwoPoliticalEffects() {
+        var scn = scenario("D:necklace=1116_60", "D:motion=12_137", "D:accepting=12_127", "L:x=1_28");
+        var necklace = scn.GetDSCard("necklace");
+        var motion = scn.GetDSCard("motion");
+        var accepting = scn.GetDSCard("accepting");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(necklace, motion, accepting);
+        scn.SkipToPhase(Phase.CONTROL);
+        int life = scn.GetDSLifeForceRemaining();
+        scn.DSUseCardAction(necklace, "Target two Political Effects");
+        again(scn, scn.DS);
+        assertEquals(life - 2, scn.GetDSLifeForceRemaining());
+        assertTrue(necklace.getTargetedCards(scn.gameState()).values().containsAll(java.util.List.of(motion, accepting)));
     }
 }

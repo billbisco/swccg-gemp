@@ -12,6 +12,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
@@ -44,15 +45,18 @@ public class Card1106_034o extends Card1106_034 {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        // Check condition(s)
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        final String playerId = self.getOwner();
+
+        // "Randomly select a card from your Lost Pile and then place it here or take it into hand": not a "may"
         if (TriggerConditions.isEndOfOpponentsTurn(game, effectResult, self)
                 && GameConditions.hasDeployedAtLeastXCardsWithAbilityThisTurn(game, game.getOpponent(self.getOwner()), 1, Filters.any)
                 && !GameConditions.hasInitiatedBattleThisTurn(game, game.getOpponent(self.getOwner()))
                 && GameConditions.controls(game, playerId, Filters.battleground_site)
                 && GameConditions.controls(game, playerId, Filters.battleground_system)
                 && GameConditions.hasLostPile(game, playerId)) {
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+            action.setPerformingPlayer(playerId);
             action.setText("Randomly select card from Lost Pile");
             action.setActionMsg("Randomly select a card from Lost Pile to stack here or take into hand");
             final PhysicalCard selected = GameUtils.getRandomCards(game, game.getGameState().getLostPile(playerId), 1).get(0);
@@ -71,6 +75,11 @@ public class Card1106_034o extends Card1106_034 {
                             }));
             return Collections.singletonList(action);
         }
+        return super.getGameTextRequiredAfterTriggers(game, effectResult, self, gameTextSourceCardId);
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         return null;
     }
 

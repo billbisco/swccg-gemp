@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.TargetId;
 import com.gempukku.swccgo.common.TextState;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -28,6 +29,7 @@ public class Card1111_027o extends Card1111_027 {
     public Card1111_027o() {
         super();
         setGameText("Deploy on your character present at a battleground site; character may not leave. Target opponent's character with the highest printed power. Opponent may not initiate a Force drain at target's location. Utinni Effect canceled when reached by target. [Immune to Alter]");
+        addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("1111_27", "Printed",
                 "Original Virtual Set 11 slip (24 December 2005)",
                 LocalDate.of(2005, 12, 24), LocalDate.of(2006, 12, 4)));

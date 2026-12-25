@@ -8,11 +8,14 @@ import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.effects.CancelDestinyAndCauseRedrawEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeDestinyCardIntoHandEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotDrawMoreThanBattleDestinyModifier;
@@ -20,6 +23,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -85,5 +89,23 @@ public class Card1104_039o extends Card1104_039 {
         modifiers.add(new MayNotDrawMoreThanBattleDestinyModifier(self, notSuspended, 2, playerId));
         modifiers.add(new MayNotDrawMoreThanBattleDestinyModifier(self, notSuspended, 2, opponent));
         return modifiers;
+    }
+
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        if (TriggerConditions.isTableChanged(game, effectResult)
+                && !occupiesFewerLocationsThanOpponent(game, self)
+                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self),
+                Filters.or(Filters.and(Filters.character, Filters.not(Filters.Imperial)),
+                        Filters.and(Filters.starship, Filters.not(Filters.Imperial_starship)))))) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setSingletonTrigger(true);
+            action.setText("Place in Lost Pile");
+            action.setActionMsg("Place " + GameUtils.getCardLink(self) + " in Lost Pile");
+            action.appendEffect(
+                    new LoseCardFromTableEffect(action, self));
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 }

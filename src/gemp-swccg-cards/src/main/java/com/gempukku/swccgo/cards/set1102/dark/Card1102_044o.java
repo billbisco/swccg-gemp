@@ -11,9 +11,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.AttachCardFromTableEffect;
-import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.StealCardAndAttachFromTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.StealCardToLocationEffect;
@@ -74,14 +72,7 @@ public class Card1102_044o extends Card1102_044 {
                         : new StealCardAndAttachFromTableEffect(action, host, target));
             }
             action.appendEffect(
-                    new PlayoutDecisionEffect(action, playerId,
-                            new YesNoDecision("Retrieve " + retrieve + " Force?") {
-                                @Override
-                                protected void yes() {
-                                    action.appendEffect(
-                                            new RetrieveForceEffect(action, playerId, retrieve));
-                                }
-                            }));
+                    new RetrieveForceEffect(action, playerId, retrieve));
             return Collections.singletonList(action);
         }
         return null;

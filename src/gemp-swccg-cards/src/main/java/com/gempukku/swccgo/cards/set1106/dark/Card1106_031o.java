@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.PlayersTurnCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
+import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -66,7 +67,7 @@ public class Card1106_031o extends AbstractImperial {
             action.setText("Deploy Restricted Access from Reserve Deck");
             action.setActionMsg("Deploy Restricted Access from Reserve Deck");
             action.appendUsage(
-                    new OncePerPhaseEffect(action));
+                    new OncePerTurnEffect(action));
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, Filters.Restricted_Access, true));
             actions.add(action);

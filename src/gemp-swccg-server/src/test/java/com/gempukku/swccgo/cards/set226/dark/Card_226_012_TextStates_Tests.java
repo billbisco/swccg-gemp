@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set226.dark;
 
+import java.util.List;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
@@ -60,6 +61,9 @@ public class Card_226_012_TextStates_Tests {
                     put("trooper", "1_28"); // Rebel Trooper
                     put("sense", "1_109"); // Sense
                     put("alter", "1_71"); // Alter
+                    put("order", "9_1"); // an Admiral's Order
+                    put("corvette", "1_140"); // Corellian Corvette
+                    put("pilot", "2_17"); // its pilot
                 }},
                 new HashMap<>() {{
                     put("lando", "5_99"); // Lando Calrissian (alien)
@@ -79,6 +83,13 @@ public class Card_226_012_TextStates_Tests {
                     put("disturbance", "1_213"); // I Find Your Lack Of Faith Disturbing (an Effect to Alter)
                     put("prepare", "5_148"); // Prepare The Chamber
                     put("comlink", "1_201"); // no choice of any version
+                    put("dsOrder", "9_92"); // an Admiral's Order
+                    put("shield", "9_124"); // Endor Shield
+                    put("endor", "8_157");
+                    put("bunker", "8_160");
+                    put("maul", "11_54"); // [Episode I]
+                    put("prison", "5_155"); // an Interrupt playable at any time
+                    put("phasma", "204_38"); // [Episode VII]
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, objective(id),
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -333,5 +344,65 @@ public class Card_226_012_TextStates_Tests {
         assertTrue(DrainAtBespin("226_12o") > 0);
         assertTrue(DrainAtBespin("226_12o1") > 0);
         assertEquals(0, DrainAtBespin("226_12"));
+    }
+
+    // PlayedClauses
+    @Test
+    public void ThisDealIsGettingWorseEachTextHasItsOwnDeployLimits() {
+        for (String id : ALL) {
+            var scn = Start(id);
+            boolean current = id.equals("226_12");
+            scn.MoveLocationToTable(scn.GetDSCard("endor"));
+            scn.MoveLocationToTable(scn.GetDSCard("bunker"));
+            scn.MoveCardsToLocation(scn.GetDSCard("bunker"), scn.GetDSCard("storm"));
+            for (String name : List.of("dsOrder", "shield", "maul", "phasma")) scn.MoveCardsToDSHand(scn.GetDSCard(name));
+            scn.SkipToDSTurn(Phase.CONTROL);
+            scn.EnsureDSForcePile(12);
+            scn.SkipToPhase(Phase.DEPLOY);
+            assertFalse(id, scn.DSDeployAvailable(scn.GetDSCard("dsOrder")));
+            for (String name : List.of("shield", "maul", "phasma"))
+                assertEquals(id + name, !current, scn.DSDeployAvailable(scn.GetDSCard(name)));
+        }
+    }
+
+    @Test
+    public void PrayIDontAlterItAnyFurtherStopsSenseAndAlterOnlyWhileThatSideIsUp() {
+        for (String id : ALL)
+            for (boolean flipped : List.of(true, false)) {
+                var scn = flipped ? StartFlipped(id) : Start(id);
+                boolean current = id.equals("226_12"); // Alter only, while Vader is at a Bespin location
+                for (String name : List.of("sense", "alter"))
+                    assertEquals(id + name, flipped && !(current && name.equals("sense")), scn.game().getModifiersQuerying().isPlayingCardProhibited(scn.gameState(), scn.GetLSCard(name), false));
+                // Dark Side plays an Interrupt that Light Side would Sense
+                scn.MoveCardsToLSHand(scn.GetLSCard("sense"));
+                scn.MoveCardsToLocation(scn.GetDSCard("marketplace"), scn.GetLSCard("luke"));
+                scn.MoveCardsToDSHand(scn.GetDSCard("prison"));
+                scn.EnsureLSForcePile(3);
+                scn.EnsureDSForcePile(3);
+                scn.SkipToPhase(Phase.DEPLOY);
+                assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("prison")));
+                scn.DSPlayCard(scn.GetDSCard("prison"));
+                boolean sensed = false;
+                for (int i = 0; i < 10 && !sensed && !scn.AwaitingLSDeployPhaseActions(); i++) {
+                    sensed = scn.GetDecidingPlayer().equals(scn.LS) && scn.GetADParamAsList(scn.LS, "actionId") != null
+                            && scn.ActionAvailable(scn.LS, scn.GetLSCard("sense"), null);
+                    if (!sensed) step(scn);
+                }
+                assertEquals(id + flipped, !flipped || current, sensed);
+            }
+    }
+
+    @Test
+    public void PrayIDontAlterItAnyFurtherCancelsAdmiralsOrdersWhileVaderAtBespin() {
+        for (String id : ALL) {
+            var scn = StartFlipped(id);
+            var order = scn.GetLSCard("order");
+            scn.MoveCardsToLSSideOfTable(order);
+            scn.SkipToPhase(Phase.DEPLOY);
+            assertTrue(id, order.isGameTextCanceled());
+            scn.MoveCardsToLocation(scn.GetDSCard("marketplace"), scn.GetDSCard("vader"));
+            scn.SkipToPhase(Phase.BATTLE);
+            assertFalse(id, order.isGameTextCanceled());
+        }
     }
 }

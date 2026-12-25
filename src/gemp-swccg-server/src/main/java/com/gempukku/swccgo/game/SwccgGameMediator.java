@@ -69,6 +69,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -327,6 +328,34 @@ public class SwccgGameMediator {
         }
     }
 
+    /** The last lines of the game's log, or null when the game stays busy for this long: it may be stuck. */
+    public List<String> getLastMessages(int count, long waitMillis) {
+        try {
+            if (!_readLock.tryLock(waitMillis, java.util.concurrent.TimeUnit.MILLISECONDS))
+                return null;
+        } catch (InterruptedException exp) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+        try {
+            List<String> all = _swccgoGame.getGameState().getLastMessages();
+            return new ArrayList<>(all.subList(Math.max(0, all.size() - count), all.size()));
+        } finally {
+            _readLock.unlock();
+        }
+    }
+
+    private volatile List<String> _replayIds = Collections.emptyList();
+
+    /** The replays of this game, as the page game.html takes them. Empty until the game has ended, and when none is kept. */
+    public List<String> getReplayIds() {
+        return _replayIds;
+    }
+
+    public void setReplayIds(List<String> replayIds) {
+        _replayIds = List.copyOf(replayIds);
+    }
+
     /** The decision a player is being asked, or null. Call under {@link #readSabaccTable}. */
     public AwaitingDecision getAwaitingDecision(String playerName) {
         return _userFeedback.getAwaitingDecision(playerName);
@@ -422,7 +451,34 @@ public class SwccgGameMediator {
         return _writeLock;
     }
 
+    /** Not everybody may watch: only its players, those named by the host, and administrators. */
     public boolean isPrivate() { return _isPrivate;};
+
+    private volatile Set<String> _watchers = Set.of();
+
+    /** Who may watch a private game, by name. */
+    public void setWatchers(Collection<String> names) {
+        Set<String> watchers = new HashSet<String>();
+        for (String name : names)
+            watchers.add(name.toLowerCase(Locale.ROOT));
+        _watchers = watchers;
+    }
+
+    /** Whether this player may see the game: everything that shows a game asks this. */
+    public boolean canWatch(Player player) {
+        return isPlayerPlaying(player.getName()) || maySpectate(player);
+    }
+
+    /** Whether this player may watch a game that they don't play in. */
+    public boolean maySpectate(Player player) {
+        if (player.hasType(Player.Type.ADMIN))
+            return true;
+        if (_swccgoGame.getFormat().isPlaytesting() && !player.hasType(Player.Type.PLAYTESTER))
+            return false;
+        if (_isPrivate)
+            return _watchers.contains(player.getName().toLowerCase(Locale.ROOT));
+        return _allowSpectators || player.hasType(Player.Type.COMMENTATOR);
+    }
 
     public boolean isDestroyed() {
         return _destroyed;
@@ -783,7 +839,7 @@ public class SwccgGameMediator {
      * @param card the card affected
      * @return the modifier text
      */
-    private String produceModifierText(ModifierCollector modifierCollector, PhysicalCard card) {
+    private String produceModifierText(ModifierCollector modifierCollector, PhysicalCard card, String viewer) {
         GameState gameState = _swccgoGame.getGameState();
         ModifiersQuerying modifiersQuerying = _swccgoGame.getModifiersQuerying();
 
@@ -813,7 +869,7 @@ public class SwccgGameMediator {
                             if (curSource.isBluffCard())
                                 sb.append(" from 'Bluff card'");
                             else
-                                sb.append(" from ").append(GameUtils.getCardLink(curSource));
+                                sb.append(" from ").append(CardInfoText.source(gameState, viewer, curSource));
                         } else {
                             sb.append(" from <i>System</i>");
                         }
@@ -834,6 +890,8 @@ public class SwccgGameMediator {
      * @return the card information
      */
     public String produceCardInfo(Player player, int cardId) {
+        if (!canWatch(player))
+            return "";
         // Write lock, not read lock: modifier queries change ModifiersLogic's skip set, so two of them on different threads
         // can leave a modifier in it, lost for the rest of the game.
         _writeLock.lock();
@@ -853,18 +911,14 @@ public class SwccgGameMediator {
                 return sb.toString();
             }
 
-            boolean visible = cardZone.isPublic()
-                    || (player.getName().equals(card.getOwner()) && cardZone.isVisibleByOwner());
-            // Face-down stacked: only examinable owners get card-info content (AR); do not leak identity to others
-            if (cardZone == Zone.STACKED_FACE_DOWN) {
-                visible = GameUtils.canExamineFaceDownStackedCard(gameState, player.getName(), card);
-            }
-            if (!visible) {
+            // A card this player sees only the back of: nothing that says which card it is
+            boolean hidden = CardInfoText.hidesIdentity(gameState, player.getName(), card);
+            if (hidden && cardZone != Zone.TOP_OF_RESERVE_DECK) {
                 return sb.toString();
             }
 
             // Pre-errata Legacy version (docs/legacy-versions.md): say which text this copy has
-            LegacyVersion legacyVersion = card.getBlueprint().getLegacyVersion();
+            LegacyVersion legacyVersion = hidden ? null : card.getBlueprint().getLegacyVersion();
             if (legacyVersion != null) {
                 // Bill 2026-11-08: the original printing has no label; later versions are <Issuer>-E<n>
                 sb.append("<div>").append("Version: ")
@@ -879,7 +933,7 @@ public class SwccgGameMediator {
             }
 
             // Older text state of a printing (docs/legacy-versions.md, "Text states"): say which text this copy has
-            com.gempukku.swccgo.common.TextState textState = card.getBlueprint().getTextState();
+            com.gempukku.swccgo.common.TextState textState = hidden ? null : card.getBlueprint().getTextState();
             if (textState != null) {
                 sb.append("<div>").append("Text: ").append(textState.label())
                         .append(" (").append(textState.source()).append(")").append("</div>");
@@ -928,6 +982,7 @@ public class SwccgGameMediator {
                     sb.append(" ('stolen')");
                 }
                 sb.append("</div>");
+                sb.append(CardInfoText.place(gameState, modifiersQuerying, player.getName(), card));
                 sb.append("<br>");
 
                 // Show location-specific information (if applicable)
@@ -937,7 +992,7 @@ public class SwccgGameMediator {
                     boolean battleground = modifiersQuerying.isBattleground(gameState, card, null, modifierCollector);
                     sb.append("<div>");
                     sb.append("Battleground: ").append(battleground ? "Yes" : "No");
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
 
                     // Same-side game: both players are the same side, so name the players
@@ -948,36 +1003,36 @@ public class SwccgGameMediator {
                     float darkForceDrainAmount = modifiersQuerying.getForceDrainAmount(gameState, card, darkPlayer, modifierCollector);
                     sb.append("<div>");
                     sb.append("Force drain amount (").append(darkLabel).append("): ").append(GuiUtils.formatAsString(darkForceDrainAmount));
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
                     float lightForceDrainAmount = modifiersQuerying.getForceDrainAmount(gameState, card, lightPlayer, modifierCollector);
                     sb.append("<div>");
                     sb.append("Force drain amount (").append(lightLabel).append("): ").append(GuiUtils.formatAsString(lightForceDrainAmount));
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
 
                     // Force generation
                     float darkForceGeneration = modifiersQuerying.getForceGenerationFromLocation(gameState, card, darkPlayer, modifierCollector);
                     sb.append("<div>");
                     sb.append("Force generation (").append(darkLabel).append("): ").append(GuiUtils.formatAsString(darkForceGeneration));
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
                     float lightForceGeneration = modifiersQuerying.getForceGenerationFromLocation(gameState, card, lightPlayer, modifierCollector);
                     sb.append("<div>");
                     sb.append("Force generation (").append(lightLabel).append("): ").append(GuiUtils.formatAsString(lightForceGeneration));
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
 
                     // Force icons
                     int darkForceIcons = modifiersQuerying.getIconCount(gameState, card, Icon.DARK_FORCE, modifierCollector);
                     sb.append("<div>");
                     sb.append("Force icons (").append(darkLabel).append("): ").append(darkForceIcons);
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
                     int lightForceIcons = modifiersQuerying.getIconCount(gameState, card, Icon.LIGHT_FORCE, modifierCollector);
                     sb.append("<div>");
                     sb.append("Force icons (").append(lightLabel).append("): ").append(lightForceIcons);
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
 
                     // Show parsec and related system info (if applicable)
@@ -1019,8 +1074,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasAbilityAttribute() || card.isDejarikHologramAtHolosite()) {
                         float ability = modifiersQuerying.getAbility(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Ability: ").append(GuiUtils.formatAsString(ability));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Ability: ").append(GuiUtils.formatAsString(ability)).append(CardInfoText.printed(card.getBlueprint().hasAbilityAttribute() ? card.getBlueprint().getAbility() : null, ability));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1028,8 +1083,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasArmorAttribute()) {
                         float armor = modifiersQuerying.getArmor(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Armor: ").append(GuiUtils.formatAsString(armor));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Armor: ").append(GuiUtils.formatAsString(armor)).append(CardInfoText.printed(card.getBlueprint().getArmor(), armor));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1040,15 +1095,15 @@ public class SwccgGameMediator {
                         float forfeit = modifiersQuerying.getDefenseValue(gameState, card, modifierCollector);
                         sb.append("<div>");
                         sb.append("Defense value: ").append(GuiUtils.formatAsString(forfeit));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
                     // Show destiny
                     float destiny = modifiersQuerying.getDestiny(gameState, card, modifierCollector);
                     sb.append("<div>");
-                    sb.append("Destiny: ").append(GuiUtils.formatAsString(destiny));
-                    sb.append(produceModifierText(modifierCollector, card));
+                    sb.append("Destiny: ").append(GuiUtils.formatAsString(destiny)).append(CardInfoText.printed(card.getBlueprint().getDestiny(), destiny));
+                    sb.append(produceModifierText(modifierCollector, card, player.getName()));
                     sb.append("</div>");
 
                     // Show ferocity (if applicable)
@@ -1057,7 +1112,7 @@ public class SwccgGameMediator {
                         float ferocity = modifiersQuerying.getFerocity(gameState, card, ferocityDestinyInAttack, modifierCollector);
                         sb.append("<div>");
                         sb.append("Ferocity: ").append(GuiUtils.formatAsString(ferocity));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1065,8 +1120,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasForfeitAttribute()) {
                         float forfeit = modifiersQuerying.getForfeit(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Forfeit: ").append(GuiUtils.formatAsString(forfeit));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Forfeit: ").append(GuiUtils.formatAsString(forfeit)).append(CardInfoText.printed(card.getBlueprint().getForfeit(), forfeit));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1078,7 +1133,7 @@ public class SwccgGameMediator {
                         modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, lightPlayer, modifierCollector);
                         sb.append("<div>");
                         sb.append("Game text canceled: Yes");
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     } else if (gameState.isNamedByPlayer()) {
                         List<String> canceledFor = new ArrayList<>();
@@ -1091,20 +1146,20 @@ public class SwccgGameMediator {
                         if (!canceledFor.isEmpty()) {
                             sb.append("<div>");
                             sb.append("Game text canceled: for ").append(String.join(", ", canceledFor));
-                            sb.append(produceModifierText(modifierCollector, card));
+                            sb.append(produceModifierText(modifierCollector, card, player.getName()));
                             sb.append("</div>");
                         }
                     } else if (card.isLocationGameTextCanceledForPlayer(darkPlayer)) {
                         modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, darkPlayer, modifierCollector);
                         sb.append("<div>");
                         sb.append("Game text canceled: Dark Side");
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     } else if (card.isLocationGameTextCanceledForPlayer(lightPlayer)) {
                         modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, lightPlayer, modifierCollector);
                         sb.append("<div>");
                         sb.append("Game text canceled: Light Side");
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1112,8 +1167,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasHyperspeedAttribute() && !modifiersQuerying.hasNoHyperdrive(gameState, card)) {
                         float hyperspeed = modifiersQuerying.getHyperspeed(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Hyperspeed: ").append(GuiUtils.formatAsString(hyperspeed));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Hyperspeed: ").append(GuiUtils.formatAsString(hyperspeed)).append(CardInfoText.printed(card.getBlueprint().getHyperspeed(), hyperspeed));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1124,7 +1179,7 @@ public class SwccgGameMediator {
                         if (immunityToAttritionLessThan == Float.MAX_VALUE) {
                             sb.append("<div>");
                             sb.append("Immunity to attrition: All");
-                            sb.append(produceModifierText(modifierCollector, card));
+                            sb.append(produceModifierText(modifierCollector, card, player.getName()));
                             sb.append("</div>");
                         } else if (immunityToAttritionLessThan > 0 || immunityToAttritionOfExactly > 0) {
                             sb.append("<div>");
@@ -1132,7 +1187,7 @@ public class SwccgGameMediator {
                                 sb.append("Immunity to attrition: Exactly ").append(GuiUtils.formatAsString(immunityToAttritionOfExactly));
                             else
                                 sb.append("Immunity to attrition: Less than ").append(GuiUtils.formatAsString(immunityToAttritionLessThan));
-                            sb.append(produceModifierText(modifierCollector, card));
+                            sb.append(produceModifierText(modifierCollector, card, player.getName()));
                             sb.append("</div>");
                         }
                     }
@@ -1150,7 +1205,7 @@ public class SwccgGameMediator {
                         keywordSb.setLength(keywordSb.length() - 2);
                         sb.append("<div>");
                         sb.append("Keywords: ").append(keywordSb);
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1158,8 +1213,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasLandspeedAttribute()) {
                         float landspeed = modifiersQuerying.getLandspeed(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Landspeed: ").append(GuiUtils.formatAsString(landspeed));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Landspeed: ").append(GuiUtils.formatAsString(landspeed)).append(CardInfoText.printed(card.getBlueprint().getLandspeed(), landspeed));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1167,8 +1222,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasManeuverAttribute()) {
                         float maneuver = modifiersQuerying.getManeuver(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Maneuver: ").append(GuiUtils.formatAsString(maneuver));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Maneuver: ").append(GuiUtils.formatAsString(maneuver)).append(CardInfoText.printed(card.getBlueprint().getManeuver(), maneuver));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1198,8 +1253,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasPoliticsAttribute()) {
                         float politics = modifiersQuerying.getPolitics(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Politics: ").append(GuiUtils.formatAsString(politics));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Politics: ").append(GuiUtils.formatAsString(politics)).append(CardInfoText.printed(card.getBlueprint().getPolitics(), politics));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1207,8 +1262,8 @@ public class SwccgGameMediator {
                     if (card.getBlueprint().hasPowerAttribute()) {
                         float power = modifiersQuerying.getPower(gameState, card, modifierCollector);
                         sb.append("<div>");
-                        sb.append("Power: ").append(GuiUtils.formatAsString(power));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append("Power: ").append(GuiUtils.formatAsString(power)).append(CardInfoText.printed(card.getBlueprint().getPower(), power));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1219,7 +1274,7 @@ public class SwccgGameMediator {
                         String forPlayerText = (stackedOn != null && !Filters.Podracer.accepts(gameState, modifiersQuerying, stackedOn)) ? (" for " + (gameState.isNamedByPlayer() ? card.getRaceDestinyForPlayer() : gameState.getSide(card.getRaceDestinyForPlayer()).getHumanReadable())) : "";
                         sb.append("<div>");
                         sb.append("Race destiny").append(forPlayerText).append(": ").append(GuiUtils.formatAsString(raceDestiny));
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1236,7 +1291,7 @@ public class SwccgGameMediator {
                         modifiersQuerying.getCardsMarkingCardSuspended(gameState, card, modifierCollector);
                         sb.append("<div>");
                         sb.append("Suspended: Yes");
-                        sb.append(produceModifierText(modifierCollector, card));
+                        sb.append(produceModifierText(modifierCollector, card, player.getName()));
                         sb.append("</div>");
                     }
 
@@ -1425,7 +1480,7 @@ public class SwccgGameMediator {
                 List<PhysicalCard> stackedCards = gameState.getStackedCards(card);
                 if (!stackedCards.isEmpty()) {
                     sb.append("<div>");
-                    sb.append("Stacked cards: ").append(stackedCards.size());
+                    sb.append("Stacked cards: ").append(CardInfoText.stacked(gameState, player.getName(), stackedCards));
                     sb.append("</div>");
                 }
 
@@ -1481,7 +1536,7 @@ public class SwccgGameMediator {
                     modifierCollector.addModifier(modifier);
                 }
                 StringBuilder otherAttrSb = new StringBuilder();
-                otherAttrSb.append(produceModifierText(modifierCollector, card));
+                otherAttrSb.append(produceModifierText(modifierCollector, card, player.getName()));
                 if (otherAttrSb.length() > 0) {
                     sb.append("<br>");
                     sb.append("<div>");
@@ -1492,7 +1547,7 @@ public class SwccgGameMediator {
             }
 
             // Special output for cards with "testingText" (playtesting)
-            String testingText = card.getBlueprint().getTestingText();
+            String testingText = hidden ? null : card.getBlueprint().getTestingText();
             if (testingText != null && !testingText.isEmpty())
             {
                 SwccgCardBlueprint blueprint = card.getBlueprint();
@@ -1865,10 +1920,7 @@ public class SwccgGameMediator {
 
     public GameCommunicationChannel getCommunicationChannel(Player player, int channelNumber) throws PrivateInformationException, SubscriptionConflictException, SubscriptionExpiredException {
         String playerName = player.getName();
-        if(_isPrivate&&!isPlayerPlaying(playerName))
-            throw new PrivateInformationException();
-        if(!player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR)
-                && !_allowSpectators && !isPlayerPlaying(playerName))
+        if (!canWatch(player))
             throw new PrivateInformationException();
 
         _readLock.lock();
@@ -1908,10 +1960,7 @@ public class SwccgGameMediator {
 
     public void signupUserForGame(Player player, ParticipantCommunicationVisitor visitor) throws PrivateInformationException {
         String playerName = player.getName();
-        if(_isPrivate&&!isPlayerPlaying(playerName))
-            throw new PrivateInformationException();
-        if (!player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR)
-                && !_allowSpectators && !isPlayerPlaying(playerName))
+        if (!canWatch(player))
             throw new PrivateInformationException();
 
         // Only allow viewing of playtesting formats game if player is a playtester or admin

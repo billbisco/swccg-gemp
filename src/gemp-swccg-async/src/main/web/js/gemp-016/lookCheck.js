@@ -34,7 +34,7 @@ LookCheckPanel.prototype.show = function (check) {
     this.check = check;
 
     var panel = $("<div id='lookCheck'></div>");
-    var bar = $("<div class='lc-bar'></div>").append($("<b></b>").text("Look check: " + check.title));
+    var bar = $("<div class='lc-bar'></div>").append($("<b></b>").text((check.free ? "Try this card: " : "Look check: ") + check.title));
     var fold = $("<button type='button' class='lc-fold'></button>").text("Hide").click(function () {
         panel.toggleClass("lc-folded");
         fold.text(panel.hasClass("lc-folded") ? "Show" : "Hide");
@@ -49,6 +49,8 @@ LookCheckPanel.prototype.show = function (check) {
     body.append(this.steps);
     this.doIt = $("<button type='button'></button>").text("Do this step for me").click(function () { that.playStep(); });
     this.message = $("<div class='lc-message'></div>");
+    if (check.free) // no script: the person plays as they like
+        this.doIt.hide();
     body.append(this.doIt, this.message);
     body.append($("<h3></h3>").text("You should see"));
     var see = $("<ul></ul>");
@@ -66,7 +68,8 @@ LookCheckPanel.prototype.show = function (check) {
         $("<button type='button'></button>").text("Send").click(function () { that.send(false, that.note.val()); }));
     this.sent = $("<div class='lc-message'></div>");
     body.append($("<div class='lc-verdict'></div>").append(right, wrong), this.wrongBox, this.sent,
-        $("<a href='lookchecks.html'></a>").text("Back to all look checks"));
+        check.free ? $("<a></a>").attr("href", "try.html?card=" + encodeURIComponent(check.cards[0])).text("Back to this card")
+            : $("<a href='lookchecks.html'></a>").text("Back to all look checks"));
 
     panel.append(bar, body);
     $("body").append(panel);
@@ -117,6 +120,8 @@ LookCheckPanel.prototype.listen = function () {
 };
 
 LookCheckPanel.prototype.setStep = function (step) {
+    if (this.check.free)
+        return;
     this.step = step;
     var other = this.check.otherSide;
     this.steps.children().each(function (i) {

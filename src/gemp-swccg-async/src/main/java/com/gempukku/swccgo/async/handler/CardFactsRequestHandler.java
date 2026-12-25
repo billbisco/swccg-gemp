@@ -48,7 +48,7 @@ public class CardFactsRequestHandler extends SwccgoServerRequestHandler implemen
     static JSONObject factsOf(SwccgCardBlueprintLibrary library, String[] ids) {
         JSONObject result = new JSONObject(true);
         for (String id : ids) {
-            if (!id.matches("\\d{1,4}_\\d{1,4}([a-z]{1,3}\\d{0,2})?(_BACK)?"))
+            if (!id.matches("\\d{1,4}_\\d{1,6}([a-z]{1,3}\\d{0,2})?(_BACK)?"))
                 continue;
             SwccgCardBlueprint blueprint = library.getSwccgoCardBlueprint(id);
             if (blueprint == null)

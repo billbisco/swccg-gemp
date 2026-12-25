@@ -300,6 +300,21 @@ public class SeatsSaveTests extends SeatsHallGame {
     }
 
     @Test
+    public void WhoMayWatchIsKnownAfterARestart() throws Exception {
+        //test1: a private game with a named watcher is as private in the new server
+        Player friend = _server.member(77, "Friend");
+        _access = new TableAccess(false, null, TableAccess.Watch.NAMED, "Friend");
+        start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+        assertTrue(playUntil(() -> turns() >= 2));
+        stopServer();
+        newServer();
+        assertNotNull("the game is back", _game);
+        assertTrue(_game.isPrivate() && _game.canWatch(friend) && _game.canWatch(_people.get("Leia").player));
+        assertFalse(_game.canWatch(_server.member(78, "Other")));
+        _server.swccgoServer.getGameChatRoom(_gameId).joinUser("Friend", false, false);
+    }
+
+    @Test
     public void ACrashLosesNoMoreThanATurn() throws Exception {
         //test1: the server dies without saving; the game goes on from the start of the turn, twice in a row, both ways
         start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
@@ -394,6 +409,9 @@ public class SeatsSaveTests extends SeatsHallGame {
     public void PassesInAdvanceAreReplayedWithoutTheSettings() throws Exception {
         //test1: Bill is passed for, changes the setting in between; the save, by snapshot and by log, gives the same game
         for (boolean snapshot : new boolean[]{true, false}) {
+            // the game of the round before is still saved
+            for (String id : new ArrayList<>(_database.ids()))
+                _database.delete(id);
             _people.clear();
             openTheHall();
             saveGames();
