@@ -202,6 +202,11 @@ EventDrawer.OPEN_LABEL = "\u2212 Details";
 // preview's "Go to ..." button), so they share size and padding.
 EventDrawer.BUTTON_CLASS = "event-details-button";
 
+/** A phone or a tablet has no room for two standings side by side. */
+EventDrawer.oneColumn = function () {
+    return window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+};
+
 EventDrawer.duration = function () {
     if (typeof window != "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
         return 0;

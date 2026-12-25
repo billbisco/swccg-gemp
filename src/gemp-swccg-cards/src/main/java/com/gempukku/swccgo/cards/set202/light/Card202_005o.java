@@ -70,14 +70,16 @@ public class Card202_005o extends Card202_005 {
             actions.add(action);
         }
 
-        // No printed limit per turn
+        // "During your turn, ... may place a card from hand": once per turn (Advanced Rulebook, the One Rule).
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
-        if (GameConditions.isDuringYourTurn(game, self)
+        if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasHand(game, playerId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Luke, Filters.at(Filters.battleground)))) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Place card from hand on Force Pile");
             action.setActionMsg("Place a card from hand on Force Pile");
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             action.appendEffect(
                     new PutCardFromHandOnForcePileEffect(action, playerId));
             actions.add(action);

@@ -505,6 +505,7 @@ var GempSwccgHallUI = Class.extend({
             that.openPlayOverlay();
         });
         $(this.deckBuilderButton).button();
+        $("#find-decks-button, #find-decks-more").button();
 
         this.serverTimeDiv = $(".hall-server-time");
         this.serverTimeValue = $(".hall-server-time-value");
@@ -2016,8 +2017,6 @@ var GempSwccgHallUI = Class.extend({
             url += "&participantId=" + encodeURIComponent(participantId);
         this.joinEditorFrame = $("<iframe style='width:100%;height:100%;border:0'></iframe>").attr({src: url, title: deck != null ? "Edit deck" : "New deck"});
         this.joinEditorOverlay.empty().append(this.joinEditorFrame).show();
-        if (window.hallPhone)
-            hallPhone.fitWide(this.joinEditorFrame[0]);
     },
 
     /** The player has no deck of their own here: a library deck is chosen, and the lines below the field say so. */

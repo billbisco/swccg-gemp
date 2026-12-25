@@ -2,7 +2,9 @@ package com.gempukku.swccgo.cards.set1105.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -45,11 +47,15 @@ public class Card1105_049 extends AbstractNormalEffect {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         String opponent = game.getOpponent(playerId);
 
+        // "During battle, if you just drew a destiny, may lose that card": once per battle (Advanced Rulebook, the One Rule).
+        GameTextActionId redrawActionId = GameTextActionId.ANY_CARD__CANCEL_AND_REDRAW_A_DESTINY;
         if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.isDuringBattle(game)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, redrawActionId)
                 && GameConditions.canCancelDestinyAndCauseRedraw(game, playerId)) {
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, redrawActionId);
             action.setText("Lose destiny card to cancel and redraw");
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendCost(
                     new LoseDestinyCardEffect(action));
             action.appendEffect(

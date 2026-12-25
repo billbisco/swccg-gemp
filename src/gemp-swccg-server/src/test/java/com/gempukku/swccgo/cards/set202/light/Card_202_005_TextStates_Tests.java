@@ -9,6 +9,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.scenario;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.info;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.settle;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /** Like My Father Before Me: original text (2018). */
 public class Card_202_005_TextStates_Tests {
@@ -30,7 +31,7 @@ public class Card_202_005_TextStates_Tests {
     }
 
     @Test
-    public void LikeMyFatherBeforeMeMayPlaceMoreThanOneCardOnForcePileEachTurn() {
+    public void LikeMyFatherBeforeMePlacesOneCardOnForcePileEachTurn() {
         for (String id : new String[]{"202_5o", "202_5"}) {
             var scn = scenario("L:father=" + id, "L:luke=1_19", "L:a=1_28", "L:b=1_28", "D:x=1_194");
             var father = scn.GetLSCard("father");
@@ -44,7 +45,7 @@ public class Card_202_005_TextStates_Tests {
             scn.LSChooseCard(scn.GetLSCard("a"));
             settle(scn);
             scn.SkipToPhase(Phase.DEPLOY);
-            assertEquals(id, id.endsWith("o"), scn.LSCardActionAvailable(father, "Place card from hand on Force Pile"));
+            assertFalse(id, scn.LSCardActionAvailable(father, "Place card from hand on Force Pile"));
         }
     }
 

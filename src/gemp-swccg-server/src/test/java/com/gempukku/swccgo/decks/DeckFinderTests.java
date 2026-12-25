@@ -14,11 +14,20 @@ import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.GZIPOutputStream;
 
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,6 +44,9 @@ public class DeckFinderTests {
     private final PlayerDAO _players = mock(PlayerDAO.class);
     private long _now = 1_000_000_000;
     private DeckFinder _finder;
+    @Rule
+    public TemporaryFolder _folder = new TemporaryFolder();
+    private Path _file;
 
     private static long day(String date) {
         return Instant.parse(date + "T12:00:00Z").toEpochMilli();
@@ -60,7 +72,8 @@ public class DeckFinderTests {
         Player librarian = new Player(1, "Librarian", "x", "u", null, null, null, null);
         when(_players.getPlayer("Librarian")).thenReturn(librarian);
         when(_decks.getAllDecksForPlayer(librarian)).thenReturn(List.of(saved("Zebra", LUKE + "," + VADER), saved("a sample", TROOPER)));
-        _finder = new DeckFinder(_public, _decks, _players, LIBRARY, code -> code.equals("old") ? "new" : code, () -> _now);
+        _file = _folder.getRoot().toPath().resolve("decks.jsonl.gz");
+        _finder = new DeckFinder(_public, _decks, _players, LIBRARY, _file, () -> List.of(VADER, LUKE, "1101_5", "200_20", HUNT_DOWN, "11_8", "3_62"), code -> code.equals("old") ? "new" : code, () -> _now, Runnable::run);
     }
 
     private static List<String> ids(DeckFinder.Answer answer) {
@@ -99,7 +112,7 @@ public class DeckFinderTests {
     @Test
     public void ByCard() {
         //test1: a whole title is that card in any version; cards outside the deck count
-        DeckFinder.Answer vader = _finder.find(new Question(null, null, null, null, null, null, null, "darth vader", null), List.of(), deck -> false);
+        DeckFinder.Answer vader = _finder.find(new Question(null, null, null, null, null, null, null, "Darth Vader", null), List.of(), deck -> false);
         assertEquals(List.of("g7d", "t1", "sample:Zebra"), ids(vader));
         assertEquals(List.of(new Choice("Darth Vader", "Darth Vader", 3)), vader.cards());
         String shield = LIBRARY.getSwccgoCardBlueprint(SHIELD).getTitle();
@@ -109,6 +122,7 @@ public class DeckFinderTests {
         assertEquals(List.of("t2", "sample:Zebra"), ids(parts));
         assertEquals("Luke Skywalker", parts.cards().get(0).label());
         assertEquals(List.of(), find(new Question(null, null, null, null, null, null, null, "no such card", null)));
+        assertEquals(List.of("g7d", "t1", "sample:Zebra"), find(new Question(null, null, null, null, null, null, null, "darth", null)));
         assertEquals(List.of("t1"), find(new Question(null, 2024, null, null, Side.DARK, null, null, "vader", null)));
     }
 
@@ -137,13 +151,16 @@ public class DeckFinderTests {
     @Test
     public void WhatDecksWithTheSameObjectivePlayed() {
         String objective = _finder.byId("t1").start();
-        List<Found> decks = _finder.startingWith(objective);
+        List<Found> decks = _finder.startingWith(objective, null);
         assertEquals(2, decks.size());
         List<DeckFinder.Played> played = _finder.played(decks, 2);
         assertEquals(2, played.size());
         assertEquals(List.of(2, 2), played.stream().map(DeckFinder.Played::decks).toList());
         assertTrue(_finder.played(decks, 9).contains(new DeckFinder.Played("Darth Vader", VADER, 1)));
-        assertEquals(List.of(), _finder.startingWith("Nothing"));
+        assertEquals(List.of(), _finder.startingWith("Nothing", null));
+        //test2: the years around one
+        assertEquals(List.of("t1"), _finder.startingWith(objective, 2023).stream().map(Found::id).toList());
+        assertEquals(2, _finder.startingWith(objective, 2025).size());
     }
 
     @Test
@@ -155,7 +172,100 @@ public class DeckFinderTests {
         when(_public.leagueDecks(anyInt())).thenThrow(new RuntimeException("no such table"));
         when(_public.tournamentDecks(anyInt())).thenReturn(List.of(tournament("t9", "Bill", "c", null, "2026-12-01", LUKE, 0)));
         _now++;
+        find(ALL); // still the old ones: they are read beside it
         assertEquals(List.of("t9", "sample:a sample", "sample:Zebra"), find(ALL));
         verify(_decks, times(2)).getAllDecksForPlayer(any());
+    }
+
+    private void wiki(String... decks) throws IOException {
+        try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(_file))) {
+            out.write(String.join("\n", decks).getBytes(StandardCharsets.UTF_8));
+        }
+        Files.setLastModifiedTime(_file, FileTime.fromMillis(_now += DeckFinder.KEEP_MILLIS + 1));
+        _finder.all();
+    }
+
+    /** As the wiki's index has them, with things that GEMP does not read. */
+    private static final String HUNTER = """
+            {"id":71,"page":"2001 Worlds Hunter","revid":5,"players":[{"name":"Brian Hunter","page":"Brian Hunter (player)"}],"event":{"name":"2001 World Championship","page":null},"date":"2001-07","year":2001,
+            "format":{"name":"DSII","page":"old"},"side":"Dark","stage":"Day 2","finish":"1st","rank":1,"starting":{"page":"Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe","label":"Hunt Down"},
+            "strategy":"Hunt Down","title":null,"cards":[["Darth Vader (Premiere)",2,"Character",null],["Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe",1,"Objective","Hunt Down"],[null,3,"Not identified","Vadr"]],
+            "outside":[["Rare Card (Set 99)",1,"Defensive Shield",null]],"total":6,"complete":true,"gemp":null,"flags":["count"]}""".replace("\n", " ");
+    private static final String BILLS = """
+            {"id":72,"page":"Bill's list","players":[{"name":"Bill","page":null},{"name":"Brian Hunter","page":null}],"event":null,"date":"1999-02-03","year":1999,"format":{"name":"Paper only","page":null},"side":null,
+            "stage":null,"finish":null,"starting":null,"strategy":null,"title":null,"cards":[["Luke Skywalker (V)",1,"Character",null]],"outside":[],"complete":false,"gemp":null}""".replace("\n", " ");
+
+    @Test
+    public void DecksOfTheWikiAreAmongTheOthers() throws Exception {
+        find(ALL);
+        wiki(HUNTER, BILLS, "{\"id\":73,\"page\":\"No cards\",\"cards\":[]}");
+        assertEquals("by their dates, before the samples", List.of("t3", "g7d", "t1", "t2", "wiki:71", "wiki:72", "sample:a sample", "sample:Zebra"), find(ALL));
+        Found deck = _finder.byId("wiki:71");
+        assertEquals("Hunt Down Brian Hunter 2001 World Championship Day 2 new old 2001-07 2001 1st DARK 6 true",
+                String.join(" ", deck.name(), deck.player(), deck.event(), deck.stage(), deck.format(), deck.formatName(), deck.date(), "" + deck.year(), deck.finish(), "" + deck.side(), "" + deck.size(), "" + deck.whole()));
+        assertEquals("the same Objective as in GEMP's own decks", _finder.byId("t1").start(), deck.start());
+        //test2: every filter works on them; a card outside the deck and one that GEMP lacks are found by their titles
+        assertEquals(List.of("wiki:71"), find(new Question(DeckFinder.WIKI, 2001, "2001 World Championship", "Brian Hunter", Side.DARK, deck.start(), "new", "rare card", "worlds day")));
+        assertEquals(List.of("t2", "wiki:72", "sample:Zebra"), find(new Question(null, null, null, null, null, null, null, "Luke Skywalker", null)));
+        assertEquals(List.of("wiki:72"), find(new Question(null, null, null, null, null, null, "Paper only", null, null)));
+        assertEquals(List.of("t3", "t1", "wiki:71"), _finder.startingWith(deck.start(), null).stream().map(Found::id).toList());
+        //test3: what the page lists
+        assertEquals("[Line[title=Darth Vader (Premiere), page=Darth Vader (Premiere), count=2, outside=false], Line[title=Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe, page=Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe, count=1, outside=false], "
+                + "Line[title=Vadr, page=null, count=3, outside=false], Line[title=Rare Card (Set 99), page=Rare Card (Set 99), count=1, outside=true]]", deck.source().lines().toString());
+        assertEquals("2001 Worlds Hunter", deck.source().page());
+        assertEquals("for counting", List.of(VADER, VADER, HUNT_DOWN), deck.deck().getCards());
+        assertTrue(deck.source().lines().size() == 4 && _finder.byId("t1").source().lines().isEmpty());
+        //test4: without a name, with two players; and a Virtual card is looked for among the Virtual ones
+        Found list = _finder.byId("wiki:72");
+        assertEquals("Bill's list Bill & Brian Hunter null null false", String.join(" ", list.name(), list.player(), list.event(), "" + list.side(), "" + list.whole()));
+        assertTrue(LIBRARY.getSwccgoCardBlueprint(list.deck().getCards().get(0)).hasVirtualSuffix());
+    }
+
+    @Test
+    public void ACardOfTheWikiIsFoundInGemp() throws Exception {
+        String[][] cards = {{"Luke Skywalker", LUKE}, {"Luke Skywalker (V)", "200_20"}, {"Luke Skywalker (V) (Virtual Block 6)", "200_20"}, {"Padm\u00e9 Naberrie (ALT)", "11_8"},
+                {"Padm\u00e9 Naberrie (V)", "11_8"}, {"Hoth: North Ridge (4th Marker)", "3_62"}, {"Hoth: North Ridge (4th Marker) (V) (Virtual Block 6)", "3_62"}, {"Darth Vader", null}};
+        for (String[] card : cards) {
+            wiki("{\"id\":1,\"page\":\"x\",\"side\":\"Light\",\"cards\":[[\"" + card[0] + "\",1,\"x\",null]]}");
+            assertEquals(card[0], card[1] == null ? List.of() : List.of(card[1]), _finder.byId("wiki:1").deck().getCards());
+        }
+    }
+
+    @Test
+    public void TheFileThatADeckOfTheWikiOpensFrom() throws Exception {
+        wiki(HUNTER, HUNTER.replace("71", "74").replace("\"gemp\":null", "\"gemp\":\"PTDS HD Hunter DS 2001 Worlds.txt\""), BILLS);
+        assertEquals("made each night from the page", "deck-71.txt", _finder.byId("wiki:71").source().file());
+        assertEquals("uploaded", "PTDS HD Hunter DS 2001 Worlds.txt", _finder.byId("wiki:74").source().file());
+        assertNull("only a part of its cards is known", _finder.byId("wiki:72").source().file());
+        assertNull(_finder.byId("t1").source().file());
+    }
+
+    @Test
+    public void TheFileOfTheWikiComesChangesBreaksAndGoes() throws Exception {
+        assertEquals(6, find(ALL).size());
+        wiki(HUNTER, BILLS);
+        assertEquals(8, find(ALL).size());
+        //test1: broken, or of another kind: the decks from before stay
+        for (String broken : List.of("{\"id\":1,\"page\":\"x\",\"cards\":[[\"Luke\"", "{\"decks\":[]}", "[]", BILLS.replace("1999-02-03", "yesterday"))) {
+            wiki(HUNTER, broken);
+            assertEquals(broken, 8, find(ALL).size());
+        }
+        Files.writeString(_file, "no gzip");
+        _now += DeckFinder.KEEP_MILLIS + 1;
+        find(ALL);
+        assertEquals(8, find(ALL).size());
+        //test2: a newer one, and none
+        wiki(BILLS);
+        assertEquals(7, find(ALL).size());
+        Files.delete(_file);
+        _now += DeckFinder.KEEP_MILLIS + 1;
+        find(ALL);
+        assertEquals(6, find(ALL).size());
+    }
+
+    @Test
+    public void ATitleAsItIsPrinted() {
+        for (String[] one : new String[][]{{"Darth Vader (Premiere)", "Darth Vader"}, {"Sense (V) (Virtual Set 9 (PC Errata))", "Sense"}, {"Tatooine", "Tatooine"}, {"(Premiere)", "(Premiere)"}, {"Dr. Evazan & \u2022Ponda Baba", "Dr. Evazan & Ponda Baba"}})
+            assertEquals(one[1], WikiDecks.printedTitle(one[0]));
     }
 }

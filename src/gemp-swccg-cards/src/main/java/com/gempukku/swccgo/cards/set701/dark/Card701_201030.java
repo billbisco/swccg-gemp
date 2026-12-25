@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set701.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -91,7 +92,7 @@ public class Card701_201030 extends AbstractNormalEffect {
         // Unless you occupy fewer locations than opponent: during battle, may take an Imperial just drawn for destiny
         // into hand to cancel and redraw that destiny.
         if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.isDuringBattle(game)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && occupiesAtLeastAsManyLocations(game, playerId)
                 && GameConditions.canCancelDestinyAndCauseRedraw(game, playerId)
                 && GameConditions.isDestinyCardMatchTo(game, Filters.Imperial)
@@ -99,6 +100,9 @@ public class Card701_201030 extends AbstractNormalEffect {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Take destiny card into hand and cause re-draw");
+            // "During battle, may take an Imperial just drawn": once per battle (Advanced Rulebook, the One Rule).
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendEffect(
                     new TakeDestinyCardIntoHandEffect(action));
             action.appendEffect(

@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set200.dark;
 
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
@@ -44,13 +45,16 @@ public class Card200_104o extends Card200_104 {
 
         // Check condition(s)
         if (TriggerConditions.justDeployed(game, effectResult, playerId, Filters.and(Filters.your(playerId), Filters.unique, Filters.character))
-                && GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
             PhysicalCard character = ((PlayCardResult) effectResult).getPlayedCard();
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy a matching weapon on " + GameUtils.getFullName(character) + " from Reserve Deck");
             action.setActionMsg("Deploy a matching weapon on " + GameUtils.getCardLink(character) + " from Reserve Deck");
+            // "During your deploy phase, ... may [download] a matching weapon": once per deploy phase (Advanced Rulebook, the One Rule).
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new DeployCardToTargetFromReserveDeckEffect(action, Filters.matchingWeaponForCharacter(character), Filters.sameCardId(character), true));
