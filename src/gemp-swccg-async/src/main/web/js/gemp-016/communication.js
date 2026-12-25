@@ -1794,6 +1794,19 @@ var GempSwccgCommunication = Class.extend({
         });
     },
 
+    /** What the format picker shows: [{code, name, family, description, wiki}, ...]. */
+    getFormatCatalog:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
     /** Saves one form's settings for one format on the account (#135); empty options remove them. */
     saveGameSettings:function (form, format, options, callback, errorMap) {
         $.ajax({

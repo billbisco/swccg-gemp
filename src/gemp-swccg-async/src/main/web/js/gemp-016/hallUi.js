@@ -641,6 +641,8 @@ var GempSwccgHallUI = Class.extend({
                 // #135: game settings saved on the account, used by the Play and Create Tournament forms
                 that.comm.getGameSettings(function (settings) {
                     that.accountGameSettings = settings || {};
+                    if (window.PickerSettings)
+                        PickerSettings.of(that.comm).take(that.accountGameSettings);
                 }, {"0": function () {}, "401": function () {}, "404": function () {}, "500": function () {}});
                 if(    that.userInfo.type.includes("a")      //admin
                     || that.userInfo.type.includes("l")  //league admin
@@ -889,6 +891,8 @@ var GempSwccgHallUI = Class.extend({
         var formatRow = $("<div class='play-form-row'></div>");
         formatRow.append("<span class='play-form-label'>Format</span>");
         formatRow.append(this.supportedFormatsSelect);
+        if (window.FormatPicker)
+            FormatPicker.attach(this.supportedFormatsSelect, this.comm);
 
         this.botPlayerDeckRow = $("<div class='play-form-row play-form-deck-row'></div>");
         this.botPlayerDeckRow.append("<span class='play-form-label'>Bot Deck from your Decks</span>");
@@ -1055,6 +1059,8 @@ var GempSwccgHallUI = Class.extend({
         var leagueFmtRow = $("<div class='flex-horiz play-form-row'></div>");
         leagueFmtRow.append("<div class='label-column'>League: </div>");
         leagueFmtRow.append(this.leagueFormatSelect);
+        if (window.SearchPicker)
+            new SearchPicker(this.leagueFormatSelect, {title: "Choose a league", empty: "You have not joined a league yet."});
         leagueOptions.append(leagueFmtRow);
 
         var playerDeckBlock = $("<div class='player-deck flex-vert'></div>");
@@ -1127,6 +1133,8 @@ var GempSwccgHallUI = Class.extend({
         tFormatRow.append("<span class='play-form-label'>Format</span>");
         this.tournamentFormatSelect = $("<select id='tournament-format' class='play-form-select'></select>");
         tFormatRow.append(this.tournamentFormatSelect);
+        if (window.FormatPicker)
+            FormatPicker.attach(this.tournamentFormatSelect, this.comm);
         tFields.append(tFormatRow);
         // #119: a tournament's game options (deck size, starting credits, ...) from the same registry as tables
         var thatSize = this;

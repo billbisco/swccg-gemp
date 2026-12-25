@@ -113,8 +113,11 @@ public class PlayerStatsRequestHandler extends SwccgoServerRequestHandler implem
                 throw new HttpProcessingException(400);
             String stored;
             try {
-                stored = com.gempukku.swccgo.game.setup.SavedGameSettings.normalize(_formatLibrary, form, format,
-                        HallRequestHandler.parseGameOptions(optionsJson));
+                Map<String, String> options = HallRequestHandler.parseGameOptions(optionsJson);
+                // the pickers' favourites and the like are kept in the same store, under a form of their own
+                stored = com.gempukku.swccgo.game.setup.SavedPickerSettings.FORM.equals(form)
+                        ? com.gempukku.swccgo.game.setup.SavedPickerSettings.normalize(_formatLibrary, format, options)
+                        : com.gempukku.swccgo.game.setup.SavedGameSettings.normalize(_formatLibrary, form, format, options);
             } catch (IllegalArgumentException exp) {
                 throw new HttpProcessingException(400);
             }

@@ -104,6 +104,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.finishCollection();
                 },
                 deferInitialCollection);
+        if (window.FormatPicker)
+            FormatPicker.attach($("#formatSelect"), this.comm);
+        if (window.PickerSettings)
+            PickerSettings.of(this.comm).refresh();
         
         this.autoZoom = new AutoZoom("autoZoomInDeckbuilder");
 
