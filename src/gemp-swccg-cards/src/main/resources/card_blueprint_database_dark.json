@@ -11539,7 +11539,7 @@
       "ALIEN"
     ],
     "lore": "Trandoshan bounty hunter. Modified his mortar gun to fire stun cartridges for live captures. Uses non-fragmentary capture rounds to minimize collateral damage.",
-    "gameText": "Adds 2 to power of anything he pilots. Permanent weapon is •Bossk's Mortar Gun (may fire for free; draw destiny; may subtract or add 1 if at same site as a bounty; choose one character with that destiny number present to be captured.)",
+    "gameText": "Adds 2 to power of anything he pilots. Permanent weapon is •Bossk's Mortar Gun (may fire for free; draw destiny; may add or subtract 1 if at same site as a bounty; choose one character with that destiny number present to be captured).",
     "deployCost": 5.0,
     "destiny": 1.0,
     "credits": 0,
@@ -11629,7 +11629,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by trap door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no character at same site as Rancor.",
+    "gameText": "While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by trap door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no characters at same site as Rancor.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -47440,7 +47440,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy Galactic Senate and any other [Episode I] location. For remainder of game, Rebel and Imperial leaders of ability < 4 are politics +2. Counter Assault and Surprise Assault are canceled. Your Republic characters are immune to Goo Nee Tay. Cards on your Political Effects may deploy to table. At Galactic Senate, weapon destiny draws are -6, creatures are lost and game text of non-Republicans is canceled. Flip this card if you have 3 senators (or 2 senators, at least 1 with a blockade agenda) at Galactic Senate.",
+    "gameText": "Deploy Galactic Senate and any other [Episode I] location. For remainder of game, Rebel and Imperial leaders of ability < 4 are politics +2. Counter Assault and Surprise Assault are canceled. Your Republic characters are immune to Goo Nee Tay. Cards on your Political Effects may deploy to table. At Galactic Senate, weapon destiny draws are -6, creatures are lost and game text of non-Republic characters is canceled. Flip this card if you have 3 senators (or 2 senators, at least 1 with a blockade agenda) at Galactic Senate.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -47834,7 +47834,7 @@
     ],
     "cardSubtype": "CAPITAL",
     "lore": "These heavily modified battleships are used to control and direct the Trade Federation's automated army. Easily identified by its array of sensors and antennae.",
-    "gameText": "May add 4 pilots, 4 passengers, 2 vehicles, and 4 starfighters. Has ship-docking capability. Permanent pilot provides ability of 2. While a droid starfighter here, adds one battle destiny.",
+    "gameText": "May add 4 pilots, 4 passengers, 2 vehicles, and 4 starfighters. Permanent pilot provides ability of 2. Has ship-docking capability. While a droid starfighter here, adds one battle destiny.",
     "deployCost": 6.0,
     "destiny": 2.0,
     "credits": 0,
@@ -52214,7 +52214,7 @@
       "ALIEN"
     ],
     "lore": "At birth, a Pacithhips gene configuration usually indicates if they're to become a farmer, an intellectual, or a warrior. Bok Askol's destiny remained a mystery for years.",
-    "gameText": "Once during your deploy phase, may draw destiny: (0-2) no result; (3-4) Askol draws one battle destiny if unable to otherwise for remainder of turn; (5+) Askol is power +4 for remainder of turn.",
+    "gameText": "Once during your deploy phase, may draw destiny: (0-2) no result; (3-4) for remainder of turn, Askol draws one battle destiny if unable to otherwise; (5+) Askol is power +4 for remainder of turn.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -61520,7 +61520,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "'The regional governers now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'",
+    "lore": "'The regional governors now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'",
     "gameText": "Deploy on any capital starship. When that starship is at a system or sector you control, your total power is +1 in battles at related sites.",
     "destiny": 4.0,
     "credits": 0,
@@ -117524,7 +117524,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Imperial slicers imbed a secret command in a droid's primary performance banks. A predetermined trigger causes a power overload, destroying the droid and anything nearby.",
+    "lore": "Imperial slicers embed a secret command in a droid's primary performance banks. A predetermined trigger causes a power overload, destroying the droid and anything nearby.",
     "gameText": "Use 2 Force to deploy on an opponent's droid (except C-3PO or R2-D2), 1 on your droid. When either player draws a destiny matching the number of characters at same site, droid 'explodes' (all characters present with Effect are lost).",
     "destiny": 4.0,
     "credits": 0,
@@ -128117,7 +128117,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Contains wrist lasers, rocket dart launchers, a flame projector, a projected grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.",
+    "lore": "Contains wrist lasers, rocket dart launchers, a flame projector, a projectable grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.",
     "gameText": "Use 3 Force to deploy on any alien or Imperial (except Vader or Boba Fett). Character is power +2, has armor = 5 and is immune to attrition < 3.",
     "destiny": 3.0,
     "credits": 0,
@@ -129758,7 +129758,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "Oouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioo-",
+    "lore": "Oouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioo-",
     "gameText": "USED: Search your Reserve Deck, take any one prison into hand and reshuffle. LOST: If you have an opponent's alien captive at a prison, opponent loses 3 Force.",
     "destiny": 4.0,
     "credits": 0,
@@ -145829,7 +145829,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "'Klees ka tlanko ya oska.'",
-    "gameText": "If your bounty hunter just fired a character weapon during a battle, add one battle destiny. OR During your deploy phase, deploy one character weapon on your bounty hunter from Reserve Deck; reshuffle.",
+    "gameText": "If your bounty hunter just fired a character weapon during a battle, add one battle destiny. OR During your deploy phase, deploy on your bounty hunter one character weapon from Reserve Deck; reshuffle.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [

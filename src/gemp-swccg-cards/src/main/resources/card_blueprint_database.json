@@ -381,7 +381,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Corellian. Graduated with honors from the Imperial Academy. Dishonorably discharged. Wanders the galaxy building a reputation as a gambler and a hot-shot pilot.",
+    "lore": "Corellian. Graduated with honors from the Imperial Academy. Dishonorably discharged. Wanders the galaxy building a reputation as a gambler and hot-shot pilot.",
     "deployCost": 4.0,
     "destiny": 1.0,
     "credits": 0,
@@ -3218,7 +3218,7 @@
       "ALIEN"
     ],
     "lore": "Smuggler, gambler and leader. 'Yeah, I'm responsible these days. It's the price you pay for being successful.'",
-    "gameText": "Adds 2 to power of anything he pilots. Adds one battle destiny if with your other alien on Cloud City. Permanent weapon is blaster pistol (may target character for free; draw destiny; target hit, and its forfeit = 0, if destiny +1 > defense value).",
+    "gameText": "Adds 2 to power of anything he pilots. Adds one battle destiny if with your other alien on Cloud City. Permanent weapon is blaster pistol (may target a character for free; draw destiny; target hit, and its forfeit = 0, if destiny +1 > defense value).",
     "deployCost": 4.0,
     "destiny": 1.0,
     "credits": 0,
@@ -3789,7 +3789,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "gameText": "Once per game, target one non-unique character on table. Draw destiny. If destiny < X, retrieve X Force, where X equals the number of copies of that card you have on table (Immune to Sense). OR Take one non-unique alien into hand from Reserve Deck; reshuffle. OR If opponent just initiated a battle with more than double your total power, search your Reserve Deck. Any one character you find there may immediately deploy as a 'react;' reshuffle.",
+    "gameText": "Once per game, target one non-unique character on table. Draw destiny. If destiny < X, retrieve X Force, where X equals the number of copies of that card you have on table (Immune to Sense). OR Take one non-unique alien into hand from Reserve Deck; reshuffle. OR If opponent just initiated a battle with more than double your total power, search your Reserve Deck. Any one character you find there may deploy as a 'react;' reshuffle.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -22989,7 +22989,7 @@
       "ALIEN"
     ],
     "lore": "Trandoshan bounty hunter. Modified his mortar gun to fire stun cartridges for live captures. Uses non-fragmentary capture rounds to minimize collateral damage.",
-    "gameText": "Adds 2 to power of anything he pilots. Permanent weapon is •Bossk's Mortar Gun (may fire for free; draw destiny; may subtract or add 1 if at same site as a bounty; choose one character with that destiny number present to be captured.)",
+    "gameText": "Adds 2 to power of anything he pilots. Permanent weapon is •Bossk's Mortar Gun (may fire for free; draw destiny; may add or subtract 1 if at same site as a bounty; choose one character with that destiny number present to be captured).",
     "deployCost": 5.0,
     "destiny": 1.0,
     "credits": 0,
@@ -23079,7 +23079,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by trap door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no character at same site as Rancor.",
+    "gameText": "While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by trap door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no characters at same site as Rancor.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -92824,7 +92824,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy Galactic Senate and any other [Episode I] location. For remainder of game, Rebel and Imperial leaders of ability < 4 are politics +2. Counter Assault and Surprise Assault are canceled. Your Republic characters are immune to Goo Nee Tay. Cards on your Political Effects may deploy to table. At Galactic Senate, weapon destiny draws are -6, creatures are lost and game text of non-Republicans is canceled. Flip this card if you have 3 senators (or 2 senators, at least 1 with a blockade agenda) at Galactic Senate.",
+    "gameText": "Deploy Galactic Senate and any other [Episode I] location. For remainder of game, Rebel and Imperial leaders of ability < 4 are politics +2. Counter Assault and Surprise Assault are canceled. Your Republic characters are immune to Goo Nee Tay. Cards on your Political Effects may deploy to table. At Galactic Senate, weapon destiny draws are -6, creatures are lost and game text of non-Republic characters is canceled. Flip this card if you have 3 senators (or 2 senators, at least 1 with a blockade agenda) at Galactic Senate.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -93266,7 +93266,7 @@
     ],
     "cardSubtype": "CAPITAL",
     "lore": "These heavily modified battleships are used to control and direct the Trade Federation's automated army. Easily identified by its array of sensors and antennae.",
-    "gameText": "May add 4 pilots, 4 passengers, 2 vehicles, and 4 starfighters. Has ship-docking capability. Permanent pilot provides ability of 2. While a droid starfighter here, adds one battle destiny.",
+    "gameText": "May add 4 pilots, 4 passengers, 2 vehicles, and 4 starfighters. Permanent pilot provides ability of 2. Has ship-docking capability. While a droid starfighter here, adds one battle destiny.",
     "deployCost": 6.0,
     "destiny": 2.0,
     "credits": 0,
@@ -94182,7 +94182,7 @@
       "REPUBLIC"
     ],
     "lore": "Although Finis Valorum maintains the Galactic Senate's ultimate title, his real power is mired by endless bureaucracy, petty corruption, and incessant plotting.",
-    "gameText": "Agendas: justice, order. While in a senate majority, once per turn may use 2 Force to cancel a battle destiny just drawn at another site where you have a Republic Character. Opponent may use X Force; Valorum is politics -X for remainder of turn.",
+    "gameText": "Agendas: justice, order. While in a senate majority, once per turn may use 2 Force to cancel a just drawn battle destiny at another site where you have a Republic Character. Opponent may use X Force; Valorum is politics -X for remainder of turn.",
     "deployCost": 4.0,
     "destiny": 3.0,
     "credits": 0,
@@ -94226,7 +94226,7 @@
       "REPUBLIC"
     ],
     "lore": "Although Finis Valorum maintains the Galactic Senate's ultimate title, his real power is mired by endless bureaucracy, petty corruption, and incessant plotting.",
-    "gameText": "Agendas: justice, order. While in a senate majority, once per turn may use 2 Force to cancel a battle destiny just drawn at another site where you have a Republic Character. Opponent may use X Force; Valorum is politics -X for remainder of turn.",
+    "gameText": "Agendas: justice, order. While in a senate majority, once per turn may use 2 Force to cancel a just drawn battle destiny at another site where you have a Republic Character. Opponent may use X Force; Valorum is politics -X for remainder of turn.",
     "deployCost": 4.0,
     "destiny": 3.0,
     "credits": 0,
@@ -96923,7 +96923,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy Galactic Senate and any other [Episode I] location. For remainder of game, Rebel and Imperial leaders of ability < 4 are politics +2. Counter Assault and Surprise Assault are canceled. You may deploy cards on your Political Effects to table. At Galactic Senate, weapon destiny draws are -6, creatures are lost and game text of non-Republic characters is canceled. Flip this card if you have 3 senators (or 2 senators, at least one with a peace agenda) at Galactic Senate.",
+    "gameText": "Deploy Galactic Senate and any other [Episode I] location. For remainder of game, Rebel and Imperial leaders of ability < 4 are politics +2. Counter Assault and Surprise Assault are canceled. You may deploy cards on your Political Effects to table. At Galactic Senate, weapon destiny draws are -6, creatures are lost and game text of non-Republic characters is canceled. Flip this card if you have 3 senators (or 2 senators, at least one with with a peace agenda) at Galactic Senate.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -99487,7 +99487,7 @@
       "DEFENSIVE_SHIELD"
     ],
     "lore": "Luke knew that while the dark side was quicker and more seductive, eventually evil would turn on itself.",
-    "gameText": "Plays on table. Scanning Crew is canceled. If an 'insert' card was just inserted or revealed, it is canceled.",
+    "gameText": "Plays on table. Cancels Scanning Crew. If an 'insert' card was just inserted or revealed, it is canceled.",
     "deployCost": 0.0,
     "destiny": 0.0,
     "credits": 0,
@@ -106856,7 +106856,7 @@
       "ALIEN"
     ],
     "lore": "At birth, a Pacithhips gene configuration usually indicates if they're to become a farmer, an intellectual, or a warrior. Bok Askol's destiny remained a mystery for years.",
-    "gameText": "Once during your deploy phase, may draw destiny: (0-2) no result; (3-4) Askol draws one battle destiny if unable to otherwise for remainder of turn; (5+) Askol is power +4 for remainder of turn.",
+    "gameText": "Once during your deploy phase, may draw destiny: (0-2) no result; (3-4) for remainder of turn, Askol draws one battle destiny if unable to otherwise; (5+) Askol is power +4 for remainder of turn.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -120854,7 +120854,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Luke's piloting skills and Force abilities made his X-wing a difficult target for Darth Vader as they raced down the Death Star trench.",
-    "gameText": "If Luke and an Imperial with ability > 2 are involved in the same battle, you may add one battle destiny (add 2 if Imperial is Vader).",
+    "gameText": "If Luke and an Imperial with ability > 2 are involved in the same battle, you may add one battle destiny (add two destiny if Imperial is Vader).",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -125369,7 +125369,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "'The regional governers now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'",
+    "lore": "'The regional governors now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'",
     "gameText": "Deploy on any capital starship. When that starship is at a system or sector you control, your total power is +1 in battles at related sites.",
     "destiny": 4.0,
     "credits": 0,
@@ -130493,7 +130493,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Dejarik hologram of venomous swamp creature from Noe'ha'on. Keen senses of smell and vision. Dangerous hunter. Lays eggs - hundreds of ravenously hungry hatchlings.",
+    "lore": "Dejarik of venomous swamp creature from Noe'ha'on. Keen senses of smell and vision. Dangerous hunter. Lays eggs - hundreds of ravenously hungry hatchlings.",
     "gameText": "Deploy on your side of table. For each unit of ability you have present during a battle, you may use 1 Force to raise your total power by 1. Ability used in this way cannot also be used to draw destiny.",
     "destiny": 3.0,
     "credits": 0,
@@ -238374,7 +238374,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Imperial slicers imbed a secret command in a droid's primary performance banks. A predetermined trigger causes a power overload, destroying the droid and anything nearby.",
+    "lore": "Imperial slicers embed a secret command in a droid's primary performance banks. A predetermined trigger causes a power overload, destroying the droid and anything nearby.",
     "gameText": "Use 2 Force to deploy on an opponent's droid (except C-3PO or R2-D2), 1 on your droid. When either player draws a destiny matching the number of characters at same site, droid 'explodes' (all characters present with Effect are lost).",
     "destiny": 4.0,
     "credits": 0,
@@ -257731,7 +257731,7 @@
     ],
     "cardSubtype": "SITE",
     "locationDarkSideGameText": "If you occupy, Force generation +1 for you here.",
-    "locationLightSideGameText": "Your starfighters may deploy here and immune to Awwww, Cannot Get Your Ship Out here.",
+    "locationLightSideGameText": "Your starfighters may deploy and are immune to Awwww, Cannot Get Your Ship Out here.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -259714,7 +259714,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Contains wrist lasers, rocket dart launchers, a flame projector, a projected grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.",
+    "lore": "Contains wrist lasers, rocket dart launchers, a flame projector, a projectable grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.",
     "gameText": "Use 3 Force to deploy on any alien or Imperial (except Vader or Boba Fett). Character is power +2, has armor = 5 and is immune to attrition < 3.",
     "destiny": 3.0,
     "credits": 0,
@@ -261545,7 +261545,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "Oouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioo-",
+    "lore": "Oouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioo-",
     "gameText": "USED: Search your Reserve Deck, take any one prison into hand and reshuffle. LOST: If you have an opponent's alien captive at a prison, opponent loses 3 Force.",
     "destiny": 4.0,
     "credits": 0,
@@ -288349,7 +288349,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, opponent's Force drains are -1. You may retrieve 1 Force whenever you deploy a matching operative to the Subjugated planet. Your matching operatives on that planet are each forfeit +2 and, when at the same site as an Imperial or AT-AT, are each power +2. When you have at least one matching operative in a battle on the Subjugated planet, you may add one battle destiny. Flip this card if you do not occupy at least two battleground sites related to the Subjugated planet.",
+    "gameText": "While this side up, opponent's Force drains are -1. You may retrieve 1 Force whenever you deploy a matching operative to the Subjugated planet. Your matching operatives on that planet are each forfeit +2 and, when at same site as an Imperial or AT-AT, are each power +2. When you have at least one matching operative in a battle on the Subjugated planet, you may add one battle destiny. Flip this card if you do not occupy at least two battleground sites related to the Subjugated planet.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -288414,7 +288414,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Immediately retrieve 10 Force and place destiny card from Jedi Test #5 on that Jedi Test. While this side up, during your move phase, may use 3 Force to take Luke into hand from a location you control (cards on Luke go to owner's Used Pile). Luke's Jedi Test are suspended (not lost) whenever Luke not on table. Luke may ignore location deployment restrictions. Opponent may not play Sense or Alter. Place out of play if you Force drain at Dagobah or if Luke is placed out of play. Cancel Luke's Jedi Tests.",
+    "gameText": "Immediately retrieve 10 Force and place destiny card from Jedi Test #5 on that Jedi Test. While this side up, during your move phase, may use 3 Force to take Luke into hand from a location you control (cards on Luke go to owner's Used Pile). Luke's Jedi Tests are suspended (not lost) whenever Luke not on table. Luke may ignore location deployment restrictions. Opponent may not play Sense or Alter. Place out of play if you Force drain at Dagobah or if Luke is placed out of play. Cancel Luke's Jedi Tests.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -294126,7 +294126,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "'Klees ka tlanko ya oska.'",
-    "gameText": "If your bounty hunter just fired a character weapon during a battle, add one battle destiny. OR During your deploy phase, deploy one character weapon on your bounty hunter from Reserve Deck; reshuffle.",
+    "gameText": "If your bounty hunter just fired a character weapon during a battle, add one battle destiny. OR During your deploy phase, deploy on your bounty hunter one character weapon from Reserve Deck; reshuffle.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
