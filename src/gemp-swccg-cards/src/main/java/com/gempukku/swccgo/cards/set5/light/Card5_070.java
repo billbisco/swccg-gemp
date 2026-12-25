@@ -43,7 +43,7 @@ public class Card5_070 extends AbstractLostInterrupt {
         // Check condition(s)
         if (TriggerConditions.justBeforePlayersDrawBattleDestiny(game, effectResult)
                 && GameConditions.isDuringBattleAt(game, Filters.site)
-                && GameConditions.canUseForce(game, playerId, 4)) {
+                && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 4)) {
             float playersPower = GameConditions.getBattlePower(game, playerId);
             float opponentsPower = GameConditions.getBattlePower(game, opponent);
             if ((2 * playersPower) > opponentsPower) {
