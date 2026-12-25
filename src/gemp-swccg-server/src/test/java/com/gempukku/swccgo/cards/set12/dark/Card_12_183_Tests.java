@@ -1,0 +1,83 @@
+package com.gempukku.swccgo.cards.set12.dark;
+
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Persona;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.framework.StartingSetup;
+import com.gempukku.swccgo.framework.VirtualTableScenario;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/** Maul's Sith Infiltrator (AI) */
+public class Card_12_183_Tests {
+    private VirtualTableScenario GetScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("xwing", "1_146"); // X-wing
+                }},
+                new HashMap<>() {{
+                    put("card", "12_183"); // Maul's Sith Infiltrator
+                    put("maul", "11_54"); // Darth Maul
+                    put("pilot", "1_180"); // Imperial Pilot
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSSpaceSystem,
+                StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields, StartingSetup.NoDSShields,
+                VirtualTableScenario.Open);
+    }
+
+
+    @Test
+    public void MaulsSithInfiltratorMaulDeploysAboardForThreeLess() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("maul"));
+        scn.DSActivateForceCheat(6);
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.DSDeployCard(scn.GetDSCard("maul"));
+        scn.DSChooseCard(scn.GetDSCard("card"));
+        scn.PassAllResponses();
+        if (scn.DSDecisionAvailable("capacity slot")) scn.DSChoose("Pilot");
+        scn.PassAllResponses();
+        assertTrue(scn.IsAboard(scn.GetDSCard("card"), scn.GetDSCard("maul")));
+        assertEquals(force - (8 - 3), scn.GetDSForcePileCount());
+    }
+
+    /** The Infiltrator is at Dantooine, piloted by the given character, in Dark Side's move phase. */
+    private VirtualTableScenario GetPiloted(String pilot) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"));
+        scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard(pilot));
+        return scn;
+    }
+    @Test
+    public void MaulsSithInfiltratorIsImmuneToAttritionOnlyWhileMaulPiloting() {
+        var scn = GetPiloted("maul");
+        assertTrue(scn.IsImmuneToAttrition(scn.GetDSCard("card")));
+        scn = GetPiloted("pilot");
+        assertFalse(scn.IsImmuneToAttrition(scn.GetDSCard("card")));
+    }
+    @Test
+    public void MaulsSithInfiltratorMayNotCloakWithoutMaulPilotingOrOutsideMovePhase() {
+        var scn = GetPiloted("pilot");
+        scn.SkipToPhase(Phase.MOVE);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card"), "Cloak"));
+        scn = GetPiloted("maul");
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card"), "Cloak"));
+    }
+}
