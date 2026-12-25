@@ -46,6 +46,10 @@ builder does not list it.
   shields on the PC shield lists of 2007-2009. `2200_31` is Ultimatum (V), which has no slip; `1200_31` stays unused.
 - `2200_2`, `2200_4` and `2200_12` are printed without the uniqueness dot, unlike their current cards
   (`LegacyVersionsTests.PRINTED_WITHOUT_A_DOT`).
+- A PC card image with another destiny than the Master List slip is a class of its own: `2200_1001` Firepower (V),
+  `2200_6` Affect Mind (V) (`2200_1006` is the same card image), `2200_16` After Her! (V). The slip is the current card.
+- Do, Or Do Not and Come Here You Big Coward (`1100_4`, `1100_11`, `1200_29`, `1200_21` and their `2200_x` aliases) are not
+  unique: their Effects print no dot. `LegacyShieldFacesTests` checks the destiny and dot of every shield picture.
 
 ## Previews
 

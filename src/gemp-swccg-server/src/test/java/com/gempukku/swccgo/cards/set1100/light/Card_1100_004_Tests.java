@@ -27,6 +27,8 @@ public class Card_1100_004_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("shield", "1100_4");
+                    put("slip", "1200_29");
+                    put("printed", "4_21o");
                     put("lsjedi", "1_19");
                     put("lssense", "1_109");
                     put("lsinterrupt", "13_43");
@@ -57,7 +59,7 @@ public class Card_1100_004_Tests {
 
         assertEquals("Do, Or Do Not", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
@@ -159,5 +161,40 @@ public class Card_1100_004_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("dsalter"), scn.GetLSCard("effect"));
         assertEquals(1 + 2, scn.GetDSLostPileCount());
+    }
+
+    /** Dark Side's successful Sense while the shield and these other cards are on table; returns how many Force it lost. */
+    private int forceLostWith(String... others) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("shield"));
+        for (String other : others)
+            scn.MoveCardsToLSSideOfTable(scn.GetLSCard(other));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("dsjedi"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("dssense"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("lsinterrupt"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareDSDestiny(1);
+        scn.LSPlayCard(scn.GetLSCard("lsinterrupt"));
+        scn.DSPlayCard(scn.GetDSCard("dssense"));
+        scn.DSChooseCard(scn.GetDSCard("dsjedi"));
+        scn.PassAllResponses();
+        for (int i = 0; i < 6 && scn.AwaitingDSForceLossPayment(); i++) {
+            scn.DSPayForceLossFromReserveDeck();
+            scn.PassAllResponses();
+        }
+        return scn.GetDSLostPileCount() - 1; // Sense itself
+    }
+
+    @Test
+    public void DoOrDoNotTwoCopiesMakeAPlayerLoseTwoForceOnlyOnce() {
+        //test1: alone
+        assertEquals(2, forceLostWith());
+        //test2: with the Virtual Shields slip
+        assertEquals(2, forceLostWith("slip"));
+        //test3: with the printed Effect, which gives way to the shield
+        assertEquals(2, forceLostWith("printed"));
+        //test4: with both
+        assertEquals(2, forceLostWith("slip", "printed"));
     }
 }
