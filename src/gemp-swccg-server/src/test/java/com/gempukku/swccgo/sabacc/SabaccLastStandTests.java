@@ -228,7 +228,7 @@ public class SabaccLastStandTests {
         table.onTableEvent(null, "close", null);
         Map<String, Object> view = campaign.view("bill");
         assertNull(view.get("activeGameId"));
-        assertEquals("Lando's whole bank comes back", 600, view.get("purse"));
+        assertEquals("the all-in win comes back to the purse, as the table showed", 1000, view.get("purse"));
         assertEquals(true, view.get("finished"));
         state = CampaignState.fromJson(dao.load("bill"));
         assertTrue(state.beaten.contains(key));
