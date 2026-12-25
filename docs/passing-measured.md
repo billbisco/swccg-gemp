@@ -69,3 +69,39 @@ Questions for each player still in the game, each round:
 | 38 | Scomp Link Access | Interrupt | USED: Take droid into hand from Reserve Deck | 46 | 0 % | 2 of 2 |
 | 39 | Boonta Eve Podrace | Epic Event | Draw race destiny | 2 | 25 % | 13 of 14 |
 | 40 | You May Start Your Landing | Effect | Take cards into hand from Reserve Deck | 25 | 0 % | 0 of 0 |
+
+## After: the same games with each preset
+
+At every question of the same games the engine's rule (`AskingRule`, mp/engine at 221c49c26) was asked what each preset would do. So all presets are compared on identical games. Optional questions on others' turns, for each player and round:
+
+| | Two players | ffa3 | ffa4 | 2v2 | ffa8 |
+|---|---|---|---|---|---|
+| **Ask every time** | 5.2 | 12.0 | 15.8 | 17.3 | 30.0 |
+| **When it concerns me** | 0.21 | 0.31 | 0.50 | 0.24 | 0.53 |
+| **Quick** | 0.21 | 0.31 | 0.50 | 0.24 | 0.53 |
+| A round at 3 seconds a question: every time | 2.3 min | 4.2 min | 6.0 min | 6.4 min | 11.3 min |
+| A round: when it concerns me, or Quick | 1.8 min | 2.7 min | 3.6 min | 3.5 min | 4.6 min |
+
+The target was at most a quarter of the questions; 1 to 4 % are left. What still takes time on others' turns are 3 to 4 choices a round that nobody can make for the player (mostly which Force to lose). The rest of the round is everybody's own turn, which the presets hardly touch.
+
+### What the presets pass although a player would use it
+The judge here: Advanced bots that use at once whatever they think is good (847 rounds of single players in games for two, ffa3, ffa4 and 2v2; none of ffa8). On others' turns they used 1182 options.
+
+| What was used | Used | Passed by "When it concerns me" | What a pass costs |
+|---|---|---|---|
+| An answer about the player: own cards, own battles, drained, made to lose Force | 109 | **0** | |
+| An answer about others | 65 | 56 | The chance; mostly canceling a Force drain on somebody else (Plea To The Court) and Barriers |
+| A card on table that works **once per turn**, anybody's turn | 437 | **361** | **The use of that turn is gone** |
+| Anything else: a Defensive Shield, a search from the hand and the like | 571 | 571 | Little: it can be done in the player's own turn |
+
+- "Quick" passes 58 instead of 56 answers about others, and otherwise the same.
+- A scripted player who tries everything at random (12 games) gives the same picture, but had only one answer about themselves to use, so this proves little.
+- A second, separately written check of "about the player" found no passed question that concerned the player's own cards or battles, in any of the games.
+
+### Conclusions
+1. **"When it concerns me" is a good default for big tables.** It removes nearly all the asking and passed nothing about the player's own cards.
+2. **One gap: cards that work once per turn.** We Have A Plan (activate 1 Force), Threepio With His Parts Showing, This Place Can Be A Little Rough, Janus Greejatus, Boonta Eve Podrace (race destiny), Deep Hatred, Inner Strength. Asking for these once a round, at the first chance, adds 0.3 to 0.6 questions a round. The total then stays at about 1 a round or less. Suggested to the engine, not built when this was measured. Until then: mark such a card "Always ask me about this".
+3. **"Quick" is not quicker than "When it concerns me".** On others' turns both ask the same, and in the player's own turn a question with Defensive Shields only hardly ever comes up. Either it leaves out the once-per-turn cards of point 2, or two presets are enough.
+4. With a preset, asking everybody at once (#1733) saves little more: hardly anybody is still waited for on others' turns, except when several players have to choose what to lose.
+
+Limits: bots, not people, judge what is worth using; 3 to 8 games a mode; 3 seconds is an assumption; games on Play were not replayed.
