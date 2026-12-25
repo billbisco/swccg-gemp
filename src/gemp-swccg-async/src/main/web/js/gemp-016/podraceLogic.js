@@ -46,8 +46,13 @@ var PodraceLogic = (function () {
     /** Events a page that has just been opened still plays: only the start lights of a race nobody has raced in yet. */
     function firstBeats(view) {
         var events = (view && view.events) || [];
+        // The lights wait for the bet
+        if (view.decision && view.decision.ask === "bet")
+            return [];
+        if (events.some(function (e) { return e.type === "bet"; }))
+            events = events.filter(function (e) { return e.type !== "grid"; });
         var fresh = !view.finished && events.length > 0 && events.every(function (e) {
-            return e.type === "grid" || e.type === "leg" || e.type === "force" || e.type === "pitCard" || e.type === "say";
+            return e.type === "grid" || e.type === "bet" || e.type === "leg" || e.type === "force" || e.type === "pitCard" || e.type === "say";
         });
         return fresh ? beats(pending(events, 0)) : [];
     }
@@ -155,7 +160,7 @@ var PodraceLogic = (function () {
 
     /** A question without the page's options (any other question the game may ask): plain buttons from its results. */
     function withOptions(decision) {
-        if (!decision || (decision.options && decision.options.length))
+        if (!decision || decision.ask === "bet" || (decision.options && decision.options.length))
             return decision;
         var results = decision.results || (decision.params && decision.params.results) || [];
         decision.options = results.map(function (text, i) { return { index: i, kind: "other", label: String(text) }; });
@@ -187,7 +192,7 @@ var PodraceLogic = (function () {
     }
 
     /** Milliseconds a group takes at normal pace. Everything has an end, also what nobody knows. */
-    var TIME = { grid: 2300, leg: 250, force: 0, race: 2100, raced: 500, repaired: 800, play: 1300, ability: 1100,
+    var TIME = { grid: 2300, bet: 2300, leg: 250, force: 0, race: 2100, raced: 500, repaired: 800, play: 1300, ability: 1100,
         cancel: 1000, destiny: 1300, damaged: 1000, jam: 800, remove: 900, swap: 900, peek: 700, lap: 900, pitCard: 700, say: 0, finish: 2800 };
     function time(kind, fast) {
         var ms = TIME.hasOwnProperty(kind) ? TIME[kind] : 300;

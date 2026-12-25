@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.podrace;
 
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.stakes.Stakes;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,6 +41,7 @@ public class PodraceTable {
     private volatile int _leg;
     private volatile String _winner;
     private volatile String _summary;
+    private volatile Stakes _stakes;
 
     /**
      * @param first    a racer (the human, at a table against the computer)
@@ -76,6 +78,15 @@ public class PodraceTable {
 
     public PodraceTableListener getListener() {
         return _listener;
+    }
+
+    /** What the player has bet on the race; null when it is for fun. */
+    public Stakes getStakes() {
+        return _stakes;
+    }
+
+    public void setStakes(Stakes stakes) {
+        _stakes = stakes;
     }
 
     /** "grid", "draw", "pit" or "finished". */

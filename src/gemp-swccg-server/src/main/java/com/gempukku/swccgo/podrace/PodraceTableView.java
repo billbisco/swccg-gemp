@@ -12,6 +12,7 @@ import com.gempukku.swccgo.logic.podrace.PodraceOption;
 import com.gempukku.swccgo.logic.podrace.PodraceRacer;
 import com.gempukku.swccgo.logic.podrace.PodraceShownCard;
 import com.gempukku.swccgo.logic.podrace.PodraceTable;
+import com.gempukku.swccgo.stakes.StakesView;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -48,6 +49,7 @@ public final class PodraceTableView {
         view.put("finished", game.isFinished());
         view.put("winner", table.getWinner() != null ? table.getWinner() : game.isFinished() ? game.getWinner() : null);
         view.put("summary", table.getSummary());
+        view.put("stakes", StakesView.of(table.getStakes(), viewer));
 
         List<PodraceRacer> racers = new ArrayList<>(table.getRacers());
         if (viewersRacer != null && racers.get(0) != viewersRacer)
@@ -62,6 +64,9 @@ public final class PodraceTableView {
             events.add(event(event, viewer));
         view.put("events", events);
 
+        Map<String, Object> bet = viewersRacer != null && !game.isFinished() ? StakesView.bet(table.getStakes(), viewer, decision) : null;
+        if (bet != null)
+            view.put("decision", bet);
         List<PodraceOption> options = table.getOptions(viewer);
         if (viewersRacer != null && decision != null && options != null && !game.isFinished()) {
             Map<String, Object> asked = new LinkedHashMap<>();
