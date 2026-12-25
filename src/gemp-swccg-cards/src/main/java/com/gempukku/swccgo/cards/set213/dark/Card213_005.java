@@ -73,7 +73,7 @@ public class Card213_005 extends AbstractImperial {
                     new OncePerPhaseEffect(action)
             );
             action.appendTargeting(
-                    new ChooseCardOnTableEffect(action, playerId, "Choose target Inquisitor", Filters.and(Filters.here(self), Filters.inquisitor)) {
+                    new ChooseCardOnTableEffect(action, playerId, "Choose target Inquisitor", Filters.and(Filters.your(self), Filters.here(self), Filters.inquisitor)) {
                         @Override
                         protected void cardSelected(PhysicalCard selectedCard) {
                             action.appendEffect(
