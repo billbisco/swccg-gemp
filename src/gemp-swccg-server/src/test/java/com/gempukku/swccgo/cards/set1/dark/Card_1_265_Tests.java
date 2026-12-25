@@ -50,6 +50,7 @@ public class Card_1_265_Tests {
                     put("blaster2", "1_317");
                     put("assault", "1_311");
                     put("saber", "1_314");
+                    put("pulse", "4_178"); // IG-88's Pulse Cannon
                     put("vader", "1_168");
                     put("bossk", "110_005");
                     put("fourlom", "109_006");
@@ -982,5 +983,29 @@ public class Card_1_265_Tests {
         var missed = DeflectFirstOfTwoRifles(5);
         assertFalse(missed.GetLSCard("obi").isHit());
         assertPreciseAttackStateCleared(missed);
+    }
+
+    @Test
+    public void PreciseAttackWithIG88sPulseCannonFiresAtTheOneTargetOnly() {
+        var scn = GetScenario();
+        var obi = scn.GetLSCard("obi");
+        var luke = scn.GetLSCard("luke");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site(scn), scn.GetDSCard("st1"), scn.GetDSCard("st2"), obi, luke);
+        scn.AttachCardsTo(scn.GetDSCard("st1"), scn.GetDSCard("rifle"));
+        scn.AttachCardsTo(scn.GetDSCard("st2"), scn.GetDSCard("pulse"));
+        ensureDarkForce(scn, 10);
+        scn.MoveCardsToHand(scn.GetDSCard("pa"));
+        scn.DSStartBattleAndSkipToWeaponsSegment(site(scn));
+        scn.DSPlayCard(scn.GetDSCard("pa"));
+        scn.DSChooseCard(obi);
+        scn.DSChooseCards(scn.GetDSCard("rifle"), scn.GetDSCard("pulse"));
+        scn.PassCardPlayResponses();
+        fireOneShot(scn, obi, 4);
+        fireOneShot(scn, obi, 4);
+        assertFalse(obi.isHit());
+        finishPreciseAttack(scn);
+        assertTrue(obi.isHit());
+        assertFalse(luke.isHit());
     }
 }
