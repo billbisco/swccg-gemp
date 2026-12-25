@@ -17,6 +17,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.AbstractGameTextAction;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
 import com.gempukku.swccgo.logic.modifiers.TotalPowerModifier;
@@ -53,24 +54,35 @@ public class Card1220_111 extends AbstractNormalEffect {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        String opponent = game.getOpponent(playerId);
-        if (GameConditions.isDuringBattle(game)
+        if (!mayDecline() || !canReduceOpponentsPower(game, effectResult, self, playerId, gameTextSourceCardId))
+            return null;
+        final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+        reduceOpponentsPower(action, game, effectResult, self, playerId);
+        return Collections.singletonList(action);
+    }
+
+    /** "may make opponent's total power -4" (this text); the PC card image, 2220_1111, prints no "may". */
+    protected boolean mayDecline() {
+        return true;
+    }
+
+    protected final boolean canReduceOpponentsPower(SwccgGame game, EffectResult effectResult, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return GameConditions.isDuringBattle(game)
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && TriggerConditions.justHitBy(game, effectResult, Filters.opponents(self), Filters.and(Filters.weapon, Filters.not(Icon.PERMANENT_WEAPON)))
-                && ((HitResult) effectResult).getHitByPermanentWeapon() == null) {
-            PhysicalCard hitBy = ((HitResult) effectResult).getHitByCard();
-            int amount = (hitBy != null && Filters.lightsaber.accepts(game, hitBy)) ? -2 : -4;
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setAboutSideOfBattle();
-            action.setText("Make opponent's total power " + amount);
-            action.appendUsage(
-                    new OncePerBattleEffect(action));
-            action.appendEffect(
-                    new AddUntilEndOfBattleModifierEffect(action,
-                            new TotalPowerModifier(self, Filters.battleLocation, amount, opponent),
-                            "makes opponent's total power " + amount));
-            return Collections.singletonList(action);
-        }
-        return null;
+                && ((HitResult) effectResult).getHitByPermanentWeapon() == null;
+    }
+
+    protected final void reduceOpponentsPower(AbstractGameTextAction action, SwccgGame game, EffectResult effectResult, PhysicalCard self, String playerId) {
+        PhysicalCard hitBy = ((HitResult) effectResult).getHitByCard();
+        int amount = (hitBy != null && Filters.lightsaber.accepts(game, hitBy)) ? -2 : -4;
+        action.setAboutSideOfBattle();
+        action.setText("Make opponent's total power " + amount);
+        action.appendUsage(
+                new OncePerBattleEffect(action));
+        action.appendEffect(
+                new AddUntilEndOfBattleModifierEffect(action,
+                        new TotalPowerModifier(self, Filters.battleLocation, amount, game.getOpponent(playerId)),
+                        "makes opponent's total power " + amount));
     }
 }

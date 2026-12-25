@@ -83,9 +83,9 @@ public class Card_1200_004_Tests {
 
         assertEquals("Reactor Terminal", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
-        assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(0, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEFENSIVE_SHIELD);
         }});

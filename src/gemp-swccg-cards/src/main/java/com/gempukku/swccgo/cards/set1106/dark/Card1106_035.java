@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1106.dark;
 
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.cards.AbstractUsedOrLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.CardSubtype;
@@ -48,22 +50,31 @@ public class Card1106_035 extends AbstractUsedOrLostInterrupt {
         if (GameConditions.canSpot(game, self, bountyHunterEscorting)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setText("Grant two additional moves");
-            action.allowResponses("Your bounty hunter escorting a captive may make two additional moves (for free if escorting Han)",
-                    new RespondablePlayCardEffect(action) {
+            action.appendTargeting(
+                    new TargetCardOnTableEffect(action, playerId, "Choose bounty hunter escorting a captive", bountyHunterEscorting) {
                         @Override
-                        protected void performActionResults(Action targetingAction) {
-                            Filter escortingCaptive = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.any));
-                            // only the two additional moves are for free, not the regular move
-                            Filter escortingHan = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.Han),
-                                    Filters.not(Filters.hasNotPerformedRegularMove));
-                            action.appendEffect(
-                                    new AddUntilEndOfTurnModifierEffect(action,
-                                            new MayMakeAdditionalMovesModifier(self, escortingCaptive, 2),
-                                            "Bounty hunter escorting a captive may make two additional moves"));
-                            action.appendEffect(
-                                    new AddUntilEndOfTurnModifierEffect(action,
-                                            new MovesForFreeModifier(self, escortingHan),
-                                            "Additional moves are for free if escorting Han"));
+                        protected void cardTargeted(final int targetGroupId, PhysicalCard bountyHunter) {
+                            action.addAnimationGroup(bountyHunter);
+                            action.allowResponses(GameUtils.getCardLink(bountyHunter) + " may make two additional moves while escorting a captive (for free if escorting Han)",
+                                    new RespondablePlayCardEffect(action) {
+                                        @Override
+                                        protected void performActionResults(Action targetingAction) {
+                                            Filter thisBountyHunter = Filters.sameCardId(action.getPrimaryTargetCard(targetGroupId));
+                                            Filter escortingCaptive = Filters.and(thisBountyHunter, Filters.escorting(Filters.any));
+                                            // only the two additional moves are for free, not the regular move
+                                            Filter escortingHan = Filters.and(thisBountyHunter, Filters.escorting(Filters.Han),
+                                                    Filters.not(Filters.hasNotPerformedRegularMove));
+                                            action.appendEffect(
+                                                    new AddUntilEndOfTurnModifierEffect(action,
+                                                            new MayMakeAdditionalMovesModifier(self, escortingCaptive, 2),
+                                                            "Bounty hunter escorting a captive may make two additional moves"));
+                                            action.appendEffect(
+                                                    new AddUntilEndOfTurnModifierEffect(action,
+                                                            new MovesForFreeModifier(self, escortingHan),
+                                                            "Additional moves are for free if escorting Han"));
+                                        }
+                                    }
+                            );
                         }
                     }
             );

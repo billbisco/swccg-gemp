@@ -6,6 +6,7 @@ package com.gempukku.swccgo.common;
 public enum GameTextActionId {
     // Used for card actions that are not searching a card pile and not "per game", "per captive", nor "per Force drain"
 
+    PLAY_INTERRUPT_TO_CANCEL_FORCE_DRAIN,
     OTHER_CARD_ACTION_DEFAULT, // Default value
     OTHER_CARD_ACTION_1,
     OTHER_CARD_ACTION_2,
