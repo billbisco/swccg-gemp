@@ -20,6 +20,7 @@ import java.time.LocalDate;
 public class Card1_018o extends Card1_018 {
     public Card1_018o() {
         super();
+        setLore("Representative of armored mining/demolition droids. Converted for military duty. Sets and diffuses mines and explosives. LIN-V8K was refurbished by Jawas.");
         setGameText("Lays mines. OR At any time during your turn, may use 1 Force to 'defuse' (lose) any one mine at same site.");
         setTextState(new TextState("1_18", "Printed", "Premiere (December 1995)",
                 LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));

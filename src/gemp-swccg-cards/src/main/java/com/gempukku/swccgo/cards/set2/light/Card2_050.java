@@ -34,7 +34,7 @@ import java.util.List;
 public class Card2_050 extends AbstractLostInterrupt {
     public Card2_050() {
         super(Side.LIGHT, 1, Title.Houjix, Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.C2);
-        setLore("Dejarik creature. These ferocious-looking beasts are gentle, loyal, and often domesticated as guard animals or pets on Kinyen, the Gran homeworld. Incendiary.");
+        setLore("Dejarik creature. These ferocious-looking beasts are gentle, loyal, and often domesticated as guard animals or pets on Kinyen, the Gran homeworld.");
         setGameText("During the damage segment of a battle you lost, if you have no cards left that can be forfeited, cancel all remaining battle damage. (Immune to Sense.) OR Cancel Sunsdown.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.DEJARIK);

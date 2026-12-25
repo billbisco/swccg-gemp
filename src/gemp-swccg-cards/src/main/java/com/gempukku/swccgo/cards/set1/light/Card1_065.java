@@ -38,7 +38,7 @@ import java.util.List;
 public class Card1_065 extends AbstractNormalEffect {
     public Card1_065() {
         super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, Title.Special_Modifications, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.U1);
-        setLore("Han's 'special modifications' for the Millennium Falcon included security mechanisms, deflector shields, hull plating, faster hyperdrive and enhanced weapons.");
+        setLore("Han's 'special modifications' for Millennium Falcon included security mechanisms, deflector shields, hull plating, faster hyperdrive and enhanced weapons.");
         setGameText("Use 1 Force to deploy on your starship to add 2 to its armor or maneuver. If on Falcon with Han, Lando or Chewie piloting, also adds 2 to power and forfeit.");
     }
 

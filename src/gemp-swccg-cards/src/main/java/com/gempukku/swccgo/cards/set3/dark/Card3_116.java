@@ -31,7 +31,7 @@ import java.util.List;
 public class Card3_116 extends AbstractLostInterrupt {
     public Card3_116() {
         super(Side.DARK, 4, "A Dark Time For The Rebellion", Uniqueness.UNIQUE, ExpansionSet.HOTH, Rarity.C1);
-        setLore("Absolute control wielded by the Emperor enables the Imperial forces to dominate planetary systems before the Rebel Alliance can gain a foothold.");
+        setLore("Absolute control wielded by the Emperor enables Imperial forces to dominate planetary systems before the Rebel Alliance can gain a foothold.");
         setGameText("If opponent just deployed a planet site, search through your Reserve Deck for the related system and immediately deploy it. Shuffle, cut and replace.");
         addIcons(Icon.HOTH);
     }

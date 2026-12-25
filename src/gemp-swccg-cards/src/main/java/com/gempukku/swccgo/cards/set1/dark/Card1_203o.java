@@ -21,6 +21,7 @@ import java.time.LocalDate;
 public class Card1_203o extends Card1_203 {
     public Card1_203o() {
         super();
+        setLore("Installed at many facilities throughout the Empire to provide power to the Imperial spacefleet. Supplies starships with energy necessary for sub-light and hyperspace travel.");
         setGameText("Deploy on any starship at a system where a related docking bay site is on table. Adds 1 to hyperspeed, power and maneuver.");
         setTextState(new TextState("1_203", "Printed", "Premiere (December 1995)",
                 LocalDate.of(1995, 12, 1), LocalDate.of(1998, 11, 1)));

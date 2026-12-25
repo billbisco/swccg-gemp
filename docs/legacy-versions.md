@@ -435,6 +435,12 @@ same card) and `RuledTextStatesGameplayTests.java`.
   matching and the uniqueness rule see one title ("same card title for all game play purposes (e.g. uniqueness rules,
   Grimtaash, etc.)", 2023 Advanced Rulebook): a bare unique copy may not deploy while a printed copy is on table, but
   a printed copy is non-unique (`CardTraits.getComponentUniqueness` returns the printed uniqueness).
+  The same holds for `7_68o` Legendary Starfighter, `7_236o` Pride Of The Empire and `7_216o` Floating Refinery (printed
+  without a dot; the errata are • and ••), and the printed Sandcrawler sites `2_66o` and `2_149o` are unique (the later
+  printings and errata are •••).
+- **Lore.** The bare card has the printed lore, or the lore of the errata card where an errata changed it (Decipher took
+  "hologram" out of the dejariks' lore); the printed text state (o) then has the printed lore.
+  `BaseCardPrintTests` lists the cards that were corrected against pictures of the cards.
 
 ### Reflections Gold originals (2 Nov 2026 decision, done 24 Dec 2026)
 

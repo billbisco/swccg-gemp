@@ -19,6 +19,7 @@ import java.time.LocalDate;
 public class Card6_124o extends Card6_124 {
     public Card6_124o() {
         super();
+        setLore("Instigator of several Sand People raids on Tatooine. Keeps the Tusken Raiders well supplied so they can keep the local authorities distracted from Jabba's activities.");
         setGameText("When on Tatooine, may cancel any result of Krayt Dragon Bones. While at Audience Chamber, all your Tusken Raiders are power = 3, forfeit +2 and not limited to four per site.");
         setTextState(new TextState("6_124", "Printed",
                 "Jabba's Palace printing (Decipher, May 1998)",

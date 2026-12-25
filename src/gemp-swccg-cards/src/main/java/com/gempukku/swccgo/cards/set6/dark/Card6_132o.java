@@ -31,6 +31,7 @@ import java.util.List;
 public class Card6_132o extends Card6_132 {
     public Card6_132o() {
         super();
+        setLore("Patient and quiet. Jabba uses many of his Weequay henchmen as assassins. Use womp rats for target practice during religious ceremonies.");
         setGameText("Deploys only on Tatooine. May fire one weapon during your control phase (at double use of the Force). May use 2 Force to 'assassinate' any character 'hit' by Weequay Marksman (victim is immediately lost).");
         setTextState(new TextState("6_132", "Printed",
                 "Jabba's Palace printing (Decipher, May 1998)",

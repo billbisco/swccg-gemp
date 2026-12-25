@@ -27,7 +27,7 @@ import java.util.List;
 public class Card4_094 extends AbstractImperial {
     public Card4_094() {
         super(Side.DARK, 2, 3, 1, 2, 3, Title.Comm_Chief, Uniqueness.RESTRICTED_3, ExpansionSet.DAGOBAH, Rarity.C);
-        setLore("Chief Hudiss is one of the Imperial fleet's many communication specialists. Coordinates Star Destroyer fleet movement during challenging tactical situations.");
+        setLore("Chief Hurdiss is one of the Imperial fleet's many communications specialists. Coordinates Star Destroyer fleet movement during challenging tactical situations.");
         setGameText("Adds 2 to power of anything he pilots, and that starship or vehicle moves for free.");
         addIcons(Icon.DAGOBAH, Icon.PILOT);
     }

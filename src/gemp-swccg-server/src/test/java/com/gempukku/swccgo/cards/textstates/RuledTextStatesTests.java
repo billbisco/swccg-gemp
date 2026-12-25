@@ -126,7 +126,7 @@ public class RuledTextStatesTests {
         assertEquals("Come Here You Big Coward!", coward.getDisplayTitle());
         assertNull(library.getSwccgoCardBlueprint("7_224").getDisplayTitle());
         // These five and the Revised reprint of He Is Not Ready (54_123)
-        assertEquals(6, TextStatesTests.PRINTED_NON_UNIQUE_BY_ERRATA.size());
+        assertEquals(8, TextStatesTests.PRINTED_NON_UNIQUE_BY_ERRATA.size());
     }
 
     @Test

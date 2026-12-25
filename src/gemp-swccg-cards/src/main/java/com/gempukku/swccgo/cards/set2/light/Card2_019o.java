@@ -27,6 +27,7 @@ import java.time.LocalDate;
 public class Card2_019o extends Card2_019 {
     public Card2_019o() {
         super();
+        setLore("Del Goren, typical expert in communications and scanner jamming, served aboard the Rebel privateer corvette Spiral before joing the Alliance High Command.");
         setGameText("When at one of your war rooms: Cumulatively adds 1 to total of Attack Run. OR During your control phase, may send this tech to your Used Pile; search your Reserve Deck and take Death Star: Trench into hand. Shuffle, cut and replace.");
         setTextState(new TextState("2_19", "Printed",
                 "A New Hope printing (Decipher, July 1996)",

@@ -36,7 +36,7 @@ import java.util.List;
 public class Card8_140 extends AbstractUsedInterrupt {
     public Card8_140() {
         super(Side.DARK, 3, "Don't Move!", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.C);
-        setLore("Stormtroopers rely on an intimidating presence and technologically superiority.");
+        setLore("Stormtroopers rely on an intimidating presence and technological superiority.");
         setGameText("If a battle was just initiated, and two of your troopers present are armed with weapons, target one opponent's character present. Draw destiny: (0-2) no effect, (3-4) target is power = 0 for remainder of turn, (5+) target captured.");
         addIcons(Icon.ENDOR);
     }

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set6;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Zone;
@@ -41,13 +42,13 @@ public class Card_6_TextStates_Printed_Tests {
 
     private static void assertSameCard(SwccgCardBlueprint state, SwccgCardBlueprint bare) {
         assertEquals(bare.getTitle(), state.getTitle());
-        assertEquals(bare.getUniqueness(), state.getUniqueness());
+        BaseCardPrintTests.assertPrintedUniqueness(bare, state);
         assertEquals(bare.getSide(), state.getSide());
         assertEquals(bare.getCardTypes(), state.getCardTypes());
         assertEquals(bare.getExpansionSet(), state.getExpansionSet());
         assertEquals(bare.getRarity(), state.getRarity());
         assertEquals(bare.getDestiny(), state.getDestiny());
-        assertEquals(bare.getLore(), state.getLore());
+        BaseCardPrintTests.assertPrintedLore(bare, state);
     }
 
     /**

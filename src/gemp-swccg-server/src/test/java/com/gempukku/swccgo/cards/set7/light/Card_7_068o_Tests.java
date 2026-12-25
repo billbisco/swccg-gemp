@@ -53,7 +53,7 @@ public class Card_7_068o_Tests {
 
         assertEquals("Legendary Starfighter", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.SPECIAL_EDITION, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.IMMEDIATE, card.getCardSubtype());

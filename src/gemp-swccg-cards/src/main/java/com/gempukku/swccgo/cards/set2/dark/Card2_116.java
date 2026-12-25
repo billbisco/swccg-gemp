@@ -26,7 +26,7 @@ import java.util.List;
 public class Card2_116 extends AbstractNormalEffect {
     public Card2_116() {
         super(Side.DARK, 3, PlayCardZoneOption.OPPONENTS_SIDE_OF_TABLE, Title.Astromech_Shortage, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U2);
-        setLore("Imperial pilots often target astromech aboard Rebel starfighters in an attempt to prevent hyper-escapes. Scarcity of undamaged astromechs can delay starfighter deployment.");
+        setLore("Imperial pilots often target astromechs aboard Rebel starfighters in an attempt to prevent hyper-escapes. Scarcity of undamaged astromechs can delay starfighter deployment.");
         setGameText("Use 3 Force to deploy on opponent's side of table. All opponent's starships with a [Nav Computer] icon are deploy +1.");
         addIcons(Icon.A_NEW_HOPE);
     }

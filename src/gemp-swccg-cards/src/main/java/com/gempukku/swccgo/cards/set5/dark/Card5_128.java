@@ -46,7 +46,7 @@ import java.util.Map;
 public class Card5_128 extends AbstractUtinniEffect {
     public Card5_128() {
         super(Side.DARK, 7, PlayCardZoneOption.ATTACHED, Title.Were_The_Bait, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
-        setLore("'He doesn't want you at all, he's after somebody called, uh...Skywalker.' 'Luke?' 'Lord Vader has set a trap for him.' 'And we're that bait!' 'Yeah, well, he's on his way.'");
+        setLore("'He doesn't want you at all, he's after somebody called, uh... Skywalker.' 'Luke?' 'Lord Vader has set a trap for him.' 'And we're the bait!' 'Yeah, well, he's on his way.'");
         setGameText("Deploy on Han, Leia or Chewie if captured or 'frozen.' Target Luke. Luke may not attempt Jedi Tests. Also, during each of opponent's draw phases, opponent loses 2 Force (3 if captive is 'frozen'). Utinni Effect canceled when reached by target. (Immune to Alter.)");
         addIcons(Icon.CLOUD_CITY);
         addImmuneToCardTitle(Title.Alter);

@@ -43,7 +43,7 @@ import java.util.List;
 public class Card10_043 extends AbstractImperial {
     public Card10_043() {
         super(Side.DARK, 3, 2, 5, 3, 3, "Kir Kanos", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
-        setLore("Fiercely devoted Royal Guard. Feels deeply indebted to those who risk their life for him. Unaware of the extent of Palpatine's atrocities and cruelty.");
+        setLore("Fiercely devoted Royal Guard. Feels deeply indebted to those that risk their life for him. Unaware of the extent of Palpatine's atrocities and cruelty.");
         setGameText("When armed with a Force pike, adds one battle destiny. Once during each of your deploy phases, lose 1 Force or place Kanos and cards deployed on him in owner's Used Pile (if Emperor on table, may use 1 Force instead).");
         addIcons(Icon.REFLECTIONS_II, Icon.WARRIOR);
         addKeywords(Keyword.ROYAL_GUARD);

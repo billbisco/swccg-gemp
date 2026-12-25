@@ -30,7 +30,7 @@ import java.util.List;
 public class Card4_141 extends AbstractLostInterrupt {
     public Card4_141() {
         super(Side.DARK, 2, "Fear", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.C);
-        setLore("'I'm not afraid.' 'Oh. You will be.' One of the lessons Luke learned was that fear of the unknown can be stronger than fear of the known.");
+        setLore("'I'm not afraid.' 'Oh. You will be. You will be.' One of the lessons Luke learned was that fear of the unknown can be stronger than fear of the known.");
         setGameText("Opponent must choose to lose either 2 Force from hand or 1 Force from top of Reserve Deck.");
         addIcons(Icon.DAGOBAH);
     }

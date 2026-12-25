@@ -16,6 +16,7 @@ import java.time.LocalDate;
 public class Card2_136o extends Card2_136 {
     public Card2_136o() {
         super();
+        setLore("Dejarik hologram of a Ng'ok war beast. Foul temper gives rise to bad feelings. Has razor-sharp retractable claws. Used in many systems to frighten off potential attackers.");
         setGameText("If opponent just deployed four or more characters at same location this turn, prevent all of those characters from battling this turn. OR If opponent just 'reacted' to a battle, cancel the battle.");
         setTextState(new TextState("2_136", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
