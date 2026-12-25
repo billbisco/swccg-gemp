@@ -628,6 +628,7 @@
       }
     ],
     "keywords": [
+      "BLACK_SQUADRON",
       "NO_HYPERDRIVE"
     ],
     "personas": [
@@ -10456,6 +10457,9 @@
         "icon": "WEAPON",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CANNON"
     ],
     "hasVirtualSuffix": true
   },
@@ -30218,6 +30222,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "CANNON"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -38436,7 +38443,8 @@
       }
     ],
     "keywords": [
-      "NO_HYPERDRIVE"
+      "NO_HYPERDRIVE",
+      "SABER_SQUADRON"
     ],
     "modelTypes": [
       "TIE_INTERCEPTOR"
@@ -51696,7 +51704,7 @@
       }
     ],
     "keywords": [
-      "CANNON",
+      "LASER_CANNON",
       "STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS"
     ]
   },
@@ -102980,6 +102988,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "CANNON"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -148070,6 +148081,7 @@
       }
     ],
     "keywords": [
+      "BLACK_SQUADRON",
       "NO_HYPERDRIVE"
     ],
     "personas": [
@@ -152445,6 +152457,9 @@
         "icon": "WEAPON",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CANNON"
     ]
   },
   {
@@ -156721,9 +156736,6 @@
         "icon": "WEAPON",
         "count": 1
       }
-    ],
-    "keywords": [
-      "CANNON"
     ]
   },
   {

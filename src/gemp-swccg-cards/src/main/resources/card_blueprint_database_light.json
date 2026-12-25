@@ -62680,6 +62680,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "GOLD_SQUADRON"
+    ],
     "modelTypes": [
       "Y_WING"
     ]
@@ -70696,6 +70699,9 @@
         "icon": "SCOMP_LINK",
         "count": 1
       }
+    ],
+    "keywords": [
+      "GREEN_SQUADRON"
     ],
     "personas": [
       "GREEN_SQUADRON_1"
@@ -80902,6 +80908,9 @@
         "icon": "SCOMP_LINK",
         "count": 1
       }
+    ],
+    "keywords": [
+      "BLACK_SQUADRON"
     ],
     "personas": [
       "BLACK_1"
@@ -100960,6 +100969,7 @@
       }
     ],
     "keywords": [
+      "MEDIUM_TRANSPORT",
       "SHIP_DOCKING_CAPABILITY"
     ],
     "modelTypes": [
@@ -131235,6 +131245,9 @@
         "icon": "SCOMP_LINK",
         "count": 1
       }
+    ],
+    "keywords": [
+      "GOLD_SQUADRON"
     ],
     "modelTypes": [
       "Y_WING"
