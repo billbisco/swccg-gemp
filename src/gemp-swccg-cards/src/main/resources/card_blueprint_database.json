@@ -6546,7 +6546,7 @@
     "lore": "The Jedi won't tolerate silly behavior for very long.",
     "gameText": "Plays on table. Once per game, may ▲ an Immediate Effect. Unless opponent occupies a battleground system, Mobilization Points is suspended.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -7993,7 +7993,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Cybot Galactica 3PO human-cyborg relations droid. Fluent in over six million forms of communication. 112 years old. Has never been memorywiped... as far as he knows.",
+    "lore": "Cybot Galactica 3PO human-cyborg relations droid. Fluent in over six million forms of communication. 112 years old. Has never been memory-wiped... as far as he knows.",
     "gameText": "During a battle at a site with R2-D2, may not be targeted by weapons, and may draw one destiny; subtract that amount from opponent's total power. Once per game, may place all your non-Immune to Alter Effects on table in Used Pile.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -8148,7 +8148,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Oversees defense operations of Death Star. Outstanding tactician. No-nonsense leader. Member of the House of Tagge, a powerful noble family and corporate conglomerate.",
+    "lore": "Oversees defense operations of Death Star. Outstanding tactician. No-nonsense leader. Member of House of Tagge, a powerful noble family and corporate conglomerate.",
     "gameText": "During your control phase, may use 1 Force to take an Imperial trooper without armor into hand from Reserve Deck; reshuffle. Once per game, may place all your non-[Immune to Alter] Effects in Used Pile.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -8539,6 +8539,10 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEJARIK",
+      "HOLOGRAM"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -8561,7 +8565,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "TRANSPORT",
-    "lore": "Warren-like enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters longs, 17 meters tall. Originally mining vehicles. No two look alike.",
+    "lore": "Warren-like enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters long, 17 meters tall. Originally mining vehicles. No two look alike.",
     "gameText": "Permanent driver provides no ability. May add 7 passengers. Jawas at same site are power +1 and forfeit +2. During your deploy phase, may deploy a Jawa here from Reserve Deck; reshuffle.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -10393,7 +10397,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Senior Navy Commander of Death Star. Believes in technology. Ridiculed the Force. Ambitious leader. Promoted due to support of New Order, not military skills. Hates Vader.",
+    "lore": "Considered an overrated leader by many subordinates. Has a disturbing lack of faith. Became a member of the Death Star's command triumvirate despite his failings.",
     "gameText": "Adds 2 to power of anything he pilots. Unique (•) Star Destroyers are power +2 (+5 if armed with a starship weapon). Kuat Drive Yards is immune to Alter. Once per game, may deploy Kuat Drive Yards from Reserve Deck; reshuffle.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -10405,7 +10409,7 @@
     "politics": 0.0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
+        "icon": "PREMIUM",
         "count": 1
       },
       {
@@ -10420,6 +10424,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "LEADER"
     ],
     "personas": [
       "MOTTI"
@@ -10704,7 +10711,7 @@
     "politics": 0.0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
+        "icon": "PREMIUM",
         "count": 1
       },
       {
@@ -11019,7 +11026,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The Guiderhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
+    "lore": "The Guidenhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
     "gameText": "Deploy on opponent's starfighter with a permanent pilot. Starfighter's game text (except related to identity and ability of permanent pilot, and capacity) is suspended and it is forfeit +5. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -11261,7 +11268,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -11482,6 +11489,7 @@
         "count": 1
       }
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -11620,7 +11628,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tanned and trained the native tauntauns.",
+    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tamed and trained the native tauntauns.",
     "gameText": "Creature vehicles he 'rides' are power +2. While 'riding' a Tauntaun, adds one battle destiny. May cancel any result of Tauntaun Bones.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -11643,6 +11651,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SCOUT"
     ],
     "hasVirtualSuffix": true
   },
@@ -11737,6 +11748,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -11813,6 +11827,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SPY"
     ],
     "hasVirtualSuffix": true
   },
@@ -12312,7 +12329,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Vader's personal Star Destroyer squadron. Assigned to locate and destroy the Rebel Alliance.",
+    "lore": "'Make ready to land our troops beyond their energy field and deploy the fleet so that nothing gets off the system.'",
     "gameText": "Deploy on a Rebel Base system. Star Destroyers (except Executor) and Imperial pilots deploy -1 here. While piloted by a unique (•) Imperial, Star Destroyers may not have their power reduced. Cancels Haven here. If opponent controls this system, this Effect lost. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
@@ -12524,6 +12541,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "EFFECT",
         "count": 1
       }
@@ -12550,7 +12571,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "The huge Imperial officers corps, with its high rate of turnover, is ripe with competitiveness and ambition. Advancement comes at the expense of another's career.",
+    "lore": "The huge Imperial officers corps, with its high rate of turnover, is rife with competitiveness and ambition. Advancement comes at the expense of another's career.",
     "gameText": "USED: Take Demotion into hand from Reserve Deck; reshuffle. OR For remainder of turn, cancel the game text of an Imperial (except a Dark Jedi) present with another Imperial. LOST: Cancel Imperial Command (unless limiting your battle destiny draws).",
     "destiny": 3.0,
     "credits": 0,
@@ -12653,13 +12674,13 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The bones of a krayt dragon represent both death and life: death for the prey, life for the predator. A symbol of the ebb and flow of the Force through all things.",
+    "lore": "Tusken Raiders, Jawas and other desert dwellers believe that krayt dragon bones possess mystical powers that can bring good or bad luck.",
     "gameText": "Deploy on table. Your ferocious creatures are deploy -2 and ferocity +2. Once per turn, may ▲ a ferocious creature. Twice per game, may deploy a ferocious creature from under your Starting Effect. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "A_NEW_HOPE",
         "count": 1
       },
       {
@@ -12756,6 +12777,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "SPY"
+    ],
     "modelTypes": [
       "PROBE"
     ],
@@ -12823,7 +12847,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "ENDOR",
         "count": 1
       },
       {
@@ -12891,7 +12915,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Leader of most brutal snowtrooper plotoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.",
+    "lore": "Leader of most brutal snowtrooper platoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.",
     "gameText": "[Maintenance] cards may not participate in battle the turn they are deployed and are placed out of play when they leave the table.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -12976,6 +13000,7 @@
       }
     ],
     "keywords": [
+      "DEATH_SQUADRON",
       "SHIP_DOCKING_CAPABILITY"
     ],
     "modelTypes": [
@@ -13265,7 +13290,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -14409,11 +14434,13 @@
       }
     ],
     "keywords": [
+      "ASSASSIN",
       "BOUNTY_HUNTER"
     ],
     "personas": [
       "DENGAR"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -15356,7 +15383,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The doors on Cloud City use a special computer controlled locking system, making them difficult to bypass without altering the security codes.",
+    "lore": "The doors on Cloud City use a specialized computer controlled locking system, making them difficult to bypass without altering the security codes.",
     "gameText": "Deploy on table. At Cloud City sites, Stunning Leader may not be played and your non-[Permanent Weapon] Rebels of ability > 3 are immune to attrition < 4. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -15697,9 +15724,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -15887,7 +15920,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of commnication.",
+    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of communication.",
     "gameText": "If this card is lost from your Reserve Deck, it satisfies an additional 2 Force loss. If your Lando and Lobot are defending in a battle, add two destiny to power only and one battle destiny.",
     "destiny": 4.0,
     "credits": 0,
@@ -16000,6 +16033,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
@@ -16389,7 +16426,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Brought to Cloud City by the Empire. Facilitates Imperial-to-alien cummunication. Relayed carbonite chamber modifiation instructions to Ugloste. Arrogant. Rude. Vulgar.",
+    "lore": "Brought to Cloud City by the Empire. Facilitates Imperial-to-alien communication. Relayed carbonite chamber modification instructions to Ugloste. Arrogant. Rude. Vulgar.",
     "gameText": "While with C-3PO, C-3PO's game text (and game text of cards on him) is canceled. E Chu Ta is destiny +3 when drawn for weapon or battle destiny. During any control phase, may take E Chu Ta into hand from Reserve Deck; reshuffle.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -16439,6 +16476,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
@@ -17027,6 +17068,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "BOUNTY"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -17406,6 +17450,7 @@
     "keywords": [
       "FEMALE"
     ],
+    "species": "NIMBANEL",
     "hasVirtualSuffix": true
   },
   {
@@ -19550,6 +19595,7 @@
         "count": 1
       }
     ],
+    "species": "BARAGWIN",
     "hasVirtualSuffix": true
   },
   {
@@ -19838,6 +19884,7 @@
     "keywords": [
       "SPY"
     ],
+    "species": "WHIPHID",
     "hasVirtualSuffix": true
   },
   {
@@ -19879,6 +19926,7 @@
         "count": 1
       }
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -21400,6 +21448,7 @@
       }
     ],
     "keywords": [
+      "COMMANDER",
       "LEADER"
     ],
     "hasVirtualSuffix": true
@@ -21691,7 +21740,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Despite Wicket's warnings, an Imperial scout got the drop on Leia.",
+    "lore": "Despite Wicket's warnings, an Imperial scout still got the drop on Leia.",
     "gameText": "Deploy Blaster Rack from Reserve Deck; reshuffle. OR During battle, attrition against opponent is +1 for each non-lightsaber weapon you have present. OR Your scout is power +3 for remainder of turn.",
     "destiny": 6.0,
     "credits": 0,
@@ -21727,7 +21776,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Graduates of the Empire's military academies train to fire standardissue weapons efficiently.",
+    "lore": "Graduates of the Empire's military academies train to fire standard-issue weapons efficiently.",
     "gameText": "Deploy on table. Imperials armed with a blaster or rifle at battleground sites are forfeit +2 and their weapon destiny draws are +1. Once per battle, if you have a non-lightsaber weapon there, may use 2 Force to add 4 to your total power. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -23468,6 +23517,7 @@
       }
     ],
     "keywords": [
+      "GENERAL",
       "LEADER"
     ],
     "personas": [
@@ -23624,6 +23674,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -24487,6 +24538,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "EFFECT",
         "count": 1
       }
@@ -25045,6 +25100,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "EFFECT",
         "count": 1
       }
@@ -25224,7 +25283,6 @@
     "cardTypes": [
       "EPIC_EVENT"
     ],
-    "lore": "Yoda opened himself to the flow of the Force, seeing what was and what would be.",
     "gameText": "If you deployed only 1 (non-[Coruscant], non-[Special Edition]) location, play this Epic Event instead of a Starting Interrupt. Deploy Battle Plan, Do, Or Do Not, and an [Immune to Alter] Effect from Reserve Deck. Insert cards and your [Permanent Weapon] and [Maintenance] cards are lost. You go first. Choose one: Jedi: Deploy on table. At start of your turn, turn all cards here face up. During your turn, may use 1 Force for each card stacked here to stack a card from hand face up here. Instead of using X Force, may turn X cards here face down. Agent of Evil: Take Luke and a site into hand from Reserve Deck. Deploy on opponent's side of table; their total battle and duel destiny is +3.",
     "deployCost": 0.0,
     "destiny": 5.0,
@@ -25788,7 +25846,8 @@
       }
     ],
     "keywords": [
-      "BOUNTY_HUNTER"
+      "BOUNTY_HUNTER",
+      "FEMALE"
     ],
     "personas": [
       "AURRA"
@@ -26120,6 +26179,7 @@
     "personas": [
       "DOFINE"
     ],
+    "species": "NEIMOIDIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -26147,6 +26207,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "EFFECT",
         "count": 1
@@ -26361,7 +26425,7 @@
       "ALIEN",
       "IMPERIAL"
     ],
-    "lore": "Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.",
+    "lore": "Spy. Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.",
     "gameText": "While Luke or Emperor on table, power +1 and she moves for free. Permanent weapon is •Mara Jade's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).",
     "deployCost": 5.0,
     "destiny": 1.0,
@@ -26394,7 +26458,8 @@
       }
     ],
     "keywords": [
-      "FEMALE"
+      "FEMALE",
+      "SPY"
     ],
     "personas": [
       "MARA_JADE"
@@ -27311,6 +27376,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "DARK_FORCE",
         "count": 1
       },
@@ -27408,6 +27477,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
@@ -28466,6 +28539,7 @@
     ],
     "keywords": [
       "ADMIRAL",
+      "DEATH_SQUADRON",
       "LEADER"
     ],
     "personas": [
@@ -28640,6 +28714,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "CAPTAIN"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -28695,7 +28772,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "ogistics officer for the Avenger, member of the Line Branch of the Imperial Navy. Relays important scanner information to Captain Needa. Fiercely competitive.",
+    "lore": "Logistics officer for the Avenger, member of the Line Branch of the Imperial Navy. Relays important scanner information to Captain Needa. Fiercely competitive.",
     "gameText": "Adds 1 to power of anything he pilots. While piloting at a battleground system, your Force drains here may not be canceled. While piloting at a system with a 'probe' card, during your deploy phase (or if just forfeited), may be placed as a 'probe' card at any system.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -28939,6 +29016,7 @@
       }
     ],
     "keywords": [
+      "ADMIRAL",
       "LEADER"
     ],
     "personas": [
@@ -29823,7 +29901,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility. Scoundrel and Gambler.",
+    "lore": "Gambler. Scoundrel. Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility.",
     "gameText": "Adds 2 to power of anything he pilots (3 if piloting Falcon). May convert opponent's Lando present at a site. While with Leia, Lando is Heroic. During battle, may use 1 Force to cancel the game text of opponent's character of ability < 5 (or with a [Permanent Weapon]) at same site.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -29978,7 +30056,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffi stick.",
+    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffii stick.",
     "gameText": "Use 1 Force to deploy on Crell, Luke (of ability < 5), or Owen Lars. May target a character or creature using 1 Force. Draw destiny. If destiny + X > defense value, target's power = 0 (lost if a creature), where X = the number of your devices at same and related locations.",
     "destiny": 5.0,
     "credits": 0,
@@ -30921,6 +30999,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "TRANSPORT_SHIP"
+    ],
     "modelTypes": [
       "MODIFIED_LIGHT_FREIGHTER"
     ],
@@ -31073,6 +31154,7 @@
     "personas": [
       "BIB"
     ],
+    "species": "TWILEK",
     "hasVirtualSuffix": true
   },
   {
@@ -31604,6 +31686,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "FEMALE"
     ],
     "hasVirtualSuffix": true
   },
@@ -34176,7 +34261,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "REFLECTIONS_III",
+        "icon": "JABBAS_PALACE",
         "count": 1
       },
       {
@@ -35644,6 +35729,7 @@
     "cardTypes": [
       "ALIEN"
     ],
+    "lore": "Toydarian junk dealer. Skilled gambler. Won Shmi and Anakin in a Podrace bet with Gardulla the Hutt. Jedi mind tricks don't work on him, only money.",
     "gameText": "'Free' on You're A Slave? is treated as '2 Force.' Once per turn, may shuffle Reserve Deck and draw destiny. If destiny is odd, for remainder of turn your Force drains at [Episode I] sites are +1; if even, may take card drawn into hand.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -35661,7 +35747,14 @@
       {
         "icon": "ALIEN",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
+    ],
+    "keywords": [
+      "GAMBLER"
     ],
     "personas": [
       "WATTO"
@@ -42343,7 +42436,6 @@
     "cardTypes": [
       "DEFENSIVE_SHIELD"
     ],
-    "lore": "Blank",
     "gameText": "Unless you have deployed a Skywalker this game, plays on table. 'Luke' and 'Son Of Vader' on opponent's [Death Star II] cards are treated as 'Leia' and 'Lady Vader,' respectively. Once during your turn, opponent may activate 1 Force.",
     "deployCost": 0.0,
     "destiny": 0.0,
@@ -43145,7 +43237,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Oversees defense operations of Death Star. Outstanding tactician. No-nonsense leader. Member of the House of Tagge, a powerful noble family and corporate conglomerate.",
+    "lore": "Oversees defense operations of Death Star. Outstanding tactician. No-nonsense leader. Member of House of Tagge, a powerful noble family and corporate conglomerate.",
     "gameText": "During your control phase, may use 1 Force to take an Imperial trooper without armor into hand from Reserve Deck; reshuffle. Once per game, may place all your non-[Immune to Alter] Effects in Used Pile.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -43280,6 +43372,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -45931,7 +46024,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffi stick.",
+    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffii stick.",
     "gameText": "Use 1 Force to deploy on Crell, Luke (of ability < 5), or Owen Lars. May target a character or creature using 1 Force. Draw destiny. If destiny + X > defense value, target's power = 0 (lost if a creature), where X = the number of your devices at same and related locations.",
     "destiny": 5.0,
     "credits": 0,
@@ -47035,6 +47128,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -47407,6 +47504,10 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEJARIK",
+      "HOLOGRAM"
     ],
     "hasVirtualSuffix": true
   },
@@ -48712,7 +48813,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Mainstay of Imperial Navy. 1.6 kilometers long. Has hangars and facilities for TIE fighter squadrons, shuttles, drop-ships and combat vehicles such as AT-ATs and AT-ATs.",
+    "lore": "Mainstay of Imperial Navy. 1.6 kilometers long. Has hangars and facilities for TIE fighter squadrons, shuttles, drop-ships and combat vehicles such as AT-ATs and AT-STs.",
     "gameText": "Deploys -1 to same location as a unique (•) Star Destroyer. May add 6 pilots and 4 TIEs. Permanent pilot provides ability of 1. Unless alone, draws one battle destiny if unable to otherwise.",
     "deployCost": 8.0,
     "destiny": 1.0,
@@ -48973,7 +49074,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "TRANSPORT",
-    "lore": "Warren-like enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters longs, 17 meters tall. Originally mining vehicles. No two look alike.",
+    "lore": "Warren-like enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters long, 17 meters tall. Originally mining vehicles. No two look alike.",
     "gameText": "Permanent driver provides no ability. May add 7 passengers. Jawas at same site are power +1 and forfeit +2. During your deploy phase, may deploy a Jawa here from Reserve Deck; reshuffle.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -49272,6 +49373,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "FEMALE"
     ],
     "hasVirtualSuffix": true
   },
@@ -49928,6 +50032,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -49999,6 +50107,7 @@
     ],
     "keywords": [
       "ADMIRAL",
+      "DEATH_SQUADRON",
       "LEADER"
     ],
     "personas": [
@@ -50025,7 +50134,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflexenhancing cyber implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
+    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflex-enhancing cyber-implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
     "gameText": "Adds 2 to power of anything he pilots. Deploys free aboard Punishing One, and while piloting it, draws one battle destiny if unable to otherwise. At same site, Han's game text is canceled. May not be attacked. Immune to Fallen Portal.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -50058,11 +50167,13 @@
       }
     ],
     "keywords": [
+      "ASSASSIN",
       "BOUNTY_HUNTER"
     ],
     "personas": [
       "DENGAR"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -50112,6 +50223,7 @@
         "count": 1
       }
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -50238,7 +50350,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tanned and trained the native tauntauns.",
+    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tamed and trained the native tauntauns.",
     "gameText": "Creature vehicles he 'rides' are power +2. While 'riding' a Tauntaun, adds one battle destiny. May cancel any result of Tauntaun Bones.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -50265,6 +50377,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SCOUT"
     ],
     "hasVirtualSuffix": true
   },
@@ -50367,6 +50482,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -50411,6 +50529,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SPY"
     ],
     "hasVirtualSuffix": true
   },
@@ -50565,7 +50686,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Brought to Cloud City by the Empire. Facilitates Imperial-to-alien cummunication. Relayed carbonite chamber modifiation instructions to Ugloste. Arrogant. Rude. Vulgar.",
+    "lore": "Brought to Cloud City by the Empire. Facilitates Imperial-to-alien communication. Relayed carbonite chamber modification instructions to Ugloste. Arrogant. Rude. Vulgar.",
     "gameText": "While with C-3PO, C-3PO's game text (and game text of cards on him) is canceled. E Chu Ta is destiny +3 when drawn for weapon or battle destiny. During any control phase, may take E Chu Ta into hand from Reserve Deck; reshuffle.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -50614,7 +50735,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The doors on Cloud City use a special computer controlled locking system, making them difficult to bypass without altering the security codes.",
+    "lore": "The doors on Cloud City use a specialized computer controlled locking system, making them difficult to bypass without altering the security codes.",
     "gameText": "Deploy on table. At Cloud City sites, Stunning Leader may not be played and your non-[Permanent Weapon] Rebels of ability > 3 are immune to attrition < 4. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -51813,7 +51934,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "The huge Imperial officers corps, with its high rate of turnover, is ripe with competitiveness and ambition. Advancement comes at the expense of another's career.",
+    "lore": "The huge Imperial officers corps, with its high rate of turnover, is rife with competitiveness and ambition. Advancement comes at the expense of another's career.",
     "gameText": "USED: Take Demotion into hand from Reserve Deck; reshuffle. OR For remainder of turn, cancel the game text of an Imperial (except a Dark Jedi) present with another Imperial. LOST: Cancel Imperial Command (unless limiting your battle destiny draws).",
     "destiny": 3.0,
     "credits": 0,
@@ -52037,6 +52158,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "SPY"
+    ],
     "modelTypes": [
       "PROBE"
     ],
@@ -52182,7 +52306,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of commnication.",
+    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of communication.",
     "gameText": "If this card is lost from your Reserve Deck, it satisfies an additional 2 Force loss. If your Lando and Lobot are defending in a battle, add two destiny to power only and one battle destiny.",
     "destiny": 4.0,
     "credits": 0,
@@ -52381,7 +52505,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Leader of most brutal snowtrooper plotoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.",
+    "lore": "Leader of most brutal snowtrooper platoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.",
     "gameText": "[Maintenance] cards may not participate in battle the turn they are deployed and are placed out of play when they leave the table.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -52994,6 +53118,7 @@
       }
     ],
     "keywords": [
+      "GENERAL",
       "LEADER"
     ],
     "personas": [
@@ -53948,6 +54073,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_2",
         "count": 1
       },
@@ -54468,7 +54597,8 @@
       }
     ],
     "keywords": [
-      "CAPTAIN"
+      "CAPTAIN",
+      "LEADER"
     ],
     "hasVirtualSuffix": true
   },
@@ -54509,6 +54639,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "BOUNTY"
     ],
     "hasVirtualSuffix": true
   },
@@ -55238,7 +55371,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "ogistics officer for the Avenger, member of the Line Branch of the Imperial Navy. Relays important scanner information to Captain Needa. Fiercely competitive.",
+    "lore": "Logistics officer for the Avenger, member of the Line Branch of the Imperial Navy. Relays important scanner information to Captain Needa. Fiercely competitive.",
     "gameText": "Adds 1 to power of anything he pilots. While piloting at a battleground system, your Force drains here may not be canceled. While piloting at a system with a 'probe' card, during your deploy phase (or if just forfeited), may be placed as a 'probe' card at any system.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -55668,6 +55801,7 @@
       }
     ],
     "keywords": [
+      "DEATH_SQUADRON",
       "SHIP_DOCKING_CAPABILITY"
     ],
     "modelTypes": [
@@ -56261,7 +56395,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility. Scoundrel and Gambler.",
+    "lore": "Gambler. Scoundrel. Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility.",
     "gameText": "Adds 2 to power of anything he pilots (3 if piloting Falcon). May convert opponent's Lando present at a site. While with Leia, Lando is Heroic. During battle, may use 1 Force to cancel the game text of opponent's character of ability < 5 (or with a [Permanent Weapon]) at same site.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -56401,9 +56535,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -57743,6 +57883,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "LEADER"
+    ],
     "personas": [
       "VADER"
     ],
@@ -57844,6 +57987,7 @@
         "count": 1
       }
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -58104,6 +58248,7 @@
     "personas": [
       "BIB"
     ],
+    "species": "TWILEK",
     "hasVirtualSuffix": true
   },
   {
@@ -58498,6 +58643,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "CAPTAIN"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -58563,7 +58711,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Graduates of the Empire's military academies train to fire standardissue weapons efficiently.",
+    "lore": "Graduates of the Empire's military academies train to fire standard-issue weapons efficiently.",
     "gameText": "Deploy on table. Imperials armed with a blaster or rifle at battleground sites are forfeit +2 and their weapon destiny draws are +1. Once per battle, if you have a non-lightsaber weapon there, may use 2 Force to add 4 to your total power. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -58801,6 +58949,7 @@
       }
     ],
     "keywords": [
+      "COMMANDER",
       "LEADER"
     ],
     "hasVirtualSuffix": true
@@ -58989,7 +59138,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Despite Wicket's warnings, an Imperial scout got the drop on Leia.",
+    "lore": "Despite Wicket's warnings, an Imperial scout still got the drop on Leia.",
     "gameText": "Deploy Blaster Rack from Reserve Deck; reshuffle. OR During battle, attrition against opponent is +1 for each non-lightsaber weapon you have present. OR Your scout is power +3 for remainder of turn.",
     "destiny": 6.0,
     "credits": 0,
@@ -59247,6 +59396,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_3",
         "count": 1
@@ -59833,7 +59986,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "From a mysterious species known as Hoovers. Possesses tremendous technical abilities. Small size allows him to easy manipulate detailed electronic equipment.",
+    "lore": "From a mysterious species known only as Hoovers. Possesses tremendous technical abilities. Small size allows him to easily manipulate detailed electronic equipment.",
     "gameText": "During your control phase, if No Love For The Empire on table, may retrieve a non-unique alien of a different species than your Rep.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -60167,6 +60320,7 @@
         "count": 1
       }
     ],
+    "species": "BARAGWIN",
     "hasVirtualSuffix": true
   },
   {
@@ -60830,6 +60984,7 @@
     "keywords": [
       "FEMALE"
     ],
+    "species": "NIMBANEL",
     "hasVirtualSuffix": true
   },
   {
@@ -61143,6 +61298,7 @@
     "keywords": [
       "SPY"
     ],
+    "species": "WHIPHID",
     "hasVirtualSuffix": true
   },
   {
@@ -61571,6 +61727,10 @@
       {
         "icon": "PLANET",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ]
   },
@@ -61975,6 +62135,9 @@
         "icon": "SCOMP_LINK",
         "count": 1
       }
+    ],
+    "keywords": [
+      "TRANSPORT_SHIP"
     ],
     "modelTypes": [
       "MODIFIED_LIGHT_FREIGHTER"
@@ -63273,6 +63436,7 @@
       }
     ],
     "keywords": [
+      "ADMIRAL",
       "LEADER"
     ],
     "personas": [
@@ -63305,6 +63469,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_4",
         "count": 1
@@ -63733,7 +63901,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.",
     "gameText": "May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 3.0,
@@ -65429,7 +65597,8 @@
       }
     ],
     "keywords": [
-      "BOUNTY_HUNTER"
+      "BOUNTY_HUNTER",
+      "FEMALE"
     ],
     "personas": [
       "AURRA"
@@ -68323,10 +68492,6 @@
     "passengerCapacity": 4,
     "icons": [
       {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
-      {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
       },
@@ -68393,10 +68558,6 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
-      {
-        "icon": "PREMIUM",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
@@ -70570,7 +70731,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "When away from the Imperial Palace on Coruscant, the Emperor is protected by legions of troops. Typically this force includes soldiers trained to fight in local environment.",
+    "lore": "When away from the Imperial Palace on Coruscant, the Emperor is protected by legions of troops. Typically this force includes soldiers trained to fight in the local environment.",
     "gameText": "Deploy on table unless your [Reflections 2] Objective on table. Unique (•) [Special Edition] Coruscant sites gain one [Light Side Force]. 'Emperor' on Royal Guards may be treated as 'Sidious.' Attrition against opponent is +1 for each battleground site occupied by two Royal Guards. May use 1 Force to deploy a Force Pike from Reserve Deck; reshuffle. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -74998,6 +75159,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_6",
         "count": 1
       },
@@ -77064,6 +77229,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -77401,6 +77570,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -77453,6 +77626,10 @@
     "politics": 0.0,
     "influence": 1.0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -78163,7 +78340,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "CORUSCANT",
+        "icon": "DEATH_STAR_II",
         "count": 1
       },
       {
@@ -78205,6 +78382,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -78279,6 +78460,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -78330,6 +78515,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -78441,7 +78630,8 @@
     "keywords": [
       "ADMIRAL",
       "LEADER"
-    ]
+    ],
+    "species": "CORELLIAN"
   },
   {
     "cardId": "1273_20",
@@ -78556,6 +78746,10 @@
     "passengerCapacity": 3,
     "icons": [
       {
+        "icon": "REFLECTIONS_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -78615,6 +78809,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -78671,6 +78869,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -78717,6 +78919,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -78772,6 +78978,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -78822,6 +79032,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -78882,6 +79096,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -78933,6 +79151,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -78982,6 +79204,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -79020,6 +79246,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -79055,6 +79285,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -79089,6 +79323,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -79126,6 +79364,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -79179,6 +79421,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -79230,6 +79476,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -79428,6 +79678,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -79441,6 +79695,10 @@
       },
       {
         "icon": "WARRIOR",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -79528,6 +79786,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -79844,6 +80106,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "REFLECTIONS_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -79928,6 +80194,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -80068,6 +80338,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -80109,6 +80383,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -80399,6 +80677,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -80438,6 +80720,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -80491,6 +80777,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -80534,6 +80824,10 @@
         "count": 1
       },
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -80566,11 +80860,14 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Blank.",
     "gameText": "Deploy on Contract Killers. Assassins are defense value +1. Once per game may retrieve [Virtual Block 8] Death Mark. At end of opponent's turn, if their character targeted by [Virtual Block 8] Death Mark is at a non-battleground or aboard their starship, opponent loses 3 Force. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -80606,6 +80903,10 @@
     "destiny": 6.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -80649,6 +80950,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -80684,6 +80989,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -80760,6 +81069,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -80808,6 +81121,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -80905,6 +81222,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -81030,6 +81351,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81077,6 +81402,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -81134,6 +81463,10 @@
     "defenseValue": 5.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81185,6 +81518,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81235,6 +81572,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81282,6 +81623,10 @@
     "landspeed": 1.0,
     "politics": 3.0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -81357,6 +81702,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -81435,6 +81784,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81477,6 +81830,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81518,6 +81875,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81553,6 +81914,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -81606,6 +81971,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -81664,6 +82033,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81716,6 +82089,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81733,6 +82110,10 @@
       },
       {
         "icon": "UNDERGROUND",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -81942,6 +82323,10 @@
     "pilotCapacity": 6,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -81997,6 +82382,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82074,6 +82463,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -82118,6 +82511,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -82147,11 +82544,15 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in midflight. Gyro-stabilizer automatically applies counterthrust when landing.",
+    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in mid-flight. Gyro-stabilizer automatically applies counterthrust when landing.",
     "gameText": "Use 2 Force to deploy on your alien warrior (free on Jodo Kast or any Fett). Character 'flies' (landspeed = 3 and maneuver = 6), may fire weapons for free, and may move as a 'react' for +1 Force.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82244,7 +82645,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
+        "icon": "DAGOBAH",
         "count": 1
       },
       {
@@ -82290,6 +82691,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82341,6 +82746,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82395,6 +82804,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -82445,6 +82858,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -82489,6 +82906,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -82524,6 +82945,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82568,6 +82993,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82647,6 +83076,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -82682,6 +83115,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82723,6 +83160,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -82757,6 +83198,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -82793,6 +83238,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83075,6 +83524,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -83127,6 +83580,10 @@
     "pilotCapacity": 1,
     "passengerCapacity": 2,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83182,11 +83639,19 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
       {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -83220,6 +83685,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83278,6 +83747,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -83329,6 +83802,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83439,6 +83916,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -83491,6 +83972,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -83538,6 +84023,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83590,6 +84079,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -83634,6 +84127,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83686,6 +84183,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -83724,6 +84225,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83795,6 +84300,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -83973,6 +84482,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -84010,6 +84523,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -84143,6 +84660,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -84230,6 +84751,10 @@
     "defenseValue": 12.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -84267,6 +84792,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -84444,6 +84973,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -84484,6 +85017,10 @@
       },
       {
         "icon": "INTERRUPT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -84622,6 +85159,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -84725,6 +85266,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -85225,6 +85770,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -85261,6 +85810,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -85792,6 +86345,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -86006,6 +86563,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -86052,6 +86613,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -86197,6 +86762,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -86325,6 +86894,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -86586,6 +87159,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -87206,6 +87783,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -87238,6 +87819,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -87572,6 +88157,10 @@
     "landspeed": 3.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -87665,15 +88254,15 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
       {
         "icon": "EFFECT",
-        "count": 1
-      },
-      {
-        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -174200,7 +174789,6 @@
     "cardTypes": [
       "DEFENSIVE_SHIELD"
     ],
-    "lore": "Blank",
     "gameText": "Unless you have deployed a Skywalker this game, plays on Table. 'Luke' and 'Son of Vader' on opponent's (Death Star II) cards are treated as 'Leia'and 'Lady Vader,' respectively. Once during your turn, opponent may activate 1 Force.",
     "deployCost": 0.0,
     "destiny": 0.0,
@@ -175234,6 +175822,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -175545,6 +176134,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
@@ -176245,6 +176838,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -176367,6 +176964,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -177925,6 +178523,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -178475,6 +179077,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -178552,6 +179158,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -179885,6 +180492,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -180725,6 +181336,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
@@ -184389,7 +185004,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflexenhancing cyber implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
+    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflex-enhancing cyber-implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
     "gameText": "Adds 2 to power of anything he pilots. Deploys free aboard Punishing One, and while piloting it, draws one battle destiny if unable to otherwise. At same site, Han's game text is canceled. May not be attacked. Immune to Fallen Portal.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -184422,11 +185037,13 @@
       }
     ],
     "keywords": [
+      "ASSASSIN",
       "BOUNTY_HUNTER"
     ],
     "personas": [
       "DENGAR"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -184557,7 +185174,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflexenhancing cyber implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
+    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflex-enhancing cyber-implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
     "gameText": "Adds 2 to power of anything he pilots. Deploys free aboard Punishing One, and while piloting it, draws one battle destiny if unable to otherwise. At same site, Han's game text is canceled. Immune to Fallen Portal.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -184590,11 +185207,13 @@
       }
     ],
     "keywords": [
+      "ASSASSIN",
       "BOUNTY_HUNTER"
     ],
     "personas": [
       "DENGAR"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -185449,9 +186068,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -186725,7 +187350,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflexenhancing cyber implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
+    "lore": "Corellian bounty hunter. Assassin trained by the Empire. Has reflex-enhancing cyber-implants. Gravely injured during a swoop race in the crystal swamp of Agrilat. Blames Han Solo.",
     "gameText": "Adds 2 to power of anything he pilots. Deploys free aboard Punishing One, and while piloting it, draws one battle destiny if unable to otherwise. At same site, Han's game text is canceled. May not be attacked. Immune to Fallen Portal.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -186758,11 +187383,13 @@
       }
     ],
     "keywords": [
+      "ASSASSIN",
       "BOUNTY_HUNTER"
     ],
     "personas": [
       "DENGAR"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -188085,9 +188712,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -188509,6 +189142,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "BOUNTY"
     ],
     "hasVirtualSuffix": true
   },
@@ -189260,9 +189896,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -190915,6 +191557,7 @@
     "personas": [
       "BIB"
     ],
+    "species": "TWILEK",
     "hasVirtualSuffix": true
   },
   {
@@ -190963,6 +191606,9 @@
         "icon": "PILOT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CAPTAIN"
     ],
     "hasVirtualSuffix": true
   },
@@ -192675,6 +193321,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "LEADER"
+    ],
     "personas": [
       "VADER"
     ],
@@ -192729,6 +193378,7 @@
     "personas": [
       "BIB"
     ],
+    "species": "TWILEK",
     "hasVirtualSuffix": true
   },
   {
@@ -192777,6 +193427,9 @@
         "icon": "PILOT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CAPTAIN"
     ],
     "hasVirtualSuffix": true
   },
@@ -194261,6 +194914,7 @@
     "personas": [
       "BIB"
     ],
+    "species": "TWILEK",
     "hasVirtualSuffix": true
   },
   {
@@ -194309,6 +194963,9 @@
         "icon": "PILOT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CAPTAIN"
     ],
     "hasVirtualSuffix": true
   },
@@ -194981,6 +195638,7 @@
         "count": 1
       }
     ],
+    "species": "BARAGWIN",
     "hasVirtualSuffix": true
   },
   {
@@ -198524,7 +199182,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.",
     "gameText": "May add 3 pilots, 6 passengers and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and Immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 3.0,
@@ -203343,7 +204001,8 @@
       }
     ],
     "keywords": [
-      "BOUNTY_HUNTER"
+      "BOUNTY_HUNTER",
+      "FEMALE"
     ],
     "personas": [
       "AURRA"
@@ -204420,10 +205079,6 @@
     "passengerCapacity": 4,
     "icons": [
       {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
-      {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
       },
@@ -204930,7 +205585,8 @@
       }
     ],
     "keywords": [
-      "BOUNTY_HUNTER"
+      "BOUNTY_HUNTER",
+      "FEMALE"
     ],
     "personas": [
       "AURRA"
@@ -205078,7 +205734,8 @@
       }
     ],
     "keywords": [
-      "BOUNTY_HUNTER"
+      "BOUNTY_HUNTER",
+      "FEMALE"
     ],
     "personas": [
       "AURRA"
@@ -206064,10 +206721,6 @@
     "pilotCapacity": 3,
     "passengerCapacity": 4,
     "icons": [
-      {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
@@ -207546,10 +208199,6 @@
     "passengerCapacity": 4,
     "icons": [
       {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
-      {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
       },
@@ -207616,10 +208265,6 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
-      {
-        "icon": "PREMIUM",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
@@ -222981,6 +223626,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -223219,6 +223868,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -224120,7 +224773,8 @@
     "keywords": [
       "ADMIRAL",
       "LEADER"
-    ]
+    ],
+    "species": "CORELLIAN"
   },
   {
     "cardId": "2273_1004",
@@ -224167,6 +224821,9 @@
     ],
     "keywords": [
       "SPY"
+    ],
+    "personas": [
+      "GARINDAN"
     ],
     "species": "KUBAZ",
     "hasVirtualSuffix": true
@@ -224234,7 +224891,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "CORUSCANT",
+        "icon": "DEATH_STAR_II",
         "count": 1
       },
       {
@@ -224276,6 +224933,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -224354,6 +225015,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -224409,6 +225074,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -224517,6 +225186,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -224618,6 +225291,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -224667,6 +225344,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -224740,6 +225421,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -224815,6 +225500,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -224851,6 +225540,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -224931,7 +225624,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "CORUSCANT",
+        "icon": "DEATH_STAR_II",
         "count": 1
       },
       {
@@ -224973,6 +225666,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -225046,6 +225743,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -225161,7 +225862,8 @@
     "keywords": [
       "ADMIRAL",
       "LEADER"
-    ]
+    ],
+    "species": "CORELLIAN"
   },
   {
     "cardId": "2273_20",
@@ -225305,7 +226007,8 @@
     "keywords": [
       "ADMIRAL",
       "LEADER"
-    ]
+    ],
+    "species": "CORELLIAN"
   },
   {
     "cardId": "2273_2004",
@@ -225352,6 +226055,9 @@
     ],
     "keywords": [
       "SPY"
+    ],
+    "personas": [
+      "GARINDAN"
     ],
     "species": "KUBAZ",
     "hasVirtualSuffix": true
@@ -225419,6 +226125,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -225497,6 +226207,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -225552,6 +226266,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -225660,6 +226378,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -225761,6 +226483,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -225811,6 +226537,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -225845,6 +226575,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -225964,6 +226698,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -226071,6 +226809,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -226172,6 +226914,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -226241,6 +226987,9 @@
     ],
     "keywords": [
       "SPY"
+    ],
+    "personas": [
+      "GARINDAN"
     ],
     "species": "KUBAZ",
     "hasVirtualSuffix": true
@@ -226313,6 +227062,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -226413,6 +227166,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -226485,6 +227242,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -226559,6 +227320,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -226682,6 +227447,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -226731,6 +227500,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -226744,6 +227517,10 @@
       },
       {
         "icon": "WARRIOR",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -226780,6 +227557,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -227233,6 +228014,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -227316,6 +228101,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -227390,6 +228179,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -227794,6 +228587,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -229757,6 +230554,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -229809,6 +230610,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -229852,6 +230657,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -229907,6 +230716,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -229960,6 +230773,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230074,6 +230891,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230103,11 +230924,15 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in midflight. Gyro-stabilizer automatically applies counterthrust when landing.",
+    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in mid-flight. Gyro-stabilizer automatically applies counterthrust when landing.",
     "gameText": "Use 2 Force to deploy on your alien warrior (free Jodo Kast or any Fett). Character 'flies' (landspeed = 3 and maneuver = 6), may fire weapons for free, and may move as a 'react' for +1 Force.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230216,6 +231041,10 @@
         "count": 1
       },
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230248,11 +231077,14 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Blank.",
     "gameText": "Deploy on Contract Killers. Assassins are defense value +1. Once per game, may retrieve [Virtual Block 8] Death Mark. At the end of opponent's turn, if their character targeted by [Virtual Block 8] Death Mark is at a non-battleground or aboard their starship, opponent loses 3 Force. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230323,6 +231155,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230358,6 +231194,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230473,6 +231313,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230520,6 +231364,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230576,6 +231424,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230626,6 +231478,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230673,6 +231529,10 @@
     "landspeed": 1.0,
     "politics": 3.0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230749,6 +231609,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230783,6 +231647,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230826,6 +231694,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230867,6 +231739,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -230900,6 +231776,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -230981,6 +231861,10 @@
         "count": 1
       },
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231018,6 +231902,10 @@
     "destiny": 6.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231095,6 +231983,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231130,6 +232022,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231250,6 +232146,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231302,6 +232202,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231357,6 +232261,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231410,6 +232318,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231524,6 +232436,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231553,11 +232469,15 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in midflight. Gyro-stabilizer automatically applies counterthrust when landing.",
+    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in mid-flight. Gyro-stabilizer automatically applies counterthrust when landing.",
     "gameText": "Use 2 Force to deploy on your alien warrior (free on Jodo Kast or any Fett). Character 'flies' (landspeed = 3 and maneuver = 6), may fire weapons for free, and may move as a 'react' for +1 Force.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231602,6 +232522,10 @@
         "count": 1
       },
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231634,11 +232558,14 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Blank.",
     "gameText": "Deploy on Contract Killers. Assassins are defense value +1. Once per game may retrieve [Virtual Block 8] Death Mark. At end of opponent's turn, if their character targeted by [Virtual Block 8] Death Mark is at a non-battleground or aboard their starship, opponent loses 3 Force. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231709,6 +232636,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231744,6 +232675,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231859,6 +232794,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -231906,6 +232845,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -231962,6 +232905,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232009,6 +232956,10 @@
     "landspeed": 1.0,
     "politics": 3.0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -232085,6 +233036,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232119,6 +233074,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -232162,6 +233121,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232203,6 +233166,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232236,6 +233203,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -232412,6 +233383,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232459,6 +233434,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -232516,6 +233495,10 @@
     "defenseValue": 5.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232567,6 +233550,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232617,6 +233604,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232665,6 +233656,10 @@
     "politics": 3.0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232699,11 +233694,14 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Blank.",
     "gameText": "Deploy on Contract Killers. Assassins are defense value +1. Once per game may retrieve [Virtual Block 8] Death Mark. At end of opponent's turn, if their character targeted by [Virtual Block 8] Death Mark is at a non-battleground or aboard their starship, opponent loses 3 Force. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -232744,6 +233742,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -232822,6 +233824,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232855,6 +233861,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -232929,6 +233939,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -232963,6 +233977,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -233006,6 +234024,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -233047,6 +234069,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -233087,6 +234113,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -233177,6 +234207,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -233291,6 +234325,10 @@
     "pilotCapacity": 6,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -233346,6 +234384,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -233480,6 +234522,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -233509,11 +234555,15 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in midflight. Gyro-stabilizer automatically applies counterthrust when landing.",
+    "lore": "Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in mid-flight. Gyro-stabilizer automatically applies counterthrust when landing.",
     "gameText": "Use 2 Force to deploy on your alien warrior (free on Jodo Kast or any Fett). Character 'flies' (landspeed = 3 and maneuver = 6), may fire weapons for free, and may move as a 'react' for +1 Force.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -233694,7 +234744,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
+        "icon": "DAGOBAH",
         "count": 1
       },
       {
@@ -233740,6 +234790,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -233851,6 +234905,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -233901,6 +234959,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -233936,6 +234998,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -233984,6 +235050,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234020,6 +235090,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234054,6 +235128,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -234125,7 +235203,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
+        "icon": "DAGOBAH",
         "count": 1
       },
       {
@@ -234171,6 +235249,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -234222,6 +235304,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -234335,6 +235421,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234385,6 +235475,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234420,6 +235514,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -234504,7 +235602,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
+        "icon": "DAGOBAH",
         "count": 1
       },
       {
@@ -234550,6 +235648,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -234602,6 +235704,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234652,6 +235758,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234687,6 +235797,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -234735,6 +235849,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234771,6 +235889,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234805,6 +235927,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -234844,6 +235970,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -234878,6 +236008,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -235018,6 +236152,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -235053,6 +236191,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -235090,6 +236232,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -235145,6 +236291,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -235279,6 +236429,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -235322,15 +236476,15 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
       {
         "icon": "EFFECT",
-        "count": 1
-      },
-      {
-        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -235362,6 +236516,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -235415,6 +236573,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -235447,6 +236609,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -235541,15 +236707,15 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
       {
         "icon": "EFFECT",
-        "count": 1
-      },
-      {
-        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -235581,6 +236747,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -235634,6 +236804,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -235666,6 +236840,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -235757,6 +236935,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -235865,6 +237047,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -235897,6 +237083,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -235991,15 +237181,15 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
       {
         "icon": "EFFECT",
-        "count": 1
-      },
-      {
-        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -272980,6 +274170,10 @@
       {
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ],
     "hasVirtualSuffix": true
@@ -275142,6 +276336,9 @@
     ],
     "keywords": [
       "SPY"
+    ],
+    "personas": [
+      "GARINDAN"
     ],
     "species": "KUBAZ",
     "hasVirtualSuffix": true
