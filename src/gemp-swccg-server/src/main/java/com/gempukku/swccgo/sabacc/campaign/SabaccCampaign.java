@@ -482,6 +482,14 @@ public class SabaccCampaign {
                 pending.add(page.toJson());
         }
         body.put("pendingStory", pending);
+        // The pages already read, in the order they were read (the story so far), for "Read the story so far"
+        List<Map<String, Object>> soFar = new ArrayList<>();
+        for (String id : state.seen) {
+            CampaignBook.Page page = _book.page(id);
+            if (page != null)
+                soFar.add(page.toJson());
+        }
+        body.put("storySoFar", soFar);
         List<Map<String, Object>> chapters = new ArrayList<>();
         for (CampaignBook.Chapter chapter : _book.chapters()) {
             Map<String, Object> c = new LinkedHashMap<>();
