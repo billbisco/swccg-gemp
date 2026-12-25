@@ -6174,7 +6174,7 @@
     "slug": "come-here-you-big-coward",
     "slugWithSetName": "come-here-you-big-coward-virtual-set-defensive-shields",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Come Here You Big Coward",
@@ -6498,7 +6498,7 @@
     "slug": "do-or-do-not",
     "slugWithSetName": "do-or-do-not-virtual-set-defensive-shields",
     "side": "LIGHT",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Do, Or Do Not",
@@ -42447,7 +42447,7 @@
     "lore": "'This one's a decoy!'",
     "gameText": "Plays on table. Unless present at a site, [Reflections 3] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Block 1] Astromech Shortage into hand from Reserve Deck; reshuffle.",
     "deployCost": 0.0,
-    "destiny": 5.0,
+    "destiny": 0.0,
     "credits": 0,
     "icons": [
       {
@@ -42595,7 +42595,7 @@
     "slug": "come-here-you-big-coward",
     "slugWithSetName": "come-here-you-big-coward-virtual-shields",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Come Here You Big Coward",
@@ -42891,7 +42891,7 @@
     "slug": "do-or-do-not",
     "slugWithSetName": "do-or-do-not-virtual-shields",
     "side": "LIGHT",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Do, Or Do Not",
@@ -174083,6 +174083,46 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "2200_1001",
+    "title": "Firepower",
+    "slug": "firepower",
+    "slugWithSetName": "firepower-legacy",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Firepower",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "'About twenty guns. Some on the surface, some on the towers.'",
+    "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
+    "deployCost": 0.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "2200_11",
     "title": "There is Another",
     "slug": "there-is-another",
@@ -174242,6 +174282,50 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "2200_16",
+    "title": "After Her!",
+    "slug": "after-her",
+    "slugWithSetName": "after-her-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "After Her!",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "'This one's a decoy!'",
+    "gameText": "Plays on table. Unless present at a site, [Reflections 3] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Block 1] Astromech Shortage into hand from Reserve Deck; reshuffle.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "2200_2",
     "title": "I Find Your Lack Of Faith Disturbing",
     "slug": "i-find-your-lack-of-faith-disturbing",
@@ -174340,6 +174424,46 @@
     "gameText": "Plays on table. Cancels Order To Engage and Scramble. Once per game, may [upload] an Immediate Effect. While opponent occupies no battleground systems, Staging Areas is suspended. 'Missing' on Lost In The Wilderness is treated as 'landspeed = 0 for remainder of turn'.",
     "deployCost": 0.0,
     "destiny": 0.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2200_6",
+    "title": "Affect Mind",
+    "slug": "affect-mind",
+    "slugWithSetName": "affect-mind-legacy",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Affect Mind",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "'What was that?' The Jedi power known as 'affect mind' is often used to create minor distractions, allowing Jedi to elude enemies rather than engage them in battle.",
+    "gameText": "Plays on table. Unless Inner Strength on table, opponent may use only one combat card per turn. While opponent has 2 Dark Jedi on Naboo, you lose no more than 2 Force to Force drains at opponent's Naboo sites. Let Them Make The First Move may target only droids and spies.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {
@@ -272254,7 +272378,7 @@
     "lore": "'About twenty guns. Some on the surface, some on the towers.'",
     "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
     "deployCost": 0.0,
-    "destiny": 3.0,
+    "destiny": 0.0,
     "credits": 0,
     "icons": [
       {

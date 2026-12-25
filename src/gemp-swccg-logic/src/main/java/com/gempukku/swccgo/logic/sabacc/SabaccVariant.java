@@ -172,7 +172,8 @@ public enum SabaccVariant {
                 clone = "locations and droids";
                 break;
         }
-        return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone + ".";
+        return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone
+                + (clone.endsWith("!") ? "" : ".");
     }
 
     /**
