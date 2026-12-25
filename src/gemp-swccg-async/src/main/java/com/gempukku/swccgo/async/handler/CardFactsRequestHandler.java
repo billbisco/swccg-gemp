@@ -48,7 +48,7 @@ public class CardFactsRequestHandler extends SwccgoServerRequestHandler implemen
     static JSONObject factsOf(SwccgCardBlueprintLibrary library, String[] ids) {
         JSONObject result = new JSONObject(true);
         for (String id : ids) {
-            if (!id.matches("\\d{1,4}_\\d{1,4}[a-z]{0,3}(_BACK)?"))
+            if (!id.matches("\\d{1,4}_\\d{1,4}([a-z]{1,3}\\d{0,2})?(_BACK)?"))
                 continue;
             SwccgCardBlueprint blueprint = library.getSwccgoCardBlueprint(id);
             if (blueprint == null)
@@ -59,6 +59,12 @@ public class CardFactsRequestHandler extends SwccgoServerRequestHandler implemen
             facts.put("category", category.name());
             facts.put("subtype", blueprint.getCardSubtype() == null ? null : blueprint.getCardSubtype().name());
             facts.put("virtual", blueprint.hasVirtualSuffix());
+            facts.put("side", blueprint.getSide() == null ? null : blueprint.getSide().name());
+            facts.put("destiny", blueprint.getDestiny());
+            if (blueprint.getAlternateDestiny() != null && !blueprint.getAlternateDestiny().equals(blueprint.getDestiny()))
+                facts.put("destiny2", blueprint.getAlternateDestiny());
+            if (category == CardCategory.CHARACTER || category == CardCategory.STARSHIP || category == CardCategory.VEHICLE)
+                facts.put("deploy", blueprint.getDeployCost());
             if (category == CardCategory.LOCATION) {
                 facts.put("lightIcons", blueprint.getIconCount(Icon.LIGHT_FORCE));
                 facts.put("darkIcons", blueprint.getIconCount(Icon.DARK_FORCE));

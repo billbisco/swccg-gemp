@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 
 /**
  * The original 2001 Reflections Gold playtest cards that play differently from the remastered (bare) card. Expected
- * values are read from the scans (RG-C1-*.jpg on wiki.swccg.com). The other 300 originals are alias ids
+ * values are read from the scans (RG-C1-*.jpg on wiki.swccg.com). The other 301 originals are alias ids
  * (ReflectionsGoldOriginalFormatTests).
  */
 public class ReflectionsGoldOriginalsTests {
@@ -282,32 +282,13 @@ public class ReflectionsGoldOriginalsTests {
         }
     }
 
-    // ---- 15_116o Old Smoothies
+    // ---- 15_116 Old Smoothies: both the playtest card and the remaster print destiny 3
 
     @Test
-    public void OldSmoothiesOriginalHasDestinyThree() {
-        var original = sameExcept("15_116", "destiny");
-        assertEquals(3f, original.getDestiny(), 0.001f);
-        assertEquals(3f, original.getAlternateDestiny(), 0.001f);
-        assertEquals(4f, card("15_116").getDestiny(), 0.001f);
-
-        // Drawn for battle destiny, it adds 3
-        for (boolean printed : new boolean[]{true, false}) {
-            var scn = scenario(Map.of("smoothies", printed ? "15_116o" : "15_116", "luke", "1_19", "han", "1_11"), Map.of());
-            var site = scn.GetLSStartingLocation();
-            scn.StartGame();
-            scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetLSCard("han"), scn.GetDSFiller(1));
-            scn.SkipToLSTurn(Phase.BATTLE);
-            scn.LSInitiateBattle(site);
-            scn.PassAllResponses();
-            scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("smoothies"));
-            scn.SkipToEndOfPowerSegment(true);
-            int total = 0;
-            for (int i = 0; i < 12 && scn.IsActiveBattle() && total == 0; i++) {
-                if (scn.LSGetDecision() != null) scn.LSPass(); else if (scn.DSGetDecision() != null) scn.DSPass();
-                if (scn.IsActiveBattle()) total = scn.GetLSTotalDestiny();
-            }
-            assertEquals(printed ? 3 : 4, total);
+    public void OldSmoothiesHasDestinyThreeInBothVersions() {
+        for (String id : new String[]{"15_116", "15_116o"}) {
+            assertEquals(id, 3f, card(id).getDestiny(), 0.001f);
+            assertEquals(id, 3f, card(id).getAlternateDestiny(), 0.001f);
         }
     }
 

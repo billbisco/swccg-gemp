@@ -62,7 +62,7 @@ var SwccgWikiDeck = {
             lines.push("GEMP doesn't have the version the player used, so the closest one is in its place: " + this.list(items) + ".");
         }
         if (deck.outside > 0)
-            lines.push(deck.outside + (deck.outside === 1 ? " card is" : " cards are") + " outside the deck (Defensive Shields and the like), in the lower row.");
+            lines.push(deck.outside + (deck.outside === 1 ? " card is" : " cards are") + " outside the deck (Defensive Shields and the like).");
         return lines;
     },
 
