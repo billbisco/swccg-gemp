@@ -131,6 +131,7 @@ public final class OlderVmTexts {
     /** Puts a new copy of a card (e.g. an Objective, which would change the start of the game) on its owner's side of table. */
     public static PhysicalCardImpl onTable(VirtualTableScenario scn, String owner, String id) {
         var card = (PhysicalCardImpl) scn.gameState().createPhysicalCard(owner, VirtualTableScenario._cardLibrary, id);
+        card.setObjectiveDeploymentComplete(true);
         scn.gameState().addCardToZone(card, Zone.SIDE_OF_TABLE, owner);
         return card;
     }
@@ -163,5 +164,18 @@ public final class OlderVmTexts {
             var decision = scn.GetAwaitingDecision(player);
             return decision != null && decision.getText().toLowerCase().contains("action or pass");
         });
+    }
+
+    /** Is the player choosing cards now, and may this one be chosen? */
+    public static boolean selectable(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        var decision = scn.GetAwaitingDecision(player);
+        if (decision == null || decision.getDecisionParameters().containsKey("actionId") || !decision.getDecisionParameters().containsKey("cardId")
+                || !scn.HasCardChoiceAvailable(player, card))
+            return false;
+        if (!decision.getDecisionParameters().containsKey("selectable"))
+            return true;
+        var blueprints = scn.GetADParamAsList(player, "blueprintId");
+        int index = blueprints.indexOf(card.getBlueprintId(true));
+        return index >= 0 && scn.GetADParamAsList(player, "selectable").get(index).equals("true");
     }
 }

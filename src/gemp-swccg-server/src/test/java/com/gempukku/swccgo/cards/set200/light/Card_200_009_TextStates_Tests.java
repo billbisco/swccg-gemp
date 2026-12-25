@@ -54,6 +54,7 @@ public class Card_200_009_TextStates_Tests {
         scn.MoveCardsToLocation(site, leia, scn.GetDSCard("trooper"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSCardActionAvailable(leia, "Deploy Reflection"));
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("reflection"));
         scn.LSUseCardAction(leia, "Deploy Reflection");
         scn.PassAllResponses();
         scn.LSChooseCard(scn.GetLSCard("reflection"));

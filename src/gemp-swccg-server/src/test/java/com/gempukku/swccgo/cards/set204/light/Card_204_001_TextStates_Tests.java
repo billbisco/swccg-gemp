@@ -7,7 +7,6 @@ import java.time.LocalDate;
 
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.scenario;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.info;
-import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.offered;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.again;
 import static org.junit.Assert.assertEquals;
@@ -29,13 +28,13 @@ public class Card_204_001_TextStates_Tests {
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
         scn.MoveCardsToLocation(site, bb8, scn.GetLSCard("rey"), scn.GetDSCard("vader"), scn.GetDSCard("trooper"));
-        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
         scn.SkipToDamageSegment(false);
         assertTrue(scn.AwaitingLSBattleDamagePayment());
-        scn.LSPayBattleDamageFromCardInPlay(bb8);
-        stepUntil(scn, () -> offered(scn, scn.DS, bb8, "Capture"));
-        scn.DSUseCardAction(bb8, "Capture");
+        scn.LSChooseCard(bb8);
+        stepUntil(scn, () -> scn.DSAnyActionsAvailable() && scn.DSActionAvailable("Capture BB-8"));
+        scn.DSChooseAction("Capture BB-8");
         scn.PassAllResponses();
         scn.DSChoose("Seize");
         scn.DSChooseCard(scn.GetDSCard("vader"));

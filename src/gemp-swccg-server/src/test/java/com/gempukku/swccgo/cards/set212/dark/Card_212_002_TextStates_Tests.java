@@ -11,6 +11,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.settle;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.offered;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.toPhase;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.selectable;
 import static org.junit.Assert.assertEquals;
 
 /** Moff Gideon: original text (2020). */
@@ -22,9 +23,8 @@ public class Card_212_002_TextStates_Tests {
     }
 
     @Test
-    public void MoffGideonDeploysAStormtrooperAnywhereForThreeForceLess() {
+    public void MoffGideonDeploysAnEWebBlasterAnywhereForThreeForceLess() {
         for (String id : new String[]{"212_2o", "212_2"}) {
-            // Garindan-like Imperial stormtrooper of deploy cost 3 or more is not needed: E-web Blaster deploys for 3
             var scn = scenario("D:gideon=" + id, "D:eweb=3_159", "D:sandy=1_194", "L:x=1_28");
             var gideon = scn.GetDSCard("gideon");
             var eweb = scn.GetDSCard("eweb");
@@ -35,6 +35,7 @@ public class Card_212_002_TextStates_Tests {
             scn.DSDeployCard(gideon);
             scn.DSChooseCard(scn.GetDSStartingLocation());
             stepUntil(scn, () -> offered(scn, scn.DS, gideon, "Deploy an E-web"));
+            scn.MoveCardsToTopOfDSReserveDeck(eweb); // it may have been activated
             int force = scn.GetDSForcePileCount();
             scn.DSUseCardAction(gideon, "Deploy an E-web");
             stepUntil(scn, () -> scn.DSHasCardChoiceAvailable(eweb));
@@ -42,8 +43,9 @@ public class Card_212_002_TextStates_Tests {
             for (int i = 0; i < 4 && !scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()) && !eweb.getZone().isInPlay(); ++i)
                 scn.PlayerPass(scn.GetDecidingPlayer());
             boolean original = id.endsWith("o");
-            assertEquals(id, original, scn.DSHasCardChoiceAvailable(scn.GetLSStartingLocation()));
-            scn.DSChooseCard(original ? scn.GetLSStartingLocation() : scn.GetDSStartingLocation());
+            assertEquals(id, original, selectable(scn, scn.DS, scn.GetLSStartingLocation()));
+            if (original)
+                scn.DSChooseCard(scn.GetLSStartingLocation());
             stepUntil(scn, () -> eweb.getZone().isInPlay());
             settle(scn);
             assertEquals(original ? scn.GetLSStartingLocation() : scn.GetDSStartingLocation(), scn.game().getModifiersQuerying().getLocationHere(scn.gameState(), eweb));

@@ -61,6 +61,7 @@ public class Card_215_005_TextStates_Tests {
             assertEquals(id, older, scn.LSCardActionAvailable(scn.GetLSCard("cell"), "Deploy a Death Star site"));
             assertEquals(id, !older, scn.LSCardActionAvailable(scn.GetLSCard("cell"), "Deploy a blaster or rifle"));
             if (older) {
+                scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("compactor"));
                 scn.LSUseCardAction(scn.GetLSCard("cell"), "Deploy a Death Star site");
                 stepUntil(scn, () -> scn.LSHasCardChoiceAvailable(scn.GetLSCard("compactor")));
                 scn.LSChooseCard(scn.GetLSCard("compactor"));

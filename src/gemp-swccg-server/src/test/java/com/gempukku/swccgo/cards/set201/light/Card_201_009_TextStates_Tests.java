@@ -13,6 +13,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.settle;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.offered;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.toPhase;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.selectable;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertFalse;
@@ -64,6 +65,7 @@ public class Card_201_009_TextStates_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.FreezeCard(scn.GetLSCard("han"));
         toPhase(scn, scn.LS, Phase.DEPLOY, 8);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("chewie"));
         int force = scn.GetLSForcePileCount();
         assertTrue(scn.LSCardActionAvailable(seeking, "Use 2 Force"));
         scn.LSUseCardAction(seeking, "Use 2 Force");
@@ -87,7 +89,8 @@ public class Card_201_009_TextStates_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSUseCardAction(seeking, "Place out of play");
         stepUntil(scn, () -> scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(scn.GetLSCard("elom")) && !scn.LSGetDecision().getDecisionParameters().containsKey("actionId"));
-        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")));
+        assertTrue(selectable(scn, scn.LS, scn.GetLSCard("elom")));
+        assertFalse(selectable(scn, scn.LS, scn.GetLSCard("luke")));
         scn.LSChooseCard(scn.GetLSCard("elom"));
         settle(scn);
         assertEquals(Zone.HAND, scn.GetLSCard("elom").getZone());

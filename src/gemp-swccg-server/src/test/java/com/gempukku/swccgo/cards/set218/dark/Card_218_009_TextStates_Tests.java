@@ -50,6 +50,7 @@ public class Card_218_009_TextStates_Tests {
         scn.StartGame();
         scn.MoveCardsToDSSideOfTable(crush);
         scn.SkipToPhase(Phase.DEPLOY);
+        scn.MoveCardsToTopOfDSReserveDeck(mustafar, scn.GetDSCard("platform"));
         scn.DSUseCardAction(crush, "Deploy card from Reserve Deck");
         stepUntil(scn, () -> scn.DSHasCardChoiceAvailable(mustafar));
         assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("platform")));

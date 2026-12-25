@@ -25,7 +25,7 @@ public class Card_204_009_TextStates_Tests {
     @Test
     public void ReyTakesACardFromUsedPileEachTimeSheIsDeployed() {
         for (String id : new String[]{"204_9o", "204_9"}) {
-            var scn = scenario("L:rey=" + id, "L:a=1_28", "L:b=1_28", "D:x=1_194");
+            var scn = scenario("L:rey=" + id, "L:a=1_19", "L:b=1_11", "D:x=1_194");
             var rey = scn.GetLSCard("rey");
             var site = scn.GetLSStartingLocation();
             scn.StartGame();

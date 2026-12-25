@@ -41,6 +41,7 @@ public class Card_206_001_TextStates_Tests {
             if (original) {
                 int force = scn.GetLSForcePileCount();
                 scn.LSUseCardAction(bodhi, "Deploy with a starship");
+                scn.LSChooseCard(corvette);
                 stepUntil(scn, () -> corvette.getAtLocation() != null && bodhi.getAttachedTo() != null);
                 assertEquals(system, corvette.getAtLocation());
                 assertTrue(scn.IsAboard(corvette, bodhi));

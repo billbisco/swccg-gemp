@@ -1,6 +1,14 @@
 package com.gempukku.swccgo.cards.set216.dark;
 
+import com.gempukku.swccgo.cards.AbstractNormalEffect;
+import com.gempukku.swccgo.cards.legacy.MissionTestSupport;
+import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.PlayCardZoneOption;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
@@ -13,7 +21,6 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.info;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.offered;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.zone;
-import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.onTable;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.toPhase;
 import static org.junit.Assert.assertEquals;
 
@@ -57,7 +64,9 @@ public class Card_216_002_TextStates_Tests {
                 scn.gameState().setRep(scn.DS, scn.GetDSCard("rep"));
                 scn.MoveCardsToLocation(scn.GetDSStartingLocation(), mob);
                 if (fearless) {
-                    scn.gameState().flipCard(scn.game(), onTable(scn, scn.DS, "112_15"), true);
+                    // Stands in for the back of Court Of The Vile Gangster, which would flip back at once
+                    MissionTestSupport.putOnTable(scn, 9601, scn.DS, new AbstractNormalEffect(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Fearless_And_Inventive, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.C1) {
+                    });
                 }
                 scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("a"), scn.GetDSCard("b"));
                 scn.SkipToPhase(Phase.CONTROL);

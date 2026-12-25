@@ -14,6 +14,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.zone;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.toPhase;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.again;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.selectable;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertFalse;
@@ -91,6 +92,11 @@ public class Card_215_002_TextStates_Tests {
             scn.MoveCardsToLSHand(path);
             scn.SkipToLSTurn(Phase.CONTROL);
             scn.LSPlayCard(path);
+            stepUntil(scn, () -> selectable(scn, scn.LS, luke) || selectable(scn, scn.LS, scn.GetLSCard("chamber")));
+            if (selectable(scn, scn.LS, luke))
+                scn.LSChooseCard(luke);
+            if (selectable(scn, scn.LS, scn.GetLSCard("chamber")))
+                scn.LSChooseCard(scn.GetLSCard("chamber"));
             stepUntil(scn, () -> zone(path).isCardPile());
             settle(scn);
             assertEquals(id, id.endsWith("o") ? scn.GetLSCard("chamber") : from, luke.getAtLocation());
