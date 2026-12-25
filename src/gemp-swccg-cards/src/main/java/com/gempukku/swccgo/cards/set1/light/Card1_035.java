@@ -59,7 +59,7 @@ public class Card1_035 extends AbstractCharacterDevice {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (GameConditions.canUseForce(game, playerId, 2)
+        if (GameConditions.canUseForce(game, playerId, getForceToPeek())
                 && GameConditions.canUseDevice(game, self)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
@@ -69,7 +69,7 @@ public class Card1_035 extends AbstractCharacterDevice {
                     new UseDeviceEffect(action, self));
             // Pay cost(s)
             action.appendCost(
-                    new UseForceEffect(action, playerId, 2));
+                    new UseForceEffect(action, playerId, getForceToPeek()));
             // Perform result(s)
             action.appendEffect(
                     new PeekAtTopCardOfReserveDeckEffect(action, playerId) {
@@ -96,5 +96,10 @@ public class Card1_035 extends AbstractCharacterDevice {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** The Premiere Limited text state (1_35o) swaps the two costs. */
+    protected int getForceToPeek() {
+        return 2;
     }
 }

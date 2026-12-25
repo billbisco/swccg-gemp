@@ -74,7 +74,7 @@ public class Card4_178 extends AbstractCharacterWeapon {
 
         // Creatures do not participate in battle - creature targeting is for attacks/sniper only.
         Filter targetFilter = Filters.or(Filters.non_droid_character, targetedAsCharacter);
-        if (!GameConditions.isDuringBattle(game)) {
+        if (mayTargetCreatures() && !GameConditions.isDuringBattle(game)) {
             targetFilter = Filters.or(targetFilter, Filters.creature);
         }
 
@@ -92,5 +92,10 @@ public class Card4_178 extends AbstractCharacterWeapon {
             }
         }
         return actions.isEmpty() ? null : actions;
+    }
+
+    /** The Revised Dagobah text (4_178o1) does not mention creatures. */
+    protected boolean mayTargetCreatures() {
+        return true;
     }
 }
