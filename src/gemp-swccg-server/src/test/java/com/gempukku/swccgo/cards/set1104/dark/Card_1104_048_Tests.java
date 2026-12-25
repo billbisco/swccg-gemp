@@ -56,6 +56,7 @@ public class Card_1104_048_Tests {
         assertEquals(CardSubtype.CAPITAL, card.getCardSubtype());
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.SHIP_DOCKING_CAPABILITY);
+            add(Keyword.DEATH_SQUADRON);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.STARSHIP);

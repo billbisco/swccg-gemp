@@ -64,6 +64,7 @@ public class Card_1273_017_Tests {
             add(Icon.EPISODE_I);
             add(Icon.PLANET);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.SPECIAL_EDITION);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

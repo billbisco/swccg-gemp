@@ -36,9 +36,9 @@ public class Card1104_041 extends AbstractNormalEffect {
     public Card1104_041() {
         super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Krayt_Dragon_Bones, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
         setVirtualSuffix(true);
-        setLore("The bones of a krayt dragon represent both death and life: death for the prey, life for the predator. A symbol of the ebb and flow of the Force through all things.");
+        setLore("Tusken Raiders, Jawas and other desert dwellers believe that krayt dragon bones possess mystical powers that can bring good or bad luck.");
         setGameText("Deploy on table. Your ferocious creatures are deploy -2 and ferocity +2. Once per turn, may ▲ a ferocious creature. Twice per game, may deploy a ferocious creature from under your Starting Effect. (Immune to Alter.)");
-        addIcons(Icon.HOTH);
+        addIcons(Icon.A_NEW_HOPE);
         addImmuneToCardTitle(Title.Alter);
     }
 

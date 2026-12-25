@@ -52,7 +52,7 @@ public class Card1281_001 extends AbstractRepublic {
         setLore("On her assignment to kill Sharad Hett, Aurra used her patience and cunning to help track down the Jedi Master.");
         setGameText("Once per game may deploy a device on Aurra from Reserve Deck; reshuffle. While armed with a [Reflections III] rifle: it may not be retargeted or stolen, her total weapon destiny is +1, and characters she hits may not be used to satisfy attrition. Immune to attrition < 3 (< 4 while armed with a rifle).");
         addPersona(Persona.AURRA);
-        addIcons(Icon.WARRIOR, Icon.EPISODE_I);
+        addIcons(Icon.TATOOINE, Icon.WARRIOR, Icon.EPISODE_I);
         addKeywords(Keyword.FEMALE);
     }
 

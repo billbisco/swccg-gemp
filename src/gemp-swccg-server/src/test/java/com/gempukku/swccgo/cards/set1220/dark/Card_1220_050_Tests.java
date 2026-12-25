@@ -18,6 +18,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -66,7 +67,7 @@ public class Card_1220_050_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.BOUNTY)));
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.CLOUD_CITY);
             add(Icon.EFFECT);

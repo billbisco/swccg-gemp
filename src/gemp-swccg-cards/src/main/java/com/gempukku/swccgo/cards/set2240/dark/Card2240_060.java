@@ -20,6 +20,8 @@ import java.time.LocalDate;
 public class Card2240_060 extends Card1240_060 {
     public Card2240_060() {
         super();
+        // Spelling of the release sheet slip ("cargo spaces", "hanger")
+        setLore("Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.");
         setGameText("May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.");
         setLegacyVersion(new LegacyVersion("1240_60", "",
                 "Virtual Block 4 release sheet (2009-12-07), card #59; superseded by the PC card list text (by 2012-07-21)", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 7, 21)));

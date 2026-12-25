@@ -40,6 +40,7 @@ public class Card1273_041 extends AbstractSystem {
         setLocationLightSideGameText("If just converted, may raise this system to the top.");
         setLocationDarkSideGameText("If your Coruscant system was converted, your Force generation is +1 here.");
         setGameText("LIGHT: If just converted, may raise this system to the top. DARK: If your Coruscant system was converted, your Force generation is +1 here.");
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.PLANET);

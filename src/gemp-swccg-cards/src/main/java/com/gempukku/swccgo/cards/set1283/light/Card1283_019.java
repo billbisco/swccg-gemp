@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
@@ -44,6 +45,7 @@ public class Card1283_019 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Experienced Jawa thief. Pilfers equipment and hijacks vehicles from unwary bystanders in Mos Eisley. Het Nkik's ugliest cousin.");
         setGameText("During your move phase, may target a device here. Draw destiny. Device 'pilfered' (lost) if destiny > 4. Once per game, if present at a battleground during opponent's turn, may steal a device, weapon, or transport vehicle from opponent's Lost pile into hand.");
+        addIcon(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.THIEF);
         setSpecies(Species.JAWA);
     }

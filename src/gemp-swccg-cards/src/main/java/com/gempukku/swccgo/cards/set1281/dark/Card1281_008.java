@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractCharacterDevice;
 import com.gempukku.swccgo.cards.effects.MoveAsReactEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -41,8 +42,9 @@ public class Card1281_008 extends AbstractCharacterDevice {
     public Card1281_008() {
         super(Side.DARK, 4, Title.Jet_Pack, Uniqueness.RESTRICTED_3, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in midflight. Gyro-stabilizer automatically applies counterthrust when landing.");
+        setLore("Mitrinomon Z-6 jet pack. Exhaust vents are used to maneuver in mid-flight. Gyro-stabilizer automatically applies counterthrust when landing.");
         setGameText("Use 2 Force to deploy on your alien warrior (free on Jodo Kast or any Fett). Character 'flies' (landspeed = 3 and maneuver = 6), may fire weapons for free, and may move as a 'react' for +1 Force.");
+        addIcon(Icon.JABBAS_PALACE);
     }
 
     @Override

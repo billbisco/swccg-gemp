@@ -24,7 +24,7 @@ public class Card_4_010_TextStates_Tests extends TextStateTestBase {
     public void HansToolkitTextsAreCorrect() {
         var scn = space(Map.of("d", "4_10d", "o", "4_10o", "bare", "4_10"), Map.of());
         assertTextState(scn.GetLSCard("d"), "4_10", "D-E1",
-                "Use 1 Force to deploy on one of your characters, vehicles or starships (free on Falcon or Han). While aboard a vehicle or starship, you may use 1 Force to cancel any Interrupt or Effect of any kind which targets that vehicle or starship.",
+                "Use 1 force to deploy on one of you characters, vehicles or starships (free on Falcon or Han). While aboard a vehicle or starship, you may use 1 force to cancel any Interrupt or Effect of any kind which targets that vehicle or starship.",
                 LocalDate.of(2002, 1, 29), LocalDate.of(2017, 5, 31));
         assertEquals("Use 1 Force to deploy on one of your characters, vehicles or starships (free on Falcon or Han). While aboard a vehicle or starship, you may use 1 Force to cancel any Interrupt or Effect of any kind (except those immune to Alter or Control) which targets that vehicle or starship.",
                 scn.GetLSCard("bare").getBlueprint().getGameText());

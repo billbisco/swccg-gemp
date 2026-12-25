@@ -49,7 +49,7 @@ public class Card1230_004 extends AbstractImperial {
         setLore("Leader. Served with General Veers' Blizzard unit at Battle of Hoth. Assigned by Vader to coordinate surface defense of Endor's moon. Kuat native.");
         setGameText("Adds 2 to power of anything he pilots, 3 to power of any combat vehicle. Once per turn, if piloting a combat vehicle, may use 1 Force to cancel a 'react' from a related site to this site or cancel an opponent's just drawn battle destiny at same site (except their first this battle).");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.ENDOR);
-        addKeywords(Keyword.LEADER);
+        addKeywords(Keyword.LEADER, Keyword.COMMANDER);
     }
 
     @Override

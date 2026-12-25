@@ -38,7 +38,7 @@ public class Card1104_004 extends AbstractUsedOrLostInterrupt {
     public Card1104_004() {
         super(Side.LIGHT, 3, Title.Dark_Dissension, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_4, Rarity.V);
         setVirtualSuffix(true);
-        setLore("The huge Imperial officers corps, with its high rate of turnover, is ripe with competitiveness and ambition. Advancement comes at the expense of another's career.");
+        setLore("The huge Imperial officers corps, with its high rate of turnover, is rife with competitiveness and ambition. Advancement comes at the expense of another's career.");
         setGameText("USED: Take Demotion into hand from Reserve Deck; reshuffle. OR For remainder of turn, cancel the game text of an Imperial (except a Dark Jedi) present with another Imperial. LOST: Cancel Imperial Command (unless limiting your battle destiny draws).");
         addIcons(Icon.HOTH);
     }

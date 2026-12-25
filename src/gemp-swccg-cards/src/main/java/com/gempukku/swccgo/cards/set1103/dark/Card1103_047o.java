@@ -47,7 +47,7 @@ public class Card1103_047o extends AbstractImperial {
         setLore("Imperial Governor of the Seswenna Sector. Conceived and implemented the Death Star project. A leader in the effort to crush the Rebellion.");
         setGameText("Adds one battle destiny with Vader (or against a Rebel at a mobile site). Spies and Jar Jar may not deploy to Death Star. May subtract 2 from the Force retrieved from On The Edge or Off The Edge. Once per game, may [upload] Put All Sections On Alert, Hyperwave Scan, or an ISB agent.");
         addPersona(Persona.TARKIN);
-        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.A_NEW_HOPE);
+        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.PREMIUM);
         addKeywords(Keyword.LEADER);
         setTextState(new TextState("1103_47", "Printed",
                 "Original Virtual Set 3 slip (by February 2003)",

@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
@@ -37,6 +38,7 @@ public class Card1210_087 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Wife of Owen Lars and guardian of Luke Skywalker. Quietly lobbied Owen to allow Luke to attend Academy. Maintains Lars' farm hydroponics labs.");
         setGameText("Once per turn, if present at a farm and a destiny was just drawn that is within 1 of the destiny of your 'crop,' may use 1 Force to place 'crop' in Used Pile. Whenever you play Beru Stew or Blue Milk, may draw top card from your Reserve Deck.");
+        addKeyword(Keyword.FEMALE);
     }
 
     @Override

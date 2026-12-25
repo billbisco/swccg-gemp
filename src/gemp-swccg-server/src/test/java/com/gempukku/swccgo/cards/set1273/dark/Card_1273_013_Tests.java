@@ -88,7 +88,7 @@ public class Card_1273_013_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EPIC_EVENT);
             add(Icon.EPISODE_I);
-            add(Icon.CORUSCANT);
+            add(Icon.DEATH_STAR_II);
             add(Icon.LEGACY_BLOCK_7);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_3, card.getExpansionSet());

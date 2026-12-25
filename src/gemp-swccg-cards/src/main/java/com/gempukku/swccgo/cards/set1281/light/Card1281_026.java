@@ -53,7 +53,7 @@ public class Card1281_026 extends AbstractAlien {
         setLore("Wookiee scoundrel.");
         setGameText("[Pilot] 2. Adds 2 to maneuver of any starfighter he pilots. Your total ability here may not be reduced. Once per game, may lose 1 Force to deploy a droid from Lost Pile. During battle, may target a just-hit character. Target's forfeit is restored to normal.");
         addPersona(Persona.CHEWIE);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.CLOUD_CITY, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.SCOUNDREL);
         setSpecies(Species.WOOKIEE);
     }

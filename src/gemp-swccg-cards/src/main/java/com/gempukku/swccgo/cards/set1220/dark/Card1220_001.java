@@ -51,7 +51,7 @@ public class Card1220_001 extends AbstractImperial {
         setGameText("Adds 2 to power of anything he pilots. While piloting a capital starship at a battleground system, in each battle a player's first battle destiny draw may not be canceled or reduced and if opponent canceled a just drawn battle destiny, they lose 1 Force.");
         addPersona(Persona.OZZEL);
         addIcons(Icon.PILOT, Icon.HOTH);
-        addKeywords(Keyword.ADMIRAL, Keyword.LEADER);
+        addKeywords(Keyword.ADMIRAL, Keyword.LEADER, Keyword.DEATH_SQUADRON);
     }
 
     @Override

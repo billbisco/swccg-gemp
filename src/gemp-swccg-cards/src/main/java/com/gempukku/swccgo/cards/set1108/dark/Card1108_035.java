@@ -5,6 +5,7 @@ import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
@@ -31,6 +32,7 @@ public class Card1108_035 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Baragwin assigned by Jabba to be the palace's master weaponsmith. Enemy of Pote Snitkin.");
         setGameText("Characters at same and related sites may not have their weapons stolen or be targeted to be Disarmed. Your non-lightsaber, non-[Permanent Weapon] character weapon destiny draws are +2.");
+        setSpecies(Species.BARAGWIN);
         addIcons(Icon.WARRIOR, Icon.JABBAS_PALACE);
     }
 

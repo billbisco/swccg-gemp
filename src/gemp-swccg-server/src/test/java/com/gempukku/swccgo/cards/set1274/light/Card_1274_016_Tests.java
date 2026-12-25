@@ -98,6 +98,7 @@ public class Card_1274_016_Tests {
             add(Icon.NAV_COMPUTER);
             add(Icon.DROID);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.REFLECTIONS_II);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_4, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

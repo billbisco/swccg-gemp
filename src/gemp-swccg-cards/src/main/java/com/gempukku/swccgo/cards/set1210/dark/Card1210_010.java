@@ -36,7 +36,7 @@ public class Card1210_010 extends AbstractImperial {
     public Card1210_010() {
         super(Side.DARK, 1, 3, 3, 3, 4, Title.Tagge, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Oversees defense operations of Death Star. Outstanding tactician. No-nonsense leader. Member of the House of Tagge, a powerful noble family and corporate conglomerate.");
+        setLore("Oversees defense operations of Death Star. Outstanding tactician. No-nonsense leader. Member of House of Tagge, a powerful noble family and corporate conglomerate.");
         setGameText("During your control phase, may use 1 Force to take an Imperial trooper without armor into hand from Reserve Deck; reshuffle. Once per game, may place all your non-[Immune to Alter] Effects in Used Pile.");
         addIcons(Icon.WARRIOR);
         addKeywords(Keyword.GENERAL, Keyword.LEADER);

@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1283.light;
 
 import com.gempukku.swccgo.cards.AbstractCharacterWeapon;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.PlayCardOptionId;
@@ -37,6 +38,7 @@ public class Card1283_027 extends AbstractCharacterWeapon {
         super(Side.LIGHT, 4, "Black Market Blaster", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_3, Rarity.V);
         setLore("Illegal weapon easily purchased by Rebel suppliers on the black market. Rechargeable energy packs make it a cost-effective weapon.");
         setGameText("Deploy on Kyle Katarn or your smuggler. May target a character or creature for free. Draw destiny. Target hit, and may not be used to satisfy attrition, if destiny +2 > defense value. If fired by Kyle Katarn, he is immunity to attrition +1 for remainder of turn.");
+        addIcon(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.BLASTER);
         setMatchingCharacterFilter(Filters.persona(Persona.KYLE_KATARN));
     }

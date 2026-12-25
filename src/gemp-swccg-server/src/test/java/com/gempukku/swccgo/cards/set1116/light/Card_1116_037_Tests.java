@@ -62,7 +62,7 @@ public class Card_1116_037_Tests {
         }});
         scn.BlueprintIconCheck(bp, new ArrayList<>() {{
             add(Icon.DEFENSIVE_SHIELD);
-            add(Icon.REFLECTIONS_III);
+            add(Icon.JABBAS_PALACE);
             add(Icon.EPISODE_I);
         }});
         scn.BlueprintKeywordCheck(bp, new ArrayList<Keyword>());

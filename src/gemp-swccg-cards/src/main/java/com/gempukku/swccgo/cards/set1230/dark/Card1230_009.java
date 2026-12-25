@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
@@ -44,6 +45,7 @@ public class Card1230_009 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Whiphid spy in league with Lady Valarian. Yearns for battle. Enjoys hearing the screams of his victims. Plotting to kill Jabba.");
         setGameText("May deploy to a shielded site, and, for remainder of that turn, suspends 'Hoth Energy Shield Rules' at his site. Once per game, when deployed to a site, opponent loses 1 Force for each Light Side character present.");
+        setSpecies(Species.WHIPHID);
         addIcons(Icon.WARRIOR, Icon.JABBAS_PALACE);
         addKeywords(Keyword.SPY);
     }

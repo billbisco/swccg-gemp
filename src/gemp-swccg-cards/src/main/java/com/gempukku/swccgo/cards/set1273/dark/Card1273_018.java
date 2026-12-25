@@ -40,6 +40,7 @@ public class Card1273_018 extends AbstractSite {
         setLocationDarkSideGameText("If opponent just used this site's game text, may take into hand from Reserve Deck; reshuffle (or retrieve into hand) any one card.");
         setLocationLightSideGameText("Kessel may not be converted. May lose 1 Force to place a 'spice' card in owner's Used Pile.");
         setGameText("Dark: If opponent just used this site's game text, may take into hand from Reserve Deck; reshuffle (or retrieve into hand) any one card. Light: Kessel may not be converted. May lose 1 Force to place a 'spice' card in owner's Used Pile.");
+        addIcon(Icon.JABBAS_PALACE);
         addIcon(Icon.DARK_FORCE, 2);
         addIcons(Icon.INTERIOR_SITE, Icon.SCOMP_LINK, Icon.PLANET);
     }

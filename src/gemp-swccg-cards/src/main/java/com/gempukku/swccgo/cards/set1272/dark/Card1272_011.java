@@ -44,6 +44,7 @@ public class Card1272_011 extends AbstractSite {
         setLocationDarkSideGameText("During your move phase, may use 1 Force to relocate up to three ISB agents between two sites with 'ISB' in title.");
         setLocationLightSideGameText("If you control, ISB agents are deploy +1 here. Immune to Revolution.");
         setGameText("Dark: During your move phase, may use 1 Force to relocate up to three ISB agents between two sites with 'ISB' in title. Light: If you control, ISB agents are deploy +1 here. Immune to Revolution.");
+        addIcon(Icon.SPECIAL_EDITION);
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.EXTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);

@@ -50,7 +50,7 @@ public class Card1240_005 extends AbstractImperial {
         setGameText("Adds 3 to power of anything he pilots. Your [Independent Starship] starships are lost. During your turn, if at a system, may deploy a Dreadnaught here from Reserve Deck; reshuffle (or retrieve a Dreadnaught). Once per turn, if opponent's alien at same or related location, may peek at opponent's hand.");
         addPersona(Persona.THRAWN);
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR);
-        addKeywords(Keyword.LEADER);
+        addKeywords(Keyword.LEADER, Keyword.ADMIRAL);
     }
 
     @Override
