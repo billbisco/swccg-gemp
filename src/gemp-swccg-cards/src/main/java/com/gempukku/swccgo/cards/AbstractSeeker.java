@@ -246,6 +246,14 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
     }
 
     /**
+     * Gets the filter for where the Seeker finds its targets: present with it. The printed (1995) seekers find them at
+     * the same location (docs/legacy-versions.md "Text states").
+     */
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
+        return Filters.presentWith(self);
+    }
+
+    /**
      * Whether the Seeker moves during its owner's control phase, as printed in 1995, instead of like an undercover spy
      * (docs/legacy-versions.md "Text states").
      */
