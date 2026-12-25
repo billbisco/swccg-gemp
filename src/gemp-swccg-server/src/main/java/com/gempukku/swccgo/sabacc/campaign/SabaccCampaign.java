@@ -49,6 +49,18 @@ public class SabaccCampaign {
                     Sitting money, Map<String, Object> info) throws Exception;
     }
 
+    /** Opens a scripted prologue table (the Hall does it; tests open their own). */
+    public interface PrologueOpener {
+        /**
+         * @param player     the punter
+         * @param dealer     the dealer
+         * @param house      the dealer whose house deck the punter plays (the script's cards are added to it)
+         * @param table      the script: decks, the dealer's moves, the coach and the table's money
+         * @return the game id
+         */
+        String open(String player, SabaccDealers.Dealer dealer, SabaccDealers.Dealer house, PrologueTable table) throws Exception;
+    }
+
     /** A request the campaign refuses, with a reason for the player. */
     public static class CampaignException extends Exception {
         public CampaignException(String message) {
@@ -65,9 +77,15 @@ public class SabaccCampaign {
     /** Whether a game is still running (a sitting whose game is gone is forgotten). */
     private volatile Predicate<String> _gameRunning = gameId -> true;
     private final Map<String, Sitting> _sittings = new ConcurrentHashMap<>();
+    private final Map<String, PrologueTable> _prologueTables = new ConcurrentHashMap<>();
+    private volatile PrologueBook _prologue = PrologueBook.parse("{}");
+    private volatile PrologueOpener _prologueOpener;
+    /** Told of campaign moments the achievements hook into: "prologueCompleted" (played through, never on a skip). */
+    private volatile java.util.function.BiConsumer<String, String> _events = (player, event) -> { };
 
     public SabaccCampaign(SabaccCampaignDAO dao) {
         this(dao, CampaignBook.get(), SabaccDealers.get(), new Random(), System::currentTimeMillis);
+        _prologue = PrologueBook.get();
     }
 
     public SabaccCampaign(SabaccCampaignDAO dao, CampaignBook book, SabaccDealers dealers, Random random,
@@ -81,6 +99,24 @@ public class SabaccCampaign {
 
     public void setTableOpener(TableOpener opener) {
         _opener = opener;
+    }
+
+    /** Who hears of campaign moments (player, event): "prologueCompleted" when the prologue is played to its end. */
+    public void setEventListener(java.util.function.BiConsumer<String, String> events) {
+        _events = events != null ? events : (player, event) -> { };
+    }
+
+    public void setPrologueOpener(PrologueOpener opener) {
+        _prologueOpener = opener;
+    }
+
+    /** The prologue to play: resources/sabacc/prologue.json for the server, none unless a test sets one. */
+    public void setPrologue(PrologueBook prologue) {
+        _prologue = prologue;
+    }
+
+    public PrologueBook getPrologue() {
+        return _prologue;
     }
 
     public void setGameRunning(Predicate<String> gameRunning) {
@@ -99,6 +135,10 @@ public class SabaccCampaign {
             _sittings.remove(state.activeGameId);
             state.activeGameId = null;
             state.activeOpponent = null;
+        }
+        if (state.prologueGameId != null && (!_prologueTables.containsKey(state.prologueGameId) || !_gameRunning.test(state.prologueGameId))) {
+            _prologueTables.remove(state.prologueGameId);
+            state.prologueGameId = null;
         }
         return state;
     }
@@ -194,8 +234,17 @@ public class SabaccCampaign {
         fresh.startedAt = _clock.getAsLong();
         if (!_book.landoDealers().isEmpty())
             fresh.landoDealer = _book.landoDealers().get(_random.nextInt(_book.landoDealers().size()));
-        for (CampaignBook.Page page : _book.prologue())
-            fresh.pending.add(page.id());
+        if (state.prologueGameId != null)
+            throw new CampaignException("Leave your sabacc table first.");
+        if (_prologue.exists()) {
+            // The playable prologue tells the start of the story (Bill, 25 Dec 2026), so the old prologue pages aren't shown
+            fresh.prologueDone = false;
+            fresh.prologueStep = 0;
+        } else {
+            fresh.prologueDone = true;
+            for (CampaignBook.Page page : _book.prologue())
+                fresh.pending.add(page.id());
+        }
         if (!_book.chapters().isEmpty())
             openChapter(fresh, _book.chapters().get(0));
         save(player, fresh);
@@ -229,8 +278,10 @@ public class SabaccCampaign {
             CampaignState state = load(player);
             if (!state.started)
                 throw new CampaignException("Start the campaign first.");
-            if (state.activeGameId != null)
+            if (state.activeGameId != null || state.prologueGameId != null)
                 throw new CampaignException("You're already at a sabacc table.");
+            if (state.inPrologue())
+                throw new CampaignException("Play or skip the prologue first.");
             chapter = null;
             opponent = null;
             String wanted = dealerId == null ? "" : dealerId.trim().toLowerCase();
@@ -331,6 +382,134 @@ public class SabaccCampaign {
         campaign.put("beaten", sitting._brokeBank);
         campaign.put("currency", "credits");
         return campaign;
+    }
+
+    // ---- the playable prologue (prologue.json; Bill, 25 Dec 2026) ----
+
+    /** The player has watched a scene of the prologue: on to the next item (or the campaign, after the last). */
+    public synchronized Map<String, Object> prologueNext(String player, int step) {
+        CampaignState state = load(player);
+        if (state.inPrologue() && state.prologueGameId == null && step == state.prologueStep) {
+            PrologueBook.Item item = _prologue.item(state.prologueStep);
+            boolean completed = (item == null || !item.isTable()) && advancePrologue(state);
+            save(player, state);
+            if (completed)
+                _events.accept(player, "prologueCompleted");
+        }
+        return toJson(state);
+    }
+
+    /** On to the next item; true if that was the last (the prologue played to its end). */
+    private boolean advancePrologue(CampaignState state) {
+        state.prologueStep++;
+        if (_prologue.item(state.prologueStep) == null) {
+            state.prologueDone = true;
+            state.prologueStep = 0;
+            state.prologueCompleted = true;
+            return true;
+        }
+        return false;
+    }
+
+    /** Skips the rest of the prologue, straight to the campaign map (Bill: "they can just skip it"). */
+    public synchronized Map<String, Object> prologueSkip(String player) {
+        CampaignState state = load(player);
+        if (state.started) {
+            state.prologueDone = true;
+            state.prologueStep = 0;
+            // A prologue table left open is let go: the campaign's own tables open at once
+            if (state.prologueGameId != null)
+                _prologueTables.remove(state.prologueGameId);
+            state.prologueGameId = null;
+            save(player, state);
+        }
+        return toJson(state);
+    }
+
+    /** Plays the prologue again from the start (the campaign itself is left as it is). */
+    public synchronized Map<String, Object> prologueReplay(String player) throws CampaignException {
+        CampaignState state = load(player);
+        if (!state.started)
+            throw new CampaignException("Start the campaign first.");
+        if (state.activeGameId != null || state.prologueGameId != null)
+            throw new CampaignException("Leave your sabacc table first.");
+        if (!_prologue.exists())
+            throw new CampaignException("There is no prologue to play.");
+        state.prologueDone = false;
+        state.prologueStep = 0;
+        save(player, state);
+        return toJson(state);
+    }
+
+    /** Sits the player down at the prologue's scripted table; answers the game id. */
+    public String prologueSit(String player) throws CampaignException {
+        PrologueTable table;
+        SabaccDealers.Dealer dealer, house;
+        final int step;
+        synchronized (this) {
+            CampaignState state = load(player);
+            if (!state.inPrologue())
+                throw new CampaignException("The prologue is over.");
+            if (state.prologueGameId != null)
+                return state.prologueGameId;
+            if (state.activeGameId != null)
+                throw new CampaignException("You're already at a sabacc table.");
+            PrologueBook.Item item = _prologue.item(state.prologueStep);
+            if (item == null || !item.isTable())
+                throw new CampaignException("There's no table to sit at yet.");
+            dealer = _dealers.byId(item.table().dealerId());
+            if (dealer == null)
+                throw new CampaignException("The prologue's dealer has no deck yet.");
+            house = item.table().playerDeckId() != null ? _dealers.byId(item.table().playerDeckId()) : null;
+            if (house == null)
+                house = opposite(dealer);
+            step = state.prologueStep;
+            table = new PrologueTable(item, dealer, player, done -> prologueTableClosed(done, step));
+        }
+        PrologueOpener opener = _prologueOpener;
+        if (opener == null)
+            throw new CampaignException("Sabacc tables can't be opened right now.");
+        String gameId;
+        try {
+            gameId = opener.open(player, dealer, house, table);
+        } catch (Exception e) {
+            throw new CampaignException(e.getMessage() != null ? e.getMessage() : "The table could not be opened.");
+        }
+        synchronized (this) {
+            CampaignState state = load(player);
+            table.setGameId(gameId);
+            _prologueTables.put(gameId, table);
+            state.prologueGameId = gameId;
+            save(player, state);
+        }
+        return gameId;
+    }
+
+    private synchronized void prologueTableClosed(PrologueTable table, int step) {
+        String player = table.getPunter();
+        CampaignState state = CampaignState.fromJson(_dao.load(player));
+        if (table.getGameId() != null && table.getGameId().equals(state.prologueGameId))
+            state.prologueGameId = null;
+        boolean completed = state.inPrologue() && state.prologueStep == step && advancePrologue(state);
+        save(player, state);
+        if (completed)
+            _events.accept(player, "prologueCompleted");
+    }
+
+    /** The coach and scenes the table page shows at a prologue table, or null for any other table. */
+    public Map<String, Object> prologueView(String gameId) {
+        PrologueTable table = gameId != null ? _prologueTables.get(gameId) : null;
+        if (table == null)
+            return null;
+        Map<String, Object> view = table.view();
+        if (_prologue.ship() != null)
+            view.put("ship", _prologue.ship());
+        return view;
+    }
+
+    /** The prologue table playing this game, or null. */
+    public PrologueTable prologueTable(String gameId) {
+        return gameId != null ? _prologueTables.get(gameId) : null;
     }
 
     // ---- the purse and bank at a table ----
@@ -504,6 +683,37 @@ public class SabaccCampaign {
                 pending.add(page.toJson());
         }
         body.put("pendingStory", pending);
+        body.put("prologueAvailable", _prologue.exists());
+        body.put("prologueCompleted", state.prologueCompleted);
+        if (state.inPrologue()) {
+            Map<String, Object> prologue = new LinkedHashMap<>();
+            prologue.put("step", state.prologueStep);
+            prologue.put("steps", _prologue.sequence().size());
+            if (_prologue.music() != null)
+                prologue.put("music", _prologue.music());
+            if (_prologue.ship() != null)
+                prologue.put("ship", _prologue.ship());
+            PrologueBook.Item item = _prologue.item(state.prologueStep);
+            if (item != null) {
+                Map<String, Object> current = new LinkedHashMap<>();
+                current.put("type", item.type());
+                current.put("id", item.id());
+                if (item.isTable()) {
+                    SabaccDealers.Dealer dealer = _dealers.byId(item.table().dealerId());
+                    current.put("dealer", dealer != null ? dealer.getName() : item.table().dealerId());
+                    if (item.raw().get("intro") != null)
+                        current.put("intro", item.raw().get("intro"));
+                } else {
+                    current.put("beats", item.raw().get("beats"));
+                    if (item.raw().get("music") != null)
+                        current.put("music", item.raw().get("music"));
+                }
+                prologue.put("item", current);
+            }
+            if (state.prologueGameId != null)
+                prologue.put("gameId", state.prologueGameId);
+            body.put("prologue", prologue);
+        }
         // The pages already read, in the story's own order (prologue, each chapter's intro and outro, epilogue), for
         // "Read the story so far". Not the order read: the saved state doesn't keep it (a JSON set loads back in any
         // order). Lando's pity notes are left out: they repeat, and they aren't the story.
@@ -518,6 +728,13 @@ public class SabaccCampaign {
             String chapterState = state.doneChapters.contains(chapter.id()) ? "done"
                     : state.openChapters.contains(chapter.id()) ? "open" : "locked";
             c.put("id", chapter.id());
+            if ("locked".equals(chapterState) && _book.isHidden(chapter.id())) {
+                // Out of sight until it opens: the journey map leaves it off
+                c.put("hidden", true);
+                c.put("state", chapterState);
+                chapters.add(c);
+                continue;
+            }
             c.put("title", chapter.title());
             c.put("location", chapter.location());
             c.put("state", chapterState);
@@ -559,7 +776,7 @@ public class SabaccCampaign {
                     requires.put("purse", opponent.requiresPurse());
                     o.put("requires", requires);
                     int need = Math.max(opponent.minBet(), opponent.requiresPurse());
-                    boolean canSit = state.started && state.activeGameId == null && met && state.purse >= need && dealer != null;
+                    boolean canSit = state.started && state.activeGameId == null && state.prologueGameId == null && !state.inPrologue() && met && state.purse >= need && dealer != null;
                     o.put("canSit", canSit);
                     if (!canSit)
                         o.put("why", !met ? "Beat " + String.join(" and ", names) + " first"

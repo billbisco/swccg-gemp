@@ -188,6 +188,7 @@
   },
   {
    "id": "deathstar",
+   "hidden": true,
    "title": "Tractor beam",
    "location": "Death Star: Docking Bay 327",
    "variant": "Trooper",
@@ -264,6 +265,7 @@
   },
   {
    "id": "echobase",
+   "hidden": true,
    "title": "Echo Base",
    "location": "Hoth: Echo Docking Bay",
    "variant": "Trooper",
@@ -335,6 +337,7 @@
   },
   {
    "id": "cloudcity",
+   "hidden": true,
    "title": "Revenge",
    "location": "Cloud City: Casino",
    "variant": "Cloud City",

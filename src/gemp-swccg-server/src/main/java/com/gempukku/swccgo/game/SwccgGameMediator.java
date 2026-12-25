@@ -1950,6 +1950,13 @@ public class SwccgGameMediator {
         }
     }
 
+    private volatile DecisionGuard _decisionGuard;
+
+    /** A check on every person's answer before the game takes it (a tutorial table's script), or null for none. */
+    public void setDecisionGuard(DecisionGuard guard) {
+        _decisionGuard = guard;
+    }
+
     public synchronized void playerAnswered(Player player, int channelNumber, int decisionId, String answer) throws SubscriptionConflictException, SubscriptionExpiredException {
         String playerName = player.getName();
         _writeLock.lock();
@@ -1967,6 +1974,12 @@ public class SwccgGameMediator {
                             try {
                                 if (answer == null)
                                     throw new DecisionResultInvalidException("The page sent no answer");
+                                DecisionGuard guard = _decisionGuard;
+                                if (guard != null) {
+                                    String refusal = guard.refuse(_swccgoGame, playerName, awaitingDecision, answer);
+                                    if (refusal != null)
+                                        throw new DecisionResultInvalidException(refusal);
+                                }
                                 trying(playerName, answer, awaitingDecision);
                                 _userFeedback.participantDecided(playerName);
                                 awaitingDecision.decisionMade(answer);

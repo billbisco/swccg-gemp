@@ -176,6 +176,16 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
             return subAction;
         }
 
+        // 2a) At a sabacc table the house may stack the shoe before the deal (a scripted table)
+        if (_tableHandListener != null && _tableHandHook != null)
+            subAction.appendEffect(
+                    new PassthruEffect(subAction) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            _tableHandHook.beforeDeal(game, _playerId, _opponent);
+                        }
+                    });
+
         // 2) Start sabacc and each player draws sabacc hand
         subAction.appendEffect(
                 new PassthruEffect(subAction) {
@@ -464,6 +474,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                         final SabaccState sabaccState = gameState.getSabaccState();
                         if (sabaccState.isSkipToEnd())
                             return;
+
+                        // At a sabacc table the house's last chance to change a card before the reveal (a scripted cheat)
+                        if (_tableHandListener != null && _tableHandHook != null)
+                            _tableHandHook.beforeReveal(game, _playerId, _opponent);
 
                         // Reveal sabacc hands
                         gameState.revealSabaccHands();
