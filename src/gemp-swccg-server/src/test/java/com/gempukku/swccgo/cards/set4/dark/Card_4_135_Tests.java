@@ -63,6 +63,7 @@ public class Card_4_135_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.HOLOGRAM);
+            add(Keyword.DEPLOYS_ON_SITE);
         }});
     }
 

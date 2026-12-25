@@ -50,7 +50,7 @@ public class Card_601_036_Tests {
         assertEquals("Firepower", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
-        assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(0, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEFENSIVE_SHIELD);
         }});
