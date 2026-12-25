@@ -61,6 +61,7 @@ public class Card_7_303_Tests {
             add(Icon.STARSHIP);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.BLACK_SQUADRON);
             add(Keyword.NO_HYPERDRIVE);
         }});
     }

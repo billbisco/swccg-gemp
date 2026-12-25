@@ -69,6 +69,7 @@ public class Card_223_044_Tests {
             add(Icon.VIRTUAL_SET_23);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.MEDIUM_TRANSPORT);
             add(Keyword.SHIP_DOCKING_CAPABILITY);
         }});
     }

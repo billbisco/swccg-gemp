@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
@@ -57,7 +58,9 @@ public class Card_1_142_Tests {
             add(Icon.NAV_COMPUTER);
             add(Icon.SCOMP_LINK);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.GOLD_SQUADRON);
+        }});
         scn.BlueprintModelTypeCheck(card, new ArrayList<>() {{
             add(ModelType.Y_WING);
         }});

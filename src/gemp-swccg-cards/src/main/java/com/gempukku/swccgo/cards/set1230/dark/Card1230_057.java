@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractVehicleWeapon;
 import com.gempukku.swccgo.cards.evaluators.PresentEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -38,6 +39,7 @@ public class Card1230_057 extends AbstractVehicleWeapon {
         setLore("High rate of fire used for anti-personnel operations. Enhanced design from prototype used in the Battle of Hoth.");
         setGameText("Deploy on your AT-ST. May target a character, creature or vehicle for free. Draw destiny. Target hit (may lose 2 Force to make it lost instead) if destiny +X > defense value, where X = the number of your AT-STs present. May fire repeatedly for 2 Force each time.");
         addIcons(Icon.ENDOR);
+        addKeywords(Keyword.CANNON);
     }
 
     @Override

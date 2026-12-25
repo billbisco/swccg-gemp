@@ -66,6 +66,7 @@ public class Card_1271_029_Tests {
             add(ModelType.TIE_INTERCEPTOR);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.SABER_SQUADRON);
             add(Keyword.NO_HYPERDRIVE);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{

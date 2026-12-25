@@ -13,6 +13,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -46,6 +47,7 @@ public class Card225_021 extends AbstractCharacterWeapon {
         setLore("IG-88's personal favorite for mass destruction. Rapid-fire fusion plasma bursts are extremely effective against multiple targets. Not widely used due to incidental damage.");
         setGameText("Deploy on your bounty hunter. May target a character. Draw destiny. If destiny +1 > defense value, target hit, its forfeit = 0 and, if IG-88 firing repeatedly, may add one destiny to power or attrition. May fire repeatedly for 2 Force each time.");
         addIcons(Icon.DAGOBAH, Icon.VIRTUAL_SET_25);
+        addKeywords(Keyword.CANNON);
         setMatchingCharacterFilter(Filters.IG88);
         setVirtualSuffix(true);
     }

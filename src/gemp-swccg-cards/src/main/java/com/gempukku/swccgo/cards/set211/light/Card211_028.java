@@ -7,6 +7,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
@@ -42,6 +43,7 @@ public class Card211_028 extends AbstractStarfighter {
         setMatchingPilotFilter(Filters.Poe);
         addModelType(ModelType.X_WING);
         addIcons(Icon.RESISTANCE, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.EPISODE_VII, Icon.VIRTUAL_SET_11);
+        addKeywords(Keyword.BLACK_SQUADRON);
     }
 
     @Override

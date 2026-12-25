@@ -32,7 +32,7 @@ public class Card14_127 extends AbstractStarshipWeapon {
         setLore("Standard weapon aboard all droid starfighters. Used to eliminate fast-moving starfighters which battleship laser batteries have difficulty targeting.");
         setGameText("Deploy on your droid starfighter. May target a starship using 2 Force. Draw destiny. Target hit if destiny > defense value. If destiny +1 = defense value, target is power = 0 until end of turn.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
-        addKeywords(Keyword.CANNON, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);
+        addKeywords(Keyword.LASER_CANNON, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);
     }
 
     @Override

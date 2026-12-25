@@ -53,7 +53,9 @@ public class Card_1230_057_Tests {
         assertEquals(Side.DARK, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{ add(CardType.WEAPON); }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.CANNON);
+        }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.ENDOR);
             add(Icon.WEAPON);

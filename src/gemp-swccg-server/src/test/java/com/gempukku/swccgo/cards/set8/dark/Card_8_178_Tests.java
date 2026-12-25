@@ -63,7 +63,9 @@ public class Card_8_178_Tests {
             add(Icon.ENDOR);
             add(Icon.WEAPON);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.CANNON);
+        }});
     }
 
     @Test
