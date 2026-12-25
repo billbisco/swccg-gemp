@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Plays the whole Sabacc campaign (swccg-guild/work#1802) through the real web protocol, as a careful player would.
 
-Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart]
+Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart|resume] [play|skip|prologue-only]
+  The prologue is played by following the coach (default), or skipped. It resumes from the server's saved campaign,
+  so a restart costs nothing. PROGRESS_LOG=file appends a line per table.
   BASE_URL  the server root, e.g. http://127.0.0.1:17002/gemp-swccg-server
   ENV_FILE  holds CAMPAIGN_LOGIN=... and CAMPAIGN_PASSWORD=... (never printed)
   OUT_JSON  where the playthrough log goes (chapters, hands, purse curve, story pages, lines, problems)
@@ -9,7 +11,7 @@ Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart]
 Player policy: bet about a third of the purse within the table's limits, set wild cards to get closest to 11
 without going over, clone the card that does the same, draw below 8, stand otherwise. No Best values.
 """
-import json, re, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 base, env_file, out_path = sys.argv[1:4]
@@ -76,12 +78,13 @@ def best_value(known_sum, options):
 
 
 def coached(view, d):
-    """At a scripted table (the last stand), the coach's move."""
+    """At a scripted table (the prologue, the last stand), the coach's move: the server refuses any other."""
     pr = view.get("prologue") or {}
     step = pr.get("step") or {}
     kind = step.get("do")
     if not kind:
         return None
+    want = step.get("answer")
     p = d.get("params") or {}
     results = p.get("results") or []
     def idx(word):
@@ -89,14 +92,25 @@ def coached(view, d):
             if r.lower().startswith(word):
                 return str(i)
         return "0"
-    if kind == "bet" and d["type"] == "INTEGER":
-        return (p.get("max") or ["0"])[0] if step.get("answer") == "all" else str(step.get("answer"))
-    if kind == "stand" and d["type"] == "MULTIPLE_CHOICE":
+    t = d["type"]
+    if kind == "bet" and t == "INTEGER":
+        return (p.get("max") or ["0"])[0] if str(want).lower() == "all" else str(want)
+    if kind == "wild" and t == "INTEGER":
+        return str(want) if want is not None else (p.get("defaultValue") or ["0"])[0]
+    if kind == "stand" and t == "MULTIPLE_CHOICE":
         return idx("no")
-    if kind == "draw" and d["type"] == "MULTIPLE_CHOICE":
+    if kind == "draw" and t == "MULTIPLE_CHOICE":
         return idx("yes")
-    if kind == "callCheat" and d["type"] == "MULTIPLE_CHOICE":
+    if kind in ("useWild", "cloneValue") and t == "MULTIPLE_CHOICE":
+        return idx((want or "yes").lower())
+    if kind == "callCheat" and t == "MULTIPLE_CHOICE":
         return idx("call")
+    if kind in ("pick", "cloneOf") and t in ("CARD_SELECTION", "ARBITRARY_CARDS"):
+        for c in d.get("choices") or []:
+            if want and str(c.get("blueprintId", "")).replace("*", "") == str(want).replace("*", ""):
+                return str(c["cardId"])
+        ids = p.get("cardId") or []
+        return ids[0] if ids else ""
     return None
 
 
@@ -231,6 +245,12 @@ def play_table(dealer_id, chapter_id, resume=None):
             time.sleep(1)
     log["tables"].append(stats)
     print("TABLE", json.dumps(stats), flush=True)
+    progress = os.environ.get("PROGRESS_LOG")
+    if progress:
+        with open(progress, "a") as f:
+            f.write("%s %s %s hands=%s w/l/d=%s/%s/%s purse %s->%s bankLeft=%s beaten=%s closed=%s\n" % (
+                time.strftime("%H:%M:%S"), chapter_id, dealer_id, stats["hands"], stats["wins"], stats["losses"], stats["draws"],
+                stats["start"], stats["end"], stats.get("bankLeft"), stats.get("beaten"), (stats.get("closed") or "")[:60]))
     save()
     return stats
 
@@ -245,8 +265,36 @@ if (restart and not c.get("activeGameId")) or not c.get("started"):
     c = jget("/sabacc/campaign/start", {"restart": "true"} if c.get("started") else {})
     if "error" in c:
         problem("start: " + c["error"])
-if c.get("prologue"):
-    c = jget("/sabacc/campaign/prologue/skip", {})
+mode = sys.argv[5] if len(sys.argv) > 5 else "play"
+pg = 0
+while c.get("prologue") and pg < 200:
+    pg += 1
+    pr = c["prologue"]
+    if mode == "skip":
+        log["prologue"] = "skipped at step %s" % pr.get("step")
+        c = jget("/sabacc/campaign/prologue/skip", {})
+        break
+    item = pr.get("item") or {}
+    log.setdefault("prologueItems", []).append({"step": pr.get("step"), "type": item.get("type"), "id": item.get("id")})
+    if pr.get("gameId"):
+        play_table("prologue", "prologue", resume=pr["gameId"])
+    elif item.get("type") == "table":
+        r = jget("/sabacc/campaign/prologue/sit", {})
+        if "error" in r:
+            problem("prologue sit: " + r["error"]); break
+        play_table("prologue", "prologue", resume=r["gameId"])
+    else:
+        r = jget("/sabacc/campaign/prologue/next", {"step": str(pr.get("step"))})
+        if "error" in r:
+            problem("prologue next: " + r["error"]); break
+    c = jget("/sabacc/campaign")
+    if c.get("prologue") and (c["prologue"].get("step") == pr.get("step")) and not c["prologue"].get("gameId") and item.get("type") != "table":
+        problem("prologue stuck at step %s" % pr.get("step")); break
+log["prologueCompleted"] = c.get("prologueCompleted")
+print("PROLOGUE done; completed =", c.get("prologueCompleted"), flush=True)
+save()
+if mode == "prologue-only":
+    sys.exit(0)
 lando = None
 guard = 0
 while guard < 400:
