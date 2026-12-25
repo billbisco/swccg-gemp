@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1250.light;
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.PilotingCondition;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
@@ -44,10 +45,13 @@ public class Card1250_043 extends AbstractRepublic {
             EffectResult result, PhysicalCard self, int gameTextSourceCardId) {
         if (!TriggerConditions.isAboutToDrawBattleDestiny(game, result, playerId)
                 || !GameConditions.isDuringBattleAt(game, Filters.and(Filters.system, Filters.here(self)))
+                || !GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 || !GameConditions.canDrawDestinyAndChoose(game, 1)) return null;
 
         OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
         action.setText("Draw two battle destiny and choose one");
+        // "During battle ..., if about to draw a battle destiny": once per battle (Advanced Rulebook, the One Rule).
+        action.appendUsage(new OncePerBattleEffect(action));
         // "Opponent's system" is a system opponent owns (opponent always occupies the system during a battle there).
         boolean opponentsSystem = GameConditions.canSpot(game, self,
                 Filters.and(Filters.opponents(self), Filters.system, Filters.here(self)));

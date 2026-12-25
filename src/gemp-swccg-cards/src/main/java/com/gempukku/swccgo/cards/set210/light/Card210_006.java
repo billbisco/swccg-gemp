@@ -104,7 +104,7 @@ public class Card210_006 extends AbstractAlien {
         }
 
         // if the cancellation is from a card on table.
-        if (TriggerConditions.isPerformingGameTextActionType(game, effect, Filters.any, GameTextActionId.ANY_CARD__CANCEL_AND_REDRAW_A_DESTINY)
+        if (TriggerConditions.isAttemptingToCancelAndRedrawDestiny(game, effect)
                 && GameConditions.isInBattle(game, self)
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canUseForce(game, playerId, 1)) {
