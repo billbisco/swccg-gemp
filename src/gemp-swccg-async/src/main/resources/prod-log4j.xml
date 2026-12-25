@@ -2,7 +2,8 @@
 <Configuration status="warn" name="MyApp">
   <Appenders>
     <Console name="stdout" target="SYSTEM_OUT">
-      <PatternLayout pattern="%m%n"/>
+      <!-- tools/server-errors.py groups the errors by these times -->
+      <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss,SSS} %5p %c{1} - %m%n"/>
     </Console>
     <RollingFile name="mainlog" fileName="../logs/gemp-swccg.log"
                  filePattern="../logs/$${date:yyyy-MM}/app-%d{MM-dd-yyyy}-%i.log.gz">

@@ -113,12 +113,20 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
             }
     }
 
+    private static int number(String text) throws HttpProcessingException {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException exp) {
+            throw new HttpProcessingException(400);
+        }
+    }
+
     private void getCollection(HttpRequest request, String collectionType, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
         String participantId = getQueryParameterSafely(queryDecoder, "participantId");
         String filter = getQueryParameterSafely(queryDecoder, "filter");
-        int start = Integer.parseInt(getQueryParameterSafely(queryDecoder, "start"));
-        int count = Integer.parseInt(getQueryParameterSafely(queryDecoder, "count"));
+        int start = number(getQueryParameterSafely(queryDecoder, "start"));
+        int count = number(getQueryParameterSafely(queryDecoder, "count"));
         
         Player resourceOwner = getResourceOwnerSafely(request, participantId);
 

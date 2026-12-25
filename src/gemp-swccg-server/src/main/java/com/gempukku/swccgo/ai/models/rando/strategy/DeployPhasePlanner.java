@@ -172,7 +172,7 @@ public class DeployPhasePlanner {
 
         // === CALCULATE FORCE DRAIN GAP ===
         DrainGapResult drainGap = calculateForceDrainGap(allLocations);
-        LOG.info("💧 Drain economy: we drain {}, they drain {} = gap {:+d}",
+        LOG.info("💧 Drain economy: we drain {}, they drain {} = gap {}",
             drainGap.ourDrain, drainGap.theirDrain, drainGap.drainGap);
 
         // === CALCULATE DYNAMIC THRESHOLDS ===
@@ -1192,8 +1192,8 @@ public class DeployPhasePlanner {
         LOG.info("📋 PLAN COMPARISON ({} plans generated):", allPlans.size());
         for (int i = 0; i < Math.min(5, allPlans.size()); i++) {
             ScoredPlan sp = allPlans.get(i);
-            LOG.info("   {}. {} - score: {:.0f}, cards: {}",
-                i + 1, sp.domain, sp.score, sp.plan.getInstructions().size());
+            LOG.info("   {}. {} - score: {}, cards: {}",
+                i + 1, sp.domain, Math.round(sp.score), sp.plan.getInstructions().size());
         }
 
         ScoredPlan best = allPlans.get(0);

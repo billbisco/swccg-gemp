@@ -38,6 +38,7 @@ import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
 import com.gempukku.swccgo.service.AdminService;
 import com.gempukku.swccgo.service.AuthService;
 import com.gempukku.swccgo.bugreport.BugReports;
+import com.gempukku.swccgo.game.capture.GameCaptures;
 import com.gempukku.swccgo.service.LoginThrottle;
 import com.gempukku.swccgo.security.LegacyHashMigration;
 import com.gempukku.swccgo.security.PasswordHasher;
@@ -190,6 +191,10 @@ public class ServerBuilder {
                         extract(objectMap, ChatServer.class),
                         extract(objectMap, GameRecorder.class),
                         extract(objectMap, InGameStatisticsDAO.class)));
+        // Beside the replays: that folder outlives a deploy
+        GameCaptures captures = new GameCaptures(java.nio.file.Path.of(com.gempukku.swccgo.common.ApplicationConfiguration.getProperty("application.root"), "replays", "captures"));
+        objectMap.put(GameCaptures.class, captures);
+        extract(objectMap, SwccgoServer.class).setCaptures(captures);
 
         objectMap.put(HallServer.class,
                 new HallServer(

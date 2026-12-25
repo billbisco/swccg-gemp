@@ -2,11 +2,11 @@ package com.gempukku.swccgo.hall;
 
 import com.gempukku.swccgo.ai.SwccgAiController;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
-import com.gempukku.swccgo.game.SwccgFormat;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgGameParticipant;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.game.save.DecisionLog;
 import com.gempukku.swccgo.game.save.GameResumer;
 import com.gempukku.swccgo.game.save.GameSaveCodec;
 import com.gempukku.swccgo.game.save.GameSaveDAO;
@@ -16,18 +16,13 @@ import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.game.save.SavedGameManager;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.setup.GameSetup;
-import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
-import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
-import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -184,8 +179,14 @@ final class SeatSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
         mediator.restoreClocks(header.clocks, header.extendedMinutes == null ? 0 : header.extendedMinutes,
                 Boolean.TRUE.equals(header.actionTimerOff), graceMillis);
         mediator.restorePassing(header.passing);
+        mediator.continueTape(header, live.getLog());
         hook(mediator, null);
         return mediator;
+    }
+
+    /** What was played in a saved game; null when there is no such save. */
+    DecisionLog getLog(String gameId) {
+        return _manager.getSavedLog(gameId);
     }
 
     /** Deletes a save. */
@@ -234,25 +235,7 @@ final class SeatSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
     /** The game as it was at its start, to replay the move log on. */
     @Override
     public SaveRoot newGame(GameSaveHeader header) {
-        GameSetup setup = _formats.storedSetup(header.formatCode, header.gameSetup);
-        SwccgFormat format = _formats.effectiveFormat(setup);
-        Map<String, SwccgDeck> decks = new LinkedHashMap<>();
-        Map<String, Integer> clocks = new HashMap<>();
-        Map<String, SwccgAiController> bots = new HashMap<>();
-        for (GameSaveHeader.Seat seat : header.seats) {
-            decks.put(seat.playerId, seat.toDeck());
-            clocks.put(seat.playerId, 0);
-            if (seat.bot != null)
-                bots.put(seat.playerId, _bots.apply(seat.bot));
-        }
-        DefaultUserFeedback feedback = new DefaultUserFeedback();
-        DefaultSwccgGame game = new DefaultSwccgGame(format, header.toSeatPlan(), decks, feedback, _library, clocks, false);
-        feedback.setGame(game);
-        game.getGameState().setRandomSeed(header.seed);
-        game.getGameState().setStartingCredits(header.startingCredits);
-        HallServer.applySetup(game.getGameState(), setup, format, HallServer.optionFormat(_formats, format));
-        game.startGame();
-        return new SaveRoot(game, feedback, bots);
+        return GameFromHeader.start(header, _formats, _library, _bots);
     }
 
     // SavedGameManager.LiveGameHooks
