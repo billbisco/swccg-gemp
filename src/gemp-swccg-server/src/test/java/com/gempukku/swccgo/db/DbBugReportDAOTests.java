@@ -90,7 +90,7 @@ public class DbBugReportDAOTests {
                     statement.execute("INSERT INTO player (id, name, password, type) VALUES (" + BILL + ", 'rp-Bill', 'x', 'u'), (" + LEIA + ", 'rp-Leia', 'x', 'u'), ("
                             + MAIN + ", 'rp-Main', 'x', 'u')");
                     ReportsAboutPlayers(reports, connection);
-                    Feedback(reports, statement);
+                    Feedback(reports, connection, statement);
                 } finally {
                     if (reports.takesPlayerReports()) {
                         statement.execute("DELETE FROM bug_report WHERE reported_id IN (" + LEIA + ", " + MAIN + ")");
@@ -103,12 +103,12 @@ public class DbBugReportDAOTests {
         }
     }
 
-    private void Feedback(DbBugReportDAO reports, Statement statement) throws Exception {
+    private void Feedback(DbBugReportDAO reports, Connection connection, Statement statement) throws Exception {
         //test14: without its columns a moment is left out, and there are no other kinds; they come without a restart, twice
         assertFalse(reports.takesFeedback());
         assertEquals(0, reports.countOfKind("like", true, null));
         String moment = "{\"after\":2,\"line\":\"Leia hits\",\"turn\":\"Start of Leia's turn #1\"}";
-        BugReportDAO.Report about = new BugReportDAO.Report(0, new Date(1), true, BILL, null, "bug-test-3", null, "off", null, null, List.of(), List.of(BILL), moment);
+        BugReportDAO.Report about = new BugReportDAO.Report(0, new Date(1), true, BILL, null, "bug-test-3", null, "off", null, null, List.of(), List.of(BILL, LEIA), moment);
         long old = reports.add(about);
         for (int i = 0; i < 2; i++)
             for (String one : script("update_add_feedback.sql").split(";"))
@@ -130,7 +130,12 @@ public class DbBugReportDAOTests {
         assertEquals(List.of(inGame, outside, old), latest.stream().map(BugReportDAO.Report::id).toList());
         assertEquals(moment, latest.get(0).moment());
         assertNull(latest.get(2).moment());
-        //test16: done and deleted like the others
+        //test16: the moment is a line of the log, which can name a player: it goes with a closed account, the words stay
+        DbBugReportDAO.erase(connection, LEIA);
+        latest = reports.ofKind("broken", true, null, 0, 1);
+        assertNull(latest.get(0).moment());
+        assertEquals("off", latest.get(0).note());
+        //test17: done and deleted like the others
         assertEquals(1, reports.setOpen(List.of(idea), false, NOBODY));
         assertEquals(idea, reports.ofKind("idea", false, null, 0, 1).get(0).id());
         assertEquals(5, reports.delete(List.of(old, like, idea, outside, inGame), NOBODY).size());

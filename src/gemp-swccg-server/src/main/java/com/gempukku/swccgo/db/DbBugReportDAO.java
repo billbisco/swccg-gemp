@@ -65,17 +65,23 @@ public class DbBugReportDAO implements BugReportDAO {
         return _takesPlayerReports;
     }
 
+    /** The columns of db-scripts/update_add_feedback.sql, all of them. */
+    private static boolean hasFeedback(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.COLUMNS"
+                + " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bug_report' AND COLUMN_NAME IN ('kind', 'may_quote', 'moment', 'card_id')");
+             ResultSet rs = statement.executeQuery()) {
+            return rs.next() && rs.getInt(1) == 4;
+        }
+    }
+
     @Override
     public boolean takesFeedback() {
         if (_takesFeedback)
             return true;
         if (!takesPlayerReports())
             return false;
-        try (Connection connection = _dbAccess.getDataSource().getConnection();
-             PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM information_schema.COLUMNS"
-                     + " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bug_report' AND COLUMN_NAME IN ('kind', 'may_quote', 'moment', 'card_id')");
-             ResultSet rs = statement.executeQuery()) {
-            _takesFeedback = rs.next() && rs.getInt(1) == 4;
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            _takesFeedback = hasFeedback(connection);
         } catch (SQLException exp) {
             LOG.warn("Unable to look for the columns of the feedback", exp);
         }
@@ -328,7 +334,7 @@ public class DbBugReportDAO implements BugReportDAO {
 
     /**
      * An account is closed: its own reports go. Reports by others about a game it sat in, or about its player, keep the
-     * words of the reporter, but not the log and the decks, which show the name. A closed account
+     * words of the reporter, but not the log, its moment and the decks, which show the name. A closed account
      * can't send anything, so it leaves the list of the blocked ones.
      */
     static void erase(Connection connection, int playerId) throws SQLException {
@@ -339,7 +345,8 @@ public class DbBugReportDAO implements BugReportDAO {
             statement.executeUpdate();
         }
         try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE bug_report SET game_log = NULL, decks = NULL WHERE INSTR(accounts, ?) > 0")) {
+                "UPDATE bug_report SET game_log = NULL, decks = NULL"
+                + (hasFeedback(connection) ? ", moment = NULL" : "") + " WHERE INSTR(accounts, ?) > 0")) {
             statement.setString(1, "," + playerId + ",");
             statement.executeUpdate();
         }
