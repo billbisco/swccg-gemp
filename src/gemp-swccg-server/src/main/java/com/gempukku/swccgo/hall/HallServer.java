@@ -1157,7 +1157,7 @@ public class HallServer extends AbstractServer {
     }
 
     private void putSeatGameInPlay(SwccgGameMediator mediator, GameSaveHeader header) {
-        mediator.setGameRulesSummary(mediator.getGameSetup().summaryJson(optionFormat(_formatLibrary, mediator.getFormat())));
+        mediator.setGameRulesSummary(rulesSummary(mediator.getGameSetup(), optionFormat(_formatLibrary, mediator.getFormat())));
         ChatRoomMediator chatRoom = _swccgoServer.getGameChatRoom(mediator.getGameId());
         if (chatRoom != null)
             mediator.setChatRoom(chatRoom);
@@ -1396,7 +1396,7 @@ public class HallServer extends AbstractServer {
         mediator.setGameSetup(savedSetup);
         mediator.restorePassing(header.passing);
         mediator.continueTape(header, loaded.getLog());
-        mediator.setGameRulesSummary(savedSetup.summaryJson(_formatLibrary.getFormat(savedSetup.getFormatCode())));
+        mediator.setGameRulesSummary(rulesSummary(savedSetup, _formatLibrary.getFormat(savedSetup.getFormatCode())));
         SwccgAiController ai = root.bots().get(botSeat.playerId);
         AiRegistry.register(gameId, botSeat.playerId, ai != null ? ai : bot.newController());
         ChatRoomMediator chatRoom = _swccgoServer.getGameChatRoom(gameId);
@@ -1761,6 +1761,28 @@ public class HallServer extends AbstractServer {
                 return queue.getGameSetup(_formatLibrary);
             Tournament tournament = _runningTournaments.get(eventId);
             return tournament != null ? tournament.getGameSetup(_formatLibrary) : null;
+        } finally {
+            _hallDataAccessLock.readLock().unlock();
+        }
+    }
+
+    private String rulesSummary(GameSetup setup, SwccgFormat format) {
+        return setup.summaryJson(format, _formatLibrary.describePool(setup));
+    }
+
+    /**
+     * All the rules of a table or an event, as in the game itself and its replay ({@link GameSetup#summaryJson}). For a
+     * game that has started it is the summary made at its start, whatever changed since. Null when there is no such one.
+     */
+    public String getRulesSummary(String tableId, String eventId) {
+        _hallDataAccessLock.readLock().lock();
+        try {
+            RunningTable running = tableId != null ? _runningTables.get(tableId) : null;
+            if (running != null)
+                return running.getSwccgoGameMediator().getGameRulesSummary();
+            GameSetup setup = getDeckPickerSetup(tableId, eventId);
+            SwccgFormat format = setup != null ? _formatLibrary.getFormat(setup.getFormatCode()) : null;
+            return format != null ? rulesSummary(setup, format) : null;
         } finally {
             _hallDataAccessLock.readLock().unlock();
         }
@@ -3239,7 +3261,7 @@ public class HallServer extends AbstractServer {
             beforeStart.accept(swccgGameMediator);
         GameSetup gameSetup = swccgGameMediator.getGameSetup();
         SwccgFormat optionFormat = optionFormat(_formatLibrary, swccgFormat);
-        swccgGameMediator.setGameRulesSummary(gameSetup.summaryJson(optionFormat));
+        swccgGameMediator.setGameRulesSummary(rulesSummary(gameSetup, optionFormat));
         applySetup(swccgGameMediator.getGameState(), gameSetup, swccgFormat, optionFormat);
         if (gameSetup != null && !gameSetup.chips().isEmpty())
             swccgGameMediator.sendMessageToPlayers("Game options: " + gameSetup.chipsText());

@@ -838,6 +838,27 @@ def pictures_and_simple(p, report):
         report(f"simple graphics on the {view} table: the same cards in the same places, a played card is seen as long", usual["places"] == simple["places"] and abs(usual["took"] - simple["took"]) < 400 and not usual["errors"] + simple["errors"], str([usual["took"], simple["took"]] + simple["errors"]))
 
 
+def game_rules(p, report):
+    """The rules a game was made with, in both tables and in a replay; an old replay says that it has none."""
+    rules = '{"format":"Open","options":{"Deck size":"80","Timer":"Default (default)"}}'.replace('"', "&quot;")
+    for view in ("original", "new"):
+        for size in ((1280, 720), (390, 844)):
+            for has in (rules, ""):
+                with Page(p, "<gameReplay" + (f' rules="{has}"' if has else "") + '><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>', size, view) as t:
+                    if view == "new":
+                        t.page.evaluate("() => { gameViews.view.menuOpen = true; gameViews.view.draw(TableModel.read(ui)); }")
+                        t.page.locator("[data-tool=rules]").click()
+                    else:
+                        t.page.evaluate("document.querySelector('.gameRulesButton').click()")
+                    t.page.wait_for_timeout(300)
+                    text = t.page.locator(".game-rules").inner_text()
+                    inside = t.page.evaluate("() => { const r = document.querySelector('.game-rules').getBoundingClientRect(), top = document.elementFromPoint(r.left + 20, r.top + 10); return r.left >= 0 && r.right <= innerWidth && !!top.closest('.game-rules-window'); }")
+                    good = ("Chosen for this game" in text and "80" in text if has else "were not saved" in text) and inside and not t.errors
+                    report(f"rules of the game, {'saved' if has else 'none in an old replay'}, {view} at {size[0]}", good, "" if good else text + str(inside) + str(t.errors[:2]))
+                    t.page.evaluate("(xml) => ui.readGameRules(new DOMParser().parseFromString(xml, 'text/xml').documentElement)", "<update/>")
+                    report(f"and later messages do not take them away, {view} at {size[0]}", t.page.evaluate("!!ui.gameRules") == bool(has))
+
+
 def phones(p, report):
     start = '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>'
     table = re.search(r"<ge .*/>", start)[0] + PUT % ("1_290", 1, "me", "me", "LOCATIONS") + "".join(PUT % ("1_%d" % (20 + i), 20 + i, "me", "me", "HAND") for i in range(18)) + PUT % ("1_60", 60, "you", "you", "AT_LOCATION") \
@@ -946,6 +967,7 @@ def main(files):
         battles_of_several(p, report)
         pictures_and_simple(p, report)
         phones(p, report)
+        game_rules(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

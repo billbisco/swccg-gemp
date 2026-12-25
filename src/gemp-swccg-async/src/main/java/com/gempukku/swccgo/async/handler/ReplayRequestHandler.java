@@ -47,6 +47,9 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
                 return;
             }
 
+            boolean rulesOnly = replayId.endsWith("/rules");
+            if (rulesOnly)
+                replayId = replayId.substring(0, replayId.length() - "/rules".length());
             if (!replayId.contains("$"))
                 throw new HttpProcessingException(404);
             // What names a file must stay in the folder of the replays
@@ -56,6 +59,16 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
             final String[] split = replayId.split("\\$");
             if (split.length != 2)
                 throw new HttpProcessingException(404);
+
+            if (rulesOnly) {
+                try {
+                    String rules = _gameRecorder.getRecordedRules(split[0], split[1]);
+                    responseWriter.writeJsonResponse(rules.isEmpty() ? "{}" : rules);
+                } catch (IOException exp) {
+                    throw new HttpProcessingException(404);
+                }
+                return;
+            }
 
             if ("scenario".equals(split[0]) && "battle-damage-30".equals(split[1])) {
                 Map<AsciiString, String> headers = new HashMap<>();
