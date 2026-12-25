@@ -703,7 +703,7 @@
    "lairTitle": "Cloud City: Casino",
    "art": "campaign/brangus.png",
    "card": "7_169",
-   "species": null,
+   "species": "NAMETHI",
    "hall": false,
    "campaign": true,
    "housePays": 1.25,
