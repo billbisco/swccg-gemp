@@ -57,7 +57,7 @@ public class Card3_090 extends AbstractDroid {
         String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
+        if (isPeekAvailable(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.hasHand(game, opponent)
                 && GameConditions.isAtLocation(game, self, Filters.site)) {
             int forceIcons = GameConditions.getNumForceIconsHere(game, self, false, true);
@@ -68,8 +68,7 @@ public class Card3_090 extends AbstractDroid {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
                 action.setText("Peek at " + valueForX + " random cards in opponents hand");
                 // Update usage limit(s)
-                action.appendUsage(
-                        new OncePerPhaseEffect(action));
+                appendPeekUsageLimit(action);
                 // Perform result(s)
                 action.appendEffect(
                         new PeekAtRandomCardsInOpponentsHandEffect(action, playerId, valueForX));
@@ -87,6 +86,16 @@ public class Card3_090 extends AbstractDroid {
             }
         }
         return null;
+    }
+
+    /** The printed text (Card3_090o) has no "once". */
+    protected boolean isPeekAvailable(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL);
+    }
+
+    protected void appendPeekUsageLimit(TopLevelGameTextAction action) {
+        action.appendUsage(
+                new OncePerPhaseEffect(action));
     }
 
     @Override
