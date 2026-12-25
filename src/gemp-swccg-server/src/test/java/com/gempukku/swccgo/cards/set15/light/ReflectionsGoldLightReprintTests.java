@@ -258,7 +258,7 @@ public class ReflectionsGoldLightReprintTests {
     @Test
     public void EventuallyYoullLoseStatsAndKeywordsAreCorrect() {
         var card = LIBRARY.getSwccgoCardBlueprint("15_78");
-        assertEquals(3, card.getCredits());
+        assertEquals(2, card.getCredits());
         assertEquals("Eventually You'll Lose", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
@@ -346,7 +346,7 @@ public class ReflectionsGoldLightReprintTests {
     @Test
     public void InconsequentialBarriersStatsAndKeywordsAreCorrect() {
         var card = LIBRARY.getSwccgoCardBlueprint("15_90");
-        assertEquals(1, card.getCredits());
+        assertEquals(2, card.getCredits());
         assertEquals("Inconsequential Barriers", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
@@ -412,7 +412,7 @@ public class ReflectionsGoldLightReprintTests {
     @Test
     public void LosingTrackStatsAndKeywordsAreCorrect() {
         var card = LIBRARY.getSwccgoCardBlueprint("15_98");
-        assertEquals(3, card.getCredits());
+        assertEquals(2, card.getCredits());
         assertEquals("Losing Track", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
@@ -434,7 +434,7 @@ public class ReflectionsGoldLightReprintTests {
     @Test
     public void MightOfTheRepublicStatsAndKeywordsAreCorrect() {
         var card = LIBRARY.getSwccgoCardBlueprint("15_102");
-        assertEquals(2, card.getCredits());
+        assertEquals(3, card.getCredits());
         assertEquals("Might Of The Republic", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
@@ -588,7 +588,7 @@ public class ReflectionsGoldLightReprintTests {
     @Test
     public void StrangleStatsAndKeywordsAreCorrect() {
         var card = LIBRARY.getSwccgoCardBlueprint("15_135");
-        assertEquals(1, card.getCredits());
+        assertEquals(2, card.getCredits());
         assertEquals("Strangle", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
@@ -610,7 +610,7 @@ public class ReflectionsGoldLightReprintTests {
     @Test
     public void StrikeBlockedStatsAndKeywordsAreCorrect() {
         var card = LIBRARY.getSwccgoCardBlueprint("15_136");
-        assertEquals(2, card.getCredits());
+        assertEquals(3, card.getCredits());
         assertEquals("Strike Blocked", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

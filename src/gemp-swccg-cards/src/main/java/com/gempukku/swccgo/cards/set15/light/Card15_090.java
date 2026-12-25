@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_090 extends Card12_059 {
     public Card15_090() {
         setLore("");
-        setCredits(1);
+        setCredits(2);
         setGameText("Cancel Imperial Barrier, None Shall Pass, or Set For Stun. OR Peek at the top card of your Force Pile; either return it, or place it under your Force Pile or Reserve Deck.");
         setAlternateDestiny(4);
         setAsHorizontal(true);

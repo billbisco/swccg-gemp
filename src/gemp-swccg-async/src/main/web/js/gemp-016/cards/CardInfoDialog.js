@@ -18,6 +18,7 @@ class CardInfoDialog {
 	card = null;
 
 	sliding = false;
+	zoomedForLarge = false;
 	currentLongSetting = CardDisplay.MinTarget;
 	curretnShortSetting = CardDisplay.MinTarget * CardDisplay.TargetVertRatio;
 
@@ -143,7 +144,8 @@ class CardInfoDialog {
 		}
 		// long should be a value between 0.1 and 1.0
 		//console.log(long);
-		saveToCookie(CardInfoDialog.SliderCookieName, "" + long);
+		if(!this.zoomedForLarge)
+			saveToCookie(CardInfoDialog.SliderCookieName, "" + long);
 		this.currentLongSetting = long * CardDisplay.MaxTarget;
 		this.currentShortSetting = this.currentLongSetting * CardDisplay.TargetVertRatio;
 		if(triggerResize) {
@@ -269,8 +271,21 @@ class CardInfoDialog {
 		this.hasDetails = false;
 	}
 
+	/** A large card opens as large as the window allows; the slider still makes it smaller. Other cards keep the chosen size. */
+	zoomFor(card) {
+		const large = card.large === true;
+		if(large === this.zoomedForLarge)
+			return;
+		this.zoomedForLarge = large;
+		const long = large ? 1 : loadFromCookie(CardInfoDialog.SliderCookieName, 0.5);
+		this.zoomSlider.slider("value", long);
+		this.currentLongSetting = long * CardDisplay.MaxTarget;
+		this.currentShortSetting = this.currentLongSetting * CardDisplay.TargetVertRatio;
+	}
+
 	setCard(card) {
 		this.card = card;
+		this.zoomFor(card);
 		this.setFooter();
 
 		this.cardDisplay.reloadFromCard(card, this.maxWidth, this.maxHeight);

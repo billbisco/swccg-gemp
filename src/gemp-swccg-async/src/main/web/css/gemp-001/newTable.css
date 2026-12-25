@@ -303,3 +303,16 @@ body.new-table.nt-show-log .nt-race { margin-right: 305px; } body.new-table.nt-p
 .nt-large .nt-board:has(.nt-news):has(.nt-race) { --nt-low: 5; grid-template-rows: auto auto auto minmax(0, 1fr) var(--nt-line) !important; }
 /* Two or three opponents: the cards on a player's side stand beside the piles, not below the edge of the strip */
 body:not(.nt-phone) .nt-slot-medium .nt-seat:not(.nt-open) .nt-side { flex: 1 1 60px; justify-content: flex-end; --nt-w: 44px; } body:not(.nt-phone) .nt-slot-medium .nt-seat:not(.nt-open) .nt-side .nt-unit { min-width: 14px; }
+
+/*
+ * Large cards (~, the oversized box toppers): exactly twice the size of the regular cards around them. A card on one stays
+ * at its own size. A hand with one stands in rows of regular cards, the large card over two of them: tableLayout.js.
+ */
+.nt-unit.nt-oversized { width: calc(var(--nt-w) * 2); } .nt-unit.nt-oversized > .nt-top { width: 50%; } .nt-group:has(> .nt-oversized) { max-width: none; }
+.nt-side .nt-unit.nt-oversized { flex-basis: calc(var(--nt-w) * 2); min-width: 60px; } .nt-slot-small .nt-side .nt-unit.nt-oversized { min-width: 32px; }
+.nt-foot.nt-bighand { height: clamp(150px, 26vh, 240px); } .nt-large:has(.nt-bighand) { --nt-line: max(240px, 22vh); --nt-pile: calc((max(190px, 17.6vh) - 10px) * .345); }
+body:not(.nt-phone) .nt-bighand .nt-hand, .nt-phone.nt-handopen .nt-bighand .nt-hand { display: grid; grid-template-columns: repeat(var(--nt-hand-n, 4), var(--nt-hand-w, 40px)); grid-auto-rows: calc(var(--nt-hand-w, 40px) * 1.403); grid-auto-flow: row dense; gap: 5px; justify-content: center; align-content: center; }
+.nt-bighand .nt-hand:has(> .nt-extra) { grid-template-rows: auto; } .nt-bighand .nt-extra { display: contents; } .nt-bighand .nt-extra > span { grid-column: 1 / -1; width: auto !important; }
+.nt-bighand .nt-hand .nt-handcard { margin-left: 0 !important; } .nt-hand .nt-handcard.nt-oversized { grid-column: span 2; grid-row: span 2; place-self: center; width: calc(var(--nt-hand-w, 40px) * 2); height: calc(var(--nt-hand-w, 40px) * 2.806); }
+.nt-phone .nt-foot.nt-bighand { height: calc(48px + var(--nt-ask, 52px)); }
+#newTableReader.nt-oversized img { height: clamp(490px, 84vh, 1039px); } .nt-phone #newTableReader.nt-oversized img { width: auto; height: min(78vh, 128vw); }

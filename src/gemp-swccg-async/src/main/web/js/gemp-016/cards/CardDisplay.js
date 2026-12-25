@@ -106,7 +106,7 @@ class CardDisplay {
 		this.currentBP = card.blueprintId;
 		this.frontside = card.imageUrl;
 		if(!this.frontside) {
-			this.frontside = Card.getImageUrl(this.currentBP);
+			this.frontside = Card.getImageUrl(Card.StripBlueprintId(this.currentBP));
 		}
 		
 		let back = card.backSideImageUrl;
@@ -116,7 +116,7 @@ class CardDisplay {
 		}
 		else {
 			//Attempt to look it up instead by card ID
-			back = Card.getBackSideBlueprintId(this.currentBP);
+			back = Card.getBackSideBlueprintId(Card.StripBlueprintId(this.currentBP));
 			//We don't care about the LS/DS card back
 			if(back && !back.startsWith("-")) {
 				this.reversible = true;

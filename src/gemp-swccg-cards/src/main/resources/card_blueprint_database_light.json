@@ -54412,7 +54412,7 @@
     "lore": "",
     "gameText": "Once per game, retrieve 1 Force for each of your senators at Galactic Senate. (Immune to Sense.) OR Take one senator (or Coruscant Guard, Sei Taria or Mas Amedda) into hand from Reserve Deck; reshuffle.",
     "destiny": 5.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -55831,7 +55831,7 @@
     "lore": "",
     "gameText": "Target an escort alone and its captive. Draw destiny. Escort lost if destiny + captive's power > escort's ability + power. OR During a battle at a site where Leia is an escorted captive, add one battle destiny.",
     "destiny": 7.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -55866,7 +55866,7 @@
     "lore": "",
     "gameText": "Take top card of Force Pile into hand. OR If opponent just revealed a combat card, it is canceled (place in opponent's Used Pile) and opponent must draw destiny instead (that destiny is reduced by 1). OR Cancel Maul Strikes, Dark Strike, or You Are Beaten.",
     "destiny": 3.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -59097,14 +59097,14 @@
   },
   {
     "cardId": "15_71",
-    "title": "Clinging To The Very Edge",
-    "slug": "clinging-to-the-very-edge",
-    "slugWithSetName": "clinging-to-the-very-edge-reflections-gold",
+    "title": "Clinging To The Edge",
+    "slug": "clinging-to-the-edge",
+    "slugWithSetName": "clinging-to-the-edge-reflections-gold",
     "side": "LIGHT",
     "uniqueness": "UNIQUE",
     "titleComponents": [
       {
-        "name": "Clinging To The Very Edge",
+        "name": "Clinging To The Edge",
         "uniqueness": "UNIQUE"
       }
     ],
@@ -59390,7 +59390,7 @@
     "lore": "",
     "gameText": "USED: If a battle was just initiated, place the top card of your Used Pile on top of your Reserve Deck. LOST: Use 3 Force to cause opponent to reveal hand. All cards opponent has 3 or more of in hand are lost.",
     "destiny": 4.0,
-    "credits": 3,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -59920,7 +59920,7 @@
     "lore": "",
     "gameText": "Cancel Imperial Barrier, None Shall Pass, or Set For Stun. OR Peek at the top card of your Force Pile; either return it, or place it under your Force Pile or Reserve Deck.",
     "destiny": 4.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -60232,7 +60232,7 @@
     "lore": "",
     "gameText": "USED: During battle, place top card of opponent's Lost Pile on top of their Reserve Deck. LOST: Use 1 Force to 'repair' your Podracer. OR Target a Podracer. Draw destiny. If destiny > Podracer's destiny number, target is 'damaged.'",
     "destiny": 6.0,
-    "credits": 3,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -144649,7 +144649,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured.",
+    "gameText": "While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured. Place out of play if Leia is lost from table.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [

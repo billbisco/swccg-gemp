@@ -781,7 +781,7 @@ public class GameState implements Snapshotable<GameState> {
         String backBlueprintId = getSide(playerId) == Side.DARK ? "-1_2" : "-1_1";
         SwccgCardBlueprint cardBack = null;
         if (cardFront.isFrontOfDoubleSidedCard()) {
-            backBlueprintId = library.stripBlueprintModifiers(blueprintId) + "_BACK" + (library.isFoil(blueprintId) ? "*" : "") + (library.isAlternateImage(blueprintId) ? "^" : "");
+            backBlueprintId = library.stripBlueprintModifiers(blueprintId) + "_BACK" + BlueprintModifiers.of(blueprintId);
             cardBack = library.getSwccgoCardBlueprint(backBlueprintId);
         }
 

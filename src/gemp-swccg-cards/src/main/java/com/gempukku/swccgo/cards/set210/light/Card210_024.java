@@ -56,7 +56,7 @@ public class Card210_024 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if ((TriggerConditions.isPlayingCard(game, effect, Filters.Elis_Helrot)
-                || TriggerConditions.isPlayingCard(game, effect, Filters.Stunning_Leader))
+                || (cancelsStunningLeader() && TriggerConditions.isPlayingCard(game, effect, Filters.Stunning_Leader)))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
             PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
@@ -86,7 +86,7 @@ public class Card210_024 extends AbstractUsedOrLostInterrupt {
             actions.add(action);
         }
 
-        if (GameConditions.canTargetToCancel(game, self, Filters.Stunning_Leader)) {
+        if (cancelsStunningLeader() && GameConditions.canTargetToCancel(game, self, Filters.Stunning_Leader)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setImmuneTo(Title.Sense);
@@ -199,5 +199,10 @@ public class Card210_024 extends AbstractUsedOrLostInterrupt {
         }
 
         return actions;
+    }
+
+    /** False for the text state (210_24o) that does not name Stunning Leader. */
+    protected boolean cancelsStunningLeader() {
+        return true;
     }
 }

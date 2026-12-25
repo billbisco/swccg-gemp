@@ -35,6 +35,41 @@ const TableLayout = {
         return {w: best, gap: o.gap};
     },
 
+    /**
+     * A hand with a large card (~): rows of regular cards, and the large card at twice their size over two rows and two
+     * columns. big says for each card whether it is large. Returns {w, gap, columns}.
+     */
+    handGrid: function (big, width, height, lines) {
+        const o = TableLayout.HAND, most = lines ? o.phone : o.grown;
+        let best = {w: 0, gap: o.gap, columns: 2};
+        for (let columns = 2; columns <= Math.max(2, big.length * 2); columns++) {
+            const rows = TableLayout.gridRows(big, columns);
+            const w = Math.floor(Math.min(most, (width - (columns - 1) * o.gap) / columns, (height - (rows - 1) * o.gap) / rows / o.ratio));
+            if (w > best.w)
+                best = {w: w, gap: o.gap, columns: columns};
+        }
+        best.w = Math.max(12, best.w);
+        return best;
+    },
+
+    /** How many rows these cards take, each at the first free place, as CSS "row dense" puts them. */
+    gridRows: function (big, columns) {
+        const taken = {}, free = (row, column) => !taken[row + " " + column];
+        let rows = 0;
+        big.forEach((large) => {
+            const size = large ? 2 : 1;
+            for (let row = 0; ; row++) for (let column = 0; column + size <= columns; column++) {
+                const cells = large ? [[row, column], [row, column + 1], [row + 1, column], [row + 1, column + 1]] : [[row, column]];
+                if (cells.every((c) => free(c[0], c[1]))) {
+                    cells.forEach((c) => taken[c[0] + " " + c[1]] = true);
+                    rows = Math.max(rows, row + size);
+                    return;
+                }
+            }
+        });
+        return rows;
+    },
+
     WIDEST: 150,
     NARROWEST: 34,
     TOTAL: 17, CHIP: 20,

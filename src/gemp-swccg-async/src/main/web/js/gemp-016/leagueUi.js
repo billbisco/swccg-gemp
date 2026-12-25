@@ -62,7 +62,8 @@ var LeaguePages = {
             premiere_ejp: "Enhanced Jabba's Palace",
             premiere_ds2: "Death Star II",
             classic_no_virtual: "Classic (no v-cards)",
-            premiere_reflections_gold: "Reflections Gold"
+            premiere_reflections_gold: "Reflections Gold",
+            reflections_gold_original: "Reflections Gold Original (2001 playtest)"
         };
         return names[code] || code || "";
     },

@@ -75,7 +75,7 @@ public class Card2_115 extends AbstractDevice {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.battleEndingAt(game, effectResult, Filters.here(self))
+        if (isEndOfUsableBattle(game, effectResult, self)
                 && Filters.weaponOrDeviceMayBeUsed.accepts(game, self)
                 && GameConditions.canUseDevice(game, self)
                 && GameConditions.canSpot(game, self, getTargetFilter(self))
@@ -92,5 +92,10 @@ public class Card2_115 extends AbstractDevice {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** The end of a battle at same system or sector (overridden by the printed text state). */
+    protected boolean isEndOfUsableBattle(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
+        return TriggerConditions.battleEndingAt(game, effectResult, Filters.here(self));
     }
 }

@@ -47,7 +47,7 @@ public class Card3_024 extends AbstractDroid {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         Filter starshipOrVehicleFilter = Filters.and(Filters.hit, Filters.or(Filters.starship, Filters.vehicle),
-                Filters.or(Filters.atSameOrAdjacentSite(self), Filters.at(Filters.or(Filters.relatedSystem(self), Filters.relatedCloudSector(self)))));
+                Filters.or(Filters.atSameOrAdjacentSite(self), Filters.at(getRelatedPlaceFilter(self))));
         Filter exteriorPlanetSiteOrDockingBay = Filters.or(Filters.exterior_planet_site, Filters.docking_bay);
         final TargetingReason targetingReason = TargetingReason.TO_BE_USED_INSTEAD_OF_LOST;
 
@@ -91,5 +91,10 @@ public class Card3_024 extends AbstractDroid {
             }
         }
         return null;
+    }
+
+    /** The related locations (besides same or adjacent site) this droid's text covers (overridden by the printed text state). */
+    protected Filter getRelatedPlaceFilter(PhysicalCard self) {
+        return Filters.or(Filters.relatedSystem(self), Filters.relatedCloudSector(self));
     }
 }

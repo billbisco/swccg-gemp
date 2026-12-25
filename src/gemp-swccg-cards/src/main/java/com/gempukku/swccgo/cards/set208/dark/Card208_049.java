@@ -35,8 +35,8 @@ public class Card208_049 extends AbstractSite {
     public Card208_049() {
         super(Side.DARK, Title.Ice_Plains, Title.Hoth, Uniqueness.UNIQUE, ExpansionSet.SET_8, Rarity.V);
         setVirtualSuffix(true);
-        setLocationDarkSideGameText("Once per game, may exchange an Interrupt from hand with bottom card of your Reserve Deck.");
-        setLocationLightSideGameText("Ice Storm is canceled at Hoth sites.");
+        setLocationDarkSideGameText("Once per game, may exchange an Interrupt from hand with bottom card of your Reserve Deck. Ice Storm is canceled at Hoth sites.");
+        setLocationLightSideGameText("");
         addIcon(Icon.DARK_FORCE, 2);
         addIcons(Icon.HOTH, Icon.EXTERIOR_SITE, Icon.PLANET, Icon.VIRTUAL_SET_8);
         addKeywords(Keyword.MARKER_5);
@@ -66,7 +66,7 @@ public class Card208_049 extends AbstractSite {
     }
 
     @Override
-    protected List<RequiredGameTextTriggerAction> getGameTextLightSideRequiredAfterTriggers(String playerOnLightSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+    protected List<RequiredGameTextTriggerAction> getGameTextDarkSideRequiredAfterTriggers(String playerOnDarkSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         Filter iceStormAtHothSite = Filters.and(Filters.Ice_Storm, Filters.at(Filters.Hoth_site));
 
         // Check condition(s)

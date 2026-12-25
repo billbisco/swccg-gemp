@@ -76,6 +76,11 @@ public class Card219_048_BACK extends AbstractObjective {
         return null;
     }
 
+    /** The text as first published (219_48o) does not say "during battle". */
+    protected boolean isDestinyChangeOnlyDuringBattle() {
+        return true;
+    }
+
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<>();
@@ -85,7 +90,7 @@ public class Card219_048_BACK extends AbstractObjective {
 
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_3;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                && GameConditions.isDuringBattle(game)
+                && (GameConditions.isDuringBattle(game) || !isDestinyChangeOnlyDuringBattle())
                 && (TriggerConditions.isBattleDestinyJustDrawn(game, effectResult)
                 || TriggerConditions.isWeaponDestinyJustDrawnBy(game, effectResult, opponent))) {
             //X = the number of battlegrounds occupied by Phoenix Squadron character

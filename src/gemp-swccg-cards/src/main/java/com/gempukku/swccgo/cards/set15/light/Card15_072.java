@@ -102,7 +102,7 @@ public class Card15_072 extends AbstractUsedOrLostInterrupt {
         }
 
         var retort = RETORT.actions(playerId,game,self);
-        if(retort!=null)for(var action:retort)if(action.getPlayedAsSubtype()==CardSubtype.LOST)actions.add(action);
+        if(retort!=null)for(var action:retort)if(action.getGameTextActionId()!=GameTextActionId.CORELLIAN_RETORT__UPLOAD_CAPTIVE_FURY_OR_CAPTIVE_PURSUIT)actions.add(action);
         return actions;
     }
     private static final RetortActions RETORT=new RetortActions();

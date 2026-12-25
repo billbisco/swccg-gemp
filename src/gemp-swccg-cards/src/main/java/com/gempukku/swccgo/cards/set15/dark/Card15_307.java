@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_307 extends Card5_163 {
     public Card15_307() {
         setLore("");
-        setCredits(4);
+        setCredits(3);
         setGameText("Use 2 Force to target a character present with your warrior with a lightsaber. Target cannot move or battle until end of your next turn. OR Use 1 Force to take I Am Your Father into hand from Reserve Deck; reshuffle. OR Cancel Uncontrollable Fury.");
         setAlternateDestiny(3);
         setAsHorizontal(true);

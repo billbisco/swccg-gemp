@@ -63,7 +63,7 @@ public class Card4_108 extends AbstractCreature {
         // Check condition(s)
         if (TriggerConditions.justAttachedParasiteToHost(game, effectResult, self, Filters.any)) {
             final PhysicalCard victim = ((ParasiteAttachedResult) effectResult).getHost();
-            Filter siteFilter = Filters.and(Filters.siteWithinDistance(self, 2), Filters.locationCanBeRelocatedTo(self, true, false, true, 0, false), Filters.locationCanBeRelocatedTo(victim, true, false, true, 0, false));
+            Filter siteFilter = getSitesToRelocateTo(game, self, Filters.siteWithinDistance(self, 2), Filters.locationCanBeRelocatedTo(self, true, false, true, 0, false), Filters.locationCanBeRelocatedTo(victim, true, false, true, 0, false));
             if (GameConditions.canSpot(game, self, siteFilter)) {
                 final String opponentOfVictim = game.getOpponent(victim.getOwner());
 
@@ -104,5 +104,12 @@ public class Card4_108 extends AbstractCreature {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the sites that the host may be relocated to.
+     */
+    protected Filter getSitesToRelocateTo(SwccgGame game, PhysicalCard self, Filter withinTwoSites, Filter selfCanRelocateTo, Filter hostCanRelocateTo) {
+        return Filters.and(withinTwoSites, selfCanRelocateTo, hostCanRelocateTo);
     }
 }
