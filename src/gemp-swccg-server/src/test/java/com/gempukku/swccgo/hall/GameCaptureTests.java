@@ -136,8 +136,8 @@ public class GameCaptureTests extends SeatsHallGame {
             AwaitingDecision decision = _game.getAwaitingDecision(guest);
             if (!seen.contains(decision.getDecisionType())) {
                 seen.add(decision.getDecisionType());
-                // a number no card has: in a choice of cards, "99" can be a card
-                for (String bad : new String[]{"99999", "-1", "x", "temp99", "99999999999", null}) {
+                // "9999" is wrong in every kind of question: no card has that number, and of a shown card's id the first four signs are skipped
+                for (String bad : new String[]{"9999", "-1", "x", "temp99", "99999999999", null}) {
                     _game.playerAnswered(person.player, person.channel, decision.getAwaitingDecisionId(), bad);
                     assertFalse(decision.getDecisionType() + " " + bad, _game.isFinished());
                     assertSame(decision.getDecisionType() + " " + bad, decision, _game.getAwaitingDecision(guest));
