@@ -846,6 +846,11 @@ var GempSwccgHallUI = Class.extend({
         });
         campaignBanner.append(campaignButton);
         this.playSabaccPanel.append(campaignBanner);
+        // shown once the server has the campaign (Test first, then Play)
+        campaignBanner.hide();
+        $.ajax({ type: "GET", url: GEMP_SERVER + "/sabacc/campaign", cache: false, dataType: "json",
+            data: getUrlParam("participantId") != null ? { participantId: getUrlParam("participantId") } : {},
+            success: function () { campaignBanner.show(); } });
         this.sabaccDealerRow = $("<div class='play-form-row'></div>");
         this.sabaccDealerRow.append("<span class='play-form-label'>Dealer</span>");
         this.sabaccDealerSelect = $("<select class='play-form-select'></select>");
