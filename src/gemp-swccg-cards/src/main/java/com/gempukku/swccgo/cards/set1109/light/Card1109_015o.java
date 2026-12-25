@@ -1,6 +1,6 @@
 package com.gempukku.swccgo.cards.set1109.light;
 
-import com.gempukku.swccgo.cards.AbstractRebelRepublic;
+import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -38,13 +38,13 @@ import java.util.List;
  * Title: Mon Mothma (V)
  * Text state: o (Original Virtual Set 9 slip (May 2005); docs/legacy-versions.md "Text states")
  * <p>
- * Deploy cost 2, forfeit 7; game text may not be canceled; once each turn adds or subtracts her ability to an Epic Event destiny draw for 1 Force.
+ * Rebel only (the slip has no Republic icon), politics 5, deploy cost 2, forfeit 7; game text may not be canceled; once each turn adds or subtracts her ability to an Epic Event destiny draw for 1 Force.
  */
-public class Card1109_015o extends AbstractRebelRepublic {
+public class Card1109_015o extends AbstractRebel {
     public Card1109_015o() {
         super(Side.LIGHT, 1, 2, 3, 4, 7, "Mon Mothma", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
         setVirtualSuffix(true);
-        setPolitics(3);
+        setPolitics(5);
         setLore("Native of Chandrila. Leader of the Alliance. A former member of the Imperial Senate where she was a formidable opponent of then-Senator Palpatine. Friend of Bail Organa.");
         setGameText("Agendas: order, peace. Mon Mothma's game text may not be canceled. Once per game, may [download] any one battleground. Once per turn, may use 1 Force to add or subtract Mon Mothma's ability to or from any Epic Event destiny draw (except Epic Duel). Emperor may not target characters with politics here.");
         addPersona(Persona.MON_MOTHMA);
