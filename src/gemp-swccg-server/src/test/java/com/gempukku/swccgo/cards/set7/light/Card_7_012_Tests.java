@@ -17,10 +17,15 @@ import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static org.junit.Assert.assertEquals;
 
 public class Card_7_012_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "7_12";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("wedge", "7_12");
+                    put("wedge", CardId());
                     put("rogue3", "3_68");
                     put("xwing", "1_146");
                     put("onePass", "3_47");

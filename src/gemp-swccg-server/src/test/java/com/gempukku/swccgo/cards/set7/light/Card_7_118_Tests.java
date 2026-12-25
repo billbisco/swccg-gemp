@@ -126,6 +126,26 @@ public class Card_7_118_Tests {
         assertEquals(4, GetForceRetrievedByReleasing("leia"));
     }
 
+    /** Dark Side forfeits the escort in a battle, which sets Leia free: Light Side did not release her. */
+    @Test
+    public void DetentionBlockCorridorRetrievesNothingWhenDarkSideForfeitsTheEscort() {
+        var scn = GetScenario();
+        var corridor = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(corridor, scn.GetLSCard("luke"), scn.GetDSFiller(1));
+        scn.CaptureCardWith(scn.GetDSFiller(1), scn.GetLSCard("leia"));
+        scn.MoveCardsToTopOfLSLostPile(scn.GetLSFillerRange(8));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(corridor);
+        scn.SkipToDamageSegment(false);
+        scn.DSChooseCard(scn.GetDSFiller(1));
+        scn.PassAllResponses();
+        scn.LSChooseRally();
+        scn.PassAllResponses();
+        assertAtLocation(corridor, scn.GetLSCard("leia"));
+        assertEquals(8, scn.GetLSLostPileCount());
+    }
+
     @Test
     public void DetentionBlockCorridorReleasingACaptiveElsewhereRetrievesNothing() {
         var scn = GetScenario();

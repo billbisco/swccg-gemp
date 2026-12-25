@@ -128,7 +128,7 @@ public class Card_1220_138_Tests {
         begin(false, "108_3");
     }
 
-    @Test public void jediStacksForZeroThenOneAndRefreshesOnlyAtTheStartOfOwnTurn() {
+    @Test public void ItIsTheFutureYouSeeStacksOneCardEachTurnForZeroThenOne() {
         var scn = begin(false, null); var event = scn.GetLSCard("future");
         var first = scn.GetLSCard("stackOne"); var second = scn.GetLSCard("stackTwo");
         scn.MoveCardsToLSHand(first, second);
@@ -139,18 +139,19 @@ public class Card_1220_138_Tests {
         assertEquals(Zone.STACKED, first.getZone());
         assertEquals(before, scn.GetLSForcePileCount());
         if (scn.DSGetDecision() != null) scn.DSPass();
-        scn.LSUseCardAction(event, "Stack a card from hand face up");
-        scn.PassForceUseResponses();
-        scn.LSChooseCard(second); scn.PassAllResponses();
-        assertEquals(Zone.STACKED, second.getZone());
-        assertEquals(before - 1, scn.GetLSForcePileCount());
+        assertFalse(scn.LSCardActionAvailable(event, "Stack a card from hand face up"));
         scn.gameState().relocateCardAsStacked(first, event, true, false);
         scn.SkipToDSTurn(Phase.CONTROL);
         assertEquals(Zone.STACKED_FACE_DOWN, first.getZone());
         scn.SkipToLSTurn(Phase.CONTROL);
         assertEquals(Zone.STACKED, first.getZone());
         assertEquals(event, first.getStackedOn());
+        scn.EnsureLSForcePile(4); before = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(event, "Stack a card from hand face up");
+        scn.PassForceUseResponses();
+        scn.LSChooseCard(second); scn.PassAllResponses();
         assertEquals(event, second.getStackedOn());
+        assertEquals(before - 1, scn.GetLSForcePileCount());
     }
     private void battleDestiny(boolean agent) {
         var scn = begin(agent, null);

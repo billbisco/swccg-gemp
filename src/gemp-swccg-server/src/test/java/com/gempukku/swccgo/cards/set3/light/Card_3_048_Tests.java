@@ -123,4 +123,19 @@ public class Card_3_048_Tests {
         assertEquals(force - 1, scn.GetLSForcePileCount());
     }
 
+    @Test
+    public void PerimeterScanCancelsProbeTelemetry() {
+        var scn = ScanInHand();
+        var telemetry = scn.GetDSCard("telemetry");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("probe"));
+        scn.MoveCardsToDSHand(telemetry);
+        scn.MoveCardsToTopOfOwnLostPile(scn.GetDSCard("trooper"), scn.GetDSCard("trooper2"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPlayCard(telemetry);
+        for (int i = 0; i < 6 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("scan"))); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSPlayCard(scn.GetLSCard("scan"));
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSLostPile().contains(telemetry));
+        assertInZone(Zone.TOP_OF_USED_PILE, scn.GetLSCard("scan"));
+    }
 }

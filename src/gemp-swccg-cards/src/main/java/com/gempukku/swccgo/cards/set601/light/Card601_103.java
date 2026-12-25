@@ -42,7 +42,7 @@ public class Card601_103 extends AbstractCharacterDevice {
 
     private Filter hanOrALars(PhysicalCard self) {
         return Filters.and(Filters.your(self), Filters.character,
-                Filters.or(Filters.Han, Filters.Owen, Filters.Beru, Filters.titleContains("Lars")));
+                Filters.or(Filters.Han, Filters.Owen, Filters.Beru, Filters.title("Cliegg Lars")));
     }
 
     @Override

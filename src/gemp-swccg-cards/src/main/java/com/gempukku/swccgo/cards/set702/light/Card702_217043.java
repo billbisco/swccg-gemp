@@ -72,7 +72,7 @@ public class Card702_217043 extends AbstractDefensiveShield {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Cancel attempt to place Jedi out of play");
                 action.setActionMsg("Cancel attempt by " + GameUtils.getCardLink(source) + " to place " + GameUtils.getCardLink(card) + " out of play");
-                action.appendCost(new LoseForceEffect(action, playerId, 3));
+                action.appendCost(new LoseForceEffect(action, playerId, 3, true));
 
                 action.appendEffect(new PassthruEffect(action) {
                     @Override
@@ -99,7 +99,7 @@ public class Card702_217043 extends AbstractDefensiveShield {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Cancel attempt to place Jedi out of play");
                 action.setActionMsg("Cancel attempt by " + GameUtils.getCardLink(source) + " to place " + GameUtils.getCardLink(card) + " out of play");
-                action.appendCost(new LoseForceEffect(action, playerId, 3));
+                action.appendCost(new LoseForceEffect(action, playerId, 3, true));
 
                 action.appendEffect(new PassthruEffect(action) {
                     @Override

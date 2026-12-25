@@ -304,7 +304,7 @@ public class Card1250_028 extends AbstractUsedInterrupt {
                 new MayNotBeTargetedByWeaponsModifier(self, Filters.sameCardId(starship)),
                 GameUtils.getCardLink(starship) + " may not be targeted by weapons"));
         action.appendEffect(new AddUntilEndOfTurnModifierEffect(action,
-                new MayNotTargetToBeLostModifier(self, Filters.sameCardId(starship), null),
+                new MayNotTargetToBeLostModifier(self, Filters.sameCardId(starship)),
                 GameUtils.getCardLink(starship) + " may not be targeted to be lost"));
     }
 

@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
@@ -26,9 +27,12 @@ public class Card_1106_005_Tests {
                 new HashMap<>() {{
                     put("hope", "1106_5");
                     put("redemption", "1220_166");
+                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("tie", "1_304");
+                    put("destroyer", "1_302");
+                    put("vader", "1_168");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSSpaceSystem,
@@ -191,5 +195,41 @@ public class Card_1106_005_Tests {
         }
         assertTrue(sawDestiny || reachedAfterDestinies);
         assertFalse(sawCancel);
+    }
+
+    /** Plays the battle on to its damage segment; Light Side uses the action each time it is offered. Returns how often. */
+    private int TimesUsedUntilDamageSegment(VirtualTableScenario scn, PhysicalCardImpl card, String action) {
+        int used = 0;
+        for (int i = 0; i < 60 && scn.IsActiveBattle() && !scn.AwaitingLSBattleDamagePayment() && !scn.AwaitingDSBattleDamagePayment(); i++) {
+            if (scn.LSDecisionAvailable("battle destiny?")) scn.LSChooseYes();
+            else if (scn.DSDecisionAvailable("battle destiny?")) scn.DSChooseYes();
+            else if (scn.LSDecisionAvailable("Optional responses") && scn.LSCardActionAvailable(card, action)) {
+                scn.LSUseCardAction(card, action);
+                used++;
+            }
+            else if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
+            else scn.DSPass();
+        }
+        return used;
+    }
+
+    @Test
+    public void BrightHopeCancelsOnlyOneBattleDestinyEachBattle() {
+        var scn = GetScenario();
+        var hope = scn.GetLSCard("hope");
+        var redemption = scn.GetLSCard("redemption");
+        var system = scn.GetLSStartingLocation();
+        var destroyer = scn.GetDSCard("destroyer");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(system, hope, redemption, destroyer);
+        scn.BoardAsPilot(redemption, scn.GetLSCard("luke"));
+        scn.BoardAsPilot(destroyer, scn.GetDSCard("vader"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(6);
+        scn.PrepareDSDestiny(3);
+        scn.PrepareLSDestiny(3);
+        scn.LSInitiateBattle(system);
+        assertEquals(1, TimesUsedUntilDamageSegment(scn, hope, "Cancel battle destiny"));
     }
 }

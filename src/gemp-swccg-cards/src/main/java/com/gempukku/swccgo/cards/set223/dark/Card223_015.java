@@ -48,7 +48,7 @@ public class Card223_015 extends AbstractImperial {
         Condition pilotingSpeederBike = new PilotingCondition(self, Filters.speeder_bike);
         
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        modifiers.add(new EachWeaponDestinyModifier(self, Filters.and(Filters.opponents(self), Filters.weapon), pilotingSpeederBike, Filters.any, -1, Filters.and(Filters.your(self), Filters.speeder_bike)));
+        modifiers.add(new EachWeaponDestinyModifier(self, Filters.and(Filters.opponents(self), Filters.weapon), pilotingSpeederBike, Filters.any, -1, Filters.and(Filters.your(self), Filters.speeder_bike, Filters.here(self))));
         modifiers.add(new ForfeitModifier(self, Filters.and(Filters.Grogu, Filters.here(self)), pilotingSpeederBike, -2));
         return modifiers;
     }

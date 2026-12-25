@@ -107,7 +107,7 @@ public class Card_10_008_Tests {
         scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetLSStartingLocation());
         scn.SkipToDamageSegment(false);
         if (forfeit) {
-            scn.LSPayBattleDamageFromCardInPlay(scn.GetLSCard("trooper"));
+            scn.LSChooseCard(scn.GetLSCard("trooper"));
             for (int i = 0; i < 40 && scn.GetCurrentDecision().getText().contains("esponses") && !IsOffered(scn); i++) scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return scn;
@@ -117,5 +117,17 @@ public class Card_10_008_Tests {
         var scn = GetLostBattle(false);
         assertTrue(scn.GetUnpaidLSBattleDamage() > 0);
         assertFalse(IsOffered(scn));
+    }
+
+    @Test
+    public void HoujixOutOfNowhereLostCancelsAllRemainingBattleDamageWhenNoCardsLeftToForfeit() {
+        var scn = GetLostBattle(true);
+        assertTrue(scn.GetUnpaidLSBattleDamage() > 0);
+        int reserve = scn.GetLSReserveDeckCount();
+        scn.LSPlayCard(scn.GetLSCard("card"));
+        scn.PassAllResponses();
+        assertFalse(scn.IsActiveBattle());
+        assertEquals(reserve, scn.GetLSReserveDeckCount());
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("trooper"));
     }
 }

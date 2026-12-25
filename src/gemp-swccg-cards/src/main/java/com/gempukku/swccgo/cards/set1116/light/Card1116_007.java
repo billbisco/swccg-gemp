@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1116.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractUniqueStarshipSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.HereCondition;
@@ -60,11 +61,14 @@ public class Card1116_007 extends AbstractUniqueStarshipSite {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextLightSideTopLevelActions(final String playerOnLightSideOfLocation, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        if (GameConditions.isDuringYourPhase(game, playerOnLightSideOfLocation, Phase.CONTROL)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, Phase.CONTROL)
                 && GameConditions.occupies(game, playerOnLightSideOfLocation, self)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.imprisoned, Filters.here(self), Filters.canBeTargetedBy(self)))) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId);
             action.setText("Release an imprisoned captive");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.appendTargeting(new ChooseCardOnTableEffect(action, playerOnLightSideOfLocation, "Choose captive to release", SpotOverride.INCLUDE_CAPTIVE,
                     Filters.and(Filters.imprisoned, Filters.here(self), Filters.canBeTargetedBy(self))) {
                 @Override

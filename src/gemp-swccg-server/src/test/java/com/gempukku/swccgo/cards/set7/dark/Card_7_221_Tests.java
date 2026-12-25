@@ -20,13 +20,18 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertTrue;
 
 public class Card_7_221_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "7_221";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("rebel", "1_28");
                 }},
                 new HashMap<>() {{
-                    put("herd", "7_221");
+                    put("herd", CardId());
                     put("jundland", "1_293");
                     put("carkoon", "6_170");
                     put("cantina", "1_290");

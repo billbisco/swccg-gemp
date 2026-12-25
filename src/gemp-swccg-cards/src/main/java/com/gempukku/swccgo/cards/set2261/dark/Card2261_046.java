@@ -60,7 +60,7 @@ public class Card2261_046 extends AbstractUsedInterrupt {
             action.setActionMsg("Take Black Leader into hand from Reserve Deck");
             // Pay cost(s)
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Allow response(s)
             action.allowResponses("Take Black Leader into hand from Reserve Deck",
                     new RespondablePlayCardEffect(action) {
@@ -83,7 +83,7 @@ public class Card2261_046 extends AbstractUsedInterrupt {
             action.setActionMsg("Retrieve Black Leader");
             // Pay cost(s)
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Allow response(s)
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {

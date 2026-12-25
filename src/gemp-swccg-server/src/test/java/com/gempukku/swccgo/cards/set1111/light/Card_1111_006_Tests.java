@@ -55,7 +55,9 @@ public class Card_1111_006_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEVICE);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_CHARACTERS);
+        }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.DEVICE);
             add(Icon.DAGOBAH);

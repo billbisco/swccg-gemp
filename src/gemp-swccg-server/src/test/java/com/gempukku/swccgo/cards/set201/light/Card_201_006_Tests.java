@@ -124,7 +124,7 @@ public class Card_201_006_Tests {
 
     @Test
     public void R2D2PresentWithScompLinkAddsOneLightSideIconHere() {
-        //test1: with a Scomp link; test2: without; test3: not while aboard a starship there
+        //test1: with a Scomp link; test2: without; test3: aboard a starship there that has a Scomp link itself
         var scn = Start();
         var bay = scn.GetDSStartingLocation();
         var cantina = scn.GetDSCard("cantina");
@@ -138,7 +138,7 @@ public class Card_201_006_Tests {
         assertEquals(cantinaIcons, scn.GetIconCount(cantina, Icon.LIGHT_FORCE)); //test2
         scn.MoveCardsToLocation(bay, scn.GetLSCard("xwing"));
         scn.BoardAsPassenger(scn.GetLSCard("xwing"), scn.GetLSCard("r2d2"));
-        assertEquals(bayIcons, scn.GetIconCount(bay, Icon.LIGHT_FORCE)); //test3
+        assertEquals(bayIcons + 1, scn.GetIconCount(bay, Icon.LIGHT_FORCE)); //test3
     }
 
     private VirtualTableScenario Battle(PhysicalCardImpl[] sites, VirtualTableScenario scn) {

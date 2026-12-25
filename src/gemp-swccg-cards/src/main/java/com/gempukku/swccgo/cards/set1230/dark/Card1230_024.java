@@ -77,7 +77,7 @@ public class Card1230_024 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String opponent = game.getOpponent(playerId);
         Filter tuskenOrBanthaStacked = Filters.and(Filters.or(Filters.Tusken_Raider, Filters.bantha), Filters.stackedOn(self));
-        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.any)
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.here(self))
                 && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Tusken_Raider, Filters.alone, Filters.at(Filters.battleLocation)))
                 && GameConditions.hasStackedCards(game, self, tuskenOrBanthaStacked)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);

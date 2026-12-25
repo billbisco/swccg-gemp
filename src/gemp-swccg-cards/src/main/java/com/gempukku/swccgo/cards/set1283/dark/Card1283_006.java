@@ -34,6 +34,7 @@ public class Card1283_006 extends AbstractDevice {
         super(Side.DARK, 2, PlayCardZoneOption.ATTACHED, LegacyOmmniBox.TITLE, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_3, Rarity.V);
         setLore("Difficult-to-play instrument which enhances music. Tech Mo'r plays one for Figrin D'an and the Modal Nodes in the Mos Eisley Cantina.");
         setGameText("Deploy on Tech Mo'r or use 2 Force to deploy on your musician (or a site). Your musicians here not carrying this device are Heroic. 'At same site' on your musicians may be treated as 'at battleground sites.' 'Cover charges' only apply to opponent and are limited to 3.");
+        addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
     }
 
     private static Filter deployTargets(PhysicalCard self) {

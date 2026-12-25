@@ -34,6 +34,9 @@ public class Card_216_020_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("rabble", "216_20");
+                    put("might", "12_61");
+                    put("senator1", "12_32");
+                    put("senator2", "12_34");
                     put("rep", "10_12"); // Mirax Terrik (a Corellian)
                     put("repcopy", "10_12"); // Mirax Terrik
                     put("top", "1_146");
@@ -42,6 +45,7 @@ public class Card_216_020_Tests {
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
+                    put("senate", "12_167");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -217,5 +221,25 @@ public class Card_216_020_Tests {
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
         var decision = scn.GetAwaitingDecision(player);
         return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.ActionAvailable(player, card, text);
+    }
+
+    @Test
+    public void AlienRabblePlacesTopCardOfUsedPileOnForcePileAfterTheLastCardOfARetrieval() {
+        //test1: offered with both cards retrieved; test2: the last card retrieved goes to the Force Pile
+        var scn = WithRep(true);
+        scn.MoveLocationToTable(scn.GetDSCard("senate"));
+        scn.MoveCardsToLocation(scn.GetDSCard("senate"), scn.GetLSCard("senator1"), scn.GetLSCard("senator2"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("rabble"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("nadon"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("might"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("luke"), scn.GetLSCard("top"));
+        scn.LSPlayCard(scn.GetLSCard("might"), "Retrieve 2 Force");
+        for (int i = 0; i < 20 && !Offered(scn, VirtualTableScenario.LS, scn.GetLSCard("rabble"), "Force Pile"); i++) Step(scn);
+        assertEquals(0, scn.GetLSLostPileCount()); //test1
+        scn.LSUseCardAction(scn.GetLSCard("rabble"), "Force Pile");
+        scn.PassAllResponses();
+        assertInZone(Zone.FORCE_PILE, scn.GetLSCard("luke")); //test2
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("top"));
     }
 }

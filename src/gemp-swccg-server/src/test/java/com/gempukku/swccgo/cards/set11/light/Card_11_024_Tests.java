@@ -1,5 +1,9 @@
 package com.gempukku.swccgo.cards.set11.light;
 
+import static com.gempukku.swccgo.framework.Assertions.*;
+
+import com.gempukku.swccgo.common.Zone;
+
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -116,23 +120,54 @@ public class Card_11_024_Tests {
         assertEquals(8, scn.game().getModifiersQuerying().getHighestRaceTotal(scn.gameState(), scn.DS), scn.epsilon); //Dud Bolt's Podracer adds 1
         scn.LSUseCardAction(card, "Draw race destiny");
         scn.PassAllResponses();
-        dbg(scn);
         scn.LSChooseYes();
         scn.PassAllResponses();
-        dbg(scn);
+        scn.LSChooseYes(); //Anakin's Podracer draws 2 instead of 1
         scn.PassAllResponses();
-        dbg(scn);
+        assertEquals(6, scn.game().getModifiersQuerying().getHighestRaceTotal(scn.gameState(), scn.LS), scn.epsilon);
     }
 
+    @Test
+    public void BoontaEvePodraceWinnerIsOverTwentyFourAndRetrievesSixWhileLoserLosesSix() {
+        //test1: 18 is not enough; test2: 26 wins, 6 Force retrieved; test3: loser loses 6 Force; test4: race destinies to Used Pile and Podracers lost
+        var scn = GetScenario();
+        var card = scn.GetLSCard("card");
+        var dud = scn.GetDSCard("dud");
+        var mq = scn.game().getModifiersQuerying();
 
-    private static void dbg(VirtualTableScenario scn) {
-        for (String p : new String[]{scn.DS, scn.LS}) {
-            var d = scn.GetAwaitingDecision(p);
-            if (d == null) continue;
-            var a = d.getDecisionParameters();
-            var b = new StringBuilder();
-            for (String k : new String[]{"actionText", "results", "cardId", "blueprintId", "selectable", "max"}) if (a.get(k) != null) b.append(" ").append(k).append("=").append(String.join(",", a.get(k)));
-            System.out.println("DBG " + scn.GetCurrentPhase() + " " + p + " " + d.getText() + b);
+        startRace(scn);
+        for (int destiny : new int[] {6, 5, 4}) {
+            var stacked = scn.GetDSDestiny(destiny);
+            scn.StackCardsOn(dud, stacked);
+            stacked.setRaceDestinyForPlayer(scn.DS);
         }
+        assertEquals(18, mq.getHighestRaceTotal(scn.gameState(), scn.DS), scn.epsilon);
+        scn.SkipToPhase(Phase.MOVE);
+        assertTrue(scn.gameState().isDuringPodrace()); //test1
+
+        scn.SkipToDSTurn(Phase.CONTROL);
+        for (int i = 0; i < 8; i++) scn.MoveCardsToTopOfDSLostPile(scn.GetTopOfDSReserveDeck());
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(card, "Draw race destiny");
+        scn.PassAllResponses();
+        scn.DSChooseYes();
+        scn.PassAllResponses();
+        assertEquals(26, mq.getHighestRaceTotal(scn.gameState(), scn.DS), scn.epsilon);
+        int darkLost = scn.GetDSLostPileCount();
+        int lightLost = scn.GetLSLostPileCount();
+        scn.SkipToPhase(Phase.MOVE);
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponsesUntil("Choose card to put on Used Pile");
+        for (int destiny : new int[] {7, 6, 5}) {
+            scn.DSChooseCard(scn.GetDSDestiny(destiny));
+            scn.PassAllResponses();
+        }
+        assertFalse(scn.gameState().isDuringPodrace());
+        assertEquals(darkLost - 6 + 1, scn.GetDSLostPileCount()); //test2
+        assertEquals(lightLost + 6 + 1, scn.GetLSLostPileCount()); //test3
+        assertTrue(scn.GetDSUsedPile().contains(scn.GetDSDestiny(7))); //test4
+        assertInZone(Zone.LOST_PILE, dud);
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("podracer"));
     }
 }

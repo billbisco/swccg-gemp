@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
+import java.util.List;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -145,7 +146,63 @@ public class Card_1108_004_Tests {
         scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("vul"));
+    }
+
+    @Test
+    public void BargainingTableDeploysAnotherNamedAlienInTheSameDeployPhase() {
+        var scn = GetScenario();
+        var table = scn.GetLSCard("table");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(table);
+        scn.LSActivateForceCheat(12);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("attark"), scn.GetLSCard("vul"));
+        for (var alien : List.of(scn.GetLSCard("vul"), scn.GetLSCard("attark"))) {
+            assertTrue(scn.LSCardActionAvailable(table, "Deploy alien"));
+            scn.LSUseCardAction(table, "Deploy alien");
+            scn.PassAllResponses();
+            scn.LSChooseCard(alien);
+            scn.LSChooseCard(site);
+            scn.PassAllResponses();
+            assertAtLocation(site, alien);
+            scn.DSPass();
+        }
+    }
+
+    @Test
+    public void BargainingTableMayNotBeUsedAgainAfterAnUnsuccessfulSearch() {
+        var scn = GetScenario();
+        var table = scn.GetLSCard("table");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(table);
+        scn.LSActivateForceCheat(6);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToLSHand(scn.GetLSCard("attark"), scn.GetLSCard("crell"), scn.GetLSCard("ghoel"), scn.GetLSCard("laudica"),
+                scn.GetLSCard("leslomy"), scn.GetLSCard("loje"), scn.GetLSCard("vul"));
+        scn.LSUseCardAction(table, "Deploy alien");
+        scn.PassAllResponses();
+        assertEquals(0, scn.LSGetSelectableCount());
+        scn.LSPass();
+        for (int i = 0; i < 10 && !scn.AwaitingLSDeployPhaseActions(); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(table));
+    }
+
+    @Test
+    public void BargainingTableMayNotBeUsedOutsideYourDeployPhase() {
+        var scn = GetScenario();
+        var table = scn.GetLSCard("table");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(table);
+        scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSPass();
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("table")));
+        assertFalse(scn.LSCardActionAvailable(table));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardActionAvailable(table));
+        scn.SkipToPhase(Phase.BATTLE);
+        assertFalse(scn.LSCardActionAvailable(table));
     }
 }

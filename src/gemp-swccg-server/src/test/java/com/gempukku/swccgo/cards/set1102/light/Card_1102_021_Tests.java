@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1102.light;
 
+import static org.junit.Assert.assertFalse;
+import com.gempukku.swccgo.cards.DeckSearchChoices;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -25,6 +27,9 @@ public class Card_1102_021_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("hero", "5_25");
+                    put("dice", "1111_6");
+                    put("booster", "1_36");
                     put("rycar", "1102_21");
                     put("luke", "1_19");
                     put("affect", "1_043");
@@ -120,5 +125,23 @@ public class Card_1102_021_Tests {
         scn.PassResponses("ABOUT_TO_BE_LOST");
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, affect);
+    }
+
+    @Test
+    public void RycarRyjerdTakesDevicesAndEffectsThatDeployOnADroidOrACertainCharacter() {
+        //test1: an Effect that deploys on a droid; test2: a device that deploys on Falcon or Han; test3: not a device for a starship
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("rycar"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToBottomOfLSReserveDeck(scn.GetLSCard("hero"), scn.GetLSCard("dice"), scn.GetLSCard("booster"));
+        scn.LSUseCardAction(scn.GetLSCard("rycar"), "Take card into hand from Reserve Deck");
+        scn.PassAllResponses();
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("hero"))); //test1
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("dice"))); //test2
+        assertFalse(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("booster"))); //test3
+        scn.LSChooseCard(scn.GetLSCard("hero"));
+        scn.PassAllResponses();
+        assertEquals(Zone.HAND, scn.GetLSCard("hero").getZone());
     }
 }

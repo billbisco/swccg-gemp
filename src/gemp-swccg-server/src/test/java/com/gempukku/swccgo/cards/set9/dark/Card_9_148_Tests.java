@@ -117,7 +117,23 @@ public class Card_9_148_Tests {
         scn.PassResponses("Fire ");
         scn.PassDestinyDrawResponses();
         scn.PassResponses("ABOUT_TO_BE_HIT");
-        System.out.println("DBG "+scn.GetCurrentPlayer().charAt(0)+scn.GetCurrentPhase()+" "+scn.DescribeDecision("Dark Side Player")+" / "+scn.DescribeDecision("Light Side Player"));
+        scn.LSPass();
     }
 
+    @Test
+    public void GallLetsYouMakeTargetHitByRifleLostWhileYouOccupyIt() {
+        var scn = GetScenario();
+        var gall = scn.GetDSCard("gall");
+        var chewie = scn.GetLSCard("chewie");
+
+        hitChewie(scn, true);
+        scn.DSUseCardAction(gall);
+        scn.DSChooseCard(chewie);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, chewie);
+
+        var scn2 = GetScenario();
+        hitChewie(scn2, false);
+        assertFalse(DSOffered(scn2, scn2.GetDSCard("gall")));
+    }
 }

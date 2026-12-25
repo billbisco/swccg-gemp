@@ -58,7 +58,7 @@ public class Card14_119 extends AbstractCapitalStarship {
     }
 
     @Override
-    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
+    protected List<TopLevelGameTextAction> getGameTextTopLevelActionsEvenIfUnpiloted(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.TRADE_FEDERATION_LANDING_CRAFT__UPLOAD_MTT;
 
         // Check condition(s)
