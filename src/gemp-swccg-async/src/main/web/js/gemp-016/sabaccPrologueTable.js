@@ -109,7 +109,8 @@
                     SabaccScenes.music.stop();
                     that.draw();
                 },
-                onSkip: function () { that.skipPrologue(); }
+                // The finale's last stand can't be skipped (#1828); the prologue's scenes can
+                onSkip: that.view && that.view.prologue && that.view.prologue.lastStand ? null : function () { that.skipPrologue(); }
             });
         }, delay || 0);
     };
