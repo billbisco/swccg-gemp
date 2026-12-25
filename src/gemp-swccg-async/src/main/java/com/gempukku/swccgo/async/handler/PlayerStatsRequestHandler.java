@@ -109,7 +109,8 @@ public class PlayerStatsRequestHandler extends SwccgoServerRequestHandler implem
             String form = getFormParameterSafely(postDecoder, "form");
             String format = getFormParameterSafely(postDecoder, "format");
             String optionsJson = getFormParameterSafely(postDecoder, "options");
-            if (optionsJson != null && optionsJson.length() > 4000)
+            int limit = com.gempukku.swccgo.game.setup.SavedPickerSettings.FORM.equals(form) ? 8000 : 4000;
+            if (optionsJson != null && optionsJson.length() > limit)
                 throw new HttpProcessingException(400);
             String stored;
             try {

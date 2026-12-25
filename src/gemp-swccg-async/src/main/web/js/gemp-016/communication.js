@@ -419,7 +419,8 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    getDecks:function (callback, errorMap, format, collection, anySize, setupContext) {
+    /** withIllegal: also the decks that can't be played there, each with its reason (deckPicker.js). */
+    getDecks:function (callback, errorMap, format, collection, anySize, setupContext, withIllegal) {
         var data = {
             participantId:getUrlParam("participantId")
         };
@@ -429,6 +430,8 @@ var GempSwccgCommunication = Class.extend({
             data.collection = collection;
         if (anySize)
             data.anySize = "true";
+        if (withIllegal)
+            data.withIllegal = "true";
         if (setupContext) {
             if (setupContext.gameOptions) data.gameOptions = JSON.stringify(setupContext.gameOptions);
             if (setupContext.tableId) data.tableId = setupContext.tableId;
@@ -442,6 +445,18 @@ var GempSwccgCommunication = Class.extend({
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
+        });
+    },
+    /** Tags of a saved deck, separated by commas; answers {"tags": "as,stored"}. */
+    setDeckTags:function (deckName, tags, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/deck/tags",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), deckName:deckName, tags:tags},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
         });
     },
     getPrettyDeckLink: function(deckName) {

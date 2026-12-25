@@ -47,6 +47,8 @@ CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`deck` (
   `valid_formats` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `formats_revision` VARCHAR(64) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `source_collection` VARCHAR(80) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
+  `tags` VARCHAR(255) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
+  `modified` BIGINT NULL ,
   PRIMARY KEY (`id`) ,
   UNIQUE INDEX `player_deck` (`player_id` ASC, `name` ASC) ,
   INDEX `player_id` (`id` ASC) )

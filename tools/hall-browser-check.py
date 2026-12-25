@@ -28,11 +28,21 @@ class Server:
     """What the server would answer; self.saved is what the account has stored, self.asked every request."""
 
     def __init__(self):
-        self.saved, self.asked, self.tables = {}, [], []
+        self.saved, self.asked, self.tables, self.library = {}, [], [], []
+        self.mine = [{"name": "My dark deck", "side": "dark"}]
 
     def hall(self):
         formats = "".join(xml("format", {"type": f["code"], "minDeckSize": 60, "maxDeckSize": 60}, escape(f["name"])) for f in FORMATS if f.get("hall", True))
         return xml("hall", {"channelNumber": 1, "privateGamesEnabledBoolean": "true", "aiTablesEnabledBoolean": "true", "serverTimeMs": NOW}, formats + "".join(self.tables))
+
+    def decks(self, query):
+        """legal: the formats of a deck, None for all; the others are listed only with withIllegal, with the reason."""
+        for side in ("dark", "light"):
+            for deck in self.mine:
+                legal = not query.get("format") or deck.get("legal") is None or query["format"] in deck["legal"]
+                if deck["side"] == side and (legal or query.get("withIllegal") == "true"):
+                    more = {k: deck[k] for k in ("tags", "modified") if deck.get(k)}
+                    yield xml(side + "Deck", {**more, **({} if legal else {"reason": "Deck contains 59 cards, however 60 cards are required."})}, escape(deck["name"]))
 
     def answer(self, method, path, query, form):
         self.asked.append((method, path, query, form))
@@ -52,7 +62,11 @@ class Server:
         if path == "/collection/default" or path.startswith("/collection/"):
             return "text/xml", "<collection count='0'/>"
         if path in ("/deck/list", "/deck/libraryList"):
-            return "text/xml", "<decks><darkDeck>My dark deck</darkDeck></decks>" if path == "/deck/list" else "<decks/>"
+            return "text/xml", "<decks>" + "".join(self.decks(query) if path == "/deck/list" else self.library) + "</decks>"
+        if path == "/deck/tags":
+            deck = next(d for d in self.mine if d["name"] == form["deckName"])
+            deck["tags"] = ",".join(t.strip() for t in form["tags"].split(",") if t.strip())
+            return "application/json", json.dumps({"tags": deck["tags"]})
         if path == "/league":
             return "text/xml", "<leagues/>"
         return "text/xml", "<ok/>"
@@ -308,10 +322,122 @@ def lists(browser):
     close(page)
 
 
+def decks(browser):
+    server = Server()
+    server.mine = [{"name": "%s %d" % (("Speeders", "Hunt Down", "Racing")[i % 3], i), "side": "dark" if i % 2 else "light", "legal": ["open"] if i % 4 == 0 else ["open", "jawa", "anything_goes"],
+                    "modified": 1796000000000 + i * 86400000 if i > 5 else 0, "tags": "Worlds 2027,Control" if i == 7 else ""} for i in range(66)]
+    server.mine.append({"name": "<img src=x onerror=alert(1)>", "side": "dark", "tags": "<b>odd</b>"})
+    server.library = [xml("darkDeck", {}, "Starter Dark"), xml("lightDeck", {}, "Starter Light")]
+    server.saved["picker|decks"] = {"jawa": "library:Starter Light"}
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.wait_for_timeout(500)
+    row = page.locator("#create-table-popup .play-form-deck-row:visible")
+    check("one field for my decks and the library", row.count() == 1, row.count())
+    button = row.locator(".sp-button")
+    button.click()
+    seen = page.evaluate(HEADINGS)
+    check("legal decks first, by tag, then the others, then the library", seen == ["Legal in Anything Goes: <b>odd</b>", "Legal in Anything Goes: Control", "Legal in Anything Goes: Worlds 2027",
+          "Legal in Anything Goes: no tag", "Other decks, not legal in Anything Goes", "Library decks"], seen)
+    picture(page, "decks-1280")
+    page.locator(".sp-search").fill("hun")
+    seen = page.evaluate(LABELS)
+    check("three letters narrow the list, legal decks still first", len(seen) == 22 and page.evaluate(HEADINGS)[0] == "Legal in Anything Goes" and all("Hunt" in s for s in seen), seen)
+    page.locator(".sp-list").evaluate("(e) => e.scrollTop = 1e6")
+    picture(page, "decks-search-1280")
+    before = page.evaluate("() => hall.playerDeckSelect.val()")
+    refused = page.locator(".sp-option[aria-disabled=true]").first
+    check("a deck that is not legal says why", "59 cards" in refused.inner_text(), refused.inner_text())
+    refused.click(force=True)
+    check("and can't be picked or sent", (page.locator(".sp-popup").count(), page.evaluate("() => hall.playerDeckSelect.val()"),
+          page.evaluate("() => hall.selectHasValue(hall.playerDeckSelect, 'Speeders 0') || hall.selectHasValue(hall.playerDeckSelect, 'Hunt Down 4')")) == (1, before, False))
+    page.locator(".sp-search").fill("worlds")
+    check("a tag finds its deck", page.evaluate(LABELS) == ["Hunt Down 7"], page.evaluate(LABELS))
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(400)
+    check("the last deck of the format is remembered", server.saved["picker|decks"].get("anything_goes") == "mine:Hunt Down 7", server.saved)
+
+    fmt = page.locator("#create-table-popup .sp-button:visible").first
+    def choose(code):
+        fmt.click()
+        page.locator(".sp-search").fill(code)
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(500)
+    choose("jawa")
+    check("another format brings back its last deck, here one of the library", button.inner_text().startswith("Library: [LIGHT] Starter Light"), button.inner_text())
+    picture(page, "decks-form-1280")
+    picked = page.evaluate("() => hall.selectedDeckFromPair(hall.playerDeckSelect, hall.libraryDeckSelect)")
+    check("which is what the form sends", (picked["name"], picked["sample"]) == ("Starter Light", "true"), picked)
+    choose("anything goes")
+    check("and back again", "Hunt Down 7" in button.inner_text(), button.inner_text())
+    page.locator(".play-submit-button:visible").first.click()
+    page.wait_for_timeout(300)
+    made = [f for m, p, q, f in server.asked if (m, p) == ("POST", "/hall")][-1]
+    check("the table is asked for with that deck", (made["deckName"], made["sampleDeck"], made["format"]) == ("Hunt Down 7", "false", "anything_goes"), made)
+    check("no script errors with the decks", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "hall.html")
+    play_form(page, "playAiChoice")
+    page.wait_for_timeout(500)
+    rows = page.locator("#create-table-popup .play-form-deck-row:visible")
+    check("a bot table has one field for each deck", [t.split("\n")[0] for t in rows.all_inner_texts()] == ["Bot's Deck", "Your Deck"], rows.all_inner_texts())
+    rows.nth(0).locator(".sp-button").click()
+    sides = page.evaluate("() => [...document.querySelectorAll('.sp-popup .sp-option:not([aria-disabled]) .sp-note')].map((e) => e.textContent.split(' ')[0])")
+    check("the bot's decks are of the other side", set(sides) == {"Light"}, set(sides))
+    page.keyboard.press("Escape")
+    page.evaluate("() => { hall.showTournamentForm('constructed'); }")
+    page.wait_for_timeout(700)
+    rows = page.locator("#create-table-popup .play-form-deck-row:visible")
+    check("a tournament has one field for each side", rows.count() == 2, rows.all_inner_texts())
+    for panel in ("showLeaguePanel", "showSabaccPanel"):
+        found = page.evaluate("(panel) => { if (!hall[panel]) return -1; hall[panel](); return 0; }", panel)
+        page.wait_for_timeout(500)
+        if found == 0:
+            check(panel + ": one deck field", page.locator("#create-table-popup .play-form-deck-row:visible .sp-button").count() == 1, rows.all_inner_texts())
+    check("no script errors with bots and tournaments", not page.errors, page.errors)
+    close(page)
+
+    server.tables = [table("t1", "WAITING", "open", ["host (DARK)"], 5)]
+    server.saved["picker|decks"]["open light"] = "mine:Racing 8"
+    page = open_page(browser, server, "hall.html", 390, 780)
+    page.locator("tr.tablet1 button").click()
+    page.wait_for_timeout(700)
+    button = page.locator("#join-table-popup .play-form-deck-row:visible .sp-button").first
+    check("joining: the last deck for this format and side", "Racing 8" in button.inner_text(), button.inner_text())
+    button.click()
+    picture(page, "decks-390")
+    check("only the side that is needed", page.evaluate(HEADINGS)[0] == "Legal in Open" and not any("Dark" in t for t in page.locator(".sp-popup .sp-note").all_inner_texts()), page.evaluate(HEADINGS))
+    page.locator(".sp-close").click()
+    picture(page, "decks-join-390")
+    check("no script errors when joining", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "deckBuild.html")
+    page.locator("#manageDecks button[title='Deck list'], #manageDecks #deckListBut").first.click()
+    page.wait_for_timeout(500)
+    page.locator(".deckSearch").fill("racing 11")
+    item = page.locator(".deckItem:visible")
+    check("the deck builder's list can be searched", item.count() == 1, item.count())
+    item.locator("button[title='Tags']").click()
+    item.locator(".deckTagEdit input").fill("Teams, <i>new</i>")
+    picture(page, "decks-tags-1280")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    check("tags are set there", item.locator(".deckTag").all_inner_texts() == ["Teams", "<i>new</i>"], item.inner_text())
+    check("no script errors in the deck builder's list", not page.errors, page.errors)
+    close(page)
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.locator("#create-table-popup .play-form-deck-row:visible .sp-button").click()
+    check("and are in the picker of the hall", "Legal in Anything Goes: Teams" in page.evaluate(HEADINGS), page.evaluate(HEADINGS))
+    close(page)
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("lists", lists)):
+        for name, part in (("formats", formats), ("lists", lists), ("decks", decks)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

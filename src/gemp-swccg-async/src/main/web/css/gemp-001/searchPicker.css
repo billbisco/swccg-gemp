@@ -98,3 +98,6 @@
 
 /* among the card filters of the deck builder and the merchant */
 #filterTable .sp-button { width: 100%; padding: 1px 6px; font-size: 80%; }
+
+/* the row of a library deck: its decks are in the list of the row above */
+.sp-merged { display: none !important; }

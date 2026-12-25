@@ -31,6 +31,26 @@ public class SavedPickerSettingsTests {
     }
 
     @Test
+    public void TheLastDeckOfAFormatIsKeptForTheNewestFormats() {
+        assertEquals("{\"open light\":\"mine:Speeders <1>\"}", SavedPickerSettings.normalize(LIBRARY, "decks", Map.of("open light", "mine:Speeders <1>")).replace("\\u003c", "<").replace("\\u003e", ">"));
+        Map<String, String> many = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 50; i++)
+            many.put("f" + i, "library:d" + i);
+        String kept = SavedPickerSettings.normalize(LIBRARY, "decks", many);
+        assertTrue(kept, kept.startsWith("{\"f10\"") && kept.contains("\"f49\""));
+        assertThrows(IllegalArgumentException.class, () -> SavedPickerSettings.normalize(LIBRARY, "decks", Map.of("<b>", "mine:x")));
+        assertThrows(IllegalArgumentException.class, () -> SavedPickerSettings.normalize(LIBRARY, "decks", Map.of("open", "x")));
+    }
+
+    @Test
+    public void TagsOfADeckAreTidiedAndLimited() {
+        assertEquals("Control,Worlds 2027", com.gempukku.swccgo.db.DeckTags.normalize(" Control , control,, Worlds \n 2027 ,\uD83D\uDE00"));
+        assertEquals("a,b,c,d,e,f,g,h", com.gempukku.swccgo.db.DeckTags.normalize("a,b,c,d,e,f,g,h,i"));
+        assertEquals(24, com.gempukku.swccgo.db.DeckTags.normalize("x".repeat(99)).length());
+        assertEquals("", com.gempukku.swccgo.db.DeckTags.normalize(null));
+    }
+
+    @Test
     public void UnknownPickersAndSettingsAreRefused() {
         assertThrows(IllegalArgumentException.class, () -> SavedPickerSettings.normalize(LIBRARY, "cards", Map.of("favorites", "open")));
         assertThrows(IllegalArgumentException.class, () -> SavedPickerSettings.normalize(LIBRARY, "formats", Map.of("else", "open")));

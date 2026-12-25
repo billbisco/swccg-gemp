@@ -9,6 +9,9 @@
  *   describe     function (item): adds to an item {value, label, option}: note (a line under the name), words (what else
  *                the search finds it by), starred (true/false: shows a star), href (a page about it), disabled
  *   onStar       function (item), onOpen function (), onPick function (value)
+ *   also         a second <select> whose choices are in the same list; one of the two has the value (decks and library decks)
+ *   extra        function (): items to show that can't be chosen, with disabled: true
+ *   keepOrder    a search keeps the order of the sections
  *   empty        what to say when there is nothing to choose
  * Works with the hall's jQuery 3 and the deck builder's jQuery 1.6. Player text is only ever set as text.
  */
@@ -16,15 +19,13 @@ class SearchPicker {
     constructor(select, settings) {
         this.select = $(select)[0];
         this.settings = Object.assign({title: "Choose", empty: "Nothing to choose here."}, settings);
+        this.selects = [this.select].concat(this.settings.also ? $(this.settings.also)[0] : []);
         this.id = "sp" + (++SearchPicker.count);
         this.button = SearchPicker.element("button", "sp-button", {type: "button", "aria-haspopup": "dialog", "aria-expanded": "false"});
         this.value = this.button.appendChild(SearchPicker.element("span", "sp-value"));
         this.button.appendChild(SearchPicker.element("span", "sp-arrow", {"aria-hidden": "true"})).textContent = "▾";
         this.select.after(this.button);
-        this.select.classList.add("sp-native");
-        this.select.setAttribute("tabindex", "-1");
-        this.select.setAttribute("aria-hidden", "true");
-        this.select.addEventListener("focus", () => this.button.focus());   // also what a click on its label does
+        this.button.addEventListener("focus", () => this.sync());
         this.button.addEventListener("click", () => this.popup ? this.close() : this.open());
         this.button.addEventListener("keydown", (event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -36,16 +37,31 @@ class SearchPicker {
             }
         });
         SearchPicker.watchValues();
-        this.select.searchPicker = this;
-        $(this.select).change(() => this.sync());
-        new MutationObserver(() => this.sync()).observe(this.select, {childList: true, subtree: true, characterData: true, attributes: true});
+        this.selects.forEach((select) => {
+            select.classList.add("sp-native");
+            select.setAttribute("tabindex", "-1");
+            select.setAttribute("aria-hidden", "true");
+            select.addEventListener("focus", () => this.button.focus());   // also what a click on its label does
+            select.searchPicker = this;
+            $(select).change(() => this.sync());
+            new MutationObserver(() => this.sync()).observe(select, {childList: true, subtree: true, characterData: true, attributes: true});
+        });
         this.sync();
+    }
+
+    /** The select that has the value now. */
+    current() {
+        return this.selects.find((select) => select.value) || this.select;
+    }
+
+    isChosen(item) {
+        return item.select === this.current() && item.value === item.select.value;
     }
 
     /** The button shows what the select has: its text, whether it can be used and whether it is there at all. */
     sync() {
-        const option = this.select.options[this.select.selectedIndex];
-        const text = option ? option.textContent : "";
+        const select = this.current(), option = select.options[select.selectedIndex];
+        const text = (select !== this.select ? "Library: " : "") + (option ? option.textContent : "");
         if (this.value.textContent !== text)
             this.value.textContent = text;
         this.value.classList.toggle("sp-empty", !option || option.value === "");
@@ -61,10 +77,11 @@ class SearchPicker {
     }
 
     items() {
-        return [...this.select.options].filter((option) => option.value !== "" && !option.disabled).map((option) => {
-            const item = {value: option.value, label: option.textContent, option: option};
+        const usable = this.selects.filter((select, i) => i === 0 || (!select.disabled && select.parentNode.style.display !== "none"));
+        return usable.flatMap((select) => [...select.options].filter((option) => option.value !== "" && !option.disabled).map((option) => {
+            const item = {value: option.value, label: option.textContent, option: option, select: select};
             return Object.assign(item, this.settings.describe ? this.settings.describe(item) : null);
-        });
+        })).concat(this.settings.extra ? this.settings.extra() : []);
     }
 
     open(typed) {
@@ -155,9 +172,9 @@ class SearchPicker {
             items = SearchPicker.search(items, query);
         let sections = this.settings.sections ? this.settings.sections(items, searching) : [{items: items}];
         sections = sections.filter((section) => section.items.length > 0);
-        if (searching)   // the best answer first, with its section
+        if (searching && !this.settings.keepOrder)   // the best answer first, with its section
             sections.sort((a, b) => a.items[0].score - b.items[0].score);
-        const kept = !first && !searching && this.active ? this.active.value : null;
+        const kept = !first && !searching && this.active;
         this.rows = [];
         this.list.textContent = "";
         sections.forEach((section, s) => {
@@ -168,16 +185,16 @@ class SearchPicker {
         });
         if (this.rows.length === 0)
             this.list.appendChild(SearchPicker.element("div", "sp-nothing")).textContent = all === 0 ? this.settings.empty : "Nothing found. Try fewer letters.";
-        const found = new Set(this.rows.map((row) => row.item.value)).size;
+        const found = items.length;
         this.count.textContent = searching ? found + " of " + all + " found" : all + " to choose from";
-        const at = this.rows.findIndex((row) => row.item.value === (searching ? null : kept || this.select.value));
+        const at = searching ? 0 : this.rows.findIndex((row) => kept ? row.item.value === kept.value && row.item.select === kept.select : this.isChosen(row.item));
         this.mark(at >= 0 ? at : 0);
         this.place();
     }
 
     row(item) {
         const make = SearchPicker.element, row = make("div", "sp-row", {role: "none"}), index = this.rows.length;
-        const option = row.appendChild(make("div", "sp-option", {role: "option", id: this.id + "-" + index, "aria-selected": String(item.value === this.select.value)}));
+        const option = row.appendChild(make("div", "sp-option", {role: "option", id: this.id + "-" + index, "aria-selected": String(this.isChosen(item))}));
         if (item.disabled)
             option.setAttribute("aria-disabled", "true");
         option.appendChild(make("span", "sp-label")).textContent = item.label;
@@ -264,15 +281,15 @@ class SearchPicker {
     pick(item) {
         if (item.disabled)
             return;
-        const changed = this.select.value !== item.value;
+        const changed = !this.isChosen(item);
         this.close(true);
         if (changed) {
-            this.select.value = item.value;
-            $(this.select).trigger("change");
+            item.select.value = item.value;
+            $(item.select).trigger("change");
         }
         this.sync();
         if (this.settings.onPick)
-            this.settings.onPick(item.value);
+            this.settings.onPick(item.value, item);
     }
 
     // ---- search ----

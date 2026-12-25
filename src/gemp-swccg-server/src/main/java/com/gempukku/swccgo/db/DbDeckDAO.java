@@ -47,6 +47,7 @@ public class DbDeckDAO implements DeckDAO {
         if (deck == null)
             return null;
         saveDeckForPlayer(player, newName, deck);
+        setDeckTags(player, newName, deck.getTags());
         deleteDeckForPlayer(player, oldName);
 
         return deck;
@@ -87,7 +88,7 @@ public class DbDeckDAO implements DeckDAO {
             Connection connection = _dbAccess.getDataSource().getConnection();
             try {
                 PreparedStatement statement = connection.prepareStatement(
-                        "select name, contents, valid_formats, formats_revision, source_collection from deck where player_id=?");
+                        "select name, contents, valid_formats, formats_revision, source_collection, tags, modified from deck where player_id=?");
                 try {
                     statement.setInt(1, player.getId());
                     ResultSet rs = statement.executeQuery();
@@ -95,7 +96,7 @@ public class DbDeckDAO implements DeckDAO {
                         List<SwccgDeck> result = new ArrayList<SwccgDeck>();
                         while (rs.next()) {
                             result.add(deckFromRow(rs.getString(1), rs.getString(2),
-                                    rs.getString(3), rs.getString(4), rs.getString(5)));
+                                    rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6), rs.getLong(7)));
                         }
                         return result;
                     } finally {
@@ -136,20 +137,34 @@ public class DbDeckDAO implements DeckDAO {
         }
     }
 
+    public synchronized void setDeckTags(Player player, String name, String tags) {
+        ensureSchema();
+        try (Connection connection = _dbAccess.getDataSource().getConnection();
+             PreparedStatement statement = connection.prepareStatement("update deck set tags=? where player_id=? and name=?")) {
+            statement.setString(1, tags);
+            statement.setInt(2, player.getId());
+            statement.setString(3, name);
+            statement.execute();
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to store the tags of a deck", exp);
+        }
+    }
+
     private SwccgDeck getPlayerDeck(int playerId, String name) {
         ensureSchema();
         try {
             Connection connection = _dbAccess.getDataSource().getConnection();
             try {
                 PreparedStatement statement = connection.prepareStatement(
-                        "select contents, valid_formats, formats_revision, source_collection from deck where player_id=? and name=?");
+                        "select contents, valid_formats, formats_revision, source_collection, tags, modified from deck where player_id=? and name=?");
                 try {
                     statement.setInt(1, playerId);
                     statement.setString(2, name);
                     ResultSet rs = statement.executeQuery();
                     try {
                         if (rs.next())
-                            return deckFromRow(name, rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4));
+                            return deckFromRow(name, rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                                    rs.getString(5), rs.getLong(6));
 
                         return null;
                     } finally {
@@ -168,13 +183,15 @@ public class DbDeckDAO implements DeckDAO {
     }
 
     private SwccgDeck deckFromRow(String name, String contents, String formatIndex, String formatsRevision,
-            String sourceCollection) {
+            String sourceCollection, String tags, long modified) {
         SwccgDeck deck = buildDeckFromContents(name, contents);
         if (deck == null) {
             return null;
         }
         deck.setFormatIndex(formatIndex);
         deck.setSourceCollection(sourceCollection);
+        deck.setTags(tags);
+        deck.setModified(modified);
         return deck;
     }
 
@@ -214,7 +231,7 @@ public class DbDeckDAO implements DeckDAO {
         Connection connection = _dbAccess.getDataSource().getConnection();
         try {
             PreparedStatement statement = connection.prepareStatement(
-                    "insert into deck (player_id, name, contents, valid_formats, formats_revision, source_collection) values (?, ?, ?, ?, ?, ?)");
+                    "insert into deck (player_id, name, contents, valid_formats, formats_revision, source_collection, modified) values (?, ?, ?, ?, ?, ?, ?)");
             try {
                 statement.setInt(1, playerId);
                 statement.setString(2, name);
@@ -222,6 +239,7 @@ public class DbDeckDAO implements DeckDAO {
                 statement.setString(4, deck.getFormatIndex());
                 statement.setString(5, null);
                 statement.setString(6, deck.getSourceCollection());
+                statement.setLong(7, System.currentTimeMillis());
                 statement.execute();
             } finally {
                 statement.close();
@@ -235,14 +253,15 @@ public class DbDeckDAO implements DeckDAO {
         Connection connection = _dbAccess.getDataSource().getConnection();
         try {
             PreparedStatement statement = connection.prepareStatement(
-                    "update deck set contents=?, valid_formats=?, formats_revision=?, source_collection=? where player_id=? and name=?");
+                    "update deck set contents=?, valid_formats=?, formats_revision=?, source_collection=?, modified=? where player_id=? and name=?");
             try {
                 statement.setString(1, contents);
                 statement.setString(2, deck.getFormatIndex());
                 statement.setString(3, null);
                 statement.setString(4, deck.getSourceCollection());
-                statement.setInt(5, playerId);
-                statement.setString(6, name);
+                statement.setLong(5, System.currentTimeMillis());
+                statement.setInt(6, playerId);
+                statement.setString(7, name);
                 statement.execute();
             } finally {
                 statement.close();
@@ -268,6 +287,8 @@ public class DbDeckDAO implements DeckDAO {
                         statement.execute("ALTER TABLE deck ADD COLUMN IF NOT EXISTS valid_formats TEXT CHARACTER SET utf8 COLLATE utf8_bin NULL");
                         statement.execute("ALTER TABLE deck ADD COLUMN IF NOT EXISTS formats_revision VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NULL");
                         statement.execute("ALTER TABLE deck ADD COLUMN IF NOT EXISTS source_collection VARCHAR(80) CHARACTER SET utf8 COLLATE utf8_bin NULL");
+                        statement.execute("ALTER TABLE deck ADD COLUMN IF NOT EXISTS tags VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL");
+                        statement.execute("ALTER TABLE deck ADD COLUMN IF NOT EXISTS modified BIGINT NULL");
                     } finally {
                         statement.close();
                     }
