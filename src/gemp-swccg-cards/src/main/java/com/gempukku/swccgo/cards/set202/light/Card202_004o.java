@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set202.light;
 
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -24,15 +25,17 @@ import java.util.List;
 
 /**
  * Set 2: Yoda, Keeper Of The Peace
- * Text state: o (as first published) (docs/legacy-versions.md "Text states")
+ * Text state: o (as first published; the lore does not say "Jedi Council member") (docs/legacy-versions.md "Text states")
  */
 public class Card202_004o extends Card202_004 {
     public Card202_004o() {
         super();
         setGameText("Deploys -1 to Coruscant. May lose 1 Force to cancel Force Lightning targeting your character present. Neither player may draw more than one battle destiny here (those destiny draws may not be modified or canceled). Immune to attrition.");
+        setLore("Yoda calls upon the Force often to try and foresee what destiny has in store.");
+        removeKeyword(Keyword.JEDI_COUNCIL_MEMBER);
         setTextState(new TextState("202_4", "Printed",
                 "PC card image by 8 July 2018 (Holotable 022435b)",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2024, 12, 30)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2019, 10, 14)));
     }
 
     @Override

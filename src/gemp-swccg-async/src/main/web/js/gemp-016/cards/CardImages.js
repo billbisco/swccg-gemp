@@ -8651,4 +8651,5 @@ const fixedImages = {
 "215_7o":"https://wiki.swccg.com/images/f/f3/V15-L-deathstardetentionblockcorridor-20210623.png",
 "219_1o_BACK":"https://wiki.swccg.com/images/7/72/V19-D-theresultisoftenresentment-original.png",
 "219_1o1_BACK":"https://wiki.swccg.com/images/7/72/V19-D-theresultisoftenresentment-original.png",
+"202_4o1":"https://wiki.swccg.com/images/1/1a/V2-L-yodakeeperofthepeace-2019-10-14.gif",
 };

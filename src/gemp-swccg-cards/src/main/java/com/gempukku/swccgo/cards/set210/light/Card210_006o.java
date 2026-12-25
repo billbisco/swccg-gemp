@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set210.light;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.CancelCardResultEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardActionReason;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
@@ -32,6 +33,8 @@ public class Card210_006o extends Card210_006 {
     public Card210_006o() {
         super();
         setDisplayTitle("BoShek");
+        // Neither the printed title nor the lore says smuggler
+        removeKeyword(Keyword.SMUGGLER);
         setGameText("[Pilot] 3. BoShek's deploy cost may not be increased. During battle, may use 1 Force to subtract 1 from opponent's just drawn destiny or cancel an attempt to cancel and redraw a destiny. Immune to attrition < 3.");
         setTextState(new TextState("210_6", "Printed",
                 "PC card image, 7 January 2019",

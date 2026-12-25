@@ -44,7 +44,7 @@ import java.util.List;
 public class Card202_004 extends AbstractJediMaster {
     public Card202_004() {
         super(Side.LIGHT, 1, 5, 3, 7, 7, "Yoda, Keeper Of The Peace", Uniqueness.UNIQUE, ExpansionSet.SET_2, Rarity.V);
-        setLore("Yoda calls upon the Force often to try and foresee what destiny has in store.");
+        setLore("Yoda calls upon the Force often to try and foresee what destiny has in store. Jedi Council member.");
         setGameText("Deploys -1 to Coruscant. At same site, your characters are immune to Force Lightning, and players may not draw more than one battle destiny (those destiny draws may not be modified or canceled). Immune to attrition.");
         addPersona(Persona.YODA);
         addKeywords(Keyword.JEDI_COUNCIL_MEMBER);

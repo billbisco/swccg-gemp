@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set210.light;
 
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
@@ -12,6 +13,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.info;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.offered;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /** BoShek, Gritty Smuggler: original text (2019). */
 public class Card_210_006_TextStates_Tests {
@@ -21,6 +23,7 @@ public class Card_210_006_TextStates_Tests {
                 "[Pilot] 3. BoShek's deploy cost may not be increased. During battle, may use 1 Force to subtract 1 from opponent's just drawn destiny or cancel an attempt to cancel and redraw a destiny. Immune to attrition < 3.");
         assertEquals("BoShek, Gritty Smuggler", card.getTitle());
         assertEquals("BoShek", card.getDisplayTitle());
+        assertFalse(card.hasKeyword(Keyword.SMUGGLER));
     }
 
     @Test
