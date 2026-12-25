@@ -218,7 +218,8 @@ public class SeatsQuestionsTests {
 
         private static String card(Action action) {
             PhysicalCard card = action.getActionSource() != null ? action.getActionSource() : action.getActionAttachedToCard();
-            return card.getTitle().replace('|', '/') + "~" + card.getBlueprint().getCardCategory() + "~" + card.getZone() + "~" + action.getType() + "~" + String.valueOf(action.getText()).replaceAll("<[^>]*>", "").replaceAll("[|\\t\\n~]", " ");
+            return card.getTitle().replace('|', '/') + "~" + card.getBlueprint().getCardCategory() + "~" + card.getZone() + "~" + action.getType() + "~" + String.valueOf(action.getText()).replaceAll("<[^>]*>", "").replaceAll("[|\\t\\n~]", " ")
+                    + "~" + card.getBlueprint().getClass().getSimpleName() + "~" + action.getAskHint();
         }
 
         @SuppressWarnings("unchecked")
