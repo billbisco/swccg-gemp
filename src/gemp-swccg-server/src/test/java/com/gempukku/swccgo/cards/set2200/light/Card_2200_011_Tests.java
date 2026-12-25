@@ -20,6 +20,7 @@ import java.util.HashMap;
 import static com.gempukku.swccgo.cards.Vb89VersionAsserts.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** There is Another: original version of 1200_11 (PC website card list (2012-07-21)). Anything Goes only. */
@@ -78,7 +79,7 @@ public class Card_2200_011_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(0, card.getDestiny(), scn.epsilon);
-        assertEquals("Blank", card.getLore());
+        assertNull(card.getLore());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEFENSIVE_SHIELD);
         }});

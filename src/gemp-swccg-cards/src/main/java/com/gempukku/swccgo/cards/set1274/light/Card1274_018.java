@@ -51,7 +51,7 @@ public class Card1274_018 extends AbstractImmediateEffect {
         setVirtualSuffix(true);
         setLore("\"I'm backwards! You fleabitten furball...only an overgrown mophead like you would be stupid enough—\"");
         setGameText("Unless Imperial Atrocity on table, if you are about to lose Force during opponent's control phase, deploy on table to reduce loss by 6 (ignore other modifiers); opponent may take any one card into hand from Reserve Deck; reshuffle. Immune to Control. OR Use 2 Force to deploy on table and stack one just-played Interrupt here.");
-        addIcons(Icon.GRABBER);
+        addIcons(Icon.CLOUD_CITY, Icon.GRABBER);
         addImmuneToCardTitle(Title.Control);
     }
 

@@ -29,7 +29,7 @@ public class Card1103_008 extends AbstractNormalEffect {
     public Card1103_008() {
         super(Side.LIGHT, 4, PlayCardZoneOption.ATTACHED, "Eject! Eject!", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_3, Rarity.V);
         setVirtualSuffix(true);
-        setLore("The Guiderhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.");
+        setLore("The Guidenhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.");
         setGameText("Deploy on opponent's starfighter with a permanent pilot. Starfighter's game text (except related to identity and ability of permanent pilot, and capacity) is suspended and it is forfeit +5. (Immune to Alter.)");
         addIcons(Icon.A_NEW_HOPE);
         addImmuneToCardTitle(Title.Alter);

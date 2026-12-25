@@ -65,6 +65,7 @@ public class Card_2273_041_Tests {
             add(Icon.LIGHT_FORCE);
             add(Icon.DARK_FORCE);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.SPECIAL_EDITION);
         }});
         assertEquals(List.of(2, 1), List.of(card.getIconCount(Icon.LIGHT_FORCE), card.getIconCount(Icon.DARK_FORCE)));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_3, card.getExpansionSet());

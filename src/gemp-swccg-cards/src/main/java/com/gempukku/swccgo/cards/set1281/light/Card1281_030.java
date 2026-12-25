@@ -44,7 +44,7 @@ public class Card1281_030 extends AbstractRepublic {
         setPolitics(3);
         setLore("Although Finis Valorum maintains the Galactic Senate's ultimate title, his real power is mired by endless bureaucracy, petty corruption, and incessant plotting.");
         setGameText("Agenda: order. May be targeted by Might Of The Republic. Your characters with politics (except Wedge and senators) are deploy -1 (and gain [Republic]) here. During your turn, may use 1 Force to ▲ a card with 'governor,' 'political,' or 'Valorum' in lore.");
-        addIcons(Icon.EPISODE_I);
+        addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }
 
     private static Filter yourCharactersWithPolitics(String playerId) {

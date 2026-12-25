@@ -49,7 +49,7 @@ public class Card1273_022 extends AbstractRebel {
         setVirtualSuffix(true);
         setLore("Born in an Imperial labor camp on Kalist 6. Joined the Rebellion after his escape. Young student of Commander Skywalker. Experienced crackshot gunner.");
         setGameText("[Pilot] 2. Heroic. Rogue Squadron pilot. During battle, when Dack (or a starship or vehicle he pilots) fires a weapon, may add 1 to total weapon destiny and hit targets are power -2. If Dack about to leave table, may place him in Used Pile instead.");
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.HOTH, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.ROGUE_SQUADRON, Keyword.GUNNER, Keyword.HEROIC);
         addPersona(Persona.DACK);
         setMatchingVehicleFilter(Filters.Rogue_1);

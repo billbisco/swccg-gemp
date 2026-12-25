@@ -49,7 +49,7 @@ public class Card2273_030 extends AbstractRebel {
         setLegacyVersion(new LegacyVersion("1273_30", "",
                 "Virtual Block 7.3 release sheet (2011-06-03)", LocalDate.of(2011, 6, 3), LocalDate.of(2012, 7, 21)));
         addPersona(Persona.WES);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.HOTH, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.ROGUE_SQUADRON, Keyword.GUNNER);
     }
 

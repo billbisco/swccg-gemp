@@ -14,6 +14,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -58,7 +59,7 @@ public class Card_1220_103_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.REBEL);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.SCOUT)));
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.REBEL);
             add(Icon.WARRIOR);

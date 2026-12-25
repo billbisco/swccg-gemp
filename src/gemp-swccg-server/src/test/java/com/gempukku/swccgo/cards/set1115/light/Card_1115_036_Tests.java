@@ -10,6 +10,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -259,7 +260,7 @@ public class Card_1115_036_Tests {
             add(Icon.ENDOR);
             add(Icon.INDEPENDENT);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.TRANSPORT_SHIP)));
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }

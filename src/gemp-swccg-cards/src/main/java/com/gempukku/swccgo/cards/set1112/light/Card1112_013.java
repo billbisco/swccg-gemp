@@ -56,7 +56,6 @@ public class Card1112_013 extends AbstractEpicEventDeployable {
         super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.It_Is_The_Future_You_See,
                 Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_12, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Yoda opened himself to the flow of the Force, seeing what was and what would be.");
         setGameText("If you deployed only 1 (non-[Coruscant], non-[Special Edition]) location, play this Epic Event instead of a Starting Interrupt. Deploy Battle Plan, Do, Or Do Not, and an [Immune to Alter] Effect from Reserve Deck. Insert cards and your [Permanent Weapon] and [Maintenance] cards are lost. You go first. Choose one: Jedi: Deploy on table. At start of your turn, turn all cards here face up. During your turn, may use 1 Force for each card stacked here to stack a card from hand face up here. Instead of using X Force, may turn X cards here face down. Agent of Evil: Take Luke and a site into hand from Reserve Deck. Deploy on opponent's side of table; their total battle and duel destiny is +3.");
         addIcons(Icon.DAGOBAH);
     }

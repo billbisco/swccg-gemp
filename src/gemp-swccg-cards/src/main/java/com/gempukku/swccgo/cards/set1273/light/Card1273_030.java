@@ -53,7 +53,7 @@ public class Card1273_030 extends AbstractRebel {
         setLore("Served for many years as a gunner with friend Jek Porkins in the Tierfon Yellow Aces. Expert marksmanship helped the Alliance earn some of its earliest victories.");
         setGameText("[Pilot] 2. Once per turn, may [download] (or deploy from hand) Disruptor Pistol for free on Wes. May fire Disruptor Pistol for 1 Force. Power and forfeit +1 while with Hobbie or Wedge. If about to leave table, place cards on Wes in owner's Used Pile.");
         addPersona(Persona.WES);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.HOTH, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.ROGUE_SQUADRON, Keyword.GUNNER);
     }
 

@@ -38,7 +38,7 @@ public class Card1220_017 extends AbstractImperial {
         setGameText("Adds 3 to power of anything he pilots. Deploys -2 to Hoth. Your combat vehicles are defense value +1 at same and related locations. While on Hoth, your AT-ATs and Imperials are deploy -1 and forfeit +1 at related locations.");
         addPersona(Persona.VEERS);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.PREMIUM);
-        addKeywords(Keyword.LEADER);
+        addKeywords(Keyword.LEADER, Keyword.GENERAL);
     }
 
     @Override

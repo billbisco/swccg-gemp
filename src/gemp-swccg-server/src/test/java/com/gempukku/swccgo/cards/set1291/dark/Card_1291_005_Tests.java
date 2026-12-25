@@ -77,6 +77,7 @@ public class Card_1291_005_Tests {
             add(Icon.SEPARATIST);
             add(Icon.EPISODE_I);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.CORUSCANT);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_9_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

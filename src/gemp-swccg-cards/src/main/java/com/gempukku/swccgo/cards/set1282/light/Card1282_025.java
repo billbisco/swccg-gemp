@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.LegacyIKnowThatLaugh;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
@@ -40,6 +41,7 @@ public class Card1282_025 extends AbstractUsedInterrupt {
         setVirtualSuffix(true);
         setLore("'Et tu taka bu Jabba now.'");
         setGameText("When you play this Interrupt, may place a Rep stacked on your Objective in Used Pile. [download] Seeking An Audience or an alien to Audience Chamber (for -1 Force). OR Reveal up to 3 aliens stacked on I Know That Laugh or from hand (X = number of aliens revealed); activate X Force.");
+        addIcon(Icon.JABBAS_PALACE);
     }
 
     private static List<PhysicalCard> aliensToReveal(SwccgGame game, PhysicalCard self, String playerId) {

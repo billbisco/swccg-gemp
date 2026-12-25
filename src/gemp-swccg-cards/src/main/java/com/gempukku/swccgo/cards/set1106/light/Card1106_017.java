@@ -7,10 +7,12 @@ import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -43,6 +45,8 @@ public class Card1106_017 extends AbstractRebel {
         setGameText("May deploy or move as a 'react' to same site as an Imperial. Adds one battle destiny if with Han or Vader. During your deploy phase, may deploy one Leia Of Alderaan, Reflection, or a matching blaster on Leia from Reserve Deck; reshuffle. Immune to attrition < 4.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.CLOUD_CITY);
         addPersona(Persona.LEIA);
+        setSpecies(Species.ALDERAANIAN);
+        addKeywords(Keyword.FEMALE, Keyword.LEADER, Keyword.SENATOR);
     }
 
     @Override

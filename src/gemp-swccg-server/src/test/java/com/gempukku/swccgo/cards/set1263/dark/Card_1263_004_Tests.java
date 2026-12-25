@@ -39,7 +39,7 @@ public class Card_1263_004_Tests {
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_6_3, bp.getExpansionSet());
         assertEquals(Rarity.V, bp.getRarity());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{ add(CardType.ALIEN); }});
-        scn.BlueprintIconCheck(bp, new ArrayList<>() {{ add(Icon.ALIEN); add(Icon.PILOT); add(Icon.EPISODE_I); add(Icon.LEGACY_BLOCK_6); }});
+        scn.BlueprintIconCheck(bp, new ArrayList<>() {{ add(Icon.ALIEN); add(Icon.PILOT); add(Icon.EPISODE_I); add(Icon.LEGACY_BLOCK_6); add(Icon.CORUSCANT); }});
         scn.BlueprintKeywordCheck(bp, new ArrayList<>() {{ add(Keyword.INFORMATION_BROKER); }});
         assertTrue(Filters.Force_Sensitive_character.accepts(scn.game(), scn.GetDSCard("grotto")));
     }

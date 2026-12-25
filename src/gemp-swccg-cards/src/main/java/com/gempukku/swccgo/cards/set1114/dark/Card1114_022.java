@@ -41,7 +41,7 @@ public class Card1114_022 extends AbstractImperial {
     public Card1114_022() {
         super(Side.DARK, 2, 2, 1, 2, 3, "Commander Nemet", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_14, Rarity.V);
         setVirtualSuffix(true);
-        setLore("ogistics officer for the Avenger, member of the Line Branch of the Imperial Navy. Relays important scanner information to Captain Needa. Fiercely competitive.");
+        setLore("Logistics officer for the Avenger, member of the Line Branch of the Imperial Navy. Relays important scanner information to Captain Needa. Fiercely competitive.");
         setGameText("Adds 1 to power of anything he pilots. While piloting at a battleground system, your Force drains here may not be canceled. While piloting at a system with a 'probe' card, during your deploy phase (or if just forfeited), may be placed as a 'probe' card at any system.");
         addIcons(Icon.PILOT, Icon.DAGOBAH);
         addKeywords(Keyword.COMMANDER);

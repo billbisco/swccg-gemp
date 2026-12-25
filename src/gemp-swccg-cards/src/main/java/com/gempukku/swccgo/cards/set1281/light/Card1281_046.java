@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1281.light;
 
 import com.gempukku.swccgo.cards.AbstractCharacterWeapon;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
@@ -39,6 +40,7 @@ public class Card1281_046 extends AbstractCharacterWeapon {
     public Card1281_046() {
         super(Side.LIGHT, 3, "Han's Blaster, So Uncivilized", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setGameText("Deploy on Han. I've Got A Bad Feeling About This is canceled. When fired, Han is cumulatively power +1 until end of turn. May target a character or creature for free. Draw destiny. Target hit, its forfeit = 0 and opponent loses 1 Force if destiny +1 > defense value.");
+        addIcon(Icon.JABBAS_PALACE);
         addKeywords(Keyword.BLASTER);
         setMatchingCharacterFilter(Filters.Han);
     }

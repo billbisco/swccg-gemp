@@ -33,7 +33,6 @@ import java.util.List;
 public class Card1200_011 extends AbstractDefensiveShield {
     public Card1200_011() {
         super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "There is Another", ExpansionSet.VIRTUAL_SHIELDS, Rarity.V);
-        setLore("Blank");
         setGameText("Unless you have deployed a Skywalker this game, plays on table. 'Luke' and 'Son Of Vader' on opponent's [Death Star II] cards are treated as 'Leia' and 'Lady Vader,' respectively. Once during your turn, opponent may activate 1 Force.");
         addIcons(Icon.DEATH_STAR_II, Icon.REFLECTIONS_III);
     }

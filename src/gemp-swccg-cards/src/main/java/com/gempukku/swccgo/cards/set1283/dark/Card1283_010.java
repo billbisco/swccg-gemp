@@ -46,7 +46,7 @@ public class Card1283_010 extends AbstractStarfighter {
         setVirtualSuffix(true);
         setLore("IG-88's assault starfighter. Custom designed. Boasts a Kuat Galaxy-15 engine from a Nebulon-B frigate. Heavy ion cannon often used to disable starships before boarding.");
         setGameText("May add 1 pilot and 2 passengers. Rebel starships deploy +1 here. During battle, if IG-88 piloting, whenever you draw destiny cumulatively subtract 1 from opponent's total power. Immune to attrition < 3.");
-        addIcons(Icon.INDEPENDENT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
+        addIcons(Icon.DAGOBAH, Icon.INDEPENDENT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.TRILON_AGGRESSOR);
         addPersona(Persona.IG2000);
         setPilotCapacity(1);

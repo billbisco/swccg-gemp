@@ -36,7 +36,7 @@ public class Card1230_033 extends AbstractNormalEffect {
     public Card1230_033() {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Imperial_Academy_Training, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Graduates of the Empire's military academies train to fire standardissue weapons efficiently.");
+        setLore("Graduates of the Empire's military academies train to fire standard-issue weapons efficiently.");
         setGameText("Deploy on table. Imperials armed with a blaster or rifle at battleground sites are forfeit +2 and their weapon destiny draws are +1. Once per battle, if you have a non-lightsaber weapon there, may use 2 Force to add 4 to your total power. (Immune to Alter.)");
         addIcons(Icon.ENDOR);
         addImmuneToCardTitle(Title.Alter);

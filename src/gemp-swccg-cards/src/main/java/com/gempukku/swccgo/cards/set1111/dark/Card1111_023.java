@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -33,6 +34,7 @@ public class Card1111_023 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("\"All his life has he looked away. To the future; to the horizon. Never his mind on where he was! Hmm? What he was doing! Hm.\"");
         setGameText("Deploy on table. Just after opponent draws a starting hand of 8 cards, unless you started an Objective and/or you take into hand or deploy from Reserve Deck any other Effects, opponent must place all but 5 cards from hand in their Used Pile; re-circulate. (Immune to Alter.)");
+        addIcon(Icon.DAGOBAH);
         addImmuneToCardTitle(Title.Alter);
     }
 

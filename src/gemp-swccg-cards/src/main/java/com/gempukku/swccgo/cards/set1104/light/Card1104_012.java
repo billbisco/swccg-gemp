@@ -36,7 +36,7 @@ public class Card1104_012 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Enhanced steering mechanisms on Rebel T-47s provide increased maneuverability in planetary atmospheres.");
         setGameText("Deploy on table. During your deploy phase, may reveal an unpiloted combat vehicle from hand to ▲ its matching pilot character (or vice versa) and deploy both simultaneously. (Immune to Alter.)");
-        addIcons(Icon.HOTH);
+        addIcons(Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Alter);
     }
 

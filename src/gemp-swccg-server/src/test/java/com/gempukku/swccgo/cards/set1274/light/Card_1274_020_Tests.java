@@ -64,6 +64,7 @@ public class Card_1274_020_Tests {
             add(Icon.SETUP);
             add(Icon.EFFECT);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.SPECIAL_EDITION);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.DEPLOYS_ON_LOCATION);

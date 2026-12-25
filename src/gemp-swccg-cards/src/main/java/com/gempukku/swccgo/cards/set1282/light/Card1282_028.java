@@ -42,6 +42,7 @@ public class Card1282_028 extends AbstractSite {
         setLocationLightSideGameText("Once per game, may deploy a [Hoth] general here from Reserve Deck; reshuffle. Non-[Defensive Shield] Chasm is canceled.");
         setLocationDarkSideGameText("While 1st Marker on table, Effects may deploy here instead of on 1st Marker.");
         setGameText("Light: Once per game, may deploy a [Hoth] general here from Reserve Deck; reshuffle. Non-[Defensive Shield] Chasm is canceled. Dark: While 1st Marker on table, Effects may deploy here instead of on 1st Marker.");
+        addIcon(Icon.HOTH);
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcons(Icon.UNDERGROUND, Icon.INTERIOR_SITE, Icon.PLANET, Icon.SCOMP_LINK);
     }

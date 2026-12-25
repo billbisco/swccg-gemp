@@ -58,7 +58,7 @@ public class Card_1112_038_Tests {
         assertEquals(4, card.getPower(), scn.epsilon);
         assertEquals(5, card.getAbility(), scn.epsilon);
         assertEquals(7, card.getForfeit(), scn.epsilon);
-        assertEquals("Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.", card.getLore());
+        assertEquals("Spy. Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.", card.getLore());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.ALIEN);
             add(CardType.IMPERIAL);
@@ -67,7 +67,7 @@ public class Card_1112_038_Tests {
             add(Persona.MARA_JADE);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-            add(Keyword.FEMALE);
+            add(Keyword.FEMALE); add(Keyword.SPY);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.ALIEN);

@@ -30,6 +30,7 @@ public class Card1281_039 extends AbstractSite {
         setLocationLightSideGameText("Characters (except bounty hunters and scoundrels) are deploy +1 to Nar Shaddaa.");
         setLocationDarkSideGameText("If you occupy, opponent's game text here is canceled.");
         setGameText("Light: Characters (except bounty hunters and scoundrels) are deploy +1 to Nar Shaddaa. Dark: If you occupy, opponent's game text here is canceled.");
+        addIcon(Icon.CLOUD_CITY);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcon(Icon.DARK_FORCE, 2);
         addIcons(Icon.INTERIOR_SITE, Icon.PLANET);
