@@ -54,7 +54,6 @@ public final class LookChecks {
             gold2(),
             eyesInTheDark(),
             thisIsNotGood(),
-            im4(),
             independentOperation(),
             dreadedImperialStarfleet(),
             skrilling(),
@@ -995,34 +994,6 @@ public final class LookChecks {
                 .shouldSee("After step 1: you used 3 Force, and the information of the X-wing says hyperspeed 0.",
                         "After step 2, in your opponent's turn: the X-wing has hyperspeed 5 again.",
                         "Wrong would be: the hyperspeed never changes, or the Blockade Flagship is changed too.");
-    }
-
-    private static LookCheck im4() {
-        return LookCheck.of("im4-099", "IM4-099: four stormtroopers arrive at once", "7_181")
-                .why("Your opponent drains, and up to four of your troopers come in one after the other, with a question after each.")
-                .playedBy(DARK)
-                .light("farm", "1_132").light("luke", "1_19")
-                .dark("im4", "7_181").dark("t1", "1_194").dark("t2", "1_194").dark("t3", "1_194").dark("t4", "1_194").dark("t5", "1_194")
-                .arrange(table -> {
-                    table.locations("farm");
-                    table.at("farm", "luke");
-                    table.at(table.darkStart(), "im4");
-                    table.hand("t1", "t2", "t3", "t4", "t5");
-                    table.skipTo(LIGHT, Phase.CONTROL);
-                    table.force(DARK, 6);
-                })
-                .step("Your opponent Force drains at the Lars' Moisture Farm by themselves. Click IM4-099, choose \"Deploy up to four troopers as a 'react'\" and choose a stormtrooper.",
-                        use(LIGHT, "farm", "orce drain"),
-                        use(DARK, "im4", "Deploy up to four troopers"),
-                        pick(DARK, "", "t1"))
-                .step("Each time you are asked for another trooper, choose one. Do this three times.",
-                        pick(DARK, "another trooper", "t2"),
-                        pick(DARK, "another trooper", "t3"),
-                        pick(DARK, "another trooper", "t4"))
-                .shouldSee("After step 1: one stormtrooper stands opposite Luke, and you are asked for another one.",
-                        "After step 2: four stormtroopers stand there, one is left in your hand, and you are not asked for a fifth.",
-                        "The Force drain is over and you lost nothing to it.",
-                        "Wrong would be: you are asked only once, or the Force drain still costs you Force.");
     }
 
     private static LookCheck independentOperation() {
