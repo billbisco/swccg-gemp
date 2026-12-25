@@ -18,6 +18,7 @@ import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.PlayStartingEffectsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.StartSeatsGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.podrace.PodraceGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.turn.EndOfTurnGameProcess;
 
@@ -87,7 +88,10 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
             _game.takeSnapshot("Start of game");
             // Create the first game process of the game, which is "Playing Starting Effects"
             // ... or, at a sabacc table (swccg-guild/work#89), the table's hands in place of the whole game
-            _gameProcess = _game.getSabaccTable() != null
+            // ... or a single Podrace
+            _gameProcess = _game.getPodraceTable() != null
+                    ? new PodraceGameProcess(_game.getPodraceTable())
+                    : _game.getSabaccTable() != null
                     ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
                     : _game.getGameState().getSeatsInPlay() != null
                     ? new StartSeatsGameProcess()

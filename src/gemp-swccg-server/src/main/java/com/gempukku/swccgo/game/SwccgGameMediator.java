@@ -374,6 +374,27 @@ public class SwccgGameMediator {
         return _swccgoGame != null ? _swccgoGame.getSabaccTable() : null;
     }
 
+    /** Makes this game a Podrace. Call before {@link #startGame()}. */
+    public void setPodraceTable(com.gempukku.swccgo.logic.podrace.PodraceTable podraceTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setPodraceTable(podraceTable);
+    }
+
+    /** The Podrace this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.podrace.PodraceTable getPodraceTable() {
+        return _swccgoGame != null ? _swccgoGame.getPodraceTable() : null;
+    }
+
+    private String _podraceInfo;
+
+    /** What the race page needs to draw the race (racers, target, course), as JSON; null for a normal game. */
+    public String getPodraceInfo() {
+        return _podraceInfo;
+    }
+
+    public void setPodraceInfo(String podraceInfo) {
+        _podraceInfo = podraceInfo;
+    }
+
     /** The seed set with {@link #setRandomSeed}, or null. */
     public Long getRandomSeed() {
         return _randomSeed;
@@ -627,6 +648,9 @@ public class SwccgGameMediator {
             return;
         // A sabacc table gives only the sabacc achievements, and only to the punter (swccg-guild/work#1670)
         if (!com.gempukku.swccgo.achievements.PlaysGroupAwards.atSabaccTable(getSabaccTable(), playerId, achievementId))
+            return;
+        // A Podrace gives only its win and loss achievements, and only to the person who races
+        if (!com.gempukku.swccgo.achievements.ShipsGroupAwards.atPodraceTable(getPodraceTable(), playerId, achievementId))
             return;
         boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));
