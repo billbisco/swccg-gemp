@@ -203,9 +203,9 @@ public class Card_219_034_Tests {
     }
 
     @Test
-    public void EzrasBlasterLightsaberReturnsToHandOnlyOncePerTurnEvenIfRedeployed() {
+    public void EzrasBlasterLightsaberMayReturnToHandAgainIfRedeployedInTheSameTurn() {
         assertTrue(MayRedrawSecondDestinyThisTurn(false));
-        assertFalse(MayRedrawSecondDestinyThisTurn(true));
+        assertTrue(MayRedrawSecondDestinyThisTurn(true));
     }
 
     private void Step(VirtualTableScenario scn) {

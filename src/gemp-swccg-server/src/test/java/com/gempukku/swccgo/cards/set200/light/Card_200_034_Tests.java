@@ -212,13 +212,14 @@ public class Card_200_034_Tests {
     }
 
     @Test
-    public void AGoodBlasterAtYourSideCountsOpponentsBlasterPresentAtSiteYouControl() {
-        //test1: opponent's artillery blaster with nobody to fire it; test2: the site without it
+    public void AGoodBlasterAtYourSideDoesNotCountOpponentsBlasterAtSiteYouControl() {
+        //test1: opponent's artillery blaster with nobody to fire it; test2: your own blaster at the same site
         var scn = StartWithEffect();
         scn.MoveCardsToLocation(scn.GetLSCard("dunes"), scn.GetLSCard("han"), scn.GetDSCard("eweb"));
-        assertEquals(1, Loss(scn)); //test1
+        assertEquals(0, Loss(scn)); //test1
         scn = StartWithEffect();
         scn.MoveCardsToLocation(scn.GetLSCard("dunes"), scn.GetLSCard("han"));
-        assertEquals(0, Loss(scn)); //test2
+        scn.AttachCardsTo(scn.GetLSCard("han"), scn.GetLSCard("gun1"));
+        assertEquals(1, Loss(scn)); //test2
     }
 }
