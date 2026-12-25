@@ -1,7 +1,8 @@
 ---
 # Every night bots play about half an hour of random games with random decks of every card (tools/selfplay.sh) and look
 # for crashes, games that stop, lost cards, wrong undos, damaged saves and wrong endings. The seeds follow from the date,
-# so every night has other games. A failed run names the seeds; one seed replays its game.
+# so every night has other games. A failed run names the seeds; one seed replays its game, here (run it by hand with that
+# first seed) or with the script.
 name: selfplay
 on:
   schedule:
