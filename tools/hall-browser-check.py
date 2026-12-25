@@ -128,10 +128,11 @@ class Server:
         return "text/xml", "<ok/>"
 
 
-def open_page(browser, server, url, width=1280, height=900, missing=None, phone=False):
-    """phone: a real phone or tablet, which draws a page 980 wide unless the page says that it fits the screen."""
-    more = {"is_mobile": True, "device_scale_factor": 2, "screen": {"width": width, "height": height}} if phone else {}
-    page = browser.new_page(viewport={"width": width, "height": height}, has_touch=phone or width < 700, **more)
+def open_page(browser, server, url, width=1280, height=900, missing=None, phone=False, zoomed=False):
+    """phone: a real phone or tablet, which draws a page 980 wide unless the page says that it fits the screen.
+    zoomed: a computer whose page is made larger: a small window with a mouse, on a large screen."""
+    more = {"is_mobile": True, "device_scale_factor": 2, "screen": {"width": width, "height": height}} if phone else {"screen": {"width": 1280, "height": 900}} if zoomed else {}
+    page = browser.new_page(viewport={"width": width, "height": height}, has_touch=phone or width < 700 and not zoomed, **more)
     page.errors, page.held = [], []
     page.on("pageerror", lambda e: page.errors.append(str(e)[:300]))
     page.on("console", lambda m: page.errors.append(m.text[:300]) if m.type == "error" and not re.search("Failed to load resource|Permissions policy", m.text) else None)

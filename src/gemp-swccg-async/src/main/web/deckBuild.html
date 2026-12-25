@@ -32,13 +32,17 @@
         // The layout is known before the page is drawn. A phone gets one thing at a time, unless the player chose Classic there
         // (deckWorkbench.js). A tablet has the deck beside the cards, as a computer, at its own width and for fingers. The
         // editor over a form of the hall is the list on a phone and Classic elsewhere; there is no choice in it.
+        // A narrow window of a computer, or a page made much larger, has no room for Classic either.
         window.deckPhoneScreen = Math.min(screen.width, screen.height) < 600;
+        window.deckNarrow = DeckLayouts.narrow();
         (function () {
             var saved = null;
             try { saved = localStorage.getItem(DeckLayouts.KEY); } catch (e) { }
-            window.deckLayout = /[?&]joinFix=/.test(location.search) ? (window.deckPhoneScreen ? "list" : "classic")
+            window.deckLayout = /[?&]joinFix=/.test(location.search) ? (window.deckPhoneScreen || window.deckNarrow ? "list" : "classic")
                 : DeckLayouts.chosen(location.search, saved, window.deckPhoneScreen);
-            window.deckPhone = window.deckPhoneScreen && window.deckLayout !== "classic";
+            if (window.deckNarrow && window.deckLayout === "classic")
+                window.deckLayout = "pictures";
+            window.deckPhone = (window.deckPhoneScreen || window.deckNarrow) && window.deckLayout !== "classic";
             window.deckTablet = !window.deckPhoneScreen && window.matchMedia("(pointer: coarse)").matches;
             if (window.deckPhone || window.deckTablet)
                 document.write('<meta name="viewport" content="width=device-width, initial-scale=1">');
@@ -103,7 +107,7 @@
                 function () {
                     dialogKeys();
                     if (window.deckPhone || window.deckTablet)
-                        $("body").addClass(window.deckPhone ? "touchFilters deckTouch deckPhone" : "touchFilters deckTouch deckTablet");
+                        $("body").addClass(window.deckPhone ? "touchFilters deckTouch deckPhone" + (window.deckNarrow ? " deckNarrow" : "") : "touchFilters deckTouch deckTablet");
                     var ui = new GempSwccgDeckBuildingUI();
                     GempHotkeys.start("deck", ui, ui.comm);
 

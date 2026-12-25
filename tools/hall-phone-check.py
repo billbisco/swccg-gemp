@@ -315,6 +315,25 @@ def deckbuilder(browser):
 class Full(h.Server):
     """A server with a full month of events, a long history, statistics and a merchant with cards."""
     drafted = False
+    director = False    # who asks is a director of the leagues
+
+    def for_director(self, league):
+        """What only a director gets with a league: what waits for them, the seats, the settings and the log."""
+        long, game = "A_rather_long_player_name%d", "Premiere - Enhanced Jabba's Palace, " + "A_rather_long_player_name1 against A_rather_long_player_name2"
+        more = {"game": game, "at": h.NOW, "deadline": h.NOW, "pairingId": 3, "playerA": long % 1, "playerB": long % 2, "state": "PLAYED", "aReplay": "a$1"}
+        for g in league["games"]:
+            g.update(tokens=[long % 1] if g["id"] == 22 else [], tableOpen=g["id"] == 23, ready=g["id"] != 24,
+                     log=[{"at": h.NOW, "actor": long % 1, "action": "extend", "reason": "They both were away for the holidays.", "before": "2026-12-07", "after": "2026-12-14"}] if g["id"] in (3, 22) else [])
+        league["games"][4]["state"] = "VOID"
+        for n, f in enumerate(league["formats"]):
+            f.update(gameMinutes=60, decisionMinutes=5, started=False, scheduled=n == 0)
+        league.update(director=True, league="Challenger League", championshipId=1, directors=["me", long % 1, long % 2], playoffTies=[{"place": 8, "players": [long % 4, long % 5]}],
+                      attention=[{**more, "kind": "overdue"}, {**more, "kind": "problem", "notes": [long % 1 + ": the game stopped after the third turn and I could not get back in."]}, {**more, "kind": "review", "winner": long % 1, "reason": "time ran out"},
+                                 {**more, "kind": "concedes", "player": long % 3, "count": 4}, {**more, "kind": "freed", "reason": "nobody came"}],
+                      roster=[{"seatId": n, "number": n, "name": long % n, "account": None if n == 3 else long % n, "placeholder": n == 3, "withdrawn": n in (4, 5), "held": n == 4, "wins": 12, "losses": n, "gamesLeft": 5,
+                               "history": [{"at": h.NOW, "action": "change", "from": "somebody", "to": long % n, "actor": "me", "note": "Moved to another country"}]} for n in range(1, 9)],
+                      audit=[{"at": h.NOW, "actor": long % 1, "action": "extend", "game": game, "before": "2026-12-07", "after": "2026-12-14", "reason": "They both were away for the holidays and asked for it."} for _ in range(6)])
+        return league
 
     def answer(self, method, path, query, form):
         if path == "/calendar":
@@ -365,6 +384,10 @@ class Full(h.Server):
             return "application/json", json.dumps({"events": [{"id": 1, "name": "Players Championship 2026-2027", "league": "Players Championship"}, {"id": 2, "name": "Challenger League 2026-2027", "league": "Challenger League"}]})
         if path == "/lr-event/notices":
             return "application/json", json.dumps({"unseen": 1, "notices": [{"eventId": 1, "at": h.NOW, "new": True, "text": long % 3 + " asked for a week more for your game of Premiere - Enhanced Jabba's Palace."}]})
+        if path.endswith("/accounts") and path.startswith("/lr-event/"):
+            return "application/json", json.dumps({"exact": {"name": query["q"], "league": "Challenger League 2026-2027"}, "matches": [{"name": long % n, "league": ""} for n in (7, 8)]})
+        if path == "/lr-event/direct":
+            return "application/json", "{}"
         if path.startswith("/lr-event/pairing/"):
             deck = [{"type": t, "total": 12, "cards": [{"count": 2, "title": "Obi-Wan Kenobi, Padawan Learner With A Long Title %d" % n} for n in range(6)]} for t in ("Character", "Interrupt - Used Or Lost", "Location - Site")]
             return "application/json", json.dumps({"eventName": "Players Championship 2026-2027", "format": "premiere_ejp", "week": "2026-12-07", "result": long % 1 + " won",
@@ -374,9 +397,10 @@ class Full(h.Server):
             games = [{"id": n, "format": "premiere_ejp" if n % 2 else "premiere_ds2", "scheduledStart": h.NOW - (20 - n) * 7 * day, "windowStart": h.NOW - (20 - n) * 7 * day, "closes": h.NOW - (19 - n) * 7 * day + (9 * day if n == 22 else 0), "playerA": "me" if n % 3 else people[2],
                       "playerB": people[1 + n % 11 if n % 3 else 3], "light": "me" if n % 3 == 1 else None, "state": "PLAYED" if n < 20 else "PUBLISHED", "winner": "me" if n % 4 else people[1 + n % 11], "aReplay": "a$%d" % n if n < 20 else None, "bReplay": "b$%d" % n if n < 20 else None,
                       "overdue": n == 20, "differential": 14, "lostPile": -3, "tokens": [people[1]] if n == 22 else [], "tokenWeek": n > 20, "tokenEarly": n > 21, "lastChange": {"actor": "x", "action": "extend", "reason": "They both were away for the holidays and asked for it."} if n == 22 else None} for n in range(1, 26)]
-            return "application/json", json.dumps({"id": int(path.rsplit("/", 1)[1]), "name": "Players Championship 2026-2027", "league": "Players Championship", "you": "me", "yourTokens": 2, "director": False, "players": [{"name": p} for p in people], "games": games,
+            league = {"id": int(path.rsplit("/", 1)[1]), "name": "Players Championship 2026-2027", "league": "Players Championship", "you": "me", "yourTokens": 2, "director": False, "players": [{"name": p} for p in people], "games": games,
                 "formats": [{"id": 1, "code": "premiere_ejp", "windowStart": h.NOW - 90 * day, "windowEnd": h.NOW, "settings": "60 minutes a side"}, {"id": 2, "code": "premiere_ds2", "windowStart": h.NOW, "windowEnd": h.NOW + 90 * day}],
-                "standings": [{"player": p, "wins": 12 - n, "losses": n, "differential": 100 - 9 * n, "lostPile": 20 - n, "extensions": 3} for n, p in enumerate(people)]})
+                "standings": [{"player": p, "wins": 12 - n, "losses": n, "differential": 100 - 9 * n, "lostPile": 20 - n, "extensions": 3} for n, p in enumerate(people)]}
+            return "application/json", json.dumps(self.for_director(league) if self.director else league)
         if path == "/achievements":
             tile = lambda g, n: {"id": "a%d_%d" % (g, n), "name": "Vul Tazaene: Superstar of the Holonet %d" % n, "description": "Win a game with Vul Tazaene on table while three of your aliens stand at the same battleground site.", "points": 5, "side": ("Light Side", "Dark Side", "Generic")[n % 3],
                                  "earns": [{"metal": "gold" if n % 2 else "silver", "at": h.NOW - n * 86400000, "event": "Players Championship 2026-2027", "replay": "me$r1"}] if n % 3 else []}
@@ -506,10 +530,53 @@ def leagues(browser):
             h.close(page)
 
 
+def director(browser):
+    """The page of a league's director, and the director's part of the league in the hall."""
+    for width, height in ((390, 780), (320, 640)):
+        server, name = Full(), "director-%d" % width
+        server.director = True
+        page = h.open_page(browser, server, "includes/league-director.html?event=2", width, height, phone=True)
+        for n in range(1, 40):
+            look(page, "%s-%d" % (name, n))
+            if not page.evaluate("() => { const e = document.scrollingElement, was = e.scrollTop; e.scrollTop += innerHeight - 60; return e.scrollTop > was; }"):
+                break
+        page.locator(".league-roster button", has_text="Link account").tap()
+        page.wait_for_timeout(900)
+        look(page, name + "-seat")
+        page.locator(".league-roster-editor button", has_text="Cancel").tap()
+        page.once("dialog", lambda d: d.accept("They asked for it"))
+        server.failing = {"/lr-event/direct": 500}
+        page.locator(".league-actions button", has_text="Void").last.tap()
+        page.wait_for_timeout(500)
+        h.check(name + ": what went wrong is said where the director is", page.evaluate("() => { const r = document.querySelector('.league-note').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }") and "could not" in page.locator(".league-note").first.inner_text())
+        h.check(name + ": no script errors", not page.errors, page.errors)
+        h.close(page)
+        server = Full()
+        server.director = True
+        page = h.open_page(browser, server, "hall.html", width, height, phone=True)
+        page.evaluate("() => { location.hash = '#events/challenger'; }")
+        page.wait_for_timeout(900)
+        page.locator("#challDirectorBtn").tap()
+        page.wait_for_timeout(700)
+        to_end(page, name + "-hall")
+        page.evaluate("() => $('#challengerDirector a').first().click()")
+        page.wait_for_timeout(700)
+        to_end(page, name + "-hall-league")
+        page.evaluate("() => $('#challengerDirector .championship-director')[0].scrollIntoView()")
+        to_end(page, name + "-hall-tools")
+        page.locator("#tab-events-championship a, a[href='#events-championship']").first.evaluate("(e) => e.click()")
+        page.wait_for_timeout(700)
+        page.evaluate("() => $('#champDirectorBtn').click()")
+        page.wait_for_timeout(700)
+        to_end(page, name + "-hall-season")
+        h.check(name + ": no script errors in the hall", not page.errors, page.errors)
+        h.close(page)
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder), ("pages", pages), ("leagues", leagues)):
+        for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder), ("pages", pages), ("leagues", leagues), ("director", director)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()
