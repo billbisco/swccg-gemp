@@ -37,6 +37,7 @@ import java.util.Set;
 public class GameRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger(GameRequestHandler.class);
     private final SwccgoServer _swccgoServer;
+    private final PassingRequests _passing;
     private final Set<Phase> _autoPassDefault = new HashSet<>();
     private final LongPollingSystem _longPollingSystem;
     private final SwccgCardBlueprintLibrary _library;
@@ -48,6 +49,8 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         _longPollingSystem = longPollingSystem;
         _library = (SwccgCardBlueprintLibrary) context.get(SwccgCardBlueprintLibrary.class);
         _formatLibrary = (SwccgoFormatLibrary) context.get(SwccgoFormatLibrary.class);
+        _passing = new PassingRequests(extractObject(context, com.gempukku.swccgo.game.asking.KeptAsking.class),
+                extractObject(context, com.gempukku.swccgo.game.SwccgCardBlueprintLibrary.class));
 
         _autoPassDefault.add(Phase.ACTIVATE);
         _autoPassDefault.add(Phase.CONTROL);
@@ -79,6 +82,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
         else if (uri.startsWith("/") && uri.endsWith("/disableActionTimer") && request.method() == HttpMethod.POST) {
             disableActionTimer(request, uri.substring(1, uri.length() - 19), responseWriter);
+        }
+        else if (uri.startsWith("/") && uri.endsWith("/passing") && (request.method() == HttpMethod.GET || request.method() == HttpMethod.POST)) {
+            passing(request, uri.substring(1, uri.length() - 8), responseWriter);
         }
         else if (uri.startsWith("/") && request.method() == HttpMethod.GET) {
             getGameState(request, uri.substring(1), responseWriter);
@@ -229,6 +235,36 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
             element.setAttribute("again", String.valueOf(status.mayEndWithoutThem()));
         }
         responseWriter.writeXmlResponse(doc);
+    }
+
+    /**
+     * GET and POST /game/(game id)/passing: the player's own passes in advance (docs/passing.md), read or changed; both
+     * answer with all of them as JSON. Only for the player's own seat, also when an administrator asks. It never waits for
+     * an answer being worked out.
+     */
+    private void passing(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        boolean change = request.method() == HttpMethod.POST;
+        HttpPostRequestDecoder form = change ? new HttpPostRequestDecoder(request) : null;
+        try {
+            String participantId = !isTest() ? null : change ? getFormParameterSafely(form, "participantId")
+                    : getQueryParameterSafely(new QueryStringDecoder(request.uri()), "participantId");
+            Player player = resolveGameParticipant(request, participantId, gameId);
+            SwccgGameMediator game = _swccgoServer.getGameById(gameId);
+            if (game == null)
+                throw new HttpProcessingException(404);
+            String seat = player.getName();
+            if (game.getPassing(seat) == null)
+                throw new HttpProcessingException(403);
+            Integer account = player instanceof com.gempukku.swccgo.guest.GuestSeatPlayer guest
+                    ? guest.getAccount() == null ? null : Integer.valueOf(_playerDao.getPlayer(guest.getAccount()).getId()) : Integer.valueOf(player.getId());
+            if (change)
+                _passing.change(game, seat, account, getFormParameterSafely(form, "do"), getFormParameterSafely(form, "card"),
+                        getFormParameterSafely(form, "value"), "true".equals(getFormParameterSafely(form, "keep")));
+            responseWriter.writeJsonResponse(_passing.state(game, seat, account));
+        } finally {
+            if (form != null)
+                form.destroy();
+        }
     }
 
     private void concede(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {

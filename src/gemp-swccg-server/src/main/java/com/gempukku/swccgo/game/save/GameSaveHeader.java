@@ -54,6 +54,9 @@ public final class GameSaveHeader {
     /** Fingerprint of the Kryo class list the snapshot was written with; a snapshot is only read with the same list. */
     public String kryoClassList;
 
+    /** The passes in advance of each person, as AskingSettings.toText; null when nobody in a game for two has set any. */
+    public java.util.Map<String, String> passing;
+
     // ---- only in a game for more than two players (docs/multiplayer.md); null, and so not written, in a game for two ----
 
     /** The {@link com.gempukku.swccgo.game.seats.SeatPlan.Mode} id. The seats are in turn order and it says their teams. */

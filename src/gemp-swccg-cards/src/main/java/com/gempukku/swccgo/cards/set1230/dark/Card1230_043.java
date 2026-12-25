@@ -12,6 +12,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
@@ -58,6 +59,7 @@ public class Card1230_043 extends AbstractUsedInterrupt {
             if (deployed != null) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Place character on bottom of Force Pile");
+                action.setAskHint(AskHint.GAIN);
                 action.appendCost(
                         new UseForceEffect(action, playerId, 1));
                 action.allowResponses("Place " + deployed.getTitle() + " on bottom of opponent's Force Pile",

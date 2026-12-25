@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set216.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
@@ -101,7 +102,7 @@ public class Card216_011o_BACK extends AbstractObjective {
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
         // Check condition(s)
         if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.and(Filters.your(self), Filters.site))
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             final GameState gameState = game.getGameState();
             final PhysicalCard lostCard = ((LostFromTableResult) effectResult).getCard();
 
@@ -110,7 +111,7 @@ public class Card216_011o_BACK extends AbstractObjective {
             action.setActionMsg("Place " + GameUtils.getCardLink(lostCard) + " out of play");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new PlayoutDecisionEffect(action, opponent,

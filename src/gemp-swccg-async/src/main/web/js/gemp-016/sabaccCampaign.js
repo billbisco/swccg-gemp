@@ -1,0 +1,488 @@
+// The Sabacc Campaign journey page (swccg-guild/work#1802, #1803). Lando strands you on Tatooine with a few pity
+// credits; you win your way from the Dune Sea to Jabba's Palace, the Death Star, Echo Base and Cloud City.
+// The server keeps the purse, the banks and the story (GET /sabacc/campaign); this page draws the route, the
+// chapter you're looking at, its opponents, and the story pages as a full-screen overlay.
+var SabaccCampaignPage = (function () {
+    // Bill's lair art, in route order, for chapters that don't name their own
+    var FALLBACK_ART = ["images/sabacc/bg-dune-ls.png", "images/sabacc/bg-palace-ds.png", "images/sabacc/bg-trooper-ds.png",
+        "images/sabacc/bg-trooper-ls.png", "images/sabacc/bg-cloud-ls.png"];
+    var PURSE_KEY = "sabaccCampaignPurse";
+
+    function SabaccCampaignPage() {
+        this.demo = getUrlParam("demo") === "1";
+        this.state = null;
+        this.picked = null;      // chapter id the player is looking at
+        this.story = [];         // pages being shown
+        this.storyAt = 0;
+        this.busy = false;
+    }
+
+    SabaccCampaignPage.prototype.url = function (path) {
+        var url = GEMP_SERVER + path;
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            url += (url.indexOf("?") < 0 ? "?" : "&") + "participantId=" + encodeURIComponent(participantId);
+        return url;
+    };
+
+    SabaccCampaignPage.prototype.start = function () {
+        var that = this;
+        $(".cp-restart").click(function () { that.restart(); });
+        $(".cp-story-again").click(function () { that.storySoFar(); });
+        $(document).keydown(function (e) {
+            if ($(".cp-story").is(":visible") && (e.which === 13 || e.which === 32 || e.which === 39)) {
+                e.preventDefault();
+                that.nextPage();
+            }
+        });
+        this.load();
+    };
+
+    SabaccCampaignPage.prototype.load = function () {
+        var that = this;
+        if (this.demo) {
+            this.show(SabaccCampaignDemo.state());
+            return;
+        }
+        $.ajax({
+            type: "GET", url: this.url("/sabacc/campaign"), cache: false, dataType: "json",
+            success: function (body) { that.show(body); },
+            error: function (xhr) {
+                if (xhr && xhr.status === 401)
+                    that.fatal("Log in to play the campaign.", "hall.html", "Go to the Hall");
+                else
+                    that.fatal("The campaign could not be loaded.", "hall.html", "Back to the Hall");
+            }
+        });
+    };
+
+    SabaccCampaignPage.prototype.post = function (path, data, done) {
+        var that = this;
+        if (this.demo) {
+            done(SabaccCampaignDemo.post(path, data));
+            return;
+        }
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            data.participantId = participantId;
+        $.ajax({
+            type: "POST", url: GEMP_SERVER + path, data: data, dataType: "json", timeout: 30000,
+            success: function (body) { done(body); },
+            error: function (xhr) {
+                var msg = null;
+                try { msg = JSON.parse(xhr.responseText).error; } catch (e) { /* not JSON */ }
+                that.busy = false;
+                that.toast(msg || "That didn't work. Try again in a moment.");
+                done(null);
+            }
+        });
+    };
+
+    // ---- drawing
+    SabaccCampaignPage.prototype.show = function (state) {
+        if (!state)
+            return;
+        this.state = state;
+        this.drawPurse();
+        if (!state.started) {
+            this.drawStart();
+            return;
+        }
+        var chapters = state.chapters || [];
+        if (!this.picked || !this.chapter(this.picked) || this.chapter(this.picked).state === "locked")
+            this.picked = this.currentChapterId();
+        this.drawRoute();
+        this.drawChapter();
+        if (state.pendingStory && state.pendingStory.length && !$(".cp-story").is(":visible"))
+            this.openStory(state.pendingStory, true);
+        $(".cp-story-again").toggle(!!(state.story && state.story.length));
+        $(".cp-restart").show();
+        if (!chapters.length)
+            $(".cp-chapter").html("<p class='cp-chapter-locked'>The campaign has no chapters yet.</p>");
+    };
+
+    SabaccCampaignPage.prototype.chapter = function (id) {
+        var list = (this.state && this.state.chapters) || [];
+        for (var i = 0; i < list.length; i++)
+            if (list[i].id === id)
+                return list[i];
+        return null;
+    };
+
+    SabaccCampaignPage.prototype.chapterIndex = function (id) {
+        var list = (this.state && this.state.chapters) || [];
+        for (var i = 0; i < list.length; i++)
+            if (list[i].id === id)
+                return i;
+        return 0;
+    };
+
+    SabaccCampaignPage.prototype.currentChapterId = function () {
+        var list = (this.state && this.state.chapters) || [];
+        if (this.state.chapter && this.chapter(this.state.chapter))
+            return this.state.chapter;
+        var last = null;
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].state === "open")
+                return list[i].id;
+            if (list[i].state === "done")
+                last = list[i].id;
+        }
+        return last || (list[0] && list[0].id);
+    };
+
+    SabaccCampaignPage.prototype.artFor = function (chapter) {
+        if (chapter && chapter.art)
+            return chapter.art;
+        return FALLBACK_ART[Math.min(this.chapterIndex(chapter && chapter.id), FALLBACK_ART.length - 1)];
+    };
+
+    SabaccCampaignPage.prototype.money = function (amount) {
+        return typeof formatPrice === "function" ? formatPrice(amount) : String(amount) + " credits";
+    };
+
+    SabaccCampaignPage.prototype.drawPurse = function () {
+        var purse = this.state.purse || 0;
+        var el = $(".cp-purse-amount").html(this.money(purse));
+        var before = null;
+        try { before = window.localStorage.getItem(PURSE_KEY); } catch (e) { /* storage off */ }
+        if (before != null && String(before) !== String(purse)) {
+            el.removeClass("cp-purse-bump");
+            setTimeout(function () { el.addClass("cp-purse-bump"); }, 30);
+        }
+        try { window.localStorage.setItem(PURSE_KEY, String(purse)); } catch (e) { /* storage off */ }
+    };
+
+    SabaccCampaignPage.prototype.drawStart = function () {
+        var that = this;
+        $(".cp-route").empty();
+        $(".cp-scene").css("background-image", "url('" + FALLBACK_ART[4] + "')");
+        $(".cp-story-again, .cp-restart").hide();
+        var box = $("<div class='cp-start'></div>");
+        box.append($("<p></p>").text("Lando Calrissian took everything you had at his table, then left you on Tatooine with a handful of credits. Play your way off the planet, find him, and win it all back."));
+        var go = $("<button type='button' class='cp-btn cp-btn-primary'>Begin</button>");
+        go.click(function () {
+            if (that.busy)
+                return;
+            that.busy = true;
+            that.post("/sabacc/campaign/start", {}, function (body) {
+                that.busy = false;
+                if (body)
+                    that.show(body);
+            });
+        });
+        box.append(go);
+        $(".cp-chapter").empty().append(box);
+    };
+
+    SabaccCampaignPage.prototype.drawRoute = function () {
+        var that = this;
+        var route = $(".cp-route").empty();
+        var list = this.state.chapters || [];
+        var reached = 0;
+        $.each(list, function (i, ch) {
+            if (ch.state !== "locked")
+                reached = i;
+            var stop = $("<button type='button' class='cp-stop'></button>").addClass("cp-stop-" + (ch.state || "locked"));
+            if (ch.id === that.picked)
+                stop.addClass("cp-stop-picked");
+            var disc = $("<div class='cp-stop-disc'></div>");
+            if (ch.state !== "locked")
+                disc.css("background-image", "url('" + that.artFor(ch) + "')");
+            stop.append(disc);
+            stop.append($("<div class='cp-stop-name'></div>").text(ch.title || ""));
+            stop.append($("<div class='cp-stop-place'></div>").text(ch.location || ""));
+            stop.attr("aria-label", (ch.title || "Chapter " + (i + 1)) + ", " + (ch.state === "done" ? "done" : ch.state === "open" ? "open" : "locked"));
+            if (ch.state === "locked")
+                stop.attr("disabled", "disabled");
+            else
+                stop.click(function () { that.picked = ch.id; that.drawRoute(); that.drawChapter(); });
+            route.append(stop);
+        });
+        // the travelled part of the line
+        var share = list.length > 1 ? reached / (list.length - 1) : 0;
+        route.append($("<div class='cp-route-done'></div>").css("width", (88 * share) + "%"));
+    };
+
+    SabaccCampaignPage.prototype.drawChapter = function () {
+        var that = this;
+        var ch = this.chapter(this.picked);
+        var host = $(".cp-chapter").empty();
+        if (!ch)
+            return;
+        $(".cp-scene").css("background-image", "url('" + this.artFor(ch) + "')");
+        var i = this.chapterIndex(ch.id);
+        var head = $("<div class='cp-chapter-head'></div>");
+        head.append($("<div class='cp-chapter-num'></div>").text("Chapter " + (i + 1)));
+        head.append($("<h2 class='cp-chapter-title'></h2>").text(ch.title || ""));
+        head.append($("<div class='cp-chapter-place'></div>").text((ch.location || "") + (ch.variant ? " · " + this.variantName(ch.variant) + " Sabacc" : "")));
+        if (ch.state === "done" && ch.prize && ch.prize.title)
+            head.append($("<div class='cp-chapter-prize'></div>").text("Won: " + ch.prize.title));
+        host.append(head);
+        if (this.state.finished && i === (this.state.chapters || []).length - 1)
+            host.append($("<div class='cp-finished'></div>").text("You got your revenge. The tables are still open if you want more."));
+
+        var row = $("<div class='cp-opponents'></div>");
+        var names = {};
+        $.each(ch.opponents || [], function (j, o) { names[o.dealerId] = o.name || o.dealerId; });
+        $.each(ch.opponents || [], function (j, o) { row.append(that.opponentCard(ch, o, names)); });
+        host.append(row);
+    };
+
+    SabaccCampaignPage.prototype.variantName = function (v) {
+        return { DUNE_SEA: "Dune Sea", JABBAS_PALACE: "Jabba's Palace", TROOPER: "Trooper", CLOUD_CITY: "Cloud City" }[v] || v;
+    };
+
+    SabaccCampaignPage.prototype.opponentCard = function (ch, o, names) {
+        var that = this;
+        var state = o.state || "locked";
+        var card = $("<div class='cp-opp'></div>").addClass("cp-opp-" + state);
+        var art = $("<div class='cp-opp-art'></div>").css("background-image", "url('" + (o.portrait || "images/sabacc/" + o.dealerId + ".png") + "')");
+        if (o.side)
+            art.append($("<span class='cp-opp-side'></span>").addClass(o.side === "DARK" ? "cp-side-dark" : "cp-side-light").text(o.side === "DARK" ? "Dark" : "Light"));
+        if (o.role === "boss")
+            art.append($("<span class='cp-opp-boss'>Boss</span>"));
+        card.append(art);
+        var body = $("<div class='cp-opp-body'></div>");
+        body.append($("<div class='cp-opp-name'></div>").text(o.name || o.dealerId));
+        if (o.blurb)
+            body.append($("<div class='cp-opp-blurb'></div>").text(o.blurb));
+        if (o.minBet || o.maxBet)
+            body.append($("<div class='cp-opp-stakes'></div>").html("Bets " + this.money(o.minBet || 1) + " to " + this.money(o.maxBet || o.minBet || 1)));
+        body.append(this.bankMeter(o));
+        if (state === "locked")
+            body.append(o.why ? $("<div class='cp-opp-need'></div>").text(o.why) : this.needs(o, names));
+        var sit = $("<button type='button' class='cp-btn'></button>");
+        if (state === "beaten")
+            sit.text("Play again");
+        else if (state === "open")
+            sit.addClass("cp-btn-primary").text(o.role === "boss" ? "Face " + this.firstName(o.name) : "Sit down");
+        else
+            sit.text("Locked").attr("disabled", "disabled");
+        if (state !== "locked" && (o.canSit === false || (this.state.purse || 0) < (o.minBet || 1)))
+            sit.attr("disabled", "disabled").attr("title", o.why || "Your purse can't cover the minimum bet");
+        if (this.state.activeGameId && state !== "locked") {
+            sit.removeAttr("disabled").removeClass("cp-btn-primary").text("Back to your table");
+            sit.unbind("click").click(function () { that.goToTable(that.state.activeGameId); });
+            card.append(body.append(sit));
+            return card;
+        }
+        sit.click(function () { that.sit(o, sit); });
+        body.append(sit);
+        card.append(body);
+        return card;
+    };
+
+    SabaccCampaignPage.prototype.firstName = function (name) {
+        if (!name)
+            return "them";
+        var clean = name.replace(/^[•\s]+/, "");
+        return clean.split(/[\s,(]/)[0] || clean;
+    };
+
+    SabaccCampaignPage.prototype.bankMeter = function (o) {
+        var bank = o.bank || 0, left = o.bankLeft == null ? bank : o.bankLeft;
+        var share = bank > 0 ? Math.max(0, Math.min(1, left / bank)) : 0;
+        var box = $("<div class='cp-bank'></div>");
+        if (share < 0.25 && o.state !== "beaten")
+            box.addClass("cp-bank-low");
+        box.append($("<div class='cp-bank-label'></div>").append($("<span>Their bank</span>"))
+            .append($("<span class='cp-money'></span>").html(o.state === "beaten" ? "broken" : this.money(left) + " / " + this.money(bank))));
+        box.append($("<div class='cp-bank-bar'></div>").append($("<div class='cp-bank-fill'></div>").css("width", (o.state === "beaten" ? 0 : share * 100) + "%")));
+        return box;
+    };
+
+    SabaccCampaignPage.prototype.needs = function (o, names) {
+        var req = o.requires || {};
+        var parts = [];
+        var beat = $.map(req.beaten || [], function (id) { return names[id] || id; });
+        if (beat.length)
+            parts.push("break " + beat.join(" and ") + (beat.length > 1 ? "'s banks" : "'s bank"));
+        var need = $("<div class='cp-opp-need'></div>");
+        var html = parts.length ? "To sit here, " + $("<span></span>").text(parts.join("")).html() : "Not yet";
+        if (req.purse)
+            html += (parts.length ? " and have " : ": have ") + "<b>" + this.money(req.purse) + "</b> in your purse";
+        return need.html(html + ".");
+    };
+
+    // ---- actions
+    SabaccCampaignPage.prototype.sit = function (o, button) {
+        var that = this;
+        if (this.busy)
+            return;
+        this.busy = true;
+        button.attr("disabled", "disabled").text("Shuffling…");
+        this.post("/sabacc/campaign/sit", { dealerId: o.dealerId }, function (body) {
+            that.busy = false;
+            if (body && body.gameId) {
+                that.goToTable(body.gameId);
+                return;
+            }
+            if (body && body.error)
+                that.toast(body.error);
+            that.drawChapter();
+        });
+    };
+
+    SabaccCampaignPage.prototype.goToTable = function (gameId) {
+        var url = "sabacc.html?gameId=" + encodeURIComponent(gameId) + "&campaign=1";
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            url += "&participantId=" + encodeURIComponent(participantId);
+        window.location.href = url;
+    };
+
+    SabaccCampaignPage.prototype.restart = function () {
+        var that = this;
+        if (!window.confirm("Start the campaign over? Your purse and progress go back to the beginning."))
+            return;
+        this.post("/sabacc/campaign/start", { restart: "true" }, function (body) {
+            if (body) {
+                that.picked = null;
+                that.show(body);
+            }
+        });
+    };
+
+    SabaccCampaignPage.prototype.storySoFar = function () {
+        if (this.state && this.state.story && this.state.story.length)
+            this.openStory(this.state.story, false);
+    };
+
+    // ---- story pages
+    SabaccCampaignPage.prototype.openStory = function (pages, markSeen) {
+        this.story = pages.slice(0);
+        this.storyAt = 0;
+        this.storyMarks = !!markSeen;
+        this.drawPage();
+    };
+
+    SabaccCampaignPage.prototype.drawPage = function () {
+        var that = this;
+        var page = this.story[this.storyAt];
+        var box = $(".cp-story").empty();
+        if (!page) {
+            box.hide();
+            return;
+        }
+        var ch = this.chapter(this.picked);
+        box.append($("<div class='cp-story-art'></div>").css("background-image", "url('" + (page.art || this.artFor(ch)) + "')"));
+        box.append("<div class='cp-story-shade'></div>");
+        var skip = $("<button type='button' class='cp-link cp-story-skip'>Skip</button>");
+        skip.click(function () { that.finishStory(); });
+        box.append(skip);
+        var inner = $("<div class='cp-story-box'></div>");
+        if (page.kicker || page.chapter)
+            inner.append($("<div class='cp-story-kicker'></div>").text(page.kicker || page.chapter));
+        inner.append($("<div class='cp-story-title'></div>").text(page.title || ""));
+        inner.append($("<div class='cp-story-text'></div>").text(page.text || ""));
+        var nav = $("<div class='cp-story-nav'></div>");
+        if (this.story.length > 1)
+            nav.append($("<span class='cp-story-count'></span>").text((this.storyAt + 1) + " / " + this.story.length));
+        var last = this.storyAt === this.story.length - 1;
+        var next = $("<button type='button' class='cp-btn cp-btn-primary'></button>").text(last ? "Continue" : "Next");
+        next.click(function () { that.nextPage(); });
+        nav.append(next);
+        inner.append(nav);
+        box.append(inner).show();
+        next.focus();
+    };
+
+    SabaccCampaignPage.prototype.nextPage = function () {
+        var page = this.story[this.storyAt];
+        if (page && this.storyMarks && page.id)
+            this.post("/sabacc/campaign/seen", { pageId: page.id }, function () { /* fire and forget */ });
+        this.storyAt++;
+        if (this.storyAt >= this.story.length)
+            this.finishStory();
+        else
+            this.drawPage();
+    };
+
+    SabaccCampaignPage.prototype.finishStory = function () {
+        var that = this;
+        if (this.storyMarks) {
+            for (var i = this.storyAt; i < this.story.length; i++)
+                if (this.story[i] && this.story[i].id)
+                    this.post("/sabacc/campaign/seen", { pageId: this.story[i].id }, function () { /* fire and forget */ });
+        }
+        this.story = [];
+        $(".cp-story").hide().empty();
+        if (this.storyMarks && !this.demo)
+            setTimeout(function () { that.load(); }, 250);
+        else if (this.storyMarks && this.demo)
+            this.show(SabaccCampaignDemo.state());
+    };
+
+    SabaccCampaignPage.prototype.toast = function (text) {
+        var t = $(".cp-toast").text(text).stop(true, true).fadeIn(150);
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(function () { t.fadeOut(400); }, 3500);
+    };
+
+    SabaccCampaignPage.prototype.fatal = function (text, href, label) {
+        $(".cp-route").empty();
+        $(".cp-chapter").empty().append($("<div class='cp-start'></div>").append($("<p></p>").text(text))
+            .append($("<a class='cp-btn cp-btn-primary'></a>").attr("href", href).text(label)));
+    };
+
+    return SabaccCampaignPage;
+})();
+
+// A worked example of the server's answer, so the page can be looked at with ?demo=1 before the campaign has
+// content (and in screenshots). Nothing here is sent to the server.
+var SabaccCampaignDemo = (function () {
+    var s = null;
+    function opp(id, name, side, role, bank, left, min, max, state, blurb, requires) {
+        return { dealerId: id, name: name, portrait: "images/sabacc/" + (id.indexOf("jawa") === 0 ? "iasa" : id) + ".png", side: side, role: role,
+            bank: bank, bankLeft: left, minBet: min, maxBet: max, state: state, blurb: blurb, requires: requires || {} };
+    }
+    function fresh() {
+        return {
+            started: true, finished: false, purse: 50, currency: "credits", chapter: "tatooine",
+            pendingStory: [
+                { id: "prologue-1", kicker: "Prologue", title: "A perfect sabacc", text: "Cloud City, one bad night ago. Lando Calrissian turned over a perfect sabacc and smiled like he'd known all along." },
+                { id: "prologue-2", kicker: "Prologue", title: "The cargo hold", text: "You woke up in a freighter's cargo hold, bound for Tatooine. Everything you owned now belongs to Lando." },
+                { id: "prologue-3", kicker: "Prologue", title: "Fifty credits", text: "A transfer arrives: 50 credits. \"For the road, friend. No hard feelings.\" Plenty of hard feelings." }
+            ],
+            story: [],
+            chapters: [
+                { id: "tatooine", title: "Stranded", location: "Tatooine: Dune Sea", variant: "DUNE_SEA", art: "images/sabacc/bg-dune-ls.png", state: "open",
+                    prize: { title: "Passage to Jabba's Palace" },
+                    opponents: [
+                        opp("jawa-light", "Jawa scavenger", "LIGHT", "regular", 100, 62, 1, 20, "open", "Trades in droids, scrap and very bad odds."),
+                        opp("jawa-dark", "Jawa trader", "DARK", "regular", 100, 100, 1, 20, "open", "Swears every card in his deck is genuine."),
+                        opp("rkik", "R'kik D'nec", "LIGHT", "boss", 400, 400, 5, 60, "locked", "Wins double, and never lets you forget it.",
+                            { beaten: ["jawa-light", "jawa-dark"], purse: 100 })
+                    ] },
+                { id: "palace", title: "The Hutt's Table", location: "Jabba's Palace: Audience Chamber", variant: "JABBAS_PALACE", state: "locked", opponents: [] },
+                { id: "deathstar", title: "Tractor Beam", location: "Death Star", variant: "TROOPER", state: "locked", opponents: [] },
+                { id: "hoth", title: "Echo Base", location: "Hoth: Echo Base", variant: "TROOPER", state: "locked", opponents: [] },
+                { id: "cloudcity", title: "Revenge", location: "Cloud City: Casino", variant: "CLOUD_CITY", state: "locked", opponents: [] }
+            ]
+        };
+    }
+    return {
+        state: function () {
+            if (!s)
+                s = { started: false, purse: 0, chapters: [] };
+            return s;
+        },
+        post: function (path, data) {
+            if (path === "/sabacc/campaign/start") {
+                s = fresh();
+                return s;
+            }
+            if (path === "/sabacc/campaign/seen" && s) {
+                s.story.push.apply(s.story, $.grep(s.pendingStory, function (p) { return p.id === data.pageId; }));
+                s.pendingStory = $.grep(s.pendingStory, function (p) { return p.id !== data.pageId; });
+                return s;
+            }
+            return { error: "This is the demo page: sitting down needs the real campaign." };
+        }
+    };
+})();
+
+$(document).ready(function () {
+    new SabaccCampaignPage().start();
+});

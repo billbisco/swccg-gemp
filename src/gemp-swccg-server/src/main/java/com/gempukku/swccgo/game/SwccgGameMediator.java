@@ -523,6 +523,49 @@ public class SwccgGameMediator {
         return _leaguePairingId;
     }
 
+    /** Tells this player's page how their passes in advance are now. Needs no lock. */
+    public void tellPassing(String playerId) {
+        com.gempukku.swccgo.game.asking.AskingSettings asking = getPassing(playerId);
+        GameCommunicationChannel channel = _communicationChannels.get(playerId);
+        if (asking == null || channel == null)
+            return;
+        Map<String, String> settings = new LinkedHashMap<>();
+        settings.put("preset", asking.getPreset().name());
+        settings.put("until", asking.getUntil().name());
+        settings.put("next", String.valueOf(asking.isNext()));
+        settings.put("passed", String.valueOf(asking.getPassedCount()));
+        channel.passing(settings);
+    }
+
+    /** From now on the pages hear when a setting passed or ended by itself. */
+    private void watchPassing() {
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            String player = participant.getPlayerId();
+            if (!Player.isBot(player))
+                getPassing(player).setListener(() -> tellPassing(player));
+        }
+    }
+
+    /** After a load from a save: everybody's settings as they were. Null for a save without any. */
+    public void restorePassing(Map<String, String> saved) {
+        if (saved == null)
+            return;
+        saved.forEach((player, text) -> {
+            com.gempukku.swccgo.game.asking.AskingSettings asking = getPassing(player);
+            try {
+                if (asking != null)
+                    asking.fromText(text);
+            } catch (RuntimeException exp) {
+                LOG.warn("The passing settings of " + player + " in game " + _gameId + " can't be read", exp);
+            }
+        });
+    }
+
+    /** When this player is asked, and what was passed for them (docs/passing.md); null for somebody who does not play here. Needs no lock. */
+    public com.gempukku.swccgo.game.asking.AskingSettings getPassing(String playerId) {
+        return isPlayerPlaying(playerId) ? _userFeedback.getAsking(playerId) : null;
+    }
+
     public void setPlayerAutoPassSettings(String playerId, Set<Phase> phases) {
         if (!isPlayerPlaying(playerId))
             return;
@@ -549,6 +592,7 @@ public class SwccgGameMediator {
     /** Asks the players in every phase, whatever their own auto-pass settings: a look check must not run past the moment to look at. */
     public void stopAtEveryPhase() {
         _stopsAtEveryPhase = true;
+        _userFeedback.setAskEverybody(true);
         _userFeedback.setPassWithoutChoice(false);
     }
 
@@ -1588,6 +1632,7 @@ public class SwccgGameMediator {
     public void startGame() {
         _writeLock.lock();
         try {
+            watchPassing();
             _swccgoGame.startGame();
             SaveHooks hooks = _saveHooks;
             if (hooks != null)
@@ -1602,8 +1647,10 @@ public class SwccgGameMediator {
     public void resumeGame() {
         _writeLock.lock();
         try {
+            watchPassing();
             if (_manySeats)
                 _swccgoGame.holdGameStats(false);
+            _userFeedback.showPending();
             startClocksForUsersPendingDecision();
         } finally {
             _writeLock.unlock();
@@ -2007,6 +2054,11 @@ public class SwccgGameMediator {
             return;
         }
         while (true) {
+            String person = nextToBePassed();
+            if (person != null) {
+                passFor(person);
+                continue;
+            }
             String bot = nextBotAsked();
             if (bot == null)
                 return;
@@ -2099,7 +2151,7 @@ public class SwccgGameMediator {
         return _seatOrder.size();
     }
 
-    /** A person whose question has no choice, or null. */
+    /** A person to pass for, because the question has no choice or because they passed in advance; or null. */
     private String nextToBePassed() {
         if (_destroyed || _swccgoGame.isFinished())
             return null;
@@ -2113,14 +2165,16 @@ public class SwccgGameMediator {
         AwaitingDecision decision = _userFeedback.takeToBePassed(playerId);
         _askedAt.remove(playerId);
         _decisionQuerySentTimes.remove(playerId);
-        _pace.personPassed();
+        if (_pace != null)
+            _pace.personPassed();
         try {
             decision.decisionMade("");
         } catch (DecisionResultInvalidException e) {
             throw new IllegalStateException("No pass for " + playerId + " on " + decision.getText(), e);
         }
         _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
-        answered(DecisionLog.Mark.PASS.of(playerId), "");
+        // a pass given in advance is an answer like any other: what the settings were is not needed to repeat the game
+        answered(_manySeats && DefaultUserFeedback.hasNoChoice(decision) ? DecisionLog.Mark.PASS.of(playerId) : playerId, "");
         startClocks();
     }
 

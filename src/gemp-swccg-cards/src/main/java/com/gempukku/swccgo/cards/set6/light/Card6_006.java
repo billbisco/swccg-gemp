@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set6.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -51,7 +51,7 @@ public class Card6_006 extends AbstractAlien {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isTopCardOfLostPileMatchTo(game, playerId, Filters.or(Filters.weapon, Filters.device, Filters.transport_vehicle))
                 && GameConditions.canUseForce(game, playerId, 1)) {
 
@@ -59,7 +59,7 @@ public class Card6_006 extends AbstractAlien {
             action.setText("Retrieve top card of Lost Pile");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));

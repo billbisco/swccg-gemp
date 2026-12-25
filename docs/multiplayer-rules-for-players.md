@@ -78,7 +78,7 @@ Rules 19 to 24f are decided by Bill (24 December 2026).
 
 **24b. Force loss after every turn.** [Visage Of The Emperor](https://wiki.swccg.com/Visage_Of_The_Emperor): at the end of the owner's turn and of the next player's turn the owner loses 1 Force, and so does one opponent the owner chooses each time. [Mournful Roar](https://wiki.swccg.com/Mournful_Roar): the player of Chewie loses 1 Force after their own turn and 1 after the turn of the card's owner. *Table option:* both cards count every player's turn, as printed.
 
-**24c. Force in opponents' turns.** With [Another Pathetic Lifeform](https://wiki.swccg.com/Another_Pathetic_Lifeform), [Wipe Them Out, All Of Them](https://wiki.swccg.com/Wipe_Them_Out,_All_Of_Them) and similar cards you activate the Force once between two turns of your own, in the opponent's turn you like. *Table option:* in each opponent's turn.
+**24c. Force in opponents' turns.** With [Another Pathetic Lifeform](https://wiki.swccg.com/Another_Pathetic_Lifeform), [Wipe Them Out, All Of Them](https://wiki.swccg.com/Wipe_Them_Out,_All_Of_Them) and similar cards you activate the Force once between two turns of your own, in the opponent's turn you like. Cards that say "once per turn" and activate or retrieve Force, or make an opponent lose Force ([We Have A Plan](https://wiki.swccg.com/We_Have_A_Plan_/_They_Will_Be_Lost_And_Confused), [Sabine, Padawan Learner](https://wiki.swccg.com/Sabine,_Padawan_Learner)), work once in your own turn and once between two turns of your own. *Table option:* in every turn, as written.
 
 **24d. "Opponent has more than you".** For [Imperial Reinforcements](https://wiki.swccg.com/Imperial_Reinforcements) and [Rebel Reinforcements](https://wiki.swccg.com/Rebel_Reinforcements) one opponent who has more than you is enough. The cards of several opponents are never added up.
 
@@ -92,6 +92,8 @@ Rules 19 to 24f are decided by Bill (24 December 2026).
 **26. My Game History** lists these games with your place and your own replay. They count for nothing: no rating, no league, no statistics, no achievements.
 
 **27. Watching.** Everybody may watch a game, unless its host lets only named players or nobody watch, from any moment on, and read and write in its chat. They see what lies open on the table, never a hand or a deck.
+
+**27a. Classic or new table.** You can play and watch every game on the classic GEMP table or on the new one, and change at any time during the game: with the button beside the chat's tabs, in Settings, or in the new table under Display. It changes only what you see.
 
 ## Not in the first version
 Leagues, tournaments, rankings and achievements stay for two players.

@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PutRandomCardsFromHandOnUsedPileEffect;
@@ -54,6 +55,7 @@ public class Card220_002 extends AbstractDefensiveShield {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Remove cards from opponent's hand");
+            action.setAskHint(AskHint.MOMENT);
             action.setActionMsg("Shuffle all but 9 random cards from opponent's hand into opponent's Used Pile");
 
             action.appendCost(

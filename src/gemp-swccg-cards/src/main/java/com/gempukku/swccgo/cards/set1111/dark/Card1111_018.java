@@ -73,6 +73,8 @@ public class Card1111_018 extends AbstractNormalEffect {
                 && emperorPowerCondition(game, self)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Opponent loses 1 Force");
+            // Nothing is lost by passing: it happens by itself when the phase ends
+            action.setAskHint(null);
             action.appendUsage(new OncePerPhaseEffect(action));
             action.appendEffect(new LoseForceEffect(action, opponent, 1));
             actions.add(action);

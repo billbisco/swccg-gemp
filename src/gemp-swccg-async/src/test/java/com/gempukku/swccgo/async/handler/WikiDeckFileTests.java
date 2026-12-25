@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 public class WikiDeckFileTests {
-    private static final Set<String> KNOWN = Set.of("1_172", "1_127", "13_54", "200_123", "7_297", "1_19o", "702_210042");
+    private static final Set<String> KNOWN = Set.of("1_172", "1_127", "13_54", "200_123", "7_297", "1_19o", "702_210042", "702_200093", "702_200027", "200_16");
 
     private static WikiDeckFile read(String xml) throws WikiDeckFile.UnreadableDeckException {
         return WikiDeckFile.read(xml.getBytes(StandardCharsets.UTF_8), id -> KNOWN.contains(BlueprintModifiers.strip(id)));
@@ -48,6 +48,27 @@ public class WikiDeckFileTests {
         assertEquals("1/13/PANH_All_Around_Perfect_Griswold_DS_1996.txt", WikiDeckFile.pathOf("pANH_All_Around_Perfect_Griswold_DS_1996.txt"));
         assertEquals("f/f6/2020-worlds-d1-d%27AmboiseDS-TTO.txt", WikiDeckFile.pathOf("2020-worlds-d1-d'AmboiseDS-TTO.txt"));
         assertEquals("5/56/2022-mpc-Drew_L_-_day_1_%28I_think%29_-_DARK.txt", WikiDeckFile.pathOf("2022-mpc-Drew L - day 1 (I think) - DARK.txt"));
+    }
+
+    @Test
+    public void ARetiredCardIsFoundUnderItsNewIdAndNotCalledMissing() throws Exception {
+        WikiDeckFile deck = read("<deck><card blueprintId=\"1_172\"/><cardOutsideDeck blueprintId=\"200_93\" title=\"A Useless Gesture\"/>"
+                + "<cardOutsideDeck blueprintId=\"200_27*\" title=\"Goldenrod\"/><card blueprintId=\"200_16\"/><card blueprintId=\"200_94\" title=\"Death Star Sentry\"/></deck>");
+        assertEquals(List.of("702_200093", "702_200027*"), deck.cardsOutsideDeck);
+        // An id that now belongs to another card stays; a retired card this GEMP lacks is still named as missing.
+        assertEquals(List.of("1_172", "200_16"), deck.cards);
+        assertEquals(Map.of("Death Star Sentry", 1), deck.missing);
+    }
+
+    @Test
+    public void TheDeckBuildersTableOfRetiredIdsIsTheServersTable() throws Exception {
+        String js = java.nio.file.Files.readString(java.nio.file.Paths.get("src/main/web/js/gemp-016/cards/Card.js"));
+        String table = js.substring(js.indexOf("static FormerBlueprintIds = {"), js.indexOf("};", js.indexOf("static FormerBlueprintIds = {")));
+        java.util.regex.Matcher row = java.util.regex.Pattern.compile("\"(\\d+_\\d+)\": \"(702_\\d+)\"").matcher(table);
+        int rows = 0;
+        for (; row.find(); rows++)
+            assertEquals(row.group(2), com.gempukku.swccgo.game.formats.OccupancyRewriter.currentIdOf(row.group(1)));
+        assertEquals(23, rows);
     }
 
     @Test
