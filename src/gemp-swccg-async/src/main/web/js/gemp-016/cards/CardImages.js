@@ -10110,4 +10110,8 @@ const fixedImages = {
 "1111_29o":"https://swccg.com/wiki/images/1/1d/VS11O-29-Sim_Aloo-2005.png",
 "1111_11o":"https://swccg.com/wiki/images/d/dd/VS11O-11-ObiWan_Kenobi_Jedi_Knight-2005.png",
 "13_13o":"https://swccg.com/wiki/images/c/c7/Ref3-L-desperatetimes-hires.webp",
+"52_125":"https://swccg.com/wiki/images/3/3f/ANH-R-D-spiceminesofkesselwb-card.png",
+"53_28":"https://swccg.com/wiki/images/5/5e/Hoth-R-L-artilleryremotewb-card.png",
+"53_31":"https://swccg.com/wiki/images/7/7b/Hoth-R-L-r2sensorarraywb-card.png",
+"3_28o":"https://swccg.com/wiki/images/8/85/Hoth-L-artilleryremote-decipher-card.png",
 };
