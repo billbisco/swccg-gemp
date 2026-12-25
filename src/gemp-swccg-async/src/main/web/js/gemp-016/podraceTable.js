@@ -36,6 +36,8 @@ var PodraceTablePage = (function () {
     function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
     function number(n) { return n == null ? "" : String(Math.round(n * 10) / 10); }
 
+    function credits(n) { return number(n) + (Number(n) === 1 ? " credit" : " credits"); }
+
     function PodraceTablePage() {
         this.gameId = getUrlParam("gameId");
         this.comm = new GempSwccgCommunication(GEMP_SERVER, function () { });
@@ -310,6 +312,8 @@ var PodraceTablePage = (function () {
         });
         at(1, function () { lights.hidden = true; });
     };
+
+    T.beat_bet = T.beat_grid; // a race for credits starts when the bet is placed
 
     T.beat_leg = function (events, at) {
         var that = this;
@@ -614,8 +618,11 @@ var PodraceTablePage = (function () {
         this.backs = v.racers.map(function (r) { return that.face(r.side === "LIGHT" ? "-1_1" : "-1_2", true); });
         this.buildRail();
         this.buildMap();
-        if (this.racing && stored("podraceHelp") !== "seen") this.q(".pr-help").hidden = false;
+        this.helpDue = this.racing && stored("podraceHelp") !== "seen";
+        // Where the help and the bet do not fit side by side, the bet comes first
+        if (this.helpDue && !((v.decision || {}).bet && (window.innerWidth < 1000 || window.innerHeight < 560))) this.showHelp();
     };
+    T.showHelp = function () { this.helpDue = false; this.q(".pr-help").hidden = false; };
     T.paint = function (r) { return PAINT[r.racerId] || PAINT.sebulba; };
 
     T.buildPlate = function (r, i) {
@@ -843,7 +850,8 @@ var PodraceTablePage = (function () {
             if (!this.playing) box.appendChild(el("p", "pr-prompt", this.answered != null && this.answered === (v.decision || {}).id ? "Racing…" : (v.racers[1] || {}).name + " is choosing…"));
             return;
         }
-        if (places.pick.length) return;
+        if (places.pick.length || d.bet) return;
+        if (this.helpDue) this.showHelp();
         box.appendChild(el("p", "pr-prompt", (d.text || "").replace(/<[^>]*>/g, "")));
         if (places.draw) {
             var draw = this.optionButton(places.draw, "pr-btn-draw");
@@ -859,6 +867,8 @@ var PodraceTablePage = (function () {
     /** A choice between cards that lie nowhere on the page yet: they are held up in the middle. */
     T.drawTray = function (d, places) {
         var that = this, tray = clear(this.q(".pr-tray"));
+        tray.classList.toggle("pr-bet", !!(d && d.bet));
+        if (d && d.bet) { this.drawBet(d, tray); return; }
         tray.hidden = !places.pick.length;
         if (tray.hidden) return;
         clear(this.q(".pr-stage"));
@@ -875,6 +885,48 @@ var PodraceTablePage = (function () {
             row.appendChild(item);
         });
         places.buttons.concat(places.done || []).forEach(function (o) { tray.appendChild(that.optionButton(o)); });
+    };
+
+    /** The bet before the first leg, as at a sabacc table: the last bet is there already, one tap starts the race. */
+    T.drawBet = function (d, tray) {
+        var that = this, bet = d.bet, input = el("input", "pr-bet-box"), chips = el("div", "pr-bet-quick"), start = el("button", "pr-btn pr-btn-draw"), win = el("p", "pr-bet-win");
+        var place = function () {
+            var amount = Number(input.value);
+            if (Math.floor(amount) !== amount || amount < bet.min || amount > bet.max) { win.textContent = "Bet from " + bet.min + " to " + bet.max + "."; return; }
+            LastBet.set("podrace", amount);
+            that.decide({ index: amount, kind: "bet" });
+        };
+        var show = function () {
+            var amount = Number(input.value) || 0;
+            clear(start).appendChild(el("span", "pr-btn-label", "Race for " + credits(amount)));
+            win.textContent = "A win pays " + credits(LastBet.winnings(amount, bet.pays)) + ".";
+            chips.childNodes.forEach(function (c) { c.setAttribute("aria-pressed", Number(c.dataset.amount) === amount ? "true" : "false"); });
+        };
+        tray.hidden = false;
+        tray.appendChild(el("h2", null, "Your bet"));
+        tray.appendChild(el("p", "pr-bet-balance", "You have " + credits(bet.balance)));
+        LastBet.amounts(bet.min, bet.max, bet.balance).forEach(function (a) {
+            var chip = el("button", "pr-btn pr-bet-chip", a.label);
+            chip.dataset.amount = a.amount;
+            chip.addEventListener("click", function () { input.value = a.amount; show(); });
+            chips.appendChild(chip);
+        });
+        tray.appendChild(chips);
+        input.type = "number";
+        input.min = bet.min;
+        input.max = bet.max;
+        input.value = LastBet.get("podrace", bet.min, bet.max);
+        input.setAttribute("aria-label", "Bet in credits");
+        input.addEventListener("input", show);
+        input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); place(); } });
+        start.addEventListener("click", place);
+        var row = tray.appendChild(el("div", "pr-bet-row"));
+        row.appendChild(input);
+        row.appendChild(start);
+        win.setAttribute("role", "status");
+        tray.appendChild(win);
+        show();
+        start.focus({ preventScroll: true });
     };
 
     // ---- the finish
@@ -913,6 +965,9 @@ var PodraceTablePage = (function () {
             row.appendChild(best);
         });
         box.appendChild(table);
+        var stakes = v.stakes || {};
+        if (this.racing && stakes.change != null && stakes.bet)
+            box.appendChild(el("p", "pr-finish-stakes", (stakes.change < 0 ? "You lose " : "You win ") + credits(Math.abs(stakes.change)) + ". You have " + credits(stakes.balance) + "."));
         var links = el("div", "pr-finish-links"), again = el("a", "pr-btn pr-btn-draw", "Race again"), hall = el("a", "pr-btn", "Back to the Hall");
         again.href = "hall.html?podrace=1";
         hall.href = "hall.html";
@@ -1068,7 +1123,7 @@ var PodraceTablePage = (function () {
         var box = clear(this.q(".pr-dialog")), inner = el("div", "pr-dialog-in"), side = el("div", "pr-dialog-side");
         this.panel("", false);
         side.appendChild(el("h2", null, "Leave the race?"));
-        side.appendChild(el("p", null, (this.view.racers[1] || {}).name + " wins if you leave now."));
+        side.appendChild(el("p", null, (this.view.racers[1] || {}).name + " wins if you leave now" + ((this.view.stakes || {}).bet ? ", and you lose your bet of " + credits(this.view.stakes.bet) : "") + "."));
         var go = el("button", "pr-btn pr-btn-main", "Leave race"), stay = el("button", "pr-btn", "Stay");
         go.addEventListener("click", function () {
             go.disabled = true;

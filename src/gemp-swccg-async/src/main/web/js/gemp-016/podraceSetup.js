@@ -18,7 +18,7 @@ var PodraceSetup = {
         }
         saved = saved && typeof saved === "object" ? saved : {};
         return {racer: saved.racer || null, opponent: saved.opponent || PodraceSetup.RANDOM,
-            longRace: saved.longRace === true, isPrivate: saved.isPrivate === true};
+            longRace: saved.longRace === true, forFun: saved.forFun === true, isPrivate: saved.isPrivate === true};
     },
 
     save: function (storage, choices) {
@@ -42,13 +42,13 @@ var PodraceSetup = {
         var opponent = PodraceSetup.find(racers, choices.opponent);
         return {racer: racer ? racer.id : null,
             opponent: opponent && racer && opponent.id !== racer.id ? opponent.id : PodraceSetup.RANDOM,
-            longRace: choices.longRace === true, isPrivate: choices.isPrivate === true};
+            longRace: choices.longRace === true, forFun: choices.forFun === true, isPrivate: choices.isPrivate === true};
     },
 
     /** What POST /podrace/race wants. */
     request: function (choices, participantId) {
         var data = {racer: choices.racer, opponent: choices.opponent,
-            longRace: choices.longRace ? "true" : "false", isPrivate: choices.isPrivate ? "true" : "false"};
+            longRace: choices.longRace ? "true" : "false", stakes: choices.forFun ? "fun" : "credits", isPrivate: choices.isPrivate ? "true" : "false"};
         if (participantId != null)
             data.participantId = participantId;
         return data;
@@ -83,6 +83,11 @@ var PodracePanel = Class.extend({
         this.lengthCards.append(this.option("podraceLength", "long", "podrace-length",
             "<b>Long race</b><span>Race total over 49</span>"));
         this.panel.append($("<div class='podrace-part'></div>").append("<div class='podrace-label'>Race length</div>").append(this.lengthCards));
+
+        this.stakesCards = $("<div class='podrace-lengths' role='radiogroup' aria-label='Stakes'></div>");
+        this.stakesCards.append(this.option("podraceStakes", "credits", "podrace-length", "<b>Credits</b><span class='podrace-credits'>Bet before the race</span>"));
+        this.stakesCards.append(this.option("podraceStakes", "fun", "podrace-length", "<b>For fun</b><span>Nothing to bet</span>"));
+        this.panel.append($("<div class='podrace-part'></div>").append("<div class='podrace-label'>Stakes</div>").append(this.stakesCards));
 
         this.privateBox = $("<label class='play-private-label'><input type='checkbox' id='podracePrivate'> Private Mode (no one may watch)</label>");
         this.panel.append($("<div class='play-form-row'></div>").append(this.privateBox));
@@ -119,8 +124,7 @@ var PodracePanel = Class.extend({
         this.hall.playOverlay.addClass("play-flow-podrace");
         this.say("");
         this.panel.show();
-        if (!this.racers.length)
-            this.loadRacers();
+        this.loadRacers(); // each time: the credits change
     },
 
     hide: function () {
@@ -143,13 +147,25 @@ var PodracePanel = Class.extend({
             dataType: "json",
             timeout: 20000,
             success: function (body) {
+                var known = that.racers.length > 0;
                 that.racers = (body && body.racers) || [];
-                that.drawRacers();
+                that.credits = (body && body.credits) || 0;
+                if (!known)
+                    that.drawRacers();
+                that.showCredits();
             },
             error: function (xhr) {
                 that.say(xhr && xhr.status === 404 ? "There are no Podraces at the moment." : "The Podrace Arena could not be reached.", true);
             }
         });
+    },
+
+    /** Without credits a race is for fun; the choice for credits comes back with the credits. */
+    showCredits: function () {
+        var broke = this.credits < 1;
+        this.stakesCards.find(".podrace-credits").text(broke ? "You have no credits left" : "You have " + this.credits + ". Bet before the race");
+        this.stakesCards.find("input[value='credits']").prop("disabled", broke);
+        this.mark();
     },
 
     drawRacers: function () {
@@ -189,6 +205,7 @@ var PodracePanel = Class.extend({
             racer: value(this.racerCards, this.choices.racer),
             opponent: value(this.opponentCards, this.choices.opponent),
             longRace: value(this.lengthCards, "short") === "long",
+            forFun: this.credits < 1 ? this.choices.forFun : value(this.stakesCards, "credits") === "fun",
             isPrivate: !!this.privateBox.find("input").prop("checked")
         };
         this.choices = this.racers.length ? PodraceSetup.settle(choices, this.racers) : choices;
@@ -210,6 +227,7 @@ var PodracePanel = Class.extend({
         show(this.racerCards, choices.racer);
         show(this.opponentCards, choices.opponent);
         show(this.lengthCards, choices.longRace ? "long" : "short");
+        show(this.stakesCards, choices.forFun || this.credits < 1 ? "fun" : "credits");
         this.privateBox.find("input").prop("checked", choices.isPrivate);
         // you can't race against yourself
         this.opponentCards.find("input").each(function () {
@@ -247,7 +265,7 @@ var PodracePanel = Class.extend({
         $.ajax({
             type: "POST",
             url: GEMP_SERVER + "/podrace/race",
-            data: PodraceSetup.request(this.choices, getUrlParam("participantId")),
+            data: PodraceSetup.request($.extend({}, this.choices, this.credits < 1 ? {forFun: true} : {}), getUrlParam("participantId")),
             dataType: "json",
             timeout: 30000,
             success: function (body) {

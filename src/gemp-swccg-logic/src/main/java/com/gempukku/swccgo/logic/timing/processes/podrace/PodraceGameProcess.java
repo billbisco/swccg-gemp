@@ -8,12 +8,14 @@ import com.gempukku.swccgo.game.layout.LocationPlacement;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.podrace.PitCard;
 import com.gempukku.swccgo.logic.podrace.PodraceOption;
 import com.gempukku.swccgo.logic.podrace.PodraceRacer;
 import com.gempukku.swccgo.logic.podrace.PodraceShownCard;
 import com.gempukku.swccgo.logic.podrace.PodraceTable;
+import com.gempukku.swccgo.logic.stakes.Stakes;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 import com.gempukku.swccgo.logic.timing.results.PodraceFinishedResult;
@@ -125,7 +127,30 @@ public class PodraceGameProcess implements GameProcess {
         _table.event(game, "grid", null).text("The Podracers line up at the Podrace Arena.");
         for (PodraceRacer racer : _table.getRacers())
             tell(game, "grid", racer);
+        _todo.add(this::askForBet);
         _todo.add(this::startLeg);
+    }
+
+    /** In a race for credits, the player bets before the first leg. */
+    private void askForBet(SwccgGame game) {
+        Stakes stakes = _table.getStakes();
+        if (stakes == null)
+            return;
+        PodraceRacer racer = _table.getRacer(stakes.getPlayer());
+        int most = stakes.getMaximumBet();
+        if (most < 1) {
+            game.getGameState().sendMessage(racer.getSeat() + " has no credits to bet");
+            return;
+        }
+        game.getUserFeedback().sendAwaitingDecision(racer.getSeat(), new IntegerAwaitingDecision("Choose your bet (1 to " + most + " credits)", 1, most, Math.min(10, most)) {
+            @Override
+            public void decisionMade(int bet) {
+                stakes.setBet(bet);
+                String credits = bet + " credit" + GameUtils.s(bet);
+                game.getGameState().sendMessage(racer.getSeat() + " bets " + credits);
+                _table.event(game, "bet", racer).with("amount", bet).text(racer.getName() + " bets " + credits + ".");
+            }
+        });
     }
 
     // ---- a leg

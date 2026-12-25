@@ -38,6 +38,7 @@ public class PlayNowTestServer {
     public final ChatServer chatServer = new ChatServer();
     public final SwccgoServer swccgoServer;
     public final HallServer hallServer;
+    public final CollectionsManager collections = mock(CollectionsManager.class);
 
     public PlayNowTestServer() {
         this(null);
@@ -54,13 +55,13 @@ public class PlayNowTestServer {
                 gameRecorder, inGameStatisticsDAO);
         hallServer = engine == null && created == null ? new HallServer(swccgoServer, chatServer, leagueService,
                 mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
-                mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
+                collections, playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
                 botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
                 new PairingMechanismRegistry(), mock(PackagedProductStorage.class), mock(SoloDraftDefinitions.class),
                 mock(LeagueScheduleService.class))
                 : new HallServer(swccgoServer, chatServer, leagueService,
                 mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
-                mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
+                collections, playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
                 botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
                 new PairingMechanismRegistry(), mock(PackagedProductStorage.class), mock(SoloDraftDefinitions.class),
                 mock(LeagueScheduleService.class)) {
