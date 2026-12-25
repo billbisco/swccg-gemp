@@ -176,6 +176,10 @@ public class SwccgoHttpRequestHandler extends SimpleChannelInboundHandler<FullHt
         } else if (fileName.endsWith(".gif")) {
             cache = true;
             contentType = "image/gif";
+        } else if (fileName.endsWith(".webp")) {
+            // the Podrace pictures; with nosniff a browser may refuse an octet-stream image
+            cache = true;
+            contentType = "image/webp";
         } else if (fileName.endsWith(".svg")) {
             cache = true;
             contentType = "image/svg+xml";
