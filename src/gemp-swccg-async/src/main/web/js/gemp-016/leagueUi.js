@@ -647,7 +647,7 @@ LeaguePages.noticeBadge = function (server) {
             if (count > 0) {
                 tab.append($("<span class='league-notice-badge'></span>").text(count)
                     .attr("title", count + " new league notice" + (count === 1 ? "" : "s"))
-                    .css({marginLeft: "6px", background: "#b91c1c", color: "#fff", borderRadius: "9px",
+                    .css({marginLeft: "6px", border: "1px solid", color: "#fff", borderRadius: "9px",   // the tab's icon filter makes all of it white
                         padding: "0 6px", fontSize: "80%", fontWeight: "bold"}));
             }
         }
@@ -771,7 +771,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
     }
     var wins = 0;
     var losses = 0;
-    var table = $("<table></table>").css("width", "100%");
+    var table = $("<table class='league-games'></table>").css("width", "100%");
     var head = $("<tr></tr>")
         .append($("<th></th>").text("Week"))
         .append($("<th></th>").text("Format"));
@@ -835,7 +835,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         for (c = 0; c < cells.length; c++) row.append(cells[c]);
         for (c = 0; c < other.length; c++) row.append(other[c]);
         if (personal)
-            row.append($("<td></td>").text(played ? (wins + "\u2013" + losses) : ""));
+            row.append($("<td class='league-record'></td>").text(played ? (wins + "\u2013" + losses) : ""));
         var notes = LeaguePages.gameNotes(game);
         var yours = body.you && (game.playerA === body.you || game.playerB === body.you);
         if (yours)

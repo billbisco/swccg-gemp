@@ -141,3 +141,20 @@
     filter: brightness(1.15);
     transition: box-shadow 0.08s ease-out;
 }
+
+/* a card reached with the keyboard */
+.soloDraft .card:focus-visible { outline: 3px solid #ffd24a; outline-offset: 1px; }
+@media (pointer: coarse) {
+    body.soloDraft { margin: 0; padding-left: 0 !important; }
+    #messageDiv { right: 10px; left: 10px; text-align: right; font-size: 16px; letter-spacing: 0; }
+    .soloDraft .draftPick { display: block; width: 100%; min-height: 48px; margin: 0 0 8px; font-size: 18px; }
+    .soloDraft .ui-dialog { max-width: 100%; box-sizing: border-box; }
+    .soloDraft .ui-dialog .ui-dialog-titlebar { min-height: 30px; }
+    .soloDraft .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 40px; margin: -20px 0 0; }
+    .soloDraft .ui-dialog-content { overflow-x: hidden; }
+    .soloDraft .ui-dialog-content > div { zoom: 0.8; }
+    .soloDraft .ui-dialog-content a { display: inline-block; padding: 20px 0; }
+    #completionTitle { font-size: 28px; }
+    #completionContent { padding: 24px 12px; }
+}
+@media (max-height: 500px) and (pointer: coarse) { .soloDraft .ui-dialog-content > div { zoom: 0.5; } .soloDraft .ui-dialog-content a { padding: 36px 0; } }

@@ -313,6 +313,7 @@ def deckbuilder(browser):
 
 class Full(h.Server):
     """A server with a full month of events, a long history, statistics and a merchant with cards."""
+    drafted = False
 
     def answer(self, method, path, query, form):
         if path == "/calendar":
@@ -358,6 +359,37 @@ class Full(h.Server):
             return "text/xml", "<stats>" + xml("all", {}, "".join(xml("entry", {"set": s, "available": 324, "collected": 311, "perc": "95.9%"}) for s in ("Premiere", "Enhanced Jabba's Palace", "Reflections II"))) + "</stats>"
         if path == "/merchant":
             return "text/xml", xml("merchant", {"currency": 12345, "count": 500}, "".join(xml("card", {"blueprintId": "1_%d" % n, "count": n % 5, "buyPrice": 100, "sellPrice": 250 if n % 4 else 99999, "tradeFoil": "true" if n % 5 == 4 else "false"}) for n in range(1, 1 + int(query["count"]))))
+        long = "A_rather_long_player_name%d"
+        if path == "/lr-event":
+            return "application/json", json.dumps({"events": [{"id": 1, "name": "Players Championship 2026-2027", "league": "Players Championship"}, {"id": 2, "name": "Challenger League 2026-2027", "league": "Challenger League"}]})
+        if path == "/lr-event/notices":
+            return "application/json", json.dumps({"unseen": 1, "notices": [{"eventId": 1, "at": h.NOW, "new": True, "text": long % 3 + " asked for a week more for your game of Premiere - Enhanced Jabba's Palace."}]})
+        if path.startswith("/lr-event/pairing/"):
+            deck = [{"type": t, "total": 12, "cards": [{"count": 2, "title": "Obi-Wan Kenobi, Padawan Learner With A Long Title %d" % n} for n in range(6)]} for t in ("Character", "Interrupt - Used Or Lost", "Location - Site")]
+            return "application/json", json.dumps({"eventName": "Players Championship 2026-2027", "format": "premiere_ejp", "week": "2026-12-07", "result": long % 1 + " won",
+                "seats": [{"name": long % n, "deckName": "Hunt Down And Destroy The Jedi, tuned for Friday", "cards": deck, "replay": "r$%d" % n} for n in (1, 2)]})
+        if path.startswith("/lr-event/"):
+            day, people = 86400000, ["me"] + [long % n for n in range(1, 12)]
+            games = [{"id": n, "format": "premiere_ejp" if n % 2 else "premiere_ds2", "scheduledStart": h.NOW - (20 - n) * 7 * day, "windowStart": h.NOW - (20 - n) * 7 * day, "closes": h.NOW - (19 - n) * 7 * day + (9 * day if n == 22 else 0), "playerA": "me" if n % 3 else people[2],
+                      "playerB": people[1 + n % 11 if n % 3 else 3], "light": "me" if n % 3 == 1 else None, "state": "PLAYED" if n < 20 else "PUBLISHED", "winner": "me" if n % 4 else people[1 + n % 11], "aReplay": "a$%d" % n if n < 20 else None, "bReplay": "b$%d" % n if n < 20 else None,
+                      "overdue": n == 20, "differential": 14, "lostPile": -3, "tokens": [people[1]] if n == 22 else [], "tokenWeek": n > 20, "tokenEarly": n > 21, "lastChange": {"actor": "x", "action": "extend", "reason": "They both were away for the holidays and asked for it."} if n == 22 else None} for n in range(1, 26)]
+            return "application/json", json.dumps({"id": int(path.rsplit("/", 1)[1]), "name": "Players Championship 2026-2027", "league": "Players Championship", "you": "me", "yourTokens": 2, "director": False, "players": [{"name": p} for p in people], "games": games,
+                "formats": [{"id": 1, "code": "premiere_ejp", "windowStart": h.NOW - 90 * day, "windowEnd": h.NOW, "settings": "60 minutes a side"}, {"id": 2, "code": "premiere_ds2", "windowStart": h.NOW, "windowEnd": h.NOW + 90 * day}],
+                "standings": [{"player": p, "wins": 12 - n, "losses": n, "differential": 100 - 9 * n, "lostPile": 20 - n, "extensions": 3} for n, p in enumerate(people)]})
+        if path == "/achievements":
+            tile = lambda g, n: {"id": "a%d_%d" % (g, n), "name": "Vul Tazaene: Superstar of the Holonet %d" % n, "description": "Win a game with Vul Tazaene on table while three of your aliens stand at the same battleground site.", "points": 5, "side": ("Light Side", "Dark Side", "Generic")[n % 3],
+                                 "earns": [{"metal": "gold" if n % 2 else "silver", "at": h.NOW - n * 86400000, "event": "Players Championship 2026-2027", "replay": "me$r1"}] if n % 3 else []}
+            return "application/json", json.dumps({"player": "me", "groups": [{"name": n, "tiles": [tile(g, i) for i in range(9)]} for g, n in enumerate(("Retrieving And Losing Force", "Battles", "Campaign"))]})
+        if path in ("/achievements/tournament", "/achievements/event"):
+            return "application/json", json.dumps({"event": "Players Championship 2026-2027", "rows": [{"id": "a%d" % n, "name": "Vul Tazaene: Superstar of the Holonet %d" % n, "points": 5, "description": "Win a game with Vul Tazaene on table while three of your aliens stand at the same battleground site.",
+                "earners": [{"player": long % k, "pairing": k, "replay": "r$%d" % k, "metal": "gold"} for k in range(1, 5)]} for n in range(6)], "prize": [{"player": long % k, "points": 25, "achievements": ["a1", "a2", "a3"]} for k in range(1, 6)]})
+        picks = "".join(xml("availablePick", {"id": n, "blueprintId": "1_%d" % n, "side": "light", "horizontal": "false"}) for n in range(1, 16))
+        if path.startswith("/soloDraft/"):
+            return "text/xml", xml("pickResult" if method == "POST" else "availablePicks", {}, picks + xml("state", {"stage": 7, "stages": 60}) + (xml("pickedCard", {"blueprintId": form.get("choiceId", "1_1") if "_" in form.get("choiceId", "") else "1_1", "count": 1, "horizontal": "false"}) if method == "POST" else ""))
+        if path.startswith("/hall/draft/"):
+            return "text/xml", xml("draft", {"channelNumber": 1, "timeLeft": 45000}, "".join(xml("pick", {"blueprintId": "1_%d" % n}) for n in range(1, 16)) + "".join(xml("card", {"blueprintId": "1_%d" % n, "count": 2}) for n in range(20, 34)))
+        if path.startswith("/collection/") and self.drafted:
+            return "text/xml", xml("collection", {"count": 14}, "".join(xml("card", {"blueprintId": "1_%d" % n, "count": 1, "side": "light", "horizontal": "false"}) for n in range(20, 34)))
         if path == "/guest/status":
             return "application/json", json.dumps({"enabled": True, "loggedIn": True, "games": [{"gameId": "g1", "side": "dark", "bot": "yoda", "state": "saved"}]})
         return super().answer(method, path, query, form)
@@ -431,10 +463,52 @@ def pages(browser):
             h.close(page)
 
 
+def leagues(browser):
+    """The two leagues with their games, standings and achievements, the achievements of the account, and the drafts."""
+    for width, height in ((360, 640), (430, 860), (844, 390), (768, 1024)):
+        page = h.open_page(browser, Full(), "hall.html", width, height, phone=True)
+        name = "leagues-%d-" % width
+        for where in ("championship", "challenger"):
+            page.evaluate("(where) => { location.hash = '#events/' + where; }", where)
+            page.wait_for_timeout(900)
+            to_end(page, name + where)
+        page.evaluate("() => $('.league-panel, .league-tab:visible').find('select').first().val('all').change()")
+        to_end(page, name + "everyone")
+        page.evaluate("() => $('.league-tab:visible .champ-top button[data-pane=achievements]').click()")
+        page.wait_for_timeout(500)
+        to_end(page, name + "earned")
+        page.evaluate("() => { location.hash = '#account/achievements'; }")
+        page.wait_for_timeout(900)
+        to_end(page, name + "achievements")
+        page.locator(".ach-tile:visible").nth(4).tap()
+        page.wait_for_timeout(300)
+        look(page, name + "achievement")
+        h.check(name + "hall: no script errors", not page.errors, page.errors)
+        h.close(page)
+        for url, title in (("includes/league.html", "page"), ("includes/league-game.html?pairing=3", "game"), ("includes/event-achievements.html?event=x", "event"), ("soloDraft.html?leagueType=x", "solodraft"), ("draft.html?tournamentId=x", "draft")):
+            server = Full()
+            server.drafted = title == "solodraft"
+            page = h.open_page(browser, server, url, width, height, phone=True)
+            page.wait_for_timeout(800)
+            to_end(page, name + title)
+            if title.endswith("draft"):
+                sent = []
+                page.on("request", lambda r: sent.append(r.url) if r.method == "POST" and "/update" not in r.url else None)
+                page.locator("#picksDiv .card .actionArea").nth(2).tap()
+                page.wait_for_timeout(400)
+                look(page, name + title + "-card")
+                h.check(name + title + ": a tap looks, and picks nothing yet", not sent, sent)
+                page.locator(".draftPick").tap()
+                page.wait_for_timeout(400)
+                h.check(name + title + ": the button picks", len(sent) == 1, sent)
+            h.check(name + title + ": no script errors", not page.errors, page.errors)
+            h.close(page)
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder), ("pages", pages)):
+        for name, part in (("phone", phone), ("sideways", sideways), ("tablet", tablet), ("windows", windows), ("flow", flow), ("desktop", desktop), ("deckbuilder", deckbuilder), ("pages", pages), ("leagues", leagues)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

@@ -218,3 +218,9 @@ html[data-theme="light"] .ach-page,
         width: min(300px, 92%);
     }
 }
+
+/* a phone or a tablet: 40px for a finger */
+@media (pointer: coarse) {
+    .ach-event-page, .ach-facts a { display: inline-flex; align-items: center; min-height: 40px; }
+    .ach-pop-close { min-width: 44px; min-height: 40px; margin: -8px -6px 0 0; }
+}
