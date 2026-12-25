@@ -30,7 +30,7 @@ import java.util.List;
 public class Card13_053 extends AbstractCharacterWeapon {
     public Card13_053() {
         super(Side.DARK, 7, "Aurra Sing's Blaster Rifle", Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_III, Rarity.PM);
-        setLore("Aurra Sing's weapon of choice when she isn't using an opponent's lightsaber against them. Targeting mechanism is so complex only Aurra Sing can decipher it.");
+        setLore("Aurra Sing's weapon of choice when she isn't using an opponent's lightsaber against them. Targeting mechanism is so complex only Aurra Sing herself can decipher it.");
         setGameText("Deploy on Aurra Sing. May target a character or creature for free. Target loses any immunity to attrition for remainder of turn. Draw destiny. Target hit if destiny +1 > defense value. Jedi hit by Aurra Sing are power = 0 for remainder of battle.");
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I);
         addKeywords(Keyword.BLASTER_RIFLE);

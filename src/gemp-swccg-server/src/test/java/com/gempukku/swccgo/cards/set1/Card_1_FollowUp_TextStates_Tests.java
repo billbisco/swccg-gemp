@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -55,11 +56,11 @@ public class Card_1_FollowUp_TextStates_Tests {
         assertEquals(supersededOn, ts.supersededOn());
         assertNull(bare.getTextState());
         assertEquals(bare.getTitle(), state.getTitle());
-        assertEquals(bare.getUniqueness(), state.getUniqueness());
+        BaseCardPrintTests.assertPrintedUniqueness(bare, state);
         assertEquals(bare.getSide(), state.getSide());
         assertEquals(bare.getCardTypes(), state.getCardTypes());
         assertEquals(bare.getRarity(), state.getRarity());
-        assertEquals(bare.getLore(), state.getLore());
+        BaseCardPrintTests.assertPrintedLore(bare, state);
         assertEquals(bare.getDestiny(), state.getDestiny());
         assertEquals(bare.getTitle() + " [" + label + "]", GameUtils.getFullName(state));
         assertTrue(bare.getClass().isInstance(state));

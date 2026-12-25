@@ -33,7 +33,7 @@ import java.util.List;
 public class Card12_057 extends AbstractLostInterrupt {
     public Card12_057() {
         super(Side.LIGHT, 2, Title.Control, Uniqueness.UNRESTRICTED, ExpansionSet.CORUSCANT, Rarity.U);
-        setLore("Qui-Gon's sense of control assisted him in his final confrontation with Darth Maul. The ability to heal oneself in battle, mentally and physically, can be a huge advantage.");
+        setLore("Qui-Gon's sense of control assisted him in his final confrontation with Darth Maul. The ability to heal one's self in battle, mentally and physically, can be a huge advantage.");
         setGameText("Cancel Sense or Alter. (Immune to Sense.) OR Cancel an Immediate or Mobile Effect (even if just deployed), or Force drain.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }

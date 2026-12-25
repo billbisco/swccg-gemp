@@ -26,6 +26,7 @@ import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.hall.Announcements;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.league.LeagueFactory;
 import com.gempukku.swccgo.league.LeagueScheduleService;
@@ -223,6 +224,7 @@ public class ServerBuilder {
                 extract(objectMap, PlayerGameSettingsDAO.class), extract(objectMap, PlayerDAO.class));
         objectMap.put(com.gempukku.swccgo.game.asking.KeptAsking.class, keptAsking);
         extract(objectMap, HallServer.class).setKeptAsking(keptAsking);
+        objectMap.put(Announcements.class, new Announcements(extract(objectMap, PlayerGameSettingsDAO.class)));
         extract(objectMap, HallServer.class).setLeagueEvents(leagueEvents);
         extract(objectMap, HallServer.class).setPlayerTournamentDAO(extract(objectMap, PlayerTournamentDAO.class));
         // The Sabacc campaign (swccg-guild/work#1802): its tables are opened by the Hall

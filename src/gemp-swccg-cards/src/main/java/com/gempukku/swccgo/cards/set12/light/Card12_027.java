@@ -35,7 +35,7 @@ public class Card12_027 extends AbstractRepublic {
     public Card12_027() {
         super(Side.LIGHT, 3, 3, 2, 2, 5, Title.Sei_Taria, Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.U);
         setPolitics(3);
-        setLore("Valorum's female administrative aide who has studied the taxation bills. After Valorum was voted out of his position as Chancellor, Sei chose to leave political life.");
+        setLore("Valorum's female administrative aid who has studied the taxation bills. After Valorum was voted out of his position as Chancellor, Sei chose to leave political life.");
         setGameText("Agendas: peace, taxation. If with Valorum, your Force generation at this location is +1. While in a senate majority, your Force drains are +1 at battleground systems while you control a battleground site.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
         addKeywords(Keyword.FEMALE);

@@ -40,7 +40,7 @@ import java.util.List;
 public class Card6_021 extends AbstractAlien {
     public Card6_021() {
         super(Side.LIGHT, 1, 3, 1, 2, 3, "Jess", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Musician. Raised by Ortolans. Grew up on the streets of Coruscant. Rescued from the Black Sun crime cartel by Lando Calrissian.");
+        setLore("Popular musician. Often seen with Bib Fortuna. Captivates those around her. Hoping to join a band and leave Jabba's palace.");
         setGameText("May retrieve 1 Force each time you deploy a musician to same site. Once during each of your turns, may use 1 Force to 'charm' one male alien of ability < 3 present; male is forfeit = 0 for remainder of turn.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         addKeywords(Keyword.MUSICIAN, Keyword.FEMALE);

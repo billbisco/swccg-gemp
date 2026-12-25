@@ -37,6 +37,7 @@ import java.util.List;
 public class Card2_025o extends Card2_025 {
     public Card2_025o() {
         super();
+        setLore("Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battles.");
         setGameText("Deploy on any astromech droid. Cancels Lateral Damage, an exploding Program Trap or the effects of an Ion Cannon where present. Also, if deployed on R2-D2, may cancel a battle where present at a site, after which extinguisher is lost.");
         setTextState(new TextState("2_25", "Printed", "A New Hope printing (Decipher, July 1996)",
                 LocalDate.of(1996, 7, 1), LocalDate.of(2023, 7, 30)));

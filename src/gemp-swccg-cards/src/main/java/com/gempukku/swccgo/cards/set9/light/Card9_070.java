@@ -33,7 +33,7 @@ import java.util.List;
 public class Card9_070 extends AbstractStarfighter {
     public Card9_070() {
         super(Side.LIGHT, 3, 1, 2, null, 3, 4, 2, "Gray Squadron 2", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.U);
-        setLore("Flown by Lieutenant Telsij as Colonel Salm's wingman. Part of gray squadron at the battle of Endor.");
+        setLore("Flown by Lieutenant Telsij as Colonel Salm's wingman. Part of Gray Squadron during the Battle of Endor.");
         setGameText("May add 2 pilots or passengers. Immune to attrition < 3 when Lieutenant Telsij or Karie Neth piloting (when both, immune to attrition < 5 and adds one destiny to total power only).");
         addIcons(Icon.DEATH_STAR_II, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.Y_WING);

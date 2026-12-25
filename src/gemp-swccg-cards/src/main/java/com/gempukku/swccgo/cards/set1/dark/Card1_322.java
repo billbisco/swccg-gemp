@@ -36,7 +36,7 @@ import java.util.List;
 public class Card1_322 extends AbstractAutomatedWeapon {
     public Card1_322() {
         super(Side.DARK, 2, PlayCardZoneOption.OPPONENTS_SIDE_OF_LOCATION, "Timer Mine", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("A timer-activated explosive device designed to be placed by a mining droid. Originally used in ore and spice mines for demolition. Altered for military use.");
+        setLore("A timer-activated explosive device designed to be placed by a mining droid. Originally used in ore and spice mines for demolition. Altered for military applications.");
         setGameText("Deploy on opponent's side at same site as one of your mining droids. 'Explodes' at beginning of your next turn. Draw destiny. That number of opponent's characters there are immediately lost (owner's choice). Timer Mine is also lost.");
         addKeywords(Keyword.MINE);
     }
