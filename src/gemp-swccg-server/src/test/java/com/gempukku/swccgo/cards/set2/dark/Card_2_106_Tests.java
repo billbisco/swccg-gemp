@@ -85,6 +85,15 @@ public class Card_2_106_Tests {
         scn.DSDismissRevealedCards();
         scn.LSDismissRevealedCards();
         scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetLSCard("r2"));
+        scn.PassAllResponses();
+        scn.DSDismissRevealedCards();
+        scn.LSDismissRevealedCards();
+        scn.PassAllResponses();
+        for (int i = 0; i < 6 && scn.GetCurrentDecision().getText().contains("Choose card to put on"); i++) {
+            scn.PlayerDecided(scn.GetDecidingPlayer(), scn.GetAwaitingDecisionParams(scn.GetDecidingPlayer()).get("cardId")[0]);
+            scn.PassAllResponses();
+        }
         return scn;
     }
 

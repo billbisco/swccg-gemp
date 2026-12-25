@@ -19,7 +19,6 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 
 /** Tempest Scout 1 */
 public class Card_8_172o_Tests {
@@ -85,7 +84,7 @@ public class Card_8_172o_Tests {
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"));
         scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("veers"));
-        assertFalse(scn.IsImmuneToAttrition(scn.GetDSCard("card")));
+        assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.game().getGameState(), scn.GetDSCard("card")), scn.epsilon);
         scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("arnet"));
         assertEquals(4, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetDSCard("card")), scn.epsilon);
     }
