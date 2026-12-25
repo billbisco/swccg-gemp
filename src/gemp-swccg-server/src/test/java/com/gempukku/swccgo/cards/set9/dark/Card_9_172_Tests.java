@@ -25,6 +25,7 @@ public class Card_9_172_Tests {
                     put("kessel", "1_126"); // Kessel
                 }},
                 new HashMap<>() {{
+                    put("deathStar", "9_142"); // Death Star II
                     put("endor", "8_157"); // Endor
                     put("forest", "8_161"); // Endor: Dark Forest
                     put("thrawn", "10_40"); // Grand Admiral Thrawn
@@ -124,5 +125,21 @@ public class Card_9_172_Tests {
         scn.PassAllResponses();
         assertAtLocation(system, scn.GetDSCard("card"));
         assertTrue(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void TheEmperorsShieldDeploysForTwoLessToDeathStarTwo() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var deathStar = scn.GetDSCard("deathStar");
+        scn.MoveLocationToTable(scn.GetDSCard("endor"));
+        scn.MoveLocationToTable(deathStar);
+        scn.MoveCardsToDSHand(scn.GetDSCard("card"));
+        scn.EnsureDSForcePile(8);
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.DSDeployCardAndPassResponses(scn.GetDSCard("card"), deathStar);
+        assertAtLocation(deathStar, scn.GetDSCard("card"));
+        assertEquals(Cost("kessel", false) - 2, force - scn.GetDSForcePileCount());
     }
 }

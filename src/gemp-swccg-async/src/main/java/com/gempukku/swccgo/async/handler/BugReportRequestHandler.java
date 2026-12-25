@@ -7,6 +7,7 @@ import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.bugreport.BugReports;
 import com.gempukku.swccgo.bugreport.PlayerNotices;
 import com.gempukku.swccgo.db.BugReportDAO;
+import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -64,6 +65,7 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
     private final BugReports _bugReports;
     private final BugReportDAO _reports;
     private final GameCaptures _captures;
+    private final GameRecorder _recorder;
     private final PlayerNotices _notices;
     private final SwccgCardBlueprintLibrary _library;
 
@@ -73,6 +75,7 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         _bugReports = extractObject(context, BugReports.class);
         _reports = extractObject(context, BugReportDAO.class);
         _captures = extractObject(context, GameCaptures.class);
+        _recorder = (GameRecorder) context.get(GameRecorder.class);
         _notices = extractObject(context, PlayerNotices.class);
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
     }
@@ -471,7 +474,10 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
                     return;
                 }
                 case "delete" -> {
+                    List<String> replays = _reports.find(ids, admin.getId()).stream().flatMap(report -> report.replays().stream()).distinct().toList();
                     List<Long> gone = _reports.delete(ids, admin.getId());
+                    if (_recorder != null)
+                        _recorder.deleteReported(replays);
                     if (_captures != null)
                         gone.forEach(id -> _captures.delete(GameCapture.REPORT + "-" + id));
                     changed = gone.size();

@@ -114,7 +114,9 @@ public class ResetInitiateBattleCostModifier extends AbstractModifier {
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
         String sideText;
-        if (gameState.getSide(_playerId) == Side.DARK)
+        if (_playerId == null)
+            sideText = "Each player initiates battle for ";
+        else if (gameState.getSide(_playerId) == Side.DARK)
             sideText = "Dark side initiates battle for ";
         else
             sideText = "Light side initiates battle for ";

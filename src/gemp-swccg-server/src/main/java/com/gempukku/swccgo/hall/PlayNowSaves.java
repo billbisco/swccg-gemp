@@ -171,7 +171,8 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
     }
 
     /**
-     * From now on, the game counts on the owner's record: bot stats, game history and replay. A guest who signed
+     * From now on, the game counts on the owner's record: bot stats, game history and replay. A guest has no record;
+     * their replay is kept only for a report about the game, and starts here, at the resume. A guest who signed
      * up still sits as "Light Side"/"Dark Side"; their result goes on the account and the history entry is marked
      * "Started as guest".
      */
@@ -184,6 +185,7 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
                                    SwccgGameMediator mediator, PlayNowGames.Entry game) {
         String account = game.getOwner();
         if (GuestIdentity.isGuestId(account)) {
+            swccgoServer.recordForReports(mediator);
             return;
         }
         boolean startedAsGuest = !game.getSeatId().equals(account);

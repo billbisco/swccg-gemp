@@ -381,6 +381,11 @@ public class SwccgoServer extends AbstractServer {
         }
     }
 
+    /** A guest's game: {@link GameRecorder#recordForReports}. */
+    public void recordForReports(SwccgGameMediator mediator) {
+        _gameRecorder.recordForReports(mediator);
+    }
+
     /**
      * Records a game from now on (replay and game history), under account names: {@code accountNames} maps a seat
      * to the account it counts for (a guest who signed up mid-game). Seats not in the map count under their own id.

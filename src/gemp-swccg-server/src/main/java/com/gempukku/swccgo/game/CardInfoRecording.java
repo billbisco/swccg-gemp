@@ -70,7 +70,7 @@ final class CardInfoRecording {
         };
     }
 
-    private synchronized void startAnew() {
+    synchronized void startAnew() {
         _written.clear();
         _moment = null;
     }

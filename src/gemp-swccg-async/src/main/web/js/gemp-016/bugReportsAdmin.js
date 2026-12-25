@@ -368,7 +368,7 @@ var BugReportsAdmin = {
             card.append($("<p></p>").text("About this moment: " + this.momentText(report.moment)));
         var replays = $("<p></p>").append(this.replays(report.replays, report.decks, report.moment));
         if (report.replays.length === 0)
-            replays.text(report.running ? "The replay comes when the game ends." : "No replay was kept (a guest's game, or one that went on after a restart).");
+            replays.text(report.running ? "The replay comes when the game ends." : "No replay was kept (a restart of the server can cut a game off).");
         card.append(replays);
 
         if (report.capture)

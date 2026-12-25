@@ -114,6 +114,7 @@ public class BugReports {
         // The game itself, to play it again up to here (docs/errors.md)
         game.capture(GameCapture.REPORT + "-" + reportId, GameCapture.REPORT, null, moment);
         // Asked for after the report is stored: a game that ends in between is not missed
+        game.keepReplaysForReport();
         List<String> replays = game.getReplayIds();
         if (!replays.isEmpty())
             replaysKept(gameId, replays);
@@ -231,10 +232,16 @@ public class BugReports {
     public void replaysKept(String gameId, List<String> replays) {
         try {
             if (!replays.isEmpty() && _reports.isAvailable())
-                _reports.setReplays(gameId, replays);
+                // A game that was put away and went on later has the replays of both parts
+                _reports.setReplays(gameId, both(_reports.replaysOf(gameId), replays));
         } catch (RuntimeException exp) {
             LOG.warn("The replays of game " + gameId + " were not added to its bug reports", exp);
         }
+    }
+
+    /** Whether a report names this replay; also true when that can't be told, so that nothing is deleted by mistake. */
+    public boolean isReplayReported(String replay) {
+        return !_reports.isAvailable() || _reports.hasReplay(replay);
     }
 
     private synchronized boolean mayReport(Integer account, String guestId, String address) {

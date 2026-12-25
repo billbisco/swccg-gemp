@@ -109,4 +109,26 @@ public class Card_9_120_Tests {
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("card")));
     }
+
+    /** Attrition of 3 against him needs no forfeit, attrition of 4 does. */
+    @Test
+    public void SimAlooIsImmuneToAttritionLessThanFour() {
+        for (int attrition : new int[]{3, 4}) {
+            var scn = GetScenario();
+            scn.StartGame();
+            var site = scn.GetDSStartingLocation();
+            scn.MoveCardsToLocation(site, scn.GetDSCard("card"), scn.GetLSCard("luke"));
+            scn.SkipToLSTurn(Phase.BATTLE);
+            scn.LSInitiateBattle(site);
+            scn.PassAllResponses();
+            scn.PassWeaponsSegmentActions();
+            scn.PrepareLSDestiny(attrition);
+            scn.PrepareDSDestiny(7);
+            scn.SkipToDamageSegment(true);
+            // Dark Side wins the battle, so that it has attrition only
+            scn.LSPayAttritionFromCardInPlay(scn.GetLSCard("luke"));
+            scn.DSExpectDecision("Choose a card from battle to forfeit");
+            assertEquals(attrition == 4 ? 1 : 0, scn.DSGetChoiceMin());
+        }
+    }
 }

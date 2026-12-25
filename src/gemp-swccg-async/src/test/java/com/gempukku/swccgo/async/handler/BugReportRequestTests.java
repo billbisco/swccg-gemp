@@ -6,6 +6,7 @@ import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.bugreport.BugReports;
 import com.gempukku.swccgo.bugreport.PlayerNotices;
 import com.gempukku.swccgo.db.BugReportDAO;
+import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgGameParticipant;
@@ -350,6 +351,9 @@ public class BugReportRequestTests {
         header.seats.add(GameSaveHeader.seat("vader", "vader", null, new SwccgDeck("Mine")));
         for (String id : List.of("report-3", "report-4"))
             captures.keep(new GameTape(header), id, GameCapture.REPORT, null);
+        GameRecorder recorder = mock(GameRecorder.class);
+        _f.context.put(GameRecorder.class, recorder);
+        when(_stored.find(List.of(3L, 4L), 20)).thenReturn(List.of(new BugReportDAO.Report(3, new java.util.Date(5), true, null, null, "g", "f", "n", null, null, List.of("Light Side$reported-x"), List.of())));
         _f.context.put(GameCaptures.class, captures);
         _handler = new BugReportRequestHandler(_f.context);
         String yoda = signIn(20, "yoda", "ua");
@@ -357,6 +361,10 @@ public class BugReportRequestTests {
         when(_stored.delete(List.of(3L, 4L), 20)).thenReturn(List.of(3L));
         assertEquals("{\"changed\":1}", post("/change", "ids=3,4,3&action=delete", yoda).body);
         assertFalse(captures.has("report-3"));
+        // the replays are asked about once the report is gone
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(_stored, recorder);
+        order.verify(_stored).delete(List.of(3L, 4L), 20);
+        order.verify(recorder).deleteReported(List.of("Light Side$reported-x"));
         assertTrue(captures.has("report-4"));
         //test2: everything from a sender
         when(_stored.sentBy(12, 20)).thenReturn(List.of(9L, 5L));

@@ -364,6 +364,28 @@ public class SwccgGameMediator {
         _replayIds = List.copyOf(replayIds);
     }
 
+    /** Replays that are kept only when somebody reports a problem in the game (GameRecorder.recordForReports). */
+    public interface ReportReplays {
+        /** They are wanted: kept at the end of the game, or now if it is over. */
+        void keep();
+
+        /** The game leaves the server: what nobody wanted is deleted. */
+        void close();
+    }
+
+    private volatile ReportReplays _reportReplays;
+
+    public void setReportReplays(ReportReplays replays) {
+        _reportReplays = replays;
+    }
+
+    /** Somebody reports a problem in this game. Does nothing in a game whose replays are kept anyway. */
+    public void keepReplaysForReport() {
+        ReportReplays replays = _reportReplays;
+        if (replays != null)
+            replays.keep();
+    }
+
     /** The decision a player is being asked, or null. Call under {@link #readSabaccTable}. */
     public AwaitingDecision getAwaitingDecision(String playerName) {
         return _userFeedback.getAwaitingDecision(playerName);
@@ -557,6 +579,9 @@ public class SwccgGameMediator {
         if (!_destroyed && _pace != null)
             LOG.info("Pace of game " + _gameId + " with " + _seatOrder.size() + " seats: " + getPace());
         _destroyed = true;
+        ReportReplays replays = _reportReplays;
+        if (replays != null)
+            replays.close();
     }
 
     public String getGameId() {

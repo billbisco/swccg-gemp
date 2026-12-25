@@ -22,6 +22,8 @@ public class Card_9_159_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("kessel", "1_126"); // Kessel
+                    put("field", "4_81"); // Asteroid Field
                     put("clouds", "5_85"); // Clouds
                     put("xwing", "1_146"); // X-wing
                     put("bespin", "5_76"); // Bespin
@@ -116,5 +118,26 @@ public class Card_9_159_Tests {
         assertFalse(system.DSCardActionAvailable(system.GetDSCard("card")));
         var alone = Battle(true, false);
         assertFalse(alone.DSCardActionAvailable(alone.GetDSCard("card")));
+    }
+
+    @Test
+    public void Obsidian10MayDeployWithAPilotAsAReactToAnAsteroidSector() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        var field = scn.GetLSCard("field");
+        scn.MoveLocationToTable(field);
+        scn.MoveCardsToLocation(field, scn.GetDSCard("tie"), scn.GetLSCard("xwing"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("card"), scn.GetDSCard("os10"));
+        scn.EnsureDSForcePile(9);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSUseCardAction(field, "Initiate battle");
+        scn.PassForceUseResponses();
+        scn.DSUseCardAction(scn.GetDSCard("card"), "react");
+        scn.DSChooseCard(scn.GetDSCard("os10"));
+        scn.DSChooseCard(field);
+        scn.PassAllResponses();
+        assertAtLocation(field, scn.GetDSCard("card"));
+        assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("os10")));
     }
 }
