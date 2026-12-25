@@ -50,6 +50,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final GuestRequestHandler _guestRequestHandler;
     private final CardFactsRequestHandler _cardFactsRequestHandler;
     private final BugReportRequestHandler _bugReportRequestHandler;
+    private final MetricsRequestHandler _metricsRequestHandler;
     /**
      * Test-only watch scenarios. Null, so /watchScenarios answers 404, unless GEMP_WATCH_SCENARIOS=true.
      * Never set on Play. A Play host answers 404 even when the flag is on.
@@ -105,6 +106,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _guestRequestHandler = new GuestRequestHandler(context);
         _cardFactsRequestHandler = new CardFactsRequestHandler(context);
         _bugReportRequestHandler = new BugReportRequestHandler(context);
+        _metricsRequestHandler = new MetricsRequestHandler(context);
         _oidcRequestHandler = createOidcHandler(context);
         _loggedUserHolder = (LoggedUserHolder) context.get(LoggedUserHolder.class);
         _loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;
@@ -239,7 +241,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
             boolean guestStart = uri.startsWith(_serverContextPath + "guest/start");
             String csrfMethod = guestStart ? "POST" : method;
             boolean allowed = uri.startsWith(_serverContextPath + "guest") || uri.startsWith(_serverContextPath + "lookChecks")
-                    || uri.startsWith(_serverContextPath + "bugReports")
+                    || uri.startsWith(_serverContextPath + "bugReports") || uri.startsWith(_serverContextPath + "metrics")
                     ? _originPolicy.allowsOnlyFromOurPages(csrfMethod, origin, referer)
                     : _originPolicy.allows(method, origin, referer);
             if (!allowed)
@@ -292,6 +294,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "cardFacts")) {
                 _cardFactsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "cardFacts".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "metrics")) {
+                _metricsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "metrics".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "bugReports")) {
                 _bugReportRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "bugReports".length()), request,

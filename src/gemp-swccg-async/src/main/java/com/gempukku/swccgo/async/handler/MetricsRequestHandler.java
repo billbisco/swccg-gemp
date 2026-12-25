@@ -1,0 +1,174 @@
+package com.gempukku.swccgo.async.handler;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.gempukku.swccgo.async.HttpProcessingException;
+import com.gempukku.swccgo.async.ResponseWriter;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.metrics.GameMetrics;
+import com.gempukku.swccgo.metrics.MetricsEventType;
+import com.gempukku.swccgo.metrics.MetricsRecorder;
+import com.gempukku.swccgo.metrics.MetricsService;
+import io.netty.handler.codec.http.HttpMethod;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Visitor statistics (docs/statistics.md).
+ * <ul>
+ * <li>{@code POST /metrics/visit} (page=hall|start) and {@code POST /metrics/click} (target, path): from anyone's browser,
+ * through js/gemp-016/visitStats.js. The answer is always the same and says nothing.</li>
+ * <li>{@code GET /metrics}: the totals by day and week, for admins only.</li>
+ * </ul>
+ */
+public class MetricsRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
+    private static final Logger LOG = LogManager.getLogger(MetricsRequestHandler.class);
+    static final int DAYS = 30;
+    static final int WEEKS = 12;
+    /** What one address may send in an hour. Many players can share an address. */
+    static final int MOST_PER_HOUR = 100;
+    private static final int MOST_ADDRESSES = 20_000;
+    private static final long HOUR_MS = 60L * 60 * 1000;
+    /** What the page shows, and the total it comes from. */
+    private static final String[][] COLUMNS = {
+            {"hall", "visit_hall"}, {"start", "visit_start"}, {"started", "game_start"}, {"finished", "game_finished"}, {"left", "game_abandoned"}};
+
+    private final MetricsRecorder _recorder;
+    private final MetricsService _service;
+    /** How much each address sent in this hour. In memory only, and forgotten every hour. */
+    private final Map<String, Integer> _sent = new HashMap<>();
+    private long _hour;
+
+    public MetricsRequestHandler(Map<Type, Object> context) {
+        super(context);
+        _recorder = extractObject(context, MetricsRecorder.class);
+        _service = extractObject(context, MetricsService.class);
+    }
+
+    /** Whether the browser sends Do Not Track or Global Privacy Control. */
+    static boolean asksNotToTrack(HttpRequest request) {
+        return "1".equals(request.headers().get("DNT")) || "1".equals(request.headers().get("Sec-GPC"));
+    }
+
+    @Override
+    public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
+        String path = uri.contains("?") ? uri.substring(0, uri.indexOf('?')) : uri;
+        if (path.isEmpty() && request.method() == HttpMethod.GET)
+            totals(request, responseWriter);
+        else if (path.equals("/visit") && request.method() == HttpMethod.POST)
+            count(MetricsEventType.VISIT, request, responseWriter, remoteIp, "page");
+        else if (path.equals("/click") && request.method() == HttpMethod.POST)
+            count(MetricsEventType.OUTBOUND_CLICK, request, responseWriter, remoteIp, "target", "path");
+        else
+            responseWriter.writeError(404);
+    }
+
+    private void count(MetricsEventType event, HttpRequest request, ResponseWriter responseWriter, String remoteIp, String... keys) throws Exception {
+        Map<String, String> details = new LinkedHashMap<>();
+        HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
+        try {
+            for (String key : keys) {
+                String value = getFormParameterSafely(form, key);
+                if (value != null)
+                    details.put(key, value);
+            }
+        } finally {
+            form.destroy();
+        }
+        try {
+            event.validatedDetails(details);
+        } catch (IllegalArgumentException exp) {
+            throw new HttpProcessingException(400);
+        }
+        if (_recorder != null && mayCount(remoteIp, System.currentTimeMillis())) {
+            _recorder.record(event, GameMetrics.anonymousId(getGuestId(request)), null, getLoggedUser(request) != null,
+                    asksNotToTrack(request), details);
+        }
+        json(responseWriter, "{}");
+    }
+
+    synchronized boolean mayCount(String address, long now) {
+        if (now / HOUR_MS != _hour) {
+            _hour = now / HOUR_MS;
+            _sent.clear();
+        }
+        if (_sent.size() >= MOST_ADDRESSES && !_sent.containsKey(address))
+            return false;
+        return _sent.merge(String.valueOf(address), 1, Integer::sum) <= MOST_PER_HOUR;
+    }
+
+    private void totals(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        if (!getResourceOwnerSafely(request, null).hasType(Player.Type.ADMIN))
+            throw new HttpProcessingException(403);
+        Map<String, Object> answer = new LinkedHashMap<>();
+        try {
+            LocalDate today = _service.today();
+            LocalDate thisWeek = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            Map<LocalDate, Map<String, Integer>> counts = _service.countsSince(thisWeek.minusWeeks(WEEKS - 1));
+            List<Object> days = new ArrayList<>();
+            for (int i = 0; i < DAYS; i++)
+                days.add(row(today.minusDays(i), List.of(counts.getOrDefault(today.minusDays(i), Map.of()))));
+            List<Object> weeks = new ArrayList<>();
+            for (int i = 0; i < WEEKS; i++) {
+                LocalDate monday = thisWeek.minusWeeks(i);
+                List<Map<String, Integer>> week = new ArrayList<>();
+                for (int day = 0; day < 7; day++)
+                    week.add(counts.getOrDefault(monday.plusDays(day), Map.of()));
+                weeks.add(row(monday, week));
+            }
+            answer.put("available", true);
+            answer.put("days", days);
+            answer.put("weeks", weeks);
+        } catch (RuntimeException exp) {
+            LOG.warn("The statistics could not be read", exp);
+            answer.clear();
+            answer.put("available", false);
+        }
+        json(responseWriter, JSON.toJSONString(answer, SerializerFeature.DisableCircularReferenceDetect));
+    }
+
+    /** One line of the page: for each column all, of guests and of members, and a few plain numbers. */
+    private static Map<String, Object> row(LocalDate from, List<Map<String, Integer>> days) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("from", from.toString());
+        for (String[] column : COLUMNS)
+            row.put(column[0], new int[]{sum(days, column[1]), sum(days, column[1] + "_guest"), sum(days, column[1] + "_member")});
+        row.put("cancelled", sum(days, "game_end_cancelled"));
+        row.put("resumed", sum(days, "game_resume"));
+        row.put("signups", sum(days, "signup_after_guest"));
+        row.put("frontpage", sum(days, "play_click_frontpage"));
+        row.put("turn3", sum(days, "turn_reached_3"));
+        row.put("turn5", sum(days, "turn_reached_5"));
+        row.put("turn10", sum(days, "turn_reached_10"));
+        row.put("wiki", sum(days, "outbound_click_wiki"));
+        row.put("site", sum(days, "outbound_click_site"));
+        return row;
+    }
+
+    private static int sum(List<Map<String, Integer>> days, String metric) {
+        int sum = 0;
+        for (Map<String, Integer> day : days)
+            sum += day.getOrDefault(metric, 0);
+        return sum;
+    }
+
+    private static void json(ResponseWriter responseWriter, String json) {
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "application/json; charset=UTF-8");
+        headers.put("Cache-Control", "no-store");
+        responseWriter.writeByteResponse(json.getBytes(StandardCharsets.UTF_8), headers);
+    }
+}

@@ -135,6 +135,8 @@ public class HallServer extends AbstractServer {
     private volatile PlayNowSaves _playNowSaves;
     private volatile KeptAsking _keptAsking = new KeptAsking(null, null);
 
+    private volatile com.gempukku.swccgo.metrics.GameMetrics _gameMetrics;
+
     public HallServer(SwccgoServer swccgoServer, ChatServer chatServer, LeagueService leagueService,
             TournamentService tournamentService, SwccgCardBlueprintLibrary library,
             SwccgoFormatLibrary formatLibrary, CollectionsManager collectionsManager,
@@ -690,10 +692,13 @@ public class HallServer extends AbstractServer {
             SwccgFormat format = _formatLibrary.getFormat(PLAY_NOW_FORMAT);
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = account != null ? "Play now" : "Play now (guest)";
+            final com.gempukku.swccgo.metrics.GameMetrics metrics = _gameMetrics;
             final PlayNowSaves saves = _playNowSaves;
             String gameId = createGame(null, null, tableId, participants, null, format, getPlayNowTournamentName(),
                     tableDesc, true, account != null, true, true, false, 300, 60, false, bot.getPlayerId(),
                     bot.getSkill(), null, account != null, mediator -> {
+                        if (metrics != null && account == null)
+                            metrics.guestSits(mediator.getGameId(), owner);
                         if (saves != null) {
                             long seed = saves.newSeed();
                             mediator.setRandomSeed(seed);
@@ -1168,6 +1173,8 @@ public class HallServer extends AbstractServer {
         mediator.sendMessageToPlayers("The server was restarted. The game goes on where it was"
                 + (header.seats.stream().filter(seat -> seat.bot == null).count() > 1 ? "; everyone has 5 minutes to come back before time runs again." : "."));
         mediator.resumeGame();
+        if (_gameMetrics != null)
+            _gameMetrics.wentOnAfterRestart(mediator);
     }
 
     /** The table a saved game was started from. */
@@ -1406,6 +1413,8 @@ public class HallServer extends AbstractServer {
         _runningTables.put(new SwccgUuid().generateNewTableId(), new RunningTable(mediator, format.getName(),
                 getPlayNowTournamentName(), member ? "Play now" : "Play now (guest)", null, null));
         mediator.resumeGame();
+        if (_gameMetrics != null)
+            _gameMetrics.resumed(mediator, member ? null : owner, header.updatedAt);
         hallChanged();
         return gameId;
     }
@@ -1421,13 +1430,18 @@ public class HallServer extends AbstractServer {
         try {
             // The stored saves move first, in one UPDATE. If that fails it throws before anything in memory has
             // changed, so the games stay the guest's, exactly as they were.
+            int turnsPlayed = _gameMetrics != null ? turnsPlayedByGuest(guestId) : 0;
             SavedGameManager manager = getPlayNowSaveManager();
             if (manager != null)
                 manager.changeOwner(guestId, account);
+            if (_gameMetrics != null)
+                _gameMetrics.guestSignedUp(turnsPlayed);
             for (PlayNowGames.Entry entry : _playNowGames.adopt(guestId, account)) {
                 SwccgGameMediator mediator = _swccgoServer.getGameById(entry.getGameId());
                 if (mediator == null || mediator.isDestroyed() || mediator.isFinished())
                     continue;
+                if (_gameMetrics != null)
+                    _gameMetrics.becameMember(entry.getGameId());
                 // The game is the account's now. If its recording can't be set up, it plays on unrecorded.
                 try {
                     if (_playNowSaves != null)
@@ -1442,6 +1456,28 @@ public class HallServer extends AbstractServer {
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
+    }
+
+    /** Counts games, without names (docs/statistics.md). Null: nothing is counted. */
+    public void setGameMetrics(com.gempukku.swccgo.metrics.GameMetrics gameMetrics) {
+        _gameMetrics = gameMetrics;
+    }
+
+    /** The highest turn a guest has got to in the games they still have. */
+    private int turnsPlayedByGuest(String guestId) {
+        int turns = 0;
+        try {
+            for (PlayNowGames.Entry entry : _playNowGames.ownedBy(guestId)) {
+                SwccgGameMediator mediator = _swccgoServer.getGameById(entry.getGameId());
+                if (mediator != null)
+                    turns = Math.max(turns, com.gempukku.swccgo.metrics.GameMetrics.turnOf(mediator));
+            }
+            for (GameSaveHeader saved : getSavedPlayNowGames(guestId))
+                turns = Math.max(turns, (saved.turn + 1) / 2);
+        } catch (RuntimeException exp) {
+            LOG.warn("The turns a guest played before signing up could not be read", exp);
+        }
+        return turns;
     }
 
     /** Frees a Play now slot if needed (unloading an idle game), else refuses. Call with the hall lock held. */
@@ -3210,6 +3246,8 @@ public class HallServer extends AbstractServer {
         _keptAsking.startGame(swccgGameMediator);
         swccgGameMediator.startGame();
         swccgGameMediator.addGameResultListener(_notifyHallListeners);
+        if (_gameMetrics != null)
+            _gameMetrics.started(swccgGameMediator, null);
         RunningTable runningTable = new RunningTable(swccgGameMediator, swccgFormat.getName(), tournamentName,
                 tableDesc, league, leagueSerie);
         runningTable.setSeatPlan(seatPlan);

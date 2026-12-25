@@ -1,0 +1,18 @@
+<script type="text/javascript">
+	// Statistics (js/gemp-016/statisticsAdmin.js). Link: #admin/statistics. The server gives them to admins only.
+	$("#statisticsAdmin").ready(function () { StatisticsAdmin.init(); });
+</script>
+
+<div id="statisticsAdmin" class="admin-page">
+	<h1>Statistics</h1>
+	<p>Visits and games, without names. A visit is one browser on one day. Days begin at midnight UTC.
+		Games of bots alone, sabacc and Podraces are not counted.</p>
+	<div class="statistics-buttons">
+		<button type="button" id="statistics-days">By day</button>
+		<button type="button" id="statistics-weeks">By week</button>
+		<button type="button" id="statistics-reload">Refresh</button>
+	</div>
+	<p id="statistics-message" role="status"></p>
+	<div id="statistics-today"></div>
+	<div id="statistics-table"></div>
+</div>
