@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -71,6 +72,7 @@ public class Card10_026_BACK extends AbstractObjective {
                 && GameConditions.canPlayInterruptFromLostPile(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setAskHint(AskHint.EACH_TURN_ANEW);
             action.setText("Play an Interrupt from Lost Pile");
             // Update usage limit(s)
             action.appendUsage(
@@ -92,6 +94,7 @@ public class Card10_026_BACK extends AbstractObjective {
                 && GameConditions.canPlayInterruptAsResponseFromLostPile(game, playerId, self, effect, gameTextActionId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setAskHint(AskHint.EACH_TURN_ANEW);
             action.setText("Play an Interrupt from Lost Pile");
             // Update usage limit(s)
             action.appendUsage(
@@ -113,6 +116,7 @@ public class Card10_026_BACK extends AbstractObjective {
                 && GameConditions.canPlayInterruptAsResponseFromLostPile(game, playerId, self, effectResult, gameTextActionId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setAskHint(AskHint.EACH_TURN_ANEW);
             action.setText("Play an Interrupt from Lost Pile");
             // Update usage limit(s)
             action.appendUsage(

@@ -192,14 +192,13 @@ public final class AskingRule {
             return true;
         if (_ownTurn)
             return preset == AskingSettings.Preset.CONCERNS_ME || !onlyStanding;
-        if (_settings.isTeammatesPassed() && isTeammate(getDoer(happening)))
-            return false;
         boolean quick = preset == AskingSettings.Preset.QUICK;
-        boolean concerned = concern == Concern.ABOUT_ME || concern == Concern.NEAR_ME && !quick;
+        boolean teammates = _settings.isTeammatesPassed() && isTeammate(getDoer(happening));
+        boolean concerned = !teammates && (concern == Concern.ABOUT_ME || concern == Concern.NEAR_ME && !quick);
         for (Action action : wanted) {
             AskHint hint = action.getAskHint();
-            concerned |= !quick && (hint == AskHint.GAIN || isNew.contains(key(action)))
-                    || isOnce(hint) && !(quick && hint == AskHint.EACH_TURN) && !_settings.wasDeclined(key(action), window(action, now));
+            concerned |= !teammates && !quick && (hint == AskHint.GAIN || isNew.contains(key(action)))
+                    || isOnce(hint) && !(quick && isEachTurn(hint)) && !_settings.wasDeclined(key(action), window(action, now));
         }
         return concerned && (!quick || _settings.isFirstInPhase());
     }
@@ -407,11 +406,15 @@ public final class AskingRule {
     }
 
     private static boolean isOnce(AskHint hint) {
-        return hint == AskHint.ONCE_A_ROUND || hint == AskHint.EACH_TURN || hint == AskHint.MOMENT;
+        return hint == AskHint.ONCE_A_ROUND || isEachTurn(hint) || hint == AskHint.MOMENT;
+    }
+
+    private static boolean isEachTurn(AskHint hint) {
+        return hint == AskHint.EACH_TURN || hint == AskHint.EACH_TURN_ANEW;
     }
 
     private static Object window(Action action, AskingSettings.Moment now) {
-        return action.getAskHint() == AskHint.MOMENT ? now.turnOf() + " " + now.turn() : (Object) now.ownTurn();
+        return action.getAskHint() == AskHint.MOMENT || action.getAskHint() == AskHint.EACH_TURN_ANEW ? now.turnOf() + " " + now.turn() : (Object) now.ownTurn();
     }
 
     /** Actions that cancel a card appear because an opponent put it on table. */

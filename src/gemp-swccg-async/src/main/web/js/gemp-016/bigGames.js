@@ -84,8 +84,8 @@ var BigGames = {
             everyTurn: "Visage Of The Emperor and Mournful Roar cost Force at the end of every player's turn."
         },
         opponentsTurnForce: {
-            oncePerRound: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in one opponent's turn of your choice, once between two turns of your own.",
-            eachTurn: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in each opponent's turn."
+            oncePerRound: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in one opponent's turn of your choice, once between two turns of your own. Cards that say \"once per turn\" and give or cost Force (We Have A Plan and similar) work once in your own turn and once between two of your turns.",
+            eachTurn: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in each opponent's turn. Cards that say \"once per turn\" and give or cost Force (We Have A Plan and similar) work in every player's turn."
         },
         insertCards: {
             one: "Insert cards: opponents can put only one of the same name in a Reserve Deck.",

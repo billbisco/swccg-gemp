@@ -72,36 +72,56 @@ Questions for each player still in the game, each round:
 
 ## After: the same games with each preset
 
-At every question of the same games the engine's rule (`AskingRule`, mp/engine at 221c49c26) was asked what each preset would do. So all presets are compared on identical games. Optional questions on others' turns, for each player and round:
+At every question of the same deals the engine's rule (`AskingRule`) was asked what each preset would do. So the presets are compared on identical games. This is the rule on mp/integration-17 at e3e44c53c, where cards that work once per turn are asked about once a round (d383fb462). Optional questions on others' turns, for each player and round:
 
 | | Two players | ffa3 | ffa4 | 2v2 | ffa8 |
 |---|---|---|---|---|---|
-| **Ask every time** | 5.2 | 12.0 | 15.8 | 17.3 | 30.0 |
-| **When it concerns me** | 0.21 | 0.31 | 0.50 | 0.24 | 0.53 |
-| **Quick** | 0.21 | 0.31 | 0.50 | 0.24 | 0.53 |
-| A round at 3 seconds a question: every time | 2.3 min | 4.2 min | 6.0 min | 6.4 min | 11.3 min |
-| A round: when it concerns me, or Quick | 1.8 min | 2.7 min | 3.6 min | 3.5 min | 4.6 min |
+| **Ask every time** | 5.2 | 12.0 | 15.8 | 18.3 | 29.8 |
+| **When it concerns me** | 0.5 | 0.8 | 1.0 | 0.8 | 1.0 |
+| **Quick** | 0.3 | 0.4 | 0.6 | 0.4 | 0.7 |
+| (When it concerns me, before the once-per-turn cards were asked about) | 0.2 | 0.3 | 0.5 | 0.2 | 0.5 |
+| A round at 3 seconds a question: every time | 2.3 min | 4.2 min | 6.2 min | 7.0 min | 11.2 min |
+| A round: when it concerns me | 1.8 min | 2.7 min | 3.9 min | 3.9 min | 4.7 min |
+| A round: Quick | 1.8 min | 2.7 min | 3.8 min | 3.8 min | 4.6 min |
 
-The target was at most a quarter of the questions; 1 to 4 % are left. What still takes time on others' turns are 3 to 4 choices a round that nobody can make for the player (mostly which Force to lose). The rest of the round is everybody's own turn, which the presets hardly touch.
+The target was at most a quarter of the questions; 3 to 10 % are left. What still takes time on others' turns are 3 to 4 choices a round that nobody can make for the player (mostly which Force to lose). The rest of the round is everybody's own turn, which the presets hardly touch.
 
 ### What the presets pass although a player would use it
-The judge here: Advanced bots that use at once whatever they think is good (847 rounds of single players in games for two, ffa3, ffa4 and 2v2; none of ffa8). On others' turns they used 1182 options.
+The judge: Advanced bots that use at once whatever they think is good, in games for two, ffa3, ffa4 and 2v2 (none of ffa8). On others' turns they used 1228 options.
 
-| What was used | Used | Passed by "When it concerns me" | What a pass costs |
+| What was used | Used | Passed by "When it concerns me" | Passed by "Quick" | What a pass costs |
+|---|---|---|---|---|
+| An answer about the player: own cards, own battles, drained, made to lose Force | 98 | **0** | 2 | |
+| An answer about others | 63 | 51 | 56 | The chance; mostly canceling a Force drain on somebody else, and Barriers |
+| A card on table that works once per turn, anybody's turn | 482 | **78** (before: 361 of 437) | 331 | The use of that turn is gone |
+| Anything else: a Defensive Shield, a search from the hand and the like | 585 | 525 | 585 | Little: it can be done in the player's own turn |
+
+The 2 that "Quick" passed were answers to an Interrupt the player had just played themselves (Sense on their own card, for example), so nothing was lost.
+
+### The once-per-turn uses that are still passed
+- **More than half (about 44) in a teammate's turn (2v2).** Once per turn counts there too, but the card gets no hint in a teammate's turn, and a teammate's actions are passed before hints are looked at. Even the race destiny of Boonta Eve Podrace, which has its own hint, is passed there (4 times).
+- **About 30 in the same opponent's turn, one phase later:** the bot passed at the first chance and used the card in the next phase or so (Threepio 18, Prophetess 7, This Place Can Be A Little Rough 5).
+- The rest are single cases.
+
+### Is the first chance after the own turn a bad moment?
+The five such cards that the bots used most. The first chance is nearly always the first opponent's activate phase.
+
+| Card | Used | Of these after passing it earlier in the round | Is the first chance good? |
 |---|---|---|---|
-| An answer about the player: own cards, own battles, drained, made to lose Force | 109 | **0** | |
-| An answer about others | 65 | 56 | The chance; mostly canceling a Force drain on somebody else (Plea To The Court) and Barriers |
-| A card on table that works **once per turn**, anybody's turn | 437 | **361** | **The use of that turn is gone** |
-| Anything else: a Defensive Shield, a search from the hand and the like | 571 | 571 | Little: it can be done in the player's own turn |
+| [Threepio With His Parts Showing](https://wiki.swccg.com/Threepio_With_His_Parts_Showing) | 128 | 37 | **Yes.** It swaps a card from hand; the hand hardly changes in others' turns, so waiting gains nothing. The bot's later uses look like hesitation |
+| [Wipe Them Out, All Of Them](https://wiki.swccg.com/Wipe_Them_Out,_All_Of_Them) | 61 | 0 | **Yes.** 1 Force early is at least as good as later |
+| [This Place Can Be A Little Rough](https://wiki.swccg.com/This_Place_Can_Be_A_Little_Rough) | 50 | 8 | **No.** It plays an Interrupt from the Lost Pile; which one is useful depends on what happens later |
+| [We Have A Plan](https://wiki.swccg.com/We_Have_A_Plan) | 42 | 0 | **Yes**, as above |
+| [Prophetess](https://wiki.swccg.com/Prophetess) | 41 | 13 | **No.** It looks at the top card of a pile; before the activate phase is over that card has often moved on |
 
-- "Quick" passes 58 instead of 56 answers about others, and otherwise the same.
-- A scripted player who tries everything at random (12 games) gives the same picture, but had only one answer about themselves to use, so this proves little.
-- A second, separately written check of "about the player" found no passed question that concerned the player's own cards or battles, in any of the games.
+The verdicts come from the card texts; the bots show only how often somebody wants the card later. In battles the player is in, everything is asked anyway, which softens the two bad cases.
 
 ### Conclusions
-1. **"When it concerns me" is a good default for big tables.** It removes nearly all the asking and passed nothing about the player's own cards.
-2. **One gap: cards that work once per turn.** We Have A Plan (activate 1 Force), Threepio With His Parts Showing, This Place Can Be A Little Rough, Janus Greejatus, Boonta Eve Podrace (race destiny), Deep Hatred, Inner Strength. Asking for these once a round, at the first chance, adds 0.3 to 0.6 questions a round. The total then stays at about 1 a round or less. Suggested to the engine, not built when this was measured. Until then: mark such a card "Always ask me about this".
-3. **"Quick" is not quicker than "When it concerns me".** On others' turns both ask the same, and in the player's own turn a question with Defensive Shields only hardly ever comes up. Either it leaves out the once-per-turn cards of point 2, or two presets are enough.
-4. With a preset, asking everybody at once (#1733) saves little more: hardly anybody is still waited for on others' turns, except when several players have to choose what to lose.
+1. **"When it concerns me" is a good default for big tables.** About one question a round is left, and nothing about the player's own cards was passed.
+2. **The once-a-round question works:** 16 % of the uses are missed instead of 83 %, for 0.3 to 0.6 more questions a round.
+3. **Close the gap in teams:** ask about once-per-turn cards in a teammate's turn too.
+4. **For This Place Can Be A Little Rough and Prophetess, a pass should count only for that turn,** so that the next opponent's turn asks again. For all once-per-turn cards this would add 0.3 questions a round in ffa3, 0.6 in ffa4 and 1.3 in ffa8; for these two cards alone far less.
+5. **"Quick" now differs:** it asks about half to three quarters as often, and gives up most uses of the once-per-turn cards. In time that is only seconds a round.
+6. With a preset, asking everybody at once (#1733) saves little more: hardly anybody is still waited for on others' turns, except when several players have to choose what to lose.
 
 Limits: bots, not people, judge what is worth using; 3 to 8 games a mode; 3 seconds is an assumption; games on Play were not replayed.
