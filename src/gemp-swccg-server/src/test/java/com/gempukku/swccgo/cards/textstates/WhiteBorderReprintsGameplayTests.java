@@ -382,7 +382,9 @@ public class WhiteBorderReprintsGameplayTests extends TextStateTestBase {
             scn.PassAllResponses();
             assertTrue(id, knowledge.isInserted());
             assertTrue(id, Filters.battleground.accepts(scn.game(), site));
-            // It reaches the top on Light Side's turn
+            // Its place in the Reserve Deck is random: keep it aside, and put it on top on Light Side's turn
+            knowledge.setInserted(false);
+            scn.MoveCardsToDSHand(knowledge);
             scn.SkipToLSTurn(Phase.CONTROL);
             scn.MoveCardsToTopOfLSReserveDeck(knowledge);
             knowledge.setInserted(true);
