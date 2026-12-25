@@ -823,7 +823,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                             @Override
                                                             protected void cardsSelected(final SwccgGame game, Collection<PhysicalCard> nonCloneSelectedCards) {
                                                                 PhysicalCard selectedNonClone = nonCloneSelectedCards.iterator().next();
-                                                                selectedCard.setSabaccCardCloned(selectedNonClone);
+                                                                cloneSabaccValue(game, selectedCard, selectedNonClone);
 
                                                                 // Choose next card
                                                                 appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
@@ -847,7 +847,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                     @Override
                                     protected void cardsSelected(final SwccgGame game, Collection<PhysicalCard> nonCloneSelectedCards) {
                                         PhysicalCard selectedNonClone = nonCloneSelectedCards.iterator().next();
-                                        selectedCard.setSabaccCardCloned(selectedNonClone);
+                                        cloneSabaccValue(game, selectedCard, selectedNonClone);
 
                                         // Choose next card
                                         appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
@@ -877,6 +877,17 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                 }
                 _subAction.stackSubAction(chooseValueSubAction);
             }
+        }
+
+        /**
+         * Makes the clone card take on the value of the other card. A card on table (e.g. Devaronian) is not in a
+         * sabacc hand, so its value is its destiny number.
+         */
+        private void cloneSabaccValue(SwccgGame game, PhysicalCard cloneCard, PhysicalCard clonedCard) {
+            if (!Filters.inSabaccHand(_currentPlayerId).accepts(game, clonedCard)) {
+                clonedCard.setSabaccValue(game.getModifiersQuerying().getDestiny(game.getGameState(), clonedCard));
+            }
+            cloneCard.setSabaccCardCloned(clonedCard);
         }
 
         /**
