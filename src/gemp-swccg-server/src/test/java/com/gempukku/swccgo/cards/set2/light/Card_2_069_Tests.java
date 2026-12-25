@@ -180,26 +180,36 @@ public class Card_2_069_Tests {
         scn.SkipToLSTurn(Phase.MOVE);
         scn.EnsureDSForcePile(3);
         scn.LSUseCardAction(scn.GetLSCard("attackRun"), "Attempt to 'blow away' Death Star");
-        scn.LSChooseCards(gold2InTrench ? new PhysicalCardImpl[] {xwing, ywing, gold2} : new PhysicalCardImpl[] {xwing, ywing});
-        for (int i = 0; i < 60 && !scn.LSDecisionAvailable("provide cover"); i++) {
-            scn.PlayerPass(scn.GetDecidingPlayer());
+        // The X-wing with the torpedoes goes first without a prompt, then Light Side chooses the others
+        PassUntilLSIsAsked(scn, "Choose starfighter to move into trench");
+        scn.LSChooseCard(ywing);
+        if (gold2InTrench) {
+            PassUntilLSIsAsked(scn, "Choose starfighter to move into trench");
+            scn.LSChooseCard(gold2);
         }
+        PassUntilLSIsAsked(scn, "provide cover");
         scn.LSPass();
         scn.DSExpectDecision("provide cover");
         scn.PrepareDSDestiny(7);
         scn.DSUseCardAction(cannon, "Fire");
-        if (gold2InTrench) scn.DSChooseCard(scn.GetLSCard(target));
+        scn.DSChooseCard(scn.GetLSCard(target));
         return scn;
     }
 
-    private boolean PassUntilGold2IsOffered(VirtualTableScenario scn) {
-        for (int i = 0; i < 40 && !scn.LSDecisionAvailable("Lost Pile") && !scn.LSDecisionAvailable("provide cover"); i++) {
-            if (scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("gold2"))) {
-                return true;
-            }
+    private void PassUntilLSIsAsked(VirtualTableScenario scn, String text) {
+        for (int i = 0; i < 60 && !scn.LSDecisionAvailable(text); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        scn.LSExpectDecision(text);
+    }
+
+    private boolean PassUntilGold2IsOffered(VirtualTableScenario scn) {
+        boolean offered = false;
+        for (int i = 0; i < 40 && !offered && !scn.LSDecisionAvailable("Lost Pile"); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+            offered = scn.LSDecisionAvailable("ptional responses") && scn.LSCardActionAvailable(scn.GetLSCard("gold2"));
+        }
+        return offered;
     }
 
     @Test
@@ -210,10 +220,8 @@ public class Card_2_069_Tests {
         assertTrue(PassUntilGold2IsOffered(scn));
         scn.LSUseCardAction(gold2, "Forfeit to restore");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Lost Pile")) {
-            scn.LSChooseCard(scn.GetLSCard("pilot"));
-            scn.PassAllResponses();
-        }
+        scn.LSChooseCard(scn.GetLSCard("pilot"));
+        scn.PassAllResponses();
         scn.LSExpectDecision("provide cover");
         assertTrue(scn.GetLSLostPile().contains(gold2));
         assertFalse(ywing.isHit());
@@ -237,9 +245,12 @@ public class Card_2_069_Tests {
     public void Gold2DuringAttackRunHelpsNeitherItselfNorFromOutsideTheTrench() {
         var itself = AttackRunWithWingmanHit("gold2", true);
         assertFalse(PassUntilGold2IsOffered(itself));
-        assertTrue(itself.GetLSCard("gold2").isHit() || itself.GetLSLostPile().contains(itself.GetLSCard("gold2")));
+        itself.LSChooseCard(itself.GetLSCard("pilot"));
+        itself.PassAllResponses();
+        assertTrue(itself.GetLSLostPile().contains(itself.GetLSCard("gold2")));
         var outside = AttackRunWithWingmanHit("ywing", false);
         assertFalse(PassUntilGold2IsOffered(outside));
+        outside.LSExpectDecision("Lost Pile");
         assertAtLocation(outside.GetDSCard("deathstar"), outside.GetLSCard("gold2"));
     }
 }

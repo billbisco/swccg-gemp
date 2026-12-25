@@ -29,6 +29,7 @@ public class Card_219_034_Tests {
                     put("storm", "1_194"); // Stormtrooper
                     put("rifle", "200_141"); // Blaster Rifle (V)
                     put("rifle2", "200_141");
+                    put("storm2", "1_194");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -98,6 +99,8 @@ public class Card_219_034_Tests {
         for (String name : light) scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard(name));
         scn.AttachCardsTo(scn.GetLSCard("ezra"), scn.GetLSCard("saber"));
         scn.AttachCardsTo(scn.GetDSCard("storm"), scn.GetDSCard("rifle"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("storm2"));
+        scn.AttachCardsTo(scn.GetDSCard("storm2"), scn.GetDSCard("rifle2"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.EnsureDSForcePile(6);
         scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
@@ -175,7 +178,6 @@ public class Card_219_034_Tests {
     private boolean MayRedrawSecondDestinyThisTurn(boolean usedForFirst) {
         var scn = Battle("luke");
         var saber = scn.GetLSCard("saber");
-        scn.AttachCardsTo(scn.GetDSCard("fett"), scn.GetDSCard("rifle2"));
         FireAtLuke(scn, "rifle");
         assertTrue(Offered(scn, VirtualTableScenario.LS, saber, "re-draw"));
         if (usedForFirst) {

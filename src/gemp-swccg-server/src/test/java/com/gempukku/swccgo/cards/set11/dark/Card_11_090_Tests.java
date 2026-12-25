@@ -117,7 +117,7 @@ public class Card_11_090_Tests {
         var scn = Battle(true);
         assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("cube")));
         DrawBattleDestinies(scn, 4);
-        assertEquals(4, scn.GetDSTotalDestiny());
+        assertEquals(4 + 1, scn.GetDSTotalDestiny()); // Vader adds 1 to each of your battle destiny draws
     }
 
     @Test
