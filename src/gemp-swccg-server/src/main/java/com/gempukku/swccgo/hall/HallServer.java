@@ -33,6 +33,7 @@ import com.gempukku.swccgo.db.BotStatsDAO;
 import com.gempukku.swccgo.db.GempSettingDAO;
 import com.gempukku.swccgo.db.IpBanDAO;
 import com.gempukku.swccgo.db.PlayerDAO;
+import com.gempukku.swccgo.db.PlayerTournamentDAO;
 import com.gempukku.swccgo.db.vo.CollectionType;
 import com.gempukku.swccgo.db.vo.League;
 import com.gempukku.swccgo.draft.Draft;
@@ -116,6 +117,11 @@ public class HallServer extends AbstractServer {
     private Map<String, Tournament> _runningTournaments = new LinkedHashMap<String, Tournament>();
 
     private Map<String, TournamentQueue> _tournamentQueues = new LinkedHashMap<String, TournamentQueue>();
+    /** How long the players of a waiting tournament have to come back to the hall after a restart. */
+    private static final long RETURN_MS = 10 * 60 * 1000L;
+    private PlayerMadeEvents _playerMadeEvents;
+    private final Set<String> _playersToReturn = new HashSet<String>();
+    private long _returnDeadline;
     private final ChatRoomMediator _hallChat;
     private final GameResultListener _notifyHallListeners = new NotifyHallListenersGameResultListener();
 
@@ -258,6 +264,47 @@ public class HallServer extends AbstractServer {
     protected void doAfterStartup() {
         for (Tournament tournament : _tournamentService.getLiveTournaments())
             _runningTournaments.put(tournament.getTournamentId(), tournament);
+        restorePlayerMadeEvents();
+    }
+
+    /** Player-made queues and tournaments go on after a restart; without this they end with the server. */
+    public void setPlayerTournamentDAO(PlayerTournamentDAO dao) {
+        _playerMadeEvents = new PlayerMadeEvents(dao);
+    }
+
+    private void restorePlayerMadeEvents() {
+        if (_playerMadeEvents == null)
+            return;
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            PlayerMadeEvents.Restored restored = _playerMadeEvents.restore(new PlayerMadeEvents.Services(_library,
+                    _formatLibrary, _playerDAO, _collectionsManager, _tournamentPrizeSchemeRegistry.getTournamentPrizes("none"),
+                    _sealedLeagueProduct, _packStorage, _soloDraftDefinitions, _tournamentCollections));
+            for (PlayerMadeQueue queue : restored.queues()) {
+                _tournamentQueues.put(queue.getQueueId(), queue);
+                _playersToReturn.addAll(queue.getSignedUpPlayers());
+            }
+            for (PlayerConstructedTournament tournament : restored.tournaments()) {
+                _tournamentService.registerInMemoryTournament(tournament);
+                _runningTournaments.put(tournament.getTournamentId(), tournament);
+            }
+            _returnDeadline = System.currentTimeMillis() + RETURN_MS;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** Players of a waiting tournament who have not come back to the hall since the restart leave it, as if they had left the hall. */
+    private void removePlayersWhoDidNotReturn() {
+        if (_playersToReturn.isEmpty() || System.currentTimeMillis() < _returnDeadline)
+            return;
+        for (Player player : _playerChannelCommunication.keySet())
+            _playersToReturn.remove(player.getName());
+        for (TournamentQueue queue : _tournamentQueues.values())
+            if (queue instanceof PlayerMadeQueue)
+                _playersToReturn.forEach(((PlayerMadeQueue) queue)::removePlayer);
+        _playersToReturn.clear();
+        hallChanged();
     }
 
     public void setOperational() {
@@ -328,9 +375,11 @@ public class HallServer extends AbstractServer {
         _awaitingTables.clear();
     }
 
+    /** Player-made tournaments stay: they go on when games may be started again, after a restart too. */
     private void cancelTournamentQueues() {
         for (TournamentQueue tournamentQueue : _tournamentQueues.values())
-            tournamentQueue.leaveAllPlayers(_collectionsManager);
+            if (!tournamentQueue.isPlayerMade())
+                tournamentQueue.leaveAllPlayers(_collectionsManager);
     }
 
     /**
@@ -3234,10 +3283,14 @@ public class HallServer extends AbstractServer {
                 }
             }
 
+            removePlayersWhoDidNotReturn();
+
             for (Map.Entry<String, TournamentQueue> runningTournamentQueue : new HashMap<String, TournamentQueue>(
                     _tournamentQueues).entrySet()) {
                 String tournamentQueueKey = runningTournamentQueue.getKey();
                 TournamentQueue tournamentQueue = runningTournamentQueue.getValue();
+                if (_shutdown && tournamentQueue.isPlayerMade())
+                    continue; // no games may be started: it waits
                 HallTournamentQueueCallback queueCallback = new HallTournamentQueueCallback();
                 // If it's finished, remove it
                 if (tournamentQueue.process(queueCallback, _collectionsManager)) {
@@ -3249,6 +3302,8 @@ public class HallServer extends AbstractServer {
             for (Map.Entry<String, Tournament> tournamentEntry : new HashMap<String, Tournament>(_runningTournaments)
                     .entrySet()) {
                 Tournament runningTournament = tournamentEntry.getValue();
+                if (_shutdown && runningTournament instanceof PlayerConstructedTournament)
+                    continue;
                 boolean changed = runningTournament.advanceTournament(new HallTournamentCallback(runningTournament),
                         _collectionsManager);
                 if (runningTournament.getTournamentStage() == Tournament.Stage.FINISHED)
@@ -3256,6 +3311,9 @@ public class HallServer extends AbstractServer {
                 if (changed)
                     hallChanged();
             }
+
+            if (_playerMadeEvents != null)
+                _playerMadeEvents.store(_tournamentQueues.values(), _runningTournaments.values());
 
             // Create the leagues of any enabled league schedule that are within their lead time (cheap: the real
             // work runs at startup and then about hourly, see LeagueScheduleService.processDueSchedulesIfTime)
@@ -3360,6 +3418,9 @@ public class HallServer extends AbstractServer {
                     RunningTable table = _runningTables.get(tableId);
                     if (table != null)
                         captured[0] = table.getSwccgoGameMediator();
+                } else if (_tournament instanceof PlayerConstructedTournament) {
+                    ((PlayerConstructedTournament) _tournament).gameNotStarted(participants[0].getPlayerId(),
+                            participants[1].getPlayerId());
                 }
             } finally {
                 _hallDataAccessLock.writeLock().unlock();

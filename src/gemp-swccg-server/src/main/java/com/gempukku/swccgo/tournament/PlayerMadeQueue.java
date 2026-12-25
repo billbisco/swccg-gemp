@@ -38,7 +38,7 @@ public class PlayerMadeQueue extends AbstractTournamentQueue implements Tourname
     private final int _maxPlayers;
     private final int _readyCheckSeconds;
     private final boolean _privateEvent;
-    private final long _createdAt;
+    private long _createdAt;
     private final String _eventType;
     private final String _draftMode;
     private final TournamentProduct _product;
@@ -258,6 +258,65 @@ public class PlayerMadeQueue extends AbstractTournamentQueue implements Tourname
         _readyPlayers.remove(player.getName());
     }
 
+    /** A player who did not come back after a restart of the server, or whose account is gone, leaves. */
+    public synchronized void removePlayer(String player) {
+        if (_started || !_players.contains(player))
+            return;
+        if (player.equals(_host)) {
+            _cancelled = true;
+            return;
+        }
+        _players.remove(player);
+        _playerDecks.remove(player);
+        _lightDecks.remove(player);
+        _darkDecks.remove(player);
+        _readyPlayers.remove(player);
+    }
+
+    /** The queue as it is now, to go on from after a restart of the server; see {@link #restore}. */
+    synchronized String saveState() {
+        PlayerMadeEventState state = new PlayerMadeEventState();
+        state.id = _queueId;
+        state.name = _tournamentQueueName;
+        state.format = _format;
+        state.setSetup(_gameSetup);
+        state.pairing = _pairing;
+        state.totalGames = _totalGames;
+        state.privateEvent = _privateEvent;
+        state.eventType = _eventType;
+        state.draftMode = _draftMode;
+        state.product = getProductCode();
+        state.packCount = _packCount;
+        state.players = new ArrayList<String>(_players);
+        state.lightDecks = PlayerMadeEventState.decks(_lightDecks);
+        state.darkDecks = PlayerMadeEventState.decks(_darkDecks);
+        state.host = _host;
+        state.maxPlayers = _maxPlayers;
+        state.readyCheckSeconds = _readyCheckSeconds;
+        state.createdAt = _createdAt;
+        state.started = _started;
+        state.readyCheck = _readyCheckDeadline > 0;
+        state.readyPlayers = new ArrayList<String>(_readyPlayers);
+        return state.toJson();
+    }
+
+    /** Puts the players and decks of a stored queue into this new one, made with the same settings. */
+    synchronized void restore(PlayerMadeEventState state, com.gempukku.swccgo.game.SwccgCardBlueprintLibrary library) {
+        setGameSetup(state.getSetup());
+        _createdAt = state.createdAt;
+        _players.addAll(state.players);
+        _lightDecks.putAll(PlayerMadeEventState.decks(state.lightDecks, library));
+        _darkDecks.putAll(PlayerMadeEventState.decks(state.darkDecks, library));
+        _playerDecks.putAll(_lightDecks);
+        _started = state.started;
+        if (state.readyPlayers != null)
+            _readyPlayers.addAll(state.readyPlayers);
+        // the players need time to come back, so a ready check starts its clock again
+        if (state.readyCheck)
+            _readyCheckDeadline = System.currentTimeMillis()
+                    + Math.max(_readyCheckSeconds * 1000L, PlayerConstructedTournament.RESTART_WAIT_MS);
+    }
+
     @Override
     public synchronized void requestStart(String player) {
         if (!isStartable(player))
@@ -360,8 +419,15 @@ public class PlayerMadeQueue extends AbstractTournamentQueue implements Tourname
                     _queueId, _tournamentQueueName, _format, _pairing, _totalGames, _privateEvent,
                     new ArrayList<String>(_players), _lightDecks, _darkDecks);
         tournament.setGameSetup(_gameSetup);
+        tournament.setProduct(_eventType, _draftMode, getProductCode(), _packCount);
         tournamentQueueCallback.createTournament(tournament);
         return true;
+    }
+
+    /** The tournament of this limited event with a new draft for these players. */
+    PlayerConstructedTournament draftAgain(CollectionsManager collectionsManager, List<String> players) {
+        _players.addAll(players);
+        return startLimited(collectionsManager);
     }
 
     private PlayerConstructedTournament startLimited(CollectionsManager collectionsManager) {
