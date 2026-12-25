@@ -946,7 +946,7 @@ var LightsaberTablePage = (function () {
             if (!this.playing) box.appendChild(el("p", "ls-prompt", waiting ? "…" : L.shortName(v.duelists[1]) + " is choosing…"));
             return;
         }
-        if (ask === "cancel") this.holdUp(L.askedAbout(v));
+        if (ask === "cancel" || ask === "pick") this.holdUp(L.askedAbout(v));
         box.appendChild(el("p", "ls-prompt", plain(d.text)));
         if (places.main) {
             var draw = this.optionButton(places.main, "ls-btn-main");
