@@ -228,8 +228,9 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
                 return true;
             }
 
-            // Check if opponent's Force drain bonuses are canceled (also a bonus from a card that is not opponent's, such as a location)
-            {
+            // Check if opponent's Force drain bonuses are canceled: only bonuses from opponent's cards (Advanced Rulebook,
+            // "Opponent's Force Drain Modifiers"), so a bonus printed on your own location stays
+            if (playerModifying.equals(playerDraining)) {
                 for (Modifier modifier : getModifiers(gameState, ModifierType.CANCEL_OPPONENTS_FORCE_DRAIN_BONUSES)) {
                     if (isForAnOpponentOf(gameState, modifier, playerDraining)) {
                         if (modifier.isAffectedTarget(gameState, query(), location)) {

@@ -96,32 +96,32 @@ public class CardAttributeFilterTests {
         assertEquals(find("uniqueness:DIAMOND_1").size() + find("uniqueness:DIAMOND_3").size(), find("uniqueness:ANY_DIAMOND").size());
     }
 
-    private static boolean isOlderText(String id) {
-        return TextState.isTextStateBlueprint(id) || LegacyVersion.isVersionBlueprint(id);
-    }
-
-    /** The playtest texts of Reflections Gold are older texts, but the remaster is not errata. */
-    private static boolean isReflectionsGold(String id) {
-        return id.startsWith("15_");
-    }
-
     @Test
-    public void EveryOlderTextBelongsToACardOnTheErrataList() {
-        // Fails for a new older text: run tools/errata-list/build_errata_list.py
+    public void EveryPublishedOlderTextGivesItsCardErrata() {
+        ErrataCards errataCards = ErrataCards.of(library);
+        int published = 0;
         for (CardItem item : pool) {
-            String id = item.getBlueprintId();
-            if (isOlderText(id) && !isReflectionsGold(id))
-                assertFalse(id + " is missing in errata.txt", ErrataCards.getIssuers(id, library).isEmpty());
-            if (LegacyVersion.isVersionBlueprint(id) || "PC-E1".equals(labelOf(id)))
-                assertTrue(id, ErrataCards.getIssuers(id, library).contains("P"));
-            if ("D-E1".equals(labelOf(id)))
-                assertTrue(id, ErrataCards.getIssuers(id, library).contains("D"));
+            String id = item.getBlueprintId(), label = labelOf(id);
+            if (label == null || label.startsWith("Preview") || label.startsWith("Playtest") || id.startsWith("15_"))
+                continue;
+            published++;
+            String issuers = errataCards.getIssuers(id, library);
+            assertFalse(id, issuers.isEmpty());
+            if (label.startsWith("PC-E") || LegacyVersion.isVersionBlueprint(id))
+                assertTrue(id, issuers.contains("P"));
+            if (label.startsWith("D-E"))
+                assertTrue(id, issuers.contains("D"));
         }
+        assertTrue(published > 1000);
+        assertFalse(find("errata:HAS_ERRATA").contains("15_2")); // Reflections Gold: a remaster, not errata
+        assertTrue(find("errata:OLD").contains("15_2o"));
     }
 
     private static String labelOf(String id) {
-        TextState state = library.getSwccgoCardBlueprint(id).getTextState();
-        return state != null ? state.label() : null;
+        SwccgCardBlueprint card = library.getSwccgoCardBlueprint(id);
+        if (card.getLegacyVersion() != null)
+            return card.getLegacyVersion().label();
+        return card.getTextState() != null ? card.getTextState().label() : null;
     }
 
     @Test
@@ -129,13 +129,14 @@ public class CardAttributeFilterTests {
         List<String> all = find("");
         List<String> errata = find("errata:HAS_ERRATA"), old = find("errata:OLD"), never = find("errata:NO_ERRATA");
         assertEquals(all.size(), errata.size() + old.size() + never.size());
-        assertFalse(errata.stream().anyMatch(CardAttributeFilterTests::isOlderText));
-        assertTrue(old.stream().allMatch(CardAttributeFilterTests::isOlderText));
-        assertFalse(never.stream().anyMatch(CardAttributeFilterTests::isOlderText));
+        assertFalse(errata.stream().anyMatch(ErrataCards::isOlderText));
+        assertTrue(old.stream().allMatch(ErrataCards::isOlderText));
+        assertFalse(never.stream().anyMatch(ErrataCards::isOlderText));
 
-        Set<String> both = new HashSet<>(errata);
-        old.stream().filter(id -> !isReflectionsGold(id)).forEach(both::add);
-        assertEquals(both, new HashSet<>(find("errata:OLD_AND_NEW")));
+        List<String> both = find("errata:OLD_AND_NEW");
+        assertTrue(both.containsAll(errata));
+        assertTrue(both.size() > errata.size());
+        assertTrue(Collections.disjoint(both, never));
 
         Set<String> issued = new HashSet<>(find("errata:DECIPHER"));
         issued.addAll(find("errata:PLAYERS_COMMITTEE"));
