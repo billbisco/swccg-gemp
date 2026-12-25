@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.timing;
 
 import com.gempukku.swccgo.communication.UserFeedback;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskingSettings;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
@@ -11,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DefaultUserFeedback implements UserFeedback {
     private SwccgGame _game;
@@ -19,9 +21,23 @@ public class DefaultUserFeedback implements UserFeedback {
     private Set<String> _playersWhoDecided = new HashSet<String>();
 
     private transient boolean _passWithoutChoice;
+    private transient volatile Map<String, AskingSettings> _asking;
 
     public void setGame(SwccgGame game) {
         _game = game;
+    }
+
+    /** When this player is asked. Whoever has never set anything is asked every time. */
+    public AskingSettings getAsking(String playerId) {
+        Map<String, AskingSettings> asking = _asking;
+        if (asking == null) {
+            synchronized (this) {
+                asking = _asking;
+                if (asking == null)
+                    _asking = asking = new ConcurrentHashMap<>();
+            }
+        }
+        return asking.computeIfAbsent(playerId, player -> new AskingSettings());
     }
 
     public void participantDecided(String playerId) {
