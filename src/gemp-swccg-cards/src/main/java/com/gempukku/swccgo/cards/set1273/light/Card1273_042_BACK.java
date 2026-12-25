@@ -13,6 +13,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -122,6 +123,7 @@ public class Card1273_042_BACK extends AbstractObjective {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, stealActionId);
             action.setText("Steal " + GameUtils.getFullName(starship) + " into hand");
+            action.setAskHint(AskHint.GAIN);
             action.setActionMsg("Steal " + GameUtils.getCardLink(starship) + " into hand");
             // Update usage limit(s)
             action.appendUsage(

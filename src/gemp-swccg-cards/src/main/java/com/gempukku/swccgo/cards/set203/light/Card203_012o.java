@@ -10,6 +10,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -53,6 +54,7 @@ public class Card203_012o extends Card203_012 {
 
             final OptionalGameTextTriggerAction action1 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action1.setText("Retrieve forfeited Rebel");
+            action1.setAskHint(AskHint.GAIN);
             // Update usage limit(s)
             action1.appendUsage(
                     new OncePerTurnEffect(action1));
