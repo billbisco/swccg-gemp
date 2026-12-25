@@ -45,7 +45,7 @@ public class Card1291_029_BACK extends AbstractObjective {
     public Card1291_029_BACK() {
         super(Side.DARK, 7, "At War With Itself", ExpansionSet.VIRTUAL_BLOCK_9_1, Rarity.V);
         setGameText(Card1291_029.PACK_GAMETEXT);
-        addIcons(Icon.EPISODE_I);
+        addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
     }
 
     @Override

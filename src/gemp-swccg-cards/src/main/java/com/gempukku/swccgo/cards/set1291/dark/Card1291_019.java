@@ -39,6 +39,7 @@ public class Card1291_019 extends AbstractSite {
         setLocationDarkSideGameText("May deploy Gunray from Reserve Deck; reshuffle. While two senators here, they use their game text as if in a senate majority.");
         setLocationLightSideGameText("While Gunray or opponent's senator here, your spies may not deploy here.");
         setGameText("Dark: May deploy Gunray from Reserve Deck; reshuffle. While two senators here, they use their game text as if in a senate majority. Light: While Gunray or opponent's senator here, your spies may not deploy here.");
+        addIcon(Icon.A_NEW_HOPE);
         addIcon(Icon.DARK_FORCE, 2);
         addIcons(Icon.EPISODE_I, Icon.INTERIOR_SITE, Icon.UNDERGROUND, Icon.PLANET, Icon.SCOMP_LINK);
     }

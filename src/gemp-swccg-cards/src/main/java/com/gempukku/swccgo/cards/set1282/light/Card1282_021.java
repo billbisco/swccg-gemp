@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.LegacyIKnowThatLaugh;
 import com.gempukku.swccgo.cards.conditions.CardsInHandFewerThanCondition;
 import com.gempukku.swccgo.cards.evaluators.InBattleEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -39,6 +40,7 @@ public class Card1282_021 extends AbstractNormalEffect {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, LegacyIKnowThatLaugh.TITLE, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_2, Rarity.V);
         setLore("Jabba's decadent behavior makes him susceptible to deception. Leia and Lando exploited this weakness, posing as Jabba's kind of scum.");
         setGameText("If Agents In The Court on table, deploy on table. While you have < 13 cards in hand, non-unique aliens are immune to Monnok. For each of your aliens in battle, attrition against opponent is +1. If your alien was just lost from a location, may stack it here face down. (Immune to Alter.)");
+        addIcon(Icon.PREMIUM);
         addImmuneToCardTitle(Title.Alter);
     }
 

@@ -35,7 +35,7 @@ public class Card1283_016 extends AbstractAlien {
         setVirtualSuffix(true);
         setLore("Smugglers from many worlds are hunted by the Empire for providing arms and supplies to the Alliance. The Outer Rim is their refuge.");
         setGameText("Adds 2 to power of anything he pilots. Adds 3 to power of anything he drives. When driving a transport vehicle, it moves for free and he adds one battle destiny. [Reflections 3] Wipe Them Out, All Of Them ignores your non-unique aliens.");
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.PREMIUM, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.SMUGGLER);
     }
 

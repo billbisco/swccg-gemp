@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -47,6 +48,7 @@ public class Card1102_042 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Creature in dejarik hologame drawn from Alderaanian mythology. Stories describe molators as powerful, enchanted protectors of Alderaanian kings and queens.");
         setGameText("Deploy on table. If your character in battle is about to be lost before the damage segment, it is instead lost at end of battle (if forfeited, forfeit for 0). Characters of ability < 5 are immune to Goo Nee Tay. (Immune to Alter.)");
+        addKeywords(Keyword.DEJARIK, Keyword.HOLOGRAM);
         addImmuneToCardTitle(Title.Alter);
     }
 

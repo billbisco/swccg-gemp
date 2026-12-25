@@ -48,7 +48,7 @@ public class Card1291_004 extends AbstractImperial {
         setVirtualSuffix(true);
         setLore("Docking bay security officer. Leader. Honored for bravery aboard the Star Destroyer Thunderflare where he rescued five officers from the wreckage of a shuttle crash.");
         setGameText("Adds 2 to the power of anything he pilots. While at a battleground system, once during your turn may peek at top card of opponent's Reserve Deck; if it is a Rebel, may lose 1 Force to make it lost. Forfeit +2 (to a maximum of 7) aboard Thunderflare or with a leader.");
-        addIcons(Icon.WARRIOR, Icon.PILOT);
+        addIcons(Icon.A_NEW_HOPE, Icon.WARRIOR, Icon.PILOT);
         addKeywords(Keyword.LEADER, Keyword.CAPTAIN);
         addPersona(Persona.KHURGEE);
     }

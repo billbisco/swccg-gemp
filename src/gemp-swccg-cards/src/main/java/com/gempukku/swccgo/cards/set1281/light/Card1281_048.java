@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1281.light;
 import com.gempukku.swccgo.cards.AbstractCharacterWeapon;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
@@ -48,6 +49,7 @@ public class Card1281_048 extends AbstractCharacterWeapon {
         setVirtualSuffix(true);
         setLore("Cobbled-together weapon built from salvaged power cells, droid restraining bolts and an ion accelerator. Fires a stream of ion energy that stuns droids and irritates others.");
         setGameText("Use 1 Force to deploy on your Jawa. May target a character or vehicle. Draw destiny. Vehicle hit and power = 0, if destiny + X > defense value, where X = the number of Jawas present. Character excluded from battle if destiny = defense value.");
+        addIcon(Icon.A_NEW_HOPE);
         addKeywords(Keyword.JAWA_WEAPON);
     }
 

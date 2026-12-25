@@ -61,6 +61,7 @@ public class Card_1220_005_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.CAPTAIN);
+            add(Keyword.LEADER);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.IMPERIAL);

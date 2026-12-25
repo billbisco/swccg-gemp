@@ -69,6 +69,7 @@ public class Card_1273_040_Tests {
             add(Icon.LIGHT_FORCE);
             add(Icon.DARK_FORCE);
             add(Icon.LEGACY_BLOCK_7);
+            add(Icon.SPECIAL_EDITION);
         }});
         assertEquals(1, scn.GetIconCount(scn.GetLSCard("powerplant"), Icon.LIGHT_FORCE));
         assertEquals(1, scn.GetIconCount(scn.GetLSCard("powerplant"), Icon.DARK_FORCE));

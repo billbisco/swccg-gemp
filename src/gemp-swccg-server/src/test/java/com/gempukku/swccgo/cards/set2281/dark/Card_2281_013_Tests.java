@@ -83,6 +83,7 @@ public class Card_2281_013_Tests {
             add(Icon.EFFECT);
             add(Icon.SETUP);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.REFLECTIONS_III);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

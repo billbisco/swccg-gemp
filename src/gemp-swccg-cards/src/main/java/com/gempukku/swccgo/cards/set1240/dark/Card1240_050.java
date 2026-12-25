@@ -35,6 +35,7 @@ public class Card1240_050 extends AbstractSite {
         super(Side.DARK, "Coruscant: ISB Central Office", Title.Coruscant, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
         setLocationLightSideGameText("Unless Blount present, Empire's Sinister Agents may not flip. Immune to Revolution.");
         setLocationDarkSideGameText("If your spy here, you may play non-[Virtual Block 3] Interrupts with 'advisor' in title for 1 Force.");
+        addIcon(Icon.THEED_PALACE);
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.EPISODE_I, Icon.INTERIOR_SITE, Icon.PLANET);
         addImmuneToCardTitle(Title.Revolution);

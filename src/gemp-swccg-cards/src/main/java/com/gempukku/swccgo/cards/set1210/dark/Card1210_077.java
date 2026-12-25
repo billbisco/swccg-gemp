@@ -32,7 +32,7 @@ public class Card1210_077 extends AbstractCapitalStarship {
     public Card1210_077() {
         super(Side.DARK, 1, 8, 8, 6, null, 3, 9, "Imperial-Class Star Destroyer", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Mainstay of Imperial Navy. 1.6 kilometers long. Has hangars and facilities for TIE fighter squadrons, shuttles, drop-ships and combat vehicles such as AT-ATs and AT-ATs.");
+        setLore("Mainstay of Imperial Navy. 1.6 kilometers long. Has hangars and facilities for TIE fighter squadrons, shuttles, drop-ships and combat vehicles such as AT-ATs and AT-STs.");
         setGameText("Deploys -1 to same location as a unique (•) Star Destroyer. May add 6 pilots and 4 TIEs. Permanent pilot provides ability of 1. Unless alone, draws one battle destiny if unable to otherwise.");
         addIcons(Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.IMPERIAL_CLASS_STAR_DESTROYER);

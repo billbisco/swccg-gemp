@@ -49,7 +49,7 @@ public class Card1291_029 extends AbstractObjective {
         super(Side.DARK, 0, "Separatist Uprising", ExpansionSet.VIRTUAL_BLOCK_9_1, Rarity.V);
         setFrontOfDoubleSidedCard(true);
         setGameText(PACK_GAMETEXT);
-        addIcons(Icon.EPISODE_I);
+        addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
     }
 
     static Filter completeSeparatistMission() {

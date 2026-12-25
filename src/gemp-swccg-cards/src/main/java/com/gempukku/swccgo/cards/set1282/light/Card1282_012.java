@@ -50,7 +50,7 @@ public class Card1282_012 extends AbstractNewRepublic {
         super(Side.LIGHT, 2, 3, 2, 4, 4, "Anakin Solo", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_2, Rarity.V);
         setLore("Padawan.");
         setGameText("Power +2 while armed with a lightsaber. May use any 'stolen' lightsaber. Once during battle, where present, may steal an opponent's just-lost lightsaber. Immune to attrition < 3 (< 5 while armed with a 'stolen' lightsaber).");
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.PADAWAN);
     }
 

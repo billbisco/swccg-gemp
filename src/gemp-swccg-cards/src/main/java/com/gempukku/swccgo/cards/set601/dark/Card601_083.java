@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set601.dark;
 
+import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.complete.ChooseExistingCardPileEffect;
@@ -32,6 +33,7 @@ public class Card601_083 extends AbstractAlien {
         addKeywords(Keyword.SPY);
         addIcons(Icon.PILOT, Icon.LEGACY_BLOCK_7);
         setSpecies(Species.KUBAZ);
+        addPersona(Persona.GARINDAN);
         setVirtualSuffix(true);
         setAsLegacy(true);
     }

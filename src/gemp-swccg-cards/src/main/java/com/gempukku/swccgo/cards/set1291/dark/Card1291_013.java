@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1291.dark;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -40,6 +41,7 @@ public class Card1291_013 extends AbstractLostInterrupt {
         setVirtualSuffix(true);
         setLore("'...And together, we can rule the galaxy as father and son!'");
         setGameText("During battle, lose 1 Force to target a Skywalker present with your character armed with a lightsaber. Target is power = 0. OR If you just used a lightsaber to hit a Skywalker, opponent must lose 3 Force or place Skywalker (and all cards on them) in Used Pile.");
+        addIcon(Icon.TATOOINE);
     }
 
     @Override

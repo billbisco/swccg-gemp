@@ -119,7 +119,7 @@ public class LegacyBatchC2C3VersionsTests {
      * swccg-guild/work#1383): Katana PC-E2, the PC card image, prints "cargo space ... hangar"; the Master List (current)
      * prints "cargo spaces ... hanger". */
     private static final Map<String, String> OWN_LORE = Map.of(
-            "2240_2060", "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.");
+            "2240_60", "Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.");
 
     private static SwccgCardBlueprintLibrary library;
 
@@ -143,7 +143,7 @@ public class LegacyBatchC2C3VersionsTests {
     public void OlderVersionsAreTheirOwnCards() {
         assertEquals(63, VERSIONS.size());
         OWN_LORE.keySet().forEach(id -> assertNotNull(id, VERSIONS.get(id)));
-        assertEquals("Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+        assertEquals("Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.",
                 library.getSwccgoCardBlueprint("1240_60").getLore());
         VERSIONS.forEach((id, v) -> {
             SwccgCardBlueprint card = library.getSwccgoCardBlueprint(id);

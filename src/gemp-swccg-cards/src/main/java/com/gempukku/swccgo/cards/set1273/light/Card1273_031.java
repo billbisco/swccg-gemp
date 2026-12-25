@@ -42,6 +42,7 @@ public class Card1273_031 extends AbstractLocationDevice {
         super(Side.LIGHT, 4, TITLE, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_3, Rarity.V);
         setLore("Key installations are protected from bombardment by a complex network of early warning sensors, emergency shields and fast response fighters.");
         setGameText("If Center Of Tyranny on table, deploy on Coruscant. Once during your control phase, if you occupy Main Power Plant, may draw destiny. If destiny > 5, Planetary Shield 'disabled' (place this device out of play; opponent loses 3 Force). May not be lost.");
+        addIcon(Icon.REFLECTIONS_III);
     }
 
     /**

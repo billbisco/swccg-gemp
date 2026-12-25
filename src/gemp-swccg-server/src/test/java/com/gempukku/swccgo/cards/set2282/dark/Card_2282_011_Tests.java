@@ -89,7 +89,7 @@ public class Card_2282_011_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.WEAPON);
-            add(Icon.A_NEW_HOPE);
+            add(Icon.DAGOBAH);
             add(Icon.LEGACY_BLOCK_8);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_2, card.getExpansionSet());

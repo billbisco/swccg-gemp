@@ -84,6 +84,7 @@ public class Card_1291_014_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.INTERRUPT);
             add(Icon.LEGACY_BLOCK_9);
+            add(Icon.EPISODE_I);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_9_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());

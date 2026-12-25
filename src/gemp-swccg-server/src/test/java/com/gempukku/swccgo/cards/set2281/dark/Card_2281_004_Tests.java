@@ -84,6 +84,7 @@ public class Card_2281_004_Tests {
             add(Icon.WARRIOR);
             add(Icon.PERMANENT_WEAPON);
             add(Icon.LEGACY_BLOCK_8);
+            add(Icon.PREMIUM);
         }});
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_8_1, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
