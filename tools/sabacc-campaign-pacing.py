@@ -18,7 +18,16 @@ RATES = {  # (win, lose, draw) per hand, measured on Test, 25 Dec 2026
     "valdez": (0.46, 0.50, 0.04), "callum": (0.36, 0.46, 0.17), "hollis": (0.40, 0.42, 0.17),
     "derlin": (0.40, 0.52, 0.08), "stoo-vees": (0.39, 0.42, 0.19), "brangus": (0.30, 0.59, 0.11),
     "lando-dark": (0.28, 0.63, 0.09), "lando-light": (0.32, 0.55, 0.13),  # Light Lando: no data, a guess
+    # Yavin 4 (swccg-guild/work#1828): the Hoth slot's rates moved by the AI-vs-AI difference between the decks
+    # (2,000 hands each, same seeds)
+    "yavin-trooper": (0.43, 0.515, 0.055), "rebel-guard": (0.36, 0.463, 0.177), "tiree": (0.388, 0.428, 0.184),
+    "willard": (0.365, 0.537, 0.098),
 }
+# Lando with Call the cheat (the player calls every tell; AI-vs-AI with and without calls, 1,500 hands each)
+CALLS = {"lando-light": (0.367, 0.505, 0.128), "lando-dark": (0.324, 0.595, 0.081)}
+if "--calls" in sys.argv:
+    sys.argv.remove("--calls")
+    RATES.update(CALLS)
 DEFAULT = (0.37, 0.47, 0.16)
 
 

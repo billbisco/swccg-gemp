@@ -409,7 +409,7 @@ var SabaccTablePage = (function () {
         var limits = [];
         if (odds)
             limits.push(odds);
-        if (t.maxBet)
+        if (t.maxBet && !t.prologue)
             limits.push(t.minBet > 1 ? "Bets " + t.minBet + " to " + t.maxBet : "Bets up to " + t.maxBet);
         line(limits.join(" \u00b7 "), "sb-rules-odds");
         line("Best values: " + (t.bestValuesAid ? "on" : "off"), "sb-rules-aid");
@@ -689,6 +689,16 @@ var SabaccTablePage = (function () {
             box.append($("<div class='sb-row'></div>")
                 .append($("<button type='button' class='sb-btn sb-btn-primary sb-btn-mid'>Draw</button>").bind("click", function () { that.decide(decision.id, String(yes)); }))
                 .append($("<button type='button' class='sb-btn sb-btn-mid'>Stand</button>").bind("click", function () { that.decide(decision.id, String(no)); })));
+            return;
+        }
+        if (text.indexOf("Call the cheat?") === 0) {
+            // Lando won after a tell (swccg-guild/work#1828): call it, or let it go
+            var dealerName = (v.table && v.table.dealer) || "The dealer";
+            box.append($("<div class='sb-ask sb-call-ask'></div>").text(dealerName + "'s hands moved a little too quickly…"));
+            box.append($("<div class='sb-call-note'></div>").text("Right: the hand is yours. Wrong: you lose your bet again."));
+            box.append($("<div class='sb-row'></div>")
+                .append($("<button type='button' class='sb-btn sb-btn-primary sb-btn-mid sb-call-btn'>Call the cheat!</button>").bind("click", function () { that.decide(decision.id, "0"); }))
+                .append($("<button type='button' class='sb-btn sb-btn-mid'>Let it go</button>").bind("click", function () { that.decide(decision.id, "1"); })));
             return;
         }
         if (this.isValuePrompt(decision))

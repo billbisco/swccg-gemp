@@ -80,6 +80,8 @@ public class SabaccCampaign {
     private final Map<String, PrologueTable> _prologueTables = new ConcurrentHashMap<>();
     private volatile PrologueBook _prologue = PrologueBook.parse("{}");
     private volatile PrologueOpener _prologueOpener;
+    /** Lando's last stand in the finale: scripted tables, one per Lando (resources/sabacc/last-stand.json, #1828). */
+    private volatile PrologueBook _lastStand = PrologueBook.load("/sabacc/last-stand.json");
     /** Told of campaign moments the achievements hook into: "prologueCompleted" (played through, never on a skip). */
     private volatile java.util.function.BiConsumer<String, String> _events = (player, event) -> { };
 
@@ -115,6 +117,11 @@ public class SabaccCampaign {
         _prologue = prologue;
     }
 
+    /** The finale's last-stand tables (tests set their own). */
+    public void setLastStand(PrologueBook lastStand) {
+        _lastStand = lastStand;
+    }
+
     public PrologueBook getPrologue() {
         return _prologue;
     }
@@ -131,8 +138,10 @@ public class SabaccCampaign {
 
     private CampaignState load(String player) {
         CampaignState state = CampaignState.fromJson(_dao.load(player));
-        if (state.activeGameId != null && (!_sittings.containsKey(state.activeGameId) || !_gameRunning.test(state.activeGameId))) {
+        if (state.activeGameId != null && ((!_sittings.containsKey(state.activeGameId) && !_prologueTables.containsKey(state.activeGameId))
+                || !_gameRunning.test(state.activeGameId))) {
             _sittings.remove(state.activeGameId);
+            _prologueTables.remove(state.activeGameId);
             state.activeGameId = null;
             state.activeOpponent = null;
         }
@@ -269,6 +278,7 @@ public class SabaccCampaign {
 
     /** Sits the player down with an opponent of an open chapter; answers the game id. */
     public String sit(String player, String dealerId) throws CampaignException {
+        PrologueBook.Item stand;
         Sitting sitting;
         SabaccDealers.Dealer dealer;
         SabaccDealers.Dealer playersDeck;
@@ -311,7 +321,11 @@ public class SabaccCampaign {
                 state.bankLeft.put(key, opponent.bank());
             playersDeck = opposite(dealer);
             sitting = new Sitting(player, chapter, opponent, dealer);
+            // Lando's last stand: his bank is under a quarter, so this sitting is the scripted final hand (#1828)
+            stand = lastStandItem(state, chapter, opponent, dealer);
         }
+        if (stand != null)
+            return openLastStand(player, chapter, opponent, dealer, stand);
         TableOpener opener = _opener;
         if (opener == null)
             throw new CampaignException("Sabacc tables can't be opened right now.");
@@ -334,6 +348,77 @@ public class SabaccCampaign {
             save(player, state);
         }
         return gameId;
+    }
+
+    // ---- Lando's last stand (swccg-guild/work#1828) ----
+
+    /**
+     * The last-stand table for this sitting, or null: only the last chapter's boss (Lando), not yet beaten, with his bank
+     * under a quarter, when last-stand.json has a table for this Lando and prologue tables can be opened.
+     */
+    private PrologueBook.Item lastStandItem(CampaignState state, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent,
+                                            SabaccDealers.Dealer dealer) {
+        List<CampaignBook.Chapter> chapters = _book.chapters();
+        if (!opponent.isBoss() || chapters.isEmpty() || chapters.get(chapters.size() - 1) != chapter || _prologueOpener == null)
+            return null;
+        if (state.beaten.contains(CampaignState.key(chapter.id(), opponent.dealerId())))
+            return null;
+        if (bankLeft(state, chapter, opponent) * 4 > opponent.bank())
+            return null;
+        PrologueBook.Item item = _lastStand.item("last-stand-" + dealer.getId());
+        if (item == null || !item.isTable())
+            return null;
+        // The purse on the table is the player's: the script's all-in bets it all
+        com.alibaba.fastjson.JSONObject raw = com.alibaba.fastjson.JSON.parseObject(item.raw().toJSONString());
+        raw.put("purse", state.purse);
+        com.alibaba.fastjson.JSONObject book = new com.alibaba.fastjson.JSONObject();
+        book.put("sequence", List.of(raw));
+        return PrologueBook.parse(book.toJSONString()).item(0);
+    }
+
+    private String openLastStand(String player, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent,
+                                 SabaccDealers.Dealer dealer, PrologueBook.Item item) throws CampaignException {
+        LastStandTable table = new LastStandTable(item, dealer, player, done -> lastStandClosed((LastStandTable) done, chapter, opponent, dealer));
+        SabaccDealers.Dealer house = item.table().playerDeckId() != null ? _dealers.byId(item.table().playerDeckId()) : null;
+        if (house == null)
+            house = opposite(dealer);
+        PrologueOpener opener = _prologueOpener;
+        if (opener == null)
+            throw new CampaignException("Sabacc tables can't be opened right now.");
+        String gameId;
+        try {
+            gameId = opener.open(player, dealer, house, table);
+        } catch (Exception e) {
+            throw new CampaignException(e.getMessage() != null ? e.getMessage() : "The table could not be opened.");
+        }
+        synchronized (this) {
+            CampaignState state = load(player);
+            table.setGameId(gameId);
+            _prologueTables.put(gameId, table);
+            state.activeGameId = gameId;
+            state.activeOpponent = CampaignState.key(chapter.id(), opponent.dealerId());
+            save(player, state);
+        }
+        return gameId;
+    }
+
+    /** The last stand is over: calling the cheat breaks Lando's bank (the outro, the epilogue and the achievements). */
+    private synchronized void lastStandClosed(LastStandTable table, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent,
+                                              SabaccDealers.Dealer dealer) {
+        String player = table.getPunter();
+        _prologueTables.remove(table.getGameId());
+        CampaignState state = CampaignState.fromJson(_dao.load(player));
+        if (table.getGameId() != null && table.getGameId().equals(state.activeGameId)) {
+            state.activeGameId = null;
+            state.activeOpponent = null;
+        }
+        save(player, state);
+        if (!table.punterWon())
+            return;
+        Sitting sitting = new Sitting(player, chapter, opponent, dealer);
+        sitting.setEarner(table.getEarner());
+        sitting.settle(1, 0, null, bankLeft(load(player), chapter, opponent));
+        sitting.onPrologueEvent(com.gempukku.swccgo.achievements.SabaccCampaignAwards.CHEAT_CALLED);
     }
 
     /** The punter plays the house deck of the same variant from the other side of the Force (a Hall dealer's). */
@@ -667,7 +752,7 @@ public class SabaccCampaign {
             if ("open".equals(key))
                 return _opponent.isBoss() ? "bossIntro" : "campaignIntro";
             if (_cueBroken && ("punterWins".equals(key) || "punterPerfect".equals(key) || "punterStreak".equals(key)
-                    || "dealerBust".equals(key))) {
+                    || "dealerBust".equals(key) || "cheatCalled".equals(key))) {
                 _cueBroken = false;
                 return "bankBroken";
             }
@@ -685,6 +770,9 @@ public class SabaccCampaign {
 
         @Override
         public void onTableEvent(SwccgGame game, String event, SabaccHandResult result) {
+            // A correct call of Lando's cheat earns Called It (#1660, #1828)
+            if ("cheatCalled".equals(event))
+                onPrologueEvent(com.gempukku.swccgo.achievements.SabaccCampaignAwards.CHEAT_CALLED);
             if (!"close".equals(event))
                 return;
             synchronized (SabaccCampaign.this) {
