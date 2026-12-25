@@ -17,7 +17,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.ReduceForceLossEffect;
+import com.gempukku.swccgo.logic.effects.SatisfyAdditionalForceLossEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
@@ -74,7 +74,7 @@ public class Card1114_021 extends AbstractCharacterDevice {
                 action.setText("Satisfy an additional 2 Force loss");
                 // Perform result(s)
                 action.appendEffect(
-                        new ReduceForceLossEffect(action, playerId, 2));
+                        new SatisfyAdditionalForceLossEffect(action, playerId, 2));
                 return Collections.singletonList(action);
             }
         }

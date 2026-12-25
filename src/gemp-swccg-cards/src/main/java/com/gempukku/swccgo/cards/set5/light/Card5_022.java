@@ -67,7 +67,7 @@ public class Card5_022 extends AbstractNormalEffect {
         if (droid != null
                 && TriggerConditions.isEndOfOpponentsTurn(game, effectResult, self)) {
             boolean isIG88 = Filters.IG88.accepts(game, droid);
-            if ((!isIG88 && GameConditions.isPresentWith(game, self, droid, Filters.Imperial))
+            if (GameConditions.isPresentWith(game, self, droid, Filters.Imperial)
                     || (isIG88 && GameConditions.isPresentWith(game, self, droid, Filters.bounty_hunter))) {
 
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

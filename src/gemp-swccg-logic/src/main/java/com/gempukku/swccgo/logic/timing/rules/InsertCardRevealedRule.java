@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.timing.rules;
 
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.ActionsEnvironment;
@@ -42,7 +44,8 @@ public class InsertCardRevealedRule implements Rule {
                         for (PhysicalCard topCard : topCards) {
                             boolean faceUpNeedsInsertReveal = false;
                             if (topCard.isFaceUpInReserveDeck()
-                                    && topCard.getBlueprint().getCardSubtype() == CardSubtype.NORMAL) {
+                                    && topCard.getBlueprint().getCardSubtype() == CardSubtype.NORMAL
+                                    && Filters.or(Filters.title(Title.Access_Denied), Filters.title(Title.Restricted_Access)).accepts(game, topCard)) {
                                 faceUpNeedsInsertReveal = topCard.getBlueprint().getInsertCardRevealedAction(game, topCard) != null;
                             }
                             if ((topCard.isInserted() || faceUpNeedsInsertReveal) && !topCard.isInsertCardRevealed()) {

@@ -31,7 +31,12 @@ import java.util.List;
  */
 public class Card1100_002 extends AbstractDefensiveShield {
     public Card1100_002() {
-        super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Aim_High, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        this(ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS);
+    }
+
+    /** The same shield as a later sheet printed it (Virtual Shields 1200_27). */
+    protected Card1100_002(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Aim_High, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("The destruction of a command vehicle negatively impacts Imperial battle efficiency.");
         setGameText("Plays on table. Whenever opponent retrieves X cards, opponent must first use X Force or that retrieval is canceled. (X is equal to the full amount of Force allowed to be retrieved, regardless of the number of cards in opponent's Lost Pile.)");

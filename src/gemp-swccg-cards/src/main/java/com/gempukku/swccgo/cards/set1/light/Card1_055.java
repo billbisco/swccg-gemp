@@ -69,7 +69,7 @@ public class Card1_055 extends AbstractNormalEffect {
                             @Override
                             protected void cardSelected(SwccgGame game, PhysicalCard selectedCard) {
                                 // Perform result(s)
-                                appendCardLeavesHand(action, playerId, selectedCard);
+                                appendCardLeavesHand(action, playerId, game, selectedCard);
                                 // Achievements (report only): the card was forfeited from hand.
                                 action.appendEffect(
                                         new PassthruEffect(action) {
@@ -94,26 +94,20 @@ public class Card1_055 extends AbstractNormalEffect {
     }
 
     /** The card is placed in Lost Pile, not forfeited (the printed text state forfeits it). */
-    protected void appendCardLeavesHand(final OptionalGameTextTriggerAction action, final String playerId, final PhysicalCard selectedCard) {
+    protected void appendCardLeavesHand(final OptionalGameTextTriggerAction action, final String playerId, SwccgGame game, final PhysicalCard selectedCard) {
+        final float forfeitValue = game.getModifiersQuerying().getForfeit(game.getGameState(), selectedCard);
+        action.appendEffect(
+                new PutCardFromHandOnLostPileEffect(action, playerId, Filters.sameCardId(selectedCard), false));
         action.appendEffect(
                 new PassthruEffect(action) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
-                        final float forfeitValue = game.getModifiersQuerying().getForfeit(game.getGameState(), selectedCard);
-                        action.appendEffect(
-                                new PutCardFromHandOnLostPileEffect(action, playerId, Filters.sameCardId(selectedCard), false));
-                        action.appendEffect(
-                                new PassthruEffect(action) {
-                                    @Override
-                                    protected void doPlayEffect(SwccgGame game) {
-                                        if (!Filters.inHand(playerId).accepts(game, selectedCard)) {
-                                            BattleState battleState = game.getGameState().getBattleState();
-                                            battleState.increaseBattleDamageSatisfied(playerId, forfeitValue);
-                                            battleState.increaseAttritionSatisfied(playerId, forfeitValue);
-                                            battleState.getCurrentLoseOrForfeitEffect().setFulfilledByOtherAction();
-                                        }
-                                    }
-                                });
+                        if (!Filters.inHand(playerId).accepts(game, selectedCard)) {
+                            BattleState battleState = game.getGameState().getBattleState();
+                            battleState.increaseBattleDamageSatisfied(playerId, forfeitValue);
+                            battleState.increaseAttritionSatisfied(playerId, forfeitValue);
+                            battleState.getCurrentLoseOrForfeitEffect().setFulfilledByOtherAction();
+                        }
                     }
                 });
     }

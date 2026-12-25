@@ -42,7 +42,7 @@ public class Card_301_004_TextStates_Tests extends ModernTextStateSupport {
     @Test
     public void TwinSunsOfTatooineOriginalText() {
         identity("301_4o", "Printed", "Deploy Tatooine system and a non-Jabba's Palace Tatooine battleground site. For remainder of game, you may not deploy Jabba's Palace sites or Sandwhirl. While this side up, once per turn, may use 1 Force to [download] a Tatooine battleground site. Flip this card if you control two Tatooine battleground sites (at least one with a Dark Jedi) and occupy Tatooine system, and opponent controls no Tatooine sites.",
-                Icon.OBJECTIVE, Icon.EPISODE_I, Icon.TATOOINE, Icon.VIRTUAL_SET_P);
+                Icon.OBJECTIVE, Icon.PREMIUM, Icon.VIRTUAL_SET_P);
         assertEquals("Well Trained In The Jedi Arts", LIBRARY.getSwccgoCardBlueprint("301_4o_BACK").getTitle());
     }
 

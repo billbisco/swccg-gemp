@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set106.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.conditions.CardPlayedThisTurnByPlayerCondition;
+import com.gempukku.swccgo.cards.conditions.MayStillCancelForceDrainThisTurnCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -19,7 +19,6 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.effects.CancelCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.MayPlayToCancelForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -53,7 +52,7 @@ public class Card106_014 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        Condition condition = new NotCondition(new CardPlayedThisTurnByPlayerCondition(self.getOwner(), Filters.Imperial_Code_Cylinder));
+        Condition condition = new MayStillCancelForceDrainThisTurnCondition(self);
 
         modifiers.add(new SpecialFlagModifier(self, ModifierFlag.DROIDS_SATISFY_FORCE_LOSS_UP_TO_THEIR_FORFEIT_VALUE, self.getOwner()));
         modifiers.add(new MayPlayToCancelForceDrainModifier(self, Filters.Imperial_Code_Cylinder, condition, Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.droid))));

@@ -70,6 +70,14 @@ public class Card4_143 extends AbstractUsedOrLostInterrupt {
             actions.add(action);
         }
 
+        addTakeIntoHandAction(actions, playerId, game, self);
+        return actions;
+    }
+
+    /**
+     * Adds the LOST action that takes a card into hand.
+     */
+    protected void addTakeIntoHandAction(List<PlayInterruptAction> actions, final String playerId, SwccgGame game, final PhysicalCard self) {
         GameTextActionId gameTextActionId = GameTextActionId.HOLONET_TRANSMISSION__UPLOAD_IMPERIAL_OR_VISAGE_OF_THE_EMPEROR_FROM_USED_PILE;
 
         // Check condition(s)
@@ -90,6 +98,5 @@ public class Card4_143 extends AbstractUsedOrLostInterrupt {
             );
             actions.add(action);
         }
-        return actions;
     }
 }

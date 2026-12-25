@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set601.dark;
 
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.cards.effects.RevealOpponentsHandEffect;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -259,5 +261,23 @@ public class Card_601_028_Tests {
         scn.LSPass();
         assertTrue(scn.AwaitingDSControlPhaseActions());
         assertFalse(scn.DSCardActionAvailable(bounty));
+    }
+
+    @Test
+    public void TarkinsBountyVKeepsOpponentFromRevealingTwelveCardsInHandButNotThirteen() {
+        for (int inHand : new int[]{12, 13}) {
+            var scn = GetScenario();
+            var karrde = scn.GetLSCard("karrde");
+            scn.StartGame();
+            scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bounty"));
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), karrde);
+            while (scn.GetDSHandCount() < inHand)
+                scn.MoveCardsToDSHand(scn.GetTopOfDSReserveDeck());
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.LSExecuteAdHocEffect(karrde, new RevealOpponentsHandEffect(new TopLevelGameTextAction(karrde, scn.LS, karrde.getCardId()), scn.LS));
+            if (inHand == 13) scn.PassAllResponsesUntil("Opponent's hand");
+            else scn.PassAllResponses();
+            assertEquals(inHand == 13, scn.LSDecisionAvailable("Opponent's hand"));
+        }
     }
 }

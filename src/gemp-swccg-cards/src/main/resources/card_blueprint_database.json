@@ -19212,11 +19212,11 @@
     "slug": "cane-adiss",
     "slugWithSetName": "cane-adiss-virtual-set-8-jabbas-court",
     "side": "DARK",
-    "uniqueness": "RESTRICTED_2",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Cane Adiss",
-        "uniqueness": "RESTRICTED_2"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_8",
@@ -30844,6 +30844,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "GUNNER"
+    ],
     "personas": [
       "WES"
     ],
@@ -42352,11 +42355,11 @@
     "slug": "traffic-control",
     "slugWithSetName": "traffic-control-virtual-shields",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Traffic Control",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -42368,7 +42371,7 @@
     "lore": "Expert traffic controllers coordinate launches faster than automated launch systems. Rebel bases scramble fighters quickly during Imperial attacks.",
     "gameText": "Plays on table. 'Three' on An Unusual Amount Of Fear is treated as 'Four'. You lose no Force to Boonta Eve Podrace. Opponent's retrieval from Boonta Eve Podrace may not be canceled. While you occupy three battlegrounds, Watto's Box is suspended.",
     "deployCost": 0.0,
-    "destiny": 3.0,
+    "destiny": 0.0,
     "credits": 0,
     "icons": [
       {
@@ -42388,11 +42391,11 @@
     "slug": "abyss",
     "slugWithSetName": "abyss-virtual-shields",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Abyss",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -42511,6 +42514,414 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "1200_19",
+    "title": "Allegations Of Corruption",
+    "slug": "allegations-of-corruption",
+    "slugWithSetName": "allegations-of-corruption-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Allegations Of Corruption",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "With the Republic groaning under the weight of its own bureaucracy, senators accuse, bicker, and fight to further their own agendas.",
+    "gameText": "Plays on table. Once per game, may use 1 Force to stack one Interrupt just played here. To play any new Interrupt of the same name, player must first stack it here and use +1 Force for each Interrupt in stack, even if Interrupt is normally free.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      },
+      {
+        "icon": "GRABBER",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_20",
+    "title": "Battle Order",
+    "slug": "battle-order",
+    "slugWithSetName": "battle-order-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Battle Order",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "Administration of the Imperial installation on Endor includes coordination of troops on the ground and tight security provided by the Empire's space fleet.",
+    "gameText": "Plays on table. Unless Battle Plan on table, for either player to initiate a Force drain, that player must first use 3 Force unless that player occupies a battleground site and a battleground system.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_21",
+    "title": "Come Here You Big Coward",
+    "slug": "come-here-you-big-coward",
+    "slugWithSetName": "come-here-you-big-coward-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Come Here You Big Coward",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "\"Chewie! Come here!\"",
+    "gameText": "Plays on table. While you occupy a battleground and opponent occupies less than two battlegrounds, cancel: Asteroid Sanctuary, opponent's Force drains at non-battleground locations, and opponent's Force retrieval.",
+    "deployCost": 0.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_22",
+    "title": "Oppressive Enforcement",
+    "slug": "oppressive-enforcement",
+    "slugWithSetName": "oppressive-enforcement-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Oppressive Enforcement",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "The Imperial fleet keeps a tight grip on the systems under its control. Abuses and excesses by local citizens are not tolerated.",
+    "gameText": "Plays on table. Your Immediate Effects may play for free. Whenever opponent cancels your card with Sense or Alter, place that canceled card in Used Pile.",
+    "deployCost": 0.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_23",
+    "title": "Resistance",
+    "slug": "resistance",
+    "slugWithSetName": "resistance-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Resistance",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "Oola had to choose between giving in to Jabba's constant advances or resisting him and inciting his wrath.",
+    "gameText": "Plays on table. While you occupy at least three battlegrounds or opponent occupies no battlegrounds, you lose no more than 2 Force from each Force drain or 'insert' card.",
+    "deployCost": 0.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_24",
+    "title": "Secret Plans",
+    "slug": "secret-plans",
+    "slugWithSetName": "secret-plans-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Secret Plans",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "Imperial computer systems are equipped with complex algorithms designed to prevent access by unauthorized users.",
+    "gameText": "Plays on table. If opponent is about to retrieve X Force, opponent must first use X Force or that retrieval is canceled. (X is equal to the full amount of Force allowed to be retrieved, regardless of the number of cards in opponent's Lost Pile.)",
+    "deployCost": 0.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_25",
+    "title": "There Is No Try",
+    "slug": "there-is-no-try",
+    "slugWithSetName": "there-is-no-try-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "There Is No Try",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "\"Always with you what cannot be done.\"",
+    "gameText": "Plays on table. Sense and Alter are now Lost Interrupts. When any player makes a destiny draw for Sense or Alter, and that destiny draw is successful, that player loses 2 Force.",
+    "deployCost": 0.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_26",
+    "title": "A Tragedy Has Occurred",
+    "slug": "a-tragedy-has-occurred",
+    "slugWithSetName": "a-tragedy-has-occurred-virtual-shields",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "A Tragedy Has Occurred",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "Senator Palpatine was quick to point out the aggressions of the Trade Federation in front of the Galactic Senate.",
+    "gameText": "Plays on table. Once per game, may use 1 Force to stack one Interrupt just played here. To play any new Interrupt of the same name, player must first stack it here and use +1 Force for each Interrupt in stack, even if Interrupt is normally free.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      },
+      {
+        "icon": "GRABBER",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_27",
+    "title": "Aim High",
+    "slug": "aim-high",
+    "slugWithSetName": "aim-high-virtual-shields",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Aim High",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "The destruction of a command vehicle negatively impacts Imperial battle efficiency.",
+    "gameText": "Plays on table. Whenever opponent retrieves X cards, opponent must first use X Force or that retrieval is canceled. (X is equal to the full amount of Force allowed to be retrieved, regardless of the number of cards in opponent's Lost Pile.)",
+    "deployCost": 0.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_28",
+    "title": "Battle Plan",
+    "slug": "battle-plan",
+    "slugWithSetName": "battle-plan-virtual-shields",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Battle Plan",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "Even though the landing of the stolen shuttle was successful, the Rebel strike team on Endor was forced to rethink their plans when Leia disappeared.",
+    "gameText": "Plays on table. For either player to initiate a Force drain, that player must first use 3 Force unless that player occupies a battleground site and a battleground system.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "1200_29",
+    "title": "Do, Or Do Not",
+    "slug": "do-or-do-not",
+    "slugWithSetName": "do-or-do-not-virtual-shields",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Do, Or Do Not",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "A Jedi may choose to intervene in the natural course of events, but must accept responsibility for the consequences.",
+    "gameText": "Plays on table. Sense and Alter are now Lost Interrupts. When any player makes a destiny draw for Sense or Alter, and that destiny draw is successful, that player loses 2 Force.",
+    "deployCost": 0.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "1200_3",
     "title": "Imperial Detention",
     "slug": "imperial-detention",
@@ -42550,16 +42961,52 @@
     ]
   },
   {
+    "cardId": "1200_30",
+    "title": "Wise Advice",
+    "slug": "wise-advice",
+    "slugWithSetName": "wise-advice-virtual-shields",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Wise Advice",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "The guidance of experienced Jedi allowed Luke to confront Vader.",
+    "gameText": "Plays on table. Your Immediate Effects may plays for free. Whenever opponent cancels your card with Sense or Alter, place that canceled card in Used Pile.",
+    "deployCost": 0.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "1200_4",
     "title": "Reactor Terminal",
     "slug": "reactor-terminal",
     "slugWithSetName": "reactor-terminal-virtual-shields",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Reactor Terminal",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -42571,7 +43018,7 @@
     "lore": "The Death Star has many terminals coupled to the main reactor for power distribution throughout the immense space station.",
     "gameText": "Plays on table. 'Three' on Fear Is My Ally is treated as 'Four'. You lose no Force to Boonta Eve Podrace. Opponent's retrieval from Boonta Eve Podrace may not be canceled. While you occupy more battlegrounds than opponent, I Did It! is suspended.",
     "deployCost": 0.0,
-    "destiny": 3.0,
+    "destiny": 0.0,
     "credits": 0,
     "icons": [
       {
@@ -43537,7 +43984,7 @@
     ],
     "lore": "Essential for life on desert planets. Condenses water vapor from atmosphere. Has purification filters and coolant tanks. Protects against drought and harsh conditions.",
     "gameText": "Deploy on a farm. Characters at same site are immune to Sandwhirl. Whenever you are about to activate Force from Beru Stew or Blue Milk, you may first take into hand from Reserve Deck Biggs, Camie, Crell, Fixer, Moisture Farmer, a Lars, or a [Special Edition] Tatooine site.",
-    "destiny": 4.0,
+    "destiny": 3.0,
     "credits": 0,
     "icons": [
       {
@@ -62872,7 +63319,7 @@
     "cardSubtype": "SITE",
     "gameText": "Dark: While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor. Light: While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Block 4] Laser Gate is Immune to Sabotage.",
     "locationDarkSideGameText": "While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor.",
-    "locationLightSideGameText": "While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2.",
+    "locationLightSideGameText": "While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Block 4] Laser Gate is Immune to Sabotage.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -63986,6 +64433,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "GUNNER"
     ],
     "personas": [
       "WES"
@@ -173677,16 +174127,92 @@
     ]
   },
   {
+    "cardId": "2200_12",
+    "title": "Traffic Control",
+    "slug": "traffic-control",
+    "slugWithSetName": "traffic-control-virtual-shields",
+    "side": "LIGHT",
+    "uniqueness": "UNRESTRICTED",
+    "titleComponents": [
+      {
+        "name": "Traffic Control",
+        "uniqueness": "UNRESTRICTED"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "Expert traffic controllers coordinate launches faster than automated launch systems. Rebel bases scramble fighters quickly during Imperial attacks.",
+    "gameText": "Plays on table. 'Three' on An Unusual Amount Of Fear is treated as 'Four'. You lose no Force to Boonta Eve Podrace. Opponent's retrieval from Boonta Eve Podrace may not be canceled. While you occupy three battlegrounds, Watto's Box is suspended.",
+    "deployCost": 0.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2200_13",
+    "title": "Weapons Display",
+    "slug": "weapons-display",
+    "slugWithSetName": "weapons-display-legacy",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Weapons Display",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "The X-wing's display panel allows for different firing patterns for different weapons. This gives the pilot the ability to switch weapon types with minimum time and energy loss.",
+    "gameText": "Plays on table. Whenever opponent excludes any character(s) from battle, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and a system) and opponent deployed a card with ability and did not inititate a battle, may retrieve 1 Force.",
+    "deployCost": 0.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "2200_15",
     "title": "Abyss",
     "slug": "abyss",
     "slugWithSetName": "abyss-virtual-shields",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Abyss",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -173705,6 +174231,82 @@
         "icon": "CLOUD_CITY",
         "count": 1
       },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2200_2",
+    "title": "I Find Your Lack Of Faith Disturbing",
+    "slug": "i-find-your-lack-of-faith-disturbing",
+    "slugWithSetName": "i-find-your-lack-of-faith-disturbing-legacy",
+    "side": "DARK",
+    "uniqueness": "UNRESTRICTED",
+    "titleComponents": [
+      {
+        "name": "I Find Your Lack Of Faith Disturbing",
+        "uniqueness": "UNRESTRICTED"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "Darth Vader ruthlessly used the Force to strike down enemies and soldiers who displeased him. He could choke victims from afar without touching them.",
+    "gameText": "Plays on table. Unless Deep Hatred on table, opponent may use only one combat card per turn. While opponent has two Jedi on Naboo, you lose no more than 2 Force to Force drains at opponent's Naboo sites. We'll Handle This may target only droids and spies.",
+    "deployCost": 0.0,
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_D",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2200_4",
+    "title": "Reactor Terminal",
+    "slug": "reactor-terminal",
+    "slugWithSetName": "reactor-terminal-virtual-shields",
+    "side": "DARK",
+    "uniqueness": "UNRESTRICTED",
+    "titleComponents": [
+      {
+        "name": "Reactor Terminal",
+        "uniqueness": "UNRESTRICTED"
+      }
+    ],
+    "expansionSet": "VIRTUAL_SHIELDS",
+    "rarity": "V",
+    "cardCategory": "DEFENSIVE_SHIELD",
+    "cardTypes": [
+      "DEFENSIVE_SHIELD"
+    ],
+    "lore": "The Death Star has many terminals coupled to the main reactor for power distribution throughout the immense space station.",
+    "gameText": "Plays on table. 'Three' on Fear Is My Ally is treated as 'Four'. You lose no Force to Boonta Eve Podrace. Opponent's retrieval from Boonta Eve Podrace may not be canceled. While you occupy more battlegrounds than opponent, I Did It! is suspended.",
+    "deployCost": 0.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
       {
         "icon": "LEGACY_BLOCK_D",
         "count": 1
@@ -184692,6 +185294,49 @@
     "cardSubtype": "NORMAL",
     "lore": "With only a few Jedi remaining in the galaxy, each confrontation between them has far reaching consequences.",
     "gameText": "Deploy on your battleground. During battle, whenever opponent's card is hit by a non-[Permanent Weapon] weapon (once per card targeted), opponent's total power is cumulatively -4 (-2 if hit by a lightsaber).",
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_2",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2220_1111",
+    "title": "Advantage",
+    "slug": "advantage",
+    "slugWithSetName": "advantage-virtual-block-2",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Advantage",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_2",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "With only a few Jedi remaining in the galaxy, each confrontation between them has far reaching consequences.",
+    "gameText": "Deploy on your battleground. Once per battle, if opponent's card is hit by a non-[Permanent Weapon] weapon, opponent's total power is -4 (-2 if hit by a lightsaber).",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -214104,6 +214749,157 @@
     ]
   },
   {
+    "cardId": "2261_3067",
+    "title": "Jabba's Prize",
+    "slug": "jabbas-prize",
+    "slugWithSetName": "jabbas-prize-virtual-block-6-1-reflections-iv",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Jabba's Prize",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_6_1",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL"
+    ],
+    "gameText": "Jabba's Prize is a Light Side card and does not count towards your deck limit (but subtracts one from the number of cards you may start under your Starting Effect). Reveal to opponent when deploying your Starting Effect. Deploys only at start of game if Jabba's Prize is at Security Tower (replaces opponent's Jabba's Prize imprisoned in Security Tower); otherwise place out of play. May not be placed in Reserve Deck. Jabba's Prize is a persona of Corran Horn only while on table. If Jabba's Prize was just released or leaves table, place it out of play. For remainder of game, you may not deploy [Maintenance] Falcon. While Jabba's Prize is at Audience Chamber, opponent's battle destiny draws there are +1.",
+    "deployCost": 0.0,
+    "destiny": 0.0,
+    "credits": 0,
+    "power": 0.0,
+    "ability": 0.0,
+    "forfeit": 0.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "REFLECTIONS_II",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      }
+    ],
+    "personas": [
+      "CORRAN_HORN"
+    ],
+    "hasVirtualSuffix": true,
+    "doesNotCountTowardDeckLimit": true,
+    "mayNotBePlacedInReserveDeck": true
+  },
+  {
+    "cardId": "2261_3071",
+    "title": "Luke Skywalker, Strong In The Force",
+    "slug": "luke-skywalker-strong-in-the-force",
+    "slugWithSetName": "luke-skywalker-strong-in-the-force-legacy",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Luke Skywalker, Strong In The Force",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL"
+    ],
+    "lore": "Luke's experience on Dagobah gave him great skill in using the Force. Vader had to keep his focus on Luke at all times, or face the consequences.",
+    "gameText": "[Pilot] 3. While piloting Red 5 or Rogue 1 (or armed with Luke's Lightsaber), may add one destiny to total power or attrition, and I Have You Now is canceled. When Luke leaves table, place all your cards on him in Used Pile. Immune to attrition < 4.",
+    "deployCost": 5.0,
+    "destiny": 1.0,
+    "credits": 0,
+    "power": 5.0,
+    "ability": 5.0,
+    "forfeit": 8.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      },
+      {
+        "icon": "PILOT",
+        "count": 1
+      },
+      {
+        "icon": "WARRIOR",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "RED_SQUADRON",
+      "ROGUE_SQUADRON"
+    ],
+    "personas": [
+      "LUKE"
+    ]
+  },
+  {
+    "cardId": "2261_3082",
+    "title": "Maneuvering Flaps & Nick Of Time",
+    "slug": "maneuvering-flaps-nick-of-time",
+    "slugWithSetName": "maneuvering-flaps-nick-of-time-virtual-block-6-1-reflections-iv",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Maneuvering Flaps",
+        "uniqueness": "UNIQUE"
+      },
+      {
+        "name": "Nick Of Time",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_6_1",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "gameText": "Deploy on table. Your vehicles with a pilot character or gunner aboard are not hit when 'thrown.' During your deploy phase, may reveal an unpiloted combat vehicle from hand to ▲ its matching pilot character (or vice versa) and deploy both simultaneously. Whenever you play Desperate Tactics, Lucky Shot, On Target, Rapid Fire, or Steady Aim, may draw top card from Reserve Deck. (Immune to Alter.)",
+    "destiny": 1.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "isComboCard": true
+  },
+  {
     "cardId": "2261_3087",
     "title": "Strong Is Vader",
     "slug": "strong-is-vader",
@@ -214548,6 +215344,49 @@
     "isComboCard": true
   },
   {
+    "cardId": "2261_4040",
+    "title": "Tarkin's Bounty",
+    "slug": "tarkins-bounty",
+    "slugWithSetName": "tarkins-bounty-legacy",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Tarkin's Bounty",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "'You don't know how hard I found it signing the order to terminate your life.'",
+    "gameText": "Deploy on table. While you have 12 or fewer cards in hand, opponent may not peek at or remove those cards (except with Grimtaash). Each Amidala stacked on a Political Effect is a senator. Once per turn, may ▲ [Virtual Set 3] Astromech Shortage or lose 2 Force to cancel a Political Effect. (Immune to Alter.)",
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "BOUNTY"
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "2261_42",
     "title": "Lone Pilot",
     "slug": "lone-pilot",
@@ -214660,6 +215499,49 @@
         "count": 1
       }
     ]
+  },
+  {
+    "cardId": "2261_47",
+    "title": "We Have A Prisoner & I Can't Shake Him!",
+    "slug": "we-have-a-prisoner-i-cant-shake-him",
+    "slugWithSetName": "we-have-a-prisoner-i-cant-shake-him-virtual-block-6-1-reflections-iv",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "We Have A Prisoner",
+        "uniqueness": "UNIQUE"
+      },
+      {
+        "name": "I Can't Shake Him!",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_6_1",
+    "rarity": "V",
+    "cardCategory": "INTERRUPT",
+    "cardTypes": [
+      "INTERRUPT"
+    ],
+    "cardSubtype": "USED_OR_LOST",
+    "gameText": "USED: During opponent's deploy phase, ▼ an Imperial of ability < 3 (except an admiral) aboard your starship. LOST: If opponent just lost or forfeited a character from battle, use 1 Force. Character is captured instead (for remainder of turn, you may not deploy Bounty on that character).",
+    "destiny": 5.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "INTERRUPT",
+        "count": 1
+      }
+    ],
+    "isComboCard": true
   },
   {
     "cardId": "2261_48",
@@ -214843,6 +215725,65 @@
     ],
     "modelTypes": [
       "TIE_ADVANCED_X1"
+    ]
+  },
+  {
+    "cardId": "2261_59",
+    "title": "Marquand In Blizzard 6",
+    "slug": "marquand-in-blizzard-6",
+    "slugWithSetName": "marquand-in-blizzard-6-virtual-block-6-1-reflections-iv",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Marquand In Blizzard 6",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_6_1",
+    "rarity": "V",
+    "cardCategory": "VEHICLE",
+    "cardTypes": [
+      "VEHICLE"
+    ],
+    "cardSubtype": "COMBAT",
+    "lore": "Ruthless and well-equipped for both air and ground assault, Vader's feared Death Squadron came to the icy Rebel Base with total domination in mind.",
+    "gameText": "May add 1 pilot. Permanent pilot is •Marquand, who provides ability of 2. Cards it hits are power and forfeit -2 and may not apply ability towards drawing battle destiny. Immune to attrition < 4.",
+    "deployCost": 6.0,
+    "destiny": 1.0,
+    "credits": 0,
+    "power": 6.0,
+    "forfeit": 6.0,
+    "armor": 7.0,
+    "landspeed": 1.0,
+    "pilotCapacity": 1,
+    "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "VEHICLE",
+        "count": 1
+      },
+      {
+        "icon": "PILOT",
+        "count": 1
+      },
+      {
+        "icon": "SCOMP_LINK",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "DEATH_SQUADRON"
+    ],
+    "modelTypes": [
+      "AT_AT"
     ]
   },
   {
@@ -234004,6 +234945,55 @@
     ]
   },
   {
+    "cardId": "2283_25",
+    "title": "Tatooine: Cantina",
+    "slug": "tatooine-cantina",
+    "slugWithSetName": "tatooine-cantina-virtual-block-8-3",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Tatooine: Cantina",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_8_3",
+    "rarity": "V",
+    "cardCategory": "LOCATION",
+    "cardTypes": [
+      "LOCATION"
+    ],
+    "cardSubtype": "SITE",
+    "gameText": "Light: [Virtual Block 8] Scoundrels are smugglers. May use 1 Force ▼ Mos Eisely. Immune to Revolution. Dark: You lose no Force to Force drains at opponent's Kessel system. May not be converted.",
+    "locationDarkSideGameText": "You lose no Force to Force drains at opponent's Kessel system. May not be converted.",
+    "locationLightSideGameText": "[Virtual Block 8] Scoundrels are smugglers. May use 1 Force ▼ Mos Eisely. Immune to Revolution.",
+    "destiny": 0.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_8",
+        "count": 1
+      },
+      {
+        "icon": "DARK_FORCE",
+        "count": 2
+      },
+      {
+        "icon": "INTERIOR_SITE",
+        "count": 1
+      },
+      {
+        "icon": "LIGHT_FORCE",
+        "count": 2
+      },
+      {
+        "icon": "PLANET",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "2283_3",
     "title": "Lady Valarian",
     "slug": "lady-valarian",
@@ -234052,6 +235042,45 @@
       "LEADER"
     ],
     "species": "WHIPHID"
+  },
+  {
+    "cardId": "2283_9",
+    "title": "Carbonite Chamber Console",
+    "slug": "carbonite-chamber-console",
+    "slugWithSetName": "carbonite-chamber-console-virtual-block-8-3",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Carbonite Chamber Console",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_8_3",
+    "rarity": "V",
+    "cardCategory": "DEVICE",
+    "cardTypes": [
+      "DEVICE"
+    ],
+    "lore": "Most often used to freeze Tibanna gas for transport. Modified by Ugloste to work on humans. Intended to capture Luke Skywalker, the Emperor's prize.",
+    "gameText": "Deploy on Carbonite Chamber. Once per game may use 3 Force to ▲ [Virtual Block 6] [Jabba's Palace] Boba Fett. While Jabba's Prize on Tatooine, once per game may ▲ Audience Chamber, and you may add 1 to your destiny draws in battle anywhere. Immune to Sabotage.",
+    "destiny": 4.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_8",
+        "count": 1
+      },
+      {
+        "icon": "DEVICE",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION",
+      "DEPLOYS_ON_SITE"
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "2291_1009",

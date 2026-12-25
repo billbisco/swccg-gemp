@@ -15,12 +15,13 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * The deck builder filters on uniqueness, system, characteristic, species, Force icons, politics, ferocity and parsec.
+ * The deck builder filters on uniqueness, errata, system, characteristic, species, Force icons, politics, ferocity and parsec.
  * Parsed once per request from the filter params; a param that is absent does not filter, a value that is not known
  * matches no card.
  */
 class CardAttributeFilter {
     private Predicate<SwccgCardBlueprint> _uniqueness = blueprint -> true;
+    private final String _errata;
     private final List<Predicate<SwccgCardBlueprint>> _faceFilters = new ArrayList<>();
 
     CardAttributeFilter(String[] filterParams) {
@@ -29,6 +30,8 @@ class CardAttributeFilter {
             Set<Uniqueness> accepted = getUniquenesses(uniqueness);
             _uniqueness = blueprint -> accepted.contains(getPrintedUniqueness(blueprint));
         }
+
+        _errata = getValue(filterParams, "errata");
 
         String system = getValue(filterParams, "system");
         if (system != null)
@@ -56,10 +59,10 @@ class CardAttributeFilter {
     }
 
     /**
-     * Uniqueness belongs to the whole card, so it is checked on the front of a double-sided card only.
+     * Uniqueness and errata belong to the whole card, so they are checked once for a double-sided card.
      */
-    boolean acceptsUniqueness(SwccgCardBlueprint front) {
-        return _uniqueness.test(front);
+    boolean acceptsCard(String blueprintId, SwccgCardBlueprint front, SwccgCardBlueprintLibrary library) {
+        return _uniqueness.test(front) && (_errata == null || ErrataCards.of(library).accepts(_errata, blueprintId, library));
     }
 
     /**

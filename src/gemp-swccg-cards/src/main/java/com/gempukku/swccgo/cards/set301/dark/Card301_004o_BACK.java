@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set301.dark;
 
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.TextState;
 
 import java.time.LocalDate;
@@ -15,6 +16,9 @@ import java.time.LocalDate;
 public class Card301_004o_BACK extends Card301_004_BACK {
     public Card301_004o_BACK() {
         super();
+        removeIcon(Icon.TATOOINE);
+        removeIcon(Icon.EPISODE_I);
+        addIcons(Icon.PREMIUM);
         setTextState(new TextState("301_4_BACK", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b), the earliest found",
                 LocalDate.of(2018, 7, 8), LocalDate.of(2022, 12, 12)));

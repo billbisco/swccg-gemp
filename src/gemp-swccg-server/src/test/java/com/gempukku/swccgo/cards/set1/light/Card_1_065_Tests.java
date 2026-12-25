@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1_065_Tests {
@@ -63,7 +64,7 @@ public class Card_1_065_Tests {
     }
 
     @Test
-    public void SpecialModificationsCostsOneForceAndAddsTwoToManeuverOfAnyStarship() {
+    public void SpecialModificationsCostsOneForceAndAddsTwoToManeuverOfYourStarship() {
         var scn = GetScenario();
         var mods = scn.GetLSCard("mods");
         var xwing = scn.GetLSCard("xwing");
@@ -79,7 +80,8 @@ public class Card_1_065_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         int force = scn.GetLSForcePileCount();
         scn.LSDeployCard(mods);
-        assertTrue(scn.LSHasCardChoicesAvailable(xwing, tie));
+        assertTrue(scn.LSHasCardChoiceAvailable(xwing));
+        assertFalse(scn.LSHasCardChoiceAvailable(tie));
         scn.LSChooseCard(xwing);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(xwing, mods));

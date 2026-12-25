@@ -240,4 +240,21 @@ public class Card_1114_021_Tests {
             assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("cantina")));
         }
     }
+
+    @Test
+    public void ComlinkAlsoSatisfiesAForceLossThatMayNotBeReduced() {
+        var scn = GetScenario(StartingSetup.DefaultDSGroundLocation);
+        scn.StartGame();
+        var card = scn.GetDSCard("trooper");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), card);
+        scn.AttachCardsTo(card, scn.GetDSCard("comlink"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("trooper2"));
+        scn.DSExecuteAdHocEffect(card, new LoseForceEffect(new TopLevelGameTextAction(card, scn.DS, card.getCardId()), scn.DS, 3, true));
+        scn.PassAllResponses();
+        scn.DSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertFalse(scn.AwaitingDSForceLossPayment());
+        assertEquals(1, scn.GetDSLostPileCount());
+    }
 }
