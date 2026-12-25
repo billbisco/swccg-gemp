@@ -711,9 +711,12 @@ public class SortAndFilterCards {
      * @return true or false
      */
     private boolean isNamedById(String blueprintId, List<String> words) {
-        if (words.size() != 1 || !words.get(0).matches("\\d+_\\d+[a-zA-Z0-9]*[*^~]*"))
+        if (words.size() != 1)
             return false;
-        String wanted = words.get(0).toLowerCase(java.util.Locale.ROOT);
+        // getTextToFind reads "_" as the space of an exact phrase, so an id arrives as "7 297"
+        String wanted = words.get(0).replace(' ', '_').toLowerCase(java.util.Locale.ROOT);
+        if (!wanted.matches("\\d+_\\d+[a-z0-9]*[*^~]*"))
+            return false;
         return BlueprintModifiers.isModified(wanted)
                 ? BlueprintModifiers.normalize(wanted).equals(BlueprintModifiers.normalize(blueprintId))
                 : wanted.equals(BlueprintModifiers.strip(blueprintId));
