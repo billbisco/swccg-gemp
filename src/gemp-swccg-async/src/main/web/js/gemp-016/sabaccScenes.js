@@ -35,6 +35,12 @@ var SabaccScenes = (function () {
         return src;
     }
 
+    // A track that isn't there yet (the prologue's CC0 music before it's added) or a blocked autoplay plays silence
+    function quiet(p) {
+        if (p && p.catch)
+            p.catch(function () { /* silence */ });
+    }
+
     // ---- music: one track at a time, at the volume the tables use
     var Music = {
         audio: null,
@@ -70,7 +76,7 @@ var SabaccScenes = (function () {
             if (p && p.then)
                 p.then(null, function () {
                     // the browser waits for a click before it plays sound
-                    $(document).one("click keydown", function () { if (Music.level() > 0) audio.play(); });
+                    $(document).one("click keydown", function () { if (Music.level() > 0) quiet(audio.play()); });
                 });
         },
         toggle: function () {
@@ -85,7 +91,7 @@ var SabaccScenes = (function () {
                 if (this.level() === 0)
                     this.audio.pause();
                 else if (this.src)
-                    this.audio.play();
+                    quiet(this.audio.play());
             }
             return this.level() > 0;
         },
