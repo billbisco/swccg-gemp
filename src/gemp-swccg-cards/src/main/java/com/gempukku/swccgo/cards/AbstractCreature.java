@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.filters.LegacyCreatureFilters;
 import com.gempukku.swccgo.game.DeployAsCaptiveOption;
 import com.gempukku.swccgo.game.DeploymentOption;
 import com.gempukku.swccgo.game.DeploymentRestrictionsOption;
@@ -295,7 +296,8 @@ public abstract class AbstractCreature extends AbstractDeployable {
                 && (!self.getBlueprint().hasKeyword(Keyword.PARASITE) || self.getAttachedTo() == null)) {
             GameState gameState = game.getGameState();
             ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-            if (!modifiersQuerying.hasParticipatedInBattlePhaseAttackOnNonCreatureThisTurn(self)) {
+            if (!modifiersQuerying.hasParticipatedInBattlePhaseAttackOnNonCreatureThisTurn(self)
+                    && LegacyCreatureFilters.mayInitiateAttack(game, self)) {
                 PhysicalCard location = modifiersQuerying.getLocationThatCardIsPresentAt(gameState, self);
                 if (location != null) {
                     if (!modifiersQuerying.mayNotInitiateAttacksAtLocation(gameState, location, playerId)
@@ -329,7 +331,8 @@ public abstract class AbstractCreature extends AbstractDeployable {
                 && (!self.getBlueprint().hasKeyword(Keyword.PARASITE) || self.getAttachedTo() == null)) {
             GameState gameState = game.getGameState();
             ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-            if (!modifiersQuerying.hasParticipatedInBattlePhaseAttackOnNonCreatureThisTurn(self)) {
+            if (!modifiersQuerying.hasParticipatedInBattlePhaseAttackOnNonCreatureThisTurn(self)
+                    && LegacyCreatureFilters.mayInitiateAttack(game, self)) {
                 PhysicalCard location = modifiersQuerying.getLocationThatCardIsPresentAt(gameState, self);
                 if (location != null) {
                     if (!modifiersQuerying.mayNotInitiateAttacksAtLocation(gameState, location, playerId)

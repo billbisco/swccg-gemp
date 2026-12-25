@@ -96,6 +96,7 @@ public class DeckRulesSwccgFormat implements SwccgFormat {
 
     @Override public boolean hasDownloadBattlegroundRule() { return _inner.hasDownloadBattlegroundRule(); }
     @Override public boolean hasLoreHeroicRule() { return _inner.hasLoreHeroicRule(); }
+    @Override public boolean hasPackRule() { return _inner.hasPackRule(); }
     @Override public boolean hasJpSealedRule() { return _inner.hasJpSealedRule(); }
     @Override public boolean isPlaytesting() { return _inner.isPlaytesting(); }
     @Override public String getName() { return _inner.getName(); }

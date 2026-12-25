@@ -83,9 +83,10 @@ public class Card1210_172 extends AbstractCharacterWeapon {
             actions.add(creatureBuilder.buildFireWeaponLostAction(1, Statistic.DEFENSE_VALUE));
         }
 
-        FireWeaponActionBuilder characterPrep = FireWeaponActionBuilder.startBuildPrep(playerId, game, sourceCard, self, forFree, extraForceRequired, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit);
+        FireWeaponActionBuilder characterPrep = FireWeaponActionBuilder.startBuildPrep(playerId, game, sourceCard, self, forFree, extraForceRequired, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit)
+                .targetUsingForce(Filters.or(Filters.character, targetedAsCharacter), 1, TargetingReason.OTHER).finishBuildPrep();
         if (characterPrep != null) {
-            FireWeaponAction characterAction = buildResetPowerFireAction(playerId, game, self, forFree, extraForceRequired, sourceCard, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit);
+            FireWeaponAction characterAction = buildResetPowerFireAction(characterPrep, playerId, game, self, forFree, extraForceRequired, sourceCard, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit);
             if (characterAction != null) {
                 actions.add(characterAction);
             }
@@ -94,14 +95,13 @@ public class Card1210_172 extends AbstractCharacterWeapon {
         return actions.isEmpty() ? null : actions;
     }
 
-    private FireWeaponAction buildResetPowerFireAction(final String playerId, final SwccgGame game, final PhysicalCard self, final boolean forFree, final int extraForceRequired, PhysicalCard sourceCard, boolean repeatedFiring, final Filter targetedAsCharacter, final Float defenseValueAsCharacter, Filter fireAtTargetFilter, boolean ignorePerAttackOrBattleLimit) {
+    private FireWeaponAction buildResetPowerFireAction(final FireWeaponActionBuilder actionBuilder, final String playerId, final SwccgGame game, final PhysicalCard self, final boolean forFree, final int extraForceRequired, PhysicalCard sourceCard, boolean repeatedFiring, final Filter targetedAsCharacter, final Float defenseValueAsCharacter, Filter fireAtTargetFilter, boolean ignorePerAttackOrBattleLimit) {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(sourceCard, self, null, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(game));
 
-        Filter characterFilter = Filters.and(Filters.or(Filters.character, targetedAsCharacter), Filters.atSameLocation(self), fireAtTargetFilter);
 
         action.appendTargeting(
-                new TargetCardOnTableEffect(action, playerId, "Choose target", TargetingReason.OTHER, characterFilter) {
+                new TargetCardOnTableEffect(action, playerId, "Choose target", actionBuilder.getTargetFiltersMap(action.getCardFiringWeapon())) {
                     @Override
                     protected boolean isIncludeStackedCardsTargetedByWeaponsAsIfPresent() {
                         return true;
@@ -111,7 +111,7 @@ public class Card1210_172 extends AbstractCharacterWeapon {
                         action.addAnimationGroup(cardTargeted);
                         game.getGameState().getWeaponFiringState().setTarget(cardTargeted);
 
-                        int forceToUse = (forFree ? 0 : 1) + extraForceRequired;
+                        float forceToUse = actionBuilder.getUseForceCost(action.getCardFiringWeapon(), cardTargeted);
                         if (forceToUse > 0) {
                             action.appendCost(
                                     new UseForceEffect(action, playerId, forceToUse));

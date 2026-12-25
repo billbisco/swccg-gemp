@@ -75,9 +75,12 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
 
         Map<String, Float> increasesByPlayer = new HashMap<>();
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.POWER, physicalCard)) {
-            result *= modifier.getPowerMultiplierModifier(gameState, query(), physicalCard);
             PhysicalCard sourceCard = modifier.getSource(gameState);
             String playerId = sourceCard != null ? sourceCard.getOwner() : null;
+            if (isProhibitedFromHavingPowerModified(gameState, physicalCard, playerId, modifierCollector)) {
+                continue;
+            }
+            result *= modifier.getPowerMultiplierModifier(gameState, query(), physicalCard);
             float modifierAmount = modifier.getPowerModifier(gameState, query(), physicalCard);
             // 'Power -1' in the card's own game text may be ignored
             if (modifierAmount == -1 && sourceCard != null && sourceCard.getCardId() == physicalCard.getCardId()
@@ -186,6 +189,38 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
     }
 
     /**
+     * Determines if a card's power may not be modified (increased, reduced or multiplied) by the specified player.
+     * @param gameState the game state
+     * @param card a card
+     * @param playerId the player
+     * @param modifierCollector collector of affecting modifiers
+     * @return true if card's power may not be modified, otherwise false
+     */
+    default boolean isProhibitedFromHavingPowerModified(GameState gameState, PhysicalCard card, String playerId, ModifierCollector modifierCollector) {
+        boolean retVal = false;
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_HAVE_POWER_MODIFIED, card)) {
+            if (playerId != null && modifier.isForPlayer(playerId)) {
+                retVal = true;
+                modifierCollector.addModifier(modifier);
+            }
+        }
+        return retVal;
+    }
+
+    /**
+     * Determines if a modifier of the specified player may not reduce a card's power. (A reset may still do so if only
+     * modifying is prohibited.)
+     * @param gameState the game state
+     * @param card a card
+     * @param playerId the player
+     * @return true if card's power may not be reduced by modifying it, otherwise false
+     */
+    default boolean isProhibitedFromHavingPowerReducedByModifier(GameState gameState, PhysicalCard card, String playerId) {
+        return isProhibitedFromHavingPowerReduced(gameState, card, playerId)
+                || isProhibitedFromHavingPowerModified(gameState, card, playerId, new ModifierCollectorImpl());
+    }
+
+    /**
      * Determines if a card's power may not be increased by certain cards.
      * @param gameState the game state
      * @param card a card
@@ -207,7 +242,7 @@ public interface Power extends BaseQuery, Attributes, Destiny, Piloting, Politic
      * @return true if card's power may not be increased by certain cards, otherwise false
      */
     default boolean isProhibitedFromHavingPowerIncreasedByCard(GameState gameState, PhysicalCard card, String playerId, PhysicalCard increasedByCard, ModifierCollector modifierCollector) {
-        boolean retVal = false;
+        boolean retVal = isProhibitedFromHavingPowerModified(gameState, card, playerId, modifierCollector);
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_HAVE_POWER_INCREASED_BY_CARD, card)) {
             if (modifier.isForPlayer(playerId)) {
                 Filter restrictedCardsFilter = modifier.getCardsRestrictedFromIncreasingPowerFilter();

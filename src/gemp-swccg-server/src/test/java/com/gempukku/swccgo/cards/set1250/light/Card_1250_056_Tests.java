@@ -93,7 +93,10 @@ public class Card_1250_056_Tests {
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("dagobah1"));
         scn.MoveLocationToTable(scn.GetLSCard("dagobah2"));
-        scn.MoveCardsToLocation(scn.GetLSCard("dagobah1"), nudj1, sleen);
+        scn.MoveLocationToTable(scn.GetLSCard("forest"));
+        // Not at the site of a Nudj: creatures of different species attack each other
+        scn.MoveCardsToLocation(scn.GetLSCard("forest"), sleen);
+        scn.MoveCardsToLocation(scn.GetLSCard("dagobah1"), nudj1);
         scn.MoveCardsToLocation(scn.GetLSCard("dagobah2"), nudj2);
         scn.MoveCardsToHand(yarua);
         scn.LSActivateForceCheat(8);
@@ -113,7 +116,7 @@ public class Card_1250_056_Tests {
         }
         assertTrue(scn.GetLSLostPile().contains(nudj1));
         assertTrue(scn.GetLSLostPile().contains(nudj2));
-        assertEquals(scn.GetLSCard("dagobah1"), sleen.getAtLocation());
+        assertEquals(scn.GetLSCard("forest"), sleen.getAtLocation());
     }
 
     @Test

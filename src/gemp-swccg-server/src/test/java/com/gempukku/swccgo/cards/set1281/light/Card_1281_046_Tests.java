@@ -92,23 +92,6 @@ public class Card_1281_046_Tests {
     }
 
     @Test
-    public void HansBlasterSoUncivilizedCancelsIveGotABadFeelingAboutThis() {
-        var scn = GetScenario();
-        var blaster = scn.GetLSCard("blaster");
-        var han = scn.GetLSCard("han");
-        var badfeeling = scn.GetLSCard("badfeeling");
-        var site = scn.GetLSStartingLocation();
-
-        scn.StartGame();
-        scn.MoveCardsToLocation(site, han);
-        scn.AttachCardsTo(han, blaster);
-        scn.MoveCardsToLSHand(badfeeling);
-        scn.SkipToLSTurn(Phase.BATTLE);
-
-        assertFalse(scn.LSPlayUsedInterruptAvailable(badfeeling));
-    }
-
-    @Test
     public void HansBlasterSoUncivilizedHitsForfeitZeroLosesOneForceAndPowerPlusOne() {
         var scn = GetScenario();
         var blaster = scn.GetLSCard("blaster");

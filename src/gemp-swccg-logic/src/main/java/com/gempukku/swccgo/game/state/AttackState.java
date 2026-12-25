@@ -2,6 +2,7 @@ package com.gempukku.swccgo.game.state;
 
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.filters.LegacyCreatureFilters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.timing.SnapshotData;
@@ -22,6 +23,8 @@ public class AttackState implements Snapshotable<AttackState> {
     private boolean _isParasiteAttackOnNonCreature;
     private Set<PhysicalCard> _attackingCards = new HashSet<>();
     private Set<PhysicalCard> _defendingCards = new HashSet<>();
+    private PhysicalCard _attackingPackLead;
+    private PhysicalCard _defendingPackLead;
     private String _attackingCardsOwner;
     private String _defendingCardsOwner;
     private boolean _attackStarted;
@@ -59,6 +62,8 @@ public class AttackState implements Snapshotable<AttackState> {
         for (PhysicalCard card : _defendingCards) {
             snapshot._defendingCards.add(snapshotData.getDataForSnapshot(card));
         }
+        snapshot._attackingPackLead = snapshotData.getDataForSnapshot(_attackingPackLead);
+        snapshot._defendingPackLead = snapshotData.getDataForSnapshot(_defendingPackLead);
         snapshot._attackingCardsOwner = _attackingCardsOwner;
         snapshot._defendingCardsOwner = _defendingCardsOwner;
         snapshot._attackStarted = _attackStarted;
@@ -126,6 +131,62 @@ public class AttackState implements Snapshotable<AttackState> {
         _attackingCardsOwner = creature.getOwner();
         _defendingCards.add(creature2);
         _defendingCardsOwner = creature2.getOwner();
+    }
+
+    /**
+     * Adds the rest of a creature's pack: the creature is the lead creature.
+     * @param pack the creatures in the pack, the lead creature included
+     * @param defender true if the pack is attacked, false if it attacks
+     */
+    public void addPack(Collection<PhysicalCard> pack, boolean defender) {
+        PhysicalCard lead = defender ? getDefendingCreature() : getAttackingCreature();
+        (defender ? _defendingCards : _attackingCards).addAll(pack);
+        if (defender)
+            _defendingPackLead = lead;
+        else
+            _attackingPackLead = lead;
+    }
+
+    /** The attacking creature; of a pack the lead creature. */
+    public PhysicalCard getAttackingCreature() {
+        return _attackingPackLead != null ? _attackingPackLead : _attackingCards.iterator().next();
+    }
+
+    /** The defending creature; of a pack the lead creature. */
+    public PhysicalCard getDefendingCreature() {
+        return _defendingPackLead != null ? _defendingPackLead : _defendingCards.iterator().next();
+    }
+
+    public boolean isPackLead(PhysicalCard card) {
+        return is(_attackingPackLead, card) || is(_defendingPackLead, card);
+    }
+
+    public boolean isPackFollower(PhysicalCard card) {
+        return getPackSize(card) > 0 && !isPackLead(card);
+    }
+
+    /** The number of creatures in the pack the card is in, or 0 if it is not in a pack. */
+    public int getPackSize(PhysicalCard card) {
+        if (_attackingPackLead != null && _attackingCards.stream().anyMatch(member -> is(member, card)))
+            return _attackingCards.size();
+        if (_defendingPackLead != null && _defendingCards.stream().anyMatch(member -> is(member, card)))
+            return _defendingCards.size();
+        return 0;
+    }
+
+    private static boolean is(PhysicalCard card, PhysicalCard other) {
+        return card != null && card.getCardId() == other.getCardId();
+    }
+
+    /** The lead creature left the attack: the most ferocious of the others leads now. */
+    private PhysicalCard newLead(PhysicalCard lead, Collection<PhysicalCard> pack) {
+        if (lead == null || pack.isEmpty() || pack.stream().anyMatch(member -> is(member, lead)))
+            return lead;
+        if (lead == _attackingPackLead)
+            _attackingPackLead = null;
+        else
+            _defendingPackLead = null;
+        return LegacyCreatureFilters.leadsOf(_game, pack).get(0);
     }
 
     public boolean isCardParticipatingInAttack(PhysicalCard card) {
@@ -259,6 +320,8 @@ public class AttackState implements Snapshotable<AttackState> {
         Collection<PhysicalCard> currentDefendingCards = Filters.filter(_defendingCards, _game, stillInAttack);
         _defendingCards.clear();
         _defendingCards.addAll(currentDefendingCards);
+        _attackingPackLead = newLead(_attackingPackLead, _attackingCards);
+        _defendingPackLead = newLead(_defendingPackLead, _defendingCards);
         
         return !Filters.filter(_attackingCards, _game, Filters.or(Filters.character, Filters.creature, Filters.starship, Filters.vehicle)).isEmpty()
                 && !Filters.filter(_defendingCards, _game, Filters.or(Filters.character, Filters.creature, Filters.starship, Filters.vehicle)).isEmpty();

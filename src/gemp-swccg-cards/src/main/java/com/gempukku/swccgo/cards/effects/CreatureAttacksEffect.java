@@ -21,10 +21,17 @@ import java.util.Collection;
  */
 public class CreatureAttacksEffect extends AbstractSubActionEffect {
     private final PhysicalCard _creature;
+    private final boolean _asPack;
 
     public CreatureAttacksEffect(Action action, PhysicalCard creature) {
+        this(action, creature, false);
+    }
+
+    /** @param asPack true if a card has the pack attack, which works in every format */
+    public CreatureAttacksEffect(Action action, PhysicalCard creature, boolean asPack) {
         super(action);
         _creature = creature;
+        _asPack = asPack;
     }
 
     @Override
@@ -75,8 +82,8 @@ public class CreatureAttacksEffect extends AbstractSubActionEffect {
         PhysicalCard target = GameUtils.getRandomCards(game, targets, 1).get(0);
         game.getGameState().sendMessage(GameUtils.getCardLink(target) + " randomly chosen to be attacked");
         game.getGameState().cardAffectsCard(_creature.getOwner(), _creature, target);
-        subAction.appendEffect(
-                new AttackEffect(subAction, target, _creature));
+        AttackEffect attack = new AttackEffect(subAction, target, _creature);
+        subAction.appendEffect(_asPack ? attack.asPack() : attack);
     }
 
     @Override

@@ -60,7 +60,7 @@ public class Card1230_037 extends AbstractNormalEffect {
         Filter opponentsCharacters = Filters.and(Filters.opponents(self), Filters.character);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new SuspendsCardModifier(self, Filters.and(Filters.opponents(self), Filters.Effect, Filters.not(Filters.immune_to_Alter), Filters.attachedTo(Filters.here(self)))));
+        modifiers.add(new SuspendsCardModifier(self, Filters.and(Filters.opponents(self), Filters.Effect, Filters.not(Filters.immune_to_Alter), Filters.attachedTo(Filters.sameLocation(self)))));
         modifiers.add(new ExtraForceCostToDeployCardToLocationModifier(self, opponentsCharacters, weaponHere, new com.gempukku.swccgo.logic.evaluators.ConstantEvaluator(1), Filters.here(self)));
         modifiers.add(new MoveCostToLocationModifier(self, opponentsCharacters, weaponHere, 1, Filters.here(self)));
         return modifiers;
@@ -72,6 +72,7 @@ public class Card1230_037 extends AbstractNormalEffect {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__SECURITY_PRECAUTIONS_V__CANCEL_FIRING;
         Filter trooperHere = Filters.and(Filters.your(self), Filters.trooper, Filters.here(self), Filters.not(Filters.alone));
         if (GameConditions.isDuringBattleAt(game, Filters.here(self))
+                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.weapon, Filters.here(self)))
                 && TriggerConditions.isFiringWeapon(game, effect, opponent, Filters.here(self))
                 && GameConditions.canSpot(game, self, trooperHere)
                 && !effect.isCanceled()) {

@@ -116,7 +116,7 @@ public final class OlderVmTexts {
         assertTrue(scn.DescribeDecision(scn.GetDecidingPlayer()), done.getAsBoolean());
     }
 
-    private static void step(VirtualTableScenario scn) {
+    public static void step(VirtualTableScenario scn) {
         String decider = scn.GetDecidingPlayer();
         var decision = scn.GetAwaitingDecision(decider);
         String prompt = decision.getText();
