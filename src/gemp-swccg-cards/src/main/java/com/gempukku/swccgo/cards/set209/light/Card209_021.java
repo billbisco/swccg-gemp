@@ -289,7 +289,6 @@ public class Card209_021 extends AbstractUsedInterrupt {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
 
                 action.setText(preventsUseToSatisfyAttrition() ? "Prevent forfeit from being reduced, being used to satisfy attrition, and grant immunity to Dr. Evazan" : "Prevent forfeit from being reduced and grant immunity to Dr. Evazan");
-                action.setImmuneTo(Title.Sense);
                 action.appendTargeting(
                         new TargetCardOnTableEffect(action, playerId, "Choose target", cardAboutToBeHit) {
                             @Override
