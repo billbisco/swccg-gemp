@@ -92,7 +92,7 @@
 }
 
 .calendar-day-number.other-month {
-    opacity: 0.45;
+    opacity: 0.75;
 }
 
 .calendar-day-number.today {
@@ -723,6 +723,8 @@ hr.event-section-rule {
 .champ-top button { background: #222; color: #ccc; border: 1px solid #555; border-bottom: 0; padding: 8px 14px; font: inherit; cursor: pointer; }
 .champ-top button.champ-top-on { background: #3a3a3a; color: #fff; }
 .champ-top svg { vertical-align: middle; margin-right: 6px; }
+
+#eventCalendar .calendar-bar:focus-visible, .calendar-item:focus-visible { outline: 3px solid #ffd24a; outline-offset: 1px; overflow: visible; z-index: 1; }
 
 /* ---- a phone or a tablet (hallPhone.css has the rest of the hall) ---- */
 .calendar-agenda { display: none; }

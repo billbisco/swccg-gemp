@@ -201,12 +201,15 @@ var GempSwccgGameUI = Class.extend({
                             that.chatBox.appendMessage("This game isn't open in this browser any more. <a href='" + that.guestStartPage + "'>Start a new game</a>.", "warningMessage");
                             return;
                         } else if (xhr.status == 401) {
-                            that.chatBox.appendMessage("Game problem - You're not logged in, go to the <a href='index.html'>main page</a> to log in", "warningMessage");
+                            that.chatBox.appendMessage("You are signed out. <a href='" + that.signInHref() + "'>Sign in</a> again to go on.", "warningMessage");
                             return;
                         } else if (that.chatBox._tableClosing) {
                             that.chatBox.sayTableClosed();
                             return;
                         } else if (that.serverBack.failed(xhr.status)) {
+                            return;
+                        } else if (xhr.status == 404) {
+                            that.sayGameGone();
                             return;
                         } else {
                             that.chatBox.appendMessage("There was a problem communicating with the server (" + xhr.status + "), if the game is finished, it has been removed, otherwise you have lost connection to the server.", "warningMessage");
@@ -525,7 +528,10 @@ var GempSwccgGameUI = Class.extend({
                     return function () {
                         openSizeDialog(that.outOfPlayPileDialogs[that.allPlayerIds[index]]);
                     };
-                })(i));
+                })(i)).attr({role: "button", tabindex: "0", "aria-label": "Cards out of play, " + playerNameText(this.allPlayerIds[i])}).keydown(function (event) {
+                    if (event.which === 13)
+                        $(this).click();
+                });
         }
 
         if (!this.spectatorMode) {
@@ -1104,9 +1110,11 @@ var GempSwccgGameUI = Class.extend({
             change: function (event, ui) {
                 that.animationSpeedValue = ui.value;
                 that.animations.replaySpeed = Math.pow(2, -1 * ui.value);
+                $(ui.handle).attr("aria-valuenow", ui.value);
                 that.persistGameSettings();
             }
         });
+        $("#animation-slider .ui-slider-handle").attr({role: "slider", "aria-label": "Animation speed", "aria-valuemin": -4, "aria-valuemax": 4, "aria-valuenow": animSpeed});
 
 
         if (!this.spectatorMode && !this.replayMode) {
@@ -1825,6 +1833,18 @@ var GempSwccgGameUI = Class.extend({
         });
     },
 
+    /** For a screen reader: a new question is said, and the window that asks it has it as its name. */
+    tellQuestion: function (text) {
+        var words = $("<textarea></textarea>").html(String(text || "").replace(/<[^>]*>/g, " ")).val().replace(/\s+/g, " ").trim();
+        if (this.questionSaid == null)
+            this.questionSaid = $("<div class='onlySaid' role='status'></div>").appendTo("body");
+        this.questionSaid.text(words);
+        $.each([this.smallDialog, this.cardActionDialog], function (i, dialog) {
+            if (dialog != null)
+                dialog.closest(".ui-dialog").removeAttr("aria-labelledby").attr("aria-label", words || "Question");
+        });
+    },
+
     initializeDialogs: function () {
         this.smallDialog = $("<div></div>")
             .dialog({
@@ -2484,8 +2504,10 @@ var GempSwccgGameUI = Class.extend({
             ask: function (done) { that.communication.askIfGameIsThere(done); },
             reload: function () { window.location.reload(); },
             giveUp: function (status) {
-                that.chatBox.appendMessage(status == 404 ? "This game is no longer on the server. <a href='" + GEMP_UI_ROOT + "hall.html'>Go to the Game Hall</a>."
-                    : "The server still does not answer. Refresh the page (press F5) later to go on with the game.", "warningMessage");
+                if (status == 404)
+                    that.sayGameGone();
+                else
+                    that.chatBox.appendMessage("The server still does not answer. Refresh the page (press F5) later to go on with the game.", "warningMessage");
             }
         }, null, null, store);
     },
@@ -2538,18 +2560,31 @@ var GempSwccgGameUI = Class.extend({
                 if (that.guestMode)
                     that.showErrorDialog("Game not found", "This game isn't open in this browser any more.", false, false, false, true);
                 else
-                    that.showErrorDialog("Authentication error", "You are not logged in", false, true, false);
+                    that.showErrorDialog("You are signed out", "Please sign in again. If the server was restarted, a game for two players has ended with it.", false, true, false);
             },
             "403": function () {
                 that.showErrorDialog("Game access forbidden", "This game is private and does not allow spectators.", false, false, true);
             },
             "409": function () {
-                that.showErrorDialog("Concurrent access error", "You are observing this Game Hall from another browser or window. Close this window or if you wish to observe it here, click \"Refresh page\".", true, false, false);
+                that.showErrorDialog("Concurrent access error", "This game is open in another browser or window. Close this one, or click \"Refresh page\" to go on here.", true, false, false);
             },
             "410": function () {
                 that.showErrorDialog("Inactivity error", "You were inactive for too long and have been removed from observing this game. If you wish to start again, click \"Refresh page\".", true, false, false);
             }
         };
+    },
+
+    /** The sign-in page, which leads back to this game. */
+    signInHref: function () {
+        return GEMP_UI_ROOT + "index.html?return=" + encodeURIComponent(location.pathname + location.search);
+    },
+
+    /** On a phone the chat is closed, so it is said in the middle of the page; once, for every request says it. */
+    sayGameGone: function () {
+        if (this.gameGone)
+            return;
+        this.gameGone = true;
+        this.showErrorDialog("This game is over", "It is no longer on the server. A finished game is cleared away after a few minutes, and a game for two players ends when the server is restarted.", false, false, true);
     },
 
     showErrorDialog: function (title, text, reloadButton, mainPageButton, gameHallButton, playNowButton) {
@@ -2570,16 +2605,15 @@ var GempSwccgGameUI = Class.extend({
                 };
         }
         if (mainPageButton) {
-            buttons["Go to main page"] =
+            var signIn = this.signInHref();
+            buttons["Sign in"] =
                 function () {
-                    location.href = GEMP_UI_ROOT;
+                    location.href = signIn;
                 };
         }
         if (gameHallButton) {
             buttons["Go to Game Hall"] =
-                function () {
-                    location.href = GEMP_UI_ROOT + "hall.html";
-                };
+                goToHall;
         }
 
         var dialog = $("<div></div>").dialog({

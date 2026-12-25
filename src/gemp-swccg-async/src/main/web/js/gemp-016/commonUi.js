@@ -232,3 +232,40 @@ function formatDuration(ms) {
     var rest = minutes % 60;
     return hours + " h " + (rest < 10 ? "0" : "") + rest + " min";
 }
+
+/**
+ * The keyboard in the windows of jQuery UI 1.8, for the pages with jQuery 1.6 (the newer one of the hall does this by itself).
+ * Tab goes around in a window that locks the page: its own way of doing so waits for a key event that browsers no longer
+ * send, and the keyboard was lost. A closed window gives the keyboard back to what had it before; not in a game (giveBack
+ * false), where a new question must not press what was used before it.
+ */
+function dialogKeys(giveBack) {
+    var last = null;
+    var shown = function (element) { return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden"; };
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Tab" || event.defaultPrevented)
+            return;
+        var modal = $(".ui-dialog:visible").filter(function () { return $(this).children(".ui-dialog-content").dialog("option", "modal") === true; }).last()[0];
+        if (!modal || document.activeElement !== document.body && !modal.contains(document.activeElement))
+            return;
+        var stops = Array.from(modal.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]")).filter(function (e) { return e.tabIndex >= 0 && !e.disabled && shown(e); });
+        var at = stops.indexOf(document.activeElement), end = event.shiftKey ? 0 : stops.length - 1;
+        if (stops.length > 0 && (at < 0 || at === end)) {
+            event.preventDefault();
+            stops[event.shiftKey ? stops.length - 1 : 0].focus();
+        }
+    }, true);
+    if (giveBack === false)
+        return;
+    document.addEventListener("focusin", function (event) {
+        if (!event.target.closest(".ui-dialog"))
+            last = event.target;
+    });
+    $(document).bind("dialogclose", function () {
+        setTimeout(function () {
+            var at = document.activeElement;    // the closed window's own button may still count as having it
+            if (last != null && last.isConnected && (at === document.body || !shown(at)) && $(".ui-dialog:visible").length === 0)
+                last.focus();
+        }, 0);
+    });
+}

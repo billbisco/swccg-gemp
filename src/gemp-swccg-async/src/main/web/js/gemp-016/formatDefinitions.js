@@ -46,6 +46,7 @@ class FormatDefinitionsPage {
         this.about = this.root.appendChild(make("div", "fd-about"));
         const columns = this.root.appendChild(make("div", "fd-columns"));
         this.index = columns.appendChild(make("nav", "fd-index", {"aria-label": "Formats"}));
+        this.index.addEventListener("focusin", () => this.fitIndex());
         this.list = columns.appendChild(make("div", "fd-list"));
         this.status.textContent = "Loading the format definitions…";
     }
@@ -84,6 +85,16 @@ class FormatDefinitionsPage {
             if (request === this.request)
                 this.drawCardNames(names);
         }, PickerSettings.errors(() => {})), 250);
+    }
+
+    /** The list of formats is as high as the part of the page that is seen, so that the format with the keyboard is seen. */
+    fitIndex() {
+        let page = this.index.parentElement;
+        while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY))
+            page = page.parentElement;
+        if (page)
+            this.index.style.maxHeight = page.clientHeight - 10 + "px";
+        document.activeElement.scrollIntoView({block: "nearest"});
     }
 
     drawCardNames(names) {

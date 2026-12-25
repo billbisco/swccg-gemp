@@ -272,10 +272,12 @@ var CardFilter = Class.extend({
             slide:function (event, ui) {
                 that.start = 0;
                 that.count = ui.value;
+                $(ui.handle).attr("aria-valuenow", ui.value);
                 that.getCollection();
             }
         });
 
+        $(".ui-slider-handle", this.countSlider).attr({role: "slider", "aria-label": "Cards on a page", "aria-valuemin": 4, "aria-valuemax": 40, "aria-valuenow": 12});
         this.pageDiv.append(this.previousPageBut);
         this.pageDiv.append(this.nextPageBut);
         this.pageDiv.append(this.countSlider);

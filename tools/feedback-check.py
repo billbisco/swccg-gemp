@@ -226,6 +226,7 @@ def in_game(browser, width, height):
     hall.picture(page, f"over-flags-{width}")
     page.locator(".fb-flags button").first.click()
     page.wait_for_timeout(400)
+    hall.check(f"{width}: which also answers how the game ran", asked("/metrics/game")[-1]["answer"] == "off" and len(asked("/metrics/game")) == 1 and "How did the game run?" not in text(), asked("/metrics/game"))
     hall.check(f"{width}: and the form knows the moment", "You flagged: Turn 2, me: me draws a card" in text() and page.locator("#feedbackTurn").count() == 0, text())
     page.fill("#feedbackNote", "Drew twice")
     press(page, "Send")
@@ -240,10 +241,15 @@ def in_game(browser, width, height):
     wishes = [f["wants"] for m, p, q, f in server.asked if p == "/hall/g1/rematch"]
     hall.check(f"{width}: asking for one waits for the other", wishes[-1] == "true" and set(wishes[:-1]) == {"false"} and "Waiting for Leia Organa. Same decks, same format." in text() and "No rematch" in text(), (wishes, text()))
     hall.picture(page, f"rematch-{width}")
+    note = lambda: page.evaluate("() => JSON.parse(localStorage.getItem('gemp.rematch'))")
+    hall.check(f"{width}: the hall beside it can see that this page goes to the rematch itself", note()["gameId"] is None and note()["at"] > 0, note())
+    server.rematch = {"opponentAsks": False, "opponentLeft": True}
+    page.wait_for_timeout(4300)
+    hall.check(f"{width}: it says when the opponent has left", "Leia Organa has closed this window. To play somebody else, open a table in the Game Hall." in text() and "Waiting for" not in text(), text())
     server.rematch = {"gameId": "g1", "opponentAsks": True}
     with page.expect_navigation(timeout=9000):
         pass
-    hall.check(f"{width}: and leads into the new game", page.url.endswith("game.html?gameId=g1"), page.url)
+    hall.check(f"{width}: and leads into the new game", page.url.endswith("game.html?gameId=g1") and note()["gameId"] == "g1", [page.url, note()])
     server.rematch = {"gone": "There is no rematch for this game any more."}
     page.evaluate("() => sessionStorage.clear()")
     page.wait_for_function("() => window.ui && ui.allPlayerIds && ui.allPlayerIds.length")
@@ -258,9 +264,10 @@ def in_game(browser, width, height):
     hall.picture(page, f"over-{width}")
     say("me is the winner due to: Life Force depleted")
     hall.check(f"{width}: only one panel", page.locator("#afterGame").count() == 1)
+    before = len(asked("/metrics/game"))
     page.locator("#afterGame button", has_text="Something was off").click()
     page.wait_for_timeout(500)
-    hall.check(f"{width}: one tap counts", asked("/metrics/game") == [{"gameId": "g1", "answer": "off"}], asked("/metrics/game"))
+    hall.check(f"{width}: one tap counts", asked("/metrics/game")[before:] == [{"gameId": "g1", "answer": "off"}], asked("/metrics/game"))
     turns = page.locator("#feedbackTurn option").all_inner_texts()
     hall.check(f"{width}: when: the turns of the game", turns == ["I don't remember", "Turn 1: me", "Turn 1: Leia Organa", "Turn 2: me"], turns)
     page.select_option("#feedbackTurn", "1")
@@ -314,6 +321,22 @@ def in_game(browser, width, height):
     page.close()
 
 
+def game_gone(browser, width, height):
+    """A game that is not on the server any more, and somebody who was signed out by a restart: said in the middle of the page."""
+    for status, words, button in ((404, "It is no longer on the server.", "Go to Game Hall"), (401, "Please sign in again.", "Sign in")):
+        server = Server()
+        server.failing = {"/game/g1": status}
+        page = hall.open_page(browser, server, "game.html?gameId=g1", width, height)
+        page.wait_for_timeout(1500)
+        said = page.locator(".ui-dialog:visible")
+        hall.check(f"{width}: {status} is explained once, with a way on", said.count() == 1 and words in said.inner_text() and button in said.inner_text(), said.all_inner_texts())
+        if status == 401:
+            said.locator("button", has_text=button).click()
+            page.wait_for_url("**/index.html*")
+            hall.check(f"{width}: signing in leads back to the game", page.url.endswith("index.html?return=%2Fgemp-swccg%2Fgame.html%3FgameId%3Dg1"), page.url)
+        page.close()
+
+
 if __name__ == "__main__":
     hall.OUT = sys.argv[1] if len(sys.argv) > 1 else None
     with sync_playwright() as p:
@@ -321,5 +344,6 @@ if __name__ == "__main__":
         for size in ((1280, 900), (390, 780)):
             in_hall(browser, *size)
             in_game(browser, *size)
+            game_gone(browser, *size)
         browser.close()
     sys.exit(1 if hall.check.failed else 0)

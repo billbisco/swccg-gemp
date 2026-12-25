@@ -1339,6 +1339,8 @@ var GempSwccgHallUI = Class.extend({
         this.playOverlay.append(backdrop);
         this.playOverlay.append(panel);
         this.gameOptionsPanel = new GameOptionsPanel(this.gameOptionsForm, panel, this.playOverlay);
+        if (typeof WindowKeys !== "undefined")
+            WindowKeys.watch(this.playOverlay[0], function () { that.closePlayOverlay(); });
         this.libraryDeckRow.after(this.gameOptionsPanel.trigger, this.gameOptionsForm.noticeBox, this.gameOptionsPanel.summary);
     },
 
@@ -1453,6 +1455,8 @@ var GempSwccgHallUI = Class.extend({
         panel.append(form);
         this.joinOverlay.append(backdrop);
         this.joinOverlay.append(panel);
+        if (typeof WindowKeys !== "undefined")
+            WindowKeys.watch(this.joinOverlay[0], function () { that.closeJoinOverlay(); });
         this.buildDeckPickers();
     },
 
@@ -2033,7 +2037,9 @@ var GempSwccgHallUI = Class.extend({
 
     /** The player has no deck of their own here: a library deck is chosen, and the lines below the field say so. */
     chooseStarter:function(select) {
-        var starter = window.DeckHelp ? DeckHelp.starter(select[0]) : select.find("option")[1];
+        // Both may play the same side in some formats; a beginner is better off with the other one
+        var host = this.joinPending != null ? this.joinPending.hostSide : null;
+        var starter = window.DeckHelp ? DeckHelp.starter(select[0], host === "light" ? "dark" : host === "dark" ? "light" : null) : select.find("option")[1];
         select.val(starter != null ? starter.value : "");
     },
 
@@ -4445,6 +4451,30 @@ var GempSwccgHallUI = Class.extend({
         return "game.html";
     },
 
+    REMATCH_FRESH: 15000,
+
+    /**
+     * After a game the page of that game goes to its rematch by itself (feedback.js). While one is asked for there, the hall
+     * waits a moment for that page, and opens the game only when the page did not take it: two pages of one game shut each other out.
+     */
+    openUnlessRematch:function(gameId) {
+        var that = this, until = Date.now() + 6000;
+        var look = function () {
+            var note = null;
+            try {
+                note = JSON.parse(localStorage.getItem("gemp.rematch"));
+            } catch (e) {
+            }
+            if (note != null && note.gameId === gameId)
+                return;
+            if (note == null || note.gameId != null || Date.now() - note.at > that.REMATCH_FRESH || Date.now() > until)
+                that.openStartedGame(gameId, null);
+            else
+                setTimeout(look, 500);
+        };
+        look();
+    },
+
     openStartedGame:function(gameId, existingWin) {
         if (gameId == null || gameId === "") {
             if (existingWin && !existingWin.closed)
@@ -5942,7 +5972,7 @@ var GempSwccgHallUI = Class.extend({
                     continue;
                 this.offeredGames[gameId] = true;
                 started = true;
-                that.openStartedGame(gameId, null);
+                that.openUnlessRematch(gameId);
             }
             if (started) {
                 this.playSound("gamestart");
