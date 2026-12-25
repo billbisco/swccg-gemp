@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 public class WikiDeckFileTests {
-    private static final Set<String> KNOWN = Set.of("1_172", "1_127", "13_54", "200_123", "7_297", "1_19o", "702_210042", "702_200093", "702_200027", "200_16");
+    private static final Set<String> KNOWN = Set.of("1_172", "1_127", "13_54", "200_123", "7_297", "1_19o", "702_210042", "702_200093", "702_200027", "200_16", "203_11o1");
 
     private static WikiDeckFile read(String xml) throws WikiDeckFile.UnreadableDeckException {
         return WikiDeckFile.read(xml.getBytes(StandardCharsets.UTF_8), id -> KNOWN.contains(BlueprintModifiers.strip(id)));
@@ -69,6 +69,32 @@ public class WikiDeckFileTests {
         for (; row.find(); rows++)
             assertEquals(row.group(2), com.gempukku.swccgo.game.formats.OccupancyRewriter.currentIdOf(row.group(1)));
         assertEquals(23, rows);
+    }
+
+    @Test
+    public void AFileMadeFromAWikiPageNamesTheDeckAndWhatWasLeftOut() throws Exception {
+        WikiDeckFile deck = read("<deck><!-- deck: PVB7.1 Vile Culpepper DS 2010 Worlds --><!-- page: https://swccg.com/wiki/X -->"
+                + "<!-- missing: 2x Bubo --><!-- not identified: 1x Blasted Orchid --><!-- other side: 1x Battle Plan --><card blueprintId=\"1_172\"/></deck>");
+        assertEquals("PVB7.1 Vile Culpepper DS 2010 Worlds", deck.name);
+        assertEquals(Map.of("Bubo", 2), deck.missing);
+        assertEquals(Map.of("Blasted Orchid", 1), deck.notIdentified);
+        assertEquals(Map.of("Battle Plan", 1), deck.otherSide);
+        assertEquals(List.of("1_172"), deck.cards);
+        assertEquals(null, read("<deck><card blueprintId=\"1_172\"/></deck>").name);
+    }
+
+    @Test
+    public void OnlyANumberMakesThePageDecksName() {
+        assertTrue(WikiDeckFile.isPageDeck("deck-12345.txt"));
+        for (String name : new String[]{null, "deck-.txt", "deck-0.txt", "Deck-12.txt", "deck-12.txt.txt", "deck-tech.txt", "deck-1234567890.txt"})
+            assertFalse(String.valueOf(name), WikiDeckFile.isPageDeck(name));
+    }
+
+    @Test
+    public void AnOlderTextWithANumberedIdIsKept() throws Exception {
+        WikiDeckFile deck = read("<deck><!-- Luke played: GEMP has no card with its text; 203_11o1 (Luke) stands in --><card blueprintId=\"203_11o1\"/><card blueprintId=\"203_11o1*\"/></deck>");
+        assertEquals(List.of("203_11o1", "203_11o1*"), deck.cards);
+        assertEquals(Map.of("203_11o1", Set.of("Luke")), deck.standIns);
     }
 
     @Test

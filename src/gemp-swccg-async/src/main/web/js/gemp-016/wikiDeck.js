@@ -1,7 +1,7 @@
 /*
  * Opening a deck from the wiki: deckBuild.html?wikideck=<file name of the page's GEMP importable deck>.
  * The words shown to the player and the checks on the address live here. The file itself is read by the server
- * (GET /deck/wiki), which passes on only cards it knows. No jQuery or DOM use, so tests run it under node.
+ * (GET /deck/wiki), which passes on only cards it knows. deck-12345.txt is the deck of the wiki page with that number. No jQuery or DOM use, so tests run it under node.
  * Everything returned is plain text: show it with .text(), never as HTML.
  */
 var SwccgWikiDeck = {
@@ -17,12 +17,15 @@ var SwccgWikiDeck = {
 
     /** The file's name as shown: no ".txt", spaces for underscores. */
     title: function (fileName) {
+        var page = /^deck-(\d+)\.txt$/.exec(fileName);
+        if (page)
+            return "Wiki deck " + page[1];
         return fileName.replace(/\.txt$/, "").replace(/[ _]+/g, " ").replace(/^ | $/g, "");
     },
 
-    /** The name offered when the player saves the deck. */
-    deckName: function (fileName) {
-        return this.title(fileName).substring(0, this.MAX_DECK_NAME).replace(/ $/, "");
+    /** The name offered when the player saves the deck. A file made from a wiki page brings its own title. */
+    deckName: function (fileName, title) {
+        return (title || this.title(fileName)).substring(0, this.MAX_DECK_NAME).replace(/ $/, "");
     },
 
     /** The sign-in page's address that comes back to this deck. uiRoot is "/play/" or the Test server's "/gemp-swccg/". */
@@ -37,22 +40,28 @@ var SwccgWikiDeck = {
         return shown.join(", ");
     },
 
+    /** "2x Bubo, Ghhhk" */
+    listCopies: function (cards) {
+        return this.list(cards.map(function (card) { return (card.count > 1 ? card.count + "x " : "") + card.title; }));
+    },
+
     /**
      * What the player has to know about the opened deck, one sentence or two per line.
-     * @param deck {title, missing: [{title, count}], standIns: [{title, played}], outside: number}
+     * @param deck {title, missing: [{title, count}], unread: same, otherSide: same, standIns: [{title, played}], outside: number}
      */
     lines: function (deck) {
         var lines = ["\"" + deck.title + "\" is open. It isn't saved yet: change what you like, then press Save deck (the disk) to keep it."];
         var i, items;
         if (deck.missing.length > 0) {
             var copies = 0;
-            items = [];
-            for (i = 0; i < deck.missing.length; i++) {
+            for (i = 0; i < deck.missing.length; i++)
                 copies += deck.missing[i].count;
-                items.push((deck.missing[i].count > 1 ? deck.missing[i].count + "x " : "") + deck.missing[i].title);
-            }
-            lines.push("Left out, because GEMP doesn't have " + (copies === 1 ? "this card" : "these cards") + " yet: " + this.list(items) + ".");
+            lines.push("Left out, because GEMP doesn't have " + (copies === 1 ? "this card" : "these cards") + " yet: " + this.listCopies(deck.missing) + ".");
         }
+        if (deck.unread && deck.unread.length > 0)
+            lines.push("Left out, because nobody could tell which card the player wrote: " + this.listCopies(deck.unread) + ".");
+        if (deck.otherSide && deck.otherSide.length > 0)
+            lines.push("Left out, because the player listed cards of the other side: " + this.listCopies(deck.otherSide) + ".");
         if (deck.standIns.length > 0) {
             items = [];
             for (i = 0; i < deck.standIns.length; i++) {
