@@ -546,7 +546,8 @@ COLLATE=utf8_bin;
 
 -- -----------------------------------------------------
 -- Table `gemp-swccg`.`bug_report`
--- Problems that players report from inside a game. Only admins read them (they hold both decks).
+-- Problems that players report from inside a game, and reports about a player (reported_id, reason and games; game_id is empty).
+-- Only admins read them (they hold both decks).
 -- Never stores an email address or an IP address.
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `gemp-swccg`.`bug_report` (
@@ -561,9 +562,27 @@ CREATE TABLE IF NOT EXISTS `gemp-swccg`.`bug_report` (
   `decks` MEDIUMTEXT NULL ,
   `replays` TEXT NULL ,
   `accounts` VARCHAR(255) NOT NULL DEFAULT ',' ,
+  `reported_id` INT(11) NULL ,
+  `reason` VARCHAR(64) NULL ,
+  `games` VARCHAR(255) NULL ,
   PRIMARY KEY (`id`) ,
   INDEX `idx_bug_report_status` (`status`, `id`) ,
-  INDEX `idx_bug_report_game` (`game_id`)
+  INDEX `idx_bug_report_game` (`game_id`) ,
+  INDEX `idx_bug_report_reported` (`reported_id`, `status`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`report_blocked`
+-- Accounts whose reports an administrator has stopped.
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`report_blocked` (
+  `player_id` INT(11) NOT NULL ,
+  `created_at` BIGINT NOT NULL ,
+  PRIMARY KEY (`player_id`)
 )
 ENGINE=InnoDB
 DEFAULT CHARSET=utf8

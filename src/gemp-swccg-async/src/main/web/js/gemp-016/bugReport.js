@@ -13,6 +13,7 @@ var BugReport = {
             case 401: return "You are not signed in any more. Sign in in another tab, then send this again.";
             case 403: return "You can't report a problem in this game.";
             case 404: return "This game is closed already, so its log and decks are gone. Next time, report before you leave the table.";
+            case 423: return "Your account can't send reports at the moment.";
             case 429: return "You have sent several reports in the last hour. Thank you! Please keep this one and send it later.";
             case 503: return "This server can't save reports yet. Please tell us in the chat of the Game Hall.";
             default: return "The report was not saved (error " + status + "). Please try again.";

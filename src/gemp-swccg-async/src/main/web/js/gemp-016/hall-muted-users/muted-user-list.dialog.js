@@ -38,7 +38,8 @@ const mutedUsersDialog = `
 </div>
 `;
 
-const mutedUserRow = (user) => `<tr><td>${user.name}</td><td>${user.reason}</td><td><button class="${UNMUTE_USER_BUTTON} ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" data-attr-user-name="${user.name}" role="button">Unmute User</button></td></tr>`;
+const mutedUserRow = (user) => $("<tr></tr>").append($("<td></td>").text(user.name), $("<td></td>").text(user.reason || ""),
+    $("<td></td>").append($(`<button class="${UNMUTE_USER_BUTTON} ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" role="button">Unmute User</button>`).attr("data-attr-user-name", user.name)));
 
 function buildMutedUsersDialog() {
     $(MUTED_USER_LIST_DIALOG_SELECTOR).html(mutedUsersDialog);

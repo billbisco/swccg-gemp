@@ -107,6 +107,16 @@ public final class GameCaptures {
         return Files.readString(file(id), StandardCharsets.UTF_8);
     }
 
+    /** For the capture of a report that is deleted. */
+    public synchronized void delete(String id) {
+        try {
+            if (has(id))
+                Files.delete(file(id));
+        } catch (IOException exp) {
+            LOG.warn("Capture " + id + " was not deleted", exp);
+        }
+    }
+
     /** Oldest first. */
     public synchronized List<GameCapture> all() throws IOException {
         List<GameCapture> captures = new ArrayList<>();

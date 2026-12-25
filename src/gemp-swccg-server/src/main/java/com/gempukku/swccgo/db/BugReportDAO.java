@@ -1,9 +1,13 @@
 package com.gempukku.swccgo.db;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
-/** Problems that players report from inside a game. Only admins read them: a report holds the decks of everybody in the game. */
+/**
+ * Problems that players report from inside a game, and reports about a player. Only admins read them: a report holds the
+ * decks of everybody in the game. An admin ("reader") neither gets nor changes the reports about themselves.
+ */
 public interface BugReportDAO {
     /**
      * @param id         0 for a new report
@@ -13,13 +17,41 @@ public interface BugReportDAO {
      * @param decks      JSON, or null
      * @param replays    replay ids as the page game.html takes them; empty until the game has ended
      * @param accounts   the accounts of the players in the game and of the reporter
+     * @param reportedId the account that the report is about; null for a problem in a game
+     * @param reported   that account's name now; read, never stored
+     * @param reasons    the codes of the reasons to report a player
+     * @param games      the games that a report about a player names
      */
     record Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
-                  String log, String decks, List<String> replays, List<Integer> accounts) {
+                  String log, String decks, List<String> replays, List<Integer> accounts, Integer reportedId, String reported,
+                  List<String> reasons, List<String> games) {
+        /** A problem in a game. */
+        public Report(long id, Date created, boolean open, Integer reporterId, String reporter, String gameId, String formatName, String note,
+                      String log, String decks, List<String> replays, List<Integer> accounts) {
+            this(id, created, open, reporterId, reporter, gameId, formatName, note, log, decks, replays, accounts, null, null, List.of(), List.of());
+        }
+
+        /** A report about a player. */
+        public static Report player(Date created, int reporterId, int reportedId, String reason, String note, List<String> games) {
+            return new Report(0, created, true, reporterId, null, "", null, note, null, null, List.of(), List.of(reporterId, reportedId),
+                    reportedId, null, List.of(reason), games);
+        }
+    }
+
+    /** Which reports about players: a part of the player's and of the sender's name, and a reason; each null for all. */
+    record Filter(String player, String sender, String reason) {
+        public static final Filter ALL = new Filter(null, null, null);
+    }
+
+    /** An account that may not send reports. */
+    record Blocked(int id, String name, Date since) {
     }
 
     /** False when the database has no place for reports. */
     boolean isAvailable();
+
+    /** False when the database has no place for reports about players and for blocked accounts. */
+    boolean takesPlayerReports();
 
     /** @return the number of the new report */
     long add(Report report);
@@ -27,11 +59,40 @@ public interface BugReportDAO {
     /** Adds the replays to all the reports about this game. */
     void setReplays(String gameId, List<String> replays);
 
-    /** Newest first. */
-    List<Report> list(boolean open, int start, int count);
+    /** How many reports about players this account has sent since then. */
+    int countPlayerReports(int reporterId, Date since);
 
-    int count(boolean open);
+    /** The latest report by this account about that one since then, or null. */
+    Report findPlayerReport(int reporterId, int reportedId, Date since);
 
-    /** @return false when there is no such report */
-    boolean setOpen(long id, boolean open);
+    /** Stores the words, reasons and games of a report about a player again, and opens it. False when it is gone. */
+    boolean changePlayerReport(long id, String note, List<String> reasons, List<String> games);
+
+    /** Problems in games, newest first. @param sender a part of the name, or null for all */
+    List<Report> problems(boolean open, String sender, int start, int count);
+
+    int countProblems(boolean open, String sender);
+
+    /** The reported accounts, the one with the newest report first. */
+    List<Integer> reportedPlayers(boolean open, Filter filter, int start, int count, int reader);
+
+    int countReportedPlayers(boolean open, Filter filter, int reader);
+
+    /** The reports about this account, newest first. */
+    List<Report> aboutPlayer(int reportedId, boolean open, Filter filter, int most, int reader);
+
+    /** Everything that this account has sent, of both kinds, open and done. */
+    List<Long> sentBy(int reporterId, int reader);
+
+    /** @return how many reports there were */
+    int setOpen(Collection<Long> ids, boolean open, int reader);
+
+    /** @return the reports that are gone now */
+    List<Long> delete(Collection<Long> ids, int reader);
+
+    boolean isBlocked(int account);
+
+    void setBlocked(int account, boolean blocked, Date now);
+
+    List<Blocked> blocked();
 }
