@@ -3,9 +3,10 @@
  * Standings are wins, then losses. Play opens a private table for that pairing.
  */
 var ChampionshipUI = Class.extend({
-    init: function (server, container) {
+    init: function (server, container, league) {
         this.server = server;
         this.container = container;
+        this.league = league || "";
         this.eventId = null;
         this.deckName = "";
         this.refresh();
@@ -27,7 +28,10 @@ var ChampionshipUI = Class.extend({
         var that = this;
         var root = $("<div class='championship-leagues'></div>");
         var events = (body && body.events) || [];
-        root.append(this.seasonForm());
+        if (this.league)
+            events = $.grep(events, function (event) { return event.league === that.league; });
+        if (this.league !== "Challenger League")
+            root.append(this.seasonForm());
         if (!events.length)
             root.append("<p>No Championship or Challenger League is open.</p>");
         $.each(events, function (i, event) {
@@ -66,7 +70,6 @@ var ChampionshipUI = Class.extend({
         var championship = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
         var challenger = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
         var championshipStart = $("<input type='text' size='12' value='2027-02-01'>");
-        var challengerStart = $("<input type='text' size='12' value='2027-01-25'>");
         var note = $("<p class='championship-note'></p>");
         var open = $("<button type='button'>Open the season</button>");
         open.bind("click", function () {
@@ -77,14 +80,15 @@ var ChampionshipUI = Class.extend({
                 championship: championship.val(),
                 challenger: challenger.val(),
                 championshipStart: championshipStart.val(),
-                challengerStart: challengerStart.val()
+                challengerStart: championshipStart.val()
             }, note);
         });
         form.append($("<p></p>").text("Directors, one name per line. Include yourself.").append("<br>").append(directors));
         form.append($("<p></p>").text("Championship players, one name per line. From 2 to 20 players. With an odd number, each week one player has a bye and there is no final standings week. A name can be a placeholder until that person has an account.").append("<br>").append(championship));
         form.append($("<p></p>").text("Challenger League, one name per line. Placeholders are fine.").append("<br>").append(challenger));
-        form.append($("<p></p>").text("Championship Monday ").append(championshipStart)
-            .append(" Challenger Monday ").append(challengerStart).append(" ").append(open));
+        form.append($("<p></p>").text("Season starts Monday ").append(championshipStart).append(" ").append(open));
+        form.append($("<p></p>").css({fontSize: "85%", color: "#8d8d96"})
+            .text("The Challenger League plays the same formats in the same weeks as the Championship's Series."));
         form.append(note);
         return form;
     },
@@ -101,13 +105,16 @@ var ChampionshipUI = Class.extend({
         box.append($("<h2></h2>").text(body.name));
         box.append($("<p></p>").text(body.league));
 
-        var standings = $("<table class='standings'><tr><th>Player</th><th>Wins</th><th>Losses</th><th>Extensions left</th></tr></table>");
+        var standings = $("<table class='standings'><tr><th>Player</th><th>Wins</th><th>Losses</th><th>Differential</th><th>Lost pile</th><th>Extensions left</th><th>Conceded</th></tr></table>");
         $.each(body.standings || [], function (i, row) {
             standings.append($("<tr></tr>")
                 .append($("<td></td>").text(row.player + (row.seatOpen ? " (dropped · seat open)" : row.withdrawn ? " (withdrawn)" : "")))
                 .append($("<td></td>").text(row.wins))
                 .append($("<td></td>").text(row.losses))
-                .append($("<td></td>").text(row.extensions)));
+                .append($("<td></td>").text(row.differential || 0))
+                .append($("<td></td>").text((row.lostPile > 0 ? "+" : "") + (row.lostPile || 0)))
+                .append($("<td></td>").text(row.extensions))
+                .append($("<td></td>").text(row.concedes || 0)));
         });
         box.append($("<h3></h3>").text("Standings")).append(standings);
         if (body.director) {

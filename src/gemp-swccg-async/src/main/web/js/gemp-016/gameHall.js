@@ -159,19 +159,23 @@ $(document).ready(function () {
                 var blueprintId = tar[0].getAttribute("value");
                 var testingText = tar.attr("data-testingText");
                 var backSideTestingText = tar.attr("data-backSideTestingText");
-                var card = new Card(blueprintId, testingText, backSideTestingText, "SPECIAL", "hint", "");
+                var card = new Card(blueprintId, testingText, backSideTestingText, tar.attr("data-horizontal"), "SPECIAL", "hint", "");
 
                 infoDialog.html("");
                 infoDialog.html("<div style='scroll: auto'></div>");
                 var floatCardDiv = $("<div style='float: left;'></div>");
-                floatCardDiv.append(Card.CreateFullCardDiv(card.imageUrl, card.testingText, card.backSideTestingText, card.foil, card.horizontal, false));
+                floatCardDiv.append(Card.CreateFullCardDiv(card.imageUrl, card.testingText, card.foil, card.horizontal, false));
                 infoDialog.append(floatCardDiv);
+
+                var wiki = card.createWikiFooter();
+                if (wiki)
+                    infoDialog.append(wiki);
 
                 var windowWidth = $(window).width();
                 var windowHeight = $(window).height();
 
                 var horSpace = 30;
-                var vertSpace = 45;
+                var vertSpace = wiki ? 73 : 45;
 
                 infoDialog.dialog({ title: "Card information" });
                 if (card.horizontal) {

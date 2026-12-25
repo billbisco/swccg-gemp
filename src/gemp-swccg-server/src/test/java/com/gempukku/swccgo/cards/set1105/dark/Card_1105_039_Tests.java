@@ -73,6 +73,10 @@ public class Card_1105_039_Tests {
             add(Icon.NAV_COMPUTER);
             add(Icon.SCOMP_LINK);
         }});
+        assertEquals("May add 1 alien pilot, 6 passengers, and 1 vehicle. Deploys (even using Combat Response) and moves like a starfighter. While Bossk piloting, adds one battle destiny and immune to attrition < 4.", card.getGameText());
+        assertEquals(1, card.getPilotCapacity());
+        assertEquals(6, card.getPassengerCapacity());
+        assertEquals(1, card.getVehicleCapacity());
         assertTrue(card.isDeploysLikeStarfighter());
         assertTrue(card.isMovesLikeStarfighter());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_5, card.getExpansionSet());
