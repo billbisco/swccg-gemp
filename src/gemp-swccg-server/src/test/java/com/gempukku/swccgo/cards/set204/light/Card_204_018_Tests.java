@@ -32,7 +32,6 @@ public class Card_204_018_Tests {
                     put("occupation", "7_244"); // Tatooine Occupation
                     put("t1", "1_194"); // Stormtrooper
                     put("t2", "1_194"); // Stormtrooper
-                    put("destroyer", "1_302"); // Imperial-Class Star Destroyer
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,

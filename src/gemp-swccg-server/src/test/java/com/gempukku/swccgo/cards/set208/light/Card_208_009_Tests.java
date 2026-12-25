@@ -33,7 +33,6 @@ public class Card_208_009_Tests {
                 new HashMap<>() {{
                     put("walker", "210_38"); // Marquand In Blizzard 6
                     put("cannon", "3_158"); // AT-AT Cannon
-                    put("vader", "1_168"); // Darth Vader
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,

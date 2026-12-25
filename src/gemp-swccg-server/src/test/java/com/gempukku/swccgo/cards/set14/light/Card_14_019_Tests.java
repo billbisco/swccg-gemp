@@ -27,7 +27,6 @@ public class Card_14_019_Tests {
                 }},
                 new HashMap<>() {{
                     put("maul", "11_54"); // Darth Maul
-                    put("vader", "1_168"); // Darth Vader
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,

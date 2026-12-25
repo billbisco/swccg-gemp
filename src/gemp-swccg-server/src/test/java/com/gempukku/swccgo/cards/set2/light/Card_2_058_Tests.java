@@ -29,8 +29,6 @@ public class Card_2_058_Tests {
                     put("card", "2_58"); // Wookiee Roar
                     put("chewie", "2_3"); // Chewbacca
                     put("rebel", "1_28"); // Rebel Trooper
-                    put("kessel", "1_126"); // Kessel
-                    put("corvette", "1_140"); // Corellian Corvette
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194"); // Stormtrooper

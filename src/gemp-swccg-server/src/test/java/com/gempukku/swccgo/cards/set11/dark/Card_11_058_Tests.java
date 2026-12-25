@@ -32,8 +32,6 @@ public class Card_11_058_Tests {
                 new HashMap<>() {{
                     put("card", "11_58"); // Gragra
                     put("espa", "11_93"); // Tatooine: Mos Espa
-                    put("trooper", "1_194"); // Stormtrooper
-                    put("r1", "1_192"); // R1-G4 (Arone-Geefour)
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,

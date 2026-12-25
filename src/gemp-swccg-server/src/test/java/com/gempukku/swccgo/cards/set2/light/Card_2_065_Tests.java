@@ -30,7 +30,6 @@ public class Card_2_065_Tests {
                     put("destroyer", "1_302"); // Imperial-Class Star Destroyer
                     put("kessel", "1_288"); // Kessel
                     put("tie", "1_303"); // TIE Advanced x1
-                    put("interceptor", "9_175"); // TIE Interceptor
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,

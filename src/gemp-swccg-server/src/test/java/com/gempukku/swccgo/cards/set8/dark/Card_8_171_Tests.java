@@ -31,7 +31,6 @@ public class Card_8_171_Tests {
                     put("elite", "8_100"); // Elite Squadron Stormtrooper
                     put("trooper", "1_194"); // Stormtrooper
                     put("eisley", "1_295"); // Tatooine: Mos Eisley
-                    put("far", "1_297"); // Yavin 4: Docking Bay
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,

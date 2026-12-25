@@ -25,7 +25,6 @@ public class Card_200_061_Tests {
                 new HashMap<>() {{
                     put("card", "200_61"); // Bravo Fighter
                     put("kessel", "1_126"); // Kessel
-                    put("r2", "1_24"); // R2-X2 (Artoo-Extoo)
                 }},
                 new HashMap<>() {{
                     put("tie", "1_303"); // TIE Advanced x1

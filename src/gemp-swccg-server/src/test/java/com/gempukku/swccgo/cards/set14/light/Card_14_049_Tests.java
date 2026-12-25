@@ -29,7 +29,6 @@ public class Card_14_049_Tests {
                     put("revolution", "1_62"); // Revolution
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194"); // Stormtrooper
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,

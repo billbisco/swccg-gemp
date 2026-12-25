@@ -20,7 +20,6 @@ public class Card_3_089_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19"); // Luke Skywalker
-                    put("rebel", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("card", "3_89"); // Lieutenant Cabbel

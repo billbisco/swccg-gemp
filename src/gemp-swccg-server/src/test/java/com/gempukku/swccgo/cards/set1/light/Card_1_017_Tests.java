@@ -22,7 +22,6 @@ public class Card_1_017_Tests {
                 new HashMap<>() {{
                     put("card", "1_17"); // Leia Organa
                     put("rebel", "1_28"); // Rebel Trooper
-                    put("lin", "1_18"); // LIN-V8K (Elleyein-Veeatekay)
                     put("momaw", "1_20"); // Momaw Nadon
                 }},
                 new HashMap<>() {{

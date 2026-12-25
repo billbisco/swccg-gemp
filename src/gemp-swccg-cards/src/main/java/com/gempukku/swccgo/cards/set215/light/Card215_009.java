@@ -44,11 +44,12 @@ public class Card215_009 extends AbstractSite {
     protected List<RequiredGameTextTriggerAction> getGameTextDarkSideRequiredBeforeTriggers(String playerOnDarkSideOfLocation, SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, playerOnDarkSideOfLocation, Filters.Were_All_Gonna_Be_A_Lot_Thinner)
+                && GameConditions.canCancelCardBeingPlayed(game, self, effect)
                 && !GameConditions.controls(game, playerOnDarkSideOfLocation, Filters.adjacentSite(self))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
-            CancelCardActionBuilder.buildCancelCardAction(action, Filters.Were_All_Gonna_Be_A_Lot_Thinner, Title.Were_All_Gonna_Be_A_Lot_Thinner);
+            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             return Collections.singletonList(action);
         }
         return null;

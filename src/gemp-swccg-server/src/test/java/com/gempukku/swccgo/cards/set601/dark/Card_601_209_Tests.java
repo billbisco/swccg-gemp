@@ -63,8 +63,8 @@ public class Card_601_209_Tests {
             add(Icon.NAV_COMPUTER);
             add(Icon.INDEPENDENT);
             add(Icon.SCOMP_LINK);
-            add(Icon.LEGACY_BLOCK_2);
             add(Icon.DAGOBAH);
+            add(Icon.LEGACY_BLOCK_2);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.SHIP_DOCKING_CAPABILITY);
