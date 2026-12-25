@@ -45,3 +45,15 @@ assert.deepStrictEqual(plain(Setup.request(credits, 410, null)),
     {duelist: 'vader', opponent: 'ben', quick: 'true', stakes: 'credits', isPrivate: 'true'});
 assert.strictEqual(Setup.request(credits, 0, null).stakes, 'fun');
 assert.strictEqual(Setup.request(chosen, 410, "O'Neil").participantId, "O'Neil");
+
+// the deck: every different card once, power cards and filler apart, and how many there are of each destiny
+const deck = [['5_135', 2, 'Add 3 to your strike.'], ['5_135', 2, 'Add 3 to your strike.'], ['1_267', 3, 'Draw destiny.'],
+    ['1_200', 5, null], ['1_200', 5, null], ['6_109', 5, null], ['9_109', 1, null]].map(([blueprintId, destiny, text]) => ({blueprintId, title: 'T' + blueprintId, destiny, text}));
+const parts = plain(Setup.deckParts(deck));
+assert.deepStrictEqual(parts.power.map((c) => [c.blueprintId, c.count]), [['5_135', 2], ['1_267', 1]]);
+assert.deepStrictEqual(parts.filler.map((c) => [c.blueprintId, c.count]), [['1_200', 2], ['6_109', 1], ['9_109', 1]]);
+assert.deepStrictEqual([parts.powerCount, parts.fillerCount], [3, 4]);
+assert.deepStrictEqual(plain(Setup.destinies(deck)), {average: 3.3, most: 3,
+    bars: [{destiny: 1, count: 1}, {destiny: 2, count: 2}, {destiny: 3, count: 1}, {destiny: 4, count: 0}, {destiny: 5, count: 3}]});
+assert.deepStrictEqual(plain(Setup.destinies([{destiny: 0}, {destiny: 2}])).bars.map((b) => b.destiny), [0, 1, 2], 'destiny 0 is shown too');
+assert.deepStrictEqual(plain(Setup.destinies([])), {average: null, most: 0, bars: []});

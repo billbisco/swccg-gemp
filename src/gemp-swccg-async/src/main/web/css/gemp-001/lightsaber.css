@@ -12,7 +12,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 #lightsaber {
     --b0: #43f07a; --b1: #ff2a2a; --core: #fbfdff; --steel: #b9c3ce; --dim: #8f9aa7; --grip: #171b22; --glass: rgba(14, 17, 23, 0.84); --ink: #090b10; --bad: #ff9d8c;
-    --gap: 16px; --chip: 84px; --card: 118px; --row: 288px; --acts: 306px;
+    --gap: 16px; --chip: 84px; --card: 118px; --row: 288px; --acts: 400px; --tc: 45px; --trk: 0px;
     --metal: linear-gradient(#f0f4f7, #8b949d 42%, #5a626b 55%, #aab3bc 80%, #454c54);
     position: fixed; inset: 0; overflow: hidden; font: 500 14px/1.4 Inter, system-ui, sans-serif; color: var(--core);
     -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation;
@@ -50,6 +50,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 .ls-site { font-size: 15px; font-weight: 600; } .ls-stake { font-size: 14px; color: var(--steel); }
 .ls-place-in { animation: ls-place 1.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
 
+/* Force: one light for each. The next press would use the bright ones */
+#lightsaber { --force: #a9dcff; }
+.ls-fuel { align-items: center; } .ls-plate-1 .ls-fuel { flex-direction: row-reverse; }
+.ls-force { white-space: nowrap; } .ls-force b { font-size: 19px; }
+.ls-pips { display: flex; gap: 3px; align-items: center; height: 16px; } .ls-plate-1 .ls-pips { flex-direction: row-reverse; }
+.ls-pip { flex: none; width: 5px; height: 14px; border-radius: 2px; background: var(--force); box-shadow: 0 0 6px rgba(140, 205, 255, 0.75); }
+.ls-pip-next { background: #fff; box-shadow: 0 0 5px 1px #fff, 0 0 13px 3px var(--force); animation: ls-ready 1.1s ease-in-out infinite alternate; }
+.ls-spent { position: absolute; left: 0; font: 700 30px/1 Inter, sans-serif; color: #fff; text-shadow: 0 0 12px var(--force), 0 0 26px var(--force); animation: ls-spent 0.9s ease-out forwards; pointer-events: none; } .ls-plate-1 .ls-spent { left: auto; right: 0; }
+
 /* the two numbers on the blades */
 .ls-num, .ls-verdict { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; }
 .ls-num-0 { --b: var(--b0); } .ls-num-1 { --b: var(--b1); }
@@ -69,11 +78,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 .ls-row { position: absolute; bottom: var(--row); z-index: 2; display: flex; gap: 9px; align-items: flex-end; }
 .ls-row-0 { left: var(--gap); --b: var(--b0); } .ls-row-1 { right: var(--gap); flex-direction: row-reverse; --b: var(--b1); }
 .ls-pile { position: relative; display: flex; gap: 6px; }
-.ls-row-label { position: absolute; top: calc(100% + 3px); left: 0; right: 0; font-size: 12px; font-weight: 600; color: var(--steel); white-space: nowrap; text-align: center; text-shadow: 0 1px 4px #000; }
+.ls-row-1 .ls-row-label { left: auto; } .ls-row-label { position: absolute; top: calc(100% + 3px); left: 0; right: 0; font-size: 12px; font-weight: 600; color: var(--steel); white-space: nowrap; text-align: center; text-shadow: 0 1px 4px #000; }
 #lightsaber .ls-chip, #lightsaber .ls-down { position: relative; display: block; width: var(--chip); padding: 0; border: 0; background: none; transition: transform 0.15s; }
 #lightsaber button.ls-chip:hover, #lightsaber button.ls-down:hover { transform: translateY(-5px); }
 .ls-chip b, .ls-down b { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); min-width: 32px; padding: 0 6px; font: 700 20px/28px Cinzel, Inter, serif; text-align: center; background: var(--ink); box-shadow: 0 0 0 2px var(--b), 0 0 10px var(--b); }
 .ls-down b { font-size: 15px; line-height: 20px; min-width: 24px; bottom: 6px; box-shadow: 0 0 0 1px var(--steel); }
+.ls-seen .ls-face { box-shadow: 0 0 0 2px var(--b0), 0 0 14px var(--b0); } .ls-seen .ls-face img { opacity: 0.86; }
 .ls-new { animation: ls-in 0.32s cubic-bezier(0.2, 1.2, 0.4, 1); }
 #lightsaber .ls-gone { transform: rotate(7deg) translateY(12px); } .ls-gone .ls-face { filter: grayscale(1) brightness(0.45); } .ls-gone b { text-decoration: line-through; color: var(--dim); box-shadow: 0 0 0 1px var(--dim); }
 .ls-gone::after, .ls-slashed::after { content: ""; position: absolute; left: -10%; top: 48%; width: 120%; height: 4px; border-radius: 2px; background: var(--core); box-shadow: 0 0 9px 3px var(--foe, #fff); transform: rotate(-38deg); }
@@ -137,7 +147,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 #lightsaber .ls-empty { align-self: center; color: var(--steel); padding-bottom: 30px; }
 
 /* your choices. The main button is your lightsaber: a hilt, and the blade to press */
-.ls-actions { position: absolute; right: var(--gap); bottom: var(--gap); width: var(--acts); display: flex; flex-direction: column; gap: 9px; z-index: 4; }
+.ls-actions { position: absolute; right: var(--gap); bottom: calc(var(--gap) + var(--trk)); width: var(--acts); display: flex; flex-direction: column; gap: 9px; z-index: 4; }
 #lightsaber .ls-prompt { font-size: 16px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 5px #000; }
 #lightsaber .ls-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 6px 16px; border: 0; border-radius: 2px; background: var(--glass); color: var(--core); box-shadow: inset 0 0 0 1.5px var(--dim); font-size: 15px; line-height: 1.25; text-align: center; text-decoration: none; }
 #lightsaber .ls-btn:hover { box-shadow: inset 0 0 0 1.5px var(--core); background: #222833; }
@@ -150,6 +160,62 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 #lightsaber .ls-btn-danger { background: #a3231a; box-shadow: none; }
 #lightsaber .ls-btn-card { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; justify-items: start; text-align: left; padding: 5px 12px 5px 6px; } .ls-btn-card .ls-face { grid-row: 1 / 4; }
 .ls-btn-card > span { align-self: center; }
+
+/* tracking: your next cards, a bracket over the ones that count now, and what is still unseen */
+#lightsaber.ls-tracking { --trk: calc(var(--tc) * 1.4 + 50px); }
+.ls-tracker { position: absolute; right: var(--gap); bottom: var(--gap); width: var(--acts); z-index: 4; display: grid; grid-template: auto auto / 1fr auto; gap: 3px 14px; align-items: end; }
+.ls-betting .ls-tracker, .ls-ended .ls-tracker, .ls-finishing .ls-tracker { display: none !important; }
+#lightsaber .ls-tracker-head { grid-column: 1 / 3; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; font-size: 13px; color: var(--steel); position: relative; }
+.ls-tracker-head::after { content: ""; position: absolute; inset: -14px 0 -10px; } .ls-tracker-head b { font-size: 14px; color: var(--core); } .ls-tracker-head span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #56616f; }
+.ls-strip { position: relative; display: flex; gap: 4px; height: calc(var(--tc) * 1.4 + 14px); padding-top: 5px; }
+#lightsaber .ls-next { position: relative; flex: none; width: var(--tc); height: calc(var(--tc) * 1.4); padding: 0; border: 0; background: none; transition: transform 0.18s, filter 0.18s; }
+#lightsaber button.ls-next:hover { transform: translateY(-4px); }
+.ls-next b { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); min-width: 25px; padding: 0 3px; font: 700 17px/21px Inter, sans-serif; text-align: center; background: var(--ink); box-shadow: 0 0 0 1.5px var(--steel); }
+.ls-unknown .ls-face { filter: brightness(0.5); } .ls-unknown b { color: var(--steel); box-shadow: 0 0 0 1.5px #56616f; }
+.ls-marked b { background: var(--core); color: var(--ink); box-shadow: 0 0 10px var(--b0); } .ls-marked.ls-unknown b { background: var(--steel); }
+.ls-for-press b { box-shadow: 0 0 0 1.5px var(--b0); } .ls-for-press .ls-face { outline: 2px dashed var(--b0); outline-offset: 1px; }
+.ls-to-force .ls-face { filter: brightness(0.6) saturate(0.4); box-shadow: 0 0 0 2px var(--force); } #lightsaber .ls-to-force { transform: translateY(-5px); } .ls-to-force b { box-shadow: 0 0 0 1.5px var(--force); color: var(--force); }
+.ls-bracket { position: absolute; top: 0; left: calc((var(--tc) + 4px) * var(--from, 0) - 3px); width: calc((var(--tc) + 4px) * var(--n, 2) + 2px); bottom: 1px; border: 2px solid var(--core); border-radius: 4px; box-shadow: 0 0 10px var(--b0), inset 0 0 10px -2px var(--b0); pointer-events: none; transition: left 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), width 0.18s; }
+.ls-cycles { animation: ls-cycles 0.45s ease-out; } .ls-fills { animation: ls-fills 0.6s ease-out; }
+.ls-bars { display: flex; align-items: flex-end; gap: 2px; height: calc(var(--tc) * 1.4 + 8px); }
+.ls-bars span { width: 13px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; } .ls-bars i { width: 100%; height: calc((100% - 17px) * var(--share)); min-height: 1px; background: var(--steel); display: flex; justify-content: center; } .ls-bars b { font: 600 12px/16px Inter, sans-serif; } .ls-none { color: #7d8895; }
+.ls-bars-large { height: 116px; gap: 8px; } .ls-bars-large span { width: 34px; } .ls-bars-large b { font-size: 15px; line-height: 20px; } .ls-bars-large i { height: calc((100% - 44px) * var(--share)); position: relative; } .ls-bars-large em { position: absolute; bottom: 100%; font: 700 15px/21px Inter, sans-serif; }
+.ls-tile { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 24px; padding: 0 3px; font: 700 15px/1 Inter, sans-serif; background: var(--ink); color: var(--core); box-shadow: inset 0 0 0 1.5px var(--steel); } .ls-tile-no { color: var(--steel); box-shadow: inset 0 0 0 1.5px #56616f; }
+#lightsaber .ls-peek { display: flex; align-items: center; gap: 3px; min-height: 30px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--steel); position: relative; } .ls-peek::after { content: ""; position: absolute; inset: -4px 0 -10px; } .ls-peek span { margin-right: 6px; } .ls-peek .ls-tile { min-width: 19px; height: 21px; font-size: 13px; }
+/* how much Force to activate */
+.ls-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+#lightsaber .ls-act { min-height: 44px; padding: 7px 2px 9px; border: 0; border-radius: 2px; background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--force), inset 0 -16px 30px -18px var(--force); display: grid; grid-template-columns: auto auto; justify-content: center; align-items: baseline; gap: 0 5px; font-size: 13px; }
+#lightsaber .ls-act:hover, #lightsaber .ls-act:focus-visible { background: #24425a; } .ls-act > b { font: 700 28px/1.1 Inter, sans-serif; } .ls-then { grid-column: 1 / 3; display: flex; gap: 4px; justify-content: center; margin-top: 5px; }
+#lightsaber .ls-use { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-size: 13px; line-height: 1.3; font-weight: 700; text-shadow: 0 1px 4px #000; } .ls-use .ls-face { flex: none; width: 34px; } .ls-use span span { font-weight: 500; color: var(--steel); }
+#lightsaber .ls-tip { font-size: 15px; line-height: 1.32; font-weight: 600; color: var(--force); text-shadow: 0 1px 5px #000, 0 0 3px #000; }
+.ls-staying { pointer-events: none; } .ls-staying .ls-act { opacity: 0.55; }
+.ls-ghost { position: absolute !important; z-index: 7; pointer-events: none; }
+.ls-terminal { margin-right: 4px !important; } .ls-terminal .ls-row-label { left: -4px !important; right: -4px; white-space: normal; line-height: 1.15; } [data-ask="activate"] .ls-row-0 .ls-terminal .ls-face { box-shadow: 0 0 0 2px var(--b0), 0 0 16px var(--b0); }
+.ls-call-long.ls-call-on { animation-duration: 4.6s; }
+/* putting a card away is the quiet choice here */
+[data-ask="activate"] .ls-can .ls-face { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7); } #lightsaber[data-ask="activate"] .ls-card-play { background: var(--glass); color: var(--core); box-shadow: inset 0 0 0 1.5px var(--dim); font-weight: 600; font-size: 13px; } #lightsaber[data-ask="activate"] .ls-card-play:hover { box-shadow: inset 0 0 0 1.5px var(--core); background: #222833; }
+/* the whole deck */
+.ls-deck { max-width: 780px; } .ls-deck .ls-dialog-side { width: 100%; gap: 14px; } .ls-deck h3 { margin: 0 0 3px; font: 700 16px/1.3 Inter, sans-serif; } .ls-deck p { font-size: 14px !important; color: var(--steel); }
+#lightsaber .ls-deck ol { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 7px; margin-top: 7px; } .ls-deck li { position: relative; } #lightsaber .ls-deck li .ls-face { width: 58px; } .ls-deck li b { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); min-width: 27px; font: 700 17px/22px Inter, sans-serif; text-align: center; background: var(--ink); box-shadow: 0 0 0 1.5px var(--steel); }
+
+/* pressing: what is missing, the rising price, and the button of the whole match */
+.ls-bid { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; text-shadow: 0 1px 5px #000; }
+.ls-bid-words { min-width: 0; } .ls-bid-words b { display: block; font: 700 23px/1.15 Cinzel, Inter, serif; white-space: nowrap; } .ls-bid-words span { font-size: 14px; color: var(--steel); }
+#lightsaber .ls-nopress { font-size: 14px; color: var(--steel); text-shadow: 0 1px 4px #000; }
+#lightsaber .ls-btn-press { min-height: 84px; border-radius: 0 42px 42px 0; font-size: 23px; animation: ls-breathe 1.5s ease-in-out infinite alternate; }
+#lightsaber .ls-btn-press::before { height: 54px; background-size: 6px 6px, 27px 54px, auto; background-position: 40px 24px, 5px 0, 0 0; }
+.ls-btn-press .ls-btn-cost { font-size: 16px; font-weight: 700; color: #1b4a68; }
+#lightsaber .ls-btn-press:has(.ls-draws) { padding-right: 84px; }
+.ls-draws { position: absolute; right: 26px; top: 50%; width: 46px; transform: translateY(-50%) rotate(5deg); } .ls-draws b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 32px; padding: 0 4px; font: 700 26px/34px Inter, sans-serif; background: var(--ink); color: var(--core); }
+/* the next card does it: hard to resist */
+#lightsaber .ls-hot { animation: ls-hot 0.7s ease-in-out infinite alternate; } .ls-hot .ls-draws { width: 54px; animation: ls-itch 0.7s ease-in-out infinite alternate; } .ls-hot .ls-draws b { box-shadow: 0 0 0 2px var(--b0), 0 0 18px var(--b0); font-size: 30px; }
+.ls-pressing .ls-btn-done .ls-btn-detail { display: none; }
+.ls-press { position: absolute; left: 0; right: 0; top: 9%; margin: auto; width: max-content; display: flex; flex-direction: column; align-items: center; gap: 10px; perspective: 1200px; --big: clamp(130px, 33vh, 310px); }
+.ls-press.ls-side-0 { transform: translateX(-21vw); } .ls-press.ls-side-1 { transform: translateX(21vw); }
+#lightsaber .ls-press-name { font: 700 30px/1.1 Cinzel, Inter, serif; text-shadow: 0 0 18px var(--b), 0 2px 8px #000; }
+.ls-press .ls-turn .ls-face { box-shadow: 0 0 0 2px var(--b), 0 0 40px var(--b), 0 14px 34px #000; }
+.ls-press .ls-pop { font-size: 74px; line-height: 92px; min-width: 104px; } .ls-press .ls-note { top: auto; bottom: 10px; }
+.ls-back-at b { font-size: 68px; }
 
 /* choosing the attack */
 .ls-attack { position: absolute; left: 0; right: 0; top: 21%; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -198,7 +264,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 .ls-pace { display: flex; } #lightsaber .ls-pace button { min-height: 44px; padding: 0 14px; border: 0; background: #05070a; font-weight: 600; } #lightsaber .ls-pace button[aria-pressed="true"] { background: var(--core); color: var(--ink); }
 #lightsaber .ls-menu-link { min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ls-help { left: var(--gap); top: 142px; width: 330px; padding: 16px 18px; } .ls-help h2 { font: 700 20px/1.2 Cinzel, Inter, serif; margin-bottom: 8px !important; }
-.ls-help ul { padding-left: 18px !important; margin-bottom: 12px !important; } .ls-help li { margin: 5px 0; } .ls-help-goal { font-weight: 700; }
+.ls-help ul { padding-left: 18px !important; margin-bottom: 12px !important; } .ls-help li { margin: 5px 0; } .ls-help-goal { font-weight: 700; } .ls-help h2 + .ls-help-tracking { margin-top: 0; }
 
 /* choosing between cards, and a card large */
 .ls-tray { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 9; padding: 20px 24px; width: max-content; max-width: 96vw; max-height: 96%; overflow: auto; background: rgba(14, 17, 23, 0.95); box-shadow: 0 0 0 1px #39424e, 0 14px 60px #000; display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -229,6 +295,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 [data-ask="attack"] .ls-num, [data-ask="attack"] .ls-verdict, [data-ask="bet"] .ls-verdict, [data-ask="attack"] .ls-call { visibility: hidden; }
 
 @keyframes ls-ignite { from { transform: scaleX(0); } }
+@keyframes ls-hot { from { box-shadow: 0 0 12px 2px var(--b0), 0 0 40px 4px var(--b0); } to { box-shadow: 0 0 22px 6px var(--b0), 0 0 50px 9px var(--b0); } }
+@keyframes ls-itch { from { transform: translateY(-50%) rotate(5deg); } to { transform: translateY(-58%) rotate(-3deg) scale(1.12); } }
+@keyframes ls-cycles { from { transform: translateX(26px); opacity: 0.3; } }
+@keyframes ls-fills { from { filter: brightness(2.6); transform: scaleX(0.7); } }
+@keyframes ls-ready { from { opacity: 0.6; } }
+@keyframes ls-breathe { from { box-shadow: 0 0 8px 1px var(--b0), 0 0 26px 1px var(--b0); } to { box-shadow: 0 0 14px 3px var(--b0), 0 0 52px 8px var(--b0); } }
+@keyframes ls-spent { 0% { opacity: 0; transform: scale(1.7); } 18% { opacity: 1; transform: none; } 55% { opacity: 1; } 100% { opacity: 0; transform: translateY(26px); } }
 @keyframes ls-bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
 @keyframes ls-pop { from { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } }
 @keyframes ls-gain { 0% { opacity: 0; transform: translateY(-34px); } 20%, 55% { opacity: 1; transform: translateY(-14px); } 100% { opacity: 0; transform: translateY(22px); } }
@@ -244,7 +317,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 
 /* ---- large screens */
 @media (min-width: 1700px) and (min-height: 940px) {
-    #lightsaber { --gap: 22px; --chip: 104px; --card: 146px; --row: 344px; --acts: 372px; font-size: 16px; }
+    #lightsaber { --gap: 22px; --chip: 104px; --card: 146px; --row: 344px; --acts: 456px; --tc: 52px; font-size: 16px; }
     #lightsaber .ls-name { font-size: 34px; } .ls-hilt { width: 92px; } .ls-stats, .ls-fuel, .ls-stake { font-size: 16px; } .ls-round { font-size: 30px; } .ls-site { font-size: 18px; }
     .ls-num b { font-size: 132px; } .ls-behind b { font-size: 106px; } .ls-num > span:not(.ls-gain), .ls-verdict-kind { font-size: 18px; } .ls-gain { font-size: 19px; bottom: 80px; } .ls-verdict b { font-size: 30px; } .ls-verdict span:last-child:not(.ls-verdict-kind) { font-size: 19px; }
     #lightsaber .ls-card-text { font-size: 14px; } #lightsaber .ls-card-play { font-size: 16px; } .ls-card-play small { font-size: 13px; } .ls-worth { font-size: 25px; min-width: 38px; } .ls-chip b { font-size: 24px; line-height: 34px; min-width: 38px; }
@@ -255,12 +328,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 
 /* ---- smaller desktops and tablets */
 @media (max-width: 1360px) {
-    #lightsaber { --gap: 12px; --chip: 74px; --card: 106px; --acts: 256px; --row: 266px; }
+    #lightsaber { --gap: 12px; --chip: 74px; --card: 106px; --acts: 374px; --tc: 38px; --row: 266px; }
     .ls-hand { left: 68px; gap: 8px; } .ls-chat, .ls-menu { left: 68px; }
     #lightsaber .ls-choice { flex-basis: 290px; }
 }
 @media (max-width: 1100px) {
-    #lightsaber { --chip: 62px; --card: 92px; --acts: 220px; --row: 254px; }
+    .ls-one { display: none; }
+    .ls-bars:not(.ls-bars-large), .ls-act > b + span { display: none; } .ls-act > b { grid-column: 1 / 3; }
+    #lightsaber .ls-btn-press { font-size: 19px; } #lightsaber .ls-btn-press::before { background-size: 6px 6px, 18px 54px, auto; background-position: 28px 24px, 4px 0, 0 0; } .ls-bid-words b { font-size: 20px; }
+    #lightsaber { --chip: 62px; --card: 92px; --acts: 268px; --tc: 40px; --row: 254px; }
     #lightsaber .ls-name { font-size: 21px; } .ls-num b { font-size: 84px; } .ls-behind b { font-size: 68px; } .ls-banner b { font-size: 46px; }
     .ls-stats { display: none; }
     #lightsaber .ls-btn-main { margin-left: 38px; font-size: 17px; } #lightsaber .ls-btn-main::before { width: 38px; background-size: 6px 6px, 18px 40px, auto; background-position: 28px 12px, 4px 0, 0 0; }
@@ -269,7 +345,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 
 /* ---- phone, or a narrow window, upright */
 @media (max-width: 640px) and (orientation: portrait) {
-    #lightsaber { --gap: 8px; --chip: 46px; --card: 88px; --row: 322px; }
+    #lightsaber.ls-tracking { --trk: 0px; --row: 406px; } .ls-bars span { width: 11px; } .ls-tracker { left: 8px; right: 8px; bottom: 306px; width: auto; } .ls-bars:not(.ls-bars-large) { display: flex; } #lightsaber .ls-tracker-head { font-size: 12px; }
+    .ls-tracking[data-ask="attack"] .ls-tracker { left: 62px; bottom: 8px; } .ls-tracking[data-ask="attack"] .ls-bars { display: none; }
+    .ls-watching .ls-tracker { bottom: 96px; } #lightsaber.ls-watching.ls-tracking { --row: 196px; }
+    #lightsaber .ls-tip { width: 100%; font-size: 13px; line-height: 1.25; } [data-ask="activate"] .ls-actions:has(.ls-tip) .ls-prompt { display: none; } [data-ask="attack"] .ls-actions { bottom: 104px; }
+    #lightsaber .ls-act { padding: 5px 2px 6px; } .ls-act > b { font-size: 22px; } .ls-then { margin-top: 3px; gap: 3px; } .ls-actions .ls-acts { flex: 1 1 100%; gap: 5px; } #lightsaber .ls-actions .ls-use { display: none; } #lightsaber .ls-peek { min-height: 24px; } .ls-peek .ls-tile { min-width: 16px; height: 18px; font-size: 12px; padding: 0 2px; } .ls-peek span { display: none; }
+    #lightsaber .ls-btn-press:has(.ls-draws) { padding-right: 52px; } .ls-draws { right: 14px; width: 34px; } .ls-hot .ls-draws { width: 38px; } .ls-draws b, .ls-hot .ls-draws b { font-size: 20px; line-height: 26px; min-width: 26px; }
+    .ls-force b { font-size: 16px; } .ls-pips { gap: 2px; height: 12px; } .ls-pip { width: 4px; height: 11px; } .ls-plate .ls-fuel { flex-wrap: wrap; gap: 1px 7px; max-width: 46vw; } .ls-fuel > span:last-child { display: none; } .ls-spent { font-size: 24px; }
+    .ls-bid { width: 100%; align-items: center; } .ls-bid-words b { font-size: 18px; } .ls-bid-words span { font-size: 12px; }
+    #lightsaber .ls-actions .ls-btn-press { flex: 1 1 62%; min-height: 64px; font-size: 18px; } #lightsaber .ls-btn-press::before { background-size: 6px 6px, 18px 54px, auto; background-position: 28px 24px, 4px 0, 0 0; } .ls-pressing .ls-actions .ls-btn-done { flex: 0 0 74px; } .ls-btn-press .ls-btn-cost { font-size: 14px; } .ls-one { display: none; } .ls-pressing .ls-btn-ability { order: 5; }
+    .ls-press { top: 11%; --big: 38vw; } #lightsaber .ls-press-name { font-size: 22px; } .ls-press .ls-pop { font-size: 48px; line-height: 60px; min-width: 70px; } .ls-back-at b { font-size: 36px; }
+    #lightsaber { --gap: 8px; --chip: 46px; --card: 88px; --row: 322px; --tc: 41px; }
     .ls-plate { gap: 3px; max-width: 46vw; } #lightsaber .ls-name { min-height: 44px; font-size: 17px; line-height: 1.1; display: flex; align-items: center; } .ls-hilts { gap: 6px; height: 12px; } .ls-hilt { width: 40px; } .ls-hilt::before { width: 14px; background-size: 6px 8px, auto; background-position: 6px 0, 0 0; } .ls-hilt::after { left: 15px; }
     .ls-fuel { gap: 9px; font-size: 13px; }
     .ls-place { top: 96px; width: 96vw; } .ls-round { font-size: 17px; } .ls-site { font-size: 13px; } .ls-stake { font-size: 12px; }
@@ -285,7 +371,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     .ls-tools { flex-direction: column; gap: 4px; bottom: 8px; } #lightsaber .ls-tool { width: 46px; height: 44px; padding: 10px; } .ls-tool-sound { display: none; }
     .ls-stage { --big: 21vw; } .ls-slot { gap: 5px; bottom: var(--row); } .ls-slot-0 { left: 8px; } .ls-slot-1 { right: 8px; } .ls-slot[data-cards="3"], .ls-slot[data-cards="4"] { --big: 15vw; } .ls-pop { font-size: 30px; line-height: 40px; min-width: 40px; padding: 0 6px; } .ls-note { font-size: 12px; padding: 2px 5px; }
     .ls-banner b { font-size: 34px; } .ls-banner { top: 20%; } .ls-hitline b { font-size: 40px; } .ls-banner span { font-size: 15px; padding: 0 12px; } .ls-words { font-size: 15px; max-width: 86vw; }
-    .ls-call { top: 158px; width: max-content; font-size: 14px; } .ls-say { top: 94px; max-width: 64vw; }
+    .ls-call { top: 158px; width: max-content; font-size: 14px; } .ls-say { top: 128px; max-width: 64vw; }
     .ls-attack { top: 158px; gap: 8px; } .ls-attack h2 { font-size: 22px; } .ls-band { flex-direction: column; gap: 6px; padding: 0 8px; background: none; }
     #lightsaber .ls-choice { flex: none; min-height: 104px; transform: none; padding: 10px 12px 10px 16px; display: grid; grid-template: auto auto auto / 1fr auto; gap: 2px 12px; text-align: left; justify-items: start; background: rgba(14, 17, 23, 0.92); } #lightsaber .ls-choice > * { transform: none; } #lightsaber .ls-choice::before { left: 0; } #lightsaber .ls-choice:last-child::after { display: none; }
     .ls-glyph { display: none; } .ls-choice-name { font-size: 19px; } .ls-choice-how { grid-column: 1; font-size: 13px; max-width: none; } .ls-nums { grid-area: 1 / 2 / 4 / 3; margin: 0; align-self: center; gap: 12px; } .ls-fig small { max-width: 62px; line-height: 1.15; font-size: 12px; text-align: center; } .ls-fig b { font-size: 30px; } .ls-choice-cost { grid-column: 1; font-size: 13px; }
@@ -298,7 +384,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 
 /* ---- phone on its side */
 @media (max-height: 520px) and (orientation: landscape) {
-    #lightsaber { --gap: 8px; --chip: 42px; --card: 74px; --acts: 212px; --row: 170px; }
+    #lightsaber.ls-tracking { --trk: 76px; } .ls-strip { padding-top: 3px; height: calc(var(--tc) * 1.4 + 9px); } .ls-tracker { gap: 1px; } #lightsaber .ls-tracker-head { font-size: 12px; } .ls-tracker-head b { font-size: 12px; } .ls-next b { font-size: 14px; line-height: 17px; min-width: 20px; bottom: -5px; } .ls-bars:not(.ls-bars-large) { display: none; }
+    #lightsaber.ls-watching.ls-tracking { --row: 110px; }
+    #lightsaber .ls-tip { font-size: 13px; line-height: 1.22; } [data-ask="activate"] .ls-actions:has(.ls-tip) .ls-prompt { display: none; }
+    #lightsaber .ls-act { padding: 3px 2px 5px; } .ls-act > b { font-size: 20px; } .ls-then { margin-top: 2px; } .ls-tile { height: 20px; font-size: 13px; } #lightsaber .ls-actions .ls-use { display: none; } #lightsaber .ls-peek { min-height: 22px; } .ls-peek .ls-tile { min-width: 15px; height: 17px; font-size: 12px; } .ls-peek span { display: none; }
+    #lightsaber .ls-btn-press:has(.ls-draws) { padding-right: 46px; } .ls-draws { right: 14px; width: 30px; } .ls-hot .ls-draws { width: 33px; } .ls-draws b, .ls-hot .ls-draws b { font-size: 18px; line-height: 23px; min-width: 24px; } .ls-help { max-height: calc(100% - 16px); overflow: auto; }
+    .ls-force b { font-size: 15px; } .ls-pips { gap: 2px; height: 12px; } .ls-pip { width: 4px; height: 11px; } .ls-fuel > span:last-child { display: none; } .ls-spent { font-size: 22px; }
+    .ls-bid-words b { font-size: 17px; } .ls-bid-words span { font-size: 12px; }
+    .ls-pressing .ls-actions { flex-flow: row wrap; } .ls-pressing .ls-actions > * { flex: 1 1 100%; } #lightsaber .ls-actions .ls-btn-press { flex: 1 1 54%; min-height: 60px; font-size: 17px; } .ls-pressing .ls-actions .ls-btn-done { flex: 0 0 70px; } .ls-pressing .ls-btn-ability { order: 5; } .ls-btn-press .ls-btn-cost { font-size: 13px; } .ls-one { display: none; }
+    .ls-press { top: 13%; --big: 108px; gap: 4px; } #lightsaber .ls-press-name { font-size: 20px; } .ls-press .ls-pop { font-size: 40px; line-height: 50px; min-width: 62px; } .ls-back-at b { font-size: 34px; }
+    #lightsaber { --gap: 8px; --chip: 42px; --card: 74px; --acts: 286px; --tc: 33px; --row: 170px; }
     .ls-plate { gap: 1px; } #lightsaber .ls-name { font-size: 16px; min-height: 28px; } .ls-hilts { gap: 6px; height: 11px; } .ls-hilt { width: 44px; } .ls-stats { display: none; } .ls-fuel { font-size: 12px; gap: 9px; }
     .ls-place { top: 6px; } .ls-round { font-size: 16px; } .ls-site { font-size: 12px; } .ls-stake { font-size: 12px; } @keyframes ls-place { 0% { opacity: 0; } }
     .ls-num b { font-size: 54px; } .ls-behind b { font-size: 44px; } .ls-num > span:not(.ls-gain) { font-size: 12px; } .ls-gain { bottom: 30px; font-size: 13px; }
@@ -323,5 +418,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 @media (hover: none) { .ls-zoom { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
     #lightsaber *, #lightsaber *::before, #lightsaber *::after { transition-duration: 0.01s !important; animation-duration: 0.01s !important; animation-delay: 0s !important; }
-    #lightsaber .ls-call-on { animation-duration: 2.4s !important; } #lightsaber .ls-gain { animation: none !important; }
+    #lightsaber .ls-call-on { animation-duration: 2.4s !important; } #lightsaber .ls-gain, #lightsaber .ls-spent { animation: none !important; }
 }

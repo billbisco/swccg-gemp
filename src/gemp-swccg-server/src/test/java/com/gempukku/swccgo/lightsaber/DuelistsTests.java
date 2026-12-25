@@ -31,23 +31,23 @@ import static org.junit.Assert.assertTrue;
 
 /** The duelists' decks, what they say, and which achievements a lightsaber match gives. */
 public class DuelistsTests {
-    private static final String[] EVENTS = {"start", "attack", "hit", "gotHit", "blocked", "canceled", "behind", "ahead", "tie", "win", "lose"};
+    private static final String[] EVENTS = {"start", "attack", "hit", "gotHit", "blocked", "canceled", "behind", "ahead", "tie", "riposte", "press", "win", "lose"};
 
     @Test
     public void everyDeckIsWhole() {
-        assertEquals(8, Duelists.get().all().size());
+        assertEquals(10, Duelists.get().all().size());
         Set<String> seats = new HashSet<>();
         for (Duelists.Entry duelist : Duelists.get().all()) {
             String id = duelist.getId();
-            assertEquals(id, 60, duelist.getCards().size());
+            assertEquals(id, 24, duelist.getCards().size());
             int fightCards = 0;
             for (String card : duelist.getCards())
                 if (FightCard.forBlueprint(card) != null)
                     fightCards++;
-            assertTrue(id + " has " + fightCards + " fight cards", fightCards >= 12);
+            assertTrue(id + " has " + fightCards + " fight cards", fightCards >= 9 && fightCards <= 15);
 
             SwccgDeck deck = duelist.deck("Deck");
-            assertEquals(id, duelist.getLightsaber() != null ? 62 : 61, deck.getCards().size());
+            assertEquals(id, duelist.getLightsaber() != null ? 27 : 26, deck.getCards().size());
             assertEquals(id, duelist.getCharacter(), deck.getCards().get(0));
             if (duelist.getLightsaber() != null)
                 assertEquals(id, duelist.getLightsaber(), deck.getCards().get(1));
@@ -56,7 +56,7 @@ public class DuelistsTests {
                 assertNotNull(id + ": " + card, blueprint);
                 assertEquals(id + ": " + card + " " + blueprint.getTitle(), Side.valueOf(duelist.getSide()), blueprint.getSide());
             }
-            assertEquals(id, 4, Duelists.get().opponentsOf(duelist).size());
+            assertEquals(id, 5, Duelists.get().opponentsOf(duelist).size());
             assertTrue(id, duelist.getSeatId().matches("~[A-Za-z0-9_]+"));
             assertTrue(id, seats.add(duelist.getSeatId()));
             assertFalse(id, duelist.getPerkText().isEmpty());
@@ -67,6 +67,25 @@ public class DuelistsTests {
         assertEquals("the name without its title", "Mara Jade", Duelists.get().byId("mara").getShortName());
         assertNull(Duelists.get().byId("jarjar"));
         assertNull(Duelists.get().byId(null));
+    }
+
+    @Test
+    public void theHallShowsTheDeckWithThePowerCardsFirst() {
+        for (Duelists.Entry duelist : Duelists.get().all()) {
+            List<Map<String, Object>> deck = duelist.shownDeck(VirtualTableScenario._cardLibrary);
+            assertEquals(duelist.getId(), 24, deck.size());
+            boolean filler = false;
+            for (Map<String, Object> card : deck) {
+                String id = (String) card.get("blueprintId");
+                String what = duelist.getId() + ": " + id + " " + card.get("title");
+                assertNotNull(what, card.get("destiny"));
+                FightCard fightCard = FightCard.forBlueprint(id);
+                assertEquals(what, fightCard != null ? fightCard.getText() : null, card.get("text"));
+                assertFalse(what + " comes after the filler", filler && fightCard != null);
+                filler = fightCard == null;
+            }
+            assertTrue(duelist.getId() + " has filler", filler);
+        }
     }
 
     @Test

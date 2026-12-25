@@ -50,6 +50,7 @@
 
     <section class="ls-hand" aria-label="Your hand"></section>
     <section class="ls-actions" aria-label="Your choices"></section>
+    <section class="ls-tracker" aria-label="The next cards of your Reserve Deck" hidden></section>
     <section class="ls-attack" aria-label="Choose your attack" hidden></section>
     <section class="ls-bet" aria-label="Your bet" hidden></section>
 
@@ -74,6 +75,10 @@
         <label class="ls-menu-row">Sound volume <input type="range" class="ls-volume" min="0" max="100" step="5"></label>
         <div class="ls-menu-row"><span id="ls-pace-label">Pace</span>
             <div class="ls-pace" role="group" aria-labelledby="ls-pace-label"><button type="button" data-pace="normal">Normal</button><button type="button" data-pace="fast">Fast</button></div></div>
+        <div class="ls-menu-row"><span id="ls-track-label">Show the tracker</span>
+            <div class="ls-pace ls-track" role="group" aria-labelledby="ls-track-label"><button type="button" data-track="on">On</button><button type="button" data-track="off">Off</button></div></div>
+        <div class="ls-menu-row"><span id="ls-tips-label">Tracking tips</span>
+            <div class="ls-pace ls-tips" role="group" aria-labelledby="ls-tips-label"><button type="button" data-tips="on">On</button><button type="button" data-tips="off">Off</button></div></div>
         <button type="button" class="ls-menu-link ls-show-help">How to duel</button>
         <button type="button" class="ls-menu-link ls-leave">Leave the duel</button>
     </aside>
@@ -81,10 +86,17 @@
         <h2>How to duel</h2>
         <ul>
             <li class="ls-help-goal"></li>
-            <li>A strike must beat their defense. In lightsaber combat and duels, the higher total wins.</li>
-            <li>Any card can lie face down as a combat card. Use its destiny instead of drawing.</li>
-            <li>Behind? Play a card that turns the fight, or yield the round.</li>
-            <li>You can't use the same attack twice in a row.</li>
+            <li>Behind? Press, once a fight: use 2 Force to draw one more destiny. In a duel, 1 Force.</li>
+            <li>Strike (1 Force): beat their defense. Miss, and they strike back.</li>
+            <li>Lightsaber combat (free): the only place where combat cards count.</li>
+            <li>Duel (1 Force): power or ability counts, and the challenger adds 2.</li>
+        </ul>
+        <h2>How tracking works</h2>
+        <ul class="ls-help-tracking">
+            <li>Your deck is shuffled only once. Used cards go under it in the same order, so cards you have seen come back.</li>
+            <li>The strip shows your next cards. "?" is one you have not seen yet.</li>
+            <li>Force comes off the top of your deck. Activate as much as brings a high destiny to the top.</li>
+            <li>With Traffic Control or Reactor Terminal, return cards from your hand: they come back later.</li>
         </ul>
         <button type="button" class="ls-btn ls-help-ok">Got it</button>
     </aside>
