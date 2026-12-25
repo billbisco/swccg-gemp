@@ -42,7 +42,7 @@ import java.util.List;
 public class Card213_040 extends AbstractJediMaster {
     public Card213_040() {
         super(Side.LIGHT, 1, 7, 6, 7, 8, "Qui-Gon Jinn, Serene Jedi", Uniqueness.UNIQUE, ExpansionSet.SET_13, Rarity.V);
-        setLore("");
+        setLore("Qui-Gon's sense of control assisted him in his final confrontation with Darth Maul. The ability to heal one's self in battle, mentally and physically, can be a huge advantage.");
         setGameText("Once per game, may deploy Meditation on Qui-Gon from Lost Pile. If alone during battle: your total battle destiny is +1 for each weapon destiny draw that was completed while alone this battle, and opponent may not cancel your destiny draws. Immune to attrition.");
         addPersona(Persona.QUIGON);
         addIcons(Icon.EPISODE_I, Icon.WARRIOR, Icon.VIRTUAL_SET_13);

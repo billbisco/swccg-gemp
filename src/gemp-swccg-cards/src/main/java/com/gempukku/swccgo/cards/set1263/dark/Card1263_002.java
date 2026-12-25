@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1263.dark;
 
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AboardCondition;
@@ -44,13 +46,16 @@ public class Card1263_002 extends AbstractAlien {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int sourceId) {
         int cost = GameConditions.isAtLocation(game, self, Filters.titleContains("Casino")) ? 0 : 1;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.CONTROL)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, sourceId, Phase.CONTROL)
                 && GameConditions.isAtLocation(game, self, Filters.battleground)
                 && GameConditions.canUseForce(game, playerId, cost)
                 && GameConditions.hasInHand(game, playerId, Filters.any)
                 && GameConditions.hasLostPile(game, playerId)) {
             var action = new TopLevelGameTextAction(self, sourceId);
             action.setText("Exchange hand card with random Lost Pile card");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.appendTargeting(new ChooseCardFromHandEffect(action, playerId, Filters.any) {
                 @Override
                 protected void cardSelected(SwccgGame game, PhysicalCard handCard) {

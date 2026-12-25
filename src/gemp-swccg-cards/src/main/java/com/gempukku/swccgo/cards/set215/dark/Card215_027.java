@@ -45,7 +45,7 @@ public class Card215_027 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new ImmuneToTitleModifier(self, Filters.driving(Filters.any), Title.Clash_Of_Sabers));
+        modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.your(self), Filters.driving(Filters.any)), Title.Clash_Of_Sabers));
         return modifiers;
     }
 

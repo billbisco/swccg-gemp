@@ -25,7 +25,7 @@ public class Card4_125 extends AbstractNormalEffect {
     public Card4_125() {
         super(Side.DARK, 4, PlayCardZoneOption.OPPONENTS_RESERVE_DECK, "Knowledge And Defense", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.C);
         setLore("'A Jedi uses the Force for knowledge and defense, never for attack.'");
-        setGameText("'Insert' in opponent's Reserve Deck. When Effect reaches top it is lost, but opponent may not initiate any battles for remainder of turn. (Immune to Alter.)");
+        setGameText("Insert in opponent's Reserve Deck. When Effect reaches top it is lost and opponent may not initiate any battles for remainder of turn. (Immune to Alter.)");
         addIcons(Icon.DAGOBAH);
         addImmuneToCardTitle(Title.Alter);
     }

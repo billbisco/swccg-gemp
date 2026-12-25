@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.timing.processes.pregame;
 
+import java.util.HashMap;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.FirstTurn;
 
 import com.gempukku.swccgo.common.Zone;
@@ -27,6 +29,9 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess {
     private boolean _choicesOffered;
     private boolean _finished;
+    private boolean _handsDrawn;
+    // How many more cards each player may still draw into the starting hand
+    private final Map<String, Integer> _mayStillDraw = new HashMap<>();
     private String _lightPlayerId;
     private GameProcess _followingGameProcess;
 
@@ -91,6 +96,28 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
             }
         }
 
+        if (!_handsDrawn) {
+            drawHands(game);
+            _handsDrawn = true;
+        }
+        // A player who may draw more cards sees the hand first and then draws one card at a time
+        boolean asking = false;
+        for (String player : gameState.getPlayerOrder().getAllPlayers()) {
+            asking |= offerAnotherCard(game, player);
+        }
+        if (asking)
+            return;
+
+        // clear any modifiers, counters, action proxies that may exist prior to starting first turn
+        game.getModifiersEnvironment().removeEndOfTurnModifiers();
+        game.getModifiersEnvironment().removeEndOfTurnCounters();
+        game.getActionsEnvironment().removeEndOfTurnActionProxies();
+        _finished = true;
+    }
+
+    private void drawHands(SwccgGame game) {
+        GameState gameState = game.getGameState();
+        ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
         for (String player : gameState.getPlayerOrder().getAllPlayers()) {
 
             // Shuffle Reserve Deck
@@ -101,14 +128,35 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
             int openingHandSize = modifiersQuerying.getNumCardsToDrawInStartingHand(gameState, player);
             if (gameState.getStartingCredits() > 0)
                 openingHandSize = Math.max(0, openingHandSize - gameState.getHand(player).size());
+            _mayStillDraw.put(player, modifiersQuerying.getMaxCardsToDrawInStartingHand(gameState, player)
+                    - modifiersQuerying.getNumCardsToDrawInStartingHand(gameState, player));
             gameState.sendMessage(player + " draws "  + openingHandSize + " cards into hand");
             gameState.playerDrawsCardsIntoStartingHandFromReserveDeck(player, openingHandSize);
         }
-        // clear any modifiers, counters, action proxies that may exist prior to starting first turn
-        game.getModifiersEnvironment().removeEndOfTurnModifiers();
-        game.getModifiersEnvironment().removeEndOfTurnCounters();
-        game.getActionsEnvironment().removeEndOfTurnActionProxies();
-        _finished = true;
+    }
+
+    /** @return true if the player was asked */
+    private boolean offerAnotherCard(final SwccgGame game, final String player) {
+        final GameState gameState = game.getGameState();
+        final int mayStillDraw = _mayStillDraw.get(player);
+        // The last card of the Reserve Deck is never drawn into a starting hand
+        if (mayStillDraw <= 0 || gameState.getReserveDeckSize(player) < 2)
+            return false;
+        game.getUserFeedback().sendAwaitingDecision(player,
+                new YesNoDecision("Draw another card into your starting hand (up to " + mayStillDraw + " more)?") {
+                    @Override
+                    protected void yes() {
+                        _mayStillDraw.put(player, mayStillDraw - 1);
+                        gameState.sendMessage(player + " draws another card into hand");
+                        gameState.playerDrawsCardsIntoStartingHandFromReserveDeck(player, 1);
+                    }
+
+                    @Override
+                    protected void no() {
+                        _mayStillDraw.put(player, 0);
+                    }
+                });
+        return true;
     }
 
     private void offerCreditSelection(final SwccgGame game, final String player) {

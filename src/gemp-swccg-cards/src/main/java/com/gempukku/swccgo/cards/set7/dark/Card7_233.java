@@ -37,7 +37,7 @@ public class Card7_233 extends AbstractNormalEffect {
     public Card7_233() {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.No_Bargain, Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
         setLore("'Zeet tu seet. Jabba no tuzindy honkabee.'");
-        setGameText("Deploy on your side of table. While no imperials are at any Jabba's Palace sites: Rebels are deploy +2, Revolution is canceled and your non-unique aliens are each forfeit +1. (Immune to Alter.)");
+        setGameText("Deploy on your side of table. While no Imperials are at any Jabba's Palace sites, at all such sites: Rebels are deploy +2, Revolution is canceled and your non-unique aliens are each forfeit +1. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Alter);
     }

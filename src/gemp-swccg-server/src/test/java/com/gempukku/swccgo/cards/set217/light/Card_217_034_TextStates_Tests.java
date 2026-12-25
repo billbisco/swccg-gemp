@@ -48,4 +48,25 @@ public class Card_217_034_TextStates_Tests {
                     com.gempukku.swccgo.logic.modifiers.ModifyGameTextType.THERE_IS_ANOTHER__DOES_NOT_MAKE_REFII_LUKE_LOST));
         }
     }
+
+    @Test
+    public void EndorAnakinsFuneralPyrePrintedSavesReflectionsIILukeFromThePrintedThereIsAnother() {
+        //test1: printed pair: [Reflections II] Luke stays; test2: another [Death Star II] Luke is lost all the same; test3: lost with the current site
+        for (String luke : new String[]{"10_10", "200_21", "9_24"}) {
+            for (String pyre : new String[]{"217_34o", "217_34"}) {
+                var scn = table(cards("pyre", pyre, "another", "209_15o", "luke", luke), cards(), StartingSetup.DefaultLSGroundLocation, StartingSetup.BHBMObjective);
+                scn.StartGame();
+                scn.MoveLocationToTable(scn.GetLSCard("pyre"));
+                scn.AttachCardsTo(scn.GetDSCard("destiny"), scn.GetLSCard("another"));
+                scn.MoveCardsToHand(scn.GetLSCard("luke"));
+                ready(scn, LS, 10, Phase.DEPLOY);
+                scn.LSDeployCard(scn.GetLSCard("luke"));
+                choose(scn, LS, scn.GetLSStartingLocation());
+                settle(scn);
+                boolean stays = pyre.equals("217_34o") && !luke.equals("9_24");
+                if (stays) assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+                else assertInZone(Zone.LOST_PILE, scn.GetLSCard("luke"));
+            }
+        }
+    }
 }

@@ -60,7 +60,7 @@ public class Card4_123 extends AbstractNormalEffect {
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         if (playCardOptionId == PlayCardOptionId.PLAY_CARD_OPTION_1)
-            return Filters.character;
+            return getCharacterFilter(self);
         else if (playCardOptionId == PlayCardOptionId.PLAY_CARD_OPTION_2)
             return Filters.and(Filters.opponents(self), Filters.pilot, Filters.at(Filters.site));
         else
@@ -118,5 +118,12 @@ public class Card4_123 extends AbstractNormalEffect {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the characters that the first option deploys on.
+     */
+    protected Filter getCharacterFilter(PhysicalCard self) {
+        return Filters.character;
     }
 }

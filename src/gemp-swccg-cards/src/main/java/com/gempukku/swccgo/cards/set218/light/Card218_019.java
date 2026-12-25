@@ -72,7 +72,7 @@ public class Card218_019 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if (TriggerConditions.justRetrievedForce(game, effectResult, opponent)) {
+        if (TriggerConditions.justFinishedRetrievingForce(game, effectResult, opponent)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Make opponent lose 1 Force");

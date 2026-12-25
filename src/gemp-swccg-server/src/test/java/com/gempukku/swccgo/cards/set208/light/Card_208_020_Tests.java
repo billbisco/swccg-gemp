@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set208.light;
 
+import static org.junit.Assert.assertNull;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
@@ -163,6 +164,7 @@ public class Card_208_020_Tests {
         assertEquals(Zone.TOP_OF_USED_PILE, artoo.getZone());
         drawBattleDestinyWithOptionalCancel(scn, false, false); // 2nd
         drawBattleDestinyWithOptionalCancel(scn, false, false); // 3rd
+        PassUntilDrawingIsFinished(scn);
 
         assertEquals(3, scn.gameState().getBattleState().getNumBattleDestinyDrawn(scn.DS));
         assertEquals(2, scn.gameState().getBattleState().getNumUncanceledBattleDestinyDrawn(scn.DS));
@@ -422,8 +424,8 @@ public class Card_208_020_Tests {
         assertTrue(scn.LSDecisionAvailable("Choose 1 battle destiny draw to cancel"));
         assertEquals(3, scn.LSGetCardChoiceCount());
         scn.LSChooseCard(scn.GetDSDestiny(6));
+        PassUntilDrawingIsFinished(scn);
         assertEquals(1 + 2, scn.gameState().getBattleState().getTotalBattleDestinyFromDrawsOnly(scn.game(), scn.DS), scn.epsilon);
-        scn.PassAllResponses();
 
         assertInZone(Zone.USED_PILE, mishap);
     }
@@ -450,6 +452,9 @@ public class Card_208_020_Tests {
 
         DrawDarkBattleDestinies(scn, 3);
         assertTrue(scn.LSCardPlayAvailable(mishap));
+        PassUntilDrawingIsFinished(scn);
+        scn.DSPass();
+        assertTrue(scn.LSCardPlayAvailable(mishap));
         scn.LSPass();
 
         while (scn.GetCurrentDecision().getText().contains("ptional responses")) {
@@ -467,7 +472,14 @@ public class Card_208_020_Tests {
         assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("mishap")));
     }
 
-    /** Dark initiates and draws 2 or 3 battle destinies; ends with Light responding to the completed drawing. */
+    private void PassUntilDrawingIsFinished(VirtualTableScenario scn) {
+        for (int i = 0; i < 40 && scn.gameState().getTopDrawDestinyState() != null; i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertNull(scn.gameState().getTopDrawDestinyState());
+    }
+
+    /** Dark initiates and draws 2 or 3 battle destinies; ends with Light responding to the last draw. */
     private void DrawDarkBattleDestinies(VirtualTableScenario scn, int count) {
         var site = scn.GetDSStartingLocation();
         var myn = scn.GetDSCard("myn");

@@ -36,7 +36,7 @@ public class Card225_003 extends AbstractDefensiveShield {
         super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Come_Here_You_Big_Coward, ExpansionSet.SET_25, Rarity.V);
         setLore("'Chewie! Come here!'");
         setGameText("Plays on table. Sectors are not battlegrounds. While you occupy a battleground and opponent occupies less than two battlegrounds, cancels: Asteroid Sanctuary, opponent's Force drains at non-battleground locations, and opponent's Force retrieval.");
-        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_SET_25);
+        addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_DEFENSIVE_SHIELD);
         setVirtualSuffix(true);
         setBasePrintingDisplayTitle("Come Here You Big Coward (Reflections III)");
     }

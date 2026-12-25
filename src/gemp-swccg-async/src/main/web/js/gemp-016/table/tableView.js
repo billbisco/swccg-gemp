@@ -653,7 +653,7 @@ class TableView {
             + "<h3>On other players' turns</h3><div class='nt-presets'>" + passing.presets.map((p) => "<button type='button' data-preset='" + p.value + "' aria-pressed='" + (p.value === passing.preset) + "'><b>" + p.label + "</b><span>" + p.about + "</span></button>").join("") + "</div>"
             + "<p>You are always asked when you must choose something.</p>"
             + (passing.cards.length ? "<h3>Cards you marked</h3><ul class='nt-marked'>" + passing.cards.map((c) => "<li><span>" + title(c) + ": <b>" + (c.value === "ALWAYS" ? "always ask" : "never ask") + "</b></span><button type='button' data-mark='" + (c.kept ? "FORGET " : "KEEP ") + esc(c.card) + "' aria-pressed='" + (c.kept === true) + "'>Later games too</button><button type='button' data-mark='NONE " + esc(c.card) + "'>Remove</button></li>").join("") + "</ul>" : "")
-            + (passing.count ? "<h3>Passed for you: " + passing.count + "</h3><ul class='nt-passlist'>" + passing.passed.map((p) => "<li><div>" + esc(p.what) + "</div>" + (p.could || []).map(could).join("") + "</li>").join("") + "</ul>" : "") + "</div>";
+            + (passing.count ? "<h3>Passed for you: " + passing.count + "</h3><ul class='nt-passlist'>" + passing.passed.map((p) => "<li><div>" + esc(p.what) + (p.times > 1 ? " <i>" + p.times + " times</i>" : "") + "</div>" + (p.could || []).map(could).join("") + "</li>").join("") + "</ul>" : "") + "</div>";
     }
 
     /** Said once, in the first big game: that the game passes for me, and where to change it. */
@@ -679,7 +679,7 @@ class TableView {
         if (this.helpOpen)
             return this.bigOpen && this.many() ? this.bigGames() : this.help();
         return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
-            + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + "</div></div>";
+            + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + "</div></div>";
     }
 
     /** The end of the game, or that I am out of it while the others play on: what happened, and the way to the hall. */
@@ -724,7 +724,6 @@ class TableView {
         return (player.mine && !model.spectator ? "Your turn" : TableView.esc(player.name) + "'s turn") + ": " + TableView.esc(said[1]);
     }
 
-    /** An open strip lies over its neighbors: not while one of them is an answer, or has a card that is. A click still opens it. */
     /** Pressed while a question waits: that one is passed as well, where it may be. On my own turn a pass would end my phase. */
     passNow() {
         const me = this.model.players.find((p) => p.mine), pass = $("#Pass", this.ui.alertButtons || document.createElement("div"));
@@ -732,6 +731,7 @@ class TableView {
             pass.click();
     }
 
+    /** An open strip lies over its neighbors: not while one of them is an answer, or has a card that is. A click still opens it. */
     coversChoice() {
         const chosen = (c) => c.state === "can" || c.state === "picked" || (c.attached || []).some(chosen);
         return this.model.choice != null || this.model.battleChoice != null
@@ -1410,6 +1410,8 @@ class TableView {
                     return this.actions.hall();
                 else if (value === "again")
                     return this.actions.again();
+                else if (value === "hotkeys")
+                    return window.GempHotkeys.open("edit");
                 else if (value === "watch")
                     this.watchesOn = true;
                 else if (value === "log") {

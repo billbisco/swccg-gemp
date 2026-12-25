@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.common;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,6 +20,9 @@ import java.util.regex.Pattern;
  * text state is the bare card's class name with the state appended ({@code Card2_045o}); a state with the same text as
  * another id may instead be an alias line in blueprintMapping.txt.
  * <p>
+ * A white-border reprint whose text or statistics play differently from every black-border state ({@code 53_44}, Revised
+ * Hoth It Can Wait) is a text state too: its set number is 50, 60 or 70 more than the set it reprints, with no letter.
+ * <p>
  * A text state is the same card as its bare printing: same title, uniqueness and persona, and deck counts and bans
  * count it as the bare card. It is legal only in formats that allow text states (Anything Goes).
  *
@@ -35,8 +39,21 @@ public record TextState(String currentId, String label, String source, LocalDate
     /** State letter of Decipher's last word (1998 Glossary / 2002 Supplement). */
     public static final String DECIPHER = "d";
 
+    /** State of a white-border reprint with a text of its own ("53_44"), which has no state letter. */
+    public static final String REPRINT = "reprint";
+
     // card number (with an optional alternate-image "ai") followed by the state letter(s)
     private static final Pattern CARD_NUMBER = Pattern.compile("^(\\d+(?:ai)?)(o[1-9]?|d)$");
+    // card number of a white-border reprint: no state letter
+    private static final Pattern REPRINT_CARD_NUMBER = Pattern.compile("^(\\d+)()$");
+
+    /**
+     * White-border sets and the black-border set they reprint, same card numbers (docs/legacy-versions.md,
+     * "White-border reprints"): Premiere Unlimited, Revised A New Hope / Hoth / Dagobah, the Empire Strikes Back
+     * Two-Player decks and the Premiere Two-Player decks.
+     */
+    private static final Map<String, String> WHITE_BORDER_SETS = Map.of(
+            "51", "1", "52", "2", "53", "3", "54", "4", "61", "1", "62", "2", "63", "3", "71", "1");
 
     public TextState {
         if (currentId == null || label == null || label.isEmpty() || source == null || printedOn == null)
@@ -45,7 +62,7 @@ public record TextState(String currentId, String label, String source, LocalDate
             throw new IllegalArgumentException("The current id of a text state is a bare id: " + currentId);
     }
 
-    /** True when the blueprint id (modifiers * ^ and _BACK allowed) is a text state, e.g. "2_45d" or "2_45o*". */
+    /** True when the blueprint id (modifiers * ^ and _BACK allowed) is a text state, e.g. "2_45d", "2_45o*" or the white-border reprint "53_44". */
     public static boolean isTextStateBlueprint(String blueprintId) {
         return stateOf(blueprintId) != null;
     }
@@ -53,19 +70,21 @@ public record TextState(String currentId, String label, String source, LocalDate
     /** The state suffix of a text-state id ("2_45d" -> "d", "1_19o1" -> "o1"), or null if the id is not one. */
     public static String stateOf(String blueprintId) {
         Matcher m = cardNumberMatcher(blueprintId);
-        return m != null ? m.group(2) : null;
+        if (m == null)
+            return null;
+        return m.group(2).isEmpty() ? REPRINT : m.group(2);
     }
 
     /**
      * The bare id of the card a text state belongs to ("2_45d" -> "2_45", "1250_45aio" -> "1250_45ai",
-     * "2_45o_BACK" -> "2_45_BACK"), or null if the id is not a text state. Modifiers *, ^ and ~ are dropped.
+     * "2_45o_BACK" -> "2_45_BACK", white-border "53_44" -> "3_44"), or null if the id is not a text state. Modifiers *, ^ and ~ are dropped.
      */
     public static String currentIdOf(String blueprintId) {
         Matcher m = cardNumberMatcher(blueprintId);
         if (m == null)
             return null;
         String[] parts = strip(blueprintId).split("_", 3);
-        String current = parts[0] + "_" + m.group(1);
+        String current = WHITE_BORDER_SETS.getOrDefault(parts[0], parts[0]) + "_" + m.group(1);
         return parts.length > 2 ? current + "_" + parts[2] : current;
     }
 
@@ -104,6 +123,8 @@ public record TextState(String currentId, String label, String source, LocalDate
         if (parts.length < 2 || !parts[0].chars().allMatch(Character::isDigit) || parts[0].isEmpty())
             return null;
         Matcher m = CARD_NUMBER.matcher(parts[1]);
+        if (!m.matches() && WHITE_BORDER_SETS.containsKey(parts[0]))
+            m = REPRINT_CARD_NUMBER.matcher(parts[1]);
         return m.matches() ? m : null;
     }
 

@@ -1122,6 +1122,8 @@ var GempSwccgGameUI = Class.extend({
         backgroundSettingsToAppend = backgroundSettingsToAppend + "<option value='systems' "+systemsSelected+">Systems</option>";
         backgroundSettingsToAppend = backgroundSettingsToAppend + "</select><br /><br />";
         $("#settingsBox").append(backgroundSettingsToAppend);
+        if (window.GempHotkeys)
+            $("#settingsBox").prepend(GempHotkeys.button());
         gameBackgroundSettingChange();
 
         var foilSettings = "<label for='foilPresentation'>Foil presentation: </label><select id='foilPresentation'>";
@@ -1699,6 +1701,10 @@ var GempSwccgGameUI = Class.extend({
         this.suspendDecisionCountdown();
 
         var tar = $(event.target);
+        // The wiki link in the card popup: returning false below would close the popup and stop the link from opening
+        if (tar.closest(".card-wiki-link a").length > 0)
+            return true;
+
         if (tar.hasClass("cardHint")) {
             var blueprintId = tar.attr("value");
             var testingText = tar.attr("data-testingText");
@@ -3610,7 +3616,7 @@ var GempSwccgGameUI = Class.extend({
                     finishChoice(false);
                 });
                 // The new table: nothing but what could be done at any time, so never again is an answer too
-                var standing = that.passing && isYourTurn != "true" && $("body").hasClass("new-table") ? that.passing.standingCards(decision) : [];
+                var standing = that.passing && $("body").hasClass("new-table") ? that.passing.standingCards(decision) : [];
                 if (standing.length > 0 && that.alertButtons != null) {
                     $("<button type='button' class='dontAskAgain'></button>").text(standing.length == 1 ? "Don't ask me about this again" : "Don't ask me about these again").appendTo(that.alertButtons).click(function () {
                         // The answer goes out once the server knows, or the same card could be asked about at once

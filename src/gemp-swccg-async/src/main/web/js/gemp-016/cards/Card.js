@@ -173,9 +173,11 @@ class Card {
      * forwards to the article of exactly this version. Never build the link from the title: article names carry the
      * set, side and errata version ("Artoo (Jabba's Palace)"), and articles get renamed.
      * Foils share the plain card's article, a back side its front's; an alternate image has its own id, <id>ai.
+     * It is the id of the side now on the screen (bareBlueprint). blueprintId stays what it was when the card was
+     * created, so it can still name a card that has been turned face down since.
      */
     getWikiCardId() {
-        var id = Card.StripBlueprintId(String(this.blueprintId)).replace(/_BACK$/, "");
+        var id = String(this.bareBlueprint).replace(/_BACK$/, "");
         if (this.alternateImage && fixedImages[id + "ai"] != null)
             id += "ai";
         return id;
@@ -185,8 +187,22 @@ class Card {
         return "https://swccg.com/wiki/index.php?title=Card:" + encodeURIComponent(this.getWikiCardId());
     }
 
+    /** Not for a card back (a card this player may not see), the rules card, a pack, or a playtest card (few have an article). */
     hasWikiInfo() {
-        return this.cardTitle != null && this.cardTitle.length > 0 && /^\d+_\d+\w*$/.test(this.getWikiCardId());
+        var id = this.getWikiCardId();
+        return /^\d+_\d+\w*$/.test(id) && !Card.isIncomplete(id);
+    }
+
+    // Stays at the bottom of the popup while longer content scrolls under it; the shadow covers the popup's own padding
+    static WikiFooterCss = { position: "sticky", bottom: 0, "z-index": 10, clear: "both", background: "#000", "box-shadow": "0 10px 0 #000" };
+
+    /** The "Go to Wiki Page" line for a popup that shows this card large, or null when the card has no link. */
+    createWikiFooter() {
+        if (!this.hasWikiInfo())
+            return null;
+        // Set the address as an attribute. Pasted into HTML, an apostrophe in it would cut the link short.
+        return $("<div>").addClass("card-wiki-link").css(Card.WikiFooterCss).css({ padding: 5, "text-align": "center" }).append(
+            $("<a>").attr({ href: this.getWikiLink(), target: "_blank", rel: "noopener" }).text("Go to Wiki Page"));
     }
 
     flipOverCard() {

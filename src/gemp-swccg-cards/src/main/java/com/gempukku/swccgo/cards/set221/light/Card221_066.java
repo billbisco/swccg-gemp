@@ -142,7 +142,7 @@ public class Card221_066 extends AbstractEpicEventDeployable {
             action.appendCost(
                 new SendMessageEffect(action, "Luke: Father, please!"));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Perform result(s)
             action.appendEffect(
                     new PlayInterruptFromOutsideTheGameEffect(action, Filters.and(Filters.Anakin_Skywalker, Filters.not(Icon.VIRTUAL_SET_13)), effectResult, false));

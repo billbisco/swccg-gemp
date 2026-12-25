@@ -1,10 +1,11 @@
 package com.gempukku.swccgo.cards.set2210.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import java.time.LocalDate;
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -64,21 +65,29 @@ public class Card2210_043 extends AbstractNormalEffect {
         Filter besiegedOrLaunchBay = Filters.or(Filters.Besieged, Filters.launch_bay);
 
         GameTextActionId deployId = GameTextActionId.LEGACY__IMPERIAL_DETAINMENT__DEPLOY_BESIEGED_OR_LAUNCH_BAY;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        GameTextActionId retrieveId = GameTextActionId.LEGACY__IMPERIAL_DETAINMENT__RETRIEVE_BESIEGED_OR_LAUNCH_BAY;
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, deployId, Phase.DEPLOY)
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, retrieveId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, deployId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, deployId);
             action.setText("Deploy Besieged or Launch Bay");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.setActionMsg("Deploy a Besieged or a Launch Bay from Reserve Deck");
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, besiegedOrLaunchBay, true));
             actions.add(action);
         }
 
-        GameTextActionId retrieveId = GameTextActionId.LEGACY__IMPERIAL_DETAINMENT__RETRIEVE_BESIEGED_OR_LAUNCH_BAY;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, deployId, Phase.DEPLOY)
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, retrieveId, Phase.DEPLOY)
                 && GameConditions.canSearchLostPile(game, playerId, self, retrieveId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, retrieveId);
             action.setText("Retrieve Besieged or Launch Bay");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.setActionMsg("Retrieve a Besieged or a Launch Bay");
             action.appendEffect(
                     new RetrieveCardEffect(action, playerId, besiegedOrLaunchBay));
@@ -94,12 +103,12 @@ public class Card2210_043 extends AbstractNormalEffect {
         String opponent = game.getOpponent(playerId);
 
         if (capturedByYourImperial(game, effectResult, self)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Make opponent lose 1 Force");
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             action.appendEffect(
                     new LoseForceEffect(action, opponent, 1));
             return java.util.Collections.singletonList(action);

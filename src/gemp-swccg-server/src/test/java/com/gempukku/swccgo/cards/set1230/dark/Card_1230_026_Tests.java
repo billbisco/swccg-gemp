@@ -32,6 +32,8 @@ public class Card_1230_026_Tests {
                     put("luke", "1_19");
                 }},
                 new HashMap<>() {{
+                    put("mines", "1210_49");
+                    put("visage", "4_135");
                     put("empire", "1_215");
                     put("presence", "1_227");
                     put("decree", "5_120");
@@ -154,5 +156,23 @@ public class Card_1230_026_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertEquals(4, scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void CrossfireTakesEffectsThatDeployOnASystemOrASite() {
+        //test1: deploys on Kessel; test2: deploys on Executor: Holotheatre or Death Star: Conference Room
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("crossfire"));
+        scn.MoveCardsToBottomOfDSReserveDeck(scn.GetDSCard("mines"), scn.GetDSCard("visage"), scn.GetDSCard("decree"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(3);
+        scn.DSUseCardAction(scn.GetDSCard("crossfire"), "Take Effect into hand");
+        scn.PassAllResponsesUntil("Choose card");
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("mines"))); //test1
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("visage"))); //test2
+        scn.DSChooseCard(scn.GetDSCard("mines"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetDSCard("mines"));
     }
 }

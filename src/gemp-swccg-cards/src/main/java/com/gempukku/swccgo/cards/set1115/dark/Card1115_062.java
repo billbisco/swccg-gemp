@@ -79,7 +79,7 @@ public class Card1115_062 extends AbstractAlien {
                     new OncePerTurnEffect(action));
 
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Perform result(s)
             action.appendEffect(
                     new AddBattleDestinyEffect(action, 1));

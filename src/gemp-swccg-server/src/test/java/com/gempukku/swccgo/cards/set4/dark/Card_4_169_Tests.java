@@ -104,4 +104,19 @@ public class Card_4_169_Tests {
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("card"), scn.GetDSCard("ion")));
     }
+
+    @Test
+    public void IG2000ManeuverPlusThreeAndImmunityToAttritionOnlyWhileIG88Piloting() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"));
+        scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("merc"));
+        scn.BoardAsPassenger(scn.GetDSCard("card"), scn.GetDSCard("ig88"));
+        assertEquals(3, scn.GetManeuver(scn.GetDSCard("card")));
+        assertFalse(scn.game().getModifiersQuerying().hasAnyImmunityToAttrition(scn.gameState(), scn.GetDSCard("card")));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("ig88"), scn.GetDSCard("merc"));
+        scn.BoardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("ig88"));
+        assertEquals(3 + 3, scn.GetManeuver(scn.GetDSCard("card")));
+        assertEquals(3, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetDSCard("card")), scn.epsilon);
+    }
 }

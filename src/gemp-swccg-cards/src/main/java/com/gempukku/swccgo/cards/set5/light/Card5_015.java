@@ -45,7 +45,7 @@ import java.util.List;
 public class Card5_015 extends AbstractNormalEffect {
     public Card5_015() {
         super(Side.LIGHT, 4, null, Title.Access_Denied, Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.C);
-        setLore("The doors on Cloud City use a special computer controlled locking system, making them difficult to bypass without altering the security codes.");
+        setLore("The doors on Cloud City use a specialized computer controlled locking system, making them difficult to bypass without altering the security codes.");
         setGameText("Insert face up in your Reserve Deck. When Effect reaches top it is lost, along with all opponent's 'insert' cards there. Reshuffle. (Immune to Alter.) OR Deploy between two mobile sites. Opponent's characters may pass only if aboard a Lift Tube or opponent uses +1 Force each.");
         addIcons(Icon.CLOUD_CITY);
         addKeywords(Keyword.DEPLOYS_ON_SITE);

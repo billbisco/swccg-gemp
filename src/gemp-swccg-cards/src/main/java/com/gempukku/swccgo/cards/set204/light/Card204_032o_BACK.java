@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set204.light;
 
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -29,6 +30,7 @@ import java.util.List;
 public class Card204_032o_BACK extends Card204_032_BACK {
     public Card204_032o_BACK() {
         setGameText("While this side up, once per turn, may [download] a Jakku location. Once during opponent's control phase, if you control two Jakku battlegrounds and are about to lose Force, may reduce that Force loss to 1 (may not be further reduced). Once per battle involving your Resistance character, may subtract 2 from a just drawn destiny. While with Han, your [Episode VII] characters and [Episode VII] starships are defense value +2. Flip this card if you do not occupy two battlegrounds.");
+        addIcons(Icon.PREMIUM);
         setTextState(new TextState("204_32_BACK", "Printed",
                 "PC card images uploaded by 8 July 2018 (Holotable 022435b); Virtual Set 4 released 29 June 2016",
                 LocalDate.of(2016, 6, 29), LocalDate.of(2019, 9, 17)));

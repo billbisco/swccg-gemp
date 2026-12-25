@@ -39,7 +39,7 @@ public class Card3_122 extends AbstractUsedOrLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
-        Filter targetFilter = Filters.and(Filters.opponents(self), Filters.combat_vehicle);
+        Filter targetFilter = Filters.combat_vehicle;
 
         // Check condition(s)
         if (TriggerConditions.isAboutToDrawWeaponDestinyTargeting(game, effectResult, Filters.weapon, targetFilter)) {

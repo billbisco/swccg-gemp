@@ -42,7 +42,7 @@ public class Card110_003 extends AbstractDroid {
     public Card110_003() {
         super(Side.LIGHT, 2, 3, 1, 4, Title.See_Threepio, Uniqueness.UNIQUE, ExpansionSet.ENHANCED_JABBAS_PALACE, Rarity.PM);
         setLore("C-3PO was Jabba's 'khan chita,' or translator. Survived more battles than most members of the Alliance. Wasn't informed of R2-D2's role in the rescue of Han.");
-        setGameText("Deploys only to a Jabba's Palace site. Once per game, when replacing another C-3PO, retrieve 3 Force. When in battle with your other droid and a Rebel, adds one battle destiny. R2-D2 deploys and moves for free to same location.");
+        setGameText("Deploys only to a Jabba's Palace site. Once per game, when replacing another C-3PO, retrieve 3 Force. When in battle with your other droid and a Rebel, adds one battle destiny. R2-D2 deploys and moves for free to this location.");
         addIcons(Icon.PREMIUM);
         addModelType(ModelType.PROTOCOL);
         addPersona(Persona.C3PO);

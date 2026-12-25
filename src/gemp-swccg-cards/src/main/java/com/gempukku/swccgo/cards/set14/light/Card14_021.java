@@ -29,7 +29,7 @@ public class Card14_021 extends AbstractRepublic {
     public Card14_021() {
         super(Side.LIGHT, 2, 2, 2, 2, 4, "Officer Ellberger", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setLore("Computer systems troubleshooter whose sour past is not discussed by her squad mates. Years of experience enabled her to predict and adjust to droid starfighter tactics.");
-        setGameText("Adds 2 to power of anythings she pilots. While piloting Bravo 5 and at same system as a droid starfighter, adds one destiny to attrition only.");
+        setGameText("Adds 2 to power of anything she pilots. While piloting Bravo 5 and at same system as a droid starfighter, adds one destiny to attrition only.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.PILOT);
         addKeywords(Keyword.FEMALE, Keyword.BRAVO_SQUADRON);
         setMatchingStarshipFilter(Filters.Bravo_5);

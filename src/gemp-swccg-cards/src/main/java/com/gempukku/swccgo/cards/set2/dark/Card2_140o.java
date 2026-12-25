@@ -40,7 +40,7 @@ public class Card2_140o extends Card2_140 {
         setGameText("After a battle at an interior site is initiated, use 1 Force to cause all leaders and all characters with ability > 2 (on both sides) to be completely excluded from that battle.");
         setTextState(new TextState("2_140", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
-                LocalDate.of(1996, 7, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

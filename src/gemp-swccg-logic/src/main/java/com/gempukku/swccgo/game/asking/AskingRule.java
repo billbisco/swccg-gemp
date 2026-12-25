@@ -152,7 +152,8 @@ public final class AskingRule {
         // Not when they are asked: who uses one of several cards is asked about the others
         return new Decision(asked, standing, () -> {
             for (Action action : actions)
-                if (isOnce(action.getAskHint()))
+                // In the own turn "once per turn" is asked as well; that says nothing about the turns of others after it
+                if (!_ownTurn && isOnce(action.getAskHint()))
                     _settings.noteDeclined(key(action), window(action, now));
         });
     }

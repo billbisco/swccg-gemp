@@ -34,7 +34,7 @@ public class Card5_071 extends AbstractLostInterrupt {
     public Card5_071() {
         super(Side.LIGHT, 4, Title.Surreptitious_Glance, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("After working together for a long time, Lando and Lobot developed a speechless form of communication.");
-        setGameText("If Lobot and your Lando are in a battle together, cancel one opponent's battle destiny draw immediately after it is revealed. OR Use 4 Force to cancel Dark Deal.");
+        setGameText("If Lobot and your Lando are in a battle together, cancel one opponent's battle destiny immediately after it is revealed. OR Use 4 Force to cancel Dark Deal.");
         addIcons(Icon.CLOUD_CITY);
     }
 

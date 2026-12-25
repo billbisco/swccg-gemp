@@ -56,6 +56,22 @@ public class DestinyDrawCompleteResult extends EffectResult {
     }
 
     /**
+     * Determines if the draw is part of "draw X and choose Y" of which nothing is chosen yet.
+     * @return true or false
+     */
+    public boolean isOneOfSeveralToChooseFrom() {
+        return _drawDestinyEffect.isDrawAndChoose();
+    }
+
+    /**
+     * Gets how many draws of the same drawing of destiny are completed and count, including this one.
+     * @return the number
+     */
+    public int getNumCompletedDraws() {
+        return _drawDestinyEffect.getCompletedDestinyValues().size();
+    }
+
+    /**
      * Gets the text to show to describe the effect result.
      * @param game the game
      * @return the text

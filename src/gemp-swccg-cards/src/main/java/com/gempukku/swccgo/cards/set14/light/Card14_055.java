@@ -33,7 +33,7 @@ public class Card14_055 extends AbstractStarfighter {
     public Card14_055() {
         super(Side.LIGHT, 2, 1, 2, null, 4, 3, 3, Title.Bravo_3, Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setLore("Arven Wendik's starfighter at the Battle of Naboo. Oldest starfighter in the Naboo corps.");
-        setGameText("Deploys -1 to Naboo. May add one pilot. While Arven piloting, immune to attrition < 4. While at Naboo system, opponent's battle destiny draws are -1 here.");
+        setGameText("Deploys -1 to Naboo. May add 1 pilot. While Arven piloting, immune to attrition < 4. While at Naboo system, opponent's battle destiny draws are -1 here.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.REPUBLIC, Icon.NAV_COMPUTER);
         addKeywords(Keyword.BRAVO_SQUADRON);
         addModelType(ModelType.N_1_STARFIGHTER);

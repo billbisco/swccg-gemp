@@ -63,7 +63,6 @@ public class Card_12_111_Tests {
         assertEquals(Species.NEIMOIDIAN, card.getSpecies());
     }
 
-
     private int forceUsedToDeployTo(VirtualTableScenario scn, PhysicalCardImpl site) {
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
         scn.DSActivateForceCheat(4);
@@ -134,5 +133,25 @@ public class Card_12_111_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return false;
+    }
+
+    @Test
+    public void NeimoidianPilotAdds2ToPowerOfStarshipOnlyAndIsForfeitPlus2WhilePiloting() {
+        //test1: a starship; test2: not a vehicle; test3: forfeit +2 piloting either
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("system"));
+        scn.MoveCardsToLocation(scn.GetLSCard("system"), scn.GetDSCard("destroyer"));
+        assertEquals(8, scn.GetPower(scn.GetDSCard("destroyer")));
+        scn.BoardAsPilot(scn.GetDSCard("destroyer"), scn.GetDSCard("card"));
+        assertEquals(8 + 2, scn.GetPower(scn.GetDSCard("destroyer"))); //test1
+        assertEquals(2 + 2, scn.GetForfeit(scn.GetDSCard("card"))); //test3
+
+        scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("transport"));
+        scn.BoardAsPilot(scn.GetDSCard("transport"), scn.GetDSCard("card"));
+        assertEquals(2, scn.GetPower(scn.GetDSCard("transport"))); //test2
+        assertEquals(2 + 2, scn.GetForfeit(scn.GetDSCard("card"))); //test3
     }
 }

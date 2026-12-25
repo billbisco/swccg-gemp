@@ -74,7 +74,7 @@ public class Card_2_050_Tests {
         scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
         scn.SkipToDamageSegment(false);
         if (forfeit) {
-            scn.LSPayBattleDamageFromCardInPlay(scn.GetLSCard("trooper"));
+            scn.LSChooseCard(scn.GetLSCard("trooper"));
             for (int i = 0; i < 40 && scn.GetCurrentDecision().getText().contains("esponses") && !IsOffered(scn); i++) scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return scn;
@@ -98,8 +98,21 @@ public class Card_2_050_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(scn.GetLSCard("card"));
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetDSCard("sunsdown"))) scn.LSChooseCard(scn.GetDSCard("sunsdown"));
+        scn.LSChooseCard(scn.GetDSCard("sunsdown"));
         scn.PassAllResponses();
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("sunsdown"), scn.GetLSCard("card"));
+    }
+
+    @Test
+    public void HoujixCancelsAllRemainingBattleDamageWhenNoCardsLeftToForfeitAndIsImmuneToSense() {
+        var scn = GetLostBattle(true);
+        assertTrue(scn.GetUnpaidLSBattleDamage() > 0);
+        int reserve = scn.GetLSReserveDeckCount();
+        scn.LSPlayCard(scn.GetLSCard("card"));
+        assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("sense")));
+        scn.PassAllResponses();
+        assertFalse(scn.IsActiveBattle());
+        assertEquals(reserve, scn.GetLSReserveDeckCount());
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("trooper"));
     }
 }

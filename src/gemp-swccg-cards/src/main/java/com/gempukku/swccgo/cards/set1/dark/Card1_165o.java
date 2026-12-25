@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set1.dark;
 
 import com.gempukku.swccgo.common.TextState;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -42,5 +43,11 @@ public class Card1_165o extends Card1_165 {
                 modifiers.add(modifier);
         }
         return modifiers;
+    }
+
+    /** "If aboard a starship at the start of a battle": also at a sector or a docking bay site. */
+    @Override
+    protected Filter getEvacuationBattleFilter(PhysicalCard self) {
+        return Filters.sameLocation(self);
     }
 }

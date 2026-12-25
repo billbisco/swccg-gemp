@@ -119,7 +119,7 @@ public class Card1105_016 extends AbstractNormalEffect {
         final TopLevelGameTextAction lostAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, lostId);
         lostAction.setText("Place a card here in Lost Pile");
         lostAction.appendCost(
-                new LoseForceEffect(lostAction, playerId, 2));
+                new LoseForceEffect(lostAction, playerId, 2, true));
         lostAction.appendEffect(
                 new ChooseStackedCardEffect(lostAction, playerId, self) {
                     @Override

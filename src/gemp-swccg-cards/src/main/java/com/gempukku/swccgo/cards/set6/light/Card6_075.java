@@ -38,7 +38,7 @@ public class Card6_075 extends AbstractUsedInterrupt {
     public Card6_075() {
         super(Side.LIGHT, 4, Title.Someone_Who_Loves_You, Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Han's appreciation toward his mysterious liberator was rather quickly overcome.");
-        setGameText("If Han was just lost and Leia is on table (or vice versa), place the just lost character on your Used Pile instead. OR If Leia is present at a site where Han is captive, release Han. OR Cancel a Force drain at a prison.");
+        setGameText("If Han was just lost and Leia is on table (or vice versa), place the just-lost character in your Used Pile. OR If Leia is present at a site where Han is a captive, release Han. OR Cancel a Force drain at a prison.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

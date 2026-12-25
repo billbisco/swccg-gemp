@@ -628,12 +628,14 @@ public class PremiereNewHopePrintedDarkGameplayTests {
     }
 
     @Test
-    public void DarkSeekersAbilityLimitAppliesToHanAndLuke() {
-        assertFalse(seekerFinds("1_316o", "1_11", false)); // Han Solo, ability 3
-        String lukeOfAbilityThree = "5_6"; // Luke Skywalker of ability 3 is only found by the 2002 and current texts
+    public void DarkSeekersPrintedFindHanAndLukeWhateverTheirAbility() {
+        assertTrue(seekerFinds("1_316o", "1_11", false)); // Han Solo, ability 3
+        assertTrue(seekerFinds("1_321o", "1_19", false)); // Luke Skywalker, ability 4
+        assertFalse(seekerFinds("1_321d", "1_19", false));
+        String lukeOfAbilityThree = "5_6"; // Luke Skywalker of ability 3 is found by every text
         var library = new com.gempukku.swccgo.game.SwccgCardBlueprintLibrary();
         if (library.getSwccgoCardBlueprint(lukeOfAbilityThree).getAbility() == 3 && library.getSwccgoCardBlueprint(lukeOfAbilityThree).hasPersona(Persona.LUKE)) {
-            assertFalse(seekerFinds("1_321o", lukeOfAbilityThree, false));
+            assertTrue(seekerFinds("1_321o", lukeOfAbilityThree, false));
             assertTrue(seekerFinds("1_321d", lukeOfAbilityThree, false));
         }
     }

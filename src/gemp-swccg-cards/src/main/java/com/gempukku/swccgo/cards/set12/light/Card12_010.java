@@ -36,7 +36,7 @@ public class Card12_010 extends AbstractRepublic {
     public Card12_010() {
         super(Side.LIGHT, 2, 5, 5, 6, 6, "Ki-Adi-Mundi", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.U);
         setLore("Cerean Jedi trained by Yoda since the age of four. Only Jedi Council member who is a Jedi Knight. Freed his homeworld from a group of rogues without any bloodshed.");
-        setGameText("Deploys +3 if not to Jedi Council Chamber. While at a battleground site, if opponent just initiated a battle at same or adjacent site, opponent must lose top card of their Reserve Deck (if possible). Immune to attrition < 5 while at Jedi Council Chamber.");
+        setGameText("Deploys +3 if not to Jedi Council Chamber. While at a battleground, if opponent just initiated battle at same or adjacent site, opponent must lose top card of Reserve Deck (if possible). Immune to attrition < 5 while at Jedi Council Chamber.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.WARRIOR);
         addKeywords(Keyword.JEDI_COUNCIL_MEMBER);
         setSpecies(Species.CEREAN);

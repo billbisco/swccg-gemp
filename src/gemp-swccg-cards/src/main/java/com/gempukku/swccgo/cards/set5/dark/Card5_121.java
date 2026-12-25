@@ -39,7 +39,7 @@ public class Card5_121 extends AbstractImmediateEffect {
     public Card5_121() {
         super(Side.DARK, 3, PlayCardZoneOption.ATTACHED, Title.Mostly_Armless, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("One lesson learned in Jedi training is that when you have been injured, don't panic.");
-        setGameText("If your character with a lightsaber just won a battle, deploy on an opponent's character present. Character is Disarmed (power -1 and may no longer carry weapons). Opponent loses 1 Force at the end of each opponent's turns. (Immune to Control.)");
+        setGameText("If your character with a lightsaber just won a battle, deploy on an opponent's character present. Character is Disarmed (power -1 and may no longer carry weapons). Opponent loses 1 Force at the end of each of opponent's turns. (Immune to Control.)");
         addIcons(Icon.CLOUD_CITY);
         addKeywords(Keyword.DISARMING_CARD);
         addImmuneToCardTitle(Title.Control);

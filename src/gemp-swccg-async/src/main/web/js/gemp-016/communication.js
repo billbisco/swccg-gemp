@@ -510,6 +510,20 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
+    /** A deck file from the wiki, by its file name; it is not one of the player's decks and is not saved. */
+    getWikiDeck:function (fileName, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/wiki",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                file:fileName },
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
     getCollectionTypes:function (callback, errorMap) {
         $.ajax({
             type:"GET",
@@ -2028,7 +2042,9 @@ function swccgSilentSignIn() {
             }
         }
         window.sessionStorage.setItem(key, "" + Date.now());
-        window.location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" +
+        // A page someone was sent to on purpose (a wiki deck) asks for the sign-in instead of trying quietly first;
+        // someone who is signed in at swccg.com passes straight through either way.
+        window.location.href = GEMP_SERVER + "/oidc/start?" + (window.swccgAskToSignIn === true ? "" : "prompt=none&") + "return=" +
             encodeURIComponent(window.location.pathname + window.location.search);
         return true;
     } catch (e) {

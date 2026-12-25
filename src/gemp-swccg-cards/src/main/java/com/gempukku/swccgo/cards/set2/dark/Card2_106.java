@@ -30,7 +30,7 @@ public class Card2_106 extends AbstractImperial {
     public Card2_106() {
         super(Side.DARK, 2, 1, 2, 2, 3, "Trooper Davin Felth", Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.R2);
         setLore("Dispatched to Tatooine to apprehend renegade droids fleeing the Tantive IV. Suspected to have misgivings about Imperial methods. Allegedly shot his commander in the back.");
-        setGameText("While on Tatooine, Local Trouble and Look Sir, Droids are Used Interrupts. Opponent may select target when using Friendly Fire at same site as Felth.");
+        setGameText("While on Tatooine, causes Local Trouble and Look Sir, Droids to become Used Interrupts. Opponent may select target when using Friendly Fire at same site as Felth.");
         addIcons(Icon.A_NEW_HOPE, Icon.WARRIOR);
         addKeywords(Keyword.SANDTROOPER);
     }

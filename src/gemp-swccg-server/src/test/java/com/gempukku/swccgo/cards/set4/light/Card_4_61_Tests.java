@@ -133,7 +133,7 @@ public class Card_4_61_Tests {
         var card = scn.GetLSCard("crazy").getBlueprint();
 
         assertEquals("They'd Be Crazy To Follow Us", card.getTitle());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.INTERRUPT);
@@ -242,7 +242,7 @@ public class Card_4_61_Tests {
     }
 
     @Test
-    public void TheydBeCrazyToFollowUsCopiesDoNotStackOrAlterIndividualDestiny() {
+    public void TheydBeCrazyToFollowUsSecondCopyMayNotBePlayedSameTurnAndIndividualDestinyIsNotAltered() {
         var scn = GetScenario();
         var crazy = scn.GetLSCard("crazy");
         var xwing = scn.GetLSCard("xwing");
@@ -268,9 +268,7 @@ public class Card_4_61_Tests {
         scn.PassAllResponses();
 
         if (scn.AwaitingDSControlPhaseActions()) scn.DSPass();
-        scn.LSPlayCard(scn.GetLSCard("crazy2"));
-        scn.LSChooseCard(tie);
-        scn.PassAllResponses();
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("crazy2")));
 
         scn.SkipToPhase(Phase.BATTLE);
         assertTrue(scn.LSCanInitiateBattle());
@@ -285,13 +283,10 @@ public class Card_4_61_Tests {
         scn.LSDecided(0);
         PassUntilAddTwoAvailable(scn, crazy);
         assertTrue(AddTwoAvailable(scn, crazy));
-        scn.LSUseCardAction(crazy, "Add 2");
-        PassUntilAddTwoAvailable(scn, scn.GetLSCard("crazy2"));
-        assertTrue(AddTwoAvailable(scn, scn.GetLSCard("crazy2")));
         var draw = scn.gameState().getTopDrawDestinyState().getDrawDestinyEffect();
+        scn.LSUseCardAction(crazy, "Add 2");
         assertEquals(0f, draw.getDestinyDrawValue(), scn.epsilon);
         assertEquals(2f, draw.getTotalDestiny(scn.game()), scn.epsilon);
-        scn.LSUseCardAction(scn.GetLSCard("crazy2"), "Add 2");
         scn.PassAllResponses();
         assertFalse(tie.isHit());
     }

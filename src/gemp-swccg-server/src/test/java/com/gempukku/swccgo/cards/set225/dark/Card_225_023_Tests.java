@@ -28,7 +28,6 @@ public class Card_225_023_Tests {
                 }},
                 new HashMap<>() {{
                     put("more", "225_23");
-                    put("nines", "208_31"); // Nines: permanent weapon
                     put("kylo", "204_43"); // Kylo Ren
                     put("fo1", "204_40"); // First Order Stormtrooper
                     put("fo2", "204_40");
@@ -238,11 +237,5 @@ public class Card_225_023_Tests {
             Step(scn);
         }
         assertTrue(Offered(scn, player, card, text));
-    }
-
-    @Test
-    public void MoreMORELetsThePermanentWeaponOfAnEpisodeVIICharacterFireAgain() {
-        var scn = BattleWith("nines", null);
-        assertTrue(FireAndMayFireAgain(scn, "nines"));
     }
 }

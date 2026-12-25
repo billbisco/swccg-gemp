@@ -46,7 +46,9 @@ public class FollowUpTextStatesTests {
                                                   String label, LocalDate printedOn, LocalDate supersededOn) {
         if (text != null) {
             assertEquals(text, state.getGameText());
-            assertNotEquals(bare.getGameText(), state.getGameText());
+            // Watch Your Step shows the printed words itself on this side; its 7 side differs
+            if (!bareId.equals("10_26"))
+                assertNotEquals(bare.getGameText(), state.getGameText());
         } else {
             assertEquals(bare.getGameText(), state.getGameText());
         }

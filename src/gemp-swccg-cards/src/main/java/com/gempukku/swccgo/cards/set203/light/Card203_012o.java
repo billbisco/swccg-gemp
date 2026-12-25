@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.cards.set203.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.TextState;
@@ -46,7 +46,7 @@ public class Card203_012o extends Card203_012 {
 
         // Check condition(s)
         if (TriggerConditions.battleEnded(game, effectResult)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)
                 && GameConditions.wasForfeitedFromLocationThisTurn(game, rebelFilter, Filters.sameLocation(self))) {
 
@@ -57,7 +57,7 @@ public class Card203_012o extends Card203_012 {
             action1.setAskHint(AskHint.GAIN);
             // Update usage limit(s)
             action1.appendUsage(
-                    new OncePerTurnEffect(action1));
+                    new ForcePerTurnEffect(action1));
             // Perform result(s)
             action1.appendEffect(
                     new RetrieveCardEffect(action1, playerId, forfeitedRebelFilter));
@@ -71,7 +71,7 @@ public class Card203_012o extends Card203_012 {
                 action2.setActionMsg("Stack a forfeited Rebel from Lost Pile on " + GameUtils.getCardLink(evacuationControl));
                 // Update usage limit(s)
                 action2.appendUsage(
-                        new OncePerTurnEffect(action2));
+                        new ForcePerTurnEffect(action2));
                 // Perform result(s)
                 action2.appendEffect(
                         new StackCardFromLostPileEffect(action2, evacuationControl, forfeitedRebelFilter, false));

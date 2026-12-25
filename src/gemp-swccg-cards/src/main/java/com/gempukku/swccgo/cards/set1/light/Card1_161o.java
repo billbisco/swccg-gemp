@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -25,12 +26,18 @@ public class Card1_161o extends Card1_161 {
     }
 
     @Override
-    protected Filter getSeekerRangeFilter(PhysicalCard self) {
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
         return Filters.and(Filters.not(self), Filters.atSameLocation(self));
     }
 
     @Override
     protected boolean movesDuringYourControlPhase() {
         return true;
+    }
+
+    /** "Tarkin or alien of ability < 3": the limit is the alien's (Decipher's 1998 Leia Seeker errata: "Leia or a warrior of ability < 3"). */
+    @Override
+    protected Filter getEligibleSeekerTargetFilter(SwccgGame game, PhysicalCard self) {
+        return Filters.or(Filters.Tarkin, Filters.and(Filters.alien, Filters.abilityLessThan(3)));
     }
 }

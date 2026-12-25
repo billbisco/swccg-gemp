@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set5.light;
 
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -59,7 +60,9 @@ public class Card_5_025_Tests {
             add(Icon.CLOUD_CITY);
             add(Icon.EFFECT);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_CHARACTERS);
+        }});
     }
 
     @Test

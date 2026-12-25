@@ -24,7 +24,9 @@ import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.CancelCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.StandardEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -58,15 +60,15 @@ public class Card4_132 extends AbstractNormalEffect {
                     && GameConditions.occupies(game, playerId, Filters.asteroid_sector)) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
-                action.setText("Make " + attachedToOwner + " lose 1 Force or cancel " + GameUtils.getFullName(attachedTo));
+                action.setText("Make " + attachedToOwner + " lose 1 Force or " + getLeaveTableVerb() + " " + GameUtils.getFullName(attachedTo));
                 // Update usage limit(s)
                 action.appendUsage(
                         new OncePerPhaseEffect(action));
                 // Perform result(s)
-                if (GameConditions.canBeCanceled(game, attachedTo)) {
+                if (mayLeaveTable(game, attachedTo)) {
                     action.appendEffect(
                             new PlayoutDecisionEffect(action, attachedToOwner,
-                                    new MultipleChoiceAwaitingDecision("Choose effect", new String[]{"Lose 1 Force", "Cancel " + GameUtils.getFullName(attachedTo)}) {
+                                    new MultipleChoiceAwaitingDecision("Choose effect", new String[]{"Lose 1 Force", getLeaveTableChoice() + " " + GameUtils.getFullName(attachedTo)}) {
                                         @Override
                                         protected void validDecisionMade(int index, String result) {
                                             if (index == 0) {
@@ -75,9 +77,9 @@ public class Card4_132 extends AbstractNormalEffect {
                                                         new LoseForceEffect(action, attachedToOwner, 1, true));
                                             }
                                             else {
-                                                game.getGameState().sendMessage(attachedToOwner + " chooses to cancel " + GameUtils.getCardLink(attachedTo));
+                                                game.getGameState().sendMessage(attachedToOwner + " chooses to " + getLeaveTableVerb() + " " + GameUtils.getCardLink(attachedTo));
                                                 action.appendEffect(
-                                                        new CancelCardOnTableEffect(action, attachedTo));
+                                                        getLeaveTableEffect(action, attachedTo));
                                             }
                                         }
                                     }
@@ -108,15 +110,15 @@ public class Card4_132 extends AbstractNormalEffect {
                     && GameConditions.occupies(game, playerId, Filters.asteroid_sector)) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-                action.setText("Make " + attachedToOwner + " lose 1 Force or cancel " + GameUtils.getFullName(attachedTo));
+                action.setText("Make " + attachedToOwner + " lose 1 Force or " + getLeaveTableVerb() + " " + GameUtils.getFullName(attachedTo));
                 // Update usage limit(s)
                 action.appendUsage(
                         new OncePerPhaseEffect(action));
                 // Perform result(s)
-                if (GameConditions.canBeCanceled(game, attachedTo)) {
+                if (mayLeaveTable(game, attachedTo)) {
                     action.appendEffect(
                             new PlayoutDecisionEffect(action, attachedToOwner,
-                                    new MultipleChoiceAwaitingDecision("Choose effect", new String[]{"Lose 1 Force", "Cancel " + GameUtils.getCardLink(attachedTo)}) {
+                                    new MultipleChoiceAwaitingDecision("Choose effect", new String[]{"Lose 1 Force", getLeaveTableChoice() + " " + GameUtils.getCardLink(attachedTo)}) {
                                         @Override
                                         protected void validDecisionMade(int index, String result) {
                                             if (index == 0) {
@@ -125,9 +127,9 @@ public class Card4_132 extends AbstractNormalEffect {
                                                         new LoseForceEffect(action, attachedToOwner, 1, true));
                                             }
                                             else {
-                                                game.getGameState().sendMessage(attachedToOwner + " chooses to cancel " + GameUtils.getCardLink(attachedTo));
+                                                game.getGameState().sendMessage(attachedToOwner + " chooses to " + getLeaveTableVerb() + " " + GameUtils.getCardLink(attachedTo));
                                                 action.appendEffect(
-                                                        new CancelCardOnTableEffect(action, attachedTo));
+                                                        getLeaveTableEffect(action, attachedTo));
                                             }
                                         }
                                     }
@@ -143,5 +145,33 @@ public class Card4_132 extends AbstractNormalEffect {
             }
         }
         return null;
+    }
+
+    /**
+     * Determines if the owner may choose that the Effect leaves table instead of losing 1 Force.
+     */
+    protected boolean mayLeaveTable(SwccgGame game, PhysicalCard effect) {
+        return GameConditions.canBeCanceled(game, effect);
+    }
+
+    /**
+     * Gets what the owner may choose to do with the Effect: "cancel" or "lose".
+     */
+    protected String getLeaveTableVerb() {
+        return "cancel";
+    }
+
+    /**
+     * Gets the choice shown to the owner: "Cancel" or "Lose".
+     */
+    protected String getLeaveTableChoice() {
+        return "Cancel";
+    }
+
+    /**
+     * Gets the effect that makes the Effect leave table.
+     */
+    protected StandardEffect getLeaveTableEffect(Action action, PhysicalCard effect) {
+        return new CancelCardOnTableEffect(action, effect);
     }
 }

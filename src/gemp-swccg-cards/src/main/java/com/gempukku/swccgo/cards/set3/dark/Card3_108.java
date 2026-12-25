@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
@@ -91,8 +92,7 @@ public class Card3_108 extends AbstractImmediateEffect {
             return Collections.singletonList(action);
         }
         // Check condition(s)
-        if ((TriggerConditions.justDeployed(game, effectResult, Filters.Han)
-                || TriggerConditions.missingCharacterFound(game, effectResult, Filters.Han))
+        if (isHanBack(game, effectResult, self)
                 && GameConditions.canBeCanceled(game, self)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
@@ -104,5 +104,11 @@ public class Card3_108 extends AbstractImmediateEffect {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** "If Han on table": however he got there (but not while missing). The printed text state overrides it. */
+    protected boolean isHanBack(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
+        return TriggerConditions.isTableChanged(game, effectResult)
+                && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_ALL, Filters.and(Filters.Han, Filters.not(Filters.missing)));
     }
 }

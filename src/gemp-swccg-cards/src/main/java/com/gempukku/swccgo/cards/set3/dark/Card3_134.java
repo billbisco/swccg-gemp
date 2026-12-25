@@ -51,7 +51,7 @@ import java.util.List;
 public class Card3_134 extends AbstractUsedInterrupt {
     public Card3_134() {
         super(Side.DARK, 4, "Self-Destruct Mechanism", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.U1);
-        setLore("''Fraid there's not much left...I didn't hit it that hard. It musta had a self-destruct.'");
+        setLore("''Fraid there's not much left...I didn't hit it that hard; it musta had a self-destruct.'");
         setGameText("Lose a droid to cancel all attrition against you at same site this turn. OR Re-target an opponent's weapon to one of your droids at same site as target. If droid is 'hit', use original target's forfeit number.");
         addIcons(Icon.HOTH);
     }

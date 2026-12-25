@@ -38,7 +38,7 @@ import java.util.List;
 public class Card4_153 extends AbstractUsedOrLostInterrupt {
     public Card4_153() {
         super(Side.DARK, 3, "Voyeur", Uniqueness.RESTRICTED_2, ExpansionSet.DAGOBAH, Rarity.C);
-        setLore("As there are very few local authorities on Dagobah, peeping Nav Computers can get away with just about anything.");
+        setLore("As there are very few local authorities on Dagobah, peeping astromechs can get away with just about anything.");
         setGameText("Name an Interrupt card. Opponent must reveal entire Used Pile, without shuffling. Then you choose: USED: Opponent must lose 1 Force for each copy of that Interrupt found there. LOST: Each copy of that Interrupt found there is lost.");
         addIcons(Icon.DAGOBAH);
     }

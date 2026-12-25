@@ -109,23 +109,32 @@ public class SabaccLinesAndDeckChoiceTests {
     @Test
     public void deckChoiceIsOneOfThree() {
         SabaccDealers dealers = SabaccDealers.get();
-        assertEquals(SabaccDeckChoice.SABACC, SabaccDeckChoice.read("sabacc", "My deck", "rkik", dealers).choice());
-        assertNull(SabaccDeckChoice.read("sabacc", "My deck", "rkik", dealers).deckName());
-        SabaccDeckChoice.Chosen own = SabaccDeckChoice.read("own", " My deck ", "rkik", dealers);
+        // Sabacc Deck: the table's dealer's own deck by default, or any dealer's deck the player picks
+        SabaccDeckChoice.Chosen house = SabaccDeckChoice.read("sabacc", null, "My deck", "Some library deck", "rkik", dealers);
+        assertEquals(SabaccDeckChoice.SABACC, house.choice());
+        assertEquals("rkik", house.sabaccDeck());
+        assertNull(house.deckName());
+        assertNull(house.libraryDeck());
+        assertEquals("felth", SabaccDeckChoice.read("sabacc", "felth", null, null, "rkik", dealers).sabaccDeck());
+        SabaccDeckChoice.Chosen own = SabaccDeckChoice.read("own", "rkik", " My deck ", "x", "rkik", dealers);
         assertEquals(SabaccDeckChoice.OWN, own.choice());
         assertEquals("My deck", own.deckName());
-        assertNull(own.libraryDeck());
-        SabaccDeckChoice.Chosen library = SabaccDeckChoice.read("library", "My deck", "felth", dealers);
+        assertNull(own.sabaccDeck());
+        SabaccDeckChoice.Chosen library = SabaccDeckChoice.read("library", null, "My deck", "Hoth Throne Room", "rkik", dealers);
         assertEquals(SabaccDeckChoice.LIBRARY, library.choice());
-        assertEquals("felth", library.libraryDeck());
+        assertEquals("Hoth Throne Room", library.libraryDeck());
         assertNull(library.deckName());
-        // Older pages: no choice sent
-        assertEquals(SabaccDeckChoice.OWN, SabaccDeckChoice.read(null, "My deck", "", dealers).choice());
-        assertEquals(SabaccDeckChoice.LIBRARY, SabaccDeckChoice.read(null, "", "iasa", dealers).choice());
-        assertEquals(SabaccDeckChoice.SABACC, SabaccDeckChoice.read(null, null, null, dealers).choice());
-        for (String[] bad : new String[][]{{"own", "", null}, {"library", null, ""}, {"library", null, "nobody"}, {"both", "x", "rkik"}}) {
+        // An older page sent a dealer's deck as its "library deck": that is that dealer's Sabacc Deck
+        SabaccDeckChoice.Chosen old = SabaccDeckChoice.read("library", null, null, "iasa", "rkik", dealers);
+        assertEquals(SabaccDeckChoice.SABACC, old.choice());
+        assertEquals("iasa", old.sabaccDeck());
+        // No choice sent
+        assertEquals(SabaccDeckChoice.OWN, SabaccDeckChoice.read(null, null, "My deck", "", "rkik", dealers).choice());
+        assertEquals(SabaccDeckChoice.LIBRARY, SabaccDeckChoice.read(null, null, "", "Hoth Throne Room", "rkik", dealers).choice());
+        assertEquals("rkik", SabaccDeckChoice.read(null, null, null, null, "rkik", dealers).sabaccDeck());
+        for (String[] bad : new String[][]{{"own", null, "", null}, {"library", null, null, ""}, {"sabacc", "nobody", null, null}, {"both", null, "x", "rkik"}}) {
             try {
-                SabaccDeckChoice.read(bad[0], bad[1], bad[2], dealers);
+                SabaccDeckChoice.read(bad[0], bad[1], bad[2], bad[3], "rkik", dealers);
                 fail(String.join(",", java.util.Arrays.asList(bad)));
             } catch (IllegalArgumentException expected) {
                 assertNotNull(expected.getMessage());
@@ -150,5 +159,24 @@ public class SabaccLinesAndDeckChoiceTests {
         assertFalse(SabaccTableView.bestValuesAid("{\"dealer\":\"R'kik D'nec\"}"));
         assertFalse(SabaccTableView.bestValuesAid("{\"bestValuesAid\":false}"));
         assertTrue(SabaccTableView.bestValuesAid("{\"bestValuesAid\":true}"));
+    }
+
+    @Test
+    public void amountsAreSingularForOne() {
+        assertEquals("1 credit", com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.amountForTests(1, "credits"));
+        assertEquals("5 credits", com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.amountForTests(5, "credits"));
+        assertEquals("1 point", com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.amountForTests(1, "points"));
+        assertFalse(SabaccVariant.DUNE_SEA.describeRules().contains("!."));
+    }
+
+    @Test
+    public void rulesPanelLinesAreShort() {
+        for (SabaccVariant variant : SabaccVariant.values()) {
+            for (String line : new String[]{variant.shortWild(), variant.shortClone(), variant.shortTablePerk(true), variant.shortTablePerk(false)})
+                assertTrue(variant + ": " + line, line.length() <= 80);
+            assertTrue(variant.shortWild().startsWith("Wild "));
+            assertTrue(variant.shortClone().startsWith("Clone: "));
+        }
+        assertTrue(SabaccVariant.CLOUD_CITY.shortTablePerk(true).contains("clone 0"));
     }
 }

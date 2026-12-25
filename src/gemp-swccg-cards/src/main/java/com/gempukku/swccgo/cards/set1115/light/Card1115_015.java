@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1115.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
@@ -86,10 +87,14 @@ public class Card1115_015 extends AbstractAlien {
         Filter cancelFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.atSameSite(self),
                 Filters.or(Filters.abilityLessThan(5), Filters.hasPermanentWeapon));
         if (GameConditions.isDuringBattleWithParticipant(game, self)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, cancelFilter)) {
             final TopLevelGameTextAction cancelAction = new TopLevelGameTextAction(self, gameTextSourceCardId);
             cancelAction.setText("Cancel a character's game text");
+            // Update usage limit(s)
+            cancelAction.appendUsage(
+                    new OncePerBattleEffect(cancelAction));
             cancelAction.appendTargeting(
                     new TargetCardOnTableEffect(cancelAction, playerId, "Choose character to cancel game text", cancelFilter) {
                         @Override

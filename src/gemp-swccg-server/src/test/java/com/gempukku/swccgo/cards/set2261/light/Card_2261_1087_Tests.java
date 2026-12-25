@@ -63,8 +63,8 @@ public class Card_2261_1087_Tests {
 
 
     // GEMP offers Strong Is Vader through the objective's deployment rather than from hand, so these check the
-    // printed deploy requirement ("If [Virtual] Mind What You Have Learned on table") directly.
-    @Test public void StrongIsVaderTheSet25VirtualObjectiveSatisfiesTheDeployRequirement() { assertTrue(requirementWith("225_53")); }
+    // printed deploy requirement ("If [Virtual Block 6] Mind What You Have Learned on table") directly.
+    @Test public void StrongIsVaderTheSet25VirtualObjectiveDoesNotSatisfyTheDeployRequirement() { assertFalse(requirementWith("225_53")); }
     @Test public void StrongIsVaderTheLegacyVirtualObjectiveSatisfiesTheDeployRequirement() { assertTrue(requirementWith("1261_108")); }
     @Test public void StrongIsVaderTheOriginalSpecialEditionObjectiveDoesNotSatisfyTheDeployRequirement() { assertFalse(requirementWith("7_138")); }
     @Test public void StrongIsVaderNoObjectiveOnTableDoesNotSatisfyTheDeployRequirement() { assertFalse(requirementWith(null)); }
@@ -98,7 +98,7 @@ public class Card_2261_1087_Tests {
         var scn = scenario();
         assertLegacyVersion(scn.GetLSCard("v").getBlueprint(), scn.GetLSCard("current").getBlueprint(), "1261_87", "PC-E1",
                 LocalDate.of(2009, 9, 21), LocalDate.of(2012, 7, 21),
-                "If [Virtual] Mind What You Have Learned on table, deploy on table with up to 6 Jedi Tests under here from outside your deck. You may not Force drain at Dagobah locations or deploy asteroid sectors, [Maintenance] cards, or [Permanent Weapon] cards. Whenever you draw training destiny, draw two and choose one. You may retrieve 3 Force whenever you complete a Jedi Test. Completed Jedi Tests are placed on table and are suspended (not lost) whenever character who completed them not on table.");
+                "If [Virtual Block 6] Mind What You Have Learned on table, deploy on table with up to 6 Jedi Tests under here from outside your deck. You may not Force drain at Dagobah locations or deploy asteroid sectors, [Maintenance] cards, or [Permanent Weapon] cards. Whenever you draw training destiny, draw two and choose one. You may retrieve 3 Force whenever you complete a Jedi Test. Completed Jedi Tests are placed on table and are suspended (not lost) whenever character who completed them not on table.");
     }
 
     private static class PrintedDeployRequirement extends Card2261_1087 {

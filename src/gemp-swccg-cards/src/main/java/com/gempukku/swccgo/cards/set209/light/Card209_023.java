@@ -48,8 +48,8 @@ public class Card209_023 extends AbstractSystem {
     @Override
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        UnlessCondition unlessYourStarDestroyerHere = new UnlessCondition(new HereCondition(self, Filters.Star_Destroyer));
-        UnlessCondition unlessYourImperialAtRelatedLocation = new UnlessCondition(new AtCondition(self, Filters.Imperial, Filters.and(Filters.relatedLocation(self), Filters.anotherLocation(self))));
+        UnlessCondition unlessYourStarDestroyerHere = new UnlessCondition(new HereCondition(self, Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.Star_Destroyer)));
+        UnlessCondition unlessYourImperialAtRelatedLocation = new UnlessCondition(new AtCondition(self, Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.Imperial), Filters.and(Filters.relatedLocation(self), Filters.anotherLocation(self))));
         modifiers.add(new ForceDrainModifier(self, new AndCondition(unlessYourStarDestroyerHere, unlessYourImperialAtRelatedLocation), -1, playerOnDarkSideOfLocation));
         return modifiers;
     }

@@ -35,7 +35,7 @@ public class Card6_143 extends AbstractNormalEffect {
     public Card6_143() {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Den Of Thieves", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Jabba's Palace is considered a safe haven to many on the run. It is also widely known to provide luxurious accommodations to its welcomed guests.");
-        setGameText("Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand, one non-unique alien. Aliens may deploy from here as if from hand. (If effect canceled by opponent, any aliens here may immediately deploy for free).");
+        setGameText("Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand any non-unique alien. Aliens may deploy from here as if from hand (if Effect canceled by opponent, any aliens here may immediately deploy for free).");
         addIcons(Icon.JABBAS_PALACE);
     }
 

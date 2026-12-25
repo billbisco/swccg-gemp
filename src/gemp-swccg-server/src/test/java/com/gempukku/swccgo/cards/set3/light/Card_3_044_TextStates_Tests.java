@@ -68,7 +68,10 @@ public class Card_3_044_TextStates_Tests extends TextStateTestBase {
             var trooper = scn.GetDSCard("card");
             scn.SkipToDSTurn(Phase.DEPLOY);
             int force = scn.GetDSForcePileCount();
-            scn.DSUseCardAction(trooper, "Deploy for free");
+            if (id.equals("3_44o"))
+                scn.DSDeployCard(trooper);
+            else
+                scn.DSUseCardAction(trooper, "Deploy for free");
             assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()) || scn.GetCardsAtLocation(scn.GetDSStartingLocation()).contains(trooper));
             assertEquals(id.equals("3_44"), scn.DSHasCardChoiceAvailable(scn.GetDSCard("cantina")));
             if (scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation())) {

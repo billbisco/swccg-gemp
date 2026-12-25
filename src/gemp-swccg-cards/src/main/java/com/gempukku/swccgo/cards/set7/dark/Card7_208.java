@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set7.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.conditions.MayStillCancelForceDrainThisTurnCondition;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -18,6 +19,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.MayPlayToCancelForceDrainModifier;
@@ -37,7 +39,7 @@ public class Card7_208 extends AbstractAlien {
     public Card7_208() {
         super(Side.DARK, 3, 1, 1, 1, 3, "Sy Snootles", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Pa'lowick Musician. Manager of The Max Rebo Band. Reports on Jabba to Lady Valarian. Bib Fortuna uses her as a double agent, feeding her false information.");
-        setGameText("During your deploy phase, where present, allows J'Quille or Bib Fortuna deploy from Reserve Deck, reshuffle. Once each turn when you have at least 3 musicians on table, may play Ommni Box to cancel opponent's Force drain at a related site.");
+        setGameText("During your deploy phase, where present, allows J'Quille or Bib Fortuna to deploy from Reserve Deck; reshuffle. Once each turn when you have at least 3 musicians on table, may play Ommni Box to cancel opponent's Force drain at a related site.");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.FEMALE, Keyword.MUSICIAN);
         setSpecies(Species.PALOWICK);
@@ -70,7 +72,9 @@ public class Card7_208 extends AbstractAlien {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         Condition threeOrMoreMusiciansOnTable = new OnTableCondition(self, 3, Filters.and(Filters.your(self), Filters.musician));
-        modifiers.add(new MayPlayToCancelForceDrainModifier(self, Filters.title(Title.Ommni_Box), threeOrMoreMusiciansOnTable, Filters.relatedSite(self)));
+        Condition oncePerTurn = new MayStillCancelForceDrainThisTurnCondition(self);
+        modifiers.add(new MayPlayToCancelForceDrainModifier(self, Filters.title(Title.Ommni_Box),
+                new AndCondition(threeOrMoreMusiciansOnTable, oncePerTurn), Filters.relatedSite(self)));
         return modifiers;
     }
 }

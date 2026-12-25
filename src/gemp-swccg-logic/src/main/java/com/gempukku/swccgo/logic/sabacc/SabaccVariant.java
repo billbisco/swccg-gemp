@@ -172,7 +172,46 @@ public enum SabaccVariant {
                 clone = "locations and droids";
                 break;
         }
-        return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone + ".";
+        return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone
+                + (clone.endsWith("!") ? "" : ".");
+    }
+
+    /** The wild cards in a few words, for the table's rules panel: "Wild 0\u20137: sandcrawler sites, ...". */
+    public String shortWild() {
+        int[] range = wildRange();
+        String wild;
+        switch (this) {
+            case CLOUD_CITY: wild = "Lando, Weather Vane"; break;
+            case DUNE_SEA: wild = "sandcrawler sites, Magnetic Suction Tube, Jawa Siesta, Jawa Pack"; break;
+            case JABBAS_PALACE: wild = "Passenger Deck, deserts"; break;
+            case TROOPER:
+            default: wild = "Imperial and Rebel leaders, weapons"; break;
+        }
+        return "Wild " + range[0] + "\u2013" + range[1] + ": " + wild;
+    }
+
+    /** The clone cards in a few words, for the table's rules panel: "Clone: locations, droids". */
+    public String shortClone() {
+        switch (this) {
+            case CLOUD_CITY: return "Clone: locations, Ugnaughts";
+            case DUNE_SEA: return "Clone: Tatooine locations, sandcrawlers, Jawa weapons, Utinni!";
+            case JABBAS_PALACE: return "Clone: aliens, Jabba's Palace sites";
+            case TROOPER:
+            default: return "Clone: locations, droids";
+        }
+    }
+
+    /** {@link #describeTablePerks} in one short line: "You're a gambler: you may clone 0". */
+    public String shortTablePerk(boolean wildAndCloneCards) {
+        if (!wildAndCloneCards)
+            return "No wild or clone cards: every card counts its destiny";
+        switch (this) {
+            case CLOUD_CITY: return "You're a gambler: you may clone 0";
+            case JABBAS_PALACE: return "You're a gambler: you may clone 4";
+            case TROOPER: return "You're a trooper: weapons are wild for you";
+            case DUNE_SEA:
+            default: return "You're a gambler (no extra perk here)";
+        }
     }
 
     /**

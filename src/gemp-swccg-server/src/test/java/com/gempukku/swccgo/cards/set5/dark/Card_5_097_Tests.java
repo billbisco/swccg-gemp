@@ -119,4 +119,30 @@ public class Card_5_097_Tests {
         assertEquals(power, scn.GetDSTotalPower()); //test1
     }
 
+    @Test
+    public void E3POInsultsOpponentsDroidExceptR2D2ForOneForceOncePerTurn() {
+        var scn = GetScenario();
+        var threepio = scn.GetLSCard("threepio");
+        var artoo = scn.GetLSCard("artoo");
+        var e3po = scn.GetDSCard("e3po");
+        var lsSite = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(lsSite, e3po, threepio, artoo);
+        scn.SkipToPhase(Phase.CONTROL);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(e3po, "Insult");
+        assertFalse(scn.DSHasCardChoiceAvailable(artoo));
+        scn.DSChooseCard(threepio);
+        scn.PassAllResponses();
+        assertTrue(threepio.isGameTextCanceled());
+        assertEquals(force - 1, scn.GetDSForcePileCount());
+        scn.LSPass();
+        assertFalse(scn.DSCardActionAvailable(e3po));
+        scn.SkipToPhase(Phase.DRAW);
+        scn.PassDrawActions();
+        scn.PassAllResponses();
+        assertEquals(scn.LS, scn.GetCurrentPlayer());
+        assertFalse(threepio.isGameTextCanceled());
+    }
 }

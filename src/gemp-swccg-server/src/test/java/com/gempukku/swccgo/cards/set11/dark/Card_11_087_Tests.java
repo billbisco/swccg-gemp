@@ -8,7 +8,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -99,5 +99,34 @@ public class Card_11_087_Tests {
         return scn;
     }
 
+    @Test
+    public void StartYourEnginesDeploysPodraceArenaPodracersBoontaEvePodraceAndFreeEffectBeforeGame() {
+        //test1: your cards; test2: the opponent's Podracer; test3: the Interrupt goes to Reserve Deck
+        var scn = Start();
+        assertInZone(Zone.LOCATIONS, scn.GetDSCard("arena")); //test1
+        assertAtLocation(scn.GetDSCard("arena"), scn.GetDSCard("sebulba"));
+        assertEquals(scn.GetDSCard("arena"), scn.GetDSCard("boonta").getAttachedTo());
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("straight"));
+        assertAtLocation(scn.GetDSCard("arena"), scn.GetLSCard("anakin")); //test2
+        assertTrue(scn.GetDSReserveDeck().contains(scn.GetDSCard("engines")) || scn.GetDSHand().contains(scn.GetDSCard("engines"))); //test3
+    }
 
+    @Test
+    public void StartYourEnginesKeepsOneOfTopThreeCardsAndLosesTheOthers() {
+        //test1: exactly two are chosen; test2: they are lost; test3: the third stays on top
+        var scn = Start();
+        scn.MoveCardsToDSHand(scn.GetDSCard("engines"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("lost1"), scn.GetDSCard("kept"), scn.GetDSCard("lost2"));
+        scn.DSPlayLostInterrupt(scn.GetDSCard("engines"));
+        scn.PassAllResponses();
+        assertEquals(2, scn.DSGetChoiceMin()); //test1
+        assertEquals(2, scn.DSGetChoiceMax());
+        scn.DSChooseCards(scn.GetDSCard("lost1"), scn.GetDSCard("lost2"));
+        scn.PassAllResponsesUntil("Choose card to put on Lost Pile");
+        scn.DSChooseCard(scn.GetDSCard("lost1"));
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("lost1")) && scn.GetDSLostPile().contains(scn.GetDSCard("lost2"))); //test2
+        assertEquals(scn.GetDSCard("kept"), scn.GetTopOfDSReserveDeck()); //test3
+    }
 }

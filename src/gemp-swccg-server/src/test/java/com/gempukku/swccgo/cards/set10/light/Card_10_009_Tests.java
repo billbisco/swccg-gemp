@@ -39,7 +39,7 @@ public class Card_10_009_Tests {
                     put("tie", "1_304");
                     put("trooper", "1_194");
                 }},
-                10, 10,
+                60, 60,
                 StartingSetup.DefaultLSSpaceSystem,
                 StartingSetup.DefaultDSSpaceSystem,
                 StartingSetup.NoLSStartingInterrupts,
@@ -182,13 +182,77 @@ public class Card_10_009_Tests {
         assertFalse(scn.LSCardActionAvailable(leebo));
     }
 
-
-    private void moveFalconTo(VirtualTableScenario scn, PhysicalCardImpl system) {
-        scn.SkipToLSTurn(Phase.MOVE);
+    /** Moves the Millennium Falcon in Light Side's next move phase; Leebo makes Dark Side lose Force when the control phase ends. */
+    private void moveFalconTo(VirtualTableScenario scn, PhysicalCardImpl system, int forceLostInControlPhase) {
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int lost = scn.GetDSLostPileCount();
+        scn.PassAllResponses();
+        scn.LSPass();
+        scn.DSPass();
+        if (forceLostInControlPhase > 0) {
+            scn.PassAllResponsesUntil("Choose Force to lose");
+            scn.DSPayRemainingForceLossFromReserveDeck();
+            scn.PassAllResponses();
+        }
+        assertEquals(lost + forceLostInControlPhase, scn.GetDSLostPileCount());
+        scn.SkipToPhase(Phase.MOVE);
         scn.PrepareDSDestiny(1);
         scn.LSUseCardAction(scn.GetLSCard("falcon"), "hyperspeed");
         scn.LSChooseCard(system);
         scn.PassAllResponses();
         assertAtLocation(system, scn.GetLSCard("falcon"));
+    }
+
+    @Test
+    public void LeeboMakesOpponentLoseTwoForceAfterRycarsRunAndKesselRun() {
+        var scn = GetScenario();
+        var leebo = scn.GetLSCard("leebo");
+        var falcon = scn.GetLSCard("falcon");
+        var kessel = scn.GetLSCard("kessel");
+        var hoth = scn.GetLSCard("hoth");
+        var bigOne = scn.GetLSCard("bigone");
+        scn.StartGame();
+        scn.MoveLocationToTable(hoth);
+        scn.MoveLocationToTable(kessel);
+        scn.MoveCardsToLocation(hoth, falcon);
+        scn.BoardAsPilot(falcon, leebo);
+        scn.MoveCardsToLSHand(scn.GetLSCard("kesselrun"), scn.GetLSCard("rycarsrun"), bigOne);
+
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(bigOne);
+        scn.LSChooseCard(hoth);
+        scn.PassAllResponses();
+        scn.DSPass();
+        scn.LSDeployCard(scn.GetLSCard("rycarsrun"));
+        scn.LSChooseCard(bigOne);
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        scn.DSPass();
+        scn.LSDeployCard(scn.GetLSCard("kesselrun"));
+        scn.LSChooseCard(kessel);
+        scn.LSChooseCard(leebo);
+        scn.PassAllResponses();
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSUseCardAction(falcon, "sector");
+        scn.LSChooseCard(bigOne);
+        scn.PassAllResponses();
+
+        scn.SkipToDSTurn();
+        scn.PrepareDSDestiny(1);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(falcon, "sector");
+        scn.LSChooseCard(hoth);
+        scn.PassAllResponses();
+
+        moveFalconTo(scn, kessel, 1);
+        moveFalconTo(scn, hoth, 1);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int lost = scn.GetDSLostPileCount();
+        scn.LSUseCardAction(leebo, "Make opponent lose 2 Force");
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertEquals(lost + 2, scn.GetDSLostPileCount());
     }
 }

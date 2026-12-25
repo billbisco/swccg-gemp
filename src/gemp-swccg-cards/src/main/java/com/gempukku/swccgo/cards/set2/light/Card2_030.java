@@ -46,7 +46,7 @@ public class Card2_030 extends AbstractUtinniEffect {
     public Card2_030() {
         super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, Title.Cell_2187, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.R1);
         setLore("'Aren't you a little short for a stormtrooper?'");
-        setGameText("Deploy on any Death Star site except Docking Bay 327. Target your spy or leader not on Death Star. When target reaches Utinni Effect, draw destiny. Release that many captives from the Detention Block Corridor. Lose Utinni Effect.");
+        setGameText("Deploy on any Death Star site except Docking Bay 327. Target one of your spies or leaders not on Death Star. When target reaches Utinni Effect, draw destiny. Release that many captives from the Detention Block Corridor. Lose Utinni Effect.");
         addIcons(Icon.A_NEW_HOPE);
         addKeyword(Keyword.CAN_RELEASE_CAPTIVES);
     }

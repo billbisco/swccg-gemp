@@ -27,11 +27,11 @@ public class Card1_321o extends Card1_321 {
 
     @Override
     protected Filter getEligibleSeekerTargetFilter(SwccgGame game, PhysicalCard self) {
-        return Filters.and(Filters.or(Filters.Luke, Filters.pilot), Filters.abilityLessThan(3));
+        return Filters.or(Filters.Luke, Filters.and(Filters.pilot, Filters.abilityLessThan(3)));
     }
 
     @Override
-    protected Filter getSeekerRangeFilter(PhysicalCard self) {
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
         return Filters.and(Filters.not(self), Filters.atSameLocation(self));
     }
 

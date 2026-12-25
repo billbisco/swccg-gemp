@@ -43,9 +43,9 @@ public class Card4_135 extends AbstractNormalEffect {
     public Card4_135() {
         super(Side.DARK, 7, PlayCardZoneOption.ATTACHED, Title.Visage_Of_The_Emperor, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
         setLore("Palpatine's hologram. Imposing. Ominous. Intimidating. Instrument for the evil Emperor's sinister reach across the galaxy. Used on a secret frequency of the Imperial HoloNet.");
-        setGameText("Lose 2 Force to deploy on Executor: Holotheatre or Death Star: Conference Room. At the end of each player's turn, each player must lost 1 Force. Effect canceled if opponent controls this site. (Immune to Alter.)");
+        setGameText("Lose 2 Force to deploy on Executor: Holotheatre or Death Star: Conference Room. At the end of each player's turn, each player must lose 1 Force. Effect canceled if opponent controls this site. (Immune to Alter.)");
         addIcons(Icon.DAGOBAH);
-        addKeywords(Keyword.HOLOGRAM);
+        addKeywords(Keyword.DEPLOYS_ON_SITE, Keyword.HOLOGRAM);
         addImmuneToCardTitle(Title.Alter);
     }
 
