@@ -11,6 +11,7 @@ class TableView {
         DEFENSIVE_SHIELD: "shield", OBJECTIVE: "objective"};
     static BARE = .8;
     static CROWDED = 3;
+    static STACK = 3; // from so many on, cards on a card are counted, and stacked ones become one line
     // Below this picture width the systems where nothing concerns me fold into tiles
     static COMFORT = {desktop: 44, phone: 36};
 
@@ -32,6 +33,7 @@ class TableView {
         this.askingOpen = false; // when the game asks me
         this.hinted = null; // the first-time hint about it was read
         this.handOpen = false;
+        this.stackOpen = null; // the card whose stack is spread out
         this.seatOpen = null;
         this.seatPointed = null; // the short strip the mouse is over
         this.reading = null; // the card enlarged now
@@ -142,10 +144,42 @@ class TableView {
         return facts && facts.virtual ? "<span class='nt-v'>V</span>" : "";
     }
 
-    /** An attached card: the top of the real card. */
+    /**
+     * An attached card: a line with its name, which the top of the real card would be too small to show; while nothing is
+     * known of the card, that top. What happened to it ("Captive") stands on a line of its own.
+     */
     top(card) {
-        const facts = this.facts.get(card.blueprintId);
-        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' " + this.source(card.image) + ">" + this.notes(card) + this.mark(facts) + "</div>";
+        const facts = this.facts.get(card.blueprintId), type = facts ? TableView.TYPE[facts.category] || "" : "";
+        const known = !card.faceDown && (facts || this.facts.pending(card.blueprintId));
+        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : known ? " nt-named" + (type ? " nt-t-" + type : "") : "") + (card.horizontal ? " nt-tophoriz" : "")) + ">"
+            + (known ? "<span class='nt-topname'>" + TableView.esc(facts ? facts.title : "") + "</span>" : "<img alt='' " + this.source(card.image) + ">") + this.notes(card) + this.mark(facts) + "</div>";
+    }
+
+    /** What lies on or in a card: the cards shown above it, and the ones that stay together as a stack until it is opened. */
+    static parts(card) {
+        const attached = card.attached || [], stacked = attached.filter((a) => /^STACKED/.test(a.zone));
+        const open = stacked.length < TableView.STACK || stacked.some((a) => a.state === "can" || a.state === "picked");
+        return {shown: open ? attached : attached.filter((a) => stacked.indexOf(a) < 0), stacked: open ? [] : stacked};
+    }
+
+    /** The stack as one line with its number. Opened, its cards lie side by side in a window (stackView). */
+    stackLine(card, stacked) {
+        const open = this.stackOpen === card.id;
+        return "<button type='button' class='nt-stackline' data-stack='" + TableView.esc(card.id) + "' aria-expanded='" + open + "'><b>" + stacked.length + "</b><span> cards</span></button>"
+            + (open ? "" : "<div class='nt-kept'>" + stacked.map((a) => this.top(a)).join("") + "</div>");
+    }
+
+    stackView(model) {
+        if (this.stackOpen === null)
+            return "";
+        const card = TableModel.everyCard(model).find((c) => c.id === this.stackOpen), stacked = card ? TableView.parts(card).stacked : [];
+        if (!stacked.length) {
+            this.stackOpen = null;
+            return "";
+        }
+        const facts = card.faceDown ? null : this.facts.get(card.blueprintId);
+        return "<div class='nt-menu nt-stackview' role='dialog' aria-label='Stacked cards'><div class='nt-menuhead'><h2>" + stacked.length + " cards stacked" + (facts ? " on " + TableView.esc(facts.title) : "") + "</h2><button type='button' data-stack='" + TableView.esc(card.id) + "'>Close</button></div><div class='nt-spread'>"
+            + stacked.map((a) => this.full(a)).join("") + "</div></div>";
     }
 
     /** My card that I marked: always ask me about it, or never. */
@@ -176,11 +210,12 @@ class TableView {
     unit(card, extra) {
         const facts = this.facts.get(card.blueprintId);
         const type = facts ? TableView.TYPE[facts.category] || "" : "";
-        const color = this.colorOf(card.owner);
-        return "<div class='nt-unit" + (extra || "") + (card.faceDown ? " nt-unitback" : card.large ? " nt-oversized" : "") + "'>" + this.stacks(card.attached || [])
+        const color = this.colorOf(card.owner), on = TableView.parts(card), count = on.shown.length;
+        return "<div class='nt-unit" + (extra || "") + (card.faceDown ? " nt-unitback" : card.large ? " nt-oversized" : "") + "'>" + (on.stacked.length ? this.stackLine(card, on.stacked) : "") + this.stacks(on.shown)
             + "<div" + this.attrs(card, facts, "nt-card" + (type ? " nt-t-" + type : "") + (color == null ? "" : " nt-o" + color)
                 + (card.sideways ? " nt-sideways" : "") + (card.inverted && card.zone !== "LOCATIONS" ? " nt-inverted" : "")) + ">"
             + this.picture(card, facts) + this.mark(facts)
+            + (count >= TableView.STACK ? "<i class='nt-count' title='" + count + " cards on it'>" + count + "</i>" : "")
             + this.notes(card) + "</div></div>";
     }
 
@@ -459,11 +494,17 @@ class TableView {
             + name + "</button></h3>" + (chips ? "<div class='nt-tilechips'>" + chips + "</div>" : "") + places + "</div>";
     }
 
+    /** How many lines stand above a card: the cards on it, their words, and the stack. */
+    lines(card) {
+        const on = TableView.parts(card);
+        return on.shown.reduce((sum, a) => sum + 1 + (a.notes || []).length, on.stacked.length ? 1 : 0);
+    }
+
     /** The same systems as numbers, for TableLayout. */
     measure(group, crowd) {
         if (this.folds(group, crowd))
             return {name: this.systemName(group), folded: true, chips: this.presence(group).length, places: []};
-        const unit = (card, scale) => ({ratio: TableView.ratio(card) * (card.faceDown ? 2 : 1), tops: (card.attached || []).length, notes: (card.notes || []).length, scale: (scale || 1) * (card.large && !card.faceDown ? 2 : 1)});
+        const unit = (card, scale) => ({ratio: TableView.ratio(card) * (card.faceDown ? 2 : 1), tops: this.lines(card), notes: (card.notes || []).length, scale: (scale || 1) * (card.large && !card.faceDown ? 2 : 1)});
         return {name: this.systemName(group), places: group.places.map((p) => {
             if (this.fought(p))
                 return {far: [], near: [], site: {ratio: 2, tops: 0, scale: .1}, least: 74};
@@ -637,7 +678,8 @@ class TableView {
             ["<b class='nt-hv'>V</b>", "A virtual card: its text is not the first printed one."],
             ["<b class='nt-hnote'>Hit</b>", "What happened to a card."],
             ["<i class='nt-hframe nt-hcan'></i>", "Green frame: you can choose this. White: chosen. Yellow: in use now."],
-            ["<i class='nt-htops'></i>", "Card tops above a card: what is on it, or aboard."],
+            ["<i class='nt-htops'></i>", "Names above a card: what is on it, or aboard. From three on, a number counts them."],
+            ["<b class='nt-htile'>7 cards</b>", "Cards stacked on a card. " + (touch ? "Tap" : "Click") + " it to see them."],
             ["<b class='nt-htile'>Hoth +</b>", "A small tile: a folded system, so that the rest is larger. " + (touch ? "Tap" : "Click") + " it to open."],
             ["<i class='nt-hstripe'></i>", "Card color (off at first): gray people, blue ships and vehicles, green weapons and devices, red effects, light blue shields, violet objectives."],
             [touch ? "Tap" : "Mouse", touch ? "Tap a card to enlarge it; hold it for its details; hold and move it to put it elsewhere." : "Point at a card to enlarge it, Shift for its other side; right-click for its details; drag to put it elsewhere."]
@@ -773,6 +815,7 @@ class TableView {
         if (this.coversChoice()) this.seatPointed = null; // also when the mouse has been there since before the question
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
         this.opening = model.locations.every((p) => TableView.isBare(p)); // nobody anywhere yet: the locations are the table
+        const stack = this.stackView(model); // first: it knows whether that stack is still there
         const other = model.other.concat(model.sabacc);
         const loose = other.length ? "<div class='nt-loose'><h3>Other cards</h3><div class='nt-group'>" + other.map((c) => this.unit(c)).join("") + "</div></div>" : "";
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
@@ -781,7 +824,7 @@ class TableView {
         const html = seats.far + (this.news(model) || this.askingHint(model)) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot" + (model.hand.concat(model.extra).some((c) => c.large) ? " nt-bighand" : "") + "'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button>" + this.askingControl(model) + "</div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "") + this.askingPanel(model);
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button>" + this.askingControl(model) + "</div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "") + this.askingPanel(model) + stack;
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
         const line = this.askingControl(model) !== "";
@@ -1222,6 +1265,7 @@ class TableView {
             if (e.key !== "Escape")
                 return;
             if ($(".contextMenu").length) $(document).triggerHandler("click");
+            else if (this.stackOpen !== null) { this.stackOpen = null; this.actions.redraw(); }
             else if (this.askingOpen) { this.askingOpen = false; this.actions.redraw(); }
             else if (this.menuOpen) { this.menuOpen = this.helpOpen = false; this.actions.redraw(); $("[data-tool=menu]", this.board).focus(); }
             else this.closeReader();
@@ -1283,7 +1327,9 @@ class TableView {
             const target = pressed && pressed.later ? pressed.target : that.target(e.target, e.shiftKey);
             if (target)
                 that.act(target, e, pressed ? pressed.question : that.ui.pendingDecisionId);
-            else if ((that.menuOpen || that.askingOpen) && !$(e.target).closest(".nt-menu").length) {
+            else if (that.stackOpen !== null && !$(e.target).closest(".nt-stackview").length) {
+                that.stackOpen = null; that.actions.redraw();
+            } else if ((that.menuOpen || that.askingOpen) && !$(e.target).closest(".nt-menu").length) {
                 that.menuOpen = that.askingOpen = false; that.actions.redraw();
             } else if (that.seatOpen && !$(e.target).closest(".nt-open").length) {
                 that.seatOpen = null; that.actions.redraw();
@@ -1379,7 +1425,7 @@ class TableView {
 
     /** What a click here is about, as a name and a value that survive a drawing. */
     target(node, plain) {
-        for (const name of ["data-pick", "data-enemy", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch", "data-battle", "data-preset", "data-mark"]) {
+        for (const name of ["data-pick", "data-enemy", "data-card", "data-stack", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch", "data-battle", "data-preset", "data-mark"]) {
             const element = plain && (name === "data-pick" || name === "data-enemy") ? null : node.closest("[" + name + "]");
             if (element)
                 return {name: name, value: element.getAttribute(name)};
@@ -1411,6 +1457,7 @@ class TableView {
                 this.systemOpen[value] = !element || element.getAttribute("aria-expanded") !== "true";
                 break;
             }
+            case "data-stack": this.stackOpen = String(this.stackOpen) === value ? null : this.cardOf(value).card.cardId; this.menuOpen = this.askingOpen = this.handOpen = false; break;
             case "data-seat": this.seatOpen = this.seatOpen === player ? null : player; this.seatPointed = null; break;
             case "data-choice": this.settings.toggle(value); if (value === "simple") this.actions.look(); break;
             case "data-preset": this.ui.passing.preset(value); break;

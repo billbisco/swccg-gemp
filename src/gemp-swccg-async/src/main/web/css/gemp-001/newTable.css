@@ -70,6 +70,16 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 .nt-show-log:not(.nt-phone) .nt-news { margin-right: 305px; } .nt-phone .nt-news { padding: 4px 6px; gap: 5px; } .nt-phone .nt-news b { display: block; font-size: 16px; line-height: 19px; } .nt-phone .nt-news span { display: block; margin: 0; font-size: 12px; line-height: 14px; } .nt-phone #newTable .nt-news button { min-height: 44px; padding: 0 7px; }
 [data-watch] { cursor: pointer; } #newTable .nt-lv-full .nt-who:is(button) { padding: 0; border: 0; background: none; text-align: left; font-weight: normal; } [data-watch]:hover { box-shadow: inset 0 0 0 2px var(--nt-seat); }
 
+/* What is on a card: its name on a line, with the color of its kind; a number from three on; a stack is one line */
+.nt-top.nt-named { height: auto; background: #d9dee3; color: #0d1013; border-left: 4px solid var(--nt-type, #68737f); }
+.nt-topname { display: block; height: calc(var(--nt-w) * .137); min-height: 14px; padding: 0 2px 0 3px; overflow: hidden; white-space: nowrap; font: bold 11px/14px "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif; font-size: clamp(11px, calc(var(--nt-w) * .115), 14px); line-height: max(14px, calc(var(--nt-w) * .137)); font-stretch: condensed; letter-spacing: -.2px; }
+.nt-top.nt-named .nt-note, .nt-top.nt-named .nt-note + .nt-note { position: static; margin-left: -4px; font: bold 11px/14px Arial, sans-serif; } .nt-site:has(.nt-card > .nt-note) .nt-icons { bottom: 19px; } .nt-top.nt-named .nt-v { background: #0d1013; color: #fff; }
+.nt-count { position: absolute; z-index: 2; left: 0; top: 0; min-width: 17px; padding: 0 3px; background: #0d1013; color: #fff; font: bold 13px/17px Arial, sans-serif; text-align: center; pointer-events: none; }
+#newTable .nt-stackline { display: block; width: 100%; min-height: 0; height: max(14px, calc(var(--nt-w) * .137)); margin-bottom: 1px; padding: 0 2px; border: 0; background: #eef1f4; color: #0d1013; font: 11px/14px Arial, sans-serif; line-height: max(14px, calc(var(--nt-w) * .137)); white-space: nowrap; overflow: hidden; } .nt-stackline b { font-size: 13px; }
+#newTable .nt-stackline { container-type: inline-size; } @container (max-width: 46px) { .nt-stackline span { display: none; } }
+#newTable .nt-stackline[aria-expanded=true] { background: #5fd068; }
+.nt-stackview { width: min(640px, calc(100vw - 10px)); max-height: calc(100vh - 150px); overflow-y: auto; } .nt-spread { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; --nt-hand-w: 96px; }
+
 /* The table: rows of systems, see tableLayout.js */
 .nt-middle { flex: 1; min-height: 0; display: flex; gap: 5px; }
 .nt-table { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 5px; }
@@ -101,7 +111,7 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 .nt-pic { position: relative; overflow: hidden; background: #2b333c; } .nt-pic img { position: absolute; max-width: none; border: 0; }
 .nt-back { aspect-ratio: .714; } .nt-back img { width: 100%; height: 100%; }
 .nt-words { aspect-ratio: 1.5; padding: 3px; background: #ccd2d6; color: #14181d; font-size: 11px; line-height: 1.1; }
-.nt-top { overflow: hidden; height: calc(var(--nt-w) * .137); min-height: 11px; margin-bottom: 1px; }
+.nt-top { overflow: hidden; height: calc(var(--nt-w) * .137); min-height: 14px; margin-bottom: 1px; }
 .nt-top img { position: absolute; width: 107.5%; left: -3.6%; top: calc(var(--nt-w) * -.042); }
 .nt-tophoriz img { width: 105%; left: -2.500%; top: calc(var(--nt-w) * -.030); }
 .nt-topback { height: 4px; min-height: 4px; } .nt-phone .nt-topback { overflow: visible; } .nt-phone .nt-topback::before { content: ""; position: absolute; inset: -8px 0 -4px; } .nt-phone .nt-topback img { left: 0; top: 0; width: 100%; height: 100%; } /* a face-down stack is a thin edge for each card */
