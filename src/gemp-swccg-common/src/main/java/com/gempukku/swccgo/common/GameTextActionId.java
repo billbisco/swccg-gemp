@@ -15,6 +15,16 @@ public enum GameTextActionId {
     OTHER_CARD_ACTION_6,
     OTHER_CARD_ACTION_7,
 
+    // Earlier printed versions (text states) whose search or "per game" action the current card does not have
+    EARLIER_VERSION__SEARCH_1(true),
+    EARLIER_VERSION__SEARCH_2(true),
+    EARLIER_VERSION__SEARCH_3(true),
+    EARLIER_VERSION__SEARCH_4(true),
+    EARLIER_VERSION__ONCE_PER_GAME_1(false, true),
+    EARLIER_VERSION__ONCE_PER_GAME_2(false, true),
+    EARLIER_VERSION__SEARCH_ONCE_PER_GAME_1(true, true),
+    EARLIER_VERSION__SEARCH_ONCE_PER_GAME_2(true, true),
+
     // Reflections Gold combo interrupts.
     RG_EFFECTIVE_REPAIRS_PUNCH_IT__UPLOAD_EFFECT_FROM_LOST_PILE(true),
     RG_HANS_BACK_LEIAS_BACK__RETRIEVE_CHARACTER(true),
