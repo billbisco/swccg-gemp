@@ -9,7 +9,9 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.DeckExtrasDAO;
 import com.gempukku.swccgo.db.DeckSerialization;
 import com.gempukku.swccgo.db.PublicDeckDAO;
+import com.gempukku.swccgo.decks.DeckCatalogDAO;
 import com.gempukku.swccgo.decks.DeckFinder;
+import com.gempukku.swccgo.decks.WikiDeckFile;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.DeckFormatIndex;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
@@ -41,7 +43,6 @@ import javax.xml.transform.stream.StreamResult;
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.function.UnaryOperator;
 import java.io.StringWriter;
 
 public class DeckRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
@@ -90,7 +91,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         _extras = (DeckExtrasDAO) context.get(DeckExtrasDAO.class);
         PublicDeckDAO publicDecks = (PublicDeckDAO) context.get(PublicDeckDAO.class);
         _finder = publicDecks == null ? null : new DeckFinder(publicDecks, _deckDao, _playerDao, _library, wikiDecks(context),
-                () -> _collectionManager.getDefaultCollection(false).getAll().keySet(), formatCodes(_formatLibrary));
+                () -> _collectionManager.getDefaultCollection(false).getAll().keySet(), DeckFinder.formatCodes(_formatLibrary),
+                (DeckCatalogDAO) context.get(DeckCatalogDAO.class));
         if (_finder != null)
             _finder.start();
     }
@@ -99,20 +101,6 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     private static Path wikiDecks(Map<Type, Object> context) {
         Path given = (Path) context.get(Path.class);
         return given != null ? given : Path.of(ApplicationConfiguration.getProperty("application.root"), "replays", "wiki-decks", "decks.jsonl.gz");
-    }
-
-    /** GEMP's code for a format, by its code of then, or by the name or the wiki page of it; a name that GEMP has no format for stays. */
-    static UnaryOperator<String> formatCodes(SwccgoFormatLibrary formats) {
-        Map<String, String> codes = new HashMap<>();
-        formats.getAllFormats().forEach((code, format) -> codes.put(format.getName(), code));
-        formats.getAllFormats().forEach((code, format) -> {
-            if (formats.getFormatInfo(code) != null && formats.getFormatInfo(code).wiki() != null)
-                codes.put(formats.getFormatInfo(code).wiki(), code);
-        });
-        return named -> {
-            SwccgFormat format = formats.getFormat(named);
-            return format != null ? format.getCode() : codes.getOrDefault(named, named);
-        };
     }
 
     /*
@@ -143,7 +131,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             getLibraryDeck(request, responseWriter);
         /*
          * GET /gemp-swccg-server/deck/wiki?file=PANH TRM Sorgjerd LS 1996 Worlds.txt
-         * a deck file from the wiki, as an XML format deck list; nothing is saved.
+         * a deck file from the wiki, as an XML format deck list; nothing is saved. From the deck catalogue when it is there.
          */
         } else if (uri.equals("/wiki") && request.method() == HttpMethod.GET) {
             getWikiDeck(request, responseWriter);
@@ -365,6 +353,11 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         if (!WikiDeckFile.isValidName(fileName))
             throw new HttpProcessingException(400);
 
+        WikiDeckFile known = _finder == null ? null : _finder.wikiFile(fileName);
+        if (known != null) {
+            responseWriter.writeXmlResponse(serializeWikiDeck(fileName, known));
+            return;
+        }
         // The answer is written when the wiki has answered; this thread serves other connections meanwhile.
         _wikiDecks.fetch(fileName).whenComplete((content, failure) -> {
             try {
@@ -1124,6 +1117,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         json.put("finish", deck.finish());
         json.put("whole", deck.whole());
         json.put("page", deck.source().page());
+        // Its cards are here: it is opened as any other deck, also by a visitor
+        json.put("ready", deck.source().ready());
         json.put("file", deck.source().file() != null && WikiDeckFile.isValidName(deck.source().file()) ? deck.source().file() : null);
         json.put("side", deck.side() == null ? null : deck.side().name());
         json.put("start", deck.start());
@@ -1137,12 +1132,19 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             getResourceOwnerSafely(request, asked(query, "participantId"));
         String id = asked(query, "id");
         DeckFinder.Found deck = id == null ? null : finder().byId(id);
-        if (deck == null || deck.source().page() != null && "true".equals(asked(query, "open")))
+        if (deck == null || !deck.source().ready() && "true".equals(asked(query, "open")))
             throw new HttpProcessingException(404);
+        WikiDeckFile known = deck.source().page() == null ? null : deck.source().opened();
+        if (known != null) {
+            Document cards = serializeWikiDeck(deck.name() + ".txt", known);
+            cards.getDocumentElement().setAttribute("name", deck.name());
+            responseWriter.writeXmlResponse(cards);
+            return;
+        }
         Document doc = serializeDeck(deck.source().page() == null ? deck.deck() : new SwccgDeck(deck.name()));
         Element root = doc.getDocumentElement();
         root.setAttribute("name", deck.name());
-        // A deck of the wiki is opened from its file (/deck/wiki); here is what the page lists
+        // A deck of the wiki that the catalogue has no cards of is opened from its file (/deck/wiki); here is what the page lists
         for (DeckFinder.Line line : deck.source().lines()) {
             Element listed = doc.createElement(line.outside() ? "listedOutside" : "listed");
             listed.setAttribute("title", line.title());

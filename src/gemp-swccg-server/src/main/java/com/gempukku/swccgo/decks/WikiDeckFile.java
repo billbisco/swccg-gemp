@@ -1,4 +1,4 @@
-package com.gempukku.swccgo.async.handler;
+package com.gempukku.swccgo.decks;
 
 import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.game.formats.OccupancyRewriter;
@@ -34,9 +34,9 @@ import java.util.regex.Pattern;
  * Anyone who can edit the wiki can write such a file, so nothing in it is trusted. Only card ids that this GEMP knows
  * are taken from it. The only words kept are the names of cards GEMP lacks, cut short, and the page shows them as text.
  */
-final class WikiDeckFile {
-    static final int MAX_NAME_LENGTH = 160;
-    static final int MAX_CARDS = 500;
+public final class WikiDeckFile {
+    public static final int MAX_NAME_LENGTH = 160;
+    public static final int MAX_CARDS = 500;
     private static final int MAX_TITLE_LENGTH = 100;
     private static final String EXTENSION = ".txt";
 
@@ -58,38 +58,38 @@ final class WikiDeckFile {
     private static final Pattern LEFT_OUT = Pattern.compile("^(missing|not identified|other side): (\\d{1,2})x (.{1,300})$");
 
     /** The file is not a deck this GEMP can read. */
-    static final class UnreadableDeckException extends Exception {
+    public static final class UnreadableDeckException extends Exception {
         UnreadableDeckException(String message) {
             super(message);
         }
     }
 
-    final List<String> cards = new ArrayList<>();
-    final List<String> cardsOutsideDeck = new ArrayList<>();
+    public final List<String> cards = new ArrayList<>();
+    public final List<String> cardsOutsideDeck = new ArrayList<>();
     /** Name (or id) of each card GEMP lacks, and how many copies the file has. */
-    final Map<String, Integer> missing = new LinkedHashMap<>();
+    public final Map<String, Integer> missing = new LinkedHashMap<>();
     /** Words on the deck sheet that nobody could match to a card. */
-    final Map<String, Integer> notIdentified = new LinkedHashMap<>();
+    public final Map<String, Integer> notIdentified = new LinkedHashMap<>();
     /** Cards of the other side that the player listed. */
-    final Map<String, Integer> otherSide = new LinkedHashMap<>();
+    public final Map<String, Integer> otherSide = new LinkedHashMap<>();
     /** The name the file gives the deck, or null. */
-    String name;
+    public String name;
     /** The card the player used, by the id of the card that stands in for it. */
-    final Map<String, Set<String>> standIns = new LinkedHashMap<>();
+    public final Map<String, Set<String>> standIns = new LinkedHashMap<>();
 
-    private WikiDeckFile() {
+    WikiDeckFile() {
     }
 
-    static boolean isValidName(String name) {
+    public static boolean isValidName(String name) {
         return name != null && name.length() <= MAX_NAME_LENGTH && !name.contains("..") && NAME.matcher(name).matches();
     }
 
-    static boolean isPageDeck(String name) {
+    public static boolean isPageDeck(String name) {
         return name != null && PAGE_DECK.matcher(name).matches();
     }
 
     /** The name the deck gets when it is saved, unless the player types another one. */
-    static String deckNameOf(String fileName) {
+    public static String deckNameOf(String fileName) {
         return fileName.substring(0, fileName.length() - EXTENSION.length()).replace('_', ' ').replaceAll(" +", " ").trim();
     }
 
@@ -97,7 +97,7 @@ final class WikiDeckFile {
      * Where MediaWiki keeps an uploaded file below its images folder: a folder from the MD5 of the name, then the name.
      * MediaWiki writes spaces as underscores and starts every name with a capital.
      */
-    static String pathOf(String fileName) {
+    public static String pathOf(String fileName) {
         if (!isValidName(fileName))
             throw new IllegalArgumentException("not a deck file name");
         String key = fileName.replaceAll("[ _]+", "_");
@@ -123,7 +123,7 @@ final class WikiDeckFile {
      * @param content the file
      * @param isCard whether this GEMP has a card with that id
      */
-    static WikiDeckFile read(byte[] content, Predicate<String> isCard) throws UnreadableDeckException {
+    public static WikiDeckFile read(byte[] content, Predicate<String> isCard) throws UnreadableDeckException {
         Element root = parse(content).getDocumentElement();
         if (root == null || !root.getTagName().equals("deck"))
             throw new UnreadableDeckException("not a deck file");
@@ -154,18 +154,8 @@ final class WikiDeckFile {
             if (++count > MAX_CARDS)
                 throw new UnreadableDeckException("too many cards");
 
-            String id = card.getAttribute("blueprintId").trim();
-            boolean known = CARD_ID.matcher(id).matches() && isCard.test(id);
-            if (!known && CARD_ID.matcher(id).matches()) {
-                // A retired card: files keep its old id (200_93), GEMP has it under a new one (702_200093).
-                String current = OccupancyRewriter.currentIdOf(id);
-                if (current != null && isCard.test(current)) {
-                    id = current;
-                    known = true;
-                }
-            }
-            if (known) {
-                id = BlueprintModifiers.normalize(id);
+            String id = knownId(card.getAttribute("blueprintId").trim(), isCard);
+            if (id != null) {
                 (outside ? deck.cardsOutsideDeck : deck.cards).add(id);
                 if (playedCard != null)
                     addStandIn(standInsById, BlueprintModifiers.strip(id), playedCard);
@@ -186,6 +176,17 @@ final class WikiDeckFile {
             }
         }
         return deck;
+    }
+
+    /** The id as this GEMP has the card, or {@code null} when it has none. */
+    static String knownId(String id, Predicate<String> isCard) {
+        if (!CARD_ID.matcher(id).matches())
+            return null;
+        if (isCard.test(id))
+            return BlueprintModifiers.normalize(id);
+        // A retired card: files keep its old id (200_93), GEMP has it under a new one (702_200093).
+        String current = OccupancyRewriter.currentIdOf(id);
+        return current != null && isCard.test(current) ? BlueprintModifiers.normalize(current) : null;
     }
 
     private void readNote(String comment) {

@@ -651,6 +651,7 @@ public class DbPlayerDAO implements PlayerDAO {
                         statement.executeUpdate();
                     }
                 }
+                com.gempukku.swccgo.decks.DbDeckCatalogDAO.renamed(conn, oldName, newName);
                 conn.commit();
                 return null;
             } catch (SQLException e) {
@@ -718,6 +719,7 @@ public class DbPlayerDAO implements PlayerDAO {
                 if (!oldName.equals(placeholder)) {
                     for (String[] tc : RENAME_COLUMNS)
                         exec(conn, "UPDATE " + tc[0] + " SET " + tc[1] + "=? WHERE " + tc[1] + "=?", placeholder, oldName);
+                    com.gempukku.swccgo.decks.DbDeckCatalogDAO.renamed(conn, oldName, placeholder);
                 }
                 for (String[] tc : ERASE_ID_COLUMNS)
                     exec(conn, "UPDATE " + tc[0] + " SET " + tc[1] + "=? WHERE " + tc[2] + "=?", placeholder, playerId);

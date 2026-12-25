@@ -63,7 +63,7 @@ class Server(extras.Server):
                 return "application/json", json.dumps({"choices": choices["player"] + [{"value": n, "label": n, "count": 1} for n in PLAYERS]})
             start = int(query.get("from", 0))
             return "application/json", json.dumps({"member": self.member, "count": len(found), "decks": found[start:start + 60], "choices": choices, "more": {"player": 404} if not query.get("year") else {}})
-        if path == "/deck/found" and query["id"].startswith("wiki"):
+        if path == "/deck/found" and query["id"].startswith("wiki") and not DECKS[4].get("ready"):
             return "text/xml", '<deck name="Hunt"><listed title="Card 8 (V)" count="2" page="Card 8 (V)"/><listed title="Vadr &lt;b&gt;" count="1"/><listedOutside title="A &amp; B" count="1" page="A &amp; B"/></deck>'
         if path in ("/deck/found", "/deck/wiki"):
             d = next(d for d in DECKS if d["id"] == query.get("id") or d.get("file", "-") == query.get("file"))
@@ -163,6 +163,15 @@ def alone(browser, width):
     p.fits("a decklist of the wiki")
     hall.picture(page, f"finder-wiki-{width}")
     check(f"{p.name}: the wiki's way to the deck builder", page.locator("a.df-go").get_attribute("href") == "deckBuild.html?wikideck=deck-12345.txt")
+    # in the deck catalogue: a visitor has the pictures too, and the wiki's file is not asked for
+    DECKS[4]["ready"], server.member, server.failing = True, False, {"/deck/wiki": 500}
+    page.reload()
+    page.wait_for_selector(".df-row")
+    page.locator(".df-row").click()
+    page.wait_for_selector(".df-grid")
+    check(f"{p.name}: from the catalogue", page.locator("figure").count() == 3 and page.locator(".df-lines").count() == 0 and "2x Rare & Lost" in page.locator(".df-other").first.inner_text()
+          and page.locator("a.df-go").get_attribute("href") == "deckBuild.html?finddeck=wiki%3A12345" and page.locator(".df-wiki").count() == 1, page.locator(".df-cards").inner_text())
+    del DECKS[4]["ready"]
     # without its file, or for a visitor: the names, each with its wiki page
     for why in ("no file", "visitor"):
         server.failing = {"/deck/wiki": 404} if why == "no file" else {}
