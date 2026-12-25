@@ -50,7 +50,12 @@ class FormatPicker {
         const family = known.family || item.option.getAttribute("data-family") || "Other";
         return {code: code, family: family, note: known.description || item.option.getAttribute("data-note"), words: family + " " + code,
             starred: FormatPicker.codes(saved.favorites).includes(code),
-            href: known.wiki ? "https://wiki.swccg.com/" + encodeURIComponent(known.wiki.replace(/ /g, "_")) : null};
+            links: [known.code ? {text: "Full definition of " + known.name, href: "hall.html#format-" + code} : null,
+                known.wiki ? {text: "About " + known.name + " on the wiki", href: FormatPicker.wikiPage(known.wiki)} : null].filter(Boolean)};
+    }
+
+    static wikiPage(title) {
+        return "https://wiki.swccg.com/" + encodeURIComponent(title.replace(/ /g, "_"));
     }
 
     static sections(items, searching, saved) {

@@ -17,6 +17,22 @@ OUT, ONLY = sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:]
 CATALOG = [{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f} for f in FORMATS]
 
 
+def definitions():
+    """Made-up answers about the formats, or the server's own from the folder FORMAT_DATA (all.json, cards.json)."""
+    if os.environ.get("FORMAT_DATA"):
+        return [json.load(open(os.path.join(os.environ["FORMAT_DATA"], name), encoding="utf-8")) for name in ("all.json", "cards.json")]
+    formats, cards = [], {}
+    for f in FORMATS:
+        banned = [i for i in f.get("banned", []) if "-" not in i]
+        cards.update({i: {"name": "Card " + i, "side": "dark" if n % 2 else "light", "set": "Set " + i.split("_")[0], "testingText": "x"} for n, i in enumerate(banned)})
+        formats.append({"wiki": None, **{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f}, "tenets": f.get("tenetsLink"), "minDeckSize": 60, "maxDeckSize": 60, "gameTimer": 60,
+                        "sets": ["Set %d" % n for n in f.get("set", [])], "bannedIcons": [], "bannedRarities": [], "banned": banned, "restricted": [], "alsoValid": [], "rules": []})
+    card = next(f["banned"][0] for f in formats if f["code"] == "ewok")
+    answers = [{"code": f["code"], "status": "banned", "reason": "Deck contains a copy of banned card: Card " + card} if card in f["banned"] else {"code": f["code"], "status": "allowed"} for f in formats]
+    return {"formats": formats, "cards": cards}, {"Card " + card: {"name": "Card " + card, "cards": {card: cards[card]}, "formats": answers}}
+
+
+DEFINITIONS, CARDS = definitions()
 NOW = 1798000000000
 
 
@@ -51,6 +67,15 @@ class Server:
                 self.saved[form["form"] + "|" + form["format"]] = json.loads(form["options"])
                 return "application/json", form["options"]
             return "application/json", json.dumps(self.saved)
+        if path == "/hall/formats/cards":
+            if "q" in query:
+                return "application/json", json.dumps([n for n in CARDS if query["q"].lower() in n.lower()][:12])
+            return "application/json", json.dumps(CARDS[query["name"]])
+        if path == "/deck/cardDetails":
+            version = {"id": query["blueprintId"], "kind": "current", "label": "Current text", "code": "", "title": "A card", "horizontal": False}
+            return "application/json", json.dumps({"id": query["blueprintId"], "title": "A card", "version": version, "errata": "", "texts": [], "formats": [], "versions": [version]})
+        if path == "/hall/formats/json" and query.get("details") == "true":
+            return "application/json", json.dumps(DEFINITIONS)
         if path == "/hall/formats/json":
             return "application/json", json.dumps(CATALOG)
         if path == "/playerStats/playerInfo":
@@ -92,6 +117,8 @@ def open_page(browser, server, url, width=1280, height=900, missing=None):
         local = os.path.join(WEB, path[len("/gemp-swccg/"):]) if path.startswith("/gemp-swccg/") else ""
         if os.path.isfile(local) and not (missing and re.search(missing, local)):
             return route.fulfill(path=local, content_type=(mimetypes.guess_type(local)[0] or "text/plain") + ("; charset=utf-8" if re.search(r"\.(js|css|html)$", local) else ""))
+        if os.environ.get("CARD_PICTURES") and re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
+            return route.continue_()
         route.fulfill(status=404, body="")
 
     page.route("**/*", answer)
@@ -439,10 +466,82 @@ def decks(browser):
     close(page)
 
 
+def format_definitions(browser):
+    server = Server()
+    page = open_page(browser, server, "hall.html#help/formats")
+    page.wait_for_selector(".fd-format")
+    shown = "() => [...document.querySelectorAll('.fd-format')].map((e) => e.id.replace('format-', ''))"
+    check("every format is there", sorted(page.evaluate(shown)) == sorted(f["code"] for f in DEFINITIONS["formats"]), len(page.evaluate(shown)))
+    picture(page, "definitions-1280")
+    page.locator("#fd-search").fill("vs1")
+    check("a format is found by name", page.evaluate(shown)[0] == "premiere_ovs1", page.evaluate(shown))
+    ewok = next(f for f in DEFINITIONS["formats"] if f["code"] == "ewok")
+    name = next(n for n in CARDS if any(a["code"] == "ewok" and a["status"] == "banned" for a in CARDS[n]["formats"]))
+    page.locator("#fd-search").fill(name)
+    page.wait_for_selector(".fd-card-name")
+    page.locator(".fd-card-name", has_text=re.compile("^" + re.escape(name) + "$")).click()
+    page.wait_for_selector(".fd-answers")
+    page.locator(".fd-answer-banned").click()
+    banned = [a["code"] for a in CARDS[name]["formats"] if a["status"] == "banned"]
+    check("a card shows the formats that ban it, as the server said", sorted(page.evaluate(shown)) == sorted(banned), page.evaluate(shown))
+    check("with the server's reason", "Banned" in page.locator("#format-ewok .fd-said").inner_text(), page.locator("#format-ewok").inner_text())
+    page.locator("#format-ewok .fd-toggle").click()
+    marked = page.locator("#format-ewok .fd-found")
+    check("the card is marked in the list", not any(DEFINITIONS["cards"][i]["name"] == name for i in ewok["banned"]) or marked.count() > 0, marked.count())
+    page.locator("#format-ewok").scroll_into_view_if_needed()
+    picture(page, "definitions-card-1280")
+    listed = page.locator("#format-ewok .fd-card").first
+    title = listed.inner_text()
+    listed.click()
+    page.wait_for_selector(".card-detail h3")
+    page.wait_for_timeout(1000)
+    picture(page, "definitions-panel-1280")
+    check("a card opens the card panel", any(p == "/deck/cardDetails" for m, p, q, f in server.asked) and page.locator(".card-info-detailed").is_visible(), title)
+    page.keyboard.press("Escape")
+    link = page.evaluate("() => location.hash")
+    check("the address leads back here", link == "#format-ewok", link)
+    check("no script errors in the definitions", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "hall.html#format-ewok", 390, 780)
+    page.wait_for_selector("#format-ewok .fd-body dl")
+    page.wait_for_timeout(800)
+    top = page.locator("#format-ewok").bounding_box()["y"]
+    check("a link opens and scrolls to its format, on a phone", 0 <= top < 400, top)
+    check("all its banned cards are listed", page.locator("#format-ewok .fd-card").count() == len(ewok["banned"]), page.locator("#format-ewok .fd-card").count())
+    check("nothing is wider than the phone", page.evaluate("() => document.scrollingElement.scrollWidth") <= 390)
+    picture(page, "definitions-390")
+    wide = page.locator("#formats").bounding_box()["width"]
+    check("the page has the width of the phone", wide > 330, wide)
+    page.evaluate("() => { location.hash = '#help/howtoplay'; }")
+    page.wait_for_timeout(500)
+    check("the other Help pages fit too", page.evaluate("() => document.scrollingElement.scrollWidth") <= 390 and page.locator("#help-howtoplay .article").bounding_box()["width"] < 390)
+    page.evaluate("() => { location.hash = '#format-jawa'; }")
+    page.wait_for_selector("#format-jawa .fd-body dl")
+    page.locator(".fd-pictures input").check()
+    page.wait_for_timeout(1500)
+    page.locator("#format-jawa .fd-cards").scroll_into_view_if_needed()
+    page.wait_for_timeout(1500)
+    picture(page, "definitions-pictures-390")
+    page.evaluate("(name) => { location.hash = '#help/formats?card=' + encodeURIComponent(name); }", name)
+    page.wait_for_selector(".fd-answers")
+    check("a link can ask about a card", page.locator(".fd-about h2").inner_text() == name)
+    picture(page, "definitions-card-390")
+    check("no script errors on the phone", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.locator("#create-table-popup .sp-button:visible").first.click()
+    check("the format picker links to the definition", page.locator(".sp-foot a").first.get_attribute("href") == "hall.html#format-anything_goes", page.locator(".sp-foot").inner_html())
+    picture(page, "definitions-picker-1280")
+    close(page)
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("lists", lists), ("decks", decks)):
+        for name, part in (("formats", formats), ("lists", lists), ("decks", decks), ("definitions", format_definitions)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()
