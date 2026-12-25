@@ -8,6 +8,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -35,7 +36,7 @@ public final class CampaignBook {
 
     /** An opponent in a chapter. {@code requires} lists who must be beaten first and the purse needed to sit down. */
     public record Opponent(String dealerId, String role, int bank, int minBet, int maxBet, String blurb,
-                           List<String> requiresBeaten, int requiresPurse) {
+                           List<String> requiresBeaten, int requiresPurse, double pays) {
         public boolean isBoss() {
             return "boss".equals(role);
         }
@@ -69,6 +70,8 @@ public final class CampaignBook {
     private final List<Chapter> _chapters;
     private final List<String> _landoDealers;
     private final List<Page> _epilogue;
+    private Map<String, Double> _landoPays = Map.of();
+    private boolean _bankRefills = true;
 
     private CampaignBook(int startPurse, int pityBelow, int pityGrant, String pityFrom, List<Page> pityPages,
                          List<Page> prologue, List<Chapter> chapters, List<String> landoDealers, List<Page> epilogue) {
@@ -130,7 +133,7 @@ public final class CampaignBook {
                                 o.getString("role") != null ? o.getString("role") : "regular",
                                 Math.max(1, o.getIntValue("bank")), Math.max(1, o.containsKey("minBet") ? o.getIntValue("minBet") : 1),
                                 o.containsKey("maxBet") ? o.getIntValue("maxBet") : 0, o.getString("blurb"),
-                                Collections.unmodifiableList(beaten), purse));
+                                Collections.unmodifiableList(beaten), purse, o.getDoubleValue("pays")));
                     }
                 JSONObject prize = c.getJSONObject("prize");
                 SabaccVariant variant = SabaccVariant.forName(c.getString("variant"));
@@ -145,11 +148,20 @@ public final class CampaignBook {
         if (finale != null && finale.getJSONArray("landoDealers") != null)
             for (Object id : finale.getJSONArray("landoDealers"))
                 landos.add(String.valueOf(id).toLowerCase());
-        return new CampaignBook(root.containsKey("startPurse") ? root.getIntValue("startPurse") : 50,
+        CampaignBook book = new CampaignBook(root.containsKey("startPurse") ? root.getIntValue("startPurse") : 50,
                 pity != null ? pity.getIntValue("below") : 5, pity != null ? pity.getIntValue("grant") : 25,
                 pity != null ? pity.getString("from") : null, pity != null ? pages(pity.getJSONArray("pages")) : List.of(),
                 pages(root.getJSONArray("prologue")), Collections.unmodifiableList(chapters),
                 Collections.unmodifiableList(landos), finale != null ? pages(finale.getJSONArray("epilogue")) : List.of());
+        if (finale != null && finale.getJSONObject("landoPays") != null) {
+            Map<String, Double> pays = new HashMap<>();
+            for (String id : finale.getJSONObject("landoPays").keySet())
+                pays.put(id.toLowerCase(), finale.getJSONObject("landoPays").getDoubleValue(id));
+            book._landoPays = Collections.unmodifiableMap(pays);
+        }
+        if (root.containsKey("bankRefills"))
+            book._bankRefills = root.getBooleanValue("bankRefills");
+        return book;
     }
 
     private static List<Page> pages(JSONArray array) {
@@ -192,6 +204,17 @@ public final class CampaignBook {
     }
 
     /** The dealers Lando may be in the finale (one is picked per playthrough). */
+    /** The odds at the finale's table for whichever Lando sits there (a win pays this times the bet), or 0 for his own. */
+    public double landoPays(String dealerId) {
+        Double pays = dealerId == null ? null : _landoPays.get(dealerId.toLowerCase());
+        return pays != null ? pays : 0;
+    }
+
+    /** True if what the punter loses goes back into the opponent's bank; false if a bank only drains. */
+    public boolean bankRefills() {
+        return _bankRefills;
+    }
+
     public List<String> landoDealers() {
         return _landoDealers;
     }

@@ -283,6 +283,12 @@ public class SabaccCampaign {
         info.put("chapterId", sitting._chapter.id());
         info.put("chapterTitle", sitting._chapter.title());
         info.put("role", sitting._opponent.role());
+        // The odds at this campaign table (campaign.json): a Lando's own odds in the finale, else the opponent's
+        double pays = _book.landoPays(sitting._dealer.getId());
+        if (pays <= 0)
+            pays = sitting._opponent.pays();
+        if (pays > 0)
+            info.put("housePays", pays);
         return info;
     }
 
@@ -381,7 +387,8 @@ public class SabaccCampaign {
                 if (delta < -state.purse)
                     delta = -state.purse;
                 state.purse += delta;
-                left = Math.min(_opponent.bank(), left - delta);
+                // A loss goes back into the bank only if the campaign says banks refill (campaign.json bankRefills)
+                left = Math.min(_opponent.bank(), left - (delta < 0 && !_book.bankRefills() ? 0 : delta));
                 state.bankLeft.put(key, left);
                 if (left <= 0 && !_brokeBank) {
                     _brokeBank = true;

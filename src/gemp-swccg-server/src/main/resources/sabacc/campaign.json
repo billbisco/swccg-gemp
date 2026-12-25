@@ -1,47 +1,419 @@
 {
-  "_note": "Placeholder campaign (server agent A, swccg-guild/work#1802) using the Hall's dealers; the content agent replaces it with the full story.",
-  "startPurse": 50,
-  "pity": {
-    "below": 5,
-    "grant": 25,
-    "from": "lando-light",
-    "pages": [
-      {"id": "pity-1", "title": "A transfer arrives", "text": "25 credits from an account marked L.C. The memo reads: Still alive? Adorable."}
-    ]
+ "about": "The Sabacc Campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see /home/claude/work/campaign-contract.md (Epic #1802). Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (simulated, a player betting about a third of the purse): about 310 hands for the whole story, 35-65 per chapter.",
+ "startPurse": 50,
+ "bankRefills": false,
+ "pity": {
+  "below": 5,
+  "grant": 25,
+  "from": "lando-light",
+  "pages": [
+   {
+    "id": "pity-1",
+    "title": "A chit from the sky",
+    "text": "A credit chit drops into your lap with a note: Down on your luck, old buddy? Here's twenty-five. No need to thank me. L."
+   },
+   {
+    "id": "pity-2",
+    "title": "Generous to a fault",
+    "text": "Another twenty-five credits from Lando, with a holo of him laughing. You hate how much you need it."
+   },
+   {
+    "id": "pity-3",
+    "title": "Charity",
+    "text": "Twenty-five credits, and a note: Call it a loan. I'll win it back. L."
+   }
+  ]
+ },
+ "prologue": [
+  {
+   "id": "prologue-1",
+   "title": "One bad night on Cloud City",
+   "text": "You held the best hand of your life. Lando Calrissian smiled, laid down a pure sabacc, and took your ship, your savings and your boots.",
+   "art": "lando-light.png"
   },
-  "prologue": [
-    {"id": "prologue-1", "title": "Stranded", "text": "Lando's perfect sabacc took your ship. His cargo hauler took you to Tatooine. He tossed you 50 credits out of pure pity."}
-  ],
-  "chapters": [
+  {
+   "id": "prologue-2",
+   "title": "The cargo hold",
+   "text": "You woke up in a cargo hold bound for the Outer Rim. Then the hatch opened over the Tatooine desert, and somebody pushed."
+  },
+  {
+   "id": "prologue-3",
+   "title": "Pity money",
+   "text": "A credit chit fluttered down after you, with a note: No hard feelings, old buddy. L. Fifty credits. Somewhere a Jawa is already staring at it."
+  }
+ ],
+ "chapters": [
+  {
+   "id": "tatooine",
+   "title": "Stranded",
+   "location": "Tatooine: Dune Sea",
+   "variant": "Dune Sea",
+   "art": "bg-dune-ls.png",
+   "intro": [
     {
-      "id": "tatooine",
-      "title": "Stranded",
-      "location": "Tatooine: Dune Sea",
-      "variant": "DUNE_SEA",
-      "intro": [{"id": "tatooine-intro-1", "title": "The Dune Sea", "text": "Sand, suns and Jawas who play for scrap. Start small."}],
-      "outro": [{"id": "tatooine-outro-1", "title": "R'kik's bank is broken", "text": "Word travels fast in the Dune Sea. Jabba's palace wants to meet the stranger who broke R'kik."}],
-      "prize": {"title": "An invitation", "text": "A seat at Jabba's palace."},
-      "opponents": [
-        {"dealerId": "iasa", "role": "regular", "bank": 60, "minBet": 1, "maxBet": 20, "blurb": "A Jawa who bets in scrap and squeaks when he loses."},
-        {"dealerId": "rkik", "role": "boss", "bank": 150, "minBet": 2, "maxBet": 40, "blurb": "The Dune Sea's sabacc boss.",
-          "requires": {"beaten": ["iasa"], "purse": 20}}
-      ]
+     "id": "tatooine-intro-1",
+     "title": "The Dune Sea",
+     "text": "Sand in every direction, and a sandcrawler on the horizon. Jawas don't sell rides, but they love sabacc, and they love credits more."
+    }
+   ],
+   "outro": [
+    {
+     "id": "tatooine-outro-1",
+     "title": "Hero no more",
+     "text": "R'kik's pouch is empty and his pride is worse. A bet is a bet: the Jawas haul you across the Dune Sea and drop you at the gates of Jabba's palace."
+    }
+   ],
+   "prize": {
+    "title": "A ride to Jabba's palace",
+    "text": "The sandcrawler leaves you at Jabba's gate. They say the Hutt bets ships."
+   },
+   "opponents": [
+    {
+     "dealerId": "kitwik",
+     "role": "regular",
+     "bank": 120,
+     "minBet": 2,
+     "maxBet": 20,
+     "pays": 1.62,
+     "blurb": "A friendly Light Side Jawa who trades droid parts and gossip. Easy pickings, if you can stand the smell."
     },
     {
-      "id": "cloud-city",
-      "title": "Revenge",
-      "location": "Cloud City: Casino",
-      "variant": "CLOUD_CITY",
-      "intro": [{"id": "cloud-intro-1", "title": "Cloud City", "text": "There he is, behind the best table in the casino."}],
-      "outro": [{"id": "cloud-outro-1", "title": "Lando's bank is broken", "text": "Lando pays up, with a smile that doesn't reach his eyes."}],
-      "prize": {"title": "A share of the casino", "text": "Lando signs it over. Mostly legibly."},
-      "opponents": [
-        {"dealerId": "lando", "role": "boss", "bank": 300, "minBet": 5, "maxBet": 60, "blurb": "Lando Calrissian. He cheats."}
-      ]
+     "dealerId": "ootoo",
+     "role": "regular",
+     "bank": 150,
+     "minBet": 2,
+     "maxBet": 25,
+     "pays": 1.71,
+     "blurb": "A Dark Side Jawa who sells droids with previous owners. Counts every credit twice."
+    },
+    {
+     "dealerId": "rkik",
+     "role": "boss",
+     "bank": 250,
+     "minBet": 5,
+     "maxBet": 40,
+     "pays": 2.1,
+     "blurb": "R'kik D'nec, Hero of the Dune Sea. Wins double on a perfect sabacc and never lets you forget it. Beat him and the Jawas will take you to Jabba.",
+     "requires": {
+      "beaten": [
+       "kitwik",
+       "ootoo"
+      ],
+      "purse": 60
+     }
     }
-  ],
-  "finale": {
-    "landoDealers": ["lando-light", "lando-dark"],
-    "epilogue": [{"id": "epilogue-1", "title": "Epilogue", "text": "You own part of a casino in the clouds. Lando is already planning a rematch."}]
+   ]
+  },
+  {
+   "id": "palace",
+   "title": "The Hutt's table",
+   "location": "Jabba's Palace: Audience Chamber",
+   "variant": "Jabba's Palace",
+   "art": "bg-palace-ds.png",
+   "intro": [
+    {
+     "id": "palace-intro-1",
+     "title": "Jabba's palace",
+     "text": "Bib Fortuna takes a tip at the door and lets you in. Every gambler in the palace owes Jabba something. Win enough from them, and the Hutt himself might deal you in."
+    }
+   ],
+   "outro": [
+    {
+     "id": "palace-outro-1",
+     "title": "The Hutt's fury",
+     "text": "Jabba roars, the band stops, and Salacious Crumb hides under a cushion. But a bet is a bet in front of the whole court: the freighter is yours. You leave Tatooine before he changes his mind."
+    }
+   ],
+   "prize": {
+    "title": "A battered freighter",
+    "text": "Jabba's spare freighter, the Mudhopper: one good engine, a hyperdrive held together with tape, and it's all yours."
+   },
+   "opponents": [
+    {
+     "dealerId": "doallyn",
+     "role": "regular",
+     "bank": 300,
+     "minBet": 5,
+     "maxBet": 50,
+     "pays": 1.65,
+     "blurb": "A masked mercenary, blackmailed into Jabba's service. Plays to forget."
+    },
+    {
+     "dealerId": "max-rebo",
+     "role": "regular",
+     "bank": 350,
+     "minBet": 5,
+     "maxBet": 60,
+     "pays": 1.57,
+     "blurb": "Jabba's keyboard player. Signed a lifetime contract for unlimited food, and gambles for snacks."
+    },
+    {
+     "dealerId": "vedain",
+     "role": "regular",
+     "bank": 450,
+     "minBet": 10,
+     "maxBet": 75,
+     "pays": 1.32,
+     "blurb": "A Nikto scout sold to Jabba as a slave. Plays sabacc with the other Nikto, fast and in Huttese."
+    },
+    {
+     "dealerId": "thul-fain",
+     "role": "regular",
+     "bank": 500,
+     "minBet": 10,
+     "maxBet": 80,
+     "pays": 1.32,
+     "blurb": "A smuggler who bets on how long the rancor's victims last. He is taking bets on you."
+    },
+    {
+     "dealerId": "jabba",
+     "role": "boss",
+     "bank": 1200,
+     "minBet": 20,
+     "maxBet": 200,
+     "pays": 1.07,
+     "blurb": "Jabba the Hutt. He plays for his spare freighter, and he hates to lose. Win his whole pot and his court will see him beaten.",
+     "requires": {
+      "beaten": [
+       "doallyn",
+       "max-rebo",
+       "vedain",
+       "thul-fain"
+      ],
+      "purse": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "deathstar",
+   "title": "Tractor beam",
+   "location": "Death Star: Docking Bay 327",
+   "variant": "Trooper",
+   "art": "bg-trooper-ds.png",
+   "intro": [
+    {
+     "id": "deathstar-intro-1",
+     "title": "Tractor beam",
+     "text": "Two jumps out of Tatooine, the Mudhopper lurches. Something the size of a small moon is reeling you in."
+    },
+    {
+     "id": "deathstar-intro-2",
+     "title": "The inspection",
+     "text": "The officer in Docking Bay 327 wants a fee to look the other way. The troopers in the hangar want a game. You need their credits for his bribe."
+    }
+   ],
+   "outro": [
+    {
+     "id": "deathstar-outro-1",
+     "title": "Released",
+     "text": "Lieutenant Treidum signs the release with a shaking hand. The magnetic field drops, the Mudhopper slides out of the bay, and you are in hyperspace before anyone checks the cargo."
+    }
+   ],
+   "prize": {
+    "title": "A signed release",
+    "text": "Clearance from the Death Star, and a cargo hold nobody checked."
+   },
+   "opponents": [
+    {
+     "dealerId": "grenwick",
+     "role": "regular",
+     "bank": 900,
+     "minBet": 15,
+     "maxBet": 150,
+     "pays": 2.04,
+     "blurb": "A Death Star trooper who witnessed a princess's interrogation. Plays by the regulations, mostly."
+    },
+    {
+     "dealerId": "prescott",
+     "role": "regular",
+     "bank": 1000,
+     "minBet": 15,
+     "maxBet": 170,
+     "pays": 1.81,
+     "blurb": "A detention block guard who volunteered for prison detail. Enjoys Imperial justice a little too much."
+    },
+    {
+     "dealerId": "felth",
+     "role": "regular",
+     "bank": 1200,
+     "minBet": 20,
+     "maxBet": 200,
+     "pays": 1.88,
+     "blurb": "A sandtrooper on leave, rumored to have misgivings about Imperial methods. Easy to talk to."
+    },
+    {
+     "dealerId": "treidum",
+     "role": "boss",
+     "bank": 2500,
+     "minBet": 40,
+     "maxBet": 400,
+     "pays": 1.64,
+     "blurb": "Lt. Pol Treidum, gantry officer of Docking Bay 327, paranoid about Rebel spies. Bring his bribe and he plays you double or nothing for your freighter.",
+     "requires": {
+      "beaten": [
+       "grenwick",
+       "prescott",
+       "felth"
+      ],
+      "purse": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "echobase",
+   "title": "Echo Base",
+   "location": "Hoth: Echo Docking Bay",
+   "variant": "Trooper",
+   "art": "bg-trooper-ls.png",
+   "intro": [
+    {
+     "id": "echobase-intro-1",
+     "title": "Ice",
+     "text": "The hyperdrive gives out over a frozen planet. The Rebels on Hoth will refuel anyone who helps load their transports, and their troopers play sabacc between shifts."
+    }
+   ],
+   "outro": [
+    {
+     "id": "echobase-outro-1",
+     "title": "The tip",
+     "text": "Major Derlin pays up and lowers his voice. Lando Calrissian is Baron Administrator of Cloud City now, on Bespin. The Rebels fuel the Mudhopper, and you set course for revenge."
+    }
+   ],
+   "prize": {
+    "title": "The tip",
+    "text": "Lando runs Cloud City now. And he still keeps a card up his sleeve."
+   },
+   "opponents": [
+    {
+     "dealerId": "valdez",
+     "role": "regular",
+     "bank": 2000,
+     "minBet": 30,
+     "maxBet": 300,
+     "pays": 1.32,
+     "blurb": "Shawn Valdez, Echo Base's evacuation officer. Charismatic, poetic, and in a hurry."
+    },
+    {
+     "dealerId": "callum",
+     "role": "regular",
+     "bank": 2500,
+     "minBet": 40,
+     "maxBet": 400,
+     "pays": 1.4,
+     "blurb": "Trey Callum, who defected from the Imperial officer corps. The one thing the Academy taught him right was sabacc."
+    },
+    {
+     "dealerId": "hollis",
+     "role": "regular",
+     "bank": 3000,
+     "minBet": 50,
+     "maxBet": 500,
+     "pays": 1.29,
+     "blurb": "Sergeant Hollis, holder of the Kenobi Medallion, with a soft spot for hard workers."
+    },
+    {
+     "dealerId": "derlin",
+     "role": "boss",
+     "bank": 5000,
+     "minBet": 80,
+     "maxBet": 800,
+     "pays": 1.12,
+     "blurb": "Major Bren Derlin, head of base security. Everyone at the Mos Eisley cantina knows his name, and he knows where Lando went.",
+     "requires": {
+      "beaten": [
+       "valdez",
+       "callum",
+       "hollis"
+      ],
+      "purse": 1500
+     }
+    }
+   ]
+  },
+  {
+   "id": "cloudcity",
+   "title": "Revenge",
+   "location": "Cloud City: Casino",
+   "variant": "Cloud City",
+   "art": "bg-cloud-ls.png",
+   "intro": [
+    {
+     "id": "cloudcity-intro-1",
+     "title": "Cloud City",
+     "text": "Bespin's Casino glitters above the clouds. Lando doesn't sit with nobodies, so you'll have to make a name at his tables first."
+    }
+   ],
+   "outro": [
+    {
+     "id": "cloudcity-outro-1",
+     "title": "Revenge",
+     "text": "Lando stares at your hand, then at his sleeve, then at you. He laughs, pays back every credit, and slides a deed across the table."
+    }
+   ],
+   "prize": {
+    "title": "A share of the Cloud City Casino",
+    "text": "Lando signs over a third of the Cloud City Casino. The house always wins, and now you are the house."
+   },
+   "opponents": [
+    {
+     "dealerId": "stoo-vees",
+     "role": "regular",
+     "bank": 4000,
+     "minBet": 60,
+     "maxBet": 600,
+     "pays": 1.1,
+     "blurb": "Lieutenant s'Too Vees, a dock mechanic who installs cannons on the platforms and gambles away his wages. He knows Lando's tricks."
+    },
+    {
+     "dealerId": "brangus",
+     "role": "regular",
+     "bank": 5000,
+     "minBet": 80,
+     "maxBet": 800,
+     "pays": 1.8,
+     "blurb": "Brangus Glee, who has lost money in every casino in the galaxy and means to lose more."
+    },
+    {
+     "dealerId": "lando-light",
+     "role": "boss",
+     "bank": 10000,
+     "minBet": 150,
+     "maxBet": 1500,
+     "pays": 1.16,
+     "blurb": "Lando Calrissian, Baron Administrator of Cloud City. Charming, generous, and he cheats. Win his whole bank.",
+     "requires": {
+      "beaten": [
+       "stoo-vees",
+       "brangus"
+      ],
+      "purse": 3000
+     }
+    }
+   ]
   }
+ ],
+ "finale": {
+  "landoDealers": [
+   "lando-light",
+   "lando-dark"
+  ],
+  "landoPays": {
+   "lando-light": 1.16,
+   "lando-dark": 1.64
+  },
+  "epilogue": [
+   {
+    "id": "epilogue-1",
+    "title": "The house",
+    "text": "Your name goes up over the sabacc tables of the Cloud City Casino. Lando buys the first round and swears the whole thing was a misunderstanding."
+   },
+   {
+    "id": "epilogue-2",
+    "title": "Old buddy",
+    "text": "A week later a credit chit arrives with a note: Rematch? L. Fifty credits. You frame it."
+   }
+  ]
+ }
 }
