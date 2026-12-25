@@ -246,7 +246,7 @@ public class PcErrataBareCardsTests {
             assertEquals(stateId, bare.getUniqueness(), printed.getUniqueness());
             assertEquals(stateId, bare.getSide(), printed.getSide());
             assertEquals(stateId, bare.getCardTypes(), printed.getCardTypes());
-            assertEquals(stateId, bare.getLore(), printed.getLore());
+            BaseCardPrintTests.assertPrintedLore(bare, printed);
             assertTrue(stateId, bare.getClass().isInstance(printed));
             boolean textDiffers = !String.valueOf(bare.getGameText()).equals(String.valueOf(printed.getGameText()))
                     || !String.valueOf(bare.getLocationLightSideGameText()).equals(String.valueOf(printed.getLocationLightSideGameText()))

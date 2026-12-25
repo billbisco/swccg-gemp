@@ -37,7 +37,7 @@ import java.util.List;
 public class Card5_155 extends AbstractUsedOrLostInterrupt {
     public Card5_155() {
         super(Side.DARK, 4, Title.Sonic_Bombardment, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.U);
-        setLore("Oouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioo-");
+        setLore("Oouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioouioo-");
         setGameText("USED: Search your Reserve Deck, take any one prison into hand and reshuffle. LOST: If you have an opponent's alien captive at a prison, opponent loses 3 Force.");
         addIcons(Icon.CLOUD_CITY);
     }

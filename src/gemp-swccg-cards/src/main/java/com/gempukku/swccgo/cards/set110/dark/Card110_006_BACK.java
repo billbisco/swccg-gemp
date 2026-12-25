@@ -43,7 +43,7 @@ import java.util.List;
 public class Card110_006_BACK extends AbstractObjective {
     public Card110_006_BACK() {
         super(Side.DARK, 7, Title.I_Shall_Enjoy_Watching_You_Die, ExpansionSet.ENHANCED_JABBAS_PALACE, Rarity.PM);
-        setGameText("While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by trap door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no character at same site as Rancor.");
+        setGameText("While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by trap door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no characters at same site as Rancor.");
         addIcons(Icon.PREMIUM);
     }
 

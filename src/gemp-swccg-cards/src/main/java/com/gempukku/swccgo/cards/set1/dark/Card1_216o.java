@@ -19,6 +19,7 @@ import java.time.LocalDate;
 public class Card1_216o extends Card1_216 {
     public Card1_216o() {
         super();
+        setLore("'The regional governers now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'");
         setGameText("Deploy on any capital starship. When that starship is at a system you control, your total power is +1 in battles at related sites.");
         setTextState(new TextState("1_216", "Printed", "Premiere (December 1995)",
                 LocalDate.of(1995, 12, 1), LocalDate.of(1998, 11, 1)));
