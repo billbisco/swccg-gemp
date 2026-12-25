@@ -77,6 +77,7 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 .nt-count { position: absolute; z-index: 2; left: 0; top: 0; min-width: 17px; padding: 0 3px; background: #0d1013; color: #fff; font: bold 13px/17px Arial, sans-serif; text-align: center; pointer-events: none; }
 #newTable .nt-stackline { display: block; width: 100%; min-height: 0; height: max(14px, calc(var(--nt-w) * .137)); margin-bottom: 1px; padding: 0 2px; border: 0; background: #eef1f4; color: #0d1013; font: 11px/14px Arial, sans-serif; line-height: max(14px, calc(var(--nt-w) * .137)); white-space: nowrap; overflow: hidden; } .nt-stackline b { font-size: 13px; }
 #newTable .nt-stackline { container-type: inline-size; } @container (max-width: 46px) { .nt-stackline span { display: none; } }
+#newTable .nt-stackline:focus-visible { outline-offset: -3px; } .nt-phone #newTable .nt-side .nt-stackline { height: 26px; line-height: 26px; } /* for a finger */
 #newTable .nt-stackline[aria-expanded=true] { background: #5fd068; }
 .nt-menu.nt-stackview { width: min(640px, calc(100vw - 10px)); max-height: calc(100vh - 150px); overflow-y: auto; } .nt-spread { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; --nt-hand-w: 96px; }
 
