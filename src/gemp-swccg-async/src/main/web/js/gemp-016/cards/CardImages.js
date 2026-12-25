@@ -9266,8 +9266,6 @@ const fixedImages = {
 "4_146o":"https://swccg.com/wiki/images/e/ea/Dagobah-D-reslukraauf-decipher-archive.gif",
 "52_80":"https://swccg.com/wiki/images/f/ff/ANH-R-L-mottiseekerwb.gif",
 "52_160":"https://swccg.com/wiki/images/b/bb/ANH-R-D-leiaseekerwb.gif",
-"53_80":"https://swccg.com/wiki/images/d/db/Hoth-R-L-surfacedefensecannonwb.gif",
-"53_138":"https://swccg.com/wiki/images/e/e7/Hoth-R-D-tramplewb.gif",
 "54_57":"https://swccg.com/wiki/images/1/15/Dagobah-Revised-L-movingtoattackposition-physical-photo.png",
 "54_69":"https://swccg.com/wiki/images/8/86/Dagobah-Revised-L-wecanstilloutmaneuverthem-browser-photo.png",
 "54_123":"https://swccg.com/wiki/images/c/c2/Dagobah-Revised-D-heisnotready-physical-photo.png",
