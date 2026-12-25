@@ -110,6 +110,18 @@ public class DeckFinderTests {
     }
 
     @Test
+    public void ADeckThatCantBeReadIsLeftOutAndTheOthersAreFound() {
+        when(_public.tournamentDecks(anyInt())).thenReturn(List.of(
+                tournament("good1", "Bill", "a", "open", "2024-12-31", VADER, 3),
+                tournament("noNumber", "Leia", "a", "open", "2024-12-31", LUKE + ",Luke Skywalker," + "12", 1),
+                tournament("noContents", "Han", "a", "open", "2024-12-31", null, 1),
+                tournament("good2", "Bill", "b", "old", "2026-03-01", TROOPER, 0)));
+        when(_public.leagueDecks(anyInt())).thenReturn(List.of());
+        //an entry that is no card number is skipped like an unknown card; a deck without contents is left out
+        assertEquals(List.of("good2", "good1", "noNumber", "sample:a sample", "sample:Zebra"), find(ALL));
+    }
+
+    @Test
     public void ByCard() {
         //test1: a whole title is that card in any version; cards outside the deck count
         DeckFinder.Answer vader = _finder.find(new Question(null, null, null, null, null, null, null, "Darth Vader", null), List.of(), deck -> false);
