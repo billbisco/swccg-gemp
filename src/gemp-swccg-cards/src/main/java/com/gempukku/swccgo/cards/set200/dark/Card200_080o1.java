@@ -41,7 +41,7 @@ import java.util.List;
  */
 public class Card200_080o1 extends AbstractCharacter {
     public Card200_080o1() {
-        super(Side.DARK, 2, 3, 3, 3, 3, "Droideka", Uniqueness.UNRESTRICTED, ExpansionSet.SET_0, Rarity.V);
+        super(Side.DARK, 2f, 3f, 3f, 3, 3f, "Droideka", Uniqueness.UNRESTRICTED, ExpansionSet.SET_0, Rarity.V);
         addCardType(CardType.DROID);
         addIcon(Icon.DROID);
         setGameText("Permanent weapon is Twin Blaster Cannons (may target a character or vehicle; draw destiny; add 2 if targeting a vehicle; if total destiny > defense value, target hit and you may activate 1 Force). While with another [Presence] droid at a site, adds one battle destiny.");

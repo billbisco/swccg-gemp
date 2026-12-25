@@ -9423,4 +9423,9 @@ const fixedImages = {
 "215_7o":"https://wiki.swccg.com/images/f/f3/V15-L-deathstardetentionblockcorridor-20210623.png",
 "219_1o_BACK":"https://wiki.swccg.com/images/7/72/V19-D-theresultisoftenresentment-original.png",
 "219_1o1_BACK":"https://wiki.swccg.com/images/7/72/V19-D-theresultisoftenresentment-original.png",
+"200_74o":"https://swccg.com/wiki/images/e/e7/V0-D-arica-2018-07-08.gif",
+"200_142o1":"https://swccg.com/wiki/images/4/45/V0-D-dookuslightsaber_ai-2022-01-07.gif",
+"210_2o":"https://swccg.com/wiki/images/d/d3/V10-L-ambush-20190107.gif",
+"216_45o":"https://swccg.com/wiki/images/e/ea/V16-L-wookieeguide-original.gif",
+"213_26o1":"https://swccg.com/wiki/images/0/0e/V13-D-firstlightdrydensstudy-20230102.png",
 };

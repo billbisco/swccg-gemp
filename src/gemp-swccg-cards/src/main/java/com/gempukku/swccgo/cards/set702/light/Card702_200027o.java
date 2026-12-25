@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set702.light;
 
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -24,6 +25,7 @@ public class Card702_200027o extends Card702_200027 {
     public Card702_200027o() {
         super();
         setGameText("Plays on table. For opponent to deploy a character, starship, or vehicle for free (except by that card's own game text), opponent must first use 2 Force.");
+        addIcons(Icon.REFLECTIONS_III);
         setTextState(new TextState("702_200027", "Printed",
                 "PC Virtual Set 0 sheet, by 2 August 2016",
                 LocalDate.of(2016, 8, 2), LocalDate.of(2021, 9, 3)));
