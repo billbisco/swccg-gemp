@@ -290,7 +290,9 @@ public class GameRecorder {
                 com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = mediator.getSabaccTable();
                 // and a Podrace, where the person's are kept
                 com.gempukku.swccgo.logic.podrace.PodraceTable podraceTable = mediator.getPodraceTable();
-                if (_awardDAO == null || gameId <= 0 || (mediator.isBotGame() && sabaccTable == null && podraceTable == null))
+                // and a lightsaber match, the same
+                com.gempukku.swccgo.logic.lightsaber.LightsaberTable lightsaberTable = mediator.getLightsaberTable();
+                if (_awardDAO == null || gameId <= 0 || (mediator.isBotGame() && sabaccTable == null && podraceTable == null && lightsaberTable == null))
                     return;
                 Integer winnerId = accountId(winnerName);
                 Integer loserId = accountId(loserName);
@@ -311,6 +313,12 @@ public class GameRecorder {
                         for (com.gempukku.swccgo.logic.podrace.PodraceRacer racer : podraceTable.getRacers())
                             if (!racer.isAi())
                                 _awardDAO.insertIgnore(AchievementGrants.decideForPlayer(accountId(accountName(racer.getSeat())), tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
+                        return;
+                    }
+                    if (lightsaberTable != null) {
+                        for (com.gempukku.swccgo.logic.lightsaber.Duelist duelist : lightsaberTable.getDuelists())
+                            if (!duelist.isAi())
+                                _awardDAO.insertIgnore(AchievementGrants.decideForPlayer(accountId(accountName(duelist.getSeat())), tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
                         return;
                     }
                     _awardDAO.insertIgnore(AchievementGrants.decide(winnerId, loserId, tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));

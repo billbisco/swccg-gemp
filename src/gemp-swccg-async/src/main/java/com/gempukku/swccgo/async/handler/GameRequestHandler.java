@@ -395,6 +395,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         // a Podrace has its own page
         if (gameMediator.getPodraceInfo() != null)
             gameState.setAttribute("podrace", gameMediator.getPodraceInfo());
+        // and so has a lightsaber match
+        if (gameMediator.getLightsaberInfo() != null)
+            gameState.setAttribute("lightsaber", gameMediator.getLightsaberInfo());
         doc.appendChild(gameState);
 
         responseWriter.writeXmlResponse(doc);

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.podrace.PodraceTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.common.CardCategory;
@@ -67,6 +68,7 @@ public class DefaultSwccgGame implements SwccgGame {
     private boolean _finished;
     private SabaccTable _sabaccTable;
     private PodraceTable _podraceTable;
+    private LightsaberTable _lightsaberTable;
     private Map<String, Integer> _playerClocks;
 
     private Map<String, Set<Phase>> _autoPassConfiguration = new HashMap<String, Set<Phase>>();
@@ -611,10 +613,35 @@ public class DefaultSwccgGame implements SwccgGame {
         gameWon(winner, reason);
     }
 
+    /**
+     * Makes this game a lightsaber match. Call before {@link #startGame()}.
+     * @param lightsaberTable the match's settings
+     */
+    public void setLightsaberTable(LightsaberTable lightsaberTable) {
+        _lightsaberTable = lightsaberTable;
+    }
+
+    @Override
+    public LightsaberTable getLightsaberTable() {
+        return _lightsaberTable;
+    }
+
+    @Override
+    public void endLightsaberTable(String winner, String reason) {
+        if (_finished)
+            return;
+        if (_gameState != null)
+            _gameState.sendMessage(reason);
+        String loser = getOpponent(winner);
+        if (_losers.get(loser) == null)
+            _losers.put(loser, "Lost the match");
+        gameWon(winner, reason);
+    }
+
     @Override
     public void checkLifeForceDepleted() {
-        // Force is only the fuel in a Podrace; nobody is out of the race for want of it
-        if (_podraceTable != null)
+        // Force is only the fuel in a Podrace or a lightsaber match; nobody is out for want of it
+        if (_podraceTable != null || _lightsaberTable != null)
             return;
         // A sabacc table has no Life Force to lose: cards only move between the Reserve Deck, sabacc hand and Used Pile
         if (_sabaccTable != null)

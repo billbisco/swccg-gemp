@@ -31,6 +31,7 @@ public final class AchievementGrants {
         return "Casual".equals(tournament) || "Casual (Private)".equals(tournament)
                 || "Playtesting".equals(tournament) || "Playtesting (Private)".equals(tournament)
                 || "Podrace".equals(tournament) // a race in the Hall
+                || "Lightsaber Combat".equals(tournament) // a lightsaber match in the Hall
                 || "Sabacc".equals(tournament); // a sabacc table in the Hall (swccg-guild/work#89)
     }
 
