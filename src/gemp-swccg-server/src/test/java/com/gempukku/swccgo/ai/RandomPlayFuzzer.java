@@ -44,6 +44,10 @@ public final class RandomPlayFuzzer {
     private static final String LS = "lightPlayer";
     private static final int MAX_DECISIONS = 3500;
     private static final int STUCK_REPEATS = 400;
+    /** Decisions in one turn after which players pass whenever they may, as two free repeatable moves can go on for ever. */
+    private static final int PASS_AFTER = 600;
+    /** Decisions in one turn after which the game counts as stuck: it does not go on although the players pass. */
+    private static final int MAX_DECISIONS_PER_TURN = 1200;
 
     private final SwccgCardBlueprintLibrary library = new SwccgCardBlueprintLibrary();
     private final SwccgoFormatLibrary formats = new SwccgoFormatLibrary(library);
@@ -55,6 +59,7 @@ public final class RandomPlayFuzzer {
     private final Map<Side, Map<String, List<String>>> companions = new HashMap<>();
     private Path detailFolder;
     private final Map<String, Integer> played = new ConcurrentHashMap<>();
+    private final AtomicInteger unfinished = new AtomicInteger();
 
     public static void main(String[] args) throws Exception {
         RandomPlayFuzzer fuzzer = new RandomPlayFuzzer(Files.readAllLines(Path.of(args[0])));
@@ -90,7 +95,7 @@ public final class RandomPlayFuzzer {
                 worker.join();
         }
         fuzzer.writePlayed(out);
-        System.out.println("END seeds from " + first + ": " + done + " games, " + failed + " failed, "
+        System.out.println("END seeds from " + first + ": " + done + " games, " + failed + " failed, " + fuzzer.unfinished + " cut off after " + MAX_DECISIONS + " decisions, "
                 + fuzzer.played.size() + " cards used, next seed " + (first + done.get()));
     }
 
@@ -206,6 +211,7 @@ public final class RandomPlayFuzzer {
             String previous = "";
             int repeats = 0;
             boolean objectivesCounted = false;
+            int turn = 0, turnStart = 0;
             while (!game.isFinished() && !game.isCancelled() && decisions < MAX_DECISIONS) {
                 String player = null;
                 for (String candidate : new String[]{DS, LS})
@@ -222,7 +228,7 @@ public final class RandomPlayFuzzer {
                 step = String.valueOf(decision.getText());
                 boolean accepted = false;
                 for (int attempt = 0; attempt < 30 && !accepted; attempt++) {
-                    Choice choice = attempt < 29 ? choose(decision, random) : new Choice("", "");
+                    Choice choice = attempt < 29 ? choose(decision, random, attempt == 0 && decisions - turnStart > PASS_AFTER) : new Choice("", "");
                     feedback.participantDecided(player);
                     try {
                         decision.decisionMade(choice.answer);
@@ -241,6 +247,15 @@ public final class RandomPlayFuzzer {
                     return fail("NO_VALID_ANSWER", decision.getDecisionType() + " " + decision.getText(), lastAction, decisions, null);
                 game.carryOutPendingActionsUntilDecisionNeeded();
                 decisions++;
+                int turnNow = game.getGameState().getPlayersLatestTurnNumber(DS) + game.getGameState().getPlayersLatestTurnNumber(LS);
+                if (turnNow != turn) {
+                    turn = turnNow;
+                    turnStart = decisions;
+                }
+                if (decisions - turnStart > MAX_DECISIONS_PER_TURN) {
+                    details(seed, recent, new IllegalStateException("No end of turn"));
+                    return fail("NO_PROGRESS", decision.getText(), lastAction, decisions, null);
+                }
                 if (!objectivesCounted && game.getGameState().getPlayersLatestTurnNumber(DS) > 0) {
                     objectivesCounted = true;
                     for (String player2 : new String[]{DS, LS}) {
@@ -255,6 +270,8 @@ public final class RandomPlayFuzzer {
                         return fail("CARDS", problem, lastAction, decisions, null);
                 }
             }
+            if (decisions >= MAX_DECISIONS)
+                unfinished.incrementAndGet();
             return null;
         } catch (Throwable exp) {
             details(seed, recent, exp);
@@ -326,7 +343,7 @@ public final class RandomPlayFuzzer {
         }
     }
 
-    private static Choice choose(AwaitingDecision decision, Random random) {
+    private static Choice choose(AwaitingDecision decision, Random random, boolean pass) {
         Map<String, String[]> params = decision.getDecisionParameters();
         switch (decision.getDecisionType()) {
             case INTEGER: {
@@ -341,7 +358,7 @@ public final class RandomPlayFuzzer {
             case CARD_ACTION_CHOICE: {
                 String[] ids = params.get("actionId");
                 boolean mayPass = decision.getDecisionType().name().equals("CARD_ACTION_CHOICE");
-                if (ids == null || ids.length == 0 || mayPass && random.nextInt(12) == 0)
+                if (ids == null || ids.length == 0 || mayPass && (pass || random.nextInt(12) == 0))
                     return new Choice("", "");
                 int index = random.nextInt(ids.length);
                 String card = params.get("cardId") == null ? "" : params.get("cardId")[index];
