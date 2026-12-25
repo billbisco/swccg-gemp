@@ -30,7 +30,7 @@ class GameViews {
             still.addEventListener("change", () => this.lookChanged());
         SimpleGraphics.install($.fx);
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), look: () => this.lookChanged(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
+            views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), look: () => this.lookChanged(), hall: goToHall, again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });

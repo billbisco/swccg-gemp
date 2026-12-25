@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -37,8 +38,13 @@ public class Card2_017 extends AbstractRebel {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForfeitModifier(self, Filters.and(Filters.your(self), Filters.other(self), Filters.Rebel, Filters.except(Filters.leader), Filters.atSameSite(self)), 1));
+        modifiers.add(new ForfeitModifier(self, getRebels(self), 1));
         modifiers.add(new DeploysFreeToLocationModifier(self, Filters.and(Filters.Bothan, Filters.spy), Filters.sameLocation(self)));
         return modifiers;
+    }
+
+    /** The Rebels that are forfeit +1: as printed, the opponent's too. */
+    protected Filter getRebels(PhysicalCard self) {
+        return Filters.and(Filters.other(self), Filters.Rebel, Filters.except(Filters.leader), Filters.atSameSite(self));
     }
 }

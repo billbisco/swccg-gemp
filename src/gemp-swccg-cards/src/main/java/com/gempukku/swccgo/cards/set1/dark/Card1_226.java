@@ -44,7 +44,7 @@ public class Card1_226 extends AbstractUtinniEffect {
     public Card1_226() {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, "Organa's Ceremonial Necklace", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
         setLore("Necklace worn by Princess Leia during the awards ceremony after the Battle of Yavin. A powerful artifact in the Alderaanian royal family for dozens of generations.");
-        setGameText("Deploy on any Yavin 4 site. Target one Imperial. When Imperial reaches target site, 'steal' necklace. Whenever necklace is present during Force drain: add 1 to Force drain and may then pass (for free) to an adjacent site you control (if any), and so on.");
+        setGameText("Deploy on any Yavin 4 site. Target one Imperial. When Imperial reaches same site, 'steal' necklace. Whenever necklace is present during Force drain: add 1 to Force drain and may then pass (for free) to an adjacent site you control (if any), and so on.");
         addKeywords(Keyword.FORCE_DRAIN_MULTI_PARTICIPANT);
     }
 

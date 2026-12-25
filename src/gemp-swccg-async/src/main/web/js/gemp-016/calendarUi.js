@@ -213,7 +213,31 @@ var EventCalendarUI = Class.extend({
             weekStart = EventCalendarUI.addDays(weekStart, 7);
         }
         this.container.append(grid);
+        this.barKeys(grid);
         this.container.append(this.renderAgenda(todayIso));
+    },
+
+    // The events are one stop of the Tab key; the arrow keys go from one to the next, Enter opens its details.
+    barKeys: function (grid) {
+        var bars = grid.find(".calendar-bar").attr({role: "button", tabindex: "-1"});
+        bars.each(function () { $(this).attr("aria-label", String($(this).attr("title")).split("\n")[0]); });
+        var first = bars.filter(".selected").first();
+        (first.length ? first : bars.first()).attr("tabindex", "0");
+        grid.keydown(function (event) {
+            var at = bars.index(event.target);
+            if (at < 0)
+                return;
+            var to = {37: at - 1, 38: at - 1, 39: at + 1, 40: at + 1}[event.which];
+            if (event.which === 13 || event.which === 32)
+                bars.eq(at).click();
+            else if (to == null)
+                return;
+            else if (to >= 0 && to < bars.length) {
+                bars.attr("tabindex", "-1");
+                bars.eq(to).attr("tabindex", "0").focus();
+            }
+            event.preventDefault();
+        });
     },
 
     // The month as a list of its days, for a phone, where a day of the grid is too narrow to read or to touch (events.css

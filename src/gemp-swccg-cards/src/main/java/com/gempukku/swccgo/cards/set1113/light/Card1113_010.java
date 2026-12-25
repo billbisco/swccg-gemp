@@ -90,7 +90,7 @@ public class Card1113_010 extends AbstractUsedInterrupt {
             if (card != null && Filters.and(Filters.or(Filters.character, Filters.starship)).accepts(game, card)
                     && card.getBlueprint().hasPowerAttribute()) {
                 Float printed = card.getBlueprint().getPower();
-                if (printed != null && game.getModifiersQuerying().getPower(game.getGameState(), card) < printed) {
+                if (printed != null && game.getModifiersQuerying().getPower(game.getGameState(), card) != printed) {
                     final PlayInterruptAction action = new PlayInterruptAction(game, self);
                     action.setText("Reset power to printed");
                     action.allowResponses("Reset " + GameUtils.getCardLink(card) + "'s power to printed power",

@@ -472,7 +472,7 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
 .deckFindMore { display: block; width: 100%; min-height: 32px; margin: 0 0 8px; font: 14px Arial, Helvetica, sans-serif; color: #fff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; }
 .deckFindMore:hover { border-color: #d4af37; }
 .deckTouch .deckFindMore { min-height: 42px; font-size: 16px; }
-.deckCompareWith { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deckCompareWith { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 
 /* On a phone: one thing at a time, chosen at the bottom */
 body.deckPhone { margin: 0; background: #000; overflow: hidden; }
@@ -532,3 +532,8 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 /* a phone has no keyboard for hotkeys, and on its side no room for a word of welcome */
 .deckPhone #joinFixBar .hk-open { display: none; }
 @media (max-height: 500px) { .deckPhone .joinFixNew { display: none; } }
+
+#deckNotes::placeholder { color: #a0a0a0; }
+.deckTouch .deckFindMore { min-height: 40px; }
+.deckTablet .ui-layout-toggler { overflow: visible !important; }
+.deckTablet .ui-layout-toggler::after { content: ""; position: absolute; inset: 0 -12px; }

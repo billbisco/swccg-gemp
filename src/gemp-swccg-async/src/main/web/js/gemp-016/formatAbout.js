@@ -43,8 +43,8 @@ class FormatAbout {
     }
 
     static links(format) {
-        return [{text: "Sets, banned cards and rules", href: "hall.html#format-" + format.code},
-            {text: "Compare with another format", href: "hall.html#help/formats?" + "compare=" + encodeURIComponent(format.code)},
+        return [{text: "Sets, banned cards and rules", href: "formats.html#format-" + format.code},
+            {text: "Compare with another format", href: "formats.html#help/formats?" + "compare=" + encodeURIComponent(format.code)},
             format.wiki ? {text: "On the wiki", href: FormatPicker.wikiPage(format.wiki)} : null].filter(Boolean);
     }
 }

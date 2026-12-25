@@ -9,6 +9,7 @@ import com.gempukku.swccgo.game.DeckInvalidException;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgFormat;
+import com.gempukku.swccgo.hall.HallGameTimer;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -73,7 +74,7 @@ public final class FormatDefinitions {
         json.addProperty("tenets", format.getTenetsLink());
         json.addProperty("minDeckSize", format.getMinimumDeckSize());
         json.addProperty("maxDeckSize", format.getMaximumDeckSize());
-        json.addProperty("gameTimer", format.getDefaultGameTimerMinutes());
+        json.addProperty("gameTimer", HallGameTimer.DEFAULT.getBankMinutes());
         JsonArray sets = new JsonArray();
         format.getValidSets().stream().map(ExpansionSet::getSetFromNumber).filter(set -> set != null)
                 .forEach(set -> sets.add(set.getHumanReadable()));

@@ -61,7 +61,8 @@ public class Card1230_013 extends AbstractImperial {
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));
         // "(and then use)": he may use a lightsaber he stole
         modifiers.add(new MayUseWeaponModifier(self, Filters.and(Filters.stolen, Filters.lightsaber)));
-        modifiers.add(new IconModifier(self, new ArmedWithCondition(self, Filters.lightsaber), Icon.WARRIOR));
+        // "may then use two weapons": only after he took an opponent's lightsaber
+        modifiers.add(new IconModifier(self, new ArmedWithCondition(self, Filters.and(Filters.stolen, Filters.lightsaber)), Icon.WARRIOR));
         modifiers.add(new MayNotCancelDuelModifier(self,
                 Filters.or(Filters.title(Title.Jedi_Escape), Filters.title(Title.What_Was_It)),
                 new OnTableCondition(self, Filters.title(Title.The_Quick_And_Easy_Path))));

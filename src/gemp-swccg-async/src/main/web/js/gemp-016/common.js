@@ -75,3 +75,19 @@ function saveToCookie(cookieName, value) {
 function onTouchDevice() {
     return 'ontouchstart' in document.documentElement;
 }
+
+/**
+ * From a game to the Game Hall. The hall that opened this window is usually still there: it comes to the front and this window
+ * closes, because a second hall would shut out the first one. Otherwise the hall opens here.
+ */
+function goToHall() {
+    try {
+        var hall = window.opener;
+        if (hall != null && !hall.closed && /\/hall\.html$/.test(hall.location.pathname)) {
+            hall.focus();
+            window.close();
+        }
+    } catch (e) { /* the window that opened this one shows another site now */ }
+    if (!window.closed)
+        location.href = GEMP_UI_ROOT + "hall.html";
+}

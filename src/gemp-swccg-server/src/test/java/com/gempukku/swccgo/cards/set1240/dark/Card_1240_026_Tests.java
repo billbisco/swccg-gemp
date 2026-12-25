@@ -362,6 +362,23 @@ public class Card_1240_026_Tests {
     }
 
     @Test
+    public void HeIsNotReadyMayRetrieveForceAndPlayAShield() {
+        var scn = Ready();
+        SetupShields(scn);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("lost"));
+        Attach(scn, "lando");
+        scn.LSPayForceLossFromReserveDeck();
+        Reach(scn, "Retrieve");
+        scn.DSUseCardAction(scn.GetDSCard("he"), "Retrieve");
+        Reach(scn, "Play a Defensive Shield");
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("lost"));
+        scn.DSUseCardAction(scn.GetDSCard("he"), "Play a Defensive Shield");
+        scn.DSChooseCard(scn.GetDSCard("s4"));
+        passOptional(scn);
+        assertTrue(scn.GetDSCard("s4").getZone().isInPlay());
+    }
+
+    @Test
     public void HeIsNotReadyMayDeclineShieldAndLeaveItUnderStartingEffect() {
         var scn = Ready();
         SetupShields(scn);

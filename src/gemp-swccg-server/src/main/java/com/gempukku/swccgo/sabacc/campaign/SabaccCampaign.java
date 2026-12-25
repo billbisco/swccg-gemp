@@ -416,8 +416,13 @@ public class SabaccCampaign {
         if (!table.punterWon())
             return;
         Sitting sitting = new Sitting(player, chapter, opponent, dealer);
+        sitting._isLastStand = true;
         sitting.setEarner(table.getEarner());
-        sitting.settle(1, 0, null, bankLeft(load(player), chapter, opponent));
+        // The purse gets what the table showed: the all-in hand won (the player's money back), and at least the bank
+        // he had left (swccg-guild/work#1802 playthrough: it paid only his last credit while the table showed the win)
+        CampaignState now = load(player);
+        int won = Math.max(table.balance(player) - now.purse, bankLeft(now, chapter, opponent));
+        sitting.settle(1, 0, null, won);
         sitting.onPrologueEvent(com.gempukku.swccgo.achievements.SabaccCampaignAwards.CHEAT_CALLED);
     }
 
@@ -625,6 +630,8 @@ public class SabaccCampaign {
         private boolean _brokeBank;
         private boolean _saidLow;
         private boolean _cueBroken;
+        private boolean _lastStandDue;
+        private boolean _isLastStand;
         /** Notes an achievement for the punter in this table's game (set by the hall when the table opens). */
         private volatile java.util.function.Consumer<String> _earner;
 
@@ -696,7 +703,24 @@ public class SabaccCampaign {
 
         @Override
         public String closeReason() {
-            return _brokeBank ? "you broke " + _dealer.getName() + "'s bank" : null;
+            if (_brokeBank)
+                return "you broke " + _dealer.getName() + "'s bank";
+            if (_lastStandDue)
+                return _dealer.getName() + " wants one last hand, all in: sit down with him again";
+            return null;
+        }
+
+        /**
+         * True if this opponent ends the campaign with a last stand (swccg-guild/work#1828): the last chapter's boss,
+         * with a last-stand table for this dealer. His bank is never broken at an ordinary table, so the finale can't be
+         * skipped by a big win: once it's under a quarter the sitting ends, and the next sitting is the last stand.
+         */
+        private boolean hasLastStand() {
+            List<CampaignBook.Chapter> chapters = _book.chapters();
+            if (!_opponent.isBoss() || chapters.isEmpty() || chapters.get(chapters.size() - 1) != _chapter || _prologueOpener == null)
+                return false;
+            PrologueBook.Item item = _lastStand.item("last-stand-" + _dealer.getId());
+            return item != null && item.isTable();
         }
 
         @Override
@@ -706,14 +730,23 @@ public class SabaccCampaign {
                 String key = CampaignState.key(_chapter.id(), _opponent.dealerId());
                 int left = bankLeft(state, _chapter, _opponent);
                 int delta = change;
-                if (delta > left)
+                // A win never pays more than the bank holds, except Lando's last stand: all in, he pays it all
+                if (delta > left && !_isLastStand)
                     delta = left;
+                boolean finale = !_isLastStand && hasLastStand() && !state.beaten.contains(key);
+                // The finale's boss keeps at least one credit until his last stand (swccg-guild/work#1828)
+                if (finale && delta >= left)
+                    delta = left - 1;
                 if (delta < -state.purse)
                     delta = -state.purse;
                 state.purse += delta;
                 // A loss goes back into the bank only if the campaign says banks refill (campaign.json bankRefills)
                 left = Math.min(_opponent.bank(), left - (delta < 0 && !_book.bankRefills() ? 0 : delta));
+                if (_isLastStand && delta > 0)
+                    left = 0;
                 state.bankLeft.put(key, left);
+                if (finale && left * 4 <= _opponent.bank())
+                    _lastStandDue = true;
                 if (left <= 0 && !_brokeBank) {
                     _brokeBank = true;
                     _cueBroken = true;

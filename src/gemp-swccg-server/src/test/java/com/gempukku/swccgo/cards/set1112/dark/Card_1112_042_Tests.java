@@ -113,7 +113,6 @@ public class Card_1112_042_Tests {
         var effect = scn.GetDSCard("try");
         var room = scn.GetDSCard("room");
         var revolution = scn.GetLSCard("revolution");
-        var market = scn.GetDSStartingLocation();
 
         scn.StartGame();
         scn.MoveLocationToTable(room);
@@ -122,7 +121,7 @@ public class Card_1112_042_Tests {
         scn.SkipToLSTurn(com.gempukku.swccgo.common.Phase.DEPLOY);
         assertTrue(scn.LSCardPlayAvailable(revolution));
         scn.LSPlayCard(revolution);
-        scn.LSChooseCard(market);
+        scn.LSChooseCard(room); // "canceled here"
         scn.PassAllResponses();
         assertTrue(revolution.getZone() == com.gempukku.swccgo.common.Zone.LOST_PILE
                 || revolution.getZone() == com.gempukku.swccgo.common.Zone.TOP_OF_LOST_PILE);
@@ -134,11 +133,10 @@ public class Card_1112_042_Tests {
         var effect = scn.GetDSCard("try");
         var room = scn.GetDSCard("room");
         var revolution = scn.GetLSCard("revolution");
-        var market = scn.GetDSStartingLocation();
 
         scn.StartGame();
         scn.MoveLocationToTable(room);
-        scn.AttachCardsTo(market, revolution);
+        scn.AttachCardsTo(room, revolution); // "canceled here"
         scn.MoveCardsToDSHand(effect);
         scn.SkipToDSTurn(com.gempukku.swccgo.common.Phase.DEPLOY);
         scn.DSPlayCard(effect);

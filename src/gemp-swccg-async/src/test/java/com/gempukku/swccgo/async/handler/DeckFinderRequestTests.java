@@ -7,6 +7,7 @@ import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.db.DeckDAO;
 import com.gempukku.swccgo.db.DeckSerialization;
 import com.gempukku.swccgo.db.PublicDeckDAO;
+import com.gempukku.swccgo.decks.DeckCatalogDAO;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
@@ -124,6 +125,23 @@ public class DeckFinderRequestTests {
                 .replaceAll("\\{\"count\":(\\d+),\"label\":(\"\\w+\"),\"value\":(\"\\w+\")}", "{\"value\":$3,\"label\":$2,\"count\":$1}"));
     }
 
+    /** The wiki makes drafts of its decklist pages from these answers (docs/find-a-deck.md). */
+    @Test
+    public void TheDecksOfAnEventCanBeReadByItsId() throws Exception {
+        JSONObject event = find("kind=tournament&list=event", null).getJSONArray("choices").getJSONObject(0);
+        assertEquals(List.of("e1", "Cup & Co", 1), List.of(event.get("value"), event.get("label"), event.get("count")));
+        assertEquals(0, find("kind=league&list=event", null).getJSONArray("choices").size());
+        JSONObject answer = find("event=e1&from=0", null), deck = answer.getJSONArray("decks").getJSONObject(0);
+        assertEquals(1, answer.getIntValue("count"));
+        assertEquals(List.of("t12", "tournament", "<b>Hunt</b>", "leia", "Open", 1_700_000_000_000L, "DARK"),
+                List.of(deck.get("id"), deck.get("kind"), deck.get("name"), deck.get("player"), deck.get("format"), deck.get("time"), deck.get("side")));
+        assertEquals(0, find("event=Cup+%26+Co", null).getIntValue("count"), "the id, not the name: two events can have one name");
+        Element cards = get("/found", "id=t12", null).xml.getDocumentElement(), outside = (Element) cards.getElementsByTagName("cardOutsideDeck").item(0);
+        assertEquals("1_168 7_297", ((Element) cards.getElementsByTagName("card").item(0)).getAttribute("blueprintId") + " " + ((Element) cards.getElementsByTagName("card").item(1)).getAttribute("blueprintId"));
+        assertEquals("13_54", outside.getAttribute("blueprintId"));
+        assertFalse(outside.getAttribute("title").isEmpty());
+    }
+
     @Test
     public void AFoundDeckIsReadByAnybodyAndOpenedByMembers() throws Exception {
         Element deck = get("/found", "id=t12", null).xml.getDocumentElement();
@@ -145,5 +163,48 @@ public class DeckFinderRequestTests {
         assertEquals(400, refused("/played", "", null));
         assertEquals(400, refused("/played", "start=x&year=1", null));
         assertEquals(0, JSON.parseObject(get("/played", "year=2001&start=" + java.net.URLEncoder.encode(start, "UTF-8"), null).body).getIntValue("decks"));
+    }
+
+    /** A deck of the wiki that the catalogue has: no file of the wiki is asked for, by nobody. */
+    @Test
+    public void ADeckOfTheCatalogueIsOpenedFromItsRow() throws Exception {
+        DeckCatalogDAO catalogue = mock(DeckCatalogDAO.class);
+        DeckCatalogDAO.Stored stored = new DeckCatalogDAO.Stored(5, new DeckCatalogDAO.Row("wiki", "12345", "PTDS HD Hunter DS 2001 Worlds.txt", "Hunt", "2001 Worlds & Co", "Hunter", null, null, null, null, null, 0,
+                "2001", 2001, "D", "1", null, null, null, 4, true, "1_168:2|13_54", "[[\"missing\",1,\"Rare <Card>\"],[\"standin\",1,\"Darth Vader (X)\",\"1_168\"]]", List.of()));
+        when(catalogue.isAvailable()).thenReturn(true);
+        when(catalogue.has("wiki")).thenReturn(true);
+        when(catalogue.byId(5)).thenReturn(stored);
+        when(catalogue.byKey("wiki", "12345")).thenReturn(stored);
+        when(catalogue.byAlias("wiki", "PTDS HD Hunter DS 2001 Worlds.txt")).thenReturn(stored);
+        doAnswer(call -> {
+            ((DeckCatalogDAO.Reader) call.getArgument(1)).read(stored, new int[0]);
+            return null;
+        }).when(catalogue).read(any(), any());
+        _f.context.put(DeckCatalogDAO.class, catalogue);
+        WikiDeckFetcher wiki = mock(WikiDeckFetcher.class);
+        when(wiki.fetch("Other.txt")).thenReturn(java.util.concurrent.CompletableFuture.failedFuture(new HttpProcessingException(404)));
+        _handler = new DeckRequestHandler(_f.context, wiki);
+        JSONObject deck = find("words=hunt+worlds", null).getJSONArray("decks").getJSONObject(0);
+        assertEquals(List.of("c5", true, "2001 Worlds & Co", 4), List.of(deck.get("id"), deck.get("ready"), deck.get("page"), deck.get("cards")));
+        for (String id : List.of("c5", "wiki:12345")) {
+            Element cards = get("/found", "id=" + id, null).xml.getDocumentElement();
+            assertEquals("Hunt", cards.getAttribute("name"));
+            assertEquals(2, cards.getElementsByTagName("card").getLength());
+            assertEquals(1, cards.getElementsByTagName("cardOutsideDeck").getLength());
+            assertEquals("Rare <Card>", ((Element) cards.getElementsByTagName("missingCard").item(0)).getAttribute("title"));
+            assertEquals("Darth Vader (X)", ((Element) cards.getElementsByTagName("standIn").item(0)).getAttribute("played"));
+        }
+        assertEquals(401, refused("/found", "id=c5&open=true", null));
+        assertEquals(2, get("/found", "id=c5&open=true", _cookie).xml.getElementsByTagName("card").getLength());
+        assertEquals(404, refused("/found", "id=c6", _cookie));
+        //test2: the links of the wiki's pages, which still need a sign-in
+        for (String file : List.of("deck-12345.txt", "PTDS_HD_Hunter_DS_2001_Worlds.txt")) {
+            assertEquals(2, get("/wiki", "file=" + file, _cookie).xml.getElementsByTagName("card").getLength());
+            assertEquals(401, refused("/wiki", "file=" + file, null));
+        }
+        verifyNoInteractions(wiki);
+        //test3: what the catalogue lacks comes from the wiki
+        assertEquals(404, get("/wiki", "file=Other.txt", _cookie).status);
+        verify(wiki).fetch("Other.txt");
     }
 }

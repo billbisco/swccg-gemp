@@ -38,8 +38,8 @@ import java.util.List;
 public class Card6_060 extends AbstractLostInterrupt {
     public Card6_060() {
         super(Side.LIGHT, 3, "Artoo, I Have A Bad Feeling About This", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
-        setLore("'He says our instructions are to give it only to Jabba himself. I'm terrible sorry. I'm afraid he's ever so stubborn about these sort of things.'");
-        setGameText("If you are about to draw a battle destiny, instead use the destiny number of one of your droids in that battle. OR Add 1 to attrition against opponent for each droid you have in that battle. OR If R2-D2 and C-3PO are in battle together, opponent draws no battle destiny.");
+        setLore("'He says that our instructions are to give it only to Jabba himself. I'm terribly sorry. I'm afraid he's ever so stubborn about these sort of things.'");
+        setGameText("If you are about to draw a battle destiny, instead use the destiny number of one of your droids in that battle. OR Add 1 to attrition against opponent for each droid you have in a battle. OR If R2-D2 and C-3PO are in battle together, opponent draws no battle destiny.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

@@ -43,7 +43,7 @@ public class Card1_046 extends AbstractUtinniEffect {
     public Card1_046() {
         super(Side.LIGHT, 6, PlayCardZoneOption.ATTACHED, Title.Death_Star_Plans, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
         setLore("'What's so important? What's he carrying?' 'The technical readouts of that battle station. I only hope that when the data is analyzed, a weakness can be found.'");
-        setGameText("Deploy on any Death Star site (except docking bay). Target one of your droids (not on Death Star). When target reaches Utinni Effect, 'steal' plans. If target then moves to any Yavin 4 site, draw 3 destiny. Retrieve that much lost Force. Lose Utinni Effect.");
+        setGameText("Deploy on any Death Star site (except docking bay). Target one of your droids, not on Death Star. When target reaches Utinni Effect, 'steal' plans. If target then moves to any Yavin 4 site, draw three destiny. Retrieve that much lost Force. Lose Utinni Effect.");
         addKeywords(Keyword.UTINNI_EFFECT_THAT_RETRIEVES_FORCE);
     }
 

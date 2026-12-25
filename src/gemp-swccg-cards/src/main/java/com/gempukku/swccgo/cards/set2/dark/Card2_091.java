@@ -7,6 +7,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -34,7 +35,12 @@ public class Card2_091 extends AbstractImperial {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForfeitModifier(self, Filters.and(Filters.your(self), Filters.other(self), Filters.Imperial, Filters.except(Filters.leader), Filters.atSameSite(self)), 1));
+        modifiers.add(new ForfeitModifier(self, getImperials(self), 1));
         return modifiers;
+    }
+
+    /** The Imperials that are forfeit +1: as printed, the opponent's too. */
+    protected Filter getImperials(PhysicalCard self) {
+        return Filters.and(Filters.other(self), Filters.Imperial, Filters.except(Filters.leader), Filters.atSameSite(self));
     }
 }

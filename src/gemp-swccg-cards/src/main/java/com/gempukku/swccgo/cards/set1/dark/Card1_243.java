@@ -47,7 +47,7 @@ import java.util.List;
 public class Card1_243 extends AbstractUsedInterrupt {
     public Card1_243() {
         super(Side.DARK, 4, Title.Elis_Helrot, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.U2);
-        setLore("A Givin pilot who can seal his joints to withstand the vacuum of space. Makes slaving and spike runs to Kala'uun. Has made many special modifications to his ship, the Hinthra.");
+        setLore("A Givin pilot who can seal his joints to withstand the vacuum of space. Makes slaving and spice runs to Kala'uun. Has made many special modifications to his ship, the Hinthra.");
         setGameText("At any time (except during battle), target any or all of your characters at one site to 'transport' (relocate) to any one other site. Draw destiny. Use that much Force to 'transport,' or place Interrupt in Lost Pile.");
     }
 

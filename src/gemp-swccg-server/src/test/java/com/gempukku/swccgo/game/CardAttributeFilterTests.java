@@ -149,6 +149,9 @@ public class CardAttributeFilterTests {
         assertTrue(find("errata:DECIPHER").contains("1_19"));
         assertTrue(find("errata:PLAYERS_COMMITTEE").contains("200_1"));
         assertFalse(find("errata:DECIPHER").contains("200_1"));
+        // Rebel Commander: Decipher changed the words on the Revised card, the Players Committee never did
+        assertTrue(find("errata:DECIPHER").contains("2_17"));
+        assertFalse(find("errata:PLAYERS_COMMITTEE").contains("2_17"));
         assertEquals(Set.of("2_45", "2_45o", "2_45d"), new HashSet<>(find("errata:OLD_AND_NEW set:2 name:Blast_The_Door")));
         assertEquals(Set.of("2_45o", "2_45d"), new HashSet<>(find("errata:OLD set:2 name:Blast_The_Door")));
         assertTrue(find("errata:NONSENSE").isEmpty());

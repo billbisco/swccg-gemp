@@ -1,0 +1,28 @@
+/* The Players Championship and the Challenger League (leagueUi.js) on a phone or a tablet: in the hall and on the pages of their own */
+@media (pointer: coarse) {
+    .league-page { box-sizing: border-box; padding: 8px; }
+    .league-page :is(button, select, input) { box-sizing: border-box; min-height: 40px; max-width: 100%; font-size: 16px; }
+    .league-page button { min-width: 40px; font-size: 14px; }
+    .league-page p > a, .league-games a, .league-achievements a { display: inline-flex; align-items: center; min-width: 40px; min-height: 40px; }
+    .league-player-actions button { margin: 0 4px 6px 0; }
+    .league-standings td:nth-child(2) { overflow-wrap: anywhere; }
+
+    /* a game: its week, who plays with what and how it ended, then the format and what the player can do */
+    .league-games, .league-games tbody { display: block; }
+    .league-games tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 14px; align-items: center; margin: 0 0 8px; padding: 6px 8px; border: 1px solid #777777; border-radius: 4px; }
+    .league-games tr:has(> th) { display: none; }
+    .league-games tr > td { border: 0; padding: 0; overflow-wrap: anywhere; }
+    .league-games tr > td:nth-child(1), .league-games tr > td:nth-child(2), .league-games tr > td[colspan], .league-games .league-record { grid-column: 1 / -1; }
+    .league-games tr > td:nth-child(2) { order: 1; }
+    .league-games .league-record { order: 2; }
+    .league-games .league-record:not(:empty)::before { content: "Record "; }
+    .league-games tr.league-change-row { margin-top: -8px; border-top: 0; border-radius: 0 0 4px 4px; }
+}
+@media (max-width: 700px) {
+    .league-standings { font-size: 12px; }
+    .league-standings td, .league-standings th { padding: 2px 1px; }
+    .league-standings th { font-size: 9px; }
+    .league-page h1 { font-size: 22px; }
+    /* the two decks of a game under each other */
+    .league-seats, .league-seats tbody, .league-seats tr, .league-seats td { display: block; width: auto !important; }
+}

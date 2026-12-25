@@ -552,30 +552,30 @@ class Card {
     
     static CreateCardDiv(image, testingText, text, foil, tokens, noBorder, incomplete) {
         var cardDiv = $("<div class='card'></div>");
-        var face = $("<img width='100%' height='100%'>");
+        var face = $("<img alt='' width='100%' height='100%'>");
         Card.setFaceSrc(face, image);
         cardDiv.append(face);
         if (text != null)
             cardDiv.append(text);
 
         if (incomplete) {
-            var incompleteDiv = $("<div class='incompleteOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/incompleteCard.png") + "' width='100%' height='100%'></div>");
+            var incompleteDiv = $("<div class='incompleteOverlay'><img alt='' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/incompleteCard.png") + "' width='100%' height='100%'></div>");
             cardDiv.append(incompleteDiv);
         }
 
         if (foil) {
-            var foilDiv = $("<div class='foilOverlay'><img src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
+            var foilDiv = $("<div class='foilOverlay'><img alt='' src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
             cardDiv.append(foilDiv);
         }
 
         // These three load their picture when it is first shown (layoutCardElem)
-        var frozenDiv = $("<div class='frozenOverlay'><img data-src='" + Card.resUrl("https://res.starwarsccg.org/cards/carbonite.gif") + "' width='100%' height='100%'></div>");
+        var frozenDiv = $("<div class='frozenOverlay'><img alt='' data-src='" + Card.resUrl("https://res.starwarsccg.org/cards/carbonite.gif") + "' width='100%' height='100%'></div>");
         cardDiv.append(frozenDiv);
 
-        var suspendedDiv = $("<div class='suspendedOverlay'><img data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/gray.jpg") + "' width='100%' height='100%'></div>");
+        var suspendedDiv = $("<div class='suspendedOverlay'><img alt='' data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/gray.jpg") + "' width='100%' height='100%'></div>");
         cardDiv.append(suspendedDiv);
 
-        var collapsedDiv = $("<div class='collapsedOverlay'><img data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/collapsed.jpg") + "' width='100%' height='100%'></div>");
+        var collapsedDiv = $("<div class='collapsedOverlay'><img alt='' data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/collapsed.jpg") + "' width='100%' height='100%'></div>");
         cardDiv.append(collapsedDiv);
 
         if (tokens === undefined || tokens) {
@@ -595,7 +595,7 @@ class Card {
             cardDiv.append(testingTextDiv);
         }
 
-        var borderDiv = $("<div class='borderOverlay'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+        var borderDiv = $("<div class='borderOverlay'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
         if (noBorder)
             borderDiv.addClass("noBorder");
         cardDiv.append(borderDiv);
@@ -609,10 +609,10 @@ class Card {
     static CreateFullCardDiv(image, testingText, foil, horizontal, noBorder) {
         if (horizontal) {
             var cardDiv = $("<div style='position: relative;width:497px;height:357px;'></div>");
-            cardDiv.append("<div class='fullcard' style='position:absolute'><img src='" + image + "' width='497' height='357'></div>");
+            cardDiv.append("<div class='fullcard' style='position:absolute'><img alt='' src='" + image + "' width='497' height='357'></div>");
 
             if (foil) {
-                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:497px;height:357px'><img src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
+                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:497px;height:357px'><img alt='' src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
                 cardDiv.append(foilDiv);
             }
 
@@ -623,19 +623,19 @@ class Card {
             }
 
             if (noBorder) {
-                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:497px;height:357px;border-width:0px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:497px;height:357px;border-width:0px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             } else {
-                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:465px;height:325px;border-width:16px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:465px;height:325px;border-width:16px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             }
 
         } else {
             var cardDiv = $("<div style='position: relative;width:357px;height:497px;'></div>");
-            cardDiv.append("<div class='fullcard' style='position:absolute'><img src='" + image + "' width='357' height='497'></div>");
+            cardDiv.append("<div class='fullcard' style='position:absolute'><img alt='' src='" + image + "' width='357' height='497'></div>");
 
             if (foil) {
-                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:357px;height:497px'><img src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
+                var foilDiv = $("<div class='foilOverlay' style='position:absolute;width:357px;height:497px'><img alt='' src='" + Card.getFoilOverlaySrc() + "' width='100%' height='100%'></div>");
                 cardDiv.append(foilDiv);
             }
 
@@ -646,10 +646,10 @@ class Card {
             }
 
             if (noBorder) {
-                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:357px;height:497px;border-width:0px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay,noBorder' style='position:absolute;width:357px;height:497px;border-width:0px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             } else {
-                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:325px;height:465px;border-width:16px'><img class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
+                var borderDiv = $("<div class='borderOverlay' style='position:absolute;width:325px;height:465px;border-width:16px'><img alt='' class='actionArea' src='" + Card.resUrl("https://res.starwarsccg.org/gemp/pixel.png") + "' width='100%' height='100%'></div>");
                 cardDiv.append(borderDiv);
             }
         }

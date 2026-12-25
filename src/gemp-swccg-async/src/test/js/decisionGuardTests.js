@@ -14,7 +14,7 @@ function setup() {
     const sent = [];
     const ui = Object.assign({}, ctx.GempSwccgGameUI, {
         replayMode: false, channelNumber: 1,
-        stopAnimatingTitle() {}, stopTimerTick() {}, startTimerTick() {}, layoutUI() {}, gameErrorMap() { return {}; },
+        stopAnimatingTitle() {}, stopTimerTick() {}, startTimerTick() {}, tellQuestion() {}, layoutUI() {}, gameErrorMap() { return {}; },
         processXml() {},
         communication: {gameDecisionMade(id, value) { sent.push(id + ':' + value); }},
         getDecisionParameter() { return null; },

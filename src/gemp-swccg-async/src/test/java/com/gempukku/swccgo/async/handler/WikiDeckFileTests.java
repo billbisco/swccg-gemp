@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.async.handler;
 
 import com.gempukku.swccgo.common.BlueprintModifiers;
+import com.gempukku.swccgo.decks.WikiDeckFile;
 import org.junit.Test;
 
 import java.nio.charset.StandardCharsets;

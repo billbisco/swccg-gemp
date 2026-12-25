@@ -35,3 +35,9 @@
     .hk-panel button, .hk-open { min-height: 44px; } .hk-buttons { flex: 1 0 100%; } .hk-set { flex: 1; } .hk-top input[type=search] { flex: 1 0 100%; min-height: 40px; font-size: 16px; }
 }
 @media (hover: none) and (pointer: coarse) { #infoButtons .hk-open { display: none; } }
+/* only for a screen reader (gameUi.js, the question that is asked) */
+.onlySaid { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+#main .clickable:focus-visible { outline: 3px solid #e9c16b; outline-offset: -1px; }
+.card[tabindex]:focus-visible { outline: 3px solid #e9c16b; outline-offset: 1px; }
+/* a system that brings its own colors takes away the colors by which some buttons show that the keyboard is on them */
+@media (forced-colors: active) { :focus-visible { outline: 3px auto Highlight !important; outline-offset: 1px; } }

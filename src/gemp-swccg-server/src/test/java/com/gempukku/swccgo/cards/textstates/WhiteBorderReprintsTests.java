@@ -30,7 +30,7 @@ public class WhiteBorderReprintsTests {
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;
 
-    /** Id, title, first day in force, day superseded, text. */
+    /** Id, title, first day in force, day superseded (null: no later text), text. */
     private static final String[][] REPRINTS = {
             {"51_142", "Gold 5", "1996,4,1", "2017,5,31",
                     "May add 2 pilots or passengers, and 1 astromech. Must have pilot aboard to use power, maneuver or hyperspeed."},
@@ -40,6 +40,10 @@ public class WhiteBorderReprintsTests {
                     "If opponent just deployed a card (except an Immediate Effect), use 3 Force to return it to opponent's hand. Any Force used to deploy that card remains used. On opponent's next turn, if possible, opponent must redeploy that card (for free) using same target(s)."},
             {"53_127", "I'd Just As Soon Kiss A Wookiee", "1998,10,1", "1998,11,1",
                     "If opponent just deployed a card (except an Immediate Effect), use 3 Force to return it to opponent's hand. Any Force used to deploy that card remains used. On opponent's next turn, if possible, opponent must redeploy that card (for free) using same target(s)."},
+            {"52_17", "Rebel Commander", "1998,9,1", null,
+                    "Adds 1 to forfeit of each of your other Rebels (except leaders) at same site. Bothan spies deploy free to same location."},
+            {"52_91", "Imperial Commander", "1998,9,1", null,
+                    "Adds 1 to forfeit of each of your other Imperials (except leaders) at same site."},
             {"52_80", "Motti Seeker", "1998,9,1", "2013,4,16",
                     "Use 1 Force to deploy on opponent's side at any unoccupied site. Moves during your control phase (like a character) at normal use of the Force. When present with Motti or a pilot of ability < 3, choose one to be lost. Seeker also lost."},
             {"52_160", "Leia Seeker", "1998,9,1", "2013,4,16",
@@ -73,6 +77,8 @@ public class WhiteBorderReprintsTests {
     }
 
     private static LocalDate date(String date) {
+        if (date == null)
+            return null;
         String[] parts = date.split(",");
         return LocalDate.of(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
     }

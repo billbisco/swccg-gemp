@@ -31,7 +31,7 @@ import java.util.List;
 public class Card8_019 extends AbstractRebel {
     public Card8_019() {
         super(Side.LIGHT, 2, 3, 3, 3, 4, Title.Lieutenant_Page, Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
-        setLore("Scout who served under General Veers' command. Defected and was recruited by General Madine's commando organization. Works closely with Colonel Cracken.");
+        setLore("Scout who served under General Veers' command. Defected and was recruited for General Madine's commando organization. Works closely with Colonel Cracken.");
         setGameText("Adds 1 to each of your battle destiny draws when with Derlin, Cracken or Madine at a site (or when with at least two of your other scouts at an exterior planet site). Your Rebel scouts deploy -1 to same exterior site (except Rebel Landing Site).");
         addIcons(Icon.ENDOR, Icon.WARRIOR);
         addKeywords(Keyword.SCOUT);

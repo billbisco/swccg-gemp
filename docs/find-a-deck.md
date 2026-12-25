@@ -10,6 +10,9 @@ event, player, card and more. The server does the searching (`DeckFinder`), from
 | My decks | in the deck builder only |
 | Decklists of the wiki | the wiki's own index of them, one file |
 
+Where the server has the deck catalogue (`deck-catalogue.md`), all of these but a player's own decks come from its table and are opened from it, also for a
+visitor and also from the links on wiki pages. The rest of this page is about a server without it.
+
 ## The wiki's decklists
 
 The file is `decks.jsonl.gz`, made by `authoring/decks/refresh.sh` in the wiki's repository; its format is in `SCHEMA.md` there.
@@ -34,5 +37,21 @@ its deck file, the same way as from a wiki page (`/deck/wiki`, `deckBuild.html?w
 who isn't signed in, the finder shows the names of the page, each with a link to its wiki page.
 
 "Often played with" counts the wiki's decks too, by title; the picture is the version that most of the decks have, as far as the title tells.
+
+## Decklist pages from an event
+
+The wiki has a program that writes drafts of its decklist pages from the decks of a finished event, so nobody has to type them. It is kept with
+the wiki, because it writes the wiki's layout and reads its card and player pages. It asks these addresses, as any visitor can:
+
+| Address | What it takes from it |
+|---|---|
+| `deck/find?kind=tournament&list=event`, the same with `kind=league` | the events: `value` is the id, `label` the name |
+| `deck/find?event=<id>&from=<n>` | the decks: `id`, `kind`, `name`, `player`, `format`, `time`, `side` |
+| `deck/found?id=<deck>` | the cards: `card` and `cardOutsideDeck` with `blueprintId` and `title` |
+| `tournament/<id>` | the standings of a tournament |
+| `lr-event/<number>?player=all` | `status` and the records of a league; its event id is `lr<number>` |
+
+Decks of a league game are public as soon as the game is over. The program refuses a league that is not `FINISHED`.
+A change of these names has to be made there too; `DeckFinderRequestTests` holds those of the first three.
 
 Checks: `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.

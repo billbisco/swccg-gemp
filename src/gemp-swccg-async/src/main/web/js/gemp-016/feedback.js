@@ -343,10 +343,18 @@ var FeedbackForm = {
         var ask = $("<div class='fb-ask'></div>"), answered = function (answer) {
             $.ajax({type: "POST", url: Feedback.server() + "/metrics/game", cache: false, dataType: "json", data: {gameId: getUrlParam("gameId"), answer: answer}});
         };
+        // Who tells about a flagged moment has answered the question
+        this.sayOff = function () {
+            that.sayOff = null;
+            answered("off");
+            ask.empty();
+        };
         ask.append($("<p></p>").text("How did the game run?"), button("Fine", function () {
+            that.sayOff = null;
             answered("fine");
             ask.empty().append($("<p role='status'></p>").text("Good. Thank you."));
         }), " ", button("Something was off", function () {
+            that.sayOff = null;
             answered("off");
             ask.empty().append($("<p role='status'></p>").text("Thank you for telling us."));
             that.open({ui: ui});
@@ -367,7 +375,7 @@ var FeedbackForm = {
         if (ui.guestMode)
             buttons["Create an account"] = go("");
         else
-            buttons["Go to Game Hall"] = go("hall.html");
+            buttons["Go to Game Hall"] = goToHall;
         buttons["Stay here"] = function () { $(this).dialog("close"); };
         box.dialog({
             title: "Game over",
@@ -394,7 +402,11 @@ var FeedbackForm = {
             return;
         root.append($("<p></p>").text(flags.length === 1 ? "You flagged a moment. What was off?" : "You flagged " + flags.length + " moments. What was off?"));
         $.each(flags, function (i, moment) {
-            $("<button type='button'></button>").text(Feedback.momentName(moment)).button().appendTo(root).click(function () { that.open({ui: ui, flagged: moment}, "flagged"); });
+            $("<button type='button'></button>").text(Feedback.momentName(moment)).button().appendTo(root).click(function () {
+                if (that.sayOff)
+                    that.sayOff();
+                that.open({ui: ui, flagged: moment}, "flagged");
+            });
         });
     },
 
@@ -406,36 +418,63 @@ var FeedbackForm = {
     /** The same game again, once both ask for it. The panel asks the server every few seconds while it is open. */
     REMATCH_EVERY: 4000,
 
+    /** For the hall, which may be open beside this page: this page goes to the rematch itself, so the hall must not open it too. */
+    noteRematch: function (wants, gameId) {
+        try {
+            if (wants)
+                localStorage.setItem("gemp.rematch", JSON.stringify({at: Date.now(), gameId: gameId || null}));
+            else
+                localStorage.removeItem("gemp.rematch");
+        } catch (e) { /* then the hall opens it as well */ }
+    },
+
     rematch: function (opponent, root) {
-        var that = this, wants = false, name = playerNameText(opponent), timer = null;
+        var that = this, wants = false, going = false, name = playerNameText(opponent), timer = null;
         var button = $("<button type='button'></button>").text("Rematch").button(), said = $("<p class='fb-rematch' role='status'></p>").hide();
         var line = $("<div></div>").append(button, said).hide().prependTo(root);
         var ask = function () {
             clearTimeout(timer);
-            if (!$("#afterGame").length)
+            if (!$("#afterGame").length) {
+                that.noteRematch(false);
                 return;
+            }
+            if (wants)
+                that.noteRematch(true);
             $.ajax({
                 type: "POST", url: Feedback.server() + "/hall/" + encodeURIComponent(getUrlParam("gameId")) + "/rematch", cache: false, dataType: "json", data: {wants: wants},
                 success: function (answer) {
                     if (answer.gone) {
+                        that.noteRematch(false);
                         button.hide();
                         said.toggle(wants).text(answer.gone);
                         return;
                     }
                     if (answer.gameId && wants) {
+                        going = true;
+                        that.noteRematch(true, answer.gameId);
                         location.href = GEMP_UI_ROOT + "game.html?gameId=" + encodeURIComponent(answer.gameId);
                         return;
                     }
                     line.show();
                     button.button("option", "label", wants ? "No rematch" : "Rematch");
-                    said.toggle(wants || answer.opponentAsks).text(wants ? "Waiting for " + name + ". Same decks, same format." : name + " would like a rematch.");
+                    said.toggle(wants || answer.opponentAsks).text(!wants ? name + " would like a rematch."
+                        : answer.opponentLeft ? name + " has closed this window. To play somebody else, open a table in the Game Hall." : "Waiting for " + name + ". Same decks, same format.");
                     timer = setTimeout(ask, that.REMATCH_EVERY);
                 },
                 error: function () { timer = setTimeout(ask, that.REMATCH_EVERY); }
             });
         };
+        // Who leaves does not want one any more, also not in the seconds that the server still counts the wish
+        $(window).bind("pagehide", function () {
+            if (wants && !going) {
+                that.noteRematch(false);
+                if (navigator.sendBeacon)
+                    navigator.sendBeacon(Feedback.server() + "/hall/" + encodeURIComponent(getUrlParam("gameId")) + "/rematch", new URLSearchParams({wants: "false"}));
+            }
+        });
         button.click(function () {
             wants = !wants;
+            that.noteRematch(wants);
             ask();
         });
         ask();

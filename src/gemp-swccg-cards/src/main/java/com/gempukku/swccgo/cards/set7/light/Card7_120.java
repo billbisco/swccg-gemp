@@ -29,8 +29,8 @@ import java.util.List;
 public class Card7_120 extends AbstractSite {
     public Card7_120() {
         super(Side.LIGHT, "Farm", Uniqueness.DIAMOND_1, ExpansionSet.SPECIAL_EDITION, Rarity.F);
-        setLocationDarkSideGameText("May not be deployed to Bespin, Coruscant, Dagobah, Hoth, Kessel.");
-        setLocationLightSideGameText("May not be deployed to Bespin, Coruscant, Dagobah, Hoth, Kessel. During your deploy phase, Hydroponics Station or Vaporator may deploy here from Reserve Deck; reshuffle.");
+        setLocationDarkSideGameText("May not deploy to Bespin, Coruscant, Dagobah, Hoth or Kessel.");
+        setLocationLightSideGameText("May not deploy to Bespin, Coruscant, Dagobah, Hoth or Kessel. During your deploy phase, Hydroponics Station or Vaporator may deploy here from Reserve Deck; reshuffle.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcons(Icon.SPECIAL_EDITION, Icon.EXTERIOR_SITE, Icon.PLANET);

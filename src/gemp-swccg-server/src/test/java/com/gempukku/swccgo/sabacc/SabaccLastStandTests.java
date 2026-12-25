@@ -228,7 +228,7 @@ public class SabaccLastStandTests {
         table.onTableEvent(null, "close", null);
         Map<String, Object> view = campaign.view("bill");
         assertNull(view.get("activeGameId"));
-        assertEquals("Lando's whole bank comes back", 600, view.get("purse"));
+        assertEquals("the all-in win comes back to the purse, as the table showed", 1000, view.get("purse"));
         assertEquals(true, view.get("finished"));
         state = CampaignState.fromJson(dao.load("bill"));
         assertTrue(state.beaten.contains(key));
@@ -242,6 +242,48 @@ public class SabaccLastStandTests {
         // Once he's beaten, sitting with him again is an ordinary table
         assertEquals("table-2", campaign.sit("bill", "lando-light"));
         assertEquals(1, opened.size());
+    }
+
+    /**
+     * A big win at an ordinary table never breaks the finale Lando's bank, so his last stand can't be skipped: the bank
+     * keeps a credit, the sitting ends once it's under a quarter, and the next sitting is the last stand.
+     */
+    @Test
+    public void aBigWinCantSkipTheLastStand() throws Exception {
+        SabaccCampaignDAO.InMemory dao = new SabaccCampaignDAO.InMemory();
+        SabaccCampaign campaign = new SabaccCampaign(dao, CampaignBook.parse(BOOK), SabaccDealers.get(), new Random(1), () -> 1000L);
+        List<PrologueTable> opened = new ArrayList<>();
+        campaign.setPrologueOpener((player, dealer, house, table) -> {
+            opened.add(table);
+            return "last-stand-" + opened.size();
+        });
+        List<SabaccTableListener> sittings = new ArrayList<>();
+        campaign.setTableOpener((player, dealer, playersDeck, minBet, maxBet, money, info) -> {
+            sittings.add(money);
+            return "table-" + sittings.size();
+        });
+        campaign.start("bill", false);
+        String key = CampaignState.key("cloudcity", "lando-light");
+        assertEquals("table-1", campaign.sit("bill", "lando-light"));
+        SabaccTableListener sitting = sittings.get(0);
+        assertNull("the sitting goes on", sitting.closeReason());
+
+        // A win of 1,000 against his full bank of 400
+        sitting.settle(1, 1000, new SabaccHandResult(true, "bill", false, false, false, "dealer", 5f, "bill", 11f, List.of(), List.of()), 1000);
+        CampaignState state = CampaignState.fromJson(dao.load("bill"));
+        assertEquals("he keeps one credit", 1, (int) state.bankLeft.get(key));
+        assertFalse("not beaten at an ordinary table", state.beaten.contains(key));
+        assertFalse(state.finished);
+        assertEquals(500 + 399, state.purse);
+        assertNotNull("the sitting ends, for his last stand", sitting.closeReason());
+
+        sitting.onTableEvent(null, "close", null);
+        state = CampaignState.fromJson(dao.load("bill"));
+        state.activeGameId = null;
+        state.activeOpponent = null;
+        dao.save("bill", state.toJson());
+        assertEquals("the next sitting is the last stand", "last-stand-1", campaign.sit("bill", "lando-light"));
+        assertTrue(opened.get(0) instanceof LastStandTable);
     }
 
     /** The last-stand file has a table for every Lando the finale can pick. */

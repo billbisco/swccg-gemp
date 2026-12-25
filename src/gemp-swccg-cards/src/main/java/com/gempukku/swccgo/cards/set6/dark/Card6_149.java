@@ -43,7 +43,7 @@ public class Card6_149 extends AbstractNormalEffect {
     public Card6_149() {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Scum_And_Villainy, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("A relief in Nal Hutta sandstone. Hand-carved by slaves of the great Hutt artist Dreyba. Commissioned by Jabba to illustrate his vast influence. Titled 'Ne Ganna Dateel Jabba.'");
-        setGameText("Deploy on Audience Chamber. While all your ability on table is provided by aliens and independent starship pilots, your aliens and starships deploy -1 and you retrieve 2 Force whenever you initiate battle. (Immune to Alter if you control at least three Jabba's Palace sites.)");
+        setGameText("Deploy on Audience Chamber. While all your ability on table is provided only by aliens and [Independent Starship] starship pilots, your aliens and starships deploy -1 and you retrieve 2 Force when you initiate battle. (Immune to Alter if you control at least three Jabba's Palace sites.)");
         addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.JABBAS_PALACE);
     }

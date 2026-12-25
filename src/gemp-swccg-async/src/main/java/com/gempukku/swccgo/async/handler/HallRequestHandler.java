@@ -407,7 +407,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
-    /** {@code POST /hall/<game>/rematch} (wants=true|false): the same game again once both ask; JSON {gameId, opponentAsks} or {gone: why}. */
+    /** {@code POST /hall/<game>/rematch} (wants=true|false): the same game again once both ask; JSON {gameId, opponentAsks, opponentLeft} or {gone: why}. */
     private void rematch(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
         try {
@@ -417,6 +417,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                 HallServer.Rematch rematch = _hallServer.rematch(gameId, player, "true".equals(getFormParameterSafely(postDecoder, "wants")));
                 answer.put("gameId", rematch.gameId());
                 answer.put("opponentAsks", rematch.opponentAsks());
+                answer.put("opponentLeft", rematch.opponentLeft());
             } catch (HallException exp) {
                 answer.put("gone", exp.getMessage());
             }

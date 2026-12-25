@@ -149,10 +149,8 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
         this.panel.append(header, this.subtitle, this.rules, this.status, this.list, this.allRules, hall.bigGameTableChoice(), hall.howBigGamesWork(), this.error,
             $("<div class='table-seats-actions'></div>").append(this.startButton, this.leaveButton));
         this.overlay.append(backdrop, this.panel);
-        this.overlay.keydown(function (event) {
-            if (event.which === 27)
-                that.close();
-        });
+        if (typeof WindowKeys !== "undefined")
+            WindowKeys.watch(this.overlay[0], function () { that.close(); });
     },
 
     /** The hall's row for a table with seats was added or changed. */

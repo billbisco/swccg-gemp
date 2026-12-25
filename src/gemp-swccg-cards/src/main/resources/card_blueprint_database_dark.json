@@ -44112,7 +44112,7 @@
       "REPUBLIC"
     ],
     "lore": "Senator from the planet Roona. One of the first to support Amidala's motion for a vote of no confidence in Supreme Chancellor Valorum. Intolerant of other species.",
-    "gameText": "Agenda: ambition. While in a senate majority, opponent may not draw more than one battle destiny in battles at battleground sites and you may not cancel opponent's battle destiny draws at sites.",
+    "gameText": "Agenda: ambition. While in a senate majority, opponent may not draw more than one battle destiny at battleground sites and you may not cancel opponent's battle destiny draws at sites.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -44508,7 +44508,7 @@
       "REPUBLIC"
     ],
     "lore": "Obese Rutian Twi'lek senator. Once a tax collector, he has used his connections and political power to fuel a myriad of devious plots for whomever can make him the highest offer.",
-    "gameText": "Agendas: taxation, wealth. While in a senate majority, once per turn may take your just drawn battle destiny into hand. During opponent's deploy phase, may use X Force to place Taa in your Used Pile. (X = cards in opponent's Force Pile.)",
+    "gameText": "Agendas: taxation, wealth. While in a senate majority, once per turn may take your just drawn battle destiny into hand. During opponent's deploy phase, you may use X Force to place Taa in your Used Pile. (X = cards in opponent's Force Pile.)",
     "deployCost": 1.0,
     "destiny": 4.0,
     "credits": 0,
@@ -50312,7 +50312,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Used to monitor and record events inside the Galactic Senate. By law, hovercams are required to be present in every Senate session, a law Senator Palpatine opposed.",
+    "lore": "Used to monitor and record events inside the Galactic Senate. Hovercams are required to be present in every Senate session, a law Senator Palpatine opposed.",
     "gameText": "Deploy on Galactic Senate. While you have a senate majority, your Force generation here is +3, and your Force generation at Coruscant locations is immune to This Place Can Be A Little Rough. Place Effect in Lost Pile if opponent controls this location.",
     "destiny": 3.0,
     "credits": 0,
@@ -51763,7 +51763,7 @@
       "WEAPON"
     ],
     "cardSubtype": "VEHICLE",
-    "lore": "Standard weapon equipped on a Single Trooper Aerial Platform. STAP laser cannons can be devastating due to the high speed of the STAP itself.",
+    "lore": "Standard weapon equipped on a Single Trooper Aerial Platform. STAP blaster cannons can be devastating due to the high speed of the STAP itself.",
     "gameText": "Deploy on your STAP. Vehicle is power +3. May target a character, creature or vehicle for free. Draw two destiny and choose one. Target hit if destiny +2 > defense value.",
     "destiny": 2.0,
     "credits": 0,
@@ -51936,7 +51936,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Infantry battle droid programmed with anti-Jedi combat tactics by the blockade flagship. Was to begin uploading his program to the rest of the unit when the Jedi escaped.",
+    "lore": "Infantry battle droid programmed with anti-Jedi combat tactics by the blockade flagship. Was to begin uploading his program to the rest of his unit when the Jedi escaped.",
     "gameText": "While with two other battle droids, may use 1 Force to target an opponent's Jedi present. Target's immunity to attrition is canceled for remainder of turn.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -53112,7 +53112,7 @@
       "DROID"
     ],
     "lore": "AATs require officer battle droids to command them and relay orders from the Droid Control Ship. Programmed with sophisticated tank warfare tactics.",
-    "gameText": "Adds 3 to power of any AAT he pilots. While piloting an AAT, forfeit +2, draws one battle destiny if unable to otherwise, and your other [Presence] droids at this site are immune to attrition < 4.",
+    "gameText": "Adds 3 to the power of any AAT he pilots. While piloting an AAT, forfeit +2, draws one battle destiny if unable to otherwise, and your other [Presence] droids at this site are immune to attrition < 4.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -59737,8 +59737,8 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Elite soldiers trained in combat techniques and weapons skills. Devin Cant augmented security personnel guarding Princess Leia in Detention Block AA-23.",
-    "gameText": "Deploy only on Death Star, but may move elsewhere. Power -1 at a site other than a Death Star site.",
+    "lore": "Elite soldiers trained in combat techniques and weapons skills. Trooper Devin Cant augmented security personnel guarding Princess Leia in Detention Block AA-23.",
+    "gameText": "Deploy only on Death Star, but may move elsewhere. Power -1 when at a site other than a Death Star site.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -59782,7 +59782,7 @@
       "ALIEN"
     ],
     "lore": "Male Sakiyan, a race often employed as assassins. Bounty hunter. Incredible infrared peripheral vision. Has excellent aural and olfactory senses. Often tracks by scent.",
-    "gameText": "Power +1 for each [Dark Side Force] present, +2 under 'nighttime conditions.' Immune to attrition < 3.",
+    "gameText": "Power +1 for each [Dark Side Force] icon present, +2 under 'nighttime conditions.' Immune to attrition < 3.",
     "deployCost": 4.0,
     "destiny": 1.0,
     "credits": 0,
@@ -59872,7 +59872,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Vader's left wingman. Flies Black 2. Specially trained pilot held in reserve for mission with Vader. Nicknamed 'Mauler Mithel.'",
+    "lore": "Pilot DS-61-2. Vader's left wingman. Flies Black 2. Specially trained pilot held in reserve for missions with Vader. Nicknamed 'Mauler Mithel.'",
     "gameText": "Adds 3 to power of anything he pilots. When piloting Black 2, also adds 1 to maneuver and may draw one battle destiny if not able to otherwise.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -60313,7 +60313,7 @@
       "ALIEN"
     ],
     "lore": "A female insectoid Yam'rii. Very strong and easily angered. Known for stealth, but also has good technological aptitude. Meat eater. Loves eggs.",
-    "gameText": "Immediately lost if at same site as overprotective mother, Kal'Faln C'ndros. Cannot board starfighters or enclosed vehicles.",
+    "gameText": "Immediately lost if at same site as overprotective mother, Kal'Falnl C'ndros. Cannot board starfighters or enclosed vehicles.",
     "deployCost": 6.0,
     "destiny": 2.0,
     "credits": 0,
@@ -60472,7 +60472,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Female H'nemthe, a species whose females ritually kill their mates. Stranded on Tatooine due to questionable passage tax. Razor-sharp tongue. M'iiyoom means, 'nightlilly'.",
+    "lore": "Female H'nemthe, a species whose females ritually kill their mates. Stranded on Tatooine due to questionable passage tax. Razor-sharp tongue. M'iiyoom means, 'nightlily'.",
     "gameText": "Once during each of your control phases, may reveal opponent's hand by using X Force, where X = number of cards in opponent's hand. All unique (•) male Rebels and unique (•) male aliens there are lost.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -60679,7 +60679,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Typical of the old model astromechs still used on capital starships and large freighters. Has armored Mark II reactor drone shell. R1-G4 was abandoned after owner was captured.",
+    "lore": "Typical of old model astromechs still used on capital starships and large freighters. Has armored Mark II reactor drone shell. R1-G4 was abandoned after owner was captured.",
     "gameText": "When aboard a capital starship, adds 1 to power and hyperspeed, and that starship is immune to attrition < 3. Too large to go aboard a starfighter.",
     "deployCost": 1.0,
     "destiny": 3.0,
@@ -60992,7 +60992,7 @@
       "DEVICE"
     ],
     "lore": "Hand-held device that commands restraining bolt. Each caller can be keyed to a specific bolt. Used throughout the galaxy. Also called 'owners.'",
-    "gameText": "Deploy on Imperial or Jawa. During your control phase, may steal one droid at same site if it is controlled by a Restraining Bolt. After droid is stolen, Restraining Bolt returns to owner's hand.",
+    "gameText": "Deploy on any Imperial or Jawa. During your control phase, may steal one droid at same site if it is controlled by a Restraining Bolt. After droid is stolen, Restraining Bolt returns to owner's hand.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -61156,7 +61156,7 @@
       "DEVICE"
     ],
     "lore": "Affixed to droid's special recessed socket by using a fusion welder. Bolts can override a droid's circuits, freezing it in place if the droid tries to disobey orders.",
-    "gameText": "Deploy on any droid at any site. Droid cannot move and cannot utilize its 'game text.' During your deploy phase, Restraining Bolt may be transferred (for free) to another droid at same site.",
+    "gameText": "Deploy on any droid at any site. Droid cannot move and cannot utilize its 'game text.' During your deploy phase, Restraining Bolt may be transfered (for free) to another droid at same site.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -61520,7 +61520,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "'The regional governors now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'",
+    "lore": "'The regional governers now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'",
     "gameText": "Deploy on any capital starship. When that starship is at a system or sector you control, your total power is +1 in battles at related sites.",
     "destiny": 4.0,
     "credits": 0,
@@ -61841,7 +61841,7 @@
     ],
     "cardSubtype": "UTINNI",
     "lore": "Necklace worn by Princess Leia during the awards ceremony after the Battle of Yavin. A powerful artifact in the Alderaanian royal family for dozens of generations.",
-    "gameText": "Deploy on any Yavin 4 site. Target one Imperial. When Imperial reaches target site, 'steal' necklace. Whenever necklace is present during Force drain: add 1 to Force drain and may then pass (for free) to an adjacent site you control (if any), and so on.",
+    "gameText": "Deploy on any Yavin 4 site. Target one Imperial. When Imperial reaches same site, 'steal' necklace. Whenever necklace is present during Force drain: add 1 to Force drain and may then pass (for free) to an adjacent site you control (if any), and so on.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -61875,7 +61875,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "A location is affected by the history of the events which occur there. The Force '. . . binds the galaxy together' and has an ebb and flow.",
-    "gameText": "Deploy on any location to add one [Dark Side Force] and one [Light Side Force].",
+    "gameText": "Deploy on any location to add one [Dark Side Force] icon and one [Light Side Force] icon.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -62252,7 +62252,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "Imperial leaders are ruthlessly effective when working together. Tarkin, Motti and Tagge presented a deadly combination as they plotted to 'crush the Rebellion.'",
+    "lore": "Imperial leaders are ruthlessly effective when working together. Tarkin, Motti amd Tagge presented a deadly combination as they plotted to, 'crush the Rebellion.'",
     "gameText": "If Tarkin and either Tagge or Motti are in a battle together, you may add two battle destiny. OR Cancel Restricted Deployment or Rebel Barrier.",
     "destiny": 5.0,
     "credits": 0,
@@ -62376,7 +62376,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "A Givin pilot who can seal his joints to withstand the vacuum of space. Makes slaving and spike runs to Kala'uun. Has made many special modifications to his ship, the Hinthra.",
+    "lore": "A Givin pilot who can seal his joints to withstand the vacuum of space. Makes slaving and spice runs to Kala'uun. Has made many special modifications to his ship, the Hinthra.",
     "gameText": "At any time (except during battle), target any or all of your characters at one site to 'transport' (relocate) to any one other site. Draw destiny. Use that much Force to 'transport,' or place Interrupt in Lost Pile.",
     "destiny": 4.0,
     "credits": 0,
@@ -62844,7 +62844,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "Though generally deployed in squads, all Imperial warriors are trained in the close combat techniques and have a reputation for ferocity when cornered.",
+    "lore": "Though generally deployed in squads, all Imperial warriors are trained in close combat techniques and have a reputation for ferocity when cornered.",
     "gameText": "If your warrior is defending a battle alone at a site, add one battle destiny. OR If Tagge is defending a battle alone at a site, add two battle destiny.",
     "destiny": 4.0,
     "credits": 0,
@@ -62906,7 +62906,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "A ruthless ruler of Outer Rim Territories. Grand Moff Tarkin used the Death Star to destroy Alderaan, creating the doctrine of rule by fear.",
+    "lore": "A ruthless ruler of the Outer Rim Territories, Grand Moff Tarkin used the Death Star to destroy Alderaan, creating the doctrine of rule by fear.",
     "gameText": "If Tarkin is defending a battle alone, add two battle destiny. OR If your alien is defending a battle alone, add one battle destiny.",
     "destiny": 4.0,
     "credits": 0,
@@ -63030,7 +63030,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "Darth Vader often used physical means of 'persuasion' to get information. Captain Antilles of Tantive IV chose to die rather than reveal the location of the stolen Death Star plans.",
+    "lore": "Darth Vader often used physical means of 'persuasion' to gain information. Captain Antilles of Tantive IV chose to die rather than reveal the location of the stolen Death Star plans.",
     "gameText": "Cause one Rebel Trooper to be immediately lost. OR If a Dark Jedi is present at a battle you have just won, use 1 Force to attempt to choke any opposing character present. Draw destiny. If destiny > target's ability, target is lost.",
     "destiny": 3.0,
     "credits": 0,
@@ -116966,7 +116966,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Multi-armed maintenance droid fiercely loyal to the Empire. Specializes in extending effective operational life of Imperial resources. Nicknamed for an insect from Eriadu.",
+    "lore": "Multi-armed maintenence droid fiercely loyal to the Empire. Specializes in extending effective operational life of Imperial resources. Nicknamed for an insect from Eriadu.",
     "gameText": "* Forfeit value begins at 7. When 'forfeited,' droid remains in play (unless 'hit'), but forfeit value is reduced by the amount of attrition or battle damage absorbed. Droid lost when forfeit value reaches zero.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -118658,7 +118658,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "SQUADRON",
-    "lore": "Imperial strategy relies on quantity over quality. Although many of their pilots have low motivation, this is compensated by 'wolfpack' group tactics.",
+    "lore": "Imperial strategy relies on quantity over quality. Although many of their pilots have low motivation, this is compensated for by 'wolfpack' group tactics.",
     "gameText": "* Replaces 3 TIE/lns at one location (TIE/lns go to Used Pile). Permanent pilots aboard provide total ability of 3.",
     "destiny": 3.0,
     "credits": 0,
@@ -118954,7 +118954,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Built from scavenged parts, Jawa blasters are not required to adhere to any design standards. An etching on this stock warns 'datinni greb zroom.'",
+    "lore": "Built from scavenged parts, Jawa blasters are not required to adhere to any design standards. An etching on the stock warns 'datinni greb zroom.'",
     "gameText": "Deploy on your Jawa. May target a character or creature for free. Draw destiny. If destiny -1 > defense value, target hit. If destiny = 0, Jawa Blaster 'explodes' (weapon and character firing it are lost).",
     "destiny": 4.0,
     "credits": 0,
@@ -119655,7 +119655,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Bith mercenary. Male back-up to Kloo Horn player in Figrin D'an's band. Only musician, besides Doikk, who has not lost ownership of his instrument to Figrin.",
+    "lore": "Bith mercenary. Male back-up Kloo Horn player in Figrin D'an's band. Only musician, besides Doikk, who has not lost ownership of his instrument to Figrin.",
     "gameText": "For each other musician present, adds a 'cover charge' of 1 to the Force required to move or deploy each character to same site.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -120917,7 +120917,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "Snowspeeders move much faster than AT-AT cannons can track, but if approaching on a poor attack vector, the snowspeeder is at the mercy of the well-trained AT-AT gunner.",
+    "lore": "Snowspeeders move much faster than AT-AT cannons can track, but, if approaching on a poor attack vector, the snowspeeder is at the mercy of a well-trained AT-AT gunner.",
     "gameText": "Add X to one weapon destiny (before weapon destiny is drawn) when targeting a combat vehicle. USED: X = 1. LOST: X = 3.",
     "destiny": 4.0,
     "credits": 0,
@@ -125990,7 +125990,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SYSTEM",
-    "locationDarkSideGameText": "All your troopers are destiny +1 (+2 if you control). Tactical support is used interrupt.",
+    "locationDarkSideGameText": "All your troopers are destiny +1 (+2 if you control). Tactical Support is a Used Interrupt.",
     "locationLightSideGameText": "If you occupy, opponent's Raithal game text is canceled.",
     "destiny": 0.0,
     "credits": 0,
@@ -127321,6 +127321,50 @@
       "SEEKER"
     ],
     "movesLikeCharacter": true
+  },
+  {
+    "cardId": "52_91",
+    "title": "Imperial Commander",
+    "slug": "imperial-commander",
+    "slugWithSetName": "imperial-commander-a-new-hope",
+    "side": "DARK",
+    "uniqueness": "UNRESTRICTED",
+    "titleComponents": [
+      {
+        "name": "Imperial Commander",
+        "uniqueness": "UNRESTRICTED"
+      }
+    ],
+    "expansionSet": "A_NEW_HOPE",
+    "rarity": "C2",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "IMPERIAL"
+    ],
+    "lore": "Typical Imperial leader. Uses constant training and crisis simulations to help maintain high performance levels. Commander Daine Jir is known to be bold and outspoken.",
+    "gameText": "Adds 1 to forfeit of each of your other Imperials (except leaders) at same site.",
+    "deployCost": 3.0,
+    "destiny": 2.0,
+    "credits": 0,
+    "power": 1.0,
+    "ability": 2.0,
+    "forfeit": 2.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
+        "icon": "IMPERIAL",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "COMMANDER",
+      "LEADER"
+    ]
   },
   {
     "cardId": "53_127",
@@ -128945,7 +128989,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Eliciting fear from the opponent gives the dark side a powerful advantage.",
-    "gameText": "Just after the weapons phase of a battle, use 2 Force to cause each player to target one of that player's characters involved in the battle. Target characters cannot apply their ability toward drawing battle destiny this turn.",
+    "gameText": "Just after the weapons phase of a battle, use 2 Force to cause each player to target one of that player's characters involved in the battle. Target characters cannot apply ability toward drawing battle destiny this turn.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -138207,7 +138251,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Kajain'sa'Nikto. Fiercely loyal to Jabba. Stands guard over the sail barge during the Hutt's many trips to Mos Eisley.",
+    "lore": "Kajain'sa'Nikto. Fiercely loyal to Jabba. Stands guard over the sail barge during the Hutt's many trips into Mos Eisley.",
     "gameText": "Deploys only on Tatooine. May deploy as a 'react' to a Jabba's Palace site or aboard a vehicle at a Tatooine site. Power +3 when defending a battle at a Jabba's Palace site.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -139582,7 +139626,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "A relief in Nal Hutta sandstone. Hand-carved by slaves of the great Hutt artist Dreyba. Commissioned by Jabba to illustrate his vast influence. Titled 'Ne Ganna Dateel Jabba.'",
-    "gameText": "Deploy on Audience Chamber. While all your ability on table is provided by aliens and independent starship pilots, your aliens and starships deploy -1 and you retrieve 2 Force whenever you initiate battle. (Immune to Alter if you control at least three Jabba's Palace sites.)",
+    "gameText": "Deploy on Audience Chamber. While all your ability on table is provided only by aliens and [Independent Starship] starship pilots, your aliens and starships deploy -1 and you retrieve 2 Force when you initiate battle. (Immune to Alter if you control at least three Jabba's Palace sites.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -141012,7 +141056,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Aqualish originate from Ando. Continually at war. Reached the stars by eliminating the creator of the first ship that landed on their planet. Often seen of Cloud City.",
+    "lore": "Aqualish originate from Ando. Continually at war. Reached the stars by eliminating the crew of the first ship that landed on their planet. Often seen on Cloud City.",
     "gameText": "Power +2 and forfeit +1 while Ponda Baba at Audience Chamber. May initiate battle for free where present. When at a Cloud City site, cumulatively adds one to number of Bespin locations required to cancel Dark Deal.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -141104,7 +141148,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Male Klatooinian in charge of Jabba's repulsorpool. Sold onto slavery and won by Jabba in sabacc. Responsible for maintenance and supplies for Jabba's vehicles.",
+    "lore": "Male Klatooinian in charge of Jabba's repulsorpool. Sold into slavery and won by Jabba in sabacc. Responsible for maintenance and supplies for Jabba's vehicles.",
     "gameText": "Deploys only to a Jabba's Palace site. Power = 0 at any location other than a Tatooine site. Power +2 at any Jabba's Palace site, while Jabba on table. Your transport vehicles just lost from same site may be placed in your Used Pile.",
     "deployCost": 5.0,
     "destiny": 2.0,
@@ -147121,7 +147165,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SYSTEM",
-    "locationDarkSideGameText": "Your starships move as a 'react' (for free) to a battle here.",
+    "locationDarkSideGameText": "Your starships may move as a 'react' (for free) to a battle here.",
     "locationLightSideGameText": "If you occupy, all Star Destroyers are deploy +1 (+3 if you control). Your movement to here requires +1 Force.",
     "destiny": 0.0,
     "credits": 0,
@@ -148055,7 +148099,7 @@
     ],
     "cardSubtype": "SQUADRON",
     "lore": "Notoriety gained during the assaults on Ralltiir and Mon Calamari makes this the most feared squadron in the Empire. Defended the Death Star during the Battle of Yavin.",
-    "gameText": "Permanent pilots aboard are •Darth Vader, •DS-61-2 and •DS-61-3, who provide total ability of 10 and add 9 to total power of •Vader's Custom TIE, •Black 2 and •Black 3.",
+    "gameText": "Permanent pilots are •Darth Vader, •DS-61-2 and •DS-61-3, who provide total ability of 10 and add 9 to total power of •Vader's Custom TIE, •Black 2 and •Black 3.",
     "deployCost": 12.0,
     "destiny": 1.0,
     "credits": 0,

@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1273.dark;
 
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -51,6 +52,10 @@ public class Card1273_020_BACK extends AbstractObjective {
         addIcons(Icon.EPISODE_I, Icon.THEED_PALACE);
     }
 
+    private static int countBattlegroundsControlled(SwccgGame game, String playerId) {
+        return Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(playerId)));
+    }
+
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Filter opponentsJediStarshipsVehicles = Filters.and(Filters.opponents(self.getOwner()), Filters.or(Filters.Jedi, Filters.starship, Filters.vehicle));
@@ -92,6 +97,21 @@ public class Card1273_020_BACK extends AbstractObjective {
         TopLevelGameTextAction deploySite = Card1273_020.deployBlockadeFlagshipSiteAction(playerId, game, self, gameTextSourceCardId);
         if (deploySite != null) {
             actions.add(deploySite);
+        }
+
+        // You choose when during your control phase; otherwise it happens at the end of the phase
+        GameTextActionId forceLossActionId = GameTextActionId.LEGACY__A_VALUABLE_HOSTAGE__CONTROL_PHASE_FORCE_LOSS;
+        int battlegroundsControlled = countBattlegroundsControlled(game, playerId);
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, forceLossActionId, Phase.CONTROL)
+                && battlegroundsControlled > 0) {
+            TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, forceLossActionId);
+            action.setText("Make opponent lose " + battlegroundsControlled + " Force");
+            action.setActionMsg("Make opponent lose 1 Force for each battleground controlled");
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
+            action.appendEffect(
+                    new LoseForceEffect(action, game.getOpponent(playerId), battlegroundsControlled));
+            actions.add(action);
         }
 
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__A_VALUABLE_HOSTAGE__REVEAL_CARD_FROM_FORCE_PILE;
@@ -143,12 +163,16 @@ public class Card1273_020_BACK extends AbstractObjective {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
 
-        if (TriggerConditions.isStartOfYourPhase(game, effectResult, Phase.CONTROL, playerId)) {
-            int battlegroundsControlled = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(playerId)));
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__A_VALUABLE_HOSTAGE__CONTROL_PHASE_FORCE_LOSS;
+        if (TriggerConditions.isEndOfYourPhase(game, self, effectResult, Phase.CONTROL)
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
+            int battlegroundsControlled = countBattlegroundsControlled(game, playerId);
             if (battlegroundsControlled > 0) {
-                RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.LEGACY__A_VALUABLE_HOSTAGE__CONTROL_PHASE_FORCE_LOSS);
+                RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Make opponent lose " + battlegroundsControlled + " Force");
                 action.setActionMsg("Make opponent lose 1 Force for each battleground controlled");
+                action.appendUsage(
+                        new OncePerPhaseEffect(action));
                 action.appendEffect(
                         new LoseForceEffect(action, opponent, battlegroundsControlled));
                 actions.add(action);

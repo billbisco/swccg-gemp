@@ -500,6 +500,13 @@ Dren-garen (lifts the limit printed on `1_196o`), `6_132o` Weequay Marksman (any
 Don't Work On Me (just forfeited your last participant), `106_6o` Rebel Trooper Recruit and `106_16o` Stormtrooper Cadet
 (+1 all the time to one warrior).
 
+Added 25 Dec 2026 (tests `cards/textstates/PrintedFourTextStatesTests.java`): `3_90o` Probe Droid (no limit per control
+phase, as `2_126o`; its action is not "singular" in the sense of the Glossary's entry "one"), `3_119o` ComScan Detection (an
+additional move, as `3_19o`), `112_1o` Agents In The Court and `112_15o` My Kind Of Scum (the Rep's lore, or Decipher's
+Glossary Supplement, names its species: not Gardulla The Hutt, Iasa or Thedit; `PrintedRep`). Informant `2_134o` stays
+wording only: it names no battle, and a 'react' also answers a Force drain, but the opponent cannot Force drain where your
+Undercover spy is (Glossary 2.0, "Undercover").
+
 Readings taken from Decipher's own rulings (Glossary 2.0, 1998; Glossary Supplement, 2002), so no state was made:
 
 - "May add 6 passengers" on a transport vehicle: one of them is the driver ("If more than one character is aboard a
@@ -560,10 +567,12 @@ its text plays differently from every black-border state of the card; otherwise 
   sets and the deck builder's set filter count it with the set it reprints. No new `ExpansionSet`.
 - **To add one:** class `cards/set53/light/Card53_044` with `setTextState(new TextState("3_44", "Revised", ...))`, the id
   in `textStates.txt`, its picture in `CardImages.js`, a line in both tests.
-- **Coded:** `51_142 51_145 52_80 52_125 52_160 53_44 53_127
+- **Coded:** `51_142 51_145 52_17 52_80 52_91 52_125 52_160 53_44 53_127
   54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
 - `51_142` and `51_145` (Gold 5, Red 3) are the exception: they play as `1_142o` and `1_145o`. Premiere Unlimited added
   "Must have pilot aboard to use power, maneuver or hyperspeed", which the rules say of every starship.
+- `52_17` Rebel Commander and `52_91` Imperial Commander add to the forfeit of your own Rebels or Imperials; the
+  black-border cards say "Other Rebels" / "Other Imperials" and so add to the opponent's too.
 - `53_44` and `53_127`: "same target(s)" is the card it was attached to, otherwise its location.
 - `3_28o` Artillery Remote: the artillery weapon fires by itself (`ArtilleryWeaponMayFireByItselfModifier`), so
   the warrior with the remote may also fire a weapon of his own, and several artillery weapons may fire in one battle. The Revised

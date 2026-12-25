@@ -31,7 +31,7 @@ import java.util.List;
 public class Card1_192 extends AbstractDroid {
     public Card1_192() {
         super(Side.DARK, 3, 1, 1, 3, "R1-G4 (Arone-Geefour)", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("Typical of the old model astromechs still used on capital starships and large freighters. Has armored Mark II reactor drone shell. R1-G4 was abandoned after owner was captured.");
+        setLore("Typical of old model astromechs still used on capital starships and large freighters. Has armored Mark II reactor drone shell. R1-G4 was abandoned after owner was captured.");
         setGameText("When aboard a capital starship, adds 1 to power and hyperspeed, and that starship is immune to attrition < 3. Too large to go aboard a starfighter.");
         addModelType(ModelType.ASTROMECH);
     }

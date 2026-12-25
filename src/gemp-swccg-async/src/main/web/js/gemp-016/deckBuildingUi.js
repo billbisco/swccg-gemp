@@ -133,7 +133,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         this.manageDecksDiv = $("<div id='manageDecks'></div>");
 
-        var collectionSelect = $("<select id='collectionSelect'></select>");
+        var collectionSelect = $("<select id='collectionSelect' aria-label='Cards to choose from'></select>");
         collectionSelect.append("<option value='default'>All cards</option>");
         collectionSelect.append("<option value='permanent'>My cards</option>");
         this.manageDecksDiv.append(collectionSelect);
@@ -934,6 +934,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
     showDraft:function (state) {
         if (state == null)
             return;
+        // "is back on the page. ... Undo takes this back"
+        if (this.wikiDeckNotice != null && this.wikiDeckNotice.hasClass("versionBack"))
+            this.hideWikiDeckNotice();
         this.placeCards(state);
         this.countCopiesLeft();
         this.deckModified(this.history.isDirty() || this.extras.notesChanged());

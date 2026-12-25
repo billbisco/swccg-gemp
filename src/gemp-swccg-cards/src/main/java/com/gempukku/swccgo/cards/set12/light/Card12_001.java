@@ -32,7 +32,7 @@ import java.util.List;
 public class Card12_001 extends AbstractRepublic {
     public Card12_001() {
         super(Side.LIGHT, 2, 2, 2, 2, 5, Title.Madakor, Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.R);
-        setLore("Captain of the Radiant VII. Has gained her rank through consistent excellent performance, and has one of the finest service records of all Republic officers.");
+        setLore("Captain of the Radiant VII. Has gained her rank through consistently excellent performance, and has one of the finest service records of all Republic officers.");
         setGameText("Adds 2 to power of anything she pilots. While piloting Radiant VII and you have no other starships at same system, opponent may not draw more than one battle destiny here.");
         addPersona(Persona.MADAKOR);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PILOT, Icon.WARRIOR);

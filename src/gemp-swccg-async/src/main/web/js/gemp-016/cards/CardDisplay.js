@@ -46,7 +46,7 @@ class CardDisplay {
 		}).appendTo(this.baseDiv);
 
 		// Actual card image		
-		this.cardImage = $('<img>').appendTo(this.fullCardDiv)[0];
+		this.cardImage = $("<img alt=''>").appendTo(this.fullCardDiv)[0];
 
 		// Optional foil layer
 		this.foilDiv = $('<div>', {
@@ -57,6 +57,7 @@ class CardDisplay {
 		}).appendTo(this.baseDiv);
 		
 		$('<img>', {
+			alt: "",
 			src: (typeof Card !== "undefined" && Card.getFoilOverlaySrc) ? Card.getFoilOverlaySrc() : CardDisplay.FoilImage
 		}).appendTo(this.foilDiv);
 
@@ -76,6 +77,7 @@ class CardDisplay {
 		}).appendTo(this.baseDiv);
 		
 		$('<img>', {
+			alt: "",
 			class: "actionArea",
 			src: CardDisplay.PixelOverlay,
 			width: "100%",

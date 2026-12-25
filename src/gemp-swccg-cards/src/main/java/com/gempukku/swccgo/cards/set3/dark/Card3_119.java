@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set3.dark;
 
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -53,7 +55,7 @@ public class Card3_119 extends AbstractUsedInterrupt {
                 final Filter toLocation = Filters.or(movedResult.getMovedTo(),
                         Filters.and(Filters.your(self), Filters.capital_starship, Filters.at(movedResult.getMovedTo())));
 
-                final Filter yourVehicleOrStarship = Filters.and(Filters.your(self), Filters.or(Filters.vehicle, Filters.starship), Filters.movableAsRegularMove(playerId, false, 0, false, toLocation), Filters.canBeTargetedBy(self));
+                final Filter yourVehicleOrStarship = Filters.and(Filters.your(self), Filters.or(Filters.vehicle, Filters.starship), getMovableFilter(playerId, toLocation), Filters.canBeTargetedBy(self));
                 final Collection<PhysicalCard> yourActiveCards = Filters.filterActive(game, self, yourVehicleOrStarship);
                 if (!yourActiveCards.isEmpty()) {
                     final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -74,8 +76,9 @@ public class Card3_119 extends AbstractUsedInterrupt {
                                                     final PhysicalCard finalCard = action.getPrimaryTargetCard(targetGroupId);
 
                                                     // Perform result(s)
+                                                    beforeMove(action, game, self, finalCard);
                                                     action.appendEffect(
-                                                            new MoveCardAsRegularMoveEffect(action, playerId, finalCard, false, false, toLocation));
+                                                            new MoveCardAsRegularMoveEffect(action, playerId, finalCard, false, isAdditionalMove(game, finalCard), toLocation));
                                                 }
                                             }
                                     );
@@ -87,5 +90,23 @@ public class Card3_119 extends AbstractUsedInterrupt {
             }
         }
         return null;
+    }
+
+    private Filter getMovableFilter(final String playerId, final Filter toLocation) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                SwccgGame game = gameState.getGame();
+                return Filters.movableAsRegularMove(playerId, false, 0, isAdditionalMove(game, physicalCard), toLocation).accepts(game, physicalCard);
+            }
+        };
+    }
+
+    /** The move is the card's regular move for the turn. The printed text (Card3_119o) does not say so. */
+    protected boolean isAdditionalMove(SwccgGame game, PhysicalCard cardToMove) {
+        return false;
+    }
+
+    protected void beforeMove(PlayInterruptAction action, SwccgGame game, PhysicalCard self, PhysicalCard cardToMove) {
     }
 }

@@ -9,6 +9,8 @@ import com.gempukku.swccgo.db.PublicDeckDAO;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.SwccgFormat;
+import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,6 +45,9 @@ import java.util.function.UnaryOperator;
  * ten minutes old, again beside the searches, so a search asks the database nothing and only the first one can have to wait. A
  * player's own decks come with the question and are searched the same way.
  * <p>
+ * Where the server has the deck catalogue ({@link DeckCatalogDAO}) and the decks of the wiki are in it, all of these decks are found by what the
+ * catalogue says of them. Memory then holds what a search looks at, and no cards: a deck is opened from its row.
+ * <p>
  * Another kind of deck needs one more line in load().
  */
 public class DeckFinder {
@@ -68,6 +73,16 @@ public class DeckFinder {
             return null;
         }
 
+        /** Whether GEMP has the cards here. Those of the wiki are not, unless they are in the catalogue. */
+        default boolean ready() {
+            return page() == null;
+        }
+
+        /** The cards of a deck of the catalogue with what is to be said about them, or {@code null}. */
+        default WikiDeckFile opened() {
+            return null;
+        }
+
         /** The cards as the wiki lists them; for no other deck. */
         default List<Line> lines() {
             return List.of();
@@ -79,7 +94,7 @@ public class DeckFinder {
     }
 
     /**
-     * @param id         as a page names it: "t12", "g34d", "sample:name", "mine:name", "wiki:12345"
+     * @param id         as a page names it: "t12", "g34d", "sample:name", "mine:name", "wiki:12345"; from the catalogue "c123"
      * @param event      what the player reads; {@code null} without one
      * @param stage      the day or the place within the event, or {@code null}
      * @param format     the code of the format it was played in, its name when GEMP has no such format, or {@code null}
@@ -129,6 +144,9 @@ public class DeckFinder {
     /** Every title of a card has a number, for as long as the server runs. */
     private final Map<String, Integer> _numbers = new HashMap<>();
     private final List<String> _named = new ArrayList<>();
+    private final DeckCatalog _catalog;
+    /** Whether _all is from the catalogue. */
+    private volatile boolean _catalogued;
     private volatile List<Found> _all;
     private volatile long _loaded;
     private final AtomicBoolean _loading = new AtomicBoolean();
@@ -137,9 +155,10 @@ public class DeckFinder {
      * @param wikiFile   the decklists of the wiki, or {@code null}; it need not be there
      * @param cards      the ids of all cards of GEMP; only asked for when there are decks of the wiki
      * @param formatCode the code of today for a format, by its code of then or by the wiki's name for it
+     * @param catalog    the deck catalogue; {@code null}, or without its tables: the decks come from where they are, those of the wiki from wikiFile
      */
-    public DeckFinder(PublicDeckDAO publicDecks, DeckDAO decks, PlayerDAO players, SwccgCardBlueprintLibrary library, Path wikiFile, Supplier<? extends Collection<String>> cards, UnaryOperator<String> formatCode) {
-        this(publicDecks, decks, players, library, wikiFile, cards, formatCode, System::currentTimeMillis, work -> {
+    public DeckFinder(PublicDeckDAO publicDecks, DeckDAO decks, PlayerDAO players, SwccgCardBlueprintLibrary library, Path wikiFile, Supplier<? extends Collection<String>> cards, UnaryOperator<String> formatCode, DeckCatalogDAO catalog) {
+        this(publicDecks, decks, players, library, wikiFile, cards, formatCode, catalog, System::currentTimeMillis, work -> {
             Thread thread = new Thread(work, "Find a deck");
             thread.setDaemon(true);
             thread.setPriority(Thread.MIN_PRIORITY);
@@ -147,8 +166,12 @@ public class DeckFinder {
         });
     }
 
-    /** @param beside runs the reading of the decks */
     DeckFinder(PublicDeckDAO publicDecks, DeckDAO decks, PlayerDAO players, SwccgCardBlueprintLibrary library, Path wikiFile, Supplier<? extends Collection<String>> cards, UnaryOperator<String> formatCode, LongSupplier clock, Executor beside) {
+        this(publicDecks, decks, players, library, wikiFile, cards, formatCode, null, clock, beside);
+    }
+
+    /** @param beside runs the reading of the decks */
+    DeckFinder(PublicDeckDAO publicDecks, DeckDAO decks, PlayerDAO players, SwccgCardBlueprintLibrary library, Path wikiFile, Supplier<? extends Collection<String>> cards, UnaryOperator<String> formatCode, DeckCatalogDAO catalog, LongSupplier clock, Executor beside) {
         _public = publicDecks;
         _decks = decks;
         _players = players;
@@ -156,7 +179,22 @@ public class DeckFinder {
         _formatCode = formatCode;
         _clock = clock;
         _beside = beside;
+        _catalog = catalog == null ? null : new DeckCatalog(catalog, id -> library.getSwccgoCardBlueprint(id) != null, this::number);
         _wiki = new WikiDecks(wikiFile, library, cards, this::number, formatCode);
+    }
+
+    /** GEMP's code for a format, by its code of then, or by the name or the wiki page of it; a name that GEMP has no format for stays. */
+    public static UnaryOperator<String> formatCodes(SwccgoFormatLibrary formats) {
+        Map<String, String> codes = new HashMap<>();
+        formats.getAllFormats().forEach((code, format) -> codes.put(format.getName(), code));
+        formats.getAllFormats().forEach((code, format) -> {
+            if (formats.getFormatInfo(code) != null && formats.getFormatInfo(code).wiki() != null)
+                codes.put(formats.getFormatInfo(code).wiki(), code);
+        });
+        return named -> {
+            SwccgFormat format = formats.getFormat(named);
+            return format != null ? format.getCode() : codes.getOrDefault(named, named);
+        };
     }
 
     /** Reads the decks before somebody asks. */
@@ -192,21 +230,76 @@ public class DeckFinder {
     }
 
     private void load() {
-        List<Found> found = new ArrayList<>();
-        // The same list played again by the same player in the same league is shown once, at its latest game
-        Set<String> seen = new HashSet<>();
-        for (PublicDeckDAO.PublicDeck deck : read("tournaments", () -> _public.tournamentDecks(MOST)))
-            add(found, deck, TOURNAMENT);
-        for (PublicDeckDAO.PublicDeck deck : read("leagues", () -> _public.leagueDecks(MOST)))
-            if (seen.add(deck.eventId() + "\n" + deck.player() + "\n" + deck.contents()))
-                add(found, deck, LEAGUE);
-        found.addAll(_wiki.decks());
-        found.sort(Comparator.comparingLong(Found::time).reversed());
-        Player librarian = _players.getPlayer("Librarian");
-        if (librarian != null)
-            found.addAll(own(read("sample decks", () -> _decks.getAllDecksForPlayer(librarian)), SAMPLE));
-        _all = List.copyOf(found);
+        Map<String, List<Found>> events = events();
+        List<Found> samples = samples(), all = _catalog == null ? null : catalogued(events, samples);
+        _catalogued = all != null;
+        if (all != null)
+            _wiki.forget();
+        else {
+            all = new ArrayList<>();
+            events.values().forEach(all::addAll);
+            all.addAll(_wiki.decks());
+            all.sort(Comparator.comparingLong(Found::time).reversed());
+            if (samples != null)
+                all.addAll(samples);
+        }
+        _all = List.copyOf(all);
         _loaded = _clock.getAsLong();
+    }
+
+    /** The decks that events have made public, by their kind. A kind that can't be read is missing until the next time; the others are there. */
+    private Map<String, List<Found>> events() {
+        Map<String, List<Found>> events = new LinkedHashMap<>();
+        List<PublicDeckDAO.PublicDeck> tournaments = read("tournaments", () -> _public.tournamentDecks(MOST)), leagues = read("leagues", () -> _public.leagueDecks(MOST));
+        if (tournaments != null) {
+            List<Found> found = new ArrayList<>();
+            tournaments.forEach(deck -> add(found, deck, TOURNAMENT));
+            events.put(TOURNAMENT, found);
+        }
+        if (leagues != null) {
+            // The same list played again by the same player in the same league is shown once, at its latest game
+            Set<String> seen = new HashSet<>();
+            List<Found> found = new ArrayList<>();
+            for (PublicDeckDAO.PublicDeck deck : leagues)
+                if (seen.add(deck.eventId() + "\n" + deck.player() + "\n" + deck.contents()))
+                    add(found, deck, LEAGUE);
+            events.put(LEAGUE, found);
+        }
+        return events;
+    }
+
+    /** The Librarian's decks; {@code null} when they can't be read. */
+    private List<Found> samples() {
+        Player librarian = _players.getPlayer("Librarian");
+        List<SwccgDeck> decks = librarian == null ? List.of() : read("sample decks", () -> _decks.getAllDecksForPlayer(librarian));
+        return decks == null ? null : own(decks, SAMPLE);
+    }
+
+    /** Puts what is public now into the catalogue, and reads what it has of all decks; {@code null} when it is not in use or doesn't work. */
+    private List<Found> catalogued(Map<String, List<Found>> events, List<Found> samples) {
+        try {
+            if (!_catalog.isFilled())
+                return null;
+            Map<String, List<DeckCatalogDAO.Row>> rows = new LinkedHashMap<>();
+            events.forEach((kind, decks) -> rows.put(kind, decks.stream().map(deck -> kind.equals(TOURNAMENT) ? DeckCatalog.row(deck, deck.id().substring(1), null, titles(deck))
+                    // The game changes when the list is played again; the deck is the same one
+                    : DeckCatalog.row(deck, deck.eventId() + ":" + DeckCatalogDAO.Row.sha1(deck.player() + "\n" + DeckSerialization.buildContentsFromDeck(deck.deck())), deck.id(), titles(deck))).toList()));
+            if (samples != null)
+                rows.put(SAMPLE, samples.stream().map(deck -> DeckCatalog.row(deck, deck.name(), null, titles(deck))).toList());
+            return _catalog.decks(rows, samples == null ? List.of() : samples);
+        } catch (RuntimeException exp) {
+            LOG.error("The deck catalogue can't be used for now", exp);
+            return null;
+        }
+    }
+
+    private List<String> titles(Found deck) {
+        List<String> titles = new ArrayList<>();
+        synchronized (_named) {
+            for (char title : deck.titles())
+                titles.add(_named.get(title));
+        }
+        return titles;
     }
 
     private int number(String title) {
@@ -229,20 +322,25 @@ public class DeckFinder {
         return kept == numbers.length ? numbers : Arrays.copyOf(numbers, kept);
     }
 
-    /** A kind that can't be read is missing until the next time; the others are there. */
+    /** {@code null} when they can't be read. */
     private static <T> List<T> read(String what, Supplier<List<T>> decks) {
         try {
             return decks.get();
         } catch (RuntimeException exp) {
             LOG.error("The decks of the " + what + " can't be found for now", exp);
-            return List.of();
+            return null;
         }
     }
 
+    /** One deck that can't be read is left out; the others are still found. */
     private void add(List<Found> found, PublicDeckDAO.PublicDeck deck, String kind) {
-        SwccgDeck cards = DeckSerialization.buildDeckFromContents(deck.name(), deck.contents(), _library);
-        if (!cards.getCards().isEmpty())
-            found.add(found(deck.id(), kind, deck.player(), deck.eventId(), deck.event(), deck.format() == null ? null : _formatCode.apply(deck.format()), deck.time(), deck.wins(), cards));
+        try {
+            SwccgDeck cards = DeckSerialization.buildDeckFromContents(deck.name(), deck.contents(), _library);
+            if (!cards.getCards().isEmpty())
+                found.add(found(deck.id(), kind, deck.player(), deck.eventId(), deck.event(), deck.format() == null ? null : _formatCode.apply(deck.format()), deck.time(), deck.wins(), cards));
+        } catch (RuntimeException exp) {
+            LOG.error("The deck " + deck.id() + " can't be read and is left out", exp);
+        }
     }
 
     /** Saved decks of one player, by name. */
@@ -287,8 +385,22 @@ public class DeckFinder {
         return title.isEmpty() ? null : title;
     }
 
+    /** Only what is public now is found, whatever the catalogue has. */
     public Found byId(String id) {
-        return all().stream().filter(deck -> deck.id().equals(id)).findFirst().orElse(null);
+        List<Found> all = all();
+        String now = _catalogued ? _catalog.id(id) : id;
+        Found found = all.stream().filter(deck -> deck.id().equals(now)).findFirst().orElse(null);
+        return found == null || !_catalogued ? found : _catalog.open(found);
+    }
+
+    /** The deck that a link on a wiki page names, when the catalogue has its cards; else {@code null}. */
+    public WikiDeckFile wikiFile(String fileName) {
+        try {
+            return _catalogued ? _catalog.file(fileName) : null;
+        } catch (RuntimeException exp) {
+            LOG.error("A deck of the wiki can't be read from the catalogue", exp);
+            return null;
+        }
     }
 
     private static List<String> words(String text) {
@@ -403,16 +515,17 @@ public class DeckFinder {
 
     /** The public decks that start with this, all or those of a year with the one before and the one after it. */
     public List<Found> startingWith(String start, Integer year) {
-        return all().stream().filter(deck -> start.equals(deck.start()) && deck.whole() && (year == null || deck.year() != null && Math.abs(deck.year() - year) <= 1)).toList();
+        return all().stream().filter(deck -> start.equals(deck.start()) && deck.whole() && (!_catalogued || deck.source().ready()) && (year == null || deck.year() != null && Math.abs(deck.year() - year) <= 1)).toList();
     }
 
     /** What these decks have in them, the most played first. */
     public List<Played> played(List<Found> decks, int most) {
         Map<String, Integer> counts = new HashMap<>();
         Map<String, Map<String, Integer>> versions = new HashMap<>();
+        Map<Found, SwccgDeck> cards = _catalog == null ? Map.of() : _catalog.cards(decks);
         for (Found deck : decks) {
             Set<String> titles = new HashSet<>();
-            for (String card : new HashSet<>(deck.deck().getCards())) {
+            for (String card : new HashSet<>((cards.containsKey(deck) ? cards.get(deck) : deck.deck()).getCards())) {
                 String title = title(card);
                 if (title == null)
                     continue;
