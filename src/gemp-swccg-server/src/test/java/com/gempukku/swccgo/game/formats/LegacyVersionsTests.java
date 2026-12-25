@@ -63,6 +63,9 @@ public class LegacyVersionsTests {
     /** Versions whose words the current text (a later printing) repeats word for word (Batch S1: the PC forum errata texts). */
     private static final java.util.Set<String> WORD_FOR_WORD_REPEATS = java.util.Set.of("2271_2002", "2250_2044", "2273_3027", "2271_2039", "2261_2065", "2271_3002", "2271_3039", "2261_3065");
 
+    /** Shields whose PC card image prints no uniqueness dot; the Master List slip (the current card) prints one. */
+    private static final java.util.Set<String> PRINTED_WITHOUT_A_DOT = java.util.Set.of("2200_2", "2200_4", "2200_12");
+
     @Test
     public void EveryImplementedVersionIsTheSameCardAsItsCurrentPrinting() {
         List<String> versions = LegacyCardPool.implementedVersionIds(library);
@@ -78,7 +81,12 @@ public class LegacyVersionsTests {
             assertNull(current.getLegacyVersion());
             assertEquals(id, current.getTitle(), version.getTitle());
             assertEquals(id, current.getTitles(), version.getTitles());
-            assertEquals(id, current.getUniqueness(), version.getUniqueness());
+            if (PRINTED_WITHOUT_A_DOT.contains(id)) {
+                assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNIQUE, current.getUniqueness());
+                assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNRESTRICTED, version.getUniqueness());
+            } else {
+                assertEquals(id, current.getUniqueness(), version.getUniqueness());
+            }
             assertEquals(id, current.getSide(), version.getSide());
             assertEquals(id, current.getCardCategory(), version.getCardCategory());
             assertEquals(id, current.getCardTypes(), version.getCardTypes());
