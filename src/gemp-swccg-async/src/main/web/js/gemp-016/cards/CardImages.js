@@ -6684,7 +6684,6 @@ const fixedImages = {
 "215_14o":"https://wiki.swccg.com/images/8/8c/V15-L-kashyyykkachirho-2021-06-23.gif",
 "215_17o":"https://wiki.swccg.com/images/1/1b/V15-L-rescuetheprincess-20210622.png",
 "215_17o_BACK":"https://wiki.swccg.com/images/7/75/V15-L-sometimesiamazeevenmyself-original.png",
-"215_22o":"https://wiki.swccg.com/images/c/cb/V15-D-admiralpiett-20210622.png",
 "215_25o":"https://wiki.swccg.com/images/2/2a/V15-D-emperorsorders-original.png",
 "215_25o1":"https://wiki.swccg.com/images/c/c0/V15-D-emperorsorders.gif",
 "216_11o":"https://wiki.swccg.com/images/3/3b/V16-D-onthevergeofgreatness-original.gif",
