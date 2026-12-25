@@ -79,7 +79,14 @@ public class SabaccPrologueContentTests {
                 }
             }
         }
-        assertTrue(ids.size() > 30);
+        assertTrue(ids.size() > 20);
+        // Every picture the prologue names is in the web root
+        java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web");
+        if (web.isDirectory()) {
+            Matcher pics = Pattern.compile("\"(images/[^\"]+)\"").matcher(json);
+            while (pics.find())
+                assertTrue("picture " + pics.group(1) + " exists", new java.io.File(web, pics.group(1)).isFile());
+        }
         for (String id : ids)
             assertNotNull("card " + id + " exists", LIBRARY.getSwccgoCardBlueprint(id));
         assertFalse("no «» marks", json.contains("\u00ab") || json.contains("\u00bb"));

@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
+import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
@@ -11,6 +12,7 @@ import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.podrace.PodraceRacers;
 import com.gempukku.swccgo.podrace.PodraceTableView;
+import com.gempukku.swccgo.stakes.CreditPurse;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
@@ -26,19 +28,21 @@ import java.util.Map;
  * This handler lists the racers, starts a race and shows it to the race page.
  *
  * <ul>
- *   <li>GET /podrace/setup: the racers</li>
- *   <li>POST /podrace/race: racer, opponent (a racer or "random"), longRace, isPrivate; answers {gameId} or {error}</li>
+ *   <li>GET /podrace/setup: the racers and the player's credits</li>
+ *   <li>POST /podrace/race: racer, opponent (a racer or "random"), longRace, stakes ("credits" or "fun"), isPrivate; answers {gameId} or {error}</li>
  *   <li>GET /podrace/view/{gameId}: the race as this viewer sees it</li>
  * </ul>
  */
 public class PodraceRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private final HallServer _hallServer;
     private final SwccgoServer _swccgoServer;
+    private final CollectionsManager _collections;
 
     public PodraceRequestHandler(Map<Type, Object> context) {
         super(context);
         _hallServer = extractObject(context, HallServer.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
+        _collections = extractObject(context, CollectionsManager.class);
     }
 
     @Override
@@ -54,7 +58,7 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
     }
 
     private void setup(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        getResourceOwnerSafely(request, null);
+        Player player = getResourceOwnerSafely(request, null);
         List<Map<String, Object>> racers = new ArrayList<>();
         for (PodraceRacers.Racer racer : PodraceRacers.get().all()) {
             Map<String, Object> r = new LinkedHashMap<>();
@@ -67,7 +71,7 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
             r.putAll(racer.pictures());
             racers.add(r);
         }
-        responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("racers", racers)));
+        responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("racers", racers, "credits", new CreditPurse(_collections, player, "Podrace").balance())));
     }
 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
@@ -88,10 +92,11 @@ public class PodraceRequestHandler extends SwccgoServerRequestHandler implements
             String racer = getFormParameterSafely(post, "racer");
             String opponent = getFormParameterSafely(post, "opponent");
             boolean longRace = Boolean.parseBoolean(getFormParameterSafely(post, "longRace"));
+            boolean forFun = !"credits".equalsIgnoreCase(getFormParameterSafely(post, "stakes"));
             boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createPodrace(player, racer, opponent, longRace, isPrivate));
+                body.put("gameId", _hallServer.createPodrace(player, racer, opponent, longRace, forFun, isPrivate));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

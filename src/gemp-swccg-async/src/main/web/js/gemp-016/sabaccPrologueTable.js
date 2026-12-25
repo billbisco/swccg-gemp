@@ -50,10 +50,16 @@
             this.prologueDressed = true;
             $("body").addClass("sb-prologue");
             this.$(".sb-leave").hide();
-            var skip = $("<button type='button' class='sb-prologue-skip'>Skip prologue</button>");
-            skip.bind("click", function () { that.skipPrologue(); });
-            $("#sabacc-stage").append(skip);
-            this.$(".sb-place").text(((v.table || {}).lair || "") + " · Prologue");
+            if (pr.lastStand) {
+                // Lando's last stand in the finale (swccg-guild/work#1828): no Skip, this is the story's end
+                $("body").addClass("sb-last-stand");
+                this.$(".sb-place").text(((v.table || {}).lair || "") + " · Last stand");
+            } else {
+                var skip = $("<button type='button' class='sb-prologue-skip'>Skip prologue</button>");
+                skip.bind("click", function () { that.skipPrologue(); });
+                $("#sabacc-stage").append(skip);
+                this.$(".sb-place").text(((v.table || {}).lair || "") + " · Prologue");
+            }
         }
         // The script's dealer and room (Lando turns to the Dark side mid-table)
         if (pr.background && pr.background !== this.prologueBg) {
@@ -68,7 +74,7 @@
             var wasPlaying = !this.audio.paused;
             this.audio.src = pr.music;
             if (wasPlaying)
-                this.audio.play();
+                this.playQuietly(this.audio);
         }
         // Scenes after the last hand, then before the next one
         if (pr.sceneAfter && pr.sceneAfterKey && !played(this.gameId + "/" + pr.sceneAfterKey)) {
@@ -99,7 +105,7 @@
                 onDone: function () {
                     that.prologueBusy = false;
                     if (that.audio && that.musicLevel && that.musicLevel() > 0)
-                        that.audio.play();
+                        that.playQuietly(that.audio);
                     SabaccScenes.music.stop();
                     that.draw();
                 },
@@ -158,6 +164,13 @@
             });
             return;
         }
+        if (kind === "callCheat") {
+            controls.find(".sb-btn-mid").each(function () {
+                var on = $(this).hasClass("sb-call-btn");
+                $(this).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on);
+            });
+            return;
+        }
         var centre = this.$(".sb-centre");
         if (kind === "wild") {
             centre.find(".sb-pick").each(function () {
@@ -174,6 +187,15 @@
             });
             return;
         }
+        if (kind === "cloneOf") {
+            var choices = (decision && decision.choices) || [];
+            var options = centre.find(".sb-clone-row .sb-card-box");
+            for (var k = 0; k < choices.length && k < options.length; k++) {
+                var hit = String(choices[k].blueprintId || "").replace("*", "") === String(step.answer).replace("*", "");
+                $(options[k]).toggleClass("sb-coached", hit).toggleClass("sb-uncoached", !hit);
+            }
+            return;
+        }
         if (kind === "pick") {
             var cards = ((v.punterHand || {}).cards) || [];
             var boxes = this.$(".sb-my-cards .sb-card-box");
@@ -182,6 +204,15 @@
                 $(boxes[i]).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on && $(boxes[i]).hasClass("sb-selectable"));
             }
         }
+    };
+
+    /** Plays a track, staying silent if its file isn't there yet or the browser blocks autoplay. */
+    P.playQuietly = function (audio) {
+        try {
+            var p = audio.play();
+            if (p && p.catch)
+                p.catch(function () { /* missing file or autoplay blocked: silence */ });
+        } catch (e) { /* silence */ }
     };
 
     P.skipPrologue = function () {

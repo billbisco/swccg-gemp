@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
+import com.gempukku.swccgo.stakes.Odds;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,6 +34,13 @@ public final class PodraceRacers {
             "sprite", Set.of("anakin", "sebulba", "teemto", "dud", "ben"),
             "race", Set.of("anakin", "sebulba"),
             "pilot", Set.of("anakin", "sebulba", "teemto"));
+
+    private static final Odds ODDS = Odds.load("/podrace/odds.json");
+
+    /** What winning a race for credits pays for each credit bet: less for the favorite, more against the odds. */
+    public double pays(int target, Racer yours, Racer theirs) {
+        return ODDS.pays(target, yours.getId(), theirs.getId());
+    }
 
     /** One racer. */
     public static final class Racer {
