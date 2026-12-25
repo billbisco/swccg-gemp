@@ -385,6 +385,18 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
+    /** Passing in advance (docs/passing.md). done gets the answer, or null: an old server, or not a player of this game. */
+    passing:function (method, data, done) {
+        $.ajax({
+            type:method,
+            url:this.url + "/game/" + getUrlParam("gameId") + "/passing",
+            cache:false,
+            data:$.extend({participantId:getUrlParam("participantId")}, data),
+            success:function (answer) { done(answer); },
+            error:function () { done(null); },
+            dataType:"json"
+        });
+    },
     cancel:function (errorMap) {
         $.ajax({
             type:"POST",

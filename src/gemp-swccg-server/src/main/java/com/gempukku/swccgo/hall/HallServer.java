@@ -670,6 +670,16 @@ public class HallServer extends AbstractServer {
      */
     public String createSabaccTable(Player player, String dealerId, String deckName, String libraryDeck, boolean forFun,
                                     boolean fairDecks, boolean isPrivate) throws HallException {
+        return createSabaccTable(player, dealerId, null, deckName, libraryDeck, forFun, fairDecks, isPrivate, false);
+    }
+
+    /**
+     * As above, with the player's deck choice (swccg-guild/work#89): "sabacc" (the house's sabacc deck, the default),
+     * "own" (deckName) or "library" (libraryDeck, a dealer's id). Any of them may play for credits or for fun.
+     * {@code bestValuesAid} turns on the "Best values" aid (off by default: players learn to set their own values).
+     */
+    public String createSabaccTable(Player player, String dealerId, String deckChoice, String deckName, String libraryDeck,
+                                    boolean forFun, boolean fairDecks, boolean isPrivate, boolean bestValuesAid) throws HallException {
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -681,21 +691,22 @@ public class HallServer extends AbstractServer {
             throw new HallException("Choose a dealer for the sabacc table");
 
         SwccgDeck puntersDeck;
-        // For credits the punter plays the house's deck (the dealer's opposite number), so the house odds hold; a
-        // deck of one's own, or any library deck, is for fun only.
-        if (!forFun) {
-            if (deckName != null && !deckName.trim().isEmpty())
-                throw new HallException("Tables for credits use the house deck. Play for fun to bring your own deck.");
-            libraryDeck = null;
+        // One deck of three (Bill, 24 Dec 2026): the house's Sabacc Deck (recommended), one of the player's own decks,
+        // or a library deck; any of them for credits or for fun.
+        com.gempukku.swccgo.sabacc.SabaccDeckChoice.Chosen chosen;
+        try {
+            chosen = com.gempukku.swccgo.sabacc.SabaccDeckChoice.read(deckChoice, deckName, libraryDeck, dealers);
+        } catch (IllegalArgumentException e) {
+            throw new HallException(e.getMessage());
         }
-        if (deckName != null && !deckName.trim().isEmpty()) {
-            puntersDeck = _swccgoServer.getParticipantDeck(player, deckName.trim());
+        if (chosen.choice() == com.gempukku.swccgo.sabacc.SabaccDeckChoice.OWN) {
+            puntersDeck = _swccgoServer.getParticipantDeck(player, chosen.deckName());
             if (puntersDeck == null)
-                throw new HallException("You have no deck named '" + deckName.trim() + "'");
+                throw new HallException("You have no deck named '" + chosen.deckName() + "'");
             if (puntersDeck.getCards().size() < 20)
                 throw new HallException("A sabacc deck needs at least 20 cards in it");
         } else {
-            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer borrowed = dealers.byId(libraryDeck);
+            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer borrowed = chosen.libraryDeck() != null ? dealers.byId(chosen.libraryDeck()) : null;
             if (borrowed == null)
                 borrowed = oppositeNumber(dealers, dealer);
             puntersDeck = borrowed.deck(borrowed.getName() + "'s sabacc deck");
@@ -729,7 +740,7 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
-                        mediator.setSabaccTableInfo(sabaccTableInfo(dealer, forFun, fairDecks, isPrivate));
+                        mediator.setSabaccTableInfo(sabaccTableInfo(dealer, forFun, fairDecks, isPrivate, bestValuesAid));
                         // Game history and replay like a casual game (no bot statistics), so the punter's sabacc
                         // achievements are saved (swccg-guild/work#1670)
                         _swccgoServer.recordGame(mediator, "Sabacc", Collections.<String, String>emptyMap());
@@ -784,7 +795,7 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
-                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, true, false, isPrivate));
+                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, true, false, isPrivate, false));
                         info.put("stakes", "stake");
                         info.put("playersStake", playersStake);
                         info.put("enemysStake", enemysStake);
@@ -801,7 +812,7 @@ public class HallServer extends AbstractServer {
 
     /** What the game page shows at a sabacc table: the dealer, the variant, the dealer's lair art. */
     private static String sabaccTableInfo(com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer, boolean forFun,
-                                          boolean fairDecks, boolean isPrivate) {
+                                          boolean fairDecks, boolean isPrivate, boolean bestValuesAid) {
         String room;
         switch (dealer.getVariant()) {
             case DUNE_SEA: room = "dune"; break;
@@ -816,6 +827,7 @@ public class HallServer extends AbstractServer {
         info.put("dealerKey", dealer.getId());
         info.put("lair", dealer.getLairTitle());
         info.put("rules", dealer.getVariant().describeRules());
+        info.put("tablePerks", dealer.getVariant().describeTablePerks(!fairDecks));
         info.put("dealerSide", dealer.getSide());
         info.put("variant", dealer.getVariant().getName());
         info.put("portrait", "images/sabacc/" + dealer.getArt());
@@ -825,6 +837,7 @@ public class HallServer extends AbstractServer {
         info.put("maxBet", com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET);
         info.put("fairDecks", fairDecks);
         info.put("private", isPrivate);
+        info.put(com.gempukku.swccgo.sabacc.SabaccTableView.BEST_VALUES_AID, bestValuesAid);
         return com.alibaba.fastjson.JSON.toJSONString(info);
     }
 

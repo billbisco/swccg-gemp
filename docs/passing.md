@@ -72,3 +72,8 @@ It comes when a setting was changed (also from another window), when a pass in a
 - A change counts from the next question on. The question on the screen stays: the page answers it with a pass itself when the player presses "Pass until my next turn" there and may pass.
 - "Ask me next" wins over a pass in advance once; the pass in advance goes on afterwards. Being attacked, drained or targeted asks in spite of it; whether it goes on after that is for the server to say in `PS`.
 - The old countdown of the page ("Enable auto-pass during ...") only runs with `EVERY_TIME`: with another preset a question that still comes is one to think about, and must not run out by itself.
+- `standing` comes with optional questions only (phase actions, optional responses, weapons segments); without it every action counts as `false`. On the player's own turn only Defensive Shields are standing.
+- "Never ask" does not hide a card when something is done to the player; those questions still come. Being attacked, drained or targeted ends the pass in advance: the next `PS` says `until="NONE"`.
+
+## On the page
+`js/gemp-016/passing.js` keeps what the server says and sends the changes, for both tables; the new table draws it (`askingControl`, `askingPanel`, `askingHint`, `askAbout` in `tableView.js`). On a phone the control is one line above the question; a game for two that asks every time has none there, only the entry under Display. The original table has the preset and the two buttons in its settings.
