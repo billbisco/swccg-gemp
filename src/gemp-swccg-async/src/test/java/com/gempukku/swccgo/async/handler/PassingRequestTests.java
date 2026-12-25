@@ -152,8 +152,7 @@ public class PassingRequestTests {
     public void AGuestsChoicesAreNotStored() throws Exception {
         //test1: a guest at their own table changes them for the game; the browser keeps them
         var start = f.guestStart(new GuestRequestHandler(f.context), null, "1.2.3.4");
-        String cookie = start.headers.get("set-cookie") == null ? start.headers.get("Set-Cookie") : start.headers.get("set-cookie");
-        cookie = Requests.cookieValue(cookie);
+        String cookie = com.gempukku.swccgo.guest.GuestIdentity.COOKIE + "=" + Requests.cookieValue(start.headers.get("set-cookie"));
         AskingSettings guests = new AskingSettings();
         when(f.swccgoServer.getGameById("g1").getPassing(anyString())).thenReturn(guests);
         var writer = new RecordingResponseWriter();
