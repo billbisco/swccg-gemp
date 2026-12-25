@@ -2,6 +2,7 @@
  * "Report a Player" in the Game Hall and "Report this player" in a game: who, why, and what happened. Admins read it under
  * Admin > Problem Reports. The page learns only whether it was saved, and the reported player is not told. A report from a
  * game names the game; the server adds its replay when it ends. The hall and the game have different versions of jQuery.
+ * A game loads this file only when its player opens the form: the button is in bugReport.js.
  */
 var ReportPlayer = {
     LENGTH: 2000, // as BugReports.NOTE_LENGTH on the server
@@ -28,37 +29,6 @@ var ReportPlayer = {
             case 503: return "This server can't save reports about players yet.";
             default: return "The report was not saved (error " + status + "). Please try again.";
         }
-    },
-
-    /** The people of a game whom this page can report: no bots, no guests, not the player at this page. */
-    others: function (ui) {
-        return $.grep(ui.allPlayerIds, function (name) {
-            return PlayerMenu.kindOf(name) === "player" && (ui.spectatorMode || name !== ui.bottomPlayerId);
-        });
-    },
-
-    /** The button under Options, when the game's players are known, which the server can tell more than once. */
-    addButton: function (ui) {
-        $("#reportThisPlayer").parent().remove();
-        var others = this.others(ui);
-        if (ui.replayMode || ui.guestMode || others.length === 0)
-            return;
-        var line = $("<div class='br-line'></div>").appendTo("#gameOptionsBox");
-        $("<button type='button' id='reportThisPlayer'></button>").text(others.length === 1 ? "Report this player" : "Report a player")
-            .appendTo(line).button().click(function () { ReportPlayer.open(null, others); });
-    },
-
-    /** The same at the end of a game, in its chat. */
-    gameOver: function (ui, message) {
-        var others = this.others(ui);
-        if (ui.replayMode || ui.guestMode || ui.reportOffered || others.length === 0 || !/ (is the winner|are the winners) due to: /.test(message || ""))
-            return;
-        ui.reportOffered = true;
-        ui.chatBox.appendMessage("Was somebody unfair? <a href='#' class='report-after-game'>" + (others.length === 1 ? "Report this player" : "Report a player") + "</a>", "systemMessage");
-        ui.chatBox.chatMessagesDiv.find(".report-after-game").last().click(function (event) {
-            event.preventDefault();
-            ReportPlayer.open(null, others);
-        });
     },
 
     /**
