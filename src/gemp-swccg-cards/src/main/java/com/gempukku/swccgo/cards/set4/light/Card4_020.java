@@ -47,7 +47,7 @@ public class Card4_020 extends AbstractImmediateEffect {
     @Override
     protected List<PlayCardAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (GameConditions.isDuringYourTurn(game, playerId)
+        if (mayDeployNow(game, playerId)
                 && justPlacedCardInAUsedPile(game, effectResult)) {
 
             PlayCardAction action = getPlayCardAction(playerId, game, self, self, false, 0, null, null, null, null, null, false, 0, null, null);
@@ -99,7 +99,7 @@ public class Card4_020 extends AbstractImmediateEffect {
      * Card-local Used Pile placement check (does not broaden shared TriggerConditions).
      * Covers from-table, from-off-table (including played Used Interrupts), and forfeit-to-Used.
      */
-    private boolean justPlacedCardInAUsedPile(SwccgGame game, EffectResult effectResult) {
+    protected boolean justPlacedCardInAUsedPile(SwccgGame game, EffectResult effectResult) {
         // Using Force places the top Force Pile card into Used Pile (emits FORCE_USED, not PutInUsedPile).
         // An amount of Force used together is placed there together, so only its last Force counts.
         if (effectResult.getType() == EffectResult.Type.FORCE_USED) {
@@ -125,5 +125,12 @@ public class Card4_020 extends AbstractImmediateEffect {
             }
         }
         return false;
+    }
+
+    /**
+     * Determines if this is a turn during which this card may deploy.
+     */
+    protected boolean mayDeployNow(SwccgGame game, String playerId) {
+        return GameConditions.isDuringYourTurn(game, playerId);
     }
 }

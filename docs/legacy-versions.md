@@ -421,3 +421,20 @@ Readings taken from Decipher's own rulings (Glossary 2.0, 1998; Glossary Supplem
   action is singular".
 - The players re-circulate before GEMP's "end of turn" result, so "at the end of every turn" for the Used Pile is the end of
   the draw phase (`5_26o`).
+Done (24 Dec 2026, printed and Decipher errata texts of Hoth, Dagobah and Cloud City that play differently from the
+current card; tests `cards/textstates/HothDagobahCloudCityTextStatesTests.java` for texts and dates, and
+`HothPrintedTextStatesGameplayTests`, `DagobahPrintedTextStatesGameplayTests`, `DagobahCreatureTextStatesGameplayTests`):
+- Pilots of "any starship": `4_1o 4_92o 4_93o 5_1o`. "On" a named starship is played as piloting it.
+- "At" instead of "present", and either player's cards where the errata says "opponent's": `3_102o 3_109o 3_120o 3_138o
+  3_140o 3_141o`. A vehicle in a cargo bay is never piloted, so an AT-AT there still does not count.
+- Parasites: Bog-wing `4_3o 4_3d 4_108o 4_108d` (habitat; carried two sites away if possible), Mynock `4_4o 4_4d 4_110o
+  4_110d` (may attach again in the turn it detached), Vine Snake `4_7o 4_7d 4_113o 4_113d` (droids too).
+- `3_127o` I'd Just As Soon Kiss A Wookiee: any just deployed card (not a location) returns to hand, and must be deployed
+  to the same location for free on opponent's next turn: free there, not elsewhere while it can deploy there, and
+  deployed at the end of the deploy phase if still in hand.
+- "Must choose to deploy ... or lose Force" (`4_126o 5_20o`): the player may lose the Force at any time in the phase, and
+  loses it at the end of the phase if they have done neither.
+- "Here" on a character is the character's location: `4_1o`'s lightsaber may deploy on another character there.
+- "Considered matching pilot ... adds at least 2 to maneuver" (`4_14o 4_14d`): raises what the pilot adds to 2, no limit.
+- One rule each: `3_91o 3_130o 3_134o 3_160o 4_10o 4_15o 4_17o 4_20o 4_39o 4_49o 4_50o 4_57o 4_84o 4_93d 4_120o 4_127o
+  4_142o 4_142d` (see each class).

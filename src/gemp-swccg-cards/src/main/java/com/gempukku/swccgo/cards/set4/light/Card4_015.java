@@ -70,7 +70,7 @@ public class Card4_015 extends AbstractCharacterDevice {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new KeywordModifier(self, hasAttached, Keyword.THIEF));
-        modifiers.add(new MayNotBeDisarmedModifier(self, Filters.hasAttached(self)));
+        modifiers.add(getDisarmedModifier(self));
         return modifiers;
     }
 
@@ -188,5 +188,12 @@ public class Card4_015 extends AbstractCharacterDevice {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the modifier for the droid's protection from being Disarmed.
+     */
+    protected Modifier getDisarmedModifier(PhysicalCard self) {
+        return new MayNotBeDisarmedModifier(self, Filters.hasAttached(self));
     }
 }

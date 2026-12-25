@@ -68,10 +68,10 @@ public class Card4_007 extends AbstractCreature {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        Filter host = Filters.and(Filters.hasAttached(self), Filters.non_droid_character);
+        Filter host = Filters.and(Filters.hasAttached(self), getHostFilter());
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ParasiteTargetModifier(self, Filters.non_droid_character));
+        modifiers.add(new ParasiteTargetModifier(self, getHostFilter()));
         modifiers.add(new CalculationVariableModifier(self, new InPlayDataAsFloatEvaluator(self)));
         modifiers.add(new PowerModifier(self, host, new NegativeEvaluator(new CalculateCardVariableEvaluator(self, Variable.X) {
             @Override
@@ -91,7 +91,7 @@ public class Card4_007 extends AbstractCreature {
                 && GameConditions.canDrawDestiny(game, playerId)) {
             final GameState gameState = game.getGameState();
             final PhysicalCard host = self.getAttachedTo();
-            if (host != null && Filters.non_droid_character.accepts(game, host)) {
+            if (host != null && getHostFilter().accepts(game, host)) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Draw destiny");
@@ -145,7 +145,7 @@ public class Card4_007 extends AbstractCreature {
             WhileInPlayData whileInPlayData = self.getWhileInPlayData();
             if (whileInPlayData == null || whileInPlayData.getPhysicalCard() == null) {
                 final PhysicalCard host = self.getAttachedTo();
-                if (host != null && Filters.non_droid_character.accepts(game, host)) {
+                if (host != null && getHostFilter().accepts(game, host)) {
                     GameState gameState = game.getGameState();
                     ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
                     final float power = modifiersQuerying.getPower(gameState, host);
@@ -189,7 +189,7 @@ public class Card4_007 extends AbstractCreature {
                 && GameConditions.isOnceDuringEitherPlayersPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.MOVE)) {
             final GameState gameState = game.getGameState();
             final PhysicalCard host = self.getAttachedTo();
-            if (host != null && Filters.non_droid_character.accepts(game, host)) {
+            if (host != null && getHostFilter().accepts(game, host)) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Draw destiny");
@@ -247,5 +247,12 @@ public class Card4_007 extends AbstractCreature {
         }
 
         return actions;
+    }
+
+    /**
+     * Gets the filter for the characters that Vine Snake may attach to.
+     */
+    protected Filter getHostFilter() {
+        return Filters.non_droid_character;
     }
 }
