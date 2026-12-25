@@ -124,7 +124,8 @@ public class Card1112_036 extends AbstractDevice {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         if (self.getZone() == Zone.BETWEEN_SITES
-                && TriggerConditions.moving(game, effectResult, Filters.any)) {
+                // Only landspeed passes a card between sites (as for the other cards there); other moves go around it
+                && TriggerConditions.movingUsingLandspeed(game, effectResult, Filters.any)) {
             MovingResult movingResult = (MovingResult) effectResult;
             PhysicalCard moving = movingResult.getCardMoving();
             PhysicalCard fromLocation = movingResult.getMovingFrom() != null ? game.getModifiersQuerying().getLocationHere(game.getGameState(), movingResult.getMovingFrom()) : null;

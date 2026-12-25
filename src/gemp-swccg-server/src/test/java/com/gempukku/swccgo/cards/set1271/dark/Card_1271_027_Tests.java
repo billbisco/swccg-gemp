@@ -386,7 +386,8 @@ public class Card_1271_027_Tests {
         var scn = MovePhase(true, true);
         var isb = scn.GetDSCard("isb");
         var bay = scn.GetDSCard("bay");
-        assertTrue(scn.DSActionAvailable("Relocate ISB agent to a site you control"));
+        // An escort may not be relocated, unless the card says so
+        assertFalse(scn.DSActionAvailable("Relocate ISB agent to a site you control"));
         scn.DSUseCardAction(isb, "Relocate escort and captive to related docking bay");
         scn.DSChooseCard(agent);
         scn.DSChooseCard(bay);
@@ -395,6 +396,20 @@ public class Card_1271_027_Tests {
         scn.LSPass();
         assertTrue(scn.AwaitingDSMovePhaseActions());
         assertFalse(scn.DSActionAvailable("Relocate ISB agent to a site you control"));
+    }
+
+    @Test
+    public void InTheHandsOfTheISBAnAgentWhoMayNotMoveIsNotRelocated() {
+        for (boolean isard : new boolean[]{true, false}) {
+            var scn = MovePhase(isard, !isard);
+            String text = isard ? "Relocate ISB agent to a site you control" : "Relocate escort and captive to related docking bay";
+            assertTrue(scn.DSActionAvailable(text));
+            scn.ApplyAdHocModifier(new com.gempukku.swccgo.logic.modifiers.MayNotMoveModifier(agent));
+            scn.SkipToNextTurn(scn.DS);
+            scn.SkipToPhase(Phase.MOVE);
+            assertTrue(scn.AwaitingDSMovePhaseActions() && scn.GetDSForcePileCount() >= 2);
+            assertFalse(scn.DSActionAvailable(text));
+        }
     }
 
     @Test

@@ -28,7 +28,7 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
-import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PlaceCardInLostPileFromTableEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromLostPileInUsedPileEffect;
@@ -148,7 +148,7 @@ public class Card1240_026 extends AbstractImmediateEffect {
                             if (index == 0) {
                                 action.appendEffect(new LoseForceEffect(action, hostOwner, 1));
                             } else {
-                                action.appendEffect(new LoseCardFromTableEffect(action, host));
+                                action.appendEffect(new PlaceCardInLostPileFromTableEffect(action, host));
                             }
                         }
                     }));
@@ -164,14 +164,14 @@ public class Card1240_026 extends AbstractImmediateEffect {
         }
         List<OptionalGameTextTriggerAction> actions = new LinkedList<>();
         if (GameConditions.hasLostPile(game, playerId)) {
-            OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
             action.setText("Retrieve 1 Force");
             action.appendEffect(new RetrieveForceEffect(action, playerId, 1));
             actions.add(action);
         }
         PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
         if (startingEffect != null && GameConditions.hasStackedCards(game, startingEffect, Filters.and(Filters.Defensive_Shield, Filters.playable(self)))) {
-            OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_3);
             action.setText("Play a Defensive Shield");
             action.appendEffect(new PlayStackedDefensiveShieldEffect(action, startingEffect));
             actions.add(action);

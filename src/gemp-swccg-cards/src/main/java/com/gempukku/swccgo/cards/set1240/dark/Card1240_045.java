@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1240.dark;
 
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.CreatureAttacksEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -21,7 +22,6 @@ import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnActionProxyEffect;
-import com.gempukku.swccgo.logic.effects.AttackEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveCardEffect;
@@ -71,27 +71,19 @@ public class Card1240_045 extends AbstractUsedInterrupt {
             action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Choose creature", creatureThatCanAttack) {
                 @Override
                 protected void cardTargeted(final int creatureGroup, final PhysicalCard creature) {
-                    action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Choose card to attack",
-                            Filters.nonCreatureCanBeAttackedByCreature(creature, false)) {
-                        @Override
-                        protected void cardTargeted(final int targetGroup, PhysicalCard targetedCard) {
-                            action.addAnimationGroup(creature);
-                            action.addAnimationGroup(targetedCard);
-                            action.allowResponses("Have " + GameUtils.getCardLink(creature) + " attack " + GameUtils.getCardLink(targetedCard),
-                                    new RespondablePlayCardEffect(action) {
-                                        @Override
-                                        protected void performActionResults(Action targetingAction) {
-                                            final PhysicalCard finalCreature = action.getPrimaryTargetCard(creatureGroup);
-                                            final PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroup);
-                                            action.appendEffect(
-                                                    new AddUntilEndOfTurnActionProxyEffect(action,
-                                                            new EndOfTurnCheck(self, finalCreature, playerId, opponent)));
-                                            action.appendEffect(
-                                                    new AttackEffect(action, finalTarget, finalCreature));
-                                        }
-                                    });
-                        }
-                    });
+                    action.addAnimationGroup(creature);
+                    action.allowResponses("Have " + GameUtils.getCardLink(creature) + " attack",
+                            new RespondablePlayCardEffect(action) {
+                                @Override
+                                protected void performActionResults(Action targetingAction) {
+                                    final PhysicalCard finalCreature = action.getPrimaryTargetCard(creatureGroup);
+                                    action.appendEffect(
+                                            new AddUntilEndOfTurnActionProxyEffect(action,
+                                                    new EndOfTurnCheck(self, finalCreature, playerId, opponent)));
+                                    action.appendEffect(
+                                            new CreatureAttacksEffect(action, finalCreature));
+                                }
+                            });
                 }
             });
             actions.add(action);

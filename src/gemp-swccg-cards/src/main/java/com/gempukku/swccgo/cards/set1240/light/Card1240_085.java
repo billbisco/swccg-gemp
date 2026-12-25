@@ -37,16 +37,13 @@ public class Card1240_085 extends AbstractNormalEffect {
         super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, "Eyes In The Dark", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
         setVirtualSuffix(true);
         setLore("'I don't like the look of this.'");
-        setGameText("Deploy on a holosite. [Virtual Block] Wipe Them Out, All Of Them ignores this site. 'Effect' on Alter may be treated as 'Mantellian Savrip.' The game text of your Effects here may not be suspended. Except during battles here, may play your Interrupts here as if from hand.");
+        setGameText("Deploy on a holosite. [Virtual Block 5] Wipe Them Out, All Of Them ignores this site. 'Effect' on Alter may be treated as 'Mantellian Savrip.' The game text of your Effects here may not be suspended. Except during battles here, may play your Interrupts here as if from hand.");
         addKeywords(Keyword.DEPLOYS_ON_SITE);
     }
 
-    /** Any Virtual Block (Legacy) printing of Wipe Them Out, All Of Them. */
+    /** The Virtual Block 5 printing of Wipe Them Out, All Of Them (the icon on the release sheet of 7 Dec 2009, slip 84). */
     static Filter virtualBlockWipeThemOut() {
-        return Filters.and(Filters.title("Wipe Them Out, All Of Them"),
-                Filters.or(Icon.LEGACY_BLOCK_1, Icon.LEGACY_BLOCK_2, Icon.LEGACY_BLOCK_3, Icon.LEGACY_BLOCK_4,
-                        Icon.LEGACY_BLOCK_5, Icon.LEGACY_BLOCK_6, Icon.LEGACY_BLOCK_7, Icon.LEGACY_BLOCK_8,
-                        Icon.LEGACY_BLOCK_9, Icon.LEGACY_BLOCK_D));
+        return Filters.and(Filters.title("Wipe Them Out, All Of Them"), Icon.LEGACY_BLOCK_5);
     }
 
     @Override
