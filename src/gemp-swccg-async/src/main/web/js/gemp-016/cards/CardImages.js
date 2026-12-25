@@ -8623,8 +8623,6 @@ const fixedImages = {
 "1_243o":"https://swccg.com/wiki/images/1/18/Premiere-D-elishelrot-decipher-archive.gif",
 "1_117o":"https://swccg.com/wiki/images/f/fb/Premiere-L-thisisallyourfault-decipher-archive.gif",
 "1_123o":"https://swccg.com/wiki/images/f/f3/Premiere-L-deathstardetentionblockcontrolroom-decipher-archive.gif",
-"1_150o":"https://swccg.com/wiki/images/4/4c/Premiere-L-sandcrawler-decipher-archive.gif",
-"1_309o":"https://swccg.com/wiki/images/a/ae/Premiere-D-sandcrawlerdark-decipher-archive.gif",
 "1_160o":"https://swccg.com/wiki/images/a/aa/Premiere-L-taggeseeker-decipher-archive.gif",
 "1_161o":"https://swccg.com/wiki/images/e/e6/Premiere-L-tarkinseeker-decipher-archive.gif",
 "1_316o":"https://swccg.com/wiki/images/1/16/Premiere-D-hanseeker-decipher-archive.gif",
@@ -8650,4 +8648,5 @@ const fixedImages = {
 "2_25o":"https://swccg.com/wiki/images/6/63/ANH-L-fireextinguisher-decipher-archive.gif",
 "2_27o":"https://swccg.com/wiki/images/7/7f/ANH-L-rectenna-decipher-archive.gif",
 "2_31o":"https://swccg.com/wiki/images/8/85/ANH-L-commencerecharging-decipher-archive.gif",
+"2_32o":"https://swccg.com/wiki/images/1/18/ANH-L-ejecteject-decipher-archive.gif",
 };

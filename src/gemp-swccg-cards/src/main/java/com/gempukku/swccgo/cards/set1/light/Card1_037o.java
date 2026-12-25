@@ -26,4 +26,10 @@ public class Card1_037o extends Card1_037 {
     protected boolean mayDrawForceActivatedNow(SwccgGame game, String playerId) {
         return true;
     }
+
+    /** GameConditions.forceActivatedThisPhase counts the whole turn; here each phase in which you activate Force counts anew. */
+    @Override
+    protected int getForceActivatedCount(SwccgGame game, String playerId) {
+        return game.getModifiersQuerying().getForceActivatedThisPhase(playerId);
+    }
 }

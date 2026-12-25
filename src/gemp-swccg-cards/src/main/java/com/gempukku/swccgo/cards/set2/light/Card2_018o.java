@@ -55,8 +55,8 @@ public class Card2_018o extends Card2_018 {
             public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
                 // While Rebel Squad Leader is moving using landspeed
                 for (Action action : gameState.getGame().getActionsEnvironment().getActionsInProgress()) {
-                    if (action instanceof MoveUsingLandspeedAction && action.getActionSource() != null
-                            && action.getActionSource().getPermanentCardId() == permCardId) {
+                    if (action instanceof MoveUsingLandspeedAction && action.getActionAttachedToCard() != null
+                            && action.getActionAttachedToCard().getPermanentCardId() == permCardId) {
                         return true;
                     }
                 }

@@ -29,7 +29,7 @@ public class Card1_195o extends Card1_195 {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>(super.getGameTextWhileActiveInPlayModifiers(game, self));
+        List<Modifier> modifiers = new LinkedList<Modifier>();
         // Double Force: 1 more on top of the 1 Force a character uses to move.
         modifiers.add(new MoveCostModifier(self, 1));
         return modifiers;

@@ -125,9 +125,14 @@ public class Card2_032 extends AbstractNormalEffect {
             @Override
             public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
                 PhysicalCard self = gameState.findCardByPermanentId(permCardId);
-                return self.getWhileInPlayData() != null ? self.getWhileInPlayData().getFloatValue() : 0;
+                return self.getWhileInPlayData() != null ? getPilotCapacityAdded(self.getWhileInPlayData().getFloatValue()) : 0;
             }
         }));
         return modifiers;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected float getPilotCapacityAdded(float permanentPilotsRemoved) {
+        return permanentPilotsRemoved;
     }
 }
