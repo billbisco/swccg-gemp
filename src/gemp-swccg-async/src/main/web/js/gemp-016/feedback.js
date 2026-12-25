@@ -124,7 +124,7 @@ var FeedbackForm = {
             quote = $("<input type='checkbox' id='feedbackQuote'>");
             parts.push($("<label class='fb-check'></label>").append(quote, $("<span></span>").text("May we quote this? We leave out your name.")));
         }
-        parts.push(this.hint((inGame ? "The game's log, the decks and the replays come with it" + (when || flagged || ui.gameIsOver ? "" : ", and so does this moment of the game") + ". " : "")
+        parts.push(this.hint((inGame ? (ui.guestMode ? "The game's log and the decks come with it" : "The game's log, the decks and the replays come with it") + (when || flagged || ui.gameIsOver ? "" : ", and so does this moment of the game") + ". " : "")
             + (this.isGuest() ? "Only the admins of this site read it. You have no account here, so we can't answer."
                 : "Only the admins of this site read it. They see your name.")));
         if (kind === "broken" && !inGame && !card)
