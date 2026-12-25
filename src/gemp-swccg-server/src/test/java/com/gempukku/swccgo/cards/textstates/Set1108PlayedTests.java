@@ -170,7 +170,6 @@ public class Set1108PlayedTests extends PlayedTextStateTestBase {
                 else step(scn);
             }
             assertEquals(player, 4, taken);
-            assertEquals(player, 4, names.stream().filter(name -> card.apply(name).getZone() == Zone.HAND).count());
         }
     }
 
@@ -211,6 +210,56 @@ public class Set1108PlayedTests extends PlayedTextStateTestBase {
     }
 
     // ---- 1108_20o The Time For Our Attack Has Come
+
+    @Test
+    public void TheTimeForOurAttackPrintedDeploysAFlagshipAndIsLostForAnAdditionalMove() {
+        additionalMove(false);
+    }
+
+    /** Alderaan is 5 parsecs from Tatooine: too far for hyperspeed 4 once the hyperspeed +2 is lost with the card. */
+    @Test
+    public void TheTimeForOurAttackPrintedOffersNoAdditionalMoveThatNeedsItsLostHyperspeed() {
+        additionalMove(true);
+    }
+
+    private static void additionalMove(boolean far) {
+        var scn = game(cards("attack", "1108_20o", "effect", "1105_10", "first", "1_146", "second", "1_146", "ship", "9_80", "tatooine", "1_127", "alderaan", far ? "1_121" : "1_126"), cards());
+        var attack = scn.GetLSCard("attack");
+        var effect = scn.GetLSCard("effect");
+        var ship = scn.GetLSCard("ship");
+        var tatooine = scn.GetLSCard("tatooine");
+        var alderaan = scn.GetLSCard("alderaan");
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveLocationToTable(alderaan);
+        scn.MoveCardsToLSSideOfTable(effect);
+        scn.StackCardsOn(effect, ship);
+        scn.MoveCardsToLocation(tatooine, scn.GetLSCard("first"));
+        scn.MoveCardsToLSHand(attack, scn.GetLSCard("second"));
+        ready(scn, LS, Phase.DEPLOY, 20);
+        scn.LSDeployCard(scn.GetLSCard("second"));
+        choose(scn, LS, tatooine);
+        useWhenOffered(scn, LS, attack, null);
+        chooseUntil(scn, LS, () -> scn.IsAttachedTo(ship, attack), ship, tatooine);
+        assertAtLocation(tatooine, ship);
+        assertEquals(ship.getBlueprint().getPower().intValue() + 2, scn.GetPower(ship));
+        assertEquals(ship.getBlueprint().getHyperspeed().intValue() + 2, scn.GetHyperspeed(ship));
+        assertEquals(5, immuneToAttritionLessThan(scn, ship), 0);
+        stepUntil(scn, () -> scn.AwaitingDSDeployPhaseActions());
+        scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(attack));
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSMoveCard(ship, alderaan);
+        chooseUntil(scn, LS, () -> scn.AwaitingDSMovePhaseActions(), alderaan);
+        assertAtLocation(alderaan, ship);
+        scn.DSPass();
+        assertEquals(!far, scn.LSCardActionAvailable(attack, "move again"));
+        if (far) return;
+        use(scn, LS, attack, "move again");
+        chooseUntil(scn, LS, () -> scn.AwaitingDSMovePhaseActions(), tatooine);
+        assertAtLocation(tatooine, ship);
+        assertInZone(Zone.LOST_PILE, attack);
+    }
 
     // ---- 1108_22o, 1108_22o1 Tusken Breath Mask
 

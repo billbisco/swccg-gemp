@@ -7,6 +7,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -14,6 +15,7 @@ import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToTargetModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
@@ -49,14 +51,20 @@ public class Card1109_032o extends Card1109_032 {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Deploy a squadron there");
                 action.setActionMsg("Deploy a TIE squadron for -2 Force to same location as " + GameUtils.getCardLink(starDestroyer) + " from Reserve Deck");
-                final Filter squadrons = Filters.and(Filters.squadron, Filters.TIE);
+                // one card, though it counts as several TIEs
+                final Filter squadrons = new Filter() {
+                    @Override
+                    public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                        return Filters.squadron.accepts(gameState, modifiersQuerying, physicalCard) && Filters.TIE.accepts(gameState, modifiersQuerying, physicalCard);
+                    }
+                };
                 // "No replacement necessary": only while this download resolves.
                 final boolean[] downloading = {false};
-                MayDeployToTargetModifier allowSquadron = new MayDeployToTargetModifier(self, squadrons,
+                MayDeployToTargetModifier allowSquadron = new MayDeployToTargetModifier(self, Filters.TIE_Assault_Squadron,
                         Filters.sameLocation(starDestroyer));
                 allowSquadron.appendCondition((gameState, modifiersQuerying) -> downloading[0]);
                 action.appendEffect(new AddUntilEndOfTurnModifierEffect(action, allowSquadron, null));
-                DeploysFreeModifier freeSquadron = new DeploysFreeModifier(self, Filters.title("TIE Assault Squadron"));
+                DeploysFreeModifier freeSquadron = new DeploysFreeModifier(self, Filters.TIE_Assault_Squadron);
                 freeSquadron.appendCondition((gameState, modifiersQuerying) -> downloading[0]);
                 action.appendEffect(new AddUntilEndOfTurnModifierEffect(action, freeSquadron, null));
                 action.appendEffect(
