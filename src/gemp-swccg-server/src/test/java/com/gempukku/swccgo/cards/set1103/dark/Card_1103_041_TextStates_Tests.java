@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1103.dark;
 
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 import org.junit.Test;
 
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.scenario;
@@ -21,15 +22,18 @@ public class Card_1103_041_TextStates_Tests {
                 scn.StartGame();
                 scn.MoveCardsToDSHand(oota);
                 scn.MoveCardsToLocation(site, scn.GetDSCard("greedo"), scn.GetLSCard("luke"));
-                if (withVader)
+                if (withVader) {
+                    // Ability for one battle destiny and one more added
                     scn.MoveCardsToLocation(site, scn.GetDSCard("vader"));
+                    scn.ApplyAdHocModifier(new AddsBattleDestinyModifier(scn.GetDSCard("vader"), 1));
+                }
                 scn.SkipToDSTurn(Phase.BATTLE);
                 scn.DSInitiateBattle(site);
                 stepUntil(scn, () -> scn.AwaitingDSWeaponsSegmentActions());
-                assertEquals(withVader ? 1 : 0, scn.GetDSBattleDestinyCount());
+                assertEquals(withVader ? 2 : 0, scn.GetDSBattleDestinyCount());
                 scn.DSPlayCard(oota, "battle destiny");
                 stepUntil(scn, () -> zone(oota) == Zone.LOST_PILE);
-                assertEquals(id + " with Vader: " + withVader, id.endsWith("o") ? (withVader ? 1 : 2) : (withVader ? 2 : 1), scn.GetDSBattleDestinyCount());
+                assertEquals(id + " with Vader: " + withVader, id.endsWith("o") ? 2 : (withVader ? 3 : 1), scn.GetDSBattleDestinyCount());
             }
         }
     }
