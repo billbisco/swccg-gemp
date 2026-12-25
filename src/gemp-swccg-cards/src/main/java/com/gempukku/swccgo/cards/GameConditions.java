@@ -288,8 +288,8 @@ public class GameConditions {
      * player: the owner of the card, or the next opponent after them in turn order.
      */
     public static boolean isOnceDuringPodraceControlPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return isPhaseForPlayer(game, Phase.CONTROL, game.getGameState().getPodraceControlOf())
-                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId, isPhaseForPlayer(game, Phase.CONTROL, game.getGameState().getPodraceControlOf())
+                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL).getUsedLimit() < 1);
     }
 
     /** With more than two players: "when you retrieve Force from Boonta Eve Podrace" is about the owner of the card that says it. */
@@ -527,7 +527,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOncePerTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId,
+                game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1);
     }
 
     /**
@@ -1177,8 +1178,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringEitherPlayersPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isEitherPlayersPhase(game, phase)
-                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1;
+        return OpponentsMoment.isEachTurn(game, self, playerId, isEitherPlayersPhase(game, phase)
+                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1);
     }
 
     /**

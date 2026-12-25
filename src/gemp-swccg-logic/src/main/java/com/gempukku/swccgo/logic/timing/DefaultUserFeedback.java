@@ -74,6 +74,8 @@ public class DefaultUserFeedback implements UserFeedback {
             AskingRule.tellNow(_game.getGameState(), everybody.getKey(), everybody.getValue());
         AskingRule.Decision result = AskingRule.decide(_game, playerId, asking, happening, decision.getText(), decision.getActions());
         decision.setStanding(result.standing());
+        if (result.asked())
+            decision.setWhenPassed(result.whenPassed());
         // Who is passed for at once must not take longer when there is nothing to choose: that would show the others which it was
         boolean passed = !result.asked() || decision.getActions().isEmpty() && !asking.isAskedEveryTime();
         if (passed && !_askEverybody) {

@@ -400,8 +400,11 @@ public class SeatsSaveTests extends SeatsHallGame {
             _database.snapshots = snapshot;
             start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
             _game.getPassing("Bill").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.QUICK);
-            _game.getPassing("Leia").setUntil(com.gempukku.swccgo.game.asking.AskingSettings.Until.TURN);
-            assertTrue(playUntil(() -> turns() >= 4));
+            // pressed again and again: nearly everything Bill could do is passed
+            assertTrue(playUntil(() -> {
+                _game.getPassing("Bill").setUntil(com.gempukku.swccgo.game.asking.AskingSettings.Until.TURN);
+                return turns() >= 4;
+            }));
             _game.getPassing("Bill").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.EVERY_TIME);
             assertTrue(playUntil(() -> turns() >= 6));
             assertTrue(_game.getPassing("Bill").getPassedCount() > 0);

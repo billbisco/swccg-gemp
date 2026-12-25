@@ -57,6 +57,7 @@ Some options are asked although the table above passes them (`AskHint` on the ac
 |---|---|---|
 | `ONCE_A_ROUND` | `ForceInOpponentsTurnEffect` | Force activated in opponents' turns: at the first chance, then not before the player's next turn; with Quick too |
 | `MOMENT` | The conditions "during opponent's ... phase", "end of opponent's turn" and the like (`OpponentsMoment`) | Once in each such turn; with Quick too |
+| `EACH_TURN` | The conditions "once per turn" and "during either player's ... phase", for cards on table | A pass would give a use away: at the first chance in opponents' turns, one question for all such cards usable then; after a pass not before the player's next turn; not with Quick |
 | `GAIN` | The card | Whenever offered; not with Quick |
 | `EVERYBODY` | The card, on the action that plays it | Answers to it are about everybody |
 | none: a new "Cancel ..." option of a card the player had already | `AskingRule` | Once, when it first appears; not with Quick |

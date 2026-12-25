@@ -413,6 +413,94 @@ public class SeatsPassingTests {
         assertNotNull(_settings.getPassed().get(0));
     }
 
+    /** p3 has these cards on table, from p1's activate phase on. */
+    private void onTable(Preset preset, String... blueprintIds) {
+        _table = SeatsTable.withCards(ffa(), "wc96", java.util.Map.of("p3", String.join(",", blueprintIds)), D, D, L);
+        _settings = _table.feedback.getAsking("p3");
+        _settings.setPreset(preset);
+        _questions.clear();
+        _table.game.startGame();
+        _table.playTo("p1", Phase.ACTIVATE);
+        PhysicalCard site = _table.site();
+        for (String blueprintId : blueprintIds)
+            _table.at(site, "p3", blueprintId);
+    }
+
+    private static boolean has(Question question, String text) {
+        return question.decision().getActions().stream().anyMatch(action -> action.getText().equals(text));
+    }
+
+    @Test
+    public void OncePerTurnIsAskedOnceARound() throws Exception {
+        //test18: a card on table with "once per turn": asked once in the turns of p1 and p2 together, with Quick not at all
+        for (Preset preset : new Preset[]{Preset.CONCERNS_ME, Preset.QUICK}) {
+            onTable(preset, "11_13");
+            playUntil(() -> "p3".equals(_table.state().getCurrentPlayerId()));
+            List<Question> offered = _questions.stream().filter(question -> question.phase() != Phase.PLAY_STARTING_CARDS && question.decision().getActions().stream()
+                    .anyMatch(action -> action.getAskHint() == com.gempukku.swccgo.game.asking.AskHint.EACH_TURN)).toList();
+            assertTrue(offered.size() > 2);
+            assertEquals(preset.toString(), preset == Preset.QUICK ? 0 : 1, offered.stream().filter(Question::asked).count());
+        }
+    }
+
+    @Test
+    public void SeveralSuchCardsAreOneQuestion() throws Exception {
+        //test19: two options offered together at every phase: one question for both; who uses the first is asked about the second, and after a pass there is silence
+        for (boolean uses : new boolean[]{false, true}) {
+            table(ffa(), Preset.CONCERNS_ME, D, L, D);
+            List<PhysicalCard> hand = _table.state().getHand("p3");
+            PhysicalCard[] cards = {hand.get(0), hand.get(1)};
+            java.util.Set<String> used = new java.util.HashSet<>();
+            _table.game.getActionsEnvironment().addUntilEndOfGameActionProxy(new AbstractActionProxy() {
+                @Override
+                public List<TriggerAction> getOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult) {
+                    if (!playerId.equals("p3") || effectResult.getType() != EffectResult.Type.START_OF_PHASE)
+                        return null;
+                    List<TriggerAction> actions = new ArrayList<>();
+                    for (int i = 0; i < 2; i++) {
+                        String text = "Use " + i;
+                        if (used.contains(text))
+                            continue;
+                        OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(cards[i], "p3", cards[i].getCardId());
+                        action.setText(text);
+                        action.setAskHint(com.gempukku.swccgo.game.asking.AskHint.EACH_TURN);
+                        action.appendEffect(new PassthruEffect(action) {
+                            @Override
+                            protected void doPlayEffect(SwccgGame game) {
+                                used.add(text);
+                            }
+                        });
+                        actions.add(action);
+                    }
+                    return actions;
+                }
+            });
+            if (uses) {
+                playUntil(() -> !_table.feedback.isToBePassed("p3") && _table.feedback.getAwaitingDecision("p3") instanceof CardActionSelectionDecision actions
+                        && actions.getActions().stream().anyMatch(action -> action.getText().equals("Use 0")));
+                _questions.clear();
+                _table.picks("p3", "Use 0");
+            }
+            playUntil(() -> "p3".equals(_table.state().getCurrentPlayerId()));
+            List<Question> asked = _questions.stream().filter(question -> question.asked() && has(question, "Use 1")).toList();
+            assertEquals(1, asked.size());
+            assertEquals(!uses, has(asked.get(0), "Use 0"));
+            assertTrue(_questions.stream().filter(question -> !question.asked() && has(question, "Use 1")).count() > 3);
+        }
+    }
+
+    @Test
+    public void TheRecordNamesThePlayer() throws Exception {
+        //test20: who lost the Force, whoever caused it, and whose phase it was
+        table(ffa(), Preset.CONCERNS_ME, D, L, D);
+        pingsAt(result -> result.getType() == EffectResult.Type.ABOUT_TO_LOSE_FORCE_NOT_FROM_BATTLE_DAMAGE || result.getType() == EffectResult.Type.FORCE_LOST);
+        loseForce("p1", "p2");
+        List<String> what = _settings.getPassed().stream().map(AskingSettings.Passed::what).toList();
+        assertTrue(what.toString(), what.contains("p2 about to lose 2 Force"));
+        assertTrue(what.toString(), what.stream().anyMatch(text -> text.startsWith("p2 just lost ") && text.endsWith(" Force")));
+        assertTrue(what.toString(), what.stream().noneMatch(text -> text.startsWith("Just lost") || text.contains("Optional responses")));
+    }
+
     @Test
     public void TheQuestionSaysWhatIsStanding() throws Exception {
         //test17: in others' turns a start-of-phase option is standing, in the own turn only Defensive Shields are; the parameter fits the actions

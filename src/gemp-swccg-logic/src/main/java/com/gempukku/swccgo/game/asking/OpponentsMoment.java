@@ -1,12 +1,16 @@
 package com.gempukku.swccgo.game.asking;
 
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+
 /**
- * Finds the actions a card has only in an opponent's turn or phase ({@link AskHint#MOMENT}). A card asks a condition such as
- * "during opponent's deploy phase" just before it makes the action, so the condition leaves a note here and the next
- * action made takes it. The note is thrown away before the next card is looked at.
+ * Finds the actions a card has only in an opponent's turn or phase ({@link AskHint#MOMENT}), and those it has once in every
+ * turn ({@link AskHint#EACH_TURN}). A card asks a condition such as "during opponent's deploy phase" just before it makes the
+ * action, so the condition leaves a note here and the next action made takes it. The note is thrown away before the next card
+ * is looked at.
  */
 public final class OpponentsMoment {
-    private static final ThreadLocal<Boolean> NOTED = new ThreadLocal<>();
+    private static final ThreadLocal<AskHint> NOTED = new ThreadLocal<>();
 
     private OpponentsMoment() {
     }
@@ -14,16 +18,28 @@ public final class OpponentsMoment {
     /** @return the condition itself */
     public static boolean is(boolean opponentsMoment) {
         if (opponentsMoment)
-            NOTED.set(true);
+            NOTED.set(AskHint.MOMENT);
         return opponentsMoment;
+    }
+
+    /**
+     * For a condition "once per turn".
+     * @param playerId the player who may, or null for the owner of the card
+     * @return the condition itself
+     */
+    public static boolean isEachTurn(SwccgGame game, PhysicalCard card, String playerId, boolean condition) {
+        if (condition && NOTED.get() == null && card.getZone() != null && card.getZone().isInPlay()
+                && game.getGameState().isOpponentsTurn(playerId != null ? playerId : card.getOwner()))
+            NOTED.set(AskHint.EACH_TURN);
+        return condition;
     }
 
     /** The hint for the action that is made now, or null. */
     public static AskHint take() {
-        if (NOTED.get() == null)
-            return null;
-        NOTED.remove();
-        return AskHint.MOMENT;
+        AskHint noted = NOTED.get();
+        if (noted != null)
+            NOTED.remove();
+        return noted;
     }
 
     public static void forget() {
