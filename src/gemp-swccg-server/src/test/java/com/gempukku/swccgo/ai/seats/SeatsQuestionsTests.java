@@ -61,6 +61,8 @@ public class SeatsQuestionsTests {
     private static final class Log implements MultiSeatBotRunner.Watcher {
         final Map<String, AskingSettings> asking = new HashMap<>();
         String presets = "";
+        /** What the settings are to be told if the player passes now: only those that would have asked. */
+        final List<Runnable> whenPassed = new ArrayList<>();
         final PrintWriter out;
         final String name;
         DefaultSwccgGame game;
@@ -85,11 +87,15 @@ public class SeatsQuestionsTests {
             int round = table != null ? table.getRound() : turnOf == null ? 0 : state.getPlayersLatestTurnNumber(turnOf);
             Matter matter = new Matter();
             presets = "";
+            whenPassed.clear();
             if (decision instanceof CardActionSelectionDecision && happening(decision) != null)
                 for (AskingSettings.Preset preset : PRESETS) {
                     AskingSettings settings = asking.computeIfAbsent(preset + asked, key -> new AskingSettings());
                     settings.setPreset(preset);
-                    presets += AskingRule.decide(game, asked, settings, happening(decision), decision.getText(), ((CardActionSelectionDecision) decision).getActions()).asked() ? "1" : "0";
+                    AskingRule.Decision would = AskingRule.decide(game, asked, settings, happening(decision), decision.getText(), ((CardActionSelectionDecision) decision).getActions());
+                    presets += would.asked() ? "1" : "0";
+                    if (would.asked() && would.whenPassed() != null)
+                        whenPassed.add(would.whenPassed());
                 }
             String kind;
             actions = List.of();
@@ -153,6 +159,8 @@ public class SeatsQuestionsTests {
         @Override
         public void answered(String player, AwaitingDecision decision, String answer) {
             boolean used = !actions.isEmpty() && answer != null && answer.matches("\\d+") && Integer.parseInt(answer) < actions.size();
+            if (!used)
+                whenPassed.forEach(Runnable::run);
             out.println(line + "\t" + (used ? answer : "") + "\t" + presets);
         }
 
