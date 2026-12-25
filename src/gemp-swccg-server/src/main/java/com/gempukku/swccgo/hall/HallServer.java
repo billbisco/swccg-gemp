@@ -736,7 +736,9 @@ public class HallServer extends AbstractServer {
                     + (forFun ? " (for fun)" : " (credits)") + (fairDecks ? ", no wild or clone cards" : "");
             final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(bank, dealer);
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    dealerSeat, dealer.getVariant(), !fairDecks, 1, host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+                    dealerSeat, dealer.getVariant(), !fairDecks,
+                    com.gempukku.swccgo.logic.sabacc.SabaccTable.minimumBetFor(dealer.getHousePays(fairDecks)), host, 0)
+                    .withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
                     .withMaximumBet(com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET)
                     .withHousePays(dealer.getHousePays(fairDecks));
             if (dealer.getCheatRate() > 0)
@@ -900,6 +902,7 @@ public class HallServer extends AbstractServer {
         info.put("stakes", forFun ? "points" : "credits");
         info.put("housePays", dealer.getHousePays(fairDecks));
         info.put("maxBet", com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET);
+        info.put("minBet", com.gempukku.swccgo.logic.sabacc.SabaccTable.minimumBetFor(dealer.getHousePays(fairDecks)));
         info.put("fairDecks", fairDecks);
         info.put("private", isPrivate);
         info.put(com.gempukku.swccgo.sabacc.SabaccTableView.BEST_VALUES_AID, bestValuesAid);
