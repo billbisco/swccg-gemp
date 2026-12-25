@@ -12,7 +12,7 @@ function wrap(nodes) {
         click(fn) { nodes.forEach(n => n.click = fn); return this; },
         trigger(event) { nodes.forEach(n => n[event]?.()); return this; }
     };
-    for (const key of ['button', 'slider', 'css']) result[key] = () => result;
+    for (const key of ['attr', 'button', 'slider', 'css']) result[key] = () => result;
     // Rows are added as text: note the fields in them that were not made on their own
     result.append = content => {
         if (typeof content === 'string')

@@ -263,7 +263,8 @@ function dialogKeys(giveBack) {
     });
     $(document).bind("dialogclose", function () {
         setTimeout(function () {
-            if (last != null && last.isConnected && document.activeElement === document.body && $(".ui-dialog:visible").length === 0)
+            var at = document.activeElement;    // the closed window's own button may still count as having it
+            if (last != null && last.isConnected && (at === document.body || !shown(at)) && $(".ui-dialog:visible").length === 0)
                 last.focus();
         }, 0);
     });
