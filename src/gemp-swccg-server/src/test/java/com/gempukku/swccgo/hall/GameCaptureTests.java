@@ -136,7 +136,8 @@ public class GameCaptureTests extends SeatsHallGame {
             AwaitingDecision decision = _game.getAwaitingDecision(guest);
             if (!seen.contains(decision.getDecisionType())) {
                 seen.add(decision.getDecisionType());
-                for (String bad : new String[]{"99", "-1", "x", "temp99", "99999999999", null}) {
+                // a number no card has: in a choice of cards, "99" can be a card
+                for (String bad : new String[]{"99999", "-1", "x", "temp99", "99999999999", null}) {
                     _game.playerAnswered(person.player, person.channel, decision.getAwaitingDecisionId(), bad);
                     assertFalse(decision.getDecisionType() + " " + bad, _game.isFinished());
                     assertSame(decision.getDecisionType() + " " + bad, decision, _game.getAwaitingDecision(guest));
