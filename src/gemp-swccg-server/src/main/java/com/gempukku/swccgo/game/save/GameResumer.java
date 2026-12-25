@@ -69,7 +69,12 @@ public final class GameResumer {
             }
         }
         SaveRoot root = _factory.newGame(save.getHeader());
-        replay(root, entries, 0);
+        try {
+            replay(root, entries, 0);
+        } catch (RuntimeException | StackOverflowError e) {
+            // On another course an answer can meet a question it makes no sense for: the same as any other game that can't go on
+            throw new GameSaveIncompatibleException(entries.size(), e);
+        }
         return new Resumed(root, Method.MOVE_LOG);
     }
 

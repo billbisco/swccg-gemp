@@ -7,6 +7,7 @@ import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.ParticipantCommunicationVisitor;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.save.DecisionLog;
 import com.gempukku.swccgo.game.save.GameSave;
 import com.gempukku.swccgo.game.save.GameSaveCodec;
 import com.gempukku.swccgo.game.save.GameSaveHeader;
@@ -275,6 +276,39 @@ public class PlayNowSaveTests {
         assertThrows(HallServer.PlayNowIncompatibleException.class, () -> _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
         assertNull(_dao.load(gameId));
         assertNull(game(gameId));
+    }
+
+    @Test
+    public void AGameSavedWithAnUndoFromBeforeIsEndedPolitely() throws Exception {
+        //test1: until December 2026 an undo asked the other player; the answers of such a game do not fit any more.
+        //       The page gets the reason, the save is gone, and nobody's record hears of it
+        //test2: the same when an answer fails in the engine instead of meeting nobody
+        for (boolean fails : new boolean[]{false, true}) {
+            start(new MoveLogOnlyDAO(), 20);
+            String gameId = _server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.LIGHT, PlayNowBot.OZZEL, IP);
+            playUntilTurn(game(gameId), "Light Side", 2);
+            _clock.advance(Duration.ofMinutes(16));
+            _server.hallServer.tickPlayNowSaves();
+            GameSave good = _dao.load(gameId);
+            DecisionLog log = new DecisionLog();
+            for (DecisionLog.Entry e : good.getLog().getEntries())
+                log.add(e.player(), e.answer(), null);
+            assertEquals(gameId, _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
+            boolean lightIsAsked = game(gameId).getAwaitingDecision("Light Side") != null;
+            start(new MoveLogOnlyDAO(), 20);
+            String other = lightIsAsked ? PlayNowBot.OZZEL.getPlayerId() : "Light Side";
+            log.add(fails ? DecisionLog.Mark.PASS.of(other) : other, "", null);
+            _dao.save(gameId, GUEST, new GameSave(good.getHeader(), log, null, 0, null));
+
+            HallServer.PlayNowIncompatibleException told = assertThrows(HallServer.PlayNowIncompatibleException.class,
+                    () -> _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
+            assertEquals("This game can't be continued after the last server update. Please start a new one.", told.getMessage());
+            assertNull(_dao.load(gameId));
+            assertNull(game(gameId));
+            org.mockito.Mockito.verifyNoInteractions(_server.botStatsDAO, _server.gameRecorder, _server.inGameStatisticsDAO, _server.leagueService);
+            // and a new game can be started
+            assertNotNull(_server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.LIGHT, PlayNowBot.OZZEL, IP));
+        }
     }
 
     @Test

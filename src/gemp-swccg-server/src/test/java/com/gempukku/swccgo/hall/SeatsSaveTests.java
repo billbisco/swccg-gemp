@@ -498,6 +498,8 @@ public class SeatsSaveTests extends SeatsHallGame {
         var room = _server.chatServer.getChatRoom(com.gempukku.swccgo.chat.ChatServer.GAME_HALL_ROOM_NAME);
         var heard = room.joinUser("Leia", true, false);
         assertTrue(heard.stream().anyMatch(m -> m.getMessage().contains("The game of Bill, Leia can't be continued")));
+        //test2: nobody has a loss for it
+        org.mockito.Mockito.verifyNoInteractions(_server.botStatsDAO, _server.gameRecorder, _server.inGameStatisticsDAO, _server.leagueService);
     }
 
     @Test
