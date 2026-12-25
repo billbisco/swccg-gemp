@@ -71,6 +71,11 @@ const TablePatch = {
             if (element.data !== node.data) element.data = node.data;
             return;
         }
+        // Mostly nothing in here is different, and the browser itself tells so much faster than a look at every attribute
+        if (element.isEqualNode(node)) {
+            element.querySelectorAll("[data-card], [data-key]").forEach((same) => delete keyed[TablePatch.key(same)]);
+            return;
+        }
         Array.from(node.attributes).forEach((a) => { if (element.getAttribute(a.name) !== a.value) element.setAttribute(a.name, a.value); });
         // what somebody opened stays open
         Array.from(element.attributes).forEach((a) => { if (!node.hasAttribute(a.name) && !(a.name === "open" && element.nodeName === "DETAILS")) element.removeAttribute(a.name); });

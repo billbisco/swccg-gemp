@@ -225,9 +225,8 @@ var GempSwccgGameUI = Class.extend({
             });
 
         $.expr[':'].cardId = function (obj, index, meta, stack) {
-            var cardIds = meta[3].split(",");
-            var cardData = $(obj).data("card");
-            return (cardData != null && ($.inArray(cardData.cardId, cardIds) > -1));
+            var cardData = $.data(obj, "card"); // asked for every card on the page, dozens of times a move
+            return cardData != null && (cardData.cardId === meta[3] || $.inArray(cardData.cardId, meta[3].split(",")) > -1);
         };
 
         if (this.replayMode) {
@@ -384,14 +383,7 @@ var GempSwccgGameUI = Class.extend({
         $("#main").append(this.lightRevealedSabaccHandTotal);
 
         this.topOfReserveDeckPlayer = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_RESERVE_DECK" && card.owner == that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + playerSide + "ReserveDeck");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + playerSide + "ReserveDeck");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_RESERVE_DECK" && card.owner == that.bottomPlayerId, "top" + playerSide + "ReserveDeck", cardDiv);
         });
 
         this.topOfForcePilePlayer = new CardPileGroup($("#main"), function (card, cardDiv) {
@@ -403,47 +395,19 @@ var GempSwccgGameUI = Class.extend({
         });
 
         this.topOfUsedPilePlayer = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_USED_PILE" && card.owner == that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + playerSide + "UsedPile");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + playerSide + "UsedPile");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_USED_PILE" && card.owner == that.bottomPlayerId, "top" + playerSide + "UsedPile", cardDiv);
         });
 
         this.topOfLostPilePlayer = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_LOST_PILE" && card.owner == that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + playerSide + "LostPile");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + playerSide + "LostPile");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_LOST_PILE" && card.owner == that.bottomPlayerId, "top" + playerSide + "LostPile", cardDiv);
         });
 
         this.topOfDrawnDestinyPlayer = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_UNRESOLVED_DESTINY_DRAW" && card.owner == that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + playerSide + "DrawnDestiny");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + playerSide + "DrawnDestiny");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_UNRESOLVED_DESTINY_DRAW" && card.owner == that.bottomPlayerId, "top" + playerSide + "DrawnDestiny", cardDiv);
         });
 
         this.topOfReserveDeckOpponent = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_RESERVE_DECK" && card.owner != that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + opponentSide + "ReserveDeck");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + opponentSide + "ReserveDeck");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_RESERVE_DECK" && card.owner != that.bottomPlayerId, "top" + opponentSide + "ReserveDeck", cardDiv);
         });
 
         this.topOfForcePileOpponent = new CardPileGroup($("#main"), function (card, cardDiv) {
@@ -455,36 +419,15 @@ var GempSwccgGameUI = Class.extend({
         });
 
         this.topOfUsedPileOpponent = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_USED_PILE" && card.owner != that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + opponentSide + "UsedPile");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + opponentSide + "UsedPile");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_USED_PILE" && card.owner != that.bottomPlayerId, "top" + opponentSide + "UsedPile", cardDiv);
         });
 
         this.topOfLostPileOpponent = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_LOST_PILE" && card.owner != that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + opponentSide + "LostPile");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + opponentSide + "LostPile");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_LOST_PILE" && card.owner != that.bottomPlayerId, "top" + opponentSide + "LostPile", cardDiv);
         });
 
         this.topOfDrawnDestinyOpponent = new CardPileGroup($("#main"), function (card, cardDiv) {
-            if (card.zone == "TOP_OF_UNRESOLVED_DESTINY_DRAW" && card.owner != that.bottomPlayerId) {
-                that.pileCountDiv(card, cardDiv).addClass("top" + opponentSide + "DrawnDestiny");
-                return true;
-            }
-            else {
-                that.pileCountDiv(card, cardDiv).removeClass("top" + opponentSide + "DrawnDestiny");
-                return false;
-            }
+            return that.pileGroupBelongs(card, card.zone == "TOP_OF_UNRESOLVED_DESTINY_DRAW" && card.owner != that.bottomPlayerId, "top" + opponentSide + "DrawnDestiny", cardDiv);
         });
 
         this.extraActionsGroup = new CardPileGroup($("#main"), function (card) {
@@ -789,11 +732,19 @@ var GempSwccgGameUI = Class.extend({
     },
 
     /**
-     * The pile-count element of a card. A group testing every card on the page passes the card's own element: finding
-     * it again by id searches the whole page, once per card for each of the twelve pile groups (#1458).
+     * Marks the pile count of a card as that of this pile, or as not. A group testing every card on the page passes the
+     * card's own element: finding it again by id searches the whole page, once per card for each of the twelve pile
+     * groups (#1458). For the same reason without jQuery, and nothing is written that is so already.
      */
-    pileCountDiv: function (card, cardDiv) {
-        return (cardDiv || $(".card:cardId(" + card.cardId + ")")).children("div.cardPileCount");
+    pileGroupBelongs: function (card, belongs, countClass, knownCardDiv) {
+        var cardDivs = knownCardDiv || $(".card:cardId(" + card.cardId + ")");
+        for (var i = 0; i < cardDivs.length; i++) {
+            for (var part = cardDivs[i].firstElementChild; part != null; part = part.nextElementSibling) {
+                if (part.classList.contains("cardPileCount") && part.classList.contains(countClass) != belongs)
+                    part.classList.toggle(countClass, belongs);
+            }
+        }
+        return belongs;
     },
 
     /**
@@ -801,38 +752,30 @@ var GempSwccgGameUI = Class.extend({
      * beside the Force Pile, and frozen Force stays hidden.
      */
     forcePileGroupBelongs: function (card, isThisSide, countClass, knownCardDiv) {
-        var countDiv = this.pileCountDiv(card, knownCardDiv);
-        if (card.zone == "TOP_OF_FORCE_PILE" && isThisSide) {
-            countDiv.addClass(countClass);
-            return true;
-        }
-        countDiv.removeClass(countClass);
-        return false;
+        return this.pileGroupBelongs(card, card.zone == "TOP_OF_FORCE_PILE" && isThisSide, countClass, knownCardDiv);
     },
 
     frozenAssetsGroupBelongs: function (card, isThisSide, countClass, knownCardDiv) {
-        var cardDiv = knownCardDiv || $(".card:cardId(" + card.cardId + ")");
-        var countDiv = cardDiv.children("div.cardPileCount");
-        if (card.zone == "TOP_OF_FROZEN_PILE" && isThisSide && this.isFaceUpFrozenAssets(card)) {
-            countDiv.addClass(countClass);
-            cardDiv.show();
-            return true;
-        }
-        countDiv.removeClass(countClass);
-        return false;
+        var belongs = card.zone == "TOP_OF_FROZEN_PILE" && isThisSide && this.isFaceUpFrozenAssets(card);
+        if (belongs)
+            (knownCardDiv || $(".card:cardId(" + card.cardId + ")")).show();
+        return this.pileGroupBelongs(card, belongs, countClass, knownCardDiv);
+    },
+
+    /** The first card on the page for which test(data) is true, as {elem, data}, or null. */
+    findCard: function (test) {
+        var cards = CardGroup.cardsIn($(document.body));
+        for (var i = 0; i < cards.length; i++)
+            if (cards[i].data != null && test(cards[i].data))
+                return cards[i];
+        return null;
     },
 
     hasFrozenAssets: function (owner) {
         var that = this;
-        var found = false;
-        $(".card").each(function () {
-            var cardData = $(this).data("card");
-            if (cardData != null && cardData.zone == "TOP_OF_FROZEN_PILE" && cardData.owner == owner && that.isFaceUpFrozenAssets(cardData)) {
-                found = true;
-                return false;
-            }
-        });
-        return found;
+        return this.findCard(function (card) {
+            return card.zone == "TOP_OF_FROZEN_PILE" && card.owner == owner && that.isFaceUpFrozenAssets(card);
+        }) != null;
     },
 
     /** Where a large card (~) lies, so that its line of the table is higher: S my side of the table, O the opponent's, H my hand. */
@@ -856,15 +799,7 @@ var GempSwccgGameUI = Class.extend({
     },
 
     hasTopOfForcePile: function (owner) {
-        var found = false;
-        $(".card").each(function () {
-            var cardData = $(this).data("card");
-            if (cardData != null && cardData.zone == "TOP_OF_FORCE_PILE" && cardData.owner == owner) {
-                found = true;
-                return false;
-            }
-        });
-        return found;
+        return this.findTopOfForcePileDiv(owner) != null;
     },
 
     isFaceUpFrozenAssets: function (card) {
@@ -872,15 +807,8 @@ var GempSwccgGameUI = Class.extend({
     },
 
     findTopOfForcePileDiv: function (owner) {
-        var found = null;
-        $(".card").each(function () {
-            var cardData = $(this).data("card");
-            if (cardData != null && cardData.zone == "TOP_OF_FORCE_PILE" && cardData.owner == owner) {
-                found = $(this);
-                return false;
-            }
-        });
-        return found;
+        var found = this.findCard(function (card) { return card.zone == "TOP_OF_FORCE_PILE" && card.owner == owner; });
+        return found == null ? null : found.elem;
     },
 
     /**
@@ -903,8 +831,8 @@ var GempSwccgGameUI = Class.extend({
 
     stackFrozenAssetsUnderForcePile: function () {
         var that = this;
-        $(".card").each(function () {
-            var cardData = $(this).data("card");
+        CardGroup.cardsIn($(document.body)).forEach(function (card) {
+            var cardData = card.data;
             if (cardData == null || cardData.zone != "TOP_OF_FROZEN_PILE" || !that.isFaceUpFrozenAssets(cardData)) {
                 return;
             }
@@ -917,7 +845,7 @@ var GempSwccgGameUI = Class.extend({
                 zIndex = 1;
                 topDiv.css({zIndex: zIndex});
             }
-            $(this).css({zIndex: zIndex - 1});
+            card.elem.css({zIndex: zIndex - 1});
         });
     },
 
@@ -1992,6 +1920,11 @@ var GempSwccgGameUI = Class.extend({
         // On the way to a moment of a replay nobody sees the table; it is laid out once, there
         if (this.replaySeeking && !sizeChanged)
             return;
+        var that = this;
+        CardGroup.inOnePass(function () { that.layoutWholeUI(sizeChanged); });
+    },
+
+    layoutWholeUI: function (sizeChanged) {
         var width = $(window).width();
         var height = $(window).height();
 
