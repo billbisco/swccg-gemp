@@ -43,7 +43,7 @@ public class Card4_091 extends AbstractDroid {
         super(Side.DARK, 1, 2, 2, 3, "4-LOM", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
         setArmor(3);
         setLore("Information Broker. Thief. Overrode and reprogrammed its own self-governing software. Convinced Jabba the Hut to upgrade its armor and weaponry. Became a bounty hunter.");
-        setGameText("Total power at same site is +1 for each of your alien/droid pairs present. Once during each battle, if present with Zuckuss, may use 1 Force to search any Used Pile and move 1 character there to the Lost Pile. May initiate battle and be battled.");
+        setGameText("Total power at same site is +1 for each of your alien/droid pairs present. Once during each battle, if present with Zuckuss, may use 1 Force to search any Used Pile and move one character there to the Lost Pile. May initiate battle and be battled.");
         addPersona(Persona._4_LOM);
         addIcons(Icon.DAGOBAH, Icon.WARRIOR);
         addKeywords(Keyword.INFORMATION_BROKER, Keyword.THIEF, Keyword.BOUNTY_HUNTER);

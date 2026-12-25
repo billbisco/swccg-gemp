@@ -38,7 +38,7 @@ public class Card1_060 extends AbstractNormalEffect {
     public Card1_060() {
         super(Side.LIGHT, 4, PlayCardZoneOption.ATTACHED, Title.Rebel_Planners, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("Rebel strategists worked under master tactician General Dodonna. They devised an unorthodox battle plan to destroy the Death Star at the Battle of Yavin.");
-        setGameText("Use 1 Force to deploy at Massassi War Room or any docking bay. Adds X to total power of your starships at the related system and related sectors, where X = the number of your starships present.");
+        setGameText("Use 1 Force to deploy at Massassi War Room or any docking bay. Adds X to your total power at the related system and related sectors, where X = the number of your starships present there.");
         addKeywords(Keyword.DEPLOYS_ON_SITE);
     }
 

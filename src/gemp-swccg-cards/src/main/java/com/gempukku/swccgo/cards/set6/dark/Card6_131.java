@@ -35,7 +35,7 @@ public class Card6_131 extends AbstractAlien {
     public Card6_131() {
         super(Side.DARK, 3, 4, 3, 1, 2, "Weequay Hunter", Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("To maintain religious practices, Weequay hunters capture banthas. The beasts are then sacrificed as part of a battle ceremony. Tusken Raiders tend not to appreciate this.");
-        setGameText("Deploys only on Tatooine. When present at the start of a battle, may sacrifice (lose) one of your Banthas present: adds 2 to power of each Weequay there for remainder of turn. (May not sacrifice if Tusken Raiders present outnumber Weequay present).");
+        setGameText("Deploys only on Tatooine. When present at start of battle, may sacrifice (lose) one of your banthas present; adds 2 to power of each Weequay there for remainder of turn. (May not sacrifice if Tusken Raiders present outnumber Weequay present.)");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.WEEQUAY);
     }

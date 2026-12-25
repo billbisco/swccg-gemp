@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set211.dark;
 
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -34,6 +35,7 @@ public class Card211_010o1 extends Card211_010 {
     public Card211_010o1() {
         super();
         setGameText("Deploy on table. Aurra, Bossk, and Cad are destiny +2. Once per game, may reveal up to two unique (•) aliens from hand and/or Reserve Deck (reshuffle); for remainder of game, those cards are assassins and Black Sun agents. [Immune to Alter.]");
+        removeIcon(Icon.EPISODE_I);
         setTextState(new TextState("211_10", "PC-E1",
                 "PC card image, 12 May 2020",
                 LocalDate.of(2020, 5, 12), LocalDate.of(2024, 12, 29)));

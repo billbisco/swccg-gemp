@@ -50,14 +50,14 @@ public class Card220_002 extends AbstractDefensiveShield {
         // Check condition(s)
         if (TriggerConditions.isEndOfEachTurn(game, effectResult)
                 && GameConditions.numCardsInHand(game, opponent) >= 15
-                && GameConditions.canUseForce(game, playerId, 3)) {
+                && GameConditions.canUseForce(game, playerId, getNumber())) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Remove cards from opponent's hand");
             action.setActionMsg("Shuffle all but 9 random cards from opponent's hand into opponent's Used Pile");
 
             action.appendCost(
-                    new UseForceEffect(action, playerId, 3));
+                    new UseForceEffect(action, playerId, getNumber()));
 
             // Perform result(s)
             action.appendEffect(
@@ -73,7 +73,7 @@ public class Card220_002 extends AbstractDefensiveShield {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new ModifyGameTextModifier(self, Filters.or(Filters.Grimtaash, Filters.title(Title.Thrown_Back)), new HasStackedCondition(self, Filters.any), ModifyGameTextType.REMOVE_THREE_MORE_CARDS));
+        modifiers.add(new ModifyGameTextModifier(self, Filters.or(Filters.Grimtaash, Filters.title(Title.Thrown_Back)), new HasStackedCondition(self, Filters.any), getNumber() == 2 ? ModifyGameTextType.REMOVE_TWO_MORE_CARDS : ModifyGameTextType.REMOVE_THREE_MORE_CARDS));
         return modifiers;
     }
 
@@ -83,22 +83,27 @@ public class Card220_002 extends AbstractDefensiveShield {
         final String opponent = game.getOpponent(playerId);
 
         // protect 3 cards
-        if (GameConditions.numCardsInHand(game, playerId) >= 3
+        if (GameConditions.numCardsInHand(game, playerId) >= getNumber()
                 && (TriggerConditions.isAboutToPlaceRandomCardsFromOpponentsHandOnUsedPile(game, effect, opponent, Filters.or(Filters.Grimtaash, Filters.title(Title.Thrown_Back)))
                 || TriggerConditions.isAboutToLookAtOpponentsHand(game, effect, opponent, Filters.or(Filters.Grimtaash, Filters.title(Title.Thrown_Back))))) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Protect three cards in hand");
+            action.setText(getNumber() == 2 ? "Protect two cards in hand" : "Protect three cards in hand");
 
             action.appendEffect(
-                    new StackCardsFromHandEffect(action, playerId, 3, 3, self, false));
+                    new StackCardsFromHandEffect(action, playerId, getNumber(), getNumber(), self, false));
 
             // add an effect to the existing action to return the cards to hand
-            effect.getAction().appendAfterEffect(new TakeStackedCardsIntoHandEffect(action, self.getOwner(), 3, 3, self, Filters.any));
+            effect.getAction().appendAfterEffect(new TakeStackedCardsIntoHandEffect(action, self.getOwner(), getNumber(), getNumber(), self, Filters.any));
 
             actions.add(action);
         }
 
         return actions;
+    }
+
+    /** Force to use and cards to reveal: 3 since the erratum of 22 July 2024, 2 as first published (220_2o). */
+    protected int getNumber() {
+        return 3;
     }
 }

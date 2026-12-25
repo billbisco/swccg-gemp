@@ -38,7 +38,7 @@ public class Card4_010 extends AbstractDevice {
     public Card4_010() {
         super(Side.LIGHT, 4, PlayCardZoneOption.ATTACHED, Title.Hans_Toolkit, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
         setLore("Experienced pilots keep a well equipped toolkit. Horizontal boosters, alluvial dampers and hydrospanners aid in performing high-tech repairs aboard starships.");
-        setGameText("Use 1 Force to deploy on one of your characters, vehicles or starships (free on Falcon or Han). While aboard a vehicle or starship, you may use 1 Force to cancel any Interrupt or Effect of any kind which targets that vehicle or starship.");
+        setGameText("Use 1 Force to deploy on one of your characters, vehicles or starships (free on Falcon or Han). While aboard a vehicle or starship, you may use 1 Force to cancel any Interrupt or Effect of any kind (except those immune to Alter or Control) which targets that vehicle or starship.");
         addIcons(Icon.DAGOBAH);
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
     }
@@ -69,7 +69,7 @@ public class Card4_010 extends AbstractDevice {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggers(String playerId, final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         Filter starshipOrVehicle = Filters.and(Filters.or(Filters.starship, Filters.vehicle), Filters.or(Filters.hasAttached(self), Filters.hasAboard(self)));
-        Filter filter = Filters.and(Filters.or(Filters.Interrupt, Filters.and(getEffectFilter(), Filters.not(Filters.or(Filters.immune_to_Alter, Filters.immune_to_Control)))),
+        Filter filter = Filters.and(Filters.or(Filters.Interrupt, getEffectFilter()), Filters.not(getExceptedFilter()),
                 Filters.cardBeingPlayedTargeting(self, starshipOrVehicle));
 
         // Check condition(s)
@@ -91,7 +91,7 @@ public class Card4_010 extends AbstractDevice {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         Filter starshipOrVehicle = Filters.and(Filters.or(Filters.starship, Filters.vehicle), Filters.or(Filters.hasAttached(self), Filters.hasAboard(self)));
-        Filter filter = Filters.and(getEffectFilter(), Filters.not(Filters.or(Filters.immune_to_Alter, Filters.immune_to_Control)), Filters.cardOnTableTargeting(starshipOrVehicle));
+        Filter filter = Filters.and(getEffectFilter(), Filters.not(getExceptedFilter()), Filters.cardOnTableTargeting(starshipOrVehicle));
 
         // Check condition(s)
         if (GameConditions.canUseForce(game, playerId, 1)
@@ -113,6 +113,13 @@ public class Card4_010 extends AbstractDevice {
      */
     protected Filter getEffectFilter() {
         return Filters.Effect_of_any_Kind;
+    }
+
+    /**
+     * Gets the filter for the Interrupts and Effects that may not be canceled (none in the older text states).
+     */
+    protected Filter getExceptedFilter() {
+        return Filters.or(Filters.immune_to_Alter, Filters.immune_to_Control);
     }
 
     /**

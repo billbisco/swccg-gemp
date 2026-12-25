@@ -1,5 +1,11 @@
 package com.gempukku.swccgo.cards.set5.dark;
 
+import java.util.Map;
+import com.gempukku.swccgo.common.SpotOverride;
+import com.gempukku.swccgo.common.InactiveReason;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -47,7 +53,29 @@ public class Card5_113 extends AbstractNormalEffect {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
+        return Filters.and(getBountyTargetFilter(self), Filters.or(Filters.not(Filters.captive), Filters.and(Filters.captive,
+                deploysOnCaptives(self), Filters.at(Filters.and(Filters.site, Filters.not(Filters.prison))))));
+    }
+
+    @Override
+    public Map<InactiveReason, Boolean> getDeployTargetSpotOverride(PlayCardOptionId playCardOptionId) {
+        return SpotOverride.INCLUDE_CAPTIVE;
+    }
+
+    /**
+     * Gets the filter for the characters this may be deployed on (captives only if a card allows it).
+     */
+    protected Filter getBountyTargetFilter(PhysicalCard self) {
         return Filters.and(Filters.opponents(self), Filters.non_droid_character);
+    }
+
+    private static Filter deploysOnCaptives(final PhysicalCard self) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return modifiersQuerying.hasGameTextModification(gameState, self, ModifyGameTextType.LEGACY__BOUNTY__MAY_DEPLOY_ON_CAPTIVES_AT_NON_PRISON_SITES);
+            }
+        };
     }
 
     @Override
@@ -70,6 +98,12 @@ public class Card5_113 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (TriggerConditions.capturedBy(game, effectResult, Filters.hasAttached(self), Filters.bounty_hunter)) {
+            self.setWhileInPlayData(new WhileInPlayData());
+            return null;
+        }
+        // Deployed on a captive that a bounty hunter already seized (if a card allows it)
+        if (TriggerConditions.justDeployed(game, effectResult, self)
+                && Filters.and(Filters.captive, Filters.escortedBy(self, Filters.bounty_hunter)).accepts(game, self.getAttachedTo())) {
             self.setWhileInPlayData(new WhileInPlayData());
             return null;
         }

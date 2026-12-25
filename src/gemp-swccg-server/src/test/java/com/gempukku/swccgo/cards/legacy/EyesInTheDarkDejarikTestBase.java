@@ -150,7 +150,7 @@ public abstract class EyesInTheDarkDejarikTestBase {
     // ---- The game text of your Effects here may not be suspended ----
 
     private static final String HOUJIX_TEXT = "Cancel all remaining battle damage";
-    private static final String SAVRIP_TEXT = "Forfeit a card from hand";
+    private static final String SAVRIP_TEXT = "Place a card from hand in Lost Pile";
 
     protected static boolean inLostPile(PhysicalCardImpl card) {
         return card.getZone() == Zone.LOST_PILE || card.getZone() == Zone.TOP_OF_LOST_PILE;

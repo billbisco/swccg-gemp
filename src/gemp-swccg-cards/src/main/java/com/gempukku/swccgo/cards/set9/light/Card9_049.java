@@ -36,7 +36,7 @@ public class Card9_049 extends AbstractUsedInterrupt {
     public Card9_049() {
         super(Side.LIGHT, 4, Title.Critical_Error_Revealed, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.C);
         setLore("Hologram technology allows efficient communication of complex intelligence during war room briefings.");
-        setGameText("If you have a leader at your war room, peek at the top card of opponent's Reserve Deck. You may place it on bottom of that Reserve Deck.");
+        setGameText("If you have a leader at your war room, peek at top card of opponent's Reserve Deck. You may place it on bottom of that Reserve Deck.");
         addIcons(Icon.DEATH_STAR_II);
         addKeywords(Keyword.HOLOGRAM);
     }

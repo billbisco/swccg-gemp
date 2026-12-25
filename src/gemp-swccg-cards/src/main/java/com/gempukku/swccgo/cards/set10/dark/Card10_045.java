@@ -35,7 +35,7 @@ public class Card10_045 extends AbstractAlien {
     public Card10_045() {
         super(Side.DARK, 1, 4, 5, 3, 6, Title.Xizor, Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
         setLore("Falleen gangster and leader. Black Sun agent. Dark Prince of the Black Sun crime syndicate. Fortifies his personal defenses with information gathered by his agents.");
-        setGameText("Adds 2 to power of anything he pilots. When in battle at a site, draws one battle destiny if not able to otherwise and total ability of 6 or more required for opponent to draw battle destiny here. Immune to attrition < 5 when Vader not here.");
+        setGameText("Adds 2 to power of anything he pilots. When in battle at a site, draws one battle destiny if not able to otherwise and total ability of 6 or more required for opponent to draw battle destiny here. Immune to attrition < 5 while Vader not here.");
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.GANGSTER, Keyword.LEADER, Keyword.BLACK_SUN_AGENT);
         setSpecies(Species.FALLEEN);

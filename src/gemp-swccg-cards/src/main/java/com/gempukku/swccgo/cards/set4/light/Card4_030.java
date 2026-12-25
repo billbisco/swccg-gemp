@@ -33,7 +33,7 @@ public class Card4_030 extends AbstractNormalEffect {
     public Card4_030() {
         super(Side.LIGHT, 4, PlayCardZoneOption.OPPONENTS_SIDE_OF_TABLE, Title.Order_To_Engage, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
         setLore("Political pressure forced the Empire to join battle with the Alliance in otherwise tactically poor situations. Failure to engage the enemy was considered tantamount to treason.");
-        setGameText("Use 2 Force to deploy on opponent's side of table. At the end of each of opponent's battle phases, if a battle did not take place at every location where both players have presence at the end of that phase, opponent loses 3 Force.");
+        setGameText("Use 2 Force to deploy on opponent's side of table. At the end of each of opponent's battle phases, if a battle did not take place at every location where both players have presence at end of that phase, opponent loses 3 Force.");
         addIcons(Icon.DAGOBAH);
     }
 

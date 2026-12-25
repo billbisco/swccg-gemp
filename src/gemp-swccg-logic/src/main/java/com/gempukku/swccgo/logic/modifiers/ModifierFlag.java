@@ -43,4 +43,16 @@ public enum ModifierFlag {
 
     /** Each player must first use 1 Force for each free [upload] or [download] attempt after the first per game */
     LEGACY__REPEATED_FREE_RESERVE_DECK_SEARCHES_COST_FORCE,
+
+    /** The player must first use 2 Force for each [upload] or [download] */
+    LEGACY__RESERVE_DECK_SEARCHES_COST_TWO_FORCE,
+
+    /** The player may not 'peek' at cards */
+    LEGACY__MAY_NOT_PEEK,
+
+    /** The player may cancel a Force drain even if game text prevents it */
+    LEGACY__MAY_CANCEL_FORCE_DRAINS_REGARDLESS_OF_GAME_TEXT,
+
+    /** The player may not use the game text of Effects to ignore battle damage */
+    LEGACY__EFFECTS_MAY_NOT_IGNORE_BATTLE_DAMAGE,
 }

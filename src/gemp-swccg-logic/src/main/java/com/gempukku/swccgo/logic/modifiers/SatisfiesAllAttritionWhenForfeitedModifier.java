@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.logic.conditions.Condition;
 
@@ -23,5 +24,14 @@ public class SatisfiesAllAttritionWhenForfeitedModifier extends AbstractModifier
      */
     public SatisfiesAllAttritionWhenForfeitedModifier(PhysicalCard source, Condition condition) {
         super(source, "Satisfies all attrition when forfeited", source, condition, ModifierType.SATISFIES_ALL_ATTRITION_WHEN_FORFEITED);
+    }
+
+    /**
+     * Creates a modifier that causes the affected cards to satisfy all of owner's attrition when forfeited.
+     * @param source the source of the modifier
+     * @param affectFilter the filter for cards that satisfy all attrition when forfeited
+     */
+    public SatisfiesAllAttritionWhenForfeitedModifier(PhysicalCard source, Filterable affectFilter) {
+        super(source, "Satisfies all attrition when forfeited", affectFilter, ModifierType.SATISFIES_ALL_ATTRITION_WHEN_FORFEITED);
     }
 }
