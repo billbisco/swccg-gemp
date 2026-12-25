@@ -56,6 +56,9 @@ public class RevealRandomCardsInOpponentsHandEffect extends AbstractStandardEffe
 
     @Override
     public boolean isPlayableInFull(SwccgGame game) {
+        if (game.getModifiersQuerying().mayNotLookAtOpponentsHand(game.getGameState(), getCardAllowingScan(), _playerId)) {
+            return false;
+        }
         String opponent = game.getOpponent(_playerId);
         return game.getGameState().getHand(opponent).isEmpty();
     }
@@ -63,6 +66,12 @@ public class RevealRandomCardsInOpponentsHandEffect extends AbstractStandardEffe
     @Override
     protected FullEffectResult playEffectReturningResult(SwccgGame game) {
         String opponent = game.getOpponent(_playerId);
+
+        // A hand that may not be peeked at may not be revealed either
+        if (game.getModifiersQuerying().mayNotLookAtOpponentsHand(game.getGameState(), getCardAllowingScan(), _playerId)) {
+            game.getGameState().sendMessage(opponent + "'s hand may not be revealed");
+            return new FullEffectResult(false);
+        }
 
         final List<PhysicalCard> randomCards = GameUtils.getRandomCards(game, game.getGameState().getHand(opponent), _count);
         if (!randomCards.isEmpty()) {

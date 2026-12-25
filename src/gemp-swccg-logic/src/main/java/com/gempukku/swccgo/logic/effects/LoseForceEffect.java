@@ -190,6 +190,18 @@ public class LoseForceEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Satisfies part of the Force loss without a card being lost for it (a card lost satisfies more than 1).
+     * @param game the game
+     * @param amount the amount satisfied
+     */
+    public void satisfyAdditional(SwccgGame game, int amount) {
+        _amountLostSoFar += (int) Math.min(getForceLossRemaining(game), amount);
+        if (_forceDrainState != null) {
+            _forceDrainState.updatePaid(_amountLostSoFar);
+        }
+    }
+
+    /**
      * Gets the amount of Force loss remaining.
      * @param game the game
      * @return the amount of Force loss remaining

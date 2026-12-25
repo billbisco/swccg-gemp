@@ -115,6 +115,21 @@ public class Card_3_002_Tests {
     }
 
     @Test
+    public void CalAlderYourVehicleMovesForFreePastHisSite() {
+        var scn = GetScenario();
+        var perimeter = scn.GetDSCard("perimeter");
+        var ridge = scn.GetDSCard("ridge");
+        var plains = scn.GetDSCard("plains");
+
+        PutHothSitesOnTable(scn);
+        var order = new ArrayList<>(java.util.List.of(perimeter, ridge, plains));
+        order.sort(java.util.Comparator.comparingInt(x -> x.getLocationZoneIndex()));
+        scn.MoveCardsToLocation(order.get(1), scn.GetLSCard("cal"));
+        scn.MoveCardsToLocation(order.get(0), scn.GetLSCard("speeder"));
+        MoveSpeeder(scn, order.get(0), order.get(2), 0);
+    }
+
+    @Test
     public void CalAlderYourVehicleDoesNotMoveForFreeAwayFromHisSite() {
         var scn = GetScenario();
         var cal = scn.GetLSCard("cal");

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set11.light;
 
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.choose.PlaceCardOutOfPlayFromLostPileEffect;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
@@ -99,5 +101,28 @@ public class Card_11_019_Tests {
             scn.PassAllResponses();
             assertInZone(Zone.SIDE_OF_TABLE, gone);
         }
+    }
+
+    @Test
+    public void ICantBelieveHesGoneMayDeployWhenObiWanIsPlacedOutOfPlayFromLostPile() {
+        var scn = GetScenario();
+        var gone = scn.GetLSCard("gone");
+        var obi = scn.GetLSCard("obi");
+        scn.StartGame();
+        scn.MoveCardsToLSHand(gone);
+        scn.MoveCardsToTopOfLSLostPile(obi);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(1);
+        var vader = scn.GetDSCard("vader");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader);
+        scn.DSExecuteAdHocEffect(vader, new PlaceCardOutOfPlayFromLostPileEffect(new TopLevelGameTextAction(vader, scn.DS, vader.getCardId()), scn.DS, scn.LS, obi, false));
+        scn.DSChooseCard(obi);
+        for (int i = 0; i < 20 && !MayPlay(scn, gone); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertInZone(Zone.OUT_OF_PLAY, obi);
+        scn.LSPlayCard(gone);
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, gone);
     }
 }

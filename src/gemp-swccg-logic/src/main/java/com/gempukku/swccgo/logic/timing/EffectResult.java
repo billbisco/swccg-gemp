@@ -111,6 +111,7 @@ public abstract class EffectResult implements Snapshotable<EffectResult> {
         FORCE_RETRIEVAL_INITIATED,
         FORCE_RETRIEVAL_ABOUT_TO_RETRIEVE,
         RETRIEVED_FORCE,
+        FORCE_RETRIEVAL_COMPLETED,
 
         // Attack
         ATTACK_TARGET_SELECTED,

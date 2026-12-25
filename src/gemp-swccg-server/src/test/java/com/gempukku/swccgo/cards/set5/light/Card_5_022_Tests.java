@@ -169,4 +169,14 @@ public class Card_5_022_Tests {
         PassTurnsUntilEndOfDSTurn(scn, ig88, bib);
         assertAtLocation(scn.GetDSStartingLocation(), ig88);
     }
+
+    @Test
+    public void DismantleOnSightIG88PresentWithImperialIsLostAtEndOfOpponentsTurn() {
+        var scn = GetScenario();
+        var ig88 = scn.GetDSCard("ig88");
+
+        scn.StartGame();
+        PassTurnsUntilEndOfDSTurn(scn, ig88, scn.GetDSCard("trooper"));
+        assertInZone(Zone.LOST_PILE, ig88, scn.GetLSCard("dismantle"));
+    }
 }

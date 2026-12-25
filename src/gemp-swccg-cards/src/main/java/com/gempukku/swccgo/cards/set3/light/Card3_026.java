@@ -46,9 +46,9 @@ public class Card3_026 extends AbstractRebel {
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
                 && GameConditions.hasHand(game, opponent)
                 && GameConditions.isAtLocation(game, self, Filters.site)) {
-            int forceIcons = GameConditions.getNumForceIconsHere(game, self, true, false);
-            if (forceIcons > 0
-                    && GameConditions.numCardsInHand(game, opponent) >= forceIcons) {
+            // With fewer than X cards in hand, all of them
+            int forceIcons = Math.min(GameConditions.getNumForceIconsHere(game, self, true, false), GameConditions.numCardsInHand(game, opponent));
+            if (forceIcons > 0) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
                 action.setText("Peek at " + forceIcons + " random cards in opponents hand");

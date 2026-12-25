@@ -32,6 +32,7 @@ public class Card_9_161_Tests {
                     put("yorr", "9_103"); // Captain Yorr
                     put("tarkin", "1_179"); // Grand Moff Tarkin
                     put("deathStar", "2_143"); // Death Star
+                    put("ion", "1_318"); // Ion Cannon
                     put("cannon", "9_181"); // SFS L-s7.2 TIE Cannon
                     put("droidCannons", "14_127"); // Droid Starfighter Laser Cannons
                     put("tie", "1_304"); // TIE Fighter
@@ -169,6 +170,7 @@ public class Card_9_161_Tests {
     @Test
     public void Onyx2AnyStarshipCannonMayDeployAboard() {
         assertTrue(MayDeployAboard("cannon"));
+        assertTrue(MayDeployAboard("ion")); // normally only on a capital starship
         assertTrue(MayDeployAboard("droidCannons")); // normally only on a droid starfighter
         assertFalse(MayDeployAboard("battery")); // not a cannon
     }
