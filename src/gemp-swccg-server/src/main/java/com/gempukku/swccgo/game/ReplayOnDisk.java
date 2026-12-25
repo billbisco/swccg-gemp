@@ -72,9 +72,8 @@ final class ReplayOnDisk extends GameCommunicationChannel {
     protected synchronized void appendEvent(GameEvent event) {
         if (_broken)
             return;
-        // The table is sent anew, at the start and after going back
-        if (_cardInfos != null && event.getType() == GameEvent.Type.P)
-            _cardInfos.startAnew();
+        if (_cardInfos != null)
+            _cardInfos.heard(event);
         try {
             _writer.transform(new DOMSource(_serializer.serializeEvent(_document, event)), new StreamResult(_waiting));
             if (_waiting.getBuffer().length() >= MOST_IN_MEMORY)

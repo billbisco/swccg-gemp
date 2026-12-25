@@ -4069,6 +4069,19 @@ public class GameState implements Snapshotable<GameState> {
         playerState(playerId).lifeForceDepleted = true;
     }
 
+    /** Same as getPlayerLifeForce(playerId) > 0, but it does not count: after every step of the game this is asked of everybody. */
+    public boolean hasLifeForce(String playerId) {
+        if (playerState(playerId).lifeForceDepleted)
+            return false;
+        if (!_forcePiles.get(playerId).isEmpty() || !_usedPiles.get(playerId).isEmpty() || !_unresolvedDestinyDraws.get(playerId).isEmpty()
+                || !_sabaccHands.get(playerId).isEmpty())
+            return true;
+        for (PhysicalCard card : _reserveDecks.get(playerId))
+            if (!card.isInserted())
+                return true;
+        return getFrozenForceSize(playerId) > 0;
+    }
+
     public int getPlayerLifeForce(String playerId) {
         if (playerState(playerId).lifeForceDepleted) {
             return 0;

@@ -9,11 +9,14 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Writes the card info of the cards on table into the replays of a game, so that the inspector says in a replay what it said
@@ -25,23 +28,34 @@ import java.util.function.Supplier;
  */
 final class CardInfoRecording {
     private static final Logger LOG = LogManager.getLogger(CardInfoRecording.class);
+    private static final Set<GameEvent.Type> SAYS_NOTHING_OF_THE_TABLE = EnumSet.of(GameEvent.Type.D, GameEvent.Type.CI,
+            GameEvent.Type.W, GameEvent.Type.WF, GameEvent.Type.PS, GameEvent.Type.ACH);
     /** The name of nobody at the table. */
     static final String EVERYBODY = "";
 
     private final Supplier<Collection<PhysicalCard>> _cards;
     private final IntFunction<String> _info;
+    private final UnaryOperator<Supplier<List<GameEvent>>> _together;
     private final Map<Integer, String> _written = new HashMap<>();
     private AwaitingDecision _moment;
+    private boolean _somethingHappened = true;
     private List<GameEvent> _changes = List.of();
     private boolean _broken;
 
     CardInfoRecording(SwccgGameMediator game) {
-        this(() -> cardsOnTable(game.getSwccgGame()), cardId -> game.cardInfoFor(EVERYBODY, cardId));
+        this(() -> cardsOnTable(game.getSwccgGame()), cardId -> game.cardInfoFor(EVERYBODY, cardId),
+                infos -> () -> game.getSwccgGame().getModifiersQuerying().withQueryCache(infos));
     }
 
     CardInfoRecording(Supplier<Collection<PhysicalCard>> cards, IntFunction<String> info) {
+        this(cards, info, infos -> infos);
+    }
+
+    /** @param together computes the infos of all cards at once: what one card asked the others need not work out again */
+    private CardInfoRecording(Supplier<Collection<PhysicalCard>> cards, IntFunction<String> info, UnaryOperator<Supplier<List<GameEvent>>> together) {
         _cards = cards;
         _info = info;
+        _together = together;
     }
 
     private static Collection<PhysicalCard> cardsOnTable(SwccgGame game) {
@@ -62,17 +76,21 @@ final class CardInfoRecording {
 
             @Override
             protected synchronized void appendEvent(GameEvent event) {
-                // The table is sent anew, at the start and after going back
-                if (event.getType() == GameEvent.Type.P)
-                    startAnew();
+                heard(event);
                 super.appendEvent(event);
             }
         };
     }
 
-    synchronized void startAnew() {
-        _written.clear();
-        _moment = null;
+    /** What happens in the game, as each replay hears it. */
+    synchronized void heard(GameEvent event) {
+        // The table is sent anew, at the start and after going back
+        if (event.getType() == GameEvent.Type.P) {
+            _written.clear();
+            _moment = null;
+        }
+        if (!SAYS_NOTHING_OF_THE_TABLE.contains(event.getType()))
+            _somethingHappened = true;
     }
 
     /** Every replay of the game asks once for each decision, and gets the same. */
@@ -80,19 +98,29 @@ final class CardInfoRecording {
         if (_broken || decision == _moment)
             return _broken ? List.of() : _changes;
         _moment = decision;
-        List<GameEvent> changes = new ArrayList<>();
+        List<GameEvent> changes = List.of();
+        // Most questions follow another at once ("Optional responses", passed): then nobody saw anything change
+        if (!_somethingHappened)
+            return _changes = changes;
+        _somethingHappened = false;
         try {
-            for (PhysicalCard card : _cards.get()) {
-                String info = _info.apply(card.getCardId());
-                if (!info.isEmpty() && !info.equals(_written.put(card.getCardId(), info)))
-                    changes.add(new GameEvent(GameEvent.Type.CI).cardInfo(card.getCardId(), info));
-            }
+            changes = _together.apply(this::changes).get();
         } catch (RuntimeException exp) {
             // A replay without card infos is still a replay; the game goes on
             LOG.error("No more card infos in the replays of this game", exp);
             _broken = true;
         }
         _changes = changes;
+        return changes;
+    }
+
+    private List<GameEvent> changes() {
+        List<GameEvent> changes = new ArrayList<>();
+        for (PhysicalCard card : _cards.get()) {
+            String info = _info.apply(card.getCardId());
+            if (!info.isEmpty() && !info.equals(_written.put(card.getCardId(), info)))
+                changes.add(new GameEvent(GameEvent.Type.CI).cardInfo(card.getCardId(), info));
+        }
         return changes;
     }
 }

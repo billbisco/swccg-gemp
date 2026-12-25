@@ -488,12 +488,12 @@ public final class HeadlessBotVsBotRunner {
 
                     userFeedback.participantDecided(playerId);
                     try {
-                        long stepStart = cfg.stepNanos != null ? System.nanoTime() : 0L;
+                        long stepStart = cfg.stepNanos != null ? ProcessorTime.now() : 0L;
                         decision.decisionMade(answer);
                         if (cfg.stepNanos != null) {
                             // as SwccgGameMediator.playerAnswered: run the engine to the next decision, inside the timing
                             game.carryOutPendingActionsUntilDecisionNeeded();
-                            cfg.stepNanos.accept(System.nanoTime() - stepStart);
+                            cfg.stepNanos.accept(ProcessorTime.now() - stepStart);
                         }
                         decisionCount++;
                         if (cfg.afterDecision != null)

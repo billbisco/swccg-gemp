@@ -62,6 +62,18 @@ final class ModifierQueryCache {
      * The question asked: the kind of query and its arguments.
      */
     record Key(int kind, int a, int b, int cardId) {
+        // The generated one adds up small numbers: many questions about many cards got the same hash
+        @Override
+        public int hashCode() {
+            int hash = ((kind * 0x9E3779B1 + a) * 0x85EBCA77 + b) * 0xC2B2AE3D + cardId;
+            hash *= 0x27D4EB2F;
+            return hash ^ hash >>> 15;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Key key && cardId == key.cardId && b == key.b && a == key.a && kind == key.kind;
+        }
     }
 
     // The modifiers skipped by the queries in progress (owned and changed by ModifiersLogic, only read here). Iterated:

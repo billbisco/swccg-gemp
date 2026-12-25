@@ -117,6 +117,8 @@ public class LargeDeckBenchmark {
         row.ai = ai.name();
         List<Long> steps = new ArrayList<>();
         List<GameCommunicationChannel> channels = new ArrayList<>();
+        List<GameCommunicationChannel> replays = new ArrayList<>();
+        long[] infoNanos = {0};
         long[] events = {0};
         double[] snap = {0, 0};
         int[] snapCount = {0};
@@ -169,6 +171,19 @@ public class LargeDeckBenchmark {
                 GameCommunicationChannel channel = new GameCommunicationChannel(player, n++);
                 game.addGameStateListener(player, channel);
                 channels.add(channel);
+            }
+            // The replays as the server keeps them, with the card infos of everything on table (-Dgemp.bench.replays=false: without)
+            if (!"false".equals(System.getProperty("gemp.bench.replays"))) {
+                java.util.List<String> players = Arrays.asList(HeadlessBotVsBotRunner.DS_PLAYER, HeadlessBotVsBotRunner.LS_PLAYER);
+                try {
+                    com.gempukku.swccgo.game.CardInfoRecordingAccess infos = new com.gempukku.swccgo.game.CardInfoRecordingAccess(game, players);
+                    for (String player : players) {
+                        replays.add(infos.channelFor(player));
+                        game.addGameStateListener(player, ProcessorTime.ofQuestions(replays.get(replays.size() - 1), nanos -> infoNanos[0] += nanos));
+                    }
+                } catch (Exception exp) {
+                    throw new IllegalStateException(exp);
+                }
             }
         };
         cfg.afterDecision = (DefaultSwccgGame game, Integer count) -> {
@@ -257,6 +272,12 @@ public class LargeDeckBenchmark {
             row.failure = exp.getClass().getSimpleName() + ": " + exp.getMessage();
             return row;
         } finally {
+            System.out.printf(Locale.ROOT, "[info136] %d,%d card infos %.1f s%n", size, seed, infoNanos[0] / 1e9);
+            if (trace != null)
+                for (GameCommunicationChannel replay : replays)
+                    for (com.gempukku.swccgo.game.state.GameEvent event : replay.consumeGameEvents())
+                        if (event.getType() == com.gempukku.swccgo.game.state.GameEvent.Type.CI)
+                            trace.println("card info " + event.getCardId() + " " + String.valueOf(event.getCardInfo()).hashCode());
             if (trace != null)
                 trace.close();
             if (cfg.traceWriter != null) {
