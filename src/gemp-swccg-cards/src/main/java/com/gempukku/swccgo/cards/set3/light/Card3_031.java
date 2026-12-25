@@ -34,11 +34,6 @@ public class Card3_031 extends AbstractCharacterDevice {
     }
 
     @Override
-    public boolean canBeDeployedOnOpponentsCharacter() {
-        return true;
-    }
-
-    @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.R_unit;
     }

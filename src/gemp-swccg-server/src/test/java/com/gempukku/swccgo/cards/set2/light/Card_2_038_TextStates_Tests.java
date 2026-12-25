@@ -19,8 +19,8 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Text states of Solomahal (2_38o; docs/legacy-versions.md "Text states").
- * As printed the warrior may 'react' only to an adjacent site, not to any site it could reach. "Any warrior" is read as
- * your own, as for Swilla Corey (2_126o).
+ * As printed the warrior may 'react' only to an adjacent site, not to any site it could reach. "Any warrior" is
+ * either player's.
  */
 public class Card_2_038_TextStates_Tests extends TextStateTestBase {
     @Test

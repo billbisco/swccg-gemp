@@ -134,23 +134,27 @@ public class Card_3_031_Tests {
     }
 
     @Test
-    public void R2SensorArrayCanDeployOnOpponentsRUnitDroid() {
+    public void R2SensorArrayMayNotDeployOnOpponentsRUnitDroid() {
         var scn = GetScenario();
         var sensor = scn.GetLSCard("sensor");
         var r1 = scn.GetDSCard("r1");
         var site = scn.GetDSStartingLocation();
 
         scn.StartGame();
+        // "Any R-unit droid" is your own: no permission to deploy a device on opponent's character
+        var r2 = scn.GetLSCard("r2");
         scn.MoveCardsToLocation(site, r1);
         scn.MoveCardsToLSHand(sensor);
 
         scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSDeployAvailable(sensor));
+
+        scn.MoveCardsToLocation(site, r2);
+        scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSDeployAvailable(sensor));
         scn.LSDeployCard(sensor);
-        assertTrue(scn.LSHasCardChoiceAvailable(r1));
-        scn.LSChooseCard(r1);
-        scn.PassAllResponses();
-        assertTrue(scn.IsAttachedTo(r1, sensor));
+        assertTrue(scn.LSHasCardChoiceAvailable(r2));
+        assertFalse(scn.LSHasCardChoiceAvailable(r1));
     }
 
     @Test

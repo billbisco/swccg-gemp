@@ -115,7 +115,7 @@ public class FoundVersionsGameplayTests {
     // ---- Astromech Translator (4_8o1)
 
     @Test
-    public void AstromechTranslatorRevisedDeploysOnlyOnYourStarfighter() {
+    public void AstromechTranslatorDeploysOnlyOnYourStarfighter() {
         for (String id : new String[]{"4_8", "4_8o1"}) {
             var scn = scenario(Map.of("device", id, "system", "1_127"), Map.of("tie", "4_172"));
             var device = scn.GetLSCard("device");
@@ -125,7 +125,8 @@ public class FoundVersionsGameplayTests {
             scn.MoveCardsToLocation(system, scn.GetDSCard("tie"));
             scn.MoveCardsToLSHand(device);
             scn.SkipToLSTurn(Phase.DEPLOY);
-            assertEquals(id, id.equals("4_8"), scn.LSDeployAvailable(device));
+            // "Any starfighter" is your own too: a device needs a clear permission to deploy on opponent's starship
+            assertFalse(id, scn.LSDeployAvailable(device));
         }
     }
 
