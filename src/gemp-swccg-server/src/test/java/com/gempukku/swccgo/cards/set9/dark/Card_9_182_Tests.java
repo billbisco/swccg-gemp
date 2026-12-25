@@ -63,9 +63,7 @@ public class Card_9_182_Tests {
             add(Icon.WEAPON);
             add(Icon.DEATH_STAR_II);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-            add(Keyword.CANNON);
-        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
     }
 
     /** The Death Star II's superlaser with That Thing's Operational on table if asked. */

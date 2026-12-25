@@ -198,7 +198,7 @@ public class Card4_127 extends AbstractImmediateEffect {
                 }
             }
             // Check condition(s)
-            if (game.getSide(playerId) == Side.DARK
+            if (game.getGameState().getDeckSide(playerId) == Side.DARK
                     && GameConditions.hasStackedCards(game, self, Filters.and(Filters.opponents(playerId), Filters.character))) {
                 final PhysicalCard attachedCharacter = game.getGameState().getStackedCards(self).get(0);
                 Filter capitalStarshipFilter = Filters.and(Filters.your(playerId), Filters.capital_starship, Filters.piloted, Filters.present(self));

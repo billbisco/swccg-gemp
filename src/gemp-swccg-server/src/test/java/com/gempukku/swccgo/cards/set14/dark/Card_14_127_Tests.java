@@ -57,7 +57,7 @@ public class Card_14_127_Tests {
             add(Icon.WEAPON);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-            add(Keyword.CANNON);
+            add(Keyword.LASER_CANNON);
             add(Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);
         }});
     }

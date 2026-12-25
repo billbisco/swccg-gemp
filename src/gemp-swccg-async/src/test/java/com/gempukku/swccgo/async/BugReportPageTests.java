@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.async;
 
+import com.gempukku.swccgo.bugreport.BugReports;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +26,7 @@ public class BugReportPageTests {
         String game = read("game.html");
         assertTrue(game.contains("js/gemp-016/bugReport.js\""));
         assertTrue(game.contains("BugReport.addButton("));
+        assertTrue(read("js/gemp-016/bugReport.js").contains("js/gemp-016/reportPlayer.js\""), "loaded when the form is opened");
         String hall = read("hall.html");
         assertTrue(hall.contains("href=\"howtotest.html\""));
         assertTrue(hall.contains("js/gemp-016/bugReportsAdmin.js\""));
@@ -34,7 +36,7 @@ public class BugReportPageTests {
 
     @Test
     public void WhatPlayersTypedIsNeverPutIntoAPageAsHtml() throws IOException {
-        for (String script : new String[]{"bugReport.js", "bugReportsAdmin.js", "howToTest.js"})
+        for (String script : new String[]{"bugReport.js", "reportPlayer.js", "bugReportsAdmin.js", "howToTest.js"})
             assertFalse(read("js/gemp-016/" + script).contains(".html("), script);
     }
 
@@ -42,7 +44,7 @@ public class BugReportPageTests {
     public void TheScriptsPassTheirNodeTests() throws Exception {
         Assumptions.assumeTrue(nodeAvailable(), "node not installed");
         Process p = new ProcessBuilder("node", Paths.get("src", "test", "js", "bugReportTests.js").toString(),
-                WEB.resolve("js/gemp-016").toAbsolutePath().toString()).redirectErrorStream(true).start();
+                WEB.resolve("js/gemp-016").toAbsolutePath().toString(), String.join(",", BugReports.REASONS)).redirectErrorStream(true).start();
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(p.waitFor(60, TimeUnit.SECONDS));
         assertEquals(0, p.exitValue(), out);

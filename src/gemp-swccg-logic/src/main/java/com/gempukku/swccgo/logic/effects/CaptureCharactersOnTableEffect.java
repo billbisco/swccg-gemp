@@ -63,7 +63,8 @@ public class CaptureCharactersOnTableEffect extends AbstractSubActionEffect {
 
     @Override
     protected SubAction getSubAction(SwccgGame game) {
-        final SubAction subAction = new SubAction(_action, game.getDarkPlayer());
+        final SubAction subAction = new SubAction(_action, _remainingCards.isEmpty() ? game.getDarkPlayer()
+                : game.getGameState().getCapturingPlayer(_remainingCards.iterator().next()));
         subAction.appendEffect(
                 new PassthruEffect(subAction) {
                     @Override

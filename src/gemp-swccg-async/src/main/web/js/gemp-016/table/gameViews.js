@@ -22,14 +22,19 @@ class GameViews {
         const phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : {matches: false};
         this.settings = new DisplaySettings(GameViews.storage(), phone.matches);
         if (phone.addEventListener)
-            phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
+            phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.lookChanged(); });
+        const still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {};
+        if (still.addEventListener)
+            still.addEventListener("change", () => this.lookChanged());
+        SimpleGraphics.install($.fx);
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
+            views: () => GameViews.LIST.filter((v) => this.works(v.id)), use: (id) => this.use(id), redraw: () => this.changed(), look: () => this.lookChanged(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
         window.addEventListener("resize", () => this.changed());
         this.addSwitch();
+        this.lookChanged();
         this.show(this.wanted(), true);
     }
 
@@ -57,10 +62,19 @@ class GameViews {
     addSwitch() {
         $("#settingsBox").prepend("<div class='tableViewSwitch'><label for='tableView'>Table: </label><select id='tableView'>" + GameViews.LIST.map((v) => "<option value='" + v.id + "'>" + v.label + "</option>").join("") + "</select></div>");
         $("#settingsBox").delegate("select", "change", () => this.changed()); // background and foil
+        $("#settingsBox .tableViewSwitch").after("<div><input type='checkbox' id='simpleGraphics'><label for='simpleGraphics' title='Cards jump to their place, foil does not shimmer, no soft shadows. For slow devices.'>Simple graphics (no movement)</label></div>");
+        this.simple = $("#simpleGraphics").change(() => { this.settings.toggle("simple"); this.lookChanged(); });
         this.select = $("#tableView");
         this.select.change(() => this.use(this.select.val()));
         this.button = $("<button type='button' id='tableViewButton'></button>").click(() => this.use(GameViews.other(this.current)));
         $("<li class='tableViewTab'></li>").append(this.button).insertBefore("#auto-zoom-li");
+    }
+
+    /** Simple graphics are for both tables. */
+    lookChanged() {
+        SimpleGraphics.use(this.settings.get("simple"));
+        this.simple.prop("checked", SimpleGraphics.on);
+        this.changed();
     }
 
     /** The switch says which table is shown, and is there only while there are two to choose from. */
@@ -118,6 +132,11 @@ class GameViews {
     /** A big game's cards on the classic table are not placed while the new one covers them: that would cost time for nothing. */
     hidesTable() {
         return this.big && this.current === "new";
+    }
+
+    /** Whether this card of the classic table is hidden because the new table is shown. */
+    covers(card) {
+        return this.current === "new" && card.parentNode != null && card.parentNode.id === "main" && !card.classList.contains("nt-animation");
     }
 
     /** The player's own choice: shown and remembered. */

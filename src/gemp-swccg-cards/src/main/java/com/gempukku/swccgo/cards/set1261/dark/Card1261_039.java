@@ -80,8 +80,8 @@ public class Card1261_039 extends AbstractEpicEventDeployable {
 
             @Override
             public void performDuelDirections(Action action, SwccgGame game, DuelState duelState) {
-                action.appendEffect(drawFor(action, game, duelState, game.getDarkPlayer(),
-                        () -> action.appendEffect(drawFor(action, game, duelState, game.getLightPlayer(), () -> {}))));
+                action.appendEffect(drawFor(action, game, duelState, duelState.getDarkPlayer(),
+                        () -> action.appendEffect(drawFor(action, game, duelState, duelState.getLightPlayer(), () -> {}))));
             }
 
             @Override

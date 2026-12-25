@@ -52,7 +52,7 @@ public interface Captives extends BaseQuery, MovementCosts {
      * @return true or false
      */
     default int getNumCaptivesAllowedToEscort(GameState gameState, PhysicalCard escort, boolean skipWarriorCheck) {
-        if (gameState.getSide(escort.getOwner()) != Side.DARK
+        if (gameState.getDeckSide(escort.getOwner()) != Side.DARK
                 || escort.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return 0;
         }
@@ -96,7 +96,7 @@ public interface Captives extends BaseQuery, MovementCosts {
      */
     default boolean canEscortCaptive(GameState gameState, PhysicalCard escort, PhysicalCard captive, boolean skipWarriorCheck, boolean skipMaxCaptivesCheck, boolean skipStarshipVehicleCapacityCheck) {
         // Need to allow if character is already a captive since Jabba's Prize is a Dark Side card
-        if ((!captive.isCaptive() && gameState.getSide(captive.getOwner()) != Side.LIGHT)
+        if ((!captive.isCaptive() && !gameState.isCapturableBy(captive, escort))
                 || captive.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }

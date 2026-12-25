@@ -3,6 +3,47 @@
  * which game it is; the server adds the log, the decks and the replay, and tells this page nothing about them.
  */
 var BugReport = {
+    /** The people of a game whom this page can report: no bots, no guests, not the player at this page. */
+    others: function (ui) {
+        return $.grep(ui.allPlayerIds, function (name) {
+            return PlayerMenu.kindOf(name) === "player" && (ui.spectatorMode || name !== ui.bottomPlayerId);
+        });
+    },
+
+    /** "Report this player" under Options, when the game's players are known, which the server can tell more than once. */
+    addPlayerButton: function (ui) {
+        $("#reportThisPlayer").parent().remove();
+        var others = this.others(ui);
+        if (ui.replayMode || ui.guestMode || others.length === 0)
+            return;
+        var line = $("<div class='br-line'></div>").appendTo("#gameOptionsBox");
+        $("<button type='button' id='reportThisPlayer'></button>").text(others.length === 1 ? "Report this player" : "Report a player")
+            .appendTo(line).button().click(function () { BugReport.openPlayer(others); });
+    },
+
+    /** The same at the end of a game, in its chat. */
+    gameOver: function (ui, message) {
+        var others = this.others(ui);
+        if (ui.replayMode || ui.guestMode || ui.reportOffered || others.length === 0 || !/ (is the winner|are the winners) due to: /.test(message || ""))
+            return;
+        ui.reportOffered = true;
+        ui.chatBox.appendMessage("Was somebody unfair? <a href='#' class='report-after-game'>" + (others.length === 1 ? "Report this player" : "Report a player") + "</a>", "systemMessage");
+        ui.chatBox.chatMessagesDiv.find(".report-after-game").last().click(function (event) {
+            event.preventDefault();
+            BugReport.openPlayer(others);
+        });
+    },
+
+    /** The form of reportPlayer.js, which is loaded the first time. */
+    openPlayer: function (others) {
+        if (window.ReportPlayer)
+            return ReportPlayer.open(null, others);
+        var script = document.createElement("script");
+        script.src = "js/gemp-016/reportPlayer.js";
+        script.onload = function () { ReportPlayer.open(null, others); };
+        document.head.appendChild(script);
+    },
+
     LENGTH: 2000, // as BugReports.NOTE_LENGTH on the server
 
     /** What the player reads when the report was not saved. */
@@ -13,6 +54,7 @@ var BugReport = {
             case 401: return "You are not signed in any more. Sign in in another tab, then send this again.";
             case 403: return "You can't report a problem in this game.";
             case 404: return "This game is closed already, so its log and decks are gone. Next time, report before you leave the table.";
+            case 423: return "Your account can't send reports at the moment.";
             case 429: return "You have sent several reports in the last hour. Thank you! Please keep this one and send it later.";
             case 503: return "This server can't save reports yet. Please tell us in the chat of the Game Hall.";
             default: return "The report was not saved (error " + status + "). Please try again.";

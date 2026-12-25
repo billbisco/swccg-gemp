@@ -112,7 +112,8 @@ class Card {
     }
 
     static getFoilOverlaySrc() {
-        return Card.getFoilPresentation() === "animated" ? Card.FoilAnimatedImage : Card.FoilStaticImage;
+        var still = typeof SimpleGraphics !== "undefined" && SimpleGraphics.on;
+        return Card.getFoilPresentation() === "animated" && !still ? Card.FoilAnimatedImage : Card.FoilStaticImage;
     }
 
     static applyFoilPresentation() {
@@ -427,8 +428,54 @@ class Card {
                 node.removeAttribute("data-full");
                 node.onerror = null;
             }
+            if (Card.fitsPictures)
+                node.loading = "lazy";
             node.src = thumb;
+            if (node.shortSide)
+                Card.fitPicture(node, node.shortSide);
         }
+    }
+
+    // The game page sets this: pictures there get the size of their place (fitPicture) and load when they are on the screen
+    static fitsPictures = false;
+    // Scans that this page has already loaded: address -> [who waits for it], true when it is there, false when there is none
+    static scans = {};
+
+    /** Whether the small picture (200 pixels) looks blurred at this size in CSS pixels. Never on a connection that is slow or paid by the byte. */
+    static isTooSmall(shortSide) {
+        var net = typeof navigator !== "undefined" && navigator.connection || {};
+        return shortSide * Math.min(2, window.devicePixelRatio || 1) > 260 && !net.saveData && !/2g|3g/.test(net.effectiveType || "");
+    }
+
+    /** Loads the whole scan, and calls done when it can be shown at once. */
+    static loadScan(url, done) {
+        if (Card.scans[url] === true)
+            return done();
+        if (Card.scans[url] === false) // there is none: the small picture stays
+            return;
+        if (Card.scans[url])
+            return void Card.scans[url].push(done);
+        Card.scans[url] = [done];
+        var picture = new Image();
+        picture.onload = function () {
+            var waiting = Card.scans[url];
+            Card.scans[url] = true;
+            waiting.forEach(function (one) { one(); });
+        };
+        picture.onerror = function () { Card.scans[url] = false; };
+        picture.src = url;
+    }
+
+    /** A card's picture gets a place this large: when the small one is not enough, the scan takes over once it is loaded. */
+    static fitPicture(img, shortSide) {
+        img.shortSide = shortSide;
+        var scan = img.getAttribute("data-full");
+        if (!scan || img.getAttribute("src") === scan || !Card.isTooSmall(shortSide))
+            return;
+        Card.loadScan(scan, function () {
+            if (img.getAttribute("data-full") === scan)
+                img.src = scan;
+        });
     }
 
     getCardsDrawnWithThis() {
@@ -521,13 +568,14 @@ class Card {
             cardDiv.append(foilDiv);
         }
 
-        var frozenDiv = $("<div class='frozenOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/cards/carbonite.gif") + "' width='100%' height='100%'></div>");
+        // These three load their picture when it is first shown (layoutCardElem)
+        var frozenDiv = $("<div class='frozenOverlay'><img data-src='" + Card.resUrl("https://res.starwarsccg.org/cards/carbonite.gif") + "' width='100%' height='100%'></div>");
         cardDiv.append(frozenDiv);
 
-        var suspendedDiv = $("<div class='suspendedOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/gray.jpg") + "' width='100%' height='100%'></div>");
+        var suspendedDiv = $("<div class='suspendedOverlay'><img data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/gray.jpg") + "' width='100%' height='100%'></div>");
         cardDiv.append(suspendedDiv);
 
-        var collapsedDiv = $("<div class='collapsedOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/collapsed.jpg") + "' width='100%' height='100%'></div>");
+        var collapsedDiv = $("<div class='collapsedOverlay'><img data-src='" + Card.resUrl("https://res.starwarsccg.org/gemp/collapsed.jpg") + "' width='100%' height='100%'></div>");
         cardDiv.append(collapsedDiv);
 
         if (tokens === undefined || tokens) {

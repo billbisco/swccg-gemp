@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set211.light;
 
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -72,7 +73,9 @@ public class Card_211_028_Tests {
             add(Icon.EPISODE_VII);
             add(Icon.VIRTUAL_SET_11);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.BLACK_SQUADRON);
+        }});
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
             add(Persona.BLACK_1);
         }});

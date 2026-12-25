@@ -176,6 +176,10 @@ var NormalCardGroup = CardGroup.extend({
         if (cardsToLayout.length == 0) {
             return;
         }
+        if (this.width <= 0 || this.height <= 0) {
+            this.layoutWithoutRoom(cardsToLayout);
+            return;
+        }
         if (cardsToLayout.some(function (elem) { return NormalCardGroup.isLarge(elem.data("card")); })) {
             this.layoutWithLargeCards(cardsToLayout);
             return;
@@ -189,6 +193,18 @@ var NormalCardGroup = CardGroup.extend({
             rows++;
             result = this.layoutInRowsIfPossible(cardsToLayout, proportionsArray, rows);
         } while (!result);
+    },
+
+    /**
+     * A window too narrow for this group, as the hand beside the chat on a phone. Its cards get no size: left alone they
+     * would lie behind the table as wide as the window, and move the page whenever one comes or goes.
+     */
+    layoutWithoutRoom:function (cards) {
+        for (var i = 0; i < cards.length; i++) {
+            var cardData = cards[i].data("card");
+            this.layoutWithoutRoom(cardData.attachedCards);
+            this.layoutCard(cards[i], this.x, this.y, 0, 0, 10, cardData);
+        }
     },
 
     /**
@@ -732,8 +748,14 @@ function layoutCardElem(cardElem, x, y, width, height, index) {
             overlays[part.classList[i]] = part;
 
     var cover = function (name, shown) {
-        if (overlays[name] != null)
-            setOverlay(overlays[name], 0, 0, shown ? width : 0, shown ? height : 0);
+        if (overlays[name] == null)
+            return;
+        var picture = shown ? overlays[name].querySelector("img[data-src]") : null;
+        if (picture != null) {
+            picture.src = picture.getAttribute("data-src");
+            picture.removeAttribute("data-src");
+        }
+        setOverlay(overlays[name], 0, 0, shown ? width : 0, shown ? height : 0);
     };
     cover("frozenOverlay", cardData != null && cardData.frozen);
     cover("suspendedOverlay", cardData != null && cardData.suspended);
@@ -745,6 +767,10 @@ function layoutCardElem(cardElem, x, y, width, height, index) {
         else
             setOverlay(overlays.testingTextOverlay, 0, 0, 0, 0);
     }
+
+    // Under the new table nobody sees this one: no larger pictures for it
+    if (Card.fitsPictures && !(window.gameViews && window.gameViews.covers(card)))
+        Card.fitPicture(card.querySelector("img"), Math.min(width, height));
 
     var style = card.style;
     if (style.position == "absolute" && style.left == (x + "px") && style.top == (y + "px")

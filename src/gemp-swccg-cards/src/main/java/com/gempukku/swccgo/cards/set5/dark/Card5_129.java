@@ -99,10 +99,10 @@ public class Card5_129 extends AbstractEpicEventDeployable {
             @Override
             public void performDuelDirections(final Action duelAction, SwccgGame game, final DuelState duelState) {
                 duelAction.appendEffect(
-                        new DrawDestinyEffect(duelAction, game.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
+                        new DrawDestinyEffect(duelAction, duelState.getDarkPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getDarkPlayer()), DestinyType.DUEL_DESTINY) {
                             @Override
                             protected List<Modifier> getDrawDestinyModifiers(SwccgGame game, DrawDestinyState drawDestinyState) {
-                                if (Filters.armedWith(Filters.lightsaber).accepts(game, duelState.getCharacter(game.getDarkPlayer()))) {
+                                if (Filters.armedWith(Filters.lightsaber).accepts(game, duelState.getCharacter(duelState.getDarkPlayer()))) {
                                     Modifier modifier = new EachDestinyModifier(duelAction.getActionSource(), drawDestinyState.getId(), 1);
                                     return Collections.singletonList(modifier);
                                 }
@@ -111,13 +111,13 @@ public class Card5_129 extends AbstractEpicEventDeployable {
                             @Override
                             protected void destinyDraws(SwccgGame game, final List<PhysicalCard> darkDestinyCardDraws, List<Float> darkDestinyDrawValues, final Float darkTotalDestiny) {
                                 if (darkTotalDestiny != null) {
-                                    duelState.increaseTotalDuelDestinyFromDraws(game.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
+                                    duelState.increaseTotalDuelDestinyFromDraws(duelState.getDarkPlayer(), darkTotalDestiny, darkDestinyCardDraws.size());
                                 }
                                 duelAction.appendEffect(
-                                        new DrawDestinyEffect(duelAction, game.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), game.getLightPlayer()), DestinyType.DUEL_DESTINY) {
+                                        new DrawDestinyEffect(duelAction, duelState.getLightPlayer(), game.getModifiersQuerying().getNumDuelDestinyDraws(game.getGameState(), duelState.getLightPlayer()), DestinyType.DUEL_DESTINY) {
                                             @Override
                                             protected List<Modifier> getDrawDestinyModifiers(SwccgGame game, DrawDestinyState drawDestinyState) {
-                                                if (Filters.armedWith(Filters.lightsaber).accepts(game, duelState.getCharacter(game.getLightPlayer()))) {
+                                                if (Filters.armedWith(Filters.lightsaber).accepts(game, duelState.getCharacter(duelState.getLightPlayer()))) {
                                                     Modifier modifier = new EachDestinyModifier(duelAction.getActionSource(), drawDestinyState.getId(), 1);
                                                     return Collections.singletonList(modifier);
                                                 }
@@ -126,7 +126,7 @@ public class Card5_129 extends AbstractEpicEventDeployable {
                                             @Override
                                             protected void destinyDraws(SwccgGame game, List<PhysicalCard> lightDestinyCardDraws, List<Float> lightDestinyDrawValues, Float lightTotalDestiny) {
                                                 if (lightTotalDestiny != null) {
-                                                    duelState.increaseTotalDuelDestinyFromDraws(game.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
+                                                    duelState.increaseTotalDuelDestinyFromDraws(duelState.getLightPlayer(), lightTotalDestiny, lightDestinyCardDraws.size());
                                                 }
                                             }
                                         }
@@ -147,7 +147,7 @@ public class Card5_129 extends AbstractEpicEventDeployable {
                 PhysicalCard winningCharacter = duelState.getWinningCharacter();
 
                 // If Vader (or any dark side character) loses, place that character out of play. You lose 6 Force (9 if dueling Luke).
-                if (loser.equals(game.getDarkPlayer())) {
+                if (loser.equals(duelState.getDarkPlayer())) {
                     action.appendEffect(
                             new PlaceCardOutOfPlayFromTableEffect(action, losingCharacter));
                     int forceToLose = Filters.Luke.accepts(game.getGameState(), game.getModifiersQuerying(), winningCharacter) ? 9 : 6;

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set105.dark;
 
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -58,6 +59,7 @@ public class Card_105_005_Tests {
             add(Icon.PILOT);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.BLACK_SQUADRON);
             add(Keyword.NO_HYPERDRIVE);
         }});
     }

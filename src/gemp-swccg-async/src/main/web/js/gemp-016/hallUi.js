@@ -511,6 +511,7 @@ var GempSwccgHallUI = Class.extend({
 
         // The Game Hall sub-bar: Report a Bug, the SWCCG Wiki and the Merchant, as buttons.
         $("#bug-button").button();
+        $("#report-player-button").button().click(function () { ReportPlayer.open(that, null); });
         $("#how-to-test-button").button();
         $("#wiki-button").button();
         $("#merchant-button").button();

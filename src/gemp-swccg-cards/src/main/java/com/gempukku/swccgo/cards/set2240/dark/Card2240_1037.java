@@ -132,7 +132,7 @@ public class Card2240_1037 extends AbstractEpicEventDeployable {
 
             @Override
             public void performDuelDirections(final Action duelAction, SwccgGame game, final DuelState duelState) {
-                duelAction.appendEffect(drawDuelDestiny(duelAction, game, duelState, game.getDarkPlayer(), game.getLightPlayer()));
+                duelAction.appendEffect(drawDuelDestiny(duelAction, game, duelState, duelState.getDarkPlayer(), duelState.getLightPlayer()));
             }
 
             @Override
@@ -142,11 +142,11 @@ public class Card2240_1037 extends AbstractEpicEventDeployable {
                     return;
                 }
 
-                PhysicalCard mara = duelState.getCharacter(game.getDarkPlayer());
-                if (loser.equals(game.getLightPlayer())) {
+                PhysicalCard mara = duelState.getCharacter(duelState.getDarkPlayer());
+                if (loser.equals(duelState.getLightPlayer())) {
                     action.appendEffect(new PlaceCardOutOfPlayFromTableEffect(action, duelState.getLosingCharacter()));
-                    if (GameConditions.hasLostPile(game, game.getDarkPlayer())) {
-                        String darkPlayer = game.getDarkPlayer();
+                    if (GameConditions.hasLostPile(game, duelState.getDarkPlayer())) {
+                        String darkPlayer = duelState.getDarkPlayer();
                         action.appendEffect(new PlayoutDecisionEffect(action, darkPlayer, new YesNoDecision("Retrieve 5 Force?") {
                             @Override
                             protected void yes() {
@@ -239,7 +239,7 @@ public class Card2240_1037 extends AbstractEpicEventDeployable {
         @Override
         public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
             float ability = new AbilityEvaluator(_duelState.getCharacter(_playerId)).evaluateExpression(gameState, modifiersQuerying, cardAffected);
-            if (_playerId.equals(_game.getDarkPlayer())
+            if (_playerId.equals(_duelState.getDarkPlayer())
                     && GameConditions.canSpot(_game, _duelState.getCharacter(_playerId), Filters.title("Talon Karrde"))) {
                 return ability - 1;
             }

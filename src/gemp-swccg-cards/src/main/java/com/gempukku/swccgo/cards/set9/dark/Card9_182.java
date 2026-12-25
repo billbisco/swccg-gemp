@@ -4,7 +4,6 @@ import com.gempukku.swccgo.cards.AbstractDeathStarIIWeapon;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -34,7 +33,6 @@ public class Card9_182 extends AbstractDeathStarIIWeapon {
         setLore("The redesign of the Death Star called for improved defenses against Rebel starships. The superlaser redesign, while not able to target snub fighters, can devastate capital starships.");
         setGameText("Deploy on Death Star II system. May fire only when That Thing's Operational on table. May target a capital starship at Death Star II (or at the system Death Star II orbits) for free. Draw three destiny. Target hit if total destiny > defense value.");
         addIcons(Icon.DEATH_STAR_II);
-        addKeywords(Keyword.CANNON);
     }
 
     @Override

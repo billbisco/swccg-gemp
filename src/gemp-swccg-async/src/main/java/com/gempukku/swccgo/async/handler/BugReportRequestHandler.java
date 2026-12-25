@@ -22,6 +22,8 @@ import org.apache.logging.log4j.Logger;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,15 +32,24 @@ import java.util.Map;
  * "Report a problem" in a game.
  * <ul>
  * <li>{@code POST /bugReports} (gameId, note): whoever plays or may watch the game. The answer says only whether it was saved.</li>
- * <li>{@code GET /bugReports?status=open|done&start=&count=}: admins only.</li>
+ * <li>{@code POST /bugReports/player} (player, reason, note, gameId): "Report a Player", for signed-in players. The same answer.</li>
+ * <li>{@code GET /bugReports?status=open|done&start=&count=&sender=}: the problems in games. Admins only, as all that follows.</li>
+ * <li>{@code GET /bugReports/players?status=&start=&count=&player=&sender=&reason=}: the reports about players, by player.</li>
  * <li>{@code GET /bugReports/errors}: the captured errors of games, by cause; {@code GET /bugReports/capture?id=}: one captured
- * game as a file, for tools/game-to-test.sh (docs/errors.md). Admins only.</li>
- * <li>{@code POST /bugReports/status} (id, status=open|done): admins only.</li>
+ * game as a file, for tools/game-to-test.sh (docs/errors.md).</li>
+ * <li>{@code POST /bugReports/change} (ids=1,2,3, action=open|done|delete); the answer has how many.</li>
+ * <li>{@code GET /bugReports/from?sender=}: the ids of everything that this account has sent, to delete them.</li>
+ * <li>{@code GET /bugReports/blocked}, {@code POST /bugReports/block} (sender, blocked=true|false): who may not send reports.</li>
  * </ul>
  */
 public class BugReportRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private static final Logger LOG = LogManager.getLogger(BugReportRequestHandler.class);
+    /** 423 Locked: not another reason to refuse, so that the page can say so. */
+    private static final int BLOCKED = 423;
     private static final int MOST_AT_ONCE = 50;
+    /** Of one player: how many reports a group has, and how many of them are written out. */
+    private static final int MOST_IN_GROUP = 500, SHOWN_IN_GROUP = 20;
+    private static final int MOST_CHANGED = 2000;
 
     private final SwccgoServer _swccgoServer;
     private final BugReports _bugReports;
@@ -60,12 +71,22 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             report(request, responseWriter);
         else if (path.isEmpty() && request.method() == HttpMethod.GET)
             list(request, responseWriter);
+        else if (path.equals("/player") && request.method() == HttpMethod.POST)
+            reportPlayer(request, responseWriter);
         else if (path.equals("/errors") && request.method() == HttpMethod.GET)
             errors(request, responseWriter);
         else if (path.equals("/capture") && request.method() == HttpMethod.GET)
             capture(request, responseWriter);
-        else if (path.equals("/status") && request.method() == HttpMethod.POST)
-            setStatus(request, responseWriter);
+        else if (path.equals("/players") && request.method() == HttpMethod.GET)
+            players(request, responseWriter);
+        else if (path.equals("/change") && request.method() == HttpMethod.POST)
+            change(request, responseWriter);
+        else if (path.equals("/from") && request.method() == HttpMethod.GET)
+            sentBy(request, responseWriter);
+        else if (path.equals("/blocked") && request.method() == HttpMethod.GET)
+            blocked(request, responseWriter);
+        else if (path.equals("/block") && request.method() == HttpMethod.POST)
+            block(request, responseWriter);
         else
             responseWriter.writeError(404);
     }
@@ -95,12 +116,38 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
                         case EMPTY -> responseWriter.writeError(400);
                         case TOO_MANY -> responseWriter.writeError(429);
                         case NOT_AVAILABLE -> responseWriter.writeError(503);
+                        case BLOCKED -> responseWriter.writeError(BLOCKED);
+                        default -> responseWriter.writeError(500);
                     }
                 } catch (RuntimeException exp) {
                     LOG.error("A bug report about game " + gameId + " was not saved", exp);
                     responseWriter.writeError(500);
                 }
             });
+        } finally {
+            form.destroy();
+        }
+    }
+
+    private void reportPlayer(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player reporter = getResourceOwnerSafely(request, null);
+        HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
+        try {
+            // A game that is gone, or that the reporter can't see, is left out: the words still count
+            String gameId = getFormParameterSafely(form, "gameId");
+            SwccgGameMediator game = gameId == null ? null : _swccgoServer.getGameById(gameId);
+            if (game != null && !game.canWatch(reporter))
+                game = null;
+            switch (_bugReports.reportPlayer(reporter, getFormParameterSafely(form, "player"), getFormParameterSafely(form, "reason"),
+                    getFormParameterSafely(form, "note"), game)) {
+                case SAVED -> write(responseWriter, Map.of("saved", true));
+                case EMPTY -> throw new HttpProcessingException(400);
+                case NO_SUCH_PLAYER -> throw new HttpProcessingException(404);
+                case YOURSELF -> throw new HttpProcessingException(409);
+                case TOO_MANY -> throw new HttpProcessingException(429);
+                case NOT_AVAILABLE -> throw new HttpProcessingException(503);
+                case BLOCKED -> throw new HttpProcessingException(BLOCKED);
+            }
         } finally {
             form.destroy();
         }
@@ -128,16 +175,111 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         int count = number(getQueryParameterSafely(query, "count"), 20, MOST_AT_ONCE);
 
         Map<String, Object> answer = new LinkedHashMap<>();
+        String sender = filter(query, "sender");
         answer.put("available", _reports.isAvailable());
         List<Map<String, Object>> shown = new ArrayList<>();
         if (_reports.isAvailable()) {
-            answer.put("open", _reports.count(true));
-            answer.put("done", _reports.count(false));
-            for (BugReportDAO.Report report : _reports.list(open, start, count))
+            answer.put("open", _reports.countProblems(true, sender));
+            answer.put("done", _reports.countProblems(false, sender));
+            for (BugReportDAO.Report report : _reports.problems(open, sender, start, count))
                 shown.add(describe(report, admin));
         }
         answer.put("reports", shown);
         write(responseWriter, answer);
+    }
+
+    /** What an admin typed to find reports; null for nothing. */
+    private String filter(QueryStringDecoder query, String name) {
+        String value = getQueryParameterSafely(query, name);
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private void players(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        int admin = admin(request).getId();
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        boolean open = !"done".equals(getQueryParameterSafely(query, "status"));
+        int start = number(getQueryParameterSafely(query, "start"), 0, Integer.MAX_VALUE);
+        int count = number(getQueryParameterSafely(query, "count"), 20, MOST_AT_ONCE);
+        BugReportDAO.Filter filter = new BugReportDAO.Filter(filter(query, "player"), filter(query, "sender"), filter(query, "reason"));
+
+        Map<String, Object> answer = new LinkedHashMap<>();
+        boolean available = _reports.isAvailable() && _reports.takesPlayerReports();
+        answer.put("available", available);
+        List<Map<String, Object>> groups = new ArrayList<>();
+        if (available) {
+            answer.put("open", _reports.countReportedPlayers(true, filter, admin));
+            answer.put("done", _reports.countReportedPlayers(false, filter, admin));
+            for (int player : _reports.reportedPlayers(open, filter, start, count, admin)) {
+                List<BugReportDAO.Report> reports = _reports.aboutPlayer(player, open, filter, MOST_IN_GROUP, admin);
+                if (!reports.isEmpty())
+                    groups.add(describe(player, reports));
+            }
+        }
+        answer.put("groups", groups);
+        write(responseWriter, answer);
+    }
+
+    /** The reports about one player, newest first, as one item. */
+    private static Map<String, Object> describe(int player, List<BugReportDAO.Report> reports) {
+        Map<String, Object> group = new LinkedHashMap<>();
+        group.put("playerId", player);
+        group.put("player", reports.get(0).reported());
+        group.put("ids", reports.stream().map(BugReportDAO.Report::id).toList());
+        group.put("all", reports.size() < MOST_IN_GROUP);
+        Map<String, Integer> reasons = new LinkedHashMap<>(), senders = new LinkedHashMap<>();
+        for (BugReportDAO.Report report : reports) {
+            report.reasons().forEach(reason -> reasons.merge(reason, 1, Integer::sum));
+            senders.merge(String.valueOf(report.reporter()), 1, Integer::sum);
+        }
+        group.put("reasons", reasons);
+        group.put("senders", senders);
+        List<Map<String, Object>> shown = new ArrayList<>();
+        for (BugReportDAO.Report report : reports.subList(0, Math.min(SHOWN_IN_GROUP, reports.size()))) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", report.id());
+            row.put("time", report.created().getTime());
+            row.put("reporter", report.reporter());
+            row.put("reporterId", report.reporterId());
+            row.put("reasons", report.reasons());
+            row.put("note", report.note());
+            row.put("games", report.games());
+            row.put("replays", report.replays());
+            shown.add(row);
+        }
+        group.put("reports", shown);
+        return group;
+    }
+
+    private void sentBy(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        int admin = admin(request).getId();
+        int sender = number(getQueryParameterSafely(new QueryStringDecoder(request.uri()), "sender"), 0, Integer.MAX_VALUE);
+        write(responseWriter, Map.of("ids", _reports.isAvailable() ? _reports.sentBy(sender, admin) : List.of()));
+    }
+
+    private void blocked(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        admin(request);
+        List<Map<String, Object>> shown = new ArrayList<>();
+        for (BugReportDAO.Blocked blocked : _reports.takesPlayerReports() ? _reports.blocked() : List.<BugReportDAO.Blocked>of())
+            shown.add(Map.of("id", blocked.id(), "name", blocked.name(), "since", blocked.since().getTime()));
+        write(responseWriter, Map.of("blocked", shown));
+    }
+
+    private void block(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player admin = admin(request);
+        HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
+        try {
+            int sender = number(getFormParameterSafely(form, "sender"), 0, Integer.MAX_VALUE);
+            boolean blocked = "true".equals(getFormParameterSafely(form, "blocked"));
+            if (!_reports.takesPlayerReports())
+                throw new HttpProcessingException(503);
+            if (_playerDao.getPlayer(sender) == null)
+                throw new HttpProcessingException(404);
+            _reports.setBlocked(sender, blocked, new Date());
+            LOG.info("Admin " + admin.getId() + (blocked ? " stopped" : " allowed") + " the reports of account " + sender);
+            write(responseWriter, Map.of("saved", true));
+        } finally {
+            form.destroy();
+        }
     }
 
     private void errors(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -200,17 +342,31 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
         return row;
     }
 
-    private void setStatus(HttpRequest request, ResponseWriter responseWriter) throws Exception {
-        admin(request);
+    private void change(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player admin = admin(request);
         HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
         try {
-            int id = number(getFormParameterSafely(form, "id"), 0, Integer.MAX_VALUE);
-            String status = getFormParameterSafely(form, "status");
-            if (!"open".equals(status) && !"done".equals(status))
+            String text = getFormParameterSafely(form, "ids"), action = getFormParameterSafely(form, "action");
+            if (text == null || !text.matches("\\d{1,18}(,\\d{1,18})*") || action == null)
                 throw new HttpProcessingException(400);
-            if (!_reports.isAvailable() || !_reports.setOpen(id, "open".equals(status)))
+            List<Long> ids = Arrays.stream(text.split(",")).map(Long::valueOf).distinct().toList();
+            if (ids.size() > MOST_CHANGED)
+                throw new HttpProcessingException(400);
+            if (!_reports.isAvailable())
                 throw new HttpProcessingException(404);
-            write(responseWriter, Map.of("saved", true));
+            int changed;
+            switch (action) {
+                case "open", "done" -> changed = _reports.setOpen(ids, action.equals("open"), admin.getId());
+                case "delete" -> {
+                    List<Long> gone = _reports.delete(ids, admin.getId());
+                    if (_captures != null)
+                        gone.forEach(id -> _captures.delete(GameCapture.REPORT + "-" + id));
+                    changed = gone.size();
+                    LOG.info("Admin " + admin.getId() + " deleted " + changed + " reports");
+                }
+                default -> throw new HttpProcessingException(400);
+            }
+            write(responseWriter, Map.of("changed", changed));
         } finally {
             form.destroy();
         }

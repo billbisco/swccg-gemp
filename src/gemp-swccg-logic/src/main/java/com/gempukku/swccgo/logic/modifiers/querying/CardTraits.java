@@ -107,8 +107,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             }
 
             // any captives (check for the light side player only)
-            if (game().getSide(card.getOwner()) == Side.LIGHT
-                    && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.captive, Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
+            if (Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(gameState.getCaptivesCountedForUniqueness(card.getOwner()), Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
                 return true;
             }
         }
@@ -256,9 +255,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         cards.addAll(Filters.filterAllOnTable(game(), Filters.and(Filters.opponents(playerId), Filters.stolen)));
 
         //captives on table (only for the light side player)
-        if (game().getSide(playerId) == Side.LIGHT) {
-            cards.addAll(Filters.filterAllOnTable(game(), Filters.captive));
-        }
+        cards.addAll(Filters.filterAllOnTable(game(), game().getGameState().getCaptivesCountedForUniqueness(playerId)));
 
         return cards;
     }

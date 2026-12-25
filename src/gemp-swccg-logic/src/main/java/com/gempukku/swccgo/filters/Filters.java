@@ -347,6 +347,30 @@ public class Filters {
         };
     }
 
+    /**
+     * Filter that accepts cards of the player a card means by "Dark Side" or "Light Side": in a same-side game its own
+     * player for the side printed on it and the opponent for the other side, otherwise the player of that side.
+     *
+     * @param source the card with the text
+     * @param side the side of the Force it names
+     * @return Filter
+     */
+    public static Filter ofSideCalled(PhysicalCard source, final Side side) {
+        final Integer permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                if (gameState.isSameSideGame())
+                    return gameState.getPlayerCalled(side, gameState.findCardByPermanentId(permSourceCardId)).equals(physicalCard.getOwner());
+                return side(side).accepts(gameState, modifiersQuerying, physicalCard);
+            }
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
+                return accepts(gameState, modifiersQuerying, builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
+            }
+        };
+    }
+
     // Gets a filter representing the cards owned by the specified player.
 
     /**
@@ -12399,7 +12423,7 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                if (gameState.getSide(physicalCard.getOwner()) == Side.LIGHT
+                if (gameState.getDeckSide(physicalCard.getOwner()) == Side.LIGHT
                         || physicalCard.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
                     return false;
                 }
@@ -18574,7 +18598,7 @@ public class Filters {
     public static final Filter Credits_Will_Do_Fine = Filters.title(Title.Credits_Will_Do_Fine);
     public static final Filter Crimson_Dawn = Filters.keyword(Keyword.CRIMSON_DAWN);
     public static final Filter Critical_Error_Revealed = Filters.title(Title.Critical_Error_Revealed);
-    public static final Filter cruiser = Filters.or(ModelType.CORELLIAN_REPUBLIC_CRUISER, Keyword.CRUISER, ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER, ModelType.MON_CALAMARI_STAR_CRUISER);
+    public static final Filter cruiser = Filters.or(ModelType.CORELLIAN_REPUBLIC_CRUISER, Keyword.CRUISER, ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER, ModelType.MON_CALAMARI_STAR_CRUISER, ModelType.VENATOR_CLASS_ATTACK_CRUISER);
     public static final Filter Cyborg_Construct = Filters.title(Title.Cyborg_Construct);
     public static final Filter Dagobah_Bog_Clearing = Filters.title(Title.Dagobah_Bog_Clearing);
     public static final Filter Dagobah_Cave = Filters.title(Title.Dagobah_Cave);
@@ -18720,7 +18744,7 @@ public class Filters {
     public static final Filter DQar_location = Filters.and(CardCategory.LOCATION, Filters.partOfSystem(Title.Dqar));
     public static final Filter Dqar_system = Filters.and(CardSubtype.SYSTEM, Filters.title(Title.Dqar));
     public static final Filter Dr_Evazan = Filters.title(Title.Dr_Evazan);
-    public static final Filter Dreadnaught = Filters.or(Filters.modelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER), Filters.modelType(ModelType.MANDATOR_IV_CLASS_DREADNAUGHT), Filters.modelType(ModelType.MEGA_CLASS_DREADNAUGHT));
+    public static final Filter Dreadnaught = Filters.or(Filters.modelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER), Filters.modelType(ModelType.MANDATOR_IV_CLASS_DREADNAUGHT), Filters.modelType(ModelType.MEGA_CLASS_DREADNAUGHT), Filters.modelType(ModelType.PROVIDENCE_CLASS_DREADNAUGHT));
     public static final Filter Dreadnaught_class_cruisers = Filters.modelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER);
     public static final Filter droid = Filters.icon(Icon.DROID);
     public static final Filter droid_control_ship = Filters.keyword(Keyword.DROID_CONTROL_SHIP);

@@ -51,7 +51,7 @@ public class ReleaseCapturedStarshipsIfNoRelatedTractorBeamsRule implements Rule
                             // Check all the cards in play to see if there are any captured starships with no tractor beam at the site or related starship
 
                             Collection<PhysicalCard> starshipsToRelease = Filters.filterAllOnTable(game,
-                                    Filters.and(game.getGameState().getSeatsInPlay() != null ? Filters.any : Filters.opponents(game.getDarkPlayer()), Filters.captured_starship,
+                                    Filters.and(game.getGameState().getSeatsInPlay() != null || game.getGameState().isSameSideGame() ? Filters.any : Filters.opponents(game.getDarkPlayer()), Filters.captured_starship,
                                             Filters.not(Filters.or(Filters.attachedTo(Filters.hasAttached(Filters.tractor_beam)),
                                                     Filters.attachedTo(Filters.siteOfStarshipOrVehicle(Filters.hasAttached(Filters.tractor_beam)))
                                                     )

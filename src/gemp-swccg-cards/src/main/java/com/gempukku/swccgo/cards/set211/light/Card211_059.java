@@ -51,7 +51,7 @@ public class Card211_059 extends AbstractRebel {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        for (String each : game.getGameState().getPlayersOnSide(Side.DARK))
+        for (String each : game.getGameState().getPlayersCalled(Side.DARK, self))
             modifiers.add(new EachBattleDestinyModifier(self, Filters.here(self), -1, each));
         //it might be self, Filter.self
         modifiers.add(new MayNotBeTargetedByPermanentWeaponsModifier(self));

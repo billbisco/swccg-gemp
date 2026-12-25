@@ -66,7 +66,9 @@ public class Card_201_018_Tests {
             add(Icon.NAV_COMPUTER);
             add(Icon.SCOMP_LINK);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.GREEN_SQUADRON);
+        }});
     }
 
     private VirtualTableScenario Battle(String companion) {

@@ -37,7 +37,8 @@ public class DuelState {
     
     public DuelState(SwccgGame game, String playerId, PhysicalCard cardToInitiateDuel, PhysicalCard location, PhysicalCard darkSideCharacter, PhysicalCard lightSideCharacter, DuelDirections duelDirections) {
         _game = game;
-        boolean twoPlayers = game.getGameState().getSeatsInPlay() == null;
+        // By seat with a Dark and a Light deck, otherwise whoever owns the characters
+        boolean twoPlayers = game.getGameState().getSeatsInPlay() == null && !game.getGameState().isSameSideGame();
         _darkPlayer = twoPlayers ? game.getDarkPlayer() : darkSideCharacter.getOwner();
         _lightPlayer = twoPlayers ? game.getLightPlayer() : lightSideCharacter.getOwner();
         _playerInitiatedDuel = playerId;
