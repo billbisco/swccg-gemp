@@ -48,7 +48,7 @@ public final class AskingSettings {
     }
 
     /** Where the game is, for "until". */
-    record Moment(String turnOf, Phase phase, int turn, int ownTurn) {
+    public record Moment(String turnOf, Phase phase, int turn, int ownTurn) {
     }
 
     private static final int KEPT = 50;

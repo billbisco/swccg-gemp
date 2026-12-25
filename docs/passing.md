@@ -39,6 +39,34 @@ Defaults: more than two players: **When it concerns me**, and a teammate's actio
 6. Two players with "Ask every time": exactly as before.
 7. Bots are not touched.
 
+## How the engine decides
+`AskingRule` decides, in one place: every question with optional actions says why it comes (`CardActionSelectionDecision.about(Happening)`), and `DefaultUserFeedback` asks the rule before the question goes out. `AskingSettings` holds the settings of one player and what was passed (`SwccgGameMediator.getPassing(player)`). The server gives the pass as an ordinary answer, so the move log needs no settings to repeat a game.
+
+| What happens | Counts as |
+|---|---|
+| The player loses Force or is drained; is attacked; a card of theirs is targeted, lost, captured, stolen, canceled, hit, excluded, moved off the table; a card is played on their card or their side; they are the chosen opponent of a card | **Done to you**: always asked, also against "never" and "pass until", which ends |
+| Anything else in a battle, attack, duel, lightsaber combat or sabacc game the player is in | **Your fight**: asked, unless every card that could be used is marked "never" |
+| The player's own actions and destiny draws; an Interrupt without a target whose text speaks of the opponent or of every player; an Effect that lies on nobody's card; a result the engine cannot place | **About you**: asked, with Quick once a phase |
+| An opponent deploys or moves to a place where the player has characters, starships, vehicles or creatures | **Near you**: asked, not with Quick |
+| Start and end of a turn or phase, the phases themselves | **Standing** |
+| Everything else | **Between others** |
+
+Some options are asked although the table above passes them (`AskHint` on the action):
+
+| Hint | Set by | Asked |
+|---|---|---|
+| `ONCE_A_ROUND` | `ForceInOpponentsTurnEffect` | Force activated in opponents' turns: at the first chance, then not before the player's next turn; with Quick too |
+| `MOMENT` | The conditions "during opponent's ... phase", "end of opponent's turn" and the like (`OpponentsMoment`) | Once in each such turn; with Quick too |
+| `GAIN` | The card | Whenever offered; not with Quick |
+| `EVERYBODY` | The card, on the action that plays it | Answers to it are about everybody |
+| none: a new "Cancel ..." option of a card the player had already | `AskingRule` | Once, when it first appears; not with Quick |
+
+- In the player's own turn only Quick passes, and only if Defensive Shields are all there is.
+- A teammate's action is passed unless it is done to the player or belongs to their fight.
+- With two players, a player with any setting that can pass is also passed for at once when they have nothing to choose. So the opponent cannot tell the two apart. They can notice that answers come faster than the page's usual pause.
+- While the starting cards are played everything is asked.
+- "Pass until" and "ask me next" pressed while a question is open count from the next question.
+
 ## Measure
 Questions for each player and round, waiting time in a round, and how often a player would have acted on something the preset passed, for each preset: with scripted people, and by replaying the finished games on Play from the ticket.
 
