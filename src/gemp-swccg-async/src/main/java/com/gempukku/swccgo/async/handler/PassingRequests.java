@@ -148,11 +148,11 @@ final class PassingRequests {
                 .replace("&nbsp;", " ").replace("&amp;", "&").replaceAll("\\s+", " ").trim();
     }
 
-    /** A card that exists, without the marks of its foil. */
+    /** A card that exists, whatever its printing and side. */
     private String card(String id) throws HttpProcessingException {
-        if (id == null || !id.matches("[0-9]{1,5}_[0-9A-Za-z]{1,12}[*^]{0,2}"))
+        if (id == null || !id.matches("[0-9]{1,5}_[0-9A-Za-z]{1,12}[*^~]{0,3}(_BACK)?"))
             throw new HttpProcessingException(400);
-        String plain = _library.stripBlueprintModifiers(id);
+        String plain = _library.stripBlueprintModifiers(id).replace("_BACK", "");
         try {
             if (_library.getSwccgoCardBlueprint(plain) != null)
                 return plain;

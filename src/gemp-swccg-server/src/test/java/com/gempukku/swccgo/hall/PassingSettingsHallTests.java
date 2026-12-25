@@ -65,6 +65,9 @@ public class PassingSettingsHallTests extends SeatsHallGame {
         of("Leia").setPreset(Preset.EVERY_TIME);
         of("Bill").setMark("1_12", AskingSettings.Mark.ALWAYS);
         of("Bill").setNext(true);
+        //a foil is the same card
+        of("Bill").setMark("1_12*", AskingSettings.Mark.ALWAYS);
+        assertEquals(2, of("Bill").getMarks().size());
         String bill = of("Bill").toText();
         _server.hallServer.saveSeatGames();
         _server.hallServer.saveSeatGames();

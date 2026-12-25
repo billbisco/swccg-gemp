@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.actions;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.common.*;
@@ -36,7 +37,7 @@ public abstract class AbstractAction implements Action {
     private LinkedList<StandardEffect> _processedAfterEffects = new LinkedList<StandardEffect>();
 
     // Read only while the action is offered or answered, so it is not in saves
-    private transient AskHint _askHint;
+    private transient AskHint _askHint = OpponentsMoment.take();
     private String _performingPlayer;
     private String _chosenOpponent;
     private String _opponentMeant;

@@ -7,7 +7,7 @@ package com.gempukku.swccgo.game.asking;
 public enum AskHint {
     /** Activating Force in opponents' turns: asked at the first chance, then not again before the player's own next turn. */
     ONCE_A_ROUND,
-    /** Possible only now, in an opponent's turn or phase or as it ends: asked once each time. */
+    /** Possible only now, in an opponent's turn or phase or as it ends: asked once in each such turn ({@link OpponentsMoment}). */
     MOMENT,
     /** The player gains from something that happens to others. */
     GAIN,
