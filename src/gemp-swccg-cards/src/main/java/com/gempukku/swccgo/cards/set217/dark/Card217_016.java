@@ -85,7 +85,7 @@ public class Card217_016 extends AbstractLostOrStartingInterrupt {
                                     new DeployCardFromReserveDeckEffect(action, Filters.Insignificant_Rebellion, true, false));
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.deploysForFree, Filters.always_immune_to_Alter,
-                                            Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))), 1, 2, true, false));
+                                            Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))), 0, 2, true, false));
                             action.appendEffect(
                                     new TakeCardFromVoidIntoHandEffect(action, playerId, self));
                         }

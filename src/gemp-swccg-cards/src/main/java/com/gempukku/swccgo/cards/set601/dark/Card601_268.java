@@ -114,7 +114,7 @@ public class Card601_268 extends AbstractUsedOrStartingInterrupt {
                                     new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.Insignificant_Rebellion, Filters.or(Icon.LEGACY_BLOCK_1, Icon.LEGACY_BLOCK_2, Icon.LEGACY_BLOCK_3, Icon.LEGACY_BLOCK_4, Icon.LEGACY_BLOCK_5, Icon.LEGACY_BLOCK_6, Icon.LEGACY_BLOCK_7, Icon.LEGACY_BLOCK_8, Icon.LEGACY_BLOCK_9, Icon.LEGACY_BLOCK_D)),  true, false));
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.immune_to_Alter, Filters.deploysForFree,
-                                            Filters.not(Filters.deploys_on_location)), 1, 2, true, false));
+                                            Filters.not(Filters.deploys_on_location)), 0, 2, true, false));
                             action.appendEffect(
                                     new PutCardFromVoidInLostPileEffect(action, playerId, self));
                         }

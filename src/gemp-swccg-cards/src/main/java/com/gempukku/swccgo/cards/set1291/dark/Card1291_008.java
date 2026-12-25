@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -40,6 +41,7 @@ public class Card1291_008 extends AbstractNormalEffect {
     public Card1291_008() {
         super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, "Arena Pillars", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_9_1, Rarity.V);
         setGameText("Deploy on Petranaki Arena. During your control phase, may target an imprisoned captive here: each player draws destiny and adds 1 for each of their cards with power present (2 for [Separatist] cards). If your total higher, target 'executed' (lost) and opponent loses 2 Force. (Immune to Alter)");
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Alter);
     }

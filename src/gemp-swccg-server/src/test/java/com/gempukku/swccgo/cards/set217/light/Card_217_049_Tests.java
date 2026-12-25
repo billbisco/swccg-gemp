@@ -178,7 +178,7 @@ public class Card_217_049_Tests {
     @Test
     public void TheDestinyOfAJediStartingDeploysBeWithMeAndUpToTwoFreeEffectsAlwaysImmuneToAlter() {
         //test1: only an Effect that is always immune to Alter; test2: Be With Me and the chosen Effects; test3: Interrupt lost
-        for (int effects : new int[]{2, 1}) {
+        for (int effects : new int[]{2, 1, 0}) {
             var scn = new VirtualTableScenario(
                     new HashMap<>() {{
                         put("destiny", "217_49");
@@ -196,14 +196,16 @@ public class Card_217_049_Tests {
             for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions(); i++) {
                 assertTrue(!LSMayChoose(scn, "klorslug")); //test1
                 if (LSMayChoose(scn, "free1")) {
-                    if (effects == 2 && Integer.parseInt(scn.GetADParam(VirtualTableScenario.LS, "max")[0]) > 1) scn.LSChooseCards(scn.GetLSCard("free1"), scn.GetLSCard("free2"));
+                    if (effects == 0) scn.LSPass();
+                    else if (effects == 2 && Integer.parseInt(scn.GetADParam(VirtualTableScenario.LS, "max")[0]) > 1) scn.LSChooseCards(scn.GetLSCard("free1"), scn.GetLSCard("free2"));
                     else scn.LSChooseCard(scn.GetLSCard("free1"));
                 } else if (LSMayChoose(scn, "free2")) {
                     if (effects == 2) scn.LSChooseCard(scn.GetLSCard("free2"));
                     else scn.LSPass();
                 } else Step(scn);
             }
-            assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("bewithme"), scn.GetLSCard("free1")); //test2
+            assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("bewithme")); //test2
+            assertEquals(effects > 0, scn.GetLSCard("free1").getZone() == Zone.SIDE_OF_TABLE);
             assertEquals(effects == 2, scn.GetLSCard("free2").getZone() == Zone.SIDE_OF_TABLE);
             assertInZone(Zone.LOST_PILE, scn.GetLSCard("destiny")); //test3
         }

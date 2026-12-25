@@ -79,7 +79,9 @@ public class Card_1117_011_Tests {
             add(Icon.EFFECT);
             add(Icon.SPECIAL_EDITION);
         }});
-        scn.BlueprintKeywordCheck(bp, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_SITE);
+        }});
     }
 
     /** True if the shown card may be chosen (a Reserve Deck search shows every card, legal or not). */

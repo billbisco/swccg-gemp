@@ -3,7 +3,6 @@ package com.gempukku.swccgo.cards.set1105.dark;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -92,16 +91,6 @@ public class Card_1105_035_Tests {
         assertEquals(forfeit + 2, scn.GetForfeit(boba));
     }
 
-    /** Passes optional responses until the card has one to offer the player. */
-    private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
-            if (scn.GetDecidingPlayer().equals(player) && scn.ActionAvailable(player, card, null))
-                return true;
-            scn.PlayerPass(scn.GetDecidingPlayer());
-        }
-        return false;
-    }
-
     @Test
     public void DesilijicTattooRaisesYourIndependentStarships() {
         var scn = GetScenario();
@@ -133,29 +122,34 @@ public class Card_1105_035_Tests {
         return scn;
     }
 
+    /** The shot is resolved; does Desilijic Tattoo reduce Luke's forfeit and take a card from Reserve Deck? */
+    private boolean Punishes(VirtualTableScenario scn) {
+        var luke = scn.GetLSCard("luke");
+        int forfeit = scn.GetForfeit(luke);
+        int lost = scn.GetLSLostPileCount();
+        var top = scn.GetTopOfLSReserveDeck();
+        scn.PassAllResponses();
+        assertTrue(luke.isHit());
+        if (scn.GetLSLostPileCount() == lost)
+            return false;
+        assertEquals(lost + 1, scn.GetLSLostPileCount());
+        assertInZone(Zone.LOST_PILE, top);
+        assertEquals(forfeit - 2, scn.GetForfeit(luke));
+        return true;
+    }
+
     @Test
     public void DesilijicTattooPunishesCharacterHitByBountyHuntersWeapon() {
-        var scn = HitLuke("boba", true);
-        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("tattoo")));
-        var top = scn.GetTopOfLSReserveDeck();
-        int forfeit = scn.GetForfeit(scn.GetLSCard("luke"));
-        scn.DSUseCardAction(scn.GetDSCard("tattoo"));
-        scn.PassAllResponses();
-        assertEquals(Math.max(0, forfeit - 2), scn.GetForfeit(scn.GetLSCard("luke")));
-        assertInZone(Zone.LOST_PILE, top);
+        assertTrue(Punishes(HitLuke("boba", true)));
     }
 
     @Test
     public void DesilijicTattooIgnoresHitByPermanentWeapon() {
-        var scn = HitLuke("bobaPermanent", false);
-        assertFalse(Offered(scn, scn.DS, scn.GetDSCard("tattoo")));
-        assertTrue(scn.GetLSCard("luke").isHit());
+        assertFalse(Punishes(HitLuke("bobaPermanent", false)));
     }
 
     @Test
     public void DesilijicTattooIgnoresHitByCharacterWhoIsNotBountyHunter() {
-        var scn = HitLuke("trooper", true);
-        assertFalse(Offered(scn, scn.DS, scn.GetDSCard("tattoo")));
-        assertTrue(scn.GetLSCard("luke").isHit());
+        assertFalse(Punishes(HitLuke("trooper", true)));
     }
 }
