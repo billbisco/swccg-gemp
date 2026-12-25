@@ -7,6 +7,7 @@ $(document).ready(function () {
         success: function (answer) {
             if (!answer.checks || answer.checks.length === 0)
                 return elsewhere();
+            $("#any-card").show();
             $("#cards-message").text("Each link leads to a prepared game: the cards are on the table already, and a small box tells you what to do and what you should see.");
             $.each(answer.checks, function (i, check) {
                 $("#cards").append($("<li></li>").append(
