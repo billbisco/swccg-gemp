@@ -745,6 +745,22 @@ public class LightsaberTableTests {
     }
 
     @Test
+    public void eachSeesTheTopOfTheOwnReserveDeckAtTheStart() {
+        Match match = new Match("luke", "vader", 3).seed(2).start();
+        DuelEvent look = match.first("look");
+        assertEquals(8, look.getCards().size());
+        assertTrue(look.isOnlyForSeat());
+        // one went into hand for the first exchange
+        List<PhysicalCard> reserve = match.game.getGameState().getReserveDeck(LIGHT);
+        for (int i = 0; i < 7; i++) {
+            assertTrue(match.duelist(LIGHT).isKnown(reserve.get(i), false));
+            assertFalse(match.duelist(LIGHT).isKnown(reserve.get(i), true));
+            assertEquals(look.getCards().get(i + 1).blueprintId(), reserve.get(i).getBlueprintId(true));
+        }
+        assertFalse(match.duelist(LIGHT).isKnown(reserve.get(7), false));
+    }
+
+    @Test
     public void activatingForceDecidesWhichDestiniesComeNext() {
         Match match = activating("luke", "vader");
         List<PhysicalCard> before = new ArrayList<>(match.game.getGameState().getReserveDeck(LIGHT));

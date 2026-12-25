@@ -347,6 +347,60 @@ var LightsaberTablePage = (function () {
         at(1, function () { clear(that.q(".ls-stage")); });
     };
 
+    /** The first cards of your Reserve Deck, in the order they come: turned up one by one, then off into the tracker. */
+    T.beat_look = function (events, at) {
+        var that = this, e = events.filter(function (x) { return L.cardsOf(x).length; })[0], cards = L.cardsOf(e), i = Math.max(0, this.indexOf(e.seat)), flips = [], look;
+        at(0, function () {
+            that.zoom(null);
+            that.call("");
+            look = el("div", "ls-look ls-side-" + i);
+            look.appendChild(el("p", "ls-look-name", "Remember these: they come in this order"));
+            var fan = look.appendChild(el("div", "ls-fan"));
+            fan.style.setProperty("--count", cards.length);
+            cards.forEach(function (c, k) {
+                var f = that.flipCard(c, that.view.duelists[i].side), away = k - (cards.length - 1) / 2;
+                f.style.setProperty("--away", away);
+                f.style.setProperty("--drop", away * away);
+                fan.appendChild(f);
+                flips.push(f);
+            });
+            clear(that.q(".ls-stage")).appendChild(look);
+            that.sound.play("flip");
+        });
+        cards.forEach(function (c, k) {
+            at(0.07 + 0.3 * k / cards.length, function () {
+                flips[k].classList.add("ls-up");
+                flips[k].appendChild(el("b", "ls-pop", number(L.destinyOf(c))));
+                that.sound.play("flip");
+            });
+        });
+        at(0.8, function () {
+            var strip = that.root.querySelectorAll(".ls-tracker .ls-next"), to = strip.length ? null : that.q(".ls-actions");
+            look.classList.add("ls-look-gone");
+            that.sound.play("sweep");
+            if (that.skipping || that.reduced) return;
+            flips.forEach(function (f, k) {
+                var a = f.getBoundingClientRect(), b = (to || strip[Math.min(k, strip.length - 1)]).getBoundingClientRect();
+                if (f.animate) f.animate([{ translate: "0 0", scale: 1, opacity: 1 }, { translate: (b.left + b.width / 2 - a.left - a.width / 2) + "px " + (b.top + b.height / 2 - a.top - a.height / 2) + "px", scale: to ? 0.2 : b.width / a.width, opacity: to || k >= strip.length ? 0 : 1 }],
+                    { duration: L.time("look", that.fast) * 0.15, delay: k * 12, easing: "cubic-bezier(.5,0,.4,1)", fill: "forwards" });
+            });
+        });
+        at(0.98, function () { events.forEach(function (x) { that.applied(x); }); });
+        at(1, function () {
+            clear(that.q(".ls-stage"));
+            // what was said just before was hidden behind the cards
+            if (that.lastSaid && Date.now() - that.lastSaid.at < 6000) that.say(that.lastSaid.e);
+        });
+    };
+    T.beat_lookAway = function (events, at) {
+        var that = this;
+        at(0, function () {
+            var n = events[0].count || 8;
+            that.call(events.length > 1 ? "Both look at the top " + n + " cards of their Reserve Decks." : events[0].text);
+            events.forEach(function (e) { that.applied(e); });
+        });
+    };
+
     T.beat_round = function (events, at) {
         var that = this, e = events[0];
         at(0, function () {
@@ -724,6 +778,7 @@ var LightsaberTablePage = (function () {
         var bubble = clear(this.q(".ls-say-" + i));
         bubble.appendChild(el("span", "ls-say-text", plain(e.text)));
         if (e.means) bubble.appendChild(el("span", "ls-say-means", e.means));
+        this.lastSaid = { e: e, at: Date.now() };
         bubble.setAttribute("data-mood", e.mood || "neutral");
         this.replay(bubble, "ls-say-on");
         clearTimeout(this["sayTimer" + i]);

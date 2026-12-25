@@ -36,17 +36,20 @@ var LightsaberLogic = (function () {
                 joins = last.events.length === 1 && (e.type === "added" || e.type === "bonus");
             else if (last && (last.kind === "combatCard" || last.kind === "activate"))
                 joins = e.type === last.kind && !seatIn(last, e);
-            else if (last && last.kind === "recirculate")
+            else if (last && e.type === "look" && (last.kind === "look" || last.kind === "lookAway")) {
+                joins = true;
+                if (cardsOf(e).length) last.kind = "look"; // your own cards, whoever looked first
+            } else if (last && last.kind === "recirculate")
                 joins = e.type === "recirculate";
             if (joins)
                 last.events.push(e);
             else
-                out.push(last = { kind: e.type === "answer" && !e.card ? "note" : e.type === "bonus" && e.card ? "bonusCard" : e.type === "attack" && e.riposte ? "riposte" : e.type, events: [e] });
+                out.push(last = { kind: e.type === "answer" && !e.card ? "note" : e.type === "bonus" && e.card ? "bonusCard" : e.type === "attack" && e.riposte ? "riposte" : e.type === "look" && !cardsOf(e).length ? "lookAway" : e.type, events: [e] });
         });
         return out;
     }
 
-    var OPENING = { bet: 1, initiative: 1, round: 1, exchange: 1, combatCard: 1, tookCard: 1, scheme: 1, activate: 1, stacked: 1, recirculate: 1, say: 1 };
+    var OPENING = { bet: 1, initiative: 1, round: 1, exchange: 1, combatCard: 1, tookCard: 1, scheme: 1, activate: 1, stacked: 1, recirculate: 1, look: 1, say: 1 };
     /** Events a page that has just been opened still plays: only the opening of a duel nobody has attacked in yet. */
     function firstBeats(view) {
         var events = (view && view.events) || [];
@@ -160,6 +163,8 @@ var LightsaberLogic = (function () {
             s.rounds = s.combatCards = 0;
             s.destinies = [];
             s.extras = [];
+            // nothing is known before the look at the first cards, and the first draw is still to come
+            if (s.deck) s.deck.reserve = s.deck.reserve.concat((view.events || []).some(function (e) { return e.type === "initiative"; }) ? [null] : []).map(function () { return null; });
         });
         return shown;
     }
@@ -186,6 +191,10 @@ var LightsaberLogic = (function () {
     /** What is on screen after one event. The view that came with the event corrects anything this cannot know. */
     function apply(shown, e, view) {
         var seats = shown.seats, own = seats[e.seat], ids = cardsOf(e).map(function (c) { return c.cardId; });
+        if (e.type === "initiative")
+            Object.keys(seats).forEach(function (seat) { var d = seats[seat].deck; if (d) seats[seat].deck = Object.assign({}, d, { reserve: d.reserve.slice(1) }); });
+        if (e.type === "look" && own && own.deck && cardsOf(e).length)
+            own.deck = Object.assign({}, own.deck, { reserve: cardsOf(e).concat(own.deck.reserve.slice(cardsOf(e).length)) });
         var off = taken(shown, e), from = off && seats[off[0]];
         if (from && from.deck) from.deck = Object.assign({}, from.deck, { reserve: from.deck.reserve.slice(off[1]) });
         var pressed = {};
@@ -408,17 +417,30 @@ var LightsaberLogic = (function () {
         if (b !== null && b >= HIGH) return "Your " + b + " is " + down(n + 1) + ". " + activate(n) + " and it is your second destiny.";
         for (i = 0; i < Math.min(2, most); i++)
             if (all[i] !== null && all[i] <= LOW) return "Your " + all[i] + " is " + down(i) + ". Activate " + (i + 1) + " and it becomes Force, not destiny.";
-        for (i = most + 2; i < all.length; i++)
+        for (i = most + 2; i < Math.min(all.length, most + 7); i++)
             if (all[i] !== null && all[i] >= HIGH) return "Your " + all[i] + " is " + down(i) + ", out of reach this time.";
-        return all.some(function (x) { return x !== null; }) ? null : "You have not seen these cards yet. Remember your destinies: they come back in the same order.";
+        return null;
+    }
+
+    /** Before the first attack of a match, and when nothing useful is known: what Force is for, or what the odds are. */
+    function forceTip(view, deck) {
+        var me = view.duelists[0], begun = (view.events || []).some(function (e) { return e.type === "attack"; }), chance = odds(deck, HIGH);
+        if (!begun) return "Activate Force to pay for a strike or duel (1) and your press (2). It comes off the top of your deck.";
+        if ((me.force || 0) < 3) return "You have " + (me.force || "no") + " Force. A strike or duel uses 1, your press 2.";
+        return deck.reserve[0] === null && chance ? "Your next card is not seen yet: " + chance.good + " of " + chance.of + " unseen cards are a " + HIGH + " or more." : null;
     }
 
     function tip(view, decision) {
         var me = view.duelists[0], deck = deckOf(me), ask = decision && decision.ask, options = (decision && decision.options) || [];
         if (!deck || !deck.reserve.length) return null;
+        if (ask === "combatCard")
+            return (view.events || []).some(function (e) { return e.type === "attack" || (e.type === "combatCard" && e.seat === me.seat); }) ? null :
+                "It lies face down until lightsaber combat. There it is a destiny you can count on.";
         if (ask === "activate") {
             var amounts = options.filter(function (o) { return o.kind === "activate"; }).map(function (o) { return Number((/\d+$/.exec(o.action) || [0])[0]); });
-            return amounts.length ? lineUp(deck, amounts) : null;
+            var best = amounts.length ? lineUp(deck, amounts) : null;
+            if (!best) return amounts.length ? forceTip(view, deck) : null;
+            return best + ((view.events || []).some(function (e) { return e.type === "attack"; }) ? "" : " Force pays for a strike, a duel and your press.");
         }
         var next = nextDestinies(deck, 0), a = next[0], b = next[1];
         if (a === null) return null;
@@ -511,7 +533,7 @@ var LightsaberLogic = (function () {
     /** Milliseconds a group takes at normal pace. Everything has an end, also what nobody knows. */
     var TIME = { bet: 700, initiative: 2400, round: 1500, exchange: 350, combatCard: 600, attack: 1150, answer: 1700, canceledAttack: 1000, draw: 2300,
         blocked: 900, base: 700, play: 1600, sense: 1500, cancel: 1000, added: 1100, removed: 950, redraw: 1200, bonus: 750, ability: 1400, tookCard: 800,
-        yield: 450, press: 1800, riposte: 1300, scheme: 1100, activate: 650, stacked: 350, recirculate: 450, miss: 1250, tie: 1500, saved: 1300, score: 2000, note: 900, bonusCard: 1500, say: 0, finish: 1700 };
+        yield: 450, press: 1800, riposte: 1300, scheme: 1100, activate: 650, stacked: 350, recirculate: 450, look: 2800, lookAway: 700, miss: 1250, tie: 1500, saved: 1300, score: 2000, note: 900, bonusCard: 1500, say: 0, finish: 1700 };
     function time(kind, fast) {
         var ms = TIME.hasOwnProperty(kind) ? TIME[kind] : 300;
         return Math.round(ms * (fast ? 0.55 : 1));

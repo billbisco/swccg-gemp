@@ -44,6 +44,8 @@ public class LightsaberTable {
     public static final int HAND = 4;
     public static final String TRAFFIC_CONTROL = "1_66";
     public static final String REACTOR_TERMINAL = "1_228";
+    /** The cards on top of the Reserve Deck each sees before the first round: something to keep track of from the start. */
+    public static final int SEEN_AT_THE_START = 8;
     /** Cards that stay in the Reserve Deck when activating. */
     public static final int LEFT_IN_RESERVE = 3;
 

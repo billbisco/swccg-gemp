@@ -163,7 +163,23 @@ public class LightsaberGameProcess implements GameProcess {
         _next = _table.getDuelists().get(first);
         _table.event(game, "initiative", _next).cards(shown).with("value", drawn[first]).with("need", drawn[1 - first])
                 .text(number(drawn[0]) + " to " + number(drawn[1]) + ": " + _next.getName() + " attacks first.");
+        _todo.add(this::lookAtTheTop);
         _todo.add(this::startRound);
+    }
+
+    /** Each looks at the top cards of the own Reserve Deck, so that keeping track pays from the first round. */
+    private void lookAtTheTop(SwccgGame game) {
+        for (Duelist duelist : _table.getDuelists()) {
+            List<PhysicalCard> reserve = game.getGameState().getReserveDeck(duelist.getSeat());
+            List<DuelShownCard> shown = new ArrayList<>();
+            for (PhysicalCard card : reserve.subList(0, Math.min(LightsaberTable.SEEN_AT_THE_START, reserve.size()))) {
+                duelist.sees(card);
+                shown.add(shown(card));
+            }
+            String text = duelist.getName() + " looks at the top " + shown.size() + " cards of the Reserve Deck.";
+            game.getGameState().sendMessage(text);
+            _table.event(game, "look", duelist).cards(shown).onlyForSeat().text(text);
+        }
     }
 
     // ---- a round, and its exchanges

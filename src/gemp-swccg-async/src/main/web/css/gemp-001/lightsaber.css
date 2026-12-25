@@ -161,6 +161,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 #lightsaber .ls-btn-card { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; justify-items: start; text-align: left; padding: 5px 12px 5px 6px; } .ls-btn-card .ls-face { grid-row: 1 / 4; }
 .ls-btn-card > span { align-self: center; }
 
+/* the first look: your next cards in their order, once in the middle of everything */
+.ls-look { position: absolute; left: 0; right: 0; top: 19%; display: flex; flex-direction: column; align-items: center; gap: 34px; --big: min(calc((100vw - 60px) / var(--count, 8) - 10px), 25vh, 168px); }
+.ls-look::before { content: ""; position: absolute; inset: -40px 0 -60px; background: linear-gradient(transparent, rgba(7, 9, 14, 0.82) 18% 82%, transparent); transition: opacity 0.25s; }
+#lightsaber .ls-look-name { position: relative; font: 700 32px/1.2 Cinzel, Inter, serif; text-align: center; text-shadow: 0 0 20px var(--b), 0 2px 8px #000; transition: opacity 0.2s; }
+.ls-look-gone::before, #lightsaber .ls-look-gone .ls-look-name { opacity: 0; }
+.ls-fan { display: flex; justify-content: center; gap: 10px; perspective: 1400px; } .ls-fan .ls-flip { transform: rotate(calc(var(--away) * 1.6deg)) translateY(calc(var(--drop) * 1.7px)); }
+.ls-fan .ls-pop { font-size: 42px; line-height: 56px; min-width: 54px; padding: 0 8px; }
+
+#lightsaber:has(.ls-look) .ls-say { visibility: hidden; }
+
 /* tracking: your next cards, a bracket over the ones that count now, and what is still unseen */
 #lightsaber.ls-tracking { --trk: calc(var(--tc) * 1.4 + 50px); }
 .ls-tracker { position: absolute; right: var(--gap); bottom: var(--gap); width: var(--acts); z-index: 4; display: grid; grid-template: auto auto / 1fr auto; gap: 3px 14px; align-items: end; }
@@ -286,7 +296,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 .ls-finish h2::after { content: ""; display: block; height: 5px; margin-top: 12px; border-radius: 3px; background: var(--core); box-shadow: 0 0 9px 2px var(--w), 0 0 28px 4px var(--w); animation: ls-ignite 0.6s 0.3s ease-out backwards; transform-origin: 0 50%; }
 .ls-score { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 100%; } .ls-score > div { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 14px; color: var(--steel); }
 .ls-score-0 { --b: var(--b0); } .ls-score-1 { --b: var(--b1); } .ls-score b { font: 700 66px/1.05 Cinzel, Inter, serif; color: var(--core); text-shadow: 0 0 20px var(--b); } .ls-score-name { font: 600 19px/1.2 Cinzel, Inter, serif; color: var(--core); }
-#lightsaber .ls-money { font-size: 17px; } .ls-money b { font-size: 21px; } .ls-up b { color: #8df0b0; } .ls-lost b { color: var(--bad); }
+#lightsaber .ls-money { font-size: 17px; } .ls-money b { font-size: 21px; } .ls-money.ls-up b { color: #8df0b0; } .ls-lost b { color: var(--bad); }
 .ls-finish-links { display: flex; gap: 14px; align-items: center; } #lightsaber .ls-finish-links .ls-btn { min-width: 190px; min-height: 56px; }
 .ls-finishing .ls-hand, .ls-finishing .ls-actions, .ls-ended .ls-hand, .ls-ended .ls-actions, .ls-ended .ls-stage, .ls-ended .ls-call, .ls-ended .ls-num, .ls-ended .ls-verdict, .ls-ended .ls-row { display: none !important; }
 .ls-fatal .ls-finish { top: 50%; bottom: auto; transform: translate(-50%, -50%); animation: none; }
@@ -354,6 +364,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     .ls-force b { font-size: 16px; } .ls-pips { gap: 2px; height: 12px; } .ls-pip { width: 4px; height: 11px; } .ls-plate .ls-fuel { flex-wrap: wrap; gap: 1px 7px; max-width: 46vw; } .ls-fuel > span:last-child { display: none; } .ls-spent { font-size: 24px; }
     .ls-bid { width: 100%; align-items: center; } .ls-bid-words b { font-size: 18px; } .ls-bid-words span { font-size: 12px; }
     #lightsaber .ls-actions .ls-btn-press { flex: 1 1 62%; min-height: 64px; font-size: 18px; } #lightsaber .ls-btn-press::before { background-size: 6px 6px, 18px 54px, auto; background-position: 28px 24px, 4px 0, 0 0; } .ls-pressing .ls-actions .ls-btn-done { flex: 0 0 74px; } .ls-btn-press .ls-btn-cost { font-size: 14px; } .ls-one { display: none; } .ls-pressing .ls-btn-ability { order: 5; }
+    .ls-look { top: 17%; gap: 16px; --big: 21vw; } #lightsaber .ls-look-name { font-size: 21px; max-width: 86vw; } .ls-fan { flex-wrap: wrap; gap: 9px; max-width: 94vw; } .ls-fan .ls-flip { transform: none; } .ls-fan .ls-pop { font-size: 32px; line-height: 42px; min-width: 42px; }
     .ls-press { top: 11%; --big: 38vw; } #lightsaber .ls-press-name { font-size: 22px; } .ls-press .ls-pop { font-size: 48px; line-height: 60px; min-width: 70px; } .ls-back-at b { font-size: 36px; }
     #lightsaber { --gap: 8px; --chip: 46px; --card: 88px; --row: 322px; --tc: 41px; }
     .ls-plate { gap: 3px; max-width: 46vw; } #lightsaber .ls-name { min-height: 44px; font-size: 17px; line-height: 1.1; display: flex; align-items: center; } .ls-hilts { gap: 6px; height: 12px; } .ls-hilt { width: 40px; } .ls-hilt::before { width: 14px; background-size: 6px 8px, auto; background-position: 6px 0, 0 0; } .ls-hilt::after { left: 15px; }
@@ -392,6 +403,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     .ls-force b { font-size: 15px; } .ls-pips { gap: 2px; height: 12px; } .ls-pip { width: 4px; height: 11px; } .ls-fuel > span:last-child { display: none; } .ls-spent { font-size: 22px; }
     .ls-bid-words b { font-size: 17px; } .ls-bid-words span { font-size: 12px; }
     .ls-pressing .ls-actions { flex-flow: row wrap; } .ls-pressing .ls-actions > * { flex: 1 1 100%; } #lightsaber .ls-actions .ls-btn-press { flex: 1 1 54%; min-height: 60px; font-size: 17px; } .ls-pressing .ls-actions .ls-btn-done { flex: 0 0 70px; } .ls-pressing .ls-btn-ability { order: 5; } .ls-btn-press .ls-btn-cost { font-size: 13px; } .ls-one { display: none; }
+    .ls-look { top: 13%; gap: 14px; --big: 88px; } #lightsaber .ls-look-name { font-size: 20px; } .ls-fan { gap: 7px; } .ls-fan .ls-flip { transform: none; } .ls-fan .ls-pop { font-size: 30px; line-height: 40px; min-width: 40px; }
     .ls-press { top: 13%; --big: 108px; gap: 4px; } #lightsaber .ls-press-name { font-size: 20px; } .ls-press .ls-pop { font-size: 40px; line-height: 50px; min-width: 62px; } .ls-back-at b { font-size: 34px; }
     #lightsaber { --gap: 8px; --chip: 42px; --card: 74px; --acts: 286px; --tc: 33px; --row: 170px; }
     .ls-plate { gap: 1px; } #lightsaber .ls-name { font-size: 16px; min-height: 28px; } .ls-hilts { gap: 6px; height: 11px; } .ls-hilt { width: 44px; } .ls-stats { display: none; } .ls-fuel { font-size: 12px; gap: 9px; }

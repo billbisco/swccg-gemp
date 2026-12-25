@@ -233,7 +233,8 @@ assert.strictEqual(up([1, 6, 5, 2, 1]), "Activate 1: your next destinies are a 6
 assert.strictEqual(up([null, null, null, null, 6]), "Your 6 is 4 cards down. Activate 3 and it is your second destiny.");
 assert.strictEqual(up([1, null, null, null, null]), "Your 1 is on top. Activate 1 and it becomes Force, not destiny.");
 assert.strictEqual(up([null, null, null, null, null, null, 6]), "Your 6 is 6 cards down, out of reach this time.");
-assert.ok(/^You have not seen/.test(up([null, null, null])));
+assert.strictEqual(up([null, null, null]), null);
+assert.strictEqual(up([null, null, null, null, null, null, null, null, null, null, 6]), null, "too far down to matter");
 assert.strictEqual(up([]), null);
 function asked(ask, options, cards, id) { return L.tip(view({ duelists: [duelist("me", { duelistId: id || "luke", deck: { reserve: cards } }), duelist("them", { defense: 8 })] }), { ask: ask, options: options }); }
 var six = { printed: 6 }, two = { printed: 2 };
@@ -241,7 +242,24 @@ assert.strictEqual(asked("attack", [{ kind: "attack", action: "strike" }], [six,
 assert.ok(/10 with your bonus, against/.test(asked("attack", [{ kind: "attack", action: "strike" }], [six, two], "vader")));
 assert.strictEqual(asked("draws", [], [six, null]), "Your next destiny is a 6. You have not seen the one after it.");
 assert.ok(/Sense works/.test(asked("cancel", [{ action: "sense" }], [two])) && /Sense fails/.test(asked("cancel", [{ action: "sense" }], [six])));
-assert.deepStrictEqual([asked("attack", [], [null]), asked("combatCard", [], [six]), L.tip(view(), { ask: "attack" })], [null, null, null]);
+assert.deepStrictEqual([asked("attack", [], [null]), L.tip(view(), { ask: "attack" })], [null, null]);
+var some = [{ kind: "activate", action: "activate0" }, { kind: "activate", action: "activate1" }];
+function later(force) { return L.tip(view({ events: [{ type: "attack", seat: "me" }], duelists: [duelist("me", { force: force, deck: { reserve: [null, null], unseen: [{ destiny: 5, count: 2 }, { destiny: 2, count: 3 }] } }), duelist("them")] }), { ask: "activate", options: some }); }
+assert.strictEqual(asked("activate", some, [six, { printed: 5 }]), "Activate none: your next destinies are a 6 and a 5. Force pays for a strike, a duel and your press.");
+assert.ok(/^Activate Force to pay/.test(asked("activate", some, [null, null])), "the first time it says what Force is for");
+assert.deepStrictEqual([later(1), later(0), later(5)], ["You have 1 Force. A strike or duel uses 1, your press 2.", "You have no Force. A strike or duel uses 1, your press 2.", "Your next card is not seen yet: 2 of 5 unseen cards are a 5 or more."]);
+assert.ok(/face down/.test(asked("combatCard", [], [null])));
 assert.strictEqual(L.comesBack(view({ duelists: [duelist("me", { deck: { reserve: [null, null, null] } }), duelist("them")] }), { seat: "me", cards: [six] }), "Your 6 comes back under your Reserve Deck, about 3 cards down.");
 assert.strictEqual(L.comesBack(view(), { seat: "them", count: 1 }), null);
+
+//test21: the look at the first cards: one moment for both, with your own cards whoever looked first; then they are known
+var eight = [6, 2, 5].map(function (n, i) { return { cardId: 70 + i, printed: n }; });
+assert.deepStrictEqual(kinds(L.beats([ev("initiative", "me"), ev("look", "them", { count: 3 }), ev("look", "me", { cards: eight }), ev("round")])), ["initiative1", "look2", "round1"]);
+assert.deepStrictEqual(kinds(L.beats([ev("look", "me", { count: 3 }), ev("look", "them", { count: 3 })])), ["lookAway2"]);
+v = view({ events: [{ id: 1, type: "initiative" }, { id: 2, type: "look", seat: "me", cards: eight }], duelists: [duelist("me", { deck: { reserve: eight.concat([null, null]) } }), duelist("them", { deck: { reserve: [null, null] } })] });
+assert.strictEqual(L.firstBeats(v).length, 2);
+shown = L.shownAtStart(v);
+assert.deepStrictEqual(shown.seats.me.deck.reserve, [null, null, null, null, null, null], "nothing is known yet, and the first draw is still on top");
+v.events.forEach(function (e) { L.apply(shown, e, v); });
+assert.deepStrictEqual([shown.seats.me.deck.reserve, shown.seats.them.deck.reserve.length], [eight.concat([null, null]), 2]);
 console.log("lightsaberTableTests: ok");
