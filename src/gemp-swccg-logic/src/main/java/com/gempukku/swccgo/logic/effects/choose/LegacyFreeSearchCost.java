@@ -17,9 +17,13 @@ import com.gempukku.swccgo.logic.timing.Action;
  *
  * An attempt is free if the player neither uses nor loses Force as a cost of the action that makes it. Attempts made
  * while starting cards are played do not count.
+ *
+ * Also "opponent must first use 2 Force to [upload] or [download]", as printed on Green Squadron 1 (V) and Sim Aloo (V)
+ * of Virtual Set 11: that cost is separate from any other cost of the action.
  */
 public final class LegacyFreeSearchCost {
     private static final int COST = 1;
+    private static final int ALWAYS_COST = 2;
 
     private LegacyFreeSearchCost() {
     }
@@ -36,12 +40,23 @@ public final class LegacyFreeSearchCost {
      */
     static boolean beginSearch(SwccgGame game, SubAction subAction, String playerId, Zone zone, String cardPileOwner) {
         if (zone != Zone.RESERVE_DECK || !playerId.equals(cardPileOwner)
-                || game.getGameState().getCurrentPhase() == Phase.PLAY_STARTING_CARDS
-                || hasForceCost(subAction.getParentAction(), playerId))
+                || game.getGameState().getCurrentPhase() == Phase.PLAY_STARTING_CARDS)
+            return true;
+
+        if (isAlwaysRequired(game, playerId)) {
+            if (!canPay(game, playerId, ALWAYS_COST)) {
+                game.getGameState().sendMessage(playerId + " is unable to use " + ALWAYS_COST + " Force to search Reserve Deck");
+                return false;
+            }
+            subAction.appendCost(
+                    new UseForceEffect(subAction, playerId, ALWAYS_COST));
+        }
+
+        if (hasForceCost(subAction.getParentAction(), playerId))
             return true;
 
         if (isRequired(game, playerId)) {
-            if (!canPay(game, playerId)) {
+            if (!canPay(game, playerId, COST)) {
                 game.getGameState().sendMessage(playerId + " is unable to use " + COST + " Force to search Reserve Deck");
                 return false;
             }
@@ -61,7 +76,10 @@ public final class LegacyFreeSearchCost {
      * @return true or false
      */
     public static boolean isUnaffordable(SwccgGame game, Action action, String playerId) {
-        return isRequired(game, playerId) && !canPay(game, playerId) && !hasForceCost(action, playerId);
+        if (isAlwaysRequired(game, playerId) && !canPay(game, playerId, ALWAYS_COST))
+            return true;
+
+        return isRequired(game, playerId) && !canPay(game, playerId, COST) && !hasForceCost(action, playerId);
     }
 
     /**
@@ -79,8 +97,13 @@ public final class LegacyFreeSearchCost {
                 && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.LEGACY__REPEATED_FREE_RESERVE_DECK_SEARCHES_COST_FORCE);
     }
 
-    private static boolean canPay(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().getForceAvailableToUse(game.getGameState(), playerId) >= COST;
+    private static boolean isAlwaysRequired(SwccgGame game, String playerId) {
+        return game.getGameState().getCurrentPhase() != Phase.PLAY_STARTING_CARDS
+                && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.LEGACY__RESERVE_DECK_SEARCHES_COST_TWO_FORCE, playerId);
+    }
+
+    private static boolean canPay(SwccgGame game, String playerId, int cost) {
+        return game.getModifiersQuerying().getForceAvailableToUse(game.getGameState(), playerId) >= cost;
     }
 
     private static boolean hasForceCost(Action action, String playerId) {

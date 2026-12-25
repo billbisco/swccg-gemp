@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;
@@ -84,10 +87,23 @@ public class Card1108_022o1 extends AbstractNormalEffect {
                             "Total ability +" + x));
             actions.add(action1);
         }
+        return actions;
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
+        PhysicalCard objective = game.getGameState().getObjectivePlayed(playerId);
+        final int x = objective == null || objective.getDestinyValueToUse() == null ? 0 : objective.getDestinyValueToUse().intValue();
+        // one choice each turn
+        boolean mayChoose = new AllAbilityOnTableProvidedByCondition(self, playerId, Filters.alien).isFulfilled(game.getGameState(), game.getModifiersQuerying())
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
         GameTextActionId id2 = GameTextActionId.OTHER_CARD_ACTION_2;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id2)
-                && x > 0 && mayChoose && GameConditions.isDuringBattle(game)) {
-            final TopLevelGameTextAction action2 = new TopLevelGameTextAction(self, gameTextSourceCardId, id2);
+                && x > 0 && mayChoose && TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
+                && GameConditions.isBattleDamageRemaining(game, playerId)) {
+            final OptionalGameTextTriggerAction action2 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, id2);
             action2.setText("Ignore battle damage");
             action2.appendUsage(
                     new OncePerTurnEffect(action2));
