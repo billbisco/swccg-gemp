@@ -12,6 +12,7 @@ class ClassicSeats {
     static TAG = 15;          // height of the line with number and power over a player's cards at a location
     static HEAD = 22;         // height of a player's line of numbers
     static MIN_CELL = 265;    // narrower than this in one row: two rows
+    static MIN_PLACE = 46;    // so wide is one player's place at a location at least, if there is room for another row
     static SMALL_CARD = 45;   // a card to choose that is narrower than this enlarges its player's cell
     static PILES = {lost: "TOP_OF_LOST_PILE", reserve: "TOP_OF_RESERVE_DECK", force: "TOP_OF_FORCE_PILE", used: "TOP_OF_USED_PILE",
         destiny: "TOP_OF_UNRESOLVED_DESTINY_DRAW", frozen: "TOP_OF_FROZEN_PILE"};
@@ -393,8 +394,11 @@ class ClassicSeats {
 
     /** How many rows show the cards of these players largest. */
     static bestRows(owners, width, height) {
-        let best = 1, most = -1;
+        let best = owners.length, most = -1;
         for (let rows = 1; rows <= owners.length; rows++) {
+            // Number and power have to be readable in the line over the cards
+            if (rows < owners.length && width / Math.ceil(owners.length / rows) < ClassicSeats.MIN_PLACE && height / (rows + 1) > 2 * ClassicSeats.TAG)
+                continue;
             const cell = {width: width / Math.ceil(owners.length / rows) - 6, height: height / rows - ClassicSeats.TAG - 4};
             const size = Math.min(...owners.map((owner) => ClassicSeats.cardWidth(owner.count, cell.width, cell.height)));
             if (size > most) { most = size; best = rows; }
