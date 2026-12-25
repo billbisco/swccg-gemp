@@ -10,8 +10,10 @@ import java.time.LocalDate;
 
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.scenario;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.info;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.offered;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.zone;
+import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.again;
 import static org.junit.Assert.assertEquals;
 
 /** A Dark Time For The Rebellion & Tarkin's Orders: original text (2022). */
@@ -86,5 +88,58 @@ public class Card_218_007_TextStates_Tests {
             scn.SkipToPhase(Phase.CONTROL);
             assertEquals(id, !id.endsWith("o"), scn.DSCardPlayAvailable(scn.GetDSCard("orders"), "to total power"));
         }
+    }
+
+    @Test
+    public void ADarkTimeForTheRebellionProtectsYourBattleDestinyDrawsForTheTurn() {
+        for (boolean played : new boolean[]{false, true}) {
+            // General Solo with Chewie may use 2 Force to cancel one opponent's battle destiny just drawn
+            var scn = scenario("D:orders=218_7o", "D:vader=1_168", "L:solo=8_15", "L:chewie=2_3");
+            var orders = scn.GetDSCard("orders");
+            var solo = scn.GetLSCard("solo");
+            var site = scn.GetLSStartingLocation();
+            scn.StartGame();
+            scn.MoveCardsToDSHand(orders);
+            scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), solo, scn.GetLSCard("chewie"));
+            scn.SkipToPhase(Phase.CONTROL);
+            scn.EnsureLSForcePile(4);
+            if (played) {
+                scn.DSPlayCard(orders, "Affect battle destiny draws");
+                again(scn, scn.DS);
+            }
+            scn.SkipToPhase(Phase.BATTLE);
+            scn.DSInitiateBattle(site);
+            boolean[] mayCancel = new boolean[1];
+            stepUntil(scn, () -> (mayCancel[0] |= offered(scn, scn.LS, solo, "Cancel")) || scn.GetDSTotalDestiny() > 0 || !scn.IsActiveBattle());
+            assertEquals(!played, mayCancel[0]);
+        }
+    }
+
+    @Test
+    public void ADarkTimeForTheRebellionCancelsItCouldBeWorse() {
+        var scn = scenario("D:orders=218_7o", "D:trooper=1_194", "L:worse=1_90", "L:x=1_28");
+        var orders = scn.GetDSCard("orders");
+        var worse = scn.GetLSCard("worse");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSHand(orders);
+        scn.MoveCardsToLSHand(worse);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("trooper"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.EnsureLSForcePile(4);
+        int life = scn.GetLSLifeForceRemaining();
+        scn.DSForceDrainAt(site);
+        stepUntil(scn, () -> offered(scn, scn.LS, "Reduce Force loss"));
+        scn.LSPlayCard(worse);
+        stepUntil(scn, () -> scn.LSDecisionAvailable("Force to use") || offered(scn, scn.DS, "Cancel It Could Be Worse"));
+        if (!offered(scn, scn.DS, "Cancel It Could Be Worse"))
+            scn.LSDecided(1);
+        stepUntil(scn, () -> offered(scn, scn.DS, "Cancel It Could Be Worse"));
+        scn.DSPlayCard(orders, "Cancel It Could Be Worse");
+        again(scn, scn.DS);
+        assertEquals(Zone.LOST_PILE, zone(worse));
+        assertEquals(Zone.USED_PILE, zone(orders));
+        // the Force drain is not reduced (1 Force from Life Force)
+        assertEquals(life - 1, scn.GetLSLifeForceRemaining());
     }
 }

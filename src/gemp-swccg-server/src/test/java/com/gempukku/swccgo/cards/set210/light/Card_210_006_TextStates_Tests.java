@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set210.light;
 
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import org.junit.Test;
@@ -12,6 +13,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.info;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.offered;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.stepUntil;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /** BoShek, Gritty Smuggler: original text (2019). */
 public class Card_210_006_TextStates_Tests {
@@ -64,6 +66,49 @@ public class Card_210_006_TextStates_Tests {
             scn.MoveCardsToLSHand(boshek);
             scn.ApplyAdHocModifier(new DeployCostModifier(scn.GetLSStartingLocation(), boshek, 2));
             assertEquals(id, id.endsWith("o") ? 3 : 5, scn.GetDeployCost(boshek));
+        }
+    }
+
+    @Test
+    public void BoShekCancelsEachAttemptToCancelAndRedrawADestiny() {
+        for (String id : new String[]{"210_6o", "210_6"}) {
+            // Close Call and Commander Igar may each cancel and redraw a destiny of Dark Side
+            var scn = scenario("L:boshek=" + id, "L:obiwan=1_21", "D:closeCall=200_116", "D:igar=8_94", "D:tagge=1_178");
+            var boshek = scn.GetLSCard("boshek");
+            var closeCall = scn.GetDSCard("closeCall");
+            var igar = scn.GetDSCard("igar");
+            var site = scn.GetDSStartingLocation();
+            scn.StartGame();
+            scn.MoveCardsToLocation(site, scn.GetLSCard("obiwan"), boshek, igar, scn.GetDSCard("tagge"));
+            scn.MoveCardsToDSHand(closeCall);
+            scn.SkipToPhase(Phase.CONTROL);
+            scn.DrainLSForcePileTo(0);
+            scn.LSActivateForceCheat(4);
+            scn.DSActivateForceCheat(6);
+            scn.SkipToPhase(Phase.BATTLE);
+            scn.DSInitiateBattle(site);
+            scn.SkipToPowerSegment();
+            scn.PrepareDSDestiny(3);
+            scn.PrepareDSDestiny(5);
+            int force = scn.GetLSForcePileCount();
+            int canceled = 0;
+            for (var source : new PhysicalCardImpl[]{closeCall, igar}) {
+                stepUntil(scn, () -> scn.GetAwaitingDecision(scn.DS) != null && scn.GetAwaitingDecision(scn.DS).getDecisionParameters().containsKey("actionId")
+                        && (source == closeCall ? scn.DSCardPlayAvailable(source, "re-draw") : scn.DSCardActionAvailable(source, "re-draw")) || !scn.IsActiveBattle());
+                assertTrue(id, scn.IsActiveBattle());
+                if (source == closeCall) scn.DSPlayCard(source, "re-draw");
+                else scn.DSUseCardAction(source, "re-draw");
+                for (int i = 0; i < 4 && !offered(scn, scn.LS, boshek, "cancel and redraw"); ++i)
+                    scn.PlayerPass(scn.GetDecidingPlayer());
+                if (offered(scn, scn.LS, boshek, "cancel and redraw")) {
+                    scn.LSUseCardAction(boshek, "cancel and redraw");
+                    canceled++;
+                }
+            }
+            assertEquals(id, id.endsWith("o") ? 2 : 1, canceled);
+            stepUntil(scn, () -> scn.GetDSTotalDestiny() > 0 || !scn.IsActiveBattle());
+            assertEquals(id, id.endsWith("o") ? 5 : 3, scn.GetDSTotalDestiny());
+            assertEquals(force - canceled, scn.GetLSForcePileCount());
         }
     }
 }
