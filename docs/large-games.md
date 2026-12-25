@@ -31,3 +31,10 @@ the replays. Play a seed before and after a change: the two files have to be ide
   (`PhysicalCardImpl.forSnapshot`).
 - **"Has everybody Life Force left?"** is asked after every step and counted each Reserve Deck. `GameState.hasLifeForce` stops at the
   first card.
+- **Naming a card title or type** went through every card of the format when the action was offered, and the first time loaded them all.
+  Now the list is made when the question is asked.
+
+## What makes a game long
+Not the engine: the time for an answer grows with the cards on table and then stays the same, and each turn has about as many answers
+at the end as at the start. A game takes as many turns as it takes to lose the Life Force, so a deck of 500 cards takes far longer to
+finish than one of 60.
