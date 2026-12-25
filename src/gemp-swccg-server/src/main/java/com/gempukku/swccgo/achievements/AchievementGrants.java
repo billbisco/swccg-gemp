@@ -30,6 +30,7 @@ public final class AchievementGrants {
     private static boolean hallLabel(String tournament) {
         return "Casual".equals(tournament) || "Casual (Private)".equals(tournament)
                 || "Playtesting".equals(tournament) || "Playtesting (Private)".equals(tournament)
+                || "Podrace".equals(tournament) // a race in the Hall
                 || "Sabacc".equals(tournament); // a sabacc table in the Hall (swccg-guild/work#89)
     }
 

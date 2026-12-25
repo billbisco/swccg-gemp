@@ -246,6 +246,15 @@ public final class ShipsGroupAwards {
         return awards;
     }
 
+    /** May this player earn this achievement here? Anywhere but at a Podrace table, yes; there only the person who races,
+     *  and only for winning or losing the Podrace. */
+    public static boolean atPodraceTable(com.gempukku.swccgo.logic.podrace.PodraceTable table, String playerId, String achievementId) {
+        if (table == null)
+            return true;
+        com.gempukku.swccgo.logic.podrace.PodraceRacer racer = table.getRacer(playerId);
+        return racer != null && !racer.isAi() && (I_DID_IT.equals(achievementId) || YOURE_BANTHA_FODDER.equals(achievementId));
+    }
+
     /** Win or loss of Boonta Eve Podrace. One pair, not a copy for each side. */
     public static List<EarnedAchievement> podrace(String winner, String loser) {
         List<EarnedAchievement> awards = new ArrayList<>();

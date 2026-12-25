@@ -628,6 +628,9 @@ var GempSwccgHallUI = Class.extend({
         this.buildJoinOverlay();
         // tables for more than two players (docs/multiplayer.md)
         this.seatsPanel = typeof TableSeatsPanel !== "undefined" && TableSeatsPanel ? new TableSeatsPanel(this) : null;
+        // "Race again" after a Podrace leads here
+        if (this.podracePanel != null && getUrlParam("podrace"))
+            this.showPodracePanel();
         // "Play again" in a finished game leads here
         if (this.seatsPanel != null && getUrlParam("seats"))
             this.seatsPanel.openNew(getUrlParam("seats"));
@@ -768,6 +771,8 @@ var GempSwccgHallUI = Class.extend({
                 that.showTournamentInfo();
             } else if (that.playSabaccPanel != null && that.playSabaccPanel.is(":visible")) {
                 that.showPlaySelection();
+            } else if (that.podracePanel != null && that.podracePanel.isOpen()) {
+                that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
                     || (that.playBotPanel != null && that.playBotPanel.is(":visible"))
                     || (that.playTournamentSelectionPanel != null && that.playTournamentSelectionPanel.is(":visible"))
@@ -805,6 +810,11 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.append(this.playTournamentChoice);
         // Sabacc is a Beta on Test and Play (swccg-guild/work#1641)
         this.playSelectionPanel.append(this.playSabaccChoice);
+        // Podracing: its panel is in podraceSetup.js
+        if (typeof PodracePanel !== "undefined" && PodracePanel) {
+            this.podracePanel = new PodracePanel(this);
+            this.playSelectionPanel.append(this.podracePanel.choiceButton());
+        }
         panel.append(this.playSelectionPanel);
 
         this.playTournamentSelectionPanel = $("<div id='create-tournament-selection' class='play-selection' style='display:none'></div>");
@@ -902,6 +912,8 @@ var GempSwccgHallUI = Class.extend({
         sabaccSitRow.append(this.sabaccSitButton);
         this.playSabaccPanel.append(sabaccSitRow);
         panel.append(this.playSabaccPanel);
+        if (this.podracePanel != null)
+            panel.append(this.podracePanel.panel);
         var thatSabacc = this;
         this.sabaccDealerSelect.bind("change", function () { thatSabacc.fillSabaccDecks(); });
         this.sabaccStakesSelect.bind("change", function () { thatSabacc.sabaccRefreshStakeNote(); });
@@ -2097,9 +2109,24 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
+    /** Hides the Sabacc and Podracing panels. */
     hideSabaccPanels:function() {
         if (this.playSabaccPanel != null)
             this.playSabaccPanel.hide();
+        if (this.podracePanel != null)
+            this.podracePanel.hide();
+    },
+
+    showPodracePanel:function() {
+        if (this.podracePanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "podrace";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Podracing");
+        this.podracePanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
     },
 
     showSabaccPanel:function() {
@@ -4259,13 +4286,26 @@ var GempSwccgHallUI = Class.extend({
         this.sabaccGameIds[gameId] = true;
     },
 
-    /** The page a game opens on: "sabacc.html" for a sabacc table, else "game.html". */
+    /** A Podrace's game: opened on the race page. */
+    markPodraceGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.podraceGameIds == null)
+            this.podraceGameIds = {};
+        this.podraceGameIds[gameId] = true;
+    },
+
+    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, else "game.html". */
     gamePage:function(gameId) {
+        if (this.podraceGameIds != null && this.podraceGameIds[gameId])
+            return "podrace.html";
         if (this.sabaccGameIds != null && this.sabaccGameIds[gameId])
             return "sabacc.html";
         // The table being opened from the Sabacc panel (its newGame can come before the panel's answer)
         if (this.sabaccOpening)
             return "sabacc.html";
+        if (this.podracePanel != null && this.podracePanel.starting)
+            return "podrace.html";
         return "game.html";
     },
 
@@ -5562,6 +5602,9 @@ var GempSwccgHallUI = Class.extend({
                         if (table.getAttribute("formatCode") === "sabacc") {
                             gamePage = "sabacc.html";
                             this.markSabaccGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "podrace") {
+                            gamePage = "podrace.html";
+                            this.markPodraceGame(gameId);
                         }
                         if (playing == "true") {
                             var participantId = getUrlParam("participantId");

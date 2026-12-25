@@ -116,6 +116,23 @@ public interface SwccgGame {
     }
 
     /**
+     * The Podrace this game is played as, or null for a normal game of the card game.
+     * @return the Podrace table, or null
+     */
+    default com.gempukku.swccgo.logic.podrace.PodraceTable getPodraceTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a single Podrace.
+     * @param winner the player who won the race
+     * @param reason how it ended, shown to the players
+     */
+    default void endPodraceTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a Podrace table");
+    }
+
+    /**
      * Ends the game, by specifying the losing player and reason for losing.
      * @param playerId the player
      * @param reason the reason

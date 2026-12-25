@@ -905,6 +905,86 @@ public class HallServer extends AbstractServer {
         return com.alibaba.fastjson.JSON.toJSONString(info);
     }
 
+    /**
+     * Starts a Podrace: a GEMP game in which the player and one racer of the computer draw race destinies on the game
+     * engine until a race total wins. It is for fun; others may watch and chat unless it is private.
+     *
+     * @param player     the player
+     * @param racerId    the player's racer: "anakin", "sebulba", "teemto", "dud" or "ben"
+     * @param opponentId the computer's racer, or null, "" or "random" for any other one
+     * @param longRace   true to race over 49 instead of over 24
+     * @param isPrivate  true for no spectators ("Private Mode")
+     * @return the game id
+     */
+    public String createPodrace(Player player, String racerId, String opponentId, boolean longRace, boolean isPrivate) throws HallException {
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        com.gempukku.swccgo.podrace.PodraceRacers racers = com.gempukku.swccgo.podrace.PodraceRacers.get();
+        final com.gempukku.swccgo.podrace.PodraceRacers.Racer racer = racers.byId(racerId);
+        if (racer == null)
+            throw new HallException("Choose your Podracer");
+        final com.gempukku.swccgo.podrace.PodraceRacers.Racer opponent;
+        if (opponentId == null || opponentId.trim().isEmpty() || "random".equalsIgnoreCase(opponentId.trim())) {
+            List<com.gempukku.swccgo.podrace.PodraceRacers.Racer> others = new ArrayList<>(racers.all());
+            others.remove(racer);
+            opponent = others.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(others.size()));
+        } else {
+            opponent = racers.byId(opponentId);
+        }
+        if (opponent == null)
+            throw new HallException("Choose an opponent");
+        if (opponent == racer)
+            throw new HallException("Choose another racer as your opponent");
+
+        final String opponentSeat = opponent.getSeatId();
+        final int target = longRace ? com.gempukku.swccgo.logic.podrace.PodraceTable.LONG_RACE : com.gempukku.swccgo.logic.podrace.PodraceTable.BOONTA_EVE;
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), racer.deck(racer.getName() + "'s race deck")),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s race deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("podrace");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = podracerOf(racer) + " vs " + podracerOf(opponent) + (longRace ? " (long race)" : "");
+            final com.gempukku.swccgo.logic.podrace.PodraceTable podraceTable = new com.gempukku.swccgo.logic.podrace.PodraceTable(
+                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(player.getName(), racer.getId(), racer.getName(), racer.getPodracer(), false),
+                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(opponentSeat, opponent.getId(), opponent.getName(), opponent.getPodracer(), true),
+                    target, new com.gempukku.swccgo.podrace.PodraceTableHost());
+            Map<String, Object> info = new LinkedHashMap<String, Object>();
+            info.put("youId", racer.getId());
+            info.put("opponentId", opponent.getId());
+            info.put("target", target);
+            info.put("private", isPrivate);
+            info.put("course", racers.getCourse());
+            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info,
+                    com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Podrace", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
+                    mediator -> {
+                        mediator.setPodraceTable(podraceTable);
+                        mediator.setPodraceInfo(infoJson);
+                        // Game history and replay like a casual game (no bot statistics)
+                        _swccgoServer.recordGame(mediator, "Podrace", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.podrace.PodraceAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** The title of a racer's Podracer card: "Sebulba's Podracer". */
+    private String podracerOf(com.gempukku.swccgo.podrace.PodraceRacers.Racer racer) {
+        return _library.getSwccgoCardBlueprint(racer.getPodracer()).getTitle();
+    }
+
     /** The dealer of the same variant on the other side of the Force (R'kik for Iasa ...). */
     private static com.gempukku.swccgo.sabacc.SabaccDealers.Dealer oppositeNumber(
             com.gempukku.swccgo.sabacc.SabaccDealers dealers, com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer) {
