@@ -209,7 +209,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             List<com.gempukku.swccgo.lrevent.EventAudit> history = _events.pairingHistory(pairing.id());
             Map<String, Object> lastChange = null;
             for (com.gempukku.swccgo.lrevent.EventAudit audit : history) {
-                if (audit.note() != null)
+                // A problem report shows under the game (problems) until answered; it is not a change.
+                if (audit.note() != null && !"problem".equals(audit.action()))
                     lastChange = auditRow(audit, eventId, names, null);
             }
             row.put("lastChange", lastChange);
