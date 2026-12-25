@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Lightsaber Combat Dueling</title>
+    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/lightsaber.css">
+    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/lightsaberLogic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/lightsaberScene.js"></script>
+    <script type="text/javascript" src="js/gemp-016/lightsaberSound.js"></script>
+    <script type="text/javascript" src="js/gemp-016/lightsaberTable.js"></script>
+</head>
+<body>
+<div id="lightsaber" class="ls-loading">
+    <div class="ls-world" aria-hidden="true"><canvas class="ls-canvas"></canvas><div class="ls-shade"></div></div>
+    <h1 class="ls-hidden">Lightsaber Combat Dueling</h1>
+
+    <section class="ls-plate ls-plate-0" aria-label="Your duelist"></section>
+    <section class="ls-plate ls-plate-1" aria-label="Your opponent's duelist"></section>
+    <div class="ls-place"><span class="ls-round"></span><span class="ls-site"></span><span class="ls-stake"></span></div>
+
+    <div class="ls-num ls-num-0" hidden><b></b><span></span></div>
+    <div class="ls-num ls-num-1" hidden><b></b><span></span></div>
+    <div class="ls-verdict" role="status" aria-live="polite" hidden></div>
+    <div class="ls-row ls-row-0"></div>
+    <div class="ls-row ls-row-1"></div>
+
+    <div class="ls-stage" aria-hidden="true"></div>
+    <div class="ls-call" role="status" aria-live="polite"></div>
+    <div class="ls-say ls-say-0" role="status"></div>
+    <div class="ls-say ls-say-1" role="status"></div>
+
+    <section class="ls-hand" aria-label="Your hand"></section>
+    <section class="ls-actions" aria-label="Your choices"></section>
+    <section class="ls-attack" aria-label="Choose your attack" hidden></section>
+    <section class="ls-bet" aria-label="Your bet" hidden></section>
+
+    <nav class="ls-tools" aria-label="Duel menu">
+        <button type="button" class="ls-tool ls-tool-chat" aria-label="Chat and duel log" title="Chat and duel log" aria-expanded="false"></button>
+        <button type="button" class="ls-tool ls-tool-sound" aria-label="Mute the sound" title="Sound"></button>
+        <button type="button" class="ls-tool ls-tool-menu" aria-label="Duel menu" title="Menu" aria-expanded="false"></button>
+    </nav>
+
+    <aside class="ls-panel ls-chat" hidden>
+        <div class="ls-tabs" role="tablist">
+            <button type="button" role="tab" class="ls-tab" data-tab="chat" aria-selected="true">Chat</button>
+            <button type="button" role="tab" class="ls-tab" data-tab="log" aria-selected="false">Duel log</button>
+            <button type="button" role="tab" class="ls-tab" data-tab="players" aria-selected="false">Players</button>
+            <button type="button" class="ls-close" aria-label="Close the chat">&#215;</button>
+        </div>
+        <div class="ls-pane ls-pane-chat" id="chatBox"></div>
+        <ol class="ls-pane ls-pane-log" hidden></ol>
+        <div class="ls-pane ls-pane-players" hidden></div>
+    </aside>
+    <aside class="ls-panel ls-menu" hidden>
+        <label class="ls-menu-row">Sound volume <input type="range" class="ls-volume" min="0" max="100" step="5"></label>
+        <div class="ls-menu-row"><span id="ls-pace-label">Pace</span>
+            <div class="ls-pace" role="group" aria-labelledby="ls-pace-label"><button type="button" data-pace="normal">Normal</button><button type="button" data-pace="fast">Fast</button></div></div>
+        <button type="button" class="ls-menu-link ls-show-help">How to duel</button>
+        <button type="button" class="ls-menu-link ls-leave">Leave the duel</button>
+    </aside>
+    <aside class="ls-panel ls-help" hidden>
+        <h2>How to duel</h2>
+        <ul>
+            <li class="ls-help-goal"></li>
+            <li>A strike must beat their defense. In lightsaber combat and duels, the higher total wins.</li>
+            <li>Any card can lie face down as a combat card. Use its destiny instead of drawing.</li>
+            <li>Behind? Play a card that turns the fight, or yield the round.</li>
+            <li>You can't use the same attack twice in a row.</li>
+        </ul>
+        <button type="button" class="ls-btn ls-help-ok">Got it</button>
+    </aside>
+
+    <div class="ls-tray" hidden></div>
+    <div class="ls-zoom" aria-hidden="true" hidden></div>
+    <div class="ls-dialog" role="dialog" aria-modal="true" hidden></div>
+    <section class="ls-finish" aria-label="Result" hidden></section>
+</div>
+</body>
+</html>

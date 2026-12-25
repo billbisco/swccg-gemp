@@ -619,6 +619,9 @@ var GempSwccgHallUI = Class.extend({
         // "Race again" after a Podrace leads here
         if (this.podracePanel != null && getUrlParam("podrace"))
             this.showPodracePanel();
+        // "Duel again" after a lightsaber match leads here
+        if (this.lightsaberPanel != null && getUrlParam("lightsaber"))
+            this.showLightsaberPanel();
         // "Play again" in a finished game leads here
         if (this.seatsPanel != null && getUrlParam("seats"))
             this.seatsPanel.openNew(getUrlParam("seats"));
@@ -767,6 +770,8 @@ var GempSwccgHallUI = Class.extend({
                 that.showPlaySelection();
             } else if (that.podracePanel != null && that.podracePanel.isOpen()) {
                 that.showPlaySelection();
+            } else if (that.lightsaberPanel != null && that.lightsaberPanel.isOpen()) {
+                that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
                     || (that.playBotPanel != null && that.playBotPanel.is(":visible"))
                     || (that.playTournamentSelectionPanel != null && that.playTournamentSelectionPanel.is(":visible"))
@@ -808,6 +813,11 @@ var GempSwccgHallUI = Class.extend({
         if (typeof PodracePanel !== "undefined" && PodracePanel) {
             this.podracePanel = new PodracePanel(this);
             this.playSelectionPanel.append(this.podracePanel.choiceButton());
+        }
+        // Lightsaber Combat Dueling: its panel is in lightsaberSetup.js
+        if (typeof LightsaberPanel !== "undefined" && LightsaberPanel) {
+            this.lightsaberPanel = new LightsaberPanel(this);
+            this.playSelectionPanel.append(this.lightsaberPanel.choiceButton());
         }
         panel.append(this.playSelectionPanel);
 
@@ -908,6 +918,8 @@ var GempSwccgHallUI = Class.extend({
         panel.append(this.playSabaccPanel);
         if (this.podracePanel != null)
             panel.append(this.podracePanel.panel);
+        if (this.lightsaberPanel != null)
+            panel.append(this.lightsaberPanel.panel);
         var thatSabacc = this;
         this.sabaccDealerSelect.bind("change", function () { thatSabacc.fillSabaccDecks(); });
         this.sabaccStakesSelect.bind("change", function () { thatSabacc.sabaccRefreshStakeNote(); });
@@ -2251,12 +2263,26 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
-    /** Hides the Sabacc and Podracing panels. */
+    /** Hides the Sabacc, Podracing and Lightsaber Combat Dueling panels. */
     hideSabaccPanels:function() {
         if (this.playSabaccPanel != null)
             this.playSabaccPanel.hide();
         if (this.podracePanel != null)
             this.podracePanel.hide();
+        if (this.lightsaberPanel != null)
+            this.lightsaberPanel.hide();
+    },
+
+    showLightsaberPanel:function() {
+        if (this.lightsaberPanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "lightsaber";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Lightsaber Combat");
+        this.lightsaberPanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
     },
 
     showPodracePanel:function() {
@@ -4393,10 +4419,21 @@ var GempSwccgHallUI = Class.extend({
         this.podraceGameIds[gameId] = true;
     },
 
-    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, else "game.html". */
+    /** A Lightsaber Combat Dueling match's game: opened on its own page. */
+    markLightsaberGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.lightsaberGameIds == null)
+            this.lightsaberGameIds = {};
+        this.lightsaberGameIds[gameId] = true;
+    },
+
+    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, else "game.html". */
     gamePage:function(gameId) {
         if (this.podraceGameIds != null && this.podraceGameIds[gameId])
             return "podrace.html";
+        if (this.lightsaberGameIds != null && this.lightsaberGameIds[gameId])
+            return "lightsaber.html";
         if (this.sabaccGameIds != null && this.sabaccGameIds[gameId])
             return "sabacc.html";
         // The table being opened from the Sabacc panel (its newGame can come before the panel's answer)
@@ -4404,6 +4441,8 @@ var GempSwccgHallUI = Class.extend({
             return "sabacc.html";
         if (this.podracePanel != null && this.podracePanel.starting)
             return "podrace.html";
+        if (this.lightsaberPanel != null && this.lightsaberPanel.starting)
+            return "lightsaber.html";
         return "game.html";
     },
 
@@ -5778,6 +5817,9 @@ var GempSwccgHallUI = Class.extend({
                         } else if (table.getAttribute("formatCode") === "podrace") {
                             gamePage = "podrace.html";
                             this.markPodraceGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "lightsaber") {
+                            gamePage = "lightsaber.html";
+                            this.markLightsaberGame(gameId);
                         }
                         if (playing == "true") {
                             var participantId = getUrlParam("participantId");

@@ -1,0 +1,102 @@
+{
+ "2": {
+  "ben": {
+   "emperor": 46.8,
+   "mara": 50.8,
+   "maul": 42.0,
+   "vader": 52.4
+  },
+  "emperor": {
+   "ben": 53.2,
+   "luke": 54.0,
+   "mace": 52.3,
+   "quigon": 53.7
+  },
+  "luke": {
+   "emperor": 46.0,
+   "mara": 52.1,
+   "maul": 52.4,
+   "vader": 51.4
+  },
+  "mace": {
+   "emperor": 47.7,
+   "mara": 54.8,
+   "maul": 50.1,
+   "vader": 49.8
+  },
+  "mara": {
+   "ben": 49.2,
+   "luke": 47.9,
+   "mace": 45.2,
+   "quigon": 46.6
+  },
+  "maul": {
+   "ben": 58.0,
+   "luke": 47.6,
+   "mace": 49.9,
+   "quigon": 54.0
+  },
+  "quigon": {
+   "emperor": 46.3,
+   "mara": 53.4,
+   "maul": 46.0,
+   "vader": 51.4
+  },
+  "vader": {
+   "ben": 47.6,
+   "luke": 48.6,
+   "mace": 50.2,
+   "quigon": 48.6
+  }
+ },
+ "3": {
+  "ben": {
+   "emperor": 46.8,
+   "mara": 53.1,
+   "maul": 39.1,
+   "vader": 48.3
+  },
+  "emperor": {
+   "ben": 53.2,
+   "luke": 48.9,
+   "mace": 50.6,
+   "quigon": 49.1
+  },
+  "luke": {
+   "emperor": 51.1,
+   "mara": 54.2,
+   "maul": 49.6,
+   "vader": 49.3
+  },
+  "mace": {
+   "emperor": 49.4,
+   "mara": 60.2,
+   "maul": 51.8,
+   "vader": 48.3
+  },
+  "mara": {
+   "ben": 46.9,
+   "luke": 45.8,
+   "mace": 39.8,
+   "quigon": 43.2
+  },
+  "maul": {
+   "ben": 60.9,
+   "luke": 50.4,
+   "mace": 48.2,
+   "quigon": 58.1
+  },
+  "quigon": {
+   "emperor": 50.9,
+   "mara": 56.8,
+   "maul": 41.9,
+   "vader": 49.7
+  },
+  "vader": {
+   "ben": 51.7,
+   "luke": 50.7,
+   "mace": 51.7,
+   "quigon": 50.3
+  }
+ }
+}

@@ -1,0 +1,244 @@
+package com.gempukku.swccgo.logic.lightsaber;
+
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.stakes.Stakes;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Settings and state of a game played as Lightsaber Combat Dueling rather than a normal game of the card game.
+ *
+ * <p>Two characters fight; the first to win {@link #getTarget()} rounds wins the match. In each exchange one attacks: a
+ * strike (two destiny against the defense value), lightsaber combat (the higher of two totals of two destiny) or a duel
+ * (the same with power or ability added). A tie, a miss or a canceled attack scores for nobody, and the other one attacks
+ * next. Interrupts are played as in a battle, see {@link FightCard}; any card may be placed as a combat card and used
+ * instead of drawing destiny.</p>
+ */
+public class LightsaberTable {
+    public static final int FULL_MATCH = 3;
+    public static final int QUICK_MATCH = 2;
+    public static final int STARTING_CARDS = 4;
+    public static final int STARTING_FORCE = 3;
+    public static final int MOST_CARDS = 7;
+    public static final int MOST_COMBAT_CARDS = 2;
+
+    private final List<Duelist> _duelists;
+    private final int _target;
+    private final int _siteCount;
+    private final LightsaberTableListener _listener;
+
+    private final List<DuelEvent> _events = new CopyOnWriteArrayList<>();
+    private final Map<String, List<DuelOption>> _options = new ConcurrentHashMap<>();
+    private final Map<String, String> _asks = new ConcurrentHashMap<>();
+    private volatile String _phase = "start";
+    private volatile int _round;
+    private volatile int _exchange;
+    private volatile int _site;
+    private volatile Attack _attack;
+    private volatile Duelist _attacker;
+    private volatile int _need;
+    private volatile String _winner;
+    private volatile String _summary;
+    private volatile Stakes _stakes;
+
+    /**
+     * @param first     a duelist (the human, at a table against the computer)
+     * @param second    the other duelist
+     * @param target    the rounds to win: {@link #FULL_MATCH} or {@link #QUICK_MATCH}
+     * @param siteCount how many sites the match moves through
+     * @param listener  comments on the match
+     */
+    public LightsaberTable(Duelist first, Duelist second, int target, int siteCount, LightsaberTableListener listener) {
+        _duelists = List.of(first, second);
+        _target = target;
+        _siteCount = Math.max(1, siteCount);
+        _listener = listener != null ? listener : new LightsaberTableListener() {
+        };
+    }
+
+    public List<Duelist> getDuelists() {
+        return _duelists;
+    }
+
+    /** The duelist in this seat, or null for somebody who only watches. */
+    public Duelist getDuelist(String seat) {
+        for (Duelist duelist : _duelists)
+            if (duelist.getSeat().equals(seat))
+                return duelist;
+        return null;
+    }
+
+    public Duelist getOther(Duelist duelist) {
+        return _duelists.get(0) == duelist ? _duelists.get(1) : _duelists.get(0);
+    }
+
+    public int getTarget() {
+        return _target;
+    }
+
+    public LightsaberTableListener getListener() {
+        return _listener;
+    }
+
+    /** What the player has bet on the match; null when it is for fun. */
+    public Stakes getStakes() {
+        return _stakes;
+    }
+
+    public void setStakes(Stakes stakes) {
+        _stakes = stakes;
+    }
+
+    /** "start", "ready", "attack", "answer", "draw", "clash" or "finished". */
+    public String getPhase() {
+        return _phase;
+    }
+
+    public void setPhase(String phase) {
+        _phase = phase;
+    }
+
+    public int getRound() {
+        return _round;
+    }
+
+    /** The next round, at the next site. */
+    public void nextRound() {
+        _round++;
+        _site = (_round - 1) % _siteCount;
+    }
+
+    public int getExchange() {
+        return _exchange;
+    }
+
+    /** The next exchange: nobody has attacked yet. */
+    public void nextExchange() {
+        _exchange++;
+        clearAttack();
+    }
+
+    public void clearAttack() {
+        _attack = null;
+        _attacker = null;
+        _need = 0;
+        for (Duelist duelist : _duelists)
+            duelist.clearExchange();
+    }
+
+    /** Which of the sites the match is at, from 0. */
+    public int getSite() {
+        return _site;
+    }
+
+    /** The attack of this exchange, or null before it. */
+    public Attack getAttack() {
+        return _attack;
+    }
+
+    public Duelist getAttacker() {
+        return _attacker;
+    }
+
+    public void setAttack(Attack attack, Duelist attacker) {
+        _attacker = attacker;
+        _need = getOther(attacker).getDefense();
+        _attack = attack;
+    }
+
+    /** The defense value a strike must beat. */
+    public int getNeed() {
+        return _need;
+    }
+
+    public void setNeed(int need) {
+        _need = Math.max(0, need);
+    }
+
+    /** Who would win if the attack ended now; null for a tie, or before the destinies. */
+    public Duelist getLeader() {
+        Duelist attacker = _attacker;
+        if (_attack == null || attacker == null || attacker.getTotal() == null)
+            return null;
+        Duelist defender = getOther(attacker);
+        if (_attack == Attack.STRIKE)
+            return attacker.getTotal() > _need ? attacker : defender;
+        if (defender.getTotal() == null)
+            return null;
+        int compared = Float.compare(attacker.getTotal(), defender.getTotal());
+        return compared > 0 ? attacker : compared < 0 ? defender : null;
+    }
+
+    /** The winner's seat, or null while the match is on. */
+    public String getWinner() {
+        return _winner;
+    }
+
+    public String getSummary() {
+        return _summary;
+    }
+
+    public void finished(String winner, String summary) {
+        _winner = winner;
+        _summary = summary;
+        _phase = "finished";
+    }
+
+    public List<DuelEvent> getEvents() {
+        return new ArrayList<>(_events);
+    }
+
+    /** Notes something that happened; the caller adds the details. */
+    public DuelEvent event(SwccgGame game, String type, Duelist duelist) {
+        Map<String, Float> totals = new LinkedHashMap<>();
+        Map<String, Integer> force = new LinkedHashMap<>();
+        Map<String, Integer> rounds = new LinkedHashMap<>();
+        for (Duelist each : _duelists) {
+            totals.put(each.getSeat(), each.getTotal());
+            force.put(each.getSeat(), game.getGameState().getForcePile(each.getSeat()).size());
+            rounds.put(each.getSeat(), each.getRounds());
+        }
+        DuelEvent event = new DuelEvent(_events.size() + 1, _round, _exchange, type, duelist != null ? duelist.getSeat() : null, totals, force, rounds);
+        _events.add(event);
+        return event;
+    }
+
+    /** A duelist says something: a speech bubble on the page and a line in the game log. */
+    public void say(SwccgGame game, String seat, String text, String mood) {
+        Duelist duelist = getDuelist(seat);
+        if (duelist == null || text == null)
+            return;
+        event(game, "say", duelist).text(text).with("mood", mood != null ? mood : "neutral");
+        game.getGameState().sendMessage(duelist.getName() + ": " + text);
+    }
+
+    /** What the player asked now may choose, in the order of the answers; null when nothing is asked. */
+    public List<DuelOption> getOptions(String seat) {
+        return _options.get(seat);
+    }
+
+    /** What the question is about: "combatCard", "attack", "answer", "draws", "clash", "pick" or "cancel". */
+    public String getAsk(String seat) {
+        return _asks.get(seat);
+    }
+
+    public void setOptions(String seat, String ask, List<DuelOption> options) {
+        if (options == null) {
+            _options.remove(seat);
+            _asks.remove(seat);
+        } else {
+            _asks.put(seat, ask);
+            _options.put(seat, List.copyOf(options));
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "Lightsaber match " + _duelists.get(0).getName() + " against " + _duelists.get(1).getName() + ", first to " + _target;
+    }
+}

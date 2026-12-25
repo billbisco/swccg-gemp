@@ -1,0 +1,203 @@
+{
+  "duelists": [
+    {
+      "id": "luke",
+      "name": "Luke Skywalker, Jedi Knight",
+      "side": "LIGHT",
+      "character": "9_24",
+      "lightsaber": "9_90",
+      "power": 8,
+      "ability": 6,
+      "defense": 7,
+      "combatBonus": 0,
+      "duelBonus": 0,
+      "strikeBonus": 0,
+      "perk": "hard to hit",
+      "perkText": "Hard to hit: defense 7.",
+      "blurb": "The strongest arm of all in a duel, and the courage to go on when he is behind.",
+      "blade": "#39ff6a",
+      "home": "5_167",
+      "cards": ["5_41", "5_41", "5_49", "5_49", "5_38", "5_38", "11_27", "11_27", "1_116", "1_116", "1_116", "1_116", "5_45", "5_45", "5_72", "5_72", "5_69", "5_69", "13_43", "13_43", "13_10", "1_109", "1_109", "1_109", "7_88", "7_88", "11_29", "2_50", "1_11", "2_3", "3_71", "4_2", "5_5", "6_3", "8_8", "2_14", "8_31", "8_32", "13_29", "13_9", "1_107", "1_107", "4_43", "6_68", "6_68", "13_48", "2_23", "2_35", "4_53", "9_34", "9_48", "9_53", "13_27", "1_110", "6_56", "9_47", "4_12", "4_29", "5_52", "5_12"]
+    },
+    {
+      "id": "ben",
+      "name": "Ben Kenobi",
+      "side": "LIGHT",
+      "character": "7_4",
+      "lightsaber": "1_157",
+      "power": 5,
+      "ability": 6,
+      "defense": 6,
+      "combatBonus": 0,
+      "duelBonus": 2,
+      "strikeBonus": 0,
+      "perk": "duel",
+      "perkText": "Adds 2 to his total in a duel.",
+      "blurb": "Patient and careful: he lets the storm blow past, then ends it.",
+      "blade": "#4aa8ff",
+      "home": "1_286",
+      "cards": ["11_26", "11_26", "11_28", "11_28", "11_36", "11_36", "11_29", "11_29", "13_43", "13_43", "5_45", "5_45", "5_72", "5_72", "5_72", "6_61", "6_61", "1_109", "1_109", "1_109", "4_48", "4_48", "5_38", "5_49", "11_27", "5_69", "2_50", "1_19", "1_28", "1_28", "2_18", "2_3", "10_15", "1_155", "1_155", "1_2", "1_22", "2_14", "1_100", "1_100", "1_5", "1_92", "1_96", "1_99", "1_99", "6_68", "1_54", "1_57", "1_93", "1_93", "1_45", "1_82", "1_82", "9_47", "1_58", "1_79", "4_29", "4_54", "5_47", "5_47"]
+    },
+    {
+      "id": "quigon",
+      "name": "Qui-Gon Jinn",
+      "side": "LIGHT",
+      "character": "11_10",
+      "lightsaber": "13_40",
+      "power": 6,
+      "ability": 7,
+      "defense": 7,
+      "combatBonus": 1,
+      "duelBonus": 0,
+      "strikeBonus": 0,
+      "perk": "redraw",
+      "perkText": "Adds 1 in lightsaber combat; once a round he may redraw one of his duel destinies.",
+      "blurb": "Good combat cards, good footwork, and a second chance when destiny lets him down.",
+      "blade": "#3dff5e",
+      "home": "14_51",
+      "cards": ["13_10", "13_10", "11_27", "11_27", "11_28", "11_28", "13_43", "13_43", "11_26", "5_49", "5_49", "5_38", "5_38", "5_72", "5_72", "5_45", "5_45", "1_109", "1_109", "1_109", "7_88", "7_88", "7_88", "11_29", "6_61", "6_61", "11_36", "2_50", "11_49", "11_6", "11_7", "12_35", "12_36", "13_33", "14_5", "11_1", "11_1", "11_12", "11_12", "11_4", "11_4", "12_10", "12_2", "13_34", "14_25", "14_7", "11_14", "11_8", "11_9", "13_26", "13_26", "11_19", "11_31", "11_40", "13_18", "14_42", "11_34", "11_41", "13_12", "13_45"]
+    },
+    {
+      "id": "mace",
+      "name": "Mace Windu, Jedi Master",
+      "side": "LIGHT",
+      "character": "14_18",
+      "lightsaber": "1_155",
+      "power": 6,
+      "ability": 7,
+      "defense": 7,
+      "combatBonus": 0,
+      "duelBonus": 0,
+      "strikeBonus": 0,
+      "perk": "hard to hit",
+      "perkText": "Hard to hit: defense 7.",
+      "blurb": "Steady strikes, strong control, and few openings to aim at.",
+      "blade": "#b45cff",
+      "home": "12_76",
+      "cards": ["5_38", "5_38", "5_49", "5_49", "7_88", "7_88", "7_88", "7_88", "1_109", "1_109", "1_109", "1_109", "4_48", "4_48", "4_48", "11_26", "11_26", "11_27", "11_27", "5_72", "5_72", "5_45", "13_43", "13_43", "6_61", "13_10", "11_29", "5_69", "2_50", "12_17", "12_35", "12_35", "12_10", "12_15", "12_21", "12_4", "12_67", "13_34", "13_34", "12_27", "12_28", "12_3", "12_3", "12_30", "12_40", "12_68", "13_26", "12_60", "12_69", "1_54", "12_38", "12_61", "12_62", "12_64", "12_71", "12_72", "13_20", "13_7", "4_54", "4_54"]
+    },
+    {
+      "id": "vader",
+      "name": "Lord Vader",
+      "side": "DARK",
+      "character": "9_113",
+      "lightsaber": "9_178",
+      "power": 7,
+      "ability": 6,
+      "defense": 8,
+      "combatBonus": 0,
+      "duelBonus": 0,
+      "strikeBonus": 1,
+      "perk": "throw",
+      "perkText": "Adds 1 to each of his strike destinies; once a match he may throw his lightsaber in a duel: +1 to each of his duel destinies, then he fights on without it (defense 6, no strike).",
+      "blurb": "He walks forward, strikes hard, and is the hardest of all to hit.",
+      "blade": "#ff2a2a",
+      "home": "5_166",
+      "cards": ["5_135", "5_135", "5_141", "5_141", "5_142", "5_142", "11_89", "11_89", "7_263", "7_263", "7_263", "7_263", "5_163", "5_163", "5_150", "5_150", "1_248", "1_248", "1_248", "5_139", "5_139", "13_58", "11_83", "1_267", "1_267", "1_267", "4_139", "2_132", "1_179", "1_179", "1_324", "1_324", "3_87", "3_87", "4_167", "4_167", "5_91", "5_91", "9_117", "9_98", "1_166", "1_166", "1_306", "3_85", "4_141", "1_264", "1_264", "1_272", "1_272", "5_115", "5_126", "1_260", "1_277", "9_140", "1_217", "3_109", "5_112", "5_161", "9_128", "1_271"]
+    },
+    {
+      "id": "maul",
+      "name": "Darth Maul",
+      "side": "DARK",
+      "character": "11_54",
+      "lightsaber": "13_75",
+      "power": 7,
+      "ability": 6,
+      "defense": 6,
+      "combatBonus": 1,
+      "duelBonus": 0,
+      "strikeBonus": 0,
+      "perk": "again",
+      "perkText": "Adds 1 in lightsaber combat; once a round he may strike again after a miss.",
+      "blurb": "Two blades, no pauses: a miss is only his first try.",
+      "blade": "#ff2a2a",
+      "home": "13_31",
+      "cards": ["13_70", "13_70", "13_64", "13_64", "13_88", "13_88", "13_58", "13_58", "11_83", "11_83", "11_89", "11_89", "5_163", "5_163", "5_135", "5_135", "1_267", "1_267", "1_267", "7_263", "7_263", "7_263", "5_150", "5_142", "5_139", "5_139", "4_139", "2_132", "14_114", "14_78", "14_79", "14_82", "11_62", "12_103", "12_104", "12_104", "12_110", "12_117", "12_117", "11_64", "11_64", "11_67", "12_118", "13_93", "13_93", "11_71", "11_74", "11_86", "13_79", "12_141", "12_153", "12_153", "13_83", "14_102", "14_104", "14_94", "12_182", "12_183", "14_109", "14_109"]
+    },
+    {
+      "id": "emperor",
+      "name": "Emperor Palpatine",
+      "side": "DARK",
+      "character": "9_109",
+      "lightsaber": null,
+      "power": 4,
+      "ability": 7,
+      "defense": 7,
+      "combatBonus": 0,
+      "duelBonus": 0,
+      "strikeBonus": 0,
+      "perk": "lightning",
+      "perkText": "Strikes with Force lightning; once a round he may take Force Lightning into hand from Reserve Deck.",
+      "blurb": "No lightsaber, no hurry: tricks, Sense and a storm from his fingertips.",
+      "blade": null,
+      "home": "9_147",
+      "cards": ["9_136", "9_136", "1_267", "1_267", "1_267", "1_267", "5_149", "5_149", "4_139", "4_139", "13_70", "5_150", "5_150", "5_142", "11_89", "1_248", "1_248", "1_248", "13_64", "13_64", "13_88", "13_88", "5_139", "5_139", "11_83", "13_58", "13_58", "2_132", "14_78", "14_78", "1_179", "1_179", "4_167", "9_113", "9_117", "9_120", "9_120", "9_178", "4_141", "9_102", "9_110", "9_172", "9_119", "9_119", "9_119", "9_139", "9_139", "9_156", "11_82", "11_88", "1_216", "8_123", "9_118", "9_127", "1_217", "4_133", "9_122", "9_123", "9_132", "9_133"]
+    },
+    {
+      "id": "mara",
+      "name": "Mara Jade, The Emperor's Hand",
+      "side": "DARK",
+      "character": "110_10",
+      "lightsaber": "110_11",
+      "power": 4,
+      "ability": 5,
+      "defense": 5,
+      "combatBonus": 0,
+      "duelBonus": 0,
+      "strikeBonus": 0,
+      "perk": "quick",
+      "perkText": "Starts with 5 cards in hand, and adds 2 when drawing for the first attack.",
+      "blurb": "Quick and hard to pin down: modest numbers, high destiny and always one more card.",
+      "blade": "#c65cff",
+      "home": "6_82",
+      "cards": ["5_142", "5_142", "11_83", "11_83", "13_64", "13_64", "13_88", "13_88", "11_89", "11_89", "7_263", "7_263", "7_263", "7_263", "1_248", "1_248", "1_248", "5_149", "5_149", "1_267", "1_267", "1_267", "13_70", "13_70", "13_58", "5_163", "5_150", "5_150", "2_132", "6_98", "7_167", "6_105", "7_164", "7_164", "10_43", "13_59", "6_122", "6_130", "7_188", "7_200", "9_119", "9_119", "1_270", "6_140", "6_149", "6_180", "7_225", "9_118", "13_92", "1_202", "1_206", "6_159", "6_160", "7_217", "1_200", "9_109", "9_141", "9_141", "4_135", "4_135"]
+    }
+  ],
+  "sites": [
+    {
+      "card": "5_166",
+      "title": "Cloud City: Carbonite Chamber",
+      "image": "images/lightsaber/site-5_166.webp"
+    },
+    {
+      "card": "13_31",
+      "title": "Naboo: Theed Palace Generator",
+      "image": "images/lightsaber/site-13_31.webp"
+    },
+    {
+      "card": "9_147",
+      "title": "Death Star II: Throne Room",
+      "image": "images/lightsaber/site-9_147.webp"
+    },
+    {
+      "card": "14_51",
+      "title": "Naboo: Theed Palace Hallway",
+      "image": "images/lightsaber/site-14_51.webp"
+    },
+    {
+      "card": "5_167",
+      "title": "Cloud City: Chasm Walkway",
+      "image": "images/lightsaber/site-5_167.webp"
+    },
+    {
+      "card": "6_82",
+      "title": "Jabba's Palace: Entrance Cavern",
+      "image": "images/lightsaber/site-6_82.webp"
+    },
+    {
+      "card": "1_286",
+      "title": "Death Star: Level 4 Military Corridor",
+      "image": "images/lightsaber/site-1_286.webp"
+    },
+    {
+      "card": "4_158",
+      "title": "Dagobah: Cave",
+      "image": "images/lightsaber/site-4_158.webp"
+    },
+    {
+      "card": "12_76",
+      "title": "Coruscant: Jedi Council Chamber",
+      "image": "images/lightsaber/site-12_76.webp"
+    }
+  ]
+}
