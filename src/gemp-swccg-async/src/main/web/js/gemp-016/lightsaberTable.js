@@ -1071,7 +1071,9 @@ var LightsaberTablePage = (function () {
         this.both(function (d, i) { root.style.setProperty("--b" + i, that.colour(d)); this.buildPlate(d, i); });
         this.q(".ls-help-goal").textContent = "First to win " + v.target + " rounds wins. Win a round by hitting, or by the higher total.";
         this.backs = v.duelists.map(function (d) { return that.back(d.side); }); // ready before the first card is drawn
-        if (this.playingSeat && stored("lightsaberHelp") !== "seen") this.q(".ls-help").hidden = false;
+        this.helpDue = this.playingSeat && stored("lightsaberHelp") !== "seen";
+        // Where the help and the bet do not fit side by side, the bet comes first and the help with the first question
+        if (this.helpDue && !((v.decision || {}).ask === "bet" && (window.innerWidth < 1100 || window.innerHeight < 620))) this.showHelp();
         this.drawPlace();
     };
 
@@ -1213,6 +1215,8 @@ var LightsaberTablePage = (function () {
     };
 
     /** The question to answer now, or null: none, answered already, or its pictures are still playing. */
+    T.showHelp = function () { this.helpDue = false; this.q(".ls-help").hidden = false; };
+
     T.open = function () {
         var d = this.view && this.view.decision;
         return d && this.playingSeat && !this.view.finished && d.id !== this.answered && !this.playing ? d : null;
@@ -1448,6 +1452,7 @@ var LightsaberTablePage = (function () {
     // ---- the bet
     T.drawBet = function (d) {
         var that = this, box = this.q(".ls-bet"), bet = d && d.ask === "bet" ? d.bet || { min: 1, max: 100 } : null;
+        if (this.helpDue && d && !bet) this.showHelp();
         box.hidden = !bet;
         this.root.classList.toggle("ls-betting", !!bet);
         clear(box);
