@@ -201,7 +201,7 @@ class GameViews {
     }
 
     draw() {
-        if (this.current !== "new" || !this.ui.gameUiInitialized)
+        if (this.current !== "new" || !this.ui.gameUiInitialized || this.ui.replaySeeking)
             return;
         try {
             const alertBox = this.ui.alertBox;

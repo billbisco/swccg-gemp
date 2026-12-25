@@ -1,0 +1,63 @@
+{
+ "every table": {
+  "first visit: KB of pages, scripts and styles": 580,
+  "first visit: number of these files": 68,
+  "second visit: KB of these": 30,
+  "script errors": 0,
+  "500 more events: MB of memory": 0.4,
+  "500 more events: elements in memory": 150,
+  "500 more events: listeners": 20
+ },
+ "desktop-new": {
+  "elements on a full board": 2900,
+  "clock: script functions": 14000,
+  "clock: layouts": 4,
+  "move: script functions": 120000,
+  "move: layouts": 12,
+  "seconds: first visit until the cards are there": 4,
+  "seconds: second visit": 3,
+  "ms: clock": 25,
+  "ms: move": 90,
+  "ms: p95 of a frame during beats": 34,
+  "ms: page blocked in twelve beats": 200
+ },
+ "desktop-original": {
+  "elements on a full board": 2300,
+  "clock: script functions": 200,
+  "clock: layouts": 2,
+  "move: script functions": 37000,
+  "move: layouts": 7,
+  "seconds: first visit until the cards are there": 4,
+  "seconds: second visit": 3,
+  "ms: clock": 10,
+  "ms: move": 45,
+  "ms: p95 of a frame during beats": 34,
+  "ms: page blocked in twelve beats": 200
+ },
+ "phone-new": {
+  "elements on a full board": 2900,
+  "clock: script functions": 14000,
+  "clock: layouts": 4,
+  "move: script functions": 120000,
+  "move: layouts": 12,
+  "seconds: first visit until the cards are there": 10,
+  "seconds: second visit": 9,
+  "ms: clock": 100,
+  "ms: move": 400,
+  "ms: p95 of a frame during beats": 84,
+  "ms: page blocked in twelve beats": 1500
+ },
+ "phone-original": {
+  "elements on a full board": 2300,
+  "clock: script functions": 200,
+  "clock: layouts": 2,
+  "move: script functions": 37000,
+  "move: layouts": 7,
+  "seconds: first visit until the cards are there": 10,
+  "seconds: second visit": 9,
+  "ms: clock": 50,
+  "ms: move": 250,
+  "ms: p95 of a frame during beats": 67,
+  "ms: page blocked in twelve beats": 1200
+ }
+}

@@ -30,7 +30,7 @@ const element = (card, ...classes) => ({card, classList: {contains: (c) => class
 const make = (cardId, zone, owner, more, ...classes) => element(Object.assign({cardId, zone, owner, bareBlueprint: '1_' + cardId, attachedCards: [], getTableImageUrl: () => 'x'}, more), ...classes);
 let all = [], text = {};
 const fake = (what, inside) => typeof what === 'string'
-    ? {each: (f) => what === '.card' && all.forEach((e) => f.call(e)), text: () => inside ? inside.card.count || '' : text[what] || '', first: () => ({text: () => 'Battle'}), last: () => ({text: () => 'me deploys Luke'})}
+    ? {each: (f) => what === '.card' && all.forEach((e) => f.call(e)), text: () => inside ? inside.card.count || '' : text[what] || '', first: () => ({text: () => 'Battle'})}
     : {data: () => what.card, text: () => ''};
 const TableModel = load(['tableModel'], {$: fake, playerNameText: (n) => n})('TableModel');
 const div = (value, visibility, style) => ({0: {style: Object.assign({visibility}, style)}, text: () => value, data: () => 'Tatooine'});
@@ -48,12 +48,18 @@ const table = () => [make('1', 'LOCATIONS', 'me', {locationIndex: 0}), make('2',
     make('10', 'A_ZONE_ADDED_LATER', 'me'), make('11', 'LOST_PILE', 'me'), make('12', 'BETWEEN_SITES', 'me', {locationIndex: 0}), make('extra3', 'EXTRA', null)];
 all = table();
 text = {'#hand0': '4', '#hand1': '7'};
-const two = {allPlayerIds: ['you', 'me'], bottomPlayerId: 'me', bottomPlayerIndex: 1, currentPlayerId: 'you', locationDivs: [div('')], darkPowerAtLocationDivs: [div('5')], lightPowerAtLocationDivs: [div('8', 'hidden')],
+// The log, as a list of elements that know the one before them; chat lines stand between the game's own
+const logOf = (...lines) => [{lastElementChild: lines.reduce((before, text) => ({textContent: text, previousElementSibling: before, querySelector: () => null,
+    classList: {contains: (c) => c === (text.startsWith('chat:') ? 'chatMessage' : 'gameMessage')}}), null)}];
+const two = {chatBox: {chatMessagesDiv: logOf('you deploys Vader', 'me deploys Luke', 'chat: hello')}, allPlayerIds: ['you', 'me'], bottomPlayerId: 'me', bottomPlayerIndex: 1, currentPlayerId: 'you', locationDivs: [div('')], darkPowerAtLocationDivs: [div('5')], lightPowerAtLocationDivs: [div('8', 'hidden')],
     battleLocationIndex: '0', darkBattlePowerDiv: div('12'), lightBattlePowerDiv: div('9'), darkBattleNumBattleDestinyDiv: div('+2'), lightBattleDamageRemainingDiv: div('6'), darkBattleAttritionRemainingDiv: div('3', '', {backgroundColor: 'rgb(255, 204, 0)'})};
 TableModel.background = () => 'black'; TableModel.foil = () => 'foil.jpg';
 let model = TableModel.read(two);
 complete(model, 'every shown card is in the model exactly once');
 assert.strictEqual(model.last, 'me deploys Luke');
+assert.strictEqual(model.result, null);
+assert.deepStrictEqual(plain(TableModel.result(Object.assign({}, two, {chatBox: {chatMessagesDiv: logOf('me is the winner due to: Conceded', 'chat: well played', 'Order of finish: 1. me; 2. you (out in round 3: Conceded)')}}))),
+    {winners: ['me'], reason: 'Conceded', order: [[{id: 'me', out: ''}], [{id: 'you', out: 'out in round 3: Conceded'}]]}, 'the end of the game is read from the last lines of the log');
 assert.strictEqual(model.other[0].id, '10', 'a card in an unknown zone is still shown');
 const [mine, theirs] = model.locations[0].groups;
 assert.deepStrictEqual([mine.player.id, theirs.player.id, mine.near, theirs.near], ['me', 'you', true, false], 'my group first, then the opponent');

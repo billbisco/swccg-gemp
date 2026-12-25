@@ -31,7 +31,9 @@ import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.league.LeagueFactory;
 import com.gempukku.swccgo.league.LeagueScheduleService;
 import com.gempukku.swccgo.league.LeagueService;
+import com.gempukku.swccgo.metrics.GameMetrics;
 import com.gempukku.swccgo.metrics.MetricsDAO;
+import com.gempukku.swccgo.metrics.MetricsRecorder;
 import com.gempukku.swccgo.metrics.MetricsService;
 import com.gempukku.swccgo.merchant.MerchantService;
 import com.gempukku.swccgo.packagedProduct.DraftPackStorage;
@@ -182,6 +184,8 @@ public class ServerBuilder {
 
         objectMap.put(MetricsService.class,
                 new MetricsService(extract(objectMap, MetricsDAO.class)));
+        objectMap.put(MetricsRecorder.class, new MetricsRecorder(extract(objectMap, MetricsService.class)));
+        objectMap.put(GameMetrics.class, new GameMetrics(extract(objectMap, MetricsRecorder.class)));
 
         objectMap.put(ChatServer.class, new ChatServer());
 
@@ -218,6 +222,7 @@ public class ServerBuilder {
                         extract(objectMap, LeagueScheduleService.class)
                 ));
 
+        extract(objectMap, HallServer.class).setGameMetrics(extract(objectMap, GameMetrics.class));
         GuestSettings guestSettings = GuestSettings.fromConfiguration();
         objectMap.put(GuestSettings.class, guestSettings);
         com.gempukku.swccgo.game.asking.KeptAsking keptAsking = new com.gempukku.swccgo.game.asking.KeptAsking(
@@ -317,6 +322,8 @@ public class ServerBuilder {
                 LogManager.getLogger(ServerBuilder.class).error("Metrics maintenance failed", exp);
             }
         }, 1, 1, TimeUnit.HOURS);
+        extract(objectMap, MetricsRecorder.class).start();
+        extract(objectMap, GameMetrics.class).startLooking();
         extract(objectMap, HallServer.class).startServer();
         extract(objectMap, SwccgoServer.class).startServer();
         extract(objectMap, ChatServer.class).startServer();
@@ -328,5 +335,7 @@ public class ServerBuilder {
         extract(objectMap, HallServer.class).stopServer();
         extract(objectMap, SwccgoServer.class).stopServer();
         extract(objectMap, ChatServer.class).stopServer();
+        extract(objectMap, GameMetrics.class).stop();
+        extract(objectMap, MetricsRecorder.class).stop();
     }
 }

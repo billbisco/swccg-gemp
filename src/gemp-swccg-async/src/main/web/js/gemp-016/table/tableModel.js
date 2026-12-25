@@ -68,7 +68,7 @@ const TableModel = {
             foil: TableModel.foil(),
             phase: $(".phase").first().text(),
             question: TableModel.clock("#clock-1"),
-            last: TableModel.lastLine($("#chatBox .gameMessage").last()),
+            last: TableModel.lastLine(ui),
             asked: TableModel.asked(ui),
             boxed: TableModel.boxed(ui),
             tableRules: ui.tableRules || "",
@@ -130,12 +130,12 @@ const TableModel = {
 
     /** The end of the game as the log tells it: {winners: [player ids], reason}, or null while it goes on. */
     result: function (ui) {
-        const lines = $("#chatBox .gameMessage");
-        for (let i = lines.length - 1; i >= 0 && i >= lines.length - 12; i--) {
-            const said = /^(.*?) (?:is the winner|are the winners) due to: (.*)$/.exec($(lines[i]).text().trim());
+        const lines = TableModel.logLines(ui, 12).map((line) => line.textContent.trim());
+        for (let i = lines.length - 1; i >= 0; i--) {
+            const said = /^(.*?) (?:is the winner|are the winners) due to: (.*)$/.exec(lines[i]);
             const winners = said ? said[1].split(" and ") : [];
             if (winners.length && winners.every((id) => ui.allPlayerIds.indexOf(id) >= 0))
-                return {winners: winners, reason: said[2], order: TableModel.order(lines.map((n, line) => $(line).text().trim()).get().slice(i + 1), ui.allPlayerIds)};
+                return {winners: winners, reason: said[2], order: TableModel.order(lines.slice(i + 1), ui.allPlayerIds)};
         }
         return null;
     },
@@ -185,7 +185,19 @@ const TableModel = {
     asked: (ui) => (ui.alertText != null && ui.alertText.text().trim() !== "") || (ui.alertButtons != null && ui.alertButtons.children().length > 0),
 
     /** A folded series of the log says it all in its first line. */
-    lastLine: (line) => { const folded = line.find ? line.find("summary") : []; return folded.length ? folded.text() : line.text(); },
+    lastLine: function (ui) {
+        const line = TableModel.logLines(ui, 1)[0], folded = line ? line.querySelector("summary") : null;
+        return line ? (folded || line).textContent : "";
+    },
+
+    /** The last lines of the game's log, the newest last. The log grows all game long, so it is read from its end. */
+    logLines: function (ui, most) {
+        const found = [], log = ui.chatBox ? ui.chatBox.chatMessagesDiv[0] : null;
+        for (let line = log ? log.lastElementChild : null; line && found.length < most; line = line.previousElementSibling)
+            if (line.classList.contains("gameMessage"))
+                found.unshift(line);
+        return found;
+    },
 
     /**
      * A Podrace with more than two players: everybody's total, the highest first; whose control phase brings the next race

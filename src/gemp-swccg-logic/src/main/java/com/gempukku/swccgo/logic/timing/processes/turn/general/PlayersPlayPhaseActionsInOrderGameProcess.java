@@ -27,6 +27,9 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
     private int _consecutivePasses;
     private GameProcess _followingGameProcess;
     private GameProcess _nextProcess;
+    private String _playerAsked;
+    private String _playerAfter;
+    private GameProcess _askingAgain;
 
     /**
      * Creates a game process for allowing players to perform phase actions during a phase.
@@ -43,7 +46,10 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
     @Override
     public void process(final SwccgGame game) {
         final String playerId = _playOrder.getNextPlayer();
-        _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(playerId, true), _consecutivePasses, _followingGameProcess);
+        _playerAsked = playerId;
+        _playerAfter = _playOrder.getNextPlayer();
+        _askingAgain = samePlayerAgain(game);
+        _nextProcess = samePlayerAgain(game);
 
         // Gather any top-level actions the player can perform
         final List<Action> playableActions = game.getActionsEnvironment().getTopLevelActions(playerId);
@@ -70,7 +76,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
                                         @Override
                                         protected void doPlayEffect(SwccgGame game) {
                                             if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
-                                                _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playOrder.getNextPlayer(), true), 0, _followingGameProcess);
+                                                _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playerAfter, true), 0, _followingGameProcess);
                                             }
                                             // Action was aborted, check with same player again
                                             else {
@@ -137,7 +143,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
         if (_consecutivePasses + 1 >= _playOrder.getPlayerCount())
             _nextProcess = _followingGameProcess;
         else
-            _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playOrder.getNextPlayer(), true), _consecutivePasses + 1, _followingGameProcess);
+            _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playerAfter, true), _consecutivePasses + 1, _followingGameProcess);
     }
 
     /**
@@ -145,8 +151,16 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
      * @param game the game
      */
     private void checkPlayerAgain(SwccgGame game) {
-        _playOrder.askSamePlayerAgain();
-        _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playOrder.getNextPlayer(), true), _consecutivePasses, _followingGameProcess);
+        _nextProcess = samePlayerAgain(game);
+    }
+
+    private GameProcess samePlayerAgain(SwccgGame game) {
+        return new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playerAsked, true), _consecutivePasses, _followingGameProcess);
+    }
+
+    @Override
+    public GameProcess askingAgain() {
+        return _askingAgain;
     }
 
     @Override

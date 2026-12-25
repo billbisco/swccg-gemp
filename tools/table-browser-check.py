@@ -31,6 +31,7 @@ WATCH = """() => {
   console.error = (...a) => { seen.errors.push(String(a.map((x) => x && x.stack || x)).slice(0, 300)); error.apply(console, a); };
   view.draw = (model) => {
     draw(model);
+    view.fit(true); // a new plan of the table is otherwise drawn a moment later
     const drawn = {};
     document.querySelectorAll('#newTable [data-card]').forEach((e) => { const id = e.getAttribute('data-card'); drawn[id] = (drawn[id] || 0) + 1; });
     document.querySelectorAll('.card').forEach((e) => {
@@ -149,7 +150,7 @@ def every_question(p, path, xml, size, report, most=120):
     asked = set(asked[::max(1, len(asked) // most)])
     with Page(p, xml, size, "new") as t:
         page, wrong, waiting, chosen = t.page, [], [], 0
-        page.evaluate("ui.replayMode = false; ui.decisionFunction = () => {}; 0")
+        page.evaluate("$('.replay').hide(); ui.replayMode = false; ui.decisionFunction = () => {}; 0")
         for i, event in enumerate(events):
             if 'type="D"' not in event:
                 waiting.append(event)
@@ -176,7 +177,7 @@ def sabacc_of_two(p, report):
         ask = '<ge type="D" id="3" participantId="p8" decisionType="CARD_SELECTION" text="Choose card to place in Used Pile"><parameter name="min" value="1"/><parameter name="max" value="1"/>' + "".join(f'<parameter name="cardId" value="9{i}"/>' for i in range(6)) + "</ge>"
         for size in ((1280, 860), (1920, 1080), (390, 844), (360, 640)):
             with Page(p, '<gameReplay><ge type="P" allParticipantIds="p1,p2,p3" participantId="p1"/></gameReplay>', size, "new") as t:
-                t.page.evaluate("ui.replayMode = false; ui.decisionFunction = () => {}; 0")
+                t.page.evaluate("$('.replay').hide(); ui.replayMode = false; ui.decisionFunction = () => {}; 0")
                 t.feed(table + ask)
                 t.page.wait_for_timeout(600)
                 seen = t.page.evaluate("[document.querySelectorAll('.nt-fight-panel .nt-fside').length, document.querySelectorAll('.nt-fight-panel .nt-can').length]")
@@ -194,7 +195,7 @@ def teams_and_races(p, report):
     for size in ((1280, 860), (1920, 1080), (390, 844)):
         with Page(p, '<gameReplay><ge type="P" allParticipantIds="p1,p2,p3" participantId="p1"/></gameReplay>', size, "new") as t:
             page = t.page
-            page.evaluate("ui.replayMode = false; ui.decisionFunction = () => {}; 0")
+            page.evaluate("$('.replay').hide(); ui.replayMode = false; ui.decisionFunction = () => {}; 0")
             t.feed(seats + stats("", [-1] * 6) + whom)
             page.wait_for_timeout(200)
             seen = page.evaluate("[$('.nt-teambox:not(.nt-yours)').map((i, e) => $(e).find('.nt-teamname').text() + $(e).find('.nt-num').text()).get(), $('.nt-teamname').last().text(), $('.nt-answer').map((i, e) => $(e).find('.nt-num').text() + $(e).find('.nt-teamtag').text()).get().join(), $('.nt-race').length]")
@@ -234,7 +235,7 @@ def big_log_and_strips(p, report):
             t.page.wait_for_timeout(200)
             opened = t.page.evaluate(strip)
             report("the cards on a small strip: a count, whole when opened", closed == [0, "5 cards"] and opened == [True] * 5, str([closed, opened]))
-            t.page.evaluate("gameViews.view.seatOpen = null; ui.replayMode = false; ui.decisionFunction = () => {}; gameViews.changed()")
+            t.page.evaluate("gameViews.view.seatOpen = null; $('.replay').hide(); ui.replayMode = false; ui.decisionFunction = () => {}; gameViews.changed()")
             t.page.mouse.move(640, 500)
             t.page.wait_for_timeout(200)
             strip = t.page.locator(".nt-who[data-seat='2']").bounding_box()
@@ -262,7 +263,7 @@ def clicks(p, report):
     with Page(p, '<gameReplay>' + three + '</gameReplay>', (1440, 860), "new") as t:
         page = t.page
         t.feed(three + cards)
-        page.evaluate("ui.replayMode = false; ui.settingsAutoAccept = true; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+        page.evaluate("$('.replay').hide(); ui.replayMode = false; ui.settingsAutoAccept = true; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
         page.wait_for_timeout(300)
         number = 10
 
@@ -500,7 +501,7 @@ def original_offers(p, report):
         opened = lambda: page.evaluate("document.querySelector('#newTableReader').classList.contains('nt-open')")
         t.feed(start + "".join(put % c for c in (("1_3", "1", "HAND"), ("1_4", "2", "HAND"), ("1_5", "3", "HAND"), ("7_300", "4", "SIDE_OF_TABLE"), ("5_23", "5", "TOP_OF_FROZEN_PILE"))))
         report("Frozen Assets is a pile", page.locator(".nt-p-frozen [data-card='5']").count() == 1)
-        page.evaluate("ui.replayMode = false; ui.settingsAutoAccept = true; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+        page.evaluate("$('.replay').hide(); ui.replayMode = false; ui.settingsAutoAccept = true; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
         t.feed('<ge type="D" id="5" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Choose">' + many("cardId", "1" * 9) + many("actionId", range(9)) + many("actionText", [f"{word}: a long line of words that says what this action of the card does" for word in "abcdefghi"])
                + many("blueprintId", ["inPlay"] * 9) + many("testingText", ["null"] * 9) + many("backSideTestingText", ["null"] * 9) + many("horizontal", ["false"] * 9) + many("noPass", ["false"]) + "</ge>")
         order = "[...document.querySelectorAll('.nt-hand [data-card]')].map((e) => e.dataset.card).join()"
@@ -662,7 +663,7 @@ def whom_help_keys(p, report):
     for size in ((1280, 860), (1920, 1080), (390, 844)):
         with Page(p, '<gameReplay>' + start + '</gameReplay>', size, "new") as t:
             page = t.page
-            page.evaluate("ui.replayMode = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+            page.evaluate("$('.replay').hide(); ui.replayMode = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
             t.feed(start + piles + "".join(put % c for c in (("1_3", "1", "HAND"), ("1_4", "2", "HAND"), ("1_5", "3", "SIDE_OF_TABLE"))) + stats)
             for choose in (".nt-answer >> nth=1", ".nt-seat[data-pick='2']"):
                 page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
@@ -711,7 +712,7 @@ def battles_of_several(p, report):
     for size in ((1280, 860), (1920, 1080), (390, 844)):
         with Page(p, '<gameReplay><ge type="P" allParticipantIds="p1,p2,p3" participantId="p1"/></gameReplay>', size, "new") as t:
             page = t.page
-            page.evaluate("ui.replayMode = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+            page.evaluate("$('.replay').hide(); ui.replayMode = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
             t.feed(board + stats())
             t.feed(whom % 5)
             closed = page.evaluate("document.querySelector('.nt-decide button').disabled && !document.querySelector('.nt-toggle[aria-pressed=true]')")
@@ -804,7 +805,7 @@ def main(files):
                     at = -1
                     while True:
                         t.page.wait_for_timeout(5000)
-                        now = t.page.evaluate("ui.replayGameEventNextIndex")
+                        now = t.page.evaluate("ui.replay.at")
                         if now >= count or now == at:
                             break
                         at = now

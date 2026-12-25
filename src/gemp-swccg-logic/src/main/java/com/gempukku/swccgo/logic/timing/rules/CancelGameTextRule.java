@@ -117,7 +117,7 @@ public class CancelGameTextRule implements Rule {
                         gameState.sendMessage(GameUtils.getCardLink(sourceCard) + " cancels " + GameUtils.getCardLink(affectedCard) + "'s game text");
                         gameState.cardAffectsCard(null, sourceCard, affectedCard);
                         affectedCard.setGameTextCanceled(true);
-                        _actionsEnvironment.emitEffectResult(new CanceledGameTextResult(null, affectedCard));
+                        game.getActionsEnvironment().emitEffectResult(new CanceledGameTextResult(null, affectedCard));
                     }
                 });
         return action;
@@ -138,7 +138,7 @@ public class CancelGameTextRule implements Rule {
                     protected void doPlayEffect(SwccgGame game) {
                         gameState.sendMessage(GameUtils.getCardLink(affectedCard) + "'s game text is restored");
                         affectedCard.setGameTextCanceled(false);
-                        _actionsEnvironment.emitEffectResult(new RestoredGameTextResult(null, affectedCard));
+                        game.getActionsEnvironment().emitEffectResult(new RestoredGameTextResult(null, affectedCard));
                     }
                 });
         return action;
@@ -162,7 +162,7 @@ public class CancelGameTextRule implements Rule {
                         gameState.sendMessage(GameUtils.getCardLink(sourceCard) + " cancels " + playerId + "'s game text on " + GameUtils.getCardLink(affectedCard));
                         gameState.cardAffectsCard(null, sourceCard, affectedCard);
                         affectedCard.setLocationGameTextCanceledForPlayer(true, playerId);
-                        _actionsEnvironment.emitEffectResult(new CanceledGameTextResult(null, affectedCard));
+                        game.getActionsEnvironment().emitEffectResult(new CanceledGameTextResult(null, affectedCard));
                     }
                 });
         return action;
@@ -185,7 +185,7 @@ public class CancelGameTextRule implements Rule {
                     protected void doPlayEffect(SwccgGame game) {
                         gameState.sendMessage(playerId + "'s game text on " + GameUtils.getCardLink(affectedCard) + " is restored");
                         affectedCard.setLocationGameTextCanceledForPlayer(false, playerId);
-                        _actionsEnvironment.emitEffectResult(new RestoredGameTextResult(null, affectedCard));
+                        game.getActionsEnvironment().emitEffectResult(new RestoredGameTextResult(null, affectedCard));
                     }
                 });
         return action;
