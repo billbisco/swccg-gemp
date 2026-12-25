@@ -82,6 +82,7 @@ public final class CampaignBook {
     private final List<Page> _epilogue;
     private Map<String, Double> _landoPays = Map.of();
     private boolean _bankRefills = true;
+    private int _pityBets = 3;
 
     private CampaignBook(int startPurse, int pityBelow, int pityGrant, String pityFrom, List<Page> pityPages,
                          List<Page> prologue, List<Chapter> chapters, List<String> landoDealers, List<Page> epilogue) {
@@ -171,6 +172,8 @@ public final class CampaignBook {
         }
         if (root.containsKey("bankRefills"))
             book._bankRefills = root.getBooleanValue("bankRefills");
+        if (pity != null && pity.containsKey("bets"))
+            book._pityBets = Math.max(1, pity.getIntValue("bets"));
         return book;
     }
 
@@ -194,6 +197,11 @@ public final class CampaignBook {
 
     public int pityGrant() {
         return _pityGrant;
+    }
+
+    /** How many of the chapter's smallest bets the pity money tops the purse up to (pity.bets, default 3). */
+    public int pityBets() {
+        return _pityBets;
     }
 
     /** Who sends the pity money (a dealer id), or null. */

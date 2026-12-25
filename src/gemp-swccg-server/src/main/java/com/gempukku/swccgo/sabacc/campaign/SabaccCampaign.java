@@ -147,7 +147,7 @@ public class SabaccCampaign {
 
     /**
      * Gives the pity grant if the purse can't cover the current chapter's cheapest table and no table is open; true
-     * when the state changed. The grant is the book's, or enough for three of the chapter's smallest bets if that's
+     * when the state changed. The grant is the book's, or enough for pity.bets of the chapter's smallest bets if that's
      * more, so a broke player is never stuck in a later chapter where the smallest bet is bigger than the grant.
      */
     private boolean pity(CampaignState state) {
@@ -162,7 +162,7 @@ public class SabaccCampaign {
         }
         // No "once per drop" flag is needed: a grant always lifts the purse over the line, so a second grant takes a
         // real drop (a flag that only reset when the journey page was viewed missed drops at back-to-back tables)
-        state.purse = Math.max(state.purse + _book.pityGrant(), 3 * line);
+        state.purse = Math.max(state.purse + _book.pityGrant(), _book.pityBets() * line);
         state.pityGiven = true;
         state.brokeEver = true;
         if (!_book.pityPages().isEmpty())
