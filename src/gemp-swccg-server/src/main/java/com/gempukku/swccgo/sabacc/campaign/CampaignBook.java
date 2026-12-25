@@ -29,9 +29,19 @@ public final class CampaignBook {
             page.put("title", title);
             page.put("text", text);
             if (art != null)
-                page.put("art", art);
+                page.put("art", webPath(art));
             return page;
         }
+    }
+
+    /**
+     * The book's art paths are relative to images/sabacc/ (as the dealers' art is); the pages want them from the web
+     * root. A path already under images/ is left alone.
+     */
+    public static String webPath(String art) {
+        if (art == null || art.isEmpty() || art.startsWith("images/") || art.startsWith("/") || art.contains("://"))
+            return art;
+        return "images/sabacc/" + art;
     }
 
     /** An opponent in a chapter. {@code requires} lists who must be beaten first and the purse needed to sit down. */

@@ -252,6 +252,9 @@ var SabaccCampaignPage = (function () {
         body.append(this.bankMeter(o));
         if (state === "locked")
             body.append(o.why ? $("<div class='cp-opp-need'></div>").text(o.why) : this.needs(o, names));
+        else if (o.canSit === false && o.why && !this.state.activeGameId)
+            // Open but out of reach (e.g. "You need 15 credits"): say why the button is greyed out
+            body.append($("<div class='cp-opp-need'></div>").text(o.why));
         var sit = $("<button type='button' class='cp-btn'></button>");
         if (state === "beaten")
             sit.text("Play again");
