@@ -61,7 +61,7 @@ public class Card226_012_BACK extends AbstractObjective {
         Condition vaderAtBespin = new AtCondition(self, Filters.Vader, Filters.Bespin_location);
 
         //For remainder of game
-        modifiers.add(new MayNotDeployModifier(self, Filters.or(Filters.Admirals_Order, Filters.Endor_Shield, Filters.and(Icon.DEATH_STAR_II, Filters.Executor), Filters.and(Icon.EPISODE_I, Filters.hasAbility), Filters.and(Icon.EPISODE_VII, Filters.hasAbility)), playerId));
+        modifiers.add(new MayNotDeployModifier(self, Filters.or(Filters.Admirals_Order, Filters.Endor_Shield, Filters.and(Icon.DEATH_STAR_II, Filters.Executor), Filters.and(Icon.EPISODE_I, Filters.hasAbilityOrHasPermanentPilotWithAbility), Filters.and(Icon.EPISODE_VII, Filters.hasAbilityOrHasPermanentPilotWithAbility)), playerId));
 
         //While this side up
         modifiers.add(new MayNotPlayModifier(self, Filters.Alter, vaderAtBespin, playerId));

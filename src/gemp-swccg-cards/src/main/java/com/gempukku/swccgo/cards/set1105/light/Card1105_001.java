@@ -132,7 +132,7 @@ public class Card1105_001 extends AbstractNormalEffect {
         return actions;
     }
 
-    private int asteroidFieldForceLoss(SwccgGame game, String playerId) {
+    protected int asteroidFieldForceLoss(SwccgGame game, String playerId) {
         return Math.min(3, Filters.countTopLocationsOnTable(game, Filters.and(Filters.Asteroid_Field, Filters.controls(playerId))));
     }
 }

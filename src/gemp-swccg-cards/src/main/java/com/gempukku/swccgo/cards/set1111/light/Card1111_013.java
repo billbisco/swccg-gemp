@@ -82,13 +82,7 @@ public class Card1111_013 extends AbstractRepublic {
 
         if (TriggerConditions.isEndOfOpponentsTurn(game, effectResult, playerId)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
-            Collection<PhysicalCard> skywalkers = Filters.filterAllOnTable(game, Filters.Skywalker);
-            int numForce = 0;
-            for (PhysicalCard skywalker : skywalkers) {
-                if (GameConditions.occupiesWith(game, self, playerId, Filters.battleground, Filters.and(skywalker))) {
-                    numForce++;
-                }
-            }
+            int numForce = countSkywalkers(game, self, playerId);
             if (GameConditions.canSpot(game, self, Filters.Vader)) {
                 numForce--;
             }
@@ -101,5 +95,17 @@ public class Card1111_013 extends AbstractRepublic {
             }
         }
         return actions;
+    }
+
+    /** The Skywalkers for which opponent loses Force: "each Skywalker occupying a battleground". Text states override it. */
+    protected int countSkywalkers(SwccgGame game, PhysicalCard self, String playerId) {
+        Collection<PhysicalCard> skywalkers = Filters.filterAllOnTable(game, Filters.Skywalker);
+        int count = 0;
+        for (PhysicalCard skywalker : skywalkers) {
+            if (GameConditions.occupiesWith(game, self, playerId, Filters.battleground, Filters.and(skywalker))) {
+                count++;
+            }
+        }
+        return count;
     }
 }

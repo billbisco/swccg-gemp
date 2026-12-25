@@ -67,7 +67,7 @@ public class Card1105_001o extends Card1105_001 {
         return actions;
     }
 
-    private int asteroidFieldForceLoss(SwccgGame game, String playerId) {
+    protected int asteroidFieldForceLoss(SwccgGame game, String playerId) {
         return Math.min(3, Filters.countTopLocationsOnTable(game, Filters.and(Filters.asteroid_sector, Filters.battleground, Filters.controls(playerId))));
     }
 }

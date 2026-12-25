@@ -11,9 +11,8 @@ import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceGenerationModifier;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotHaveDeployCostModifiedModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotHaveDeployCostModifiedAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.time.LocalDate;
@@ -43,8 +42,7 @@ public class Card1104_045o extends Card1104_045 {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ForceGenerationModifier(self, sameOrAdjacent, 1, playerId));
         modifiers.add(new ForfeitModifier(self, Filters.and(Filters.Imperial, Filters.at(sameOrAdjacent)), 1));
-        modifiers.add(new SuspendsCardModifier(self, Filters.and(Filters.Revolution, Filters.at(sameOrAdjacent))));
-        modifiers.add(new MayNotHaveDeployCostModifiedModifier(self, Filters.at(sameOrAdjacent)));
+        modifiers.add(new MayNotHaveDeployCostModifiedAtLocationModifier(self, Filters.any, sameOrAdjacent));
         return modifiers;
     }
 
@@ -62,6 +60,6 @@ public class Card1104_045o extends Card1104_045 {
                     new PlaceCardInUsedPileFromTableEffect(action, self));
             return Collections.singletonList(action);
         }
-        return null;
+        return cancelRevolution(game, effectResult, self, gameTextSourceCardId);
     }
 }
