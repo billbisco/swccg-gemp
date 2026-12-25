@@ -9,7 +9,8 @@
     #tabs .ui-tabs-nav li { font-size: 13px; }
     #tabs .ui-tabs-nav li > a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
     #infoButtons .ui-button, #find-decks-button, .eventHeader, .hall-connection-readout, .hall-filter-clear, .hall-finished-more { min-height: 40px; }
-    #infoButtons .ui-button { display: inline-flex; align-items: center; font-size: 13px; }
+    #infoButtons .ui-button, #find-decks-button { display: inline-flex; align-items: center; font-size: 13px; }
+    #find-decks-button { justify-content: center; }
     .hall-connection-readout { min-width: 40px; }
     .hall-filter-field > input, .hall-filter-field > select:not(.sp-native), .hall-filter-field > .sp-button { height: 40px; font-size: 16px; }
     table.tables td .ui-button { min-height: 40px; min-width: 40px; }
@@ -42,6 +43,8 @@
 }
 
 /* ---- a phone: the lists have the screen, the bar with Play is under the thumb, the chat opens over the lists ---- */
+/* on a tablet the rule for all of these buttons would show it again */
+@media (min-width: 701px) and (min-height: 501px) { #infoButtons .hall-phone-only { display: none; } }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     html, body { height: 100%; }
     body { box-sizing: border-box; margin: 0; padding: 4px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); overflow: hidden; }

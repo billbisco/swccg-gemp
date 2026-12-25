@@ -28,7 +28,7 @@
                 search: location.search,
                 // The address says the search, so it can be sent to somebody
                 changed: function (search) { history.replaceState(null, "", location.pathname + search); },
-                buttons: function (deck) { 
+                buttons: function (deck) {
                     // A deck of the wiki opens from its deck file; a page with a part of the cards has none
                     var from = deck.page ? "wikideck=" + encodeURIComponent(deck.file) : "finddeck=" + encodeURIComponent(deck.id);
                     return deck.page && !deck.file ? [] : [{text: "Open in the deck builder", href: "deckBuild.html?" + from}];

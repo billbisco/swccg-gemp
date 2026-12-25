@@ -269,7 +269,7 @@ def in_builder(browser, layout, phone):
 
 def in_hall(browser, width):
     server = Server()
-    page = hall.open_page(browser, server, "hall.html", width, 844 if width < 600 else 900)
+    page = hall.open_page(browser, server, "hall.html", width, 844 if width < 600 else 900, phone=width == 768)
     shown = lambda: [page.locator("#find-decks-button").is_visible(), page.locator("#find-decks-more").is_visible()]
     if width < 600:
         check(f"hall {width}: not in the way at first", shown() == [False, False], shown())
@@ -288,7 +288,7 @@ def main():
         browser = p.chromium.launch()
         for width in (1280, 390):
             alone(browser, width)
-        for width in (1280, 390):
+        for width in (1280, 768, 390):
             in_hall(browser, width)
         for layout, phone in (("classic", False), ("pictures", False), ("list", True)):
             in_builder(browser, layout, phone)
