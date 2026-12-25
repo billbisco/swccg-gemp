@@ -79,10 +79,8 @@ public class Card_213_023_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("maul"), scn.GetDSCard("oldmaul"), scn.GetDSCard("vader"));
         scn.DSUseCardAction(scn.GetDSCard("card"));
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose")) {
-            assertEquals(1, scn.DSGetSelectableCount());
-            scn.DSChooseCard(scn.GetDSCard("maul"));
-        }
+        assertEquals(1, scn.DSGetSelectableCount());
+        scn.DSChooseCard(scn.GetDSCard("maul"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSCard("card"), scn.GetDSCard("maul"));
     }

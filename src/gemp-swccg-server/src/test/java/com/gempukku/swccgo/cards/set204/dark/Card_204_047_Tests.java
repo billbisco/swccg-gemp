@@ -90,8 +90,7 @@ public class Card_204_047_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("finalizer"), scn.GetDSCard("vader"));
         scn.DSUseCardAction(scn.GetDSCard("card"));
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose card"))
-            scn.DSChooseCard(scn.GetDSCard("finalizer"));
+        scn.DSChooseCard(scn.GetDSCard("finalizer"));
         scn.PassAllResponses();
         assertInHand(scn.GetDSCard("finalizer"));
         scn.SkipToDSTurn(Phase.CONTROL);

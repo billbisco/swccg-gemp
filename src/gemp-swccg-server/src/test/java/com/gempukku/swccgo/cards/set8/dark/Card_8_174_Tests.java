@@ -113,7 +113,7 @@ public class Card_8_174_Tests {
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("card"));
         for (int i = 0; i < 4 && !scn.GetDSCard("card").getZone().isInPlay(); i++) {
-            if (scn.DSDecisionAvailable("Choose where to deploy"))
+            if (scn.GetCurrentDecision().getText().contains("Choose where to deploy"))
                 scn.DSChooseCard(scn.GetDSCard("backdoor"));
             scn.PassAllResponses();
         }

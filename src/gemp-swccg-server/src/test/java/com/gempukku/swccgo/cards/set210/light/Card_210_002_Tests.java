@@ -86,9 +86,10 @@ public class Card_210_002_Tests {
         scn.PassAllResponses();
         scn.LSPayForceLossFromForcePile();
         scn.PassAllResponses();
-        assertEquals("3", scn.LSGetFirstADParam("max"));
-        scn.LSChooseCards(scn.GetLSCard("trooper1"), scn.GetLSCard("trooper2"), scn.GetLSCard("trooper3"));
-        scn.PassAllResponses();
+        for (var trooper : new PhysicalCardImpl[]{scn.GetLSCard("trooper1"), scn.GetLSCard("trooper2"), scn.GetLSCard("trooper3")}) {
+            scn.LSChooseCard(trooper);
+            scn.PassAllResponses();
+        }
         assertInHand(scn.GetLSCard("trooper1"), scn.GetLSCard("trooper2"), scn.GetLSCard("trooper3"));
         assertEquals(2, scn.GetLSLostPileCount());
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("card")));
@@ -113,8 +114,7 @@ public class Card_210_002_Tests {
         var scn = GetClones(true);
         float before = GetForceDrain(scn, scn.GetLSCard("dune"));
         scn.LSPlayCard(scn.GetLSCard("card"), "Force drains");
-        if (scn.LSDecisionAvailable("Target three"))
-            scn.LSChooseCards(scn.GetDSStartingLocation(), scn.GetLSCard("cantina"), scn.GetLSCard("dune"));
+        scn.LSChooseCards(scn.GetDSStartingLocation(), scn.GetLSCard("cantina"), scn.GetLSCard("dune"));
         scn.PassAllResponses();
         assertEquals(before + 1, GetForceDrain(scn, scn.GetLSCard("dune")), scn.epsilon);
         scn.SkipToDSTurn();

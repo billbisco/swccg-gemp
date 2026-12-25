@@ -87,9 +87,9 @@ public class Card_601_029_Tests {
     private static void DeployObjectiveCards(VirtualTableScenario scn) {
         for (int i = 0; i < 20 && scn.DSAnyDecisionsAvailable(); i++) {
             var parameters = scn.GetAwaitingDecisionParams(VirtualTableScenario.DS);
-            if (scn.DSDecisionAvailable("Activate action"))
+            if (scn.GetCurrentDecision().getText().contains("Activate action"))
                 return;
-            if (scn.DSDecisionAvailable("On which side"))
+            if (scn.GetCurrentDecision().getText().contains("On which side"))
                 scn.DSChoose("Left");
             else if (parameters.containsKey("cardId") && !parameters.containsKey("selectable"))
                 scn.DSDecided(parameters.get("cardId")[0]);
@@ -127,8 +127,7 @@ public class Card_601_029_Tests {
         scn.EnsureDSForcePile(6);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(scn.GetDSCard("scum"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("headquarters")))
-            scn.DSChooseCard(scn.GetDSCard("headquarters"));
+        scn.DSChooseCard(scn.GetDSCard("headquarters"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("headquarters"), scn.GetDSCard("scum")));
         assertFalse(scn.game().getModifiersQuerying().mayNotBeCanceled(scn.game().getGameState(), scn.GetDSCard("scum")));

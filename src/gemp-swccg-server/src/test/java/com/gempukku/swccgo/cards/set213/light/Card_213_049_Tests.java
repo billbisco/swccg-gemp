@@ -115,8 +115,7 @@ public class Card_213_049_Tests {
     public void AnakinSkywalkerVCancelsGameTextOfCharacterOfAbilityLessThanFour() {
         var scn = GetBattle("jedi");
         scn.LSPlayCard(scn.GetLSCard("card"), "game text");
-        if (scn.LSDecisionAvailable("Choose character"))
-            scn.LSChooseCard(scn.GetDSCard("guard"));
+        scn.LSChooseCard(scn.GetDSCard("guard"));
         scn.PassAllResponses();
         assertTrue(scn.GetDSCard("guard").isGameTextCanceled());
         assertFalse(scn.GetDSCard("vader").isGameTextCanceled());

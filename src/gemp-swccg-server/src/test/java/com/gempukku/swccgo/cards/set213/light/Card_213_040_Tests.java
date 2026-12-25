@@ -85,8 +85,7 @@ public class Card_213_040_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSUseCardAction(scn.GetLSCard("card"));
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose"))
-            scn.LSChooseCard(scn.GetLSCard("meditation"));
+        scn.LSChooseCard(scn.GetLSCard("meditation"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("card"), scn.GetLSCard("meditation")));
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("meditation"));

@@ -79,10 +79,8 @@ public class Card_211_054_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(scn.GetLSCard("card"));
-        if (scn.LSDecisionAvailable("Choose where"))
-            assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetLSCard("trooper"), scn.GetLSCard("luke")));
-        if (scn.LSDecisionAvailable("Choose where"))
-            scn.LSChooseCard(scn.GetLSCard("lobot"));
+        assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetLSCard("trooper"), scn.GetLSCard("luke")));
+        scn.LSChooseCard(scn.GetLSCard("lobot"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("lobot"), scn.GetLSCard("card")));
     }
@@ -105,8 +103,7 @@ public class Card_211_054_Tests {
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(scn.GetLSCard("card"), "Upload");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose card"))
-            scn.LSChooseCard(scn.GetLSCard("interface"));
+        scn.LSChooseCard(scn.GetLSCard("interface"));
         scn.PassAllResponses();
         assertInHand(scn.GetLSCard("interface")); //test2
         assertEquals(force - 1, scn.GetLSForcePileCount());
@@ -138,8 +135,7 @@ public class Card_211_054_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("trooper"), scn.GetLSCard("luke"));
         scn.LSUseCardAction(scn.GetLSCard("card"), "trooper");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose card"))
-            scn.LSChooseCard(scn.GetLSCard("trooper"));
+        scn.LSChooseCard(scn.GetLSCard("trooper"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("trooper"));
         scn.DSPass();

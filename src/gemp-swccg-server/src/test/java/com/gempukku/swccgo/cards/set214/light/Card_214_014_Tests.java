@@ -116,9 +116,9 @@ public class Card_214_014_Tests {
         assertTrue(scn.IsActiveBattle());
         assertAtLocation(scn.GetLSCard("yavin"), scn.GetLSCard("card"));
         for (int i = 0; i < 60 && scn.IsActiveBattle(); i++) {
-            if (scn.LSDecisionAvailable("Choose Force to lose or a card from battle"))
+            if (scn.AwaitingLSBattleDamagePayment())
                 scn.LSPayBattleDamageFromReserveDeck();
-            else if (scn.DSDecisionAvailable("Choose Force to lose or a card from battle"))
+            else if (scn.AwaitingDSBattleDamagePayment())
                 scn.DSPayBattleDamageFromReserveDeck();
             else if (scn.GetCurrentDecision().getText().contains("battle destiny?"))
                 scn.PlayerDecided(scn.GetDecidingPlayer(), "1");

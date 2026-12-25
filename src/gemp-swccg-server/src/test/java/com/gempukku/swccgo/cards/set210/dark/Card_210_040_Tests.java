@@ -86,8 +86,7 @@ public class Card_210_040_Tests {
         assertEquals(3, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.game().getGameState(), scn.GetDSCard("card")), scn.epsilon);
         scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
         scn.DSUseCardAction(scn.GetDSCard("card"), "Cancel");
-        if (scn.DSDecisionAvailable("Choose character"))
-            scn.DSChooseCard(scn.GetLSCard("rex"));
+        scn.DSChooseCard(scn.GetLSCard("rex"));
         scn.PassAllResponses();
         assertTrue(scn.GetLSCard("rex").isGameTextCanceled());
         assertFalse(scn.GetLSCard("luke").isGameTextCanceled());
