@@ -33,7 +33,7 @@ public class Card3_025o extends Card3_025 {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new EachWeaponDestinyModifier(self, Filters.any, Filters.and(Filters.starship, Filters.hasPassenger(self)), new ConditionEvaluator(1, 3,
+        modifiers.add(new EachWeaponDestinyModifier(self, Filters.any, Filters.and(Filters.or(Filters.starship, Filters.Rogue_3), Filters.hasPassenger(self)), new ConditionEvaluator(1, 3,
                 new OrCondition(new AboardCondition(self, Filters.Rogue_3), new WithCondition(self, Filters.or(Filters.Wedge, Filters.Jek))))));
         return modifiers;
     }
