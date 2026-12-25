@@ -46,6 +46,7 @@ public class BugReportRequestTests {
         when(game.getGameId()).thenReturn(id);
         when(game.isPlayerPlaying(light)).thenReturn(true);
         when(game.isPlayerPlaying(dark)).thenReturn(true);
+        when(game.canWatch(any(Player.class))).thenAnswer(i -> i.getArgument(0) != null && game.isPlayerPlaying(i.getArgument(0, Player.class).getName()));
         when(game.getPlayersPlaying()).thenReturn(List.of(new SwccgGameParticipant(light, new SwccgDeck("Mine")), new SwccgGameParticipant(dark, secret)));
         when(game.getLastMessages(anyInt(), anyLong())).thenReturn(List.of("a line"));
     }
@@ -98,10 +99,8 @@ public class BugReportRequestTests {
         String cookie = signIn(14, "han", "u");
         //test1: a watcher only where watching is allowed
         assertEquals(403, post("", "gameId=t1&note=x", cookie).status);
-        when(_game.isAllowSpectators()).thenReturn(true);
+        when(_game.canWatch(argThat(player -> player != null && player.getName().equals("han")))).thenReturn(true);
         assertEquals(200, post("", "gameId=t1&note=x", cookie).status);
-        when(_game.isPrivate()).thenReturn(true);
-        assertEquals(403, post("", "gameId=t1&note=x", cookie).status);
         //test2: nobody without a sign-in or a game of their own; no game; no words
         assertEquals(401, post("", "gameId=t1&note=x", null).status);
         assertEquals(401, post("", "gameId=t1&note=x", GuestIdentity.COOKIE + "=" + GuestIdentity.newToken()).status);

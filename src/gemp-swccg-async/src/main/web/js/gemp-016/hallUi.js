@@ -335,14 +335,9 @@ var GempSwccgHallUI = Class.extend({
     botPlayerDeckSelect:null,
     botLibraryDeckSelect:null,
     timerSelect:null,
-    isInviteOnlyCheckbox:null,
-    inviteeInput:null,
-    invitePicker:null,
-    inviteRow:null,
-    inviteeRow:null,
     descRow:null,
     timerRow:null,
-    privateRow:null,
+    tableAccess:null,
     keepOpenCheckbox:null,
     defaultFlowCheckbox:null,
     aiSkillRow:null,
@@ -357,7 +352,6 @@ var GempSwccgHallUI = Class.extend({
     buttonsDiv:null,
     controlsLeft:null,
     controlsRight:null,
-    isPrivateCheckbox:null,
     adminTab:null,
     userInfo:null,
 
@@ -411,7 +405,6 @@ var GempSwccgHallUI = Class.extend({
     openedGameIds:null,
     pendingBotWin:null,
     leagueTypesLoaded:false,
-    privateGamesAllowed:false,
 
     // Slice 1.1: Join table / queue deck picker overlay
     joinOverlay:null,
@@ -486,8 +479,6 @@ var GempSwccgHallUI = Class.extend({
                     names.push(bare);
             }
             thatChat.hallPlayerNames = names;
-            if (thatChat.invitePicker)
-                thatChat.invitePicker.setPlayers(names);
         };
 
         // The hall's own chrome is markup in hall.html (the shell ported from the LOTR hall): the collapsible table
@@ -558,7 +549,6 @@ var GempSwccgHallUI = Class.extend({
         });
         this.createTableButton.hide();
 
-        this.isPrivateCheckbox = $("<label class='play-private-label'><input type='checkbox' id='isPrivateCheckbox1'> Private Mode</label>");
 
         this.decksSelect = $("<select class='play-form-select' style='width: 300px'></select>");
         this.decksSelect.hide();
@@ -605,12 +595,6 @@ var GempSwccgHallUI = Class.extend({
             this.timerSelect.val(lastTimer);
         this.timerSelect.change(function () {
             $.cookie("unranked-table-last-timer", that.timerSelect.val(), { expires:365 });
-        });
-
-        this.isInviteOnlyCheckbox = $("<label class='play-private-label'><input type='checkbox' id='isInviteOnlyCheckbox'> Invite Only</label>");
-        this.inviteeInput = $("<input id='inviteeInput' class='play-form-input' type='text' maxlength='50' placeholder='Player to invite'>");
-        this.isInviteOnlyCheckbox.find("input").change(function () {
-            that.syncInviteeRowVisibility();
         });
 
         this.keepOpenCheckbox = $("<label class='play-private-label'><input type='checkbox' id='keepWindowOpenCheckbox'> Keep this Window Open</label>");
@@ -979,24 +963,8 @@ var GempSwccgHallUI = Class.extend({
         }, {saveKey: "play", userName: accountName, accountStore: accountStore,
             formatSelect: function () { return that.supportedFormatsSelect; }});
 
-        this.inviteRow = $("<div class='play-form-row play-form-row-check'></div>");
-        this.inviteRow.append(this.isInviteOnlyCheckbox);
-
-        this.inviteeRow = $("<div class='play-form-row'></div>");
-        this.inviteeRow.append("<span class='play-form-label'>Invitee</span>");
-        this.inviteeRow.append(this.inviteeInput);
-        // a table for more than two players can invite several: each name is added to a list
-        this.inviteeNames = [];
-        this.addInviteeButton = $("<button type='button' class='invitee-add'>Add</button>").button().click(function () { that.addInvitee(); }).hide();
-        this.inviteeRow.append(this.addInviteeButton);
-        this.inviteeList = $("<ul class='invitee-list' aria-label='Invited players'></ul>").hide();
-        this.inviteeRow.append(this.inviteeList);
-        this.inviteeRow.hide();
-
-        this.privateRow = $("<div class='play-form-row play-form-row-check'></div>");
-        this.privateRow.append(this.isPrivateCheckbox);
-        this.privateRow.append("<span class='info-toggle' data-for='help-unranked-private' role='button' tabindex='0' title='What is this?' aria-expanded='false'>i</span>");
-        this.privateHelp = $("<div id='help-unranked-private' class='info-text' style='display:none'>If checked, nobody can join your game to watch from the sidelines (except administrators).</div>");
+        // who can join and who can watch; tables with bots are open to all, as before
+        this.tableAccess = new TableAccessForm(this);
 
         var keepOpenRow = $("<div class='play-form-row play-form-row-check'></div>");
         keepOpenRow.append(this.keepOpenCheckbox);
@@ -1021,36 +989,12 @@ var GempSwccgHallUI = Class.extend({
         this.playFormFields.append(this.playerDeckRow);
         this.playFormFields.append(this.libraryDeckRow);
         this.playFormFields.append(this.descRow);
-        this.playFormFields.append(this.inviteRow);
-        this.playFormFields.append(this.inviteeRow);
-        this.playFormFields.append(this.privateRow);
-        this.playFormFields.append(this.privateHelp);
+        this.playFormFields.append(this.tableAccess.root);
         this.playFormFields.append(keepOpenRow);
         this.playFormFields.append(defaultFlowRow);
         this.playFormFields.append(this.playFormResult);
         this.playFormFields.append(submitRow);
         this.playFormPanel.append(this.playFormFields);
-
-        this.invitePicker = new PlayerPicker(this.inviteeInput, {
-            search:function (prefix, limit, done, failed) {
-                that.comm.searchHallPlayers(prefix, limit, function (json) {
-                    var names = (json && json.players) ? json.players : [];
-                    done(names);
-                }, {
-                    "0":function () { failed(); },
-                    "401":function () { failed(); },
-                    "403":function () { failed(); },
-                    "500":function () { failed(); }
-                });
-            },
-            players:function () { return that.hallPlayerNames || []; },
-            self:function () { return (that.userInfo && that.userInfo.name) ? that.userInfo.name : ""; },
-            // with several to invite, a name picked from the list needs no second tap on Add
-            onPick:function () { if (that.isMoreThanTwo()) that.addInvitee(); },
-            chosen:function () { return that.isMoreThanTwo() ? that.inviteeNames : []; }
-        });
-        if (this.hallPlayerNames && this.hallPlayerNames.length)
-            this.invitePicker.setPlayers(this.hallPlayerNames);
 
         this.playLeagueEmpty = $("<div class='play-league-empty' style='display:none'></div>");
         this.playLeagueEmpty.append("<p class='play-subtitle'>You are not in any active league that offers a table format right now.</p>");
@@ -2098,8 +2042,8 @@ var GempSwccgHallUI = Class.extend({
         this.playOverlay.removeClass("play-flow-league");
     },
 
-    // LOTR Gemp port: the hall user-menu item "Invite to table" opens Casual with Invite Only
-    // checked and this player pre-filled. The host still chooses format, deck and timer, then creates
+    // LOTR Gemp port: the hall user-menu item "Invite to table" opens Casual with a table that
+    // only this player can join. The host still chooses format, deck and timer, then creates
     // the table. Always Casual, even if "Open this flow by default" is Bot.
     openCasualInvite:function(playerName) {
         var name = this.bareHallPlayerName(playerName);
@@ -2108,11 +2052,7 @@ var GempSwccgHallUI = Class.extend({
         this.showPlayForm("casual");
         this.playOverlay.css("display", "flex");
         $("body").addClass("play-flow-open");
-        if (this.isInviteOnlyCheckbox)
-            this.isInviteOnlyCheckbox.find("input").prop("checked", true);
-        this.syncInviteeRowVisibility();
-        if (this.invitePicker)
-            this.invitePicker.val(name);
+        this.tableAccess.inviteOnly(name);
         return true;
     },
 
@@ -3107,49 +3047,11 @@ var GempSwccgHallUI = Class.extend({
         this.playersHint.text(!more ? "" : this.playMode === "ai"
             ? "You and this bot take a seat first. After you create the table, add more bots or let other players join."
             : "You take a seat first. After you create the table, others choose a seat and you can add bots.").toggle(more);
-        if (this.addInviteeButton != null) {
-            this.addInviteeButton.toggle(more);
-            this.inviteeList.toggle(more && this.inviteeNames.length > 0);
-        }
         if (more !== this.wasMoreThanTwo) {
             this.wasMoreThanTwo = more;
             if (this.playMode === "ai")
                 this.updateBotDeckSelects();
         }
-    },
-
-    /** Adds the name in the invitee box to the list; a name already there is not added twice. */
-    addInvitee:function() {
-        var name = this.invitePicker != null ? $.trim(this.invitePicker.val()) : "";
-        if (name !== "" && !PlayerPicker.contains(this.inviteeNames, name))
-            this.inviteeNames.push(name);
-        this.invitePicker.val("");
-        this.renderInvitees();
-        this.inviteeInput.focus();
-    },
-
-    renderInvitees:function() {
-        var that = this;
-        this.inviteeList.empty().toggle(this.isMoreThanTwo() && this.inviteeNames.length > 0);
-        $.each(this.inviteeNames, function (index, name) {
-            var remove = $("<button type='button'>×</button>").attr("aria-label", "Don't invite " + playerNameText(name)).click(function () {
-                that.inviteeNames.splice(index, 1);
-                that.renderInvitees();
-                that.inviteeInput.focus();
-            });
-            that.inviteeList.append($("<li></li>").append($("<span></span>").text(playerNameText(name))).append(remove));
-        });
-    },
-
-    /** Everyone to invite: the list, plus a name still in the box. A table for two invites the one in the box. */
-    chosenInvitees:function() {
-        var typed = this.invitePicker != null ? $.trim(this.invitePicker.val() || "") : "";
-        if (!this.isMoreThanTwo())
-            return typed;
-        var names = this.inviteeNames.slice();
-        if (typed !== "" && !PlayerPicker.contains(names, typed))
-            names.push(typed);
-        return names.join(", ");
     },
 
     /** Kept for older callers; the starting credits row is now one of the game options. */
@@ -3318,34 +3220,8 @@ var GempSwccgHallUI = Class.extend({
             ai ? this.botLibraryDeckRow.show() : this.botLibraryDeckRow.hide();
         if (this.descRow)
             ai ? this.descRow.hide() : this.descRow.show();
-        if (this.inviteRow)
-            ai ? this.inviteRow.hide() : this.inviteRow.show();
-        if (this.privateRow) {
-            if (ai)
-                this.privateRow.hide();
-            else
-                this.privateRow.show();
-        }
-        if (this.privateHelp) {
-            if (ai)
-                this.privateHelp.hide();
-        }
-        this.syncInviteeRowVisibility();
-    },
-
-    syncInviteeRowVisibility:function() {
-        if (this.inviteeRow == null)
-            return;
-        var inviteOn = this.playMode === "casual"
-            && this.isInviteOnlyCheckbox != null
-            && this.isInviteOnlyCheckbox.find("input").is(":checked");
-        if (inviteOn) {
-            this.inviteeRow.show();
-        } else {
-            this.inviteeRow.hide();
-            if (this.descRow && this.playMode === "casual")
-                this.descRow.show();
-        }
+        if (this.tableAccess)
+            this.tableAccess.root.toggle(!ai);
     },
 
     syncDefaultFlowCheckbox:function() {
@@ -4187,28 +4063,14 @@ var GempSwccgHallUI = Class.extend({
         var deck = playerDeck.name;
         var sampleDeck = playerDeck.sample;
         var tableDesc = that.tableDescInput.val();
-        var isPrivate = false;
-        if (document.getElementById('isPrivateCheckbox1') != null)
-            isPrivate = document.getElementById('isPrivateCheckbox1').checked;
-        var isInviteOnly = false;
-        if (that.playMode === "casual" && that.isInviteOnlyCheckbox != null)
-            isInviteOnly = that.isInviteOnlyCheckbox.find("input").is(":checked");
-        if (isInviteOnly) {
-            tableDesc = that.chosenInvitees();
-            if (tableDesc == null || $.trim(tableDesc) === "") {
-                that.showPlayFormResult("If set to invite-only, you must name a player to invite.", true);
-                return;
-            }
+        // only a casual table can be for some players; leagues have their own rules, and a bot's table is open to all
+        var access = that.playMode === "casual" ? that.tableAccess.values() : TableAccess.OPEN;
+        if (access.error) {
+            that.showPlayFormResult(access.error, true);
+            return;
         }
         var playVsAi = that.playMode === "ai";
-        if (that.playMode === "league") {
-            isPrivate = false;
-            playVsAi = false;
-            isInviteOnly = false;
-        }
         if (playVsAi) {
-            isPrivate = false;
-            isInviteOnly = false;
             that.opponentSelect.val("ai");
         }
         var aiSkill = that.aiSkillSelect.val();
@@ -4259,7 +4121,7 @@ var GempSwccgHallUI = Class.extend({
             finishErr(that.extractCreateTableErrorMessage(xhr, "Could not create table."));
         };
 
-        that.comm.createTable(format, deck, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, function (xml) {
+        that.comm.createTable(format, deck, sampleDeck, tableDesc, access.isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, access.isInviteOnly, startingCredits, function (xml) {
             var started = false;
             if (xml != null && xml.documentElement != null) {
                 var root = xml.documentElement;
@@ -4274,8 +4136,6 @@ var GempSwccgHallUI = Class.extend({
                         started = that.openStartedGame(gameId, gameWin);
                     var tableId = root.getAttribute("tableId");
                     if (tableId) {
-                        that.inviteeNames = [];
-                        that.renderInvitees();
                         if (!keepOpen && that.seatsPanel != null)
                             that.seatsPanel.openNew(tableId);
                     }
@@ -4297,7 +4157,7 @@ var GempSwccgHallUI = Class.extend({
             "500": onCreateError,
             "502": onCreateError,
             "503": onCreateError
-        }, gameOptions);
+        }, gameOptions, access);
     },
 
     closePendingBotWin:function() {
@@ -4793,11 +4653,12 @@ var GempSwccgHallUI = Class.extend({
 
     appendSeatsButtons: function(field, tableId, table, row) {
         var that = this;
-        var mayJoin = !table.removedBy && table.taken < table.total && (row.getAttribute("isInviteOnly") !== "true" || row.getAttribute("invitedYou") === "true");
+        var mayJoin = !table.removedBy && table.taken < table.total && TableAccess.mayJoin(row);
         $("<button type='button' class='seats-button'></button>").text(!table.yourSeat && mayJoin ? "Choose a seat" : "Seats")
             .button().click(function () { that.seatsPanel.open(tableId); }).appendTo(field);
         if (table.yourSeat)
             $("<button type='button'>Leave table</button>").button().click(function () { that.comm.leaveTable(tableId); }).appendTo(field);
+        field.append(TableAccess.inviteButton(this, tableId, row));
     },
 
     menuInfo: function(name, id) {
@@ -5343,8 +5204,6 @@ var GempSwccgHallUI = Class.extend({
                 this.updateTournamentDeckSize();
             }
 
-            var privateGamesEnabled = root.getAttribute("privateGamesEnabledBoolean");
-            this.privateGamesAllowed = (privateGamesEnabled == "true");
             this.applyCasualBotFieldVisibility();
 
             var aiTablesEnabled = root.getAttribute("aiTablesEnabledBoolean");
@@ -5552,9 +5411,9 @@ var GempSwccgHallUI = Class.extend({
                     var tableOptions = table.getAttribute("options") || "";
 
                     row.append($("<td></td>").append(gameFormatWithChips(formatName, tableOptions)));
-                    // an invite-only table keeps the names of those invited in its description
-                    row.append(this.cell(table.getAttribute("isInviteOnly") === "true" && tournamentName
-                        ? tournamentName.replace(" - ", " - invited: ") : tournamentName));
+                    var infoCell = this.cell(tournamentName);
+                    TableAccess.show(infoCell, table);
+                    row.append(infoCell);
                     var statusCell = $("<td></td>");
                     if (statusDescription)
                         statusCell.text(statusDescription);
@@ -5589,7 +5448,7 @@ var GempSwccgHallUI = Class.extend({
                     if (this.seatsPanel != null) {
                         if (tableSeats != null && status == "WAITING")
                             this.seatsPanel.update(id, {table: tableSeats, options: tableOptions,
-                                mayJoin: table.getAttribute("isInviteOnly") !== "true" || table.getAttribute("invitedYou") === "true",
+                                mayJoin: TableAccess.mayJoin(table),
                                 formatName: formatName, formatCode: table.getAttribute("formatCode"), collectionCode: table.getAttribute("collectionCode")});
                         else
                             this.seatsPanel.removed(id);
@@ -5608,7 +5467,8 @@ var GempSwccgHallUI = Class.extend({
                                     };
                                 })(id));
                             lastField.append(but);
-                        } else if (table.getAttribute("isInviteOnly") !== "true" || table.getAttribute("invitedYou") === "true") {
+                            lastField.append(TableAccess.inviteButton(this, id, table));
+                        } else if (TableAccess.mayJoin(table)) {
                             var that = this;
 
                             var formatCode = table.getAttribute("formatCode");
@@ -5721,7 +5581,7 @@ var GempSwccgHallUI = Class.extend({
                             players: $.map(players, function (p) { return playerNameText(p); }), since: ageAt || 0,
                             mine: playing == "true" && status != "FINISHED", invited: table.getAttribute("invitedYou") === "true",
                             open: status == "WAITING" && (tableSeats != null ? tableSeats.taken < tableSeats.total : players.length < 2)
-                                && (table.getAttribute("isInviteOnly") !== "true" || table.getAttribute("invitedYou") === "true"),
+                                && TableAccess.mayJoin(table),
                             watchable: status == "PLAYING" && watchable == "true"});
                     }
                 } else if (action == "remove") {

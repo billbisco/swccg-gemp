@@ -33,6 +33,7 @@ import com.gempukku.swccgo.hall.HallChannelVisitor;
 import com.gempukku.swccgo.hall.HallCommunicationChannel;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
+import com.gempukku.swccgo.hall.TableAccess;
 import com.gempukku.swccgo.league.LeagueSeriesData;
 import com.gempukku.swccgo.league.LeagueService;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -125,6 +126,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             changeSeat(request, SEAT_URI.matcher(uri), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/again") && request.method() == HttpMethod.POST) {
             playAgain(request, uri.substring(1, uri.length() - 6), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/invite") && request.method() == HttpMethod.POST) {
+            invitePlayers(request, uri.substring(1, uri.length() - 7), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/start") && request.method() == HttpMethod.POST) {
             startTable(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && request.method() == HttpMethod.POST) {
@@ -363,6 +366,22 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    /** The host of an invite-only table invites more players before the game starts. */
+    private void invitePlayers(HttpRequest request, String tableId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                _hallServer.invitePlayers(tableId, resourceOwner, getFormParameterSafely(postDecoder, "invited"));
+                responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
     /** The host's Start button at a table for more than two players. The hall then opens the game for everyone in it. */
     private void startTable(HttpRequest request, String tableId, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
@@ -505,8 +524,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             String deckName = getFormParameterSafely(postDecoder, "deckName");
             String sampleDeckVal = getFormParameterSafely(postDecoder, "sampleDeck");
             boolean sampleDeck = (sampleDeckVal != null ? Boolean.valueOf(sampleDeckVal) : false);
-            String isPrivateVal = getFormParameterSafely(postDecoder, "isPrivate");
-            boolean isPrivate = (isPrivateVal != null ? Boolean.valueOf(isPrivateVal) : false);
+            boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(postDecoder, "isPrivate"));
             String isInviteOnlyVal = getFormParameterSafely(postDecoder, "isInviteOnly");
             boolean isInviteOnly = (isInviteOnlyVal != null ? Boolean.valueOf(isInviteOnlyVal) : false);
             String timer = getFormParameterSafely(postDecoder, "timer");
@@ -524,6 +542,14 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
 
             String tableDesc = getFormParameterSafely(postDecoder, "tableDesc");
 
+            // who may join and who may watch; a page from before these sends the names as the description, and isPrivate
+            String invited = getFormParameterSafely(postDecoder, "invited");
+            String watch = getFormParameterSafely(postDecoder, "watch");
+            TableAccess access = invited == null && watch == null ? TableAccess.of(isInviteOnly, tableDesc, isPrivate)
+                    : new TableAccess(isInviteOnly, invited, TableAccess.watchOf(watch), getFormParameterSafely(postDecoder, "watchers"));
+            if (isInviteOnly && invited == null && watch == null)
+                tableDesc = "";
+
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
 
             // Librarian is needed for sample decks AND for AI decks (AI decks come from librarian)
@@ -536,7 +562,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                 if (startingCredits != null && !startingCredits.isEmpty())
                     gameOptions.put(com.gempukku.swccgo.game.setup.GameOptions.STARTING_CREDITS, startingCredits);
                 gameOptions.putAll(parseGameOptions(gameOptionsJson));
-                var table = _hallServer.createNewTable(format, resourceOwner, deckName, sampleDeck, tableDesc, isPrivate, librarian, playVsAi, aiSkill, aiDeckName, aiDeckSample, isInviteOnly, gameOptions);
+                var table = _hallServer.createNewTable(format, resourceOwner, deckName, sampleDeck, tableDesc, access, librarian, playVsAi, aiSkill, aiDeckName, aiDeckSample, gameOptions);
 
                 // If this is a league that locks in the first deck used, then we will warn the player if
                 // A: they haven't locked in so that they can be aware that this will lock in, or
@@ -1109,7 +1135,6 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             addGameOptionElements(doc, hall);
             hall.setAttribute("minSupportedDeckSize", String.valueOf(DeckSize.MIN_SUPPORTED));
             hall.setAttribute("maxSupportedDeckSize", String.valueOf(DeckSize.MAX_SUPPORTED));
-            hall.setAttribute("privateGamesEnabledBoolean", String.valueOf(_hallServer.privateGamesAllowed()));
             hall.setAttribute("aiTablesEnabledBoolean", String.valueOf(_hallServer.aiTablesEnabled()));
             doc.appendChild(hall);
 
@@ -1178,7 +1203,6 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                     _hallCommunicationChannel.processCommunicationChannel(_hallServer, _resourceOwner, new SerializeHallInfoVisitor(doc, hall));
                     hall.setAttribute("currency", String.valueOf(_collectionManager.getPlayerCollection(_resourceOwner, "permanent").getCurrency()));
 
-                    hall.setAttribute("privateGamesEnabledBoolean", String.valueOf(_hallServer.privateGamesAllowed()));
                     hall.setAttribute("aiTablesEnabledBoolean", String.valueOf(_hallServer.aiTablesEnabled()));
                     doc.appendChild(hall);
 

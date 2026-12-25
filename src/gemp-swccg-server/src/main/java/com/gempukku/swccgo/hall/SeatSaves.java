@@ -87,6 +87,7 @@ final class SeatSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
         header.tableDesc = table.getTableDesc();
         header.tournamentName = tournamentName;
         header.isPrivate = table.isPrivate();
+        header.watchers = table.getWatchers().isEmpty() ? null : table.getWatchers();
         header.timer = timer.getCode();
         for (int i = 0; i < table.getSeats().size(); i++) {
             TableSeats.Seat seat = table.getSeats().get(i);
@@ -171,6 +172,8 @@ final class SeatSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
         SwccgGameMediator mediator = _swccgoServer.resumeGameForSeats(header.gameId, header.toSeatPlan(), header.tournamentName, participants, root,
                 Boolean.TRUE.equals(header.isPrivate), timer.getDecisionTimeoutSeconds(), timer.getBankSeconds(),
                 new java.util.Date(header.createdAt));
+        if (header.watchers != null)
+            _swccgoServer.setWatchers(mediator, header.watchers);
         for (GameSaveHeader.Seat seat : header.seats) {
             if (seat.bot != null) {
                 SwccgAiController bot = root.bots().get(seat.playerId);

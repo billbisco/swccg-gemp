@@ -50,6 +50,8 @@ abstract class SeatsHallGame {
     protected final Map<String, Person> _people = new LinkedHashMap<>();
     /** Game options besides the number of players. */
     protected Map<String, String> _options = Map.of();
+    /** Who may join and watch. */
+    protected TableAccess _access = TableAccess.OPEN;
 
     /** A person at a page: signed up for the game, answering on their channel. */
     protected class Person {
@@ -148,8 +150,7 @@ abstract class SeatsHallGame {
             bots |= bot;
             if (table == null) {
                 host = person(name);
-                table = _server.hallServer.createNewTable("open", host, deck, false, "", false, null, false, null, null, false, false,
-                        options);
+                table = _server.hallServer.createNewTable("open", host, deck, false, "", _access, null, false, null, null, false, options);
             } else if (bot) {
                 _server.hallServer.addBotToSeat(table.getTableId(), host, openSeat(table, deck), name, deck, false, null);
             } else {
