@@ -378,8 +378,8 @@ public class LongRunningEventService {
             case "concede":
                 return "result";
             case "extension":
-                return "1".equals(field(row.afterJson(), "token")) && row.note() != null && row.note().startsWith("Player used")
-                        ? "token" : "changed";
+                // A player's own token: the note says so (older rows have no "token" field).
+                return row.note() != null && row.note().startsWith("Player used") ? "token" : "changed";
             case "swap-sides":
             case "assign":
             case "void-pairing":
