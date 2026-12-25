@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.effects.usage;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.actions.GameTextAction;
 import com.gempukku.swccgo.logic.effects.AbstractUsageLimitEffect;
@@ -17,6 +18,7 @@ public class ForceInOpponentsTurnEffect extends AbstractUsageLimitEffect {
 
     public ForceInOpponentsTurnEffect(GameTextAction action, String playerId) {
         super(action);
+        action.setAskHint(AskHint.ONCE_A_ROUND);
         _playerId = playerId;
         _use = use(action.getActionSource(), action.getGameTextSourceCardId(), action.getGameTextActionId());
     }

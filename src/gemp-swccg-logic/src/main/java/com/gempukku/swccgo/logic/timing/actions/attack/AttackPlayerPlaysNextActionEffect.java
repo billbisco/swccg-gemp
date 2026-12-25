@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.actions.attack;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -77,7 +78,7 @@ class AttackPlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                             }
                         }
                     }
-                }
+                }.about(Happening.FIGHT)
         );
     }
 

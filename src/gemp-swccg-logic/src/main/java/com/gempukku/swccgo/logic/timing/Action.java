@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -20,6 +21,14 @@ public interface Action extends Snapshotable<Action> {
      */
     enum Type {
         GAME_PROCESS, RULE_TOP_LEVEL, RULE_TRIGGER, PLAY_CARD, GAME_TEXT_FIRE_WEAPON, GAME_TEXT_TOP_LEVEL, GAME_TEXT_TRIGGER, GAME_TEXT_MOVE_AS_REACT
+    }
+
+    /** Whether a player who is asked only about what concerns them is offered this all the same; null for the usual rule. */
+    default AskHint getAskHint() {
+        return null;
+    }
+
+    default void setAskHint(AskHint askHint) {
     }
 
     /**

@@ -8,6 +8,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.timing.*;
 
 import java.util.*;
@@ -34,6 +35,8 @@ public abstract class AbstractAction implements Action {
     private LinkedList<StandardEffect> _afterEffects = new LinkedList<StandardEffect>();
     private LinkedList<StandardEffect> _processedAfterEffects = new LinkedList<StandardEffect>();
 
+    // Read only while the action is offered or answered, so it is not in saves
+    private transient AskHint _askHint;
     private String _performingPlayer;
     private String _chosenOpponent;
     private String _opponentMeant;
@@ -190,6 +193,16 @@ public abstract class AbstractAction implements Action {
     @Override
     public String getPerformingPlayer() {
         return _performingPlayer;
+    }
+
+    @Override
+    public AskHint getAskHint() {
+        return _askHint;
+    }
+
+    @Override
+    public void setAskHint(AskHint askHint) {
+        _askHint = askHint;
     }
 
     @Override
