@@ -47,6 +47,20 @@ public class BotTurnsTests {
         return mediator;
     }
 
+    /**
+     * Only one game with nobody but bots is played at a time in the whole server. Another test class may have left such a
+     * game behind that still plays on, and then a game started here would only wait.
+     */
+    private static void waitForOtherGamesWithoutPeople() throws InterruptedException {
+        java.util.function.BooleanSupplier over = () -> true;
+        long until = System.nanoTime() + 200_000_000_000L;
+        while (!com.gempukku.swccgo.ai.seats.BotThreads.mayPlayAlone(over)) {
+            assertTrue("a game with only bots that another test left behind ends", System.nanoTime() < until);
+            System.gc(); // a game nobody holds any more gives up its place
+            Thread.sleep(50);
+        }
+    }
+
     @Test
     public void twoBotsPlayAWholeGame() {
         //test1: a table with only bots plays to the end; it used to stop for good after 50 answers in a row
@@ -60,6 +74,7 @@ public class BotTurnsTests {
     @Test
     public void botsOnTheirOwnThreadsLeaveRoomForPeople() throws Exception {
         //test2: with more than two seats the start returns at once, the bots play on, and someone looking at the game is let in between answers
+        waitForOtherGamesWithoutPeople();
         SwccgGameMediator mediator = table("turns-2", new BeginnerAi(), new BeginnerAi());
         mediator.playBotsOnTheirThreads();
         long started = System.nanoTime();
@@ -67,17 +82,19 @@ public class BotTurnsTests {
         assertFalse("the bots play after the start, not during it", mediator.isFinished());
         int looks = 0;
         long longestWait = 0;
+        java.util.Set<String> seen = new java.util.HashSet<>();
         while (!mediator.isFinished() && System.nanoTime() - started < 120_000_000_000L) {
             long asked = System.nanoTime();
-            mediator.readSabaccTable(() -> mediator.getGameState().getCurrentPhase());
+            seen.add(mediator.readSabaccTable(() -> mediator.getGameState().getPlayersLatestTurnNumber(DARK) + " "
+                    + mediator.getGameState().getPlayersLatestTurnNumber(LIGHT) + " " + mediator.getGameState().getCurrentPhase()));
             longestWait = Math.max(longestWait, (System.nanoTime() - asked) / 1_000_000);
             looks++;
         }
         long took = (System.nanoTime() - started) / 1_000_000;
-        System.out.println("[turns] game " + took + " ms, " + looks + " looks, longest wait " + longestWait + " ms");
+        System.out.println("[turns] game " + took + " ms, " + looks + " looks at " + seen.size() + " moments, longest wait " + longestWait + " ms");
         assertTrue("finished", mediator.isFinished());
         assertNotNull(mediator.getWinner());
-        assertTrue("looked in while the bots played: " + looks, looks > 20);
+        assertTrue("looked in while the bots played: " + seen, seen.size() > 2);
         AiRegistry.unregisterGame("turns-2");
     }
 
@@ -173,9 +190,10 @@ public class BotTurnsTests {
     }
 
     @Test
-    public void gamesWithoutPeopleTakeTurns() {
+    public void gamesWithoutPeopleTakeTurns() throws Exception {
         //test6: only one game with nobody but bots is played at a time; the next goes on when it is over
         boolean[] over = new boolean[2];
+        waitForOtherGamesWithoutPeople();
         java.util.function.BooleanSupplier one = () -> over[0], other = () -> over[1];
         assertTrue(com.gempukku.swccgo.ai.seats.BotThreads.mayPlayAlone(one));
         assertFalse(com.gempukku.swccgo.ai.seats.BotThreads.mayPlayAlone(other));
@@ -211,6 +229,7 @@ public class BotTurnsTests {
         for (int i = 0; i < 3; i++)
             participants[i] = new SwccgGameParticipant(players.get(i), DeckSerialization.buildDeckFromContents("Deck",
                     i % 2 == 0 ? HeadlessBotVsBotRunner.OPEN40_BEGINNER_DARK : HeadlessBotVsBotRunner.OPEN40_BEGINNER_LIGHT, _library));
+        waitForOtherGamesWithoutPeople();
         SwccgGameMediator mediator = new SwccgGameMediator("turns-8", _formats.getFormat("open"),
                 com.gempukku.swccgo.game.seats.SeatPlan.of(com.gempukku.swccgo.game.seats.SeatPlan.Mode.FREE_FOR_ALL_3, players, sides),
                 participants, _library, 3600, true, 300, false);
