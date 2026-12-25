@@ -34,7 +34,7 @@ public class Card3_100 extends AbstractNormalEffect {
     public Card3_100() {
         super(Side.DARK, 3, PlayCardZoneOption.ATTACHED, Title.Death_Squadron, Uniqueness.UNIQUE, ExpansionSet.HOTH, Rarity.U1);
         setLore("'Make ready to land our troops beyond their energy field and deploy the fleet so that nothing gets off the system.'");
-        setGameText("Deploy on any system. Adds X to total power of your starships at that system, where X = number of your starships present. Your troopers and combat vehicles may shuttle to related sites for free.");
+        setGameText("Deploy on any system. Adds X to your total power at that system, where X = number of your starships present. Your troopers and combat vehicles may shuttle to related sites for free.");
         addIcons(Icon.HOTH);
         addKeywords(Keyword.DEPLOYS_ON_LOCATION);
     }

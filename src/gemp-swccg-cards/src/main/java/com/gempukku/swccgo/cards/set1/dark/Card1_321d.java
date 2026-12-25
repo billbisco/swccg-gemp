@@ -25,7 +25,7 @@ public class Card1_321d extends Card1_321 {
     }
 
     @Override
-    protected Filter getSeekerRangeFilter(PhysicalCard self) {
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
         return Filters.and(Filters.not(self), Filters.atSameLocation(self));
     }
 

@@ -42,7 +42,7 @@ import java.util.List;
 public class Card4_110 extends AbstractCreature {
     public Card4_110() {
         super(Side.DARK, 3, 3, 2, 3, 0, Title.Mynock, Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.C);
-        setLore("Silicon-based space borne lifeform. Frequently called a 'power sucker.' Feeds on energy such as stellar radiation and electrical discharges. Absorbs minerals from starship hulks.");
+        setLore("Silicon-based spaceborne lifeform. Frequently called a 'power sucker.' Feeds on energy such as stellar radiation and electrical discharges. Absorbs minerals from starship hulls.");
         setGameText("Habitat: unlimited. Parasite: Starfighter. Host's power and hyperspeed are cumulatively -2; while both < 1, Mynocks randomly detach one at a time (cannot attach for remainder of turn). Moves like a starfighter.");
         addModelType(ModelType.SPACE);
         addIcons(Icon.DAGOBAH, Icon.SELECTIVE_CREATURE);

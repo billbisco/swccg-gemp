@@ -138,6 +138,7 @@ $(document).ready(function () {
     chat.beginGameChat();
 
     hall = new GempSwccgHallUI($("#hall"), GEMP_SERVER, chat);
+    GempHotkeys.start("hall", hall, hall.comm);
 
     // Hall links (hallLinks.js): #game-hall, #events/calendar, #account/history, #league-<type>, ... open their tab;
     // switching tabs by hand writes that tab's link into the address bar.

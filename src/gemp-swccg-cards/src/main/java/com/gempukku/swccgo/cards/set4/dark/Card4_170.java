@@ -30,7 +30,7 @@ import java.util.List;
 public class Card4_170 extends AbstractStarfighter {
     public Card4_170() {
         super(Side.DARK, 4, 4, 2, null, 3, 5, 3, "Mist Hunter", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
-        setLore("Commissioned by a group of Gand venture capitalists headed by Zuckuss. Manufactured by Byblos Drive Yards. Uses repulsorlift technology developed for combat cloud cars.");
+        setLore("Commissioned by a group of Gand venture capitalists headed by Zuckuss. Manufactured by Byblos Drive Yards. Uses repulsor lift technology developed for combat cloud cars.");
         setGameText("May add 2 pilots (one must be a smuggler or bounty hunter) and 3 passengers. Immune to attrition < 3 if Zuckuss piloting. Has ship-docking capability.");
         addIcons(Icon.DAGOBAH, Icon.INDEPENDENT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addKeywords(Keyword.SHIP_DOCKING_CAPABILITY);

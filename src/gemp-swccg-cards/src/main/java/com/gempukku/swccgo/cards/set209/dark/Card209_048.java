@@ -290,7 +290,6 @@ public class Card209_048 extends AbstractUsedInterrupt {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
 
                 action.setText(preventsUseToSatisfyAttrition() ? "Prevent forfeit from being reduced and being used to satisfy attrition" : "Prevent forfeit from being reduced");
-                action.setImmuneTo(Title.Sense);
                 action.appendTargeting(
                         new TargetCardOnTableEffect(action, playerId, "Choose target", cardAboutToBeHit) {
                             @Override

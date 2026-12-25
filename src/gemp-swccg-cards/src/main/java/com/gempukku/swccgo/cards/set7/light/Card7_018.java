@@ -42,7 +42,7 @@ public class Card7_018 extends AbstractRebel {
     public Card7_018() {
         super(Side.LIGHT, 3, 2, 2, 2, 3, "General McQuarrie", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Commander from Ralltiir. Fled from his homeworld after its occupation by the Empire. Was instrumental in the establishment of the new Rebel base on Hoth.");
-        setGameText("While McQuarrie is on Hoth, your Hoth Sentry is not unique (•), is doubled, deploys free, applies all of its modifiers and is immune to Alter. Power -1 when not on Hoth.");
+        setGameText("While McQuarrie is on Hoth, your Hoth Sentry is not unique (•), is doubled, deploys free, applies all three of its modifiers and is immune to Alter. Power -1 when not on Hoth.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.GENERAL, Keyword.COMMANDER);
         addPersona(Persona.MCQUARRIE);

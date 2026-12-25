@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -119,6 +120,22 @@ public class Card_3_140_Tests {
         scn.DSChooseCard(scn.GetLSCard("golan"));
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("golan"));
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("leia"));
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+    }
+
+    @Test
+    public void WalkerBarrageMakesTheCharacterLostEvenIfTheWeaponIsNot() {
+        var scn = GetControlPhase("walker", "plains");
+        // destiny 6 + 1 is not more than a forfeit of 8, but is more than 6
+        scn.ApplyAdHocModifier(new ForfeitModifier(scn.GetLSCard("golan"), scn.GetLSCard("golan"), 5));
+        assertEquals(8, scn.GetForfeit(scn.GetLSCard("golan")));
+        scn.PrepareDSDestiny(6);
+        scn.DSPlayCard(scn.GetDSCard("card"));
+        scn.DSChooseCard(scn.GetDSCard("walker"));
+        scn.DSChooseCard(scn.GetLSCard("golan"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("plains"), scn.GetLSCard("golan"));
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("leia"));
         assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
     }

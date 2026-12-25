@@ -40,7 +40,7 @@ public class Card10_040 extends AbstractImperial {
     public Card10_040() {
         super(Side.DARK, 1, 4, 2, 4, 7, Title.Thrawn, Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
         setLore("The last remaining Grand Admiral. Found legendary Katana fleet of missing dreadnaughts. Military genius. Master of unorthodox tactics. Passionate collector of art. Leader.");
-        setGameText("Adds 3 to power of any starship he pilots. When piloting a star destroyer in battle, adds one battle destiny. While no other admiral and no star cruiser on table, your Admiral's Order just placed in Used Pile from table, may be taken into hand instead.");
+        setGameText("Adds 3 to power of any starship he pilots. When piloting a Star Destroyer in battle, adds one battle destiny. While no other admiral and no Star Cruiser on table, your Admiral's Orders just placed in Used Pile from table may be taken into hand instead.");
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR);
         addPersona(Persona.THRAWN);
         addKeywords(Keyword.ADMIRAL, Keyword.LEADER);

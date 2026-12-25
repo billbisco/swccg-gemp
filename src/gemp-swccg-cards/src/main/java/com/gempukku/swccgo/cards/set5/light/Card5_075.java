@@ -39,7 +39,7 @@ public class Card5_075 extends AbstractLostInterrupt {
     public Card5_075() {
         super(Side.LIGHT, 3, Title.Wookiee_Strangle, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("Wookiees have been known to dislocate more than just arms.");
-        setGameText("Use 2 Force to target an opponent's non-droid character present with one of your Wookiees. Both players draw destiny. Add ability and power. Target is lost if Wookiee's total destiny > target's total destiny.");
+        setGameText("Use 2 Force to target an opponent's non-droid character present with one of your Wookiees. Both players draw destiny. Add ability and power. Target lost if Wookiee's total destiny > target's total destiny.");
         addIcons(Icon.CLOUD_CITY);
     }
 

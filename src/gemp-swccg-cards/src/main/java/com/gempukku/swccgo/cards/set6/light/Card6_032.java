@@ -42,7 +42,7 @@ public class Card6_032 extends AbstractRebel {
     public Card6_032() {
         super(Side.LIGHT, 1, 0, 3, 4, 7, "Princess Leia Organa", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Captured by Jabba. Princess Leia provided a distraction for his henchbeings. Waiting for the first chance to escape. Really made Jabba's tail wiggle.");
-        setGameText("* Deploys free as an escorted captive of Jabba, or a bounty hunter (you may not initiate battle there on the same turn). While a captive, opponent's unique (*) aliens at same site are forfeit -2. If released, retrieve 5 Force. Immune to attrition < 3.");
+        setGameText("* Deploys free as an escorted captive of Jabba or a bounty hunter (you may not initiate battle there on same turn). While a captive, opponent's unique (•) aliens at same site are forfeit -2. If released, retrieve 5 Force. Immune to attrition < 3.");
         addIcons(Icon.JABBAS_PALACE, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.FEMALE);
         setSpecies(Species.ALDERAANIAN);

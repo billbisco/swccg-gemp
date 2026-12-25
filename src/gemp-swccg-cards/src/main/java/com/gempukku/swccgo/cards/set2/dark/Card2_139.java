@@ -44,7 +44,7 @@ public class Card2_139 extends AbstractLostInterrupt {
     public Card2_139() {
         super(Side.DARK, 3, Title.Sniper, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("Tusken Raiders often attack lone desert travelers at long range. Their cowardly nature leads them to rely on surprise attacks rather than direct engagement.");
-        setGameText("During your control phase, fire one of your weapons. If URoRRuR'R'R firing, may add 2 to each weapon destiny draw. (A seeker may be targeted by a character weapon using defense value of 4.) Any 'hit' targets are immediately lost.");
+        setGameText("During your control phase, fire one of your weapons. If URoRRuR'R'R firing, may add 2 to each weapon destiny draw. (A seeker may be targeted by a character weapon, as if a character with defense value of 4.) Any 'hit' targets are immediately lost.");
         addIcons(Icon.A_NEW_HOPE);
     }
 

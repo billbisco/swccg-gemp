@@ -40,7 +40,7 @@ public class Card6_155 extends AbstractLostInterrupt {
     public Card6_155() {
         super(Side.DARK, 2, Title.Hutt_Smooch, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("'We have powerful friends. You're gonna regret this.' 'Rota go ma namatota.'");
-        setGameText("Capture one opponents undercover spy ('cover is broken'). OR If opponent just deployed a spy to a site where opponent has no presence or Force icons, return spy to hand. Any Force used to deploy the spy remains used, and spy may not deploy this turn.");
+        setGameText("Capture one opponent's Undercover spy (\"cover is broken\"). OR If opponent just deployed a spy to a site where opponent has no presence or Force icons, return spy to hand. Any Force used to deploy spy remains used and spy may not deploy this turn.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

@@ -1,17 +1,12 @@
 package com.gempukku.swccgo.cards.set2.light;
 
-import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.logic.timing.Action;
 
 import java.time.LocalDate;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * Set: A New Hope
@@ -38,17 +33,13 @@ public class Card2_080o extends Card2_080 {
     }
 
     @Override
-    protected Filter getSeekerRangeFilter(PhysicalCard self) {
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
         return Filters.and(Filters.character, Filters.atSameLocation(self));
     }
 
     /** As printed: "moves during your control phase (like a character)", not in the opponent's move phase like an Undercover spy. */
     @Override
-    protected List<Action> getMoveCardActions(String playerId, SwccgGame game, PhysicalCard self) {
-        if (!GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())) {
-            return Collections.emptyList();
-        }
-        Action move = getMoveUsingLandspeedAction(playerId, game, self, false, 0, false, false, true, false, null, Filters.any);
-        return move != null ? Collections.singletonList(move) : Collections.<Action>emptyList();
+    protected boolean movesDuringYourControlPhase() {
+        return true;
     }
 }

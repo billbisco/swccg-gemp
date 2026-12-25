@@ -39,7 +39,7 @@ public class Card3_024 extends AbstractDroid {
     public Card3_024() {
         super(Side.LIGHT, 3, 2, 0, 3, "WED-1016 'Techie' Droid", Uniqueness.UNIQUE, ExpansionSet.HOTH, Rarity.C1);
         setLore("Cybot Galactica starship maintenance droid. Repairs over 5,000 different onboard systems. Used by Rebel Alliance salvage teams.");
-        setGameText("While at an exterior planet site or docking bay, once per turn may lose 1 Force to place a 'hit' starship or vehicle at same site, adjacent site, related system or related cloud sector in Used Pile instead of Lost Pile.");
+        setGameText("While at an exterior planet site or docking bay, once per turn may lose 1 Force to place a 'hit' starship or vehicle at same site, adjacent site, related system or related cloud sector in Used Pile instead of Lost Pile when forfeited.");
         addIcons(Icon.HOTH);
         addModelType(ModelType.MAINTENANCE);
     }
@@ -51,7 +51,7 @@ public class Card3_024 extends AbstractDroid {
         Filter exteriorPlanetSiteOrDockingBay = Filters.or(Filters.exterior_planet_site, Filters.docking_bay);
         final TargetingReason targetingReason = TargetingReason.TO_BE_USED_INSTEAD_OF_LOST;
 
-        if ((TriggerConditions.isAboutToBeLost(game, effectResult, starshipOrVehicleFilter)
+        if (((!savesOnlyWhenForfeited() && TriggerConditions.isAboutToBeLost(game, effectResult, starshipOrVehicleFilter))
                 || TriggerConditions.isAboutToBeForfeitedToLostPile(game, effectResult, starshipOrVehicleFilter))
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isAtLocation(game, self, exteriorPlanetSiteOrDockingBay)) {
@@ -91,6 +91,11 @@ public class Card3_024 extends AbstractDroid {
             }
         }
         return null;
+    }
+
+    /** Whether only a forfeited starship or vehicle is saved, not one lost another way (overridden by the older text states). */
+    protected boolean savesOnlyWhenForfeited() {
+        return true;
     }
 
     /** The related locations (besides same or adjacent site) this droid's text covers (overridden by the printed text state). */

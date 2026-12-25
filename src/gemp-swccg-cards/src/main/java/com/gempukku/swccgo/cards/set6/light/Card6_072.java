@@ -38,7 +38,7 @@ public class Card6_072 extends AbstractUsedInterrupt {
     public Card6_072() {
         super(Side.LIGHT, 5, Title.Nar_Shaddaa_Wind_Chimes, Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("One of the few possessions Jabba brought with him from Nar Shaddaa, the smugglers moon orbiting Nal Hutta. A symbol of renewal in Hutt Society.");
-        setGameText("Once per game, target one non-unique character on table. Draw destiny. If destiny is less than X, retrieve X Force, where X equals the number of copies of that card you have on table (immune to Sense). OR search your Reserve Deck and take one non-unique alien into hand; reshuffle.");
+        setGameText("Once per game, target one non-unique character on table. Draw destiny. If destiny < X, retrieve X Force, where X = the number of copies of that card you have on table. (Immune to Sense.) OR Search your Reserve Deck and take a non-unique alien into hand; reshuffle.");
         addIcons(Icon.JABBAS_PALACE);
     }
 
