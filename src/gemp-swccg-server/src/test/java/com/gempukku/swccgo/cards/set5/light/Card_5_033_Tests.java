@@ -17,8 +17,6 @@ import java.util.HashMap;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 public class Card_5_033_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -107,7 +105,7 @@ public class Card_5_033_Tests {
     }
 
     @Test
-    public void ArtooComeBackAtOnceMayNotRetrieveR2D2WhoIsNotLost() {
+    public void ArtooComeBackAtOnceMaySearchLostPileForR2D2WhoIsNotThere() {
         var scn = GetScenario();
         var artoo = scn.GetLSCard("artoo");
         var threepio = scn.GetLSCard("threepio");
@@ -116,8 +114,11 @@ public class Card_5_033_Tests {
         scn.MoveCardsToLSHand(artoo);
         scn.MoveCardsToTopOfLSLostPile(threepio);
         scn.SkipToLSTurn(Phase.CONTROL);
-        assertTrue(scn.LSCardPlayAvailable(artoo, "Take R2-D2"));
-        assertFalse(scn.LSCardPlayAvailable(artoo, "Retrieve R2-D2"));
+        int force = scn.GetLSForcePileCount();
+        scn.LSPlayCard(artoo, "Retrieve R2-D2");
+        scn.PassAllResponses();
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        assertInZone(Zone.LOST_PILE, threepio);
     }
 
     @Test
