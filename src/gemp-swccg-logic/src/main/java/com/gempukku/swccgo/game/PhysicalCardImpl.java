@@ -101,6 +101,7 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     private boolean _previouslyArmedWithLightsaber;
     private boolean _previouslyInPilotCapacitySlot;
     private boolean _previouslyHit;
+    private boolean _previouslyPiloted;
     private boolean _previouslyCanceledGameText;
     private Collection<PhysicalCard> _cardsPreviouslyAttached = new LinkedList<PhysicalCard>();
     private List<ModifierHook> _modifierHooks = new LinkedList<ModifierHook>();
@@ -226,6 +227,7 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._previouslyArmedWithLightsaber = _previouslyArmedWithLightsaber;
         snapshot._previouslyInPilotCapacitySlot = _previouslyInPilotCapacitySlot;
         snapshot._previouslyHit = _previouslyHit;
+        snapshot._previouslyPiloted = _previouslyPiloted;
         snapshot._previouslyCanceledGameText = _previouslyCanceledGameText;
         for (PhysicalCard card : _cardsPreviouslyAttached) {
             snapshot._cardsPreviouslyAttached.add(snapshotData.getDataForSnapshot(card));
@@ -661,6 +663,7 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
             _previouslyArmedWithLightsaber = false;
             _previouslyInPilotCapacitySlot = false;
             _previouslyHit = false;
+            _previouslyPiloted = false;
             _previouslyCanceledGameText = false;
             return;
         }
@@ -671,6 +674,11 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
 
         // Remember if this card was 'hit'
         _previouslyHit = _isHit;
+
+        // Remember if this starship or vehicle was piloted
+        CardCategory category = getBlueprint().getCardCategory();
+        _previouslyPiloted = (category == CardCategory.STARSHIP || category == CardCategory.VEHICLE)
+                && game.getModifiersQuerying().isPiloted(game.getGameState(), this, false);
 
         // Remember if this card had canceled game text
         _previouslyCanceledGameText = game.getModifiersQuerying().isGameTextCanceled(game.getGameState(), this);
@@ -929,6 +937,11 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     @Override
     public boolean wasPreviouslyArmedWithLightsaber() {
         return _previouslyArmedWithLightsaber;
+    }
+
+    @Override
+    public boolean wasPreviouslyPiloted() {
+        return _previouslyPiloted;
     }
 
     @Override
