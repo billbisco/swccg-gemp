@@ -115,6 +115,101 @@ public class Card_6_161_Tests {
         assertInZone(Zone.LOST_PILE, wounded);
     }
 
+    /** Light Side is about to draw four battle destinies: 1, 6, 2 and 5. */
+    private void LSStartsDrawingFourBattleDestinies(VirtualTableScenario scn) {
+        var luke = scn.GetLSCard("luke");
+        var leia = scn.GetLSCard("leia");
+        var iknow = scn.GetLSCard("iknow");
+        var strong = scn.GetLSCard("strong");
+        var han = scn.GetLSCard("han");
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLSHand(iknow, strong);
+        scn.MoveCardsToDSHand(scn.GetDSCard("wounded"));
+        scn.MoveCardsToLocation(site, luke, han, leia, scn.GetDSCard("tarkin"), scn.GetDSCard("vader"));
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        scn.LSPlayCard(iknow, "Add two battle destiny");
+        scn.PassAllResponses();
+        scn.DSPass();
+        scn.LSPlayCard(strong);
+        scn.LSChooseCard(scn.GetDSCard("tarkin"));
+        scn.PassAllResponses();
+        assertEquals(4, scn.GetLSBattleDestinyCount());
+        scn.PrepareLSDestiny(5);
+        scn.PrepareLSDestiny(2);
+        scn.PrepareLSDestiny(6);
+        scn.PrepareLSDestiny(1);
+        scn.SkipToPowerSegment();
+        scn.LSChooseYes();
+    }
+
+    /** Passes responses until Dark Side may play Wounded Wookiee; the number of completed draws must then be as given. */
+    private void PassUntilWoundedMayBePlayedAfterDraw(VirtualTableScenario scn, int draws) {
+        PassResponsesUntil(scn, () -> scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("wounded")));
+        assertEquals(draws, scn.gameState().getTopDrawDestinyState().getDrawDestinyEffect().getCompletedDestinyValues().size());
+    }
+
+    @Test
+    public void WoundedWookieePlayedAfterThirdOfFourDrawsDoesNotAffectFourthDraw() {
+        var scn = GetScenario();
+        //test1: first offered after the third draw, not after the second
+        //test2: only one of the three draws made is canceled
+        //test3: the fourth draw still counts
+        var wounded = scn.GetDSCard("wounded");
+
+        scn.StartGame();
+        LSStartsDrawingFourBattleDestinies(scn);
+        PassUntilWoundedMayBePlayedAfterDraw(scn, 3); //test1
+        var six = scn.GetLSDestiny(6);
+        scn.DSPlayCard(wounded);
+        scn.PassAllResponses();
+        assertEquals(3, scn.DSGetSelectableCount()); //test2
+        assertEquals(1, scn.DSGetChoiceMin());
+        assertEquals(1, scn.DSGetChoiceMax());
+        scn.DSChooseCard(six);
+        scn.PassDestinyDrawResponses();
+        PassResponsesUntil(scn, () -> scn.gameState().getTopDrawDestinyState() == null);
+        assertEquals(1 + 2 + 5, scn.GetLSTotalDestiny()); //test3
+        assertInZone(Zone.LOST_PILE, wounded);
+    }
+
+    @Test
+    public void WoundedWookieeMayCancelTheThirdDrawItself() {
+        var scn = GetScenario();
+
+        scn.StartGame();
+        LSStartsDrawingFourBattleDestinies(scn);
+        PassUntilWoundedMayBePlayedAfterDraw(scn, 3);
+        var two = scn.GetLSDestiny(2);
+        scn.DSPlayCard(scn.GetDSCard("wounded"));
+        scn.PassAllResponses();
+        scn.DSChooseCard(two);
+        PassResponsesUntil(scn, () -> scn.gameState().getTopDrawDestinyState() == null);
+        assertEquals(1 + 6 + 5, scn.GetLSTotalDestiny());
+    }
+
+    @Test
+    public void WoundedWookieeHeldUntilAllFourDrawsAreMadeCancelsTwo() {
+        var scn = GetScenario();
+        var wounded = scn.GetDSCard("wounded");
+
+        scn.StartGame();
+        LSStartsDrawingFourBattleDestinies(scn);
+        PassUntilWoundedMayBePlayedAfterDraw(scn, 3);
+        scn.DSPass();
+        PassUntilWoundedMayBePlayedAfterDraw(scn, 4);
+        scn.DSPass();
+        PassResponsesUntil(scn, () -> scn.gameState().getTopDrawDestinyState() == null);
+        PassResponsesUntil(scn, () -> scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(wounded));
+        var six = scn.GetLSDestiny(6);
+        var five = scn.GetLSDestiny(5);
+        scn.DSPlayCard(wounded);
+        scn.PassAllResponses();
+        assertEquals(2, scn.DSGetChoiceMin());
+        scn.DSChooseCards(six, five);
+        scn.PassAllResponses();
+        assertEquals(1 + 2, scn.GetLSTotalDestiny());
+    }
+
     @Test
     public void WoundedWookieeCannotCancelWhenOpponentDrewOnlyTwoBattleDestinies() {
         var scn = GetScenario();

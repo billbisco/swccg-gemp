@@ -139,7 +139,7 @@ public class Card_1210_150_Tests {
             @Override
             public void Setup(VirtualTableScenario scn) {
                 scn.LSChooseCard(scn.GetLSCard("tread"));
-                scn.LSDecided(12);
+                for (int i = 0; i < 4; ++i) scn.LSChooseYes();
                 scn.PassAllResponses();
             }
         });

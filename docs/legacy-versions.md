@@ -432,13 +432,13 @@ a black border over its outer 1/30, so a borderless picture loses its frame, ico
 files are the same scans straightened onto a 745 x 1039 card with the border in place. **Any picture mapped in
 `CardImages.js` must be a full card face, border included.**
 
-- **300 play as the bare card:** alias lines in `blueprintMapping.txt` (`15_1o,15_1`). They have no text of their own in
+- **301 play as the bare card:** alias lines in `blueprintMapping.txt` (`15_1o,15_1`). They have no text of their own in
   the game's card info; the picture is the original's. Differences in punctuation, lore wording, misprints ("Deploy of
   table", "cannot not fall below zero") and the ability label (Force-Sensitive printed beside ability 3 on `15_5`,
   `15_8`, `15_16`; the rules use the ability number) do not make a class.
-- **10 have a class:** `15_2o` (power 3), `15_62o` (weapon from Reserve Deck only, not free, no participating character
+- **9 have a class:** `15_2o` (power 3), `15_62o` (weapon from Reserve Deck only, not free, no participating character
   needed), `15_72o` and `15_133o` (Used Interrupt, so their LOST functions go to the Used Pile too), `15_82o` (no
-  uniqueness dots), `15_116o` (destiny 3), `15_136o` (1 credit), `15_150o` (Were You Looking For Me? without a dot),
+  uniqueness dots), `15_136o` (1 credit), `15_150o` (Were You Looking For Me? without a dot),
   `15_162o` (Display Title "Governer Tarkin") and `15_309o` (landspeed 2, no hyperspeed).
 - A combination printed with other dots than the bare card overrides `getPrintedComponentUniqueness(TitleComponent)`; its
   title components stay the bare card's.

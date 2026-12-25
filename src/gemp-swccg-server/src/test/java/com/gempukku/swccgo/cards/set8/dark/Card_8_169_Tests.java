@@ -91,7 +91,6 @@ public class Card_8_169_Tests {
         assertEquals(1, bike.getBlueprint().getPassengerCapacity());
     }
 
-
     @Test
     public void SpeederBikeLetsCharactersAboardJumpOffIfLost() {
         var scn = GetScenario();
@@ -111,5 +110,34 @@ public class Card_8_169_Tests {
         scn.PassAllResponses();
         assertAtLocation(dsSite, scout);
         assertTrue(scn.GetDSLostPile().contains(bike));
+    }
+
+    @Test
+    public void SpeederBikeMayMoveAsReact() {
+        var scn = GetScenario();
+        var rebel = scn.GetLSCard("rebel");
+        var bike = scn.GetDSCard("bike");
+        var scout = scn.GetDSCard("scout");
+        var trooper = scn.GetDSCard("trooper");
+        var mosEisley = scn.GetDSCard("mosEisley");
+        var dsSite = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(mosEisley);
+        scn.MoveCardsToLocation(dsSite, bike);
+        scn.BoardAsPilot(bike, scout);
+        scn.MoveCardsToLocation(mosEisley, trooper, rebel);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureDSForcePile(3);
+        scn.LSUseCardAction(mosEisley, "Initiate battle");
+        scn.PassForceUseResponses();
+        for (int i = 0; i < 30 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(bike)); ++i)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSUseCardAction(bike, "as a 'react'");
+        scn.DSChooseCard(mosEisley);
+        scn.PassAllResponses();
+        assertAtLocation(mosEisley, bike);
+        assertTrue(scn.IsAboardAsPilot(bike, scout));
+        assertTrue(scn.IsParticipatingInBattle(bike));
     }
 }

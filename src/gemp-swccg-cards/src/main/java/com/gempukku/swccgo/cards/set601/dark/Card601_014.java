@@ -67,8 +67,8 @@ public class Card601_014 extends AbstractSite {
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.opponents(playerOnLightSideOfLocation), Filters.Kashyyyk_site), Title.Revolution));
-        modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.opponents(playerOnLightSideOfLocation), Filters.Kashyyyk_site), Title.Expand_The_Empire));
+        modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.opponents(playerOnLightSideOfLocation), Filters.Kashyyyk_location), Title.Revolution));
+        modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.opponents(playerOnLightSideOfLocation), Filters.Kashyyyk_location), Title.Expand_The_Empire));
         return modifiers;
     }
 }

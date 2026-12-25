@@ -679,13 +679,6 @@ body.hall-chat-resizing * {
     color: #E88104;
 }
 
-.fd-tools {
-    display: flex;
-    gap: 0.4em;
-    margin: 0.5em 0 0;
-}
-
-.fd-loading,
 .changelog-legacy {
     color: #bbbbbb;
 }
@@ -2417,6 +2410,12 @@ td.gemp-table-empty {
 .invitee-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .invitee-list li { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #888; border-radius: 12px; }
 .invitee-list button { background: none; border: 0; color: #fff; font-size: 16px; min-width: 28px; min-height: 28px; cursor: pointer; }
+/* Who can join and watch a table (tableAccess.js) */
+.table-access { display: flex; flex-direction: column; gap: 8px; }
+.table-access-note { margin: 0; }
+.table-access-chip { margin-top: 3px; font-size: 12px; color: #ffd76a; overflow-wrap: anywhere; }
+.table-invite-more .play-form-label { flex-basis: 100%; }
+@media (max-width: 700px) { .table-invite-more button, .table-invite-more input, .ui-dialog:has(> .table-invite-more) .ui-dialog-buttonpane button { min-height: 44px; font-size: 16px; } }
 .seat-bot-rows { display: flex; flex-direction: column; gap: 12px; }
 .seats-count { font-weight: bold; }
 .seats-button { margin: 0 4px 4px 0; }
@@ -2505,16 +2504,17 @@ td.gemp-table-empty {
     min-width: 11em;
 }
 
-/* My Account on a phone: its menu is a row of buttons above the page, and each game in My Game History is a card */
+/* My Account and Help on a phone: the menu is a row of buttons above the page, and each game in My Game History is a card */
 @media (max-width: 700px) {
-    #accountMain.hall-tab.flex-horiz { display: block; }
-    #accountMain > .sub-tabs { position: static; margin: 4px 0; }
-    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav { float: none; max-width: none; display: flex; flex-wrap: wrap; gap: 4px; }
-    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::before,
-    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::after { content: none; }
-    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li { float: none; flex: 1 1 auto; width: auto; margin: 0; border-right-width: 1px !important; }
-    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li a { box-sizing: border-box; min-height: 40px; padding: 11px 8px; text-align: center; }
-    #accountMain.hall-tab > .ui-tabs-panel { float: none; min-width: 0; height: auto; max-height: none; overflow: visible; padding-left: 4px; padding-right: 4px; }
+    :is(#accountMain, #helpMain).hall-tab.flex-horiz { display: block; }
+    :is(#accountMain, #helpMain) > .sub-tabs { position: static; margin: 4px 0; }
+    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav { float: none; max-width: none; display: flex; flex-wrap: wrap; gap: 4px; }
+    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::before,
+    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::after { content: none; }
+    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li { float: none; flex: 1 1 auto; width: auto; margin: 0; border-right-width: 1px !important; }
+    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li a { box-sizing: border-box; min-height: 40px; padding: 11px 8px; text-align: center; }
+    :is(#accountMain, #helpMain).hall-tab > .ui-tabs-panel { float: none; min-width: 0; height: auto; max-height: none; overflow: visible; padding-left: 4px; padding-right: 4px; }
+    #helpMain .article { width: auto; margin: 1em 4px 3em; }
 
     .game-history-article { padding: 0 2px 1em; overflow-x: clip; }
     .game-history-filters { gap: 8px; margin-bottom: 1em; }

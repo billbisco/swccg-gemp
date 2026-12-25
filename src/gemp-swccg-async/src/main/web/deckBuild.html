@@ -5,15 +5,15 @@
     <title>Gemp-Swccg</title>
 
     <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/deckBuild.css?v=20261225-inspect-lastformat">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/cardDetails.css?v=20261225-inspect">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/searchPicker.css?v=20261224-hall3">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/deckBuild.css?v=20261225-b4">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/cardDetails.css?v=20261225-b4">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/searchPicker.css?v=20261225-b4">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css?v=20261006h">
     <link rel="stylesheet" type="text/css" href="css/jquery.contextMenu.css">
     <link rel="stylesheet" type="text/css" href="js/jquery/styles/jquery.spinnercontrol.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/autoZoom.css?v=20261225-inspect">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/hallPages.css?v=20261019a">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css?v=20261225-lastformat">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css?v=20261225-b4">
 
     <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
@@ -25,34 +25,48 @@
 
     <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
     <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/deckWorkbench.js?v=20261225-1"></script>
+    <script type="text/javascript">
+        // The layout is known before the page is drawn. A phone gets one thing at a time, unless the player chose Classic there
+        // (deckWorkbench.js). The join screen's editor always is Classic.
+        window.deckPhoneScreen = Math.min(screen.width, screen.height) < 600 && !/[?&]joinFix=/.test(location.search);
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem(DeckLayouts.KEY); } catch (e) { }
+            window.deckLayout = DeckLayouts.chosen(location.search, saved, window.deckPhoneScreen);
+            window.deckPhone = window.deckPhoneScreen && window.deckLayout !== "classic";
+            if (window.deckPhone)
+                document.write('<meta name="viewport" content="width=device-width, initial-scale=1">');
+        })();
+    </script>
     <script type="text/javascript" src="js/gemp-016/common.js?v=20261213-credits"></script>
     <script type="text/javascript" src="js/gemp-016/logging.js"></script>
     <script type="text/javascript" src="js/swccg-names.js?v=20261111-u15"></script>
     <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
     <script type="text/javascript" src="js/gemp-016/chatReconnect.js?v=20261219-stay"></script>
     <script type="text/javascript" src="js/gemp-016/chat.js?v=20261219-stay"></script>
-    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261225-inspect-carddetail"></script>
-    <script type="text/javascript" src="js/gemp-016/searchPicker.js?v=20261224-hall3"></script>
-    <script type="text/javascript" src="js/gemp-016/pickerSettings.js?v=20261224-hall1"></script>
-    <script type="text/javascript" src="js/gemp-016/formatPicker.js?v=20261224-hall2"></script>
-    <script type="text/javascript" src="js/gemp-016/deckStartFormat.js?v=20261225-lastformat"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261225-b4"></script>
+    <script type="text/javascript" src="js/gemp-016/searchPicker.js?v=20261225-b4"></script>
+    <script type="text/javascript" src="js/gemp-016/pickerSettings.js?v=20261225-b4"></script>
+    <script type="text/javascript" src="js/gemp-016/formatPicker.js?v=20261225-b4"></script>
+    <script type="text/javascript" src="js/gemp-016/deckStartFormat.js?v=20261225-b4"></script>
     <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510" defer></script>
     <script type="text/javascript" src="js/gemp-016/deliveryService.js?v=20261006h"></script>
     <script type="text/javascript" src="js/gemp-016/commonUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js?v=20261224-hall1"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js?v=20261225-b4"></script>
 
     <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261224-large2"></script>
     <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261224-wiki"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardDisplay.js?v=20261224-large2"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js?v=20261225-inspect"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardDetailsPanel.js?v=20261225-inspect"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/CardAccess.js?v=20261225-inspect"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js?v=20261225-b4"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardDetailsPanel.js?v=20261225-b4"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardAccess.js?v=20261225-b4"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
 
     <script type="text/javascript" src="js/gemp-016/gameOptionsForm.js?v=20261103-135"></script>
     <script type="text/javascript" src="js/gemp-016/bigGames.js?v=20261224-6"></script>
-    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261225-hall4-bugreport2"></script>
+    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261225-b4"></script>
     <script type="text/javascript" src="js/gemp-016/leagueResultsUi.js?v=20261111-nf"></script>
     <script type="text/javascript" src="js/gemp-016/tournamentResultsUi.js?v=20261111-nf"></script>
     <script type="text/javascript" src="js/gemp-016/statsUi.js"></script>
@@ -62,13 +76,13 @@
     <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js?v=20261112-221"></script>
     <script type="text/javascript" src="js/gemp-016/deckSessionRestore.js?v=20261219-session"></script>
     <script type="text/javascript" src="js/gemp-016/wikiDeck.js?v=20261224-wikideck"></script>
-    <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261225-lastformat"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261225-inspect"></script>
+    <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261225-b4"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261225-b4"></script>
     <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261224-hotkeys"></script>
-    <script type="text/javascript" src="js/gemp-016/merchantUi.js?v=20261225-hall4"></script>
+    <script type="text/javascript" src="js/gemp-016/merchantUi.js?v=20261225-b4"></script>
 
     <script type="text/javascript" src="js/gemp-016/hotkeys.js?v=20261224-hotkeys"></script>
-    <script type="text/javascript" src="js/gemp-016/hotkeyActions.js?v=20261225-inspect-lastformat"></script>
+    <script type="text/javascript" src="js/gemp-016/hotkeyActions.js?v=20261225-b4"></script>
     <script type="text/javascript">
 
         $(document).keydown(function (e) {
@@ -79,10 +93,13 @@
 
         $(document).ready(
                 function () {
+                    if (window.deckPhone)
+                        $("body").addClass("deckPhone");
                     var ui = new GempSwccgDeckBuildingUI();
                     GempHotkeys.start("deck", ui, ui.comm);
 
-                    $('body').layout({
+                    if (!window.deckPhone)
+                      $('body').layout({
                         applyDefaultStyles:true,
                         onresize:function () {
                             ui.layoutUI(true);

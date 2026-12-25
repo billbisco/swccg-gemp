@@ -149,13 +149,17 @@ public class Card1108_020o extends AbstractImmediateEffect {
                                                                       PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId moveId = GameTextActionId.OVS__TIME_FOR_OUR_ATTACK__ADDITIONAL_MOVE;
         PhysicalCard host = self.getAttachedTo();
-        if (host == null 
-                || !Filters.movableAsAdditionalMove(playerId).accepts(game, host))
+        if (host == null)
+            return null;
+        // this card is lost first, and its hyperspeed +2 with it
+        int hyperspeed = (int) game.getModifiersQuerying().getHyperspeed(game.getGameState(), host) - 2;
+        Filter destination = Filters.or(Filters.not(Filters.system), Filters.and(Filters.system, Filters.withinParsecsOf(host, hyperspeed)));
+        if (!Filters.movableAsRegularMove(playerId, false, 0, true, destination).accepts(game, host))
             return null;
         TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, moveId);
         action.setText("Make attached starship move again");
         action.appendCost(new LoseCardFromTableEffect(action, self));
-        action.appendEffect(new MoveCardAsRegularMoveEffect(action, playerId, host, false, true, Filters.any));
+        action.appendEffect(new MoveCardAsRegularMoveEffect(action, playerId, host, false, true, destination));
         return Collections.singletonList(action);
     }
 

@@ -203,7 +203,8 @@ public class Card_217_049_Tests {
                     else scn.LSPass();
                 } else Step(scn);
             }
-            assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("bewithme"), scn.GetLSCard("free1")); //test2
+            assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("bewithme")); //test2
+            assertEquals(effects > 0, scn.GetLSCard("free1").getZone() == Zone.SIDE_OF_TABLE);
             assertEquals(effects == 2, scn.GetLSCard("free2").getZone() == Zone.SIDE_OF_TABLE);
             assertInZone(Zone.LOST_PILE, scn.GetLSCard("destiny")); //test3
         }

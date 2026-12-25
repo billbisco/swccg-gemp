@@ -65,18 +65,13 @@ public class Card1108_044 extends AbstractUsedInterrupt {
                                                     new DrawDestinyEffect(action, playerId) {
                                                         @Override
                                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
-                                                            final int x = (int) game.getModifiersQuerying().getDestiny(game.getGameState(), finalTarget);
-                                                            if (totalDestiny == null || totalDestiny >= x) {
-                                                                game.getGameState().sendMessage("Result: Failed");
-                                                                return;
-                                                            }
-                                                            game.getGameState().sendMessage("Result: Succeeded");
                                                             action.appendEffect(
                                                                     new PlaceCardInUsedPileFromTableEffect(action, finalTarget));
-                                                            if (GameConditions.canActivateForce(game, playerId)) {
+                                                            final int x = (int) game.getModifiersQuerying().getDestiny(game.getGameState(), finalTarget);
+                                                            if (totalDestiny != null && totalDestiny < x && x > 0 && GameConditions.canActivateForce(game, playerId)) {
                                                                 action.appendEffect(
                                                                         new PlayoutDecisionEffect(action, playerId,
-                                                                                new IntegerAwaitingDecision("Choose Force to activate", 0, x, x) {
+                                                                                new IntegerAwaitingDecision("Choose Force to activate", 1, x, x) {
                                                                                     @Override
                                                                                     public void decisionMade(int result) throws DecisionResultInvalidException {
                                                                                         action.appendEffect(

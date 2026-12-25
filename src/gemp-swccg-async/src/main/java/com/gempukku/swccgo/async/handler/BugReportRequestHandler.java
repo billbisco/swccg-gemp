@@ -69,8 +69,7 @@ public class BugReportRequestHandler extends SwccgoServerRequestHandler implemen
             SwccgGameMediator game = _swccgoServer.getGameById(gameId);
             if (game == null)
                 throw new HttpProcessingException(404);
-            // As for watching the game (SwccgGameMediator.signupUserForGame)
-            if (!game.isPlayerPlaying(player.getName()) && (game.isPrivate() || !game.isAllowSpectators() && !player.hasType(Player.Type.ADMIN)))
+            if (!game.canWatch(player))
                 throw new HttpProcessingException(403);
 
             Integer account = account(request, player);

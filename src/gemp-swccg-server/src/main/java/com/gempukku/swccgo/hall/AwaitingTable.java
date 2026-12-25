@@ -34,8 +34,12 @@ public class AwaitingTable {
     /** The seats of a table for more than two players; null for a table for two, which works as it always has. */
     private TableSeats _seats;
     private String _tableId;
-    /** Who may join an invite-only table with more than two seats (the host included); null for a table for two. */
-    private List<String> _invitees;
+    /** Who may join an invite-only table, besides the one who opened it. */
+    private final List<String> _invitees = new ArrayList<String>();
+    /** Who may watch the game of a private table; empty when nobody may. */
+    private List<String> _watchers = Collections.emptyList();
+    /** Whoever opened the table: may come back to it; null for a table that a finished game opened. */
+    private String _openedBy;
 
     public AwaitingTable(SwccgFormat swccgFormat, CollectionType collectionType, League league, LeagueSeriesData leagueSeries, String tableDesc, boolean isPrivate) {
         this(swccgFormat, collectionType, league, leagueSeries, tableDesc, isPrivate, false, null);
@@ -70,7 +74,7 @@ public class AwaitingTable {
     AwaitingTable again(String tableId, com.gempukku.swccgo.game.SwccgCardBlueprintLibrary library, boolean anySide) throws HallException {
         List<String> people = _seats.getPeople();
         AwaitingTable table = new AwaitingTable(_swccgFormat, _collectionType, null, null,
-                people.size() > 1 ? String.join(", ", people) : _tableDesc, _isPrivate, _isInviteOnly || people.size() > 1, _gameTimer);
+                _tableDesc, _isPrivate, _isInviteOnly || people.size() > 1, _gameTimer);
         table._startingCredits = _startingCredits;
         table._gameSetup = _gameSetup;
         TableSeats seats = new TableSeats(_seats.getMode(), anySide, _seats.isNoDuplicates(), library);
@@ -79,11 +83,10 @@ public class AwaitingTable {
                 seats.seatBot(i, _seats.get(i).getBotSkill(), _seats.get(i).getDeck());
         table.setSeats(tableId, seats);
         if (table._isInviteOnly) {
-            List<String> invitees = new ArrayList<String>(people);
-            if (_invitees != null)
-                invitees.addAll(_invitees);
-            table.setInvitees(invitees);
+            table.invite(people);
+            table.invite(_invitees);
         }
+        table.setWatchers(_watchers);
         return table;
     }
 
@@ -103,24 +106,39 @@ public class AwaitingTable {
         return _isInviteOnly;
     }
 
-    /**
-     * Whether {@code playerName} is the player this invite-only table was opened for. The invitee is the table
-     * description (the create form stores their account name there). Names are compared case-insensitively.
-     */
+    /** Whether this invite-only table is for this player: one of those invited, or who opened it. Letter case doesn't count. */
     public boolean isInvitee(String playerName) {
-        if (_invitees != null) {
-            for (String invitee : _invitees)
-                if (playerName != null && invitee.equalsIgnoreCase(playerName.trim()))
-                    return true;
-            return false;
-        }
-        return isInvitee(_isInviteOnly, _tableDesc, playerName);
+        return _isInviteOnly && playerName != null
+                && (playerName.trim().equalsIgnoreCase(_openedBy) || contains(_invitees, playerName.trim()));
     }
 
-    static boolean isInvitee(boolean inviteOnly, String tableDesc, String playerName) {
-        if (!inviteOnly || playerName == null || tableDesc == null)
-            return false;
-        return tableDesc.trim().equalsIgnoreCase(playerName.trim());
+    /** Those invited, without who opened the table. */
+    public List<String> getInvitees() {
+        return Collections.unmodifiableList(_invitees);
+    }
+
+    /** Invites more players. */
+    void invite(Collection<String> players) {
+        for (String player : players)
+            if (!contains(_invitees, player))
+                _invitees.add(player);
+    }
+
+    void setOpenedBy(String playerName) {
+        _openedBy = playerName;
+    }
+
+    /** Who may watch the game although the table is private. */
+    public List<String> getWatchers() {
+        return _watchers;
+    }
+
+    void setWatchers(List<String> watchers) {
+        _watchers = List.copyOf(watchers);
+    }
+
+    private static boolean contains(List<String> names, String name) {
+        return names.stream().anyMatch(name::equalsIgnoreCase);
     }
 
     public HallGameTimer getGameTimer() {
@@ -141,10 +159,6 @@ public class AwaitingTable {
     /** The seats, or null for a table for two. */
     public TableSeats getSeats() {
         return _seats;
-    }
-
-    public void setInvitees(List<String> invitees) {
-        _invitees = new ArrayList<String>(invitees);
     }
 
     public boolean addPlayer(SwccgGameParticipant player) {

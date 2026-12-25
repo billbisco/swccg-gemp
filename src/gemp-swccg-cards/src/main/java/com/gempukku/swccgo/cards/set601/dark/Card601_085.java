@@ -83,7 +83,7 @@ public class Card601_085 extends AbstractNormalEffect {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             action.appendEffect(
                     new DeployCardFromLostPileEffect(action, Filters.and(Filters.character_weapon, Filters.not(Filters.title("Thermal Detonator"))), false));
 

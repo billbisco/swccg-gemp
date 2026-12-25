@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1291.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -58,11 +59,14 @@ public class Card1291_051 extends AbstractNormalEffect {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__CLONING_CYLINDERS_V__STACK_CLONE;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.CONTROL)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.hasLostPile(game, playerId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Stack a clone from Lost Pile");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.setActionMsg("Stack a clone from Lost Pile face down on " + GameUtils.getCardLink(self));
             action.appendCost(new UseForceEffect(action, playerId, 2));
             action.appendEffect(

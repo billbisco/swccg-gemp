@@ -40,7 +40,7 @@ public class Card108_001 extends AbstractRebel {
     public Card108_001() {
         super(Side.LIGHT, 1, 4, 4, 3, 6, "Han With Heavy Blaster Pistol", Uniqueness.UNIQUE, ExpansionSet.ENHANCED_PREMIERE, Rarity.PM);
         setLore("Scoundrel, smuggler, gambler and risk taker. 'Everything's going to be fine. Trust me.'");
-        setGameText("Adds 3 to power of anything he pilots. Adds one battle destiny if with Luke or Chewie. Permanent weapon is •Han's Heavy Blaster Pistol (may target a character or creature for free; draw destiny; target hit, and its forfeit = 0, if destiny +1 > defense value).");
+        setGameText("Adds 3 to power of anything he pilots. Adds one battle destiny if with Luke or Chewie. Permanent weapon is •Han's Heavy Blaster Pistol (may target a character or creature for free; draw destiny; target hit and its forfeit = 0, if destiny +1 > defense value).");
         addPersona(Persona.HAN);
         addIcons(Icon.PREMIUM, Icon.PILOT, Icon.WARRIOR, Icon.PERMANENT_WEAPON);
         addKeywords(Keyword.SMUGGLER, Keyword.GAMBLER);

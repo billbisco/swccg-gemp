@@ -136,7 +136,8 @@ public class Card_7_249_Tests {
         assertAtLocation(bay, trooper1, trooper2, luke, speeder);
         assertEquals(force - 4, scn.GetDSForcePileCount()); //test1
         scn.LSExpectDecision("'escape'"); //test4
-        scn.LSChooseYes();
+        assertEquals(2, scn.LSGetCardChoiceCount());
+        scn.LSChooseCards(luke, speeder);
         scn.PassAllResponses();
         scn.LSChooseCard(speeder);
         scn.PassAllResponses();
@@ -145,6 +146,25 @@ public class Card_7_249_Tests {
         assertFalse(scn.IsActiveForceDrain()); //test5
         assertEquals(lost + 1, scn.GetDSLostPileCount()); //test5
         assertInZone(Zone.LOST_PILE, csa);
+    }
+
+    @Test
+    public void CounterSurpriseAssaultOpponentMayLetOneCardEscapeAndTheOtherStay() {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("luke");
+        var speeder = scn.GetLSCard("speeder");
+        var csa = scn.GetDSCard("csa");
+
+        scn.StartGame();
+        LSDrainsMobileSite(scn, 4);
+        scn.DSPlayCard(csa, "Cancel Force drain");
+        scn.PassAllResponses();
+        scn.DSDecline();
+        scn.PassAllResponses();
+        scn.LSChooseCard(speeder);
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, speeder);
+        assertAtLocation(scn.GetLSCard("bay"), luke);
     }
 
     @Test
@@ -163,7 +183,7 @@ public class Card_7_249_Tests {
         scn.DSExpectDecision("Choose non-unique troopers");
         scn.DSDecline(); //test1
         scn.PassAllResponses();
-        scn.LSChooseNo();
+        scn.LSDecline();
         scn.PassAllResponses();
         assertAtLocation(bay, luke, speeder);
         assertFalse(scn.IsActiveForceDrain());

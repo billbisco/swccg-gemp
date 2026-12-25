@@ -260,4 +260,28 @@ public class Card_13_024_Tests {
         assertFalse(scn.LSCardPlayAvailable(sorry)); //test2
         assertFalse(scn.LSCardPlayAvailable(clash));
     }
+
+    @Test
+    public void InnerStrengthOnlyOneCombatCardIsUsedInsteadOfOneDuelDestiny() {
+        //test1: the second combat card is not offered for the destiny already replaced; test2: it is for the next destiny
+        var scn = GetScenario();
+        var strength = scn.GetLSCard("strength");
+        var closer = scn.GetLSCard("closer");
+        var cardA = scn.GetLSCard("cardA");
+
+        scn.StartGame();
+        StackCombatCard(scn, scn.GetLSCard("obi"), cardA);
+        StartDuel(scn);
+        int replaced = 0;
+        for (int i = 0; i < 100 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
+            if (scn.GetDecidingPlayer().equals(VirtualTableScenario.LS) && scn.LSCardActionAvailable(strength, "Use combat card")) {
+                scn.LSUseCardAction(strength, "Use combat card");
+                scn.LSChooseCard(++replaced == 1 ? closer : cardA);
+                assertFalse(scn.LSAnyActionsAvailable()); //test1
+            }
+            else scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertEquals(2, replaced); //test2
+        assertInZone(Zone.USED_PILE, closer, cardA);
+    }
 }

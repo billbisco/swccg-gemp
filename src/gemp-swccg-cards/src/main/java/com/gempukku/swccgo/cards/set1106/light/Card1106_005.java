@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1106.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractCapitalStarship;
 import com.gempukku.swccgo.cards.AbstractPermanentAboard;
 import com.gempukku.swccgo.cards.AbstractPermanentPilot;
@@ -53,10 +54,14 @@ public class Card1106_005 extends AbstractCapitalStarship {
         if (TriggerConditions.isBattleDestinyJustDrawn(game, effectResult)
                 && GameConditions.isDuringBattleWithParticipant(game, self)
                 && GameConditions.isInBattleWith(game, self, Filters.Rebel_capital_starship)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canCancelDestiny(game, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel battle destiny");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
             action.appendEffect(

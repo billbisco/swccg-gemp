@@ -21,6 +21,7 @@ public class Card_7_194_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("xwing", "1_146");
+                    put("bespin", "5_76");
                 }},
                 new HashMap<>() {{
                     put("pilot", "7_194");
@@ -79,4 +80,25 @@ public class Card_7_194_Tests {
         }
     }
 
+    @Test
+    public void OS7210AddsBattleDestinyAndImmunityOnlyWhenPilotingTieAtCloudSector() {
+        //test1: Obsidian 10 at a cloud sector
+        //test2: another TIE at a cloud sector
+        //test3: Obsidian 10 at a system
+        for (int i = 1; i <= 3; ++i) {
+            var scn = GetScenario();
+            var location = scn.GetDSCard(i == 3 ? "rendili" : "clouds");
+            var tie = scn.GetDSCard(i == 2 ? "tieTwo" : "tieTen");
+            scn.StartGame();
+            scn.MoveLocationToTable(scn.GetLSCard("bespin"));
+            scn.MoveLocationToTable(location);
+            scn.MoveCardsToLocation(location, tie, scn.GetLSCard("xwing"));
+            scn.BoardAsPilot(tie, scn.GetDSCard("pilot"));
+            scn.SkipToPhase(Phase.BATTLE);
+            scn.DSInitiateBattle(location);
+            scn.PassAllResponses();
+            assertEquals(i == 3 ? 0 : 1, scn.GetDSBattleDestinyCount());
+            assertEquals(i == 1 ? 6 : i == 2 ? 4 : 0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), tie), scn.epsilon);
+        }
+    }
 }

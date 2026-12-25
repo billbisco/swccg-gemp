@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1210.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -58,21 +59,29 @@ public class Card1210_043 extends AbstractNormalEffect {
         Filter besiegedOrLaunchBay = Filters.or(Filters.Besieged, Filters.launch_bay);
 
         GameTextActionId deployId = GameTextActionId.LEGACY__IMPERIAL_DETAINMENT__DEPLOY_BESIEGED_OR_LAUNCH_BAY;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        GameTextActionId retrieveId = GameTextActionId.LEGACY__IMPERIAL_DETAINMENT__RETRIEVE_BESIEGED_OR_LAUNCH_BAY;
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, deployId, Phase.DEPLOY)
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, retrieveId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, deployId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, deployId);
             action.setText("Deploy Besieged or Launch Bay");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.setActionMsg("Deploy a Besieged or a Launch Bay from Reserve Deck");
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, besiegedOrLaunchBay, true));
             actions.add(action);
         }
 
-        GameTextActionId retrieveId = GameTextActionId.LEGACY__IMPERIAL_DETAINMENT__RETRIEVE_BESIEGED_OR_LAUNCH_BAY;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, deployId, Phase.DEPLOY)
+                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, retrieveId, Phase.DEPLOY)
                 && GameConditions.canSearchLostPile(game, playerId, self, retrieveId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, retrieveId);
             action.setText("Retrieve Besieged or Launch Bay");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.setActionMsg("Retrieve a Besieged or a Launch Bay");
             action.appendEffect(
                     new RetrieveCardEffect(action, playerId, besiegedOrLaunchBay));

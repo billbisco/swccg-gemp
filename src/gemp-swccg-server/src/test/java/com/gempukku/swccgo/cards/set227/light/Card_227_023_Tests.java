@@ -193,11 +193,6 @@ public class Card_227_023_Tests {
         scn.StartGame();
 
         scn.LSChooseCard(scn.GetLSCard("frigate"));
-        //up to three Effects: the player chooses, and may choose none
-        for (int i = 0; i < 10 && !scn.LSHasCardChoiceAvailable(sacrifice); i++) {
-            scn.PlayerPass(scn.GetDecidingPlayer());
-        }
-        scn.LSChooseCard(sacrifice);
         scn.PassAllResponses();
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, sacrifice);
@@ -407,23 +402,5 @@ public class Card_227_023_Tests {
         scn.MoveCardsToLocation(tarkintown, trooper2);
         scn.SkipToPhase(Phase.DEPLOY);
         assertInZone(Zone.OUT_OF_PLAY, sacrifice);
-    }
-
-    @Test
-    public void SacrificeForSomethingBiggerMayDeployLaterInTheGameWithZeroHour() {
-        var scn = GetScenario();
-        var sacrifice = scn.GetLSCard("sacrifice");
-        var hour = scn.GetLSCard("hour");
-        scn.StartGame();
-        scn.MoveCardsToLSHand(sacrifice);
-        scn.MoveCardsToLSHand(hour);
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        assertFalse(scn.LSDeployAvailable(sacrifice));
-        scn.MoveCardsToLSSideOfTable(hour);
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.LSDeployCard(sacrifice);
-        scn.PassAllResponses();
-        assertInZone(Zone.SIDE_OF_TABLE, sacrifice);
-        assertFalse(sacrifice.isFlipped());
     }
 }

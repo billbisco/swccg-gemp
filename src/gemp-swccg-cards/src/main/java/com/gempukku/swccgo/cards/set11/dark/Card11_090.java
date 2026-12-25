@@ -59,7 +59,10 @@ public class Card11_090 extends AbstractUsedInterrupt {
                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                                             GameState gameState = game.getGameState();
                                             if (totalDestiny == null) {
+                                                // A failed destiny draw resolves in favor of the opponent
                                                 gameState.sendMessage("Result: Failed destiny draw");
+                                                action.appendEffect(
+                                                        new ResetTotalBattleDestinyEffect(action, playerId, 0));
                                                 return;
                                             }
 

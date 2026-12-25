@@ -115,6 +115,19 @@ public class Card_8_134_Tests {
     }
 
     @Test
+    public void AccelerateCannotHelpSwoopWithoutDriver() {
+        var scn = GetScenario();
+        var accelerate = scn.GetDSCard("accelerate");
+        var swoop = scn.GetDSCard("swoop");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), swoop);
+        scn.MoveCardsToDSHand(accelerate);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertFalse(scn.DSCardPlayAvailable(accelerate));
+    }
+
+    @Test
     public void AccelerateCannotHelpSpeederBikeWithoutBikerScoutPilotOrOpponentsVehicles() {
         var scn = GetScenario();
         var lsswoop = scn.GetLSCard("lsswoop");

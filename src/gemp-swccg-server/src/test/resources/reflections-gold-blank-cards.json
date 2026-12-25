@@ -1425,7 +1425,7 @@
     "side": "Light",
     "kind": "Interrupt",
     "subtype": "USED_OR_LOST",
-    "destiny": 4,
+    "destiny": 3,
     "uniqueness": 1,
     "cardTypes": [
       "INTERRUPT"

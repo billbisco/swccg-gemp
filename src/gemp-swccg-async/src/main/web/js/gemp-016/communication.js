@@ -1083,7 +1083,7 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    createTable:function (format, deckName, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, callback, errorMap, gameOptions) {
+    createTable:function (format, deckName, sampleDeck, tableDesc, isPrivate, playVsAi, aiSkill, aiDeckName, aiDeckSample, timer, isInviteOnly, startingCredits, callback, errorMap, gameOptions, access) {
         $.ajax({
             type:"POST",
             url:this.url + "/hall",
@@ -1103,7 +1103,23 @@ var GempSwccgCommunication = Class.extend({
                 // #116: {optionId: value} of the options that differ from the format's defaults
                 gameOptions:(gameOptions && !$.isEmptyObject(gameOptions)) ? JSON.stringify(gameOptions) : "",
                 isInviteOnly:isInviteOnly,
+                // who may join and watch (tableAccess.js): names separated by commas
+                invited:access ? access.invited : "",
+                watch:access ? access.watch : "anyone",
+                watchers:access ? access.watchers : "",
                 participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** The host invites more players to a waiting table that only invited players can join. */
+    invitePlayers:function (tableId, names, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/invite",
+            cache:false,
+            data:{invited:names, participantId:getUrlParam("participantId")},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"xml"
@@ -1148,19 +1164,6 @@ var GempSwccgCommunication = Class.extend({
         });
     },
     
-    setPrivateMode:function (enabled, callback, errorMap) {
-        $.ajax({
-            type:"POST",
-            url:this.url + "/admin/settings/privategames",
-            cache:false,
-            data:{
-                enabled:enabled
-            },
-            success:this.deliveryCheck(callback),
-            error:this.errorCheck(errorMap),
-            dataType:"html"
-        });
-    },
 
     setAiTablesEnabled:function (enabled, callback, errorMap) {
         $.ajax({
@@ -1859,6 +1862,45 @@ var GempSwccgCommunication = Class.extend({
             url:this.url + "/hall/formats/json",
             cache:false,
             data:{participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The whole definitions: {formats: [...], cards: {id: {name, side, set, ...}}}. */
+    getFormatDefinitions:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), details:"true"},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** The card names that have the typed words. */
+    getFormatCardNames:function (typed, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), q:typed},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** What every format says about the card with this whole name. */
+    getFormatsOfCard:function (name, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/formats/cards",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), name:name},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"json"

@@ -63,7 +63,7 @@ public class Card601_092 extends AbstractUsedInterrupt {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Take " + juno + " into hand from Reserve Deck");
             action.setActionMsg("Take " + juno + " into hand from Reserve Deck");
-            action.appendCost(new LoseForceEffect(action, playerId, 1));
+            action.appendCost(new LoseForceEffect(action, playerId, 1, true));
             action.allowResponses("Take " + juno + " into hand from Reserve Deck",
                     new RespondablePlayCardEffect(action) {
                         @Override
@@ -78,7 +78,7 @@ public class Card601_092 extends AbstractUsedInterrupt {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Retrieve " + juno);
             action.setActionMsg("Retrieve " + juno);
-            action.appendCost(new LoseForceEffect(action, playerId, 1));
+            action.appendCost(new LoseForceEffect(action, playerId, 1, true));
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {
                         @Override

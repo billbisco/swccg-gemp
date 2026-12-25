@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set223.light;
 
+import com.gempukku.swccgo.common.TargetingReason;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -227,5 +229,20 @@ public class Card_223_041_Tests {
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
         var decision = scn.GetAwaitingDecision(player);
         return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.ActionAvailable(player, card, text);
+    }
+
+    @Test
+    public void OutOfCommissionDoesNotStopYouFromTargetingYourOwnHitCardsToBeLost() {
+        //test1: your cards; test2: opponent's cards
+        var scn = Start();
+        var luke = scn.GetLSCard("luke");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), luke, scn.GetDSCard("vader"));
+        luke.setHit(true);
+        scn.MoveCardsToLSHand(scn.GetLSCard("commission"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPlayCard(scn.GetLSCard("commission"), "forfeit");
+        scn.PassAllResponses();
+        assertTrue(Filters.canBeTargetedBy(scn.GetLSCard("owen"), TargetingReason.TO_BE_LOST).accepts(scn.game(), luke)); //test1
+        assertFalse(Filters.canBeTargetedBy(scn.GetDSCard("vader"), TargetingReason.TO_BE_LOST).accepts(scn.game(), luke)); //test2
     }
 }

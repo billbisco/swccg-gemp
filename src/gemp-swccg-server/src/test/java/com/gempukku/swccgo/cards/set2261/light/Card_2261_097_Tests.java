@@ -142,17 +142,13 @@ public class Card_2261_097_Tests {
     }
 
     @Test
-    public void LetTheWookieeWinMayStartWithoutAnySite() {
+    public void LetTheWookieeWinDeploysAtLeastOneSite() {
         var scn = GetStartingScenario();
 
         scn.StartGame();
         scn.LSChooseCard(scn.GetLSCard("flaps"));
         scn.LSExpectDecision("Choose card");
-        scn.LSPass();
-
-        assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("flaps"));
-        assertNotEquals(Zone.LOCATIONS, scn.GetLSCard("forest").getZone());
-        assertInHand(scn.GetLSCard("wookiee"));
+        assertEquals(1, scn.LSGetChoiceMin());
     }
 
     @Test

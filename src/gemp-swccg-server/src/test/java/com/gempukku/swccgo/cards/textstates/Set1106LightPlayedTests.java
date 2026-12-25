@@ -281,7 +281,6 @@ public class Set1106LightPlayedTests extends PlayedTextStateTestBase {
     @Test
     public void PrincessLeiaPrintedDownloadsOneCardOncePerTurn() {
         for (String id : List.of("1106_17o", "1106_17")) {
-            boolean old = id.endsWith("o");
             var scn = game(cards("leia", id, "sporting", "1_156", "rifle", "7_161", "reflection", "4_33"), cards());
             var leia = scn.GetLSCard("leia");
             var sporting = scn.GetLSCard("sporting");
@@ -293,8 +292,8 @@ public class Set1106LightPlayedTests extends PlayedTextStateTestBase {
             chooseUntil(scn, LS, () -> scn.AwaitingDSDeployPhaseActions(), leia);
             assertTrue(scn.IsAttachedTo(leia, sporting));
             scn.DSPass();
-            assertEquals(!old, scn.LSCardActionAvailable(leia, "Leia Of Alderaan or Reflection"));
-            assertEquals(!old, scn.LSCardActionAvailable(leia, "matching blaster"));
+            assertFalse(id, scn.LSCardActionAvailable(leia, "Leia Of Alderaan or Reflection"));
+            assertFalse(id, scn.LSCardActionAvailable(leia, "matching blaster"));
         }
     }
 

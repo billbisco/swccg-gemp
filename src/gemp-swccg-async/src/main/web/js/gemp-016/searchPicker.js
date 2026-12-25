@@ -7,7 +7,8 @@
  *   title        the name of the list, for its heading and for screen readers
  *   sections     function (items, searching): [{heading, items}], default one section with everything
  *   describe     function (item): adds to an item {value, label, option}: note (a line under the name), words (what else
- *                the search finds it by), starred (true/false: shows a star), href (a page about it), disabled
+ *                the search finds it by), starred (true/false: shows a star), links ([{text, href}], pages
+ *                about it), disabled
  *   onStar       function (item), onOpen function (), onPick function (value)
  *   also         a second <select> whose choices are in the same list; one of the two has the value (decks and library decks)
  *   extra        function (): items to show that can't be chosen, with disabled: true
@@ -247,10 +248,10 @@ class SearchPicker {
             star.append(" " + (item.starred ? "Remove from favorites" : "Add to favorites"));
             star.setAttribute("aria-label", (item.starred ? "Remove from favorites: " : "Add to favorites: ") + item.label);
         }
-        if (item.href) {
-            const link = this.foot.appendChild(SearchPicker.element("a", "sp-link", {href: item.href, target: "_blank", rel: "noopener noreferrer"}));
-            link.textContent = "About " + item.label + " on the wiki";
-        }
+        (item.links || []).forEach((page) => {
+            const link = this.foot.appendChild(SearchPicker.element("a", "sp-link", {href: page.href, target: "_blank", rel: "noopener noreferrer"}));
+            link.textContent = page.text;
+        });
         this.foot.style.display = this.foot.childNodes.length ? "" : "none";
         if (focused)
             (this.foot.firstChild || this.input).focus();

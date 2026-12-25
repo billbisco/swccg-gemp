@@ -3847,6 +3847,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -5349,6 +5352,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ],
     "hasVirtualSuffix": true
   },
@@ -13530,6 +13536,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "isComboCard": true,
     "hasVirtualSuffix": true
   },
@@ -16632,6 +16641,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -17729,6 +17741,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -22981,6 +22996,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -23184,6 +23202,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ]
   },
   {
@@ -31205,6 +31226,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "isComboCard": true,
     "hasVirtualSuffix": true
   },
@@ -32671,6 +32695,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -34766,6 +34793,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -40186,6 +40216,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -40260,6 +40293,9 @@
         "icon": "SETUP",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -41289,6 +41325,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -41640,6 +41679,9 @@
         "icon": "DEVICE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -43239,6 +43281,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -44691,7 +44736,7 @@
     "cardTypes": [
       "REPUBLIC"
     ],
-    "lore": "Female senator and member of her planet's ruling class. Her original optimism in the political process has been eroded by witnessing bribery, corruption and petty bickering.",
+    "lore": "Female senator and member of her planet's ruling class. Her original optimism in the political process has vanished, and she now partakes in the corrupt activities she once abhorred.",
     "gameText": "Agendas: ambition, taxation, wealth. While in a senate majority, once per turn may add 1 to your total attrition in battle for each character with an ambition agenda at Galactic Senate.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -48134,7 +48179,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Staffed by an experienced crew. Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offense thrust and unload troops to hold it. Enclosed.",
+    "lore": "Staffed by an experienced crew, Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offensive thrust and unload troops to hold it. Enclosed.",
     "gameText": "May add 6 passengers. Permanent pilots provide ability of 4. When deployed, you may deploy (for free) an Imperial warrior aboard from your Reserve Deck; reshuffle. End of your turn: Use 1 Force to maintain OR Place out of play.",
     "deployCost": 5.0,
     "destiny": 4.0,
@@ -61209,11 +61254,11 @@
     "slug": "i-find-your-lack-of-faith-disturbing",
     "slugWithSetName": "i-find-your-lack-of-faith-disturbing-premiere",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "I Find Your Lack Of Faith Disturbing",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "PREMIERE",
@@ -69708,7 +69753,8 @@
       }
     ],
     "keywords": [
-      "BLACK_SQUADRON"
+      "BLACK_SQUADRON",
+      "NO_HYPERDRIVE"
     ],
     "modelTypes": [
       "TIE_LN"
@@ -78192,7 +78238,7 @@
     "cardTypes": [
       "SITH"
     ],
-    "lore": "Gangster. Crimson Dawn leader.",
+    "lore": "Crimson Dawn leader. Gangster.",
     "gameText": "Never deploys to a battleground. Once per turn, may add or subtract 1 from a just drawn battle destiny or blaster weapon destiny. Battle destiny draws may not be canceled where you have a non-unique blaster. Immune to attrition < 5.",
     "deployCost": 4.0,
     "destiny": 0.5,
@@ -78787,6 +78833,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "VIRTUAL_SET_13",
+        "count": 1
+      },
       {
         "icon": "DARK_FORCE",
         "count": 2
@@ -81373,7 +81423,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_16",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -81413,7 +81463,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_16",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -95803,10 +95853,6 @@
         "count": 1
       },
       {
-        "icon": "SCOMP_LINK",
-        "count": 1
-      },
-      {
         "icon": "TRADE_FEDERATION",
         "count": 1
       }
@@ -99095,6 +99141,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "isComboCard": true,
     "hasVirtualSuffix": true
   },
@@ -100517,6 +100566,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -100781,6 +100833,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -101333,6 +101388,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ],
     "hasVirtualSuffix": true
   },
@@ -103051,7 +103109,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_25",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -103520,7 +103578,7 @@
         "count": 1
       },
       {
-        "icon": "VIRTUAL_SET_25",
+        "icon": "VIRTUAL_DEFENSIVE_SHIELD",
         "count": 1
       },
       {
@@ -113551,6 +113609,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -113851,6 +113912,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -113890,6 +113954,9 @@
         "icon": "SETUP",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -114466,6 +114533,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -122949,7 +123019,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Warrant Officer Bachenkall is typical of the many graduates of the Imperial Training academy on Raithal. The sector naval school trains pilots in capital starship help tactics.",
+    "lore": "Warrant Officer Bachenkall is typical of the many graduates of the Imperial Training Academy on Raithal. The sector naval school trains pilots in capital starship helm tactics.",
     "gameText": "Adds 2 to power of anything he pilots. When piloting a Star Destroyer, also draws one battle destiny if not able to otherwise.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -124268,6 +124338,7 @@
       }
     ],
     "keywords": [
+      "DEPLOYS_ON_SITE",
       "HOLOGRAM"
     ]
   },
@@ -124889,7 +124960,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "As there are very few local authorities on Dagobah, peeping Nav Computers can get away with just about anything.",
+    "lore": "As there are very few local authorities on Dagobah, peeping astromechs can get away with just about anything.",
     "gameText": "Name an Interrupt card. Opponent must reveal entire Used Pile, without shuffling. Then you choose: USED: Opponent must lose 1 Force for each copy of that Interrupt found there. LOST: Each copy of that Interrupt found there is lost.",
     "destiny": 3.0,
     "credits": 0,
@@ -128434,7 +128505,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Having lost sight of Boba Fett, Luke was surprised by his sudden reappearance.",
-    "gameText": "If a Bounty Hunter is lost, use 1 Force to retrieve one bounty hunter from your Lost Pile. OR Use 3 Force to search your Reserve Deck, take one bounty hunter into hand and reshuffle.",
+    "gameText": "If a bounty hunter is lost, use 1 Force to retrieve one bounty hunter from your Lost Pile. OR Use 3 Force to search your Reserve Deck, take one bounty hunter into hand and reshuffle.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -143027,7 +143098,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Equipped for harsh, high-temperature environments. Primarily assigned to search-and-destroy missions, but sometimes beaks up local disputes or recover stolen droids.",
+    "lore": "Equipped for harsh, high-temperature environments. Primarily assigned to search-and-destroy missions, but sometimes break up local disputes or recover stolen droids.",
     "gameText": "Deploys only to Tatooine or any desert. Immune to Sandwhirl. Power -1 when not on Tatooine.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -145436,7 +145507,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Bones strewn around the cave lair of the wampa are proof of the beat's prowess.",
+    "lore": "Bones strewn around the cave lair of the wampa are proof of the beast's prowess.",
     "gameText": "During a battle or attack, place out of play one non-droid character, creature or creature vehicle from your Lost Pile. Add its destiny number to your total power. OR Take one Stop Motion or Yaggle Gakkle into hand from Reserve Deck; reshuffle.",
     "destiny": 5.0,
     "credits": 0,
@@ -154084,7 +154155,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SYSTEM",
-    "locationDarkSideGameText": "X = parsec of current position. Must deploy orbiting Endor. Death Star II locations are immune to revolution. Opponent's Force Drains +3 here unless That Thing's Operational on table.",
+    "locationDarkSideGameText": "X = parsec of current position. Must deploy orbiting Endor. Death Star II locations are immune to Revolution. Opponent's Force drains +3 here unless That Thing's Operational on table.",
     "destiny": 0.0,
     "credits": 0,
     "hyperspeed": 0.0,
@@ -156013,7 +156084,7 @@
       "WEAPON"
     ],
     "cardSubtype": "STARSHIP",
-    "lore": "TIE cannon mass produced at Wakeelmui system. Compatible with multiple TIE models for ease of deployment.",
+    "lore": "TIE cannon mass produced at Wakeelmui system. Compatible with multiple TIE models for ease of deployment throughout the fleet.",
     "gameText": "Use 2 Force to deploy on any TIE (for free if a TIE/ln). May target a starship using 1 Force. Draw Destiny. Target hit if destiny > defense value.",
     "destiny": 5.0,
     "credits": 0,

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.logic.modifiers.NumCardsDrawnInStartingHandModifier;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -23,6 +24,23 @@ public interface Piles extends BaseQuery {
             }
         }
         return Math.max(0, numCards);
+    }
+
+    /**
+     * Gets the number of cards at which the specified player must stop drawing cards into the starting hand. More than
+     * the number of getNumCardsToDrawInStartingHand means that the player may go on after those, one card at a time.
+     * @param gameState the game state
+     * @param playerId the player
+     * @return the number of cards
+     */
+    default int getMaxCardsToDrawInStartingHand(GameState gameState, String playerId) {
+        int maxCards = getNumCardsToDrawInStartingHand(gameState, playerId);
+        for (Modifier modifier : getModifiers(gameState, ModifierType.NUM_CARDS_DRAWN_IN_STARTING_HAND)) {
+            if (modifier.isForPlayer(playerId)) {
+                maxCards = ((NumCardsDrawnInStartingHandModifier) modifier).getMaxCards();
+            }
+        }
+        return maxCards;
     }
 
     /**

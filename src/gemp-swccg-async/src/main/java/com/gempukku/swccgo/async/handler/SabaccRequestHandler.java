@@ -28,7 +28,7 @@ import java.util.*;
  *
  * <ul>
  *   <li>GET /sabacc/setup: the dealers, the player's decks and their credits</li>
- *   <li>POST /sabacc/table: dealer, deckChoice ("sabacc", "own" or "library") with deckName or libraryDeck, stakes ("credits" or "fun"), fairDecks, isPrivate, bestValuesAid;
+ *   <li>POST /sabacc/table: dealer, deckChoice ("sabacc", "own" or "library") with sabaccDeck, deckName or libraryDeck, stakes ("credits" or "fun"), fairDecks, isPrivate, bestValuesAid;
  *   answers {gameId}</li>
  *   <li>GET /sabacc/view/{gameId}: the table as this viewer sees it, for the sabacc table page</li>
  *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
@@ -81,6 +81,15 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             decks.add(deck.getDeckName());
         Collections.sort(decks, String.CASE_INSENSITIVE_ORDER);
         body.put("decks", decks);
+        // GEMP's library decks (the Librarian's), for "Library Deck"
+        List<String> libraryDecks = new ArrayList<>();
+        try {
+            libraryDecks.addAll(_deckDao.getPlayerDeckNames(getLibrarian()));
+        } catch (HttpProcessingException e) {
+            // no Librarian on this server: no library decks
+        }
+        Collections.sort(libraryDecks, String.CASE_INSENSITIVE_ORDER);
+        body.put("libraryDecks", libraryDecks);
         responseWriter.writeJsonResponse(JSON.toJSONString(body));
     }
 
@@ -94,10 +103,7 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
         Player player = getResourceOwnerSafely(request, null);
         SwccgGameMediator mediator = mediator(gameId);
-        boolean playing = mediator.isPlayerPlaying(player.getName());
-        // The same rule as watching a game: private tables only for their players, others if spectators may watch
-        if (!playing && (mediator.isPrivate() || (!mediator.isAllowSpectators()
-                && !player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR))))
+        if (!mediator.canWatch(player))
             throw new HttpProcessingException(403);
         responseWriter.writeJsonResponse(JSON.toJSONString(SabaccTableView.build(mediator, player.getName()),
                 com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect,
@@ -136,6 +142,7 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
             String dealer = getFormParameterSafely(post, "dealer");
             String deckChoice = getFormParameterSafely(post, "deckChoice");
+            String sabaccDeck = getFormParameterSafely(post, "sabaccDeck");
             String deckName = getFormParameterSafely(post, "deckName");
             String libraryDeck = getFormParameterSafely(post, "libraryDeck");
             boolean forFun = !"credits".equalsIgnoreCase(getFormParameterSafely(post, "stakes"));
@@ -144,7 +151,8 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             boolean bestValuesAid = Boolean.parseBoolean(getFormParameterSafely(post, "bestValuesAid"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createSabaccTable(player, dealer, deckChoice, deckName, libraryDeck, forFun, fairDecks, isPrivate, bestValuesAid));
+                body.put("gameId", _hallServer.createSabaccTable(player, dealer, deckChoice, sabaccDeck, deckName, libraryDeck,
+                        "library".equalsIgnoreCase(deckChoice) ? getLibrarian() : null, forFun, fairDecks, isPrivate, bestValuesAid));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

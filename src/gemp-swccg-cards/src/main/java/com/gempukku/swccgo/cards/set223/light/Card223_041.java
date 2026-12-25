@@ -85,7 +85,7 @@ public class Card223_041 extends AbstractUsedInterrupt {
                             new MayNotHaveForfeitValueIncreasedModifier(self, Filters.any), playerId));
                     action1.appendEffect(
                         new AddUntilEndOfTurnModifierEffect(action1, 
-                        new MayNotTargetToBeLostModifier(self, Filters.and(Filters.your(self), Filters.hit, Filters.any)), playerId));
+                        new MayNotTargetToBeLostModifier(self, Filters.and(Filters.your(self), Filters.hit), Filters.opponents(self)), playerId));
                 }
             }
         );

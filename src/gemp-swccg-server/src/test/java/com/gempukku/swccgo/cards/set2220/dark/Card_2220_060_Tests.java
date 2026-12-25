@@ -94,7 +94,6 @@ public class Card_2220_060_Tests {
         scn.SkipToDSTurn(Phase.MOVE);
         assertTrue(scn.DSCardPlayAvailable(hes, "Grant two additional moves"));
         scn.DSPlayCard(hes, "Grant two additional moves");
-        scn.DSChooseCard(scn.GetDSCard("boba"));
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, hes);
         assertTrue(scn.game().getModifiersQuerying().hasUnusedGrantedAdditionalMoves(scn.gameState(), boba));
@@ -112,7 +111,6 @@ public class Card_2220_060_Tests {
         scn.EnsureDSForcePile(4);
         scn.DrainDSForcePileTo(4);
         scn.DSPlayCard(scn.GetDSCard("hes"), "Grant two additional moves");
-        scn.DSChooseCard(scn.GetDSCard("boba"));
         scn.PassAllResponses();
         scn.LSPass();
     }

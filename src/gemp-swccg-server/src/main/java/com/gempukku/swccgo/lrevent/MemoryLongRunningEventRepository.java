@@ -28,6 +28,14 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     }
 
     @Override
+    public synchronized void updateEvent(LongRunningEvent event) {
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i).id() == event.id())
+                events.set(i, event);
+        }
+    }
+
+    @Override
     public synchronized int insertLeg(EventLeg leg) {
         int id = ids.getAndIncrement();
         legs.add(new EventLeg(id, leg.eventId(), leg.order(), leg.formatCode(), leg.gameSetup(), leg.windowStart(), leg.windowEnd()));
@@ -166,6 +174,18 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
             if (token.eventId() == eventId)
                 found.add(token);
         return found;
+    }
+
+    private final java.util.Map<Integer, Long> seen = new java.util.HashMap<>();
+
+    @Override
+    public synchronized long noticesSeen(int accountId) {
+        return seen.getOrDefault(accountId, 0L);
+    }
+
+    @Override
+    public synchronized void markNoticesSeen(int accountId, long at) {
+        seen.put(accountId, at);
     }
 
     private static EventPairing copy(int id, EventPairing pairing) {

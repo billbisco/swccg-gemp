@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1116.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.AddDestinyToTotalPowerEffect;
@@ -86,10 +87,14 @@ public class Card1116_014 extends AbstractNormalEffect {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         if (GameConditions.isDuringBattle(game)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.hasStackedCards(game, self)
                 && GameConditions.canAddDestinyDrawsToPower(game, playerId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Place a stacked card out of play");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendCost(new PlaceStackedCardOutOfPlayEffect(action, playerId, self, Filters.any));
             action.appendEffect(new AddDestinyToTotalPowerEffect(action, 1));
             return Collections.singletonList(action);
