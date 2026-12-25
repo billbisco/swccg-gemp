@@ -1482,4 +1482,12 @@ const dec24b = {
 for (const [id, file] of Object.entries(dec24b))
     assert(defaults.ImagesUnderTest[id].endsWith('/' + file), id + ' ' + defaults.ImagesUnderTest[id]);
 
+// The previews of May 2009 and December 2012: CardMaker images of the text-only previews
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_3067'), 'https://wiki.swccg.com/images/f/fc/VB6-65-Jabbas_Prize-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_3071'), 'https://wiki.swccg.com/images/5/58/VB6-67-Luke_Skywalker_Strong_In_The_Force-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_3082'), 'https://wiki.swccg.com/images/0/01/VB6-81-Maneuvering_Flaps_Nick_Of_Time-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_59'), 'https://wiki.swccg.com/images/6/6e/VB6-58-Marquand_In_Blizzard_6-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_4040'), 'https://wiki.swccg.com/images/1/1e/VB6-40-Tarkins_Bounty-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2283_9'), 'https://wiki.swccg.com/images/5/50/VB8-Carbonite_Chamber_Console-preview-2012-12-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2283_25'), 'https://wiki.swccg.com/images/8/87/VB8-Tatooine_Cantina-preview-2012-12-cardmaker.png');
 console.log('thumbnail urls passed');
