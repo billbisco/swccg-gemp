@@ -7,10 +7,18 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersLogic;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
+import com.gempukku.swccgo.game.CardInfoRecordingAccess;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.communication.GameStateListener;
+import com.gempukku.swccgo.game.save.GameSaveCodec;
+import com.gempukku.swccgo.game.save.GameStateHash;
+import com.gempukku.swccgo.game.save.QuietPoint;
+import com.gempukku.swccgo.game.save.ClasspathSaveBuild;
+import com.gempukku.swccgo.game.save.SaveRoot;
+import com.gempukku.swccgo.game.state.GameCommunicationChannel;
+import com.gempukku.swccgo.logic.timing.GameSnapshot;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
@@ -54,6 +62,8 @@ public final class RandomPlayFuzzer {
     private static final String LS = "bravo";
     private static final int MAX_DECISIONS = 3500;
     private static final int STUCK_REPEATS = 400;
+    /** A game is saved and loaded about every so many decisions. */
+    private static final int SAVE_EVERY = 300;
     /** Decisions in one turn after which players pass whenever they may, as two free repeatable moves can go on for ever. */
     private static final int PASS_AFTER = 600;
     /** Decisions in one turn after which the game counts as stuck: it does not go on although the players pass. */
@@ -61,6 +71,7 @@ public final class RandomPlayFuzzer {
 
     private final SwccgCardBlueprintLibrary library = new SwccgCardBlueprintLibrary();
     private final SwccgoFormatLibrary formats = new SwccgoFormatLibrary(library);
+    private GameSaveCodec codec;
     private final Map<Side, List<String>> locations = new HashMap<>();
     private final Map<Side, List<String>> objectives = new HashMap<>();
     private final Map<Side, List<String>> shields = new HashMap<>();
@@ -79,6 +90,8 @@ public final class RandomPlayFuzzer {
     private PrintWriter noop;
     private final Map<String, Integer> played = new ConcurrentHashMap<>();
     private final AtomicInteger unfinished = new AtomicInteger();
+    private final AtomicInteger undone = new AtomicInteger();
+    private final AtomicInteger saved = new AtomicInteger();
 
     public static void main(String[] args) throws Exception {
         RandomPlayFuzzer fuzzer = args[0].equals("all") ? everyCard() : new RandomPlayFuzzer(Files.readAllLines(Path.of(args[0])));
@@ -125,7 +138,7 @@ public final class RandomPlayFuzzer {
         Files.write(out.resolve("groups.txt"), causes);
         fuzzer.writePlayed(out);
         System.out.println("END seeds from " + first + ": " + done + " games, " + failed + " failed, " + fuzzer.unfinished + " cut off after " + MAX_DECISIONS + " decisions, "
-                + fuzzer.played.size() + " cards used, next seed " + (first + done.get()));
+                + fuzzer.undone + " undone, " + fuzzer.saved + " saved and loaded, " + fuzzer.played.size() + " cards used, next seed " + (first + done.get()));
     }
 
     /** A game that hangs cannot be stopped: its stack is written and the program ends with status 3. */
@@ -190,6 +203,14 @@ public final class RandomPlayFuzzer {
     /** For tests: the library whose cards this plays with. */
     SwccgCardBlueprintLibrary getLibrary() {
         return library;
+    }
+
+    int getUndone() {
+        return undone.get();
+    }
+
+    int getSaved() {
+        return saved.get();
     }
 
     /** For tests: games are cut off after so many decisions. */
@@ -334,6 +355,11 @@ public final class RandomPlayFuzzer {
                                     : method.getReturnType() == boolean.class ? false : null;
                         }));
             game.getGameState().setRandomSeed(seed);
+            // what the game page of each player is sent
+            List<GameCommunicationChannel> pages = List.of(new GameCommunicationChannel(DS, 0), new GameCommunicationChannel(LS, 0));
+            game.addGameStateListener(DS, pages.get(0));
+            game.addGameStateListener(LS, pages.get(1));
+            CardInfoRecordingAccess inspector = new CardInfoRecordingAccess(game, List.of(DS, LS));
             answeredAt = System.currentTimeMillis();
             game.startGame();
             Map<PhysicalCard, String> deckOf = deckOf(game);
@@ -341,7 +367,9 @@ public final class RandomPlayFuzzer {
             String previous = "";
             int repeats = 0;
             boolean objectivesCounted = false;
-            int turn = 0, turnStart = 0;
+            int turn = 0, turnStart = 0, savedAt = 0;
+            Undo undo = null;
+            Random undoRandom = new Random(seed + 1);
             while (!game.isFinished() && !game.isCancelled() && decisions < maxDecisions) {
                 String player = null;
                 for (String candidate : new String[]{DS, LS})
@@ -364,6 +392,36 @@ public final class RandomPlayFuzzer {
                 if (topLevel)
                     messages.clear();
                 Map<Integer, String> before = noop != null && topLevel ? NoopCheck.state(game) : null;
+                if (topLevel && undo != null && undo.isDue(decisions)) {
+                    Undo now = undo;
+                    undo = null;
+                    if (now.canGoBack(game)) {
+                        remember(recent, "UNDO of " + (decisions - now.decisions) + " answers, back to: " + now.question);
+                        feedback.participantDecided(player);
+                        game.requestRestoreSnapshot(now.snapshot.getId());
+                        game.carryOutPendingActionsUntilDecisionNeeded();
+                        decisions++;
+                        String difference = difference(now.position, position(game, feedback, inspector));
+                        undone.incrementAndGet();
+                        if (difference != null)
+                            return fail("UNDO", difference, lastAction, decisions, details(seed, recent, new IllegalStateException(difference), decks, game));
+                        continue;
+                    }
+                }
+                if (topLevel && decisions % SAVE_EVERY > SAVE_EVERY - 20 && decisions - savedAt > SAVE_EVERY / 2 && QuietPoint.isQuiet(game, feedback)) {
+                    savedAt = decisions;
+                    saved.incrementAndGet();
+                    if (codec == null)
+                        codec = new GameSaveCodec(library, formats, ClasspathSaveBuild.get());
+                    SaveRoot loaded = codec.read(codec.write(new SaveRoot(game, feedback, Map.of())));
+                    String difference = difference(position(game, feedback, inspector),
+                            position(loaded.game(), loaded.feedback(), new CardInfoRecordingAccess(loaded.game(), List.of(DS, LS))));
+                    if (difference != null)
+                        return fail("SAVE", difference, lastAction, decisions, details(seed, recent, new IllegalStateException(difference), decks, game));
+                }
+                GameSnapshot lastStep = lastStep(game);
+                Undo planned = topLevel && undo == null && undoRandom.nextInt(40) == 0
+                        ? new Undo(decisions, step, position(game, feedback, inspector), 1 + undoRandom.nextInt(30)) : null;
                 boolean accepted = false;
                 for (int attempt = 0; attempt < 30 && !accepted; attempt++) {
                     Choice choice = attempt < 29 ? choose(decision, random, attempt == 0 && decisions - turnStart > PASS_AFTER) : new Choice("", "");
@@ -397,8 +455,14 @@ public final class RandomPlayFuzzer {
                 }
                 if (!accepted)
                     return fail("NO_VALID_ANSWER", decision.getDecisionType() + " " + decision.getText(), lastAction, decisions, details(seed, recent, new IllegalStateException("No valid answer"), decks, game));
+                // the step is taken when an action is chosen, so it is the position before the answer
+                if (planned != null && lastStep(game) != lastStep && !lastStep(game).getDescription().startsWith("Start of ")) {
+                    planned.snapshot = lastStep(game);
+                    undo = planned;
+                }
                 game.carryOutPendingActionsUntilDecisionNeeded();
                 decisions++;
+                pages.forEach(GameCommunicationChannel::consumeGameEvents);
                 answeredAt = System.currentTimeMillis();
                 int turnNow = game.getGameState().getPlayersLatestTurnNumber(DS) + game.getGameState().getPlayersLatestTurnNumber(LS);
                 if (turnNow != turn) {
@@ -419,6 +483,8 @@ public final class RandomPlayFuzzer {
                 }
                 if (decisions % 20 == 0) {
                     String problem = checkCards(game, deckOf, cardCounts);
+                    if (problem == null)
+                        problem = checkCardInfo(game, inspector);
                     if (problem != null)
                         return fail("CARDS", problem, lastAction, decisions, details(seed, recent, new IllegalStateException(problem), decks, game));
                 }
@@ -568,6 +634,79 @@ public final class RandomPlayFuzzer {
             if (card.getStackedOn() == null)
                 return name(card) + " is stacked on nothing";
         return null;
+    }
+
+    /** A position that the game will be taken back to, and what it looked like. */
+    private static final class Undo {
+        private final int decisions;
+        private final String question;
+        private final Map<String, String> position;
+        private final int after;
+        private GameSnapshot snapshot;
+
+        private Undo(int decisions, String question, Map<String, String> position, int after) {
+            this.decisions = decisions;
+            this.question = question;
+            this.position = position;
+            this.after = after;
+        }
+
+        private boolean isDue(int now) {
+            return now - decisions >= after;
+        }
+
+        private boolean canGoBack(DefaultSwccgGame game) {
+            return game.getSnapshots().contains(snapshot);
+        }
+    }
+
+    private static GameSnapshot lastStep(DefaultSwccgGame game) {
+        List<GameSnapshot> steps = game.getSnapshots();
+        return steps.isEmpty() ? null : steps.get(steps.size() - 1);
+    }
+
+    /** Where every card is, what its card info says, and what the players are asked and may do. */
+    private static Map<String, String> position(DefaultSwccgGame game, DefaultUserFeedback feedback, CardInfoRecordingAccess inspector) {
+        Map<String, String> position = new TreeMap<>();
+        position.put("places of the cards", GameStateHash.of(game));
+        for (String player : new String[]{DS, LS}) {
+            AwaitingDecision decision = feedback.getAwaitingDecision(player);
+            position.put("question for " + player, decision == null ? "" : String.valueOf(decision.getText()));
+            String[] actions = decision == null ? null : decision.getDecisionParameters().get("actionText");
+            position.put("actions of " + player, actions == null ? "" : sorted(String.join("\n", actions), "\n"));
+        }
+        for (PhysicalCard card : List.copyOf(game.getGameState().getCardsInPlay()))
+            position.put("card info of " + name(card) + " (" + card.getPermanentCardId() + ")", sorted(inspector.live(DS, card.getCardId()), "(?=<div)"));
+        return position;
+    }
+
+    private static String sorted(String text, String separator) {
+        String[] parts = text.split(separator);
+        java.util.Arrays.sort(parts);
+        return String.join("\n", parts);
+    }
+
+    private static String difference(Map<String, String> before, Map<String, String> after) {
+        for (Map.Entry<String, String> entry : before.entrySet())
+            if (!entry.getValue().equals(after.get(entry.getKey())))
+                return entry.getKey() + " was [" + entry.getValue() + "] and is [" + after.get(entry.getKey()) + "]";
+        return before.size() == after.size() ? null : "more cards on table";
+    }
+
+    /** Each player looks at every card on table. That may not crash, and it may not lose a modifier for the rest of the game. */
+    private static String checkCardInfo(DefaultSwccgGame game, CardInfoRecordingAccess inspector) throws ReflectiveOperationException {
+        var state = game.getGameState();
+        for (String player : new String[]{DS, LS})
+            for (List<PhysicalCard> cards : List.of(state.getCardsInPlay(), state.getAllStackedCards(), state.getHand(player)))
+                for (PhysicalCard card : List.copyOf(cards)) {
+                    String info = inspector.live(player, card.getCardId());
+                    if (info.contains("NaN") || info.contains("null"))
+                        return "card info of " + name(card) + ": " + info;
+                }
+        Field skipSet = ModifiersLogic.class.getDeclaredField("_skipSet");
+        skipSet.setAccessible(true);
+        Collection<?> lost = (Collection<?>) skipSet.get(game.getModifiersQuerying());
+        return lost.isEmpty() ? null : "modifiers lost for the rest of the game: " + lost;
     }
 
     private static String name(PhysicalCard card) {

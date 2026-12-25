@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1240.dark;
 
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
@@ -16,6 +17,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToTargetModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -91,7 +93,12 @@ public class Card1240_023 extends AbstractNormalEffect {
                 final boolean[] downloading = {false};
                 MayDeployToTargetModifier allowSquadron = new MayDeployToTargetModifier(self, squadrons,
                         Filters.sameLocation(starDestroyer));
-                allowSquadron.appendCondition((gameState, modifiersQuerying) -> downloading[0]);
+                allowSquadron.appendCondition(new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                        return downloading[0];
+                    }
+                });
                 action.appendEffect(new AddUntilEndOfTurnModifierEffect(action, allowSquadron, null));
                 action.appendEffect(
                         new PassthruEffect(action) {

@@ -15,11 +15,13 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameActionProxyEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
 import com.gempukku.swccgo.logic.effects.FlipCardEffect;
@@ -30,6 +32,7 @@ import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -84,8 +87,12 @@ public class Card1220_072 extends AbstractObjective {
         action.appendEffect(new AddUntilEndOfGameModifierEffect(action,
                 new ImmuneToTitleModifier(self, Filters.Walker_Garrison, Title.Sense), null));
         action.appendEffect(new AddUntilEndOfGameModifierEffect(action,
-                new MayNotPlayModifier(self, Filters.Walker_Garrison, (state, query) ->
-                        !Filters.filter(query.getCardsPlayedThisGame(playerId), state.getGame(), Filters.Walker_Garrison).isEmpty(), playerId),
+                new MayNotPlayModifier(self, Filters.Walker_Garrison, new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState state, ModifiersQuerying query) {
+                        return !Filters.filter(query.getCardsPlayedThisGame(playerId), state.getGame(), Filters.Walker_Garrison).isEmpty();
+                    }
+                }, playerId),
                 null));
         int source = self.getPermanentCardId();
         action.appendEffect(new AddUntilEndOfGameActionProxyEffect(action, new AbstractActionProxy() {

@@ -54,6 +54,8 @@ public class SelfPlayTests {
         }
         assertEquals("", String.join("\n", failures));
         assertTrue("cards used: " + fuzzer.getPlayed().size(), fuzzer.getPlayed().size() > 100);
+        assertTrue("positions taken back: " + fuzzer.getUndone(), fuzzer.getUndone() > 5);
+        assertTrue("games saved and loaded: " + fuzzer.getSaved(), fuzzer.getSaved() > 1);
     }
 
     /** A planted fault: a Rebel that throws an exception when it is asked where it may deploy. */

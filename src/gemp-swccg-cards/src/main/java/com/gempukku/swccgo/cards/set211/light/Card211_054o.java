@@ -11,6 +11,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
@@ -19,6 +20,7 @@ import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckE
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.UsedInterruptModifier;
 
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.time.LocalDate;
 import java.util.LinkedList;
 import java.util.List;
@@ -47,7 +49,12 @@ public class Card211_054o extends Card211_054 {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         final int permCardId = self.getPermanentCardId();
-        Condition atScompLink = (gameState, modifiersQuerying) -> atScompLink().accepts(gameState, modifiersQuerying, gameState.findCardByPermanentId(permCardId));
+        Condition atScompLink = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                return atScompLink().accepts(gameState, modifiersQuerying, gameState.findCardByPermanentId(permCardId));
+            }
+        };
 
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new UsedInterruptModifier(self, Filters.title(Title.Computer_Interface), atScompLink));

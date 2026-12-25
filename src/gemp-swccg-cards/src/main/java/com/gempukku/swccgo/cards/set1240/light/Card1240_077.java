@@ -17,6 +17,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
@@ -27,6 +28,7 @@ import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ResetArmorModifier;
 
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -71,10 +73,13 @@ public class Card1240_077 extends AbstractCharacterDevice {
         modifiers.add(new ResetArmorModifier(self, hasAttached, 4));
         modifiers.add(new ImmunityToAttritionChangeModifier(self, hasAttached, 2));
         Condition underworldPresent = new OnTableCondition(self, opponentUnderworld);
-        Condition yourDrawWithUnderworldPresent = (gameState, modifiersQuerying) -> {
-            var draw = gameState.getTopDrawDestinyState();
-            return draw != null && self.getOwner().equals(draw.getDrawDestinyEffect().getPlayerDrawingDestiny())
-                    && underworldPresent.isFulfilled(gameState, modifiersQuerying);
+        Condition yourDrawWithUnderworldPresent = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                var draw = gameState.getTopDrawDestinyState();
+                return draw != null && self.getOwner().equals(draw.getDrawDestinyEffect().getPlayerDrawingDestiny())
+                        && underworldPresent.isFulfilled(gameState, modifiersQuerying);
+            }
         };
         modifiers.add(new DestinyWhenDrawnForDestinyModifier(self, Filters.any, yourDrawWithUnderworldPresent, 1));
         return modifiers;

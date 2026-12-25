@@ -6,12 +6,15 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwiseModifier;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotHaveForfeitValueReducedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.util.List;
 
 /** Legacy Block 6.1 Captain Mod Terrik. */
@@ -39,6 +42,11 @@ public class Card1261_007 extends AbstractImperial {
                 new MayNotHaveForfeitValueReducedModifier(self, yourAbilityOneTroopers),
                 forfeitBonus,
                 new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, troopersAtBattleSite,
-                        (state, modifiers) -> Filters.countActive(state.getGame(), self, troopersAtBattleSite) >= 2, 1));
+                        new Condition() {
+                            @Override
+                            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                                return Filters.countActive(state.getGame(), self, troopersAtBattleSite) >= 2;
+                            }
+                        }, 1));
     }
 }
