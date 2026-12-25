@@ -23,8 +23,16 @@ public class SavedPickerSettingsTests {
     }
 
     @Test
+    public void TheFilterOfTheHallIsKeptWithinItsLimits() {
+        assertEquals("{\"format\":\"open\"}", SavedPickerSettings.normalize(LIBRARY, "hall", Map.of("format", "open,jawa")));
+        assertEquals("{\"player\":\"" + "x".repeat(60) + "\"}", SavedPickerSettings.normalize(LIBRARY, "hall", Map.of("player", "x".repeat(200))));
+        assertEquals("{\"status\":\"watch\"}", SavedPickerSettings.normalize(LIBRARY, "hall", Map.of("status", "watch")));
+        assertEquals("{}", SavedPickerSettings.normalize(LIBRARY, "hall", Map.of("status", "nonsense", "sort", "nonsense")));
+    }
+
+    @Test
     public void UnknownPickersAndSettingsAreRefused() {
-        assertThrows(IllegalArgumentException.class, () -> SavedPickerSettings.normalize(LIBRARY, "cards", Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> SavedPickerSettings.normalize(LIBRARY, "cards", Map.of("favorites", "open")));
         assertThrows(IllegalArgumentException.class, () -> SavedPickerSettings.normalize(LIBRARY, "formats", Map.of("else", "open")));
     }
 

@@ -15,7 +15,12 @@ public final class SavedPickerSettings {
     public static final String FORM = "picker";
     /** The format picker: {@code favorites} and {@code recent}, format codes separated by commas. */
     public static final String FORMATS = "formats";
+    /** The filter above the hall's tables: {@code format}, {@code player}, {@code status}, {@code text} and {@code sort}. */
+    public static final String HALL = "hall";
     private static final int MAX_RECENT = 5;
+    private static final int MAX_TEXT = 60;
+    private static final Set<String> STATUSES = Set.of("open", "playing", "watch");
+    private static final Set<String> SORTS = Set.of("newest", "format", "players");
 
     private SavedPickerSettings() {
     }
@@ -26,16 +31,20 @@ public final class SavedPickerSettings {
      * @throws IllegalArgumentException when there is no such picker or it has no such setting
      */
     public static String normalize(SwccgoFormatLibrary formats, String picker, Map<String, String> raw) {
-        if (!FORMATS.equals(picker))
-            throw new IllegalArgumentException("Unknown picker: " + picker);
         JsonObject json = new JsonObject();
         for (Map.Entry<String, String> entry : raw.entrySet()) {
-            boolean recent = "recent".equals(entry.getKey());
-            if (!recent && !"favorites".equals(entry.getKey()))
-                throw new IllegalArgumentException("Unknown setting: " + entry.getKey());
-            String codes = formatCodes(formats, entry.getValue(), recent ? MAX_RECENT : Integer.MAX_VALUE);
-            if (!codes.isEmpty())
-                json.addProperty(entry.getKey(), codes);
+            String value = entry.getValue() == null ? "" : entry.getValue();
+            String kept = switch (picker + " " + entry.getKey()) {
+                case FORMATS + " favorites" -> formatCodes(formats, value, Integer.MAX_VALUE);
+                case FORMATS + " recent" -> formatCodes(formats, value, MAX_RECENT);
+                case HALL + " format" -> formatCodes(formats, value, 1);
+                case HALL + " player", HALL + " text" -> value.substring(0, Math.min(value.length(), MAX_TEXT));
+                case HALL + " status" -> STATUSES.contains(value) ? value : "";
+                case HALL + " sort" -> SORTS.contains(value) ? value : "";
+                default -> throw new IllegalArgumentException("Unknown setting: " + picker + " " + entry.getKey());
+            };
+            if (!kept.isEmpty())
+                json.addProperty(entry.getKey(), kept);
         }
         return json.toString();
     }

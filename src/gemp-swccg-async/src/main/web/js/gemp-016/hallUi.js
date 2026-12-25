@@ -626,6 +626,9 @@ var GempSwccgHallUI = Class.extend({
 
         this.buildPlayOverlay();
         this.buildJoinOverlay();
+        // the bar that filters and sorts the table lists
+        this.lists = window.HallLists && window.FormatPicker && window.PickerSettings
+            ? new HallLists(this.tablesDiv, this.supportedFormatsSelect, this.comm) : null;
         // tables for more than two players (docs/multiplayer.md)
         this.seatsPanel = typeof TableSeatsPanel !== "undefined" && TableSeatsPanel ? new TableSeatsPanel(this) : null;
         // "Play again" in a finished game leads here
@@ -4908,6 +4911,9 @@ var GempSwccgHallUI = Class.extend({
             lastField.append(checkBut);
         }
         row.append(lastField);
+        if (this.lists != null)
+            this.lists.describe(row, {status: "WAITING", format: formatName, formatCode: formatCode, players: [this.playerListText(playersStr)],
+                since: ageAt || 0, mine: joined || isHost, open: joinable && !joined});
         this.updateReadyCheck(queue);
 
         if (action == "add") {
@@ -5562,6 +5568,14 @@ var GempSwccgHallUI = Class.extend({
                         row.addClass("played");
                     if (table.getAttribute("invitedYou") === "true")
                         row.addClass("invitedYou");
+                    if (this.lists != null) {
+                        this.lists.describe(row, {status: status, format: formatName, formatCode: table.getAttribute("formatCode"),
+                            players: $.map(players, function (p) { return playerNameText(p); }), since: ageAt || 0,
+                            mine: playing == "true" && status != "FINISHED", invited: table.getAttribute("invitedYou") === "true",
+                            open: status == "WAITING" && (tableSeats != null ? tableSeats.taken < tableSeats.total : players.length < 2)
+                                && (table.getAttribute("isInviteOnly") !== "true" || table.getAttribute("invitedYou") === "true"),
+                            watchable: status == "PLAYING" && watchable == "true"});
+                    }
                 } else if (action == "remove") {
                     $(".table" + id, this.tablesDiv).remove();
                     if (this.seatsPanel != null)
@@ -5574,6 +5588,8 @@ var GempSwccgHallUI = Class.extend({
             $(".count", $(".eventHeader.waitingTables")).html("(" + ($("tr", $("table.waitingTables")).length - 1) + ")");
             $(".count", $(".eventHeader.playingTables")).html("(" + ($("tr", $("table.playingTables")).length - 1) + ")");
             $(".count", $(".eventHeader.finishedTables")).html("(" + ($("tr", $("table.finishedTables")).length - 1) + ")");
+            if (this.lists != null)
+                this.lists.apply();
             this.syncSectionVisibility();
             this.refreshTableAges();
 

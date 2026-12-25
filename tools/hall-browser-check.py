@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Browser checks of the lists and pickers of the Game Hall and the deck builder. Needs Python Playwright; no server.
 
-    tools/hall-browser-check.py [folder for pictures]
+    tools/hall-browser-check.py [folder for pictures [part ...]]
 
 Opens this checkout's hall.html and deckBuild.html with a stand-in server that has made-up tables, decks and formats
 (the formats are those of swccgFormats.json) and one account whose saved settings every page shares.
@@ -13,8 +13,11 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/")
 WEB = ROOT + "gemp-swccg-async/src/main/web"
 FORMATS = json.load(open(ROOT + "gemp-swccg-server/src/main/resources/swccgFormats.json", encoding="utf-8"))
-OUT = sys.argv[1] if len(sys.argv) > 1 else None
+OUT, ONLY = sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:]
 CATALOG = [{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f} for f in FORMATS]
+
+
+NOW = 1798000000000
 
 
 def xml(tag, attributes, text=""):
@@ -25,11 +28,11 @@ class Server:
     """What the server would answer; self.saved is what the account has stored, self.asked every request."""
 
     def __init__(self):
-        self.saved, self.asked = {}, []
+        self.saved, self.asked, self.tables = {}, [], []
 
     def hall(self):
         formats = "".join(xml("format", {"type": f["code"], "minDeckSize": 60, "maxDeckSize": 60}, escape(f["name"])) for f in FORMATS if f.get("hall", True))
-        return xml("hall", {"channelNumber": 1, "privateGamesEnabledBoolean": "true", "aiTablesEnabledBoolean": "true", "serverTimeMs": 1798000000000}, formats)
+        return xml("hall", {"channelNumber": 1, "privateGamesEnabledBoolean": "true", "aiTablesEnabledBoolean": "true", "serverTimeMs": NOW}, formats + "".join(self.tables))
 
     def answer(self, method, path, query, form):
         self.asked.append((method, path, query, form))
@@ -220,9 +223,96 @@ def formats(browser):
     close(page)
 
 
+def table(id, status, code, players, minutes, action="add", **more):
+    name = next(f["name"] for f in FORMATS if f["code"] == code)
+    more = {"playing": "false", "watchable": "false", "tournament": "Casual", **more}
+    return xml("table", {"action": action, "id": id, "status": status, "format": name, "formatCode": code, "players": ",".join(players), "playerIds": "",
+                         "gameId": "g%s" % id, "ageAt": NOW - minutes * 60000 if status != "FINISHED" else 0, "statusDescription": "", **more})
+
+
+ROWS = "(section) => [...document.querySelectorAll('table.' + section + ' tr')].slice(1).filter((e) => e.offsetParent).map((e) => e.classList[0].replace('table', ''))"
+COUNTS = "() => ['waiting', 'playing', 'finished'].map((s) => document.querySelector('#' + s + 'TablesHeader .count').textContent)"
+
+
+def lists(browser):
+    server = Server()
+    codes = ["open", "jawa", "premiere_ovs1"]
+    for i in range(30):   # ten waiting, twenty playing
+        players = ["player%d" % i] if i < 10 else ["player%d" % i, "Obi Wan" if i % 5 == 0 else "rival%d" % i]
+        server.tables.append(table(i, "WAITING" if i < 10 else "PLAYING", codes[i % 3], players, 60 - i, watchable="true" if i % 2 else "false"))
+    server.tables.append(table("mine", "WAITING", "ewok", ["me"], 1, playing="true"))
+    server.tables.append(table("invited", "WAITING", "classic", ["friend"], 2, isInviteOnly="true", invitedYou="true"))
+    server.tables.append(table("closed", "WAITING", "open", ["stranger"], 90, isInviteOnly="true"))
+    server.tables += [table("f%d" % i, "FINISHED", "open", ["old%d" % i, "<b>x</b>"], 0, winner="old%d" % i) for i in range(45)]
+    page = open_page(browser, server, "hall.html")
+    rows = lambda section: page.evaluate(ROWS, section)
+    page.evaluate("() => { const h = document.querySelector('#finishedTablesHeader'); if (h.getAttribute('aria-expanded') !== 'true') h.click(); }")
+    page.wait_for_timeout(500)
+    check("my table is first, then my invitation, then the longest wait", rows("waitingTables")[:4] == ["mine", "invited", "closed", "0"], rows("waitingTables"))
+    check("without a filter the headers count everything", page.evaluate(COUNTS) == ["(13)", "(20)", "(45)"], page.evaluate(COUNTS))
+    check("the last 20 finished tables, newest first", rows("finishedTables") == ["f%d" % i for i in range(44, 24, -1)], rows("finishedTables"))
+    picture(page, "lists-1280")
+    page.locator(".hall-finished-more").click()
+    check("show more shows 20 more", len(rows("finishedTables")) == 40 and "5 older" in page.locator(".hall-finished-more").inner_text())
+    asked = len(server.asked)
+
+    page.locator("#hall-filter-format + .sp-button").click()
+    page.locator(".sp-search").fill("vs1")
+    page.keyboard.press("Enter")
+    expected = [str(i) for i in range(30) if i % 3 == 2]
+    check("a format shows only its tables, and mine", (rows("waitingTables"), rows("playingTables")) == (["mine", "invited"] + [i for i in expected if int(i) < 10], [i for i in expected if int(i) >= 10]), (rows("waitingTables"), rows("playingTables")))
+    check("the headers and the bar say how many of how many", (page.evaluate(COUNTS), page.locator(".hall-filter-count").inner_text()) == (["(5 of 13)", "(7 of 20)", "(0 of 45)"], "12 of 78 tables shown; your tables and invitations always are"),
+          (page.evaluate(COUNTS), page.locator(".hall-filter-count").inner_text()))
+    page.locator("#hall-filter-player").fill("obi")
+    check("format and player together", rows("playingTables") == ["20"], rows("playingTables"))
+    picture(page, "lists-filtered-1280")
+    page.locator(".hall-filter-clear").click()
+    page.locator("#hall-filter-status").select_option("open")
+    check("open seat: no closed table, nothing playing", rows("waitingTables") == ["mine", "invited"] + [str(i) for i in range(10)] and rows("playingTables") == [], rows("waitingTables"))
+    page.locator("#hall-filter-status").select_option("watch")
+    check("can be watched", rows("playingTables") == [str(i) for i in range(11, 30, 2)], rows("playingTables"))
+    page.locator("#hall-filter-status").select_option("")
+    page.locator("#hall-filter-text").fill("<b>x")
+    check("the free text finds any words of a row", rows("waitingTables") == ["mine", "invited"] and page.evaluate(COUNTS)[2] == "(45 of 45)", page.evaluate(COUNTS))
+    page.locator("#hall-filter-text").fill("")
+    for sort, first in (("newest", "9"), ("format", "1"), ("players", "0")):
+        page.locator("#hall-filter-sort").select_option(sort)
+        check("sorted by " + sort, rows("waitingTables")[2] == first, rows("waitingTables"))
+    page.locator("#hall-filter-format + .sp-button").click()
+    page.locator(".sp-search").fill("jawa")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(1800)
+    new = [r[:2] for r in server.asked[asked:]]
+    check("filtering asks the server for nothing but the saved settings", {r[1] for r in new} == {"/playerStats/gameSettings"}, new)
+    check("the filter is saved on the account", server.saved.get("picker|hall") == {"format": "jawa", "sort": "players"}, server.saved)
+
+    # the hall goes on while the filter stands
+    button = page.locator("tr.table1 button")
+    button.focus()
+    page.held.pop(0).fulfill(content_type="text/xml", body=xml("hall", {"channelNumber": 2, "serverTimeMs": NOW}, table("new1", "WAITING", "open", ["aa"], 0) + table("new2", "WAITING", "jawa", ["aa"], 0)
+        + table("mine", "PLAYING", "ewok", ["me", "zz"], 0, "update", playing="true") + xml("table", {"action": "remove", "id": "4"})))
+    page.wait_for_timeout(600)
+    check("new, moved and removed tables", (rows("waitingTables"), rows("playingTables")[0]) == (["invited", "new2", "1", "7"], "mine"), (rows("waitingTables"), rows("playingTables")))
+    check("the keyboard stays on its button", page.evaluate("() => !!document.activeElement.closest('tr.table1')"))
+    check("no script errors in the lists", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "hall.html", 390, 780)
+    check("the filter is there in another browser", page.evaluate(ROWS, "waitingTables") == ["mine", "invited", "1", "4", "7"], page.evaluate(ROWS, "waitingTables"))
+    check("a phone says that a filter is on", "(on)" in page.locator(".hall-filter-toggle").inner_text())
+    picture(page, "lists-390")
+    page.locator(".hall-filter-toggle").click()
+    picture(page, "lists-open-390")
+    check("nothing is wider than the phone", page.evaluate("() => document.scrollingElement.scrollWidth") <= 390)
+    check("no script errors on the phone", not page.errors, page.errors)
+    close(page)
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        formats(chromium)
+        for name, part in (("formats", formats), ("lists", lists)):
+            if not ONLY or name in ONLY:
+                part(chromium)
         chromium.close()
     sys.exit(1 if check.failed else 0)
