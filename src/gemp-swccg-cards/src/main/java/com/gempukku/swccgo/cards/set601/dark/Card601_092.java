@@ -94,7 +94,7 @@ public class Card601_092 extends AbstractUsedInterrupt {
         Filter where = countsOnlyParticipatingCards() ? Filters.participatingInBattle : Filters.at(Filters.battleLocation);
         if (GameConditions.isDuringBattle(game)
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), where, Filters.or(Filters.Dark_Jedi, Filters.droid)))) {
-            Collection<PhysicalCard> cardsWithAbility = Filters.filterActive(game, self, Filters.and(Filters.your(self), where, Filters.hasAbility));
+            Collection<PhysicalCard> cardsWithAbility = Filters.filterActive(game, self, Filters.and(Filters.your(self), where, Filters.hasAbilityOrHasPermanentPilotWithAbility));
             if (cardsWithAbility.size() == 2
                     && !Filters.filter(cardsWithAbility, game, Filters.male).isEmpty()
                     && !Filters.filter(cardsWithAbility, game, Filters.female).isEmpty()) {

@@ -10,6 +10,8 @@ import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.modifiers.*;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 public interface Destiny extends BattleSideQuery {
 
@@ -51,11 +53,14 @@ public interface Destiny extends BattleSideQuery {
             result *= 2;
         }
 
+        Map<String, Float> increasesByPlayer = new HashMap<>();
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DESTINY, physicalCard)) {
             float modifierValue = modifier.getDestinyModifier(gameState, query(), physicalCard);
             result += modifierValue;
+            addIncreaseByPlayer(gameState, increasesByPlayer, modifier, modifierValue);
             modifierCollector.addModifier(modifier);
         }
+        result -= getIncreaseAboveLimitByPlayer(gameState, physicalCard, increasesByPlayer, modifierCollector);
 
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.UNMODIFIABLE_DESTINY, physicalCard)) {
             result = modifier.getValue(gameState, query(), physicalCard);

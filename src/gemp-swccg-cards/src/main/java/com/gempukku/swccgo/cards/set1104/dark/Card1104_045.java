@@ -19,10 +19,11 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceGenerationModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotHaveDeployCostModifiedModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotHaveDeployCostModifiedAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
+import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -55,8 +56,7 @@ public class Card1104_045 extends AbstractNormalEffect {
         Filter sameOrAdjacent = Filters.sameOrAdjacentSite(self);
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ForceGenerationModifier(self, sameOrAdjacent, 1, playerId));
-        modifiers.add(new SuspendsCardModifier(self, Filters.and(Filters.Revolution, Filters.at(sameOrAdjacent))));
-        modifiers.add(new MayNotHaveDeployCostModifiedModifier(self, Filters.at(sameOrAdjacent)));
+        modifiers.add(new MayNotHaveDeployCostModifiedAtLocationModifier(self, Filters.any, sameOrAdjacent));
         return modifiers;
     }
 
@@ -72,6 +72,29 @@ public class Card1104_045 extends AbstractNormalEffect {
             action.setText("Place in Used Pile");
             action.appendEffect(
                     new PlaceCardInUsedPileFromTableEffect(action, self));
+            return Collections.singletonList(action);
+        }
+        return cancelRevolution(game, effectResult, self, gameTextSourceCardId);
+    }
+
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
+        if (TriggerConditions.isPlayingCardTargeting(game, effect, Filters.Revolution, Filters.sameOrAdjacentSite(self))
+                && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
+            return Collections.singletonList(action);
+        }
+        return null;
+    }
+
+    /** "At same and adjacent sites, Revolution is canceled": also one that is already there. */
+    protected static List<RequiredGameTextTriggerAction> cancelRevolution(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        Filter revolution = Filters.and(Filters.Revolution, Filters.attachedTo(Filters.sameOrAdjacentSite(self)));
+        if (TriggerConditions.isTableChanged(game, effectResult)
+                && GameConditions.canTargetToCancel(game, self, revolution)) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            CancelCardActionBuilder.buildCancelCardAction(action, revolution, Title.Revolution);
             return Collections.singletonList(action);
         }
         return null;

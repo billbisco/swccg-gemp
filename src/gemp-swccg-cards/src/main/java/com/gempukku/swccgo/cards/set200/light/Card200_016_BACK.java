@@ -82,7 +82,7 @@ public class Card200_016_BACK extends AbstractAlien {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.justDeployedToLocation(game, effectResult, Filters.hasAbility, Filters.here(self))
+        if (TriggerConditions.justDeployedToLocation(game, effectResult, Filters.hasAbilityOrHasPermanentPilotWithAbility, Filters.here(self))
                 && GameConditions.canTarget(game, self, TargetingReason.TO_BE_PLACED_OUT_OF_PLAY, Filters.title("The Mythrol"))
                 && GameConditions.canUseForce(game, playerId, 1)) {
 

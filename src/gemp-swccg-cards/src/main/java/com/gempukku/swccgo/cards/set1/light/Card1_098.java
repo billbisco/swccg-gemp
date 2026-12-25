@@ -45,7 +45,9 @@ public class Card1_098 extends AbstractUsedInterrupt {
         if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.and(Filters.site,
                 Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.Rebel, Filters.abilityMoreThan(2),
                         Filters.presentInBattle, Filters.canBeTargetedBy(self))), Filters.canBeTargetedBy(self)))
-                && GameConditions.canSpotLocation(game, Filters.adjacentSite(game.getGameState().getBattleLocation()))) {
+                && GameConditions.canSpotLocation(game, Filters.adjacentSite(game.getGameState().getBattleLocation()))
+                // Each of these cards has to have landspeed (Advanced Rulebook, "Move away - Example 3": a landed X-wing)
+                && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.starship, getCardsToMoveAway(), Filters.participatingInBattle))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Move cards with ability away");
@@ -89,7 +91,7 @@ public class Card1_098 extends AbstractUsedInterrupt {
 
     /** The cards moved away: your cards with ability. Text states override it (docs/legacy-versions.md "Text states"). */
     protected Filter getCardsToMoveAway() {
-        return Filters.hasAbility;
+        return Filters.hasAbilityOrHasPermanentPilotWithAbility;
     }
 
     /** Whether the battle is then canceled (not on the current card; the printed and Decipher texts cancel it). */
