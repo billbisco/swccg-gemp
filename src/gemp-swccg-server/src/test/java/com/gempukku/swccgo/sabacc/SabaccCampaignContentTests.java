@@ -319,4 +319,26 @@ public class SabaccCampaignContentTests {
         }
         System.out.print(report);
     }
+
+    /** The server reads the campaign as written: each table's odds, Lando's odds per side, and banks that only drain. */
+    @Test
+    public void theServerReadsTheCampaignsOddsAndBanks() throws Exception {
+        com.gempukku.swccgo.sabacc.campaign.CampaignBook book = com.gempukku.swccgo.sabacc.campaign.CampaignBook.get();
+        JSONObject campaign = resource("campaign.json");
+        assertFalse(book.bankRefills());
+        assertEquals(5, book.chapters().size());
+        for (JSONObject opponent : opponents(campaign)) {
+            String chapter = opponent.getJSONObject("_chapter").getString("id");
+            com.gempukku.swccgo.sabacc.campaign.CampaignBook.Opponent read = null;
+            for (com.gempukku.swccgo.sabacc.campaign.CampaignBook.Chapter c : book.chapters())
+                if (c.id().equals(chapter))
+                    read = c.opponent(opponent.getString("dealerId"));
+            assertNotNull(opponent.getString("dealerId"), read);
+            assertEquals(opponent.getDoubleValue("pays"), read.pays(), 1e-9);
+        }
+        for (Object id : campaign.getJSONObject("finale").getJSONArray("landoDealers"))
+            assertEquals(campaign.getJSONObject("finale").getJSONObject("landoPays").getDoubleValue((String) id), book.landoPays((String) id), 1e-9);
+        for (String id : campaignDealerIds(campaign))
+            assertNotNull(id + " is loaded", SabaccDealers.get().byId(id));
+    }
 }
