@@ -701,6 +701,21 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
+    /** The text GEMP plays for a card, where it is legal and its other versions; format may be null. */
+    getCardDetails:function (blueprintId, format, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/cardDetails",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId"),
+                blueprintId:blueprintId,
+                format:format || ""},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     // Charlie Code
     loadShields:function (shieldUrl, callback, errorMap) {
         $.ajax({

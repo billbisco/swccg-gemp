@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.async.handler;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.Side;
@@ -135,11 +137,82 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else if (uri.equals("/stats") && request.method() == HttpMethod.POST) {
             getDeckStats(request, responseWriter);
         /*
+         * GET /gemp-swccg-server/deck/cardDetails?blueprintId=2_45&format=open
+         * format: the format the deck is built for, if any; the answer says whether this card is legal there.
+         */
+        } else if (uri.equals("/cardDetails") && request.method() == HttpMethod.GET) {
+            getCardDetails(request, responseWriter);
+        /*
          * The requested URL and METHOD are unknown, return access denied.
          */
         } else {
             responseWriter.writeError(404);
         }
+    }
+
+    /** The text GEMP plays for a card, where the card is legal, and its other versions, for the Deck Builder's card details. */
+    private void getCardDetails(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean mayPlaytest = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
+                getQueryParameterSafely(queryDecoder, "blueprintId"), mayPlaytest);
+        if (details == null)
+            throw new HttpProcessingException(404);
+        JSONObject json = cardDetailsJson(details);
+        SwccgFormat chosen = _formatLibrary.getFormat(getQueryParameterSafely(queryDecoder, "format"));
+        if (chosen != null && (mayPlaytest || !chosen.isPlaytesting())) {
+            JSONObject deckFormat = new JSONObject(true);
+            deckFormat.put("name", chosen.getName());
+            deckFormat.put("legal", CardDetails.allows(chosen, details.id()));
+            json.put("deckFormat", deckFormat);
+        }
+        responseWriter.writeJsonResponse(json.toString());
+    }
+
+    static JSONObject cardDetailsJson(CardDetails details) {
+        JSONObject json = new JSONObject(true);
+        json.put("id", details.id());
+        json.put("title", details.title());
+        json.put("version", cardVersionJson(details.version()));
+        json.put("errata", details.errata());
+        JSONArray texts = new JSONArray();
+        for (CardDetails.Text text : details.texts()) {
+            JSONObject part = new JSONObject(true);
+            part.put("heading", text.heading());
+            part.put("text", text.text());
+            texts.add(part);
+        }
+        json.put("texts", texts);
+        JSONArray formats = new JSONArray();
+        for (CardDetails.Format format : details.formats()) {
+            JSONObject entry = new JSONObject(true);
+            entry.put("code", format.code());
+            entry.put("name", format.name());
+            entry.put("playedText", format.playedText());
+            formats.add(entry);
+        }
+        json.put("formats", formats);
+        JSONArray versions = new JSONArray();
+        for (CardDetails.Version version : details.versions())
+            versions.add(cardVersionJson(version));
+        json.put("versions", versions);
+        return json;
+    }
+
+    private static JSONObject cardVersionJson(CardDetails.Version version) {
+        JSONObject json = new JSONObject(true);
+        json.put("id", version.id());
+        json.put("kind", version.kind());
+        json.put("label", version.label());
+        json.put("code", version.code());
+        json.put("date", version.date() == null ? null : version.date().toString());
+        json.put("source", version.source());
+        json.put("title", version.title());
+        json.put("horizontal", version.horizontal());
+        json.put("testingText", version.testingText());
+        json.put("backSideTestingText", version.backSideTestingText());
+        return json;
     }
 
     /*
