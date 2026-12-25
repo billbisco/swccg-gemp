@@ -95,7 +95,8 @@ public class Card1109_024_BACK extends AbstractObjective {
 
         // Check condition(s)
         if (TriggerConditions.isEndOfEachTurn(game, effectResult)
-            && GameConditions.canUseForce(game, playerId, 1)) {
+            && GameConditions.canUseForce(game, playerId, 1)
+            && GameConditions.hasReserveDeck(game, playerId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Draw bottom card of Reserve Deck");

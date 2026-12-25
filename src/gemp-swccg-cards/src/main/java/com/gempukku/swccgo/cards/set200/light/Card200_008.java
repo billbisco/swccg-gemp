@@ -53,7 +53,8 @@ public class Card200_008 extends AbstractRebel {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.justDeployedToLocation(game, effectResult, playerId, Filters.Rogue_Squadron_pilot, Filters.sameOrRelatedSite(self))
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
+                && GameConditions.hasReserveDeck(game, playerId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Draw top card of Reserve Deck");

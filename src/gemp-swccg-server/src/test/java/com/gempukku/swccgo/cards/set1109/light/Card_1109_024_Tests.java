@@ -398,4 +398,19 @@ public class Card_1109_024_Tests {
             assertEquals(backUp ? before + 2 : before, scn.GetPower(corellian));
         }
     }
+
+    @Test
+    public void ThisPlaceCanBeALittleRoughDrawsNoCardFromAnEmptyReserveDeck() {
+        var scn = withCorelliansAt(true);
+        scn.EnsureLSForcePile(2);
+        scn.SkipToPhase(Phase.DRAW);
+        while (scn.GetLSReserveDeckCount() > 0)
+            scn.MoveCardsToTopOfLSLostPile(scn.GetTopOfLSReserveDeck());
+        scn.LSPass();
+        scn.DSPass();
+        for (int i = 0; i < 20 && scn.gameState().getCurrentPlayerId().equals(scn.LS); i++) {
+            assertFalse(scn.LSActionAvailable("Draw bottom card of Reserve Deck"));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+    }
 }
