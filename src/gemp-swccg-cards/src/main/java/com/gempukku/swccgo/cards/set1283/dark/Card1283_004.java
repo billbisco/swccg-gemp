@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1283.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractSith;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -79,11 +80,15 @@ public class Card1283_004 extends AbstractSith {
 
         // Check condition(s)
         if (GameConditions.isDuringBattleWithParticipant(game, self)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canSearchOpponentsLostPile(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal lightsaber from Lost Pile");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.setActionMsg("Steal a lightsaber from opponent's Lost Pile");
             // Perform result(s)
             action.appendEffect(

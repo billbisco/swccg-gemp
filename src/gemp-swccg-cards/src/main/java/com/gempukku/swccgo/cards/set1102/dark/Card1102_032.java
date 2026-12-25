@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -40,6 +41,7 @@ public class Card1102_032 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("'The regional governors now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'");
         setGameText("Unless [OVS] Fear Will Keep Them In Line on table (even if suspended), deploy on Death Star. During your control phase, for each battleground system controlled by your Star Destroyer within 2 parsecs of Death Star, opponent loses 2 Force.");
+        addKeywords(Keyword.DEPLOYS_ON_LOCATION);
     }
 
     private Filter ovsFear() {

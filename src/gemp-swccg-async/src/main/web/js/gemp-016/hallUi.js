@@ -830,6 +830,7 @@ var GempSwccgHallUI = Class.extend({
 
         // Sabacc (swccg-guild/work#89): a table is a GEMP game. The AI dealer deals on the game engine; others may
         // watch and chat unless Private Mode is on. This panel only sets the table up.
+        this.sabaccHouseSelect = $("<select class='play-form-select'></select>");
         this.sabaccYourSelect = $("<select class='play-form-select'></select>");
         this.sabaccLibrarySelect = $("<select class='play-form-select'></select>");
         this.playSabaccPanel = $("<div id='create-sabacc-table' class='table-form inner-table-form' style='display:none'></div>");
@@ -847,8 +848,9 @@ var GempSwccgHallUI = Class.extend({
         this.sabaccStakesSelect.append("<option value='credits'>Credits</option><option value='fun'>For fun</option>");
         this.sabaccStakesRow.append(this.sabaccStakesSelect);
         this.playSabaccPanel.append(this.sabaccStakesRow);
-        // One deck of three (Bill, 24 Dec 2026): the house's Sabacc Deck (recommended), one of your decks, or a
-        // library deck. Picking from a list chooses that row; the lists stay clickable (a disabled list could not be).
+        // One deck of three (Bill, 24 Dec 2026): a Sabacc Deck (any dealer's; the table's dealer's own deck is the
+        // default and recommended), one of your decks, or a GEMP library deck. Picking from a list chooses that row;
+        // the lists stay clickable (a disabled list could not be).
         this.sabaccDeckRows = {};
         var sabaccDeckGroup = $("<div class='sabacc-deck-choice' role='radiogroup' aria-label='Deck'></div>");
         var thatDeck = this;
@@ -866,8 +868,8 @@ var GempSwccgHallUI = Class.extend({
             sabaccDeckGroup.append(row);
             return row;
         };
-        this.sabaccHouseDeckNote = $("<span class='sabacc-deck-note'></span>");
-        addDeckRow("sabacc", "Sabacc Deck", null).append(this.sabaccHouseDeckNote);
+        addDeckRow("sabacc", "Sabacc Deck", this.sabaccHouseSelect);
+        this.sabaccHouseSelect.bind("change", function () { thatDeck.sabaccHousePicked = true; });
         addDeckRow("own", "Your Deck", this.sabaccYourSelect);
         addDeckRow("library", "Library Deck", this.sabaccLibrarySelect);
         this.playSabaccPanel.append(sabaccDeckGroup);
@@ -2234,26 +2236,36 @@ var GempSwccgHallUI = Class.extend({
         var info = this.sabaccInfo || {};
         var dealers = info.dealers || [];
         var dealer = this.sabaccDealer(this.sabaccDealerSelect.val());
+        var houseValue = this.sabaccHouseSelect.val();
         var yourValue = this.sabaccYourSelect.val();
         var libraryValue = this.sabaccLibrarySelect.val();
+        var i;
+        // Sabacc Deck: every dealer's deck; the table's dealer's own deck is the default (until the player picks one)
+        this.sabaccHouseSelect.empty();
+        for (i = 0; i < dealers.length; i++) {
+            var mine = dealer != null && dealers[i].id === dealer.id;
+            this.sabaccHouseSelect.append($("<option></option>").attr("value", dealers[i].id)
+                .text(dealers[i].name + "'s deck (" + dealers[i].variant + ")" + (mine ? " \u00b7 recommended" : "")));
+        }
+        if (this.sabaccHousePicked && houseValue)
+            this.sabaccHouseSelect.val(houseValue);
+        else if (dealer != null)
+            this.sabaccHouseSelect.val(dealer.id);
+        // Your Deck
         this.sabaccYourSelect.empty();
         this.sabaccYourSelect.append($("<option></option>").attr("value", "").text((info.decks || []).length ? "Choose one of your decks" : "You have no decks yet"));
-        var i;
         for (i = 0; i < (info.decks || []).length; i++)
             this.sabaccYourSelect.append($("<option></option>").attr("value", info.decks[i]).text(info.decks[i]));
-        this.sabaccLibrarySelect.empty();
-        this.sabaccLibrarySelect.append($("<option></option>").attr("value", "").text("Choose a library deck"));
-        var house = null;
-        for (i = 0; i < dealers.length; i++) {
-            this.sabaccLibrarySelect.append($("<option></option>").attr("value", dealers[i].id).text(dealers[i].name + "'s deck (" + dealers[i].variant + ")"));
-            if (dealer != null && dealers[i].id !== dealer.id && dealers[i].variant === dealer.variant)
-                house = dealers[i];
-        }
         if (yourValue)
             this.sabaccYourSelect.val(yourValue);
+        // Library Deck: GEMP's library
+        this.sabaccLibrarySelect.empty();
+        var library = info.libraryDecks || [];
+        this.sabaccLibrarySelect.append($("<option></option>").attr("value", "").text(library.length ? "Choose a library deck" : "No library decks"));
+        for (i = 0; i < library.length; i++)
+            this.sabaccLibrarySelect.append($("<option></option>").attr("value", library[i]).text(library[i]));
         if (libraryValue)
             this.sabaccLibrarySelect.val(libraryValue);
-        this.sabaccHouseDeckNote.text(house ? house.name + "'s " + house.variant + " deck \u00b7 recommended" : "the house deck \u00b7 recommended");
         this.sabaccChooseDeck(this.sabaccDeckChoice || "sabacc");
         this.sabaccRefreshStakeNote();
     },
@@ -2304,14 +2316,15 @@ var GempSwccgHallUI = Class.extend({
             return;
         }
         var choice = this.sabaccDeckChoice || "sabacc";
+        var sabaccDeck = choice === "sabacc" ? (this.sabaccHouseSelect.val() || "") : "";
         var deckName = choice === "own" ? (this.sabaccYourSelect.val() || "") : "";
         var libraryDeck = choice === "library" ? (this.sabaccLibrarySelect.val() || "") : "";
         if (choice === "own" && !deckName) {
-            this.sabaccShowResult("Choose one of your decks, or play with the Sabacc Deck.", true);
+            this.sabaccShowResult("Choose one of your decks, or play with a Sabacc Deck.", true);
             return;
         }
         if (choice === "library" && !libraryDeck) {
-            this.sabaccShowResult("Choose a library deck, or play with the Sabacc Deck.", true);
+            this.sabaccShowResult("Choose a library deck, or play with a Sabacc Deck.", true);
             return;
         }
         var stakes = this.sabaccStakesSelect.val();
@@ -2332,6 +2345,7 @@ var GempSwccgHallUI = Class.extend({
         var data = {
             dealer: dealer,
             deckChoice: choice,
+            sabaccDeck: sabaccDeck,
             deckName: deckName,
             libraryDeck: libraryDeck,
             stakes: stakes,

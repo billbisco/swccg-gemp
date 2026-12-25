@@ -56,7 +56,7 @@ public class Card213_017 extends AbstractUsedInterrupt {
             action.setText("Retrieve a Crimson Dawn leader");
             // Pay cost(s)
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 2));
+                    new LoseForceEffect(action, playerId, 2, true));
             // Allow response(s)
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {

@@ -37,11 +37,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     private final GameHistoryService _history;
     private final com.gempukku.swccgo.game.formats.SwccgoFormatLibrary _formats;
 
+    private final com.gempukku.swccgo.game.SwccgCardBlueprintLibrary _library;
+
     public LongRunningEventRequestHandler(Map<Type, Object> context) {
         super(context);
         _events = extractObject(context, LongRunningEventService.class);
         _hall = extractObject(context, HallServer.class);
         _history = extractObject(context, GameHistoryService.class);
+        Object library = context.get(com.gempukku.swccgo.game.SwccgCardBlueprintLibrary.class);
+        _library = library instanceof com.gempukku.swccgo.game.SwccgCardBlueprintLibrary
+                ? (com.gempukku.swccgo.game.SwccgCardBlueprintLibrary) library : null;
         Object formats = context.get(com.gempukku.swccgo.game.formats.SwccgoFormatLibrary.class);
         _formats = formats instanceof com.gempukku.swccgo.game.formats.SwccgoFormatLibrary
                 ? (com.gempukku.swccgo.game.formats.SwccgoFormatLibrary) formats : null;
@@ -53,6 +58,10 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             list(responseWriter);
         else if ("/direct".equals(uri) && request.method() == HttpMethod.POST)
             direct(request, responseWriter);
+        else if ("/notices".equals(uri) && request.method() == HttpMethod.GET)
+            notices(request, responseWriter);
+        else if ("/notices/seen".equals(uri) && request.method() == HttpMethod.POST)
+            noticesSeen(request, responseWriter);
         else if (uri.startsWith("/pairing/") && uri.endsWith("/table") && request.method() == HttpMethod.POST)
             openTable(uri, request, responseWriter);
         else if (barePairing(uri) != null && request.method() == HttpMethod.GET)
@@ -138,6 +147,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             standings.add(row);
         }
         body.put("standings", standings);
+        body.put("scoring", _events.scoringLines(eventId));
         Map<Integer, EventLeg> legs = new LinkedHashMap<>();
         for (EventLeg leg : _events.legs(eventId))
             legs.put(leg.id(), leg);
@@ -162,6 +172,9 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("state", pairing.state().name());
             row.put("winner", pairing.winnerId() == null ? "" : seatName(eventId, pairing.winnerId(), names));
             row.put("week20", "week-20".equals(pairing.reason()));
+            int playoffPlace = com.gempukku.swccgo.lrevent.SeasonStandings.playoffPlace(pairing);
+            if (playoffPlace > 0)
+                row.put("playoff", playoffPlace);
             row.put("tableOpen", LongRunningEventService.isTableOpen(pairing.gameId()));
             row.put("overdue", LongRunningEventService.isOverdue(pairing, now));
             boolean seatOpen = pairing.state() == com.gempukku.swccgo.lrevent.PairingState.PUBLISHED
@@ -240,6 +253,21 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         }
         body.put("yourTokens", yourTokens);
                 body.put("roster", roster(eventId, names, director));
+        if (director) {
+            body.put("directors", _events.directors(eventId));
+            body.put("playoffBlocker", _events.playoffBlocker(eventId));
+            List<Map<String, Object>> ties = new ArrayList<>();
+            for (Map.Entry<Integer, List<Integer>> tie : _events.playoffTies(eventId).entrySet()) {
+                Map<String, Object> line = new LinkedHashMap<>();
+                line.put("place", tie.getKey());
+                List<String> who = new ArrayList<>();
+                for (Integer seatId : tie.getValue())
+                    who.add(seatName(eventId, seatId, names));
+                line.put("players", who);
+                ties.add(line);
+            }
+            body.put("playoffTies", ties);
+        }
         if (director) {
             Map<Integer, EventPairing> byId = new LinkedHashMap<>();
             for (EventPairing pairing : _events.pairings(eventId))
@@ -456,7 +484,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     static final java.util.Set<String> NEEDS_REASON = java.util.Set.of(
             "void", "swap", "release", "extend", "result", "forfeit", "withdraw", "seat", "assign", "replay",
             "leg-settings", "change-seat", "claim-seat", "reinstate", "season-dates", "close-problem", "reviewed",
-            "align-dates");
+            "align-dates", "playoffs", "directors");
 
     private void run(String action, int eventId, Player actor, HttpPostRequestDecoder post) throws Exception {
         int pairingId = integer(getFormParameterSafely(post, "pairingId"));
@@ -467,6 +495,10 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             throw new IllegalArgumentException("Give a reason for this change");
         if ("week20".equals(action))
             _events.publishWeek20(eventId);
+        else if ("playoffs".equals(action))
+            _events.publishPlayoffs(eventId, actor.getName(), reason);
+        else if ("directors".equals(action))
+            _events.setDirectors(eventId, java.util.Arrays.asList(text(post, "names").split("[\\n,]")), actor.getName(), reason);
         else if ("void".equals(action))
             _events.voidPairing(pairingId, actor.getName(), reason);
         else if ("replay".equals(action))
@@ -634,8 +666,135 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         }
         row.put("deckName", deckName);
         row.put("deck", deck);
+        row.put("cards", deckGroups(deck));
         row.put("replay", replay);
         return row;
+    }
+
+    /**
+     * A saved deck string ("6_171,6_162,...") as a readable list for the public game page (rules doc § Promotion:
+     * "all decks and replays will be made public following the completion of each game"): card types in the
+     * order they first appear, each card with its count.
+     */
+    List<Map<String, Object>> deckGroups(String deck) {
+        List<Map<String, Object>> groups = new ArrayList<>();
+        if (deck == null || deck.isBlank())
+            return groups;
+        Map<String, Map<String, Integer>> byType = new LinkedHashMap<>();
+        for (String raw : deck.split(",")) {
+            String id = raw.trim();
+            if (id.isEmpty())
+                continue;
+            String type = "Cards";
+            String title = id;
+            if (_library != null) {
+                try {
+                    com.gempukku.swccgo.game.SwccgCardBlueprint blueprint = _library.getSwccgoCardBlueprint(id);
+                    if (blueprint != null) {
+                        title = blueprint.getTitle();
+                        if (blueprint.getCardCategory() != null)
+                            type = typeLabel(blueprint.getCardCategory().name());
+                    }
+                } catch (RuntimeException unknown) {
+                    // an unknown card keeps its id
+                }
+            }
+            byType.computeIfAbsent(type, t -> new LinkedHashMap<>()).merge(title, 1, Integer::sum);
+        }
+        for (Map.Entry<String, Map<String, Integer>> type : byType.entrySet()) {
+            Map<String, Object> group = new LinkedHashMap<>();
+            group.put("type", type.getKey());
+            List<Map<String, Object>> cards = new ArrayList<>();
+            int total = 0;
+            for (Map.Entry<String, Integer> card : type.getValue().entrySet()) {
+                Map<String, Object> line = new LinkedHashMap<>();
+                line.put("count", card.getValue());
+                line.put("title", card.getKey());
+                cards.add(line);
+                total += card.getValue();
+            }
+            group.put("total", total);
+            group.put("cards", cards);
+            groups.add(group);
+        }
+        return groups;
+    }
+
+    private static String typeLabel(String category) {
+        String lower = category.replace('_', ' ').toLowerCase();
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1) + "s";
+    }
+
+    /** The viewer's league notices (#1437 R1): newest first, with how many are new since they last looked. */
+    private void notices(HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
+        Player viewer = viewerOrNull(request);
+        Map<String, Object> body = new LinkedHashMap<>();
+        List<Map<String, Object>> list = new ArrayList<>();
+        int unseen = 0;
+        if (viewer != null) {
+            long now = System.currentTimeMillis();
+            long seen = _events.noticesSeen(viewer.getId());
+            for (LongRunningEventService.Notice notice : _events.notices(viewer.getId(), viewer.getName(), now)) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("at", notice.at());
+                row.put("eventId", notice.eventId());
+                row.put("pairingId", notice.pairingId());
+                row.put("kind", notice.kind());
+                row.put("text", noticeText(notice));
+                boolean fresh = notice.at() > seen;
+                row.put("new", fresh);
+                if (fresh)
+                    unseen++;
+                list.add(row);
+            }
+        }
+        body.put("unseen", unseen);
+        body.put("notices", list);
+        responseWriter.writeJsonResponse(toJson(body));
+    }
+
+    private void noticesSeen(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
+        try {
+            Player viewer = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            _events.markNoticesSeen(viewer.getId(), System.currentTimeMillis());
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("ok", true);
+            responseWriter.writeJsonResponse(toJson(body));
+        } finally {
+            post.destroy();
+        }
+    }
+
+    private String noticeText(LongRunningEventService.Notice notice) {
+        LongRunningEvent event = _events.event(notice.eventId());
+        String league = event == null ? "League" : event.name();
+        String game = "";
+        if (notice.pairingId() != null) {
+            EventPairing pairing = _events.pairing(notice.pairingId());
+            if (pairing != null) {
+                Map<Integer, EventLeg> legs = new LinkedHashMap<>();
+                for (EventLeg leg : _events.legs(notice.eventId()))
+                    legs.put(leg.id(), leg);
+                game = gameLabel(notice.eventId(), pairing, legs, names(notice.eventId()));
+            }
+        }
+        String who = notice.actor() == null ? "" : notice.actor();
+        String why = notice.note() == null || notice.note().isBlank() ? "" : " (" + notice.note() + ")";
+        switch (notice.kind()) {
+            case "schedule":
+                return league + ": the schedule is published.";
+            case "deadline":
+                return league + ": " + game + " is due within 48 hours.";
+            case "result":
+                return league + ": a result was recorded for " + game + (who.isEmpty() || "GEMP".equals(who) ? "." : " by " + who + why + ".");
+            case "token":
+                return league + ": " + who + " used a token on " + game + ".";
+            case "answered":
+                return league + ": the director answered the problem report on " + game + why + ".";
+            default:
+                return league + ": " + who + " changed " + game + why + ".";
+        }
     }
 
     private static String replayFor(EventParticipant participant, StoredLeagueGame game) {

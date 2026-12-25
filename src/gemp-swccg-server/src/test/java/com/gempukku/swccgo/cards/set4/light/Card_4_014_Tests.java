@@ -694,8 +694,6 @@ public class Card_4_014_Tests {
         scn.PrepareDSDestiny(0);
         scn.SkipToDamageSegment(true);
         assertEquals(2, scn.GetUnpaidDSAttrition());
-        scn.DSPayRemainingBattleDamageFromReserveDeck();
-        scn.PassAllResponses();
         assertTrue(scn.DSDecisionAvailable("(if desired)")); //test2
     }
 }

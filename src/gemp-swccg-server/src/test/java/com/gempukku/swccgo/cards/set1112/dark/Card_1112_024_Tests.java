@@ -16,6 +16,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -23,7 +25,7 @@ public class Card_1112_024_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("jedi", "1_21");
+                    put("jedi", "1_21"); put("jedi2", "12_10");
                     put("chamber", "12_076");
                 }},
                 new HashMap<>() {{
@@ -90,5 +92,30 @@ public class Card_1112_024_Tests {
         scn.DSChooseCard(chamber);
         scn.PassAllResponses();
         assertEquals(chamber, aurra.getAtLocation());
+    }
+
+    @Test
+    public void AurraSingRelocatesOnlyOnceEachActivatePhase() {
+        var scn = GetScenario();
+        var aurra = scn.GetDSCard("aurra");
+        var chamber = scn.GetLSCard("chamber");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(chamber);
+        scn.MoveCardsToLocation(chamber, scn.GetLSCard("jedi"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("jedi2"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), aurra);
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.LSActivateForceCheat(1);
+        scn.LSPass();
+        if (scn.LSDecisionAvailable("You have not activated Force")) scn.LSChooseYes();
+        scn.DSUseCardAction(aurra, "Relocate to a Jedi's site");
+        scn.DSChooseCard(chamber);
+        scn.PassAllResponses();
+        assertAtLocation(chamber, aurra);
+        scn.LSPass();
+        scn.LSChooseYes();
+        assertEquals(Phase.ACTIVATE, scn.GetCurrentPhase());
+        assertFalse(scn.DSCardActionAvailable(aurra, "Relocate to a Jedi's site"));
     }
 }

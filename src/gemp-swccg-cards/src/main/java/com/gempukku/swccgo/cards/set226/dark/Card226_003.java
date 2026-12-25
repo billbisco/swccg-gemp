@@ -49,7 +49,7 @@ public class Card226_003 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.occupiesWith(game, self, playerId, 3, Filters.battleground, Filters.stormtrooper)
+        if (GameConditions.occupiesWith(game, self, playerId, 3, Filters.or(Filters.battleground, Filters.Rebel_Base_location), Filters.stormtrooper)
                 && GameConditions.hasForcePile(game, playerId)
                 && GameConditions.hasHand(game, playerId)) {
 
@@ -88,7 +88,7 @@ public class Card226_003 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.justLost(game, effectResult, Filters.and(Filters.your(self), Filters.not(Icon.MAINTENANCE), Filters.stormtrooper))
-                && GameConditions.occupiesWith(game, self, playerId, 3, Filters.battleground, Filters.stormtrooper)
+                && GameConditions.occupiesWith(game, self, playerId, 3, Filters.or(Filters.battleground, Filters.Rebel_Base_location), Filters.stormtrooper)
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)) {
 
             final PhysicalCard justLostCard = ((LostFromTableResult) effectResult).getCard();

@@ -75,6 +75,7 @@ public class Card222_020 extends AbstractRebel {
         playersToReveal.removeIf(player -> !GameConditions.hasReserveDeck(game, player));
 
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && (GameConditions.isOnSystem(game, self, Title.Hoth) || GameConditions.isAtScompLink(game, self))
                 && playersToReveal.contains(playerId)
                 && playersToReveal.size() > 1) {
 

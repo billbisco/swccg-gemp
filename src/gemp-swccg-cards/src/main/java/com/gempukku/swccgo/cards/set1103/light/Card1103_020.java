@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1103.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.CardsInHandEqualToOrMoreThanCondition;
@@ -71,9 +72,13 @@ public class Card1103_020 extends AbstractNormalEffect {
             actions.add(peekAction);
 
             final Collection<PhysicalCard> politicalEffects = findPoliticalEffects(game);
-            if (!politicalEffects.isEmpty()) {
+            if (!politicalEffects.isEmpty()
+                    && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PLACE_POLITICAL_EFFECT, Phase.MOVE)) {
                 final TopLevelGameTextAction placeAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PLACE_POLITICAL_EFFECT);
                 placeAction.setText("Place a Political Effect in Used Pile");
+                // Update usage limit(s)
+                placeAction.appendUsage(
+                        new OncePerPhaseEffect(placeAction));
                 placeAction.appendCost(
                         new UseForceEffect(placeAction, playerId, 3));
                 placeAction.appendEffect(

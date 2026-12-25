@@ -198,8 +198,10 @@ public interface Targeting extends BaseQuery, Weapons, Captives, CardTraits, Pil
             return false;
 
         if (targetingReasons.contains(TargetingReason.TO_BE_LOST) || targetingReasons.contains(TargetingReason.TO_BE_CHOKED)) {
-            if (!getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_TARGET_TO_BE_LOST, cardToTarget).isEmpty()) {
-                return false;
+            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_TARGET_TO_BE_LOST, cardToTarget)) {
+                if (modifier.isAffectedTarget(gameState, query(), cardDoingTargeting)) {
+                    return false;
+                }
             }
 
             if (cardToTarget.getBlueprint().getCardCategory() == CardCategory.DEVICE

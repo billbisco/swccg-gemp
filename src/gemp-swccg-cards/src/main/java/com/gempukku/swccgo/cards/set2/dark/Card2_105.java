@@ -46,15 +46,15 @@ public class Card2_105 extends AbstractAlien {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter musicianFilter = Filters.and(Filters.musician, LegacyOmmniBox.atSameSite(self));
+        Filter otherMusician = Filters.and(Filters.other(self), Filters.musician);
 
         // Check condition(s)
         if (TriggerConditions.cardPileJustShuffledBy(game, effectResult, Filters.and(Filters.your(self), Filters.Ommni_Box))
-                && GameConditions.canSpot(game, self, musicianFilter)) {
+                && GameConditions.canSpot(game, self, Filters.and(otherMusician, LegacyOmmniBox.atSameSite(self)))) {
             ShufflingResult result = (ShufflingResult) effectResult;
             final String zoneOwner = result.getZoneOwner();
             final Zone cardPile = result.getCardPile();
-            int numMusicians = LegacyOmmniBox.countAtSameSite(game, self, Filters.musician);
+            int numMusicians = LegacyOmmniBox.countAtSameSite(game, self, otherMusician);
             int pileSize = game.getGameState().getCardPileSize(zoneOwner, cardPile);
             final int count = Math.min(numMusicians, pileSize);
             if (count > 0) {

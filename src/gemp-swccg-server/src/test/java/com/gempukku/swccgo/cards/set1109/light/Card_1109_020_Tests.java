@@ -135,16 +135,14 @@ public class Card_1109_020_Tests {
     }
 
     @Test
-    public void ThatsOneMayChooseZeroCardsAfterSelectingPlacement() {
+    public void ThatsOnePlacesAtLeastOneCardOnceUsed() {
         var scn = PlacementReady();
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(scn.GetLSCard("thatsone"), "Place up to two cards");
-        assertEquals(0, scn.LSGetChoiceMin());
-        scn.LSChooseCards();
+        assertEquals(1, scn.LSGetChoiceMin());
+        scn.LSChooseCards(scn.GetLSCard("h1"));
         scn.PassAllResponses();
-        assertTrue(scn.AwaitingLSDeployPhaseActions() || scn.AwaitingDSDeployPhaseActions());
-        assertEquals(force, scn.GetLSForcePileCount());
-        assertInZone(Zone.HAND, scn.GetLSCard("h1"));
+        assertEquals(force + 1, scn.GetLSForcePileCount());
     }
 
     @Test

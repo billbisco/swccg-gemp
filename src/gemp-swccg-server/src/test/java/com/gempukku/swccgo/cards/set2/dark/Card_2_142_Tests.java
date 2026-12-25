@@ -76,11 +76,11 @@ public class Card_2_142_Tests {
         scn.BoardAsPilot(falcon, han);
         scn.BoardAsPassenger(falcon, luke);
         scn.BoardAsPilot(devastator, tarkin);
+        scn.BoardAsPassenger(devastator, scn.GetDSCard("vader"));
         scn.AttachCardsTo(falcon, quad);
         scn.AttachCardsTo(devastator, beam);
         scn.gameState().captureStarship(scn.game(), falcon, devastator);
     }
-
 
     @Test
     public void WeHaveAPrisonerIsNotPlayableOnCapturedStarshipWithoutEnoughForce() {
@@ -127,5 +127,38 @@ public class Card_2_142_Tests {
         assertEquals(force - 1, scn.GetDSForcePileCount()); //test1
         assertTrue(leia.isCaptive()); //test2
         assertInZone(Zone.LOST_PILE, prisoner); //test3
+    }
+
+    @Test
+    public void WeHaveAPrisonerCapturesAllCharactersOnCapturedStarshipForTwoForceEach() {
+        var scn = GetScenario();
+        var falcon = scn.GetLSCard("falcon");
+        var han = scn.GetLSCard("han");
+        var luke = scn.GetLSCard("luke");
+        var quad = scn.GetLSCard("quad");
+        var prisoner = scn.GetDSCard("prisoner");
+
+        scn.StartGame();
+        //test1: uses 4 Force for two characters; test2: both are captured; test3: the starship's weapon is not affected
+        Capture(scn);
+        scn.MoveCardsToDSHand(prisoner);
+        scn.DSActivateForceCheat(6);
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.DSPlayCard(prisoner);
+        scn.DSChooseCard(falcon);
+        scn.PassAllResponses();
+        assertEquals(force - 4, scn.GetDSForcePileCount()); //test1
+        assertTrue(scn.DSHasCardChoiceNotAvailable(quad)); //test3
+        scn.DSChooseCard(han);
+        scn.PassAllResponses();
+        scn.DSChoose("Seize");
+        scn.DSChooseCard(scn.GetDSCard("tarkin"));
+        scn.PassAllResponses();
+        scn.DSChoose("Seize");
+        scn.PassAllResponses();
+        assertTrue(han.isCaptive()); //test2
+        assertTrue(luke.isCaptive());
+        assertTrue(scn.IsAttachedTo(falcon, quad));
     }
 }

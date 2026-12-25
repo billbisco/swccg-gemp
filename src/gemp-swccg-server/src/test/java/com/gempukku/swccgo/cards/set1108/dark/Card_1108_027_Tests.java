@@ -129,9 +129,9 @@ public class Card_1108_027_Tests {
         return scn;
     }
 
-    private void CheckReact(boolean atHerd) {
-        var scn = Battle(atHerd, true);
-        var site = atHerd ? scn.GetDSStartingLocation() : scn.GetDSCard("camp");
+    private void CheckReact() {
+        var scn = Battle(true, true);
+        var site = scn.GetDSStartingLocation();
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("herd"), "React");
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
@@ -144,12 +144,13 @@ public class Card_1108_027_Tests {
 
     @Test
     public void BanthaHerdDeploysTuskenRaidersAndBanthasFreeAsAReactToBattleAgainstYourLoneTuskenRaider() {
-        CheckReact(true);
+        CheckReact();
     }
 
     @Test
-    public void BanthaHerdReactsToBattleAgainstYourLoneTuskenRaiderAtAnotherSite() {
-        CheckReact(false);
+    public void BanthaHerdDoesNotReactToBattleAtAnotherSite() {
+        var scn = Battle(false, true);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("herd"), "React"));
     }
 
     @Test

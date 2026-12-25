@@ -112,7 +112,7 @@ public class Card1108_045 extends AbstractUsedOrStartingInterrupt {
                         Filter jabbaInLoreOrGameText = Filters.or(Filters.loreContains("Jabba"), Filters.loreContains("Jabbas"), Filters.gameTextContains("Jabba"), Filters.gameTextContains("Jabbas"));
                         // Perform result(s)
                         action.appendEffect(
-                                new TakeCardsIntoHandFromReserveDeckEffect(action, playerId, 0, 1, Filters.and(Filters.Effect_of_any_Kind, jabbaInLoreOrGameText), false) {
+                                new TakeCardsIntoHandFromReserveDeckEffect(action, playerId, 1, 1, Filters.and(Filters.Effect_of_any_Kind, jabbaInLoreOrGameText), false) {
                                     @Override
                                     protected void cardsTakenIntoHand(Collection<PhysicalCard> cards) {
                                         if (!cards.isEmpty()) {

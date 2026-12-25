@@ -146,13 +146,12 @@ public class Card_1113_016_Tests {
     }
 
     @Test
-    public void ComScanDetectionPeeksAtAFaceDownCardUnderOpponentsCardOnTable() {
+    public void ComScanDetectionPeeksAtAFaceDownCardAtALocation() {
         var scn = GetScenario();
         var scan = scn.GetDSCard("scan");
         var grabber = scn.GetDSCard("grabber");
         scn.StartGame();
-        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("starting"));
-        scn.StackCardsFaceDownOn(scn.GetDSCard("starting"), grabber);
+        scn.StackCardsFaceDownOn(scn.GetLSStartingLocation(), grabber);
         scn.MoveCardsToDSHand(scan);
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSPlayCard(scan, "Peek");
@@ -163,6 +162,19 @@ public class Card_1113_016_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.STACKED_FACE_DOWN, grabber);
         assertInZone(Zone.TOP_OF_USED_PILE, scan);
+    }
+
+    @Test
+    public void ComScanDetectionCannotPeekAtACardStackedFaceDownUnderACardAtTheSideOfTheTable() {
+        var scn = GetScenario();
+        var scan = scn.GetDSCard("scan");
+        var starting = scn.GetDSCard("starting");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(starting);
+        scn.StackCardsFaceDownOn(starting, scn.GetDSCard("grabber"));
+        scn.MoveCardsToDSHand(scan);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertFalse(scn.DSCardPlayAvailable(scan));
     }
 
     @Test

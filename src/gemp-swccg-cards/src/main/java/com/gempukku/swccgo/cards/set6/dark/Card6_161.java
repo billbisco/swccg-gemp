@@ -47,8 +47,7 @@ public class Card6_161 extends AbstractLostInterrupt {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.isBattleDestinyDrawingJustCompletedForPlayer(game, effectResult, opponent)
-                && GameConditions.didDrawMoreThanBattleDestinies(game, opponent, 2)
+        if (TriggerConditions.justDrewMoreThanBattleDestinies(game, effectResult, opponent, 2)
                 && GameConditions.canCancelOpponentsPreviouslyDrawnBattleDestiny(game, playerId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);

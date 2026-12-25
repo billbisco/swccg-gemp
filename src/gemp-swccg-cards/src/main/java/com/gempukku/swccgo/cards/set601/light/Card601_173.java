@@ -66,7 +66,7 @@ public class Card601_173 extends AbstractRepublic {
             action.setText("Deploy Elegant Lightsaber on her");
 
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 2));
+                    new LoseForceEffect(action, playerId, 2, true));
             action.appendEffect(
                     new DeployCardToTargetFromReserveDeckEffect(action, Filters.title("Elegant Lightsaber"), Filters.and(self), true));
             actions.add(action);

@@ -15,9 +15,9 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.decisions.YesNoDecision;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.effects.PlaceCardsInUsedPileFromTableEffect;
-import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardsOnTableEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsToLocationFromReserveDeckEffect;
@@ -108,21 +108,20 @@ public class Card7_249 extends AbstractLostInterrupt {
                                             final Collection<PhysicalCard> cardsToEscape = Filters.filterActive(game, self,
                                                     Filters.and(Filters.owner(opponent), Filters.or(Filters.character, Filters.vehicle, Filters.starship), Filters.here(forceDrainLocation)));
                                             if (!cardsToEscape.isEmpty()) {
+                                                // Each card "may 'escape'", so opponent chooses card by card
                                                 action.appendEffect(
-                                                        new PlayoutDecisionEffect(action, opponent,
-                                                                new YesNoDecision("Do you want your characters, vehicles, and starships to 'escape'?") {
-                                                                    @Override
-                                                                    protected void yes() {
-                                                                        game.getGameState().sendMessage(opponent + " chooses for characters, vehicles, and starships to 'escape' to Used Pile");
-                                                                        action.appendEffect(
-                                                                                new PlaceCardsInUsedPileFromTableEffect(action, opponent, cardsToEscape));
-                                                                    }
-
-                                                                    @Override
-                                                                    protected void no() {
-                                                                        game.getGameState().sendMessage(opponent + " chooses for characters, vehicles, and starships to not 'escape' to Used Pile");
-                                                                    }
-                                                                }));
+                                                        new ChooseCardsOnTableEffect(action, opponent, "Choose characters, vehicles, and starships to 'escape'", 0, Integer.MAX_VALUE, cardsToEscape) {
+                                                            @Override
+                                                            protected void cardsSelected(Collection<PhysicalCard> selectedCards) {
+                                                                if (selectedCards.isEmpty()) {
+                                                                    game.getGameState().sendMessage(opponent + " chooses for characters, vehicles, and starships to not 'escape' to Used Pile");
+                                                                    return;
+                                                                }
+                                                                game.getGameState().sendMessage(opponent + " chooses for " + GameUtils.getAppendedNames(selectedCards) + " to 'escape' to Used Pile");
+                                                                action.appendEffect(
+                                                                        new PlaceCardsInUsedPileFromTableEffect(action, opponent, selectedCards));
+                                                            }
+                                                        });
                                             }
                                         }
                                     }
