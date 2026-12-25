@@ -34,7 +34,7 @@ public class Card_3_024_TextStates_Tests extends TextStateTestBase {
 
     /** WED-1016 is at a Bespin docking bay; Light Side forfeits a 'hit' X-wing at the Bespin system or at a related cloud sector. */
     private static VirtualTableScenario xwingForfeited(String id, boolean atSector) {
-        var scn = ground(Map.of("techie", id, "xwing", "1_144", "bespin", "5_76", "clouds", "5_85", "bay", "5_78", "pilot", "1_27"), Map.of("destroyer", "1_301", "tie", "1_300", "tie2", "1_303", "tiePilot", "1_180", "tiePilot2", "1_180"));
+        var scn = ground(Map.of("techie", id, "xwing", "1_144", "bespin", "5_76", "clouds", "5_85", "bay", "5_83", "pilot", "1_27"), Map.of("destroyer", "1_301", "tie", "1_300", "tie2", "1_303", "tiePilot", "1_180", "tiePilot2", "1_180"));
         var place = scn.GetLSCard(atSector ? "clouds" : "bespin");
         var xwing = scn.GetLSCard("xwing");
         scn.StartGame();
@@ -52,9 +52,7 @@ public class Card_3_024_TextStates_Tests extends TextStateTestBase {
         scn.SkipToDamageSegment(false);
         passResponsesUntil(scn, scn::AwaitingLSBattleDamagePayment);
         scn.LSChooseCard(xwing);
-        if (scn.LSDecisionAvailable("ould you like") || scn.LSDecisionAvailable("Do you want")) {
-            scn.LSChooseYes();
-        }
+        scn.LSChooseYes();
         return scn;
     }
 

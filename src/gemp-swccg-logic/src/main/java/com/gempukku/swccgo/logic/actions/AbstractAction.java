@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.actions;
 
+import com.gempukku.swccgo.logic.effects.LoseForceEffect;
+import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -501,6 +503,25 @@ public abstract class AbstractAction implements Action {
         for (StandardEffect processedCost : _processedStandardCosts) {
             if (!processedCost.wasCarriedOut())
                 return true;
+        }
+        return false;
+    }
+
+    /**
+     * Determines if using or losing Force by the player is a cost of this action, paid already or not.
+     * @param playerId the player
+     * @return true or false
+     */
+    public final boolean hasForceCost(String playerId) {
+        for (List<StandardEffect> costs : Arrays.<List<StandardEffect>>asList(_preTargetingCosts, _processedPreTargetingCosts,
+                _beforeStandardCosts, _processedBeforeStandardCosts, _standardCosts, _processedStandardCosts)) {
+            for (StandardEffect cost : costs) {
+                if (cost instanceof UseForceEffect && ((UseForceEffect) cost).getPlayerId().equals(playerId)
+                        && ((UseForceEffect) cost).getTotalAmountOfForceToUse() > 0)
+                    return true;
+                if (cost instanceof LoseForceEffect && playerId.equals(((LoseForceEffect) cost).getPlayerToLoseForce()))
+                    return true;
+            }
         }
         return false;
     }

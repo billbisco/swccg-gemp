@@ -42,6 +42,9 @@ public class MoveThroughSitesTests {
                 }},
                 new HashMap<>() {{
                     put("battledroid", "12_118"); //opponent's characters require +1 Force to move from same site
+                    put("laserGate", "2_113"); //only a character with power + ability > 4 or a Lift Tube may pass
+                    put("restrictedAccess", "5_122"); //opponent's characters must use 1 more Force to pass
+                    put("secondRestrictedAccess", "5_122");
                     put("bewil", "5_92"); //opponent's characters may not move from same site to a mobile site
                 }},
                 10,
@@ -179,5 +182,86 @@ public class MoveThroughSitesTests {
         scn.MoveCardsToLocation(site(scn, "D"), scn.GetDSCard("bewil"));
         assertEquals(1, move(scn, scn.GetLSCard("kalfalnl"), "D"));
         assertAtLocation(site(scn, "D"), scn.GetLSCard("kalfalnl"));
+    }
+
+    /** Places the card between the given site and the next one to the right. */
+    private void placeAfter(VirtualTableScenario scn, String card, int leftSite) {
+        scn.PlaceBetweenSites(site(scn, SITES[leftSite]), site(scn, SITES[leftSite + 1]), scn.GetDSCard(card));
+    }
+
+    @Test
+    public void MoveThroughSitesEndsBeforeLaserGate() {
+        //gate after A: no move at all; after B or C: the sites before the gate may be reached
+        for (int gap = 0; gap < 3; ++gap) {
+            var scn = kalfalnlAtA();
+            var kalfalnl = scn.GetLSCard("kalfalnl");
+            placeAfter(scn, "laserGate", gap);
+            scn.SkipToLSTurn(Phase.MOVE);
+            assertEquals(gap > 0, scn.LSCardActionAvailable(kalfalnl, "Move using landspeed"));
+            if (gap > 0) {
+                scn.LSUseCardAction(kalfalnl, "Move using landspeed");
+                for (int i = 1; i <= 3; ++i) {
+                    assertEquals(i <= gap, scn.LSHasCardChoiceAvailable(site(scn, SITES[i])));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void MoveThroughSitesLiftTubePassesLaserGateAndRestrictedAccessForTheNormalCost() {
+        for (int gap = 0; gap < SITES.length - 1; ++gap) {
+            var scn = liftTubeAtA();
+            var tube = scn.GetLSCard("tube");
+            placeAfter(scn, "laserGate", gap);
+            placeAfter(scn, "restrictedAccess", gap);
+            assertEquals(1, move(scn, tube, "F"));
+            assertAtLocation(site(scn, "F"), tube);
+        }
+    }
+
+    @Test
+    public void MoveThroughSitesPaysRestrictedAccessOnlyWhenItIsPassed() {
+        for (int gap = 0; gap < 3; ++gap) {
+            for (int destination = 1; destination <= 3; ++destination) {
+                var scn = kalfalnlAtA();
+                var kalfalnl = scn.GetLSCard("kalfalnl");
+                placeAfter(scn, "restrictedAccess", gap);
+                assertEquals(destination > gap ? 2 : 1, move(scn, kalfalnl, SITES[destination]));
+                assertAtLocation(site(scn, SITES[destination]), kalfalnl);
+            }
+        }
+    }
+
+    @Test
+    public void MoveThroughSitesPaysTwoRestrictedAccessOnce() {
+        var scn = kalfalnlAtA();
+        var kalfalnl = scn.GetLSCard("kalfalnl");
+        placeAfter(scn, "restrictedAccess", 0);
+        placeAfter(scn, "secondRestrictedAccess", 2);
+        assertEquals(2, move(scn, kalfalnl, "D"));
+        assertAtLocation(site(scn, "D"), kalfalnl);
+    }
+
+    @Test
+    public void MoveThroughSitesReachesOnlySitesBeforeRestrictedAccessWithoutTheExtraForce() {
+        var scn = kalfalnlAtA();
+        var kalfalnl = scn.GetLSCard("kalfalnl");
+        placeAfter(scn, "restrictedAccess", 1);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.DrainLSForcePileTo(1);
+        scn.SkipToPhase(Phase.MOVE);
+        assertEquals(1, scn.GetLSForcePileCount());
+        scn.LSMoveCard(kalfalnl, site(scn, "B"));
+        scn.PassAllResponses();
+        assertAtLocation(site(scn, "B"), kalfalnl);
+
+        //directly beside the Effect there is nowhere to go for 1 Force
+        scn = kalfalnlAtA();
+        kalfalnl = scn.GetLSCard("kalfalnl");
+        placeAfter(scn, "restrictedAccess", 0);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.DrainLSForcePileTo(1);
+        scn.SkipToPhase(Phase.MOVE);
+        assertFalse(scn.LSCardActionAvailable(kalfalnl, "Move using landspeed"));
     }
 }

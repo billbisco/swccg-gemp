@@ -53,11 +53,14 @@ public class Card_2_080_TextStates_Tests extends TextStateTestBase {
             if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("target"))) {
                 scn.LSChooseCard(scn.GetDSCard("target"));
             }
+            else if (scn.DecisionAvailable(scn.GetDecidingPlayer(), "Choose card to be lost")) {
+                settle(scn);
+            }
             else if (scn.GetCurrentPhase() == Phase.DEPLOY) {
                 break;
             }
             else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
+                pass(scn);
             }
         }
         assertEquals(lost(scn.GetDSCard("target")), lost(seeker));

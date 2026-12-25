@@ -76,12 +76,15 @@ public class Card_2_117_TextStates_Tests extends TextStateTestBase {
         scn.SkipToDamageSegment(false);
         scn.DSPayBattleDamageFromCardInPlay(pilot);
         scn.DSPayRemainingBattleDamageFromReserveDeck();
-        for (int i = 0; i < 20 && !scn.AwaitingLSBattlePhaseActions(); ++i) {
-            if (scn.GetCurrentDecision().getText().toLowerCase().contains("required")) {
+        for (int i = 0; i < 20 && !scn.AwaitingLSBattlePhaseActions() && !scn.AwaitingDSBattlePhaseActions(); ++i) {
+            if (scn.DecisionAvailable(scn.GetDecidingPlayer(), "Used Pile")) {
+                settle(scn);
+            }
+            else if (scn.GetCurrentDecision().getText().toLowerCase().contains("required")) {
                 scn.PlayerDecided(scn.GetDecidingPlayer(), "0");
             }
             else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
+                pass(scn);
             }
         }
         assertTrue(lost(pilot));

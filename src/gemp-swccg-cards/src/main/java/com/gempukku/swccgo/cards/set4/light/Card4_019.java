@@ -47,7 +47,7 @@ public class Card4_019 extends AbstractImmediateEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotAttemptJediTestsModifier(self, Filters.apprentice, new InPlayDataSetCondition(self)));
+        modifiers.add(new MayNotAttemptJediTestsModifier(self, Filters.hasAttached(self), new InPlayDataSetCondition(self)));
         modifiers.add(new EachTrainingDestinyModifier(self, Filters.hasAttached(self),  3));
         return modifiers;
     }

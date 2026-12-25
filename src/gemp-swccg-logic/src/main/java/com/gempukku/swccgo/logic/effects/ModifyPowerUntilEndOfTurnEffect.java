@@ -10,7 +10,6 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
-import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult;
@@ -18,8 +17,7 @@ import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult
 /**
  * An effect to modify the power of card until end of the turn.
  */
-public class ModifyPowerUntilEndOfTurnEffect extends AbstractSuccessfulEffect {
-    private PhysicalCard _cardToModify;
+public class ModifyPowerUntilEndOfTurnEffect extends AbstractModifyPowerEffect {
     private float _modifierAmount;
     private boolean _cumulatively;
 
@@ -41,8 +39,7 @@ public class ModifyPowerUntilEndOfTurnEffect extends AbstractSuccessfulEffect {
      * @param cumulatively true if cumulatively, otherwise false
      */
     public ModifyPowerUntilEndOfTurnEffect(Action action, PhysicalCard cardToModify, float modifierAmount, boolean cumulatively) {
-        super(action);
-        _cardToModify = cardToModify;
+        super(action, cardToModify);
         _modifierAmount = modifierAmount;
         _cumulatively = cumulatively;
     }

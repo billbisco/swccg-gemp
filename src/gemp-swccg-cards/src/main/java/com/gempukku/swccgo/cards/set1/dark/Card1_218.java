@@ -84,6 +84,9 @@ public class Card1_218 extends AbstractNormalEffect {
         }
 
         List<PlayCardAction> actions = super.getPlayCardActions(playerId, game, self, sourceCard, forFree, changeInCost, deploymentOption, deploymentRestrictionsOption, deployAsCaptiveOption, reactActionOption, cardToDeployWith, cardToDeployWithForFree, cardToDeployWithChangeInCost, deployTargetFilter, specialLocationConditions);
+        if (!targetsNavComputerOrAstromech()) {
+            return actions;
+        }
         for (final PlayCardAction action : actions) {
             // Ask player to target starship's nav computer or astromech
             action.appendTargeting(
@@ -203,5 +206,10 @@ public class Card1_218 extends AbstractNormalEffect {
         modifiers.add(new RemovePermanentAstromechsModifier(self, inPlayDataSet, starship));
         modifiers.add(new AstromechCapacityModifier(self, starship, inPlayDataSet, 1));
         return modifiers;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean targetsNavComputerOrAstromech() {
+        return true;
     }
 }

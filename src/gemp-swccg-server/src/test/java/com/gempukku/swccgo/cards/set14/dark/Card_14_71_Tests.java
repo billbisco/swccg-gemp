@@ -244,4 +244,36 @@ public class Card_14_71_Tests {
         scn.LSInitiateBattle(marketplace);
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
     }
+
+    @Test
+    public void ThreeB3TwentyOneLosesBattleDroidNotChosenAfterDeployingAnother() {
+        //test1: X = 2 reveals two cards, the third stays
+        //test2: the chosen battle droid deploys, the other is lost
+        var scn = GetScenario();
+        var threeb3 = scn.GetDSCard("threeb3");
+        var bd1 = scn.GetDSCard("bd1");
+        var bd2 = scn.GetDSCard("bd2");
+        var vader = scn.GetDSCard("vader");
+        var hallway = scn.GetLSCard("hallway");
+
+        BattleAtHallway(scn, 2, vader, bd2, bd1);
+        scn.DSUseCardAction(threeb3, "Reveal cards from Reserve Deck");
+        scn.DSDecided(2);
+        scn.PassAllResponses();
+        assertEquals(2, scn.DSGetBPChoices().size()); //test1
+        scn.DSPass();
+        scn.LSPass();
+        scn.DSChooseCard(bd2);
+        scn.PassAllResponses();
+        scn.DSChooseCard(hallway);
+        scn.PassAllResponses();
+        scn.DSPass();
+        scn.PassAllResponses();
+
+        assertTrue(scn.IsParticipatingInBattle(threeb3, bd2)); //test2
+        assertInZone(Zone.LOST_PILE, bd1); //test2
+        assertEquals(vader, scn.GetTopOfDSReserveDeck()); //test1
+        assertEquals(0, scn.GetDSForcePileCount());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
 }

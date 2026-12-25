@@ -43,7 +43,7 @@ public class Card_2_139_TextStates_Tests extends TextStateTestBase {
         scn.PrepareDSDestiny(4);
         scn.DSPlayCard(scn.GetDSCard("sniper"));
         scn.DSChooseCard(scn.GetDSCard("blaster"));
-        passResponsesUntil(scn, () -> scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke")));
+        passResponsesUntil(scn, () -> scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke")) || darkMay(scn, scn.GetDSCard("sniper"), "Add 2 to weapon destiny"));
         if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke"))) {
             scn.DSChooseCard(scn.GetLSCard("luke"));
         }
