@@ -20,6 +20,7 @@ import java.time.LocalDate;
 public class Card4_015o extends Card4_015 {
     public Card4_015o() {
         super();
+        setLore("2 kilo lifting capacity and .85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.");
         setGameText("Deploy on any R-unit droid to give that droid thief skill. Once during each of your control phases, you may use 1 Force to target a weapon or device present. Draw destiny. If destiny > 2, target is 'stolen.' Target may then be transferred for free. Droid is immune to Disarmed.");
         setTextState(new TextState("4_15", "Printed",
                 "Dagobah printing (Decipher, April 1997)",

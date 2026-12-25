@@ -19,6 +19,7 @@ import java.time.LocalDate;
 public class Card4_039o extends Card4_039 {
     public Card4_039o() {
         super();
+        setLore("'Use the Force. Yes. . . Now, the stone. Feel it.'");
         setGameText("Use 2 Force to deploy on any Dagobah site. Randomly select two cards from opponent's hand and place them, unseen, face down beneath Stone Pile. If opponent occupies this site, Effect canceled. If Effect canceled, cards return to opponent's hand.");
         setTextState(new TextState("4_39", "Printed",
                 "Dagobah printing (Decipher, April 1997)",

@@ -29,9 +29,8 @@ import java.util.List;
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
  * As printed it targets either player's troopers "together at same or adjacent exterior site" (all at one site,
- * present or not) from an AT-AT "at a site". Decipher Glossary 2.0 (November 1998) changed it to any number of
- * opponent's troopers present at the same or an adjacent exterior site and an AT-AT present at a site (the current
- * card, Card3_141).
+ * present or not). Decipher Glossary 2.0 (November 1998) changed it to any number of opponent's troopers present
+ * at the same or an adjacent exterior site (the current card, Card3_141).
  */
 public class Card3_141o extends Card3_141 {
     public Card3_141o() {

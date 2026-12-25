@@ -21,6 +21,7 @@ import java.time.LocalDate;
 public class Card4_108o extends Card4_108d {
     public Card4_108o() {
         super();
+        setLore("Avian jungle-dweller. Fiercely territorial. Uses powerful talons to pick up and bear off victims. Carries up to nine times its own body weight. Feeds primarily on root lizards and vine snakes.");
         setGameText("*Ferocity = destiny - 1. Habitat: exterior sites on Endor, Yavin 4 and Dagobah. Instead of attacking a character, grabs that character and carries it as far as possible (up to two sites away).");
         setTextState(new TextState("4_108", "Printed",
                 "Dagobah printing (Decipher, April 1997)",

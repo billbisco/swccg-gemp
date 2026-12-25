@@ -16,6 +16,7 @@ import java.time.LocalDate;
 public class Card4_110d extends Card4_110 {
     public Card4_110d() {
         super();
+        setLore("Silicon-based spaceborne lifeform. Frequently called a 'power sucker.' Feeds on energy such as stellar radiation and electrical discharges. Absorbs minerals from starship hulls.");
         setGameText("Habitat: unrestricted. Moves like a starfighter. May attack starfighters, and must attack one if present by attaching to cumulatively reduce power and hyperspeed by 2 (detaches only when both < 1).");
         setTextState(new TextState("4_110", "D-E1",
                 "Decipher Glossary Supplement, 29 January 2002",

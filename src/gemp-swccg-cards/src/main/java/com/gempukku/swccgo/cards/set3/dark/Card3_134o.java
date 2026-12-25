@@ -22,6 +22,7 @@ import java.time.LocalDate;
 public class Card3_134o extends Card3_134 {
     public Card3_134o() {
         super();
+        setLore("''Fraid there's not much left...I didn't hit it that hard; it musta had a self-destruct.'");
         setGameText("Sacrifice (forfeit) a droid to cancel all attrition against you at same site this turn. OR Re-target an opponent's weapon to one of your droids at same site. If droid is lost, use original target's forfeit number.");
         setTextState(new TextState("3_134", "Printed",
                 "Hoth printing (Decipher, November 1996)",
