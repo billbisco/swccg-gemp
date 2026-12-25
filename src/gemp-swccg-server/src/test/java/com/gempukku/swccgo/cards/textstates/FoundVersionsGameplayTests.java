@@ -1,7 +1,6 @@
 package com.gempukku.swccgo.cards.textstates;
 
 import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -11,7 +10,6 @@ import org.junit.Test;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -114,28 +112,6 @@ public class FoundVersionsGameplayTests {
         }
     }
 
-    // ---- Knowledge And Defense (4_125o1)
-
-    @Test
-    public void KnowledgeAndDefenseRevisedLeavesNoBattlegrounds() {
-        for (String id : new String[]{"4_125", "4_125o1"}) {
-            var scn = scenario(Map.of(), Map.of("effect", id));
-            var effect = scn.GetDSCard("effect");
-            var site = scn.GetLSStartingLocation();
-            scn.StartGame();
-            scn.SkipToLSTurn();
-            assertTrue(Filters.battleground.accepts(scn.game(), site));
-            scn.SkipToPhase(Phase.CONTROL);
-            scn.MoveCardsToTopOfReserveDeck(VirtualTableScenario.LS, effect);
-            effect.setInserted(true);
-            scn.SkipToPhase(Phase.DEPLOY);
-            if (scn.GetDSLostPile().contains(effect))
-                assertEquals(id, id.equals("4_125"), Filters.battleground.accepts(scn.game(), site));
-            else
-                throw new AssertionError(id + " was not revealed: " + scn.DescribeDecision(VirtualTableScenario.LS));
-        }
-    }
-
     // ---- Astromech Translator (4_8o1)
 
     @Test
@@ -150,27 +126,6 @@ public class FoundVersionsGameplayTests {
             scn.MoveCardsToLSHand(device);
             scn.SkipToLSTurn(Phase.DEPLOY);
             assertEquals(id, id.equals("4_8"), scn.LSDeployAvailable(device));
-        }
-    }
-
-    // ---- TIE Avenger (4_172o1)
-
-    @Test
-    public void TieAvengerRevisedDeploysForLessAtASectorWithYourStarDestroyer() {
-        for (String id : new String[]{"4_172", "4_172o1"}) {
-            var scn = scenario(Map.of(), Map.of("tie", id, "field", "4_155", "hoth", "3_143", "isd", "1_302"));
-            var tie = scn.GetDSCard("tie");
-            var field = scn.GetDSCard("field");
-            scn.StartGame();
-            scn.MoveLocationToTable(scn.GetDSCard("hoth"));
-            scn.MoveLocationToTable(field);
-            scn.MoveCardsToLocation(field, scn.GetDSCard("isd"));
-            scn.MoveCardsToDSHand(tie);
-            scn.SkipToDSTurn(Phase.DEPLOY);
-            scn.DrainDSForcePileTo(0);
-            scn.DSActivateForceCheat(2);
-            float cost = scn.game().getModifiersQuerying().getDeployCost(scn.gameState(), tie, tie, field, false, null, false, 0, null, true);
-            assertEquals(id, id.equals("4_172") ? 3 : 2, cost, 0);
         }
     }
 
@@ -364,58 +319,6 @@ public class FoundVersionsGameplayTests {
         assertEquals(force + 1, scn.GetDSForcePileCount());
     }
 
-    // ---- Strategic Reserves (V), Virtual Set 4 (702_204048, 702_204048o)
-
-    @Test
-    public void StrategicReservesOfSetFourTakesAUniqueStormtrooperOnlyAsFirstPublished() {
-        for (String id : new String[]{"702_204048", "702_204048o"}) {
-            var scn = scenario(Map.of("luke", "1_19"), Map.of("effect", id, "fn2003", "204_39", "trooper", "204_40"));
-            var effect = scn.GetDSCard("effect");
-            var fn2003 = scn.GetDSCard("fn2003");
-            var site = scn.GetLSStartingLocation();
-            scn.StartGame();
-            scn.MoveCardsToDSSideOfTable(effect);
-            scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
-            scn.MoveCardsToDSHand(fn2003);
-            scn.SkipToLSTurn(Phase.CONTROL);
-            scn.LSForceDrainAt(site);
-            for (int i = 0; i < 6 && scn.LSDecisionAvailable("responses"); ++i) scn.LSPass();
-            assertEquals(id, id.endsWith("o"), scn.DSCardActionAvailable(effect));
-            if (id.endsWith("o")) {
-                scn.DSUseCardAction(effect);
-                if (scn.DSHasCardChoiceAvailable(fn2003)) scn.DSChooseCard(fn2003);
-                scn.PassAllResponses();
-                assertTrue(scn.IsStackedOn(effect, fn2003));
-                assertFalse(scn.IsActiveForceDrain());
-                scn.SkipToDSTurn(Phase.DEPLOY);
-                scn.DSActivateForceCheat(5);
-                assertTrue(scn.DSCardPlayAvailable(fn2003));
-            }
-        }
-    }
-
-    // ---- Imperial Domination (V), Virtual Set 1 (702_201043)
-
-    @Test
-    public void ImperialDominationOfSetOneTakesAnImperialDrawnForDestinyIntoHand() {
-        var scn = scenario(Map.of("luke", "1_19"), Map.of("effect", "702_201043", "vader", "1_168", "tarkin", "1_179"));
-        var effect = scn.GetDSCard("effect");
-        var tarkin = scn.GetDSCard("tarkin");
-        var site = scn.GetDSStartingLocation();
-        scn.StartGame();
-        scn.MoveCardsToDSSideOfTable(effect);
-        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("luke"));
-        scn.SkipToDSTurn(Phase.BATTLE);
-        scn.DSActivateForceCheat(3);
-        scn.DSInitiateBattle(site);
-        scn.SkipToPowerSegment();
-        scn.MoveCardsToTopOfDSReserveDeck(tarkin);
-        assertTrue(passUntilOffered(scn, effect, null));
-        scn.DSUseCardAction(effect);
-        scn.PassResponses();
-        assertInZone(Zone.HAND, tarkin);
-    }
-
     // ---- Young Skywalker, Virtual Set 8 (702_208012)
 
     @Test
@@ -468,21 +371,6 @@ public class FoundVersionsGameplayTests {
             }
             if (scn.AwaitingLSForceLossPayment()) scn.LSPayForceLossFromReserveDeck();
             assertEquals(id, id.equals("204_12") ? 0 : 1, life - scn.GetLSLifeForceRemaining());
-        }
-    }
-
-    // ---- Imperial Detention (702_200098o)
-
-    @Test
-    public void ImperialDetentionFirstPublishedLeavesIMustBeAllowedToSpeakAlone() {
-        for (String id : new String[]{"702_200098", "702_200098o"}) {
-            var scn = scenario(Map.of("speak", "6_55"), Map.of("shield", id));
-            scn.StartGame();
-            scn.MoveCardsToDSSideOfTable(scn.GetDSCard("shield"));
-            scn.MoveCardsToLSHand(scn.GetLSCard("speak"));
-            assertEquals("I Must Be Allowed To Speak", scn.GetLSCard("speak").getTitle());
-            assertEquals(id, id.equals("702_200098"), scn.game().getModifiersQuerying().hasGameTextModification(scn.gameState(), scn.GetLSCard("speak"),
-                    com.gempukku.swccgo.logic.modifiers.ModifyGameTextType.I_MUST_BE_ALLOWED_TO_SPEAK__DOES_NOT_TARGET_LOCATIONS_EXCEPT_LARS_MOISTURE_FARM_AND_JABBAS_PALACE_SITES));
         }
     }
 

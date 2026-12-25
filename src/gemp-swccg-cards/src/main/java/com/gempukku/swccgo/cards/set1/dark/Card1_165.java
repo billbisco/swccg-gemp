@@ -59,10 +59,10 @@ public class Card1_165 extends AbstractImperial {
         // 'Evacuate' relocates Bast and the character from aboard the starship (allowSameLocation, as Escape Pod does);
         // without it relocation never starts from aboard a starship.
         Filter relatedSitesFilter = Filters.and(Filters.relatedSite(self), Filters.locationCanBeRelocatedTo(self, false, false, false, 0, false, true));
-        Filter otherCharacterFilter = Filters.and(getOtherCharacterFilter(self), Filters.presentWith(self), Filters.canBeRelocatedToLocation(relatedSitesFilter, false, false, false, 0, false, true));
+        Filter otherCharacterFilter = Filters.and(Filters.your(self), Filters.non_droid_character, Filters.presentWith(self), Filters.canBeRelocatedToLocation(relatedSitesFilter, false, false, false, 0, false, true));
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, getBattleLocationFilter(self))
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.sameSystem(self))
                 && GameConditions.isAboardAnyStarship(game, self)
                 && GameConditions.canTarget(game, self, otherCharacterFilter)
                 && Filters.canBeRelocatedToLocation(relatedSitesFilter, false, false, false, 0, false, true).accepts(game, self)) {
@@ -74,7 +74,7 @@ public class Card1_165 extends AbstractImperial {
                     new ChooseCardOnTableEffect(action, playerId, "Choose site to 'evacuate' to", relatedSitesFilter) {
                         @Override
                         protected void cardSelected(final PhysicalCard siteToRelocateTo) {
-                            Filter otherCharacterFilter2 = Filters.and(getOtherCharacterFilter(self), Filters.presentWith(self), Filters.canBeRelocatedToLocation(siteToRelocateTo, false, false, false, 0, false, true));
+                            Filter otherCharacterFilter2 = Filters.and(Filters.your(self), Filters.non_droid_character, Filters.presentWith(self), Filters.canBeRelocatedToLocation(siteToRelocateTo, false, false, false, 0, false, true));
                             action.appendTargeting(
                                     new TargetCardOnTableEffect(action, playerId, "Choose character to 'evacuate' with", otherCharacterFilter2) {
                                         @Override
@@ -104,15 +104,5 @@ public class Card1_165 extends AbstractImperial {
             return Collections.singletonList(action);
         }
         return null;
-    }
-
-    /** Where the battle may be. The 1998 Glossary text (1_165d) does not say "at a system". */
-    protected Filter getBattleLocationFilter(PhysicalCard self) {
-        return Filters.sameSystem(self);
-    }
-
-    /** Who may 'evacuate' with Bast. The 1998 Glossary text (1_165d) does not say "your". */
-    protected Filter getOtherCharacterFilter(PhysicalCard self) {
-        return Filters.and(Filters.your(self), Filters.non_droid_character);
     }
 }

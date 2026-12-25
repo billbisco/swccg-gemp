@@ -103,7 +103,7 @@ public class Card4_006 extends AbstractCreature {
             if (belly != null) {
                 final PhysicalCard victim = ((DefeatedResult) effectResult).getCardDefeated();
                 if (Filters.canBeRelocatedToLocation(belly, true, false, true, 0, false).accepts(game, victim)) {
-                    final String opponentOfVictim = getPlayerToChoose(game, self, victim);
+                    final String opponentOfVictim = game.getOpponent(victim.getOwner());
 
                     final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                     action.skipInitialMessageAndAnimation();
@@ -132,10 +132,5 @@ public class Card4_006 extends AbstractCreature {
             }
         }
         return null;
-    }
-
-    /** Who chooses between eaten and relocated. On the printed card it is the Space Slug's owner ("your choice"). */
-    protected String getPlayerToChoose(SwccgGame game, PhysicalCard self, PhysicalCard victim) {
-        return game.getOpponent(victim.getOwner());
     }
 }
