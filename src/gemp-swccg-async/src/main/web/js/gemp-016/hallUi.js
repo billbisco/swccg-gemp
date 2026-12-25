@@ -505,6 +505,7 @@ var GempSwccgHallUI = Class.extend({
             that.openPlayOverlay();
         });
         $(this.deckBuilderButton).button();
+        $("#find-decks-button, #find-decks-more").button();
 
         this.serverTimeDiv = $(".hall-server-time");
         this.serverTimeValue = $(".hall-server-time-value");

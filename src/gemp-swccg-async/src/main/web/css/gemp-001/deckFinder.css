@@ -17,6 +17,8 @@
 .deckFinder button:focus-visible, .deckFinder a:focus-visible, .deckFinder select:focus-visible, .deckFinder input:focus-visible, .deckFinder summary:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
 .deckFinder .df-next { width: 100%; margin: 10px 0; }
 .deckFinder a.df-go { display: inline-flex; align-items: center; }
+.deckFinder .df-wiki { align-self: center; padding: 6px; color: #8ac6f2; }
+.deckFinder .df-other { margin: 8px 0; color: #ffcc66; overflow-wrap: anywhere; }
 .deckFinder .df-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .deckFinder h2 { margin: 14px 0 4px; font-size: 20px; color: #fff; overflow-wrap: anywhere; }
 .deckFinder h3 { margin: 16px 0 8px; font-size: 16px; color: #ffcc66; }
@@ -27,3 +29,6 @@
 .deckFinder .df-large img { cursor: zoom-out; }
 .deckFinder figcaption { padding-top: 3px; }
 @media (max-width: 600px) { .deckFinder .df-filters { grid-template-columns: 1fr 1fr; } .deckFinder select, .deckFinder input, .deckFinder .sp-button, .deckFinder button:not(.df-row), .deckFinder .df-go { min-height: 42px; font-size: 16px; } }
+.deckFinder .df-lines { columns: 250px; list-style: none; margin: 0; padding: 0; }
+.deckFinder .df-lines li { break-inside: avoid; padding: 3px 0; overflow-wrap: anywhere; }
+.deckFinder .df-lines a { color: inherit; }

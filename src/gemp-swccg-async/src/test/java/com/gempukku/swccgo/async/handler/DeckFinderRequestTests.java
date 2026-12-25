@@ -10,10 +10,13 @@ import com.gempukku.swccgo.db.PublicDeckDAO;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Element;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,6 +33,12 @@ public class DeckFinderRequestTests {
     private GuestHandlerFixture _f;
     private DeckRequestHandler _handler;
     private String _cookie;
+    private Path _file;
+
+    @AfterEach
+    public void tearDown() throws Exception {
+        Files.deleteIfExists(_file);
+    }
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -44,7 +53,18 @@ public class DeckFinderRequestTests {
         _f.context.put(PublicDeckDAO.class, publicDecks);
         _f.context.put(SwccgCardBlueprintLibrary.class, LIBRARY);
         _f.context.put(SwccgoFormatLibrary.class, FORMATS);
-        _f.context.put(CollectionsManager.class, mock(CollectionsManager.class));
+        var cards = new com.gempukku.swccgo.game.DefaultCardCollection();
+        cards.addItem("1_168", 60);
+        CollectionsManager collections = mock(CollectionsManager.class);
+        when(collections.getDefaultCollection(false)).thenReturn(cards);
+        _f.context.put(CollectionsManager.class, collections);
+        _file = Files.createTempFile("decks", ".gz");
+        try (var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(_file))) {
+            out.write(("{\"id\":12345,\"page\":\"2001 Worlds & Co\",\"players\":[{\"name\":\"Hunter\",\"page\":null}],\"event\":{\"name\":\"2001 World Championship\",\"page\":null},\"stage\":\"Day 2\","
+                    + "\"format\":{\"name\":\"x\",\"page\":\"Premiere - Death Star II\"},\"year\":2001,\"date\":\"2001-07\",\"side\":\"Dark\",\"finish\":\"1\",\"complete\":true,\"gemp\":null,"
+                    + "\"cards\":[[\"Darth Vader (Premiere)\",2,\"Character\",null],[null,4,\"Not identified\",\"Vadr\"]],\"outside\":[[\"Rare Card\",1,\"x\",null]]}").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        _f.context.put(Path.class, _file);
         _handler = new DeckRequestHandler(_f.context, mock(WikiDeckFetcher.class));
     }
 
@@ -72,7 +92,7 @@ public class DeckFinderRequestTests {
         assertEquals("Darth Vader", answer.getJSONObject("choices").getJSONArray("card").getJSONObject(0).getString("label"));
         assertTrue(answer.getJSONObject("choices").getJSONArray("format").stream().noneMatch(one -> FORMATS.getFormat(((JSONObject) one).getString("value")).isPlaytesting()));
         assertEquals(1, find("format=open", null).getIntValue("count"));
-        assertEquals(0, find("from=1", null).getJSONArray("decks").size());
+        assertEquals(0, find("from=2", null).getJSONArray("decks").size());
         //test2: nobody's own decks are there, also not for their owner unless asked
         assertFalse(get("/find", "", null).body.contains("My secret"));
         assertFalse(get("/find", "", _cookie).body.contains("My secret"));
@@ -82,7 +102,26 @@ public class DeckFinderRequestTests {
         //test3: nonsense
         for (String query : List.of("side=UP", "year=1", "year=20x4", "from=-1", "from=9999999"))
             assertEquals(400, refused("/find", query, null), query);
-        assertEquals(404, refused("/find", "format=nothing", null));
+        assertEquals(0, find("format=nothing", null).getIntValue("count"));
+    }
+
+    @Test
+    public void ADeckOfTheWikiLeadsToItsPageAndItsFile() throws Exception {
+        JSONObject answer = find("year=2001&format=premiere_ds2", null);
+        assertEquals(1, answer.getIntValue("count"));
+        JSONObject deck = answer.getJSONArray("decks").getJSONObject(0);
+        assertEquals(List.of("wiki:12345", "deck-12345.txt", "wiki", "Hunter", "2001 World Championship", "Day 2", "2001-07", "1", "Premiere - Death Star II", 6, true, "2001 Worlds & Co"),
+                List.of(deck.get("id"), deck.get("file"), deck.get("kind"), deck.get("player"), deck.get("event"), deck.get("stage"), deck.get("date"), deck.get("finish"), deck.get("format"), deck.get("cards"), deck.get("whole"), deck.get("page")));
+        assertEquals(false, answer.get("member"), "a visitor can't have the server fetch files of the wiki");
+        Element cards = get("/found", "id=wiki:12345", null).xml.getDocumentElement();
+        assertEquals(0, cards.getElementsByTagName("card").getLength(), "the page's own names only");
+        Element vader = (Element) cards.getElementsByTagName("listed").item(0), unread = (Element) cards.getElementsByTagName("listed").item(1), outside = (Element) cards.getElementsByTagName("listedOutside").item(0);
+        assertEquals("2 Darth Vader (Premiere) 4 Vadr false 1 Rare Card", String.join(" ", vader.getAttribute("count"), vader.getAttribute("page"), unread.getAttribute("count"), unread.getAttribute("title"),
+                "" + unread.hasAttribute("page"), outside.getAttribute("count"), outside.getAttribute("title")));
+        assertEquals(404, refused("/found", "id=wiki:12345&open=true", _cookie), "it opens from its file");
+        //test2: one list in full, with the numbers that the search with it has
+        assertEquals("[{\"value\":\"Hunter\",\"label\":\"Hunter\",\"count\":1},{\"value\":\"leia\",\"label\":\"leia\",\"count\":1}]", JSON.toJSONString(find("list=player", null).get("choices"), com.alibaba.fastjson.serializer.SerializerFeature.SortField)
+                .replaceAll("\\{\"count\":(\\d+),\"label\":(\"\\w+\"),\"value\":(\"\\w+\")}", "{\"value\":$3,\"label\":$2,\"count\":$1}"));
     }
 
     @Test
@@ -104,5 +143,7 @@ public class DeckFinderRequestTests {
         assertEquals(List.of(1, 2023, 2023, 2), List.of(played.get("decks"), played.get("from"), played.get("to"), played.getJSONArray("cards").size()));
         assertEquals(0, JSON.parseObject(get("/played", "start=Nothing", null).body).getIntValue("decks"));
         assertEquals(400, refused("/played", "", null));
+        assertEquals(400, refused("/played", "start=x&year=1", null));
+        assertEquals(0, JSON.parseObject(get("/played", "year=2001&start=" + java.net.URLEncoder.encode(start, "UTF-8"), null).body).getIntValue("decks"));
     }
 }
