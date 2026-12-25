@@ -16,6 +16,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.IgnoresLocationsInGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployAsLandedToLocationModifier;
@@ -57,7 +58,12 @@ public class Card1113_003 extends AbstractSite {
         };
         return List.of(new IgnoresLocationsInGameTextModifier(self,
                 Filters.and(fromVirtualSet9, Filters.title("Wipe Them Out, All Of Them")),
-                (state, modifiers) -> !GameConditions.occupies(game, playerId, self),
+                new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                        return !GameConditions.occupies(game, playerId, self);
+                    }
+                },
                 Filters.or(Filters.starship_site, Filters.holosite)));
     }
 

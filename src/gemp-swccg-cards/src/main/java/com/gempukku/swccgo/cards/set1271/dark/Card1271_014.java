@@ -6,9 +6,11 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.*;
 
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.util.List;
 
 /** Vader's Cape (V), Virtual Block 7.1. */
@@ -24,17 +26,30 @@ public class Card1271_014 extends LegacyVaderEquipment {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         Filter wearer = Filters.hasAttached(self);
-        Condition withJediOrSkywalker = (state, modifiers) -> {
-            PhysicalCard vader = self.getAttachedTo();
-            return vader != null && GameConditions.canSpot(game, self,
-                Filters.and(Filters.or(Filters.Jedi, Filters.Skywalker), Filters.presentWith(vader), Filters.except(vader)));
+        Condition withJediOrSkywalker = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                PhysicalCard vader = self.getAttachedTo();
+                return vader != null && GameConditions.canSpot(game, self,
+                    Filters.and(Filters.or(Filters.Jedi, Filters.Skywalker), Filters.presentWith(vader), Filters.except(vader)));
+            }
         };
         String opponent = game.getOpponent(self.getOwner());
-        Condition duel = (state, modifiers) -> GameConditions.isDuringDuelInitiatedBy(game, opponent)
-            && GameConditions.isDuringDuelWithParticipant(game, wearer);
-        Condition combat = (state, modifiers) -> state.getLightsaberCombatState() != null
-            && opponent.equals(state.getLightsaberCombatState().getPlayerInitiatedLightsaberCombat())
-            && GameConditions.isDuringLightsaberCombatWithParticipant(game, wearer);
+        Condition duel = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return GameConditions.isDuringDuelInitiatedBy(game, opponent)
+                        && GameConditions.isDuringDuelWithParticipant(game, wearer);
+            }
+        };
+        Condition combat = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return state.getLightsaberCombatState() != null
+                        && opponent.equals(state.getLightsaberCombatState().getPlayerInitiatedLightsaberCombat())
+                        && GameConditions.isDuringLightsaberCombatWithParticipant(game, wearer);
+            }
+        };
         return List.of(
             new MovesForFreeUsingLandspeedModifier(self, wearer),
             new DefenseValueModifier(self, wearer, withJediOrSkywalker, 2),

@@ -15,6 +15,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -24,6 +25,7 @@ import com.gempukku.swccgo.logic.modifiers.EachBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PoliticsModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collection;
@@ -67,7 +69,12 @@ public class Card1116_044 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         String owner = self.getOwner();
-        Condition politics = (state, querying) -> querying.getTotalPoliticsAtGalacticSenate(state, owner) > 5;
+        Condition politics = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying querying) {
+                return querying.getTotalPoliticsAtGalacticSenate(state, owner) > 5;
+            }
+        };
         Filter battlegrounds = Filters.and(Filters.battleground,
                 Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.Imperial)));
         List<Modifier> modifiers = new LinkedList<>();

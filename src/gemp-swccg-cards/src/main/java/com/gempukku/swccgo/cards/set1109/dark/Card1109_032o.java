@@ -11,6 +11,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
@@ -62,10 +63,20 @@ public class Card1109_032o extends Card1109_032 {
                 final boolean[] downloading = {false};
                 MayDeployToTargetModifier allowSquadron = new MayDeployToTargetModifier(self, Filters.TIE_Assault_Squadron,
                         Filters.sameLocation(starDestroyer));
-                allowSquadron.appendCondition((gameState, modifiersQuerying) -> downloading[0]);
+                allowSquadron.appendCondition(new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                        return downloading[0];
+                    }
+                });
                 action.appendEffect(new AddUntilEndOfTurnModifierEffect(action, allowSquadron, null));
                 DeploysFreeModifier freeSquadron = new DeploysFreeModifier(self, Filters.TIE_Assault_Squadron);
-                freeSquadron.appendCondition((gameState, modifiersQuerying) -> downloading[0]);
+                freeSquadron.appendCondition(new Condition() {
+                    @Override
+                    public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                        return downloading[0];
+                    }
+                });
                 action.appendEffect(new AddUntilEndOfTurnModifierEffect(action, freeSquadron, null));
                 action.appendEffect(
                         new PassthruEffect(action) {

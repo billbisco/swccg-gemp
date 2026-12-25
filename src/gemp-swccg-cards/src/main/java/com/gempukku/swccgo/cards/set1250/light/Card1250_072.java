@@ -74,8 +74,13 @@ public class Card1250_072 extends AbstractSite {
         };
         Filter isolated = Filters.and(Filters.your(playerId), Filters.site, Filters.not(Filters.battleground), noRelatedLocations);
         // Evaluated live, so the suspension follows the board after this site is on table.
-        Condition suspended = (state, modifiers) -> !GameConditions.controls(game, playerId, Filters.battleground_site)
-                || GameConditions.canSpot(game, self, isolated);
+        Condition suspended = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return !GameConditions.controls(game, playerId, Filters.battleground_site)
+                        || GameConditions.canSpot(game, self, isolated);
+            }
+        };
         return List.of(new SuspendsCardModifier(self,
                 wipeThemOut(), suspended));
     }

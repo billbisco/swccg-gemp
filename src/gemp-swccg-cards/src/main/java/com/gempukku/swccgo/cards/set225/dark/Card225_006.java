@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set225.dark;
 
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -78,8 +80,12 @@ public class Card225_006 extends AbstractNormalEffect {
         Filter characterFilter = Filters.hasAttached(self);
         Filter hereFilter = Filters.here(self);
         Condition onLukeOrLeia = new AttachedCondition(self, Filters.or(Filters.Luke, Filters.Leia));
-        Condition unlessOpponentsMovePhase = new UnlessCondition((gameState, modifiersQuerying) ->
-                gameState.getCurrentPhase() == Phase.MOVE && gameState.isOpponentsTurn(self));
+        Condition unlessOpponentsMovePhase = new UnlessCondition(new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                return gameState.getCurrentPhase() == Phase.MOVE && gameState.isOpponentsTurn(self);
+            }
+        });
 
         modifiers.add(new MayNotBeTargetedByModifier(self, characterFilter, Filters.Clash_Of_Sabers));
         modifiers.add(new MayNotMoveModifier(self, characterFilter, new AndCondition(onLukeOrLeia, unlessOpponentsMovePhase)));

@@ -6,6 +6,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -16,6 +17,7 @@ import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.MovingResult;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -34,9 +36,14 @@ public class Card1271_017 extends LegacyVaderEquipment {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         Filter wearer = Filters.hasAttached(self);
         String opponent = game.getOpponent(self.getOwner());
-        Condition defendingAtOpponentsSite = (state, modifiers) -> GameConditions.isDuringBattleInitiatedBy(game, opponent)
-            && GameConditions.isDuringBattleAt(game, Filters.and(Filters.site, Filters.owner(opponent)))
-            && GameConditions.isDuringBattleWithParticipant(game, wearer);
+        Condition defendingAtOpponentsSite = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState state, ModifiersQuerying modifiers) {
+                return GameConditions.isDuringBattleInitiatedBy(game, opponent)
+                        && GameConditions.isDuringBattleAt(game, Filters.and(Filters.site, Filters.owner(opponent)))
+                        && GameConditions.isDuringBattleWithParticipant(game, wearer);
+            }
+        };
         return List.of(new PowerModifier(self, wearer, defendingAtOpponentsSite, 2),
             new ImmuneToAttritionModifier(self, wearer, defendingAtOpponentsSite));
     }
