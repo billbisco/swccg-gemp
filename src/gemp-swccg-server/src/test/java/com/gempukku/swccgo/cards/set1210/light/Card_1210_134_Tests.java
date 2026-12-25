@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1210.light;
 
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -153,10 +155,6 @@ public class Card_1210_134_Tests {
         scn.LSChooseYes();
         scn.PassDestinyDrawResponses();
         scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER");
-        if (scn.DSDecisionAvailable("battle destiny")) {
-            scn.DSChooseNo();
-            scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER");
-        }
         scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_BOTH_PLAYERS");
         assertEquals(4, scn.GetLSTotalDestiny());
     }
@@ -186,12 +184,6 @@ public class Card_1210_134_Tests {
         var site = scn.GetLSStartingLocation();
 
         scn.StartGame();
-        if (scn.DSDecisionAvailable("Choose starting interrupt")) {
-            scn.DSPass();
-        }
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            scn.LSPass();
-        }
         scn.MoveCardsToLocation(site, leia, vader);
         scn.AttachCardsTo(leia, hour);
         scn.SkipToLSTurn();
@@ -202,26 +194,35 @@ public class Card_1210_134_Tests {
         scn.SkipToDamageSegment(true);
         assertTrue(scn.AwaitingLSAttritionPayment());
         scn.LSChooseCard(leia);
-        for (int i = 0; i < 12; i++) {
-            if (scn.LSDecisionAvailable("Place Leia") || scn.LSDecisionAvailable("Used Pile")
-                    || scn.LSDecisionAvailable("forfeit")) {
-                if (lsHasCardActions134(scn) && scn.LSCardActionAvailable(hour, "Place Leia")) {
-                    scn.LSUseCardAction(hour, "Place Leia");
-                } else if (scn.LSGetDecision() != null && !lsHasCardActions134(scn)) {
-                    scn.LSPass();
-                } else {
-                    break;
-                }
-                continue;
-            }
-            break;
-        }
         scn.PassAllResponses();
         assertTrue(leia.getZone() == Zone.USED_PILE || leia.getZone() == Zone.TOP_OF_USED_PILE);
         assertTrue(hour.getZone() == Zone.USED_PILE || hour.getZone() == Zone.TOP_OF_USED_PILE);
     }
 
-    private boolean lsHasCardActions134(VirtualTableScenario scn) {
-        return scn.LSGetDecision() != null && scn.LSGetADParam("cardId") != null;
+    private VirtualTableScenario loseFromTable(String name) {
+        var scn = GetScenario();
+        var card = scn.GetLSCard(name);
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("leia"));
+        scn.AttachCardsTo(scn.GetLSCard("leia"), scn.GetLSCard("hour"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSExecuteAdHocEffect(card, new LoseCardFromTableEffect(new TopLevelGameTextAction(card, card.getCardId()), card));
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    @Test
+    public void OurMostDesperateHourPlacesBothInUsedPileWhenLeiaIsAboutToBeLost() {
+        var scn = loseFromTable("leia");
+        assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("leia")));
+        assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("hour")));
+        assertEquals(0, scn.GetLSLostPileCount());
+    }
+
+    @Test
+    public void OurMostDesperateHourGoesToLostPileWhenOnlyTheEffectIsLost() {
+        var scn = loseFromTable("hour");
+        assertEquals(scn.GetLSStartingLocation(), scn.GetLSCard("leia").getAtLocation());
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("hour")));
     }
 }

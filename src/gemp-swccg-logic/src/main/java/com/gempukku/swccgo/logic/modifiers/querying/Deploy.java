@@ -166,8 +166,10 @@ public interface Deploy extends MayDeploy, BaseQuery, Attributes, CardTraits, De
         boolean deployCostMayNotBeIncreased = deployCostMayNotBeModified || isDeployCostNotAllowedToBeIncreased(gameState, cardToDeploy, null, modifierCollector);
         boolean deployCostMayNotBeIncreasedByOwner = deployCostMayNotBeIncreased || isDeployCostNotAllowedToBeIncreased(gameState, cardToDeploy, owner, modifierCollector);
         boolean deployCostMayNotBeIncreasedByOpponent = deployCostMayNotBeIncreased || isDeployCostNotAllowedToBeIncreased(gameState, cardToDeploy, opponent, modifierCollector);
+        boolean mayNotBeIncreasedAnywhereByOwner = deployCostMayNotBeIncreasedByOwner;
+        boolean mayNotBeIncreasedAnywhereByOpponent = deployCostMayNotBeIncreasedByOpponent;
+        PhysicalCard deployLocation = targetCard != null ? getLocationHere(gameState, targetCard) : null;
         if (targetCard != null) {
-            PhysicalCard deployLocation = getLocationHere(gameState, targetCard);
             if (deployLocation != null) {
                 deployCostMayNotBeIncreasedByOwner = deployCostMayNotBeIncreasedByOwner || isDeployCostNotAllowedToBeIncreasedAtLocation(gameState, cardToDeploy, deployLocation, owner, modifierCollector);
                 deployCostMayNotBeIncreasedByOpponent = deployCostMayNotBeIncreasedByOpponent || isDeployCostNotAllowedToBeIncreasedAtLocation(gameState, cardToDeploy, deployLocation, opponent, modifierCollector);
@@ -338,7 +340,14 @@ public interface Deploy extends MayDeploy, BaseQuery, Attributes, CardTraits, De
                     if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
                         if (!isImmuneToDeployCostToTargetModifierFromCard(gameState, cardToDeploy, targetCard, modifier.getSource(gameState))) {
                             float modifierValue = modifier.getDeployCostToTargetModifier(gameState, query(), cardToDeploy, targetCard);
-                            if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
+                            boolean byOpponent = modifierOwner != null && gameState.areOpponents(owner, modifierOwner);
+                            boolean mayNotIncrease = modifierOwner != null && (byOpponent ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner);
+                            // The card that says "cannot be further increased" may still make its own increase
+                            if (mayNotIncrease && deployLocation != null
+                                    && !(byOpponent ? mayNotBeIncreasedAnywhereByOpponent : mayNotBeIncreasedAnywhereByOwner)) {
+                                mayNotIncrease = isDeployCostNotAllowedToBeIncreasedAtLocation(gameState, cardToDeploy, deployLocation, modifierOwner, modifier.getSource(gameState), modifierCollector);
+                            }
+                            if (modifierValue < 0 || (!deployCostMayNotBeIncreased && !mayNotIncrease)) {
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     totalReduceCostModifiers -= modifierValue;
@@ -929,10 +938,26 @@ public interface Deploy extends MayDeploy, BaseQuery, Attributes, CardTraits, De
      * @return true if deploy cost may not be increased, otherwise false
      */
     default boolean isDeployCostNotAllowedToBeIncreasedAtLocation(GameState gameState, PhysicalCard card, PhysicalCard location, String playerIncreasingCost, ModifierCollector modifierCollector) {
+        return isDeployCostNotAllowedToBeIncreasedAtLocation(gameState, card, location, playerIncreasingCost, null, modifierCollector);
+    }
+
+    /**
+     * Determines if the specified card's deploy cost is not allowed to be increased by the specified card at a location.
+     * @param gameState the game state
+     * @param card the card
+     * @param location the location deployed to
+     * @param playerIncreasingCost the player to increase the deploy cost
+     * @param cardIncreasingCost the card that increases the deploy cost, or null
+     * @param modifierCollector collector of affecting modifiers
+     * @return true if deploy cost may not be increased, otherwise false
+     */
+    default boolean isDeployCostNotAllowedToBeIncreasedAtLocation(GameState gameState, PhysicalCard card, PhysicalCard location, String playerIncreasingCost, PhysicalCard cardIncreasingCost, ModifierCollector modifierCollector) {
         boolean retVal = false;
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_HAVE_DEPLOY_COST_INCREASED_AT_LOCATION, card)) {
             if (modifier.isForPlayer(playerIncreasingCost)
-                    && ((MayNotHaveDeployCostIncreasedAtLocationModifier) modifier).appliesToDeployLocation(gameState, query(), location)) {
+                    && ((MayNotHaveDeployCostIncreasedAtLocationModifier) modifier).appliesToDeployLocation(gameState, query(), location)
+                    && !(cardIncreasingCost != null && ((MayNotHaveDeployCostIncreasedAtLocationModifier) modifier).isMayBeIncreasedBySource()
+                    && Filters.sameCardId(cardIncreasingCost).accepts(gameState, query(), modifier.getSource(gameState)))) {
                 retVal = true;
                 modifierCollector.addModifier(modifier);
             }

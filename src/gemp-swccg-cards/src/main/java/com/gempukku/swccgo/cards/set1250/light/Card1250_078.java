@@ -120,7 +120,7 @@ public class Card1250_078 extends AbstractObjective {
         // leave, he is still on Coruscant at that moment.
         if (TriggerConditions.cardFlipped(game, result, self)) return null;
         if (!TriggerConditions.isTableChanged(game, result) || !GameConditions.canBeFlipped(game, self)
-                || !Filters.canSpot(game, self, Filters.and(Filters.your(self), Filters.Palpatine,
+                || !Filters.canSpot(game, self, Filters.and(Filters.Palpatine,
                         Filters.on(Title.Coruscant)))) return null;
 
         var action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

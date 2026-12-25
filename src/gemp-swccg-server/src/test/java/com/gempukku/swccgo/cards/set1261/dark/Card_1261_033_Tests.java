@@ -119,7 +119,7 @@ public class Card_1261_033_Tests {
                 int index = sources.indexOf(inPlay ? "1261_33" : "6_166");
                 if (index < 0)
                     index = sources.indexOf("6_166");
-                assertTrue("Missing native retrieval choice: " + sources, index >= 0);
+                assertTrue(index >= 0);
                 scn.DSDecided(choices.get("actionId")[index]);
             }
             scn.PassAllResponses();
@@ -180,8 +180,8 @@ public class Card_1261_033_Tests {
         scn.PassAllResponses();
         var offered = selectableBlueprints(scn);
         assertTrue(offered.toString(), offered.contains(krayt.getBlueprintId(true)));
-        assertFalse("selective creature offered", offered.contains(womprat.getBlueprintId(true)));
-        assertFalse("non-ferocious creature offered", offered.contains(ysalamir.getBlueprintId(true)));
+        assertFalse(offered.contains(womprat.getBlueprintId(true)));
+        assertFalse(offered.contains(ysalamir.getBlueprintId(true)));
         scn.DSChooseCard(krayt);
         scn.PassAllResponses();
         // Krayt Dragon's own habitat (deserts and Tatooine exterior sites) does not include the interior Rancor Pit.
@@ -276,7 +276,7 @@ public class Card_1261_033_Tests {
         scn.DSUseCardAction(waters, RELOCATE);
         scn.DSChooseCard(luke);
         for (int i = 0; i < 20 && !scn.AwaitingDSBattlePhaseActions(); i++) {
-            assertFalse("A frozen captive is not released", scn.LSReleaseDecisionAvailable());
+            assertFalse(scn.LSReleaseDecisionAvailable());
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertSame(pit, scn.game().getModifiersQuerying().getLocationThatCardIsAt(scn.gameState(), luke));

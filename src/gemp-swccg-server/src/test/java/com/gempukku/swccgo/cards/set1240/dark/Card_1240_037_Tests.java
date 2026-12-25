@@ -56,11 +56,10 @@ public class Card_1240_037_Tests {
 
             @Override
             public void Setup(VirtualTableScenario scn) {
-                if (scn.DSDecisionAvailable("starting")) scn.DSChooseCard(scn.GetDSCard("objective"));
-                if (scn.DSDecisionAvailable("Choose Theed Palace Generator Core")) scn.DSChooseCard(scn.GetDSCard("core"));
-                if (scn.DSDecisionAvailable("Choose Theed Palace Generator to deploy")) scn.DSChooseCard(scn.GetDSCard("generator"));
-                if (scn.DSDecisionAvailable("On which side")) scn.DSChoose("Left");
-                if (scn.DSDecisionAvailable("Choose Deep Hatred to deploy")) scn.DSChooseCard(scn.GetDSCard("deep"));
+                scn.DSExpectDecision("On which side");
+                scn.DSChoose("Left");
+                scn.DSExpectDecision("Choose Deep Hatred to deploy");
+                scn.DSChooseCard(scn.GetDSCard("deep"));
             }
         };
     }
@@ -86,10 +85,13 @@ public class Card_1240_037_Tests {
     public void ReflectionsObjectiveSuppliesDeepHatredButPreventsOrdinaryRedeployment() {
         var scn = scenario("1_19", true);
         scn.StartGame();
-        assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("objective"), scn.GetDSCard("deep"));
+        // The objective may take either copy of Deep Hatred
+        boolean first = scn.GetDSCard("deep").getZone() == Zone.SIDE_OF_TABLE;
+        var deployed = scn.GetDSCard(first ? "deep" : "otherDeep");
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("objective"), deployed);
         assertInZone(Zone.LOCATIONS, scn.GetDSCard("core"), scn.GetDSCard("generator"));
-        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("deep"));
-        var other = scn.GetDSCard("otherDeep");
+        scn.MoveCardsToTopOfDSLostPile(deployed);
+        var other = scn.GetDSCard(first ? "otherDeep" : "deep");
         scn.MoveCardsToDSHand(other);
         scn.SkipToPhase(Phase.DEPLOY);
         assertFalse(scn.DSDeployAvailable(other));
@@ -182,9 +184,7 @@ public class Card_1240_037_Tests {
         passUntilAction(scn, scn.LS, resilience, "Cancel duel");
         scn.LSPlayCard(resilience, "Cancel duel");
         passOptional(scn);
-        if (scn.LSHasCardChoiceAvailable(scn.GetTopOfLSReserveDeck())) {
-            scn.LSChooseCard(scn.GetTopOfLSReserveDeck());
-        }
+        scn.LSChooseCard(scn.GetTopOfLSReserveDeck());
         passOptional(scn);
         assertNoAftermath(scn);
         assertInHand(scn.GetDSCard("obsession"));
@@ -225,7 +225,7 @@ public class Card_1240_037_Tests {
                     }
                     if (used && mine && decision.contains("DESTINY")) {
                         laterDestinyWindow = true;
-                        assertFalse("Only once per battle", offered);
+                        assertFalse(offered);
                     }
                     scn.PlayerPass(scn.GetDecidingPlayer());
                 } else {
@@ -233,7 +233,7 @@ public class Card_1240_037_Tests {
                 }
             }
             assertTrue((light ? "Light" : "Dark") + " Mara's cancel must be offered", used);
-            assertTrue("A later destiny must have a response window", laterDestinyWindow);
+            assertTrue(laterDestinyWindow);
         }
     }
 
@@ -280,7 +280,8 @@ public class Card_1240_037_Tests {
             scn.DSChooseCard(mara);
             passOptional(scn);
             assertTrue(scn.IsAttachedTo(mara, saber));
-            if (scn.LSDecisionAvailable("Deploy action or Pass")) scn.LSPass();
+            scn.LSExpectDecision("Deploy action or Pass");
+            scn.LSPass();
         }
         deployDeep(scn);
         return scn;
@@ -306,7 +307,8 @@ public class Card_1240_037_Tests {
         scn.DSDeployCard(deep);
         passOptional(scn);
         assertInZone(Zone.SIDE_OF_TABLE, deep);
-        if (scn.LSDecisionAvailable("Deploy action or Pass")) scn.LSPass();
+        scn.LSExpectDecision("Deploy action or Pass");
+        scn.LSPass();
     }
 
     private void seedLost(VirtualTableScenario scn, int cards) {
@@ -365,7 +367,8 @@ public class Card_1240_037_Tests {
         var newMara = scn.GetDSCard("otherMara");
         scn.MoveCardsToDSHand(newMara);
         scn.EnsureDSForcePile(5);
-        if (scn.LSDecisionAvailable("Deploy action or Pass")) scn.LSPass();
+        scn.LSExpectDecision("Deploy action or Pass");
+        scn.LSPass();
         scn.DSDeployCard(newMara);
         scn.DSChooseCard(scn.GetDSStartingLocation());
         passOptional(scn);

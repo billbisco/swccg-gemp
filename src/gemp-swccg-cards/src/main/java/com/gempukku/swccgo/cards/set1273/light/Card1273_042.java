@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.LegacyVb73Light;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -66,7 +67,7 @@ public class Card1273_042 extends AbstractObjective {
         modifiers.add(new KeywordModifier(self, Filters.Rogue_Squadron_pilot, Keyword.INSURGENT));
         modifiers.add(new FireWeaponFiredByForFreeModifier(self, Filters.Rogue_Squadron_pilot, Filters.blaster));
         modifiers.add(new DestinyDrawForActionSourceModifier(self, sabotage(), -1, playerId));
-        // "... and may not be further reduced." (swccg-guild/work#346)
+        // "... and may not be further reduced."
         modifiers.add(new LegacyDestinyDrawForActionSourceMayNotBeFurtherReducedModifier(self, sabotage(), 1, playerId));
         modifiers.add(new DeployCostModifier(self, Filters.and(Filters.your(playerId), Filters.character, Filters.abilityMoreThan(4)), 4));
         return modifiers;
@@ -132,12 +133,15 @@ public class Card1273_042 extends AbstractObjective {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__CENTER_OF_TYRANNY__DEPLOY_CORUSCANT_BATTLEGROUND_SITE;
 
         // Check condition(s)
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy a Coruscant battleground site from Reserve Deck");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
