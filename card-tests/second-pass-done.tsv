@@ -199,3 +199,43 @@ id	date	result
 1263_9	2026-12-25	matches the picture
 1103_12o	2026-12-25	matches the picture
 1261_7	2026-12-25	matches the picture
+1273_20	2026-12-25	fixed: the Force loss happens when you choose in your control phase, not at its start
+1112_42	2026-12-25	fixed: Revolution is canceled only there
+1240_36	2026-12-25	matches the picture
+1114_31	2026-12-25	matches the picture
+1273_13	2026-12-25	matches the picture
+1271_27	2026-12-25	fixed: an agent who may not move, or who escorts a captive, is not relocated
+1240_81	2026-12-25	matches the picture
+1271_19	2026-12-25	matches the picture
+1274_13	2026-12-25	fixed: your battle destiny only, not opponent's; not at sectors
+1240_102	2026-12-25	matches the picture
+1117_18	2026-12-25	matches the picture
+1271_46	2026-12-25	matches the picture
+1261_105	2026-12-25	matches the picture
+1115_22	2026-12-25	matches the picture
+1271_45	2026-12-25	fixed: a pilot character aboard as a passenger counts
+1109_17	2026-12-25	matches the picture
+1220_22	2026-12-25	matches the picture
+1240_26	2026-12-25	fixed: retrieve Force and play a shield, both; the card is placed in Lost Pile
+1111_26	2026-12-25	matches the picture
+1112_36	2026-12-25	fixed: a relocated character does not pass the gate
+1240_18	2026-12-25	fixed: a relocated character does not pass the gate
+1261_87	2026-12-25	matches the picture
+1108_7	2026-12-25	matches the picture
+1230_13	2026-12-25	fixed: two weapons only after taking opponent's lightsaber
+1114_33	2026-12-25	matches the picture
+1109_16	2026-12-25	fixed: +3 only for one pilot with both skills
+1240_65	2026-12-25	fixed: +3 only for one pilot with both skills
+1240_97	2026-12-25	fixed: a pack is packhunters, not parasites; lead creature ferocity +X; random target
+1115_28	2026-12-25	fixed: a pack is packhunters, not parasites; lead creature ferocity +X; random target
+1271_26	2026-12-25	fixed: a pilot character aboard as a passenger counts
+1261_77	2026-12-25	matches the picture
+1271_18	2026-12-25	matches the picture
+1220_138	2026-12-25	matches the picture
+1107_14	2026-12-25	matches the picture
+1230_32	2026-12-25	matches the picture
+1107_7	2026-12-25	matches the picture
+1113_10	2026-12-25	fixed: also answers a reduction of a raised power
+1220_151	2026-12-25	fixed: also answers a reduction of a raised power
+1115_56	2026-12-25	matches the picture
+1240_85	2026-12-25	fixed: names the Virtual Block 5 Wipe Them Out, All Of Them

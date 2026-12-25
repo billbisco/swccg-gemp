@@ -52,7 +52,7 @@ public class Card1271_026 extends AbstractMission {
                 Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.starfighter,
                         Filters.hasPiloting(self, Filters.and(Filters.Imperial, Filters.abilityEqualTo(2))))),
                 noForceDrainBonusExceptSystemCard(self, playerId));
-        Filter starfightersWithPilot = Filters.and(Filters.your(self), Filters.starfighter, Filters.hasPiloting(self, Filters.character));
+        Filter starfightersWithPilot = Filters.and(Filters.your(self), Filters.starfighter, Filters.hasAboard(self, Filters.pilot_character));
         Filter yourStarfighters = Filters.and(Filters.your(self), Filters.starfighter, withoutPrintedAstromechCapacity());
 
         List<Modifier> modifiers = new LinkedList<Modifier>();

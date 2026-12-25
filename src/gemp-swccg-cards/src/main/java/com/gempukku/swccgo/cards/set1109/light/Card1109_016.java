@@ -48,9 +48,10 @@ public class Card1109_016 extends AbstractAdmiralsOrder {
         modifiers.add(new ForceGenerationModifier(self, systemsOccupiedByPlayer, 1, playerId));
         modifiers.add(new ForceGenerationModifier(self, systemsOccupiedByOpponent, 1, opponent));
         modifiers.add(new PowerModifier(self, corellianPiloted,
+                // +3 only if one pilot is both a smuggler and a gambler
                 new AddEvaluator(1,
-                        new CardMatchesEvaluator(0, 1, Filters.hasPiloting(self, Filters.and(Filters.Corellian, Filters.smuggler))),
-                        new CardMatchesEvaluator(0, 1, Filters.hasPiloting(self, Filters.and(Filters.Corellian, Filters.gambler))))));
+                        new CardMatchesEvaluator(0, 1, Filters.hasPiloting(self, Filters.and(Filters.Corellian, Filters.or(Filters.smuggler, Filters.gambler)))),
+                        new CardMatchesEvaluator(0, 1, Filters.hasPiloting(self, Filters.and(Filters.Corellian, Filters.smuggler, Filters.gambler))))));
         modifiers.add(new MayNotHavePowerReducedModifier(self, corellianPiloted, opponent));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, corellianPiloted, 4));
         modifiers.add(new ForceDrainModifier(self, Filters.and(Filters.battleground_site, Filters.relatedSiteTo(self, Filters.Corellia_system)),
