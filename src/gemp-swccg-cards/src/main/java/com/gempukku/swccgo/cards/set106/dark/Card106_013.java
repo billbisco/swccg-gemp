@@ -31,7 +31,7 @@ import java.util.List;
 public class Card106_013 extends AbstractCapitalStarship {
     public Card106_013() {
         super(Side.DARK, 3, 5, 5, 4, null, 3, 5, "Dreadnaught-Class Heavy Cruiser", Uniqueness.UNRESTRICTED, ExpansionSet.OTSD, Rarity.PM);
-        setLore("Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.");
+        setLore("Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.");
         setGameText("May add 3 pilots, 6 passengers and 4 TIEs. Has ship-docking capability. Permanent pilots provide total ability of 2. Turbolaser Battery may deploy aboard. Your TIEs present are each power +1.");
         addIcons(Icon.PREMIUM, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addIcon(Icon.PILOT, 2);

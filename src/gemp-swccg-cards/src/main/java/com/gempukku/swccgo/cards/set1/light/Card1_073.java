@@ -35,7 +35,7 @@ import java.util.List;
 public class Card1_073 extends AbstractLostInterrupt {
     public Card1_073() {
         super(Side.LIGHT, 5, Title.Cantina_Brawl, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R1);
-        setLore("'...watch your step. This place can be a little rough.' The Mos Eisley Cantina harbors smugglers, thieves, cutthroats, criminals and bounty hunters!");
+        setLore("'...watch your step. This place can be a little rough.' The Mos Eisley Cantina harbors smugglers, thieves, cutthroats, criminals, mercenaries and bounty hunters!");
         setGameText("Use 2 Force to cause a fight to break out in the Cantina. Both players draw destiny. All characters in Cantina with an ability number matching either destiny draw are lost.");
     }
 

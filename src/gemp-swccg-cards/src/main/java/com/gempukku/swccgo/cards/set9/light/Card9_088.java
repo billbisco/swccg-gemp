@@ -32,7 +32,7 @@ import java.util.List;
 public class Card9_088 extends AbstractStarshipWeapon {
     public Card9_088() {
         super(Side.LIGHT, 3, "Enhanced Proton Torpedoes", Uniqueness.UNRESTRICTED, ExpansionSet.DEATH_STAR_II, Rarity.C);
-        setLore("Often modified by Rebel technicians. Heavy warhead provides increased armor penetration. Decreased maneuverability and effectiveness against starfighters.");
+        setLore("Often modified by Rebellion technicians. Heavy warhead provides increased armor penetration. Decreased maneuverability and effectiveness against starfighters.");
         setGameText("Deploy on your X-wing, Y-wing or B-wing. May target a starship using 1 Force. Draw destiny. Add 1 if targeting a capital starship. Otherwise, subtract 1. Target hit if total destiny > defense value.");
         addIcons(Icon.DEATH_STAR_II);
         addKeywords(Keyword.PROTON_TORPEDOES, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);

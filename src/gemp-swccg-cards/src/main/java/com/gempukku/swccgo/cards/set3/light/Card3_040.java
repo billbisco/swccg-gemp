@@ -36,7 +36,7 @@ import java.util.List;
 public class Card3_040 extends AbstractLostInterrupt {
     public Card3_040() {
         super(Side.LIGHT, 3, "Attack Pattern Delta", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.U1);
-        setLore("Snowspeeder attack plan devised by Commander Skywalker and Rebel tactician Beryl Chifonage. Single-file formation protects the squadron as the leader draws fire.");
+        setLore("Snowspeeder attack plan devised by Commander Skywalker and Rebel tactician Beryl Chiffonage. Single-file formation protects the squadron as the leader draws fire.");
         setGameText("If a battle was just initiated at a site, identify your lead T-47 there. For remainder of this turn, all other T-47s at same site are power +1, are immune to attrition and cannot be targeted by weapons.");
         addIcons(Icon.HOTH);
     }

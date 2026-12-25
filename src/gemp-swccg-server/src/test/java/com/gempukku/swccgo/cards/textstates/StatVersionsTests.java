@@ -44,7 +44,7 @@ public class StatVersionsTests {
     private static final Map<String, String> ICONS = Map.ofEntries(
             Map.entry("2_70o", "-NAV_COMPUTER"), Map.entry("2_71o", "-NAV_COMPUTER"),
             Map.entry("101_4o", "-SCOMP_LINK"), Map.entry("112_3o", "-PERMANENT_WEAPON"),
-            Map.entry("13_3o", "-GRABBER"), Map.entry("13_52o", "-GRABBER"), Map.entry("13_66o", "-GRABBER"),
+            Map.entry("13_13o", "+EPISODE_I"), Map.entry("13_3o", "-GRABBER"), Map.entry("13_52o", "-GRABBER"), Map.entry("13_66o", "-GRABBER"),
             Map.entry("3_60o1", "-LIGHT_FORCE +DARK_FORCE"), Map.entry("6_3o1", "+PILOT"), Map.entry("7_123o1", "-SPACE +PLANET"),
             Map.entry("200_1o", "-EPISODE_I -CLONE_ARMY +CORUSCANT"), Map.entry("200_1o1", "-CLONE_ARMY"),
             Map.entry("200_142o1", "-EPISODE_I"), Map.entry("210_1o1", "-EPISODE_VII"), Map.entry("210_2o", "-EPISODE_I"),
@@ -74,7 +74,7 @@ public class StatVersionsTests {
 
     @Test
     public void VersionsWithTheCurrentGameTextKeepIt() {
-        for (String id : List.of("1_112o", "1_255o", "112_3o", "13_3o", "13_52o", "13_66o", "5_5o1", "6_3o1", "200_1o", "200_1o1",
+        for (String id : List.of("1_112o", "1_255o", "112_3o", "13_3o", "13_13o", "13_52o", "13_66o", "5_5o1", "6_3o1", "200_1o", "200_1o1",
                 "200_74o", "200_80o1", "200_142o1", "203_21o", "209_19o", "210_2o", "212_3o", "213_40o", "216_45o", "223_15o",
                 "223_20o", "224_21o", "225_59o"))
             assertEquals(id, card(TextState.currentIdOf(id)).getGameText(), card(id).getGameText());

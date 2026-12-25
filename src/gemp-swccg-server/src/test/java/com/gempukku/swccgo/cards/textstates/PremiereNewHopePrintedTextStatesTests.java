@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.textstates;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -95,12 +96,12 @@ public class PremiereNewHopePrintedTextStatesTests {
             assertEquals(id, date(row[3]), state.getTextState().supersededOn());
             assertNull(id, bare.getTextState());
             assertEquals(id, bare.getTitle(), state.getTitle());
-            assertEquals(id, bare.getUniqueness(), state.getUniqueness());
+            BaseCardPrintTests.assertPrintedUniqueness(bare, state);
             assertEquals(id, bare.getSide(), state.getSide());
             assertEquals(id, bare.getCardTypes(), state.getCardTypes());
             assertEquals(id, bare.getRarity(), state.getRarity());
             assertEquals(id, bare.getExpansionSet(), state.getExpansionSet());
-            assertEquals(id, bare.getLore(), state.getLore());
+            BaseCardPrintTests.assertPrintedLore(bare, state);
             assertEquals(id, bare.getDestiny(), state.getDestiny());
             assertTrue(id, GameUtils.getFullName(state).endsWith("[" + row[1] + "]"));
             assertTrue(id, bare.getClass().isInstance(state));

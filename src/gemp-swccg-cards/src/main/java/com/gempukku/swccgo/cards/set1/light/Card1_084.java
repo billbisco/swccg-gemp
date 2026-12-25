@@ -34,7 +34,7 @@ import java.util.List;
 public class Card1_084 extends AbstractUsedInterrupt {
     public Card1_084() {
         super(Side.LIGHT, 3, Title.Hans_Dice, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("A pair of dice dangling above Millennium Falcon's cockpit, for luck. 'I've never seen anything to make me believe there's one, all-powerful Force controlling everything.'");
+        setLore("A pair of dice dangling above the Millennium Falcon's cockpit, for luck. 'I've never seen anything to make me believe there's one, all-powerful Force controlling everything.'");
         setGameText("If one of your characters of ability > 2 is in a battle, use 1 Force to draw another battle destiny instead of the one you just drew.");
     }
 

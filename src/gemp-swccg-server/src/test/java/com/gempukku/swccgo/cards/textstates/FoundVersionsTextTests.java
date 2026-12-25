@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.textstates;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -62,7 +63,7 @@ public class FoundVersionsTextTests {
             assertEquals(id, bare.getCardCategory(), state.getCardCategory());
             assertEquals(id, bare.getRarity(), state.getRarity());
             assertEquals(id, bare.getExpansionSet(), state.getExpansionSet());
-            assertEquals(id, bare.getLore(), state.getLore());
+            BaseCardPrintTests.assertPrintedLore(bare, state);
             String stats = "";
             stats += stat("destiny", bare.getDestiny(), state.getDestiny());
             stats += stat("power", bare.hasPowerAttribute() ? bare.getPower() : null, state.hasPowerAttribute() ? state.getPower() : null);

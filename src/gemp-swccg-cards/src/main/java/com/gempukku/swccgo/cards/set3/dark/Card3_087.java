@@ -33,7 +33,7 @@ import java.util.List;
 public class Card3_087 extends AbstractImperial {
     public Card3_087() {
         super(Side.DARK, 1, 3, 3, 3, 5, "General Veers", Uniqueness.UNIQUE, ExpansionSet.HOTH, Rarity.R1);
-        setLore("General Maximillian Veers is the model of Imperial Army officer. Cunning, loyal and ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.");
+        setLore("General Maximilian Veers is the model of an Imperial Army officer. Cunning, loyal and a ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.");
         setGameText("Power +1 when at same site as Admiral Ozzel. Adds 1 to power of each Imperial at same Hoth site. Adds 3 to power of any combat vehicle he pilots. On Blizzard 1, also adds 1 to armor and draws one battle destiny if not able to otherwise.");
         addPersona(Persona.VEERS);
         addIcons(Icon.HOTH, Icon.PILOT, Icon.WARRIOR);

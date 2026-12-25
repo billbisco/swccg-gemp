@@ -40,7 +40,7 @@ import java.util.List;
 public class Card7_220 extends AbstractImmediateEffect {
     public Card7_220() {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, "Alert My Star Destroyer!", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.C);
-        setLore("For important Imperial dignitaries, an individual Star Destroyer is placed at their disposal.");
+        setLore("For important Imperial dignitaries, an individual Star Destroyer is placed at their personal disposal.");
         setGameText("If your admiral, moff or Dark Jedi just shuttled aboard your Star Destroyer, deploy on that character. Star Destroyer is immune to attrition and Flagship deploys free on that starship. Immediate Effect lost if character not aboard that starship.");
         addIcons(Icon.SPECIAL_EDITION);
     }
