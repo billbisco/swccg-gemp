@@ -32,6 +32,10 @@ public class WhiteBorderReprintsTests {
 
     /** Id, title, first day in force, day superseded, text. */
     private static final String[][] REPRINTS = {
+            {"51_142", "Gold 5", "1996,4,1", "2017,5,31",
+                    "May add 2 pilots or passengers, and 1 astromech. Must have pilot aboard to use power, maneuver or hyperspeed."},
+            {"51_145", "Red 3", "1996,4,1", "2017,5,31",
+                    "May add 1 pilot and 1 astromech. Must have pilot aboard to use power, maneuver or hyperspeed."},
             {"53_44", "It Can Wait", "1998,10,1", "1998,11,1",
                     "If opponent just deployed a card (except an Immediate Effect), use 3 Force to return it to opponent's hand. Any Force used to deploy that card remains used. On opponent's next turn, if possible, opponent must redeploy that card (for free) using same target(s)."},
             {"53_127", "I'd Just As Soon Kiss A Wookiee", "1998,10,1", "1998,11,1",
@@ -103,10 +107,11 @@ public class WhiteBorderReprintsTests {
             assertEquals(id, reprint[1], card.getTitle());
             assertEquals(id, reprint[4], card.getGameText());
             assertEquals(id, bareId(id), card.getTextState().currentId());
-            assertEquals(id, "Revised", card.getTextState().label());
+            String label = id.startsWith("51_") ? "Unlimited" : "Revised";
+            assertEquals(id, label, card.getTextState().label());
             assertEquals(id, date(reprint[2]), card.getTextState().printedOn());
             assertEquals(id, date(reprint[3]), card.getTextState().supersededOn());
-            assertEquals(id, reprint[1] + " [Revised]", GameUtils.getFullName(card).replace("\u2022", ""));
+            assertEquals(id, reprint[1] + " [" + label + "]", GameUtils.getFullName(card).replace("\u2022", ""));
             assertEquals(id, current.getDestiny(), card.getDestiny());
             assertEquals(id, current.getCardSubtype(), card.getCardSubtype());
             assertEquals(id, id.equals("54_123") ? Uniqueness.UNRESTRICTED : current.getUniqueness(), card.getUniqueness());
