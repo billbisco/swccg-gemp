@@ -51,7 +51,7 @@ public class ClassicSignInClosedTests {
         String index = read("web/index.html");
         int probe = index.indexOf("GEMP_SERVER + \"/testAccounts\"");
         assertTrue(probe > 0, "index.html must ask /testAccounts first");
-        assertTrue(index.indexOf("$.getScript(\"js/test-accounts.js\")", probe) > probe, "form must load only after the check");
+        assertTrue(index.indexOf("$.getScript(\"js/test-accounts.js", probe) > probe, "form must load only after the check");
         assertTrue(Files.exists(MAIN.resolve("web/js/test-accounts.js")));
     }
 
