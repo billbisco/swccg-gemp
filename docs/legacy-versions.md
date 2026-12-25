@@ -46,12 +46,16 @@ builder does not list it.
   shields on the PC shield lists of 2007-2009. `2200_31` is Ultimatum (V), which has no slip; `1200_31` stays unused.
 - `2200_2`, `2200_4` and `2200_12` are printed without the uniqueness dot, unlike their current cards
   (`LegacyVersionsTests.PRINTED_WITHOUT_A_DOT`).
+- A PC card image with another destiny than the Master List slip is a class of its own: `2200_1001` Firepower (V),
+  `2200_6` Affect Mind (V) (`2200_1006` is the same card image), `2200_16` After Her! (V). The slip is the current card.
+- Do, Or Do Not and Come Here You Big Coward (`1100_4`, `1100_11`, `1200_29`, `1200_21` and their `2200_x` aliases) are not
+  unique: their Effects print no dot. `LegacyShieldFacesTests` checks the destiny and dot of every shield picture.
 
 ## Previews
 
 A Players Committee preview with its own wording is a version with the label `Preview`: `2261_47`, `2261_59`, `2261_3067`,
 `2261_3071`, `2261_3082`, `2261_4040` (30 May 2009) and `2283_9`, `2283_25` (December 2012). Only their text survives, so
-each shows the closest published picture until it has a CardMaker image.
+each shows a CardMaker image of its text (`2261_47`: the closest published picture).
 
 ## AI printings (Bill, 2026-11-08)
 
@@ -414,8 +418,13 @@ same card) and `RuledTextStatesGameplayTests.java`.
 ### Reflections Gold originals (2 Nov 2026 decision, done 24 Dec 2026)
 
 Set 15's bare ids are the Reflections Gold Remastered text. All 310 original playtest cards (Decipher, December 2001; the
-set was never released) have a `15_No` id with their own scan (`RG-C1-*.jpg` on the wiki, `CardImages.js`), listed in
+set was never released) have a `15_No` id with their own picture (`RG-C1-*-card.jpg` on the wiki, `CardImages.js`), listed in
 `textStates.txt`. Every original's text, stats, credits and uniqueness dots were compared with the bare class.
+
+The raw scans (`RG-C1-*.jpg`) are trimmed to the frame. The client stretches every card picture to full card size and paints
+a black border over its outer 1/30, so a borderless picture loses its frame, icon and deploy/forfeit boxes. The `-card.jpg`
+files are the same scans straightened onto a 745 x 1039 card with the border in place. **Any picture mapped in
+`CardImages.js` must be a full card face, border included.**
 
 - **300 play as the bare card:** alias lines in `blueprintMapping.txt` (`15_1o,15_1`). They have no text of their own in
   the game's card info; the picture is the original's. Differences in punctuation, lore wording, misprints ("Deploy of

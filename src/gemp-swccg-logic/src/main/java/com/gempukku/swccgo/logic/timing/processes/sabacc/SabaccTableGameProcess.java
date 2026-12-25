@@ -201,7 +201,7 @@ public class SabaccTableGameProcess implements GameProcess {
         _punterBalance = _punterStartingBalance;
         _table.opened(_punterBalance);
         gameState.sendMessage(_punter + " plays" + (_puntersCharacter != null ? " as " + GameUtils.getCardLink(_puntersCharacter) : "")
-                + " with " + _punterBalance + " " + listener.currency() + ".");
+                + " with " + amount(_punterBalance, listener.currency()) + ".");
         _step = Step.BET;
         listener.onTableEvent(game, "open", null);
     }
@@ -224,7 +224,7 @@ public class SabaccTableGameProcess implements GameProcess {
             return;
         }
         if (_punterBalance < minimum) {
-            endTable(game, _punter + " cannot cover the smallest bet (" + minimum + " " + _table.getListener().currency() + ")");
+            endTable(game, _punter + " cannot cover the smallest bet (" + amount(minimum, _table.getListener().currency()) + ")");
             return;
         }
         _step = Step.PLAY_HAND;
@@ -250,7 +250,7 @@ public class SabaccTableGameProcess implements GameProcess {
         _handNumber++;
         _lastResult = null;
         final GameState gameState = game.getGameState();
-        gameState.sendMessage("Hand " + _handNumber + ": " + _punter + " bets " + _bet + " " + _table.getListener().currency());
+        gameState.sendMessage("Hand " + _handNumber + ": " + _punter + " bets " + amount(_bet, _table.getListener().currency()));
         _table.update("hand", _handNumber, _bet, _punterBalance);
         _table.getListener().onTableEvent(game, "bet", null);
 
@@ -282,12 +282,25 @@ public class SabaccTableGameProcess implements GameProcess {
         int change = _punterBalance - before;
         String currency = listener.currency();
         String outcome = result.isDraw() ? "The hand is a draw; " + _punter + "'s bet is returned"
-                : change >= 0 ? _punter + " wins " + change + " " + currency + (result.winsDouble() ? " (wins double)" : "")
-                : _punter + " loses " + (-change) + " " + currency + (result.winsDouble() ? " (" + _dealer + " wins double)" : "");
-        game.getGameState().sendMessage(outcome + ". " + _punter + " now has " + _punterBalance + " " + currency + ".");
+                : change >= 0 ? _punter + " wins " + amount(change, currency) + (result.winsDouble() ? " (wins double)" : "")
+                : _punter + " loses " + amount(-change, currency) + (result.winsDouble() ? " (" + _dealer + " wins double)" : "");
+        game.getGameState().sendMessage(outcome + ". " + _punter + " now has " + amount(_punterBalance, currency) + ".");
         _table.settled(result, change, _punterBalance);
         listener.onTableEvent(game, result.isDraw() ? "draw" : _dealer.equals(result.winner()) ? "dealerWins" : "punterWins", result);
         _step = Step.BET;
+    }
+
+    /** "1 credit", "5 credits", "1 point": an amount with its unit, singular for one. */
+    static String amount(int n, String currency) {
+        String unit = currency == null ? "" : currency;
+        if (Math.abs(n) == 1 && unit.endsWith("s"))
+            unit = unit.substring(0, unit.length() - 1);
+        return n + " " + unit;
+    }
+
+    /** {@link #amount} for tests in other packages. */
+    public static String amountForTests(int n, String currency) {
+        return amount(n, currency);
     }
 
     private void endTable(SwccgGame game, String reason) {
@@ -295,7 +308,7 @@ public class SabaccTableGameProcess implements GameProcess {
         int net = _punterBalance - _punterStartingBalance;
         String currency = _table.getListener().currency();
         String summary = "Sabacc table closes after " + _handNumber + " hand" + GameUtils.s(_handNumber) + " (" + reason + "). "
-                + _punter + (net > 0 ? " is up " + net + " " + currency : net < 0 ? " is down " + (-net) + " " + currency : " breaks even") + ".";
+                + _punter + (net > 0 ? " is up " + amount(net, currency) : net < 0 ? " is down " + amount(-net, currency) : " breaks even") + ".";
         _table.closed(summary);
         _table.getListener().onTableEvent(game, "close", null);
         // Whoever is ahead is recorded as the game's winner (at a table played until decided, the hand's winner)
