@@ -66,17 +66,20 @@ public class Card_2_085o_Tests {
         }});
     }
 
-    @Test
-    public void DanzBorinPrintedAddsThreeToPowerOfStarshipHePilotsButNotOfVehicle() {
+    private int GetPowerWhenPiloted(String craft) {
         var scn = GetScenario();
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
         scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetDSCard("black2"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("walker"));
-        scn.BoardAsPilot(scn.GetDSCard("black2"), scn.GetDSCard("card"));
-        assertEquals(1 + 3, scn.GetPower(scn.GetDSCard("black2")));
-        scn.BoardAsPilot(scn.GetDSCard("walker"), scn.GetDSCard("card"));
-        assertEquals(6, scn.GetPower(scn.GetDSCard("walker")));
+        scn.BoardAsPilot(scn.GetDSCard(craft), scn.GetDSCard("card"));
+        return scn.GetPower(scn.GetDSCard(craft));
+    }
+
+    @Test
+    public void DanzBorinPrintedAddsThreeToPowerOfStarshipHePilotsButNotOfVehicle() {
+        assertEquals(1 + 3, GetPowerWhenPiloted("black2"));
+        assertEquals(6, GetPowerWhenPiloted("walker"));
     }
 
     private boolean IonCannonHits(boolean asPassenger) {

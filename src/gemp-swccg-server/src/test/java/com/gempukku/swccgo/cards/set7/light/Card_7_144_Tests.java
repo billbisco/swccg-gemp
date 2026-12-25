@@ -89,8 +89,7 @@ public class Card_7_144_Tests {
         assertAtLocation(scn.GetLSCard("bay"), scn.GetLSCard("card"));
         scn.DSPass();
         scn.LSDeployCard(scn.GetLSCard("corvette"));
-        if (scn.LSDecisionAvailable("Choose where"))
-    assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("bay")));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("bay")));
     }
 
     @Test

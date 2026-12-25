@@ -77,8 +77,7 @@ public class Card_2_064_Tests {
         int force = scn.GetLSForcePileCount();
         scn.LSDeployCard(scn.GetLSCard(character));
         scn.LSChooseCard(scn.GetLSCard("falcon"));
-        if (scn.LSDecisionAvailable("capacity"))
-    scn.LSChoose("Pilot");
+        scn.LSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboard(scn.GetLSCard("falcon"), scn.GetLSCard(character)));
         return force - scn.GetLSForcePileCount();

@@ -84,8 +84,7 @@ public class Card_1_035_Tests {
         scn.LSUseCardAction(scn.GetLSCard("card"));
         scn.PassAllResponses();
         assertEquals(force - 2, scn.GetLSForcePileCount());
-        if (scn.LSDecisionAvailable("Top card"))
-    scn.LSDismissRevealedCards();
+        scn.LSDismissRevealedCards();
         scn.PassAllResponses();
         return scn;
     }
