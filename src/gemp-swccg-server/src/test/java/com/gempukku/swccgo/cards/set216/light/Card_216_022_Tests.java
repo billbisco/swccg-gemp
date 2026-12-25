@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -144,6 +145,14 @@ public class Card_216_022_Tests {
         scn = Fire("vader", 6, 0);
         assertFalse(scn.GetDSCard("vader").isHit()); //test2
         assertEquals(6, scn.GetPower(scn.GetDSCard("vader")), scn.epsilon);
+    }
+
+    @Test
+    public void BowcasterReducesPowerOfTheHitTargetOnlyOnce() {
+        var scn = Fire("vader", 7, 0);
+        long reductions = scn.game().getModifiersQuerying().getModifiersAffectingCard(scn.gameState(), ModifierType.POWER, scn.GetDSCard("vader")).stream()
+                .filter(modifier -> modifier.getSource(scn.gameState()) == scn.GetLSCard("bowcaster")).count();
+        assertEquals(1, reductions);
     }
 
     @Test

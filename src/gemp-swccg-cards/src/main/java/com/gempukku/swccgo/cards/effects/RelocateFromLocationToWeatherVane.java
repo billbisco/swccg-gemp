@@ -37,7 +37,10 @@ public class RelocateFromLocationToWeatherVane extends AbstractSuccessfulEffect 
                 // Restore the card back to "normal" and give it a new card id before attaching
                 gameState.invertCard(game, _card, false);
                 gameState.turnCardSideways(game, _card, true);
+                boolean disarmed = _card.isDisarmed();
                 gameState.clearCardStats(_card);
+                // A Disarmed character is still Disarmed on Weather Vane
+                _card.setDisarmed(disarmed);
                 gameState.relocateCardAsStacked(_card, weatherVane, false, true);
                 gameState.sendMessage(GameUtils.getCardLink(_card) + " is relocated to " + GameUtils.getCardLink(weatherVane));
                 game.getActionsEnvironment().emitEffectResult(new RelocateToWeatherVaneResult(_action.getPerformingPlayer(), _card, fromZone));

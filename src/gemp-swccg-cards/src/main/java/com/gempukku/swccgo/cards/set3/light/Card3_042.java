@@ -75,7 +75,7 @@ public class Card3_042 extends AbstractLostInterrupt {
                                                     // Perform result(s)
                                                     PhysicalCard finalSite = action.getPrimaryTargetCard(siteTargetGroupId);
                                                     action.appendEffect(
-                                                            new MoveCardsAwayEffect(action, playerId, yourCharactersPresentInBattle, finalSite, true, true, false));
+                                                            new MoveCardsAwayEffect(action, playerId, yourCharactersPresentInBattle, finalSite, true, true, true));
                                                     action.appendEffect(
                                                             new CancelBattleEffect(action));
                                                 }

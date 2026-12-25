@@ -48,6 +48,7 @@ public class Card1_089 extends AbstractUsedInterrupt {
                 if (GameConditions.canTarget(game, self, characterFilter)) {
 
                     final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                    action.setText("Cancel battle by moving to Trash Compactor");
                     action.setActionMsg("Relocate characters to " + GameUtils.getCardLink(trashCompactor));
                     // Choose target(s)
                     action.appendTargeting(

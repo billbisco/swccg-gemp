@@ -137,7 +137,7 @@ public class Card_12_063_Tests {
         scn.StartGame();
         DSBattles(scn, amidala, sabe);
         PassResponsesUntil(scn, () -> scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(bodyguard));
-        scn.LSPlayCard(bodyguard);
+        scn.LSPlayCard(bodyguard, "Add one battle destiny");
         scn.PassAllResponses();
         assertEquals(1 + 1, scn.GetLSBattleDestinyCount()); //test1
         assertInZone(Zone.USED_PILE, bodyguard);

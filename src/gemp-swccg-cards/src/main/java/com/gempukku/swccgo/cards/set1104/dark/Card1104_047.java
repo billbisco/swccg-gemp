@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1104.dark;
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -37,6 +38,7 @@ public class Card1104_047 extends AbstractImperial {
         setLore("Leader of most brutal snowtrooper plotoon in the battle of Hoth. Cunning planner. Coordinates attacks and manages troop movements.");
         setGameText("[Maintenance] cards may not participate in battle the turn they are deployed and are placed out of play when they leave the table.");
         addIcons(Icon.WARRIOR, Icon.SPECIAL_EDITION);
+        addKeywords(Keyword.LEADER, Keyword.SNOWTROOPER);
     }
 
     @Override

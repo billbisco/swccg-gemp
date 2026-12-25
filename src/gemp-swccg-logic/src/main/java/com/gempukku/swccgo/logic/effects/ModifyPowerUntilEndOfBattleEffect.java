@@ -10,7 +10,6 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
-import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult;
@@ -18,8 +17,7 @@ import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult
 /**
  * An effect to modify the power of card until end of battle.
  */
-public class ModifyPowerUntilEndOfBattleEffect extends AbstractSuccessfulEffect {
-    private PhysicalCard _cardToModify;
+public class ModifyPowerUntilEndOfBattleEffect extends AbstractModifyPowerEffect {
     private float _modifierAmount;
 
     /**
@@ -29,8 +27,7 @@ public class ModifyPowerUntilEndOfBattleEffect extends AbstractSuccessfulEffect 
      * @param modifierAmount the amount of the modifier
      */
     public ModifyPowerUntilEndOfBattleEffect(Action action, PhysicalCard cardToModify, float modifierAmount) {
-        super(action);
-        _cardToModify = cardToModify;
+        super(action, cardToModify);
         _modifierAmount = modifierAmount;
     }
 

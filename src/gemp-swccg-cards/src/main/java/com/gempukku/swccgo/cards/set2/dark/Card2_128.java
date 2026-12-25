@@ -57,10 +57,8 @@ public class Card2_128 extends AbstractImmediateEffect {
 
     @Override
     protected List<PlayCardAction> getGameTextOptionalBeforeActions(final String playerId, SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        String opponent = game.getOpponent(playerId);
-
         // Check condition(s)
-        if (TriggerConditions.isPlayingCard(game, effect, opponent, Filters.Interrupt)) {
+        if (TriggerConditions.isPlayingCard(game, effect, Filters.Interrupt)) {
             PhysicalCard cardBeingPlayed = ((RespondablePlayingCardEffect) effect).getCard();
             if (GameConditions.canBeGrabbed(game, self, cardBeingPlayed)) {
 

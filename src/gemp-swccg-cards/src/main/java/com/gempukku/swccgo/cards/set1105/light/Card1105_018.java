@@ -3,7 +3,6 @@ package com.gempukku.swccgo.cards.set1105.light;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.CardsInHandEqualToOrFewerThanCondition;
-import com.gempukku.swccgo.cards.effects.PeekAtCardEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -26,6 +25,8 @@ import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckE
 import com.gempukku.swccgo.logic.modifiers.MayNotLookAtOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotRemoveCardsFromOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.LinkedList;
@@ -54,6 +55,8 @@ public class Card1105_018 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayNotRemoveCardsFromOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.except(Filters.Monnok)));
         modifiers.add(new MayNotLookAtOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.except(Filters.Monnok)));
+        // The peek itself is offered while the card lies face down, see ScrambledTransmissionPeek
+        modifiers.add(new ModifyGameTextModifier(self, Filters.Youre_A_Slave, ModifyGameTextType.SCRAMBLED_TRANSMISSION_V__MAY_PEEK_AT_CARD_PLACED_BY_YOURE_A_SLAVE));
         return modifiers;
     }
 
@@ -76,23 +79,8 @@ public class Card1105_018 extends AbstractNormalEffect {
             actions.add(upload);
         }
 
-        PhysicalCard youreASlave = Filters.findFirstActive(game, self, Filters.Youre_A_Slave);
-        if (youreASlave != null && GameConditions.hasStackedCards(game, youreASlave, Filters.face_down)) {
-            final List<PhysicalCard> stacked = new LinkedList<PhysicalCard>(Filters.filterStacked(game, Filters.and(Filters.face_down, Filters.stackedOn(youreASlave))));
-            if (!stacked.isEmpty()) {
-                final TopLevelGameTextAction peek = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
-                peek.setText("Peek at a card placed face-down by You're A Slave?");
-                peek.appendUsage(
-                        new OncePerTurnEffect(peek));
-                peek.appendEffect(
-                        new PeekAtCardEffect(peek, playerId, stacked.get(0)));
-                actions.add(peek);
-            }
-        }
-
         Filter politicalEffect = Filters.Political_Effect;
         if (GameConditions.canSpot(game, self, politicalEffect)
-                && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canTargetToCancel(game, self, politicalEffect)) {
             final TopLevelGameTextAction cancel = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             cancel.setText("Lose 2 Force to cancel a Political Effect");

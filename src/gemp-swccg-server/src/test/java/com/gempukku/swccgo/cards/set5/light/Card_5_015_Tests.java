@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.layout.LocationPlacement;
@@ -19,6 +20,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.BlowAwayEffect;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -45,6 +47,8 @@ public class Card_5_015_Tests {
                     put("ownCharacter", "1_19");
                     put("jungle", "4_86");
                     put("revolution", "1_62");
+                    put("sandcrawler", "1_150");
+                    put("loadingBay", "2_66");
                 }},
                 new HashMap<>() {{
                     put("opponentCharacter", "1_168");
@@ -53,6 +57,7 @@ public class Card_5_015_Tests {
                     put("liftTube", "1_308");
                     put("alter", "1_234");
                     put("opponentInsert", "1_208");
+                    put("secondOpponentInsert", "1_208");
                     put("relocator", "5_156");
                     put("corridor", "1_284");
                     put("warRoom", "1_287");
@@ -540,5 +545,113 @@ public class Card_5_015_Tests {
         assertInZone(Zone.LOST_PILE, corridor, warRoom);
         assertInZone(Zone.LOST_PILE, effect);
         assertTrue(scn.GetLSLostPile().contains(effect));
+    }
+
+    @Test
+    public void AccessDeniedLosesEveryInsertCardOfOpponent() {
+        var scn = GetScenario();
+        var effect = scn.GetLSCard("effect");
+        var opponentInsert = scn.GetDSCard("opponentInsert");
+        var secondOpponentInsert = scn.GetDSCard("secondOpponentInsert");
+        scn.StartGame();
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(opponentInsert, scn.GetLSCard("ownCharacter"), secondOpponentInsert, effect);
+        opponentInsert.setInserted(true);
+        secondOpponentInsert.setInserted(true);
+        effect.setInserted(true);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.GetLSLostPile().contains(effect));
+        assertTrue(scn.GetDSLostPile().contains(opponentInsert));
+        assertTrue(scn.GetDSLostPile().contains(secondOpponentInsert));
+        assertTrue(scn.GetLSReserveDeck().contains(scn.GetLSCard("ownCharacter")));
+    }
+
+    @Test
+    public void AccessDeniedLosesInsertCardBeneathItWithoutResolvingIt() {
+        //the opponent's 'insert' card directly beneath would stop you from activating Force if it were revealed on its own
+        var scn = GetScenario();
+        var effect = scn.GetLSCard("effect");
+        var opponentInsert = scn.GetDSCard("opponentInsert");
+        scn.StartGame();
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(opponentInsert, effect);
+        opponentInsert.setInserted(true);
+        effect.setInserted(true);
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.GetLSLostPile().contains(effect));
+        assertTrue(scn.GetDSLostPile().contains(opponentInsert));
+        assertFalse(scn.game().getModifiersQuerying().hasFlagActive(scn.gameState(), ModifierFlag.MAY_NOT_ACTIVATE_FORCE, scn.LS));
+    }
+
+    @Test
+    public void AccessDeniedIsNotALocation() {
+        //test1: no location and no Force icons
+        //test2: nothing may deploy to it, or move to it
+        var scn = GetScenario();
+        var effect = scn.GetLSCard("effect");
+        var ownCharacter = scn.GetLSCard("ownCharacter");
+        var opponentCharacter = scn.GetDSCard("opponentCharacter");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("warRoom");
+        var conference = scn.GetDSCard("conference");
+        scn.StartGame();
+        PutLocationsOnTable(scn, corridor, warRoom, conference);
+        scn.MoveCardsToLSHand(effect, ownCharacter);
+        scn.MoveCardsToLocation(corridor, opponentCharacter);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        DeployBetween(scn, effect, warRoom, conference);
+        assertFalse(Filters.location.accepts(scn.game(), effect)); //test1
+        assertEquals(0, scn.GetIconCount(effect, Icon.DARK_FORCE)); //test1
+        assertEquals(0, scn.GetIconCount(effect, Icon.LIGHT_FORCE)); //test1
+
+        scn.EnsureLSForcePile(6);
+        scn.DSPass();
+        scn.LSDeployCard(ownCharacter);
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation()));
+        assertFalse(scn.LSHasCardChoiceAvailable(effect)); //test2
+        scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.PassAllResponses();
+
+        scn.EnsureDSForcePile(3);
+        scn.SkipToDSTurn(Phase.MOVE);
+        scn.DSUseCardAction(opponentCharacter, "Move using landspeed");
+        assertFalse(scn.DSHasCardChoiceAvailable(effect)); //test2
+    }
+
+    @Test
+    public void AccessDeniedIsUnaffectedByVehicleSite() {
+        //Sandcrawler with its Loading Bay at Cloud City: Casino
+        //test1: only mobile sites may be chosen
+        //test2: the Effect lies between the two, and an opponent's character pays for passing it
+        var scn = GetScenario();
+        var effect = scn.GetLSCard("effect");
+        var casino = scn.GetDSCard("casino");
+        var plaza = scn.GetDSCard("plaza");
+        var sandcrawler = scn.GetLSCard("sandcrawler");
+        var loadingBay = scn.GetLSCard("loadingBay");
+        var opponentCharacter = scn.GetDSCard("opponentCharacter");
+        scn.StartGame();
+        PutLocationsOnTable(scn, casino, plaza);
+        scn.MoveCardsToLocation(casino, sandcrawler);
+        scn.MoveLocationToTable(loadingBay);
+        scn.MoveCardsToLSHand(effect);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSPlayCard(effect, BETWEEN_SITES);
+        assertTrue(scn.LSHasCardChoicesAvailable(casino, plaza)); //test1
+        assertFalse(scn.LSHasCardChoiceAvailable(loadingBay)); //test1
+        scn.LSChooseCard(casino);
+        scn.LSChooseCard(plaza);
+        scn.PassAllResponses();
+        assertInZone(Zone.BETWEEN_SITES, effect); //test2
+        assertTrue(scn.IsAdjacentTo(casino, plaza)); //test2
+
+        scn.MoveCardsToLocation(casino, opponentCharacter);
+        scn.EnsureDSForcePile(3);
+        scn.SkipToDSTurn(Phase.MOVE);
+        int force = scn.GetDSForcePileCount();
+        scn.DSMoveCard(opponentCharacter, plaza);
+        scn.PassAllResponses();
+        assertAtLocation(plaza, opponentCharacter);
+        assertEquals(force - 2, scn.GetDSForcePileCount()); //test2
     }
 }

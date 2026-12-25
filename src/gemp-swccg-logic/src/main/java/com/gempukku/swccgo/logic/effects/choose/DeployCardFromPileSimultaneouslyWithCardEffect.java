@@ -228,6 +228,9 @@ class DeployCardFromPileSimultaneouslyWithCardEffect extends AbstractSubActionEf
 
         final SubAction subAction = new SubAction(_action);
         if (_cardFilter != null) {
+            if (!LegacyFreeSearchCost.beginSearch(game, subAction, subAction.getPerformingPlayer(), _cardPile, _cardPileOwner))
+                return subAction;
+
             subAction.appendEffect(
                     new ChooseCardFromPileEffect(subAction, subAction.getPerformingPlayer(), _cardPile, _cardPileOwner, _cardFilter) {
                         @Override

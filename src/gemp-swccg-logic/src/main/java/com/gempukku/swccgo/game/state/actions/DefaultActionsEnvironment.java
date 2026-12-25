@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.game.state.actions;
 
 import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.*;
@@ -12,6 +13,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
+import com.gempukku.swccgo.logic.effects.choose.LegacyFreeSearchCost;
 import com.gempukku.swccgo.logic.timing.*;
 import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 import com.gempukku.swccgo.logic.timing.results.FiredWeaponResult;
@@ -26,6 +28,8 @@ import java.util.*;
  */
 public class DefaultActionsEnvironment implements ActionsEnvironment {
     private boolean _gatheringResponses;
+    // Game text actions noted as Reserve Deck searches while gathering actions, so only needed until those are returned
+    private final Map<Integer, Set<GameTextActionId>> _reserveDeckSearchesNoted = new HashMap<Integer, Set<GameTextActionId>>();
     private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger(DefaultActionsEnvironment.class);
     private SwccgGame _swccgGame;
     private ActionStack _actionStack;
@@ -304,6 +308,43 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         return _gatheringResponses;
     }
 
+    @Override
+    public void noteReserveDeckSearch(PhysicalCard card, GameTextActionId gameTextActionId) {
+        _reserveDeckSearchesNoted.computeIfAbsent(card.getCardId(), cardId -> EnumSet.noneOf(GameTextActionId.class)).add(gameTextActionId);
+    }
+
+    private <T extends Action> List<T> withoutUnaffordableSearches(String playerId, List<T> actions) {
+        actions.removeIf(action -> isUnaffordableSearch(playerId, action));
+        _reserveDeckSearchesNoted.clear();
+        return actions;
+    }
+
+    private Map<TriggerAction, EffectResult> withoutUnaffordableSearches(String playerId, Map<TriggerAction, EffectResult> actions) {
+        actions.keySet().removeIf(action -> isUnaffordableSearch(playerId, action));
+        _reserveDeckSearchesNoted.clear();
+        return actions;
+    }
+
+    private boolean isUnaffordableSearch(String playerId, Action action) {
+        return (LegacyFreeSearchCost.isSearchByRule(action) || isReserveDeckSearchByGameText(action))
+                && LegacyFreeSearchCost.isUnaffordable(_swccgGame, action, playerId);
+    }
+
+    private boolean isReserveDeckSearchByGameText(Action action) {
+        if (_reserveDeckSearchesNoted.isEmpty() || action.getActionSource() == null
+                || !(action.isFromGameText() || action.isFromPlayingInterrupt()))
+            return false;
+
+        Set<GameTextActionId> noted = _reserveDeckSearchesNoted.get(action.getActionSource().getCardId());
+        if (noted == null || !noted.contains(action.getGameTextActionId()))
+            return false;
+
+        // Some cards use one id for "from Reserve Deck" and for the alternative "from Lost Pile" or "retrieve"
+        String text = action.getText();
+        return text == null || text.contains("Reserve Deck")
+                || !(text.startsWith("Retrieve") || text.contains("Lost Pile") || text.contains("Used Pile") || text.contains("Force Pile"));
+    }
+
     private <T> T gatherResponses(java.util.function.Supplier<T> gathering) {
         boolean wasGatheringResponses = _gatheringResponses;
         _gatheringResponses = true;
@@ -375,7 +416,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<TriggerAction> getOptionalBeforeTriggers(String playerId, Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> getOptionalBeforeTriggersImpl(playerId, effect))));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalBeforeTriggersImpl(playerId, effect)))));
     }
 
     private List<TriggerAction> getOptionalBeforeTriggersImpl(String playerId, Effect effect) {
@@ -397,7 +438,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getOptionalBeforeActions(String playerId, Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> getOptionalBeforeActionsImpl(playerId, effect))));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalBeforeActionsImpl(playerId, effect)))));
     }
 
     private List<Action> getOptionalBeforeActionsImpl(String playerId, Effect effect) {
@@ -505,7 +546,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public Map<TriggerAction, EffectResult> getOptionalAfterTriggers(String playerId, Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> getOptionalAfterTriggersImpl(playerId, effectResults))));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalAfterTriggersImpl(playerId, effectResults)))));
     }
 
     private Map<TriggerAction, EffectResult> getOptionalAfterTriggersImpl(String playerId, Collection<? extends EffectResult> effectResults) {
@@ -646,7 +687,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getOptionalAfterActions(String playerId, Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> getOptionalAfterActionsImpl(playerId, effectResults))));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> facingOpponent(playerId, () -> gatherResponses(() -> withoutUnaffordableSearches(playerId, getOptionalAfterActionsImpl(playerId, effectResults)))));
     }
 
     private List<Action> getOptionalAfterActionsImpl(String playerId, Collection<? extends EffectResult> effectResults) {
@@ -666,7 +707,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getTopLevelActions(String playerId) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getTopLevelActionsImpl(playerId));
+        return _swccgGame.getModifiersQuerying().withQueryCache(() -> withoutUnaffordableSearches(playerId, getTopLevelActionsImpl(playerId)));
     }
 
     private List<Action> getTopLevelActionsImpl(String playerId) {

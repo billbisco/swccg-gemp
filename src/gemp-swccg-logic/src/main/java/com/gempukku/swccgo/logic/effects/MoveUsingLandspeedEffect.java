@@ -44,9 +44,22 @@ public class MoveUsingLandspeedEffect extends AbstractSubActionEffect implements
      * @param asMoveAway true if moving as a move away, otherwise false
      */
     public MoveUsingLandspeedEffect(Action action, PhysicalCard cardMoved, PhysicalCard moveFrom, PhysicalCard moveTo, boolean asReact, boolean asMoveAway) {
+        this(action, Collections.singletonList(cardMoved), moveFrom, moveTo, asReact, asMoveAway);
+    }
+
+    /**
+     * Creates an effect to move cards simultaneously using landspeed.
+     * @param action the action performing this effect
+     * @param cardsMoved the cards to move
+     * @param moveFrom the site to move from
+     * @param moveTo the site to move to
+     * @param asReact true if moving as a 'react', otherwise false
+     * @param asMoveAway true if moving as a move away, otherwise false
+     */
+    protected MoveUsingLandspeedEffect(Action action, Collection<PhysicalCard> cardsMoved, PhysicalCard moveFrom, PhysicalCard moveTo, boolean asReact, boolean asMoveAway) {
         super(action);
         _playerId = action.getPerformingPlayer();
-        _movedCards.add(cardMoved);
+        _movedCards.addAll(cardsMoved);
         _movedFrom = moveFrom;
         _movedTo = moveTo;
         _asReact = asReact;
@@ -71,6 +84,15 @@ public class MoveUsingLandspeedEffect extends AbstractSubActionEffect implements
      */
     public void addCardsToMove(Collection<PhysicalCard> cardsToMove) {
         _movedCards.addAll(cardsToMove);
+    }
+
+    /**
+     * This method is called each time the cards moved to the next site along the path.
+     * @param game the game
+     * @param fromSite the site the cards moved from
+     * @param toSite the site the cards moved to
+     */
+    protected void movedToNextSite(SwccgGame game, PhysicalCard fromSite, PhysicalCard toSite) {
     }
 
     /**
@@ -299,6 +321,8 @@ public class MoveUsingLandspeedEffect extends AbstractSubActionEffect implements
                                                 // Emit effect result
                                                 game.getActionsEnvironment().emitEffectResult(new MovedUsingLandspeedResult(cardMoved, _playerId, currentLocation, nextLocation, _locationsAlongPath, _asReact, _initialMove, _moveCompleted));
                                             }
+
+                                            movedToNextSite(game, currentLocation, nextLocation);
 
                                             // Move again if not complete
                                             if (!_moveCompleted) {
