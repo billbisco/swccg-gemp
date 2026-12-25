@@ -128,7 +128,7 @@ public class DbBugReportDAO implements BugReportDAO {
             List<N> found = new ArrayList<>();
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next())
-                    found.add(type.cast(type == Long.class ? (Object) rs.getLong(1) : (Object) rs.getInt(1)));
+                    found.add(type.cast(type == Long.class ? (Object) rs.getLong(1) : type == String.class ? rs.getString(1) : (Object) rs.getInt(1)));
             }
             return found;
         });
@@ -167,7 +167,18 @@ public class DbBugReportDAO implements BugReportDAO {
         // A report about a player can name several games, each with its replays. Told twice, they are there once
         if (!replays.isEmpty() && takesPlayerReports())
             with("UPDATE bug_report SET replays = CONCAT_WS(' ', replays, ?) WHERE reported_id IS NOT NULL AND INSTR(games, ?) > 0"
-                    + " AND INSTR(IFNULL(replays, ''), ?) = 0", List.of(join(replays), " " + gameId + " ", replays.get(0)), PreparedStatement::executeUpdate);
+                    + " AND INSTR(IFNULL(replays, ''), ?) = 0", List.of(join(replays), " " + gameId + " ", join(replays.subList(0, 1))), PreparedStatement::executeUpdate);
+    }
+
+    @Override
+    public List<String> replaysOf(String gameId) {
+        List<String> all = column("SELECT replays FROM bug_report WHERE game_id = ? AND replays IS NOT NULL ORDER BY id LIMIT 1", List.of(gameId), String.class);
+        return all.isEmpty() ? List.of() : replays(all.get(0));
+    }
+
+    @Override
+    public boolean hasReplay(String replay) {
+        return number("SELECT COUNT(*) FROM bug_report WHERE INSTR(CONCAT(' ', replays, ' '), ?) > 0", List.of(" " + join(List.of(replay)) + " ")) > 0;
     }
 
     @Override
@@ -200,7 +211,7 @@ public class DbBugReportDAO implements BugReportDAO {
                     boolean about = players && rs.getObject(13) != null;
                     reports.add(new Report(rs.getLong(1), new Date(rs.getLong(2)), "open".equals(rs.getString(3)),
                             rs.getObject(4) == null ? null : (Integer) rs.getInt(4), rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8),
-                            rs.getString(9), rs.getString(10), split(rs.getString(11), " "), split(rs.getString(12), ",").stream().map(Integer::valueOf).toList(),
+                            rs.getString(9), rs.getString(10), replays(rs.getString(11)), split(rs.getString(12), ",").stream().map(Integer::valueOf).toList(),
                             about ? (Integer) rs.getInt(13) : null, about ? rs.getString(14) : null,
                             about ? split(rs.getString(15), ",") : List.of(), about ? split(rs.getString(16), " ") : List.of(),
                             feedback && rs.getString("kind") != null ? rs.getString("kind") : BROKEN, feedback && rs.getBoolean("may_quote"), feedback ? rs.getString("moment") : null, feedback ? rs.getString("card_id") : null));
@@ -416,8 +427,13 @@ public class DbBugReportDAO implements BugReportDAO {
         return open ? "open" : "done";
     }
 
+    /** Separated by spaces. The seat of a guest has one in its name: "Light Side$..." is stored as "Light%20Side$...". */
     private static String join(List<String> replays) {
-        return replays.isEmpty() ? null : String.join(" ", replays);
+        return replays.isEmpty() ? null : replays.stream().map(id -> id.replace(" ", "%20")).collect(java.util.stream.Collectors.joining(" "));
+    }
+
+    private static List<String> replays(String text) {
+        return split(text, " ").stream().map(id -> id.replace("%20", " ")).toList();
     }
 
     /** With a space on both sides, so that " 12 " finds game 12 and no other. */

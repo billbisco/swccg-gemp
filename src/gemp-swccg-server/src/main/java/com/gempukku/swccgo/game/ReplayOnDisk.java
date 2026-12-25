@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game;
 import com.gempukku.swccgo.game.state.EventSerializer;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.w3c.dom.Document;
@@ -27,7 +28,7 @@ import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 
 /**
- * One player's replay of a game for more than two players, written to a file as the game goes on: a game for eight has
+ * One player's replay of a game for more than two players, or of a guest's game, written to a file as the game goes on: a game for eight has
  * eight of them, and held in memory they would be the biggest part of it. The text waits in memory up to 64 KB, then it is
  * added to a file next to the finished replays. {@link #finish} makes the replay of it, in the same form as every other.
  */
@@ -36,6 +37,7 @@ final class ReplayOnDisk extends GameCommunicationChannel {
     private static final int MOST_IN_MEMORY = 64 * 1024;
 
     private final File _file;
+    private final CardInfoRecording _cardInfos;
     private final StringWriter _waiting = new StringWriter();
     private final EventSerializer _serializer = new EventSerializer();
     private final Document _document;
@@ -44,7 +46,13 @@ final class ReplayOnDisk extends GameCommunicationChannel {
 
     /** @param file where the text goes while the game is played */
     ReplayOnDisk(String player, File file) throws Exception {
+        this(player, file, null);
+    }
+
+    /** @param cardInfos what the inspector says about the cards goes into the replay too; null for a game for more than two */
+    ReplayOnDisk(String player, File file, CardInfoRecording cardInfos) throws Exception {
         super(player, 0);
+        _cardInfos = cardInfos;
         _file = file;
         _document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
         _writer = TransformerFactory.newInstance().newTransformer();
@@ -52,11 +60,21 @@ final class ReplayOnDisk extends GameCommunicationChannel {
         _file.delete();
     }
 
+    @Override
+    public void decisionRequired(String playerId, AwaitingDecision decision) {
+        if (_cardInfos != null)
+            _cardInfos.changesAt(decision).forEach(this::appendEvent);
+        super.decisionRequired(playerId, decision);
+    }
+
     /** A replay that can't be written never stops the game; it is missing in the history then. */
     @Override
     protected synchronized void appendEvent(GameEvent event) {
         if (_broken)
             return;
+        // The table is sent anew, at the start and after going back
+        if (_cardInfos != null && event.getType() == GameEvent.Type.P)
+            _cardInfos.startAnew();
         try {
             _writer.transform(new DOMSource(_serializer.serializeEvent(_document, event)), new StreamResult(_waiting));
             if (_waiting.getBuffer().length() >= MOST_IN_MEMORY)

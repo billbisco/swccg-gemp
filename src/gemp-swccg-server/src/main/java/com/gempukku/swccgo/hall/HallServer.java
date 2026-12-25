@@ -663,7 +663,7 @@ public class HallServer extends AbstractServer {
      * <li>A logged-in player ({@code account} set) plays under their username, and the game counts on their record
      * like any bot game.</li>
      * <li>A guest ({@code account} null) sits as "Light Side" or "Dark Side". Nothing is recorded: no bot stats,
-     * achievements, history or replay.</li>
+     * achievements or history, and a replay is kept only for a report about the game.</li>
      * </ul>
      * Either way the game is listed in the hall, logged-in players can watch it and chat in it, and it has no timers.
      * @param owner the guest id, or the username
@@ -697,6 +697,8 @@ public class HallServer extends AbstractServer {
             String gameId = createGame(null, null, tableId, participants, null, format, getPlayNowTournamentName(),
                     tableDesc, true, account != null, true, true, false, 300, 60, false, bot.getPlayerId(),
                     bot.getSkill(), null, account != null, mediator -> {
+                        if (account == null)
+                            _swccgoServer.recordForReports(mediator);
                         if (metrics != null && account == null)
                             metrics.guestSits(mediator.getGameId(), owner);
                         if (saves != null) {

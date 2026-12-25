@@ -46,6 +46,9 @@ public class GameRecorder {
     private static final Logger LOG = LogManager.getLogger(GameRecorder.class);
     private static String _possibleChars = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static int _charsCount = _possibleChars.length();
+    /** How the ids of replays start that are kept only for a report. */
+    private static final String REPORTED = "reported-";
+    private static final java.util.regex.Pattern REPORTED_ID = java.util.regex.Pattern.compile("([^$/\\\\.]+)\\$(" + REPORTED + "[a-z0-9]{16})");
 
     private GameHistoryService _gameHistoryService;
     private SoloDraftDefinitions _soloDraftDefinitions;
@@ -76,7 +79,15 @@ public class GameRecorder {
         List<String> ids = new ArrayList<>();
         // By folder, not by name: a link stays right when a player is renamed
         recordings.forEach((player, recording) -> ids.add(folderFor(player) + "$" + recording));
-        game.setReplayIds(ids);
+        tellReplays(game, ids);
+    }
+
+    private void tellReplays(SwccgGameMediator game, List<String> ids) {
+        List<String> all = new ArrayList<>(game.getReplayIds());
+        for (String id : ids)
+            if (!all.contains(id))
+                all.add(id);
+        game.setReplayIds(all);
         if (_bugReports != null)
             _bugReports.replaysKept(game.getGameId(), ids);
     }
@@ -379,6 +390,108 @@ public class GameRecorder {
         });
     }
 
+    /**
+     * A guest's game: the replays of its seats grow on disk from here on, and are deleted when the game leaves the server,
+     * unless somebody reports a problem in it. Then they are kept as long as the report. There is no history, no statistics
+     * and no account that they belong to.
+     */
+    public void recordForReports(SwccgGameMediator game) {
+        Map<String, ReplayOnDisk> replays = new LinkedHashMap<>();
+        CardInfoRecording cardInfos = new CardInfoRecording(game);
+        for (SwccgGameParticipant participant : game.getPlayersPlaying()) {
+            String player = participant.getPlayerId();
+            try {
+                ReplayOnDisk replay = new ReplayOnDisk(player, new File(unfinishedReplays(), game.getGameId() + "-" + replays.size() + ".xml"), cardInfos);
+                game.addGameStateListener(player, replay);
+                replays.put(player, replay);
+            } catch (Exception exp) {
+                LOG.error("No replay for " + player + " in game " + game.getGameId(), exp);
+            }
+        }
+        class HeldReplays implements SwccgGameMediator.ReportReplays {
+            private boolean _wanted, _over;
+
+            @Override
+            public synchronized void keep() {
+                _wanted = true;
+                if (_over)
+                    finish();
+            }
+
+            /** A game that is put away until its player is back leaves the server too: a report has the replay up to here. */
+            @Override
+            public synchronized void close() {
+                if (_wanted)
+                    finish();
+                replays.values().forEach(ReplayOnDisk::giveUp);
+                replays.clear();
+            }
+
+            synchronized void over() {
+                _over = true;
+                if (_wanted)
+                    finish();
+            }
+
+            private void finish() {
+                List<String> kept = new ArrayList<>();
+                replays.forEach((player, replay) -> {
+                    String id = REPORTED + getRecordingId(player);
+                    if (replay.finish(getRecordingFile(player, id), game.getGameRulesSummary()))
+                        kept.add(player + "$" + id);
+                });
+                replays.clear();
+                if (kept.isEmpty())
+                    return;
+                tellReplays(game, kept);
+                // The report may have been deleted while the game went on
+                deleteReported(kept);
+            }
+        }
+        HeldReplays held = new HeldReplays();
+        game.setReportReplays(held);
+        game.addGameResultListener(new GameResultListener() {
+            @Override
+            public void gameFinished(String winner, String winReason, Map<String, String> losers, String winnerSide, String loserSide) {
+                over();
+            }
+
+            /** Also a game that stopped with an error, which is worth a report most of all. */
+            @Override
+            public void gameCancelled() {
+                over();
+            }
+
+            private void over() {
+                try {
+                    held.over();
+                } catch (RuntimeException exp) {
+                    LOG.error("The replays of game " + game.getGameId() + " are missing in its reports", exp);
+                }
+            }
+        });
+    }
+
+    /** Deletes those of these replays that were kept for a report only and that no report names any more. */
+    public void deleteReported(Collection<String> replays) {
+        for (String replay : replays) {
+            java.util.regex.Matcher parts = REPORTED_ID.matcher(replay);
+            if (parts.matches() && _bugReports != null && !_bugReports.isReplayReported(replay) && getRecordingFile(parts.group(1), parts.group(2)).delete())
+                LOG.info("Replay " + replay + " went with its report");
+        }
+    }
+
+    /** Once after a start: a report can also go with the account that sent it. */
+    private void deleteLeftReported() {
+        // The seats of a guest's game are no accounts, so their folders are not among the many with a number
+        File[] folders = replayRoot().listFiles((dir, name) -> !name.matches("\\d+") && !name.startsWith("~unfinished"));
+        for (File folder : folders == null ? new File[0] : folders) {
+            String[] files = folder.list((dir, name) -> name.startsWith(REPORTED) && name.endsWith(".xml.gz"));
+            for (String file : files == null ? new String[0] : files)
+                deleteReported(List.of(folder.getName() + "$" + file.substring(0, file.length() - ".xml.gz".length())));
+        }
+    }
+
     public interface GameRecordingInProgress {
         public void finishRecording(String winner, String winReason, String loser, String loseReason);
     }
@@ -403,6 +516,11 @@ public class GameRecorder {
             if (left != null)
                 for (File file : left)
                     file.delete();
+            try {
+                deleteLeftReported();
+            } catch (RuntimeException exp) {
+                LOG.warn("Replays of deleted reports were not looked for", exp);
+            }
         }
         return folder;
     }

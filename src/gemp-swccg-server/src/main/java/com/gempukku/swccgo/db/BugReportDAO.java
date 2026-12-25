@@ -77,8 +77,14 @@ public interface BugReportDAO {
     /** @return the number of the new report */
     long add(Report report);
 
-    /** Adds the replays to all the reports about this game. */
+    /** These are the replays of this game, in all the reports about it. */
     void setReplays(String gameId, List<String> replays);
+
+    /** The replays that reports about a problem in this game have already. */
+    List<String> replaysOf(String gameId);
+
+    /** Whether any report has this replay. */
+    boolean hasReplay(String replay);
 
     /** How many reports about players this account has sent since then. */
     int countPlayerReports(int reporterId, Date since);

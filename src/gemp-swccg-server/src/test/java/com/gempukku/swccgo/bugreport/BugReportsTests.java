@@ -148,6 +148,7 @@ public class BugReportsTests {
         assertEquals(List.of(), _stored.reports.get(0).replays());
         //test1: each player's replay, only for the reports about this game, and the link opens it
         doCallRealMethod().when(game).getReplayIds();
+        game.setReplayIds(List.of());
         GameRecorder recorder = new GameRecorder(mock(GameHistoryService.class), null, _players, tmp.getRoot());
         recorder.setBugReports(_reports);
         recorder.recordGame(game, "Open", "Casual", Map.of("Bill", "a", "Leia", "b")).finishRecording("Bill", "Won", "Leia", "Lost");

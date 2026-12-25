@@ -58,6 +58,16 @@ public class InMemoryBugReportDAO implements BugReportDAO {
         });
     }
 
+    @Override
+    public List<String> replaysOf(String gameId) {
+        return reports.stream().filter(r -> gameId.equals(r.gameId()) && !r.replays().isEmpty()).map(Report::replays).findFirst().orElse(List.of());
+    }
+
+    @Override
+    public boolean hasReplay(String replay) {
+        return reports.stream().anyMatch(r -> r.replays().contains(replay));
+    }
+
     private List<Report> found(Predicate<Report> which) {
         return reports.stream().filter(which).toList();
     }

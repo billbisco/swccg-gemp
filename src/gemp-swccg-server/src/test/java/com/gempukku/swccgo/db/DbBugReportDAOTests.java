@@ -64,6 +64,14 @@ public class DbBugReportDAOTests {
                     //test3: the replays of the game, and done and open again
                     reports.setReplays("bug-test-1", List.of("1$a", "2$b"));
                     assertEquals(List.of("1$a", "2$b"), reports.ofKind("broken", true, null, 0, 1).get(0).replays());
+                    // a guest's seat has a space in its name, which also separates replays
+                    List<String> guests = List.of("Light Side$reported-a", "~OzzelBot$reported-b");
+                    reports.setReplays("bug-test-1", guests);
+                    assertEquals(guests, reports.ofKind("broken", true, null, 0, 1).get(0).replays());
+                    assertEquals(guests, reports.replaysOf("bug-test-1"));
+                    assertEquals(List.of(), reports.replaysOf("bug-test-none"));
+                    assertTrue(reports.hasReplay("Light Side$reported-a") && reports.hasReplay("~OzzelBot$reported-b"));
+                    assertFalse(reports.hasReplay("Light Side$reported-") || reports.hasReplay("Side$reported-a"));
                     assertEquals(1, reports.setOpen(List.of(first), false, NOBODY));
                     assertEquals(first, reports.ofKind("broken", false, null, 0, 1).get(0).id());
                     assertEquals(1, reports.setOpen(List.of(first), true, NOBODY));
