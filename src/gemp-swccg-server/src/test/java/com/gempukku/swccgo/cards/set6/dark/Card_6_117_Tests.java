@@ -1,4 +1,4 @@
-package com.gempukku.swccgo.cards.set6.light;
+package com.gempukku.swccgo.cards.set6.dark;
 
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
