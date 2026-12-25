@@ -103,14 +103,14 @@ public class GameConditions {
     }
 
     /**
-     * Gets the amount of the Force activate this turn by the player.
+     * Gets the amount of the Force activated this phase by the player.
      *
      * @param game     the game
      * @param playerId the player
-     * @return the amount of Force activated this turn
+     * @return the amount of Force activated this phase
      */
     public static int forceActivatedThisPhase(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().getForceActivatedThisTurn(playerId, false);
+        return game.getModifiersQuerying().getForceActivatedThisPhase(playerId);
     }
 
     /**
