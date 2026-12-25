@@ -142,6 +142,8 @@ var SabaccCampaignPage = (function () {
     };
 
     SabaccCampaignPage.prototype.drawPurse = function () {
+        // Before Begin there is no purse yet (Lando's pity money comes with the prologue): don't show a 0
+        $(".cp-purse").toggle(!!this.state.started);
         var purse = this.state.purse || 0;
         var el = $(".cp-purse-amount").html(this.money(purse));
         var before = null;
