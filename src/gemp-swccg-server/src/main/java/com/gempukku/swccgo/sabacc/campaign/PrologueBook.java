@@ -92,6 +92,23 @@ public final class PrologueBook {
 
     private static volatile PrologueBook _default;
 
+    /** A book of scripted tables in this resource (e.g. /sabacc/last-stand.json), or an empty one if there is none. */
+    public static PrologueBook load(String resource) {
+        try (InputStream in = PrologueBook.class.getResourceAsStream(resource)) {
+            return in == null ? new PrologueBook(null, List.of()) : parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot read " + resource, e);
+        }
+    }
+
+    /** The item with this id, or null. */
+    public Item item(String id) {
+        for (Item item : _sequence)
+            if (item.id().equals(id))
+                return item;
+        return null;
+    }
+
     /** The prologue in resources/sabacc/prologue.json (an empty one if there is no file). */
     public static PrologueBook get() {
         PrologueBook book = _default;
