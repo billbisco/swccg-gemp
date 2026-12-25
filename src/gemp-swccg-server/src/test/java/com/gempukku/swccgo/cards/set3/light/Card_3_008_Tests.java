@@ -59,7 +59,6 @@ public class Card_3_008_Tests {
         assertNull(card.getDestiny());
     }
 
-
     /** Leia and a Rebel Trooper battle the given opponent, and EG-4 is drawn for battle destiny. */
     private VirtualTableScenario GetDrawnAsBattleDestiny(String opponent) {
         var scn = GetScenario();
@@ -79,5 +78,31 @@ public class Card_3_008_Tests {
         assertTrue(power < scn.GetDSTotalPower());
         for (int i = 0; i < 40 && scn.GetLSTotalPower() == power && scn.GetCurrentDecision().getText().contains("esponses"); i++) scn.PlayerPass(scn.GetDecidingPlayer());
         assertEquals(2 * power, scn.GetLSTotalPower());
+    }
+
+    @Test
+    public void EG4EegeeFourAddsOneToPowerOfYourOtherDroidsPresentExceptPowerDroids() {
+        //test1: R2-D2 +1; test2: not a non-droid, another power droid or itself; test3: not when no longer present
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("r2"), scn.GetLSCard("trooper"));
+        assertEquals(1, scn.GetPower(scn.GetLSCard("r2")));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"));
+        assertEquals(1 + 1, scn.GetPower(scn.GetLSCard("r2"))); //test1
+        assertEquals(1, scn.GetPower(scn.GetLSCard("trooper"))); //test2
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("eg2"));
+        assertEquals(0, scn.GetPower(scn.GetLSCard("eg2")));
+        assertEquals(0, scn.GetPower(scn.GetLSCard("card")));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("card"), scn.GetLSCard("eg2"));
+        assertEquals(1, scn.GetPower(scn.GetLSCard("r2"))); //test3
+    }
+
+    @Test
+    public void EG4EegeeFourDoesNotDoublePowerWhenOpponentDoesNotHaveMorePower() {
+        var scn = GetDrawnAsBattleDestiny("trooper");
+        int power = scn.GetLSTotalPower();
+        assertTrue(power > scn.GetDSTotalPower());
+        scn.PassAllResponsesUntil("Choose Force to lose or a card from battle to forfeit");
+        assertEquals(power - 1, scn.GetUnpaidDSBattleDamage());
     }
 }

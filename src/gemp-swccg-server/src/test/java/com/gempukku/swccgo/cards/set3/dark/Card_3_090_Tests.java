@@ -90,7 +90,6 @@ public class Card_3_090_Tests {
         assertTrue(scn.DSDeployAvailable(probe));
     }
 
-
     @Test
     public void ProbeDroidMayForceDrainAndInitiateBattleAndBeBattled() {
         var scn = GetScenario();
@@ -107,5 +106,28 @@ public class Card_3_090_Tests {
         assertTrue(scn.DSCanInitiateBattle(walkway));
         scn.SkipToLSTurn(Phase.BATTLE);
         assertTrue(scn.LSCanInitiateBattle(walkway));
+    }
+
+    @Test
+    public void ProbeDroidPeeksAtAsManyRandomCardsAsLightSideIconsAtSameSite() {
+        var scn = GetScenario();
+        var probe = scn.GetDSCard("probe");
+        var ls_eisley = scn.GetLSCard("ls_eisley");
+        var trooper = scn.GetLSCard("trooper");
+        var luke = scn.GetLSCard("luke");
+        var han = scn.GetLSCard("han");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(ls_eisley);
+        scn.MoveCardsToLocation(ls_eisley, probe);
+        scn.MoveCardsToLSHand(trooper, luke, han);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSUseCardAction(probe, "Peek at 2");
+        scn.PassAllResponses();
+        assertEquals(2, scn.DSGetCardChoiceCount());
+        scn.DSDismissRevealedCards();
+        scn.PassAllResponses();
+        scn.LSPass();
+        assertFalse(scn.DSCardActionAvailable(probe, "Peek"));
     }
 }

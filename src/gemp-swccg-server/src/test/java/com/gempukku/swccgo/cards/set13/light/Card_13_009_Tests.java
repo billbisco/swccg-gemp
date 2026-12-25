@@ -151,4 +151,14 @@ public class Card_13_009_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.OUT_OF_PLAY, scn.GetLSCard("card"));
     }
+
+    @Test
+    public void ChewieEnragedMaintainedAtEndOfYourTurnByUsing2Force() {
+        var scn = GetScenario();
+        scn = endOfYourTurn(3);
+        scn.LSChoose("Use 2 Force");
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("card"));
+        assertEquals(1, scn.GetLSForcePileCount());
+    }
 }

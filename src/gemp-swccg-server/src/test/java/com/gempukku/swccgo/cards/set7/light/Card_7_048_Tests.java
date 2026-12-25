@@ -139,6 +139,17 @@ public class Card_7_048_Tests {
         if (scn.DSDecisionAvailable("capture")) scn.DSChoose("Escape");
         scn.PassAllResponses();
         assertFalse(scn.GetLSCard("card").isUndercover());
-        System.out.println("DBG "+scn.DescribeDecision(scn.DS)+scn.GetLSCard("card").getZone()+scn.GetLSCard("card").isCaptive());
+    }
+
+    @Test
+    public void TK422MakesImperialsDeployForOneMoreAtRelatedSitesWhileUndercover() {
+        var scn = GetDeployed();
+        scn.MoveCardsToLocation(scn.GetLSCard("plaza"), scn.GetDSCard("jabba"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("trooper"));
+        scn.DSActivateForceCheat(4);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.DSDeployCardAndPassResponses(scn.GetDSCard("trooper"), scn.GetLSCard("plaza"));
+        assertEquals(force - (1 + 1), scn.GetDSForcePileCount());
     }
 }

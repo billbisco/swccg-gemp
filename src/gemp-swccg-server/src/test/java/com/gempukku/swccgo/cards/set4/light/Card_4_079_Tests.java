@@ -102,7 +102,7 @@ public class Card_4_079_Tests {
         assertTrue(scn.IsAttachedTo(swamp, test));
     }
 
-    private void Attempt(VirtualTableScenario scn, PhysicalCardImpl test, PhysicalCardImpl... moreSites) {
+    private void Attempt(VirtualTableScenario scn, PhysicalCardImpl test, int destiny, PhysicalCardImpl... moreSites) {
         var yoda = scn.GetLSCard("yoda");
         var luke = scn.GetLSCard("luke");
         var swamp = scn.GetLSCard("swamp");
@@ -116,7 +116,7 @@ public class Card_4_079_Tests {
         scn.SkipToLSTurn();
         scn.LSActivateMaxForceAndPass();
         scn.DSPass();
-        scn.PrepareLSDestiny(7);
+        scn.PrepareLSDestiny(destiny);
         scn.LSUseCardAction(test, "Attempt Jedi Test #4");
         scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
@@ -135,11 +135,10 @@ public class Card_4_079_Tests {
 
         scn.StartGame();
         //test1: 7 + 5 Dagobah sites + ability 4 = 16; test2: placed on the apprentice
-        Attempt(scn, test, bog, training);
+        Attempt(scn, test, 7, bog, training);
         assertEquals(JediTestStatus.COMPLETED, test.getJediTestStatus()); //test1
         assertTrue(scn.IsAttachedTo(luke, test)); //test2
     }
-
 
     @Test
     public void SizeMattersNotLetsYouUseTwoForceOnceEachControlPhaseToTakeAnyCardOnceCompleted() {
@@ -170,5 +169,19 @@ public class Card_4_079_Tests {
         assertInHand(yoda); //test2
         scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(test)); //test3
+    }
+
+    @Test
+    public void SizeMattersNotIsNotCompletedWhenDestinyPlusAbilityIsFifteen() {
+        var scn = GetScenario();
+        var swamp = scn.GetLSCard("swamp");
+        var bog = scn.GetLSCard("bog");
+        var test = scn.GetLSCard("test");
+
+        scn.StartGame();
+        //test1: 6 + 4 Dagobah sites + 1 (Yoda) + ability 4 = 15
+        Attempt(scn, test, 6, bog);
+        assertNotEquals(JediTestStatus.COMPLETED, test.getJediTestStatus()); //test1
+        assertTrue(scn.IsAttachedTo(swamp, test));
     }
 }
