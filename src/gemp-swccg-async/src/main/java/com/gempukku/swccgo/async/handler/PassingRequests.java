@@ -1,7 +1,6 @@
 package com.gempukku.swccgo.async.handler;
 
 import com.gempukku.swccgo.async.HttpProcessingException;
-import com.gempukku.swccgo.game.CardNotFoundException;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -136,7 +135,7 @@ final class PassingRequests {
         try {
             SwccgCardBlueprint blueprint = _library.getSwccgoCardBlueprint(id);
             return blueprint == null ? id : blueprint.getTitle();
-        } catch (CardNotFoundException | RuntimeException exp) {
+        } catch (RuntimeException exp) {
             return id;
         }
     }
@@ -157,7 +156,7 @@ final class PassingRequests {
         try {
             if (_library.getSwccgoCardBlueprint(plain) != null)
                 return plain;
-        } catch (CardNotFoundException | RuntimeException exp) {
+        } catch (RuntimeException exp) {
             // refused below
         }
         throw new HttpProcessingException(400);
