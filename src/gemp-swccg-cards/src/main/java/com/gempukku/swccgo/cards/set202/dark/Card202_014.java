@@ -42,7 +42,7 @@ public class Card202_014 extends AbstractStarfighter {
         super(Side.DARK, 6, 1, 1, null, 4, null, 3, "Black 6", Uniqueness.UNIQUE, ExpansionSet.SET_2, Rarity.V);
         setGameText("May add 1 pilot. While Tanbris piloting, power +1. Once per game, may retrieve bottom card of Lost Pile. Your total battle destiny here is +X, where X = this TIE's power - 5.");
         addIcons(Icon.VIRTUAL_SET_2);
-        addKeywords(Keyword.BLACK_SQUADRON);
+        addKeywords(Keyword.BLACK_SQUADRON, Keyword.NO_HYPERDRIVE);
         addModelType(ModelType.TIE_LN);
         setPilotCapacity(1);
         setMatchingPilotFilter(Filters.Tanbris);
