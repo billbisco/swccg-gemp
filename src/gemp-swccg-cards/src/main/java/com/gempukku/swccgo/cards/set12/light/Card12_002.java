@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set12.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -81,14 +81,14 @@ public class Card12_002 extends AbstractRepublic {
 
         // Check condition(s)
         if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.blaster, Filters.Panaka)
-                && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, gameTextSourceCardId, gameTextActionId)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 2 Force");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new LoseForceEffect(action, game.getOpponent(self.getOwner()), 2));

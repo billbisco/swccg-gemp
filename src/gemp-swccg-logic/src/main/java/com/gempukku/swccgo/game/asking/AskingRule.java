@@ -138,7 +138,8 @@ public final class AskingRule {
         boolean asked = everyTime || isAsked(happening, concern, standing, actions, isNew, now);
         if (asked) {
             for (Action action : actions)
-                if (action.getAskHint() == AskHint.ONCE_A_ROUND || action.getAskHint() == AskHint.MOMENT)
+                // In the own turn "once per turn" is asked as well; that says nothing about the turns of others after it
+                if (!_ownTurn && (action.getAskHint() == AskHint.ONCE_A_ROUND || action.getAskHint() == AskHint.MOMENT))
                     _settings.noteAsked(key(action), window(action, now));
             _settings.asked(!start && concern == Concern.DONE_TO_ME);
         } else {
