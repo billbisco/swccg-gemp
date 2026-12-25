@@ -59,7 +59,7 @@ public class Card217_049 extends AbstractUsedOrStartingInterrupt {
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.deploysForFree,
                                             Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table")),
-                                            Filters.always_immune_to_Alter), 0, 2, true, false));
+                                            Filters.always_immune_to_Alter), 1, 2, true, false));
                             action.appendEffect(
                                     new PutCardFromVoidInLostPileEffect(action, playerId, self));
                         }

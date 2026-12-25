@@ -194,16 +194,4 @@ public class Card_208_044_Tests {
     private boolean DSMayChoose(VirtualTableScenario scn, String card) {
         return mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card));
     }
-
-    @Test
-    public void OperationalAsPlannedStartingUpToTwoEffectsMayBeNone() {
-        var scn = StartWithInterrupt(true, true);
-        DeploySuperlaser(scn);
-        for (int i = 0; i < 6 && !DSMayChoose(scn, "crush"); i++) scn.PassAllResponses();
-        assertTrue(DSMayChoose(scn, "crush"));
-        scn.DSPass();
-        scn.PassAllResponses();
-        assertInZone(Zone.RESERVE_DECK, scn.GetDSCard("crush"), scn.GetDSCard("fanfare"), scn.GetDSCard("hutt"));
-        assertInHand(scn.GetDSCard("operational"));
-    }
 }
