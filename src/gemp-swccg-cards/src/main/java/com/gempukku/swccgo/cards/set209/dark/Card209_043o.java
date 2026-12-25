@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set209.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -64,7 +65,7 @@ public class Card209_043o extends Card209_043 {
 
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         // Check condition(s)
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if ((forceLossDuringYourTurnOnly() ? GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId) : GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId))
                 && GameConditions.hasForcePile(game, playerId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Emperor, Filters.on(Title.Coruscant)))) {
 
@@ -74,7 +75,7 @@ public class Card209_043o extends Card209_043 {
             action.setActionMsg("Draw top card of Force Pile");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new DrawCardIntoHandFromForcePileEffect(action, playerId) {

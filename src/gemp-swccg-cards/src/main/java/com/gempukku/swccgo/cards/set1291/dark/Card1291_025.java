@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.cards.set1291.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
@@ -41,12 +41,12 @@ public class Card1291_025 extends AbstractSite {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextDarkSideTopLevelActions(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
-        if (GameConditions.isOncePerTurn(game, self, playerOnDarkSideOfLocation, gameTextSourceCardId)
+        if (GameConditions.isOncePerTurnForForce(game, self, playerOnDarkSideOfLocation, gameTextSourceCardId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Imperial, Filters.here(self)))
                 && GameConditions.canActivateForce(game, playerOnDarkSideOfLocation)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId);
             action.setText("Activate 1 Force");
-            action.appendUsage(new OncePerTurnEffect(action));
+            action.appendUsage(new ForcePerTurnEffect(action));
             action.appendEffect(new ActivateForceEffect(action, playerOnDarkSideOfLocation, 1));
             return Collections.singletonList(action);
         }

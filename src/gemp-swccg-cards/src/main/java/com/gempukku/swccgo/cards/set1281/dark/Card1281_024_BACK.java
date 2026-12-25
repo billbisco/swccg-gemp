@@ -1,10 +1,10 @@
 package com.gempukku.swccgo.cards.set1281.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.LegacyReputation;
 import com.gempukku.swccgo.cards.effects.AddToForceDrainEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -77,7 +77,7 @@ public class Card1281_024_BACK extends AbstractObjective {
         // Once per turn, if opponent just lost a character, an assassin there may gain 'reputation'
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__FEARED_THROUGHOUT_THE_GALAXY__GAIN_REPUTATION;
         if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.and(Filters.owner(opponent), Filters.character), Filters.any)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasLostPile(game, playerId)) {
             final PhysicalCard location = ((LostFromTableResult) effectResult).getFromLocation();
             final Filter assassinThere = Filters.and(Filters.your(playerId), Filters.assassin, Filters.at(location));
@@ -87,7 +87,7 @@ public class Card1281_024_BACK extends AbstractObjective {
                 action.setText("Have an assassin gain 'reputation'");
                 // Update usage limit(s)
                 action.appendUsage(
-                        new OncePerTurnEffect(action));
+                        new ForcePerTurnEffect(action));
                 // Perform result(s)
                 action.appendEffect(
                         new ChooseCardOnTableEffect(action, playerId, "Choose assassin to gain 'reputation'", assassinThere) {

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set208.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnForCardTitleEffect;
@@ -64,6 +65,7 @@ public class Card208_021 extends AbstractUsedInterrupt {
         // Check condition(s)
         if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, playerId)
                 && GameConditions.isOncePerTurnForCardTitle(game, self, gameTextActionId)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, 1)
                 && GameConditions.canActivateForce(game, playerId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
@@ -71,6 +73,8 @@ public class Card208_021 extends AbstractUsedInterrupt {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerTurnForCardTitleEffect(action));
+            action.appendUsage(
+                    new ForceInOpponentsTurnEffect(action, playerId));
             // Perform result(s)
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));

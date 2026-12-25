@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set215.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractDroid;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -57,13 +58,14 @@ public class Card215_003 extends AbstractDroid {
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasHand(game, playerId)) {
 
-            if (GameConditions.canActivateForce(game, playerId)) {
+            if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                    && GameConditions.canActivateForce(game, playerId)) {
                 TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Activate 1 force");
                 action.setActionMsg("Put card on Used Pile to activate 1 Force");
                 // Update usage limit(s)
                 action.appendUsage(
-                        new OncePerTurnEffect(action));
+                        new ForcePerTurnEffect(action));
                 // Perform result(s)
                 action.appendEffect(
                         new PutCardFromHandOnUsedPileEffect(action, playerId));

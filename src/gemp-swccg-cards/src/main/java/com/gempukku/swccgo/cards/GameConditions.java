@@ -1036,18 +1036,45 @@ public class GameConditions {
     }
 
     /**
+     * "Once per turn" on a card that activates or retrieves Force, or makes somebody lose Force: with more than two players
+     * once in the player's own turn and once between two own turns, unless the table chose each turn. With two players the
+     * usual once a turn. The limit is noted by ForcePerTurnEffect.
+     */
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isNumTimesPerTurnForForce(game, self, playerId, 1, gameTextSourceCardId, gameTextActionId);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
+        return isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isOncePerTurnForForce(game, self, null, gameTextSourceCardId, gameTextActionId);
+    }
+
+    public static boolean isOncePerTurnForForce(SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        return isOncePerTurnForForce(game, self, null, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT);
+    }
+
+    /** The same for "twice per turn". */
+    public static boolean isNumTimesPerTurnForForce(SwccgGame game, PhysicalCard self, String playerId, int count, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isNumTimesPerTurn(game, self, playerId, count, gameTextSourceCardId, gameTextActionId)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, count);
+    }
+
+    /**
      * "Once during opponent's turn ... may activate Force": with more than two players once between two turns of the player,
      * in an opponent's turn they like, unless the table chose each opponent's turn. With two players the usual once a turn.
      */
     public static boolean isOnceForForceDuringOpponentsTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
         return isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, 1);
     }
 
     /** The same for a card that names a phase of the opponent. */
     public static boolean isOnceForForceDuringOpponentsPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
         return isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, phase)
-                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId, 1);
     }
 
     /** "Opponent has more ... on table than you": one opponent who has is enough; the cards of several are never added up. */
