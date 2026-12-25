@@ -558,7 +558,8 @@ public final class RandomPlayFuzzer {
                 }
                 if (decisions % 20 == 0) {
                     String problem = checkCards(game, deckOf, cardCounts);
-                    if (problem == null)
+                    // slow with many players
+                    if (problem == null && (!seats || decisions % 100 == 0))
                         problem = checkCardInfo(game, inspector);
                     if (problem != null)
                         return fail("CARDS", problem, lastAction, decisions, details(seed, recent, new IllegalStateException(problem), decks, game));

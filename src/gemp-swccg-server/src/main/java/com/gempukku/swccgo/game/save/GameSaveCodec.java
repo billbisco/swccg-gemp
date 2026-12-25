@@ -185,20 +185,10 @@ public final class GameSaveCodec {
                 return _formats.getFormat(in.readString());
             }
         });
-        kryo.addDefaultSerializer(SwccgCardBlueprint.class, new Serializer<SwccgCardBlueprint>() {
+        kryo.addDefaultSerializer(SwccgCardBlueprint.class, new SerializerFactory.BaseSerializerFactory<BlueprintSerializer>() {
             @Override
-            public void write(Kryo k, Output out, SwccgCardBlueprint blueprint) {
-                String id = _library.getLoadedBlueprintId(blueprint);
-                if (id == null) {
-                    throw new KryoException("Blueprint not loaded by the card library: " + blueprint.getClass().getName());
-                }
-                out.writeString(id);
-            }
-
-            @Override
-            public SwccgCardBlueprint read(Kryo k, Input in, Class<? extends SwccgCardBlueprint> type) {
-                String id = in.readString();
-                return id.endsWith("_BACK") ? _library.getSwccgoCardBlueprintBack(id) : _library.getSwccgoCardBlueprint(id);
+            public BlueprintSerializer newSerializer(Kryo k, Class type) {
+                return new BlueprintSerializer(k, type, config);
             }
         });
         kryo.addDefaultSerializer(DefaultSwccgGame.class, new SerializerFactory.BaseSerializerFactory<GameSerializer>() {
@@ -297,6 +287,45 @@ public final class GameSaveCodec {
                 throw new KryoException(e);
             }
             return read;
+        }
+    }
+
+    /**
+     * A card's blueprint is written as its id. Some combo cards keep a blueprint of their own for a half of the card
+     * (Card15_117.AssaultActions), which no library knows: that one is copied field by field.
+     */
+    private final class BlueprintSerializer extends Serializer<SwccgCardBlueprint> {
+        private final Kryo _kryo;
+        private final Class _type;
+        private final FieldSerializer.FieldSerializerConfig _config;
+        private FieldSerializer<SwccgCardBlueprint> _copy;
+
+        private BlueprintSerializer(Kryo kryo, Class type, FieldSerializer.FieldSerializerConfig config) {
+            _kryo = kryo;
+            _type = type;
+            _config = config;
+        }
+
+        private FieldSerializer<SwccgCardBlueprint> copy() {
+            if (_copy == null)
+                _copy = new FieldSerializer<>(_kryo, _type, _config);
+            return _copy;
+        }
+
+        @Override
+        public void write(Kryo kryo, Output out, SwccgCardBlueprint blueprint) {
+            String id = _library.getLoadedBlueprintId(blueprint);
+            out.writeString(id);
+            if (id == null)
+                copy().write(kryo, out, blueprint);
+        }
+
+        @Override
+        public SwccgCardBlueprint read(Kryo kryo, Input in, Class<? extends SwccgCardBlueprint> type) {
+            String id = in.readString();
+            if (id == null)
+                return copy().read(kryo, in, type);
+            return id.endsWith("_BACK") ? _library.getSwccgoCardBlueprintBack(id) : _library.getSwccgoCardBlueprint(id);
         }
     }
 
