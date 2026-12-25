@@ -32,8 +32,8 @@ import static org.junit.Assert.*;
 public class SabaccTableTests {
     private static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
     private static final SwccgoFormatLibrary FORMATS = new SwccgoFormatLibrary(LIBRARY);
-    private static final String DEALER = "dealer";
-    private static final String PUNTER = "punter";
+    static final String DEALER = "dealer";
+    static final String PUNTER = "punter";
 
     static JSONArray dealerDecks() throws Exception {
         try (InputStream in = SabaccTableTests.class.getResourceAsStream("/sabacc/dealer-decks.json")) {
