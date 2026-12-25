@@ -30,7 +30,6 @@ public class Card_11_028_Tests {
                     put("luke", "9_24"); // Luke Skywalker, Jedi Knight
                     put("saber", "1_155"); // Jedi Lightsaber
                     put("quigon", "11_10"); // Qui-Gon Jinn
-                    put("rebel", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("maul", "11_54"); // Darth Maul

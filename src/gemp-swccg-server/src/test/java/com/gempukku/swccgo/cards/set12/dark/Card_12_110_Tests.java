@@ -30,7 +30,6 @@ public class Card_12_110_Tests {
                 new HashMap<>() {{
                     put("card", "12_110"); // Lott Dod
                     put("senate", "12_167"); // Coruscant: Galactic Senate
-                    put("aks", "12_97"); // Aks Moe
                     put("pilot", "12_111"); // Neimoidian Pilot
                     put("rune", "12_117"); // Rune Haako
                     put("vader", "1_168"); // Darth Vader

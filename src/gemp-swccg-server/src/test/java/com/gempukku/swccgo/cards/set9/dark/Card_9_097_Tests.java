@@ -25,7 +25,6 @@ public class Card_9_097_Tests {
                     put("destroyer", "1_302"); // Imperial-Class Star Destroyer
                     put("destroyer2", "2_155"); // Victory-Class Star Destroyer
                     put("destroyer3", "7_302"); // Death Squadron Star Destroyer
-                    put("tie", "4_172"); // TIE Avenger
                     put("tatooine", "1_289"); // Tatooine
                     put("kessel", "1_288"); // Kessel
                     put("coruscant", "12_165"); // Coruscant

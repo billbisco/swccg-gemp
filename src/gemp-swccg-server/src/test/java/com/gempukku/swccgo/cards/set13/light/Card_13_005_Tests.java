@@ -35,7 +35,7 @@ public class Card_13_005_Tests {
                 VirtualTableScenario.Open);
     }
 
-    /** The Defensive Shields each game starts with outside the deck. */
+    /** Cards that are outside the deck when the game starts. */
     private static StartingSetup OutsideOfDeck() {
         return new StartingSetup() {
             @Override

@@ -36,7 +36,6 @@ public class Card_2_067_Tests {
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194"); // Stormtrooper
-                    put("war", "1_287"); // Death Star: War Room
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
