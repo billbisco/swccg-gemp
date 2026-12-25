@@ -3614,7 +3614,7 @@ var GempSwccgGameUI = Class.extend({
                     finishChoice(false);
                 });
                 // The new table: nothing but what could be done at any time, so never again is an answer too
-                var standing = that.passing && isYourTurn != "true" && $("body").hasClass("new-table") ? that.passing.standingCards(decision) : [];
+                var standing = that.passing && $("body").hasClass("new-table") ? that.passing.standingCards(decision) : [];
                 if (standing.length > 0 && that.alertButtons != null) {
                     $("<button type='button' class='dontAskAgain'></button>").text(standing.length == 1 ? "Don't ask me about this again" : "Don't ask me about these again").appendTo(that.alertButtons).click(function () {
                         // The answer goes out once the server knows, or the same card could be asked about at once

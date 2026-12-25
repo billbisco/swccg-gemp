@@ -209,8 +209,8 @@ const TableModel = {
         if (!state || ui.replayMode || model.spectator || model.result || !me || me.gone)
             return null;
         return {
-            words: passing.words(), preset: state.preset, presets: passing.PRESETS, until: passing.isPassing() ? state.until : "NONE", next: state.next === true, on: passing.isOn(),
-            count: state.passedCount || 0, passed: state.passed || [], cards: state.cards || [], marks: (state.cards || []).reduce((all, c) => { all[c.card] = c.value; return all; }, {})
+            words: passing.words(me.turn), preset: state.preset, presets: passing.PRESETS, until: passing.isPassing() ? state.until : "NONE", next: state.next === true, on: passing.isOn(),
+            count: state.passedCount || 0, passed: passing.passed(), cards: state.cards || [], marks: (state.cards || []).reduce((all, c) => { all[c.card] = c.value; return all; }, {})
         };
     },
 

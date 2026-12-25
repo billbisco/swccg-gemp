@@ -78,6 +78,8 @@ It comes when a setting was changed (also from another window), when a pass in a
 ## On the page
 `js/gemp-016/passing.js` keeps what the server says and sends the changes, for both tables; the new table draws it (`askingControl`, `askingPanel`, `askingHint`, `askAbout` in `tableView.js`). On a phone the control is one line above the question; a game for two that asks every time has none there, only the entry under Display. The original table has the preset and the two buttons in its settings.
 
+In the list of what was passed, repeats are one entry: the engine asks once for each Force of a loss, so a loss of 10 is "Just lost 10 Force, 10 times". Which question gets the quiet "Don't ask me about this again" is only up to `standing`, also on the player's own turn.
+
 ## With the account and in saves
 - **Kept with the account** (`KeptAsking`): two rows of `player_game_settings`, the table of the Play form's saved options (#135), under the form `passing`: `presets` (`{"two":"EVERY_TIME","more":"QUICK"}`) and `cards` (`{"1_44":"ALWAYS"}`, at most 500). No new table; `src/db-scripts/update_add_passing_settings.sql` makes this one where it is missing, as the server itself also does. If the database can't be used, games start with the usual presets, changes count for the game, and the answers say `kept: false`. Closing an account deletes the rows.
 - **At the start** `HallServer` gives every person at the table their preset and marks, or the usual preset (`KeptAsking.usual`). Bots get nothing.
