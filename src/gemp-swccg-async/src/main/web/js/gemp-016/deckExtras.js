@@ -417,7 +417,7 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
         ui.placeCards({deck: theirs.deck, outside: theirs.outside, maybe: ui.snapshotDeck().maybe});
         ui.countCopiesLeft();
         ui.deckModified(true);
-        ui.showWikiDeckNotice([when.replace(/^(Saved|Replaced) /, "The version of ") + " is back on the page. Save the deck to keep it; the version you have saved now then becomes an earlier one. Undo takes this back."]);
+        ui.showWikiDeckNotice([when.replace(/^(Saved|Replaced) /, "The version of ") + " is back on the page. Save the deck to keep it; the version you have saved now then becomes an earlier one. Undo takes this back."]).addClass("versionBack");
     },
 
     cardsOf: function (xml) {

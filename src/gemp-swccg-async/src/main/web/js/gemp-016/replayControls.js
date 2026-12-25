@@ -219,7 +219,6 @@ class ReplayControls {
             this.ui.replaySeeking = false;
             this.seeking = false;
             this.ui.layoutUI(false);
-            this.ui.updateGameState();
             if (window.gameViews) {
                 window.gameViews.view.result = null; // how it ended is read again from the log of this moment
                 window.gameViews.changed();

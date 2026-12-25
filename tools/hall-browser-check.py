@@ -158,7 +158,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
 
     page.route("**/*", answer)
     page.goto("http://page.test/gemp-swccg/" + url)
-    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|raft|includes\\/.*).html/.test(location.pathname))", timeout=60000)
+    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|formats|game|raft|includes\\/.*).html/.test(location.pathname))", timeout=60000)
     page.wait_for_timeout(800)
     return page
 
@@ -353,7 +353,7 @@ def finding(browser):
         if code == "anything_goes":
             picture(page, "formats-about-1280")
     links = page.evaluate("() => [...document.querySelector('#create-table-popup .format-about').querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])")
-    check("with links that leave the form as it is", links[:2] == [["hall.html#format-anything_goes", "_blank"], ["hall.html#help/formats?compare=anything_goes", "_blank"]], links)
+    check("with links that leave the form as it is", links[:2] == [["formats.html#format-anything_goes", "_blank"], ["formats.html#help/formats?compare=anything_goes", "_blank"]], links)
     page.locator("#create-table-popup .play-close-button:visible").first.click()
     name = page.locator(".waitingTables a.format-name-text, .tables a.format-name-text, a.format-name-text").first
     check("the format of a table is a link", name.get_attribute("href") == "hall.html#format-open", name.get_attribute("href"))
@@ -938,6 +938,60 @@ def options(browser):
     close(page)
 
 
+def beside_the_hall(browser):
+    """Pages that are open beside the hall: a rematch opens once, and a help page or a game does not become a second hall."""
+    server = Server()
+    page = open_page(browser, server, "hall.html")
+    page.evaluate("() => { window.opened = []; hall.openStartedGame = (id) => opened.push(id); }")
+    note = lambda text: page.evaluate("(text) => text ? localStorage.setItem('gemp.rematch', JSON.stringify(text)) : localStorage.removeItem('gemp.rematch')", text)
+    start = lambda game: page.evaluate("(game) => hall.openUnlessRematch(game)", game)
+    opened = lambda: page.evaluate("() => opened")
+    note(None)
+    start("g1")
+    check("a game that starts is opened by the hall", opened() == ["g1"], opened())
+    note({"at": page.evaluate("() => Date.now()"), "gameId": None})
+    start("g2")
+    page.wait_for_timeout(700)
+    check("while a rematch is asked for on the page of the last game, the hall waits for that page", opened() == ["g1"], opened())
+    note({"at": page.evaluate("() => Date.now()"), "gameId": "g2"})
+    page.wait_for_timeout(6500)
+    check("which went there: it is not opened again", opened() == ["g1"], opened())
+    note({"at": page.evaluate("() => Date.now()"), "gameId": None})
+    start("g3")
+    page.wait_for_timeout(7000)
+    check("another game than the rematch is opened after a moment", opened() == ["g1", "g3"], opened())
+    note({"at": page.evaluate("() => Date.now() - 60000"), "gameId": None})
+    start("g4")
+    check("an old wish holds nothing up", opened() == ["g1", "g3", "g4"], opened())
+    side = page.evaluate("""() => { const select = $("<select><option></option><option value='Beginner Dark' data-side='dark'></option><option value='Beginner Light' data-side='light'></option></select>")[0];
+        return [null, "dark", "light"].map((side) => DeckHelp.starter(select, side).value); }""")
+    check("the starter deck to join with is of the other side where there is one", side == ["Beginner Dark", "Beginner Dark", "Beginner Light"], side)
+    # back from a game: the hall that opened its window is still there
+    page.context.route("**/game.html*", lambda route: route.fulfill(content_type="text/html", body="<html></html>"))
+    with page.expect_popup() as popup:
+        page.evaluate("() => { window.open('game.html?gameId=g1', '_blank'); }")
+    game = popup.value
+    game.wait_for_load_state()
+    game.add_script_tag(path=os.path.join(WEB, "js/gemp-016/playPaths.js"))
+    game.add_script_tag(path=os.path.join(WEB, "js/gemp-016/common.js"))
+    with game.expect_event("close", timeout=5000):
+        game.evaluate("() => { setTimeout(goToHall, 50); }")
+    check("the way back from a game closes its window when the hall is still open", game.is_closed() and "/hall.html" in page.url, page.url)
+    close(page)
+    # what a format is, in a page of its own
+    for width in (1280, 390):
+        server = Server()
+        page = open_page(browser, server, "formats.html#format-ewok", width, 780)
+        page.wait_for_selector("#format-ewok .fd-body dl")
+        wide = page.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
+        check(f"{width}: a format in a page of its own, which is no second hall", wide[0] <= wide[1] + 1 and not [a for a in server.asked if a[1] in ("/hall", "/hall/update") or a[1].startswith("/chat")] and not page.errors, [wide, page.errors])
+        page.evaluate("() => { location.hash = '#help/formats?compare=ewok&with=jawa'; }")
+        page.wait_for_timeout(500)
+        check(f"{width}: and two of them compared", "What differs" in page.locator(".fd-compare").inner_text(), page.locator(".fd-compare").inner_text()[:200])
+        picture(page, f"formats-page-{width}")
+        close(page)
+
+
 def format_definitions(browser):
     server = Server()
     page = open_page(browser, server, "hall.html#help/formats")
@@ -1033,7 +1087,7 @@ def format_definitions(browser):
     page = open_page(browser, server, "hall.html")
     play_form(page)
     page.locator("#create-table-popup .sp-button:visible").first.click()
-    check("the format picker links to the definition", page.locator(".sp-foot a").first.get_attribute("href") == "hall.html#format-anything_goes", page.locator(".sp-foot").inner_html())
+    check("the format picker links to the definition", page.locator(".sp-foot a").first.get_attribute("href") == "formats.html#format-anything_goes", page.locator(".sp-foot").inner_html())
     picture(page, "definitions-picker-1280")
     close(page)
 
@@ -1041,7 +1095,7 @@ def format_definitions(browser):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("rules", rules), ("options", options), ("definitions", format_definitions)):
+        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("rules", rules), ("options", options), ("definitions", format_definitions), ("beside", beside_the_hall)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

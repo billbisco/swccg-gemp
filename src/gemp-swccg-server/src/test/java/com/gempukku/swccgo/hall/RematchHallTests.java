@@ -68,11 +68,11 @@ public class RematchHallTests {
         assertTrue(game.isFinished());
         refused(_luke);
         //test2: one asks, the other one sees it; who takes it back does not ask any more
-        assertEquals(new HallServer.Rematch(null, false), hall.rematch(_gameId, _han, false));
-        assertEquals(new HallServer.Rematch(null, false), hall.rematch(_gameId, _leia, true));
-        assertEquals(new HallServer.Rematch(null, true), hall.rematch(_gameId, _han, false));
+        assertEquals(new HallServer.Rematch(null, false, false), hall.rematch(_gameId, _han, false));
+        assertEquals(new HallServer.Rematch(null, false, false), hall.rematch(_gameId, _leia, true));
+        assertEquals(new HallServer.Rematch(null, true, false), hall.rematch(_gameId, _han, false));
         hall.rematch(_gameId, _leia, false);
-        assertEquals(new HallServer.Rematch(null, false), hall.rematch(_gameId, _han, true));
+        assertEquals(new HallServer.Rematch(null, false, false), hall.rematch(_gameId, _han, true));
         //test3: both: one new game, which both are told about however often they ask
         HallServer.Rematch started = hall.rematch(_gameId, _leia, true);
         assertNotNull(started.gameId());
@@ -85,6 +85,24 @@ public class RematchHallTests {
         assertTrue("a private table stays private", again.isPrivate());
         //test4: and once more after that
         again.concede(_leia);
-        assertEquals(new HallServer.Rematch(null, false), hall.rematch(started.gameId(), _leia, true));
+        assertEquals(new HallServer.Rematch(null, false, false), hall.rematch(started.gameId(), _leia, true));
+    }
+
+    @Test
+    public void WhoWaitsReadsThatTheOtherOneIsGone() throws Exception {
+        HallServer hall = _server.hallServer;
+        _server.swccgoServer.getGameById(_gameId).concede(_han);
+        var field = HallServer.class.getDeclaredField("_runningTables");
+        field.setAccessible(true);
+        var seen = ((java.util.Map<?, RunningTable>) field.get(hall)).values().iterator().next().getSeenAtEnd();
+        //test1: nobody is gone who has not been here yet, or who still asks
+        assertFalse(hall.rematch(_gameId, _leia, true).opponentLeft());
+        hall.rematch(_gameId, _han, false);
+        assertFalse(hall.rematch(_gameId, _leia, true).opponentLeft());
+        //test2: the page of the other one is closed, and opened again
+        seen.put("Han", System.currentTimeMillis() - 20_000);
+        assertTrue(hall.rematch(_gameId, _leia, true).opponentLeft());
+        hall.rematch(_gameId, _han, false);
+        assertFalse(hall.rematch(_gameId, _leia, true).opponentLeft());
     }
 }

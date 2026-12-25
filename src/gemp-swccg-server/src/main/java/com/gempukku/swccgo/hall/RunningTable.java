@@ -20,6 +20,7 @@ public class RunningTable {
     private String _againTableId;
     private AwaitingTable _rematchTable;
     private final Map<String, Long> _wantRematch = new HashMap<>();
+    private final Map<String, Long> _seenAtEnd = new HashMap<>();
     private String _rematchGameId;
     private final long _startedAt = System.currentTimeMillis();
 
@@ -95,6 +96,11 @@ public class RunningTable {
     /** Who asks for a rematch, and when they last did. */
     Map<String, Long> getWantRematch() {
         return _wantRematch;
+    }
+
+    /** Whose page still showed the end of the game, and when it last asked. */
+    Map<String, Long> getSeenAtEnd() {
+        return _seenAtEnd;
     }
 
     String getRematchGameId() {

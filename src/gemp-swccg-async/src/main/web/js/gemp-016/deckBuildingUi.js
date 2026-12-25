@@ -934,6 +934,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
     showDraft:function (state) {
         if (state == null)
             return;
+        // "is back on the page. ... Undo takes this back"
+        if (this.wikiDeckNotice != null && this.wikiDeckNotice.hasClass("versionBack"))
+            this.hideWikiDeckNotice();
         this.placeCards(state);
         this.countCopiesLeft();
         this.deckModified(this.history.isDirty() || this.extras.notesChanged());
