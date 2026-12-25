@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.DefenseValueModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotHaveGameTextCanceledModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotMoveToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PoliticsModifier;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -46,13 +47,22 @@ public class Card1106_046o extends Card1106_046 {
         setPolitics(0);
         setTextState(new TextState("1106_46", "Printed",
                 "Original Virtual Set 6 slip (31 December 2003)",
-                LocalDate.of(2003, 12, 31), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2003, 12, 31), LocalDate.of(2004, 1, 12)));
+    }
+
+    protected Filter siteHeMayNotEnter(SwccgGame game, PhysicalCard self) {
+        return Filters.and(Filters.site, Filters.not(Filters.Galactic_Senate), Filters.occupies(game.getOpponent(self.getOwner())));
+    }
+
+    @Override
+    protected List<Modifier> getGameTextWhileInPlayEvenIfGameTextCanceledModifiers(SwccgGame game, PhysicalCard self) {
+        return null; // "may not", not "never": only while his game text is active
     }
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        String opponent = game.getOpponent(self.getOwner());
         List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new MayNotMoveToLocationModifier(self, siteHeMayNotEnter(game, self)));
         Condition atOpponentsSenate = new AtCondition(self, Filters.and(Filters.opponents(self), Filters.Galactic_Senate));
         modifiers.add(new PoliticsModifier(self, atOpponentsSenate, 4));
         modifiers.add(new MayNotHaveGameTextCanceledModifier(self, atOpponentsSenate));
