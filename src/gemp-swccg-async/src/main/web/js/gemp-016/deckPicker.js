@@ -7,15 +7,17 @@
 class DeckPicker {
     /**
      * place: {list: DeckList, format: function (): the format's name for the headings, key: function (): what the last
-     * deck is remembered under, e.g. "open" or "open light", side: function (): "light", "dark" or null for both}
+     * deck is remembered under, e.g. "open" or "open light", side: function (): "light", "dark" or null for both}, and
+     * what DeckHelp needs, when the field is to have its lines (deckHelp.js)
      */
     constructor(mine, library, comm, place) {
         this.mine = $(mine)[0];
         this.library = $(library)[0];
-        this.place = Object.assign({list: new DeckList(), format: () => null, key: () => null, side: () => null}, place);
+        this.place = Object.assign({list: new DeckList(), format: () => null, key: () => null, side: () => null,
+            rules: () => this.place.format() || "this format", bot: () => false}, place);
         this.saved = PickerSettings.of(comm);
         this.picker = new SearchPicker(this.mine, {
-            title: "Choose a deck", also: this.library, keepOrder: true, empty: "You have no decks yet.",
+            title: "Choose a deck", also: this.library, keepOrder: true, empty: () => this.nothing(),
             describe: (item) => this.describe(item),
             extra: () => this.others(),
             sections: (items, searching) => this.sections(items, searching),
@@ -23,6 +25,14 @@ class DeckPicker {
         });
         this.library.parentNode.classList.add("sp-merged");
         this.saved.listen(() => this.useLast());
+        this.help = window.DeckHelp && this.place.retry ? new DeckHelp(this) : null;
+    }
+
+    /** What an empty list says. The lines below the field (deckHelp.js) say what to do. */
+    nothing() {
+        const list = this.place.list, side = {light: "Light Side ", dark: "Dark Side "}[this.place.side()];
+        return list.state === "loading" ? "Loading your decks…" : list.state === "failed" ? list.message
+            : side ? "You have no saved " + side + "deck." : "You have no decks yet.";
     }
 
     describe(item) {
@@ -90,13 +100,21 @@ class DeckPicker {
     /** The form was opened again: the last deck may be chosen again. */
     reset() {
         this.usedFor = null;
+        if (this.help)
+            this.help.saved = null;
     }
 }
 DeckPicker.REMEMBERED = 40;
 
 /** What the server said about the player's own decks for one form: GET /deck/list with withIllegal. */
 class DeckList {
+    /**
+     * state: "" (nothing asked for), "loading", "failed" or "options" (the chosen options have to be corrected first), both
+     * with a message, or "ready". library: "loading", "failed", "ready", or "off" where library decks can't be played.
+     */
     constructor() {
+        this.listeners = [];
+        this.waiting = [];
         this.clear();
     }
 
@@ -104,11 +122,31 @@ class DeckList {
         this.decks = {};
         this.illegal = [];
         this.complete = false;
+        this.set({state: "", message: "", final: false, library: "loading"});
+    }
+
+    set(values) {
+        Object.assign(this, values);
+        this.listeners.forEach((listener) => listener());
+        if (this.state === "ready" && this.library !== "loading")
+            this.waiting.splice(0).forEach((then) => then());
+        else if (this.state === "failed")
+            this.waiting = [];
+    }
+
+    listen(listener) {
+        this.listeners.push(listener);
+    }
+
+    /** Runs then when the next answer is complete; not when it fails. */
+    once(then) {
+        this.waiting = [then];
     }
 
     /** Reads the list, and takes the decks that can't be played here out of it: the form's fields have only the others. */
     take(xml) {
         this.clear();
+        this.state = "ready";
         [["darkDeck", "dark"], ["lightDeck", "light"], ["otherDeck", "other"]].forEach(([tag, side]) => {
             [...xml.getElementsByTagName(tag)].forEach((element) => {
                 const deck = {name: element.textContent, side: side, tags: DeckList.tags(element.getAttribute("tags")),
@@ -121,6 +159,7 @@ class DeckList {
                 }
             });
         });
+        this.set({});
     }
 
     static tags(text) {

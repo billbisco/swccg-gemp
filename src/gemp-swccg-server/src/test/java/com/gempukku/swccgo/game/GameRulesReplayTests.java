@@ -57,6 +57,18 @@ public class GameRulesReplayTests {
         checkReplay(setup);
     }
 
+    /** Recordings from before the rules were saved, a real gzip file and one that is not there. */
+    @Test
+    public void ARecordingWithoutRulesSaysSo() throws Exception {
+        var folder = tmp.newFolder("Light").toPath();
+        var recorder = new GameRecorder(mock(GameHistoryService.class), null, null, tmp.getRoot());
+        try (var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(folder.resolve("old.xml.gz")))) {
+            out.write("<?xml version=\"1.0\"?><gameReplay><ge type=\"P\"/></gameReplay>".getBytes());
+        }
+        assertEquals("", recorder.getRecordedRules("Light", "old"));
+        assertThrows(java.io.FileNotFoundException.class, () -> recorder.getRecordedRules("Light", "gone"));
+    }
+
     private void checkReplay(GameSetup setup) throws Exception {
         var format = VirtualTableScenario._formatLibrary.getFormat(setup.getFormatCode());
         String summary = setup.summaryJson(format);
@@ -83,6 +95,8 @@ public class GameRulesReplayTests {
                     assertEquals(summary, doc.getDocumentElement().getAttribute("rules"));
                     assertEquals(1, doc.getElementsByTagName("ge").getLength());
                 }
+                String owner = file.getParent().getFileName().toString(), id = file.getFileName().toString().split("\\.")[0];
+                assertEquals("the history reads the same", summary, recorder.getRecordedRules(owner, id));
             }
         }
     }

@@ -13,7 +13,7 @@
  *   also         a second <select> whose choices are in the same list; one of the two has the value (decks and library decks)
  *   extra        function (): items to show that can't be chosen, with disabled: true
  *   keepOrder    a search keeps the order of the sections
- *   empty        what to say when there is nothing to choose
+ *   empty        what to say when there is nothing to choose, or a function that says it
  *   groups       function (items): [names]: buttons that show one group only; an item says its own with "group"
  *   tools        function (): [{text, run}], buttons below the list
  *   onShow       function (value): the field shows this value now, whoever set it
@@ -236,7 +236,7 @@ class SearchPicker {
     /** Says that nothing was found, and offers the way back to the whole list. */
     drawNothing(all, searching) {
         const nothing = this.list.appendChild(SearchPicker.element("div", "sp-nothing"));
-        nothing.textContent = all === 0 && !this.group ? this.settings.empty : "Nothing found" + (this.group ? " in " + this.group : "") + ". Try fewer letters, or see the whole list.";
+        nothing.textContent = all === 0 && !this.group ? (typeof this.settings.empty === "function" ? this.settings.empty() : this.settings.empty) : "Nothing found" + (this.group ? " in " + this.group : "") + ". Try fewer letters, or see the whole list.";
         if (!searching && !this.group)
             return;
         const button = nothing.appendChild(SearchPicker.element("button", "sp-all", {type: "button"}));

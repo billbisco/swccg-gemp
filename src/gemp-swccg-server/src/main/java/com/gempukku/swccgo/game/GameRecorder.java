@@ -38,6 +38,9 @@ import java.util.*;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 
 public class GameRecorder {
     private static final Logger LOG = LogManager.getLogger(GameRecorder.class);
@@ -128,6 +131,27 @@ public class GameRecorder {
         boolean gzip = in.read() == 0x1f && in.read() == 0x8b;
         in.reset();
         return gzip ? new java.util.zip.GZIPInputStream(in) : new InflaterInputStream(in);
+    }
+
+    /**
+     * The rules the recorded game was played with, as the server wrote them down then ({@code GameSetup.summaryJson});
+     * empty when the recording has none, as before they were saved. Only the start of the recording is read.
+     *
+     * @throws java.io.FileNotFoundException when there is no such recording
+     */
+    public String getRecordedRules(String playerId, String gameId) throws IOException {
+        XMLInputFactory factory = XMLInputFactory.newInstance();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        try (InputStream in = getRecordedGame(playerId, gameId)) {
+            if (in == null)
+                throw new java.io.FileNotFoundException(gameId);
+            XMLStreamReader reader = factory.createXMLStreamReader(in);
+            reader.nextTag();
+            String rules = reader.getAttributeValue(null, "rules");
+            return rules == null ? "" : rules;
+        } catch (XMLStreamException exp) {
+            throw new IOException("The start of the recording can't be read", exp);
+        }
     }
 
     File findRecordingFile(String name, String gameId) {

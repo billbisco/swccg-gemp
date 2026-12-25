@@ -151,7 +151,20 @@ var GameHistoryUI = Class.extend({
             }));
     },
 
+    /** Opens the rules this game was played with, which are in its replay. */
+    rulesButton:function (playerId, recordingId) {
+        var that = this;
+        if (!recordingId || !window.GameRules || !this.communication.getReplayRules)
+            return $();
+        return $("<button type='button' class='gh-rules' title='The options this game was played with'>rules</button>").on("click", function () {
+            GameRules.open("Rules of this game", function (found, failed) {
+                that.communication.getReplayRules(playerId + "$" + recordingId, found, GameRules.failures(failed));
+            });
+        });
+    },
+
     renderBigGames:function (games, playerId) {
+        var that = this;
         return GameHistoryUI.withLabels(renderTable([
             {key: "end", title: "Date", className: "gh-when",
                 headerTitle: "The day the game ended, in server time (UTC)",
@@ -170,7 +183,7 @@ var GameHistoryUI = Class.extend({
             {key: "players", title: "Order of finish", className: "gh-finish gh-left",
                 render: function (game) { return GameHistoryUI.finishList(game.players); }},
             {key: "format", title: "Format", className: "gh-format gh-left",
-                render: function (game) { return $("<span></span>").text(game.format || "—"); }},
+                render: function (game) { return $("<span></span>").text(game.format || "—").add(that.rulesButton(playerId, game.recordingId)); }},
             {key: "deckName", title: "My Deck", className: "gh-deck gh-left",
                 render: function (game) { return $("<div class='gh-deck-name'></div>").text(game.deckName || "—"); }},
             {key: "recordingId", title: "Replay", className: "gh-replay",
@@ -596,7 +609,7 @@ var GameHistoryUI = Class.extend({
                 render: function (row) {
                     if (!row.format)
                         return "—";
-                    return that.filterLink(row.format, {format: row.format});
+                    return that.filterLink(row.format, {format: row.format}).add(that.rulesButton(playerId, row.recordingId));
                 }},
             {key: "event", title: "Event", className: "gh-event gh-left",
                 render: function (row) {

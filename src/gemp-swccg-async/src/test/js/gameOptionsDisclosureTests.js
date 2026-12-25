@@ -9,6 +9,7 @@ var context = {Class: {extend: function (methods) {
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), context);
 var form = new context.GameOptionsForm(), changes = [], notices = 0;
+form.origins = {};
 var defaults = {deckSize: "60", sameSide: "false", operativeRule: "true", timer: "default"};
 form.formatOption = {attr: function (key) {
     return defaults[key.replace("data-opt-", "").replace("-default", "")];
@@ -25,7 +26,7 @@ function input(value, disabled, min, max) {
 }
 function row(id, type, value, disabled, min, max) {
     return {row: {is: function () { throw new Error("Availability must not depend on collapsed visibility"); }},
-        input: input(value, disabled, min, max), option: {type: type, label: id}};
+        input: input(value, disabled, min, max), option: {type: type, label: id}, from: {attr: function () { return this; }, text: function (s) { this.said = s; return this; }}};
 }
 form.rows = {
     deckSize: row("deckSize", "INTEGER", "100", false, 40, 100),
@@ -45,7 +46,15 @@ assert.match(form.validate(), /40 to 100/);
 assert.strictEqual(form.invalidInput, form.rows.deckSize.input);
 form.rows.deckSize.input.val("60.5");
 assert.match(form.validate(), /whole number/);
+form.origins = {sameSide: {from: "saved", value: "true"}, timer: {from: "last", value: "blitz"}};
+assert.deepStrictEqual(["sameSide", "timer", "operativeRule"].map(function (id) { return form.origin(id).from; }), ["saved", "last", "changed"]);
+form.rows.timer.input.val("slow");
+assert.strictEqual(form.origin("timer").from, "changed", "another value than the remembered one is a change");
+form.presetInUse = {label: "P", values: {operativeRule: "false"}};
+assert.strictEqual(form.origin("operativeRule").text, "From the partial preset P");
+form.presetInUse = null;
 form.useFormatDefaults();
+assert.strictEqual(form.origin("sameSide").from, "default");
 assert.strictEqual(JSON.stringify(form.values()), "{}");
 assert.strictEqual(form.effective("sameSide"), "false");
 assert.strictEqual(form.effective("operativeRule"), "true");

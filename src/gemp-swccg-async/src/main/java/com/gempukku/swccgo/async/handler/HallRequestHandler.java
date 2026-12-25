@@ -95,6 +95,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             draftPick(request, uri.substring(7, uri.length() - 5), responseWriter);
         } else if (uri.startsWith("/draft/") && request.method() == HttpMethod.GET) {
             getDraft(request, uri.substring(7), responseWriter);
+        } else if (uri.equals("/rules") && request.method() == HttpMethod.GET) {
+            getRules(request, responseWriter);
         } else if (uri.equals("/formats/html") && request.method() == HttpMethod.GET) {
             getFormats(request, responseWriter);
         } else if (uri.equals("/formats/json") && request.method() == HttpMethod.GET) {
@@ -433,6 +435,20 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         finally {
             postDecoder.destroy();
         }
+    }
+
+    /** GET /hall/rules?tableId= or ?eventId= : all the rules of a table or an event, {format, options: {label: value}, pool: [lines]}. */
+    private void getRules(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        getResourceOwnerSafely(request, getQueryParameterSafely(query, "participantId"));
+        String tableId = getQueryParameterSafely(query, "tableId");
+        String eventId = getQueryParameterSafely(query, "eventId");
+        if ((tableId == null) == (eventId == null))
+            throw new HttpProcessingException(400);
+        String rules = _hallServer.getRulesSummary(tableId, eventId);
+        if (rules == null)
+            throw new HttpProcessingException(404);
+        responseWriter.writeJsonResponse(rules);
     }
 
     /** A {@code gameOptions} form value (a JSON object of option id to value) as a map; empty when absent (#116). */

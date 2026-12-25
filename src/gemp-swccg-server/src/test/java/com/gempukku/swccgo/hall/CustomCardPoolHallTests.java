@@ -87,6 +87,9 @@ public class CustomCardPoolHallTests {
         assertEquals("Format: Open", summary.get(0));
         assertEquals("Options: Custom card pool", summary.get(1));
         assertEquals(FORMATS.describePool(preview), summary.subList(2, summary.size()));
+        var rules = com.google.gson.JsonParser.parseString(s.hallServer.getRulesSummary(null, queue.getQueueId())).getAsJsonObject();
+        assertEquals("Open", rules.get("format").getAsString());
+        assertEquals("the pool is among the rules", FORMATS.describePool(preview).size(), rules.getAsJsonArray("pool").size());
         assertTrue(summary.stream().anyMatch(l -> l.startsWith("Banned: ") && l.contains(banned + ")")));
 
         // AC2: joiners are held to the pool; the banned card is named, its foil too

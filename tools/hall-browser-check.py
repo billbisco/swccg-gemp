@@ -52,10 +52,21 @@ class Server:
         self.mine = [{"name": "My dark deck", "side": "dark"}]
 
     no_catalog = False   # the format descriptions can't be had
+    options = False      # the forms have game options
+    failing = {}         # path: HTTP status, for requests that go wrong
+    rules = {"format": "Open", "options": {"Deck size": "80", "Timer": "Default (default)"}, "pool": ["Banned: <b>Card</b>"]}
+    OPTIONS = (("deckSize", "INTEGER", "Deck size", "60", {"min": 40, "max": 100}, ()), ("noShields", "BOOLEAN", "Shields: none", "false", {}, ()),
+               ("timer", "CHOICE", "Timer", "default", {}, (("default", "Default"), ("blitz", "Blitz"))))
 
     def hall(self):
-        formats = "".join(xml("format", {"type": f["code"], "minDeckSize": 60, "maxDeckSize": 60}, escape(f["name"])) for f in FORMATS if f.get("hall", True))
-        return xml("hall", {"channelNumber": 1, "privateGamesEnabledBoolean": "true", "aiTablesEnabledBoolean": "true", "serverTimeMs": NOW}, formats + "".join(self.tables))
+        more, registry = {}, ""
+        for id, type, label, default, limits, choices in self.OPTIONS if self.options else ():
+            shown = {"false": "Off"}.get(default, dict(choices).get(default, default))
+            more.update({"opt-%s-%s" % (id, k): v for k, v in {"available": "true", "default": default, "defaultLabel": shown, **limits}.items()})
+            registry += xml("gameOption", {"id": id, "kind": "RULE", "type": type, "label": label, "help": "", "scopes": "CASUAL,BOT,TOURNAMENT"},
+                            "".join(xml("choice", {"value": v, "label": t, "shortLabel": label + ": " + t}) for v, t in choices))
+        formats = "".join(xml("format", {"type": f["code"], "minDeckSize": 60, "maxDeckSize": 60, **more}, escape(f["name"])) for f in FORMATS if f.get("hall", True))
+        return xml("hall", {"channelNumber": 1, "privateGamesEnabledBoolean": "true", "aiTablesEnabledBoolean": "true", "serverTimeMs": NOW}, registry + formats + "".join(self.tables))
 
     def decks(self, query):
         """legal: the formats of a deck, None for all; the others are listed only with withIllegal, with the reason."""
@@ -100,6 +111,15 @@ class Server:
             deck = next(d for d in self.mine if d["name"] == form["deckName"])
             deck["tags"] = ",".join(t.strip() for t in form["tags"].split(",") if t.strip())
             return "application/json", json.dumps({"tags": deck["tags"]})
+        if path == "/hall/rules":
+            return "application/json", json.dumps(self.rules)
+        if path.startswith("/replay/") and path.endswith("/rules"):
+            return "application/json", json.dumps({} if "old" in path else self.rules)
+        if path == "/gameHistory":
+            return "text/xml", xml("gameHistory", {"playerId": "me", "count": 2, "total": 2, "start": 0}, "".join(xml("historyEntry", {"winner": "me", "loser": "you", "opponent": "you", "result": "W",
+                "formatName": "Open", "gameRecordingId": id, "startTime": NOW - 9e6, "endTime": NOW}) for id in ("new1", "old1")))
+        if path == "/league/7":
+            return "text/xml", self.league
         if path == "/league":
             return "text/xml", "<leagues/>"
         return "text/xml", "<ok/>"
@@ -120,6 +140,8 @@ def open_page(browser, server, url, width=1280, height=900, missing=None):
             if request.method == "POST" and path == "/hall/update":
                 return page.held.append(route)   # the long poll: nothing new until the check says so
             form = dict(urllib.parse.parse_qsl(request.post_data or "", keep_blank_values=True)) if request.method == "POST" else {}
+            if path in server.failing:
+                return route.fulfill(status=server.failing[path], body="") if server.failing[path] else route.abort()
             kind, body = server.answer(request.method, path, dict(urllib.parse.parse_qsl(u.query)), form)
             return route.fulfill(body=body, content_type=kind)
         local = os.path.join(WEB, path[len("/gemp-swccg/"):]) if path.startswith("/gemp-swccg/") else ""
@@ -578,6 +600,227 @@ def decks(browser):
     close(page)
 
 
+HELP = "() => [...document.querySelectorAll('.deck-help')].filter((e) => e.offsetParent && e.textContent).map((e) => [[...e.querySelectorAll('p')].map((p) => p.textContent).join(' '), [...e.querySelectorAll('button')].map((b) => b.textContent)])"
+
+
+def deck_help(browser):
+    """What a deck field says when it has no deck to offer, and the ways on from there."""
+    server = Server()
+    server.options, server.mine, server.failing = True, [], {}
+    server.library = [xml("darkDeck", {}, "Classic Dark"), xml("darkDeck", {}, "Precon Dark Intro"), xml("lightDeck", {"deckSize": "40"}, "Open 40 card - Beginner"), xml("lightDeck", {}, "Classic Light")]
+    page = open_page(browser, server, "hall.html")
+    chosen = lambda: page.evaluate("() => { const d = hall.selectedDeckFromPair(hall.playerDeckSelect, hall.libraryDeckSelect); return d && [d.name, d.sample]; }")
+    options = lambda: page.evaluate("() => [hall.supportedFormatsSelect.val(), hall.gameOptionsForm.values()]")
+    set_option = lambda id, value: (page.evaluate("([id, value]) => hall.gameOptionsForm.rows[id].input.val(value).trigger('change')", [id, value]), page.wait_for_timeout(900))
+    help = lambda: page.evaluate(HELP)
+    press = lambda text: (page.locator(".deck-help button:visible", has_text=text).first.click(), page.wait_for_timeout(500))
+
+    play_form(page)
+    page.wait_for_timeout(500)
+    check("no deck saved: says so, offers a starter deck of the library and the deck builder", help() == [["You have no saved decks yet.", ["Use “Precon Dark Intro” from the library", "Build or import a deck"]]], help())
+    check("and chooses nothing by itself", chosen() is None, chosen())
+    picture(page, "help-none-1280")
+    set_option("timer", "blitz")
+    press("Use “Precon")
+    check("the starter deck is chosen, format and options stay", (chosen(), options()) == (["Precon Dark Intro", "true"], ["anything_goes", {"timer": "blitz"}]), (chosen(), options()))
+    check("and the lines say which deck it is", "“Precon Dark Intro” from the library is chosen" in help()[0][0], help())
+
+    press("Build or import")
+    frame = page.frame_locator(".join-deck-editor iframe")
+    frame.locator("#joinFixBar").wait_for()
+    page.wait_for_timeout(1500)
+    seen = frame.locator("#joinFixBar").inner_text()
+    check("the deck builder opens over the form with an empty deck", "New deck for Anything Goes" in seen and "Import a deck file" in seen and "Save changes" not in [b.inner_text() for b in frame.locator("#joinFixBar button:visible").all()], seen)
+    picture(page, "help-build-1280")
+    frame.locator("#browseInputDeckInput").evaluate("(e) => { e.click = () => {}; }")
+    frame.locator("button", has_text="Import a deck file").click()
+    frame.locator("#browseInputDeckInput").set_input_files({"name": "My import.txt", "mimeType": "text/plain", "buffer": b"<deck><card blueprintId='1_168'/><card blueprintId='1_175'/></deck>"})
+    page.wait_for_timeout(800)
+    check("a file fills it without saving", frame.locator("#deckDiv .cardInDeck").count() == 2 and not any(p == "/deck" and m == "POST" for m, p, q, f in server.asked), frame.locator("#joinFixStatus").inner_text())
+    names = []
+    page.once("dialog", lambda d: (names.append(d.default_value), d.accept("My import")))
+    server.mine = [{"name": "My import", "side": "dark"}]
+    frame.locator("button", has_text="Save deck").click()
+    page.wait_for_timeout(1200)
+    saved = [f for m, p, q, f in server.asked if m == "POST" and p == "/deck"]
+    check("Save deck asks for a name, starting with the file's", names == ["My import"] and len(saved) == 1 and saved[0].get("deckName") == "My import", (names, saved))
+    check("back at the form the new deck is chosen, format and options as they were", (page.locator(".join-deck-editor:visible").count(), chosen(), options()) == (0, ["My import", "false"], ["anything_goes", {"timer": "blitz"}]), (chosen(), options()))
+    check("and nothing more to say", help() == [], help())
+
+    server.mine = [{"name": "Old " + s, "side": s, "legal": ["jawa"], "modified": 5} for s in ("dark", "light")]
+    set_option("noShields", "true")
+    check("an option that decides about decks asks for the lists again", json.loads([q for m, p, q, f in server.asked if p == "/deck/list"][-1]["gameOptions"]) == {"noShields": "true", "timer": "blitz"}, server.asked[-3:])
+    seen = help()[0]
+    check("decks that do not fit are not called missing", seen[0].startswith("None of your 2 decks is legal in Anything Goes with Shields: none. They are still saved") and "Edit “Old dark”" in seen[1], seen)
+    check("nor in the field itself", page.evaluate("() => hall.playerDeckSelect.find('option').text()") == "None of your decks is legal here")
+    picture(page, "help-illegal-1280")
+    page.locator("#create-table-popup .play-form-deck-row:visible .sp-button").click()
+    check("the list has them with the reason", "59 cards" in page.locator(".sp-option[aria-disabled=true]").first.inner_text())
+    page.keyboard.press("Escape")
+
+    asked = len(server.asked)
+    set_option("deckSize", "101")
+    check("a deck size out of range asks for no decks and says what is wrong", (len(server.asked), help()[0][0][:43], help()[0][1]) == (asked, "“Deck size” must be a whole number from 40 ", ["Open game options"]), (server.asked[asked:], help()))
+    press("Open game options")
+    check("and leads to the field", page.evaluate("() => document.activeElement.type") == "number")
+    picture(page, "help-option-1280")
+    set_option("deckSize", "80")
+    check("a corrected one brings the lists back", [q for m, p, q, f in server.asked if p == "/deck/list"][-1]["format"] == "anything_goes@80" and "None of your" in help()[0][0], help())
+
+    server.mine = [{"name": "Good", "side": "dark"}, {"name": "Better", "side": "dark"}]
+    set_option("noShields", "false")
+    page.evaluate("() => hall.playerDeckSelect.val('Better').trigger('change')")
+    for status, words in ((0, "no connection to the server"), (500, "The server could not list the decks"), (400, "did not accept these settings")):
+        server.failing = {"/deck/list": status}
+        set_option("noShields", "true")
+        check("a failed request (%s) says so and that the decks are safe" % status, words in help()[0][0] and "not affected" in help()[0][0] and help()[0][1] == ["Try again"], help())
+        check("with none of the decks from before to choose (%s)" % status, chosen() is None, chosen())
+        picture(page, "help-failed-1280")
+        server.failing = {}
+        press("Try again")
+        check("Try again brings them back with the same choice (%s)" % status, (help(), chosen(), options()[1]["deckSize"]) == ([], ["Better", "false"], "80"), (help(), chosen(), options()))
+        set_option("noShields", "false")
+    server.failing = {"/deck/libraryList": 500}
+    set_option("noShields", "true")
+    check("without the library my own decks can be played", "library decks could not be loaded. Your own" in help()[0][0] and chosen() == ["Better", "false"], (help(), chosen()))
+    server.failing, server.library, server.mine = {}, [], []
+    press("Try again")
+    check("a library with nothing for the format says so", "The library has no deck that is legal here." in help()[0][0] and help()[0][1] == ["Build or import a deck"], help())
+    check("no script errors with the lines", not page.errors, page.errors)
+    close(page)
+
+    # a slow answer for settings that are not chosen any more, and the other kinds of tables
+    server.library = [xml("darkDeck", {}, "Lib Dark")]
+    server.mine = [{"name": "Good", "side": "dark"}]
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.wait_for_timeout(500)
+    page.evaluate("""() => { const real = hall.comm.getDecks; window.late = []; hall.comm.getDecks = function (callback, ...more) { window.late.push(() => callback(new DOMParser().parseFromString('<decks><darkDeck>Late ' + more[1] + '</darkDeck></decks>', 'text/xml'))); };
+        hall.supportedFormatsSelect.val('jawa').trigger('change'); hall.supportedFormatsSelect.val('open').trigger('change'); hall.comm.getDecks = real; late[1](); }""")
+    page.wait_for_timeout(300)
+    page.evaluate("() => late[0]()")
+    page.wait_for_timeout(300)
+    check("a late answer for another format changes nothing", chosen() == ["Late open", "false"] and help() == [], (chosen(), help()))
+    page.evaluate("() => hall.showTournamentForm('constructed')")
+    page.wait_for_timeout(700)
+    check("a tournament says it for the side that is missing", [h[0] for h in help()] == ["You have no saved Light Side deck. The library has no Light Side deck that is legal here."], help())
+    server.league = xml("league", {"name": "L", "code": "7"}, xml("serie", {"start": "20200101", "end": "20991231", "formatType": "jawa", "format": "Jawa", "options": "Deck: 80 cards", "collectionType": "default", "limited": "false"}))
+    server.mine = [{"name": "Good", "side": "dark", "legal": ["open"]}]
+    page.evaluate("() => { hall.showLeaguePanel(); }")
+    page.wait_for_timeout(400)
+    page.evaluate("() => { hall.leagueFormatSelect.append(new Option('My league', '7')); hall.leagueFormatSelect.val('7').trigger('change'); }")
+    page.wait_for_timeout(600)
+    check("a league table shows the league's rules", "Jawa" in page.locator(".league-table-rules").inner_text() and "80 cards" in page.locator(".league-table-rules").inner_text(), page.locator(".league-table-rules").inner_text())
+    check("and which decks fit the league", "is not legal in My league. It is still saved" in help()[0][0] and "Use “Lib Dark” from the library" in help()[0][1], help())
+    picture(page, "help-league-1280")
+    server.failing = {"/league/7": 500}
+    page.evaluate("() => hall.leagueFormatSelect.trigger('change')")
+    page.wait_for_timeout(400)
+    check("a league that can't be read lists no decks as if they fitted", "could not list the decks" in help()[0][0] and page.evaluate("() => hall.leagueDecksSelect.val() || ''") == "", help())
+    server.failing = {}
+    press("Try again")
+    check("and can be tried again", "Use “Lib Dark” from the library" in help()[0][1], help())
+    check("no script errors with other tables", not page.errors, page.errors)
+    close(page)
+
+    server.library = [xml("lightDeck", {}, "Starter Light")]
+    server.tables = [table("t1", "WAITING", "open", ["host (DARK)"], 5)]
+    server.mine = [{"name": "Only dark", "side": "dark"}]
+    page = open_page(browser, server, "hall.html", 390, 780)
+    help = lambda: page.evaluate(HELP)
+    page.locator("tr.tablet1 button", has_text="Join").click()
+    page.wait_for_timeout(700)
+    check("joining: says which side is missing and which library deck stands in", "You have no saved Light Side deck. “Starter Light” from the library is chosen" in help()[0][0], help())
+    check("nothing is wider than the phone", page.evaluate("() => document.querySelector('#join-table-popup .play-flow-panel').scrollWidth <= 390 && [...document.querySelectorAll('.deck-help button')].every((b) => b.getBoundingClientRect().right <= 390)"))
+    picture(page, "help-join-390")
+    server.failing = {"/deck/list": 404}
+    page.evaluate("() => hall.reloadJoinDecks()")
+    page.wait_for_timeout(400)
+    check("a table that is gone can't be tried again", "not open any more" in help()[0][0] and help()[0][1] == [], help())
+    server.failing = {}
+    check("no script errors when joining without a deck", not page.errors, page.errors)
+    close(page)
+
+
+def rules(browser):
+    """The rules of a game: where each setting comes from, and the same view in the hall and the history."""
+    server = Server()
+    server.options, server.failing = True, {}
+    server.saved["play|anything_goes"] = {"deckSize": "80"}
+    server.tables = [table("t1", "WAITING", "open", ["host (DARK)"], 5, options="Deck: 80 cards")]
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.wait_for_timeout(600)
+    status = lambda: page.locator(".play-options-status:visible").inner_text()
+    origin = lambda id: page.evaluate("(id) => hall.gameOptionsForm.rows[id].from.text()", id)
+    change = lambda id, value: (page.evaluate("([id, value]) => hall.gameOptionsForm.rows[id].input.val(value).trigger('change')", [id, value]), page.wait_for_timeout(700))
+    check("saved settings are named as such before the table is made", status() == "1 custom option active, from your saved settings", status())
+    change("timer", "blitz")
+    check("and what is changed for this table", status() == "2 custom options active: 1 from your saved settings, 1 changed for this table", status())
+    check("each option says where its value is from", (origin("deckSize"), origin("timer"), origin("noShields")) == ("From your saved settings (format default: 60)", "Changed for this table (format default: Default)", "Format default"), (origin("deckSize"), origin("timer")))
+    page.locator(".play-options-trigger:visible").click()
+    picture(page, "rules-options-1280")
+    page.locator(".game-options-defaults-button:visible").click()
+    check("format defaults for this table keep the saved settings", (status(), server.saved["play|anything_goes"]) == ("Using format defaults", {"deckSize": "80"}), (status(), server.saved))
+    note = lambda: page.locator(".game-options-save-note:visible").inner_text()
+    server.failing = {"/playerStats/gameSettings": 500}
+    page.locator(".game-options-reset-button:visible").click()
+    page.wait_for_timeout(400)
+    check("saved settings that could not be cleared are not called cleared", "still there" in note(), note())
+    change("noShields", "true")
+    page.locator(".game-options-save-button:visible").click()
+    page.wait_for_timeout(400)
+    check("nor called saved on the account when they are not", "kept in this browser" in note(), note())
+    server.failing = {}
+    cookies = page.evaluate("() => document.cookie")
+    check("the remembered timer is this player's own", "game-option-timer-me=" in cookies and "game-option-timer=" not in cookies, cookies)
+    page.locator(".play-options-header button:visible").click()
+    page.evaluate("() => hall.closePlayOverlay()")
+    page.locator("tr.tablet1 .game-option-chips").click()
+    page.wait_for_timeout(400)
+    window = page.locator(".game-rules")
+    text = window.inner_text()
+    check("the chips of a table open all its rules, chosen ones first", text.index("Chosen for this game") < text.index("80") < text.index("Card pool") < text.index("As the format has it") and "<b>Card</b>" in text, text)
+    picture(page, "rules-window-1280")
+    page.keyboard.press("Escape")
+    server.failing = {"/hall/rules": 404}
+    page.locator("tr.tablet1 .game-option-chips").click()
+    page.wait_for_timeout(300)
+    check("a table that is gone says so", "not there any more" in page.locator(".game-rules-window").inner_text())
+    server.failing = {}
+    page.locator(".game-rules-window button").click()
+    page.wait_for_timeout(300)
+    check("and can be tried again", page.locator(".game-rules").count() == 1)
+    page.keyboard.press("Escape")
+    check("no script errors with the rules", not page.errors, page.errors)
+    close(page)
+
+    page = open_page(browser, server, "hall.html", 390, 780)
+    page.locator("tr.tablet1 button", has_text="Join").click()
+    page.wait_for_timeout(500)
+    page.locator(".join-all-rules").click()
+    page.wait_for_timeout(300)
+    box = page.locator(".ui-dialog:visible").last.bounding_box()
+    check("the join screen has them too, inside the phone's width", page.locator(".game-rules").count() == 1 and box["x"] >= 0 and box["x"] + box["width"] <= 390, box)
+    check("in front of the join screen", page.evaluate("() => { const r = document.querySelector('.game-rules').getBoundingClientRect(); return !!document.elementFromPoint(r.left + 30, r.top + 10).closest('.game-rules-window'); }"))
+    picture(page, "rules-join-390")
+    close(page)
+
+    page = open_page(browser, server, "hall.html")
+    page.evaluate("() => { document.body.innerHTML = '<div id=h></div>'; window.h = new GameHistoryUI(hall.comm.url, {container: $('#h'), comm: hall.comm}); }")
+    page.wait_for_timeout(600)
+    page.locator(".gh-rules").first.click()
+    page.wait_for_timeout(300)
+    check("the history shows what a game was played with", "Deck size" in page.locator(".game-rules").inner_text())
+    page.keyboard.press("Escape")
+    page.locator(".gh-rules").nth(1).click()
+    page.wait_for_timeout(300)
+    check("and says when a recording has no rules", "were not saved" in page.locator(".game-rules").inner_text(), page.locator(".game-rules-window").inner_text())
+    picture(page, "rules-history-1280")
+    check("no script errors in the history", not page.errors, page.errors)
+    close(page)
+
+
 def format_definitions(browser):
     server = Server()
     page = open_page(browser, server, "hall.html#help/formats")
@@ -681,7 +924,7 @@ def format_definitions(browser):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("definitions", format_definitions)):
+        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("rules", rules), ("definitions", format_definitions)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()
