@@ -15,6 +15,7 @@ import com.gempukku.swccgo.logic.modifiers.MayNotBeCanceledModifier;
 import org.junit.Test;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
@@ -626,6 +627,155 @@ public class WhiteBorderReprintsGameplayTests extends TextStateTestBase {
             assertTrue(id, asked);
             String owner = light ? scn.LS : scn.DS;
             assertEquals(id, id.endsWith("o"), scn.GetDecidingPlayer().equals(owner));
+        }
+    }
+
+    // ---------------------------------------------------------------- Artillery Remote
+
+    /** A Rebel Trooper with the remote; Golan Laser Battery and Atgar Laser Cannon are at the docking bay. */
+    private static VirtualTableScenario artillery(String id, boolean warriorAtDockingBay) {
+        var scn = ground(Map.of("remote", id, "golan", "3_75", "atgar", "3_72", "talz", "1_31", "cantina", "1_128", "eg4", "4_13", "warrior", "1_28"),
+                Map.of("walker", "104_5", "bay", "1_291", "trooper", "1_194"));
+        var bay = scn.GetDSCard("bay");
+        scn.StartGame();
+        scn.MoveLocationToTable(bay);
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.MoveCardsToLocation(bay, scn.GetDSCard("trooper"), scn.GetDSCard("walker"), scn.GetLSCard("talz"), scn.GetLSCard("eg4"));
+        scn.MoveCardsToLocation(warriorAtDockingBay ? bay : scn.GetLSCard("cantina"), scn.GetLSCard("warrior"));
+        scn.AttachCardsTo(scn.GetLSCard("warrior"), scn.GetLSCard("remote"));
+        scn.AttachCardsTo(bay, scn.GetLSCard("golan"), scn.GetLSCard("atgar"));
+        return scn;
+    }
+
+    /** Fires the chosen weapon at the target, by the warrior if he may be chosen, otherwise by nobody. */
+    private static void fire(VirtualTableScenario scn, PhysicalCardImpl warrior, PhysicalCardImpl target) {
+        if (scn.LSDecisionAvailable("Choose character to fire")) {
+            if (scn.LSHasCardChoiceAvailable(warrior)) scn.LSChooseCard(warrior);
+            else scn.LSPass();
+        }
+        assertTrue(scn.LSHasCardChoiceAvailable(target));
+        scn.LSChooseCard(target);
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void ArtilleryRemotePrintedAndRevisedWeaponFiresByItself() {
+        for (String id : new String[]{"3_28", "3_28o", "53_28"}) {
+            for (boolean present : new boolean[]{false, true}) {
+                var scn = artillery(id, present);
+                var bay = scn.GetDSCard("bay");
+                scn.SkipToLSTurn(Phase.BATTLE);
+                scn.LSActivateForceCheat(8);
+                scn.LSInitiateBattle(bay);
+                scn.PassAllResponses();
+                scn.PrepareLSDestiny(0);
+                scn.LSUseCardAction(scn.GetLSCard("golan"));
+                fire(scn, scn.GetLSCard("warrior"), scn.GetDSCard("trooper"));
+                scn.DSPass();
+                assertTrue(id, scn.AwaitingLSWeaponsSegmentActions());
+                // Current text: the warrior with the remote fires, and he has fired his one weapon of this battle
+                assertEquals(id, !id.equals("3_28"), scn.LSCardActionAvailable(scn.GetLSCard("atgar")));
+                if (!id.equals("3_28")) {
+                    int force = scn.GetLSForcePileCount();
+                    scn.LSUseCardAction(scn.GetLSCard("atgar"));
+                    fire(scn, scn.GetLSCard("warrior"), scn.GetDSCard("walker"));
+                    assertTrue(id, scn.GetLSForcePileCount() < force);
+                    assertTrue(id, scn.AwaitingDSWeaponsSegmentActions());
+                }
+            }
+        }
+    }
+
+    @Test
+    public void ArtilleryRemotePrintedAndRevisedWarriorDoesNotFireTheWeaponInTheControlPhase() {
+        for (String id : new String[]{"3_28", "3_28o", "53_28"}) {
+            var scn = artillery(id, false);
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.LSActivateForceCheat(4);
+            assertTrue(id, scn.LSCardActionAvailable(scn.GetLSCard("remote"), "Fire"));
+            scn.PrepareLSDestiny(7);
+            scn.LSUseCardAction(scn.GetLSCard("remote"), "Fire");
+            scn.LSChooseCard(scn.GetLSCard("golan"));
+            assertEquals(id, id.equals("3_28"), scn.LSHasCardChoiceAvailable(scn.GetLSCard("warrior")));
+            fire(scn, scn.GetLSCard("warrior"), scn.GetDSCard("trooper"));
+            assertTrue(id, lost(scn.GetDSCard("trooper")));
+            scn.DSPass();
+            assertFalse(id, scn.LSCardActionAvailable(scn.GetLSCard("remote"), "Fire"));
+        }
+    }
+
+    @Test
+    public void ArtilleryRemotePrintedAlsoDeploysOnOpponentsWarrior() {
+        for (String id : new String[]{"3_28", "3_28o", "53_28"}) {
+            var scn = ground(Map.of("remote", id, "warrior", "1_28"), Map.of("trooper", "1_194"));
+            scn.StartGame();
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("warrior"), scn.GetDSCard("trooper"));
+            scn.MoveCardsToLSHand(scn.GetLSCard("remote"));
+            scn.SkipToLSTurn(Phase.DEPLOY);
+            scn.LSDeployCard(scn.GetLSCard("remote"));
+            assertTrue(id, scn.LSHasCardChoiceAvailable(scn.GetLSCard("warrior")));
+            assertEquals(id, id.equals("3_28o"), scn.LSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
+            scn.LSChooseCard(scn.GetLSCard("warrior"));
+            scn.PassAllResponses();
+            assertTrue(id, scn.IsAttachedTo(scn.GetLSCard("warrior"), scn.GetLSCard("remote")));
+        }
+    }
+
+    // ---------------------------------------------------------------- R2 Sensor Array
+
+    @Test
+    public void R2SensorArrayRevisedDeploysOnYourOwnDroidOnly() {
+        for (String id : new String[]{"3_31", "53_31"}) {
+            var scn = ground(Map.of("array", id, "artoo", "2_14"), Map.of("artoo2", "2_99"));
+            scn.StartGame();
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("artoo"), scn.GetDSCard("artoo2"));
+            scn.MoveCardsToLSHand(scn.GetLSCard("array"));
+            scn.SkipToLSTurn(Phase.DEPLOY);
+            scn.LSDeployCard(scn.GetLSCard("array"));
+            assertTrue(id, scn.LSHasCardChoiceAvailable(scn.GetLSCard("artoo")));
+            assertEquals(id, id.equals("3_31"), scn.LSHasCardChoiceAvailable(scn.GetDSCard("artoo2")));
+            scn.LSChooseCard(scn.GetLSCard("artoo"));
+            scn.PassAllResponses();
+            assertTrue(id, scn.IsAttachedTo(scn.GetLSCard("artoo"), scn.GetLSCard("array")));
+        }
+    }
+
+    // ---------------------------------------------------------------- Spice Mines Of Kessel
+
+    @Test
+    public void SpiceMinesOfKesselRevisedKeepsTheCaptiveWhenTheTrooperIsLost() {
+        for (String id : new String[]{"2_125", "2_125o", "52_125"}) {
+            // Vader escorts Luke; the targeted trooper is at another site
+            var scn = ground(Map.of("luke", "1_19"), Map.of("mines", id, "kessel", "1_288", "vader", "1_168", "trooper", "1_194"));
+            var luke = scn.GetLSCard("luke");
+            var trooper = scn.GetDSCard("trooper");
+            scn.StartGame();
+            scn.MoveLocationToTable(scn.GetDSCard("kessel"));
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("vader"), luke);
+            scn.CaptureCardWith(scn.GetDSCard("vader"), luke);
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), trooper);
+            scn.MoveCardsToDSHand(scn.GetDSCard("mines"));
+            scn.SkipToPhase(Phase.DEPLOY);
+            scn.DSDeployCard(scn.GetDSCard("mines"));
+            for (var card : List.of(scn.GetDSCard("kessel"), luke, trooper)) {
+                if (scn.DSHasCardChoiceAvailable(card))
+                    scn.DSChooseCard(card);
+            }
+            settle(scn);
+            assertEquals(id, trooper, scn.GetDSCard("mines").getTargetedCard(scn.gameState(), TargetId.UTINNI_EFFECT_TARGET_2));
+            assertTrue(id, luke.isCaptive());
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.LSExecuteAdHocEffect(luke, new LoseCardFromTableEffect(
+                    new TopLevelGameTextAction(scn.GetDSCard("vader"), 1), trooper));
+            // Loses the trooper; Light Side chooses how a released captive is released
+            for (int i = 0; i < 20 && !scn.GetCurrentDecision().getText().contains("action or Pass"); ++i) {
+                if (scn.GetCurrentDecision().getText().contains("elease") && !scn.GetCurrentDecision().getText().contains("esponse"))
+                    scn.PlayerDecided(scn.GetDecidingPlayer(), "0");
+                else
+                    settle(scn);
+            }
+            assertTrue(id, lost(trooper));
+            assertEquals(id + " " + scn.GetCurrentDecision().getText(), id.equals("52_125"), luke.isCaptive());
         }
     }
 }

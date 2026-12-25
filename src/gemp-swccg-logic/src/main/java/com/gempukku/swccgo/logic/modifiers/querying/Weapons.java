@@ -417,7 +417,18 @@ public interface Weapons extends BaseQuery, Icons {
      * @return true or false
      */
     default boolean mayFireArtilleryWeaponWithoutWarriorPresent(GameState gameState, PhysicalCard artilleryWeapon) {
-        return (!getModifiersAffectingCard(gameState, ModifierType.MAY_FIRE_ARTILLERY_WEAPON_WITHOUT_WARRIOR_PRESENT, artilleryWeapon).isEmpty());
+        return (!getModifiersAffectingCard(gameState, ModifierType.MAY_FIRE_ARTILLERY_WEAPON_WITHOUT_WARRIOR_PRESENT, artilleryWeapon).isEmpty())
+                || artilleryWeaponMayFireByItself(gameState, artilleryWeapon);
+    }
+
+    /**
+     * Determines if the specified artillery weapon may fire even if no character is able to fire it.
+     * @param gameState the game state
+     * @param artilleryWeapon the artillery weapon
+     * @return true or false
+     */
+    default boolean artilleryWeaponMayFireByItself(GameState gameState, PhysicalCard artilleryWeapon) {
+        return !getModifiersAffectingCard(gameState, ModifierType.ARTILLERY_WEAPON_MAY_FIRE_BY_ITSELF, artilleryWeapon).isEmpty();
     }
 
     /**
