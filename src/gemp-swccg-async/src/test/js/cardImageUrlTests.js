@@ -33,7 +33,7 @@ assert.strictEqual(configured.CardUnderTest.getImageUrl('1_19'), 'https://assets
 const originalVirtual = Object.entries(defaults.ImagesUnderTest).filter(([id]) => /^11(?:0\d|1[0-7])_/.test(id));
 assert(originalVirtual.length > 700, 'Exercise the Original Virtual artwork registry');
 for (const [id, url] of originalVirtual) {
-    assert(url.startsWith('https://wiki.swccg.com/images/'), 'Original Virtual artwork uses a direct file: ' + id);
+    assert(/^https:\/\/(wiki\.swccg\.com|swccg\.com\/wiki)\/images\//.test(url), 'Original Virtual artwork uses a direct file: ' + id);
     assert.strictEqual(defaults.CardUnderTest.getImageUrl(id), url, id);
     assert.strictEqual(configured.CardUnderTest.getImageUrl(id), url, id);
 }
@@ -196,9 +196,9 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_27'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_2027'), 'https://wiki.swccg.com/images/4/44/VB7-01-Master_Kenobi-PC-E3-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_1033'), 'https://wiki.swccg.com/images/d/da/VB7-00-Communing-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1273_33'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/communing.gif');
-// Batch B10 (Virtual Block 6): current cards show the CardMaker image of their latest text; 2261_87 the first-copy slip (original), 2261_1087 the PC image (PC-E1)
+// Batch B10 (Virtual Block 6): current cards show the CardMaker image of their latest text; 2261_87 the first-copy slip (original), 2261_1087 the PC-E1 text (Virtual Block 6 mark)
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1261_82'), 'https://swccg.com/cards/legacy/VirtualBlock6-Light/large/maneuveringflaps&nickoftime.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('1261_87'), 'https://swccg.com/cards/legacy/VirtualBlock6-Light/large/strongisvader.gif');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('1261_87'), 'https://swccg.com/wiki/images/7/76/VB6-89-Strong_Is_Vader-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1261_94'), 'https://swccg.com/cards/legacy/VirtualBlock6-Light/large/dontunderestimateourchances.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_258'), 'https://wiki.swccg.com/images/b/b8/VB6-94-Dont_Underestimate_Our_Chances-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1261_96'), 'https://swccg.com/cards/legacy/VirtualBlock6-Light/large/ivedecidedtogoback.gif');
@@ -212,7 +212,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_253'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1262_11'), 'https://swccg.com/cards/legacy/VirtualBlock6-Dark/large/sobeitjedi.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1263_6'), 'https://wiki.swccg.com/images/3/3b/VB6-06-Mercenary_Shadow_Pirate-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_87'), 'https://wiki.swccg.com/images/0/08/VB6-89-Strong_Is_Vader-original-sheet.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_1087'), 'https://swccg.com/cards/legacy/VirtualBlock6-Light/large/strongisvader.gif');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_1087'), 'https://swccg.com/wiki/images/7/76/VB6-89-Strong_Is_Vader-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_82'), 'https://wiki.swccg.com/images/c/c3/VB6-81-Maneuvering_Flaps_Nick_Of_Time.png');
 // Batch B09 (Virtual Block 5-6): current cards and version cards show the image of their own text
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_164'), 'https://wiki.swccg.com/images/a/a6/VB5-86-Elegant_Lightsaber-PC-E1-cardmaker.png');
