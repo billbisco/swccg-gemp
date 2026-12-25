@@ -195,16 +195,18 @@ public class SeatsBalanceTests {
                 .forEach(card -> System.out.println("[card] " + card.getValue() + " " + card.getKey()));
     }
 
-    private static void play(String mode, int number, long pass, List<SwccgDeck> decks, SwccgCardBlueprintLibrary library, SwccgoFormatLibrary formats, PrintWriter out) throws Exception {
-        SeatsFaultHuntTests.Deal deal = null;
-        // The next deals of the same mode come from a new shuffle
-        int left = number;
-        for (long shuffle = pass * 1000; deal == null; shuffle++) {
+    /** The deal with this number; the next deals of the same mode come from a new shuffle. */
+    static SeatsFaultHuntTests.Deal deal(String mode, int number, long pass, List<SwccgDeck> decks, SwccgCardBlueprintLibrary library) {
+        for (long shuffle = pass * 1000; ; shuffle++) {
             List<SeatsFaultHuntTests.Deal> deals = SeatsFaultHuntTests.deals(decks, shuffle, library, mode);
-            if (left <= deals.size())
-                deal = deals.get(left - 1);
-            left -= deals.size();
+            if (number <= deals.size())
+                return deals.get(number - 1);
+            number -= deals.size();
         }
+    }
+
+    private static void play(String mode, int number, long pass, List<SwccgDeck> decks, SwccgCardBlueprintLibrary library, SwccgoFormatLibrary formats, PrintWriter out) throws Exception {
+        SeatsFaultHuntTests.Deal deal = deal(mode, number, pass, decks, library);
         MultiSeatBotRunner.Config config = new MultiSeatBotRunner.Config();
         config.mode = deal.mode();
         config.seed = deal.seed();
