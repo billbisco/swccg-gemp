@@ -7610,7 +7610,7 @@ const fixedImages = {
 "2220_156":"https://swccg.com/wiki/images/5/58/VB2-156-Through_The_Force_Things_You_Will_See-original-cardmaker.png",
 "2220_160":"https://swccg.com/wiki/images/8/83/VB2-160E-Wookiee_Strangle-original-cardmaker.png",
 "2220_163":"https://swccg.com/wiki/images/1/19/VB2-164E-Local_Uprising-original-cardmaker.png",
-"2220_163_BACK":"https://res.starwarsccg.org/cards/legacy/VirtualBlock2-Light/large/liberation.gif",
+"2220_163_BACK":"https://swccg.com/wiki/images/7/7b/VB2-164E-Liberation-original-cardmaker.png",
 "2220_169":"https://swccg.com/wiki/images/3/31/VB2-169-Luke_s_Blaster_Pistol-original-cardmaker.png",
 "2220_1036":"https://wiki.swccg.com/images/b/b7/VB2-36-I_m_Sorry-PC-E1-cardmaker.png",
 "2220_10":"https://swccg.com/wiki/images/4/4c/VB2-10-Dengar-original-cardmaker.png",
