@@ -43,6 +43,7 @@ import com.gempukku.swccgo.league.SealedLeagueProduct;
 import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.game.asking.KeptAsking;
 import com.gempukku.swccgo.game.seats.Multiplayer;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
@@ -127,6 +128,7 @@ public class HallServer extends AbstractServer {
     private final PlayNowGames _playNowGames = new PlayNowGames();
     private volatile int _maxPlayNowGames = 20;
     private volatile PlayNowSaves _playNowSaves;
+    private volatile KeptAsking _keptAsking = new KeptAsking(null, null);
 
     public HallServer(SwccgoServer swccgoServer, ChatServer chatServer, LeagueService leagueService,
             TournamentService tournamentService, SwccgCardBlueprintLibrary library,
@@ -586,6 +588,11 @@ public class HallServer extends AbstractServer {
 
     public PlayNowGames getPlayNowGames() {
         return _playNowGames;
+    }
+
+    /** Where the players' settings for passing in advance are kept (docs/passing.md). */
+    public void setKeptAsking(KeptAsking keptAsking) {
+        _keptAsking = keptAsking;
     }
 
     /** How many Play now games may be in memory at once ({@code guest.maxConcurrentGames}). */
@@ -1170,6 +1177,7 @@ public class HallServer extends AbstractServer {
         SwccgGameMediator mediator = _swccgoServer.resumeGame(gameId, format, participants, root, true, member, true,
                 300, 60 * format.getDefaultGameTimerMinutes());
         mediator.setGameSetup(savedSetup);
+        mediator.restorePassing(header.passing);
         mediator.setGameRulesSummary(savedSetup.summaryJson(_formatLibrary.getFormat(savedSetup.getFormatCode())));
         SwccgAiController ai = root.bots().get(botSeat.playerId);
         AiRegistry.register(gameId, botSeat.playerId, ai != null ? ai : bot.newController());
@@ -2962,6 +2970,7 @@ public class HallServer extends AbstractServer {
         applySetup(swccgGameMediator.getGameState(), gameSetup, swccgFormat, optionFormat);
         if (gameSetup != null && !gameSetup.chips().isEmpty())
             swccgGameMediator.sendMessageToPlayers("Game options: " + gameSetup.chipsText());
+        _keptAsking.startGame(swccgGameMediator);
         swccgGameMediator.startGame();
         swccgGameMediator.addGameResultListener(_notifyHallListeners);
         RunningTable runningTable = new RunningTable(swccgGameMediator, swccgFormat.getName(), tournamentName,

@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.cards.set225.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.NumTimesPerTurnEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
@@ -45,7 +45,7 @@ public class Card225_047o extends Card225_047 {
         final Filter lowDestinyCard = Filters.and(Filters.not(Filters.printedDestinyGreaterThan(4)), Filters.not(Filters.printedAlternateDestinyGreaterThan(4)));
 
         // Check condition(s)
-        if (GameConditions.isNumTimesPerTurn(game, self, playerId, 2, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isNumTimesPerTurnForForce(game, self, playerId, 2, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canTarget(game, self, taxationAgendaFilter)
                 && GameConditions.hasInHand(game, playerId, lowDestinyCard)
                 && GameConditions.canActivateForce(game, playerId)) {
@@ -55,7 +55,7 @@ public class Card225_047o extends Card225_047 {
             action.setActionMsg("Place a card with no printed destiny number > 4 from hand in Used Pile to activate 1 Force");
             // Update usage limit(s)
             action.appendUsage(
-                    new NumTimesPerTurnEffect(action, 2));
+                    new ForcePerTurnEffect(action, 2));
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Target taxation agenda", taxationAgendaFilter) {

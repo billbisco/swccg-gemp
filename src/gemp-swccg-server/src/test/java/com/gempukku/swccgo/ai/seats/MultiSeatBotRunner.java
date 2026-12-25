@@ -49,6 +49,8 @@ public final class MultiSeatBotRunner {
         public boolean eager = false;
         /** 0: all bots mind their Life Force when they draw. 1: those in odd seats draw freely, 2: those in even seats (counted from 0), 3: all. */
         public int freeDrawers = 0;
+        /** Everybody keeps what they could use at any time: {@link PatientPlayer}. */
+        public boolean patient = false;
         /** Looks at the game while it is played, or null. */
         public Watcher watcher;
         public long seed = 1;
@@ -204,6 +206,9 @@ public final class MultiSeatBotRunner {
                 ((MultiSeatAi) bot).drawFreely();
             place++;
         }
+
+        if (config.patient)
+            bots.replaceAll((player, bot) -> new PatientPlayer(bot));
 
         long heapBefore = config.memory ? usedHeap() : 0;
         long started = System.nanoTime();

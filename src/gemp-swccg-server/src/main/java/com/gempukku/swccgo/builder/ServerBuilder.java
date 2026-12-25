@@ -209,6 +209,10 @@ public class ServerBuilder {
 
         GuestSettings guestSettings = GuestSettings.fromConfiguration();
         objectMap.put(GuestSettings.class, guestSettings);
+        com.gempukku.swccgo.game.asking.KeptAsking keptAsking = new com.gempukku.swccgo.game.asking.KeptAsking(
+                extract(objectMap, PlayerGameSettingsDAO.class), extract(objectMap, PlayerDAO.class));
+        objectMap.put(com.gempukku.swccgo.game.asking.KeptAsking.class, keptAsking);
+        extract(objectMap, HallServer.class).setKeptAsking(keptAsking);
         extract(objectMap, HallServer.class).setLeagueEvents(leagueEvents);
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());

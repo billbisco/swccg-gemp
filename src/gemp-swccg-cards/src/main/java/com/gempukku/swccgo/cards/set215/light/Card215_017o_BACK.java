@@ -1,10 +1,10 @@
 package com.gempukku.swccgo.cards.set215.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.CancelBattleEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -84,13 +84,13 @@ public class Card215_017o_BACK extends AbstractObjective {
         // Check condition(s)
         if (GameConditions.isDuringOpponentsPhase(game, playerId, Phase.DRAW)
                 && !GameConditions.hasInitiatedBattleThisTurn(game, opponent)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId)) {
 
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
             action.setText("Retrieve 1 Force");
             // Perform result(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action)
+                    new ForcePerTurnEffect(action)
             );
             action.appendEffect(
                     new RetrieveForceEffect(action, playerId, 1));

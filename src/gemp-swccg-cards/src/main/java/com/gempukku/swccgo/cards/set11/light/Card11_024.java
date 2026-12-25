@@ -19,6 +19,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -86,6 +87,7 @@ public class Card11_024 extends AbstractEpicEventDeployable {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Draw race destiny");
+            action.setAskHint(AskHint.MOMENT);
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));
@@ -132,6 +134,7 @@ public class Card11_024 extends AbstractEpicEventDeployable {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Draw race destiny");
+            action.setAskHint(AskHint.MOMENT);
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));

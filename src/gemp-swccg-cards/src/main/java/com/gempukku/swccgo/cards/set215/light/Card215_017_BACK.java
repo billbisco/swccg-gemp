@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set215.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.CancelBattleEffect;
@@ -102,13 +103,13 @@ public class Card215_017_BACK extends AbstractObjective {
         // Check condition(s)
         if (GameConditions.isDuringOpponentsPhase(game, playerId, Phase.DRAW)
                 && !GameConditions.hasInitiatedBattleThisTurn(game, opponent)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
 
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Retrieve 1 Force");
             // Perform result(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action)
+                    new ForcePerTurnEffect(action)
             );
             action.appendEffect(
                     new RetrieveForceEffect(action, playerId, 1));
@@ -206,12 +207,12 @@ public class Card215_017_BACK extends AbstractObjective {
 
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.and(Filters.your(self.getOwner()), Filters.blaster))
-                && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, gameTextSourceCardId, gameTextActionId)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 1 Force");
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             action.appendEffect(
                     new LoseForceEffect(action, game.getOpponent(self.getOwner()), 1)
             );

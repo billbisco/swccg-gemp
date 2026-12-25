@@ -14,6 +14,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.ActivateForceEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -63,6 +64,7 @@ public class Card1200_011 extends AbstractDefensiveShield {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Activate 1 Force");
+            action.setAskHint(AskHint.ONCE_A_ROUND);
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendEffect(
