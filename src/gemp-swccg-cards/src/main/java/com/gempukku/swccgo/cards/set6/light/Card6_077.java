@@ -34,7 +34,7 @@ public class Card6_077 extends AbstractUsedOrStartingInterrupt {
     public Card6_077() {
         super(Side.LIGHT, 5, "The Signal", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("With a quick motion of his hand, Luke signaled Artoo and dramatically changed the situation.");
-        setGameText("USED: Use 3 Force to search your Reserve Deck and take one Effect of any kind into hand; reshuffle. STARTING: Deploy from your Reserve Deck one Effect which has no deploy cost; reshuffle. Place Interrupt in the Lost Pile.");
+        setGameText("USED: Use 3 Force to search your Reserve Deck and take one Effect of any kind into hand; reshuffle. STARTING: Deploy from your Reserve Deck one Effect which has no deploy cost; reshuffle. Place Interrupt in Lost Pile.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

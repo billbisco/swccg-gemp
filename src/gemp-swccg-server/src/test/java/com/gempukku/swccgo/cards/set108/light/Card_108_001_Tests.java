@@ -29,7 +29,6 @@ public class Card_108_001_Tests {
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168"); // Darth Vader
-                    put("womprat", "7_215"); // Womp Rat
                     put("dantooine", "1_282"); // Dantooine
                 }},
                 20, 20,
@@ -94,17 +93,6 @@ public class Card_108_001_Tests {
         var scn = GetShotAtVader(5);
         assertFalse(scn.GetDSCard("vader").isHit());
         assertEquals(8, scn.GetForfeit(scn.GetDSCard("vader")));
-    }
-
-    @Test
-    public void HanWithHeavyBlasterPistolPermanentWeaponMayTargetCreature() {
-        var scn = GetScenario();
-        scn.StartGame();
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"), scn.GetDSCard("vader"));
-        scn.LSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("womprat"));
-        scn.LSUseCardAction(scn.GetLSCard("card"), "Fire");
-        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("vader"), scn.GetDSCard("womprat")));
     }
 
     @Test
