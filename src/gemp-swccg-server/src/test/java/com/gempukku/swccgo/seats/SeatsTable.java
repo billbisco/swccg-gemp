@@ -56,6 +56,8 @@ class SeatsTable {
     final Map<String, SwccgAiController> bots = new LinkedHashMap<>();
     final List<String> trouble = new ArrayList<>();
     int decisions;
+    /** Every answer that was carried out, as player and answer. */
+    final List<String[]> moves = new ArrayList<>();
 
     /** Decks of the 1996 world championship, or the 40-card beginner decks. */
     static SeatsTable withStockDecks(SeatPlan.Mode mode, String pack, Side... sides) {
@@ -137,6 +139,7 @@ class SeatsTable {
             try {
                 decision.decisionMade(answer);
                 decisions++;
+                moves.add(new String[]{player, answer});
                 game.carryOutPendingActionsUntilDecisionNeeded();
                 return;
             } catch (DecisionResultInvalidException e) {
@@ -153,6 +156,7 @@ class SeatsTable {
         AwaitingDecision decision = feedback.getAwaitingDecision(player);
         feedback.participantDecided(player);
         decision.decisionMade(answer);
+        moves.add(new String[]{player, answer});
         game.carryOutPendingActionsUntilDecisionNeeded();
     }
 

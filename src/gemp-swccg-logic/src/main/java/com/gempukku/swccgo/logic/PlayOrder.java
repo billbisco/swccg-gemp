@@ -56,6 +56,13 @@ public class PlayOrder implements Snapshotable<PlayOrder> {
         return nextPlayer;
     }
 
+    /** The same order, with the same player next. */
+    public PlayOrder copy() {
+        PlayOrder copy = new PlayOrder(_playOrder, _looped);
+        copy._nextPlayerIndex = _nextPlayerIndex;
+        return copy;
+    }
+
     /** The players in this order. */
     public List<String> getPlayers() {
         return new ArrayList<String>(_playOrder);

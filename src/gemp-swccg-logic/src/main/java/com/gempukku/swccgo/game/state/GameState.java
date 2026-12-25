@@ -1182,9 +1182,8 @@ public class GameState implements Snapshotable<GameState> {
             }
 
             // Send attack in progress
-            if (_attackState != null) {
-                // TODO:
-            }
+            if (_attackState != null && _attackState.isAttackStarted())
+                sendAttack(listener);
 
             // Send battle in progress
             if (_battleState != null) {
@@ -4604,6 +4603,12 @@ public class GameState implements Snapshotable<GameState> {
             }
         }
 
+        for (GameStateListener listener : getAllGameStateListeners())
+            sendAttack(listener);
+    }
+
+    /** Tells a listener about the attack in progress. */
+    private void sendAttack(GameStateListener listener) {
         List<PhysicalCard> attackingCardsToShowInAttack = new ArrayList<>();
         for (PhysicalCard cardAttacking : _attackState.getCardsAttacking()) {
             PhysicalCard cardToShowAttacking = cardAttacking.getCardAttachedToAtLocation();
@@ -4623,8 +4628,7 @@ public class GameState implements Snapshotable<GameState> {
             }
         }
 
-        for (GameStateListener listener : getAllGameStateListeners())
-            listener.startAttack(location, _attackState.getAttackerOwner(), _attackState.getDefenderOwner(), attackingCardsToShowInAttack, defendingCardsToShowInAttack);
+        listener.startAttack(_attackState.getAttackLocation(), _attackState.getAttackerOwner(), _attackState.getDefenderOwner(), attackingCardsToShowInAttack, defendingCardsToShowInAttack);
     }
 
     public boolean isParticipatingInAttack(PhysicalCard physicalCard) {

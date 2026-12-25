@@ -9,6 +9,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierHook;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersLogic;
 import com.gempukku.swccgo.logic.timing.SnapshotData;
 
 import java.util.*;
@@ -183,6 +184,8 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
         snapshot._startingLocationBattleground = _startingLocationBattleground;
         snapshot._isCrossedOver = _isCrossedOver;
         snapshot._isInverted = _isInverted;
+        snapshot._isRotated = _isRotated;
+        snapshot._isRotatedByTurboliftComplex = _isRotatedByTurboliftComplex;
         snapshot._isBlownAway = _isBlownAway;
         snapshot._isCollapsed = _isCollapsed;
         snapshot._isSideways = _isSideways;
@@ -445,21 +448,36 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     public void startAffectingGame(SwccgGame game) {
         // Stop first so a second start cannot duplicate hooks (lost-modifier / Frozen Assets paths).
         stopAffectingGame();
-        SwccgCardBlueprint blueprint = getBlueprint();
-
-        List<Modifier> modifiers;
-        if (_zone == Zone.STACKED)
-            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileStackedModifiers(game, this));
-        else if (_zone == Zone.OUT_OF_PLAY)
-            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileOutOfPlayModifiers(game, this));
-        else if (blueprint.getCardCategory() == CardCategory.LOCATION)
-            modifiers = blueprint.getWhileInPlayModifiers(game, this); // for the players on each side, not for the owner
-        else
-            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileInPlayModifiers(game, this));
-
-        for (Modifier modifier : modifiers) {
+        for (Modifier modifier : getModifiersToApply(game)) {
             _modifierHooks.add(game.getModifiersEnvironment().addAlwaysOnModifier(modifier));
         }
+    }
+
+    @Override
+    public void renewModifiers(SwccgGame game) {
+        if (_modifierHooks.isEmpty())
+            return;
+        List<Modifier> modifiers = new ArrayList<Modifier>();
+        for (ModifierHook modifierHook : _modifierHooks)
+            modifiers.add(modifierHook.getModifier());
+        List<Modifier> renewed = getModifiersToApply(game);
+        // Another list than when the card began to affect the game: it goes on with the one it had
+        if (!ModifiersLogic.areSameLines(modifiers, renewed))
+            return;
+        for (int i = 0; i < renewed.size(); i++)
+            _modifierHooks.get(i).replaceWith(renewed.get(i));
+    }
+
+    private List<Modifier> getModifiersToApply(SwccgGame game) {
+        SwccgCardBlueprint blueprint = getBlueprint();
+        if (_zone == Zone.STACKED)
+            return OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileStackedModifiers(game, this));
+        else if (_zone == Zone.OUT_OF_PLAY)
+            return OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileOutOfPlayModifiers(game, this));
+        else if (blueprint.getCardCategory() == CardCategory.LOCATION)
+            return blueprint.getWhileInPlayModifiers(game, this); // for the players on each side, not for the owner
+        else
+            return OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileInPlayModifiers(game, this));
     }
 
     @Override

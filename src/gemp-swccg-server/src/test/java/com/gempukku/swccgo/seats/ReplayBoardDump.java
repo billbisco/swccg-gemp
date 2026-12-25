@@ -30,7 +30,9 @@ import java.util.zip.DeflaterOutputStream;
 /**
  * Plays one game between two bots and writes the replay of the first player, as the server keeps it, and what the game
  * says is on table at the end: tools/replay-check.py plays the first and compares. Not a test: run main.
- * <pre>ReplayBoardDump outFolder [pack=wc96|open40] [seed=1] [infos=true|false: with card infos, as replays since December 2026]</pre>
+ * <pre>ReplayBoardDump outFolder [pack=wc96|open40] [seed=1] [infos=true|false: with card infos, as replays since December 2026] [undos=0]</pre>
+ * With undos it also writes, for tools/undo-check.py, what the first player's page heard up to each undo (undoN-taken), and
+ * what it heard in a game that has the same answers and never took that step (undoN-never).
  */
 public final class ReplayBoardDump {
     private ReplayBoardDump() {
@@ -41,36 +43,47 @@ public final class ReplayBoardDump {
         String pack = args.length > 1 ? args[1] : "wc96";
         int seed = args.length > 2 ? Integer.parseInt(args[2]) : 1;
         boolean infos = args.length <= 3 || Boolean.parseBoolean(args[3]);
-        SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.ONE_ON_ONE, pack, Side.DARK, Side.LIGHT);
-        table.state().setRandomSeed(seed);
-        table.seatBots();
-        CardInfoRecordingAccess recording = new CardInfoRecordingAccess(table.game, table.plan.getPlayers());
-        GameCommunicationChannel replay = infos ? recording.channelFor("p1") : new GameCommunicationChannel("p1", 0);
-        table.game.addGameStateListener("p1", replay);
+        int undos = args.length > 4 ? Integer.parseInt(args[4]) : 0;
+        String name = pack + "-" + seed + (infos ? "" : "-old") + (undos > 0 ? "-undos" : "");
+        Files.createDirectories(out);
+        SeatsTable table;
+        List<GameEvent> events;
         long start = ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
-        table.game.startGame();
-        table.playUntil(() -> false, 6000);
+        if (undos > 0) {
+            GameWithUndos game = new GameWithUndos(pack, seed);
+            game.play(undos, moves -> {
+                GameWithUndos never = new GameWithUndos(pack, seed);
+                never.answer(game.table.moves.subList(0, moves));
+                game.pages();
+                never.pages();
+                Path folder = Files.createDirectories(out.resolve("undos"));
+                write(folder.resolve(name + game.undone + "-taken.xml.gz"), game.events.get("p1"));
+                write(folder.resolve(name + game.undone + "-never.xml.gz"), never.events.get("p1"));
+            });
+            game.pages();
+            table = game.table;
+            events = game.events.get("p1");
+        } else {
+            table = SeatsTable.withStockDecks(SeatPlan.Mode.ONE_ON_ONE, pack, Side.DARK, Side.LIGHT);
+            table.state().setRandomSeed(seed);
+            table.seatBots();
+            CardInfoRecordingAccess recording = new CardInfoRecordingAccess(table.game, table.plan.getPlayers());
+            GameCommunicationChannel replay = infos ? recording.channelFor("p1") : new GameCommunicationChannel("p1", 0);
+            table.game.addGameStateListener("p1", replay);
+            table.game.startGame();
+            table.playUntil(() -> false, 6000);
+            events = replay.consumeGameEvents();
+        }
         long time = (ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime() - start) / 1_000_000;
-
-        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
-        Element root = doc.createElement("gameReplay");
-        doc.appendChild(root);
-        EventSerializer serializer = new EventSerializer();
-        int count = 0, infoCount = 0;
+        Path file = out.resolve(name + ".xml.gz");
+        write(file, events);
+        int count = events.size(), infoCount = 0;
         long infoLength = 0;
-        for (GameEvent event : replay.consumeGameEvents()) {
-            root.appendChild(serializer.serializeEvent(doc, event));
-            count++;
+        for (GameEvent event : events) {
             if (event.getCardInfo() != null) {
                 infoCount++;
                 infoLength += event.getCardInfo().length();
             }
-        }
-        Files.createDirectories(out);
-        String name = pack + "-" + seed + (infos ? "" : "-old");
-        Path file = out.resolve(name + ".xml.gz");
-        try (OutputStream stream = new DeflaterOutputStream(Files.newOutputStream(file), new Deflater(9))) {
-            TransformerFactory.newInstance().newTransformer().transform(new DOMSource(doc), new StreamResult(stream));
         }
 
         // The cards the player sees at the end, each as [id, zone, whose, which card (null: its back), index of the location]
@@ -91,5 +104,17 @@ public final class ReplayBoardDump {
         System.out.println(name + ": " + table.decisions + " decisions, " + time + " ms of processor time, " + count + " events, " + infoCount
                 + " infos of " + infoLength + " characters, file " + Files.size(file) + " bytes, finished " + table.game.isFinished() + ", turns " + List.of(table.state().getPlayersLatestTurnNumber("p1"), table.state().getPlayersLatestTurnNumber("p2")));
         System.exit(0);
+    }
+
+    private static void write(Path file, List<GameEvent> events) throws Exception {
+        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        Element root = doc.createElement("gameReplay");
+        doc.appendChild(root);
+        EventSerializer serializer = new EventSerializer();
+        for (GameEvent event : events)
+            root.appendChild(serializer.serializeEvent(doc, event));
+        try (OutputStream stream = new DeflaterOutputStream(Files.newOutputStream(file), new Deflater(9))) {
+            TransformerFactory.newInstance().newTransformer().transform(new DOMSource(doc), new StreamResult(stream));
+        }
     }
 }
