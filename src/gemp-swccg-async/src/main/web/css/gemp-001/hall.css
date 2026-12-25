@@ -2533,3 +2533,13 @@ td.gemp-table-empty {
     table.gameHistory .gh-deck-name { max-width: none; }
     table.gameHistory td.gh-replay a { display: inline-block; padding: 8px 24px 8px 0; }
 }
+
+/* Sabacc: one deck of three (swccg-guild/work#89) */
+.sabacc-deck-choice { margin: 4px 0 8px; }
+.sabacc-deck-row { cursor: pointer; padding: 4px 6px; margin-bottom: 4px; }
+.sabacc-deck-row input[type=radio] { margin: 0 8px 0 0; accent-color: #d4af37; flex: none; }
+.sabacc-deck-row .play-form-select { cursor: pointer; }
+.sabacc-deck-note { color: #d8c79a; font-size: 0.92em; }
+.sabacc-deck-row.play-form-row--dim { opacity: 0.62; }
+.sabacc-deck-row.play-form-row--dim:hover { opacity: 0.9; }
+.sabacc-deck-row .play-form-label { min-width: 120px; }
