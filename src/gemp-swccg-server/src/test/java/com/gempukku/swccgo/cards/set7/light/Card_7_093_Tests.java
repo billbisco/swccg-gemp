@@ -101,7 +101,6 @@ public class Card_7_093_Tests {
         return force - scn.GetLSForcePileCount();
     }
 
-
     @Test
     public void ItsNotMyFaultMayNotBePlayedWhenYouInitiateTheBattle() {
         var scn = GetScenario();
@@ -115,5 +114,22 @@ public class Card_7_093_Tests {
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSUseCardAction(site, "Initiate battle");
         assertFalse(Offered(scn, VirtualTableScenario.LS, fault));
+    }
+
+    @Test
+    public void ItsNotMyFaultMakesCharacterImmuneToAttritionForForceEqualToItsAbilityOrFreeIfHan() {
+        var scn = GetScenario();
+        //test1: Luke: 4
+        //test2: Rebel Trooper: 1
+        //test3: Han: free
+        //test4: only for the remainder of the battle
+        assertEquals(4, ForceUsedFor(GetScenario(), "luke")); //test1
+        assertEquals(1, ForceUsedFor(GetScenario(), "rebel")); //test2
+        assertEquals(0, ForceUsedFor(scn, "han")); //test3
+        scn.SkipToDamageSegment(false);
+        scn.DSPayRemainingBattleDamageFromReserveDeck();
+        scn.PassAllResponses();
+        assertFalse(scn.IsActiveBattle());
+        assertFalse(scn.IsImmuneToAttrition(scn.GetLSCard("han"))); //test4
     }
 }

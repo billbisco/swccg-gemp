@@ -122,4 +122,31 @@ public class Card_6_101_Tests {
         scn = GetBattle(false);
         assertEquals(2, scn.GetPower(scn.GetDSCard("card")));
     }
+
+    @Test
+    public void EphantMonMayBeForfeitedToSatisfyAllBattleDamageAndAttritionWhenWithJabba() {
+        var scn = GetBattle(true);
+        scn.PrepareLSDestiny(5);
+        scn.SkipToDamageSegment(true);
+        assertTrue(scn.GetUnpaidDSBattleDamage() > 2);
+        assertTrue(scn.GetUnpaidDSAttrition() > 2);
+        scn.LSPass();
+        scn.DSUseCardAction(scn.GetDSCard("card"), "satisfy all battle damage and attrition");
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("card"));
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("jabba"));
+        assertFalse(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void EphantMonMayNotSatisfyAllBattleDamageWithoutJabba() {
+        var scn = GetBattle(false);
+        scn.PrepareLSDestiny(5);
+        scn.SkipToDamageSegment(true);
+        int damage = scn.GetUnpaidDSBattleDamage();
+        assertTrue(damage > 2);
+        scn.DSPayBattleDamageFromCardInPlay(scn.GetDSCard("card"));
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("card"));
+        assertEquals(damage - 2, scn.GetUnpaidDSBattleDamage());
+    }
 }

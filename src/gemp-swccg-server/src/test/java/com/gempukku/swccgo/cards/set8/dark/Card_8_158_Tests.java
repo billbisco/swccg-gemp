@@ -42,7 +42,6 @@ public class Card_8_158_Tests {
         );
     }
 
-
     /** Force used to deploy the card to the location. */
     private int DeployCost(String name, boolean here) {
         var scn = GetScenario();
@@ -92,5 +91,33 @@ public class Card_8_158_Tests {
         }
         assertEquals(1, drain[0]);
         assertEquals(2, drain[1]);
+    }
+
+    @Test
+    public void EndorAncientForestStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("forest").getBlueprint();
+
+        assertEquals("Endor: Ancient Forest", card.getTitle());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(ExpansionSet.ENDOR, card.getExpansionSet());
+        assertEquals(0, card.getDestiny(), scn.epsilon);
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetDSCard("forest")));
+        assertEquals(2, scn.GetDSIconsOnLocation(scn.GetDSCard("forest")));
+        assertEquals(CardSubtype.SITE, card.getCardSubtype());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.LOCATION);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.ENDOR);
+            add(Icon.LIGHT_FORCE);
+            add(Icon.DARK_FORCE);
+            add(Icon.EXTERIOR_SITE);
+            add(Icon.PLANET);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.FOREST);
+        }});
     }
 }

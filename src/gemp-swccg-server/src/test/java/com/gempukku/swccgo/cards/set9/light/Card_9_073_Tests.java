@@ -31,7 +31,8 @@ public class Card_9_073_Tests {
                 new HashMap<>() {{
                     put("tie", "1_304"); // TIE Fighter
                     put("avenger", "4_172"); // TIE Avenger
-                    put("virago", "10_54"); // Virago
+                    put("ig2000", "4_169"); // IG-2000
+                    put("ig88", "4_101"); // IG-88
                     put("pilot", "1_180"); // Imperial Pilot
                 }},
                 20, 20,
@@ -95,5 +96,19 @@ public class Card_9_073_Tests {
 
     private float GetDeployCost(VirtualTableScenario scn, PhysicalCardImpl system) {
         return scn.game().getModifiersQuerying().getDeployCost(scn.gameState(), scn.GetLSCard("card"), scn.GetLSCard("card"), system, false, null, false, 0, null, false);
+    }
+
+    @Test
+    public void GreenSquadronAWingPowerMinusOneWhileOpponentHasStarfighterPresentWithHigherManeuver() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"), scn.GetDSCard("tie"), scn.GetDSCard("avenger"));
+        scn.BoardAsPilot(scn.GetDSCard("avenger"), scn.GetDSCard("pilot"));
+        assertEquals(4, scn.GetManeuver(scn.GetDSCard("avenger")));
+        assertEquals(3 + 2, scn.GetPower(scn.GetLSCard("card")));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("ig2000"));
+        scn.BoardAsPilot(scn.GetDSCard("ig2000"), scn.GetDSCard("ig88"));
+        assertEquals(6, scn.GetManeuver(scn.GetDSCard("ig2000")));
+        assertEquals(3 + 2 - 1, scn.GetPower(scn.GetLSCard("card")));
     }
 }
