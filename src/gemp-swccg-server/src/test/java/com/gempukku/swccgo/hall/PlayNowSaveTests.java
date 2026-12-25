@@ -235,6 +235,30 @@ public class PlayNowSaveTests {
     }
 
     @Test
+    public void PassesInAdvanceAreOrdinaryAnswersForTwoPlayersToo() throws Exception {
+        //test1: the player is passed for by "Quick", then changes to "every time": the page is never asked what was passed
+        start(new MoveLogOnlyDAO(), 20);
+        String gameId = _server.hallServer.startPlayNowGame(GUEST, null, PlayNowSide.DARK, PlayNowBot.OZZEL, IP);
+        SwccgGameMediator m = game(gameId);
+        assertNull(m.getPassing("somebody"));
+        m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.QUICK);
+        playUntilTurn(m, "Dark Side", 4);
+        m.getPassing("Dark Side").setPreset(com.gempukku.swccgo.game.asking.AskingSettings.Preset.EVERY_TIME);
+        playUntilTurn(m, "Dark Side", 5);
+        assertTrue(m.getPassing("Dark Side").getPassedCount() > 0);
+        //test2: the log has them as plain answers, and without any settings it gives the same game again
+        assertTrue(_dao.load(gameId).getLog().getEntries().stream().noneMatch(entry -> entry.player().startsWith("!")));
+        String before = hash(m);
+        _clock.advance(Duration.ofMinutes(16));
+        _server.hallServer.tickPlayNowSaves();
+        assertNull(game(gameId));
+        assertEquals(gameId, _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
+        assertEquals(before, hash(game(gameId)));
+        //test3: and it goes on
+        playUntilTurn(game(gameId), "Dark Side", turns(game(gameId)) + 1);
+    }
+
+    @Test
     public void AGameThatCantBeReplayedIsReportedAndDropped() throws Exception {
         //test1: a save whose moves no longer replay (here: a different seed) can't be continued; the save is deleted
         start(new MoveLogOnlyDAO(), 20);

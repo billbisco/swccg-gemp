@@ -254,7 +254,9 @@ public final class AskingRule {
     }
 
     private static boolean mentionsOthers(SwccgCardBlueprint card) {
-        String text = (card.getGameText() + " " + card.getLocationDarkSideGameText() + " " + card.getLocationLightSideGameText()).toLowerCase();
+        // only a location has texts for each side, other cards refuse to be asked
+        String text = (card.getCardCategory() == CardCategory.LOCATION ? card.getLocationDarkSideGameText() + " " + card.getLocationLightSideGameText()
+                : String.valueOf(card.getGameText())).toLowerCase();
         return text.contains("opponent") || text.contains("each player") || text.contains("both players") || text.contains("all players");
     }
 
@@ -371,7 +373,7 @@ public final class AskingRule {
     }
 
     private static Object window(Action action, AskingSettings.Moment now) {
-        return action.getAskHint() == AskHint.ONCE_A_ROUND ? (Object) now.ownTurn() : now;
+        return action.getAskHint() == AskHint.ONCE_A_ROUND ? (Object) now.ownTurn() : now.turnOf() + " " + now.turn();
     }
 
     /** Actions that cancel a card appear because an opponent put it on table. */
