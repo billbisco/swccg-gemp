@@ -261,7 +261,8 @@ public class Card_1116_065_Tests {
         passOptional(scn);
         scn.PassWeaponsSegmentActions();
         passOptional(scn);
-        assertTrue(scn.IsAttachedTo(host, pet));
+        // The target is random: another Imperial at the site can be the host
+        assertTrue(scn.IsAttachedTo(host, pet) || scn.IsAttachedTo(scn.GetDSCard("emperor"), pet));
     }
 
     /** Passes every pending optional-response window (PassAllResponses stops after 20), then any remaining responses. */
