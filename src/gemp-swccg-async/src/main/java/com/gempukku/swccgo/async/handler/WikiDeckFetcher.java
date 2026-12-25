@@ -20,34 +20,49 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Reads a deck file from our own wiki, and from nowhere else: the address is fixed here (or in the server's settings,
- * wikiFiles.baseUrl), a request can only name the file, and redirects are not followed. Never blocks the caller.
+ * wikiFiles.baseUrl and wikiDecks.baseUrl), a request can only name the file, and redirects are not followed. Never
+ * blocks the caller.
+ * <p>
+ * "deck-12345.txt" is the file our server makes every night from the wiki page with that number, for deck pages that
+ * have no uploaded file. Every other name is a file uploaded to the wiki.
  */
 class WikiDeckFetcher {
     static final String DEFAULT_BASE_URL = "https://swccg.com/wiki/images/";
+    static final String DEFAULT_PAGE_DECKS_URL = "https://swccg.com/wikidecks/";
     /** The largest deck file on the wiki is under 12 KB. */
     static final int MAX_BYTES = 64 * 1024;
     private static final int MAX_AT_ONCE = 8;
 
     private final String _baseUrl;
+    private final String _pageDecksUrl;
     private final Duration _timeout;
     private final Semaphore _slots = new Semaphore(MAX_AT_ONCE);
     private final HttpClient _http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3))
             .followRedirects(HttpClient.Redirect.NEVER).build();
 
-    WikiDeckFetcher(String baseUrl, Duration timeout) {
+    WikiDeckFetcher(String baseUrl, String pageDecksUrl, Duration timeout) {
         _baseUrl = baseUrl;
+        _pageDecksUrl = pageDecksUrl;
         _timeout = timeout;
     }
 
     static WikiDeckFetcher fromSettings() {
-        String baseUrl = ApplicationConfiguration.getProperty("wikiFiles.baseUrl");
-        return new WikiDeckFetcher(baseUrl == null || baseUrl.trim().isEmpty() ? DEFAULT_BASE_URL : baseUrl.trim(),
-                Duration.ofSeconds(8));
+        return new WikiDeckFetcher(setting("wikiFiles.baseUrl", DEFAULT_BASE_URL),
+                setting("wikiDecks.baseUrl", DEFAULT_PAGE_DECKS_URL), Duration.ofSeconds(8));
+    }
+
+    private static String setting(String name, String otherwise) {
+        String value = ApplicationConfiguration.getProperty(name);
+        return value == null || value.trim().isEmpty() ? otherwise : value.trim();
+    }
+
+    private String addressOf(String fileName) {
+        return WikiDeckFile.isPageDeck(fileName) ? _pageDecksUrl + fileName : _baseUrl + WikiDeckFile.pathOf(fileName);
     }
 
     /** The file's bytes; fails with an {@link HttpProcessingException}: 404 no such file, 503 busy, 502 anything else. */
     CompletableFuture<byte[]> fetch(String fileName) {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(_baseUrl + WikiDeckFile.pathOf(fileName)))
+        HttpRequest request = HttpRequest.newBuilder(URI.create(addressOf(fileName)))
                 .timeout(_timeout).header("User-Agent", "gemp-swccg").GET().build();
         if (!_slots.tryAcquire())
             return CompletableFuture.failedFuture(new HttpProcessingException(503));

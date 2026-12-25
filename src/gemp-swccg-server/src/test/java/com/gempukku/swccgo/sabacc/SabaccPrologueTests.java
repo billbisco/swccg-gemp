@@ -35,7 +35,11 @@ public class SabaccPrologueTests {
     /** Plays the placeholder prologue's table: a coached win, then the all-in hand that Lando wins by cheating. */
     @Test
     public void theScriptedTablePlaysAsWrittenOnTheRealEngine() throws Exception {
-        PrologueBook book = PrologueBook.get();
+        // The engine's own placeholder prologue (the real one, prologue.json, is checked by SabaccPrologueContentTests)
+        PrologueBook book;
+        try (java.io.InputStream in = SabaccPrologueTests.class.getResourceAsStream("/sabacc/prologue-placeholder.json")) {
+            book = PrologueBook.parse(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        }
         PrologueBook.Item item = null;
         for (PrologueBook.Item i : book.sequence())
             if (i.isTable())

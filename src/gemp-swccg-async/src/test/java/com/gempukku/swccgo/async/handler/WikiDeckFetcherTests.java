@@ -60,7 +60,8 @@ public class WikiDeckFetcherTests {
             }
         });
         _wiki.start();
-        _fetcher = new WikiDeckFetcher("http://127.0.0.1:" + _wiki.getAddress().getPort() + "/wiki/images/", Duration.ofMillis(1500));
+        String site = "http://127.0.0.1:" + _wiki.getAddress().getPort();
+        _fetcher = new WikiDeckFetcher(site + "/wiki/images/", site + "/wikidecks/", Duration.ofMillis(1500));
     }
 
     @After
@@ -79,6 +80,14 @@ public class WikiDeckFetcherTests {
         byte[] content = _fetcher.fetch("PANH All Around Perfect Griswold DS 1996.txt").get(10, TimeUnit.SECONDS);
         assertEquals("<deck/>", new String(content, StandardCharsets.UTF_8));
         assertEquals(List.of("/wiki/images/1/13/PANH_All_Around_Perfect_Griswold_DS_1996.txt"), _asked);
+    }
+
+    @Test
+    public void TheDeckOfAPageComesFromTheNightlyFiles() throws Exception {
+        _fetcher.fetch("deck-12345.txt").get(10, TimeUnit.SECONDS);
+        _fetcher.fetch("deck-tech.txt").get(10, TimeUnit.SECONDS);
+        assertEquals("/wikidecks/deck-12345.txt", _asked.get(0));
+        assertTrue(_asked.get(1), _asked.get(1).startsWith("/wiki/images/"));
     }
 
     @Test

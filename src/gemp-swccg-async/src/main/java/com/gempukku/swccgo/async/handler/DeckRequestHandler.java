@@ -364,18 +364,15 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
 
     /** The deck as {@link #serializeDeck} writes any deck, plus what the player has to know about it. */
     private Document serializeWikiDeck(String fileName, WikiDeckFile file) throws ParserConfigurationException {
-        SwccgDeck deck = new SwccgDeck(WikiDeckFile.deckNameOf(fileName));
+        SwccgDeck deck = new SwccgDeck(file.name != null ? file.name : WikiDeckFile.deckNameOf(fileName));
         file.cards.forEach(deck::addCard);
         file.cardsOutsideDeck.forEach(deck::addCardOutsideDeck);
         Document doc = serializeDeck(deck);
         Element root = doc.getDocumentElement();
         root.setAttribute("name", deck.getDeckName());
-        file.missing.forEach((title, count) -> {
-            Element missing = doc.createElement("missingCard");
-            missing.setAttribute("title", title);
-            missing.setAttribute("count", String.valueOf(count));
-            root.appendChild(missing);
-        });
+        appendLeftOut(root, "missingCard", file.missing);
+        appendLeftOut(root, "unreadCard", file.notIdentified);
+        appendLeftOut(root, "otherSideCard", file.otherSide);
         file.standIns.forEach((blueprintId, playedCards) -> {
             for (String played : playedCards) {
                 Element standIn = doc.createElement("standIn");
@@ -385,6 +382,15 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             }
         });
         return doc;
+    }
+
+    private static void appendLeftOut(Element root, String tag, Map<String, Integer> cards) {
+        cards.forEach((title, count) -> {
+            Element card = root.getOwnerDocument().createElement(tag);
+            card.setAttribute("title", title);
+            card.setAttribute("count", String.valueOf(count));
+            root.appendChild(card);
+        });
     }
 
     private void deleteDeck(HttpRequest request, ResponseWriter responseWriter) throws Exception {
