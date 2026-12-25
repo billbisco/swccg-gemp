@@ -28,6 +28,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 
@@ -49,22 +50,27 @@ public class Card3_120 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         // Check condition(s)
         Filter atatFilter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, getAtAtLocationFilter());
-        Filter filter = Filters.and(Filters.non_creature_vehicle, Filters.not(Filters.crashed),
-                getVehicleFilter(self, Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSiteAs(self, atatFilter))));
         final TargetingReason targetingReason = TargetingReason.TO_BE_CRASHED;
 
+        // Only an AT-AT with a vehicle to target at the same or an adjacent exterior site may be chosen
+        final List<PhysicalCard> atats = new LinkedList<>();
+        for (PhysicalCard atat : Filters.filterActive(game, self, atatFilter)) {
+            if (GameConditions.canTarget(game, self, targetingReason, getVehicleNearFilter(self, atat))) {
+                atats.add(atat);
+            }
+        }
+
         // Check condition(s)
-        if (GameConditions.canTarget(game, self, targetingReason, filter)) {
+        if (!atats.isEmpty()) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             // Choose target(s)
             action.appendTargeting(
-                    new ChooseCardOnTableEffect(action, playerId, "Choose AT-AT", atatFilter) {
+                    new ChooseCardOnTableEffect(action, playerId, "Choose AT-AT", Filters.in(atats)) {
                         @Override
                         protected void cardSelected(final PhysicalCard atat) {
                             action.addAnimationGroup(atat);
-                            Filter vehicleFilter = Filters.and(Filters.non_creature_vehicle, Filters.not(Filters.crashed),
-                                    getVehicleFilter(self, Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSite(atat))));
+                            Filter vehicleFilter = getVehicleNearFilter(self, atat);
                             action.appendTargeting(
                                     new TargetCardOnTableEffect(action, playerId, "Choose vehicle", targetingReason, vehicleFilter) {
                                         @Override
@@ -121,6 +127,11 @@ public class Card3_120 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    private Filter getVehicleNearFilter(PhysicalCard self, PhysicalCard atat) {
+        return Filters.and(Filters.non_creature_vehicle, Filters.not(Filters.crashed),
+                getVehicleFilter(self, Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSite(atat))));
     }
 
     /**
