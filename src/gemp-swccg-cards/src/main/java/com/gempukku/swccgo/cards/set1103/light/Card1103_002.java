@@ -50,7 +50,7 @@ public class Card1103_002 extends AbstractUsedOrLostInterrupt {
 
         if (GameConditions.isOncePerGame(game, self, usedActionId)
                 && startingEffect != null
-                && GameConditions.hasStackedCards(game, startingEffect, stackedFilter)) {
+                && GameConditions.canDeployStackedCard(game, self, startingEffect, stackedFilter, false, false)) {
             final PhysicalCard stackedOn = startingEffect;
             final PlayInterruptAction action = new PlayInterruptAction(game, self, usedActionId, CardSubtype.USED);
             action.setText("Deploy cards from under Starting Effect");
@@ -61,10 +61,11 @@ public class Card1103_002 extends AbstractUsedOrLostInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            action.appendEffect(
-                                    new DeployStackedCardsEffect(action, stackedOn, Filters.Attack_Run, 0, 1, false));
+                            // Attack Run deploys on Death Star: Trench, so the site goes first
                             action.appendEffect(
                                     new DeployStackedCardsEffect(action, stackedOn, Filters.Death_Star_Trench, 0, 1, false));
+                            action.appendEffect(
+                                    new DeployStackedCardsEffect(action, stackedOn, Filters.Attack_Run, 0, 1, false));
                             action.appendEffect(
                                     new DeployStackedCardsEffect(action, stackedOn, Filters.Proton_Torpedoes, 0, 1, false));
                         }

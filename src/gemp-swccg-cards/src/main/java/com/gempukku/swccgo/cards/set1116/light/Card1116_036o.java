@@ -43,11 +43,11 @@ public class Card1116_036o extends Card1116_036 {
         if (startingEffect == null)
             return actions;
         GameTextActionId id1 = GameTextActionId.OTHER_CARD_ACTION_1;
-        if (TriggerConditions.justDeployed(game, effectResult, self) && GameConditions.hasStackedCards(game, startingEffect, Filters.Defensive_Shield)) {
+        if (TriggerConditions.justDeployed(game, effectResult, self) && GameConditions.hasStackedCards(game, startingEffect, Filters.and(Filters.Defensive_Shield, Filters.playable(self)))) {
             final OptionalGameTextTriggerAction action1 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, id1);
             action1.setText("Play a Defensive Shield");
             action1.appendTargeting(
-                    new ChooseStackedCardEffect(action1, playerId, startingEffect, Filters.Defensive_Shield) {
+                    new ChooseStackedCardEffect(action1, playerId, startingEffect, Filters.and(Filters.Defensive_Shield, Filters.playable(self))) {
                         @Override
                         protected void cardSelected(PhysicalCard selectedCard) {
                             action1.appendEffect(
@@ -57,7 +57,7 @@ public class Card1116_036o extends Card1116_036 {
             actions.add(action1);
         }
         GameTextActionId id2 = GameTextActionId.OTHER_CARD_ACTION_2;
-        if (TriggerConditions.justDeployed(game, effectResult, self) && GameConditions.hasStackedCards(game, startingEffect, Filters.Vibro_Ax)) {
+        if (TriggerConditions.justDeployed(game, effectResult, self) && GameConditions.canDeployStackedCardToTarget(game, self, startingEffect, Filters.Vibro_Ax, Filters.sameCardId(self), true)) {
             final OptionalGameTextTriggerAction action2 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, id2);
             action2.setText("Deploy Vibro-Ax from under Starting Effect");
             action2.appendEffect(

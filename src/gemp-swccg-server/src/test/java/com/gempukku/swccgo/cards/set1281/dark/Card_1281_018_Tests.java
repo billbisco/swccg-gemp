@@ -276,4 +276,23 @@ public class Card_1281_018_Tests {
         scn.PassAllResponses();
         assertAtLocation(site, son);
     }
+
+    @Test
+    public void GiveYourselfToTheDarkSideDoesNotOfferSonOfVaderWithoutEnoughForce() {
+        var scn = GetScenario();
+        var gyttds = scn.GetDSCard("gyttds");
+        var luke = scn.GetLSCard("luke");
+        var son = sonOfVaderInReserve(scn);
+
+        startGame(scn);
+        scn.MoveCardsToDSSideOfTable(gyttds);
+        scn.StackCardsOn(gyttds, son);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), luke);
+        scn.gameState().crossOverCharacterOnTable(luke);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSLostPile(luke);
+        scn.DrainDSForcePileTo(4); // his deploy cost is 5
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(gyttds, "Deploy Son Of Vader from here"));
+    }
 }

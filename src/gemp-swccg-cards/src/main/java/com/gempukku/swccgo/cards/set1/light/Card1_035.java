@@ -60,7 +60,8 @@ public class Card1_035 extends AbstractCharacterDevice {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (GameConditions.canUseForce(game, playerId, getForceToPeek())
-                && GameConditions.canUseDevice(game, self)) {
+                && GameConditions.canUseDevice(game, self)
+                && GameConditions.hasReserveDeck(game, playerId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Peek at top card of Reserve Deck");

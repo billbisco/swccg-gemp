@@ -62,7 +62,7 @@ public class Card1272_005 extends AbstractNormalEffect {
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult)
                 && playerId.equals(self.getOwner())
-                && GameConditions.hasStackedCards(game, self, Filters.weapon)) {
+                && GameConditions.canDeployStackedCardToTarget(game, self, self, Filters.weapon, Filters.participatingInBattle, false)) {
 
             final List<PhysicalCard> stackedBefore = new ArrayList<PhysicalCard>(game.getGameState().getStackedCards(self));
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

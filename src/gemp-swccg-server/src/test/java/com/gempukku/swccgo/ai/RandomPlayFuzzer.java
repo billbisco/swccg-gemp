@@ -2,6 +2,8 @@ package com.gempukku.swccgo.ai;
 
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersLogic;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -9,6 +11,7 @@ import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
@@ -16,9 +19,11 @@ import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -58,6 +63,8 @@ public final class RandomPlayFuzzer {
     /** Cards an Objective may name, by title without its system ("Citadel Tower" for "Scarif: Citadel Tower"). */
     private final Map<Side, Map<String, List<String>>> companions = new HashMap<>();
     private Path detailFolder;
+    /** With -Dgemp.fuzz.noop=true, top-level actions after which nothing changed are listed in noop.tsv. */
+    private PrintWriter noop;
     private final Map<String, Integer> played = new ConcurrentHashMap<>();
     private final AtomicInteger unfinished = new AtomicInteger();
 
@@ -69,6 +76,8 @@ public final class RandomPlayFuzzer {
         long deadline = System.currentTimeMillis() + 60_000L * (args.length > 4 ? Integer.parseInt(args[4]) : 60);
         Files.createDirectories(out);
         fuzzer.detailFolder = out;
+        if (Boolean.getBoolean("gemp.fuzz.noop"))
+            fuzzer.noop = new PrintWriter(Files.newBufferedWriter(out.resolve("noop.tsv")), true);
         int threads = args.length > 5 ? Integer.parseInt(args[5]) : 1;
         AtomicLong next = new AtomicLong(first);
         AtomicInteger done = new AtomicInteger(), failed = new AtomicInteger();
@@ -194,14 +203,19 @@ public final class RandomPlayFuzzer {
         String step = "setup";
         ArrayDeque<String> recent = new ArrayDeque<>();
         int decisions = 0;
+        NoopCheck noopCheck = null;
+        List<String> messages = new ArrayList<>();
         try {
             DefaultSwccgGame game = new DefaultSwccgGame(formats.getFormat("open"), decks, feedback, library, clocks, false);
             feedback.setGame(game);
             if (detailFolder != null)
                 game.addGameStateListener(DS, (GameStateListener) Proxy.newProxyInstance(getClass().getClassLoader(),
                         new Class<?>[]{GameStateListener.class}, (proxy, method, arguments) -> {
-                            if (method.getName().equals("sendMessage") && arguments != null)
-                                remember(recent, "    " + String.valueOf(arguments[0]).replaceAll("<[^>]*>", ""));
+                            if (method.getName().equals("sendMessage") && arguments != null) {
+                                String message = String.valueOf(arguments[0]).replaceAll("<[^>]*>", "");
+                                remember(recent, "    " + message);
+                                messages.add(message);
+                            }
                             return method.getName().equals("equals") ? proxy == arguments[0]
                                     : method.getName().equals("hashCode") ? 0
                                     : method.getReturnType() == boolean.class ? false : null;
@@ -226,6 +240,14 @@ public final class RandomPlayFuzzer {
                 if (repeats > STUCK_REPEATS)
                     return fail("STUCK", decision.getText(), lastAction, decisions, null);
                 step = String.valueOf(decision.getText());
+                boolean topLevel = step.contains("action or Pass") || step.contains("action to play or Pass");
+                if (topLevel && noopCheck != null) {
+                    noopCheck.report(game, seed, messages);
+                    noopCheck = null;
+                }
+                if (topLevel)
+                    messages.clear();
+                Map<Integer, String> before = noop != null && topLevel ? NoopCheck.state(game) : null;
                 boolean accepted = false;
                 for (int attempt = 0; attempt < 30 && !accepted; attempt++) {
                     Choice choice = attempt < 29 ? choose(decision, random, attempt == 0 && decisions - turnStart > PASS_AFTER) : new Choice("", "");
@@ -235,6 +257,20 @@ public final class RandomPlayFuzzer {
                         accepted = true;
                         PhysicalCard used = choice.cardId.matches("\\d+") ? game.getGameState().findCardById(Integer.parseInt(choice.cardId)) : null;
                         remember(recent, player + ": " + (used == null ? "" : "(" + used.getBlueprintId(true) + ") ") + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
+                        if (noop != null && !choice.description.isEmpty()) {
+                            if (topLevel)
+                                noopCheck = new NoopCheck(before, choice, used, player);
+                            else if (noopCheck != null)
+                                noopCheck.others++;
+                        }
+                        if (noopCheck != null && !topLevel) {
+                            noopCheck.steps++;
+                            if (!step.contains("ptional responses"))
+                                messages.add("[" + step.replaceAll("<[^>]*>", "") + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description) + "]");
+                            // a target choice left empty takes the action back
+                            noopCheck.cancelled |= choice.answer.isEmpty() && (decision.getDecisionType() == AwaitingDecisionType.CARD_SELECTION
+                                    || decision.getDecisionType() == AwaitingDecisionType.ARBITRARY_CARDS && messages.size() == 1);
+                        }
                         if (!choice.description.isEmpty()) {
                             lastAction = choice.description;
                             count(game, choice.cardId);
@@ -331,6 +367,73 @@ public final class RandomPlayFuzzer {
                 }
         }
         return null;
+    }
+
+    /**
+     * Compares the game before a top-level action and at the next top-level decision. Paid Force (Force Pile to Used
+     * Pile) and the card of the action itself do not count as a change. Findings need a look: an unsuccessful search of a
+     * card pile, for example, is legal play.
+     */
+    private final class NoopCheck {
+        private final Map<Integer, String> before;
+        private final Choice choice;
+        private final String blueprintId, player;
+        private int others, steps;
+        private boolean cancelled;
+
+        NoopCheck(Map<Integer, String> before, Choice choice, PhysicalCard used, String player) {
+            this.before = before;
+            this.choice = choice;
+            this.blueprintId = used == null ? "" : used.getBlueprintId(true);
+            this.player = player;
+        }
+
+        static Map<Integer, String> state(DefaultSwccgGame game) {
+            Map<Integer, String> state = new HashMap<>();
+            for (PhysicalCard card : game.getGameState().getAllPermanentCards())
+                state.put(card.getPermanentCardId(), GameUtils.getZoneFromZoneTop(card.getZone()) + "|" + card.getZoneOwner() + "|" + id(card.getAttachedTo())
+                        + "|" + id(card.getStackedOn()) + "|" + id(card.getAtLocation()) + "|" + card.isFlipped() + card.isHit() + card.isCrossedOver()
+                        + card.isInverted() + card.isCaptive() + card.isUndercover() + card.isSuspended() + card.isDamaged());
+            int modifiers = 0;
+            for (Field field : ModifiersLogic.class.getDeclaredFields())
+                if (!java.lang.reflect.Modifier.isStatic(field.getModifiers()) && !field.getName().matches(".*(Counters|skipSet|Searches.*)"))
+                    try {
+                        field.setAccessible(true);
+                        modifiers += size(field.get(game.getModifiersQuerying()));
+                    } catch (ReflectiveOperationException exp) {
+                        throw new IllegalStateException(exp);
+                    }
+            state.put(-1, modifiers + "|" + game.getGameState().getCurrentPhase() + "|" + game.getGameState().getCurrentPlayerId());
+            return state;
+        }
+
+        private static Integer id(PhysicalCard card) {
+            return card == null ? null : card.getPermanentCardId();
+        }
+
+        private static int size(Object value) {
+            if (value instanceof Map<?, ?> map)
+                return map.values().stream().mapToInt(entry -> 1 + size(entry)).sum();
+            return value instanceof Collection<?> collection ? collection.size() : value instanceof Number number ? number.intValue() : 0;
+        }
+
+        void report(DefaultSwccgGame game, long seed, List<String> messages) {
+            Map<Integer, String> after = state(game);
+            PhysicalCard used = choice.cardId.matches("\\d+") ? game.getGameState().findCardById(Integer.parseInt(choice.cardId)) : null;
+            int paid = 0;
+            for (Map.Entry<Integer, String> entry : after.entrySet()) {
+                String old = before.get(entry.getKey());
+                if (entry.getValue().equals(old) || used != null && entry.getKey() == used.getPermanentCardId()
+                        && entry.getValue().matches("(USED|LOST)_PILE.*"))
+                    continue;
+                if (old == null || !old.startsWith("FORCE_PILE") || !entry.getValue().startsWith("USED_PILE"))
+                    return;
+                paid++;
+            }
+            if (cancelled || choice.description.matches("(Move to (pilot|passenger|vehicle|starfighter|capital).*|Draw card into hand.*|Activate Force.*|Ship-dock.*)"))
+                return;
+            noop.println((blueprintId + "\t" + choice.description + "\t" + seed + "\t" + player + "\tpaid " + paid + "\tothers " + others + "\tsteps " + steps + "\t" + String.join(" / ", messages)).replaceAll("[\\r\\n]+", " "));
+        }
     }
 
     private static final class Choice {

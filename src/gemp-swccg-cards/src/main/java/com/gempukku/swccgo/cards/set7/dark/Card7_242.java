@@ -71,7 +71,7 @@ public class Card7_242 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (TriggerConditions.isAboutToBeCanceledFromTableBy(game, effectResult, opponent, self)
-                && GameConditions.hasStackedCards(game, self, Filters.Imperial)) {
+                && GameConditions.canDeployStackedCard(game, self, self, Filters.Imperial, false, true)) {
 
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy stacked Imperials for free");

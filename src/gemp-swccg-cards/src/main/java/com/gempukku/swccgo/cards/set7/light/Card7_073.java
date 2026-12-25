@@ -70,7 +70,7 @@ public class Card7_073 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (TriggerConditions.isAboutToBeCanceledFromTableBy(game, effectResult, opponent, self)
-                && GameConditions.hasStackedCards(game, self, Filters.starfighter)) {
+                && GameConditions.canDeployStackedCard(game, self, self, Filters.starfighter, false, true)) {
 
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy stacked starfighters for free");
