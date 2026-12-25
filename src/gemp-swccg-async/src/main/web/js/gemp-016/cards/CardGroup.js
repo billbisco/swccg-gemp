@@ -499,6 +499,22 @@ var TableCardGroup = CardGroup.extend({
             columns = Math.floor(cardsToLayout.length / 3);
         }
 
+        // Many cards: as many columns as make them largest, or they would stand small in a few columns with room beside them
+        if (cardsToLayout.length > TableCardGroup.CROWDED) {
+            var best = 1, widest = 0;
+            for (var count = 1; count <= cardsToLayout.length; count++) {
+                var columnWidth = this.getWidthForLayoutInColumns(cardsToLayout, count);
+                if (columnWidth > widest) {
+                    widest = columnWidth;
+                    best = count;
+                }
+            }
+            if (best > 1) {
+                this.layoutInColumns(cardsToLayout, widest, best);
+                return;
+            }
+        }
+
         // Attempt to layout the cards in as few columns as possible, until enough columns to layout cards nicely
         var result = false;
         do {
@@ -722,6 +738,9 @@ var TableCardGroup = CardGroup.extend({
         }
     }
 });
+
+/** More cards than this in one group make it crowded; the page then gives the location more width too. */
+TableCardGroup.CROWDED = 5;
 
 /** Sets inline styles that are not so already: writing the same again costs, and wakes up everything that watches the page. */
 function setStyles(element, styles) {

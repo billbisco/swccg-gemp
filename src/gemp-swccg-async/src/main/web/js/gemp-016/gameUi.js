@@ -1926,6 +1926,41 @@ var GempSwccgGameUI = Class.extend({
         CardGroup.inOnePass(function () { that.layoutWholeUI(sizeChanged); });
     },
 
+    // About as wide as a site
+    NARROWEST_LOCATION: 92,
+
+    /**
+     * How wide each location is, as a part of the usual width; null when they are all the same. Up to three times as wide
+     * for a crowded one; what it gets the others give, and none of them less than its cards need.
+     */
+    locationShares: function (isZoomedIn, usual) {
+        var most = {}, shares = [], sum = 0, count = 0, crowded = false;
+        CardGroup.cardsIn($("#main")).forEach(function (card) {
+            if (card.data && card.data.zone === "AT_LOCATION") {
+                var side = card.data.locationIndex + " " + card.data.owner;
+                most[side] = (most[side] || 0) + 1;
+            }
+        });
+        for (var i = 0; i < this.locationDivs.length; i++) {
+            if (isZoomedIn(i)) {
+                shares.push(1);
+                continue;
+            }
+            var cards = Math.max.apply(null, this.allPlayerIds.map(function (id) { return most[i + " " + id] || 0; }));
+            shares.push(cards > TableCardGroup.CROWDED ? Math.min(3, cards / TableCardGroup.CROWDED) : 1);
+            crowded = crowded || shares[i] > 1;
+            sum += shares[i];
+            count++;
+        }
+        if (!crowded || count < 2 || usual <= this.NARROWEST_LOCATION)
+            return null;
+        // Each has the narrowest width, and its share of the rest
+        var least = this.NARROWEST_LOCATION / usual;
+        return shares.map(function (share, i) {
+            return isZoomedIn(i) ? 1 : least + (1 - least) * share * count / sum;
+        });
+    },
+
     layoutWholeUI: function (sizeChanged) {
         var width = $(window).width();
         var height = $(window).height();
@@ -2115,6 +2150,12 @@ var GempSwccgGameUI = Class.extend({
                 }
                 otherLocationDivWidth = ((width - (zoomedInLocationDivWidth * numZoomedInLocations)) / (locationsCount - numZoomedInLocations)) - (LOCATION_BORDER_PADDING / 2);
             }
+            // A crowded location is wider and the others narrower, so that its cards can be read
+            var isZoomedIn = function (index) {
+                return that.zoomedInLocationIndex == index || that.battleLocationIndex == index || that.attackLocationIndex == index || that.duelOrLightsaberCombatLocationIndex == index;
+            };
+            var that = this;
+            var locationShares = this.classicSeats ? null : this.locationShares(isZoomedIn, otherLocationDivWidth);
 
             var x = 0;
             var y = TABLE_AREA_TOP;
@@ -2131,7 +2172,7 @@ var GempSwccgGameUI = Class.extend({
                     locationDivWidth = zoomedInLocationDivWidth;
                 }
                 else {
-                    locationDivWidth = otherLocationDivWidth;
+                    locationDivWidth = otherLocationDivWidth * (locationShares ? locationShares[locationIndex] : 1);
                 }
                 this.locationDivs[locationIndex].css({ left: x, top: y, width: locationDivWidth, height: locationDivHeight, position: "absolute" });
 
