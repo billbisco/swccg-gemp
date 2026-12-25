@@ -2,9 +2,13 @@ package com.gempukku.swccgo.async.handler;
 
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
+import com.gempukku.swccgo.game.CardDetails;
 import com.gempukku.swccgo.game.GameRecorder;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.QueryStringDecoder;
 import io.netty.util.AsciiString;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
@@ -21,6 +25,8 @@ import static io.netty.handler.codec.http.HttpHeaderNames.CONTENT_TYPE;
 
 public class ReplayRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private final GameRecorder _gameRecorder;
+    private final SwccgCardBlueprintLibrary _library;
+    private final SwccgoFormatLibrary _formatLibrary;
 
     private static final Logger _log = LogManager.getLogger(ReplayRequestHandler.class);
 
@@ -28,12 +34,18 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
         super(context);
 
         _gameRecorder = extractObject(context, GameRecorder.class);
+        _library = (SwccgCardBlueprintLibrary) context.get(SwccgCardBlueprintLibrary.class);
+        _formatLibrary = (SwccgoFormatLibrary) context.get(SwccgoFormatLibrary.class);
     }
 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (uri.startsWith("/") && request.method() == HttpMethod.GET) {
             String replayId = uri.substring(1);
+            if (replayId.equals("cardDetails")) {
+                getCardDetails(request, responseWriter);
+                return;
+            }
 
             if (!replayId.contains("$"))
                 throw new HttpProcessingException(404);
@@ -73,6 +85,18 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
         } else {
             responseWriter.writeError(404);
         }
+    }
+
+    /**
+     * The game text of a card id, for the inspector. Anybody with the link sees a replay, so this needs no sign-in either;
+     * a card that is only being playtested has no answer here.
+     */
+    private void getCardDetails(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
+                getQueryParameterSafely(new QueryStringDecoder(request.uri()), "blueprintId"), false);
+        if (details == null)
+            throw new HttpProcessingException(404);
+        responseWriter.writeJsonResponse(DeckRequestHandler.cardDetailsJson(details).toString());
     }
 
     /** A replay of the three battle-damage steps. No login and no "Select OK". */

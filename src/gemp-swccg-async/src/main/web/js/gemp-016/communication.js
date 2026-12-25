@@ -344,11 +344,11 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
-    /** The game text of a card by its id (inspector); a replay has no game to ask, so the deck builder's address answers. */
+    /** The game text of a card by its id (inspector); a replay has no game to ask, and needs no sign-in. */
     getInspectedCard:function (blueprintId, inGame, callback, errorMap) {
         $.ajax({
             type:"GET",
-            url:this.url + (inGame ? "/game/" + getUrlParam("gameId") + "/cardDetails" : "/deck/cardDetails"),
+            url:this.url + (inGame ? "/game/" + getUrlParam("gameId") + "/cardDetails" : "/replay/cardDetails"),
             cache:false,
             data:{
                 participantId:getUrlParam("participantId"),
