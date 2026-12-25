@@ -1,6 +1,6 @@
 /*
- * Undo / redo history for an unsaved deck draft (work#221, the join screen's deck editor).
- * A state is {deck: [card], outside: [card]} where card is {blueprintId, testingText, backSideTestingText, horizontal}.
+ * Undo / redo history of the deck being edited: in the deck builder, and in the join screen's deck editor.
+ * A state is {deck: [card], outside: [card]} where card is {blueprintId, testingText, backSideTestingText, horizontal, title}.
  * Each recorded state is one edit step, so a grouped edit (e.g. adding all shields) is undone in one step and a move
  * between the deck and outside-of-deck zones is one step. No jQuery or DOM use, so tests run it under node.
  */
@@ -72,9 +72,17 @@ DeckDraftHistory.prototype = {
         return DeckDraftHistory.contentsOf(this.current()) !== this.savedContents;
     },
 
-    /** The current draft was saved: it becomes the clean point (history is kept). */
-    markSaved: function () {
-        this.savedContents = DeckDraftHistory.contentsOf(this.current());
+    /**
+     * The current draft was saved: it becomes the clean point (history is kept).
+     * @param contents what was saved, when the draft may have changed since it was sent
+     */
+    markSaved: function (contents) {
+        this.savedContents = contents != null ? contents : DeckDraftHistory.contentsOf(this.current());
+    },
+
+    /** Nobody knows which deck was saved last: whatever is on the page counts as unsaved. */
+    forgetSaved: function () {
+        this.savedContents = null;
     }
 };
 

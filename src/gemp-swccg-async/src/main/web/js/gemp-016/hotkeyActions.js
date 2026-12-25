@@ -132,6 +132,17 @@ class DeckHotkeys {
             const card = e.target.closest ? e.target.closest(DeckHotkeys.FOUND + ", " + DeckHotkeys.DECK) : null;
             if (card) this.remember(card);
         });
+        document.addEventListener("keydown", (e) => this.undoKey(e));
+    }
+
+    /** Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z, as everywhere; Cmd on a Mac. In a field they belong to the text there. */
+    undoKey(e) {
+        const key = String(e.key).toLowerCase(), name = key === "z" ? (e.shiftKey ? "redo" : "undo") : key === "y" && !e.shiftKey ? "redo" : null;
+        if (!name || !(e.ctrlKey || e.metaKey) || e.altKey || e.defaultPrevented || this.ui._joinFixState || Hotkeys.isTextField(e.target))
+            return;
+        e.preventDefault();
+        if (this.pressing(name).enabled())
+            this.button(name).click();
     }
 
     free() {
@@ -209,11 +220,13 @@ class DeckHotkeys {
         }
     }
 
-    /** The editor in the lobby's join screen has its own buttons, among them undo and redo. */
+    /** The editor in the lobby's join screen has its own buttons. */
     button(name) {
         const fix = this.ui._joinFixState;
         if (fix)
             return {save: fix.saveBut, saveAs: fix.saveAsBut, undo: fix.undoBut, redo: fix.redoBut}[name][0];
+        if (name === "undo" || name === "redo")
+            return this.ui[name + "But"][0];
         return name === "save" ? document.querySelector("#manageDecks button[title^='Save deck']") : null;
     }
 
@@ -234,8 +247,8 @@ class DeckHotkeys {
             {id: "deck.remove", key: "", label: "Remove a copy of the card", enabled: () => !!this.toRemove(), run: () => this.remove()},
             Object.assign({id: "deck.save", key: "", label: "Save the deck"}, this.pressing("save")),
             Object.assign({id: "deck.saveAs", key: "", label: "Save as a new deck", help: join}, this.pressing("saveAs")),
-            Object.assign({id: "deck.undo", key: "", label: "Undo", help: join}, this.pressing("undo")),
-            Object.assign({id: "deck.redo", key: "", label: "Redo", help: join}, this.pressing("redo"))
+            Object.assign({id: "deck.undo", key: "", label: "Undo", help: "Ctrl+Z does this too"}, this.pressing("undo")),
+            Object.assign({id: "deck.redo", key: "", label: "Redo", help: "Ctrl+Y does this too"}, this.pressing("redo"))
         ];
     }
 }

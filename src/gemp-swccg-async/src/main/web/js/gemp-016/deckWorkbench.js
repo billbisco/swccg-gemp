@@ -203,7 +203,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             });
             $("body").append(this.tabs);
             // The buttons say what they do: a finger gets no tooltip
-            var words = {"New deck": "New", "Save deck": "Save", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
+            var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
                 "Import Deck": "Import", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields"};
             this.ui.manageDecksDiv.children("button").each(function () {
                 $(this).attr("data-word", words[$(this).attr("title")] || null);

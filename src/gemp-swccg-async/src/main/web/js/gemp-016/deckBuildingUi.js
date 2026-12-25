@@ -55,6 +55,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
     // The deck opened from the wiki (deckBuild.html?wikideck=<file name>) until it is saved or replaced: {name, title}
     _wikiDeck: null,
     _unsavedChanges: false,
+    // Undo and redo of the deck being worked on; the join editor has its own (deckDraftHistory.js)
+    history: null,
     _restoredFromStash: false,
 
     init:function () {
@@ -144,6 +146,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
         var saveDeckBut = $("<button title='Save deck'><span class='ui-icon ui-icon-disk'></span></button>").button();
         this.manageDecksDiv.append(saveDeckBut);
 
+        if (this._joinFix == null) {
+            this.history = new DeckDraftHistory({deck: [], outside: []});
+            this.undoBut = $("<button type='button' title='Undo'><span class='ui-icon ui-icon-arrowreturnthick-1-w'></span></button>").button();
+            this.redoBut = $("<button type='button' title='Redo'><span class='ui-icon ui-icon-arrowreturnthick-1-e'></span></button>").button();
+            this.undoBut.click(function () { that.showDraft(that.history.undo()); });
+            this.redoBut.click(function () { that.showDraft(that.history.redo()); });
+            this.manageDecksDiv.append(this.undoBut, this.redoBut);
+            this.showHistory();
+        }
+
         var renameDeckBut = $("<button title='Rename deck'><span class='ui-icon ui-icon-tag'></span></button>").button();
         this.manageDecksDiv.append(renameDeckBut);
 
@@ -195,9 +207,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.deckName = null;
                     that.sampleDeck = false;
                     that.forgetWikiDeck();
-                    $("#editingDeck").text("New deck");
                     that.clearDeck();
-                    that._unsavedChanges = false;
+                    that.startHistory();
+                    that.deckModified(false);
                 });
 
         saveDeckBut.click(
@@ -513,15 +525,19 @@ var GempSwccgDeckBuildingUI = Class.extend({
     saveDeckAs:function (deckName, overwrite) {
         var that = this;
         var deckContents = this.getDeckContents();
+        var history = this.history;
         if (deckContents == null) {
             alert("Deck has no cards");
             return;
         }
         this.comm.saveDeck(deckName, deckContents, function () {
-            that.deckName = deckName;
-            that.sampleDeck = false;
-            that.forgetWikiDeck();
-            that.deckModified(false);
+            // Another deck was opened since: its name stays
+            if (history === that.history) {
+                that.deckName = deckName;
+                that.sampleDeck = false;
+                that.forgetWikiDeck();
+                that.deckSaved(deckContents);
+            }
             alert("Deck was saved");
         }, {
             "400":function () {
@@ -532,6 +548,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.saveDeckAs(deckName, true);
             }
         }, this.collectionType, {createOnly: !overwrite});
+    },
+
+    /** These contents are on the server now. Changes made since they were sent stay unsaved. */
+    deckSaved:function (contents) {
+        if (this.history != null)
+            this.history.markSaved(contents);
+        this.deckModified(this.history != null && this.history.isDirty());
     },
 
     forgetWikiDeck:function () {
@@ -742,6 +765,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
         }
         this.layoutUI(false);
         this.deckDirty = true;
+        this.startHistory();
+        if (this.history != null)
+            this.history.forgetSaved();
         this.deckModified(true);
     },
 
@@ -753,11 +779,62 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 var data = $(this).data("card");
                 cards.push({blueprintId: data.blueprintId, testingText: data.testingText,
                     backSideTestingText: data.backSideTestingText,
-                    horizontal: data.blueprintHorizontal != null ? data.blueprintHorizontal : data.horizontal});
+                    horizontal: data.blueprintHorizontal != null ? data.blueprintHorizontal : data.horizontal, title: data.cardTitle});
             });
             return cards;
         };
         return {deck: collect(this.drawDeckDiv), outside: collect(this.outsideDeckDiv)};
+    },
+
+    /** Puts the cards of a draft in the place of those on the page. */
+    placeCards:function (state) {
+        this.removeCards();
+        for (var i = 0; i < state.deck.length; i++)
+            this.addCardToDeck(state.deck[i].blueprintId, state.deck[i].testingText, state.deck[i].backSideTestingText, state.deck[i].horizontal, state.deck[i].title);
+        for (var j = 0; j < state.outside.length; j++)
+            this.addCardToContainer(state.outside[j].blueprintId, state.outside[j].testingText, state.outside[j].backSideTestingText, state.outside[j].horizontal, "outsideDeck", this.outsideDeckDiv, false, state.outside[j].title).addClass("cardOutsideDeck");
+        this.layoutDeck();
+        this.deckDirty = true;
+    },
+
+    /** Another deck is on the page: undo ends here. */
+    startHistory:function () {
+        if (this.history != null)
+            this.history = new DeckDraftHistory(this.snapshotDeck());
+    },
+
+    /** After undo or redo: shows that draft. */
+    showDraft:function (state) {
+        if (state == null)
+            return;
+        this.placeCards(state);
+        this.countCopiesLeft();
+        this.deckModified(this.history.isDirty());
+    },
+
+    /** On the cards in the search results: how many are left when those in the deck are taken away. */
+    countCopiesLeft:function () {
+        var copies = {}, deck = this.snapshotDeck();
+        $.each(deck.deck.concat(deck.outside), function (i, card) { copies[card.blueprintId] = (copies[card.blueprintId] || 0) + 1; });
+        $(".cardInCollection", this.normalCollectionDiv).each(function () {
+            var card = $(this).data("card"), left = card.owned - (copies[card.blueprintId] || 0);
+            if (left !== parseInt(card.tokens["count"])) {
+                card.tokens = {count:left};
+                layoutTokens($(this));
+            }
+        });
+    },
+
+    /** Undo and redo can be pressed when there is something to undo or redo. */
+    showHistory:function () {
+        var had = document.activeElement;
+        this.undoBut.button(this.history.canUndo() ? "enable" : "disable");
+        this.redoBut.button(this.history.canRedo() ? "enable" : "disable");
+        // The keyboard does not stay on a button that can't be pressed any more
+        if (had === this.undoBut[0] && !this.history.canUndo())
+            this.redoBut.focus();
+        else if (had === this.redoBut[0] && !this.history.canRedo())
+            this.undoBut.focus();
     },
 
     joinFixRestore:function (state) {
@@ -765,12 +842,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (state == null || fix == null)
             return;
         fix.restoring = true;
-        this.clearDeck();
-        for (var i = 0; i < state.deck.length; i++)
-            this.addCardToDeck(state.deck[i].blueprintId, state.deck[i].testingText, state.deck[i].backSideTestingText, state.deck[i].horizontal);
-        for (var j = 0; j < state.outside.length; j++)
-            this.addCardToContainer(state.outside[j].blueprintId, state.outside[j].testingText, state.outside[j].backSideTestingText, state.outside[j].horizontal, "outsideDeck", this.outsideDeckDiv, false).addClass("cardOutsideDeck");
-        this.layoutUI(false);
+        this.placeCards(state);
         this.cardFilter.getCollection();
         this.deckDirty = true;
         fix.restoring = false;
@@ -1349,8 +1421,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
                                             function () {
                                                 if (that.deckName == deckName) {
                                                     that.deckName = null;
-                                                    $("#editingDeck").text("New deck");
                                                     that.clearDeck();
+                                                    that.startHistory();
+                                                    that.deckModified(false);
                                                 }
 
                                                 that.loadDeckList();
@@ -1545,13 +1618,15 @@ var GempSwccgDeckBuildingUI = Class.extend({
         var that = this;
 
         var deckContents = this.getDeckContents();
+        var history = this.history;
         if (deckContents == null)
             alert("Deck must contain 60 cards");
         else if(this.deckName.length > 45)
             alert("Deck name cannot be longer than 45 characters.");
         else 
             this.comm.saveDeck(this.deckName, deckContents, function (xml) {
-                that.deckModified(false);
+                if (history === that.history)
+                    that.deckSaved(deckContents);
                 alert("Deck was saved");
             }, {
                 "400":function () {
@@ -1607,6 +1682,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 addMythrol.addClass("cardOutsideDeck");
               };
               that.outsideDeckGroup.layoutCards();
+              that.countCopiesLeft();
               that.deckDirty = true;
               that.deckModified(true);
           }, {
@@ -1624,6 +1700,15 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 fix.history.record(this.snapshotDeck());
             this.joinFixRefresh();
             return;
+        }
+        if (this.history != null) {
+            // One edit is one step. Back at the deck that was opened or saved last, nothing is unsaved.
+            if (value) {
+                this.history.record(this.snapshotDeck());
+                value = this.history.isDirty();
+            } else
+                this.history.markSaved();
+            this.showHistory();
         }
         this._unsavedChanges = value;
         if (this.workbench != null)
@@ -1728,7 +1813,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.deckModified(true);
     },
 
-    clearDeck:function () {
+    removeCards:function () {
         $(".cardInDeck").each(
                 function () {
                     var cardData = $(this).data("card");
@@ -1737,6 +1822,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 });
         $(".cardInDeck").remove();
         $(".cardOutsideDeck").remove();
+    },
+
+    clearDeck:function () {
+        this.removeCards();
         if (this.workbench != null)
             this.workbench.opened();
 
@@ -1770,6 +1859,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.layoutUI(false);
 
             this.cardFilter.getCollection();
+            this.startHistory();
         }
         this.deckModified(false);
     },
@@ -1805,6 +1895,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                         if (blueprintId == tempCardData.blueprintId)
                             countInDeck++;
                     });
+            card.owned = count;
             card.tokens = {"count":count - countInDeck};
             var cardDiv = Card.CreateCardDiv(card.imageUrl, card.testingText, null, card.isFoil(), true, false, card.incomplete);
             cardDiv.data("card", card);

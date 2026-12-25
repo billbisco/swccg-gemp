@@ -36,6 +36,11 @@ assert.deepStrictEqual(saves, [true, false]); assert.strictEqual(ui.deckName, 'T
 saves = []; reset(); make({comm: server, getDeckContents: () => null}).saveDeckAs('Empty', false);
 assert.strictEqual(saves.length, 0);
 
+// The answer to a save that was sent before another deck was opened leaves that deck and its name alone
+let answer; ui = make({deckName: 'Mine', _unsavedChanges: true, history: {}, comm: {saveDeck: (name, contents, ok) => { answer = ok; }}});
+reset(); ui.saveDeckAs('Late', true); ui.history = {}; ui.deckName = 'Another'; answer();
+assert.strictEqual(ui.deckName, 'Another'); assert.strictEqual(ui._unsavedChanges, true);
+
 // A rename that the server refuses leaves the name as it was; unsaved changes stay unsaved
 ui = make({deckName: 'Mine', _unsavedChanges: true, comm: {renameDeck: (from, to, ok, errors) => errors['409']()}});
 reset(); ui.renameDeckTo('Taken'); assert.strictEqual(ui.deckName, 'Mine'); assert.strictEqual(told.length, 1);
