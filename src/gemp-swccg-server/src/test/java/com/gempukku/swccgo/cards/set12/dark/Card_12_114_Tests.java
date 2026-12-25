@@ -127,7 +127,7 @@ public class Card_12_114_Tests {
         assertEquals(5, scn.GetDSTotalDestiny());
     }
 
-    private boolean MustSatisfyAttritionOf(int destiny) {
+    private boolean IsUnaffectedByAttritionOf(int destiny) {
         var scn = GetScenario();
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("p59"), scn.GetLSCard("luke"));
@@ -135,13 +135,13 @@ public class Card_12_114_Tests {
         scn.PrepareDSDestiny(7);
         scn.PrepareLSDestiny(destiny);
         scn.SkipToDamageSegment(true);
-        return scn.AwaitingDSAttritionPayment();
+        return scn.DSDecisionAvailable("(if desired)");
     }
 
     @Test
     public void P59IsImmuneToAttritionLessThanFour() {
         //test1: attrition of 3; test2: attrition of 4
-        assertFalse(MustSatisfyAttritionOf(3)); //test1
-        assertTrue(MustSatisfyAttritionOf(4)); //test2
+        assertTrue(IsUnaffectedByAttritionOf(3)); //test1
+        assertFalse(IsUnaffectedByAttritionOf(4)); //test2
     }
 }
