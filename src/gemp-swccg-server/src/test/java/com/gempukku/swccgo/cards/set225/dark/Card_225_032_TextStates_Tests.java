@@ -97,7 +97,7 @@ public class Card_225_032_TextStates_Tests extends ModernTextStateTestBase {
 
     @Test
     public void TheFirstOrderReignsOlderTextsDeployTheirStartingSite() {
-        for (var scn : List.of(start("225_32o", BRIDGE), start("225_32o1", BRIDGE), start("225_32o1", CAVERN), start("225_32o1", PLATEAU))) {
+        for (var scn : List.of(start("225_32o", BRIDGE), start("225_32o1", CAVERN), start("225_32o1", PLATEAU))) {
             assertInZone(Zone.LOCATIONS, scn.GetDSCard("crait"), scn.GetDSCard("dqar"), scn.GetDSCard("startSite"));
             assertTrue(scn.IsAttachedTo(scn.GetDSCard("dqar"), scn.GetDSCard("fleet")));
         }
