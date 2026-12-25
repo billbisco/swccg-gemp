@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -47,9 +48,14 @@ public class Card1283_025 extends AbstractSite {
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new KeywordModifier(self, Filters.scoundrel, Keyword.SMUGGLER));
+        modifiers.add(new KeywordModifier(self, newSmugglers(), Keyword.SMUGGLER));
         modifiers.add(new ImmuneToTitleModifier(self, Title.Revolution));
         return modifiers;
+    }
+
+    /** The scoundrels that are smugglers. */
+    protected Filter newSmugglers() {
+        return Filters.scoundrel;
     }
 
     @Override

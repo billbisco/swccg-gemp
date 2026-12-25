@@ -36,7 +36,12 @@ import java.util.List;
  */
 public class Card1100_001 extends AbstractDefensiveShield {
     public Card1100_001() {
-        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"A Tragedy Has Occurred", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        this(ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS);
+    }
+
+    /** The same shield as a later sheet printed it (Virtual Shields 1200_26). */
+    protected Card1100_001(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"A Tragedy Has Occurred", expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Senator Palpatine was quick to point out the aggressions of the Trade Federation in front of the Galactic Senate.");
         setGameText("Plays on table. Once per game, may use 1 Force to stack one Interrupt just played here. To play any new Interrupt of the same name, player must first stack it here and use +1 Force for each Interrupt in stack, even if Interrupt is normally free.");

@@ -34,7 +34,7 @@ public class Card1240_051 extends AbstractSite {
         setVirtualSuffix(true);
         setGameText("Dark: While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor. Light: While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Block 4] Laser Gate is Immune to Sabotage.");
         setLocationDarkSideGameText("While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor.");
-        setLocationLightSideGameText("While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2.");
+        setLocationLightSideGameText("While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Block 4] Laser Gate is Immune to Sabotage.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcons(Icon.A_NEW_HOPE, Icon.INTERIOR_SITE, Icon.MOBILE, Icon.SCOMP_LINK);
     }
@@ -45,10 +45,6 @@ public class Card1240_051 extends AbstractSite {
         modifiers.add(new NoForceLossFromCardModifier(self, Filters.Visage_Of_The_Emperor,
                 occupiesTwoNonDeathStarBattlegroundsWithInfluenceHereGreaterThan(playerOnDarkSideOfLocation, self, 5),
                 playerOnDarkSideOfLocation));
-        // Not side text. Persistent so canceling one side of this site does not drop it. Still only while this site is in play.
-        Modifier laserGate = new ImmuneToTitleModifier(self, virtualBlock4LaserGate(), Title.Sabotage);
-        laserGate.setPersistent(true);
-        modifiers.add(laserGate);
         return modifiers;
     }
 
@@ -57,6 +53,8 @@ public class Card1240_051 extends AbstractSite {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DestinyDrawForActionSourceModifier(self, Filters.or(Filters.Sense, Filters.Alter),
                 opponentTotalInfluenceHereGreaterThan(playerOnLightSideOfLocation, self, 5), 2, playerOnLightSideOfLocation));
+        // Printed in the Light Side text
+        modifiers.add(new ImmuneToTitleModifier(self, virtualBlock4LaserGate(), Title.Sabotage));
         return modifiers;
     }
 

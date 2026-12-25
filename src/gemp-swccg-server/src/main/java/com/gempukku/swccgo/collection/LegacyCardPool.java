@@ -15,7 +15,7 @@ import java.util.List;
 public final class LegacyCardPool {
     // Last numeric printing position on each published sheet. Includes master-only shield 1200_18.
     private static final int[][] SHEETS = {
-            {1200, 18}, {1210, 174}, {1220, 169}, {1230, 118}, {1240, 112}, {1250, 87},
+            {1200, 30}, {1210, 174}, {1220, 169}, {1230, 118}, {1240, 112}, {1250, 87},
             {1261, 114}, {1262, 26}, {1263, 34}, {1271, 48}, {1272, 28}, {1273, 43},
             {1274, 22}, {1281, 48}, {1282, 28}, {1283, 29}, {1291, 75}, {1292, 11}
     };
