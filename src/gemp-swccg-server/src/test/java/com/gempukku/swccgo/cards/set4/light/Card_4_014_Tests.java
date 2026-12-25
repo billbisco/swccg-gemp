@@ -526,6 +526,8 @@ public class Card_4_014_Tests {
                     put("falcon", "1_143"); //Millenium Falcon
                     put("han", "1_11"); //When piloting Falcon, also adds 2 to maneuver and may draw one battle destiny if not able to otherwise.
                     put("chewie", "2_3"); //When piloting Falcon, also adds 1 to maneuver.
+                    put("garrison", "111_3"); //Echo Base Garrison
+                    put("site", "3_61"); //exterior
                 }},
                 new HashMap<>()
                 {{
@@ -534,6 +536,8 @@ public class Card_4_014_Tests {
 
                     put("lennox", "3_84"); //Captain Lennox, matches with the Star Destroyer Tyrant
                     put("tyrant", "3_153");
+                    put("sisters", "1_195"); //Tonnika Sisters
+                    put("fotie", "209_52"); //matches only pilots of ability < 3
                 }},
                 10,
                 10,
@@ -609,5 +613,89 @@ public class Card_4_014_Tests {
         scn.PassAllResponses();
         assertFalse(scn.IsMatchingPilot(ywing, biggs));
         assertEquals(maneuver, scn.GetManeuver(ywing));
+    }
+
+    @Test
+    public void RebelFlightSuitMakesEchoBaseGarrisonGiveMoreImmunity() {
+        //test1: pilot not matching Rogue 2: immune to attrition < 4 only, so attrition 5 must be satisfied
+        //test2: with the suit: immune to attrition < 6
+        for (boolean withSuit : new boolean[]{false, true}) {
+            var scn = GetScenarioWithOtherCards();
+            var biggs = scn.GetLSCard("biggs");
+            var rogue2 = scn.GetLSCard("rogue2");
+            var site = scn.GetLSCard("site");
+
+            scn.StartGame();
+            scn.MoveLocationToTable(site);
+            scn.MoveCardsToLSSideOfTable(scn.GetLSCard("garrison"));
+            scn.MoveCardsToLocation(site, rogue2, scn.GetDSCard("vader"));
+            scn.BoardAsPilot(rogue2, biggs);
+            if (withSuit) {
+                scn.AttachCardsTo(biggs, scn.GetLSCard("suit"));
+            }
+            scn.EnsureDSForcePile(3);
+
+            scn.SkipToPhase(Phase.BATTLE);
+            scn.DSInitiateBattle(site);
+            scn.PrepareDSDestiny(5);
+            scn.PrepareLSDestiny(0);
+            scn.SkipToDamageSegment(true);
+
+            assertEquals(5, scn.GetUnpaidLSAttrition());
+            scn.LSPayRemainingBattleDamageFromReserveDeck();
+            scn.PassAllResponses();
+            assertEquals(withSuit, scn.LSDecisionAvailable("(if desired)"));
+        }
+    }
+
+    @Test
+    public void RebelFlightSuitWorksForOpponentWhoStoleIt() {
+        //test1: stolen and transferred, it makes the opponent's pilot a matching pilot
+        //test2: that gives the starfighter its own matching pilot text (immune to attrition < 3)
+        var scn = GetScenarioWithOtherCards();
+        var suit = scn.GetLSCard("suit");
+        var biggs = scn.GetLSCard("biggs");
+        var ywing = scn.GetLSCard("ywing");
+        var luke = scn.GetLSCard("luke");
+        var sisters = scn.GetDSCard("sisters");
+        var vader = scn.GetDSCard("vader");
+        var fotie = scn.GetDSCard("fotie");
+        var site = scn.GetLSCard("site");
+        var system = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(site);
+        scn.MoveCardsToLocation(site, biggs, sisters, vader);
+        scn.AttachCardsTo(biggs, suit);
+        scn.MoveCardsToLocation(system, ywing, fotie);
+        scn.BoardAsPilot(ywing, luke);
+        scn.EnsureDSForcePile(6);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.PrepareDSDestiny(2);
+        scn.DSUseCardAction(sisters);
+        scn.PassAllResponsesUntil("Choose effect");
+        scn.DSChoose("Steal or destroy up to 2 devices present");
+        scn.DSChoose("Steal Rebel Flight Suit");
+        scn.PassAllResponses();
+        assertEquals(scn.DS, suit.getOwner());
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSTransferCard(suit);
+        scn.DSChooseCard(vader);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(vader, suit));
+
+        scn.BoardAsPilot(fotie, vader);
+        assertTrue(scn.IsMatchingPilot(fotie, vader)); //test1
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(system);
+        scn.PrepareLSDestiny(2);
+        scn.PrepareDSDestiny(0);
+        scn.SkipToDamageSegment(true);
+        assertEquals(2, scn.GetUnpaidDSAttrition());
+        scn.DSPayRemainingBattleDamageFromReserveDeck();
+        scn.PassAllResponses();
+        assertTrue(scn.DSDecisionAvailable("(if desired)")); //test2
     }
 }

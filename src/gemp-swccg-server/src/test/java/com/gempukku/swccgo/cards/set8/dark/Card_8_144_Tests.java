@@ -33,12 +33,16 @@ public class Card_8_144_Tests {
                 {{
                     put("luke", "1_019");
                     put("chewie", "2_3");
+                    put("obiWan", "1_21");
+                    put("snowTrench", "3_63"); //Hoth: Snow Trench (2nd Marker)
                 }},
                 new HashMap<>()
                 {{
                     put("goforhelp", "8_144");
                     put("thok", "13_92"); //Thok & Thug
                     put("bikerscout", "8_092");
+                    put("barich", "8_111"); //Sergeant Barich
+                    put("barich2", "8_111");
                     put("speederbike", "8_169");
                     put("devastator", "1_301");
                     put("vader", "1_168");
@@ -241,5 +245,61 @@ public class Card_8_144_Tests {
         }
         assertEquals(12, scn.GetDSTotalPower());
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void GoForHelpBecomesPlayableWhenYourPowerDropsToHalfInResponse() {
+        //Obi-Wan (power 5) battles three stormtroopers: 5 is not double 3
+        //He uses 1 Force to make one of them leave the battle: 5 is more than double 2
+        var scn = GetScenario();
+        var obiWan = scn.GetLSCard("obiWan");
+        var goforhelp = scn.GetDSCard("goforhelp");
+        var icePlains = scn.GetDSCard("icePlains");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(goforhelp);
+        scn.MoveLocationToTable(icePlains);
+        scn.MoveLocationToTable(scn.GetLSCard("snowTrench"));
+        scn.MoveCardsToLocation(icePlains, obiWan);
+        scn.MoveCardsToLocation(icePlains, scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(3);
+        scn.LSInitiateBattle(icePlains);
+        assertEquals(3, scn.GetDSTotalPower());
+        assertEquals(5, scn.GetLSTotalPower());
+
+        scn.LSUseCardAction(obiWan, "Make a character move away or be lost");
+        scn.LSChooseCard(scn.GetDSFiller(1));
+        scn.PassAllResponses();
+        scn.DSChooseNo();
+        scn.PassCardLeavingTable();
+        for (int i = 0; i < 8 && !scn.DSDecisionAvailable("Battle just initiated"); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertEquals(2, scn.GetDSTotalPower());
+        assertTrue(scn.DSCardPlayAvailable(goforhelp));
+    }
+
+    @Test
+    public void GoForHelpNotPlayableWhenOpponentHasLessPowerThanYou() {
+        var scn = GetScenario();
+        BattleAtIcePlains(scn, new PhysicalCardImpl[]{scn.GetDSCard("vader")}, scn.GetDSCard("bikerscout"));
+        assertTrue(scn.GetDSTotalPower() > scn.GetLSTotalPower());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void GoForHelpLeavesScoutThatCannotDeployOnTopOfReserveDeck() {
+        //a second copy of a unique scout may not deploy
+        var scn = GetScenario();
+        var barich2 = scn.GetDSCard("barich2");
+        BattleAtIcePlains(scn, new PhysicalCardImpl[]{scn.GetDSFiller(1)}, scn.GetDSCard("vader"), barich2);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("barich"));
+        scn.DSPlayCard(scn.GetDSCard("goforhelp"));
+        scn.PassAllResponses();
+        scn.DSPass();
+        scn.LSPass();
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertEquals(barich2, scn.GetTopOfDSReserveDeck());
     }
 }

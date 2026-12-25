@@ -72,6 +72,7 @@ public class Card_1114_017_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.ADMIRAL);
+            add(Keyword.LEADER);
         }});
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
             add(Persona.OZZEL);

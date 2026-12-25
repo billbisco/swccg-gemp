@@ -15,10 +15,10 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.MayNotMoveUntilEndOfTurnEffect;
+import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
-import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collections;
@@ -73,9 +73,7 @@ public class Card4_057 extends AbstractLostInterrupt {
                                                             "Makes " + GameUtils.getCardLink(finalTarget) + " immune to attrition"));
                                             if (Filters.hasPiloting(self, Filters.Corellian).accepts(game, finalTarget)) {
                                                 action.appendEffect(
-                                                        new AddUntilEndOfTurnModifierEffect(action,
-                                                                new PowerModifier(self, finalTarget, 2),
-                                                                "Makes " + GameUtils.getCardLink(finalTarget) + " power +2"));
+                                                        new ModifyPowerUntilEndOfTurnEffect(action, finalTarget, 2));
                                             }
                                         }
                                     }

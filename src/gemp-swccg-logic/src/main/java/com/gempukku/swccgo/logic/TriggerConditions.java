@@ -3184,7 +3184,7 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.BATTLE_INITIATED) {
             BattleInitiatedResult initiateBattleResult = (BattleInitiatedResult) effectResult;
             return game.getGameState().getBattleState().canContinue(game)
-                    && Filters.and(locationFilter).accepts(game.getGameState(), game.getModifiersQuerying(), initiateBattleResult.getLocation());
+                    && game.getGameState().getBattleState().isBattleAt(game, initiateBattleResult.getLocation(), Filters.and(locationFilter));
         }
         return false;
     }
@@ -3202,7 +3202,7 @@ public class TriggerConditions {
             BattleInitiatedResult initiateBattleResult = (BattleInitiatedResult) effectResult;
             return playerId.equals(initiateBattleResult.getPerformingPlayerId())
                     && game.getGameState().getBattleState().canContinue(game)
-                    && Filters.and(locationFilter).accepts(game.getGameState(), game.getModifiersQuerying(), initiateBattleResult.getLocation());
+                    && game.getGameState().getBattleState().isBattleAt(game, initiateBattleResult.getLocation(), Filters.and(locationFilter));
         }
         return false;
     }
@@ -5851,6 +5851,26 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.RELOCATED_TO_WEATHER_VANE) {
             PhysicalCard card = ((RelocateToWeatherVaneResult) effectResult).getCard();
             return Filters.and(filter).accepts(game, card);
+        }
+        return false;
+    }
+
+    /**
+     * Determines if an action performed by the specified player is about to modify the power of a card accepted by the filter.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player performing the action
+     * @param filter the filter
+     * @return true or false
+     */
+    public static boolean isAboutToModifyPowerBy(SwccgGame game, EffectResult effectResult, String playerId, Filterable filter) {
+        if (effectResult.getType() == EffectResult.Type.ABOUT_TO_MODIFY_POWER) {
+            AboutToModifyPowerResult aboutToModifyPowerResult = (AboutToModifyPowerResult) effectResult;
+            PhysicalCard card = aboutToModifyPowerResult.getCard();
+
+            return playerId.equals(aboutToModifyPowerResult.getPerformingPlayerId())
+                    && !aboutToModifyPowerResult.getPreventableCardEffect().isEffectOnCardPrevented(card)
+                    && Filters.and(Filters.onTable, filter).accepts(game, card);
         }
         return false;
     }
