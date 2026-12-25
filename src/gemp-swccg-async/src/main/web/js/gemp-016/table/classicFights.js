@@ -183,8 +183,13 @@ class ClassicFights {
                 const player = cell.party.player, wide = Math.floor(cell.width), y = top + r * tall;
                 this.frame.append($("<div class='cf-cell cs-s" + this.seats.color(player.id) + "' data-side='" + sideIndex + "' data-player='" + this.seats.index(player.id) + "'></div>")
                     .css({left: left, top: y, width: wide - 4, height: tall - 3}).append("<div class='cf-label'></div>"));
-                const takes = this.takes(fight, sideIndex);
-                this.place((card) => card.owner === player.id && this.seats.isAt(card, fight.index) && takes(card), {table: true}, at.x + left, at.y + y + LABEL, wide - 3, tall - LABEL - 3);
+                const takes = this.takes(fight, sideIndex), belongs = (card) => card.owner === player.id && this.seats.isAt(card, fight.index) && takes(card);
+                // Side by side they are larger than in columns; columns show best what is attached, which looks out above
+                const cards = this.seats.cards().filter((c) => belongs(c.data)).map((c) => c.data), plain = cards.every((c) => !c.onSide && c.getCardsDrawnWithThis().length === 0);
+                const room = {width: wide - 3, height: tall - LABEL - 3};
+                const taken = !plain ? 0 : cards.reduce((sum, c) => sum + c.getWidthForMaxDimension(Math.min(210, room.height - 6)) + 4, 6);
+                const spare = plain ? Math.max(0, Math.floor((room.width - taken) / 2)) : 0; // in the middle, as at any location
+                this.place(belongs, {table: !plain}, at.x + left + spare, at.y + y + LABEL, room.width - spare, room.height);
                 left += wide;
             });
         });
@@ -240,7 +245,7 @@ class ClassicFights {
     static headHtml(side, kind) {
         const stat = ClassicFights.stat, plus = (value) => value ? "+" + value : "", totals = side.total !== "" && side.total != null;
         const what = kind === "Battle" ? "Total power" : kind === "Attack" ? "Total power or ferocity" : "Total";
-        const words = [side.role || "", side.go ? "to act" : ""].filter(Boolean).join(", ");
+        const words = [side.role || (kind === "Battle" || kind === "Attack" ? "" : kind), side.go ? "to act" : ""].filter(Boolean).join(", ");
         return (totals ? stat("battlePowerDiv", "large", side.total, what) : "")
             + stat("battleNumDestinyDiv", "small", plus(side.toPower), "Destinies to total power")
             + stat("battleNumDestinyDiv", "small", plus(side.draws), kind === "Battle" ? "Battle destinies" : "Destinies")
@@ -262,7 +267,7 @@ class ClassicFights {
     fill(fight) {
         const frame = this.frame;
         fight.sides.forEach((side, i) => {
-            $(".cf-head", frame).filter("[data-side='" + i + "']").html(ClassicFights.headHtml(side, i === 0 && !side.role && !side.parties.length ? "" : fight.kind));
+            $(".cf-head", frame).filter("[data-side='" + i + "']").html(ClassicFights.headHtml(side, fight.kind));
             side.parties.forEach((party) => {
                 const cell = $(".cf-cell", frame).filter("[data-side='" + i + "'][data-player='" + this.seats.index(party.player.id) + "']");
                 cell.toggleClass("cf-turn", party.turn === "turn").attr("title", playerNameText(party.player.id));

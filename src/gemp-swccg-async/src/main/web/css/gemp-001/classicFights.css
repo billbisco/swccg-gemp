@@ -3,6 +3,7 @@
 .cf-fight [title], .cf-band [title] { pointer-events: auto; }
 .cf-fight .cf-cell[title], .cf-fight .cf-aside[title], .cf-fight .cf-frame[title] { pointer-events: none; }
 .cf-fight, .cf-frame, .cf-head, .cf-cell, .cf-aside, .cf-race, .cf-hand { position: absolute; box-sizing: border-box; overflow: hidden; }
+.cf-fight, .cf-band { font-family: Arial, sans-serif; }
 .cf-fight { color: #fff; }
 .cf-frame { border: 2px solid #f00; border-radius: 7px; background: rgba(0, 0, 0, .25); }
 
