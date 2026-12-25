@@ -536,6 +536,8 @@ var SabaccTablePage = (function () {
             body.append($("<div class='sb-panel-line'></div>").text(((v.table || {}).bestValuesAid)
                 ? "Click a glowing card in your hand to set its value, or let the table pick the best values."
                 : "Click a glowing card in your hand to set its value."));
+            // Wild cards are valued before clone cards, so a clone can copy a wild card's value
+            body.append($("<div class='sb-panel-line sb-panel-hint'></div>").text("Wild cards come first. Then each clone card copies the value of a card you choose."));
         } else if (text.indexOf("Choose wild card value") === 0) {
             title.text("Choose this wild card's value");
             var p = decision.params, min = parseInt(p.min[0], 10), max = parseInt(p.max[0], 10);

@@ -126,6 +126,7 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 14px; background: rgba(8,6,4,0.84); border: 1px solid rgba(226,177,90,0.5); max-width: 760px; }
 .sb-panel-title { font: 700 18px Cinzel, serif; color: #e2b15a; text-align: center; }
 .sb-panel-line { font: 500 13px Inter, sans-serif; color: #d6cbb3; text-align: center; }
+.sb-panel-hint { color: #cdb8f5; font-size: 12px; }
 .sb-picker { display: flex; gap: 6px; }
 .sb-pick { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #6b5a3c; background: rgba(0,0,0,0.7); color: #f3ecdc; font: 700 17px Inter, sans-serif; }
 .sb-pick:hover, .sb-pick:focus { background: #e2b15a; color: #1a1208; border-color: #f3d28f; }
