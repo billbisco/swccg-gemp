@@ -138589,7 +138589,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Enclosed.",
+    "lore": "Technicians at the Rebel Base on Hoth modified T-47 airspeeders to fly in the frigid atmosphere of the ice planet. Enclosed.",
     "gameText": "May add 1 pilot. Permanent pilot is •Dash, who provides ability of 3. Unless this card 'hit,' other T-47s here may not be targeted by Crash Landing, High-speed Tactics, or weapons. Immune to attrition < 4.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -167401,11 +167401,11 @@
     "slug": "an-effective-demonstration",
     "slugWithSetName": "an-effective-demonstration-set-17",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "An Effective Demonstration",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "SET_17",
