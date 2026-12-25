@@ -108,6 +108,11 @@ public class SavedGameManager {
             return _root;
         }
 
+        /** Every answer so far; it grows as the game goes on. */
+        public DecisionLog getLog() {
+            return _recorder.getLog();
+        }
+
         public long getLastActivity() {
             return _lastActivity;
         }
@@ -164,6 +169,12 @@ public class SavedGameManager {
     /** @return the header of a saved game, or null */
     public GameSaveHeader getSavedHeader(String gameId) {
         return _dao.loadHeader(gameId);
+    }
+
+    /** @return what was played in a saved game, or null */
+    public DecisionLog getSavedLog(String gameId) {
+        GameSave save = _dao.load(gameId);
+        return save == null ? null : save.getLog();
     }
 
     /** @return the owner of a saved game, or null */

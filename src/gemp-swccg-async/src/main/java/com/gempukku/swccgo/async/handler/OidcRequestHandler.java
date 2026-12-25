@@ -180,6 +180,13 @@ public class OidcRequestHandler extends SwccgoServerRequestHandler implements Ur
         if (p == null || bind == null
                 || !MessageDigest.isEqual(p.bindHash.getBytes(StandardCharsets.US_ASCII), sha256(bind).getBytes(StandardCharsets.US_ASCII))) {
             LOG.info(callbackLine("bad_state", null, state, null));
+            // Two tabs looked at the same moment whether somebody is signed in, and the second one's cookie replaced the
+            // first one's. "Nobody is signed in" gives nothing away and signs nobody in: show the front page, not an error.
+            // The page asks at most once in two minutes, so this can't go round in circles.
+            if ("login_required".equals(first(params, "error"))) {
+                redirect(rw, playFrontPage(_client.config().redirectUri), null);
+                return;
+            }
             throw new HttpProcessingException(400);
         }
         String iss = first(params, "iss");

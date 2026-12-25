@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.game.capture.GameCaptures;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.AbstractServer;
 import com.gempukku.swccgo.PrivateInformationException;
@@ -40,6 +41,7 @@ public class SwccgoServer extends AbstractServer {
 
     private ChatServer _chatServer;
     private GameRecorder _gameRecorder;
+    private volatile GameCaptures _captures;
 
     private ReadWriteLock _lock = new ReentrantReadWriteLock();
 
@@ -49,6 +51,15 @@ public class SwccgoServer extends AbstractServer {
         _chatServer = chatServer;
         _gameRecorder = gameRecorder;
         _inGameStatisticsDAO = inGameStatisticsDAO;
+    }
+
+    /** Where games are kept when something goes wrong in them; null keeps none. */
+    public void setCaptures(GameCaptures captures) {
+        _captures = captures;
+    }
+
+    public GameCaptures getCaptures() {
+        return _captures;
     }
 
     protected void cleanup() {
@@ -221,6 +232,7 @@ public class SwccgoServer extends AbstractServer {
                 );
             }
 
+            swccgGameMediator.setCaptures(_captures);
             _runningGames.put(gameId, swccgGameMediator);
             return swccgGameMediator;
         } finally {
@@ -281,6 +293,7 @@ public class SwccgoServer extends AbstractServer {
                         _finishedGamesTime.put(gameId, new Date());
                     }
                 });
+        mediator.setCaptures(_captures);
         _runningGames.put(gameId, mediator);
     }
 
@@ -335,6 +348,7 @@ public class SwccgoServer extends AbstractServer {
                         }
                     });
             swccgGameMediator.sendMessageToPlayers("Welcome back. The game carries on from where it was saved.");
+            swccgGameMediator.setCaptures(_captures);
             _runningGames.put(gameId, swccgGameMediator);
             return swccgGameMediator;
         } finally {

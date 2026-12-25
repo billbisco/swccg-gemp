@@ -73,7 +73,8 @@ public final class GameResumer {
         return new Resumed(root, Method.MOVE_LOG);
     }
 
-    private static void replay(SaveRoot root, List<DecisionLog.Entry> entries, int from) throws GameSaveIncompatibleException {
+    /** Gives the answers from this one on, and checks the logged hashes. */
+    public static void replay(SaveRoot root, List<DecisionLog.Entry> entries, int from) throws GameSaveIncompatibleException {
         for (int i = from; i < entries.size(); i++) {
             DecisionLog.Entry e = entries.get(i);
             if (root.game().isFinished())

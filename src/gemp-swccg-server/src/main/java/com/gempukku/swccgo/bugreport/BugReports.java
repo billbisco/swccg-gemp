@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.bugreport;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.db.BugReportDAO;
 import com.gempukku.swccgo.db.PlayerDAO;
 import com.gempukku.swccgo.game.Player;
@@ -8,6 +9,7 @@ import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgGameParticipant;
+import com.gempukku.swccgo.game.capture.GameCapture;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -85,9 +87,11 @@ public class BugReports {
         }
         List<String> log = game.getLastMessages(LOG_LINES, LOG_WAIT_MILLIS);
         String gameId = game.getGameId();
-        _reports.add(new BugReportDAO.Report(0, new Date(_clock.getAsLong()), true, account, null, gameId,
+        long reportId = _reports.add(new BugReportDAO.Report(0, new Date(_clock.getAsLong()), true, account, null, gameId,
                 game.getFormat() == null ? null : cut(game.getFormat().getName(), 255), note, log == null ? null : clean(join(log)),
-                plain(JSON.toJSONString(decks)), List.of(), new ArrayList<>(accounts)));
+                plain(JSON.toJSONString(decks, SerializerFeature.DisableCircularReferenceDetect)), List.of(), new ArrayList<>(accounts)));
+        // The game itself, to play it again up to here (docs/errors.md)
+        game.capture(GameCapture.REPORT + "-" + reportId, GameCapture.REPORT, null);
         // Asked for after the report is stored: a game that ends in between is not missed
         List<String> replays = game.getReplayIds();
         if (!replays.isEmpty())
