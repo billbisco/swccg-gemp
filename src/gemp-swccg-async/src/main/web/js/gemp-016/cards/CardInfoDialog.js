@@ -115,11 +115,7 @@ class CardInfoDialog {
 
 		this.footerDiv = $("<div>", {
 			class: "card-info-footer"
-		}).css({
-			"flex-grow": "0",
-			padding: 5,
-			"text-align": "center"
-		}).appendTo(this.outerDiv);
+		}).css(Card.WikiFooterCss).appendTo(this.outerDiv);
 
 		var swipeOptions = {
 			threshold: 20,
@@ -226,10 +222,9 @@ class CardInfoDialog {
 	}
 
 	setFooter() {
-		if (this.card && this.card.hasWikiInfo()) {
-			// Set the address as an attribute. Pasted into HTML, an apostrophe in it would cut the link short.
-			this.footerDiv.empty().append($("<div>").append(
-				$("<a>").attr({ href: this.card.getWikiLink(), target: "_blank", rel: "noopener" }).text("Go to Wiki Page")));
+		const wiki = this.card ? this.card.createWikiFooter() : null;
+		if (wiki) {
+			this.footerDiv.empty().append(wiki);
 			this.footerDiv.show();
 			this.hasFooter = true;
 		} else {

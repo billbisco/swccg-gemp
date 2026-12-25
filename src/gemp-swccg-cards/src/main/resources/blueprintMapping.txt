@@ -834,7 +834,7 @@
 2240_109,601_252
 2240_110,1240_110
 2240_111,601_247
-# Virtual Shields on the PC shield lists of 2007-2009. Where the list picture is lost (2200_6, 2200_23, 2200_31, 2200_1002, 2200_1004, 2200_1012) its words are the ones the wiki gives from the slip or card list next to it in time
+# Virtual Shields on the PC shield lists of 2007-2009. Where the list picture is lost (2200_23, 2200_31, 2200_1002, 2200_1004, 2200_1012) its words are the ones the wiki gives from the slip or card list next to it in time. 2200_1006 is the PC card image of Affect Mind (V); the list (2200_6) linked an image of the same file name
 2200_19,1100_9
 2200_20,1100_10
 2200_21,1100_11
@@ -851,7 +851,7 @@
 2200_1002,601_37
 2200_1004,1200_4
 2200_1012,1200_12
-2200_6,601_64
+2200_1006,2200_6
 2200_14,601_70
 2200_17,601_33
 # Reflections Gold: original 2001 playtest cards that play as the remastered (bare) card, with their own images (docs/legacy-versions.md "Reflections Gold originals")
