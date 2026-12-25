@@ -1079,354 +1079,6 @@
     }
    ]
   },
-  "valdez": {
-   "open": [
-    {
-     "say": "Snow on the wind, cards on the crate. Sit down.",
-     "mood": "happy"
-    },
-    {
-     "say": "Pull up a supply crate. We evacuate in an hour, so play fast.",
-     "mood": "neutral"
-    }
-   ],
-   "bet": [
-    {
-     "say": "Bet's in.",
-     "mood": "neutral"
-    },
-    {
-     "say": "Cards, quick. The tauntauns are getting restless.",
-     "mood": "neutral"
-    }
-   ],
-   "bigBet": [
-    {
-     "say": "Bold as a rebel at the shield gate.",
-     "mood": "surprised"
-    }
-   ],
-   "dealerWins": [
-    {
-     "say": "The base takes it.",
-     "mood": "happy"
-    },
-    {
-     "say": "For the Rebellion.",
-     "mood": "happy"
-    }
-   ],
-   "dealerPerfect": [
-    {
-     "say": "Pure sabacc. That one deserves a poem.",
-     "mood": "happy"
-    }
-   ],
-   "punterWins": [
-    {
-     "say": "Hard luck melts like Hoth snow. Never.",
-     "mood": "angry"
-    },
-    {
-     "say": "Nicely played.",
-     "mood": "neutral"
-    }
-   ],
-   "punterPerfect": [
-    {
-     "say": "Pure sabacc. I'll write a verse about you.",
-     "mood": "surprised"
-    }
-   ],
-   "punterStreak": [
-    {
-     "say": "Three running. Are you sure you're not Imperial?",
-     "mood": "angry"
-    }
-   ],
-   "dealerBust": [
-    {
-     "say": "Over. Cold hands.",
-     "mood": "angry"
-    }
-   ],
-   "draw": [
-    {
-     "say": "Even. Like the snowdrifts.",
-     "mood": "bored"
-    }
-   ],
-   "close": [
-    {
-     "say": "Go. The transports won't wait.",
-     "mood": "neutral"
-    }
-   ],
-   "leaveUp": [
-    {
-     "say": "Take it. Freedom costs something.",
-     "mood": "neutral"
-    }
-   ],
-   "leaveDown": [
-    {
-     "say": "Your credits go to blankets for the troopers. Thank you.",
-     "mood": "happy"
-    }
-   ],
-   "campaignIntro": [
-    {
-     "say": "A smuggler on Hoth? Help load the transports, then we'll play.",
-     "mood": "neutral"
-    }
-   ],
-   "bankLow": [
-    {
-     "say": "That's most of our supply fund. Careful.",
-     "mood": "angry"
-    }
-   ],
-   "bankBroken": [
-    {
-     "say": "Cleaned out. I'll write a sad poem about this.",
-     "mood": "angry"
-    }
-   ]
-  },
-  "callum": {
-   "open": [
-    {
-     "say": "I defected from the Imperial officer corps. Sabacc was the only thing they taught right.",
-     "mood": "neutral"
-    },
-    {
-     "say": "Sit. The Rebellion runs on scraps, so I play for scraps.",
-     "mood": "neutral"
-    }
-   ],
-   "bet": [
-    {
-     "say": "Stretching the budget.",
-     "mood": "neutral"
-    },
-    {
-     "say": "Bet's in.",
-     "mood": "neutral"
-    }
-   ],
-   "bigBet": [
-    {
-     "say": "That's a month of rations.",
-     "mood": "surprised"
-    }
-   ],
-   "dealerWins": [
-    {
-     "say": "Every credit counts here.",
-     "mood": "happy"
-    },
-    {
-     "say": "Rations for the troops.",
-     "mood": "happy"
-    }
-   ],
-   "dealerPerfect": [
-    {
-     "say": "Pure sabacc. Imperial training pays off.",
-     "mood": "smug"
-    }
-   ],
-   "punterWins": [
-    {
-     "say": "Hm. You'd have made a fine officer.",
-     "mood": "neutral"
-    },
-    {
-     "say": "There goes the med lab's budget.",
-     "mood": "angry"
-    }
-   ],
-   "punterPerfect": [
-    {
-     "say": "Pure sabacc. Even the Academy didn't see that.",
-     "mood": "surprised"
-    }
-   ],
-   "punterStreak": [
-    {
-     "say": "Three running. I'm starting to miss the Empire.",
-     "mood": "angry"
-    }
-   ],
-   "dealerBust": [
-    {
-     "say": "Over. Out of practice.",
-     "mood": "angry"
-    }
-   ],
-   "draw": [
-    {
-     "say": "A draw. Typical Rebel resources.",
-     "mood": "bored"
-    }
-   ],
-   "close": [
-    {
-     "say": "Dismissed. Rebel style.",
-     "mood": "neutral"
-    }
-   ],
-   "leaveUp": [
-    {
-     "say": "Spend it on something that flies.",
-     "mood": "neutral"
-    }
-   ],
-   "leaveDown": [
-    {
-     "say": "Thanks for the donation.",
-     "mood": "happy"
-    }
-   ],
-   "campaignIntro": [
-    {
-     "say": "We need credits and you need work. Win some, lose some, and help with the cargo.",
-     "mood": "neutral"
-    }
-   ],
-   "bankLow": [
-    {
-     "say": "The med lab is going to kill me.",
-     "mood": "angry"
-    }
-   ],
-   "bankBroken": [
-    {
-     "say": "Broke. Again. Just like the Rebellion.",
-     "mood": "angry"
-    }
-   ]
-  },
-  "derlin": {
-   "open": [
-    {
-     "say": "Major Derlin, base security. At the Mos Eisley cantina, everyone knows my name.",
-     "mood": "smug"
-    },
-    {
-     "say": "Sit. Nobody leaves Echo Base without my say-so.",
-     "mood": "neutral"
-    }
-   ],
-   "bet": [
-    {
-     "say": "Bet's in. Doors close at sundown.",
-     "mood": "neutral"
-    },
-    {
-     "say": "Deal.",
-     "mood": "neutral"
-    }
-   ],
-   "bigBet": [
-    {
-     "say": "Brave. Or foolish. Same thing on Hoth.",
-     "mood": "surprised"
-    }
-   ],
-   "dealerWins": [
-    {
-     "say": "Security wins.",
-     "mood": "smug"
-    },
-    {
-     "say": "Doors closed.",
-     "mood": "smug"
-    }
-   ],
-   "dealerPerfect": [
-    {
-     "say": "Pure sabacc. Hero of Nentan, remember?",
-     "mood": "happy"
-    }
-   ],
-   "punterWins": [
-    {
-     "say": "Hm. Not bad, smuggler.",
-     "mood": "neutral"
-    },
-    {
-     "say": "Lucky.",
-     "mood": "angry"
-    }
-   ],
-   "punterPerfect": [
-    {
-     "say": "Pure sabacc. Who taught you to play like that?",
-     "mood": "surprised"
-    }
-   ],
-   "punterStreak": [
-    {
-     "say": "Three in a row. You play like a certain Cloud City administrator.",
-     "mood": "angry"
-    }
-   ],
-   "dealerBust": [
-    {
-     "say": "Over. That's coming out of my wages.",
-     "mood": "angry"
-    }
-   ],
-   "draw": [
-    {
-     "say": "Even. Again.",
-     "mood": "bored"
-    }
-   ],
-   "close": [
-    {
-     "say": "Close the doors behind you.",
-     "mood": "neutral"
-    }
-   ],
-   "leaveUp": [
-    {
-     "say": "Go on. You've earned your clearance.",
-     "mood": "neutral"
-    }
-   ],
-   "leaveDown": [
-    {
-     "say": "Better luck at the next base.",
-     "mood": "smug"
-    }
-   ],
-   "campaignIntro": [
-    {
-     "say": "A gambler who knows Lando Calrissian? I might know where he's hiding. Win it from me.",
-     "mood": "smug"
-    }
-   ],
-   "bossIntro": [
-    {
-     "say": "Beat me, and I'll tell you where Calrissian went. Lose, and you're shoveling snow.",
-     "mood": "smug"
-    }
-   ],
-   "bankLow": [
-    {
-     "say": "All right, all right. You're good.",
-     "mood": "angry"
-    }
-   ],
-   "bankBroken": [
-    {
-     "say": "Fine. Bespin. Cloud City. He runs the place now, if you can believe it.",
-     "mood": "surprised"
-    }
-   ]
-  },
   "stoo-vees": {
    "open": [
     {
@@ -1810,6 +1462,26 @@
      "say": "Twenty-five credits, buddy. Call it a loan. I'm generous like that.",
      "mood": "smug"
     }
+   ],
+   "cheatCalled": [
+    {
+     "say": "Hey, hey! Easy! It was a misunderstanding.",
+     "mood": "angry"
+    },
+    {
+     "say": "All right, you caught me. Take the hand. Just keep your voice down.",
+     "mood": "angry"
+    }
+   ],
+   "falseCall": [
+    {
+     "say": "Cheating? Me? Check my sleeves, friend. Clean as Cloud City air.",
+     "mood": "smug"
+    },
+    {
+     "say": "You wound me. And you owe me double.",
+     "mood": "smug"
+    }
    ]
   },
   "lando-dark": {
@@ -1852,6 +1524,26 @@
     },
     {
      "say": "Twenty-five credits, buddy. Call it a loan. I'm generous like that.",
+     "mood": "smug"
+    }
+   ],
+   "cheatCalled": [
+    {
+     "say": "Hey, hey! Easy! It was a misunderstanding.",
+     "mood": "angry"
+    },
+    {
+     "say": "All right, you caught me. Take the hand. Just keep your voice down.",
+     "mood": "angry"
+    }
+   ],
+   "falseCall": [
+    {
+     "say": "Cheating? Me? Check my sleeves, friend. Clean as Cloud City air.",
+     "mood": "smug"
+    },
+    {
+     "say": "You wound me. And you owe me double.",
      "mood": "smug"
     }
    ]
@@ -2073,6 +1765,472 @@
     {
      "say": "For the cab fare.",
      "mood": "neutral"
+    }
+   ]
+  },
+  "yavin-trooper": {
+   "open": [
+    {
+     "say": "Massassi base rules: sit where I can see your hands.",
+     "mood": "neutral"
+    },
+    {
+     "say": "New face from the patrol? Deal yourself in.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet's down.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Cards. The jungle's loud tonight.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "That's a pilot's wager.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "The base takes it.",
+     "mood": "happy"
+    },
+    {
+     "say": "Thanks for the donation to the cause.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Write that one in the log.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Lucky shot.",
+     "mood": "angry"
+    },
+    {
+     "say": "All right, that's yours.",
+     "mood": "neutral"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc? Are you sure you're not Imperial?",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three in a row. I'm calling the officer of the watch.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. My hands are sweating in this humidity.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. Like the jungle: nobody wins.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Stay inside the perimeter.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Take it. Don't spend it all at the commissary.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Your credits go to the fuel fund. Thank you, citizen.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "You're the one Gold Squadron brought in? Sit. If you're a spy, you're a bad one.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Easy. That's most of my hazard pay.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Go see the Guard. He's got more than I do.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "rebel-guard": {
+   "open": [
+    {
+     "say": "I guard the Throne Room. Nobody said I couldn't play cards in it.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Sit. Keep your voice down, the generals are next door.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "In.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Bet's in. Quietly.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Bold. The Massassi would have liked you.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Mine. Stand easy.",
+     "mood": "happy"
+    },
+    {
+     "say": "The Rebellion thanks you.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Even the statues are impressed.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Hm. Well played.",
+     "mood": "neutral"
+    },
+    {
+     "say": "That one stings.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. In the Throne Room, of all places.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three running. I'm searching your sleeves.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. Don't tell my sergeant.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. Again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Off you go. Mind the steps.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Take your winnings and go before the briefing.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Thanks. I'll buy the pilots a round.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Commander says you're cleared to stay, not to leave. Want a game while you wait?",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "That's my whole leave fund.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Tiree's in the ruins with his flight pay. Try him.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "tiree": {
+   "open": [
+    {
+     "say": "Gold Two. I'm the one who stopped you out there. No hard feelings.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Sit down. Flight pay burns a hole in my pocket.",
+     "mood": "happy"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet's locked in.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Cards. Stay on target.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "Now that's an attack run.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Got it.",
+     "mood": "happy"
+    },
+    {
+     "say": "Right on target.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Like threading a trench.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "You're good. I'll give you that.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Should've stayed on my wing.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc! Gold Leader won't believe this.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three in a row. You're flying better than me tonight.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Overshot.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. Form up and go again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Clear skies.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Take it. I owed you for the scare.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Thanks for the fuel money.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "We didn't shoot, did we? Sit. Commander Willard will want to see you after.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Careful. That's my whole flight pay.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. Commander Willard plays in the War Room. He knows things.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "willard": {
+   "open": [
+    {
+     "say": "Commander Willard. I run this base, and I know a spy when I see one. Sit.",
+     "mood": "neutral"
+    },
+    {
+     "say": "The War Room's quiet tonight. Deal.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Bet's in.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Proceed.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "A bold move. Not reckless, I hope.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "The Alliance thanks you.",
+     "mood": "happy"
+    },
+    {
+     "say": "Mine. Next.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Discipline pays.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "Well played.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Hm. I underestimated you.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. Remarkable.",
+     "mood": "surprised"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three running. You'd make a fine tactician.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over. My error.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. A stalemate.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Dismissed.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Take it. You've earned your keep here.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Your contribution to the Alliance is noted.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Commander Willard. My pilots say you were running from the Empire. Let's see how you play.",
+     "mood": "neutral"
+    }
+   ],
+   "bossIntro": [
+    {
+     "say": "You want to know where Lando Calrissian went? Win, and I'll tell you.",
+     "mood": "smug"
+    },
+    {
+     "say": "Sit down. Information isn't free, even here.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Careful. That's the base's discretionary fund.",
+     "mood": "angry"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "All right. Lando Calrissian is Baron Administrator of Cloud City, on Bespin. Go get your ship back.",
+     "mood": "surprised"
     }
    ]
   }

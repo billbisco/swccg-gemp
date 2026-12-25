@@ -50,10 +50,16 @@
             this.prologueDressed = true;
             $("body").addClass("sb-prologue");
             this.$(".sb-leave").hide();
-            var skip = $("<button type='button' class='sb-prologue-skip'>Skip prologue</button>");
-            skip.bind("click", function () { that.skipPrologue(); });
-            $("#sabacc-stage").append(skip);
-            this.$(".sb-place").text(((v.table || {}).lair || "") + " · Prologue");
+            if (pr.lastStand) {
+                // Lando's last stand in the finale (swccg-guild/work#1828): no Skip, this is the story's end
+                $("body").addClass("sb-last-stand");
+                this.$(".sb-place").text(((v.table || {}).lair || "") + " · Last stand");
+            } else {
+                var skip = $("<button type='button' class='sb-prologue-skip'>Skip prologue</button>");
+                skip.bind("click", function () { that.skipPrologue(); });
+                $("#sabacc-stage").append(skip);
+                this.$(".sb-place").text(((v.table || {}).lair || "") + " · Prologue");
+            }
         }
         // The script's dealer and room (Lando turns to the Dark side mid-table)
         if (pr.background && pr.background !== this.prologueBg) {
@@ -155,6 +161,13 @@
             buttons.each(function () {
                 var isDraw = /^draw$/i.test($(this).text());
                 $(this).toggleClass("sb-coached", isDraw === (kind === "draw")).toggleClass("sb-uncoached", isDraw !== (kind === "draw"));
+            });
+            return;
+        }
+        if (kind === "callCheat") {
+            controls.find(".sb-btn-mid").each(function () {
+                var on = $(this).hasClass("sb-call-btn");
+                $(this).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on);
             });
             return;
         }

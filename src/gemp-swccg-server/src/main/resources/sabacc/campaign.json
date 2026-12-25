@@ -1,5 +1,5 @@
 {
- "about": "The Sabacc Campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see /home/claude/work/campaign-contract.md (Epic #1802). Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (25 Dec playthrough on Test): odds, banks and the boss gates are tuned for a plain human-like player (draws below 8, greedy wild and clone values, no Best values), measured per dealer on Test and modelled in a Monte Carlo: odds give that player about +15% a bet at the regulars and +10% at the bosses (Treidum capped at 3x, his bank smaller instead); banks are 20x a regular's smallest bet and 30x a boss's; a boss wants 8x its smallest bet in the purse; pity.bets tops a broke purse up to 10 of the chapter's smallest bets. Median about 360 hands for the whole story (37/81/85/52/42 per chapter), 1 in 10 over 560. Derlin, s'Too Vees, Brangus and Dark Lando were measured in three more full playthroughs; Light Lando keeps his earlier ratio to Dark Lando. A boss's largest bet is its bank over 4x its odds, so a boss takes at least four big wins.",
+ "about": "The Sabacc Campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see /home/claude/work/campaign-contract.md (Epic #1802). Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (25 Dec playthrough on Test): odds, banks and the boss gates are tuned for a plain human-like player (draws below 8, greedy wild and clone values, no Best values), measured per dealer on Test and modelled in a Monte Carlo: odds give that player about +15% a bet at the regulars and +10% at the bosses (Treidum capped at 3x, his bank smaller instead); banks are 20x a regular's smallest bet and 30x a boss's; a boss wants 8x its smallest bet in the purse; pity.bets tops a broke purse up to 10 of the chapter's smallest bets. Median about 360 hands for the whole story (37/81/85/52/42 per chapter), 1 in 10 over 560. Derlin, s'Too Vees, Brangus and Dark Lando were measured in three more full playthroughs; Light Lando keeps his earlier ratio to Dark Lando. A boss's largest bet is its bank over 4x its odds, so a boss takes at least four big wins. Chapters 2-5 reshaped 25 Dec 2026 (swccg-guild/work#1828): Jabba sells you the Sentinel that dumped you on Tatooine; a Star Destroyer impounds it and the Death Star's bribe frees it; Gold Squadron escorts you to Yavin 4 (which replaces Hoth, with the Hoth tables' banks, bets and odds: the Yavin 4 decks are the same Light trooper deck with cards of the same destiny swapped in); Lando can be called on his cheats, so his odds come down by the call's worth.",
  "startPurse": 50,
  "bankRefills": false,
  "pity": {
@@ -122,12 +122,23 @@
     {
      "id": "palace-outro-1",
      "title": "The Hutt's fury",
-     "text": "Jabba roars, the band stops, and Salacious Crumb hides under a cushion. But a bet is a bet in front of the whole court: the freighter is yours. You leave Tatooine before he changes his mind."
+     "text": "Jabba roars, the band stops, and Salacious Crumb hides under a cushion. But a bet is a bet in front of the whole court, and you have enough to buy a ship."
+    },
+    {
+     "id": "palace-outro-2",
+     "title": "A familiar ship",
+     "text": "Jabba sells you a Sentinel-class landing craft his people seized from Bom Vimdin, the Advosze who flies Lando's deadbeats out. Some of Jabba's people don't like Lando. It's the very ship that dumped you here.",
+     "art": "campaign/page-sentinel.png"
+    },
+    {
+     "id": "palace-outro-3",
+     "title": "Safe passage",
+     "text": "Bom Vimdin watches from a cage by the throne as you fly his ship out. Jabba promises you safe passage off Tatooine. A Hutt's promise. What could go wrong?"
     }
    ],
    "prize": {
-    "title": "A battered freighter",
-    "text": "Jabba's spare freighter, the Mudhopper: one good engine, a hyperdrive held together with tape, and it's all yours."
+    "title": "A Sentinel-class landing craft",
+    "text": "Bom Vimdin's landing craft, the one that dumped you on Tatooine, bought from Jabba with his own credits, and his promise of safe passage."
    },
    "opponents": [
     {
@@ -189,32 +200,45 @@
   {
    "id": "deathstar",
    "hidden": true,
-   "title": "Tractor beam",
+   "title": "Impounded",
    "location": "Death Star: Docking Bay 327",
    "variant": "Trooper",
    "art": "bg-trooper-ds.png",
    "intro": [
     {
      "id": "deathstar-intro-1",
-     "title": "Tractor beam",
-     "text": "Two jumps out of Tatooine, the Mudhopper lurches. Something the size of a small moon is reeling you in."
+     "title": "So much for safe passage",
+     "text": "You barely clear the atmosphere before a Star Destroyer fills the viewport. Your ship is seized, and you are taken to the Death Star.",
+     "art": "campaign/page-isd.png"
     },
     {
      "id": "deathstar-intro-2",
-     "title": "The inspection",
-     "text": "The officer in Docking Bay 327 wants a fee to look the other way. The troopers in the hangar want a game. You need their credits for his bribe."
+     "title": "The search",
+     "text": "Troopers are taking your ship apart in Docking Bay 327. The officer in charge will sign a release for the right fee. The troopers in the hangar want a game. You need their credits."
     }
    ],
    "outro": [
     {
      "id": "deathstar-outro-1",
      "title": "Released",
-     "text": "Lieutenant Treidum signs the release with a shaking hand. The magnetic field drops, the Mudhopper slides out of the bay, and you are in hyperspace before anyone checks the cargo."
+     "text": "Lieutenant Treidum signs the release with a shaking hand. The magnetic field drops, your ship slides out of the bay, and you are in hyperspace before anyone checks the cargo."
+    },
+    {
+     "id": "deathstar-outro-2",
+     "title": "Gold Squadron",
+     "text": "You drop out of hyperspace into a flight of Y-wings. Gold Leader orders you to cut your engines. They don't shoot, but nobody leaves an Imperial battle station without being suspected of spying.",
+     "art": "campaign/page-gold2.png"
+    },
+    {
+     "id": "deathstar-outro-3",
+     "title": "Escorted",
+     "text": "Gold Squadron escorts you down through the jungle canopy of Yavin 4, to a Rebel base inside an ancient Massassi temple.",
+     "art": "campaign/page-yavin4.png"
     }
    ],
    "prize": {
-    "title": "A signed release",
-    "text": "Clearance from the Death Star, and a cargo hold nobody checked."
+    "title": "Your ship, released",
+    "text": "A signed release from the Death Star, and a cargo hold nobody checked."
    },
    "opponents": [
     {
@@ -266,22 +290,23 @@
   {
    "id": "echobase",
    "hidden": true,
-   "title": "Echo Base",
-   "location": "Hoth: Echo Docking Bay",
+   "title": "The Massassi outpost",
+   "location": "Yavin 4: Massassi War Room",
    "variant": "Trooper",
-   "art": "bg-trooper-ls.png",
+   "art": "campaign/page-throne.png",
    "intro": [
     {
-     "id": "echobase-intro-1",
-     "title": "Ice",
-     "text": "The hyperdrive gives out over a frozen planet. The Rebels on Hoth will refuel anyone who helps load their transports, and their troopers play sabacc between shifts."
+     "id": "yavin-intro-1",
+     "title": "Under suspicion",
+     "text": "The Rebels won't let you leave until they're sure you're not an Imperial spy. Until then you can earn your keep: fuel costs credits, and the Massassi troopers play sabacc between watches.",
+     "art": "campaign/page-dutch.png"
     }
    ],
    "outro": [
     {
-     "id": "echobase-outro-1",
+     "id": "yavin-outro-1",
      "title": "The tip",
-     "text": "Major Derlin pays up and lowers his voice. Lando Calrissian is Baron Administrator of Cloud City now, on Bespin. The Rebels fuel the Mudhopper, and you set course for revenge."
+     "text": "Commander Willard pays up and lowers his voice. Lando Calrissian is Baron Administrator of Cloud City now, on Bespin. The Rebels fuel your ship, and you set course for revenge."
     }
    ],
    "prize": {
@@ -290,45 +315,45 @@
    },
    "opponents": [
     {
-     "dealerId": "valdez",
+     "dealerId": "yavin-trooper",
      "role": "regular",
      "bank": 600,
      "minBet": 30,
      "maxBet": 300,
-     "pays": 1.41,
-     "blurb": "Shawn Valdez, Echo Base's evacuation officer. Charismatic, poetic, and in a hurry."
+     "pays": 1.56,
+     "blurb": "A Massassi base trooper on perimeter watch. Plays by the book, and the book is soggy."
     },
     {
-     "dealerId": "callum",
+     "dealerId": "rebel-guard",
      "role": "regular",
      "bank": 800,
      "minBet": 40,
      "maxBet": 400,
      "pays": 1.69,
-     "blurb": "Trey Callum, who defected from the Imperial officer corps. The one thing the Academy taught him right was sabacc."
+     "blurb": "A Rebel Guard posted in the Throne Room. Bored, quiet, and better at sabacc than he looks."
     },
     {
-     "dealerId": "hollis",
+     "dealerId": "tiree",
      "role": "regular",
      "bank": 1000,
      "minBet": 50,
      "maxBet": 500,
-     "pays": 1.42,
-     "blurb": "Sergeant Hollis, holder of the Kenobi Medallion, with a soft spot for hard workers."
+     "pays": 1.47,
+     "blurb": "Tiree, Gold Two, the Y-wing pilot who stopped you. He feels a little bad about it."
     },
     {
-     "dealerId": "derlin",
+     "dealerId": "willard",
      "role": "boss",
      "bank": 2400,
      "minBet": 80,
      "maxBet": 390,
-     "pays": 1.55,
-     "blurb": "Major Bren Derlin, head of base security. Everyone at the Mos Eisley cantina knows his name, and he knows where Lando went.",
+     "pays": 1.73,
+     "blurb": "Commander Vanden Willard, who runs the Massassi base. He knows where Lando went, and he'll tell you if you beat him.",
      "requires": {
       "beaten": [
-       "valdez",
-       "callum",
-       "hollis"
+       "yavin-trooper",
+       "rebel-guard",
+       "tiree"
       ],
       "purse": 640
      }
@@ -347,18 +372,29 @@
      "id": "cloudcity-intro-1",
      "title": "Cloud City",
      "text": "Bespin's Casino glitters above the clouds. Lando doesn't sit with nobodies, so you'll have to make a name at his tables first."
+    },
+    {
+     "id": "cloudcity-intro-2",
+     "title": "You know his tell",
+     "text": "When Lando's hands move a little too quickly, he may be cheating. This time you can call it. Right, and the hand is yours. Wrong, and it costs you double."
     }
    ],
    "outro": [
     {
      "id": "cloudcity-outro-1",
-     "title": "Revenge",
-     "text": "Lando stares at your hand, then at his sleeve, then at you. He laughs, pays back every credit, and slides a deed across the table."
+     "title": "Caught",
+     "text": "His hands move a little too quickly one last time, and this time you catch his wrist. The room goes silent. Lando laughs, and pays back every credit."
+    },
+    {
+     "id": "cloudcity-outro-2",
+     "title": "The Lucky Break",
+     "text": "Then he slides two things across the table: the keys to your YT-1300, the Lucky Break, and a deed.",
+     "art": "campaign/page-yt1300.png"
     }
    ],
    "prize": {
-    "title": "A share of the Cloud City Casino",
-    "text": "Lando signs over a third of the Cloud City Casino. The house always wins, and now you are the house."
+    "title": "The Lucky Break, and a share of the Cloud City Casino",
+    "text": "Your YT-1300 back, and a third of the Cloud City Casino. The house always wins, and now you are the house."
    },
    "opponents": [
     {
@@ -385,8 +421,8 @@
      "bank": 4500,
      "minBet": 150,
      "maxBet": 460,
-     "pays": 1.33,
-     "blurb": "Lando Calrissian, Baron Administrator of Cloud City. Charming, generous, and he cheats. Win his whole bank.",
+     "pays": 1.48,
+     "blurb": "Lando Calrissian, Baron Administrator of Cloud City. Charming, generous, and he cheats. Call him on it, and win his whole bank.",
      "requires": {
       "beaten": [
        "stoo-vees",
@@ -404,8 +440,8 @@
    "lando-dark"
   ],
   "landoPays": {
-   "lando-light": 1.72,
-   "lando-dark": 2.43
+   "lando-light": 1.48,
+   "lando-dark": 2.14
   },
   "epilogue": [
    {

@@ -21,14 +21,22 @@ import java.util.*;
  * <p>The punter gets a tell at once (a line from Lando and a note in chat, before the reveal), and after the
  * showdown the game log says which card came out of his sleeve. The odds are seeded so tests are repeatable.</p>
  */
-public class LandoSleight implements SabaccHandHook {
+public class LandoSleight implements SabaccHandHook, com.gempukku.swccgo.logic.sabacc.SabaccCheatWatch {
     /** A hand at or above this total, without going over 11, is good enough: no need to cheat. */
     static final int GOOD_ENOUGH = 9;
+    /**
+     * How often Lando shows his tell with clean hands at a campaign table. With his cheat rate (0.15 of poor hands)
+     * about two calls in three are right, so calling pays on average but is never sure.
+     */
+    public static final double CAMPAIGN_FALSE_TELLS = 0.06;
 
     private final double _rate;
     private final Random _random;
     private final Listener _listener;
     private int _cheats;
+    private double _falseTellRate;
+    private boolean _tellThisHand;
+    private boolean _cheatedThisHand;
 
     /** Told when Lando cheats. */
     public interface Listener {
@@ -38,6 +46,10 @@ public class LandoSleight implements SabaccHandHook {
          * @param ditched the card he slipped back into the shoe
          */
         void cheated(SwccgGame game, PhysicalCard palmed, PhysicalCard ditched);
+
+        /** The same tell, with clean hands (a campaign table, where the punter can call the cheat). */
+        default void falseTell(SwccgGame game) {
+        }
     }
 
     /**
@@ -51,6 +63,26 @@ public class LandoSleight implements SabaccHandHook {
         _listener = listener;
     }
 
+    /**
+     * At a table where the punter can call the cheat (swccg-guild/work#1828), Lando also shows his tell on some honest
+     * hands, so a tell is a good reason to call but not a sure one.
+     * @param rate the chance of a false tell on a hand he plays straight
+     */
+    public LandoSleight withFalseTells(double rate) {
+        _falseTellRate = rate;
+        return this;
+    }
+
+    @Override
+    public boolean tellThisHand() {
+        return _tellThisHand;
+    }
+
+    @Override
+    public boolean cheatedThisHand() {
+        return _cheatedThisHand;
+    }
+
     /** How many times he has cheated at this table. */
     public int getCheats() {
         return _cheats;
@@ -58,6 +90,18 @@ public class LandoSleight implements SabaccHandHook {
 
     @Override
     public void afterDrawing(SwccgGame game, String dealer, String punter) {
+        _tellThisHand = false;
+        _cheatedThisHand = false;
+        cheatIfHePlaysIt(game, dealer);
+        // Decided after the cheat, from its own draw of the dice, so a false tell looks exactly like a real one
+        if (!_cheatedThisHand && _falseTellRate > 0 && _random.nextDouble() < _falseTellRate) {
+            _tellThisHand = true;
+            if (_listener != null)
+                _listener.falseTell(game);
+        }
+    }
+
+    private void cheatIfHePlaysIt(SwccgGame game, String dealer) {
         GameState gameState = game.getGameState();
         SabaccTable table = game.getSabaccTable();
         List<PhysicalCard> hand = new ArrayList<>(gameState.getSabaccHand(dealer));
@@ -97,6 +141,8 @@ public class LandoSleight implements SabaccHandHook {
         gameState.addCardToZone(ditch, Zone.RESERVE_DECK, dealer);
         gameState.shuffleReserveDeck(dealer);
         _cheats++;
+        _cheatedThisHand = true;
+        _tellThisHand = true;
         if (_listener != null)
             _listener.cheated(game, palm, ditch);
     }

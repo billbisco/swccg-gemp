@@ -910,8 +910,13 @@ public class HallServer extends AbstractServer {
                     .withMaximumBet(maximum)
                     .withHousePays(extraInfo != null && extraInfo.get("housePays") instanceof Number && ((Number) extraInfo.get("housePays")).doubleValue() > 0
                             ? ((Number) extraInfo.get("housePays")).doubleValue() : dealer.getHousePays(false));
-            if (dealer.getCheatRate() > 0)
-                sabaccTable.withHandHook(new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host));
+            if (dealer.getCheatRate() > 0) {
+                // At a campaign table the punter can call Lando's cheat, and he shows his tell on some honest hands too
+                // (swccg-guild/work#1828)
+                com.gempukku.swccgo.sabacc.LandoSleight sleight = new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host)
+                        .withFalseTells(com.gempukku.swccgo.sabacc.LandoSleight.CAMPAIGN_FALSE_TELLS);
+                sabaccTable.withHandHook(sleight).withCheatCalls(sleight);
+            }
             host.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
@@ -968,6 +973,9 @@ public class HallServer extends AbstractServer {
                     dealerSeat, dealer.getVariant(), true, 1, script, script.handCount()).withDealerCharacter(dealer.getName())
                     .withLair(dealer.getLair()).withMaximumBet(1_000_000).withHousePays(script.getItem().table().housePays())
                     .withChance(() -> 0.0).withHandHook(script).withScripted(true);
+            // Lando's last stand lets the punter call the script's cheat (swccg-guild/work#1828)
+            if (script instanceof com.gempukku.swccgo.logic.sabacc.SabaccCheatWatch)
+                sabaccTable.withCheatCalls((com.gempukku.swccgo.logic.sabacc.SabaccCheatWatch) script);
             script.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
