@@ -36,7 +36,7 @@ public class Card_2_069_TextStates_Tests extends TextStateTestBase {
         assertEquals(4, blueprint.getHyperspeed(), VirtualTableScenario.epsilon);
     }
 
-    /** The X-wing (power reduced by 1 for the rest of the game) is 'hit' in the Trench, and Gold 2 is forfeited in its place. */
+    /** The X-wing (power reduced by 1 for the rest of the turn) is 'hit' in the Trench, and Gold 2 is forfeited in its place. */
     private static VirtualTableScenario forfeitGold2(String id) {
         var scn = space(Map.of("gold2", id, "xwing", "1_146", "trench", "2_62", "pilot", "1_27"),
                 Map.of("tie", "1_304", "advanced1", "1_303", "advanced2", "1_303", "advanced3", "1_303", "cannon", "2_158", "deathstar", "2_143"));
@@ -48,9 +48,11 @@ public class Card_2_069_TextStates_Tests extends TextStateTestBase {
         scn.MoveCardsToLocation(trench, scn.GetLSCard("gold2"), xwing, scn.GetDSCard("tie"), scn.GetDSCard("advanced1"), scn.GetDSCard("advanced2"), scn.GetDSCard("advanced3"));
         scn.BoardAsPilot(scn.GetLSCard("gold2"), scn.GetLSCard("pilot"));
         scn.AttachCardsTo(scn.GetDSCard("tie"), scn.GetDSCard("cannon"));
-        scn.game().getModifiersEnvironment().addUntilEndOfGameModifier(new PowerModifier(scn.GetDSCard("tie"), xwing, -1));
         scn.DSActivateForceCheat(4);
         scn.DSStartBattleAndSkipToWeaponsSegment(trench);
+        var weaker = new PowerModifier(scn.GetDSCard("tie"), xwing, -1);
+        weaker.setPersistent(true);
+        scn.game().getModifiersEnvironment().addUntilEndOfTurnModifier(weaker);
         scn.PrepareDSDestiny(7);
         scn.DSUseCardAction(scn.GetDSCard("cannon"), "Fire");
         scn.DSChooseCard(xwing);
@@ -62,7 +64,11 @@ public class Card_2_069_TextStates_Tests extends TextStateTestBase {
         scn.LSUseCardAction(scn.GetLSCard("gold2"));
         scn.LSChooseCard(xwing);
         scn.PassAllResponses();
-        assertTrue(lost(scn.GetLSCard("gold2")) || scn.LSHasCardChoiceAvailable(scn.GetLSCard("pilot")));
+        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("pilot"))) {
+            scn.LSChooseCard(scn.GetLSCard("pilot"));
+            scn.PassAllResponses();
+        }
+        assertTrue(scn.DescribeDecision(scn.LS), lost(scn.GetLSCard("gold2")));
         assertFalse(xwing.isHit());
         assertAtLocation(trench, xwing);
         return scn;

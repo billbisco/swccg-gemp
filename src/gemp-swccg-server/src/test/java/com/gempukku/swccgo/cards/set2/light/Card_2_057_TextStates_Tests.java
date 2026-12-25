@@ -55,7 +55,7 @@ public class Card_2_057_TextStates_Tests extends TextStateTestBase {
                 scn.LSChooseCard(scn.GetLSCard("han"));
             }
             else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
+                pass(scn);
             }
         }
         assertTrue(lost(mess));

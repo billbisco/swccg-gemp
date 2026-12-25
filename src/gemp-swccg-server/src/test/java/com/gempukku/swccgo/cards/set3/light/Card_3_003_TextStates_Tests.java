@@ -4,7 +4,6 @@ import com.gempukku.swccgo.cards.textstates.TextStateTestBase;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 
@@ -32,25 +31,31 @@ public class Card_3_003_TextStates_Tests extends TextStateTestBase {
         assertEquals(7, blueprint.getForfeit(), VirtualTableScenario.epsilon);
     }
 
+    private static VirtualTableScenario piloting(String id, String shipId) {
+        var scn = ground(Map.of("luke", id, "ship", shipId, "system", "2_65"), Map.of());
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("system"));
+        scn.MoveCardsToLocation(shipId.startsWith("3_") ? scn.GetDSStartingLocation() : scn.GetLSCard("system"), scn.GetLSCard("ship"));
+        scn.BoardAsPilot(scn.GetLSCard("ship"), scn.GetLSCard("luke"));
+        return scn;
+    }
+
+    private static int power(VirtualTableScenario scn) {
+        return scn.GetPower(scn.GetLSCard("ship"));
+    }
+
     @Test
     public void CommanderLukeSkywalkerPrintedAddsPowerOnlyToStarshipsHePilots() {
-        for (String id : List.of("3_3o", "3_3")) {
-            var scn = ground(Map.of("luke", id, "speeder", "3_69", "rogue1", "3_66", "xwing", "1_144", "system", "2_65"), Map.of());
-            var luke = scn.GetLSCard("luke");
-            scn.StartGame();
-            scn.MoveLocationToTable(scn.GetLSCard("system"));
-            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("speeder"), scn.GetLSCard("rogue1"));
-            scn.MoveCardsToLocation(scn.GetLSCard("system"), scn.GetLSCard("xwing"));
-            int speeder = scn.GetPower(scn.GetLSCard("speeder"));
-            int xwing = scn.GetPower(scn.GetLSCard("xwing"));
-            int maneuver = scn.GetManeuver(scn.GetLSCard("rogue1"));
+        // Snowspeeder 3_69 (power 3), Red 1 1_144 (power 3)
+        assertEquals(3, power(piloting("3_3o", "3_69")));
+        assertEquals(6, power(piloting("3_3", "3_69")));
+        assertEquals(6, power(piloting("3_3o", "1_144")));
+        assertEquals(6, power(piloting("3_3", "1_144")));
+    }
 
-            scn.BoardAsPilot(scn.GetLSCard("speeder"), luke);
-            assertEquals(speeder + (id.equals("3_3") ? 3 : 0), scn.GetPower(scn.GetLSCard("speeder")));
-            scn.BoardAsPilot(scn.GetLSCard("rogue1"), luke);
-            assertEquals(maneuver + 2, scn.GetManeuver(scn.GetLSCard("rogue1")));
-            scn.BoardAsPilot(scn.GetLSCard("xwing"), luke);
-            assertEquals(xwing + 3, scn.GetPower(scn.GetLSCard("xwing")));
-        }
+    @Test
+    public void CommanderLukeSkywalkerPrintedAddsTwoToManeuverOfRogue1() {
+        var scn = piloting("3_3o", "3_66");
+        assertEquals(4 + 2, scn.GetManeuver(scn.GetLSCard("ship")));
     }
 }

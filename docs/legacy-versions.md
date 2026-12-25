@@ -295,6 +295,7 @@ known): the 2016 errata notice says which two immunities it added. Hoth: Ice Pla
 keeps it on the Light Side. No state for wording-only texts: `203_31` Coruscant, `204_34`, `205_13`, `207_13` (first titled
 I Can Take Care Of Myself), `207_21` ("suspended" / "canceled"), `207_27`.
 Done (24 Dec 2026, A New Hope 2_38 on and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
+Done (24 Dec 2026, A New Hope from 2_38 and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
 texts that play differently from the bare card. Interrupts and Effects: `2_38o 2_42o 2_44o 2_48o 2_50o 2_50d 2_53o 2_57o 2_117o 2_118o
 2_132o 2_139o 3_42o 3_43o 3_44o 3_50o`; characters, starships and vehicles: `2_69o 2_82o 2_84o 2_92o 2_97o 2_100o 2_107o 2_154o 3_3o
 3_4o 3_16o 3_17o 3_19o 3_24o 3_26o 3_67o`; devices and weapons: `2_80o 2_111o 2_112o 2_115o 2_160o 3_71o 3_75o 3_76o 3_77d`. What differs is

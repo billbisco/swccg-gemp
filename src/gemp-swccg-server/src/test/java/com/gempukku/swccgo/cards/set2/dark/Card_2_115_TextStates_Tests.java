@@ -45,7 +45,7 @@ public class Card_2_115_TextStates_Tests extends TextStateTestBase {
         scn.PassAllResponses();
         scn.SkipToDamageSegment(false);
         for (int i = 0; i < 40 && scn.IsActiveBattle() && !darkMay(scn, scn.GetDSCard("beam"), "tractor beam"); ++i) {
-            scn.PlayerPass(scn.GetDecidingPlayer());
+            pass(scn);
         }
         return scn;
     }
