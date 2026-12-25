@@ -301,8 +301,10 @@ public class SabaccTableTests {
      * The house-edge simulation (swccg-guild/work#89): the AI dealer against an AI punter playing the house deck (the
      * dealer's opposite number, as at a credits table), at the dealer's house odds and with Lando's sleight of hand,
      * with and without wild and clone cards. {@code -Dsabacc.hands=N} sets the hands per table (default 60, a smoke
-     * run); {@code -Dsabacc.punter=standOn8} uses a simple punter instead. For each table it prints the house edge
-     * and the even-money win and loss multiples, from which the odds giving a 6% edge follow.
+     * run); {@code -Dsabacc.punter=standOn8} uses a simple punter instead. {@code -Dsabacc.punterDeck=own} has the
+     * punter play the dealer's own Sabacc Deck (the Hall's default since 25 Dec 2026), {@code both} runs each table
+     * with both decks. For each table it prints the house edge and the win and loss multiples per unit bet (W, L):
+     * at odds o the edge is L - W x o, so the odds for any edge follow.
      */
     @Test
     public void aiDealerAgainstAiAndSimplePunters() throws Exception {
@@ -310,7 +312,9 @@ public class SabaccTableTests {
         int handsPerTable = Integer.getInteger("sabacc.hands", 60);
         boolean smartPunter = !"standOn8".equals(System.getProperty("sabacc.punter"));
         String only = System.getProperty("sabacc.dealer");
+        String punterDecks = System.getProperty("sabacc.punterDeck", "opposite");
         StringBuilder report = new StringBuilder();
+        for (String deckKind : "both".equals(punterDecks) ? new String[]{"own", "opposite"} : new String[]{punterDecks})
         for (boolean wild : new boolean[]{true, false}) {
             for (int d = 0; d < decks.size(); d++) {
                 JSONObject dealersDeck = decks.getJSONObject(d);
@@ -318,13 +322,14 @@ public class SabaccTableTests {
                 if (only != null && !only.equals(id))
                     continue;
                 SabaccDealers.Dealer dealer = SabaccDealers.get().byId(id);
-                JSONObject puntersDeck = decks.getJSONObject(d ^ 1);
+                JSONObject puntersDeck = "own".equals(deckKind) ? dealersDeck : decks.getJSONObject(d ^ 1);
                 Bank bank = new Bank(1_000_000);
                 Bot bot = new Bot(d, 10);
                 LandoSleight sleight = dealer.getCheatRate() > 0 && !Boolean.getBoolean("sabacc.honest") ? new LandoSleight(dealer.getCheatRate(), 1000 + d, null) : null;
                 double odds = Boolean.getBoolean("sabacc.evenMoney") ? 1.0 : dealer.getHousePays(!wild);
+                Random chance = new Random(500 + d);
                 Table table = new Table(dealersDeck, puntersDeck, bank, bot, handsPerTable, wild, true,
-                        t -> t.withHousePays(odds).withHandHook(sleight))
+                        t -> t.withHousePays(odds).withHandHook(sleight).withChance(chance::nextDouble))
                         .withAi(DEALER, new SabaccAi())
                         .withAi(PUNTER, smartPunter ? new SabaccAi(10) : new StandOnEight())
                         .start();
@@ -345,8 +350,8 @@ public class SabaccTableTests {
                 loss /= handsPerTable;
                 double edge = (1_000_000 - bank.balance) / (10.0 * handsPerTable);
                 double oddsFor6 = win == 0 ? 0 : (loss - 0.06) / win;
-                report.append(String.format("SIM %-12s %-5s punter=%-8s hands=%d dealer=%d punter=%d draw=%d perfect=%d cheats=%d odds=%.2f houseEdge=%+.1f%% W=%.4f L=%.4f oddsFor6=%.3f%n",
-                        id, wild ? "wild" : "fair", smartPunter ? "AI" : "standOn8", handsPerTable, dealerWins, punterWins, draws, perfect,
+                report.append(String.format("SIM %-12s %-8s %-5s punter=%-8s hands=%d dealer=%d punter=%d draw=%d perfect=%d cheats=%d odds=%.2f houseEdge=%+.1f%% W=%.4f L=%.4f oddsFor6=%.3f%n",
+                        id, deckKind, wild ? "wild" : "fair", smartPunter ? "AI" : "standOn8", handsPerTable, dealerWins, punterWins, draws, perfect,
                         sleight == null ? 0 : sleight.getCheats(), odds, edge * 100, win, loss, oddsFor6));
             }
         }
@@ -457,6 +462,23 @@ public class SabaccTableTests {
         assertEquals(28, SabaccTable.payout(10, winDouble, PUNTER, 1.4));
         assertEquals(9, SabaccTable.payout(10, win, PUNTER, 0.9));
         assertEquals(1, SabaccTable.payout(1, win, PUNTER, 0.6));
+        // A fraction of a credit pays by chance, so a win pays exactly the odds on average at any bet
+        assertEquals(1, SabaccTable.payout(2, win, PUNTER, 0.85, () -> 0.9));
+        assertEquals(2, SabaccTable.payout(2, win, PUNTER, 0.85, () -> 0.6));
+        assertEquals(3, SabaccTable.payout(2, win, PUNTER, 1.65, () -> 0.4));
+        assertEquals(4, SabaccTable.payout(2, win, PUNTER, 1.65, () -> 0.2));
+        assertEquals(17, SabaccTable.payout(10, win, PUNTER, 1.65, () -> 0.99));
+        Random random = new Random(3);
+        long paid = 0;
+        for (int i = 0; i < 100_000; i++)
+            paid += SabaccTable.payout(1, win, PUNTER, 1.65, random::nextDouble);
+        assertEquals(1.65, paid / 100_000.0, 0.01);
+        // Below even money the smallest bet's win is worth a whole credit
+        assertEquals(1, SabaccTable.minimumBetFor(1.0));
+        assertEquals(1, SabaccTable.minimumBetFor(1.65));
+        assertEquals(2, SabaccTable.minimumBetFor(0.8));
+        assertEquals(2, SabaccTable.minimumBetFor(0.9));
+        assertEquals(2, SabaccTable.minimumBetFor(0.5));
         assertEquals(-20, SabaccTable.payout(10, loss, PUNTER, 1.4));
         assertEquals(0, SabaccTable.payout(10, draw, PUNTER, 1.4));
         for (SabaccDealers.Dealer dealer : SabaccDealers.get().all()) {
