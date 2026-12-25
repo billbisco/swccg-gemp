@@ -46,6 +46,11 @@ public class MetricsService {
      * and when the player is logged in (the row still records {@code logged_in = true}).
      */
     public void record(MetricsRecord record) {
+        store(prepare(record));
+    }
+
+    /** Checks an event and gives it its time, without storing it. Uses no database. */
+    MetricsEvent prepare(MetricsRecord record) {
         if (record == null || record.event == null) {
             throw new IllegalArgumentException("Metrics event is required");
         }
@@ -62,7 +67,33 @@ public class MetricsService {
             gameId = null;
         }
         long eventTime = truncateToMinute(_clock.millis());
-        _dao.insert(new MetricsEvent(0, eventTime, record.event, guestId, gameId, loggedIn, details));
+        return new MetricsEvent(0, eventTime, record.event, guestId, gameId, loggedIn, details);
+    }
+
+    void store(MetricsEvent event) {
+        _dao.insert(event);
+    }
+
+    public LocalDate today() {
+        return LocalDate.ofInstant(_clock.instant(), ZoneOffset.UTC);
+    }
+
+    /**
+     * The totals of each UTC day from {@code first} until now, for Admin, Statistics. Days that are not rolled up yet
+     * (today, and yesterday shortly after midnight) are counted from the detailed rows.
+     */
+    public Map<LocalDate, Map<String, Integer>> countsSince(LocalDate first) {
+        LocalDate today = today();
+        Map<LocalDate, Map<String, Integer>> rolled = _dao.getDailyCounts(first, today);
+        Map<LocalDate, Map<String, Integer>> result = new LinkedHashMap<>();
+        for (LocalDate day = first; !day.isAfter(today); day = day.plusDays(1)) {
+            Map<String, Integer> counts = rolled.get(day);
+            if (counts == null && !day.isBefore(today.minusDays(1))) {
+                counts = count(_dao.listBetween(startOfDay(day), startOfDay(day.plusDays(1))));
+            }
+            result.put(day, counts == null ? Map.of() : counts);
+        }
+        return result;
     }
 
     /**
@@ -117,24 +148,48 @@ public class MetricsService {
     private void rollupDay(LocalDate day, List<MetricsEvent> events) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         counts.put("_rolled", 1);
+        counts.putAll(count(events));
+        _dao.replaceDailyCounts(day, counts);
+    }
+
+    private static Map<String, Integer> count(List<MetricsEvent> events) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
         for (MetricsEvent event : events) {
             add(counts, event.event.wireName());
+            String who = event.loggedIn ? "_member" : "_guest";
             switch (event.event) {
+                case VISIT -> addFor(counts, "visit_" + event.details.get("page"), who);
                 case PLAY_CLICK -> add(counts, "play_click_" + event.details.get("source"));
                 case GAME_START -> {
                     String side = event.details.get("side");
                     String bot = event.details.get("bot");
+                    add(counts, "game_start" + who);
                     add(counts, "game_start_" + side);
                     add(counts, "game_start_" + bot);
                     add(counts, "game_start_" + side + "_" + bot);
                 }
-                case GAME_ABANDONED -> add(counts, "game_abandoned_turn_" + event.details.get("last_turn"));
+                case TURN_REACHED -> add(counts, "turn_reached_" + event.details.get("turn"));
+                case GAME_END -> {
+                    add(counts, "game_end_" + event.details.get("result"));
+                    if (!"cancelled".equals(event.details.get("result"))) {
+                        addFor(counts, "game_finished", who);
+                    }
+                }
+                case GAME_ABANDONED -> {
+                    add(counts, "game_abandoned" + who);
+                    add(counts, "game_abandoned_turn_" + event.details.get("last_turn"));
+                }
                 case OUTBOUND_CLICK -> add(counts, "outbound_click_" + event.details.get("target"));
                 default -> {
                 }
             }
         }
-        _dao.replaceDailyCounts(day, counts);
+        return counts;
+    }
+
+    private static void addFor(Map<String, Integer> counts, String metric, String who) {
+        add(counts, metric);
+        add(counts, metric + who);
     }
 
     private static void add(Map<String, Integer> counts, String metric) {

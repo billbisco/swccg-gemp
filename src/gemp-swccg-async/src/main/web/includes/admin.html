@@ -1,6 +1,6 @@
 <script type="text/javascript">
 	// Admin tab (LOTR includes/admin.html): sub-tabs down the left side, each page fetched once (GempHallTabs.loadOnce,
-	// gameHall.js).  Links: #admin/general, #admin/league, #admin/users, #admin/reports, #admin/playtesting, #admin/commentator
+	// gameHall.js).  Links: #admin/general, #admin/league, #admin/users, #admin/reports, #admin/statistics, #admin/playtesting, #admin/commentator
 	// (hallLinks.js).  Which sub-tabs a player sees follows the flags of the hall's player info, as before:
 	//   a  administrator (everything)      l  league admin        p  playtesting admin      m  commentator admin
 	// The server checks the same flags on every request, so hiding a tab is a convenience, not the access control.
@@ -21,6 +21,7 @@
 				$("#generalTab").parent().hide();
 				$("#banTab").parent().hide();
 				$("#reportsTab").parent().hide();
+				$("#statisticsTab").parent().hide();
 			}
 			if (!(has("l") || has("a")))
 				$("#leagueTab").parent().hide();
@@ -30,7 +31,11 @@
 				$("#commentatorTab").parent().hide();
 
 			var index = $("#admin-tabs li").index($("#admin-tabs li:visible").eq(0));
-			$("#adminMain").tabs("option", "active", index);
+			// Through GempLinks, which else takes this for a click and drops the link it is opening
+			if (window.GempLinks)
+				GempLinks.select($("#adminMain"), index);
+			else
+				$("#adminMain").tabs("option", "active", index);
 
 			// a link to a sub-tab (#admin/league) can be opened now that the visible tabs are known
 			if (window.GempLinks)
@@ -46,6 +51,7 @@
 			<li><a id="leagueTab" href="includes/admin/leagueAdmin.html">League Admin</a></li>
 			<li><a id="banTab" href="includes/admin/userAdmin.html">User Moderation</a></li>
 			<li><a id="reportsTab" href="includes/admin/bugReports.html">Problem Reports</a></li>
+			<li><a id="statisticsTab" href="includes/admin/statistics.html">Statistics</a></li>
 			<li><a id="playtestingTab" href="includes/admin/playtestingAdmin.html">Playtesting Admin</a></li>
 			<li><a id="commentatorTab" href="includes/admin/commentatorAdmin.html">Commentator Admin</a></li>
 		</ol>

@@ -15,6 +15,9 @@ import com.gempukku.swccgo.guest.PlayNowGames;
 import com.gempukku.swccgo.guest.PlayNowSide;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
+import com.gempukku.swccgo.metrics.GameMetrics;
+import com.gempukku.swccgo.metrics.MetricsEventType;
+import com.gempukku.swccgo.metrics.MetricsRecorder;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
@@ -55,6 +58,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
     private final ChatServer _chatServer;
     private final GuestSettings _settings;
     private final GuestLimits _limits;
+    private final GameMetrics _gameMetrics;
+    private final MetricsRecorder _metrics;
 
     public GuestRequestHandler(Map<Type, Object> context) {
         super(context);
@@ -64,6 +69,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
         GuestSettings settings = extractObject(context, GuestSettings.class);
         _settings = settings != null ? settings : GuestSettings.defaults();
         _limits = new GuestLimits(_settings, System::currentTimeMillis);
+        _gameMetrics = extractObject(context, GameMetrics.class);
+        _metrics = extractObject(context, MetricsRecorder.class);
     }
 
     @Override
@@ -137,6 +144,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
                     GuestIdentity.COOKIE_DAYS * 24L * 60 * 60, CookieHeaderNames.SameSite.Lax));
         }
 
+        if (_gameMetrics != null && account == null)
+            _gameMetrics.guestAsked(owner, MetricsRequestHandler.asksNotToTrack(request));
         String gameId;
         try {
             gameId = _hallServer.startPlayNowGame(owner, account, side, bot, remoteIp);
@@ -146,6 +155,11 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
         } catch (HallException exp) {
             error(responseWriter, 503, "unavailable", exp.getMessage(), 0);
             return;
+        }
+        if (_metrics != null) {
+            // The buttons on swccg.com open /guest/start; guest.html posts to it
+            _metrics.record(MetricsEventType.PLAY_CLICK, account == null ? GameMetrics.anonymousId(owner) : null, null, account != null,
+                    MetricsRequestHandler.asksNotToTrack(request), Map.of("source", redirectToGame ? "frontpage" : "direct"));
         }
         String seatId = _playNowGames.get(gameId).getSeatId();
         if (redirectToGame) {
@@ -245,6 +259,8 @@ public class GuestRequestHandler extends SwccgoServerRequestHandler implements U
             error(responseWriter, 429, "too_many_games", "You already have the most games going at once. Finish one first.", 0);
             return;
         }
+        if (_gameMetrics != null && guest)
+            _gameMetrics.guestAsked(owner, MetricsRequestHandler.asksNotToTrack(request));
         String resumed;
         try {
             resumed = _hallServer.resumePlayNowGame(owner, gameId, remoteIp);

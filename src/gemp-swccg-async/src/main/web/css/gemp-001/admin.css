@@ -530,3 +530,73 @@
     #adminMain.ui-tabs-vertical #admin-tabs > ol > li { width: auto; }
     #adminMain.ui-tabs-vertical .ui-tabs-panel { float: none; width: auto; margin: 0; }
 }
+
+/* ---- Statistics ---- */
+.statistics-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+}
+
+.statistics-tile {
+    flex: 1 1 8em;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 0.6em 0.8em;
+    background: #1b1b1b;
+}
+
+.statistics-tile b {
+    font-size: 1.8em;
+}
+
+#statisticsAdmin small {
+    display: block;
+    color: #bbb;
+}
+
+#statistics-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#statistics-table th, #statistics-table td {
+    padding: 0.4em 0.7em;
+    border-bottom: 1px solid #444;
+    text-align: left;
+    vertical-align: top;
+}
+
+@media (max-width: 700px) {
+    /* a card for each day instead of a table wider than the screen */
+    #statistics-table thead {
+        display: none;
+    }
+
+    #statistics-table tr, #statistics-table tbody th {
+        display: block;
+    }
+
+    #statistics-table tr {
+        border: 1px solid #555;
+        border-radius: 4px;
+        margin: 0.6em 0;
+        background: #1b1b1b;
+    }
+
+    #statistics-table td {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.5em;
+        border-bottom: 0;
+        padding: 0.2em 0.7em;
+    }
+
+    #statistics-table td::before {
+        content: attr(data-name);
+        flex: 0 0 9.5em;
+    }
+}

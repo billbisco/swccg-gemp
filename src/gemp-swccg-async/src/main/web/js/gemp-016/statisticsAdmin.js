@@ -1,0 +1,93 @@
+/*
+ * Admin > Statistics: visits, and games started, finished and left, by day and by week (docs/statistics.md).
+ */
+var StatisticsAdmin = {
+    COLUMNS: [["hall", "Hall visits"], ["start", "Start page visits"], ["started", "Games started"], ["finished", "Games finished"], ["left", "Games left"]],
+    MORE: [["cancelled", "Games cancelled"], ["resumed", "Games taken up again"], ["turn3", "Reached turn 3"], ["turn5", "Reached turn 5"], ["turn10", "Reached turn 10"],
+        ["frontpage", "Games from the swccg.com buttons"], ["signups", "Guests who signed up"], ["wiki", "Links to the wiki"], ["site", "Links to swccg.com"]],
+    answer: null,
+    by: "days",
+
+    init: function () {
+        var that = this;
+        $("#statistics-days").button().click(function () { that.by = "days"; that.draw(); });
+        $("#statistics-weeks").button().click(function () { that.by = "weeks"; that.draw(); });
+        $("#statistics-reload").button().click(function () { that.load(); });
+        this.load();
+    },
+
+    load: function () {
+        var that = this;
+        $("#statistics-message").text("Loading...");
+        $.ajax({
+            type: "GET", url: GEMP_SERVER + "/metrics", cache: false, dataType: "json",
+            success: function (answer) {
+                that.answer = answer;
+                that.draw();
+            },
+            error: function (xhr) {
+                $("#statistics-message").text(xhr.status === 403 || xhr.status === 401 ? "Only admins can see the statistics."
+                    : "The statistics could not be loaded (error " + xhr.status + ").");
+            }
+        });
+    },
+
+    /** "3 guests, 9 members" */
+    split: function (values) {
+        return values[1] + (values[1] === 1 ? " guest, " : " guests, ") + values[2] + (values[2] === 1 ? " member" : " members");
+    },
+
+    /** "Fri, 25 Dec" for a day such as "2026-12-25". */
+    dayName: function (day) {
+        return new Date(day + "T00:00:00Z").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", timeZone: "UTC"});
+    },
+
+    rowName: function (row, index, by) {
+        if (index === 0)
+            return by === "days" ? "Today so far" : "This week so far";
+        return by === "days" ? this.dayName(row.from) : "Week of " + this.dayName(row.from).replace(/^\w+,? /, "");
+    },
+
+    draw: function () {
+        var that = this;
+        var today = $("#statistics-today").empty(), table = $("#statistics-table").empty();
+        if (this.answer == null)
+            return;
+        if (!this.answer.available) {
+            $("#statistics-message").text("There are no statistics on this server: the database could not be read.");
+            return;
+        }
+        $("#statistics-message").text("");
+        $("#statistics-days").toggleClass("ui-state-active", this.by === "days");
+        $("#statistics-weeks").toggleClass("ui-state-active", this.by === "weeks");
+
+        $("<h2></h2>").text("Today so far").appendTo(today);
+        var tiles = $("<div class='statistics-tiles'></div>").appendTo(today);
+        $.each(this.COLUMNS, function (i, column) {
+            var values = that.answer.days[0][column[0]];
+            $("<div class='statistics-tile'></div>").append($("<b></b>").text(values[0]), $("<span></span>").text(column[1]),
+                $("<small></small>").text(that.split(values))).appendTo(tiles);
+        });
+        var more = $("<p class='statistics-more'></p>").appendTo(today);
+        more.text($.map(this.MORE, function (one) { return one[1] + ": " + that.answer.days[0][one[0]]; }).join(", ") + ".");
+
+        $("<h2></h2>").text(this.by === "days" ? "The last 30 days" : "The last 12 weeks").appendTo(table);
+        var rows = $("<table></table>").appendTo(table);
+        var head = $("<tr></tr>").appendTo($("<thead></thead>").appendTo(rows)).append($("<th scope='col'></th>").text(this.by === "days" ? "Day" : "Week"));
+        $.each(this.COLUMNS, function (i, column) { $("<th scope='col'></th>").text(column[1]).appendTo(head); });
+        var body = $("<tbody></tbody>").appendTo(rows);
+        $.each(this.answer[this.by], function (index, row) {
+            var line = $("<tr></tr>").appendTo(body).append($("<th scope='row'></th>").text(that.rowName(row, index, that.by)));
+            $.each(that.COLUMNS, function (i, column) {
+                var values = row[column[0]];
+                var cell = $("<td></td>").attr("data-name", column[1]).append($("<b></b>").text(values[0])).appendTo(line);
+                if (values[0] > 0)
+                    $("<small></small>").text(that.split(values)).appendTo(cell);
+            });
+        });
+        if (this.by === "weeks")
+            $("<p></p>").text("A week adds up its days: a browser that comes on three days is three visits.").appendTo(table);
+    }
+};
+if (typeof module !== "undefined")
+    module.exports = StatisticsAdmin;

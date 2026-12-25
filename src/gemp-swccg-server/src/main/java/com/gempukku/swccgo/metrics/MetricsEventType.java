@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.metrics;
 
+import com.gempukku.swccgo.common.Phase;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -8,9 +10,12 @@ import java.util.Set;
 
 /**
  * The events GEMP is allowed to count. Extra keys and anything that could identify a person
- * (IP, username, email, user agent, location, chat, decklists) are refused.
+ * (IP, username, email, user agent, location, chat, decklists) are refused. Every value is a number or one of a
+ * fixed list, so that no name or free text can get in through a value either.
  */
 public enum MetricsEventType {
+    /** One per browser, page and day (js/gemp-016/visitStats.js). */
+    VISIT("visit", Set.of("page")),
     PLAY_CLICK("play_click", Set.of("source")),
     GAME_START("game_start", Set.of("side", "bot")),
     TURN_REACHED("turn_reached", Set.of("turn", "phase")),
@@ -81,21 +86,53 @@ public enum MetricsEventType {
 
     private void validateValues(Map<String, String> details) {
         switch (this) {
+            case VISIT -> requireOneOf(details, "page", "hall", "start");
             case PLAY_CLICK -> requireOneOf(details, "source", "frontpage", "direct", "other");
             case GAME_START -> {
-                requireOneOf(details, "side", "light", "dark");
-                requireOneOf(details, "bot", "ozzel", "yoda");
+                requireOneOf(details, "side", "light", "dark", "both");
+                requireOneOf(details, "bot", "ozzel", "yoda", "rando", "none", "several");
             }
+            case TURN_REACHED -> {
+                requireNumber(details, "turn");
+                requirePhase(details, "phase");
+            }
+            case GAME_END -> {
+                requireOneOf(details, "result", "person_won", "bot_won", "finished", "cancelled");
+                requireNumber(details, "turns");
+                requireNumber(details, "active_minutes");
+                requireNumber(details, "total_minutes");
+            }
+            case GAME_ABANDONED -> {
+                requireNumber(details, "last_turn");
+                requirePhase(details, "last_phase");
+                requireOneOf(details, "waiting_for", "person", "bot", "nobody");
+                requireNumber(details, "active_minutes");
+                requireNumber(details, "total_minutes");
+            }
+            case GAME_RESUME -> requireNumber(details, "days_since_last_visit");
+            case SIGNUP_AFTER_GUEST -> requireNumber(details, "turns_played");
             case OUTBOUND_CLICK -> {
                 requireOneOf(details, "target", "wiki", "site");
-                String path = details.get("path");
-                if (!path.startsWith("/") || path.contains("://") || path.contains("\\")) {
-                    throw new IllegalArgumentException("outbound_click path must be a site path");
-                }
-            }
-            default -> {
+                // The kind of page, never its address: an address can hold a player's name
+                requireOneOf(details, "path", "/", "/card", "/article", "/forum", "/login", "/other");
             }
         }
+    }
+
+    private static void requireNumber(Map<String, String> details, String key) {
+        if (!details.get(key).matches("[0-9]{1,6}")) {
+            throw new IllegalArgumentException("Metrics detail " + key + " is not a number");
+        }
+    }
+
+    private static void requirePhase(Map<String, String> details, String key) {
+        String value = details.get(key);
+        for (Phase phase : Phase.values()) {
+            if (phase.name().equals(value)) {
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Metrics detail " + key + " is not a phase");
     }
 
     private static void requireOneOf(Map<String, String> details, String key, String... allowed) {

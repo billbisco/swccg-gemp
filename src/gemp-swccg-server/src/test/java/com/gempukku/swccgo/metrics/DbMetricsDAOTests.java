@@ -65,5 +65,10 @@ public class DbMetricsDAOTests {
         assertEquals(1, counts.get("game_start")); //test3
         assertEquals(null, counts.get("game_start_light_ozzel")); //test3
         assertEquals(1, counts.size()); //test3
+
+        //test4: totals of several days at once
+        _dao.replaceDailyCounts(day.plusDays(2), Map.of("visit_hall", 7));
+        assertEquals(Map.of(day, Map.of("game_start", 1), day.plusDays(2), Map.of("visit_hall", 7)), _dao.getDailyCounts(day, day.plusDays(2))); //test4
+        assertEquals(1, _dao.getDailyCounts(day, day.plusDays(1)).size()); //test4
     }
 }
