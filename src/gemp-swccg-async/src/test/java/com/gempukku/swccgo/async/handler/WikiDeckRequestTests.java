@@ -79,6 +79,18 @@ public class WikiDeckRequestTests {
     }
 
     @Test
+    public void ADeckMadeFromAWikiPageHasItsOwnNameAndSaysWhatIsLeftOut() throws Exception {
+        wikiHas("<deck><!-- deck: PVB7.1 Vile Culpepper DS 2010 Worlds --><!-- not identified: 2x Blasted Orchid --><!-- other side: 1x Battle Plan --><card blueprintId=\"1_172\"/></deck>");
+        Element deck = open("deck-12345.txt", cookie).xml.getDocumentElement();
+        assertEquals("PVB7.1 Vile Culpepper DS 2010 Worlds", deck.getAttribute("name"));
+        Element unread = (Element) deck.getElementsByTagName("unreadCard").item(0);
+        assertEquals("Blasted Orchid", unread.getAttribute("title"));
+        assertEquals("2", unread.getAttribute("count"));
+        assertEquals("Battle Plan", ((Element) deck.getElementsByTagName("otherSideCard").item(0)).getAttribute("title"));
+        assertEquals(0, deck.getElementsByTagName("missingCard").getLength());
+    }
+
+    @Test
     public void SomeoneNotSignedInIsAskedToSignInAndTheWikiIsNotAsked() {
         assertEquals(401, assertThrows(HttpProcessingException.class, () -> open(NAME, null)).getStatus());
         verifyNoInteractions(wiki);

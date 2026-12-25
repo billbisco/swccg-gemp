@@ -40,6 +40,15 @@ assert.ok(full[1].indexOf("these cards yet: 2x Bubo, Ghhhk.") > 0, full[1]);
 assert.ok(full[2].indexOf("Sith Fury for Sith Fury (V), Elis Helrot (another version).") > 0, full[2]);
 assert.ok(full[3].indexOf("1 card is outside the deck") === 0, full[3]);
 
+//test5b: a deck made from a wiki page: its own title, unread lines and cards of the other side in their own words
+assert.strictEqual(W.isValidName("deck-12345.txt"), true);
+assert.strictEqual(W.title("deck-12345.txt"), "Wiki deck 12345");
+assert.strictEqual(W.deckName("deck-12345.txt", "PVB7.1 Vile Culpepper DS 2010 Worlds"), "PVB7.1 Vile Culpepper DS 2010 Worlds");
+var page = W.lines({title: "Mains", missing: [], unread: [{title: "Blasted Orchid", count: 2}], otherSide: [{title: "Battle Plan", count: 1}], standIns: [], outside: 0});
+assert.strictEqual(page.length, 3);
+assert.ok(page[1].indexOf("nobody could tell which card the player wrote: 2x Blasted Orchid.") > 0, page[1]);
+assert.ok(page[2].indexOf("cards of the other side: Battle Plan.") > 0, page[2]);
+
 //test6: a long list is cut short, so the notice stays a notice
 var many = [];
 for (var i = 0; i < 30; i++)

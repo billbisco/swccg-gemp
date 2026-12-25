@@ -42,11 +42,20 @@ final class WikiDeckFile {
 
     /** Letters, digits, space, underscore and the few marks deck file names use. No slash, percent, colon, quote or angle bracket. */
     private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} _!&'\u2019()+,.~-]*\\.txt");
-    private static final Pattern CARD_ID = Pattern.compile("\\d{1,4}_\\d{1,6}[a-zA-Z]{0,3}[\\^*~]{0,3}");
+    /** The file made from the wiki page with this number; no uploaded file has such a name. */
+    private static final Pattern PAGE_DECK = Pattern.compile("deck-[1-9]\\d{0,8}\\.txt");
+    /** 1_172, 13_3o, 203_11o1 (a second older text), 12_45ai, with or without picture marks */
+    private static final String ID = "\\d{1,4}_\\d{1,6}[a-zA-Z]{0,3}\\d?";
+    private static final Pattern CARD_ID = Pattern.compile(ID + "[\\^*~]{0,3}");
     /** "Sith Fury (V) played: GEMP has no card with its text; 200_123 (Sith Fury) stands in", anywhere in the file */
-    private static final Pattern STANDS_IN = Pattern.compile("^(.{1,200}?) played: [^;]*; (\\d{1,4}_\\d{1,6}[a-zA-Z]{0,3})[\\^*~]{0,3} .*\\bstands in\\b.*$", Pattern.DOTALL);
+    private static final Pattern STANDS_IN = Pattern.compile("^(.{1,200}?) played: [^;]*; (" + ID + ")[\\^*~]{0,3} .*\\bstands in\\b.*$", Pattern.DOTALL);
     /** "stand-in: Sith Fury (V)", on the line above the card */
     private static final Pattern STAND_IN = Pattern.compile("^stand-in:\\s*(.{1,200})$", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+
+    /** "deck: PVB7.1 Vile Culpepper DS 2010 Worlds", in a file made from a wiki page */
+    private static final Pattern DECK_NAME = Pattern.compile("^deck:\\s*(.{3,100})$");
+    /** "missing: 2x Bubo", "not identified: 1x Blasted Orchid", "other side: 1x Battle Plan" */
+    private static final Pattern LEFT_OUT = Pattern.compile("^(missing|not identified|other side): (\\d{1,2})x (.{1,300})$");
 
     /** The file is not a deck this GEMP can read. */
     static final class UnreadableDeckException extends Exception {
@@ -59,6 +68,12 @@ final class WikiDeckFile {
     final List<String> cardsOutsideDeck = new ArrayList<>();
     /** Name (or id) of each card GEMP lacks, and how many copies the file has. */
     final Map<String, Integer> missing = new LinkedHashMap<>();
+    /** Words on the deck sheet that nobody could match to a card. */
+    final Map<String, Integer> notIdentified = new LinkedHashMap<>();
+    /** Cards of the other side that the player listed. */
+    final Map<String, Integer> otherSide = new LinkedHashMap<>();
+    /** The name the file gives the deck, or null. */
+    String name;
     /** The card the player used, by the id of the card that stands in for it. */
     final Map<String, Set<String>> standIns = new LinkedHashMap<>();
 
@@ -67,6 +82,10 @@ final class WikiDeckFile {
 
     static boolean isValidName(String name) {
         return name != null && name.length() <= MAX_NAME_LENGTH && !name.contains("..") && NAME.matcher(name).matches();
+    }
+
+    static boolean isPageDeck(String name) {
+        return name != null && PAGE_DECK.matcher(name).matches();
     }
 
     /** The name the deck gets when it is saved, unless the player types another one. */
@@ -122,6 +141,8 @@ final class WikiDeckFile {
                     addStandIn(standInsById, standsIn.group(2), clean(standsIn.group(1)));
                 else if (standIn.matches())
                     playedCard = clean(standIn.group(1));
+                else
+                    deck.readNote(comment);
                 continue;
             }
             if (!(node instanceof Element))
@@ -165,6 +186,18 @@ final class WikiDeckFile {
             }
         }
         return deck;
+    }
+
+    private void readNote(String comment) {
+        Matcher deckName = DECK_NAME.matcher(comment);
+        Matcher leftOut = LEFT_OUT.matcher(comment);
+        if (deckName.matches() && name == null)
+            name = clean(deckName.group(1));
+        else if (leftOut.matches()) {
+            Map<String, Integer> cards = leftOut.group(1).equals("missing") ? missing : leftOut.group(1).equals("other side") ? otherSide : notIdentified;
+            if (cards.size() < MAX_CARDS)
+                cards.merge(clean(leftOut.group(3)), Integer.parseInt(leftOut.group(2)), Integer::sum);
+        }
     }
 
     private static void addStandIn(Map<String, Set<String>> standIns, String blueprintId, String playedCard) {

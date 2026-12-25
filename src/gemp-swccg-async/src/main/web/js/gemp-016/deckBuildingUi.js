@@ -215,7 +215,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         saveDeckBut.click(
                 function () {
                     if (that.deckName == null || that.sampleDeck) {
-                        var newDeckName = prompt("Enter the name of the deck", that._wikiDeck != null ? SwccgWikiDeck.deckName(that._wikiDeck.name) : "");
+                        var newDeckName = prompt("Enter the name of the deck", that._wikiDeck != null ? SwccgWikiDeck.deckName(that._wikiDeck.name, that._wikiDeck.title) : "");
                         if (newDeckName == null)
                             return;
                         if (newDeckName.length < 3 || newDeckName.length > 40)
@@ -482,20 +482,25 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.showWikiDeckNotice([SwccgWikiDeck.problem(422)]);
             return;
         }
-        if (this._unsavedChanges && !confirm("The deck you're working on has unsaved changes. Replace it with \"" + SwccgWikiDeck.title(fileName) + "\" and lose them?"))
+        var title = root.getAttribute("name") || SwccgWikiDeck.title(fileName);
+        if (this._unsavedChanges && !confirm("The deck you're working on has unsaved changes. Replace it with \"" + title + "\" and lose them?"))
             return;
-        this._wikiDeck = {name: fileName, title: SwccgWikiDeck.title(fileName)};
+        this._wikiDeck = {name: fileName, title: title};
         this.setupDeck(xml, null, false);
-        var missing = [], standIns = [], i;
-        var missingCards = root.getElementsByTagName("missingCard");
-        for (i = 0; i < missingCards.length; i++)
-            missing.push({title: missingCards[i].getAttribute("title"), count: parseInt(missingCards[i].getAttribute("count"), 10) || 1});
+        var standIns = [], i;
+        var leftOut = function (tag) {
+            return $.map($.makeArray(root.getElementsByTagName(tag)), function (card) {
+                return {title: card.getAttribute("title"), count: parseInt(card.getAttribute("count"), 10) || 1};
+            });
+        };
         var standInCards = root.getElementsByTagName("standIn");
         for (i = 0; i < standInCards.length; i++)
             standIns.push({title: standInCards[i].getAttribute("title"), played: standInCards[i].getAttribute("played")});
         this.showWikiDeckNotice(SwccgWikiDeck.lines({
             title: this._wikiDeck.title,
-            missing: missing,
+            missing: leftOut("missingCard"),
+            unread: leftOut("unreadCard"),
+            otherSide: leftOut("otherSideCard"),
             standIns: standIns,
             outside: root.getElementsByTagName("cardOutsideDeck").length
         }));
