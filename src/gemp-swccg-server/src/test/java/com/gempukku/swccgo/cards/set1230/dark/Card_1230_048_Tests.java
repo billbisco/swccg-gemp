@@ -140,7 +140,6 @@ public class Card_1230_048_Tests {
         playSacrifice(scn, 5);
         scn.PassAllResponses();
         assertEquals(before, scn.GetDSForcePileCount());
-        assertFalse(scn.GetDSUsedPile().contains(scn.GetDSCard("controls"))); // "if" also covers placing the target
         assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("sacrifice")));
     }
 

@@ -195,23 +195,30 @@ public class Card_1111_026_Tests {
     }
 
     @Test
-    public void LordVaderMayDeployOpponentsLightsaberLostWithItsCharacter() {
+    public void LordVaderMayDeployYourLightsaberLostWithItsCharacter() {
         var scn = GetScenario();
         var vader = scn.GetDSCard("vader");
+        var saber = scn.GetDSCard("saber");
+        AtSameSite(scn);
+        scn.AttachCardsTo(scn.GetDSCard("tarkin"), saber);
+
+        Lose(scn, scn.GetDSCard("tarkin"));
+        scn.PassAllResponsesUntil("Choose card to put on Lost Pile");
+        scn.DSChooseCard(saber);
+        PassUntilDeployOffered(scn);
+        scn.DSUseCardAction(vader, "Deploy");
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(vader, saber));
+        assertEquals(2, scn.GetIconCount(vader, Icon.WARRIOR));
+    }
+
+    @Test
+    public void LordVaderDoesNotDeployAnOpponentsLightsaber() {
+        var scn = GetScenario();
         var saber = scn.GetLSCard("jediSaber");
         AtSameSite(scn);
         scn.AttachCardsTo(scn.GetLSCard("mace"), saber);
-
-        Lose(scn, scn.GetLSCard("mace"));
-        scn.PassAllResponsesUntil("Choose card to put on Lost Pile");
-        scn.LSChooseCard(saber);
-        PassUntilDeployOffered(scn);
-        scn.DSUseCardAction(vader, "Deploy");
-        scn.DSChooseCard(saber);
-        scn.PassAllResponses();
-        assertTrue(scn.IsAttachedTo(vader, saber));
-        assertTrue(scn.game().getModifiersQuerying().grantedToUseWeapon(scn.gameState(), vader, saber));
-        assertEquals(2, scn.GetIconCount(vader, Icon.WARRIOR));
+        CheckNotOffered(scn, saber);
     }
 
     @Test
@@ -229,10 +236,10 @@ public class Card_1111_026_Tests {
     @Test
     public void LordVaderDoesNotDeployALightsaberLostFromAnotherSite() {
         var scn = GetScenario();
-        var saber = scn.GetLSCard("jediSaber");
+        var saber = scn.GetDSCard("saber");
         AtSameSite(scn);
-        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("trooper"));
-        scn.AttachCardsTo(scn.GetLSCard("trooper"), saber);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("tarkin"));
+        scn.AttachCardsTo(scn.GetDSCard("tarkin"), saber);
         CheckNotOffered(scn, saber);
     }
 
