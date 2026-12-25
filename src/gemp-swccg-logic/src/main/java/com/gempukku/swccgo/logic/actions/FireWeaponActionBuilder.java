@@ -6560,6 +6560,16 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponF11DBlasterRifleAction() {
+        return buildFireWeaponF11DBlasterRifleAction(0);
+    }
+
+    /**
+     * Builds a fire weapon action for F-11D Blaster Rifle.
+     *
+     * @param plusToDestiny amount added to the destiny whoever fires it (1 in the texts before December 2019)
+     * @return the action
+     */
+    public FireSingleWeaponAction buildFireWeaponF11DBlasterRifleAction(final int plusToDestiny) {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(_sourceCard, _weaponOrCardWithPermanentWeapon, _permanentWeapon, _repeatedFiring, _targetedAsCharacter, _defenseValueAsCharacter, _fireAtTargetFilter, _ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(_game));
 
@@ -6619,7 +6629,7 @@ public class FireWeaponActionBuilder {
                                                         }
                                                         gameState.sendMessage("Defense value: " + GuiUtils.formatAsString(valueToCompare));
 
-                                                        if ((totalDestiny + (Filters.stormtrooper.accepts(game, gameState.getWeaponFiringState().getCardFiringWeapon()) ? 1 : 0)) > valueToCompare) {
+                                                        if ((totalDestiny + plusToDestiny + (Filters.stormtrooper.accepts(game, gameState.getWeaponFiringState().getCardFiringWeapon()) ? 1 : 0)) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
                                                             action.appendEffect(
                                                                     new HitCardAndMayNotBeUsedToSatisfyAttritionEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));
