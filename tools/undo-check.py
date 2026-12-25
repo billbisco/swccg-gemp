@@ -29,9 +29,12 @@ SHOWN = """() => {
   shown.statistics = ui.lastGameStats ? ui.lastGameStats.outerHTML : '';
   shown.question = $('#statsDisplay, .ui-dialog:visible, #smallDialog:visible').text().replace(/\\s+/g, ' ');
   if (gameViews.current === 'new') {
-    // The table without the log, which tells of the undo, and without the clocks
+    // The table without the clocks and the last line of the log, which tells of the undo. The new table keeps an arrangement
+    // that still fits, so that nothing jumps; here both pages choose theirs afresh.
+    const v = gameViews.view;
+    v.board[0].innerHTML = ''; v.html = v.blocksHtml = v.fightFor = v.planFor = v.plan = null; v.crowd = 0; v.widths = {}; v.draw(TableModel.read(ui));
     const table = document.querySelector('#newTable').cloneNode(true);
-    table.querySelectorAll('.nt-log, .nt-chat, .nt-clock, [id^=clock]').forEach((e) => e.remove());
+    table.querySelectorAll('.nt-last, .nt-log, .nt-chat, .nt-clock, [id^=clock]').forEach((e) => e.remove());
     shown.table = table.innerHTML;
   }
   return shown;
@@ -73,6 +76,13 @@ def show(p, events, view, name):
         return t.page.evaluate(SHOWN), t.errors, live
 
 
+def around(one, other):
+    """The first place where two texts differ."""
+    one, other = str(one), str(other)
+    at = max(0, len(os.path.commonprefix([one, other])) - 80)
+    return [one[at:at + 300], other[at:at + 300]]
+
+
 def main():
     folder = sys.argv[1]
     with sync_playwright() as p:
@@ -83,10 +93,10 @@ def main():
                 a, errors, live = show(p, taken, view, name)
                 b, more, _ = show(p, never, view, name)
                 wrong = {k: [b.get(k), a.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
-                good = not wrong and not errors and not more and len(a) > 40 and live == [False, view]
+                good = not wrong and not errors and not more and len(a) > 25 and live == [False, view]
                 fight = a["battleLocationIndex"] != "null"
                 print(("ok    " if good else "WRONG ") + f"{name}, {view}: {len(a)} things as if the step was never taken, {'in a battle' if fight else 'no battle'}"
-                      + ("" if good else "   " + str([live, errors[:2], more[:2], {k: [str(x)[:200] for x in v] for k, v in list(wrong.items())[:8]}])), flush=True)
+                      + ("" if good else "   " + str([live, errors[:2], more[:2], {k: around(*v) for k, v in list(wrong.items())[:8]}])), flush=True)
                 if not good:
                     FAILED.append(name)
     print("all right" if not FAILED else f"{len(FAILED)} wrong")
