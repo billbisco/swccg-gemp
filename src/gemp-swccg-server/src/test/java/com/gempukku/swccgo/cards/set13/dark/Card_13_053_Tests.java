@@ -73,6 +73,9 @@ public class Card_13_053_Tests {
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("aurra"), scn.GetDSCard("card")));
         assertEquals(force, scn.GetDSForcePileCount());
     }
+    private float JediImmunity(VirtualTableScenario scn) {
+        return scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard("jedi"));
+    }
     private VirtualTableScenario FireAt(String target, int destiny) {
         var scn = GetScenario();
         scn.StartGame();
@@ -81,6 +84,7 @@ public class Card_13_053_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(scn.GetDSStartingLocation());
         scn.PassAllResponses();
+        if (target.equals("jedi")) assertTrue(JediImmunity(scn) > 0);
         scn.PrepareDSDestiny(destiny);
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("card"));
@@ -93,14 +97,14 @@ public class Card_13_053_Tests {
     public void AurraSingsBlasterRifleHitsJediWhoLosesImmunityAndHasPowerZero() {
         var scn = FireAt("jedi", 6);
         assertTrue(scn.GetLSCard("jedi").isHit());
-        assertFalse(scn.IsImmuneToAttrition(scn.GetLSCard("jedi")));
+        assertEquals(0, JediImmunity(scn), scn.epsilon);
         assertEquals(0, scn.GetPower(scn.GetLSCard("jedi")));
     }
     @Test
     public void AurraSingsBlasterRifleMissedTargetStillLosesImmunityToAttrition() {
         var scn = FireAt("jedi", 5);
         assertFalse(scn.GetLSCard("jedi").isHit());
-        assertFalse(scn.IsImmuneToAttrition(scn.GetLSCard("jedi")));
+        assertEquals(0, JediImmunity(scn), scn.epsilon);
         assertTrue(scn.GetPower(scn.GetLSCard("jedi")) > 0);
     }
     @Test
