@@ -83,7 +83,7 @@ public class Card219_031 extends AbstractSite {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextLightSideRequiredAfterTriggers(String playerOnLightSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerOnLightSideOfLocation), Filters.Jedi_Council_Chamber)
+        if (TriggerConditions.forceDrainInitiatedAt(game, effectResult, Filters.Jedi_Council_Chamber)
                 && GameConditions.isHere(game, self, Filters.Jedi)
                 && GameConditions.canCancelForceDrain(game, self)) {
 
