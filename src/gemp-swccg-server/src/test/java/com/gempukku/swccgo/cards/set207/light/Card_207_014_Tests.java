@@ -107,11 +107,13 @@ public class Card_207_014_Tests {
         scn.StartGame();
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
         scn.MoveCardsToDSHand(scn.GetDSCard("close"));
-        scn.SkipToPhase(Phase.CONTROL);
         scn.EnsureLSForcePile(1);
         scn.EnsureDSForcePile(1);
         scn.MoveCardsToTopOfLSUsedPile(scn.GetLSCard("luke"));
+        scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("close"));
+        scn.PassAllResponses();
+        scn.DSPayForceLossFromReserveDeck();
         for (int i = 0; i < 40 && !(scn.GetDecidingPlayer().equals(VirtualTableScenario.LS) && scn.LSCardActionAvailable(scn.GetLSCard("card"))); i++)
             scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSPlayCard(scn.GetLSCard("card"));

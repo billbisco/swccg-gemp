@@ -102,8 +102,8 @@ public class Card_601_153_Tests {
         scn.LSMoveCard(scn.GetLSCard("luke"), scn.GetDSCard("jundland"));
         scn.PassAllResponses();
         assertEquals(force - 1 - 2, scn.GetLSForcePileCount()); //test2
-        scn.DSPass();
-        scn.SkipToDSTurn();
+        for (int i = 0; i < 40 && scn.game().getGameState().getCurrentPlayerId().equals(VirtualTableScenario.LS); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
         assertEquals(3, scn.GetPower(scn.GetLSCard("luke"))); //test4
     }
 

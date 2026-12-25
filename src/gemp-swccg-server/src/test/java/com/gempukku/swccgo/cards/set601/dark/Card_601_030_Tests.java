@@ -88,6 +88,32 @@ public class Card_601_030_Tests {
         assertTrue(scn.GetDSReserveDeck().contains(scn.GetDSCard("card")));
     }
 
+    /** Wookiee Slaving Operation, which makes your Trandoshans slavers, with the cards it deploys. */
+    private static final StartingSetup SlavingOperation = new StartingSetup() {
+        public HashMap<String, String> Cards() {
+            return new HashMap<>() {{
+                put("operation", "601_29"); // Wookiee Slaving Operation
+                put("kashyyyk", "2_146"); // Kashyyyk
+                put("headquarters", "601_15"); // Kashyyyk: Slaving Camp Headquarters
+                put("den", "601_5"); // Den Of Thieves & Special Delivery
+            }};
+        }
+
+        public void Setup(VirtualTableScenario scn) {
+            for (int i = 0; i < 20 && scn.DSAnyDecisionsAvailable() && !scn.DSDecisionAvailable("Activate action"); i++) {
+                var parameters = scn.GetAwaitingDecisionParams(VirtualTableScenario.DS);
+                if (scn.DSDecisionAvailable("On which side"))
+                    scn.DSChoose("Left");
+                else if (parameters.containsKey("cardId") && !parameters.containsKey("selectable"))
+                    scn.DSDecided(parameters.get("cardId")[0]);
+                else if (parameters.containsKey("selectable") && scn.DSGetSelectableCount() > 0)
+                    scn.DSDecided(parameters.get("cardId")[java.util.Arrays.asList(parameters.get("selectable")).indexOf("true")]);
+                else
+                    return;
+            }
+        }
+    };
+
     /** Without the Slaving Camp Headquarters start, so that Fear Is My Ally does not get in the way of the starting Interrupt. */
     private VirtualTableScenario GetEnslavingScenario() {
         return new VirtualTableScenario(
@@ -96,8 +122,6 @@ public class Card_601_030_Tests {
                 }},
                 new HashMap<>() {{
                     put("card", "601_30");
-                    put("operation", "601_29"); // your Trandoshans are slavers
-                    put("den", "601_5"); // Den Of Thieves & Special Delivery
                     put("platform", "601_14"); // Kashyyyk: Skyhook Platform
                     put("slaver", "6_126"); // Trandoshan
                     put("vader", "15_165");
@@ -106,7 +130,7 @@ public class Card_601_030_Tests {
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
-                StartingSetup.DefaultDSGroundLocation,
+                SlavingOperation,
                 StartingSetup.NoLSStartingInterrupts,
                 StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields,
@@ -119,24 +143,25 @@ public class Card_601_030_Tests {
         var scn = GetEnslavingScenario();
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("platform"));
-        scn.GetDSCard("operation").setObjectiveDeploymentComplete(true);
-        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("operation"), scn.GetDSCard("den"), scn.GetDSCard("fear"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("fear"));
         scn.StackCardsOn(scn.GetDSCard("fear"), scn.GetDSCard("shield"));
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("slaver"), scn.GetDSCard("vader"), scn.GetLSCard("wedge"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("slaver"), scn.GetDSCard("vader"), scn.GetLSCard("wedge"));
         scn.EnsureDSForcePile(3);
         scn.SkipToPhase(Phase.BATTLE);
-        scn.DSInitiateBattle(scn.GetDSStartingLocation());
+        scn.DSInitiateBattle(scn.GetLSStartingLocation());
         scn.PassAllResponses();
         scn.SkipToDamageSegment(false);
         scn.LSChooseCard(scn.GetLSCard("wedge"));
-        for (int i = 0; i < 10 && !scn.DSCardActionAvailable(scn.GetDSCard("den"), "'Enslave' character"); i++)
+        for (int i = 0; i < 10 && !(scn.GetDecidingPlayer().equals(VirtualTableScenario.DS) && scn.DSCardActionAvailable(scn.GetDSCard("den"), "'Enslave' character")); i++)
             scn.PlayerPass(scn.GetDecidingPlayer());
         assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("card")));
         scn.DSUseCardAction(scn.GetDSCard("den"), "'Enslave' character");
-        for (int i = 0; i < 10 && !scn.DSCardPlayAvailable(scn.GetDSCard("card")); i++)
+        for (int i = 0; i < 10 && !(scn.GetDecidingPlayer().equals(VirtualTableScenario.DS) && scn.DSCardPlayAvailable(scn.GetDSCard("card"))); i++)
             scn.PlayerPass(scn.GetDecidingPlayer());
         scn.DSPlayCard(scn.GetDSCard("card"));
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSCard("shield"));
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("shield"));
         assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("card")));

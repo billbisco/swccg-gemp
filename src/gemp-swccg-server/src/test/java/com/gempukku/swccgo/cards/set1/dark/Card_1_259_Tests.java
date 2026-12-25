@@ -81,6 +81,10 @@ public class Card_1_259_Tests {
         scn.DSDismissRevealedCards();
         scn.LSDismissRevealedCards();
         scn.PassAllResponses();
+        for (int i = 0; i < 6 && scn.GetCurrentDecision().getText().contains("Choose card to put on"); i++) {
+            scn.PlayerDecided(scn.GetDecidingPlayer(), scn.GetAwaitingDecisionParams(scn.GetDecidingPlayer()).get("cardId")[0]);
+            scn.PassAllResponses();
+        }
         assertEquals(force - 1, scn.GetDSForcePileCount());
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("r2")));
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("threepio")));
