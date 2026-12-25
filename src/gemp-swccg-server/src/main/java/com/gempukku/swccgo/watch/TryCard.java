@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 public final class TryCard {
     private static final String ID_PREFIX = "card-";
     /** An id as in links: any set, an older version (211_10o), an alternate image, foil or large card (7_297~). No backs. */
-    private static final Pattern CARD_ID = Pattern.compile("\\d{1,5}_\\d{1,5}[a-z]{0,3}\\d{0,2}[\\^*~]{0,3}");
+    private static final Pattern CARD_ID = Pattern.compile("\\d{1,5}_\\d{1,6}[a-z]{0,3}\\d{0,2}[\\^*~]{0,3}");
     private static final int MOST_PEOPLE = 4;
     private static final int MOST_PLACES = 2;
     private static final String TESTED = "tested";
