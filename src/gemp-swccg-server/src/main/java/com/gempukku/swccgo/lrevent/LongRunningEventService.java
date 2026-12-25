@@ -616,14 +616,18 @@ public class LongRunningEventService {
         reload();
     }
 
-    /** Pre-play concedes by this seat in the event. */
+    /**
+     * Pre-play concedes by this seat in the event that still stand. A concede the director has since replayed or
+     * changed no longer counts toward the "more than 3" alert.
+     */
     public synchronized int concedes(int eventId, int seatId) {
-        int count = 0;
+        Set<Integer> counted = new HashSet<>();
         for (EventAudit row : audits.getOrDefault(eventId, List.of())) {
-            if ("concede".equals(row.action()) && row.seatId() != null && row.seatId() == seatId)
-                count++;
+            if ("concede".equals(row.action()) && row.seatId() != null && row.seatId() == seatId
+                    && row.pairingId() != null && concededBeforePlay(row.pairingId()))
+                counted.add(row.pairingId());
         }
-        return count;
+        return counted.size();
     }
 
     /** True when this pairing's result is a pre-play concede that still stands. */
