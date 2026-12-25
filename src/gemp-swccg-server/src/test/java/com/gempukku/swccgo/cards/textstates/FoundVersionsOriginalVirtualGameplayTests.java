@@ -451,7 +451,7 @@ public class FoundVersionsOriginalVirtualGameplayTests {
     // ---- Objectives: started from the deck, so that their starting cards deploy too
 
     /** Plays the objective and chooses its starting cards wherever a choice comes up. */
-    private static StartingSetup objective(boolean light, String id, String... cards) {
+    static StartingSetup objective(boolean light, String id, String... cards) {
         return new StartingSetup() {
             @Override
             public HashMap<String, String> Cards() {
@@ -474,7 +474,9 @@ public class FoundVersionsOriginalVirtualGameplayTests {
                     }
                     if (chosen)
                         continue;
-                    if (light ? scn.LSDecisionAvailable("On which side") : scn.DSDecisionAvailable("On which side")) {
+                    if (light && scn.LSDecisionAvailable("capacity slot"))
+                        scn.LSChoose("Pilot");
+                    else if (light ? scn.LSDecisionAvailable("On which side") : scn.DSDecisionAvailable("On which side")) {
                         if (light) scn.LSDecided(0); else scn.DSDecided(0);
                     }
                     else if (light && scn.LSDecisionAvailable("Deploy ")) scn.LSChooseNo();
@@ -485,7 +487,7 @@ public class FoundVersionsOriginalVirtualGameplayTests {
         };
     }
 
-    private static VirtualTableScenario withObjective(boolean light, StartingSetup objective, Map<String, String> yours) {
+    static VirtualTableScenario withObjective(boolean light, StartingSetup objective, Map<String, String> yours) {
         return new VirtualTableScenario(new HashMap<>(light ? yours : Map.of()), new HashMap<>(light ? Map.of() : yours), 20, 20,
                 light ? objective : StartingSetup.DefaultLSGroundLocation, light ? StartingSetup.DefaultDSGroundLocation : objective,
                 StartingSetup.DeclineLSStartingInterrupt, StartingSetup.DeclineDSStartingInterrupt,

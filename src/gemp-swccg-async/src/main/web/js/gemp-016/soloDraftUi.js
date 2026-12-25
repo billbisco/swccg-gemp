@@ -2,6 +2,7 @@ var GempSwccgSoloDraftUI = Class.extend({
     // Constants for card info dialog sizing
     DIALOG_HORIZONTAL_SPACE: 30,
     DIALOG_VERTICAL_SPACE: 45,
+    WIKI_FOOTER_HEIGHT: 28,
     CARD_HORIZONTAL_WIDTH: 500,
     CARD_HORIZONTAL_HEIGHT: 380,
     CARD_VERTICAL_WIDTH: 360,
@@ -502,18 +503,25 @@ var GempSwccgSoloDraftUI = Class.extend({
 
          this.infoDialog.append(floatCardDiv);
 
+         var wiki = card.createWikiFooter();
+         var footerHeight = 0;
+         if (wiki) {
+             this.infoDialog.append(wiki);
+             footerHeight = this.WIKI_FOOTER_HEIGHT;
+         }
+
          var windowWidth = $(window).width();
          var windowHeight = $(window).height();
 
          if (card.horizontal) {
              this.infoDialog.dialog({
                  width: Math.min(this.CARD_HORIZONTAL_WIDTH + this.DIALOG_HORIZONTAL_SPACE, windowWidth),
-                 height: Math.min(this.CARD_HORIZONTAL_HEIGHT + this.DIALOG_VERTICAL_SPACE, windowHeight)
+                 height: Math.min(this.CARD_HORIZONTAL_HEIGHT + this.DIALOG_VERTICAL_SPACE + footerHeight, windowHeight)
              });
          } else {
              this.infoDialog.dialog({
                  width: Math.min(this.CARD_VERTICAL_WIDTH + this.DIALOG_HORIZONTAL_SPACE, windowWidth),
-                 height: Math.min(this.CARD_VERTICAL_HEIGHT + this.DIALOG_VERTICAL_SPACE, windowHeight)
+                 height: Math.min(this.CARD_VERTICAL_HEIGHT + this.DIALOG_VERTICAL_SPACE + footerHeight, windowHeight)
              });
          }
          this.infoDialog.dialog("open");

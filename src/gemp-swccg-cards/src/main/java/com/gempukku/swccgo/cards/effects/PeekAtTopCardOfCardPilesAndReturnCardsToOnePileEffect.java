@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -61,6 +62,9 @@ class PeekAtTopCardOfCardPilesAndReturnCardsToOnePileEffect extends AbstractSubA
                 new PassthruEffect(subAction) {
                     @Override
                     protected void doPlayEffect(final SwccgGame game) {
+                        if (LegacyPeekProhibited.check(game, _playerId))
+                            return;
+
                         final Map<PhysicalCard, String> topCardsMap = new HashMap<PhysicalCard, String>();
                         final List<PhysicalCard> topCards = new ArrayList<PhysicalCard>();
                         final String[] cardPileChoices = new String[_cardPiles.size()];

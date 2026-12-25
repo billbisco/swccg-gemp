@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.effects.LegacyPeekProhibited;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -60,6 +61,9 @@ public class PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect extends Abstra
                 new PassthruEffect(subAction) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
+                        if (LegacyPeekProhibited.check(game, _playerId))
+                            return;
+
                         final Map<PhysicalCard, String> topCardsMap = new HashMap<PhysicalCard, String>();
                         final List<PhysicalCard> topCards = new ArrayList<PhysicalCard>();
                         StringBuilder cardPileText = new StringBuilder(_playerId.equals(_cardPileOwner) ? "" : (_cardPileOwner + "'s "));

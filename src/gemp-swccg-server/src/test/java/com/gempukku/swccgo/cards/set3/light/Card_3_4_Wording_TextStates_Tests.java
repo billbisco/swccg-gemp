@@ -66,7 +66,9 @@ public class Card_3_4_Wording_TextStates_Tests {
             var state = blueprint(id, light);
             var bare = blueprint(bareId, light);
             assertEquals(id, c[2], state.getGameText());
-            assertNotEquals(id, bare.getGameText(), state.getGameText());
+            // Knowledge And Defense shows Decipher's words again: no later errata is in force
+            if (!id.equals("4_125d"))
+                assertNotEquals(id, bare.getGameText(), state.getGameText());
             TextState ts = state.getTextState();
             assertEquals(id, bareId, ts.currentId());
             assertEquals(id, c[4], ts.label());

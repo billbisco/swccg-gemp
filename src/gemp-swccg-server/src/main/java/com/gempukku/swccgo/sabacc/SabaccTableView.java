@@ -23,6 +23,16 @@ import java.util.*;
  * hands face down until they are revealed. Nobody is shown a card they could not see at a real table.</p>
  */
 public final class SabaccTableView {
+    /** The table option "Aid: Best values" in the table's info (off by default, swccg-guild/work#89). */
+    public static final String BEST_VALUES_AID = "bestValuesAid";
+
+    /** Whether a table, by its info JSON, offers the "Best values" aid; off when the info does not say so. */
+    public static boolean bestValuesAid(String tableInfo) {
+        if (tableInfo == null || tableInfo.isEmpty())
+            return false;
+        return JSON.parseObject(tableInfo).getBooleanValue(BEST_VALUES_AID);
+    }
+
     private SabaccTableView() {
     }
 

@@ -40,7 +40,7 @@ import java.util.List;
  */
 public class Card1109_017 extends AbstractNormalEffect {
     public Card1109_017() {
-        super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Quick Draw", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
+        super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Quick Draw", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
         setVirtualSuffix(true);
         setLore("It's high noon on Dagobah, his droid's reined in and Luke's got a fistful of credits.");
         setGameText("Deploy on table. Your lightsabers are destiny +2 and may target vehicles using 1 Force (each destiny draw is -2). If your character weapon (except a grenade) just lost, may use 1 Force to place that weapon in Used Pile. Once per game, may deploy Sai'torr Kal Fas from Reserve Deck; reshuffle. (Immune to Alter.)");

@@ -16,6 +16,7 @@ import com.gempukku.swccgo.cards.conditions.OnCloudCityCondition;
 import com.gempukku.swccgo.cards.conditions.UnderNighttimeConditionConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -135,7 +136,11 @@ public class GameConditions {
      */
     public static boolean canUseForceToPlayInterrupt(SwccgGame game, String playerId, PhysicalCard card, float amount) {
         int cost = additionalForceUseRequiredToPlayInterrupt(game, playerId, card);
-        if (!game.getModifiersQuerying().isInterruptPlayForFree(game.getGameState(), card)) {
+        ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
+        boolean free = modifiersQuerying.isInterruptPlayForFree(game.getGameState(), card)
+                || (modifiersQuerying.getInterruptType(game.getGameState(), card) == CardSubtype.USED
+                && modifiersQuerying.isUsedInterruptPlayForFree(game.getGameState(), card));
+        if (!free) {
             cost += amount;
         }
         return (cost <= forceAvailableToUse(game, playerId));

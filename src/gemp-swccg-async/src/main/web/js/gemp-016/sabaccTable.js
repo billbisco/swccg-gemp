@@ -64,19 +64,28 @@ var SabaccTablePage = (function () {
                 continue;
             var text = $("<div></div>").html(events[i].getAttribute("message") || "").text();
             // ... including Lando's tell and, after the showdown, what came out of his sleeve
-            if (/^Hand \d+:|wins sabacc game|\u00ab|is a draw|now has|Sabacc table|wins double|perfect sabacc|leaves the table|move a little too quickly|palmed/.test(text)
-                    && !/initiates|draws a card|puts .* on Used Pile|choose/.test(text))
+            if (!/initiates|draws a card|puts .* on Used Pile|choose/.test(text))
                 pending.push(text);
         }
         this.pendingLines = pending;
         this.flushLines();
     };
 
+    /** A table line worth the chat: hands, results, what the dealer says ("R'kik: ..."), Lando's tell and reveal. */
+    SabaccTablePage.prototype.isTableLine = function (text) {
+        var dealer = ((this.view || {}).table || {}).dealer;
+        if (dealer && text.indexOf(dealer + ": ") === 0)
+            return true;
+        return /^Hand \d+:|wins sabacc game|is a draw|now has|Sabacc table|wins double|perfect sabacc|leaves the table|move a little too quickly|palmed/.test(text);
+    };
+
     SabaccTablePage.prototype.flushLines = function () {
-        if (!this.chatBox || !this.pendingLines)
+        // Wait for the chat and for the table (the dealer's name decides which lines are the dealer's)
+        if (!this.chatBox || !this.pendingLines || !this.view)
             return;
         for (var i = 0; i < this.pendingLines.length; i++)
-            this.chatBox.appendMessage($("<span class='sb-table-line'></span>").text(this.pendingLines[i]).wrap("<div></div>").parent().html(), "sbTableMessage");
+            if (this.isTableLine(this.pendingLines[i]))
+                this.chatBox.appendMessage($("<span class='sb-table-line'></span>").text(this.pendingLines[i]).wrap("<div></div>").parent().html(), "sbTableMessage");
         this.pendingLines = [];
     };
 
@@ -139,6 +148,7 @@ var SabaccTablePage = (function () {
                 that.refreshing = false;
                 that.view = view;
                 that.draw();
+                that.flushLines();
                 if (that.refreshAgain) {
                     that.refreshAgain = false;
                     that.refresh();
@@ -162,6 +172,7 @@ var SabaccTablePage = (function () {
         var t = v.table || {};
         if (!this.dressed)
             this.dress(t);
+        this.drawRules(v);
         var decision = v.decision && String(v.decision.id) !== String(this.answeredDecisionId) ? v.decision : null;
         if (decision && this.autoAnswer(decision))
             return;
@@ -303,7 +314,6 @@ var SabaccTablePage = (function () {
         if (showLast)
             centre.append(this.resultBanner(v));
         else {
-            centre.append(this.rulesCard(v));
             if (v.bet && v.handInProgress)
                 centre.append(this.pot(this.money(v.bet, v.currency)));
             else if (v.role === "punter" && decision && decision.text.indexOf(BET_TEXT) >= 0)
@@ -345,11 +355,41 @@ var SabaccTablePage = (function () {
             .append($("<div class='sb-result-line'></div>").text(line));
     };
 
+    /** The house rules stay on the table, in a panel the player may fold away (remembered in this browser). */
+    SabaccTablePage.prototype.drawRules = function (v) {
+        var panel = this.$(".sb-rules-panel");
+        if (!panel.length || panel.data("drawn"))
+            return;
+        panel.data("drawn", true);
+        var folded = false;
+        try { folded = window.localStorage.getItem("sabaccRules") === "min"; } catch (e) { }
+        var head = $("<button type='button' class='sb-rules-head'></button>");
+        var body = this.rulesCard(v);
+        var show = function () {
+            panel.toggleClass("sb-rules-min", folded);
+            body.toggle(!folded);
+            head.empty().append($("<span class='sb-rules-title'></span>").text("House rules"))
+                .append($("<span class='sb-rules-fold'></span>").text(folded ? "Show \u25B8" : "Hide \u25BE"))
+                .attr("aria-expanded", folded ? "false" : "true");
+        };
+        head.bind("click", function () {
+            folded = !folded;
+            try { window.localStorage.setItem("sabaccRules", folded ? "min" : "open"); } catch (e) { }
+            show();
+        });
+        panel.empty().append(head).append(body);
+        show();
+    };
+
     SabaccTablePage.prototype.rulesCard = function (v) {
         var t = v.table || {};
         var box = $("<div class='sb-rules'></div>");
-        box.append($("<div class='sb-rules-title'></div>").text("House rules"));
         box.append($("<div class='sb-rules-text'></div>").text(t.fairDecks ? "No wild or clone cards: every card counts its destiny." : (t.rules || "")));
+        if (t.tablePerks)
+            box.append($("<div class='sb-rules-text sb-rules-perks'></div>").text(t.tablePerks));
+        box.append($("<div class='sb-rules-text sb-rules-aid'></div>").text(t.bestValuesAid
+            ? "Aid: Best values is on. The table can set your wild and clone values for you."
+            : "Aid: Best values is off. You set your own wild and clone values."));
         box.append($("<div class='sb-rules-text sb-rules-goal'></div>").text("Closest to 11 without going over wins. Same total: fewer cards wins."));
         var odds = this.oddsText(t.housePays);
         var limits = [];
@@ -493,7 +533,9 @@ var SabaccTablePage = (function () {
         var actions = $("<div class='sb-panel-actions'></div>");
         if (text.indexOf("Choose card to set sabacc value") === 0) {
             title.text("Set your wild and clone cards");
-            body.append($("<div class='sb-panel-line'></div>").text("Click a glowing card in your hand to set its value, or let the table pick the best values."));
+            body.append($("<div class='sb-panel-line'></div>").text(((v.table || {}).bestValuesAid)
+                ? "Click a glowing card in your hand to set its value, or let the table pick the best values."
+                : "Click a glowing card in your hand to set its value."));
         } else if (text.indexOf("Choose wild card value") === 0) {
             title.text("Choose this wild card's value");
             var p = decision.params, min = parseInt(p.min[0], 10), max = parseInt(p.max[0], 10);
@@ -525,7 +567,9 @@ var SabaccTablePage = (function () {
                 })(i);
             }
         }
-        actions.append($("<button type='button' class='sb-btn'></button>").text("Best values").bind("click", function () { that.bestValues(); }));
+        // "Aid: Best values" is a table option (off by default): the table sets your values only if you chose it
+        if ((v.table || {}).bestValuesAid)
+            actions.append($("<button type='button' class='sb-btn'></button>").text("Best values").bind("click", function () { that.bestValues(); }));
         panel.append(actions);
         return panel;
     };
@@ -697,41 +741,97 @@ var SabaccTablePage = (function () {
         face.removeClass(moods);
         if (face.length && face[0].offsetWidth >= 0) // restart the animation
             face.addClass("sb-mood-" + mood);
-        bubble.find(".sb-bubble-text").text("«" + latest.text + "»");
-        bubble.find(".sb-bubble-means").text(latest.translation ? "“" + latest.translation + "”" : "");
+        bubble.find(".sb-bubble-text").text(latest.text);
+        bubble.find(".sb-bubble-means").text(latest.translation || "");
         bubble.stop(true, true).fadeIn(200);
         clearTimeout(this.sayTimer);
         this.sayTimer = setTimeout(function () { bubble.fadeOut(400); }, 5500);
     };
 
-    // ---- music: on unless turned off (kept in this browser); starts on the first click if the browser blocks it
+    // ---- music: a speaker button and a volume slider (0 is off). The volume and the mute are kept in this browser
+    // for every table; the first visit plays at full volume. If the browser blocks sound until the page is used,
+    // the music starts on the first click or key.
     SabaccTablePage.prototype.startMusic = function () {
         var that = this;
-        var button = this.$(".sb-music");
+        var box = this.$(".sb-music");
+        var button = box.find(".sb-music-btn");
+        var slider = box.find(".sb-volume");
         var audio = new Audio("audio/sabacc-song.m4a");
         audio.loop = true;
         this.audio = audio;
-        var wants = true;
-        try { wants = window.localStorage.getItem("sabaccMusic") !== "off"; } catch (e) { }
-        var label = function () { button.text(audio.paused ? (wants ? "Music: on (click to start)" : "Music: off") : "Music: on"); };
+        var volume = 100, muted = false;
+        try {
+            var saved = window.localStorage.getItem("sabaccVolume");
+            if (saved !== null && !isNaN(parseInt(saved, 10)))
+                volume = Math.max(0, Math.min(100, parseInt(saved, 10)));
+            muted = window.localStorage.getItem("sabaccMuted") === "1" || (saved === null && window.localStorage.getItem("sabaccMusic") === "off");
+        } catch (e) { }
+        var save = function () {
+            try {
+                window.localStorage.setItem("sabaccVolume", String(volume));
+                window.localStorage.setItem("sabaccMuted", muted ? "1" : "0");
+            } catch (err) { }
+        };
+        var level = function () { return muted ? 0 : volume; };
+        var waitingForClick = false;
+        var show = function () {
+            var on = level() > 0;
+            box.toggleClass("sb-music-off", !on);
+            button.html(on ? SPEAKER_ON : SPEAKER_OFF)
+                .attr("aria-label", on ? "Mute the music" : "Play the music")
+                .attr("title", on ? (audio.paused ? "Music: click anywhere to start" : "Music: " + volume + "%") : "Music: off");
+            slider.val(level());
+        };
         var play = function () {
+            audio.volume = level() / 100;
+            if (level() === 0) {
+                audio.pause();
+                show();
+                return;
+            }
             var p = audio.play();
             if (p && p.then)
-                p.then(label, function () {
-                    label();
-                    $(document).one("click keydown", function () { if (wants && audio.paused) audio.play().then(label, label); });
+                p.then(show, function () {
+                    show();
+                    if (waitingForClick)
+                        return;
+                    waitingForClick = true;
+                    $(document).one("click keydown", function () {
+                        waitingForClick = false;
+                        if (level() > 0 && audio.paused)
+                            audio.play().then(show, show);
+                    });
                 });
-            label();
+            show();
         };
         button.bind("click", function (e) {
             e.stopPropagation();
-            if (audio.paused) { wants = true; play(); } else { wants = false; audio.pause(); label(); }
-            try { window.localStorage.setItem("sabaccMusic", wants ? "on" : "off"); } catch (err) { }
-            that.drawOptions();
+            if (level() > 0)
+                muted = true;
+            else {
+                muted = false;
+                if (volume === 0)
+                    volume = 100;
+            }
+            save();
+            play();
         });
-        this.musicWanted = function () { return wants; };
-        if (wants) play(); else label();
+        slider.bind("input change", function (e) {
+            e.stopPropagation();
+            volume = parseInt(slider.val(), 10) || 0;
+            muted = false;
+            save();
+            play();
+        });
+        slider.bind("click", function (e) { e.stopPropagation(); });
+        this.musicLevel = level;
+        play();
     };
+
+    var SPEAKER_ON = "<svg width='18' height='18' viewBox='0 0 24 24' aria-hidden='true'><path fill='currentColor' d='M4 9h4l5-4v14l-5-4H4z'/>"
+        + "<path fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' d='M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11'/></svg>";
+    var SPEAKER_OFF = "<svg width='18' height='18' viewBox='0 0 24 24' aria-hidden='true'><path fill='currentColor' d='M4 9h4l5-4v14l-5-4H4z'/>"
+        + "<path fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' d='M16.5 9.5l5 5M21.5 9.5l-5 5'/></svg>";
 
     // ---- chat, players, options
     SabaccTablePage.prototype.startChat = function () {
@@ -749,13 +849,8 @@ var SabaccTablePage = (function () {
     };
 
     SabaccTablePage.prototype.drawOptions = function () {
-        var that = this;
         var pane = this.$(".sb-pane-options").empty();
-        var musicOn = this.audio && !this.audio.paused;
-        pane.append($("<label class='sb-option'></label>")
-            .append($("<input type='checkbox'>").attr("checked", musicOn ? "checked" : null).bind("change", function () { that.$(".sb-music").click(); }))
-            .append(" Music"));
-        pane.append($("<div class='sb-option-note'></div>").text("Turning music off is remembered for every table in this browser."));
+        pane.append($("<div class='sb-option-note'></div>").text("Music: use the speaker and the slider at the top right. Slide to 0 for no music. Your volume is remembered for every table in this browser."));
         pane.append($("<a class='sb-option-link' href='hall.html'>Back to the Hall</a>"));
     };
 

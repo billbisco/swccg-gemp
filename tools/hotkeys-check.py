@@ -1,0 +1,498 @@
+#!/usr/bin/env python3
+"""Browser checks of the keyboard shortcuts. Needs Python Playwright with Chromium (and Firefox, if installed); no server.
+
+    tools/hotkeys-check.py [folder for pictures]
+
+Opens this checkout's hall.html, deckBuild.html and game.html with a stand-in server, presses real keys, and checks:
+the settings (change, clear, switch off, reload, restore, one player's keys are not another's), conflicts, typing and
+dialogs, and in a game on both tables that Pass and Done have no key at first, act on the open question only, and once.
+"""
+import mimetypes, os, re, sys, urllib.parse
+from playwright.sync_api import sync_playwright
+
+WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
+OUT = sys.argv[1] if len(sys.argv) > 1 else None
+PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
+FAILED = []
+
+
+def report(what, good, more=""):
+    print(("ok    " if good else "WRONG ") + what + ("" if good else "   " + str(more)), flush=True)
+    if not good:
+        FAILED.append(what)
+
+
+def table(number, status, players, action="add"):
+    return f'<table action="{action}" id="{number}" status="{status}" gameId="g{number}" statusDescription="{status.title()}" watchable="true" players="{players}" playerIds="" format="Open" tournament="Casual" playing="false" formatCode="open" collectionCode="default" options=""/>'
+
+
+many = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
+CARDS = ["11", "12", "13"]
+
+
+def actions(number):
+    n = len(CARDS)
+    return f'<ge type="D" id="{number}" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Choose Deploy action or Pass">' + many("cardId", CARDS) + many("actionId", range(n)) + many("actionText", ["Deploy"] * n) \
+        + many("blueprintId", ["inPlay"] * n) + many("testingText", ["null"] * n) + many("backSideTestingText", ["null"] * n) + many("horizontal", ["false"] * n) + many("noPass", ["false"]) + "</ge>"
+
+
+def select(number, least=1, most=2):
+    return f'<ge type="D" id="{number}" participantId="me" decisionType="CARD_SELECTION" text="Choose cards">' + many("min", [least]) + many("max", [most]) + many("cardId", CARDS) + "</ge>"
+
+
+def yes_no(number):
+    return f'<ge type="D" id="{number}" participantId="me" decisionType="MULTIPLE_CHOICE" text="Draw destiny?">' + many("results", ["Yes", "No"]) + many("defaultIndex", [-1]) + "</ge>"
+
+
+class Server:
+    """questions: what is asked, one after the other: each answer brings the next."""
+
+    def __init__(self, questions=(), player="Luke", seat="me"):
+        self.questions, self.player, self.seat, self.answers, self.sent = list(questions), player, seat, [], []
+        self.hall = "".join([table(1, "WAITING", "Leia"), table(2, "WAITING", "Han"), table(3, "PLAYING", "Lando,Chewie")])
+
+    def next(self):
+        return self.questions.pop(0) if self.questions else ""
+
+    def answer(self, route):
+        request = route.request
+        path = urllib.parse.unquote(urllib.parse.urlparse(request.url).path)
+        local = os.path.join(WEB, path[len("/gemp-swccg/"):]) if path.startswith("/gemp-swccg/") else ""
+        form = urllib.parse.parse_qs(request.post_data or "")
+        xml = lambda body: route.fulfill(body=body, content_type="text/xml")
+        if "/gemp-swccg-server" not in path:
+            if os.path.isfile(local):
+                return route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+            if re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
+                return route.fulfill(body=PICTURE, content_type="image/svg+xml")
+            return route.fulfill(body="", content_type="text/javascript" if path.endswith(".js") else "text/plain")
+        path = path.split("/gemp-swccg-server")[1]
+        if request.method == "POST":
+            self.sent.append((path, form))
+        if path == "/playerStats/playerInfo":
+            return route.fulfill(body='{"name":"%s","type":"u"}' % self.player, content_type="application/json")
+        if path.endswith("/gameSettings") or path.endswith("cardFacts"):
+            return route.fulfill(body="{}", content_type="application/json")
+        if path == "/hall":
+            return xml(f'<hall currency="100" channelNumber="1" motd="" serverTime="12:00">{self.hall}</hall>')
+        if path == "/hall/update":
+            return None  # as the server does: no news, no answer
+        if path.startswith("/chat/"):
+            return xml(f'<chat roomName="x"><user name="{self.player}">{self.player}</user></chat>') if request.method == "GET" else None
+        if path.startswith("/game/1"):
+            what = path[len("/game/1"):]
+            if not what and request.method == "GET":
+                put = "".join(f'<ge type="PCIP" blueprintId="1_{i}" cardId="{i}" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>' for i in CARDS) if self.seat == "me" else ""
+                return xml(f'<gameState cn="1"><ge type="P" allParticipantIds="me,you" participantId="{self.seat}"/>{put}{self.next()}<clocks><clock participantId="me">900</clock><clock participantId="you">900</clock></clocks></gameState>')
+            if "decisionId" in form:
+                self.answers.append(form["decisionId"][0] + ":" + form.get("decisionValue", [""])[0])
+                return xml(f'<update cn="1">{self.next()}</update>')
+            return None if what == "" else xml("<x/>")
+        if path.startswith("/collection/"):
+            return xml('<collection count="4">' + "".join(f'<card blueprintId="1_{i}" count="4" side="LIGHT" title="Card {i}"/>' for i in range(3, 7)) + "</collection>")
+        if path == "/collection":
+            return xml("<collections/>")
+        if path == "/deck/stats":
+            return route.fulfill(body="Stats", content_type="text/html")
+        if path == "/deck" and request.method == "GET":
+            return xml('<deck revision="1"><card blueprintId="1_3"/><card blueprintId="1_4"/></deck>')
+        return xml("<x/>")
+
+
+class Page:
+    def __init__(self, kind, address, server, size=(1280, 860), **more):
+        self.browser = kind.launch()
+        self.context = self.browser.new_context(viewport={"width": size[0], "height": size[1]}, **more)
+        self.server, self.errors, self.address, self.dialogs = server, [], address, []
+        self.context.route("**/*", lambda route: self.server.answer(route))
+        self.page = self.context.new_page()
+        self.page.set_default_timeout(8000)
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
+        self.page.on("console", lambda m: self.errors.append(m.text[:300]) if m.type == "error" and "unload is not allowed" not in m.text else None)  # jQuery 1.6 on a new Chromium
+        self.page.on("dialog", self.dialog)
+        self.load()
+
+    def dialog(self, d):
+        self.dialogs.append(d.message)
+        d.accept("My deck") if d.type == "prompt" else d.accept()
+
+    def load(self):
+        self.page.goto("http://page.test/gemp-swccg/" + self.address)
+        self.page.wait_for_function("window.GempHotkeys && GempHotkeys.hotkeys && GempHotkeys.hotkeys.player !== null")
+        self.page.wait_for_timeout(900)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.browser.close()
+
+    def key(self, *names):
+        for name in names:
+            self.page.keyboard.press(name)
+            self.page.wait_for_timeout(60)
+
+    def see(self, script):
+        return self.page.evaluate(script)
+
+    def visible(self, selector):
+        return self.page.locator(selector + ":visible").count()
+
+    def picture(self, name):
+        if OUT:
+            self.page.wait_for_timeout(250)
+            self.page.screenshot(path=os.path.join(OUT, name + ".png"))
+
+    def set(self, action, key):
+        self.page.evaluate("GempHotkeys.open('edit')")
+        self.page.click(f"[data-focus='key {action}']")
+        self.page.keyboard.press(key)
+
+    def close(self):
+        self.page.evaluate("GempHotkeys.window.close()")
+
+    def key_of(self, action):
+        return self.see(f"GempHotkeys.hotkeys.keyOf(GempHotkeys.hotkeys.action('{action}'))")
+
+
+FOCUS = "document.activeElement.id || document.activeElement.textContent.trim()"
+
+
+def hall(kind, name):
+    with Page(kind, "hall.html", Server()) as t:
+        page = t.page
+        t.key("?")
+        report(f"{name} lobby: ? shows the keys of this screen", "Lobby" in page.inner_text("#hk-title") and page.locator(".hk-reference > div").count() == 7)
+        t.picture(name + "-hall-reference-1280")
+        t.key("Escape", "n")
+        first = t.see(FOCUS)
+        t.key("n", "n")
+        third = t.see(FOCUS)
+        t.key("Shift+N")
+        report(f"{name} lobby: N goes from table to table, to their buttons", [first, third, t.see("document.activeElement.closest('tr').className.split(' ')[0]")] == ["Join table", "Watch game", "table2"], [first, third])
+        t.picture(name + "-hall-table-1280")
+        t.key("Enter")
+        report(f"{name} lobby: Enter opens the usual join window; keys do nothing under it", t.visible("#join-table-popup .play-flow-panel") == 1)
+        t.see("document.activeElement.blur()")
+        t.key("t", "f")
+        report(f"{name} lobby: no hotkey under a window", t.visible("#create-table-popup .play-flow-panel") == 0 and t.visible(".hk-filter") == 0)
+        t.load()
+        t.key("f")
+        page.keyboard.type("han dtn?")
+        page.wait_for_timeout(80)
+        report(f"{name} lobby: typing in the filter is only typing", t.see("document.activeElement.value") == "han dtn?" and t.visible(".hk-overlay") == 0 and t.visible("#create-table-popup .play-flow-panel") == 0)
+        page.keyboard.press("ControlOrMeta+a")
+        page.keyboard.type("han")
+        t.server.hall = ""
+        rows = t.see("[...document.querySelectorAll('#tablesDiv tr')].filter((r) => r.offsetWidth && !r.querySelector('th')).map((r) => r.cells[3].textContent.trim())")
+        report(f"{name} lobby: the filter shows the tables with these words", rows == ["Han"], rows)
+        t.picture(name + "-hall-filter-1280")
+        t.key("Escape")
+        report(f"{name} lobby: Esc closes the filter", t.visible(".hk-filter") == 0 and len(t.see("[...document.querySelectorAll('#tablesDiv tr.hk-filtered')]")) == 0)
+        t.key("c")
+        page.keyboard.type("dfnt?")
+        report(f"{name} lobby: C writes in the chat, and there keys are letters", t.see("document.activeElement.id + document.activeElement.value") == "chatTalkdfnt?", t.see(FOCUS))
+        page.focus("#wiki-button")
+        page.keyboard.press("Tab")
+        report(f"{name} lobby: Tab goes on as usual", t.see("document.activeElement.id") == "merchant-button", t.see(FOCUS))
+        t.see("document.activeElement.blur()")
+        with t.context.expect_page() as opened:
+            page.keyboard.press("d")
+        report(f"{name} lobby: D opens the Deckbuilder", "deckBuild.html" in opened.value.url)
+        opened.value.close()
+        page.bring_to_front()
+        t.key("t")
+        report(f"{name} lobby: T opens Create Table, nothing is created", t.visible("#create-table-popup .play-flow-panel") == 1 and not [s for s in t.server.sent if s[0] == "/hall"], t.server.sent)
+        report(f"{name} lobby: no script error", not t.errors, t.errors)
+
+
+def settings(kind, name):
+    with Page(kind, "hall.html", Server()) as t:
+        page = t.page
+        page.click("#infoButtons .hk-open")
+        t.picture(name + "-settings-1280")
+        page.click("[data-focus='key hall.play']")
+        t.picture(name + "-settings-press-1280")
+        t.key("Control+s")
+        refused = page.inner_text(".hk-says")
+        t.key("d")  # it still waits for a key
+        says = page.inner_text(".hk-says")
+        report(f"{name} settings: a browser key is refused, a used key is explained and not taken", "browser" in refused and "Open the Deckbuilder (Lobby)" in says and t.key_of("hall.play") == "T" and t.key_of("hall.deckbuilder") == "D", [refused, says])
+        t.picture(name + "-settings-conflict-1280")
+        page.click("[data-focus='replace hall.play']")
+        report(f"{name} settings: replacing takes the key from the other", [t.key_of("hall.play"), t.key_of("hall.deckbuilder")] == ["D", ""])
+        page.click("[data-focus='clear hall.filter']")
+        page.click("[data-focus='key deck.save']")
+        t.key("d")  # used in the lobby, free in the Deckbuilder
+        report(f"{name} settings: a key serves again on another screen", t.key_of("deck.save") == "D" and t.visible(".hk-says") == 0)
+        page.click("[data-focus='key game.pass']")
+        t.key("Space")
+        page.wait_for_timeout(100)
+        report(f"{name} settings: Space can be chosen and does not press the button", t.key_of("game.pass") == "Space" and t.visible(".hk-asking") == 0)
+        t.load()
+        kept = [t.key_of(k) for k in ("hall.play", "hall.deckbuilder", "hall.filter", "deck.save", "game.pass", "hall.chat")]
+        t.key("f")
+        nothing = t.visible(".hk-filter") == 0
+        t.key("d")
+        report(f"{name} settings: kept after a reload, and used", kept == ["D", "", "", "D", "Space", "C"] and nothing and t.visible("#create-table-popup .play-flow-panel") == 1, kept)
+        t.server.player = "Leia"
+        t.load()
+        report(f"{name} settings: another player in the same browser has their own", [t.key_of("hall.play"), t.key_of("hall.filter"), t.key_of("game.pass")] == ["T", "F", ""])
+        t.server.player = "Luke"
+        t.load()
+        t.see("GempHotkeys.open('edit')")
+        page.uncheck("#hk-on")
+        t.load()
+        t.key("d", "?", "c")
+        report(f"{name} settings: all switched off, also after a reload", t.visible("#create-table-popup .play-flow-panel") + t.visible(".hk-overlay") == 0 and t.see("document.activeElement.id") != "chatTalk")
+        page.click("#infoButtons .hk-open")
+        page.click("[data-focus='restore']")
+        t.close()
+        t.key("t")
+        report(f"{name} settings: restored to the defaults", [t.key_of(k) for k in ("hall.play", "hall.deckbuilder", "hall.filter", "deck.save", "game.pass")] == ["T", "D", "F", "", ""] and t.visible("#create-table-popup .play-flow-panel") == 1)
+        page.reload()
+        t.load()
+        page.keyboard.press("?")
+        page.keyboard.press("Tab")
+        for _ in range(4):
+            page.keyboard.press("Tab")
+        report(f"{name} settings: the focus stays in the window", t.see("!!document.activeElement.closest('.hk-panel')"))
+        t.key("Escape")
+        page.click("#tab-account a")
+        page.wait_for_selector("#account-hotkeys button")
+        page.click("#account-hotkeys button")
+        report(f"{name} settings: also from My Account", t.visible(".hk-list") == 1)
+        page.hover("[data-focus='close']")
+        t.close()
+        page.click("#tab-game-hall a")
+        page.hover("#deckbuilder-button")
+        report(f"{name} hints: a button tells its key", "(Key: D)" in page.get_attribute("#deckbuilder-button", "title") and page.get_attribute("#deckbuilder-button", "aria-keyshortcuts") == "D")
+        report(f"{name} settings: no script error", not t.errors, t.errors)
+
+
+def deck(kind, name):
+    count = "[document.querySelectorAll('.cardInDeck, .cardOutsideDeck').length, $('.cardInDeck').map((i, e) => 1 + $(e).data('card').attachedCards.length).get().join()]"
+    with Page(kind, "deckBuild.html", Server()) as t:
+        page = t.page
+        t.key("a", "r")
+        start = t.see(count)
+        for action, key in (("deck.add", "a"), ("deck.remove", "r"), ("deck.save", "w")):
+            t.set(action, key)
+            t.close()
+        t.key("n")
+        t.picture(name + "-deck-1280")
+        t.key("a", "n", "a", "a")
+        added = t.see("$('#deckDiv .card').length")
+        t.key("r")
+        removed = t.see("$('#deckDiv .card').length")
+        report(f"{name} deck: N goes to cards, add and remove work once they have keys", start[0] == 0 and added == 3 and removed == 2, [start, added, removed])
+        t.key("i")
+        info = t.visible(".ui-dialog")
+        t.key("a", "f")
+        same = t.see("$('#deckDiv .card').length")
+        t.key("i")
+        report(f"{name} deck: I shows the details and closes them; other keys wait", info == 1 and same == 2 and t.visible(".ui-dialog") == 0, [info, same, t.visible(".ui-dialog")])
+        t.key("s", "r")
+        report(f"{name} deck: S goes to the deck, a card there can be removed", t.see("$('#deckDiv .card').length") == 1)
+        t.key("f")
+        page.keyboard.type("arwni")
+        report(f"{name} deck: F searches, and there keys are letters", t.see("document.activeElement.id + document.activeElement.value") == "nameInputarwni" and t.see("$('#deckDiv .card').length") == 1, t.see(FOCUS))
+        t.see("document.activeElement.blur()")
+        t.key("w")
+        page.wait_for_timeout(300)
+        saved = [s for s in t.server.sent if s[0] == "/deck"]
+        t.key("w")
+        page.wait_for_timeout(300)
+        report(f"{name} deck: saving asks for the name as usual, and the key works again after that", len(saved) == 1 and saved[0][1]["deckName"] == ["My deck"] and "Enter the name of the deck" in t.dialogs and len([s for s in t.server.sent if s[0] == "/deck"]) == 2, [t.dialogs, saved])
+        report(f"{name} deck: no script error", not t.errors, t.errors)
+    with Page(kind, "deckBuild.html?joinFix=1&deckName=Mine&format=open", Server()) as t:
+        for action, key in (("deck.undo", "u"), ("deck.redo", "y"), ("deck.add", "a")):
+            t.set(action, key)
+            t.close()
+        t.key("n", "a")
+        seen = [t.see("$('#deckDiv .card').length")]
+        t.key("u")
+        seen.append(t.see("$('#deckDiv .card').length"))
+        t.key("u", "y")
+        seen.append(t.see("$('#deckDiv .card').length"))
+        report(f"{name} deck: undo and redo in the lobby's deck editor", seen == [3, 2, 3] and not t.errors, [seen, t.errors])
+
+
+def game(kind, name, view):
+    label = f"{name} game, {view} table"
+    address = "game.html?gameId=1&participantId=me&view=" + view
+
+    def ready(t):
+        t.page.wait_for_timeout(700)
+
+    with Page(kind, address, Server([actions(5), actions(6), actions(7), select(8, 1, 3), actions(9), yes_no(10), actions(11), select(12, 0, 2), actions(13)])) as t:
+        page, server = t.page, t.server
+        ready(t)
+        t.key("Space", "p", "x", "?")
+        report(f"{label}: no key answers the game until one is chosen", server.answers == [] and page.locator(".hk-unset").count() == 3, [server.answers, page.locator(".hk-unset").count()])
+        t.picture(f"{name}-game-{view}-reference-1280")
+        t.set("game.pass", "Space")
+        t.set("game.confirm", "x")
+        t.set("game.clear", "z")
+        t.key("Space")
+        report(f"{label}: nothing is passed under the window", server.answers == [])
+        t.close()
+        t.see("document.activeElement.blur()")
+        t.picture(f"{name}-game-{view}-pass-1280")
+        page.keyboard.down("Space")
+        for _ in range(12):  # held: the next question comes meanwhile
+            page.keyboard.down("Space")
+            page.wait_for_timeout(80)
+        report(f"{label}: a held key passes once, the next question stays open", server.answers == ["5:"] and t.see("ui.pendingDecisionId") == "6", server.answers)
+        page.keyboard.up("Space")
+        ready(t)
+        t.see("['1', '2'].forEach(() => document.body.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', code: 'Space', bubbles: true, cancelable: true})))")
+        page.wait_for_timeout(120)
+        t.see("document.body.dispatchEvent(new KeyboardEvent('keyup', {key: ' ', code: 'Space', bubbles: true}))")
+        page.keyboard.press("Space")  # at once again, meant for the question before
+        page.wait_for_timeout(150)
+        report(f"{label}: a doubled or too quick press does not answer the next question", server.answers == ["5:", "6:"] and t.see("ui.pendingDecisionId") == "7", server.answers)
+        ready(t)
+        t.see("$('.chatTalk').first().focus()") if view == "original" else (t.see("document.querySelector('[data-tool=log][aria-pressed=false]') && document.querySelector('[data-tool=log]').click()"), page.wait_for_timeout(200), t.see("$('.chatTalk').first().focus()"))
+        page.keyboard.type("x z l n")
+        report(f"{label}: writing in the chat is only writing", t.see("$('.chatTalk').first().val()") == "x z l n" and len(server.answers) == 2, [t.see("$('.chatTalk').first().val()"), server.answers])
+        t.see("$('.chatTalk').first().val('').blur()")
+        t.key("Space")
+        ready(t)
+        t.key("Space", "x")
+        report(f"{label}: Pass and Done do nothing where they are not offered", len(server.answers) == 3, server.answers)
+        t.key("n")
+        t.picture(f"{name}-game-{view}-choice-1280")
+        t.key("Enter", "n", "x")
+        chosen = t.see("$('.selectedCard').length")
+        t.key("z")
+        cleared = t.see("$('.selectedCard').length")
+        t.see("document.activeElement.blur()")
+        t.key("n", "x")
+        ready(t)
+        t.key("x")
+        page.wait_for_timeout(200)
+        report(f"{label}: going to cards, choosing, clearing and confirming", chosen == 2 and cleared == 0 and len(server.answers) == 4 and re.match(r"8:1[123]$", server.answers[3]) is not None, [chosen, cleared, server.answers])
+        ready(t)
+        t.see("document.activeElement.blur()")
+        t.key("n", "x")
+        page.wait_for_timeout(150)
+        menu, before = t.see("document.activeElement.closest('.contextMenu') !== null"), len(server.answers)
+        t.key("x")
+        page.wait_for_timeout(200)
+        if t.see("ui.pendingDecisionId") == "9":
+            t.key("x")  # without "Auto-accept" the chosen action waits for Done
+        page.wait_for_timeout(200)
+        report(f"{label}: a card's menu of actions with keys", menu and before == 4 and len(server.answers) == 5 and re.match(r"9:[012]$", server.answers[4]) is not None, [menu, server.answers])
+        ready(t)
+        t.see("document.activeElement.blur()")
+        t.key("x", "Space")
+        silent = len(server.answers) == 5
+        t.key("n", "n", "x")
+        page.wait_for_timeout(200)
+        report(f"{label}: Yes or No: only after going to one", silent and server.answers[5:] == ["10:1"], server.answers)
+        ready(t)
+        t.key("i") if view == "original" else None
+        t.see("document.activeElement.blur()")
+        page.mouse.move(0, 0)
+        t.key("n", "i")
+        page.wait_for_timeout(200)
+        info = t.visible(".ui-dialog")
+        t.key("Space", "x")
+        same = len(server.answers) == 6
+        t.key("i")
+        report(f"{label}: I shows a card's details; under them nothing is answered", info == 1 and same and t.visible(".ui-dialog") == 0, [info, same, server.answers])
+        t.see("ui.pendingDecisionId = null")  # the question has ended, its buttons are still there
+        t.key("Space")
+        report(f"{label}: a question that has ended is not answered", len(server.answers) == 6, server.answers)
+        t.see("ui.pendingDecisionId = '11'; ui.spectatorMode = true")
+        t.key("Space")
+        t.see("ui.spectatorMode = false")
+        report(f"{label}: nor by a watcher", len(server.answers) == 6, server.answers)
+        t.key("Space")
+        ready(t)
+        t.see("document.activeElement.blur()")
+        t.key("x")
+        page.wait_for_timeout(200)
+        report(f"{label}: Done with nothing chosen, where that is allowed", server.answers[6:] == ["11:", "12:"], server.answers)
+        before = t.see("[!!$('#settingsBox:visible').length, $('body').hasClass('nt-show-log'), $('.nt-menu').length]")
+        t.key("s")
+        page.wait_for_timeout(200)
+        panel = t.see("[!!$('#settingsBox:visible').length, $('.nt-menu').length]")
+        t.picture(f"{name}-game-{view}-settings-1280")
+        t.key("s", "l")
+        page.wait_for_timeout(200)
+        after = t.see("[$('.nt-menu').length, !!$('#chatBox:visible').length, $('body').hasClass('nt-show-log')]")
+        good = panel[0] and after[1] if view == "original" else panel[1] == 1 and after[0] == 0 and after[2] != before[1]
+        report(f"{label}: S and L open the settings and the log", good, [before, panel, after])
+        report(f"{label}: no script error", not t.errors, t.errors)
+
+    for questions, seat, what in (([], "me", "while the other player is asked"), ([], "someone", "for a watcher")):
+        server = Server(questions, seat=seat)
+        with Page(kind, address, server) as t:
+            t.set("game.pass", "Space")
+            t.set("game.confirm", "x")
+            t.close()
+            t.see("document.activeElement.blur()")
+            t.key("Space", "x", "n", "x", "Enter")
+            report(f"{label}: nothing is sent {what}", server.answers == [] and not t.errors, [server.answers, t.errors])
+
+
+def layouts(kind, name):
+    """The same characters on other keyboards: by what they write, not by where they are."""
+    with Page(kind, "hall.html", Server()) as t:
+        cdp = t.context.new_cdp_session(t.page)
+
+        def key(char, code, number, modifiers=0):
+            cdp.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": char, "code": code, "text": char, "windowsVirtualKeyCode": number, "modifiers": modifiers})
+            cdp.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": char, "code": code, "windowsVirtualKeyCode": number, "modifiers": modifiers})
+            t.page.wait_for_timeout(80)
+
+        key("?", "Minus", 219, 8)
+        german = t.visible(".hk-overlay") == 1
+        t.key("Escape")
+        key("а", "KeyF", 70)
+        russian = t.visible(".hk-filter") == 1
+        report(f"{name}: ? on a German and F on a Russian keyboard", german and russian, [german, russian])
+
+
+def phone(kind, name):
+    fits = "document.querySelector('.hk-panel').scrollWidth <= innerWidth && [...document.querySelectorAll('.hk-panel *')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1)"
+    for address, entry in (("hall.html#account/overview", "#account-hotkeys button"), ("game.html?gameId=1&participantId=me&view=new", "#newTable [data-tool=hotkeys]")):
+        what = address.split(".")[0]
+        with Page(kind, address, Server([actions(5)]), (390, 844), has_touch=True) as t:
+            if what == "game":
+                t.page.click("#newTable [data-tool=menu]")
+            t.page.wait_for_selector(entry)
+            t.picture(f"{name}-{what}-entry-390")
+            t.page.click(entry)
+            t.picture(f"{name}-{what}-settings-390")
+            good = t.see(fits)
+            t.page.click("[data-focus='done']")
+            t.see("GempHotkeys.open('reference')")
+            t.picture(f"{name}-{what}-reference-390")
+            report(f"{name} phone, {what}: the settings fit", good and t.see(fits) and not t.errors, t.errors)
+
+
+def main():
+    if OUT:
+        os.makedirs(OUT, exist_ok=True)
+    with sync_playwright() as p:
+        for name in ("chromium", "firefox"):
+            kind = getattr(p, name)
+            if not os.path.exists(kind.executable_path):
+                print("not installed: " + name)
+                continue
+            hall(kind, name)
+            settings(kind, name)
+            deck(kind, name)
+            for view in ("original", "new"):
+                game(kind, name, view)
+            if name == "chromium":
+                layouts(kind, name)
+            phone(kind, name)
+    print("%d wrong" % len(FAILED) if FAILED else "all right")
+    sys.exit(1 if FAILED else 0)
+
+
+main()

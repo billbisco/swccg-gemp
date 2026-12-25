@@ -29,6 +29,16 @@ public interface MovementRestrictions extends BaseQuery, Locations {
     }
 
     /**
+     * Determines if the card may currently move regardless of game text that prevents movement.
+     * @param gameState the game state
+     * @param card the card
+     * @return true or false
+     */
+    default boolean ignoresGameTextPreventingMovement(GameState gameState, PhysicalCard card) {
+        return !getModifiersAffectingCard(gameState, ModifierType.IGNORES_GAME_TEXT_PREVENTING_MOVEMENT, card).isEmpty();
+    }
+
+    /**
      * Determines if the specified card is prohibited from moving.
      * @param gameState the game state
      * @param card the card
@@ -44,7 +54,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         List<Modifier> mayNotMoveModifiers = getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_MOVE, card);
-        if (mayNotMoveModifiers.isEmpty()) {
+        if (mayNotMoveModifiers.isEmpty() || ignoresGameTextPreventingMovement(gameState, card)) {
             return false;
         }
         if (!gameState.isMovingAsReactTowardBattle(card)) {
@@ -100,6 +110,15 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         sitesAlongPath.add(fromSite);
         sitesAlongPath.addAll(sitesBetween);
         sitesAlongPath.add(toSite);
+
+        if (ignoresGameTextPreventingMovement(gameState, card)) {
+            // Only the game rules (such as the valid move target) apply
+            for (PhysicalCard site : sitesAlongPath.subList(1, sitesAlongPath.size())) {
+                if (!card.getBlueprint().getValidMoveTargetFilter(card.getOwner(), gameState.getGame(), card, false).accepts(gameState, query(), site))
+                    return true;
+            }
+            return false;
+        }
 
         for (int i=0; i<sitesAlongPath.size()-1; ++i) {
             PhysicalCard curFromSite = sitesAlongPath.get(i);

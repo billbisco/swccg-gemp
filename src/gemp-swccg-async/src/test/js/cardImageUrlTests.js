@@ -14,6 +14,12 @@ const legacyPrefix = official + '/cards/legacy/';
 const defaults = load();
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('5_149o'), 'https://wiki.swccg.com/images/f/f1/CC-D-projectivetelepathy-decipher-archive.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('5_149'), 'https://swccg.com/cards/CloudCity-Dark/large/projectivetelepathy.gif');
+// Reflections Gold originals: the raw scans (RG-C1-<name>.jpg) have no border, so the client's border would cover the frame.
+const reflectionsGoldOriginals = Object.entries(defaults.ImagesUnderTest).filter(([id]) => /^15_\d+o$/.test(id));
+assert.strictEqual(reflectionsGoldOriginals.length, 310);
+for (const [id,url] of reflectionsGoldOriginals)
+    assert(/\/RG-C1-[^/]+-card\.jpg$/.test(url), 'Full card face, not the trimmed scan: ' + id);
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('15_166o'), 'https://wiki.swccg.com/images/0/00/RG-C1-SSA-33-card.jpg');
 const legacy = Object.entries(defaults.ImagesUnderTest).filter(([,url]) => url.startsWith(legacyPrefix));
 assert(legacy.length > 1000, 'Exercise the real published Legacy image mappings');
 const defaultMirror = 'https://swccg.com';
@@ -446,7 +452,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_178'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1273_2'), 'https://swccg.com/cards/legacy/VirtualBlock7-Dark/large/admiralpellaeon.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1273_24'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/derekhobbieklivian.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_222'), 'https://wiki.swccg.com/images/f/f9/VB7-p5-105-Derek_Hobbie_Klivian-PC-E1-cardmaker.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2272_26'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/thecamp.gif');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2272_26'), 'https://wiki.swccg.com/images/a/a6/VB7-p4-76-The_Camp.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_1'), 'https://swccg.com/cards/legacy/VirtualBlock7-Dark/large/5d6ra7.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_2'), 'https://swccg.com/cards/legacy/VirtualBlock7-Dark/large/admiralpellaeon.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2273_24'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/derekhobbieklivian.gif');
@@ -1466,6 +1472,8 @@ for (const [id, file] of Object.entries(dec24))
 
 // Second batch of 24 December 2026: slips that are the current card, PC card images that are older versions, and ids for PC card images
 const dec24b = {
+    '1200_1': 'VL-history-1200-1-shield-master.png', '601_36': 'VL-history-1200-1-shield-master.png', '2200_1001': 'VSh-D-firepower-pre.gif', '1200_16': 'VL-history-1200-16-shield-master.png', '2200_16': 'VSh-D-afterher-pre.gif',
+    '1200_6': 'VL-history-1200-6-shield-master.png', '601_64': 'VL-history-1200-6-shield-master.png', '2200_6': 'VSh-L-affectmind-pre.gif', '2200_1006': 'VSh-L-affectmind-pre.gif',
     '1200_2': 'VL-history-1200-2-shield-master.png', '2200_2': 'VSh-D-ifindyourlackoffaithdisturbing-pre.gif', '1200_4': 'VL-history-1200-4-shield-master.png', '2200_4': 'VSh-D-reactorterminal-pre.gif',
     '1200_12': 'VL-history-1200-12-shield-master.png', '2200_12': 'VSh-L-trafficcontrol-pre.gif', '1200_13': 'VL-history-1200-13-shield-master.png', '2200_13': 'VSh-L-weaponsdisplay-pre.gif',
     '1200_20': 'VSh2013-D-Battle_Order.png', '2200_20': 'PC-VSHIELDS-D-battleorder.gif', '1220_111': 'VL-history-1220-111-master.png', '2220_1111': 'VB2-L-advantage-pre.gif',
@@ -1474,4 +1482,12 @@ const dec24b = {
 for (const [id, file] of Object.entries(dec24b))
     assert(defaults.ImagesUnderTest[id].endsWith('/' + file), id + ' ' + defaults.ImagesUnderTest[id]);
 
+// The previews of May 2009 and December 2012: CardMaker images of the text-only previews
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_3067'), 'https://wiki.swccg.com/images/f/fc/VB6-65-Jabbas_Prize-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_3071'), 'https://wiki.swccg.com/images/5/58/VB6-67-Luke_Skywalker_Strong_In_The_Force-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_3082'), 'https://wiki.swccg.com/images/0/01/VB6-81-Maneuvering_Flaps_Nick_Of_Time-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_59'), 'https://wiki.swccg.com/images/6/6e/VB6-58-Marquand_In_Blizzard_6-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2261_4040'), 'https://wiki.swccg.com/images/1/1e/VB6-40-Tarkins_Bounty-preview-2009-05-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2283_9'), 'https://wiki.swccg.com/images/5/50/VB8-Carbonite_Chamber_Console-preview-2012-12-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2283_25'), 'https://wiki.swccg.com/images/8/87/VB8-Tatooine_Cantina-preview-2012-12-cardmaker.png');
 console.log('thumbnail urls passed');

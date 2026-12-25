@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -12,7 +15,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.ReduceBattleDamageEffect;
@@ -65,14 +67,15 @@ public class Card1108_022o extends Card1108_022 {
     }
 
     @Override
-    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         PhysicalCard objective = game.getGameState().getObjectivePlayed(playerId);
         final int x = objective == null || objective.getDestinyValueToUse() == null ? 0 : objective.getDestinyValueToUse().intValue();
         GameTextActionId id1 = GameTextActionId.OTHER_CARD_ACTION_1;
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id1)
-                && x > 0 && GameConditions.isDuringBattle(game) && new AllAbilityOnTableProvidedByCondition(self, playerId, Filters.or(Filters.alien, Filters.creature_vehicle, Filters.and(Filters.starship, Icon.INDEPENDENT))).isFulfilled(game.getGameState(), game.getModifiersQuerying())) {
-            final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, gameTextSourceCardId, id1);
+                && x > 0 && TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
+                && GameConditions.isBattleDamageRemaining(game, playerId) && new AllAbilityOnTableProvidedByCondition(self, playerId, Filters.or(Filters.alien, Filters.creature_vehicle, Filters.and(Filters.starship, Icon.INDEPENDENT))).isFulfilled(game.getGameState(), game.getModifiersQuerying())) {
+            final OptionalGameTextTriggerAction action1 = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, id1);
             action1.setText("Ignore battle damage");
             action1.appendUsage(
                     new OncePerTurnEffect(action1));

@@ -277,7 +277,8 @@ public class PlayInterruptAction extends AbstractPlayCardAction implements GameT
     @Override
     public void appendCost(StandardEffect cost) {
         if (cost.getType() != Effect.Type.BEFORE_USE_FORCE
-                || !_game.getModifiersQuerying().isInterruptPlayForFree(_game.getGameState(), _cardToPlay)) {
+                || !(_game.getModifiersQuerying().isInterruptPlayForFree(_game.getGameState(), _cardToPlay)
+                || (_playedAsSubtype == CardSubtype.USED && _game.getModifiersQuerying().isUsedInterruptPlayForFree(_game.getGameState(), _cardToPlay)))) {
             super.appendCost(cost);
         }
     }

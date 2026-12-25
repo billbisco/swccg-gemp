@@ -44,7 +44,6 @@ public class Card219_022 extends AbstractCapitalStarship {
         addModelType(ModelType.IMPERIAL_CLASS_STAR_DESTROYER);
         setPilotCapacity(6);
         setPassengerCapacity(8);
-        setVehicleCapacity(2);
         setTIECapacity(4);
         setMatchingPilotFilter(Filters.persona(Persona.KHURGEE));
     }
