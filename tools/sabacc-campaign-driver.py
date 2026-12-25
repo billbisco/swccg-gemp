@@ -212,11 +212,13 @@ def play_table(dealer_id, chapter_id, resume=None):
             if "\u00ab" in txt or "\u00bb" in txt:
                 problem("guillemets in %s line: %s" % (dealer_id, txt))
         lr = view.get("lastResult")
+        if lr and lr.get("hand") in called and not lr.get("callPending"):
+            # The hand's result once the call is settled: the punter's if the cheat was real, the dealer's if not
+            called.discard(lr["hand"])
+            outcome = "right" if lr.get("winner") == "punter" else "wrong"
+            log.setdefault("callOutcomes", []).append({"dealer": dealer_id, "hand": lr["hand"], "outcome": outcome})
+            print("  CALL", outcome, "hand", lr["hand"], flush=True)
         if lr and lr.get("hand") and lr["hand"] != last_hand:
-            if lr["hand"] in called:
-                outcome = "right" if lr.get("winner") == "punter" else "wrong"
-                log.setdefault("callOutcomes", []).append({"dealer": dealer_id, "hand": lr["hand"], "outcome": outcome})
-                print("  CALL", outcome, "hand", lr["hand"], flush=True)
             last_hand = lr["hand"]; stats["hands"] += 1
             stats[{"punter": "wins", "dealer": "losses"}.get(lr.get("winner"), "draws")] += 1
             log["purse"].append({"chapter": chapter_id, "dealer": dealer_id, "purse": camp.get("purse"), "bankLeft": camp.get("bankLeft")})
@@ -241,7 +243,7 @@ def play_table(dealer_id, chapter_id, resume=None):
         idle = 0
         value, _ = answer(view, d)
         if (d.get("text") or "").startswith("Call the cheat?"):
-            called.add(view.get("hand"))
+            called.add((lr or {}).get("hand") or view.get("hand"))
         if d["type"]=="INTEGER" and not globals().get("_pp"): globals()["_pp"]=1; print("  PARAMS", p if False else d.get("params"), flush=True)
         print("  D %-18s %-55s -> %s" % (d["type"], (d.get("text") or "")[:55], value), flush=True)
         try:
