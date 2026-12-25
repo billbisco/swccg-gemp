@@ -12,6 +12,7 @@ import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.toPhase;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.again;
 import static com.gempukku.swccgo.cards.textstates.OlderVmTexts.selectable;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /** Asteroids Do Not Concern Me (V), printed text of the slip: battleground asteroid sectors; one card per deploy phase. */
 public class Card_1105_001_TextStates_Tests {
@@ -57,7 +58,8 @@ public class Card_1105_001_TextStates_Tests {
             scn.LSChooseCard(field);
             again(scn, scn.LS);
             assertEquals(Zone.LOCATIONS, field.getZone());
-            assertEquals(id, !id.endsWith("o"), scn.LSCardActionAvailable(asteroids, "Deploy Rycar's Run or asteroid sector"));
+            // both: an action with a time frame and one target may be used once in that time frame
+            assertFalse(id, scn.LSCardActionAvailable(asteroids, "Deploy Rycar's Run or asteroid sector"));
         }
     }
 }

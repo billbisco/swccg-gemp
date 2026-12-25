@@ -28,14 +28,24 @@ import java.util.Random;
 public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listener {
     private static final JSONObject LINES = loadLines();
 
-    private final SabaccBank _bank;
+    private final SabaccTableListener _bank;
     private final SabaccDealers.Dealer _dealer;
     private final Random _random = new Random();
     private SabaccTable _table;
     private int _punterStreak;
     private String _sleeveReveal;
 
-    public SabaccTableHost(SabaccBank bank, SabaccDealers.Dealer dealer) {
+    /**
+     * Something besides the house's money that can choose the dealer's next line: a campaign table says
+     * "bankLow" or "bankBroken" instead of a plain win line (swccg-guild/work#1802).
+     */
+    public interface LineCues {
+        /** The line key to say instead of {@code key}, or null to keep it. */
+        String cue(String key);
+    }
+
+    /** @param bank the punter's money: a {@link SabaccBank}, or a campaign's purse (any {@link SabaccTableListener}) */
+    public SabaccTableHost(SabaccTableListener bank, SabaccDealers.Dealer dealer) {
         _bank = bank;
         _dealer = dealer;
     }
@@ -70,6 +80,25 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
     }
 
     @Override
+    public String closeReason() {
+        return _bank.closeReason();
+    }
+
+    @Override
+    public int betCap() {
+        return _bank.betCap();
+    }
+
+    /** Says one of the dealer's lines for this key (a campaign's "pity" or "bossIntro"), if they have one. */
+    public void sayLine(SwccgGame game, String key) {
+        if (_table == null)
+            return;
+        JSONObject line = pick(key);
+        if (line != null)
+            speak(game, line);
+    }
+
+    @Override
     public void onTableEvent(SwccgGame game, String event, SabaccHandResult result) {
         if (_table == null)
             return;
@@ -78,11 +107,23 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
             _sleeveReveal = null;
         }
         String key = keyFor(event, result);
-        JSONObject line = pick(key);
+        JSONObject line = null;
+        if (_bank instanceof LineCues) {
+            String cued = ((LineCues) _bank).cue(key);
+            if (cued != null)
+                line = pick(cued);
+        }
+        if (line == null)
+            line = pick(key);
         if (line == null && !key.equals(event))
             line = pick(event);
-        if (line == null)
-            return;
+        if (line != null)
+            speak(game, line);
+        // The money hears every event too (a campaign saves its purse and notices a broken bank)
+        _bank.onTableEvent(game, event, result);
+    }
+
+    private void speak(SwccgGame game, JSONObject line) {
         String say = line.getString("say");
         String means = line.getString("means");
         String mood = line.getString("mood") != null ? line.getString("mood") : "neutral";
@@ -136,7 +177,28 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
     }
 
     private static JSONObject loadLines() {
-        try (InputStream in = SabaccTableHost.class.getResourceAsStream("/sabacc/dealer-lines.json")) {
+        JSONObject lines = read("/sabacc/dealer-lines.json");
+        // The campaign's cast has its own file (swccg-guild/work#1802); its dealers are added alongside
+        JSONObject campaign = read("/sabacc/campaign-lines.json");
+        JSONObject dealers = lines.getJSONObject("dealers");
+        if (dealers == null) {
+            dealers = new JSONObject();
+            lines.put("dealers", dealers);
+        }
+        JSONObject more = campaign.getJSONObject("dealers");
+        if (more != null)
+            for (String id : more.keySet()) {
+                JSONObject mine = dealers.getJSONObject(id);
+                if (mine == null)
+                    dealers.put(id, more.getJSONObject(id));
+                else
+                    mine.putAll(more.getJSONObject(id));
+            }
+        return lines;
+    }
+
+    private static JSONObject read(String resource) {
+        try (InputStream in = SabaccTableHost.class.getResourceAsStream(resource)) {
             if (in == null)
                 return new JSONObject();
             return JSON.parseObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));

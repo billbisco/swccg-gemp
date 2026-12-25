@@ -25,6 +25,7 @@ public class PlayerStatsRequestHandler extends SwccgoServerRequestHandler implem
     private GameHistoryService _gameHistoryService;
     private com.gempukku.swccgo.db.PlayerGameSettingsDAO _gameSettingsDao;
     private com.gempukku.swccgo.game.formats.SwccgoFormatLibrary _formatLibrary;
+    private final PassingRequests _passing;
 
     public PlayerStatsRequestHandler(Map<Type, Object> context) {
         super(context);
@@ -32,6 +33,8 @@ public class PlayerStatsRequestHandler extends SwccgoServerRequestHandler implem
         _gameHistoryService = extractObject(context, GameHistoryService.class);
         _gameSettingsDao = extractObject(context, com.gempukku.swccgo.db.PlayerGameSettingsDAO.class);
         _formatLibrary = extractObject(context, com.gempukku.swccgo.game.formats.SwccgoFormatLibrary.class);
+        _passing = new PassingRequests(extractObject(context, com.gempukku.swccgo.game.asking.KeptAsking.class),
+                extractObject(context, com.gempukku.swccgo.game.SwccgCardBlueprintLibrary.class));
     }
 
     @Override
@@ -44,6 +47,10 @@ public class PlayerStatsRequestHandler extends SwccgoServerRequestHandler implem
             getGameSettings(request, responseWriter);
         } else if ("/gameSettings".equals(uri) && request.method() == HttpMethod.POST) {
             saveGameSettings(request, responseWriter);
+        } else if ("/passing".equals(uri) && request.method() == HttpMethod.GET) {
+            responseWriter.writeJsonResponse(_passing.kept(getResourceOwnerSafely(request, null)));
+        } else if ("/passing".equals(uri) && request.method() == HttpMethod.POST) {
+            savePassing(request, responseWriter);
         } else {
             responseWriter.writeError(404);
         }
@@ -91,6 +98,8 @@ public class PlayerStatsRequestHandler extends SwccgoServerRequestHandler implem
         Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
         com.google.gson.JsonObject result = new com.google.gson.JsonObject();
         for (Map.Entry<String, String> entry : _gameSettingsDao.load(resourceOwner.getId()).entrySet()) {
+            if (entry.getKey().startsWith("passing|"))
+                continue; // has requests of its own
             try {
                 result.add(entry.getKey(), com.google.gson.JsonParser.parseString(entry.getValue()));
             } catch (RuntimeException exp) {
@@ -126,6 +135,21 @@ public class PlayerStatsRequestHandler extends SwccgoServerRequestHandler implem
             responseWriter.writeJsonResponse(stored);
         } finally {
             postDecoder.destroy();
+        }
+    }
+
+    /**
+     * GET and POST /playerStats/passing: when games ask the player (docs/passing.md), kept with the account for later games.
+     * do=two or do=more with value=EVERY_TIME, CONCERNS_ME or QUICK; do=card with card and value=ALWAYS, NEVER or NONE.
+     */
+    private void savePassing(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player player = getResourceOwnerSafely(request, null);
+        io.netty.handler.codec.http.multipart.HttpPostRequestDecoder form = new io.netty.handler.codec.http.multipart.HttpPostRequestDecoder(request);
+        try {
+            _passing.changeKept(player, getFormParameterSafely(form, "do"), getFormParameterSafely(form, "card"), getFormParameterSafely(form, "value"));
+            responseWriter.writeJsonResponse(_passing.kept(player));
+        } finally {
+            form.destroy();
         }
     }
 

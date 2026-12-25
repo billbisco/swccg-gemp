@@ -2,10 +2,10 @@ package com.gempukku.swccgo.cards.set2210.dark;
 
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import java.time.LocalDate;
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.common.LegacyVersion;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -103,12 +103,12 @@ public class Card2210_043 extends AbstractNormalEffect {
         String opponent = game.getOpponent(playerId);
 
         if (capturedByYourImperial(game, effectResult, self)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Make opponent lose 1 Force");
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new ForcePerTurnEffect(action));
             action.appendEffect(
                     new LoseForceEffect(action, opponent, 1));
             return java.util.Collections.singletonList(action);

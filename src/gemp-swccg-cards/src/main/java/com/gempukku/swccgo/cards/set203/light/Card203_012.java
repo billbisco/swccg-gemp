@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set203.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.PilotingCondition;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.ConditionEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -63,7 +63,7 @@ public class Card203_012 extends AbstractRebel {
 
         // Check condition(s)
         if (TriggerConditions.battleEndedAt(game, effectResult, Filters.sameLocation(self))
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)
                 && GameConditions.wasForfeitedFromLocationThisTurn(game, rebelFilter, Filters.sameLocation(self))) {
 
@@ -73,7 +73,7 @@ public class Card203_012 extends AbstractRebel {
             action1.setText("Retrieve forfeited Rebel");
             // Update usage limit(s)
             action1.appendUsage(
-                    new OncePerTurnEffect(action1));
+                    new ForcePerTurnEffect(action1));
             // Perform result(s)
             action1.appendEffect(
                     new RetrieveCardEffect(action1, playerId, forfeitedRebelFilter));

@@ -666,7 +666,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         }
         row.put("deckName", deckName);
         row.put("deck", deck);
-        row.put("cards", deckGroups(deck));
+        row.put("cards", deckGroups(_library, deck));
         row.put("replay", replay);
         return row;
     }
@@ -676,7 +676,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
      * "all decks and replays will be made public following the completion of each game"): card types in the
      * order they first appear, each card with its count.
      */
-    List<Map<String, Object>> deckGroups(String deck) {
+    static List<Map<String, Object>> deckGroups(com.gempukku.swccgo.game.SwccgCardBlueprintLibrary _library, String deck) {
         List<Map<String, Object>> groups = new ArrayList<>();
         if (deck == null || deck.isBlank())
             return groups;

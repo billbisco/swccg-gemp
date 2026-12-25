@@ -44,6 +44,7 @@ import com.gempukku.swccgo.league.SealedLeagueProduct;
 import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.game.asking.KeptAsking;
 import com.gempukku.swccgo.game.seats.Multiplayer;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
@@ -132,6 +133,7 @@ public class HallServer extends AbstractServer {
     private final PlayNowGames _playNowGames = new PlayNowGames();
     private volatile int _maxPlayNowGames = 20;
     private volatile PlayNowSaves _playNowSaves;
+    private volatile KeptAsking _keptAsking = new KeptAsking(null, null);
 
     public HallServer(SwccgoServer swccgoServer, ChatServer chatServer, LeagueService leagueService,
             TournamentService tournamentService, SwccgCardBlueprintLibrary library,
@@ -633,6 +635,11 @@ public class HallServer extends AbstractServer {
         return _playNowGames;
     }
 
+    /** Where the players' settings for passing in advance are kept (docs/passing.md). */
+    public void setKeptAsking(KeptAsking keptAsking) {
+        _keptAsking = keptAsking;
+    }
+
     /** How many Play now games may be in memory at once ({@code guest.maxConcurrentGames}). */
     public void setMaxPlayNowGames(int max) {
         _maxPlayNowGames = max;
@@ -774,7 +781,9 @@ public class HallServer extends AbstractServer {
                     + (forFun ? " (for fun)" : " (credits)") + (fairDecks ? ", no wild or clone cards" : "");
             final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(bank, dealer);
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    dealerSeat, dealer.getVariant(), !fairDecks, 1, host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+                    dealerSeat, dealer.getVariant(), !fairDecks,
+                    com.gempukku.swccgo.logic.sabacc.SabaccTable.minimumBetFor(dealer.getHousePays(fairDecks)), host, 0)
+                    .withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
                     .withMaximumBet(com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET)
                     .withHousePays(dealer.getHousePays(fairDecks));
             if (dealer.getCheatRate() > 0)
@@ -854,6 +863,60 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /**
+     * Opens a table for a Sabacc campaign sitting (swccg-guild/work#1802): a private table against the opponent, with
+     * the campaign's purse as the punter's money ({@code money}), the opponent's bet limits, wild and clone cards on.
+     * Used as the campaign's {@link com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.TableOpener}.
+     */
+    public String createSabaccCampaignTable(Player player, com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer,
+                                            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer playersDeck, int minBet, int maxBet,
+                                            com.gempukku.swccgo.logic.sabacc.SabaccTableListener money,
+                                            Map<String, Object> extraInfo) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        final String dealerSeat = dealer.getSeatId();
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), playersDeck.deck(playersDeck.getName() + "'s sabacc deck")),
+                    new SwccgGameParticipant(dealerSeat, dealer.deck(dealer.getName() + "'s sabacc deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("sabacc");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName() + " (campaign)";
+            final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(money, dealer);
+            final int maximum = maxBet > 0 ? maxBet : com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET;
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
+                    dealerSeat, dealer.getVariant(), true, Math.max(1, minBet), host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+                    .withMaximumBet(maximum)
+                    .withHousePays(extraInfo != null && extraInfo.get("housePays") instanceof Number && ((Number) extraInfo.get("housePays")).doubleValue() > 0
+                            ? ((Number) extraInfo.get("housePays")).doubleValue() : dealer.getHousePays(false));
+            if (dealer.getCheatRate() > 0)
+                sabaccTable.withHandHook(new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host));
+            host.setTable(sabaccTable);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
+                    false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
+                    mediator -> {
+                        mediator.setSabaccTable(sabaccTable);
+                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, false, false, true, false));
+                        info.put("stakes", "campaign");
+                        info.put("maxBet", maximum);
+                        info.put("minBet", Math.max(1, minBet));
+                        if (extraInfo != null)
+                            info.putAll(extraInfo);
+                        mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                        _swccgoServer.recordGame(mediator, "Sabacc", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** What the game page shows at a sabacc table: the dealer, the variant, the dealer's lair art. */
     private static String sabaccTableInfo(com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer, boolean forFun,
                                           boolean fairDecks, boolean isPrivate, boolean bestValuesAid) {
@@ -884,10 +947,91 @@ public class HallServer extends AbstractServer {
         info.put("stakes", forFun ? "points" : "credits");
         info.put("housePays", dealer.getHousePays(fairDecks));
         info.put("maxBet", com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET);
+        info.put("minBet", com.gempukku.swccgo.logic.sabacc.SabaccTable.minimumBetFor(dealer.getHousePays(fairDecks)));
         info.put("fairDecks", fairDecks);
         info.put("private", isPrivate);
         info.put(com.gempukku.swccgo.sabacc.SabaccTableView.BEST_VALUES_AID, bestValuesAid);
         return com.alibaba.fastjson.JSON.toJSONString(info);
+    }
+
+    /**
+     * Starts a Podrace: a GEMP game in which the player and one racer of the computer draw race destinies on the game
+     * engine until a race total wins. It is for fun; others may watch and chat unless it is private.
+     *
+     * @param player     the player
+     * @param racerId    the player's racer: "anakin", "sebulba", "teemto", "dud" or "ben"
+     * @param opponentId the computer's racer, or null, "" or "random" for any other one
+     * @param longRace   true to race over 49 instead of over 24
+     * @param isPrivate  true for no spectators ("Private Mode")
+     * @return the game id
+     */
+    public String createPodrace(Player player, String racerId, String opponentId, boolean longRace, boolean isPrivate) throws HallException {
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        com.gempukku.swccgo.podrace.PodraceRacers racers = com.gempukku.swccgo.podrace.PodraceRacers.get();
+        final com.gempukku.swccgo.podrace.PodraceRacers.Racer racer = racers.byId(racerId);
+        if (racer == null)
+            throw new HallException("Choose your Podracer");
+        final com.gempukku.swccgo.podrace.PodraceRacers.Racer opponent;
+        if (opponentId == null || opponentId.trim().isEmpty() || "random".equalsIgnoreCase(opponentId.trim())) {
+            List<com.gempukku.swccgo.podrace.PodraceRacers.Racer> others = new ArrayList<>(racers.all());
+            others.remove(racer);
+            opponent = others.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(others.size()));
+        } else {
+            opponent = racers.byId(opponentId);
+        }
+        if (opponent == null)
+            throw new HallException("Choose an opponent");
+        if (opponent == racer)
+            throw new HallException("Choose another racer as your opponent");
+
+        final String opponentSeat = opponent.getSeatId();
+        final int target = longRace ? com.gempukku.swccgo.logic.podrace.PodraceTable.LONG_RACE : com.gempukku.swccgo.logic.podrace.PodraceTable.BOONTA_EVE;
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), racer.deck(racer.getName() + "'s race deck")),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s race deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("podrace");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = podracerOf(racer) + " vs " + podracerOf(opponent) + (longRace ? " (long race)" : "");
+            final com.gempukku.swccgo.logic.podrace.PodraceTable podraceTable = new com.gempukku.swccgo.logic.podrace.PodraceTable(
+                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(player.getName(), racer.getId(), racer.getName(), racer.getPodracer(), false),
+                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(opponentSeat, opponent.getId(), opponent.getName(), opponent.getPodracer(), true),
+                    target, new com.gempukku.swccgo.podrace.PodraceTableHost());
+            Map<String, Object> info = new LinkedHashMap<String, Object>();
+            info.put("youId", racer.getId());
+            info.put("opponentId", opponent.getId());
+            info.put("target", target);
+            info.put("private", isPrivate);
+            info.put("course", racers.getCourse());
+            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info,
+                    com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Podrace", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
+                    mediator -> {
+                        mediator.setPodraceTable(podraceTable);
+                        mediator.setPodraceInfo(infoJson);
+                        // Game history and replay like a casual game (no bot statistics)
+                        _swccgoServer.recordGame(mediator, "Podrace", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.podrace.PodraceAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** The title of a racer's Podracer card: "Sebulba's Podracer". */
+    private String podracerOf(com.gempukku.swccgo.podrace.PodraceRacers.Racer racer) {
+        return _library.getSwccgoCardBlueprint(racer.getPodracer()).getTitle();
     }
 
     /** The dealer of the same variant on the other side of the Force (R'kik for Iasa ...). */
@@ -1217,6 +1361,7 @@ public class HallServer extends AbstractServer {
         SwccgGameMediator mediator = _swccgoServer.resumeGame(gameId, format, participants, root, true, member, true,
                 300, 60 * format.getDefaultGameTimerMinutes());
         mediator.setGameSetup(savedSetup);
+        mediator.restorePassing(header.passing);
         mediator.setGameRulesSummary(savedSetup.summaryJson(_formatLibrary.getFormat(savedSetup.getFormatCode())));
         SwccgAiController ai = root.bots().get(botSeat.playerId);
         AiRegistry.register(gameId, botSeat.playerId, ai != null ? ai : bot.newController());
@@ -3035,6 +3180,7 @@ public class HallServer extends AbstractServer {
         applySetup(swccgGameMediator.getGameState(), gameSetup, swccgFormat, optionFormat);
         if (gameSetup != null && !gameSetup.chips().isEmpty())
             swccgGameMediator.sendMessageToPlayers("Game options: " + gameSetup.chipsText());
+        _keptAsking.startGame(swccgGameMediator);
         swccgGameMediator.startGame();
         swccgGameMediator.addGameResultListener(_notifyHallListeners);
         RunningTable runningTable = new RunningTable(swccgGameMediator, swccgFormat.getName(), tournamentName,

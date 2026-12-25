@@ -29,6 +29,8 @@ class TableView {
         this.growing = {};
         this.fightShape = null;
         this.bigOpen = false; // in the help's place
+        this.askingOpen = false; // when the game asks me
+        this.hinted = null; // the first-time hint about it was read
         this.handOpen = false;
         this.seatOpen = null;
         this.seatPointed = null; // the short strip the mouse is over
@@ -116,9 +118,15 @@ class TableView {
         return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' src='" + url + "'>" + this.notes(card) + this.mark(facts) + "</div>";
     }
 
+    /** My card that I marked: always ask me about it, or never. */
+    asking(card) {
+        const passing = this.model.passing, me = this.model.players.find((p) => p.mine), value = passing && !card.faceDown && me && card.owner === me.id ? passing.marks[String(card.blueprintId).replace(/ai$/, "")] : null;
+        return value ? "<i class='nt-ask nt-ask-" + value.toLowerCase() + "' title='" + (value === "ALWAYS" ? "Always asks you about this card" : "Never asks you about this card") + "'>" + (value === "ALWAYS" ? "!" : "&ndash;") + "</i>" : "";
+    }
+
     /** What happened to this card: "Hit", "Missing", ... Long words are set smaller, so that they fit the card. */
     notes(card) {
-        return (card.notes || []).map((n) => "<span class='nt-note' style='--n:" + n.length + "'>" + TableView.esc(n) + "</span>").join("");
+        return this.asking(card) + (card.notes || []).map((n) => "<span class='nt-note' style='--n:" + n.length + "'>" + TableView.esc(n) + "</span>").join("");
     }
 
     /**
@@ -149,7 +157,7 @@ class TableView {
     /** A whole card, as in the hand. */
     full(card, extra) {
         const facts = this.facts.get(card.blueprintId);
-        return "<div" + this.attrs(card, facts, "nt-handcard" + (extra || "") + (card.large && !card.faceDown ? " nt-oversized" : "")) + "><img alt='' src='" + TableView.esc(card.image) + "'>" + this.mark(facts) + "</div>";
+        return "<div" + this.attrs(card, facts, "nt-handcard" + (extra || "") + (card.large && !card.faceDown ? " nt-oversized" : "")) + "><img alt='' src='" + TableView.esc(card.image) + "'>" + this.asking(card) + this.mark(facts) + "</div>";
     }
 
     // Two players: mine is the first color. More: a seat has the same color and number for everybody.
@@ -615,13 +623,63 @@ class TableView {
             + (this.model.tableRules ? "<h3>Rules of this table</h3>" + BigGames.rulesHtml(this.model.tableRules) : "") + list(this.model.tableRules ? "In general, unless the table has other rules" : "In general", BigGames.HOW) + "</div>";
     }
 
+    // ---- when the game asks me
+
+    /**
+     * The control: what the game does now, in words, and how often it passed for me. A press opens the choices, or stops
+     * a pass in advance. On a phone it is a line of its own; there a game for two that asks every time has none, the menu
+     * under Display leads to the choices.
+     */
+    askingControl(model) {
+        const passing = model.passing;
+        if (!passing || (this.phone() && !this.many() && !passing.on))
+            return "";
+        const stops = passing.next || passing.until !== "NONE";
+        return "<div class='nt-asks-me'><button type='button' class='nt-askstate" + (stops ? " nt-passing" : "") + "' data-tool='" + (passing.next ? "asknext" : stops ? "passstop" : "asking") + "'" + (stops ? "" : " aria-expanded='" + this.askingOpen + "'") + " title='" + (stops ? "Press to stop" : "When the game asks you") + "'><span>" + passing.words + "</span>"
+            + (stops ? "<em>Stop</em>" : "") + "</button>" + (stops && this.phone() ? "<button type='button' class='nt-askmore' data-tool='asking' aria-label='When the game asks you'>...</button>" : "")
+            + (passing.count ? "<button type='button' class='nt-passed' data-tool='asking'>" + (this.phone() ? "Passed: " : "Passed for you: ") + passing.count + "</button>" : "") + "</div>";
+    }
+
+    /** The choices, the marked cards, and what was passed. */
+    askingPanel(model) {
+        const passing = model.passing, esc = TableView.esc;
+        if (!this.askingOpen || !passing)
+            return "";
+        const title = (card) => esc(card.title || (this.facts.get(card.card) || {}).title || card.card);
+        const quick = (tool, on, label) => "<button type='button' data-tool='" + tool + "' aria-pressed='" + on + "'>" + label + "</button>";
+        const could = (card) => "<span class='nt-could'>" + title(card) + (passing.marks[card.card] === "ALWAYS" ? "<em>Always asks</em>" : "<button type='button' data-mark='ALWAYS " + esc(card.card) + "'>Always ask</button>") + "</span>";
+        return "<div class='nt-menu nt-help nt-askpanel' role='dialog' aria-label='When the game asks you'><div class='nt-menuhead'><h2>When the game asks you</h2><button type='button' data-tool='asking'>Close</button></div>"
+            + "<div class='nt-quick'>" + quick("passturn", passing.until === "TURN", "Pass until my next turn") + quick("passphase", passing.until === "PHASE", "Pass this phase") + quick("asknext", passing.next, "Ask me next") + "</div>"
+            + "<h3>On other players' turns</h3><div class='nt-presets'>" + passing.presets.map((p) => "<button type='button' data-preset='" + p.value + "' aria-pressed='" + (p.value === passing.preset) + "'><b>" + p.label + "</b><span>" + p.about + "</span></button>").join("") + "</div>"
+            + "<p>You are always asked when you must choose something.</p>"
+            + (passing.cards.length ? "<h3>Cards you marked</h3><ul class='nt-marked'>" + passing.cards.map((c) => "<li><span>" + title(c) + ": <b>" + (c.value === "ALWAYS" ? "always ask" : "never ask") + "</b></span><button type='button' data-mark='" + (c.kept ? "FORGET " : "KEEP ") + esc(c.card) + "' aria-pressed='" + (c.kept === true) + "'>Later games too</button><button type='button' data-mark='NONE " + esc(c.card) + "'>Remove</button></li>").join("") + "</ul>" : "")
+            + (passing.count ? "<h3>Passed for you: " + passing.count + "</h3><ul class='nt-passlist'>" + passing.passed.map((p) => "<li><div>" + esc(p.what) + (p.times > 1 ? " <i>" + p.times + " times</i>" : "") + "</div>" + (p.could || []).map(could).join("") + "</li>").join("") + "</ul>" : "") + "</div>";
+    }
+
+    /** Said once, in the first big game: that the game passes for me, and where to change it. */
+    askingHint(model) {
+        const passing = model.passing;
+        if (!passing || !this.many() || passing.preset === "EVERY_TIME" || this.askingOpen || this.hinted === true)
+            return "";
+        if (this.hinted === null) {
+            try { this.hinted = window.localStorage.getItem("gempPassingHint") !== null; } catch (e) { this.hinted = true; }
+            if (this.hinted) return "";
+        }
+        return "<div class='nt-news nt-passhint' data-key='passhint' role='note'><div><b>The game passes for you</b><span>With this many players it asks you only when a move concerns you: you are attacked, drained or targeted, or it is your battle. You can change that at any time.</span></div><button type='button' data-tool='hintchange'>Change</button><button type='button' data-tool='hintread'>OK</button></div>";
+    }
+
+    readHint() {
+        this.hinted = true;
+        try { window.localStorage.setItem("gempPassingHint", "1"); } catch (e) { /* once for this page */ }
+    }
+
     menu() {
         const choices = DisplaySettings.CHOICES.map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
         const views = this.actions.views();
         if (this.helpOpen)
             return this.bigOpen && this.many() ? this.bigGames() : this.help();
         return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
-            + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + "</div></div>";
+            + (this.model.passing ? "<button type='button' class='nt-biglink' data-tool='asking'>When the game asks you</button>" : "") + "<div class='nt-choices'>" + choices + (window.GempHotkeys ? "<button type='button' data-tool='hotkeys'>Hotkeys</button>" : "") + "</div></div>";
     }
 
     /** The end of the game, or that I am out of it while the others play on: what happened, and the way to the hall. */
@@ -666,6 +724,13 @@ class TableView {
         return (player.mine && !model.spectator ? "Your turn" : TableView.esc(player.name) + "'s turn") + ": " + TableView.esc(said[1]);
     }
 
+    /** Pressed while a question waits: that one is passed as well, where it may be. On my own turn a pass would end my phase. */
+    passNow() {
+        const me = this.model.players.find((p) => p.mine), pass = $("#Pass", this.ui.alertButtons || document.createElement("div"));
+        if (me && !me.turn && pass.length)
+            pass.click();
+    }
+
     /** An open strip lies over its neighbors: not while one of them is an answer, or has a card that is. A click still opens it. */
     coversChoice() {
         const chosen = (c) => c.state === "can" || c.state === "picked" || (c.attached || []).some(chosen);
@@ -683,13 +748,14 @@ class TableView {
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
         const hand = model.spectator ? "" : model.hand.map((c) => this.full(c)).join("");
         const seats = this.seats(model);
-        const html = seats.far + this.news(model) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
+        const html = seats.far + (this.news(model) || this.askingHint(model)) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot" + (model.hand.concat(model.extra).some((c) => c.large) ? " nt-bighand" : "") + "'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "");
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button>" + this.askingControl(model) + "</div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "") + this.askingPanel(model);
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
-        body.toggleClass("nt-large", this.large).toggleClass("nt-watching", model.spectator);
+        const line = this.askingControl(model) !== "";
+        body.toggleClass("nt-large", this.large).toggleClass("nt-askline", line).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
         body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
             .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
@@ -780,8 +846,12 @@ class TableView {
             return;
         const small = this.model.boxed ? this.ui.smallDialog.closest(".ui-dialog")[0] : null;
         const height = !this.phone() ? 0 : small ? small.offsetHeight : box && box[0] ? box[0].offsetHeight : 0;
-        if (this.askHeight !== height)
-            document.body.style.setProperty("--nt-ask", (this.askHeight = height) + "px");
+        // The line about passing stands on top of the question: everything above them leaves room for both
+        const pass = this.phone() && this.askingControl(this.model) !== "" ? 38 : 0;
+        if (this.askHeight !== height + pass || this.boxHeight !== height) {
+            document.body.style.setProperty("--nt-ask", (this.askHeight = height + pass) + "px");
+            document.body.style.setProperty("--nt-box", (this.boxHeight = height) + "px");
+        }
     }
 
     /** Measured sizes stand on the table's own element, which is never redrawn. */
@@ -1118,6 +1188,7 @@ class TableView {
             if (e.key !== "Escape")
                 return;
             if ($(".contextMenu").length) $(document).triggerHandler("click");
+            else if (this.askingOpen) { this.askingOpen = false; this.actions.redraw(); }
             else if (this.menuOpen) { this.menuOpen = this.helpOpen = false; this.actions.redraw(); $("[data-tool=menu]", this.board).focus(); }
             else this.closeReader();
         });
@@ -1178,8 +1249,8 @@ class TableView {
             const target = pressed && pressed.later ? pressed.target : that.target(e.target, e.shiftKey);
             if (target)
                 that.act(target, e, pressed ? pressed.question : that.ui.pendingDecisionId);
-            else if (that.menuOpen && !$(e.target).closest(".nt-menu").length) {
-                that.menuOpen = false; that.actions.redraw();
+            else if ((that.menuOpen || that.askingOpen) && !$(e.target).closest(".nt-menu").length) {
+                that.menuOpen = that.askingOpen = false; that.actions.redraw();
             } else if (that.seatOpen && !$(e.target).closest(".nt-open").length) {
                 that.seatOpen = null; that.actions.redraw();
             } else {
@@ -1274,7 +1345,7 @@ class TableView {
 
     /** What a click here is about, as a name and a value that survive a drawing. */
     target(node, plain) {
-        for (const name of ["data-pick", "data-enemy", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch", "data-battle"]) {
+        for (const name of ["data-pick", "data-enemy", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch", "data-battle", "data-preset", "data-mark"]) {
             const element = plain && (name === "data-pick" || name === "data-enemy") ? null : node.closest("[" + name + "]");
             if (element)
                 return {name: name, value: element.getAttribute(name)};
@@ -1308,11 +1379,29 @@ class TableView {
             }
             case "data-seat": this.seatOpen = this.seatOpen === player ? null : player; this.seatPointed = null; break;
             case "data-choice": this.settings.toggle(value); break;
+            case "data-preset": this.ui.passing.preset(value); break;
+            case "data-mark": this.ui.passing.wants(value); break;
             case "data-view": this.menuOpen = false; return this.actions.use(value);
             default:
                 if (value === "menu") {
                     this.menuOpen = !this.menuOpen;
-                    this.helpOpen = false;
+                    this.helpOpen = this.askingOpen = false;
+                } else if (value === "asking" || value === "hintchange") {
+                    this.askingOpen = !this.askingOpen; this.menuOpen = this.handOpen = false;
+                    this.readHint();
+                    if (this.askingOpen) this.ui.passing.load();
+                } else if (value === "hintread")
+                    this.readHint();
+                else if (value === "passstop")
+                    this.ui.passing.until("NONE");
+                else if (value === "asknext")
+                    this.ui.passing.askNext(!this.model.passing.next);
+                else if (value === "passturn" || value === "passphase") {
+                    const until = value === "passturn" ? "TURN" : "PHASE", on = this.model.passing.until !== until;
+                    this.askingOpen = false;
+                    // The question on the screen is passed once the server knows, or it could ask once more in between
+                    const question = this.ui.pendingDecisionId;
+                    this.ui.passing.until(on ? until : "NONE", () => { if (on && question === this.ui.pendingDecisionId) this.passNow(); });
                 } else if (value === "help") {
                     this.helpOpen = !this.helpOpen; this.bigOpen = false;
                 } else if (value === "big")
@@ -1341,5 +1430,30 @@ class TableView {
         if (!found)
             return;
         this.ui.displayCardInfo(found.card);
+        this.askAbout(found.card);
+    }
+
+    /** Under the details of one of my cards: whether the game asks me about it. */
+    askAbout(card) {
+        const dialog = this.ui.cardInfoDialog, me = this.model.players.find((p) => p.mine);
+        dialog.outerDiv.children(".nt-askcard").remove();
+        if (!this.model.passing || !me || card.owner !== me.id || /^TOP_OF_|^EXTRA/.test(card.zone) || (card.blueprintHorizontal && card.zone === "LOCATIONS"))
+            return;
+        const blueprintId = this.ui.passing.blueprintOf(card), box = $("<div class='nt-askcard'></div>").appendTo(dialog.outerDiv);
+        // The dialog closes with any press on it; these two are for pressing
+        box.bind("mousedown mouseup touchstart touchend", (e) => e.stopPropagation());
+        const draw = () => {
+            const value = (this.ui.passing.markOf(blueprintId) || {}).value;
+            box.html([["ALWAYS", "Always ask me about this"], ["NEVER", "Never ask me about this"]].map(([v, label]) => "<button type='button' data-ask='" + v + "' aria-pressed='" + (value === v) + "'>" + label + "</button>").join(""));
+        };
+        draw();
+        box.delegate("button", "click", (e) => {
+            const wanted = $(e.currentTarget).attr("data-ask"), on = (this.ui.passing.markOf(blueprintId) || {}).value !== wanted;
+            this.ui.passing.mark(blueprintId, on ? wanted : "NONE");
+            box.find("button").each((i, b) => $(b).attr("aria-pressed", String(on && $(b).attr("data-ask") === wanted)));
+            return false;
+        });
+        if (!this.phone())
+            dialog.infoDialog.dialog({height: dialog.infoDialog.dialog("option", "height") + 46});
     }
 }

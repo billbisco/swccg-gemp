@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Podrace</title>
+    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/podrace.css">
+    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/podraceLogic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/podraceScene.js"></script>
+    <script type="text/javascript" src="js/gemp-016/podraceSound.js"></script>
+    <script type="text/javascript" src="js/gemp-016/podraceTable.js"></script>
+</head>
+<body>
+<div id="podrace" class="pr-loading">
+    <div class="pr-world" aria-hidden="true"><canvas class="pr-canvas"></canvas><div class="pr-shade"></div></div>
+    <h1 class="pr-hidden">Podrace</h1>
+
+    <section class="pr-plate pr-plate-0" aria-label="Your Podracer"></section>
+    <section class="pr-plate pr-plate-1" aria-label="Your opponent's Podracer"></section>
+    <div class="pr-stack pr-stack-0"></div>
+    <div class="pr-stack pr-stack-1"></div>
+    <section class="pr-rail" aria-label="Race totals"></section>
+    <div class="pr-map" role="img" aria-label="Course map"></div>
+
+    <div class="pr-place" aria-hidden="true"></div>
+    <div class="pr-stage" aria-hidden="true"></div>
+    <div class="pr-lights" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+    <div class="pr-call" role="status" aria-live="polite"></div>
+    <div class="pr-say pr-say-0" role="status"></div>
+    <div class="pr-say pr-say-1" role="status"></div>
+
+    <section class="pr-hand" aria-label="Your pit cards"></section>
+    <section class="pr-actions" aria-label="Your choices"></section>
+
+    <nav class="pr-tools" aria-label="Race menu">
+        <button type="button" class="pr-tool pr-tool-chat" aria-label="Chat and race log" title="Chat and race log" aria-expanded="false"></button>
+        <button type="button" class="pr-tool pr-tool-sound" aria-label="Mute the sound" title="Sound"></button>
+        <button type="button" class="pr-tool pr-tool-menu" aria-label="Race menu" title="Menu" aria-expanded="false"></button>
+    </nav>
+
+    <aside class="pr-panel pr-chat" hidden>
+        <div class="pr-tabs" role="tablist">
+            <button type="button" role="tab" class="pr-tab" data-tab="chat" aria-selected="true">Chat</button>
+            <button type="button" role="tab" class="pr-tab" data-tab="log" aria-selected="false">Race log</button>
+            <button type="button" role="tab" class="pr-tab" data-tab="players" aria-selected="false">Players</button>
+            <button type="button" class="pr-close" aria-label="Close the chat">&#215;</button>
+        </div>
+        <div class="pr-pane pr-pane-chat" id="chatBox"></div>
+        <ol class="pr-pane pr-pane-log" hidden></ol>
+        <div class="pr-pane pr-pane-players" hidden></div>
+    </aside>
+    <aside class="pr-panel pr-menu" hidden>
+        <label class="pr-menu-row">Sound volume <input type="range" class="pr-volume" min="0" max="100" step="5"></label>
+        <div class="pr-menu-row"><span id="pr-pace-label">Race pace</span>
+            <div class="pr-pace" role="group" aria-labelledby="pr-pace-label"><button type="button" data-pace="normal">Normal</button><button type="button" data-pace="fast">Fast</button></div></div>
+        <button type="button" class="pr-menu-link pr-show-help">How to race</button>
+        <button type="button" class="pr-menu-link pr-leave">Leave race</button>
+    </aside>
+    <aside class="pr-panel pr-help" hidden>
+        <h2>How to race</h2>
+        <ul>
+            <li class="pr-help-goal"></li>
+            <li>Each leg, draw race destiny. It adds to your race total and moves you ahead.</li>
+            <li>Force is your fuel: you get 1 each leg, and pit cards use it.</li>
+            <li>After the draws, you may play a pit card or use your Podracer's ability.</li>
+            <li>'Damaged'? Each race destiny costs 1 Force until you 'repair'.</li>
+        </ul>
+        <button type="button" class="pr-btn pr-help-ok">Got it</button>
+    </aside>
+
+    <div class="pr-tray" hidden></div>
+    <div class="pr-zoom" aria-hidden="true" hidden></div>
+    <div class="pr-dialog" role="dialog" aria-modal="true" hidden></div>
+    <div class="pr-flash" aria-hidden="true"></div>
+    <section class="pr-finish" aria-label="Race result" hidden></section>
+</div>
+</body>
+</html>

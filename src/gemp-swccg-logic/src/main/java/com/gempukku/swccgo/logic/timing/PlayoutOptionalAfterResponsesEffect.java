@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
@@ -115,7 +116,7 @@ public class PlayoutOptionalAfterResponsesEffect extends AbstractSuccessfulEffec
                                 }
                             }
                         }
-                    }
+                    }.about(Happening.after(_effectResults))
             );
         }
         else {

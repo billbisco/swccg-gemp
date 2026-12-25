@@ -183,6 +183,7 @@ final class SeatSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
         mediator.setGameSetup(_formats.storedSetup(header.formatCode, header.gameSetup));
         mediator.restoreClocks(header.clocks, header.extendedMinutes == null ? 0 : header.extendedMinutes,
                 Boolean.TRUE.equals(header.actionTimerOff), graceMillis);
+        mediator.restorePassing(header.passing);
         hook(mediator, null);
         return mediator;
     }

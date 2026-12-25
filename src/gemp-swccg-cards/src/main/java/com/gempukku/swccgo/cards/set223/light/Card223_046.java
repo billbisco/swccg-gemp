@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set223.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -66,12 +66,12 @@ public class Card223_046 extends AbstractRebel {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         if (TriggerConditions.justHitBy(game, effectResult, Filters.character, self)
-                && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, gameTextSourceCardId)) {
             String opponent = game.getOpponent(self.getOwner());
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make opponent lose 2 Force");
             action.appendUsage(
-                new OncePerTurnEffect(action));
+                new ForcePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new LoseForceEffect(action, opponent, 2));

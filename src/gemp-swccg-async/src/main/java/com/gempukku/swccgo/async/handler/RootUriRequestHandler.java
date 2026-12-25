@@ -38,6 +38,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final GameHistoryRequestHandler _gameHistoryRequestHandler;
     private final AchievementsRequestHandler _achievementsRequestHandler;
     private final SabaccRequestHandler _sabaccRequestHandler;
+    private final PodraceRequestHandler _podraceRequestHandler;
     private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
@@ -91,6 +92,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _gameHistoryRequestHandler = new GameHistoryRequestHandler(context);
         _achievementsRequestHandler = new AchievementsRequestHandler(context);
         _sabaccRequestHandler = new SabaccRequestHandler(context);
+        _podraceRequestHandler = new PodraceRequestHandler(context);
         _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
@@ -126,6 +128,12 @@ public class RootUriRequestHandler implements UriRequestHandler {
      */
     static boolean sabaccEnabled() {
         String value = ApplicationConfiguration.getProperty("sabacc.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** Podraces are open as a Beta; {@code podrace.enabled=false} in gemp-swccg.properties turns them off. */
+    static boolean podraceEnabled() {
+        String value = ApplicationConfiguration.getProperty("podrace.enabled");
         return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
     }
 
@@ -268,6 +276,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (!sabaccEnabled())
                     throw new HttpProcessingException(404);
                 _sabaccRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "sabacc".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "podrace")) {
+                if (!podraceEnabled())
+                    throw new HttpProcessingException(404);
+                _podraceRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "podrace".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "achievements")) {
                 _achievementsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "achievements".length()), request,

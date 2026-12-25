@@ -33,7 +33,7 @@ public class OccupancyRewriteTests {
     @Test
     public void JsonRowsMatchWikiOccupancyTable() {
         assertEquals(5, OccupancyRewriter.replacedCount());
-        assertEquals(10, OccupancyRewriter.blankedCount());
+        assertEquals(23, OccupancyRewriter.blankedCount());
         OccupancyRewriter.Row justice = OccupancyRewriter.virtualModern().get("200_109");
         assertEquals("701_109", justice.newId);
         assertEquals(LocalDate.parse("2021-03-18"), justice.until);

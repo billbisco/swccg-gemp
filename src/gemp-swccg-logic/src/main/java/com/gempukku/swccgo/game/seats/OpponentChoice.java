@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.seats;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.TargetId;
 import com.gempukku.swccgo.common.Title;
@@ -89,6 +90,7 @@ public final class OpponentChoice {
 
     /** Gathers the top-level actions a player has from one card. */
     public static List<Action> topLevelActions(SwccgGame game, String playerId, PhysicalCard card, Supplier<List<Action>> gather) {
+        OpponentsMoment.forget();
         GameState gameState = game.getGameState();
         SeatsInPlay seats = gameState.getSeatsInPlay();
         if (isForAnotherOpponent(gameState, playerId, card))
@@ -150,6 +152,7 @@ public final class OpponentChoice {
     }
 
     private static <A extends Action> List<A> actions(SwccgGame game, String playerId, PhysicalCard card, String causedBy, boolean alwaysAskForEach, Supplier<List<A>> gather) {
+        OpponentsMoment.forget();
         GameState gameState = game.getGameState();
         SeatsInPlay seats = gameState.getSeatsInPlay();
         if (seats == null || playerId == null)

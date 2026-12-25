@@ -493,6 +493,20 @@ COLLATE=utf8_bin;
 
 
 -- -----------------------------------------------------
+-- Table `gemp-swccg`.`player_game_settings`
+-- Settings a player keeps with the account: the Play form's options (#135) and passing in advance (docs/passing.md).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`player_game_settings` (
+  `player_id` INT(11) NOT NULL ,
+  `form` VARCHAR(32) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL ,
+  `format` VARCHAR(100) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL ,
+  `options` TEXT CHARACTER SET utf8 COLLATE utf8_bin NOT NULL ,
+  `updated` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP ,
+  PRIMARY KEY (`player_id`, `form`, `format`)
+);
+
+
+-- -----------------------------------------------------
 -- Tables `gemp-swccg`.`big_game` and `gemp-swccg`.`big_game_player`
 -- Finished games for more than two players; no statistics read them (docs/multiplayer.md).
 -- -----------------------------------------------------

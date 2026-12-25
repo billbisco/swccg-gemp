@@ -794,6 +794,32 @@ body.hall-chat-resizing * {
     margin: 0;
 }
 
+.passing-row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: center;
+    margin: 0.8em 0;
+}
+
+.passing-row label {
+    font-weight: bold;
+}
+
+.passing-row select {
+    justify-self: start;
+    max-width: 100%;
+}
+
+.passing-row .account-help {
+    grid-column: 1 / -1;
+}
+
+#account-passing h3 {
+    margin: 0.8em 0 0.3em;
+    font-size: 100%;
+}
+
 .account-help {
     color: #bbbbbb;
     font-size: 90%;
@@ -2401,6 +2427,7 @@ td.gemp-table-empty {
 /* Tables for more than two players (docs/multiplayer.md): the Players choice, the seats of a waiting table */
 .players-rows { display: flex; flex-direction: column; gap: 8px; }
 .players-rows .game-option-note { flex-basis: 100%; margin-left: 0; }
+.big-table-choice { margin: 8px 0; } .big-table-choice select { min-height: 28px; font-size: 14px; }
 .players-help summary { cursor: pointer; padding: 6px 0; color: #ffd76a; }
 .players-help ul { margin: 0 0 6px; padding-left: 20px; line-height: 1.45; }
 .players-rule-group { margin: 0 0 10px; padding: 4px 10px 6px; border: 1px solid #666; border-radius: 4px; min-width: 0; }
@@ -2568,3 +2595,58 @@ td.gemp-table-empty {
 .sabacc-deck-row.play-form-row--dim { opacity: 0.62; }
 .sabacc-deck-row.play-form-row--dim:hover { opacity: 0.9; }
 .sabacc-deck-row .play-form-label { min-width: 120px; }
+
+/* Podracing: choose a Podracer, an opponent and the race (podraceSetup.js) */
+.podrace-beta-tag { background: #ffb347; }
+.play-flow.play-flow-podrace .play-options-workspace { width: min(940px, calc(100vw - 32px)); }
+.play-flow.play-flow-podrace .play-flow-panel { width: 100%; max-height: calc(100vh - 32px); }
+.podrace-setup.inner-table-form { gap: 14px; font-family: Verdana, Arial, sans-serif; font-size: 13px; }
+.podrace-setup .play-form-heading, .podrace-setup > .play-subtitle { margin: 0; }
+.podrace-label { margin-bottom: 6px; font-weight: bold; color: #e0e0e0; }
+.podrace-option { position: relative; display: block; cursor: pointer; }
+.podrace-option > input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.podrace-option-body { display: flex; box-sizing: border-box; height: 100%; overflow: hidden; border: 1px solid #666; border-radius: 6px; background: #1c1c1c; color: #fff; }
+.podrace-option:hover .podrace-option-body { border-color: #b98a45; }
+.podrace-chosen .podrace-option-body { border-color: #ffb347; background: #3a2a15; box-shadow: 0 0 0 2px #ffb347; }
+.podrace-option > input:focus-visible + .podrace-option-body { outline: 2px solid #fff; outline-offset: 3px; }
+.podrace-own { cursor: default; opacity: 0.35; }
+.podrace-own:hover .podrace-option-body { border-color: #666; }
+.podrace-racers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; min-height: 230px; }
+.podrace-racer .podrace-option-body { flex-direction: column; }
+.podrace-racer img { display: block; width: 100%; height: 104px; object-fit: cover; }
+.podrace-racer-text { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 10px; }
+.podrace-racer-text b { font-size: 14px; }
+.podrace-racer-text i { font-style: normal; font-size: 12px; line-height: 1.3; color: #ffcf8a; }
+.podrace-blurb { font-size: 12px; line-height: 1.35; color: #cfcfcf; }
+.podrace-opponents { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; min-height: 44px; }
+.podrace-opponent .podrace-option-body { align-items: center; gap: 8px; min-height: 44px; padding-right: 6px; font-size: 12px; }
+.podrace-opponent img, .podrace-dice { flex: none; width: 46px; height: 44px; object-fit: cover; }
+.podrace-dice { display: flex; align-items: center; justify-content: center; background: #5a3d17; color: #ffcf8a; font-size: 22px; font-weight: bold; }
+.podrace-lengths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.podrace-length .podrace-option-body { flex-direction: column; gap: 2px; padding: 8px 12px; }
+.podrace-length .podrace-option-body span { font-size: 12px; color: #cfcfcf; }
+.podrace-setup .podrace-start.ui-button { min-width: 260px; min-height: 48px; font-size: 18px !important; font-weight: bold; color: #1a1208; background: #ffb347; border-color: #ffd9a0; }
+.podrace-setup .podrace-start.ui-button:hover { background: #ffc46b; }
+.podrace-setup .play-form-result:empty { display: none; }
+
+@media (max-width: 700px) {
+    .play-flow.play-flow-podrace .play-options-workspace { width: calc(100vw - 16px); }
+    .podrace-racers { grid-template-columns: 1fr; gap: 8px; }
+    .podrace-racer .podrace-option-body { flex-direction: row; }
+    .podrace-racer img { width: 112px; height: auto; min-height: 84px; flex: none; }
+    .podrace-racer-text { gap: 2px; padding: 7px 10px; }
+    .podrace-opponents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #create-table-popup .podrace-actions { bottom: -18px; }
+}
+
+@media (max-width: 700px) {
+    .passing-row { grid-template-columns: minmax(0, 1fr); }
+    .passing-row select { justify-self: stretch; min-height: 44px; font-size: 16px; }
+    #passing-cards .mute-remove { min-height: 40px; }
+}
+/* Sabacc Campaign entry in the Sabacc panel (swccg-guild/work#1802) */
+.sabacc-campaign-banner { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; padding: 10px 12px; border-radius: 10px;
+    background: linear-gradient(90deg, rgba(226,177,90,0.22), rgba(226,177,90,0.06)); border: 1px solid rgba(226,177,90,0.55); }
+.sabacc-campaign-text { flex: 1; }
+.sabacc-campaign-title { font-weight: bold; color: #f6dc9e; }
+.sabacc-campaign-blurb { font-size: 12px; color: #d6cbb3; }

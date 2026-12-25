@@ -616,6 +616,9 @@ var GempSwccgHallUI = Class.extend({
             ? new HallLists(this.tablesDiv, this.supportedFormatsSelect, this.comm) : null;
         // tables for more than two players (docs/multiplayer.md)
         this.seatsPanel = typeof TableSeatsPanel !== "undefined" && TableSeatsPanel ? new TableSeatsPanel(this) : null;
+        // "Race again" after a Podrace leads here
+        if (this.podracePanel != null && getUrlParam("podrace"))
+            this.showPodracePanel();
         // "Play again" in a finished game leads here
         if (this.seatsPanel != null && getUrlParam("seats"))
             this.seatsPanel.openNew(getUrlParam("seats"));
@@ -758,6 +761,8 @@ var GempSwccgHallUI = Class.extend({
                 that.showTournamentInfo();
             } else if (that.playSabaccPanel != null && that.playSabaccPanel.is(":visible")) {
                 that.showPlaySelection();
+            } else if (that.podracePanel != null && that.podracePanel.isOpen()) {
+                that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
                     || (that.playBotPanel != null && that.playBotPanel.is(":visible"))
                     || (that.playTournamentSelectionPanel != null && that.playTournamentSelectionPanel.is(":visible"))
@@ -795,6 +800,11 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.append(this.playTournamentChoice);
         // Sabacc is a Beta on Test and Play (swccg-guild/work#1641)
         this.playSelectionPanel.append(this.playSabaccChoice);
+        // Podracing: its panel is in podraceSetup.js
+        if (typeof PodracePanel !== "undefined" && PodracePanel) {
+            this.podracePanel = new PodracePanel(this);
+            this.playSelectionPanel.append(this.podracePanel.choiceButton());
+        }
         panel.append(this.playSelectionPanel);
 
         this.playTournamentSelectionPanel = $("<div id='create-tournament-selection' class='play-selection' style='display:none'></div>");
@@ -821,6 +831,26 @@ var GempSwccgHallUI = Class.extend({
         this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc <span class='sabacc-beta-tag'>Beta</span></h1>");
         this.sabaccMoney = $("<p class='play-subtitle'></p>");
         this.playSabaccPanel.append(this.sabaccMoney);
+        // The campaign (swccg-guild/work#1802): Lando left you stranded on Tatooine; win your way back to Cloud City
+        var campaignBanner = $("<div class='sabacc-campaign-banner'></div>");
+        campaignBanner.append($("<div class='sabacc-campaign-text'></div>")
+            .append($("<div class='sabacc-campaign-title'></div>").text("Campaign: The Long Way Back"))
+            .append($("<div class='sabacc-campaign-blurb'></div>").text("Lando left you stranded on Tatooine. Win your way to Cloud City.")));
+        var campaignButton = $("<button type='button'>Campaign</button>");
+        campaignButton.button().click(function () {
+            var url = "campaign.html";
+            var participantId = getUrlParam("participantId");
+            if (participantId != null)
+                url += "?participantId=" + encodeURIComponent(participantId);
+            window.open(url, "_blank");
+        });
+        campaignBanner.append(campaignButton);
+        this.playSabaccPanel.append(campaignBanner);
+        // shown once the server has the campaign (Test first, then Play)
+        campaignBanner.hide();
+        $.ajax({ type: "GET", url: GEMP_SERVER + "/sabacc/campaign", cache: false, dataType: "json",
+            data: getUrlParam("participantId") != null ? { participantId: getUrlParam("participantId") } : {},
+            success: function () { campaignBanner.show(); } });
         this.sabaccDealerRow = $("<div class='play-form-row'></div>");
         this.sabaccDealerRow.append("<span class='play-form-label'>Dealer</span>");
         this.sabaccDealerSelect = $("<select class='play-form-select'></select>");
@@ -872,6 +902,8 @@ var GempSwccgHallUI = Class.extend({
         sabaccSitRow.append(this.sabaccSitButton);
         this.playSabaccPanel.append(sabaccSitRow);
         panel.append(this.playSabaccPanel);
+        if (this.podracePanel != null)
+            panel.append(this.podracePanel.panel);
         var thatSabacc = this;
         this.sabaccDealerSelect.bind("change", function () { thatSabacc.fillSabaccDecks(); });
         this.sabaccStakesSelect.bind("change", function () { thatSabacc.sabaccRefreshStakeNote(); });
@@ -2097,9 +2129,24 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
+    /** Hides the Sabacc and Podracing panels. */
     hideSabaccPanels:function() {
         if (this.playSabaccPanel != null)
             this.playSabaccPanel.hide();
+        if (this.podracePanel != null)
+            this.podracePanel.hide();
+    },
+
+    showPodracePanel:function() {
+        if (this.podracePanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "podrace";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Podracing");
+        this.podracePanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
     },
 
     showSabaccPanel:function() {
@@ -2981,6 +3028,15 @@ var GempSwccgHallUI = Class.extend({
             $("<ul></ul>").append($.map(BigGames.HOW, function (line) { return $("<li></li>").text(line)[0]; })));
     },
 
+    /** Classic or new table for this player's big games, in this browser; the game page has the same choice (gameViews.js). */
+    bigGameTableChoice:function() {
+        var select = $("<select><option value='new'>New</option><option value='original'>Classic</option></select>")
+            .val(BigGames.savedTable(true))
+            .change(function () { BigGames.saveTable(true, $(this).val()); });
+        return $("<div class='big-table-choice'></div>").append($("<label>How your screen shows the game: </label>").append(select),
+            "<div class='play-subtitle'>Only for you. You can change it during the game.</div>");
+    },
+
     /** Moves the "players" rows of the game options up under Format. Does nothing where the server doesn't offer them. */
     placePlayersRows:function() {
         var rows = this.gameOptionsForm.rows;
@@ -2990,7 +3046,8 @@ var GempSwccgHallUI = Class.extend({
         rows.players.row.find(".play-form-label").text("Players");
         this.playersHelp = this.howBigGamesWork();
         this.playersRules = $("<details class='players-help'><summary>Rules for big games (optional)</summary></details>");
-        this.playersRows.append(rows.players.row, this.playersHint, this.playersHelp, this.playersRules);
+        this.tableChoice = this.bigGameTableChoice();
+        this.playersRows.append(rows.players.row, this.playersHint, this.tableChoice, this.playersHelp, this.playersRules);
         this.playersRuleGroups = {};
         for (var id in BigGames.OPTIONS)
             if (rows[id] != null) {
@@ -3043,7 +3100,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playersRules != null)
             this.playersRules.children("summary").text("Rules for big games (" + (changed ? changed + " changed" : "optional") + ")");
         if (this.playersHelp != null)
-            this.playersHelp.add(this.playersRules).toggle(more);
+            this.playersHelp.add(this.playersRules).add(this.tableChoice).toggle(more);
         this.playersHint.text(!more ? "" : this.playMode === "ai"
             ? "You and this bot take a seat first. After you create the table, add more bots or let other players join."
             : "You take a seat first. After you create the table, others choose a seat and you can add bots.").toggle(more);
@@ -4176,13 +4233,26 @@ var GempSwccgHallUI = Class.extend({
         this.sabaccGameIds[gameId] = true;
     },
 
-    /** The page a game opens on: "sabacc.html" for a sabacc table, else "game.html". */
+    /** A Podrace's game: opened on the race page. */
+    markPodraceGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.podraceGameIds == null)
+            this.podraceGameIds = {};
+        this.podraceGameIds[gameId] = true;
+    },
+
+    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, else "game.html". */
     gamePage:function(gameId) {
+        if (this.podraceGameIds != null && this.podraceGameIds[gameId])
+            return "podrace.html";
         if (this.sabaccGameIds != null && this.sabaccGameIds[gameId])
             return "sabacc.html";
         // The table being opened from the Sabacc panel (its newGame can come before the panel's answer)
         if (this.sabaccOpening)
             return "sabacc.html";
+        if (this.podracePanel != null && this.podracePanel.starting)
+            return "podrace.html";
         return "game.html";
     },
 
@@ -5488,6 +5558,9 @@ var GempSwccgHallUI = Class.extend({
                         if (table.getAttribute("formatCode") === "sabacc") {
                             gamePage = "sabacc.html";
                             this.markSabaccGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "podrace") {
+                            gamePage = "podrace.html";
+                            this.markPodraceGame(gameId);
                         }
                         if (playing == "true") {
                             var participantId = getUrlParam("participantId");

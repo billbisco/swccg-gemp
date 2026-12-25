@@ -33,4 +33,17 @@ public interface SabaccTableListener {
     default String currency() {
         return "points";
     }
+
+    /**
+     * Why the table should close before the next bet, or null to keep dealing (a campaign table closes when the
+     * dealer's bank is broken, swccg-guild/work#1802).
+     */
+    default String closeReason() {
+        return null;
+    }
+
+    /** The most the punter may bet on the next hand beyond the table's own limit (a campaign dealer's bank left). */
+    default int betCap() {
+        return Integer.MAX_VALUE;
+    }
 }

@@ -3,6 +3,19 @@
  * (docs/multiplayer.md, docs/multiplayer-battles.md).
  */
 var BigGames = {
+    /**
+     * The table a player chose for the game page ("original" is called Classic there), apart for games for two and for
+     * bigger ones, in this browser. With nothing chosen a game for two opens in the classic table, a bigger one in the new.
+     */
+    savedTable: function (big, store) {
+        var saved = null;
+        try { saved = (store || window.localStorage).getItem(big ? "gempTableViewBig" : "gempTableView"); } catch (e) { /* the usual one */ }
+        return saved === "new" || saved === "original" ? saved : big ? "new" : "original";
+    },
+    saveTable: function (big, id, store) {
+        try { (store || window.localStorage).setItem(big ? "gempTableViewBig" : "gempTableView", id); } catch (e) { /* this page only */ }
+    },
+
     /** What a player should know before the first big game; a table may have chosen other rules, see RULES. */
     HOW: [
         "Players take turns in seat order. A round is one turn for everybody.",
@@ -71,8 +84,8 @@ var BigGames = {
             everyTurn: "Visage Of The Emperor and Mournful Roar cost Force at the end of every player's turn."
         },
         opponentsTurnForce: {
-            oncePerRound: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in one opponent's turn of your choice, once between two turns of your own.",
-            eachTurn: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in each opponent's turn."
+            oncePerRound: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in one opponent's turn of your choice, once between two turns of your own. Cards that say \"once per turn\" and give or cost Force (We Have A Plan and similar) work once in your own turn and once between two of your turns.",
+            eachTurn: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in each opponent's turn. Cards that say \"once per turn\" and give or cost Force (We Have A Plan and similar) work in every player's turn."
         },
         insertCards: {
             one: "Insert cards: opponents can put only one of the same name in a Reserve Deck.",

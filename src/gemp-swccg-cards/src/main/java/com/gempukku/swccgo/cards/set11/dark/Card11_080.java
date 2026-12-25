@@ -23,6 +23,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -275,6 +276,7 @@ public class Card11_080 extends AbstractEpicEventDeployable {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Shuffle opponent's Reserve Deck");
+            action.setAskHint(AskHint.MOMENT);
             // Perform result(s)
             action.appendEffect(
                     new ShuffleReserveDeckEffect(action, opponent));

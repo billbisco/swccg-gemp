@@ -386,6 +386,17 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml" // no error handling: it is asked again later
         });
     },
+    /** The status the server answers for this game, 0 without an answer; no error is shown (serverBack.js). */
+    askIfGameIsThere:function (done) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/game/" + getUrlParam("gameId") + "/question",
+            cache:false,
+            data:{ participantId:getUrlParam("participantId") },
+            timeout:10000,
+            complete:function (xhr) { done(xhr.status); }
+        });
+    },
     concede:function (errorMap, done) {
         $.ajax({
             type:"POST",
@@ -397,6 +408,18 @@ var GempSwccgCommunication = Class.extend({
             // not "success": the answer is empty, which is no xml
             complete:function (xhr) { if (xhr.status >= 200 && xhr.status < 300 && done) done(); },
             dataType:"xml"
+        });
+    },
+    /** Passing in advance (docs/passing.md). done gets the answer, or null: an old server, or not a player of this game. */
+    passing:function (method, data, done) {
+        $.ajax({
+            type:method,
+            url:this.url + "/game/" + getUrlParam("gameId") + "/passing",
+            cache:false,
+            data:$.extend({participantId:getUrlParam("participantId")}, data),
+            success:function (answer) { done(answer); },
+            error:function () { done(null); },
+            dataType:"json"
         });
     },
     cancel:function (errorMap) {
@@ -1914,6 +1937,31 @@ var GempSwccgCommunication = Class.extend({
             url:this.url + "/playerStats/gameSettings",
             cache:false,
             data:{participantId:getUrlParam("participantId"), form:form, format:format, options:JSON.stringify(options || {})},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** When games ask the player, as kept with the account (docs/passing.md): {kept, two, more, cards: [{card, title, value}]}. */
+    getKeptPassing:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** what: "two" or "more" with a preset, or "card" with the card's blueprint id and ALWAYS, NEVER or NONE. Answers as getKeptPassing. */
+    saveKeptPassing:function (what, value, card, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            data:{"do":what, value:value, card:card || ""},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"json"

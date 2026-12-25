@@ -247,7 +247,9 @@ public class GameRecorder {
             private void saveAchievements(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String tournament, String leagueType) {
                 // Bot games give no achievements, except a sabacc table, where the punter's are kept (#1670)
                 com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = mediator.getSabaccTable();
-                if (_awardDAO == null || gameId <= 0 || (mediator.isBotGame() && sabaccTable == null))
+                // and a Podrace, where the person's are kept
+                com.gempukku.swccgo.logic.podrace.PodraceTable podraceTable = mediator.getPodraceTable();
+                if (_awardDAO == null || gameId <= 0 || (mediator.isBotGame() && sabaccTable == null && podraceTable == null))
                     return;
                 Integer winnerId = accountId(winnerName);
                 Integer loserId = accountId(loserName);
@@ -262,6 +264,12 @@ public class GameRecorder {
                         String dealer = sabaccTable.getDealerPlayerId();
                         Integer punterId = accountId(accountName(dealer.equals(winnerName) ? loserName : winnerName));
                         _awardDAO.insertIgnore(AchievementGrants.decideForPlayer(punterId, tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
+                        return;
+                    }
+                    if (podraceTable != null) {
+                        for (com.gempukku.swccgo.logic.podrace.PodraceRacer racer : podraceTable.getRacers())
+                            if (!racer.isAi())
+                                _awardDAO.insertIgnore(AchievementGrants.decideForPlayer(accountId(accountName(racer.getSeat())), tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
                         return;
                     }
                     _awardDAO.insertIgnore(AchievementGrants.decide(winnerId, loserId, tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
