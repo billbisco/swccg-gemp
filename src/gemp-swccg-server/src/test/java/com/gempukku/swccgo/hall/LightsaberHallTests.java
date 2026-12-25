@@ -76,7 +76,16 @@ public class LightsaberHallTests {
                 if (participant.getPlayerId().startsWith("~"))
                     met.add(participant.getPlayerId());
         }
-        assertTrue(Set.of("~Luke_Skywalker", "~Ben_Kenobi", "~QuiGon_Jinn", "~Mace_Windu").containsAll(met), met.toString());
+        assertTrue(Set.of("~Luke_Skywalker", "~Ben_Kenobi", "~QuiGon_Jinn", "~Mace_Windu", "~Yoda").containsAll(met), met.toString());
+    }
+
+    @Test
+    public void theTwoWithoutALightsaberFightToo() throws Exception {
+        String gameId = _server.hallServer.createLightsaberCombat(_server.member(11, "Duelist"), "yoda", "sidious", true, true, false);
+        SwccgGameMediator game = _server.swccgoServer.getGameById(gameId);
+        assertTrue(AiRegistry.isAi(gameId, "~Darth_Sidious"));
+        assertNull(game.getLightsaberTable().getDuelist("Duelist").getLightsaberBlueprintId());
+        assertNotNull(LightsaberTableView.build(game, "Duelist").get("decision"), "the match waits for the player");
     }
 
     @Test

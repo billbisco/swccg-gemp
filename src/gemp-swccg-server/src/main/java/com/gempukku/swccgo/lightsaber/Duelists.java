@@ -3,7 +3,11 @@ package com.gempukku.swccgo.lightsaber;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.lightsaber.Duelist;
+import com.gempukku.swccgo.logic.lightsaber.FightCard;
+import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import com.gempukku.swccgo.stakes.Odds;
 
@@ -21,7 +25,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * The duelists of Lightsaber Combat Dueling, each a character with a lightsaber and a deck of 60 cards, and the sites
+ * The duelists of Lightsaber Combat Dueling, each a character with a lightsaber and a deck of 24 cards, and the sites
  * they fight at (resources/lightsaber/duelists.json).
  */
 public final class Duelists {
@@ -141,17 +145,40 @@ public final class Duelists {
                     .bonuses(getCombatBonus(), getDuelBonus(), getStrikeBonus());
         }
 
-        /** The 60 cards of the deck, without the character and the lightsaber. */
+        /** The 24 cards of the deck, without the character and the lightsaber. */
         public List<String> getCards() {
             return _cards;
         }
 
-        /** A fresh copy of the deck: the character, the lightsaber if there is one, then the 60 cards. */
+        /**
+         * The 24 cards as the Hall shows them: first the power cards, which do something in a match, then the filler, both
+         * from the lowest destiny to the highest. Each has "blueprintId", "title", "destiny" and "text" (null for filler).
+         */
+        public List<Map<String, Object>> shownDeck(SwccgCardBlueprintLibrary library) {
+            List<Map<String, Object>> deck = new ArrayList<>();
+            for (String card : _cards) {
+                SwccgCardBlueprint blueprint = library.getSwccgoCardBlueprint(card);
+                FightCard fightCard = FightCard.forBlueprint(card);
+                Map<String, Object> shown = new LinkedHashMap<>();
+                shown.put("blueprintId", card);
+                shown.put("title", blueprint.getTitle());
+                shown.put("destiny", blueprint.getDestiny());
+                shown.put("text", fightCard != null ? fightCard.getText() : null);
+                deck.add(shown);
+            }
+            deck.sort(Comparator.comparing((Map<String, Object> card) -> card.get("text") == null)
+                    .thenComparing(card -> (Float) card.get("destiny"), Comparator.nullsFirst(Comparator.naturalOrder()))
+                    .thenComparing(card -> (String) card.get("title")).thenComparing(card -> (String) card.get("blueprintId")));
+            return deck;
+        }
+
+        /** A fresh copy of the deck: the character, the lightsaber if there is one, Traffic Control or Reactor Terminal, then the 24 cards. */
         public SwccgDeck deck(String deckName) {
             SwccgDeck deck = new SwccgDeck(deckName);
             deck.addCard(getCharacter());
             if (getLightsaber() != null)
                 deck.addCard(getLightsaber());
+            deck.addCard("LIGHT".equals(getSide()) ? LightsaberTable.TRAFFIC_CONTROL : LightsaberTable.REACTOR_TERMINAL);
             for (String card : _cards)
                 deck.addCard(card);
             return deck;

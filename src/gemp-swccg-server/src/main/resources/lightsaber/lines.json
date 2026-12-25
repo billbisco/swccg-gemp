@@ -65,6 +65,18 @@
    {"say": "You won the duel. Only the duel.", "mood": "neutral"},
    {"say": "I'm going to hear about this from a very small green teacher.", "mood": "happy"},
    {"say": "Well fought. Mind the droid on your way out.", "mood": "neutral"}
+  ],
+  "riposte": [
+   {"say": "My turn!", "mood": "neutral"},
+   {"say": "You left the door open.", "mood": "smug"},
+   {"say": "Saw it, ducked it, here's mine.", "mood": "happy"},
+   {"say": "That missed. This won't.", "mood": "neutral"}
+  ],
+  "press": [
+   {"say": "A little more. Come on!", "mood": "angry"},
+   {"say": "I've still got some left.", "mood": "neutral"},
+   {"say": "I'm not letting go of this one.", "mood": "angry"},
+   {"say": "Deep breath, and push.", "mood": "neutral"}
   ]
  },
  "ben": {
@@ -133,6 +145,18 @@
    {"say": "A fine finish. I shall think about it for years.", "mood": "neutral"},
    {"say": "You've beaten the man. Mind the lesson.", "mood": "neutral"},
    {"say": "I believe I shall take that tea now.", "mood": "neutral"}
+  ],
+  "riposte": [
+   {"say": "And now you are leaning a little too far.", "mood": "smug"},
+   {"say": "Thank you, that was just what I needed.", "mood": "happy"},
+   {"say": "One good turn deserves another.", "mood": "smug"},
+   {"say": "You did leave your side open, you know.", "mood": "neutral"}
+  ],
+  "press": [
+   {"say": "Just a touch more, I think.", "mood": "neutral"},
+   {"say": "I have kept a little by for this.", "mood": "smug"},
+   {"say": "Up we go. Mind my back.", "mood": "happy"},
+   {"say": "Let us see it through, then.", "mood": "neutral"}
   ]
  },
  "quigon": {
@@ -201,6 +225,18 @@
    {"say": "I trusted my feelings. They were off by a hand.", "mood": "surprised"},
    {"say": "The soup is on me, then.", "mood": "neutral"},
    {"say": "Good. Now do something kind with it.", "mood": "neutral"}
+  ],
+  "riposte": [
+   {"say": "What goes out comes back.", "mood": "neutral"},
+   {"say": "Your swing told me where to stand.", "mood": "smug"},
+   {"say": "There, the gap I was hoping for.", "mood": "happy"},
+   {"say": "Thank you for coming closer.", "mood": "happy"}
+  ],
+  "press": [
+   {"say": "A little deeper into the current.", "mood": "neutral"},
+   {"say": "I will wager a bit more on this.", "mood": "smug"},
+   {"say": "The Force has not finished its sentence.", "mood": "neutral"},
+   {"say": "Lean in. Quietly.", "mood": "neutral"}
   ]
  },
  "mace": {
@@ -269,6 +305,18 @@
    {"say": "I'll be reviewing this. Twice.", "mood": "angry"},
    {"say": "That has never happened in front of people.", "mood": "surprised"},
    {"say": "Fine. Now help me find my chair.", "mood": "bored"}
+  ],
+  "riposte": [
+   {"say": "Bad idea. Here's why.", "mood": "smug"},
+   {"say": "My floor.", "mood": "smug"},
+   {"say": "I was hoping you'd do that.", "mood": "smug"},
+   {"say": "You missed. I'm not going to.", "mood": "neutral"}
+  ],
+  "press": [
+   {"say": "I'm not done.", "mood": "neutral"},
+   {"say": "I can keep this up. Can you?", "mood": "smug"},
+   {"say": "Push.", "mood": "angry"},
+   {"say": "There's more where I come from.", "mood": "neutral"}
   ]
  },
  "vader": {
@@ -337,6 +385,18 @@
    {"say": "You will not find me so generous again.", "mood": "angry"},
    {"say": "The lighting was poor.", "mood": "neutral"},
    {"say": "Hmm. My breathing was off.", "mood": "surprised"}
+  ],
+  "riposte": [
+   {"say": "Your turn is over.", "mood": "smug"},
+   {"say": "You came within reach. A mistake.", "mood": "smug"},
+   {"say": "Clumsy. Allow me.", "mood": "bored"},
+   {"say": "Now you will learn how it is done.", "mood": "neutral"}
+  ],
+  "press": [
+   {"say": "More.", "mood": "angry"},
+   {"say": "You cannot outlast me.", "mood": "smug"},
+   {"say": "I have barely begun to lean.", "mood": "neutral"},
+   {"say": "Bend. Or break.", "mood": "angry"}
   ]
  },
  "maul": {
@@ -405,6 +465,18 @@
    {"say": "You should have made sure.", "mood": "angry"},
    {"say": "No... no!", "mood": "surprised"},
    {"say": "Remember my face. It is hard not to.", "mood": "neutral"}
+  ],
+  "riposte": [
+   {"say": "Too close.", "mood": "smug"},
+   {"say": "Ha! Mine!", "mood": "happy"},
+   {"say": "You swing. I answer.", "mood": "smug"},
+   {"say": "Now you are open.", "mood": "smug"}
+  ],
+  "press": [
+   {"say": "Harder!", "mood": "angry"},
+   {"say": "I do not tire.", "mood": "neutral"},
+   {"say": "Break!", "mood": "angry"},
+   {"say": "There is more hate where that came from.", "mood": "smug"}
   ]
  },
  "emperor": {
@@ -473,6 +545,18 @@
    {"say": "You have won nothing but my full attention.", "mood": "angry"},
    {"say": "I have others to do this for me, you know.", "mood": "bored"},
    {"say": "Mind the railing. Mind the RAILING!", "mood": "surprised"}
+  ],
+  "riposte": [
+   {"say": "You reached for me? How bold. How foolish.", "mood": "smug"},
+   {"say": "Allow me to return that, with interest.", "mood": "happy"},
+   {"say": "Missed! Oh, the look on your face.", "mood": "happy"},
+   {"say": "My turn, I believe. It usually is.", "mood": "smug"}
+  ],
+  "press": [
+   {"say": "A little more voltage, perhaps?", "mood": "happy"},
+   {"say": "Oh, I could do this until supper.", "mood": "smug"},
+   {"say": "Let it burn. Let it all burn.", "mood": "angry"},
+   {"say": "I have so very much left to give.", "mood": "smug"}
   ]
  },
  "mara": {
@@ -541,6 +625,178 @@
    {"say": "I slipped. Look at this floor.", "mood": "angry"},
    {"say": "Okay. You, I'll remember.", "mood": "surprised"},
    {"say": "Great. Now I've missed my transport.", "mood": "bored"}
+  ],
+  "riposte": [
+   {"say": "Too slow. Tag.", "mood": "smug"},
+   {"say": "You swing like a loader droid.", "mood": "smug"},
+   {"say": "Thanks for the opening.", "mood": "happy"},
+   {"say": "While you're off balance...", "mood": "smug"}
+  ],
+  "press": [
+   {"say": "I'm not letting you have this one.", "mood": "angry"},
+   {"say": "Okay, digging in.", "mood": "neutral"},
+   {"say": "Raise you one.", "mood": "smug"},
+   {"say": "Come on, come on, almost.", "mood": "neutral"}
+  ]
+ },
+ "yoda": {
+  "start": [
+   {"say": "Bow first, we do. Then fall over, one of us does.", "mood": "happy"},
+   {"say": "Smaller than you hoped, am I? Easier to miss.", "mood": "smug"},
+   {"say": "Left my soup for this, I have.", "mood": "bored"},
+   {"say": "Long practice, I bring. A lunch, you bring.", "mood": "smug"}
+  ],
+  "attack": [
+   {"say": "Ready or not, coming I am!", "mood": "happy"},
+   {"say": "Look down. Further down.", "mood": "smug"},
+   {"say": "Quick now, for one with a stick.", "mood": "happy"},
+   {"say": "Your ankles, guard them you should.", "mood": "smug"}
+  ],
+  "hit": [
+   {"say": "Hee! Felt that, did you?", "mood": "happy"},
+   {"say": "On your back, much to see there is. Look up.", "mood": "smug"},
+   {"say": "Tickle, did it?", "mood": "happy"},
+   {"say": "Taught that one to younglings, I have.", "mood": "smug"}
+  ],
+  "gotHit": [
+   {"say": "Oof! My good ear, that was.", "mood": "surprised"},
+   {"say": "Hmm. Napping, I must have been.", "mood": "neutral"},
+   {"say": "Rude, that was. Good, but rude.", "mood": "angry"},
+   {"say": "Old bones complain. Listen to them, I will not.", "mood": "neutral"}
+  ],
+  "blocked": [
+   {"say": "Hmph. Moved, you did.", "mood": "surprised"},
+   {"say": "Nimble. A frog, you remind me of.", "mood": "happy"},
+   {"say": "Wrong place, right idea.", "mood": "neutral"},
+   {"say": "Longer arms, I sometimes wish for.", "mood": "neutral"}
+  ],
+  "canceled": [
+   {"say": "Hee hee! See it coming, I did.", "mood": "happy"},
+   {"say": "Put that away, or on the nose you will be tapped.", "mood": "smug"},
+   {"say": "Allowed at this table, that is not.", "mood": "neutral"},
+   {"say": "Clever. Too clever by one card.", "mood": "smug"}
+  ],
+  "behind": [
+   {"say": "Worried, are you not? Then learned nothing you have.", "mood": "smug"},
+   {"say": "Sit down, I might. Give up, I will not.", "mood": "neutral"},
+   {"say": "Low to the ground I am. Far to fall, I have not.", "mood": "happy"},
+   {"say": "Hmm. More careful, I must be.", "mood": "neutral"}
+  ],
+  "ahead": [
+   {"say": "Tired you look. Rest soon, you may.", "mood": "happy"},
+   {"say": "One more hop, there is.", "mood": "happy"},
+   {"say": "Proud I will not be. A little, maybe.", "mood": "smug"},
+   {"say": "Yield, and soup there will be.", "mood": "happy"}
+  ],
+  "tie": [
+   {"say": "Equal? Check again, we should.", "mood": "surprised"},
+   {"say": "Neither up nor down. Funny, that is.", "mood": "happy"},
+   {"say": "Balanced on one toe, this is.", "mood": "neutral"},
+   {"say": "Dizzy, you make me.", "mood": "surprised"}
+  ],
+  "win": [
+   {"say": "Over it is. Help me find my stick.", "mood": "happy"},
+   {"say": "Won, I have! Surprised, everyone always is.", "mood": "smug"},
+   {"say": "Big, you are. Clever, tomorrow you may be.", "mood": "happy"},
+   {"say": "Good fight. Now supper.", "mood": "happy"}
+  ],
+  "lose": [
+   {"say": "Hmph. So old, and still learning.", "mood": "neutral"},
+   {"say": "Fell on my dignity, I did.", "mood": "surprised"},
+   {"say": "Beaten I am. Gloat quietly, please.", "mood": "bored"},
+   {"say": "Better than you looked, you are.", "mood": "happy"}
+  ],
+  "riposte": [
+   {"say": "Missed me! Miss you, I will not.", "mood": "happy"},
+   {"say": "Over your head I went. Behind you I am.", "mood": "smug"},
+   {"say": "Swing big, stumble big.", "mood": "smug"},
+   {"say": "Thank you. Closer I needed you.", "mood": "happy"}
+  ],
+  "press": [
+   {"say": "A bit more, there is. Always a bit more.", "mood": "neutral"},
+   {"say": "Heavy it is? Good. Push!", "mood": "angry"},
+   {"say": "Finished I am not. Hmm!", "mood": "neutral"},
+   {"say": "Deep in the pockets, one looks.", "mood": "happy"}
+  ]
+ },
+ "sidious": {
+  "start": [
+   {"say": "You were invited. You simply were not told.", "mood": "smug"},
+   {"say": "I had hoped my apprentice would spare me this.", "mood": "bored"},
+   {"say": "We have not met. We will not meet twice.", "mood": "smug"},
+   {"say": "Keep your voice down. There are senators sleeping.", "mood": "neutral"}
+  ],
+  "attack": [
+   {"say": "This is not on any record.", "mood": "smug"},
+   {"say": "A small demonstration.", "mood": "neutral"},
+   {"say": "You will want to close your eyes.", "mood": "smug"},
+   {"say": "Hush now.", "mood": "neutral"}
+  ],
+  "hit": [
+   {"say": "Exactly on schedule.", "mood": "smug"},
+   {"say": "That was only the first clause.", "mood": "smug"},
+   {"say": "No witnesses, I trust?", "mood": "happy"},
+   {"say": "You read the terms, surely.", "mood": "smug"}
+  ],
+  "gotHit": [
+   {"say": "Who told you I would be here?", "mood": "surprised"},
+   {"say": "That will cost someone dearly.", "mood": "angry"},
+   {"say": "An error. Not mine, naturally.", "mood": "angry"},
+   {"say": "I shall add you to a very short list.", "mood": "neutral"}
+  ],
+  "blocked": [
+   {"say": "A delay. I budget for those.", "mood": "neutral"},
+   {"say": "You are better informed than I thought.", "mood": "surprised"},
+   {"say": "Slip away, then. There are only so many doors.", "mood": "smug"},
+   {"say": "How inconvenient.", "mood": "bored"}
+  ],
+  "canceled": [
+   {"say": "I replaced that one days ago.", "mood": "smug"},
+   {"say": "Withdrawn. By me.", "mood": "smug"},
+   {"say": "You will find the rules have changed.", "mood": "smug"},
+   {"say": "I would not sign that if I were you.", "mood": "neutral"}
+  ],
+  "behind": [
+   {"say": "Let them think they are winning. Let you think it, too.", "mood": "smug"},
+   {"say": "This will have to be explained to no one.", "mood": "angry"},
+   {"say": "I have lost votes before, and gained the chamber.", "mood": "neutral"},
+   {"say": "Remain calm. That was for my own benefit.", "mood": "surprised"}
+  ],
+  "ahead": [
+   {"say": "All that is left is the announcement.", "mood": "smug"},
+   {"say": "You played well, for someone I picked.", "mood": "smug"},
+   {"say": "Shall I have your things sent on?", "mood": "happy"},
+   {"say": "It is nearly time to look shocked about this.", "mood": "happy"}
+  ],
+  "tie": [
+   {"say": "Both sides content. I despise that.", "mood": "angry"},
+   {"say": "Deadlock. I usually cause those.", "mood": "surprised"},
+   {"say": "We appear to need another session.", "mood": "bored"},
+   {"say": "Curious. I had both outcomes planned but this.", "mood": "surprised"}
+  ],
+  "win": [
+   {"say": "You never saw my face. No one will believe you.", "mood": "smug"},
+   {"say": "And tomorrow I shall send flowers.", "mood": "happy"},
+   {"say": "A tidy little affair.", "mood": "neutral"},
+   {"say": "Everyone has a price. Yours was modest.", "mood": "smug"}
+  ],
+  "lose": [
+   {"say": "This meeting did not take place.", "mood": "angry"},
+   {"say": "Then I shall simply be someone else by morning.", "mood": "neutral"},
+   {"say": "You cannot imagine who you have just annoyed.", "mood": "angry"},
+   {"say": "I must find a new apprentice. And a new hood.", "mood": "bored"}
+  ],
+  "riposte": [
+   {"say": "You reached. I was waiting for a hand.", "mood": "smug"},
+   {"say": "Into the web you go.", "mood": "happy"},
+   {"say": "Overcommitted. A common failing.", "mood": "smug"},
+   {"say": "Now, my counterproposal.", "mood": "smug"}
+  ],
+  "press": [
+   {"say": "I can afford more than this.", "mood": "smug"},
+   {"say": "Raise the stakes. Quietly.", "mood": "neutral"},
+   {"say": "A little further into the dark.", "mood": "smug"},
+   {"say": "I always hold something in reserve.", "mood": "neutral"}
   ]
  }
 }}

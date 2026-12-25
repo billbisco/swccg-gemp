@@ -6,6 +6,7 @@ import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.collection.CollectionsManager;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.hall.HallException;
@@ -28,7 +29,7 @@ import java.util.Map;
  * it is private. This handler lists the duelists, starts a match and shows it to its page.
  *
  * <ul>
- *   <li>GET /lightsaber/setup: the duelists and the player's credits</li>
+ *   <li>GET /lightsaber/setup: the duelists with their decks, and the player's credits</li>
  *   <li>POST /lightsaber/duel: duelist, opponent (a duelist of the other side or "random"), quick, stakes ("credits" or "fun"), isPrivate; answers {gameId} or {error}</li>
  *   <li>GET /lightsaber/view/{gameId}: the match as this viewer sees it</li>
  * </ul>
@@ -37,12 +38,14 @@ public class LightsaberRequestHandler extends SwccgoServerRequestHandler impleme
     private final HallServer _hallServer;
     private final SwccgoServer _swccgoServer;
     private final CollectionsManager _collections;
+    private final SwccgCardBlueprintLibrary _library;
 
     public LightsaberRequestHandler(Map<Type, Object> context) {
         super(context);
         _hallServer = extractObject(context, HallServer.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _collections = extractObject(context, CollectionsManager.class);
+        _library = extractObject(context, SwccgCardBlueprintLibrary.class);
     }
 
     @Override
@@ -74,12 +77,13 @@ public class LightsaberRequestHandler extends SwccgoServerRequestHandler impleme
             d.put("blurb", duelist.getBlurb());
             d.put("portrait", duelist.getPortrait());
             d.put("sprite", duelist.getSprite());
+            d.put("deck", duelist.shownDeck(_library));
             duelists.add(d);
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("credits", new CreditPurse(_collections, player, "Lightsaber combat").balance());
         body.put("duelists", duelists);
-        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));
     }
 
     private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {

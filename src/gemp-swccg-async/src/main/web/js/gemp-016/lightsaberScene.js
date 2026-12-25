@@ -16,6 +16,8 @@ var LightsaberScene = (function () {
         vader: { tall: 0.9, head: 0.6, hilt: [236, 640], tip: [120, 230], own: [500, 766, -40, 730, 120], bare: true },
         maul: { tall: 0.98, head: 0.4, hilt: [348, 450], tip: [0, 450], own: [352, 444, -40, 444, 82] },
         emperor: { tall: 1.04, head: 0.5, hilt: [580, 725], tip: [640, 400], turn: true },
+        yoda: { tall: 0.74, head: 0.48, hilt: [850, 480], tip: [930, 240], bare: true },
+        sidious: { tall: 1.14, head: 0.5, hilt: [60, 680], tip: [10, 400], bare: true },
         mara: { tall: 1.3, head: 0.42, hilt: [119, 350], tip: [37, 22], own: [120, 364, 28, -14, 62], whole: true }
     };
 
@@ -46,6 +48,8 @@ var LightsaberScene = (function () {
         this.duelists = [];
         this.bits = [];
         this.air = "dust";
+        this.pushSpeed = 0;
+        this.heat = 0;          // how far the bidding of an exchange has gone, 0 to 1
         this.push = 0;          // where the crossing is, -1 to 1, and where it is going
         this.pushTo = 0;
         this.lock = 0;          // 0: both blades held in guard, 1: crossed
@@ -144,7 +148,7 @@ var LightsaberScene = (function () {
         this.duelists = list.map(function (d, i) {
             var turn = !!(CUTOUT[d.id] || {}).turn;
             var p = { i: i, s: i ? 1 : -1, framed: !d.sprite, mirror: !!d.mirror !== turn, power: d.power, double: d.double, lit: 0, litTo: 0,
-                colour: rgb(d.blade || (d.power === "lightning" ? "#9d8cff" : "#cfd8e6")), saber: !!d.blade, cut: CUTOUT[d.id] || { tall: 1, head: 0.5 },
+                colour: rgb(d.blade || d.tint || "#cfd8e6"), saber: !!d.blade, cut: CUTOUT[d.id] || { tall: 1, head: 0.5 },
                 dx: 0, vx: 0, tilt: 0, daze: 0, fall: 0, fallTo: 0, swing: null, trail: [], breath: Math.random() * 6, img: new Image() };
             p.img.onload = function () { try { that.prepare(p); p.ready = true; } catch (e) { if (window.console) console.warn(e); } };
             p.img.onerror = function () {
@@ -218,7 +222,7 @@ var LightsaberScene = (function () {
     };
     /** Crosses the blades, or takes them apart. */
     P.cross = function (on) { this.lockTo = on ? 1 : 0; };
-    P.setPush = function (push, now) { this.pushTo = push; if (now) this.push = push; };
+    P.setPush = function (push, now) { this.pushTo = push; if (now) { this.push = push; this.pushSpeed = 0; } };
     P.impulse = function (i, v) { var p = this.duelists[i]; if (p) p.vx += v * (this.reduced ? 0.25 : 1); };
     /** Seat i attacks: a lunge and a swing. */
     P.attack = function (i) {
@@ -261,6 +265,33 @@ var LightsaberScene = (function () {
         this.impulse(i, 1300);
         this.impulse(1 - i, -900);
         this.lockTo = 0;
+    };
+    /** Seat i presses: Force runs from (x, y) into the blade, which swells and pushes; the lock shudders. */
+    P.charge = function (i, x, y, force) {
+        var p = this.duelists[i];
+        if (!p) return;
+        p.charge = 1.25;
+        this.impulse(i, 520);
+        this.zoomTo = 1.1;
+        this.zoomAt = 0.5;
+        if (this.reduced) return;
+        this.shake = Math.max(this.shake, 0.4 + 0.12 * force);
+        for (var k = 0; k < 26 + 10 * force; k++)
+            this.bits.push({ kind: "flow", i: i, x0: x + rand(-26, 26), y0: y + rand(-8, 8), x: x, y: y, vx: 0, vy: 0, bend: rand(-1, 1), wait: rand(0, 0.3), life: rand(0.45, 0.72), age: 0, size: rand(1.6, 3.4) });
+    };
+    P.setHeat = function (h) { this.heat = h; };
+    /** Seat i answers a miss: the other one is still leaning in when the blade comes back. */
+    P.riposte = function (i) {
+        var p = this.duelists[i], q = this.duelists[1 - i];
+        if (!p || !q) return;
+        q.dx = this.w * 0.09;
+        q.vx = 0;
+        q.daze = Math.max(q.daze, 0.6);
+        p.swing = { t: 0, long: 0.44, wide: 2.4 };
+        this.impulse(i, 1500);
+        this.zoomTo = 1.08;
+        this.zoomAt = i ? 0.4 : 0.6;
+        if (!this.reduced) { this.slow = 0.35; this.slowFor = 0.28; }
     };
     P.partBoth = function () {
         this.clang(1);
@@ -310,7 +341,10 @@ var LightsaberScene = (function () {
         if (this.slowFor > 0) { this.slowFor -= real; if (this.slowFor <= 0) { this.slow = 1; } }
         var dt = real * this.slow;
         this.t += dt;
-        this.push = ease(this.push, this.pushTo, 5, dt);
+        // the crossing gives like a spring, so a hard answer swings it past its place and back
+        this.pushSpeed += ((this.pushTo - this.push) * 130 - this.pushSpeed * (this.reduced ? 24 : 11)) * dt;
+        this.push = Math.max(-1.15, Math.min(1.15, this.push + this.pushSpeed * dt));
+        this.heatNow = ease(this.heatNow || 0, this.heat * this.lock, 3, dt);
         this.lock = ease(this.lock, this.lockTo, this.lockTo ? 9 : 6, dt);
         this.zoom = ease(this.zoom, this.reduced ? 1 : this.zoomTo, 5, real);
         this.shake = Math.max(0, this.shake - real * 2.4);
@@ -324,12 +358,13 @@ var LightsaberScene = (function () {
             p.vx += (-p.dx * 95 - p.vx * 11) * dt;
             p.dx = Math.max(-that.w * 0.14, Math.min(that.w * 0.16, p.dx + p.vx * dt));
             p.daze = Math.max(0, p.daze - real);
+            p.charge = Math.max(0, (p.charge || 0) - real * 0.75);
             p.fall = ease(p.fall, p.fallTo, 2.2, dt);
             p.lit = Math.abs(p.litTo - p.lit) < 0.01 ? p.litTo : p.lit + (p.litTo > p.lit ? 1 : -1) * Math.min(Math.abs(p.litTo - p.lit), dt * 3.6);
             if (p.swing) { p.swing.t += dt / p.swing.long; if (p.swing.t >= 1) p.swing = null; }
             if (p.lit > 0.5) lit++;
         });
-        var tension = this.lock * (0.35 + 0.65 * Math.abs(this.push));
+        var tension = this.lock * Math.min(1, 0.35 + 0.45 * Math.abs(this.push) + 0.4 * (this.heatNow || 0));
         if (this.onStrain && (lit !== this.saidLit || Math.abs(tension - (this.saidTension || 0)) > 0.04)) {
             this.saidLit = lit;
             this.saidTension = tension;
@@ -337,11 +372,20 @@ var LightsaberScene = (function () {
         }
         if (!this.reduced && dt > 0) {
             var per = dt * 60;
-            if (this.lock > 0.75 && lit && this.cx && Math.random() < (0.35 + tension * 0.5) * per) this.sparks(this.cx, this.cy, 2, 300);
+            if (this.lock > 0.75 && lit && this.cx && Math.random() < (0.35 + tension * 0.5 + (this.heatNow || 0)) * per) this.sparks(this.cx, this.cy, 2 + Math.round(4 * (this.heatNow || 0)), 300 + 260 * (this.heatNow || 0));
             this.breathe(per);
         }
         this.bits = this.bits.filter(function (b) {
             b.age += dt;
+            if (b.kind === "flow") { // from the Force to the hand, faster and faster
+                var to = that.duelists[b.i] && that.duelists[b.i].at, k = Math.max(0, (b.age - b.wait) / (b.life - b.wait));
+                if (!to) return false;
+                b.px = b.x; b.py = b.y;
+                k = k * k;
+                b.x = mix(b.x0, to.x, k) + Math.sin(k * Math.PI) * b.bend * that.w * 0.05;
+                b.y = mix(b.y0, to.y, k);
+                return b.age < b.life;
+            }
             b.x += b.vx * dt;
             b.y += b.vy * dt;
             if (b.kind === "spark") b.vy += 1100 * dt;
@@ -513,7 +557,7 @@ var LightsaberScene = (function () {
         g.restore();
     };
     P.drawBlade = function (p, long) {
-        var at = this.hold(p, { x: this.bx, y: this.by }, long), dx = -p.s * Math.sin(at.a), dy = -Math.cos(at.a), size = long * p.lit * at.long, thick = Math.max(4, long * 0.021), g = this.g;
+        var at = this.hold(p, { x: this.bx, y: this.by }, long), dx = -p.s * Math.sin(at.a), dy = -Math.cos(at.a), size = long * p.lit * at.long, thick = Math.max(4, long * 0.021) * (1 + 0.75 * (p.charge || 0) + 0.3 * (this.heatNow || 0)), g = this.g;
         at.turn = Math.atan2(dx, -dy);
         at.tx = at.x + dx * size;
         at.ty = at.y + dy * size;
@@ -571,7 +615,7 @@ var LightsaberScene = (function () {
                 if (other && other.at && other.saber) [0.2, 0.45, 0.8].forEach(function (k) { ends.push([mix(other.at.x, other.at.tx, k), mix(other.at.y, other.at.ty, k), 0.5]); });
                 if (p.swing && other) ends.push([this.bodyX(other), this.h * (this.view.feet - this.view.body * 0.6), 0.9]);
             } else for (var n = 0; n < 3; n++) ends.push([x + rand(-0.24, 0.24) * long - p.s * long * 0.12, y + rand(-0.26, 0.2) * long, 0.6]);
-            ends.forEach(function (e, k) { that.bolt(x + (k % 2 ? 14 : -10), y + (k % 3 - 1) * 16, e[0], e[1], long * 0.07, p.colour, Math.max(1.5, long * 0.0085) * e[2]); });
+            ends.forEach(function (e, k) { that.bolt(x + (k % 2 ? 14 : -10), y + (k % 3 - 1) * 16, e[0], e[1], long * 0.07, p.colour, Math.max(1.5, long * 0.0085) * (1 + (p.charge || 0)) * e[2]); });
         } else {
             // the Force, bare-handed: rings of bent air running at the crossing
             for (var r = 0; r < 4; r++) {
@@ -607,7 +651,8 @@ var LightsaberScene = (function () {
                 if (b.kind === "puff") that.glow(tint, b.x, b.y, b.size * (1 + 0.7 * (1 - left)), b.a * Math.min(1, left * 2, b.age));
                 return;
             }
-            if (b.kind === "spark") that.line(b.x, b.y, b.x - b.vx * 0.03, b.y - b.vy * 0.03, b.size, "rgba(255," + Math.round(170 + 85 * left) + "," + Math.round(90 + 140 * left) + "," + left + ")");
+            if (b.kind === "flow") { if (b.age > b.wait) that.line(b.px, b.py, b.x, b.y, b.size, "rgba(190,232,255,0.95)"); }
+            else if (b.kind === "spark") that.line(b.x, b.y, b.x - b.vx * 0.03, b.y - b.vy * 0.03, b.size, "rgba(255," + Math.round(170 + 85 * left) + "," + Math.round(90 + 140 * left) + "," + left + ")");
             else if (b.kind === "ember") { g.fillStyle = "rgba(255,150,60," + 0.8 * Math.min(left * 2, b.age, 1) + ")"; g.fillRect(b.x, b.y, b.size, b.size); }
             else if (b.kind === "flake") { g.fillStyle = "rgba(235,242,255,0.75)"; g.fillRect(b.x, b.y, b.size, b.size); }
         });
@@ -620,7 +665,7 @@ var LightsaberScene = (function () {
         g.globalAlpha = 1;
         g.globalCompositeOperation = "source-over";
         g.save();
-        var zx = w * mix(0.5, this.zoomAt, Math.min(1, (this.zoom - 1) * 8)), zy = h * 0.45, sh = this.shake * this.shake * 13;
+        var zx = w * mix(0.5, this.zoomAt, Math.min(1, (this.zoom - 1) * 8)), zy = h * 0.45, sh = this.shake * this.shake * 13 + (this.reduced ? 0 : (this.heatNow || 0) * 1.6);
         g.translate(zx + rand(-sh, sh), zy + rand(-sh, sh));
         g.scale(this.zoom, this.zoom);
         g.translate(-zx, -zy);
@@ -666,7 +711,7 @@ var LightsaberScene = (function () {
         if (this.lock > 0.5 && lit > 0.2) {
             g.globalCompositeOperation = "lighter";
             var burst = (this.reduced ? 1 : 0.8 + 0.3 * Math.random()) * (this.lock - 0.5) * 2 * lit;
-            this.glow([255, 244, 220], this.bx, this.by, long * (0.17 + 0.08 * Math.abs(this.push)) + this.flash * long * 0.25, 1.4 * burst);
+            this.glow([255, 244, 220], this.bx, this.by, long * (0.17 + 0.05 * Math.abs(this.push) + 0.12 * (this.heatNow || 0)) + this.flash * long * 0.25, 1.4 * burst);
             this.duelists.forEach(function (p) { that.glow(p.colour, that.bx + p.s * 10, that.by, long * 0.42, 0.55 * burst); });
             g.globalCompositeOperation = "source-over";
         }

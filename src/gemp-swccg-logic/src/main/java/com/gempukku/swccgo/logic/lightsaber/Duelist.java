@@ -3,7 +3,10 @@ package com.gempukku.swccgo.logic.lightsaber;
 import com.gempukku.swccgo.game.PhysicalCard;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /** One duelist of a lightsaber match: the character and lightsaber, and how they stand. */
 public final class Duelist {
@@ -62,10 +65,16 @@ public final class Duelist {
 
     private volatile PhysicalCard _character;
     private volatile PhysicalCard _lightsaber;
+    private volatile PhysicalCard _terminal;
     private volatile boolean _lightsaberThrown;
     private volatile int _rounds;
     private volatile boolean _perkUsed;
     private volatile Attack _lastAttack;
+    private volatile int _presses;
+    private volatile boolean _drew;
+    /** Cards of this deck the duelist has seen, and those everybody has seen since they were last hidden in a hand. */
+    private final Set<PhysicalCard> _seen = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
+    private final Set<PhysicalCard> _seenByAll = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
     private volatile List<PhysicalCard> _combatCards = List.of();
     private volatile List<Destiny> _destinies = List.of();
     private volatile List<Extra> _extras = List.of();
@@ -171,6 +180,15 @@ public final class Duelist {
         _lightsaber = lightsaber;
     }
 
+    /** Traffic Control or Reactor Terminal: returns cards from hand to the Used Pile. */
+    public PhysicalCard getTerminal() {
+        return _terminal;
+    }
+
+    public void setTerminal(PhysicalCard terminal) {
+        _terminal = terminal;
+    }
+
     public boolean isLightsaberThrown() {
         return _lightsaberThrown;
     }
@@ -206,6 +224,43 @@ public final class Duelist {
         _lastAttack = lastAttack;
     }
 
+    /** How often this duelist has pressed in this fight. */
+    public int getPresses() {
+        return _presses;
+    }
+
+    public void press() {
+        _presses++;
+    }
+
+    /** The duelist sees this card of their deck: into hand, or as a combat card. Nobody else can tell where it goes from here. */
+    public void sees(PhysicalCard card) {
+        _seen.add(card);
+        _seenByAll.remove(card);
+    }
+
+    /** Everybody sees this card: drawn for destiny or played. */
+    public void shows(PhysicalCard card) {
+        _seen.add(card);
+        _seenByAll.add(card);
+    }
+
+    /**
+     * Whether somebody who has paid attention knows this card in a pile. The deck is never shuffled after the start, so
+     * whoever has seen a card go by knows where it is.
+     * @param byAll true for what everybody knows, false for what its owner knows
+     */
+    public boolean isKnown(PhysicalCard card, boolean byAll) {
+        return (byAll ? _seenByAll : _seen).contains(card) || (!byAll && "yoda".equals(_id) && card == _foreseen);
+    }
+
+    private volatile PhysicalCard _foreseen;
+
+    /** Yoda sees the card on top of his Reserve Deck. */
+    public void foresees(PhysicalCard card) {
+        _foreseen = card;
+    }
+
     /** Face down under the character. */
     public List<PhysicalCard> getCombatCards() {
         return _combatCards;
@@ -228,7 +283,13 @@ public final class Duelist {
         return _destinies;
     }
 
+    /** From here on there is a total, even 0 when no card was left to draw. */
+    public void startDrawing() {
+        _drew = true;
+    }
+
     public void addDestiny(Destiny destiny) {
+        _drew = true;
         List<Destiny> destinies = new ArrayList<>(_destinies);
         destinies.add(destiny);
         _destinies = List.copyOf(destinies);
@@ -247,11 +308,13 @@ public final class Duelist {
     public void clearExchange() {
         _destinies = List.of();
         _extras = List.of();
+        _presses = 0;
+        _drew = false;
     }
 
     /** The total of this exchange, or null before anything was drawn. */
     public Float getTotal() {
-        if (_destinies.isEmpty())
+        if (!_drew)
             return null;
         float total = 0;
         for (Destiny destiny : _destinies)

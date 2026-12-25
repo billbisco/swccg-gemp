@@ -133,6 +133,8 @@ var LightsaberSound = (function () {
         else if (name === "final") { this.play("hit"); this.tone("sine", 80, 28, 1.6, 0.8); this.burst("lowpass", 900, 60, 1.6, 0.6); }
         else if (name === "cut") { this.burst("highpass", 5200, 1500, 0.18, 0.42); this.tone("sawtooth", 420, 90, 0.2, 0.1); }
         else if (name === "sweep") { this.burst("bandpass", 240, 1500, 0.7, 0.45, 0.9); this.bend(); }
+        else if (name === "charge") { this.tone("sine", 90, 420, 0.42, 0.3); this.burst("bandpass", 200, 2600, 0.4, 0.3, 3); }
+        else if (name === "drive") { this.play("clash"); this.tone("sine", 170, 45, 0.35, 0.55); }
         else if (name === "win" || name === "lose") (name === "win" ? [294, 392, 440, 587] : [294, 277, 220, 147]).forEach(function (hz, k) { that.tone("triangle", hz, hz, 0.7, 0.18, 0.15 * k); });
     };
 

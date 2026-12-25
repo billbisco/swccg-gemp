@@ -45,9 +45,16 @@ public class LightsaberTableTests {
         int decisions;
 
         Match(String light, String dark, int target) {
+            this(light, dark, target, false);
+        }
+
+        /** @param everyCard true to add one of each fight card of its side to a deck, for trying them out */
+        Match(String light, String dark, int target, boolean everyCard) {
             Map<String, SwccgDeck> decks = new HashMap<>();
             decks.put(LIGHT, Duelists.get().byId(light).deck(LIGHT));
             decks.put(DARK, Duelists.get().byId(dark).deck(DARK));
+            for (FightCard card : everyCard ? FightCard.values() : new FightCard[0])
+                decks.get(card.ordinal() <= FightCard.CONTROL_LIGHT.ordinal() ? LIGHT : DARK).addCard(card.getBlueprintId());
             game = new DefaultSwccgGame(FORMATS.getFormat("open"), decks, feedback, LIBRARY, new HashMap<>(Map.of(LIGHT, 0, DARK, 0)), false);
             feedback.setGame(game);
             table = new LightsaberTable(duelist(LIGHT, light, false), duelist(DARK, dark, true), target, 9, null);
@@ -220,7 +227,7 @@ public class LightsaberTableTests {
                 for (String asked : new ArrayList<>(feedback.getUsersPendingDecision())) {
                     List<DuelOption> options = table.getOptions(asked);
                     // a canceled duel or a miss moves the attack on
-                    answer(asked, "attack".equals(table.getAsk(asked)) ? 0 : options.size() - 1);
+                    answer(asked, "attack".equals(table.getAsk(asked)) || "activate".equals(table.getAsk(asked)) ? 0 : options.size() - 1);
                 }
                 game.carryOutPendingActionsUntilDecisionNeeded();
                 assertNull("the match ended first", game.getWinner());
@@ -236,22 +243,26 @@ public class LightsaberTableTests {
             return last;
         }
 
+        DuelEvent first(String type) {
+            return table.getEvents().stream().filter(e -> e.getType().equals(type)).findFirst().orElse(null);
+        }
+
         Float total(String seat) {
             return duelist(seat).getTotal();
         }
     }
 
-    /** A match in which this seat attacks next, both without cards in hand and with 5 Force. */
+    /** A match in which this seat attacks next, both without cards in hand; it has the Force for the attack and no more. */
     private static Match attacking(String light, String dark, String attacker) {
         for (long seed = 1; seed < 60; seed++) {
-            Match match = new Match(light, dark, 3).seed(seed).start();
+            Match match = new Match(light, dark, 3, true).seed(seed).start();
             // only a match whose first attack is this seat's: no attack is used up and no ability
             if (match.last("initiative").getSeat().equals(attacker)) {
                 match.untilAttack(attacker);
                 match.hand(LIGHT);
                 match.hand(DARK);
-                match.force(LIGHT, 5);
-                match.force(DARK, 5);
+                match.force(LIGHT, attacker.equals(LIGHT) ? 1 : 0);
+                match.force(DARK, attacker.equals(DARK) ? 1 : 0);
                 return match;
             }
         }
@@ -271,7 +282,7 @@ public class LightsaberTableTests {
         Set<String> actions = new TreeSet<>();
         for (String light : ids("LIGHT"))
             for (String dark : ids("DARK"))
-                for (int i = 0; i < 14; i++) {
+                for (int i = 0; i < 8; i++) {
                     Match match = new Match(light, dark, i % 2 == 0 ? 3 : 2).seed(i * 31L + light.hashCode());
                     if (i > 1)
                         match.random(LIGHT, i).random(DARK, i + 100);
@@ -290,7 +301,7 @@ public class LightsaberTableTests {
             if (card.getWhen() != FightCard.When.CANCEL)
                 assertTrue(action + " was never played: " + actions, actions.contains(action));
         }
-        assertTrue(actions.containsAll(List.of("throw", "again", "redraw", "fetch", "sense", "cancel", "useBoth", "place")));
+        assertTrue(actions.containsAll(List.of("throw", "again", "redraw", "fetch", "sense", "cancel", "useBoth", "place", "press", "stack", "scheme", "activate0", "activate3")));
     }
 
     // ---- the three attacks
@@ -300,7 +311,7 @@ public class LightsaberTableTests {
         Match match = attacking("luke", "maul", LIGHT);
         match.next(LIGHT, 3, 3);
         match.choose(LIGHT, "strike");
-        assertNotNull("6 is not more than 6", match.last("miss"));
+        assertNotNull("6 is not more than 6", match.first("miss"));
         assertEquals(0, match.duelist(LIGHT).getRounds());
 
         match = attacking("luke", "maul", LIGHT);
@@ -326,14 +337,13 @@ public class LightsaberTableTests {
     @Test
     public void aDuelAddsPowerOrAbilityAndCostsForce() {
         Match match = attacking("ben", "emperor", LIGHT);
-        int force = match.force(LIGHT);
         match.next(LIGHT, 2, 2);
         match.next(DARK, 2, 2);
         match.choose(LIGHT, "duel");
-        // Ben: ability 6, and 2 more in a duel; the Emperor: ability 7
+        // Ben: ability 6, 2 for the challenge and 2 more in a duel; the Emperor: ability 7
         assertEquals(1, match.duelist(LIGHT).getRounds());
-        assertEquals(1f, match.last("score").getExtra().get("value"));
-        assertEquals("1 used, 1 for the next exchange", force, match.force(LIGHT));
+        assertEquals(3f, match.last("score").getExtra().get("value"));
+        assertEquals("a duel uses 1 Force", 0, match.force(LIGHT));
     }
 
     @Test
@@ -366,11 +376,12 @@ public class LightsaberTableTests {
         Match match = attacking(light, dark, attacker);
         String defender = attacker.equals(LIGHT) ? DARK : LIGHT;
         match.hand(defender, card);
-        int force = match.force(defender);
+        match.force(defender, 3);
+        int force = 3;
         match.choose(attacker, attack).choose(defender, card);
         assertNotNull(card + " cancels", match.last("canceledAttack"));
         assertEquals(defender, match.last("exchange").getSeat());
-        assertEquals(force - card.getForce() + 1, match.force(defender));
+        assertEquals(force - card.getForce(), match.force(defender));
     }
 
     @Test
@@ -389,6 +400,7 @@ public class LightsaberTableTests {
     public void someAnswersCanBePaidFor() {
         Match match = attacking("luke", "vader", LIGHT);
         match.hand(DARK, FightCard.LIGHTSABER_PARRY);
+        match.force(LIGHT, 5);
         match.choose(LIGHT, "duel").choose(DARK, FightCard.LIGHTSABER_PARRY);
         int lost = match.game.getGameState().getLostPile(LIGHT).size();
         match.choose(LIGHT, "pay");
@@ -409,7 +421,7 @@ public class LightsaberTableTests {
         match.duelist(DARK).setPerkUsed(true);
         match.next(DARK, 5, 5);
         match.choose(DARK, "strike").choose(LIGHT, FightCard.DODGE);
-        assertEquals(4f, match.last("miss").getExtra().get("value"));
+        assertEquals(4f, match.first("miss").getExtra().get("value"));
     }
 
     @Test
@@ -429,8 +441,6 @@ public class LightsaberTableTests {
         Match match = attacking("luke", "maul", DARK);
         match.hand(DARK, FightCard.FORCE_PUSH);
         match.combatCard(LIGHT, 5);
-        // the hand has changed since the question was asked: ask again
-        match.choose(DARK, "combat");
         match = attacking("luke", "maul", LIGHT);
         match.hand(DARK, FightCard.FORCE_PUSH);
         match.combatCard(LIGHT, 5);
@@ -447,6 +457,8 @@ public class LightsaberTableTests {
         match.duelist(LIGHT).setPerkUsed(true);
         match.duelist(DARK).setPerkUsed(true);
         match.hand(behind, cards);
+        for (FightCard card : cards)
+            match.force(behind, match.force(behind) + card.getForce());
         if (lights != null)
             match.next(LIGHT, lights);
         if (darks != null)
@@ -465,7 +477,7 @@ public class LightsaberTableTests {
         // Luke adds 8, Vader 7
         assertEquals(LIGHT, clash("luke", "vader", LIGHT, "duel", d(1, 1, 5), d(3, 3), LIGHT, FightCard.COURAGE_OF_A_SKYWALKER)
                 .choose(LIGHT, FightCard.COURAGE_OF_A_SKYWALKER).last("score").getSeat());
-        assertEquals(DARK, clash("luke", "vader", LIGHT, "duel", d(3, 3), d(1, 1, 6), DARK, FightCard.FOCUSED_ATTACK)
+        assertEquals(DARK, clash("luke", "vader", DARK, "duel", d(3, 3), d(1, 1, 6), DARK, FightCard.FOCUSED_ATTACK)
                 .choose(DARK, FightCard.FOCUSED_ATTACK).last("score").getSeat());
         assertEquals(LIGHT, clash("luke", "vader", LIGHT, "combat", d(1, 1, 5), d(3, 3), LIGHT, FightCard.THE_FORCE_IS_STRONG_WITH_THIS_ONE)
                 .choose(LIGHT, FightCard.THE_FORCE_IS_STRONG_WITH_THIS_ONE).last("score").getSeat());
@@ -473,8 +485,8 @@ public class LightsaberTableTests {
                 .choose(DARK, FightCard.I_HAVE_YOU_NOW).last("score").getSeat());
         assertEquals(DARK, clash("luke", "vader", LIGHT, "combat", d(3, 3), d(1, 1, 5), DARK, FightCard.RELEASE_YOUR_ANGER)
                 .choose(DARK, FightCard.RELEASE_YOUR_ANGER).last("score").getSeat());
-        // 8 + 4 against 7 + 4: one more is a tie
-        Match match = clash("luke", "maul", LIGHT, "duel", d(2, 2), d(2, 2), DARK, FightCard.THE_EBB_OF_BATTLE);
+        // 8 + 6 against 7 + 2 + 4: one more is a tie
+        Match match = clash("luke", "maul", DARK, "duel", d(3, 3), d(2, 2), DARK, FightCard.THE_EBB_OF_BATTLE);
         match.choose(DARK, FightCard.THE_EBB_OF_BATTLE);
         assertNotNull(match.last("tie"));
     }
@@ -508,7 +520,7 @@ public class LightsaberTableTests {
     public void swingAndAMissTakesFromTheStrike() {
         Match match = clash("luke", "vader", DARK, "strike", d(5), d(4, 3), LIGHT, FightCard.SWING_AND_A_MISS);
         match.choose(LIGHT, FightCard.SWING_AND_A_MISS);
-        assertEquals("9 less 5", 4f, match.last("miss").getExtra().get("value"));
+        assertEquals("9 less 5", 4f, match.first("miss").getExtra().get("value"));
     }
 
     @Test
@@ -582,8 +594,8 @@ public class LightsaberTableTests {
         Match match = clash("luke", "vader", DARK, "strike", null, d(2, 2), DARK, FightCard.DARK_STRIKE);
         match.hand(LIGHT, FightCard.STRIKE_BLOCKED);
         match.choose(DARK, FightCard.DARK_STRIKE).choose(LIGHT, "cancel");
-        assertNotNull(match.last("miss"));
-        assertEquals(6f, match.last("miss").getExtra().get("value"));
+        assertNotNull(match.first("miss"));
+        assertEquals(6f, match.first("miss").getExtra().get("value"));
         assertTrue(FightCard.BLOW_PARRIED.cancels(FightCard.GLANCING_BLOW));
         assertTrue(FightCard.SWING_AND_A_MISS.cancels(FightCard.END_THIS_DESTRUCTIVE_CONFLICT));
         assertFalse(FightCard.SENSE_LIGHT.cancels(FightCard.DARK_STRIKE));
@@ -597,7 +609,7 @@ public class LightsaberTableTests {
         match.next(LIGHT, 1, 2, 6);
         match.next(DARK, 3, 3);
         match.choose(LIGHT, "duel").choose(LIGHT, "redraw");
-        assertEquals("7 + 2 + 6 to 7 + 6", LIGHT, match.last("score").getSeat());
+        assertEquals("7 + 2 + 2 + 6 to 7 + 6", LIGHT, match.last("score").getSeat());
 
         match = attacking("luke", "maul", DARK);
         match.next(DARK, 1, 1, 5, 4);
@@ -608,12 +620,11 @@ public class LightsaberTableTests {
         match.next(DARK, 3, 3);
         match.next(LIGHT, 3, 3);
         match.choose(DARK, "throw");
-        assertEquals("7 + 8 to 8 + 6", DARK, match.last("score").getSeat());
+        assertEquals("7 + 2 + 8 to 8 + 6", DARK, match.last("score").getSeat());
         assertNull(match.duelist(DARK).getLightsaber());
         assertEquals(6, match.duelist(DARK).getDefense());
-        match.untilAttack(DARK);
-        assertFalse(match.can(DARK, "strike"));
-        assertFalse("only once", match.can(DARK, "throw"));
+        assertFalse(match.duelist(DARK).canStrike());
+        assertTrue("only once", match.duelist(DARK).isPerkUsed());
 
         match = attacking("luke", "emperor", DARK);
         if (match.can(DARK, "fetch")) {
@@ -622,8 +633,192 @@ public class LightsaberTableTests {
             assertEquals("attack", match.table.getAsk(DARK));
         }
         match = new Match("luke", "mara", 3).seed(5).start();
-        assertEquals("5 to start, 1 for the first exchange", 6, match.game.getGameState().getHand(DARK).size());
+        assertEquals("5 to start, 1 for the round and 1 for the exchange", 7, match.game.getGameState().getHand(DARK).size());
         assertEquals(5, match.game.getGameState().getHand(LIGHT).size());
+    }
+
+    @Test
+    public void lukeFightsHarderWhenBehind() {
+        Match match = attacking("luke", "vader", LIGHT);
+        match.duelist(DARK).winRound();
+        match.next(LIGHT, 3, 3);
+        match.next(DARK, 3, 3);
+        match.choose(LIGHT, "combat");
+        assertEquals(LIGHT, match.last("score").getSeat());
+        assertEquals(1f, match.last("score").getExtra().get("value"));
+    }
+
+    @Test
+    public void benComesBackAndMaceStrikesBackHarder() {
+        Match match = attacking("ben", "vader", DARK);
+        match.next(DARK, 5, 5);
+        match.choose(DARK, "strike");
+        assertEquals(2, match.force(LIGHT));
+        assertEquals("1 for the round, 2 for Ben, 1 for the exchange", 4, match.game.getGameState().getHand(LIGHT).size());
+
+        match = attacking("mace", "vader", DARK);
+        match.next(DARK, 1, 1);
+        match.next(LIGHT, 4, 3);
+        match.choose(DARK, "strike");
+        assertEquals("7 and 2 are more than 8", LIGHT, match.last("score").getSeat());
+    }
+
+    @Test
+    public void sidiousReplacesACombatCardHeSees() {
+        for (long seed = 1; seed < 30; seed++) {
+            Match match = new Match("luke", "sidious", 3).seed(seed).start();
+            match.choose(LIGHT, "place").choose(DARK, "pass").choose(LIGHT, "pass");
+            assertEquals("scheme", match.table.getAsk(DARK));
+            PhysicalCard placed = match.duelist(LIGHT).getCombatCards().get(0);
+            PhysicalCard top = match.game.getGameState().getReserveDeck(LIGHT).get(0);
+            match.choose(DARK, "scheme");
+            assertEquals(List.of(top), match.duelist(LIGHT).getCombatCards());
+            assertSame(placed, match.game.getGameState().getUsedPile(LIGHT).get(0));
+        }
+    }
+
+    @Test
+    public void yodaKnowsHisNextDestiny() {
+        Match match = new Match("yoda", "vader", 3).seed(4).start();
+        match.untilAttack(match.last("initiative").getSeat());
+        assertTrue(match.duelist(LIGHT).isKnown(match.game.getGameState().getReserveDeck(LIGHT).get(0), false));
+        assertFalse(match.duelist(LIGHT).isKnown(match.game.getGameState().getReserveDeck(LIGHT).get(0), true));
+    }
+
+    // ---- pressing, striking back
+
+    @Test
+    public void whoeverIsBehindMayPressOnce() {
+        Match match = attacking("luke", "vader", LIGHT);
+        match.force(LIGHT, 5);
+        match.force(DARK, 5);
+        match.next(LIGHT, 1, 1, 6, 1);
+        match.next(DARK, 3, 3, 4, 1);
+        match.choose(LIGHT, "combat");
+        assertEquals("clash", match.table.getAsk(LIGHT));
+        match.choose(LIGHT, "press");
+        assertEquals(3, match.force(LIGHT));
+        assertEquals("8 to 6: now Vader is behind", "clash", match.table.getAsk(DARK));
+        match.choose(DARK, "press");
+        // 10 to 8, and Luke has pressed already
+        assertEquals(DARK, match.last("score").getSeat());
+        assertEquals(2f, match.last("score").getExtra().get("value"));
+    }
+
+    @Test
+    public void pressingAgainstAStrikeIsAParry() {
+        Match match = attacking("luke", "vader", DARK);
+        match.force(LIGHT, 2);
+        match.next(DARK, 4, 4);
+        match.next(LIGHT, 5);
+        match.choose(DARK, "strike").choose(LIGHT, "press");
+        assertEquals("4 + 4 + 2 - 5", 5f, match.first("miss").getExtra().get("value"));
+    }
+
+    @Test
+    public void aMissedStrikeIsAnsweredByOneStrikeBack() {
+        Match match = attacking("luke", "vader", LIGHT);
+        match.next(LIGHT, 1, 1);
+        match.next(DARK, 1, 1);
+        match.choose(LIGHT, "strike");
+        assertEquals(2, match.table.getEvents().stream().filter(e -> e.getType().equals("miss")).count());
+        assertEquals("the other one attacks next", DARK, match.last("exchange").getSeat());
+
+        match = attacking("luke", "vader", LIGHT);
+        match.next(LIGHT, 1, 1);
+        match.next(DARK, 3, 3);
+        match.choose(LIGHT, "strike");
+        assertEquals(DARK, match.last("score").getSeat());
+    }
+
+    // ---- keeping track of the cards
+
+    /** A match at the question how much Force to activate. */
+    private static Match activating(String light, String dark) {
+        Match match = new Match(light, dark, 3).seed(11).start();
+        for (int i = 0; i < 4 && !"activate".equals(match.table.getAsk(LIGHT)); i++)
+            for (String seat : List.of(LIGHT, DARK))
+                if (match.can(seat, "pass"))
+                    match.choose(seat, "pass");
+        assertEquals("activate", match.table.getAsk(LIGHT));
+        return match;
+    }
+
+    @Test
+    public void eachSeesTheTopOfTheOwnReserveDeckAtTheStart() {
+        Match match = new Match("luke", "vader", 3).seed(2).start();
+        DuelEvent look = match.first("look");
+        assertEquals(8, look.getCards().size());
+        assertTrue(look.isOnlyForSeat());
+        // one went into hand for the first exchange
+        List<PhysicalCard> reserve = match.game.getGameState().getReserveDeck(LIGHT);
+        for (int i = 0; i < 7; i++) {
+            assertTrue(match.duelist(LIGHT).isKnown(reserve.get(i), false));
+            assertFalse(match.duelist(LIGHT).isKnown(reserve.get(i), true));
+            assertEquals(look.getCards().get(i + 1).blueprintId(), reserve.get(i).getBlueprintId(true));
+        }
+        assertFalse(match.duelist(LIGHT).isKnown(reserve.get(7), false));
+    }
+
+    @Test
+    public void activatingForceDecidesWhichDestiniesComeNext() {
+        Match match = activating("luke", "vader");
+        List<PhysicalCard> before = new ArrayList<>(match.game.getGameState().getReserveDeck(LIGHT));
+        int force = match.force(LIGHT);
+        match.choose(LIGHT, "activate2");
+        assertEquals(before.subList(2, before.size()), match.game.getGameState().getReserveDeck(LIGHT));
+        assertEquals(force + 2, match.force(LIGHT));
+    }
+
+    @Test
+    public void trafficControlReturnsAnyCardsToTheUsedPile() {
+        Match match = activating("luke", "vader");
+        assertEquals("1_66", match.duelist(LIGHT).getTerminal().getBlueprintId(true));
+        assertEquals("1_228", match.duelist(DARK).getTerminal().getBlueprintId(true));
+        List<PhysicalCard> hand = new ArrayList<>(match.game.getGameState().getHand(LIGHT));
+        match.choose(DARK, "activate0").choose(LIGHT, "stack").choose(LIGHT, "stack");
+        assertEquals("activate", match.table.getAsk(LIGHT));
+        assertEquals(hand.size() - 2, match.game.getGameState().getHand(LIGHT).size());
+        assertSame("the last one on top", hand.get(1), match.game.getGameState().getUsedPile(LIGHT).get(0));
+        assertTrue(match.duelist(LIGHT).isKnown(hand.get(0), false));
+        assertFalse("nobody else saw it", match.duelist(LIGHT).isKnown(hand.get(0), true));
+    }
+
+    @Test
+    public void theUsedPileGoesUnderTheReserveDeckInOrder() {
+        Match match = attacking("luke", "vader", LIGHT);
+        match.next(LIGHT, 1, 1);
+        match.next(DARK, 5, 5);
+        List<PhysicalCard> reserve = new ArrayList<>(match.game.getGameState().getReserveDeck(LIGHT));
+        List<PhysicalCard> used = new ArrayList<>(match.game.getGameState().getUsedPile(LIGHT));
+        match.choose(LIGHT, "combat");
+        // the two destinies went on the Used Pile, then all of it under the Reserve Deck; then the hand was drawn from the top
+        List<PhysicalCard> now = match.game.getGameState().getReserveDeck(LIGHT);
+        List<PhysicalCard> expected = new ArrayList<>(reserve.subList(2, reserve.size()));
+        expected.add(reserve.get(1));
+        expected.add(reserve.get(0));
+        expected.addAll(used);
+        assertEquals(expected.subList(expected.size() - now.size(), expected.size()), now);
+        assertTrue("everybody saw them", match.duelist(LIGHT).isKnown(reserve.get(0), true));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void theTrackerShowsOnlyWhatWasSeen() {
+        Match match = attacking("luke", "vader", LIGHT);
+        for (String viewer : List.of(LIGHT, DARK, "somebody")) {
+            Map<String, Object> view = LightsaberTableView.build(match.game, match.table, null, viewer, match.feedback.getAwaitingDecision(viewer));
+            for (Map<String, Object> shown : (List<Map<String, Object>>) view.get("duelists")) {
+                String seat = (String) shown.get("seat");
+                Map<String, Object> deck = (Map<String, Object>) shown.get("deck");
+                List<PhysicalCard> reserve = match.game.getGameState().getReserveDeck(seat);
+                List<Object> pile = (List<Object>) deck.get("reserve");
+                assertEquals(reserve.size(), pile.size());
+                for (int i = 0; i < pile.size(); i++)
+                    assertEquals(match.duelist(seat).isKnown(reserve.get(i), !seat.equals(viewer)), pile.get(i) != null);
+                assertEquals("the missing numbers are for the owner", seat.equals(viewer), deck.containsKey("unseen"));
+            }
+        }
     }
 
     // ---- what is shown
@@ -694,8 +889,8 @@ public class LightsaberTableTests {
                     report.append(String.format(" %s %5.1f", dark, rate));
                     odds.computeIfAbsent(target, t -> new TreeMap<>()).computeIfAbsent(light, y -> new TreeMap<>()).put(dark, rate);
                     odds.get(target).computeIfAbsent(dark, y -> new TreeMap<>()).put(light, Math.round(1000 - 10 * rate) / 10.0);
-                    sum.merge(light + target, rate / 4, Double::sum);
-                    sum.merge(dark + target, (100 - rate) / 4, Double::sum);
+                    sum.merge(light + target, rate / 5, Double::sum);
+                    sum.merge(dark + target, (100 - rate) / 5, Double::sum);
                 }
                 report.append('\n');
             }

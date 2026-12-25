@@ -13,6 +13,7 @@ import com.gempukku.swccgo.logic.lightsaber.DuelShownCard;
 import com.gempukku.swccgo.logic.lightsaber.Duelist;
 import com.gempukku.swccgo.logic.lightsaber.FightCard;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
+import com.gempukku.swccgo.logic.timing.processes.lightsaber.LightsaberGameProcess;
 import com.gempukku.swccgo.stakes.StakesView;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * What one viewer sees of a lightsaber match, as plain data for its page.
@@ -60,6 +62,7 @@ public final class LightsaberTableView {
             attack.put("attacker", table.getAttacker().getSeat());
             attack.put("defender", table.getOther(table.getAttacker()).getSeat());
             attack.put("need", table.getAttack() == Attack.STRIKE ? table.getNeed() : null);
+            attack.put("riposte", table.isStrikeBack());
             attack.put("leader", table.getLeader() != null ? table.getLeader().getSeat() : null);
             view.put("attack", attack);
         }
@@ -134,11 +137,22 @@ public final class LightsaberTableView {
             return d;
         d.put("character", physical(duelist.getCharacter()));
         d.put("lightsaber", physical(duelist.getLightsaber()));
+        d.put("terminal", physical(duelist.getTerminal()));
         d.put("force", gameState.getForcePile(seat).size());
         d.put("reserve", gameState.getReserveDeckSize(seat));
         d.put("used", gameState.getUsedPile(seat).size());
         d.put("lost", gameState.getLostPile(seat).size());
         d.put("combatCards", duelist.getCombatCards().size());
+        d.put("pressPrice", table.getAttack() == null ? Integer.valueOf(LightsaberTable.PRESS_PRICE) : duelist.getPresses() < LightsaberTable.MOST_PRESSES ? Integer.valueOf(table.getPressPrice()) : null);
+        // Darth Sidious sees the other's combat cards
+        Duelist viewers = table.getDuelist(viewer);
+        if (viewers != null && viewers != duelist && viewers.getId().equals("sidious")) {
+            List<Map<String, Object>> seen = new ArrayList<>();
+            for (PhysicalCard card : duelist.getCombatCards())
+                seen.add(physical(card));
+            d.put("seenCombatCards", seen);
+        }
+        d.put("deck", deck(gameState, duelist, seat.equals(viewer)));
         List<Map<String, Object>> destinies = new ArrayList<>();
         for (Duelist.Destiny destiny : duelist.getDestinies()) {
             Map<String, Object> shown = card(destiny.getCard());
@@ -175,6 +189,48 @@ public final class LightsaberTableView {
             d.put("hand", cards);
         }
         return d;
+    }
+
+    /** What somebody who has kept track knows of a duelist's Reserve Deck and Force Pile, from the top. */
+    private static Map<String, Object> deck(GameState gameState, Duelist duelist, boolean own) {
+        Map<String, Object> deck = new LinkedHashMap<>();
+        Map<Integer, Integer> unseen = new TreeMap<>();
+        double sum = 0;
+        int count = 0;
+        List<PhysicalCard> hidden = new ArrayList<>();
+        for (boolean reserve : new boolean[]{true, false}) {
+            List<Object> pile = new ArrayList<>();
+            for (PhysicalCard card : reserve ? gameState.getReserveDeck(duelist.getSeat()) : gameState.getForcePile(duelist.getSeat())) {
+                boolean known = duelist.isKnown(card, !own);
+                pile.add(known ? physical(card) : null);
+                if (!known)
+                    hidden.add(card);
+                else if (reserve) {
+                    sum += number(card);
+                    count++;
+                }
+            }
+            deck.put(reserve ? "reserve" : "force", pile);
+        }
+        if (!own)
+            return deck;
+        // The numbers not seen yet are known to whoever knows the deck, but not where they are
+        double hiddenSum = 0;
+        for (PhysicalCard card : hidden) {
+            unseen.merge(Math.round(number(card)), 1, Integer::sum);
+            hiddenSum += number(card);
+        }
+        List<Map<String, Object>> numbers = new ArrayList<>();
+        unseen.forEach((destiny, times) -> numbers.add(Map.of("destiny", destiny, "count", times)));
+        deck.put("unseen", numbers);
+        int size = gameState.getReserveDeckSize(duelist.getSeat());
+        if (size > 0)
+            deck.put("average", Math.round((sum + (hidden.isEmpty() ? 0 : hiddenSum / hidden.size() * (size - count))) / size * 10) / 10.0);
+        return deck;
+    }
+
+    private static float number(PhysicalCard card) {
+        return LightsaberGameProcess.destinyNumber(card);
     }
 
     private static Map<String, Object> physical(PhysicalCard card) {

@@ -7,7 +7,7 @@ import java.util.Set;
 
 /**
  * The dueling, lightsaber, lightsaber combat and battle cards that do something in a match, and what they do there: their
- * printed game text brought to a fight of two characters. Every other card is worth its destiny number as a combat card.
+ * printed game text brought to a fight of two characters. Every other card is worth its destiny number as a combat card in lightsaber combat.
  *
  * <p>Both sides of the Force have the same kinds of tools, with the cards each side has.</p>
  */
@@ -25,12 +25,12 @@ public enum FightCard {
     A_JEDIS_PATIENCE("11_28", When.BEHIND, "Cancel your lowest duel destiny and draw another.", 0, true, false, Attack.DUEL),
     COURAGE_OF_A_SKYWALKER("5_41", When.BEHIND, "Add one destiny to your total in a duel.", 0, true, false, Attack.DUEL),
     GLANCING_BLOW("5_49", When.BEHIND, "Cancel their highest destiny in a duel or lightsaber combat.", 0, true, false, Attack.DUEL, Attack.COMBAT),
-    STRIKE_BLOCKED("13_43", When.BEHIND, "Cancel a combat card they used: they draw destiny instead, minus 1. Also cancels Dark Strike and You Are Beaten.", 0, false, false, Attack.DUEL, Attack.COMBAT),
+    STRIKE_BLOCKED("13_43", When.BEHIND, "Cancel a combat card they used: they draw destiny instead, minus 1. Also cancels Dark Strike and You Are Beaten.", 0, false, false, Attack.COMBAT),
     THE_FORCE_IS_STRONG_WITH_THIS_ONE("1_116", When.BEHIND, "Add one destiny to your total in lightsaber combat.", 0, true, false, Attack.COMBAT),
     DONT_TREAD_ON_ME("7_88", When.BEHIND_ATTACKING, "Add 1 to your strike.", 0, false, false, Attack.STRIKE),
     SMOKE_SCREEN("5_69", When.BEHIND, "Use your ability number in place of your lowest destiny in a duel or lightsaber combat.", 0, false, false, Attack.DUEL, Attack.COMBAT),
     A_JEDIS_RESILIENCE("11_29", When.BEHIND, "You are losing a duel: cancel it.", -1, true, false, Attack.DUEL),
-    HOUJIX("2_50", When.BEHIND, "You are losing and have no combat cards: nobody wins this exchange.", 0, true, true, Attack.STRIKE, Attack.COMBAT, Attack.DUEL),
+    HOUJIX("2_50", When.BEHIND, "You are losing and can no longer press: nobody wins this exchange.", 0, true, true, Attack.STRIKE, Attack.COMBAT, Attack.DUEL),
     // ---- Light Side: at any time against a card
     SENSE_LIGHT("1_109", When.CANCEL, "Draw destiny. Less than your ability: cancel an Interrupt they just played.", 0, false, false),
     CONTROL_LIGHT("4_48", When.CANCEL, "Cancel Sense.", 0, false, true),
@@ -41,19 +41,19 @@ public enum FightCard {
     DARK_RAGE("13_64", When.ANSWER, "Cancel a duel.", 3, false, true, Attack.DUEL),
     PROJECTIVE_TELEPATHY("5_149", When.ANSWER, "They use 2 Force or their attack is canceled.", 0, false, false, Attack.STRIKE, Attack.COMBAT, Attack.DUEL),
     YOU_ARE_BEATEN("5_163", When.ANSWER, "Cancel any attack.", 2, false, false, Attack.STRIKE, Attack.COMBAT, Attack.DUEL),
-    FORCE_PUSH("13_70", When.ATTACK_OR_ANSWER, "Reveal one of their combat cards. Destiny over 4: it goes back on their Reserve Deck. Otherwise lose 1 Force.", 0, false, true, Attack.STRIKE, Attack.COMBAT, Attack.DUEL),
+    FORCE_PUSH("13_70", When.ATTACK_OR_ANSWER, "Reveal one of their combat cards. Destiny over 4: it goes back on their Reserve Deck. Otherwise lose 1 Force.", 0, false, true, Attack.COMBAT),
     // ---- Dark Side: when you are behind
     FOCUSED_ATTACK("5_141", When.BEHIND, "Add one destiny to your total in a duel.", 0, true, false, Attack.DUEL),
     DARK_STRIKE("5_135", When.BEHIND_ATTACKING, "Add 3 to your strike. Also cancels Swing-And-A-Miss.", 0, false, false, Attack.STRIKE),
     END_THIS_DESTRUCTIVE_CONFLICT("5_139", When.BEHIND, "Cancel their highest destiny in a duel or lightsaber combat.", 3, true, false, Attack.DUEL, Attack.COMBAT),
-    BLOW_PARRIED("13_58", When.BEHIND, "Cancel a combat card they used: they draw destiny instead, minus 1. Also cancels Glancing Blow and Clash Of Sabers.", 0, false, false, Attack.DUEL, Attack.COMBAT),
+    BLOW_PARRIED("13_58", When.BEHIND, "Cancel a combat card they used: they draw destiny instead, minus 1. Also cancels Glancing Blow and Clash Of Sabers.", 0, false, false, Attack.COMBAT),
     THE_EBB_OF_BATTLE("13_88", When.BEHIND, "Add 1 to your total in a duel.", 0, false, true, Attack.DUEL),
     VADERS_ANGER("11_89", When.BEHIND_ATTACKING, "Add 1 to your strike.", 0, false, false, Attack.STRIKE),
     I_HAVE_YOU_NOW("1_248", When.BEHIND, "Add one destiny to your total in lightsaber combat.", 0, true, false, Attack.COMBAT),
     RELEASE_YOUR_ANGER("5_150", When.BEHIND_DEFENDING, "They attacked you: add one destiny to your total in a duel or lightsaber combat.", 0, false, false, Attack.DUEL, Attack.COMBAT),
     SURFACE_DEFENSE("7_263", When.BEHIND_ATTACKING, "Add 1 to your strike.", 0, false, false, Attack.STRIKE),
     FORCE_LIGHTNING("9_136", When.BEHIND_ATTACKING, "The Emperor's strike: their defense value is 4 less.", 0, false, false, Attack.STRIKE),
-    GHHHK("2_132", When.BEHIND, "You are losing and have no combat cards: nobody wins this exchange.", 0, true, true, Attack.STRIKE, Attack.COMBAT, Attack.DUEL),
+    GHHHK("2_132", When.BEHIND, "You are losing and can no longer press: nobody wins this exchange.", 0, true, true, Attack.STRIKE, Attack.COMBAT, Attack.DUEL),
     // ---- Dark Side: at any time against a card
     SENSE_DARK("1_267", When.CANCEL, "Draw destiny. Less than your ability: cancel an Interrupt they just played.", 0, false, false),
     CONTROL_DARK("4_139", When.CANCEL, "Cancel Sense.", 0, false, true);

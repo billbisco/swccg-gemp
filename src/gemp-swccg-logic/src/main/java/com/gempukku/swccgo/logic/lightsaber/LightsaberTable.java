@@ -14,18 +14,40 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Settings and state of a game played as Lightsaber Combat Dueling rather than a normal game of the card game.
  *
  * <p>Two characters fight; the first to win {@link #getTarget()} rounds wins the match. In each exchange one attacks: a
- * strike (two destiny against the defense value), lightsaber combat (the higher of two totals of two destiny) or a duel
- * (the same with power or ability added). A tie, a miss or a canceled attack scores for nobody, and the other one attacks
- * next. Interrupts are played as in a battle, see {@link FightCard}; any card may be placed as a combat card and used
- * instead of drawing destiny.</p>
+ * strike (two destiny against the defense value; a miss is answered by a strike back), lightsaber combat (the higher of
+ * two totals of two destiny, for which combat cards may be used) or a duel (the same with power or ability added). Then
+ * whoever is behind may press once, using Force to draw one more destiny, and play Interrupts as in a battle,
+ * see {@link FightCard}. Before each exchange both may return cards from hand to
+ * their Used Pile with Traffic Control or Reactor Terminal and activate Force from the top of their Reserve Deck. The decks are small
+ * and shuffled only at the start: after each exchange the Used Pile goes under the Reserve Deck as it lies, so a duelist
+ * who keeps track of the cards knows what comes, and activates (or presses) until the right one is on top. A tie, a miss or a canceled attack scores for nobody, and the other one attacks next.</p>
  */
 public class LightsaberTable {
     public static final int FULL_MATCH = 3;
     public static final int QUICK_MATCH = 2;
     public static final int STARTING_CARDS = 4;
-    public static final int STARTING_FORCE = 3;
+    public static final int STARTING_FORCE = 2;
     public static final int MOST_CARDS = 7;
     public static final int MOST_COMBAT_CARDS = 2;
+    /** The most Force a duelist may activate before an exchange. */
+    public static final int MOST_ACTIVATED = 3;
+    /** How often a duelist may press in one fight. */
+    /** The Force a strike takes; so does a duel. Lightsaber combat is free. */
+    public static final int ATTACK_PRICE = 1;
+    /** What a duelist adds in a duel for being the challenger. */
+    public static final int CHALLENGE = 2;
+    /** The Force it takes to press, and less in a duel. */
+    public static final int PRESS_PRICE = 2;
+    public static final int PRESS_PRICE_IN_DUEL = 1;
+    public static final int MOST_PRESSES = 1;
+    /** At the start of an exchange a hand is drawn up to this, or by one card. */
+    public static final int HAND = 4;
+    public static final String TRAFFIC_CONTROL = "1_66";
+    public static final String REACTOR_TERMINAL = "1_228";
+    /** The cards on top of the Reserve Deck each sees before the first round: something to keep track of from the start. */
+    public static final int SEEN_AT_THE_START = 8;
+    /** Cards that stay in the Reserve Deck when activating. */
+    public static final int LEFT_IN_RESERVE = 3;
 
     private final List<Duelist> _duelists;
     private final int _target;
@@ -42,6 +64,7 @@ public class LightsaberTable {
     private volatile Attack _attack;
     private volatile Duelist _attacker;
     private volatile int _need;
+    private volatile boolean _strikeBack;
     private volatile String _winner;
     private volatile String _summary;
     private volatile Stakes _stakes;
@@ -94,7 +117,7 @@ public class LightsaberTable {
         _stakes = stakes;
     }
 
-    /** "start", "ready", "attack", "answer", "draw", "clash" or "finished". */
+    /** "start", "ready", "scheme", "attack", "answer", "draw", "clash" or "finished". */
     public String getPhase() {
         return _phase;
     }
@@ -127,6 +150,7 @@ public class LightsaberTable {
         _attack = null;
         _attacker = null;
         _need = 0;
+        _strikeBack = false;
         for (Duelist duelist : _duelists)
             duelist.clearExchange();
     }
@@ -149,6 +173,25 @@ public class LightsaberTable {
         _attacker = attacker;
         _need = getOther(attacker).getDefense();
         _attack = attack;
+    }
+
+    /** Whether this strike answers one that missed. */
+    public boolean isStrikeBack() {
+        return _strikeBack;
+    }
+
+    public void setStrikeBack(boolean strikeBack) {
+        _strikeBack = strikeBack;
+    }
+
+    /** The Force it takes to press in this fight. */
+    public int getPressPrice() {
+        return _attack == Attack.DUEL ? PRESS_PRICE_IN_DUEL : PRESS_PRICE;
+    }
+
+    /** Whether this duelist may press once more in this fight, given this much Force. */
+    public boolean canPress(Duelist duelist, int force) {
+        return duelist.getPresses() < MOST_PRESSES && force >= getPressPrice();
     }
 
     /** The defense value a strike must beat. */
@@ -222,7 +265,7 @@ public class LightsaberTable {
         return _options.get(seat);
     }
 
-    /** What the question is about: "combatCard", "attack", "answer", "draws", "clash", "pick" or "cancel". */
+    /** What the question is about: "activate", "combatCard", "scheme", "attack", "answer", "draws", "clash", "pick" or "cancel". */
     public String getAsk(String seat) {
         return _asks.get(seat);
     }
