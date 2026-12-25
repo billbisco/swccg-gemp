@@ -1,5 +1,5 @@
 {
- "about": "The Sabacc Campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see /home/claude/work/campaign-contract.md (Epic #1802). Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (25 Dec playthrough on Test): odds, banks and the boss gates are tuned for a plain human-like player (draws below 8, greedy wild and clone values, no Best values), measured per dealer on Test and modelled in a Monte Carlo: odds give that player about +15% a bet at the regulars and +10% at the bosses (Treidum capped at 3x, his bank smaller instead); banks are 20x a regular's smallest bet and 30x a boss's; a boss wants 8x its smallest bet in the purse; pity.bets tops a broke purse up to 10 of the chapter's smallest bets. Median about 345 hands for the whole story (37/80/75/65/41 per chapter), 1 in 10 over 540. Dealers without Test data (Derlin, s'Too Vees, Brangus, Lando) got their AI-tuned odds x1.15, the measured dealers' typical uplift.",
+ "about": "The Sabacc Campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see /home/claude/work/campaign-contract.md (Epic #1802). Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (25 Dec playthrough on Test): odds, banks and the boss gates are tuned for a plain human-like player (draws below 8, greedy wild and clone values, no Best values), measured per dealer on Test and modelled in a Monte Carlo: odds give that player about +15% a bet at the regulars and +10% at the bosses (Treidum capped at 3x, his bank smaller instead); banks are 20x a regular's smallest bet and 30x a boss's; a boss wants 8x its smallest bet in the purse; pity.bets tops a broke purse up to 10 of the chapter's smallest bets. Median about 360 hands for the whole story (37/81/85/52/42 per chapter), 1 in 10 over 560. Derlin, s'Too Vees, Brangus and Dark Lando were measured in three more full playthroughs; Light Lando keeps his earlier ratio to Dark Lando. A boss's largest bet is its bank over 4x its odds, so a boss takes at least four big wins.",
  "startPurse": 50,
  "bankRefills": false,
  "pity": {
@@ -92,7 +92,7 @@
      "role": "boss",
      "bank": 150,
      "minBet": 5,
-     "maxBet": 40,
+     "maxBet": 20,
      "pays": 1.71,
      "blurb": "R'kik D'nec, Hero of the Dune Sea. Wins double on a perfect sabacc and never lets you forget it. Beat him and the Jawas will take you to Jabba.",
      "requires": {
@@ -171,7 +171,7 @@
      "role": "boss",
      "bank": 600,
      "minBet": 20,
-     "maxBet": 200,
+     "maxBet": 110,
      "pays": 1.39,
      "blurb": "Jabba the Hutt. He plays for his spare freighter, and he hates to lose. Win his whole pot and his court will see him beaten.",
      "requires": {
@@ -246,9 +246,9 @@
     {
      "dealerId": "treidum",
      "role": "boss",
-     "bank": 800,
+     "bank": 1200,
      "minBet": 40,
-     "maxBet": 400,
+     "maxBet": 100,
      "pays": 3.0,
      "blurb": "Lt. Pol Treidum, gantry officer of Docking Bay 327, paranoid about Rebel spies. Bring his bribe and he plays you double or nothing for your freighter.",
      "requires": {
@@ -319,8 +319,8 @@
      "role": "boss",
      "bank": 2400,
      "minBet": 80,
-     "maxBet": 800,
-     "pays": 1.29,
+     "maxBet": 390,
+     "pays": 1.55,
      "blurb": "Major Bren Derlin, head of base security. Everyone at the Mos Eisley cantina knows his name, and he knows where Lando went.",
      "requires": {
       "beaten": [
@@ -364,7 +364,7 @@
      "bank": 1200,
      "minBet": 60,
      "maxBet": 600,
-     "pays": 1.26,
+     "pays": 1.46,
      "blurb": "Lieutenant s'Too Vees, a dock mechanic who installs cannons on the platforms and gambles away his wages. He knows Lando's tricks."
     },
     {
@@ -373,7 +373,7 @@
      "bank": 1600,
      "minBet": 80,
      "maxBet": 800,
-     "pays": 2.07,
+     "pays": 2.47,
      "blurb": "Brangus Glee, who has lost money in every casino in the galaxy and means to lose more."
     },
     {
@@ -381,7 +381,7 @@
      "role": "boss",
      "bank": 4500,
      "minBet": 150,
-     "maxBet": 1500,
+     "maxBet": 460,
      "pays": 1.33,
      "blurb": "Lando Calrissian, Baron Administrator of Cloud City. Charming, generous, and he cheats. Win his whole bank.",
      "requires": {
@@ -401,8 +401,8 @@
    "lando-dark"
   ],
   "landoPays": {
-   "lando-light": 1.33,
-   "lando-dark": 1.89
+   "lando-light": 1.72,
+   "lando-dark": 2.43
   },
   "epilogue": [
    {

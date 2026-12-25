@@ -16,6 +16,8 @@ RATES = {  # (win, lose, draw) per hand, measured on Test, 25 Dec 2026
     "grenwick": (0.36, 0.56, 0.08), "prescott": (0.31, 0.49, 0.20), "felth": (0.33, 0.51, 0.16),
     "treidum": (0.18, 0.73, 0.09),
     "valdez": (0.46, 0.50, 0.04), "callum": (0.36, 0.46, 0.17), "hollis": (0.40, 0.42, 0.17),
+    "derlin": (0.40, 0.52, 0.08), "stoo-vees": (0.39, 0.42, 0.19), "brangus": (0.30, 0.59, 0.11),
+    "lando-dark": (0.28, 0.63, 0.09), "lando-light": (0.32, 0.55, 0.13),  # Light Lando: no data, a guess
 }
 DEFAULT = (0.37, 0.47, 0.16)
 
