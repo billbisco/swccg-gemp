@@ -98,10 +98,10 @@ The judge: Advanced bots that use at once whatever they think is good, in games 
 
 The 2 that "Quick" passed were answers to an Interrupt the player had just played themselves (Sense on their own card, for example), so nothing was lost.
 
-### The 78 that are left
-- **42 in a teammate's turn (2v2).** Once per turn counts there too, but the card gets no hint in a teammate's turn, and a teammate's actions are passed before hints are looked at. Even the race destiny of Boonta Eve Podrace, which has its own hint, is passed there (4 times).
-- **30 in the same opponent's turn, one phase later:** the bot passed at the first chance and used the card in the next phase or so (Threepio 18, Prophetess 7, This Place Can Be A Little Rough 5).
-- 6 others.
+### The once-per-turn uses that are still passed
+- **More than half (about 44) in a teammate's turn (2v2).** Once per turn counts there too, but the card gets no hint in a teammate's turn, and a teammate's actions are passed before hints are looked at. Even the race destiny of Boonta Eve Podrace, which has its own hint, is passed there (4 times).
+- **About 30 in the same opponent's turn, one phase later:** the bot passed at the first chance and used the card in the next phase or so (Threepio 18, Prophetess 7, This Place Can Be A Little Rough 5).
+- The rest are single cases.
 
 ### Is the first chance after the own turn a bad moment?
 The five such cards that the bots used most. The first chance is nearly always the first opponent's activate phase.
