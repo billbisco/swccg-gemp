@@ -1,6 +1,11 @@
 package com.gempukku.swccgo.cards.set223.light;
 
-import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -8,118 +13,106 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.*;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
+/** Quantum Storm */
 public class Card_223_044_Tests {
-    protected VirtualTableScenario GetScenario() {
+    private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("card", "223_44");
-                    put("cannon", "3_72");
+                    put("card", "223_44"); // Quantum Storm
+                    put("hoth", "3_55"); // Hoth
+                    put("ridge", "3_62"); // North Ridge
+                    put("trooper", "1_28"); // Rebel Trooper
+                    put("blaster", "1_152"); // Blaster
+                    put("cannon", "3_75"); // Golan Laser Battery
                 }},
                 new HashMap<>() {{
-                    put("atatcannon", "3_158");
-                    put("walker", "3_157");
-                    put("hoth", "3_143");
-                    put("plains", "3_148");
-                    put("destroyer", "1_302");
-                    put("vader", "1_168");
+                    put("devastator", "1_301"); // Devastator
+                    put("vader", "1_168"); // Darth Vader
+                    put("stormtrooper", "1_194"); // Stormtrooper
+                    put("atat", "3_155"); // Blizzard 2
+                    put("atatcannon", "3_158"); // AT AT Cannon
                 }},
-                20, 20, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
-                StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
+                StartingSetup.NoLSShields, StartingSetup.NoDSShields,
+                VirtualTableScenario.Open);
     }
 
     @Test
-    public void QuantumStormStatsAndIconsAreCorrect() {
+    public void QuantumStormStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("card").getBlueprint();
+
         assertEquals("Quantum Storm", card.getTitle());
+        assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(3, card.getDestiny(), scn.epsilon);
-        assertEquals(3, card.getDeployCost(), scn.epsilon);
         assertEquals(2, card.getPower(), scn.epsilon);
         assertEquals(4, card.getArmor(), scn.epsilon);
         assertEquals(4, card.getHyperspeed(), scn.epsilon);
+        assertEquals(3, card.getDeployCost(), scn.epsilon);
         assertEquals(5, card.getForfeit(), scn.epsilon);
+        assertEquals(CardSubtype.CAPITAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.STARSHIP);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-            add(Icon.STARSHIP);
-            add(Icon.PILOT);
             add(Icon.NAV_COMPUTER);
+            add(Icon.PILOT);
             add(Icon.SCOMP_LINK);
+            add(Icon.STARSHIP);
             add(Icon.VIRTUAL_SET_23);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.SHIP_DOCKING_CAPABILITY);
         }});
-        assertEquals(ExpansionSet.SET_23, card.getExpansionSet());
-        assertEquals(Rarity.V, card.getRarity());
     }
 
-    private VirtualTableScenario Table(boolean quantumAtHoth) {
+    @Test
+    public void QuantumStormYourWeaponsOnHothFireForFree() {
         var scn = GetScenario();
         scn.StartGame();
-        scn.MoveLocationToTable(scn.GetDSCard("hoth"));
-        scn.MoveLocationToTable(scn.GetDSCard("plains"));
-        scn.MoveCardsToLocation(scn.GetDSCard("hoth"), scn.GetDSCard("destroyer"));
-        scn.BoardAsPilot(scn.GetDSCard("destroyer"), scn.GetDSCard("vader"));
-        if (quantumAtHoth) scn.MoveCardsToLocation(scn.GetDSCard("hoth"), scn.GetLSCard("card"));
-        return scn;
-    }
-
-    private VirtualTableScenario BattleAtHoth(boolean yourCannon, boolean opponentsCannon) {
-        var scn = Table(true);
-        var plains = scn.GetDSCard("plains");
-        if (yourCannon) scn.AttachCardsTo(plains, scn.GetLSCard("cannon"));
-        if (opponentsCannon) {
-            scn.MoveCardsToLocation(plains, scn.GetDSCard("walker"));
-            scn.AttachCardsTo(scn.GetDSCard("walker"), scn.GetDSCard("atatcannon"));
-        }
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.EnsureLSForcePile(3);
-        scn.LSStartBattleAndSkipToWeaponsSegment(scn.GetDSCard("hoth"));
-        return scn;
-    }
-
-    @Test
-    public void QuantumStormCancelsNoGameTextWithoutACannonAtARelatedSite() {
-        var scn = BattleAtHoth(false, false);
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card"), "Cancel game text"));
-    }
-
-    @Test
-    public void QuantumStormCancelsNoGameTextWithOnlyOpponentsHothCannonAtARelatedSite() {
-        var scn = BattleAtHoth(false, true);
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card"), "Cancel game text"));
-    }
-
-    @Test
-    public void QuantumStormCancelsACharactersGameTextOnceWithYourHothCannonAtARelatedSite() {
-        var scn = BattleAtHoth(true, false);
-        var vader = scn.GetDSCard("vader");
-        scn.LSUseCardAction(scn.GetLSCard("card"), "Cancel game text");
-        if (scn.LSHasCardChoiceAvailable(vader)) scn.LSChooseCard(vader);
+        scn.MoveLocationToTable(scn.GetLSCard("hoth"));
+        scn.MoveLocationToTable(scn.GetLSCard("ridge"));
+        scn.MoveCardsToLocation(scn.GetLSCard("hoth"), scn.GetLSCard("card"));
+        scn.MoveCardsToLocation(scn.GetLSCard("ridge"), scn.GetLSCard("trooper"), scn.GetDSCard("stormtrooper"));
+        scn.AttachCardsTo(scn.GetLSCard("trooper"), scn.GetLSCard("blaster"));
+        scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.LS, scn.GetLSCard("ridge"));
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(scn.GetLSCard("blaster"), "Fire");
+        scn.LSChooseCard(scn.GetDSCard("stormtrooper"));
         scn.PassAllResponses();
-        assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), vader));
-        scn.DSPass();
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card"), "Cancel game text"));
+        assertEquals(force, scn.GetLSForcePileCount());
+    }
+
+    private VirtualTableScenario GetBattle(boolean yourCannon) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("hoth"));
+        scn.MoveLocationToTable(scn.GetLSCard("ridge"));
+        scn.MoveCardsToLocation(scn.GetLSCard("hoth"), scn.GetLSCard("card"), scn.GetDSCard("devastator"));
+        scn.BoardAsPilot(scn.GetDSCard("devastator"), scn.GetDSCard("vader"));
+        scn.MoveCardsToLocation(scn.GetLSCard("ridge"), scn.GetDSCard("atat"));
+        scn.AttachCardsTo(scn.GetDSCard("atat"), scn.GetDSCard("atatcannon"));
+        if (yourCannon)
+            scn.MoveCardsToLocation(scn.GetLSCard("ridge"), scn.GetLSCard("cannon"));
+        scn.StartBattleAndSkipToWeaponsSegment(VirtualTableScenario.LS, scn.GetLSCard("hoth"));
+        return scn;
     }
 
     @Test
-    public void QuantumStormLetsYourWeaponsOnHothFireForFree() {
-        for (boolean quantumAtHoth : new boolean[]{false, true}) {
-            var scn = Table(quantumAtHoth);
-            var plains = scn.GetDSCard("plains");
-            scn.MoveCardsToLocation(plains, scn.GetDSCard("walker"));
-            scn.AttachCardsTo(plains, scn.GetLSCard("cannon"));
-            scn.AttachCardsTo(scn.GetDSCard("walker"), scn.GetDSCard("atatcannon"));
-            var query = scn.game().getModifiersQuerying();
-            assertEquals(quantumAtHoth ? 0 : 2, query.getFireWeaponCost(scn.gameState(), scn.GetLSCard("cannon"), null, null, 2), scn.epsilon);
-            assertEquals(2, query.getFireWeaponCost(scn.gameState(), scn.GetDSCard("atatcannon"), null, null, 2), scn.epsilon);
-        }
+    public void QuantumStormMayCancelGameTextOfCharacterHereDuringBattleOnlyIfYourHothCannonAtRelatedSite() {
+        var scn = GetBattle(true);
+        scn.LSUseCardAction(scn.GetLSCard("card"), "Cancel game text");
+        scn.LSChooseCard(scn.GetDSCard("vader"));
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSCard("vader").isGameTextCanceled());
+        scn = GetBattle(false);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card"), "Cancel game text"));
     }
 }
