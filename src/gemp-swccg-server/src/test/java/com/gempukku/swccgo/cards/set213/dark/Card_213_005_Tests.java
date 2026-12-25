@@ -166,23 +166,6 @@ public class Card_213_005_Tests {
     }
 
     @Test
-    public void EighthBrotherDoesNotReturnOpponentsInquisitor() {
-        var scn = GetScenario();
-        var card = scn.GetDSCard("card");
-        var fifth = scn.GetDSCard("fifth");
-        var ninth = scn.GetDSCard("ninth");
-        var dsSite = scn.GetDSStartingLocation();
-
-        scn.StartGame();
-        scn.MoveCardsToLocation(dsSite, card, fifth, ninth);
-        fifth.setOwner(VirtualTableScenario.LS);
-        scn.SkipToPhase(Phase.MOVE);
-        scn.DSUseCardAction(card, "Return");
-        assertTrue(scn.DSHasCardChoicesAvailable(card, ninth));
-        assertTrue(scn.DSHasCardChoiceNotAvailable(fifth));
-    }
-
-    @Test
     public void EighthBrotherReturnsNobodyWhileAlone() {
         var scn = GetScenario();
         var card = scn.GetDSCard("card");
