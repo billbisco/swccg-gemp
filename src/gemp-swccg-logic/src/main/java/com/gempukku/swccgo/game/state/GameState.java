@@ -1068,6 +1068,34 @@ public class GameState implements Snapshotable<GameState> {
         return _sameSideGame ? Collections.singletonList(getPlayerCalled(side, card)) : getPlayersOnSide(side);
     }
 
+    /** The Light Side players a Dark Side player is up against; in a same-side game the player's opponent. */
+    public List<String> getLightPlayersAgainst(String playerId) {
+        return _sameSideGame ? Collections.singletonList(getOpponent(playerId)) : getPlayersOnSide(Side.LIGHT);
+    }
+
+    /**
+     * The player who attacks in an Attack Run or in an attempt to 'blow away' Death Star II: the Light Side player, or in
+     * a same-side game whoever performs it.
+     */
+    public String getAttackingPlayer(String performingPlayerId) {
+        return _sameSideGame ? performingPlayerId : getLightPlayer();
+    }
+
+    /** The player who defends against {@link #getAttackingPlayer}. */
+    public String getDefendingPlayer(String performingPlayerId) {
+        return _sameSideGame ? getOpponent(performingPlayerId) : getDarkPlayer();
+    }
+
+    /**
+     * Whether the player attacks in the Attack Run, or would when it is made now: the Light Side player. In a same-side
+     * game that is the player of the Attack Run, which can only be made in that player's own turn.
+     */
+    public boolean isAttackingInAttackRun(String playerId) {
+        if (!_sameSideGame)
+            return getSide(playerId) == Side.LIGHT;
+        return playerId.equals(isDuringAttackRun() && _epicEventState.getEpicEvent() != null ? _epicEventState.getEpicEvent().getOwner() : _currentPlayerId);
+    }
+
     /** The side of the player's deck. {@link #getSide} is the seat, which differs for one player of a same-side game. */
     public Side getDeckSide(String playerId) {
         return _sameSideGame ? _game.getSameSideDeckSide() : getSide(playerId);

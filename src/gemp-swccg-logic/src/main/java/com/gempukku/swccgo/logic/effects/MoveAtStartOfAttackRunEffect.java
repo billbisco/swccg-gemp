@@ -1,6 +1,5 @@
 package com.gempukku.swccgo.logic.effects;
 
-import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -54,7 +53,7 @@ public class MoveAtStartOfAttackRunEffect extends AbstractSubActionEffect {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
                         // Record that regular move was performed (if Light side)
-                        if (game.getSide(_cardMoved.getOwner()) == Side.LIGHT) {
+                        if (game.getGameState().isAttackingInAttackRun(_cardMoved.getOwner())) {
                             game.getModifiersQuerying().regularMovePerformed(_cardMoved);
                         }
                     }

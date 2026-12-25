@@ -1187,7 +1187,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
     }
 
     private Action getMoveAtStartOfAttackRunAction(String playerId, SwccgGame game, PhysicalCard self, Filter moveTargetFilter) {
-        if (game.getSide(self.getOwner()) == Side.LIGHT) {
+        if (game.getGameState().isAttackingInAttackRun(self.getOwner())) {
             if (!checkRegularMoveRequirements(playerId, game, self, false)) {
                 return null;
             }
@@ -2151,7 +2151,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true if fires during Attack Run, otherwise false
      */
     protected boolean isFiresDuringAttackRun(SwccgGame game, PhysicalCard self) {
-        return game.getGameState().getPlayersOnSide(Side.DARK).contains(self.getOwner()) && Filters.and(Filters.or(Filters.Turbolaser_Battery,
+        return game.getGameState().getDeckSide(self.getOwner()) == Side.DARK && Filters.and(Filters.or(Filters.Turbolaser_Battery,
                 Filters.and(Filters.starship_weapon, Filters.attachedTo(Filters.TIE))), Filters.at(Filters.Death_Star_Trench)).accepts(game, self);
     }
 
@@ -2511,10 +2511,10 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
         // Dark side starfighter at Death Star II sector moving toward Death Star II system
         if (TriggerConditions.isEndOfYourPhase(game, effectResult, Phase.MOVE, self.getOwner())) {
             String playerId = self.getOwner();
-            if (game.getSide(playerId) == Side.DARK
+            if (game.getGameState().getDeckSide(playerId) == Side.DARK
                     && Filters.and(Filters.starfighter, Filters.at(Filters.Death_Star_II_sector)).accepts(game, self)
                     && !game.getModifiersQuerying().hasPerformedRegularMoveThisTurn(self)
-                    && game.getGameState().getPlayersOnSide(Side.LIGHT).stream().noneMatch(player -> Filters.canSpot(game, null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
+                    && game.getGameState().getLightPlayersAgainst(playerId).stream().noneMatch(player -> Filters.canSpot(game, null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
                 Action sectorMovementAction = getMoveUsingSectorMovementAction(playerId, game, self, true, false, false, false, false, Filters.any);
                 if (sectorMovementAction != null) {
 

@@ -407,7 +407,7 @@ public interface MovementCosts extends BaseQuery, MovementRestrictions, Modifier
 
         // Dark side starfighters moving (as first regular move) from Death Star II sector during move phase is free
         // when there are no Light side starfighters at Death Star II sectors.
-        if (gameState.getSide(card.getOwner()) == Side.DARK
+        if (gameState.getDeckSide(card.getOwner()) == Side.DARK
                 && Filters.starfighter.accepts(gameState, query(), card)
                 && Filters.Death_Star_II_sector.accepts(gameState, query(), fromLocation)) {
 
@@ -415,7 +415,7 @@ public interface MovementCosts extends BaseQuery, MovementRestrictions, Modifier
             if (gameState.getCurrentPlayerId().equals(card.getOwner())
                     && gameState.getCurrentPhase() == Phase.MOVE
                     && !hasPerformedRegularMoveThisTurn(card)
-                    && gameState.getPlayersOnSide(Side.LIGHT).stream().noneMatch(player -> Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
+                    && gameState.getLightPlayersAgainst(card.getOwner()).stream().noneMatch(player -> Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
                 return 0;
             }
         }
