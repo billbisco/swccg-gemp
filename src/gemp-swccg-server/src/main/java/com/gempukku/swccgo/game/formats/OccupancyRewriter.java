@@ -73,6 +73,13 @@ public class OccupancyRewriter {
         return apply(id, date, VIRTUAL_MODERN);
     }
 
+    /** The id GEMP has the card under now, when {@code id} is one the Players Committee retired or gave to another card; else null. */
+    public static String currentIdOf(String id) {
+        String base = baseId(id);
+        Row row = base == null ? null : VIRTUAL_MODERN.get(base);
+        return row == null ? null : row.newId + id.substring(base.length());
+    }
+
     static String apply(String id, LocalDate date, Map<String, Row> table) {
         if (id == null || date == null || table == null || table.isEmpty())
             return id;

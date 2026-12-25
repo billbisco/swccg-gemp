@@ -1,0 +1,17 @@
+/* The Sabacc Campaign at the table (swccg-guild/work#1802, #1803): the opponent's bank, the boss badge, the result card. */
+.sb-camp-boss { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 999px; background: #e2b15a; color: #1a1208;
+    font: 700 12px Inter, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; vertical-align: 5px; box-shadow: 0 0 14px rgba(226,177,90,0.6); }
+.sb-camp-bank { position: absolute; left: 500px; top: 60px; width: 440px; z-index: 3; padding: 8px 12px 10px; border-radius: 12px; background: rgba(10,7,5,0.62); }
+.sb-camp-bank-label { display: flex; justify-content: space-between; font: 600 13px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 5px #000; margin-bottom: 4px; }
+.sb-camp-bank-amount { color: #f6dc9e; }
+.sb-camp-bank-bar { height: 10px; border-radius: 6px; background: rgba(0,0,0,0.55); border: 1px solid rgba(226,177,90,0.45); overflow: hidden; }
+.sb-camp-bank-fill { height: 100%; background: linear-gradient(90deg, #b8862f, #f6dc9e); transition: width 0.9s ease; }
+.sb-camp-bank-low .sb-camp-bank-fill { background: linear-gradient(90deg, #b03a2e, #ff8c6b); }
+.sb-camp-bank-low .sb-camp-bank-amount { color: #ff9b85; }
+.sb-camp-hit .sb-camp-bank-bar { animation: sb-camp-hit 0.6s ease; }
+@keyframes sb-camp-hit { 0%, 100% { transform: translateX(0); box-shadow: none; } 25% { transform: translateX(-4px); box-shadow: 0 0 14px #ff8c6b; } 60% { transform: translateX(3px); } }
+.sb-camp-purse { color: #c9a25c; font-weight: 700; letter-spacing: 0.04em; }
+.sb-camp-result { max-width: 520px; text-align: center; }
+.sb-camp-result-kicker { font: 600 12px Inter, sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: #8bc48a; }
+.sb-camp-won { border-color: #8bc48a; box-shadow: 0 0 60px rgba(139,196,138,0.35); }
+.sb-camp-purse-line { color: #f6dc9e; font-weight: 600; }

@@ -3,6 +3,19 @@
  * (docs/multiplayer.md, docs/multiplayer-battles.md).
  */
 var BigGames = {
+    /**
+     * The table a player chose for the game page ("original" is called Classic there), apart for games for two and for
+     * bigger ones, in this browser. With nothing chosen a game for two opens in the classic table, a bigger one in the new.
+     */
+    savedTable: function (big, store) {
+        var saved = null;
+        try { saved = (store || window.localStorage).getItem(big ? "gempTableViewBig" : "gempTableView"); } catch (e) { /* the usual one */ }
+        return saved === "new" || saved === "original" ? saved : big ? "new" : "original";
+    },
+    saveTable: function (big, id, store) {
+        try { (store || window.localStorage).setItem(big ? "gempTableViewBig" : "gempTableView", id); } catch (e) { /* this page only */ }
+    },
+
     /** What a player should know before the first big game; a table may have chosen other rules, see RULES. */
     HOW: [
         "Players take turns in seat order. A round is one turn for everybody.",
