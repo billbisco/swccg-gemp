@@ -30,8 +30,8 @@ public class Card_203_026_TextStates_Tests {
     }
 
     private static VirtualTableScenario table(String maulId) {
-        return start(Map.of("obiwan", "1_21", "quigon", "11_10", "amidala", "14_25", "luke", "108_3", "deflection", "6_61", "falcon", "1_143", "yavin4", "1_135"),
-                Map.of("maul", maulId, "vader", "1_168", "saber", "1_314", "st1", "1_194", "tie", "1_304"));
+        return start(Map.of("obiwan", "1_21", "quigon", "11_10", "amidala", "14_25", "luke", "108_3", "leia", "1_17", "handle", "207_13"),
+                Map.of("maul", maulId, "vader", "1_168", "saber", "1_314", "st1", "1_194"));
     }
 
     @Test
@@ -62,12 +62,20 @@ public class Card_203_026_TextStates_Tests {
         for (String id : new String[]{"203_26o", "203_26"}) {
             for (boolean alone : new boolean[]{true, false}) {
                 var scn = table(id);
-                scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("maul"), scn.GetLSCard("luke"));
+                var site = scn.GetDSStartingLocation();
+                scn.MoveCardsToLocation(site, scn.GetDSCard("maul"), scn.GetLSCard("leia"));
                 scn.AttachCardsTo(scn.GetDSCard("maul"), scn.GetDSCard("saber"));
                 if (!alone)
-                    scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("st1"));
-                assertEquals(id + " " + alone, alone || id.equals("203_26"),
-                        scn.game().getModifiersQuerying().mayNotModifyWeaponDestiny(scn.gameState(), scn.GetDSCard("saber"), scn.GetDSCard("maul"), scn.LS));
+                    scn.MoveCardsToLocation(site, scn.GetDSCard("st1"));
+                scn.MoveCardsToLSHand(scn.GetLSCard("handle"));
+                scn.SkipToPhase(Phase.CONTROL);
+                scn.DSActivateForceCheat(3);
+                scn.SkipToPhase(Phase.BATTLE);
+                scn.DSStartBattleAndSkipToWeaponsSegment(site);
+                scn.DSUseCardAction(scn.GetDSCard("saber"), "Fire");
+                scn.DSChooseCard(scn.GetLSCard("leia"));
+                assertEquals(id + " " + alone, !alone && id.equals("203_26o"),
+                        offeredBefore(scn, scn.LS, scn.GetLSCard("handle"), "Cancel weapon destiny", scn::AwaitingLSWeaponsSegmentActions));
             }
         }
     }

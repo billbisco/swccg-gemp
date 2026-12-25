@@ -3,12 +3,14 @@ package com.gempukku.swccgo.cards.set203.light;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import org.junit.Test;
 
 import java.util.Map;
 
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.assertTextState;
+import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.isInZone;
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.start;
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.stepUntil;
 import static org.junit.Assert.assertEquals;
@@ -33,8 +35,9 @@ public class Card_203_014_TextStates_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         if (missing)
             scn.MakeCardGoMissing(scn.GetLSCard("r2"));
-        scn.carryOutEffectInPhaseActionByPlayer(scn.DS, scn.GetDSCard("st1"), new LoseCardFromTableEffect(null, scn.GetLSCard("r2")));
-        stepUntil(scn, () -> scn.GetLSCard("r2").getZone() == Zone.LOST_PILE);
+        var st1 = scn.GetDSCard("st1");
+        scn.DSExecuteAdHocEffect(st1, new LoseCardFromTableEffect(new TopLevelGameTextAction(st1, st1.getCardId()), scn.GetLSCard("r2")));
+        stepUntil(scn, () -> isInZone(scn.GetLSCard("r2"), Zone.LOST_PILE));
         return scn;
     }
 
@@ -45,7 +48,7 @@ public class Card_203_014_TextStates_Tests {
             var scn = loseR2(id, false);
             assertTrue(id, scn.IsAttachedTo(scn.GetLSCard("dune"), scn.GetLSCard("tapes"))); //test1
             scn = loseR2(id, true);
-            assertEquals(id, id.equals("203_14o") ? Zone.LOST_PILE : Zone.ATTACHED, scn.GetLSCard("tapes").getZone()); //test2
+            assertEquals(id, id.equals("203_14o"), isInZone(scn.GetLSCard("tapes"), Zone.LOST_PILE)); //test2
         }
     }
 }

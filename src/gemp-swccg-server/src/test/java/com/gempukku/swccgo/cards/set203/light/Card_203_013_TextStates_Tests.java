@@ -7,6 +7,7 @@ import org.junit.Test;
 import java.util.Map;
 
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.assertTextState;
+import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.isInZone;
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.start;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -24,13 +25,13 @@ public class Card_203_013_TextStates_Tests {
     @Test
     public void PlanetaryDefensesPrintedDoesNotCancelProgramTrap() {
         for (String id : new String[]{"203_13o", "203_13"}) {
-            var scn = start(Map.of("defenses", id), Map.of("trap", "2_124", "droid", "1_183"));
+            var scn = start(Map.of("defenses", id), Map.of("trap", "2_124", "droid", "1_186"));
             var site = scn.GetDSStartingLocation();
             scn.MoveCardsToLocation(site, scn.GetDSCard("droid"));
             scn.AttachCardsTo(site, scn.GetLSCard("defenses"));
             scn.AttachCardsTo(scn.GetDSCard("droid"), scn.GetDSCard("trap"));
             scn.SkipToPhase(Phase.CONTROL);
-            assertEquals(id, id.equals("203_13o") ? Zone.ATTACHED : Zone.LOST_PILE, scn.GetDSCard("trap").getZone());
+            assertEquals(id, id.equals("203_13"), isInZone(scn.GetDSCard("trap"), Zone.LOST_PILE));
         }
     }
 

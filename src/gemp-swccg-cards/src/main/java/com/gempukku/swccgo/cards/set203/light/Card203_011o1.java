@@ -63,7 +63,7 @@ public class Card203_011o1 extends Card203_011 {
         // Check condition(s)
         if (TriggerConditions.isAboutToLeaveTable(game, effectResult, self)
                 && GameConditions.isAtLocation(game, self, Filters.Tatooine_system)
-                && GameConditions.hasAttached(game, self, Filters.Stolen_Data_Tapes)) {
+                && isStolenDataTapesDeployedOnThem(game, (AboutToLeaveTableResult) effectResult, self)) {
             PhysicalCard duneSea = Filters.findFirstFromTopLocationsOnTable(game, Filters.and(Filters.Dune_Sea, Filters.locationCanBeRelocatedTo(self, false, false, true, 0, false, true)));
             if (duneSea != null) {
                 final AboutToLeaveTableResult result = (AboutToLeaveTableResult) effectResult;
@@ -89,5 +89,17 @@ public class Card203_011o1 extends Card203_011 {
             }
         }
         return null;
+    }
+
+    /**
+     * Stolen Data Tapes must relocate to Dune Sea when they leave table with this character, and that required action
+     * comes before this optional one: tapes this same effect has just sent to Dune Sea still count.
+     */
+    private static boolean isStolenDataTapesDeployedOnThem(SwccgGame game, AboutToLeaveTableResult result, PhysicalCard self) {
+        if (GameConditions.hasAttached(game, self, Filters.Stolen_Data_Tapes))
+            return true;
+        PhysicalCard tapes = Filters.findFirstFromAllOnTable(game, Filters.and(Filters.Stolen_Data_Tapes, Filters.at(Filters.Dune_Sea)));
+        return tapes != null && result.getPreventableCardEffect() != null
+                && result.getPreventableCardEffect().isEffectOnCardPrevented(tapes);
     }
 }

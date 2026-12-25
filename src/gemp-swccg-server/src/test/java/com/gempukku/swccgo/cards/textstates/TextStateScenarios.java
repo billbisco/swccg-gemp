@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.textstates;
 
 import com.gempukku.swccgo.common.TextState;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
@@ -119,6 +120,11 @@ public final class TextStateScenarios {
             scn.PlayerDecided(decider, "0");
         else
             scn.PlayerPass(decider);
+    }
+
+    /** Is the card in this zone (the top card of a pile is in the pile)? */
+    public static boolean isInZone(PhysicalCardImpl card, Zone zone) {
+        return card.getZone() == zone || card.getZone().name().equals("TOP_OF_" + zone.name());
     }
 
     private static int firstSelectable(Map<String, String[]> parameters) {

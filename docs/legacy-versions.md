@@ -281,6 +281,19 @@ system; Meditation `213_47` compares characters participating in the battle; Sha
 [Set 13] Maul; The Falcon, Junkyard Garbage back `204_35_BACK` has no Scomp link icon. Also Black 3 `210_28` (bottom-of-deck destiny draws during any battle while DS-61-3 pilots it), Death Star Reactor Terminal `210_43` (once during your turn, in any phase) and Lieutenant Venka `209_38` (your Imperial just won a battle at a related site). Every ALT printing in this pass
 prints its base card's wording, so no new `CardNNN_NNNai` class was needed.
 
+Done (Virtual Modern, Virtual Sets 1-8, 24 Dec 2026; tests `cards/set20N/*/Card_20N_NNN_TextStates_Tests.java`, helpers
+`cards/textstates/TextStateScenarios.java`): first printings and older errata that play differently from the current card:
+`201_31o 201_41o 203_11o 203_11o1 203_12o 203_13o 203_14o 203_18o 203_19o 203_19o1 203_19o2 203_26o 203_28o 204_10o 204_15o
+204_18o 204_29o 204_32o 204_32o1 204_32o2 204_35o 204_40o 204_40o1 204_41o 204_47o 204_57o 204_57o1 205_14o 205_18o 205_23o
+206_11o 206_14o 207_14o 207_15o 207_17o 207_23o 207_25o 208_23o 208_25o 208_25o1 208_25o2 208_32o 208_33o 208_33o1 208_34o
+208_46o 208_49o`. Read this way: "Luke may not be captured by Bring Him Before Me unless there are 2 or more cards stacked on
+Insignificant Rebellion during any move phase" (`208_25o`, `208_25o1`) = captured only in a move phase with two or more cards
+stacked; "stack a card from hand" without "face down" = face up. `203_11o` is reconstructed (no copy of the first printing is
+known): the 2016 errata notice says which two immunities it added. Hoth: Ice Plains (5th Marker) (V): the current image (E1,
+30 August 2022) prints "Ice Storm is canceled at Hoth sites" on the Dark Side; bare `208_49` now follows it and `208_49o`
+keeps it on the Light Side. No state for wording-only texts: `203_31` Coruscant, `204_34`, `205_13`, `207_13` (first titled
+I Can Take Care Of Myself), `207_21` ("suspended" / "canceled"), `207_27`.
+
 ### Printed weapons (o)
 
 Decipher's printed weapons (1995–1998) say "Character hit if destiny > ability. Vehicle hit if destiny > maneuver or

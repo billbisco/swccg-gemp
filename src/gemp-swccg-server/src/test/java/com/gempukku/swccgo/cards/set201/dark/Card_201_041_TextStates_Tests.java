@@ -27,22 +27,22 @@ public class Card_201_041_TextStates_Tests {
 
     /** Light Side's Corvette moves away from Stalker in each of its turns; is following offered the second time, after following once? */
     private static boolean followsTwice(String stalkerId) {
-        var scn = start(Map.of("corvette", "1_140", "yavin4", "1_135"), Map.of("stalker", stalkerId, "kessel", "1_288"));
+        var scn = start(Map.of("corvette", "1_140", "yavin4", "1_135"), Map.of("stalker", stalkerId, "dantooine", "1_282"));
         var stalker = scn.GetDSCard("stalker");
         var corvette = scn.GetLSCard("corvette");
-        var kessel = scn.GetDSCard("kessel");
+        var dantooine = scn.GetDSCard("dantooine");
         var yavin4 = scn.GetLSCard("yavin4");
-        scn.MoveLocationToTable(kessel);
+        scn.MoveLocationToTable(dantooine);
         scn.MoveLocationToTable(yavin4);
-        scn.MoveCardsToLocation(kessel, stalker, corvette);
-        for (PhysicalCardImpl system : List.of(yavin4, kessel)) {
+        scn.MoveCardsToLocation(dantooine, stalker, corvette);
+        for (PhysicalCardImpl system : List.of(yavin4, dantooine)) {
             scn.SkipToLSTurn();
             scn.LSActivateForceCheat(6);
             scn.DSActivateForceCheat(6);
             scn.SkipToPhase(Phase.MOVE);
             scn.LSMoveCard(corvette, system);
             boolean follows = offeredBefore(scn, scn.DS, stalker, "Follow", () -> scn.AwaitingDSMovePhaseActions() || scn.AwaitingLSMovePhaseActions());
-            if (system == kessel)
+            if (system == dantooine)
                 return follows;
             assertTrue(follows);
             scn.DSUseCardAction(stalker, "Follow");

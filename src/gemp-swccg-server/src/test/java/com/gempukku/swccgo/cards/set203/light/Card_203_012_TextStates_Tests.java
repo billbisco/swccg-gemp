@@ -53,8 +53,7 @@ public class Card_203_012_TextStates_Tests {
         assertTrue(offeredBefore(scn, scn.LS, toryn, "Stack forfeited Rebel", () -> !scn.IsActiveBattle()));
         assertTrue(offered(scn, scn.LS, toryn, "Retrieve forfeited Rebel"));
         scn.LSUseCardAction(toryn, "Stack forfeited Rebel");
-        stepUntil(scn, () -> scn.GetLSCard("gunner").getZone() != Zone.LOST_PILE);
-        assertTrue(scn.IsStackedOn(scn.GetLSCard("control"), scn.GetLSCard("gunner")));
+        stepUntil(scn, () -> scn.IsStackedOn(scn.GetLSCard("control"), scn.GetLSCard("gunner")));
         assertInZone(Zone.STACKED, scn.GetLSCard("gunner"));
 
         var current = forfeited("203_12");

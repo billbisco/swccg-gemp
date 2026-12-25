@@ -22,7 +22,7 @@ public class Card_203_018_TextStates_Tests {
     }
 
     private static boolean playable(String id, String light, String dark) {
-        var scn = start(Map.of("strong", id, "luke", "1_19", "jedi", "9_24"), Map.of("vader", "1_168", "tarkin", "1_179"));
+        var scn = start(Map.of("strong", id, "luke", "1_19", "jedi", "9_24"), Map.of("vader", "1_168", "thrawn", "207_21"));
         var site = scn.GetDSStartingLocation();
         scn.MoveCardsToLSHand(scn.GetLSCard("strong"));
         scn.MoveCardsToLocation(site, scn.GetLSCard(light), scn.GetDSCard(dark));
@@ -33,11 +33,11 @@ public class Card_203_018_TextStates_Tests {
 
     @Test
     public void TheForceIsStrongWithThisOnePrintedNeedsASkywalkerOfAbilityLessThanSixAndADarkJedi() {
-        //test1: Luke (ability 4) against Vader; test2: Luke, Jedi Knight (ability 6) only since 2020; test3: Tarkin (ability 4) only since 2020
+        //test1: Luke (ability 4) against Vader; test2: Luke, Jedi Knight (ability 6) only since 2020; test3: Thrawn (ability 4) only since 2020
         assertTrue(playable("203_18o", "luke", "vader")); //test1
         assertFalse(playable("203_18o", "jedi", "vader")); //test2
         assertTrue(playable("203_18", "jedi", "vader"));
-        assertFalse(playable("203_18o", "luke", "tarkin")); //test3
-        assertTrue(playable("203_18", "luke", "tarkin"));
+        assertFalse(playable("203_18o", "luke", "thrawn")); //test3
+        assertTrue(playable("203_18", "luke", "thrawn"));
     }
 }

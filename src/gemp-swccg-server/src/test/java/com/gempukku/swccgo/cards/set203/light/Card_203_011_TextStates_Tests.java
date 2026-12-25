@@ -2,7 +2,6 @@ package com.gempukku.swccgo.cards.set203.light;
 
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
-import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
@@ -10,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.assertTextState;
+import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.isInZone;
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.offeredBefore;
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.start;
 import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.stepUntil;
@@ -70,7 +70,7 @@ public class Card_203_011_TextStates_Tests {
             var droids = scn.GetLSCard("droids");
             assertTrue(offeredBefore(scn, scn.LS, droids, "Relocate to Dune Sea", () -> !scn.IsActiveBattle())); //test1
             scn.LSUseCardAction(droids, "Relocate to Dune Sea");
-            stepUntil(scn, () -> scn.GetLSCard("ywing").getZone() == Zone.LOST_PILE);
+            stepUntil(scn, () -> isInZone(scn.GetLSCard("ywing"), Zone.LOST_PILE));
             assertAtLocation(scn.GetLSCard("dune"), droids);
 
             var declined = loseYwing(id, "droids");
@@ -102,8 +102,8 @@ public class Card_203_011_TextStates_Tests {
             var scn = table(id);
             var droids = scn.GetLSCard("droids");
             scn.MoveCardsToLocation(scn.GetDSStartingLocation(), droids);
-            assertEquals(id, id.equals("203_11o1"), Filters.immune_to("Firepower").accepts(scn.game(), droids)); //test1
-            assertEquals(id, !id.equals("203_11o"), Filters.immune_to("A Gift").accepts(scn.game(), droids)); //test2
+            assertEquals(id, id.equals("203_11o1"), scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), droids, "Firepower")); //test1
+            assertEquals(id, !id.equals("203_11o"), scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), droids, "A Gift")); //test2
             scn.MoveCardsToDSHand(scn.GetDSCard("stun"));
             scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("fett"));
             scn.SkipToPhase(Phase.CONTROL);
