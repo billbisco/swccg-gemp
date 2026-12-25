@@ -88,10 +88,10 @@ public class Card_214_009_Tests {
         int dark = scn.GetDSIconsOnLocation(jakku);
         int light = scn.GetLSIconsOnLocation(jakku);
         assertFalse(dark == light);
-        assertEquals(dark, scn.game().getModifiersQuerying().getIconCount(scn.gameState(), jakku, Icon.DARK_FORCE));
+        assertEquals(dark, scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), jakku, scn.DS), scn.epsilon);
         scn.MoveCardsToLocation(jakku, steadfast);
-        assertEquals(Math.max(dark, light), scn.game().getModifiersQuerying().getIconCount(scn.gameState(), jakku, Icon.DARK_FORCE));
-        assertEquals(Math.max(dark, light), scn.game().getModifiersQuerying().getIconCount(scn.gameState(), jakku, Icon.LIGHT_FORCE));
+        assertEquals(Math.max(dark, light), scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), jakku, scn.DS), scn.epsilon);
+        assertEquals(Math.max(dark, light), scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), jakku, scn.LS), scn.epsilon);
         assertEquals(4, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), steadfast), scn.epsilon);
     }
 }
