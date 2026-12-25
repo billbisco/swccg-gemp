@@ -114,14 +114,20 @@ public class Card_1115_053_Tests {
         assertTrue(scn.DSCardPlayAvailable(letspass, "Have ferocious creature attack"));
     }
 
-    private void playAttack(VirtualTableScenario scn) {
+    private void playAttack(VirtualTableScenario scn, boolean bothSides) {
         var letspass = scn.GetDSCard("letspass");
         var womp = scn.GetDSCard("womp");
         var luke = scn.GetLSCard("luke");
         scn.DSPlayCard(letspass, "Have ferocious creature attack");
         scn.DSChooseCard(womp);
-        scn.DSChooseCard(luke);
+        // One of the potential targets is randomly selected, as in every attack
+        assertFalse(scn.DSHasCardChoiceAvailable(luke));
         scn.PassResponses("optional");
+        if (bothSides) {
+            // You choose the side of the Force first
+            scn.DSChooseOption("Light");
+            scn.PassResponses("optional");
+        }
         assertTrue(scn.gameState().isDuringAttack());
         assertTrue(advanceUntil(scn, () -> !scn.gameState().isDuringAttack(), 60));
     }
@@ -141,7 +147,7 @@ public class Card_1115_053_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToLocation(site, womp, luke);
         scn.LSPass();
-        playAttack(scn);
+        playAttack(scn, false);
 
         // Make the site unoccupied (the creature remains, and did not move).
         if (luke.getZone() == Zone.AT_LOCATION) {
@@ -176,7 +182,7 @@ public class Card_1115_053_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToLocation(site, womp, luke, trooper);
         scn.LSPass();
-        playAttack(scn);
+        playAttack(scn, true);
 
         int dsLostBefore = scn.GetDSLostPileCount();
         scn.SkipToDSTurn();

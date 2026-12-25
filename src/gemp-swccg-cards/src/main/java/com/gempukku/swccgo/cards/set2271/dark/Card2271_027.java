@@ -20,6 +20,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
@@ -34,6 +35,7 @@ import com.gempukku.swccgo.logic.modifiers.AbilityRequiredForBattleDestinyModifi
 import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
 import com.gempukku.swccgo.logic.modifiers.MayEscortCaptivesModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.DeliveredCaptiveToPrisonResult;
@@ -107,6 +109,17 @@ public class Card2271_027 extends AbstractMission {
         return actions.isEmpty() ? null : actions;
     }
 
+    /** Cards that may be relocated to one or more of these sites. */
+    private static Filter mayBeRelocatedTo(final SwccgGame game, final Filter sites, final boolean allowEscort) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
+                return Filters.canSpotFromTopLocationsOnTable(game,
+                        Filters.and(sites, Filters.locationCanBeRelocatedTo(card, false, allowEscort, true, 0, false)));
+            }
+        };
+    }
+
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
@@ -118,17 +131,19 @@ public class Card2271_027 extends AbstractMission {
             Filter isbWithIsardHere = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.hasNotPerformedRegularMove, Filters.here(self),
                     Filters.presentWith(self, Filters.and(Filters.title("Ysanne Isard"), Icon.LEGACY_BLOCK_7)));
             Filter siteYouControl = Filters.and(Filters.site, Filters.controls(playerId), Filters.not(Filters.here(self)));
-            if (GameConditions.canTarget(game, self, isbWithIsardHere)
-                    && GameConditions.canSpotLocation(game, siteYouControl)) {
+            // An escort may not be relocated unless the card says so
+            final Filter agentToRelocate = Filters.and(isbWithIsardHere, mayBeRelocatedTo(game, siteYouControl, false));
+            if (GameConditions.canTarget(game, self, agentToRelocate)) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                 action.setText("Relocate ISB agent to a site you control");
                 action.appendUsage(new OncePerPhaseEffect(action));
                 action.appendTargeting(
-                        new TargetCardOnTableEffect(action, playerId, "Choose ISB agent", isbWithIsardHere) {
+                        new TargetCardOnTableEffect(action, playerId, "Choose ISB agent", agentToRelocate) {
                             @Override
                             protected void cardTargeted(int targetGroupId, final PhysicalCard agent) {
                                 action.appendTargeting(
-                                        new TargetCardOnTableEffect(action, playerId, "Choose site you control", siteYouControl) {
+                                        new TargetCardOnTableEffect(action, playerId, "Choose site you control",
+                                                Filters.and(siteYouControl, Filters.locationCanBeRelocatedTo(agent, false, false, true, 0, false))) {
                                             @Override
                                             protected void cardTargeted(int siteGroupId, final PhysicalCard site) {
                                                 action.appendCost(new UseForceEffect(action, playerId, 2));
@@ -149,16 +164,21 @@ public class Card2271_027 extends AbstractMission {
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 1)) {
             Filter escorting = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.hasNotPerformedRegularMove, Filters.escorting(Filters.captive));
-            Filter relatedDockingBay = Filters.and(Filters.docking_bay, Filters.relatedSiteTo(self, escorting));
-            if (GameConditions.canTarget(game, self, escorting)
-                    && GameConditions.canSpotLocation(game, relatedDockingBay)) {
+            final Filter escortToRelocate = Filters.and(escorting, new Filter() {
+                @Override
+                public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard escort) {
+                    return mayBeRelocatedTo(game, Filters.and(Filters.docking_bay, Filters.relatedSite(escort)), true).accepts(gameState, modifiersQuerying, escort);
+                }
+            });
+            if (GameConditions.canTarget(game, self, escortToRelocate)) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                 action.setText("Relocate escort and captive to related docking bay");
                 action.appendTargeting(
-                        new TargetCardOnTableEffect(action, playerId, "Choose escorting ISB agent", escorting) {
+                        new TargetCardOnTableEffect(action, playerId, "Choose escorting ISB agent", escortToRelocate) {
                             @Override
                             protected void cardTargeted(int targetGroupId, final PhysicalCard escort) {
-                                Filter bay = Filters.and(Filters.docking_bay, Filters.relatedSite(escort));
+                                Filter bay = Filters.and(Filters.docking_bay, Filters.relatedSite(escort),
+                                        Filters.locationCanBeRelocatedTo(escort, false, true, true, 0, false));
                                 action.appendTargeting(
                                         new TargetCardOnTableEffect(action, playerId, "Choose related docking bay", bay) {
                                             @Override

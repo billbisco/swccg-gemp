@@ -58,14 +58,14 @@ public class Card1112_024 extends AbstractAlien {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
         final PhysicalCard here = self.getAtLocation();
-        Filter siteWithJedi = new Filter() {
+        Filter siteWithJedi = Filters.and(Filters.locationCanBeRelocatedTo(self, true, 0), new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 return Filters.site.accepts(gameState, modifiersQuerying, physicalCard)
                         && (here == null || physicalCard.getCardId() != here.getCardId())
                         && !Filters.filterActive(game, self, Filters.and(Filters.Jedi, Filters.at(physicalCard))).isEmpty();
             }
-        };
+        });
         if (here != null
                 && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, Phase.ACTIVATE)
                 && GameConditions.canTarget(game, self, siteWithJedi)) {

@@ -61,7 +61,7 @@ public class Card1220_053 extends AbstractUsedInterrupt {
         }
 
         Filter starshipFilter = Filters.and(Filters.opponents(self), Filters.starship, Filters.presentInBattle,
-                Filters.not(Filters.hasPiloting(self, Filters.character)));
+                Filters.not(Filters.hasAboard(self, Filters.pilot_character)));
         if (GameConditions.isDuringBattle(game)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.TIE, Filters.presentInBattle, Filters.hasPiloting(self, Filters.character)))
                 && GameConditions.canTarget(game, self, starshipFilter)) {

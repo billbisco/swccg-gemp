@@ -146,7 +146,7 @@ public class Card1112_042 extends AbstractNormalEffect {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.isPlayingCard(game, effect, Filters.Revolution)
+        if (TriggerConditions.isPlayingCardTargeting(game, effect, Filters.Revolution, Filters.hasAttached(self))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
@@ -158,10 +158,11 @@ public class Card1112_042 extends AbstractNormalEffect {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
+        Filter revolutionHere = Filters.and(Filters.Revolution, Filters.attachedTo(Filters.hasAttached(self)));
         if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.canTargetToCancel(game, self, Filters.Revolution)) {
+                && GameConditions.canTargetToCancel(game, self, revolutionHere)) {
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            CancelCardActionBuilder.buildCancelCardAction(action, Filters.Revolution, Title.Revolution);
+            CancelCardActionBuilder.buildCancelCardAction(action, revolutionHere, Title.Revolution);
             actions.add(action);
         }
         return actions;
