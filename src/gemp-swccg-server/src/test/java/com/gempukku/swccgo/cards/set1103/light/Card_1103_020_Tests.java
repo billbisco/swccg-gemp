@@ -30,6 +30,7 @@ public class Card_1103_020_Tests {
                 }},
                 new HashMap<>() {{
                     put("political", "12_137");
+                    put("political2", "12_127");
                     put("trooper", "1_194");
                 }},
                 13, 10,
@@ -190,32 +191,50 @@ public class Card_1103_020_Tests {
         assertFalse(scn.game().getModifiersQuerying().mayNotBePlacedInUsedPile(scn.gameState(), political, scn.DS));
     }
 
-    @Test
-    public void ScannerTechsPeeksOnlyOnceEachMovePhase() {
-        var scn = GetScenario();
-        var scanner = scn.GetLSCard("scanner");
-        var trooper = scn.GetDSCard("trooper");
-
+    private void ReachOpponentsMovePhase(VirtualTableScenario scn) {
         scn.StartGame();
-        scn.MoveCardsToLSSideOfTable(scanner);
-        scn.MoveCardsToDSHand(trooper);
-        scn.EnsureLSForcePile(4);
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("scanner"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("political"), scn.GetDSCard("political2"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("trooper"));
+        scn.EnsureLSForcePile(9);
         scn.SkipToLSTurn();
         scn.SkipToDSTurn(Phase.MOVE);
         scn.DSPass();
-        assertTrue(scn.LSCardActionAvailable(scanner, "Peek"));
-        scn.LSUseCardAction(scanner, "Peek");
+    }
+
+    private void Peek(VirtualTableScenario scn) {
+        scn.LSUseCardAction(scn.GetLSCard("scanner"), "Peek");
         scn.PassForceUseResponses();
-        if (scn.LSChoiceAvailable("Peek at opponent's hand")) {
-            scn.LSChoose("Peek at opponent's hand");
-        }
         scn.PassAllResponses();
         scn.LSExpectDecision("Opponent's hand");
         scn.LSDecided("");
         scn.PassAllResponses();
-        assertEquals(Zone.HAND, trooper.getZone());
         scn.DSPass();
-        assertTrue(scn.LSAnyDecisionsAvailable());
-        assertFalse(scn.LSCardActionAvailable(scanner, "Peek"));
+    }
+
+    @Test
+    public void ScannerTechsMayPeekAgainInTheSameMovePhase() {
+        var scn = GetScenario();
+        ReachOpponentsMovePhase(scn);
+        Peek(scn);
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("scanner"), "Peek"));
+        Peek(scn);
+        assertEquals(6, scn.GetLSUsedPileCount());
+    }
+
+    @Test
+    public void ScannerTechsPlacesOnePoliticalEffectEachMovePhaseAndMayStillPeek() {
+        var scn = GetScenario();
+        var scanner = scn.GetLSCard("scanner");
+        ReachOpponentsMovePhase(scn);
+        scn.LSUseCardAction(scanner, "Political Effect");
+        scn.PassForceUseResponses();
+        scn.LSChooseCard(scn.GetDSCard("political"));
+        scn.PassAllResponses();
+        assertEquals(Zone.TOP_OF_USED_PILE, scn.GetDSCard("political").getZone());
+        assertEquals(Zone.SIDE_OF_TABLE, scn.GetDSCard("political2").getZone());
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(scanner, "Peek"));
+        assertFalse(scn.LSCardActionAvailable(scanner, "Political Effect"));
     }
 }

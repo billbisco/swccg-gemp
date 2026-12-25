@@ -62,7 +62,7 @@ public class Card200_034 extends AbstractNormalEffect {
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
             int numForce = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground_site, Filters.controls(playerId),
-                    Filters.wherePresent(self, Filters.and(Filters.blaster, Filters.not(Icon.PERMANENT_WEAPON)))));
+                    Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.blaster, Filters.not(Icon.PERMANENT_WEAPON)))));
             if (numForce > 0) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
@@ -90,7 +90,7 @@ public class Card200_034 extends AbstractNormalEffect {
         if (TriggerConditions.isEndOfYourPhase(game, self, effectResult, Phase.CONTROL)
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
             int numForce = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground_site, Filters.controls(playerId),
-                    Filters.wherePresent(self, Filters.and(Filters.blaster, Filters.not(Icon.PERMANENT_WEAPON)))));
+                    Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.blaster, Filters.not(Icon.PERMANENT_WEAPON)))));
             if (numForce > 0) {
 
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
