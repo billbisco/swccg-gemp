@@ -409,6 +409,9 @@ public class SeatsSaveTests extends SeatsHallGame {
     public void PassesInAdvanceAreReplayedWithoutTheSettings() throws Exception {
         //test1: Bill is passed for, changes the setting in between; the save, by snapshot and by log, gives the same game
         for (boolean snapshot : new boolean[]{true, false}) {
+            // the game of the round before is still saved
+            for (String id : new ArrayList<>(_database.ids()))
+                _database.delete(id);
             _people.clear();
             openTheHall();
             saveGames();
