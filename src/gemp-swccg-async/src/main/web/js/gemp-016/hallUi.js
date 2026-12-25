@@ -509,9 +509,8 @@ var GempSwccgHallUI = Class.extend({
         this.serverTimeDiv = $(".hall-server-time");
         this.serverTimeValue = $(".hall-server-time-value");
 
-        // The Game Hall sub-bar: Report a Bug, the SWCCG Wiki and the Merchant, as buttons.
-        $("#bug-button").button();
-        $("#report-player-button").button().click(function () { ReportPlayer.open(that, null); });
+        // The Game Hall sub-bar: Feedback, the SWCCG Wiki and the Merchant, as buttons.
+        $("#feedback-button").button().click(function () { Feedback.open({hall: that}); });
         $("#how-to-test-button").button();
         $("#wiki-button").button();
         $("#merchant-button").button();
@@ -5288,6 +5287,7 @@ var GempSwccgHallUI = Class.extend({
                 $("#motd").html("<b>MOTD:</b> " + motd);
 
             Announcement.update(root.getAttribute("announcement"), this.comm);
+            Feedback.noticed(root.getAttribute("notices"), this);
 
             var serverTimeMs = parseInt(root.getAttribute("serverTimeMs"), 10);
             if (!isNaN(serverTimeMs)) {

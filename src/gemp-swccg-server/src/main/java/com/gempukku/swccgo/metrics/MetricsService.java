@@ -179,6 +179,7 @@ public class MetricsService {
                     add(counts, "game_abandoned" + who);
                     add(counts, "game_abandoned_turn_" + event.details.get("last_turn"));
                 }
+                case GAME_FEEDBACK -> add(counts, "game_feedback_" + event.details.get("answer"));
                 case OUTBOUND_CLICK -> add(counts, "outbound_click_" + event.details.get("target"));
                 default -> {
                 }

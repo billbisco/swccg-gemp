@@ -16,6 +16,7 @@ public class InMemoryBugReportDAO implements BugReportDAO {
     public final Set<Integer> blocked = new HashSet<>();
     public boolean available = true;
     public boolean takesPlayers = true;
+    public boolean takesFeedback = true;
     private long _lastId;
 
     @Override
@@ -28,9 +29,14 @@ public class InMemoryBugReportDAO implements BugReportDAO {
         return takesPlayers;
     }
 
+    @Override
+    public boolean takesFeedback() {
+        return takesFeedback;
+    }
+
     private static Report with(Report r, long id, boolean open, String note, List<String> replays, List<String> reasons, List<String> games) {
         return new Report(id, r.created(), open, r.reporterId(), r.reporter(), r.gameId(), r.formatName(), note, r.log(), r.decks(), replays, r.accounts(),
-                r.reportedId(), r.reported(), reasons, games);
+                r.reportedId(), r.reported(), reasons, games, r.kind(), r.mayQuote(), r.moment());
     }
 
     @Override
@@ -74,13 +80,13 @@ public class InMemoryBugReportDAO implements BugReportDAO {
     }
 
     @Override
-    public List<Report> problems(boolean open, String sender, int start, int count) {
-        return found(r -> r.reportedId() == null && r.open() == open).stream().skip(start).limit(count).toList();
+    public List<Report> ofKind(String kind, boolean open, String sender, int start, int count) {
+        return found(r -> r.reportedId() == null && r.kind().equals(kind) && r.open() == open).stream().skip(start).limit(count).toList();
     }
 
     @Override
-    public int countProblems(boolean open, String sender) {
-        return problems(open, sender, 0, Integer.MAX_VALUE).size();
+    public int countOfKind(String kind, boolean open, String sender) {
+        return ofKind(kind, open, sender, 0, Integer.MAX_VALUE).size();
     }
 
     @Override

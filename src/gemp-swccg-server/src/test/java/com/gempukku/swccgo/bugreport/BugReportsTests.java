@@ -69,7 +69,7 @@ public class BugReportsTests {
         //test1: the words are kept as typed, without control characters and characters the database can't take
         SwccgGameMediator game = game("g1", "Leia");
         doReturn(List.of()).when(game).getReplayIds();
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "  <b>Luke</b>\r\ncosts \u0000too much \uD83D\uDE00 "));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "  <b>Luke</b>\r\ncosts \u0000too much \uD83D\uDE00 ", null));
         BugReportDAO.Report report = _stored.reports.get(0);
         assertEquals("<b>Luke</b>\ncosts too much ?", report.note());
         assertEquals("g1", report.gameId());
@@ -99,23 +99,23 @@ public class BugReportsTests {
         SwccgGameMediator game = game("g1", "~OzzelBot");
         doReturn(List.of()).when(game).getReplayIds();
         //test1: nothing said, nothing saved
-        assertEquals(BugReports.Answer.EMPTY, _reports.report(game, 12, null, " \n "));
-        assertEquals(BugReports.Answer.EMPTY, _reports.report(game, 12, null, null));
+        assertEquals(BugReports.Answer.EMPTY, _reports.report(game, 12, null, " \n ", null));
+        assertEquals(BugReports.Answer.EMPTY, _reports.report(game, 12, null, null, null));
         //test2: no more than the page allows
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x".repeat(50_000)));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x".repeat(50_000), null));
         assertEquals(BugReports.NOTE_LENGTH, _stored.reports.get(0).note().length());
         assertEquals("a bot has no account", List.of(12), _stored.reports.get(0).accounts());
         //test3: a game that is stuck can be reported too
         when(game.getLastMessages(anyInt(), anyLong())).thenReturn(null);
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "The game hangs"));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "The game hangs", null));
         assertNull(_stored.reports.get(1).log());
         //test4: without the table nothing breaks, and the try is not counted
         _stored.available = false;
         for (int i = 0; i < 20; i++)
-            assertEquals(BugReports.Answer.NOT_AVAILABLE, _reports.report(game, 13, null, "x"));
+            assertEquals(BugReports.Answer.NOT_AVAILABLE, _reports.report(game, 13, null, "x", null));
         _reports.replaysKept("g1", List.of("12$a"));
         _stored.available = true;
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 13, null, "x"));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 13, null, "x", null));
     }
 
     @Test
@@ -124,18 +124,18 @@ public class BugReportsTests {
         doReturn(List.of()).when(game).getReplayIds();
         //test1: the limit is each player's own
         for (int i = 0; i < BugReports.PER_HOUR; i++)
-            assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x"));
-        assertEquals(BugReports.Answer.TOO_MANY, _reports.report(game, 12, null, "x"));
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 13, null, "x"));
+            assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x", null));
+        assertEquals(BugReports.Answer.TOO_MANY, _reports.report(game, 12, null, "x", null));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 13, null, "x", null));
         //test2: guests also share one, because a guest gets a new name by dropping a cookie
         for (int i = 0; i < BugReports.GUESTS_PER_HOUR; i++)
-            assertEquals(BugReports.Answer.SAVED, _reports.report(game, null, "guest" + i, "x"));
-        assertEquals(BugReports.Answer.TOO_MANY, _reports.report(game, null, "another", "x"));
+            assertEquals(BugReports.Answer.SAVED, _reports.report(game, null, "guest" + i, "x", null));
+        assertEquals(BugReports.Answer.TOO_MANY, _reports.report(game, null, "another", "x", null));
         assertTrue(_stored.reports.stream().noneMatch(r -> r.toString().contains("guest1")));
         //test3: an hour later everybody may again
         _now.addAndGet(TimeUnit.HOURS.toMillis(1));
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x"));
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, null, "another", "x"));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "x", null));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, null, "another", "x", null));
     }
 
     @Test
@@ -143,8 +143,8 @@ public class BugReportsTests {
         SwccgGameMediator game = game("g1", "Leia"), other = game("g2", "Leia");
         doReturn(List.of()).when(game).getReplayIds();
         doReturn(List.of()).when(other).getReplayIds();
-        _reports.report(game, 12, null, "x");
-        _reports.report(other, 12, null, "x");
+        _reports.report(game, 12, null, "x", null);
+        _reports.report(other, 12, null, "x", null);
         assertEquals(List.of(), _stored.reports.get(0).replays());
         //test1: each player's replay, only for the reports about this game, and the link opens it
         doCallRealMethod().when(game).getReplayIds();
@@ -160,7 +160,7 @@ public class BugReportsTests {
             }
         assertEquals(List.of(), _stored.reports.get(1).replays());
         //test2: a report after the end has them at once
-        _reports.report(game, 13, null, "y");
+        _reports.report(game, 13, null, "y", null);
         assertEquals(replays, _stored.reports.get(2).replays());
     }
 
@@ -225,11 +225,11 @@ public class BugReportsTests {
         doReturn(List.of()).when(game).getReplayIds();
         _stored.setBlocked(12, true, null);
         assertEquals(BugReports.Answer.BLOCKED, about("Leia", "abuse", "words"));
-        assertEquals(BugReports.Answer.BLOCKED, _reports.report(game, 12, null, "words"));
-        assertEquals("others still do", BugReports.Answer.SAVED, _reports.report(game, 13, null, "words"));
+        assertEquals(BugReports.Answer.BLOCKED, _reports.report(game, 12, null, "words", null));
+        assertEquals("others still do", BugReports.Answer.SAVED, _reports.report(game, 13, null, "words", null));
         _stored.setBlocked(12, false, null);
         assertEquals(BugReports.Answer.SAVED, about("Leia", "abuse", "words"));
-        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "words"));
+        assertEquals(BugReports.Answer.SAVED, _reports.report(game, 12, null, "words", null));
     }
 
     @Test
@@ -246,5 +246,54 @@ public class BugReportsTests {
         assertEquals(1, _stored.reports.size());
         assertEquals(List.of("1", "12"), _stored.reports.get(0).games());
         assertEquals(List.of("12$a", "13$b", "12$c", "13$d"), _stored.reports.get(0).replays());
+    }
+
+    private BugReports.Answer feedback(String kind, Integer account, String guest, String address) {
+        return _reports.feedback(kind, account, guest, address, "words", true);
+    }
+
+    @Test
+    public void FeedbackKeepsTheWordsAndWhatMayBeQuoted() {
+        for (String kind : List.of("like", "idea", "broken"))
+            assertEquals(BugReports.Answer.SAVED, feedback(kind, 12, null, "1.2.3.4"));
+        assertEquals(BugReports.Answer.EMPTY, feedback("praise", 12, null, null));
+        assertEquals(BugReports.Answer.EMPTY, _reports.feedback("like", 12, null, null, " \n", true));
+        assertEquals(List.of("like true", "idea false", "broken false"), _stored.reports.stream().map(r -> r.kind() + " " + r.mayQuote()).toList());
+        assertFalse(_stored.reports.toString().contains("1.2.3.4"));
+        //test2: without the new columns only what is broken can be told; a stopped account tells nothing
+        _stored.takesFeedback = false;
+        assertEquals(BugReports.Answer.NOT_AVAILABLE, feedback("like", 12, null, null));
+        assertEquals(BugReports.Answer.SAVED, feedback("broken", 12, null, null));
+        _stored.setBlocked(12, true, null);
+        assertEquals(BugReports.Answer.BLOCKED, feedback("broken", 12, null, null));
+    }
+
+    @Test
+    public void GuestsHaveALimitForEachOneEachAddressAndAllTogether() {
+        for (int i = 0; i < BugReports.PER_HOUR; i++)
+            assertEquals(BugReports.Answer.SAVED, feedback("idea", null, "g", "home"));
+        assertEquals(BugReports.Answer.TOO_MANY, feedback("idea", null, "g", "elsewhere"));
+        // A new cookie each time does not help
+        for (int i = BugReports.PER_HOUR; i < BugReports.ADDRESS_PER_HOUR; i++)
+            assertEquals(BugReports.Answer.SAVED, feedback("idea", null, "new" + i, "home"));
+        assertEquals(BugReports.Answer.TOO_MANY, feedback("idea", null, "newer", "home"));
+        assertEquals("an account at the same address still can", BugReports.Answer.SAVED, feedback("idea", 12, null, "home"));
+        for (int i = BugReports.ADDRESS_PER_HOUR; i < BugReports.GUESTS_PER_HOUR; i++)
+            assertEquals(BugReports.Answer.SAVED, feedback("idea", null, null, "address" + i));
+        assertEquals(BugReports.Answer.TOO_MANY, feedback("idea", null, null, "one more"));
+        _now.addAndGet(TimeUnit.HOURS.toMillis(1));
+        assertEquals(BugReports.Answer.SAVED, feedback("idea", null, "g", "home"));
+    }
+
+    @Test
+    public void AMomentIsALineOfTheLogAndNothingElse() {
+        JSONObject moment = JSON.parseObject(BugReports.moment("Start of Leia's turn #3", "12", "Leia deploys \"Luke\"\n"));
+        assertEquals(List.of("Start of Leia's turn #3", 12, "Leia deploys \"Luke\""), List.of(moment.get("turn"), moment.get("after"), moment.get("line")));
+        assertEquals("", JSON.parseObject(BugReports.moment(null, "0", "x")).get("turn"));
+        assertEquals(160, JSON.parseObject(BugReports.moment("", "0", "x".repeat(999))).getString("line").length());
+        for (String after : new String[]{null, "", "-1", "1 or 1", "123456"})
+            assertNull(BugReports.moment("a", after, "x"));
+        assertNull(BugReports.moment("a", "1", " "));
+        assertNull(BugReports.moment("a", "1", null));
     }
 }

@@ -18,6 +18,7 @@ public class MetricsPrivacyTests {
             MetricsEventType.TURN_REACHED, Map.of("turn", "5", "phase", "DEPLOY"),
             MetricsEventType.GAME_END, Map.of("result", "finished", "turns", "9", "active_minutes", "40", "total_minutes", "45"),
             MetricsEventType.GAME_ABANDONED, Map.of("last_turn", "2", "last_phase", "MOVE", "waiting_for", "person", "active_minutes", "4", "total_minutes", "34"),
+            MetricsEventType.GAME_FEEDBACK, Map.of("answer", "fine", "bot", "yoda", "format", "open"),
             MetricsEventType.GAME_RESUME, Map.of("days_since_last_visit", "0"),
             MetricsEventType.SIGNUP_AFTER_GUEST, Map.of("turns_played", "3"),
             MetricsEventType.OUTBOUND_CLICK, Map.of("target", "wiki", "path", "/card"));

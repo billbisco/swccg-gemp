@@ -14,7 +14,7 @@ a game that failed by itself, and an exception in a server's log.
 - Five games are kept for each cause, 300 in all, for 90 days.
 - Not captured: sabacc tables, look checks and "Try this card" (their boards are set up by hand).
 
-Admins find the files under Admin > Problem Reports: a link in each report, and "Games that failed" with the causes and their files.
+Admins find the files under Admin > Feedback: a link in each report, and "Games that failed" with the causes and their files.
 
 ## Play it again
 
@@ -44,7 +44,7 @@ It reads only, and prints no names or addresses. Run it once a day on each serve
 
 ## Going through the reports (once a day)
 
-1. Admin > Problem Reports > Open, and "Games that failed".
+1. Admin > Feedback > Broken, and "Games that failed".
 2. For each: get the file, run `tools/game-to-test.sh`, read the table and the player's words, and compare with the card's text.
 3. A fault: file a bug ticket with the cause and the test's name. No decks, names or replay links in a public ticket.
 4. Not clear: ask the reporter. The card works as it should: say why.

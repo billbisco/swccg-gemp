@@ -6,6 +6,7 @@ var GuestUi = {
         $("#playNowButton").button().click(function () {
             GuestUi.startGame($("input[name=side]:checked").val(), $("input[name=bot]:checked").val());
         });
+        $("#feedbackButton").button().click(function () { Feedback.open({}); });
         var choice = PlayNow.parseChoice(window.location.search);
         if (choice.side != null)
             $("input[name=side][value=" + choice.side + "]").attr("checked", true);

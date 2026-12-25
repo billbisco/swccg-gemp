@@ -301,6 +301,12 @@ public class GameMetrics {
         }
     }
 
+    /** The one tap after a game: did it run fine, or was something off? Not tied to the game or to who answers. */
+    public void answered(SwccgGameMediator game, boolean fine, boolean member) {
+        safely(() -> _recorder.record(MetricsEventType.GAME_FEEDBACK, null, null, member, true,
+                Map.of("answer", fine ? "fine" : "off", "bot", bot(game), "format", game.getFormat().getCode().toLowerCase(java.util.Locale.ROOT))));
+    }
+
     /** The turn a game is in: the highest of its players' turn numbers. */
     public static int turnOf(SwccgGameMediator game) {
         GameState state = game.getGameState();
