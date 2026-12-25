@@ -179,6 +179,7 @@ def one(browser, layout, phone):
     check(f"{name}: a version is back, the Maybe pile and the notes stay", b.deck() == "1_3,1_8|" and b.maybe() == "1_6" and b.unsaved() == (True, True) and "back on the page" in page.locator("#wikiDeckNotice").inner_text(), [b.deck(), b.maybe()])
     b.picture("put-back")
     b.press("Undo")
+    check(f"{name}: and nothing says any more that it is back", page.locator("#wikiDeckNotice").count() == 0)
     check(f"{name}: Undo takes that back", b.deck() == "1_3,1_3,1_4,1_5,1_7|200_1" and b.unsaved() == (False, False), b.deck())
     b.press("Redo")
     b.press("Save deck")

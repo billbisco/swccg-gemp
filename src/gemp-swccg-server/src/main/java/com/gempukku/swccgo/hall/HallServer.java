@@ -1331,8 +1331,8 @@ public class HallServer extends AbstractServer {
         }
     }
 
-    /** What became of the wish for a rematch: the new game, or null; and whether the opponent asks for one. */
-    public record Rematch(String gameId, boolean opponentAsks) {
+    /** What became of the wish for a rematch: the new game, or null; whether the opponent asks for one, or was here and is gone. */
+    public record Rematch(String gameId, boolean opponentAsks, boolean opponentLeft) {
     }
 
     /** A wish counts while its page repeats it: who has left the table is not put into a game. */
@@ -1353,9 +1353,11 @@ public class HallServer extends AbstractServer {
             if (game == null || !game.getSwccgoGameMediator().isFinished() || !game.getRematchTable().hasPlayer(player.getName()))
                 throw new HallException("There is no rematch for this game any more. Open a new table with Play.");
             if (game.getRematchGameId() != null)
-                return new Rematch(game.getRematchGameId(), true);
+                return new Rematch(game.getRematchGameId(), true, false);
             long now = System.currentTimeMillis();
-            Map<String, Long> wishes = game.getWantRematch();
+            Map<String, Long> wishes = game.getWantRematch(), seen = game.getSeenAtEnd();
+            seen.put(player.getName(), now);
+            boolean opponentLeft = seen.values().stream().anyMatch(last -> last < now - REMATCH_WISH_MILLIS);
             if (wants)
                 wishes.put(player.getName(), now);
             else
@@ -1363,7 +1365,7 @@ public class HallServer extends AbstractServer {
             wishes.values().removeIf(asked -> asked < now - REMATCH_WISH_MILLIS);
             boolean opponentAsks = wishes.keySet().stream().anyMatch(name -> !name.equals(player.getName()));
             if (!wants || !opponentAsks)
-                return new Rematch(null, opponentAsks);
+                return new Rematch(null, opponentAsks, opponentLeft);
             if (_shutdown)
                 throw new HallException("Server is in shutdown mode. No games may be started.");
             for (String name : game.getRematchTable().getPlayerNames())
@@ -1372,7 +1374,7 @@ public class HallServer extends AbstractServer {
             createGameFromAwaitingTable(new SwccgUuid().generateNewTableId(), again);
             game.setRematchGameId(again.getStartedGameId());
             hallChanged();
-            return new Rematch(again.getStartedGameId(), true);
+            return new Rematch(again.getStartedGameId(), true, false);
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }

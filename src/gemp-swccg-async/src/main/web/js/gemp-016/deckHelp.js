@@ -114,9 +114,13 @@ class DeckHelp {
         return [...select.options].filter((option) => option.value !== "" && !option.disabled);
     }
 
-    /** The library deck to offer: one made for beginners where there is one, never one that changes the deck size. */
-    static starter(select) {
-        const decks = DeckHelp.decks(select).filter((option) => !option.hasAttribute("data-deck-size"));
+    /**
+     * The library deck to offer: one made for beginners where there is one, never one that changes the deck size.
+     * @param side "light" or "dark": of this side where there is one, also where both players may have the same
+     */
+    static starter(select, side) {
+        const all = DeckHelp.decks(select).filter((option) => !option.hasAttribute("data-deck-size")), ofSide = all.filter((option) => option.getAttribute("data-side") === side);
+        const decks = side && ofSide.length ? ofSide : all;
         return decks.find((option) => /beginner|starter|intro|precon/i.test(option.value)) || decks.find((option) => /^P-ANH \(/.test(option.value)) || decks[0] || null;
     }
 

@@ -19,7 +19,7 @@ class GameRules {
                 return;
             $("<h3></h3>").text(heading).appendTo(content);
             const list = $("<dl></dl>").appendTo(content);
-            Object.keys(values).forEach((label) => list.append($("<dt></dt>").text(label), $("<dd></dd>").text(values[label].replace(/ \(default\)$/, ""))));
+            Object.keys(values).forEach((label) => list.append($("<dt></dt>").text(label), $("<dd></dd>").text(GameRules.words(values[label].replace(/ \(default\)$/, "")))));
         };
         part("Chosen for this game", chosen);
         if (rules.pool && rules.pool.length) {
@@ -29,6 +29,10 @@ class GameRules {
         }
         part("As the format has it", usual);
         return content;
+    }
+
+    static words(value) {
+        return {true: "Yes", false: "No"}[value] || value;
     }
 
     /** load(found, failed): found(rules or null for a record without rules), failed(message). */

@@ -82,6 +82,9 @@ class Page:
             route.fulfill(body=data, content_type="text/xml")
         elif path.endswith("/cardFacts"):
             route.fulfill(content_type="application/json", body=json.dumps({i: {"title": "Card " + i, "category": "EFFECT", "virtual": False} for i in query["ids"][0].split(",")}))
+        elif "/gemp-swccg-server/game/" in path:
+            self.errors.append("a replay asked the server about a running game: " + path)
+            route.fulfill(status=500, body="")
         elif "/gemp-swccg-server" in path:
             route.fulfill(body="<x/>", content_type="text/xml")
         elif os.path.isfile(local):
