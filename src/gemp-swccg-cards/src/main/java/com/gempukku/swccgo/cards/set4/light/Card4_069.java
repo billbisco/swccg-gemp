@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -68,7 +69,7 @@ public class Card4_069 extends AbstractUsedOrLostInterrupt {
         String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.system)
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, getBattleLocationFilter())
                 && GameConditions.canSpot(game, self, 2, Filters.and(Filters.opponents(self), Filters.capital_starship, Filters.participatingInBattle))
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.starfighter, Filters.alone))
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
@@ -89,5 +90,12 @@ public class Card4_069 extends AbstractUsedOrLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for where the battle must be initiated.
+     */
+    protected Filter getBattleLocationFilter() {
+        return Filters.system;
     }
 }

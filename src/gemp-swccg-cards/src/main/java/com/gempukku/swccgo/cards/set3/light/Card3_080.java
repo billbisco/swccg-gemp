@@ -63,7 +63,7 @@ public class Card3_080 extends AbstractStarshipWeapon {
     @Override
     protected List<FireWeaponAction> getGameTextFireWeaponActions(String playerId, final SwccgGame game, final PhysicalCard self, boolean forFree, int extraForceRequired, PhysicalCard sourceCard, boolean repeatedFiring, Filter targetedAsCharacter, Float defenseValueAsCharacter, Filter fireAtTargetFilter, boolean ignorePerAttackOrBattleLimit) {
         FireWeaponActionBuilder actionBuilder = FireWeaponActionBuilder.startBuildPrep(playerId, game, sourceCard, self, forFree, extraForceRequired, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit)
-                .targetUsingForce(Filters.and(Filters.or(Filters.character, targetedAsCharacter, Filters.creature), Filters.atSameSite(self)), 1, TargetingReason.TO_BE_HIT).finishBuildPrep();
+                .targetUsingForce(Filters.and(Filters.or(Filters.character, targetedAsCharacter, Filters.creature), getTargetRangeFilter(self)), 1, TargetingReason.TO_BE_HIT).finishBuildPrep();
         if (actionBuilder != null) {
 
             // Build action using common utility
@@ -71,5 +71,12 @@ public class Card3_080 extends AbstractStarshipWeapon {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for where the target must be.
+     */
+    protected Filter getTargetRangeFilter(PhysicalCard self) {
+        return Filters.atSameSite(self);
     }
 }
