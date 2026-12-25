@@ -35,7 +35,7 @@ public class Card5_047 extends AbstractUsedInterrupt {
     public Card5_047() {
         super(Side.LIGHT, 6, "Fall Of The Legend", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.U);
         setLore("Luke had a falling out with his estranged father.");
-        setGameText("If you just lost a character during a battle or duel at a Cloud City site, use 2 Force to relocate that character to Weather Vane instead of your Lost Pile. OR Search your Reserve Deck, take one Weather Vane into hand and reshuffle.");
+        setGameText("If you just lost a character during a battle or a duel at a Cloud City site, use 2 Force to relocate that character to Weather Vane. OR Search your Reserve Deck, take one Weather Vane into hand and reshuffle.");
         addIcons(Icon.CLOUD_CITY);
     }
 

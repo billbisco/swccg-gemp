@@ -13,16 +13,17 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.logic.timing.PassthruEffect;
-import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.ForfeitCardFromHandEffect;
+import com.gempukku.swccgo.logic.effects.PutCardFromHandOnLostPileEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardFromHandEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -38,7 +39,7 @@ public class Card1_055 extends AbstractNormalEffect {
     public Card1_055() {
         super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Mantellian_Savrip, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("Dejarik game uses mythological and real creatures from across the galaxy. The hulking Mantellian savrip is a nasty predator from Ord Mantell.");
-        setGameText("Use 3 Force to deploy on your side of table (free if C-3PO on table). After losing any battle: characters, starships and vehicles may be forfeited directly from your hand (for forfeit value) to reduce attrition or battle damage.");
+        setGameText("Use 3 Force to deploy on your side of table (free if C-3PO on table). After losing any battle, characters, starships, and vehicles in your hand may be placed in your Lost Pile to reduce attrition and/or battle damage by their forfeit values.");
         addKeywords(Keyword.DEJARIK);
     }
 
@@ -61,15 +62,14 @@ public class Card1_055 extends AbstractNormalEffect {
             if (!forfeitableCards.isEmpty()) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-                action.setText("Forfeit a card from hand");
+                action.setText(getActionText());
                 // Choose target(s)
                 action.appendTargeting(
                         new ChooseCardFromHandEffect(action, playerId, Filters.in(forfeitableCards)) {
                             @Override
                             protected void cardSelected(SwccgGame game, PhysicalCard selectedCard) {
                                 // Perform result(s)
-                                action.appendEffect(
-                                        new ForfeitCardFromHandEffect(action, selectedCard));
+                                appendCardLeavesHand(action, playerId, selectedCard);
                                 // Achievements (report only): the card was forfeited from hand.
                                 action.appendEffect(
                                         new PassthruEffect(action) {
@@ -86,5 +86,35 @@ public class Card1_055 extends AbstractNormalEffect {
             }
         }
         return null;
+    }
+
+    /** The action's text (overridden by the printed text state). */
+    protected String getActionText() {
+        return "Place a card from hand in Lost Pile";
+    }
+
+    /** The card is placed in Lost Pile, not forfeited (the printed text state forfeits it). */
+    protected void appendCardLeavesHand(final OptionalGameTextTriggerAction action, final String playerId, final PhysicalCard selectedCard) {
+        action.appendEffect(
+                new PassthruEffect(action) {
+                    @Override
+                    protected void doPlayEffect(SwccgGame game) {
+                        final float forfeitValue = game.getModifiersQuerying().getForfeit(game.getGameState(), selectedCard);
+                        action.appendEffect(
+                                new PutCardFromHandOnLostPileEffect(action, playerId, Filters.sameCardId(selectedCard), false));
+                        action.appendEffect(
+                                new PassthruEffect(action) {
+                                    @Override
+                                    protected void doPlayEffect(SwccgGame game) {
+                                        if (!Filters.inHand(playerId).accepts(game, selectedCard)) {
+                                            BattleState battleState = game.getGameState().getBattleState();
+                                            battleState.increaseBattleDamageSatisfied(playerId, forfeitValue);
+                                            battleState.increaseAttritionSatisfied(playerId, forfeitValue);
+                                            battleState.getCurrentLoseOrForfeitEffect().setFulfilledByOtherAction();
+                                        }
+                                    }
+                                });
+                    }
+                });
     }
 }

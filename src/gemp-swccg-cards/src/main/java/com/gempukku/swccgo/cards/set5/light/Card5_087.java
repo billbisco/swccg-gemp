@@ -34,7 +34,7 @@ public class Card5_087 extends AbstractCapitalStarship {
     public Card5_087() {
         super(Side.LIGHT, 1, 6, 4, 5, null, 4, 6, "Redemption", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("Nebulon-B frigate used as a mobile medical facility. Extra cargo space and weapon batteries have been modified to allow for more armor and more recovery areas.");
-        setGameText("May add 4 pilots and 4 passengers. Has ship-docking capability. Permanent pilot provides ability of 1. Your medical droids and Bacta Tank 'patients' may deploy aboard for free.");
+        setGameText("May add 4 pilots and 4 passengers. Has ship-docking capability. Permanent pilot provides ability of 1. Your medical droids and Bacta Tank 'patients' may deploy aboard for free (as if from hand).");
         addIcons(Icon.CLOUD_CITY, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.MODIFIED_NEBULON_B_FRIGATE);
         setPilotCapacity(4);

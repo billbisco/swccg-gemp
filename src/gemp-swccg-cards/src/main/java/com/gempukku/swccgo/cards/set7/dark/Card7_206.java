@@ -33,7 +33,7 @@ public class Card7_206 extends AbstractImperial {
     public Card7_206() {
         super(Side.DARK, 3, 2, 2, 2, 2, "Sergeant Torent", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Senior watch trooper at Death Star's command center. Monitors external sensor data, scanning for Rebel activity. Vigilant in his duties.");
-        setGameText("Deploys -2 on Death Star. When in battle, adds 1 to your total battle destiny for each of your Death Star troopers present. While on Death Star, adds 1 to each of your Force drains at a battleground related to system Death Star orbits.");
+        setGameText("Deploys -2 on Death Star. When in battle, adds 1 to your total battle destiny for each of your other Death Star troopers present. While on Death Star, adds 1 to each of your Force drains at a battleground related to system Death Star orbits.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.DEATH_STAR_TROOPER);
     }

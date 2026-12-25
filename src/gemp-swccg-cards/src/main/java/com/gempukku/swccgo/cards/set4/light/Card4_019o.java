@@ -1,8 +1,19 @@
 package com.gempukku.swccgo.cards.set4.light;
 
+import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.TextState;
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.AttachCardFromTableEffect;
+import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Set: Dagobah
@@ -21,5 +32,29 @@ public class Card4_019o extends Card4_019 {
         setTextState(new TextState("4_19", "Printed",
                 "Dagobah printing (Decipher, April 1997)",
                 LocalDate.of(1997, 4, 1), LocalDate.of(2023, 7, 30)));
+    }
+
+    /** As printed: relocates by itself when the rest is over, and not before. */
+    @Override
+    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        return null;
+    }
+
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        // Check condition(s)
+        if (TriggerConditions.isTableChanged(game, effectResult)
+                && !GameConditions.cardHasWhileInPlayDataSet(self)
+                && !GameConditions.isAttachedTo(game, self, Filters.Jedi_Test)
+                && GameConditions.canSpot(game, self, getJediTestFilter())) {
+            PhysicalCard jediTest = Filters.findFirstActive(game, self, getJediTestFilter());
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setText("Relocate to Jedi Test");
+            // Perform result(s)
+            action.appendEffect(
+                    new AttachCardFromTableEffect(action, self, jediTest));
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 }

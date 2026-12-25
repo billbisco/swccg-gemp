@@ -37,7 +37,7 @@ public class Card5_045 extends AbstractLostInterrupt {
     public Card5_045() {
         super(Side.LIGHT, 3, Title.Dodge, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.C);
         setLore("Normally parents try to prevent their children from falling down the stairs.");
-        setGameText("If one of your characters of ability > 2 was just targeted by a weapon, subtract 3 from each destiny draw. OR If opponent just initiated a battle at a site against one of your lone characters present, move that character away as a 'react' (for free).");
+        setGameText("If one of your characters of ability > 2 was just targeted by a weapon, subtract 3 from each weapon destiny draw. OR If opponent just initiated a battle at a site against one of your lone characters present, move that character away as a 'react' (for free).");
         addIcons(Icon.CLOUD_CITY);
     }
 
