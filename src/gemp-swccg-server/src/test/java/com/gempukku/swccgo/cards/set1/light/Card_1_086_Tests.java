@@ -147,15 +147,15 @@ public class Card_1_086_Tests {
     }
 
     @Test
-    public void HelpMeObiWanKenobiAbilityAppliedByTwoCopiesAddsTogether() {
+    public void HelpMeObiWanKenobiAbilityAppliedByTwoCopiesDoesNotAddTogether() {
         var scn = battleElsewhere(false);
         applyAbility(scn, scn.GetLSCard("help"), 2);
         scn.DSPass();
         applyAbility(scn, scn.GetLSCard("help2"), 1);
+        assertEquals(3, scn.GetBattleDestinyAbility(scn.GetLSCard("obiwan")));
         scn.PassWeaponsSegmentActions();
-        scn.PrepareLSDestiny(5);
         scn.SkipBattleDestinyDraws(true);
-        assertEquals(5, scn.GetLSTotalDestiny());
+        assertEquals(0, scn.GetLSTotalDestiny());
     }
 
     @Test

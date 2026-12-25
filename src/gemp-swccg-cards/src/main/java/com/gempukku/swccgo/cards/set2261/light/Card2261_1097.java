@@ -53,11 +53,6 @@ public class Card2261_1097 extends Card601_051 {
     }
 
     @Override
-    protected int minStartingSites() {
-        return 1;
-    }
-
-    @Override
     protected int maxStartingSites() {
         return 2;
     }

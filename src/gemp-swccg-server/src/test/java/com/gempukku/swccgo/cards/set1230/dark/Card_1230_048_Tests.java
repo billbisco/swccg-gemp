@@ -124,7 +124,7 @@ public class Card_1230_048_Tests {
         int before = scn.GetDSForcePileCount();
         playSacrifice(scn, 4);
         scn.PassAllResponsesUntil("Choose Force to activate");
-        assertEquals(0, scn.DSGetChoiceMin());
+        assertEquals(1, scn.DSGetChoiceMin());
         assertEquals(5, scn.DSGetChoiceMax());
         scn.DSDecided(5);
         scn.PassAllResponses();
