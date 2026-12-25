@@ -15,7 +15,7 @@ import java.time.LocalDate;
  * Title: Let The Wookiee Win
  * Text state: o (as printed, July 1996; docs/legacy-versions.md "Text states")
  * <p>
- * Text from swccg.com/wiki [[Let The Wookiee Win]]; superseded by the Decipher Glossary Supplement errata (29 January 2002) (its first errata, November 1998, kept this clause).
+ * Text from swccg.com/wiki [[Let The Wookiee Win]]; superseded by Decipher's first errata (2_53o1, November 1998), which kept this clause.
  * As printed it plays after the battle ("If a Wookiee survived a battle you just lost"), and any Wookiee that survived
  * counts, not only yours. The current card plays when you just lost the battle, before the damage segment.
  */
@@ -25,7 +25,7 @@ public class Card2_053o extends Card2_053 {
         setGameText("During a 'dejarik battle,' add one battle destiny. OR If a Wookiee survived a battle you just lost, deploy on one opponent's character of ability < 5 present. Character is Disarmed (power -1 and may no longer carry weapons).");
         setTextState(new TextState("2_53", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
-                LocalDate.of(1996, 7, 1), LocalDate.of(2002, 1, 29)));
+                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

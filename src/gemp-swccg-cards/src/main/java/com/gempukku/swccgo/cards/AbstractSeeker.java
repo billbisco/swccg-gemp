@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Keyword;
@@ -81,16 +83,8 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
      */
     protected abstract Filter getEligibleSeekerTargetFilter(SwccgGame game, PhysicalCard self);
 
-    /**
-     * Gets the filter for where a character must be for this Seeker to make it lost: present with the Seeker.
-     * Printed text states (docs/legacy-versions.md "Text states") say "at same location".
-     */
-    protected Filter getSeekerRangeFilter(PhysicalCard self) {
-        return Filters.presentWith(self);
-    }
-
     private Filter getFullEligibleTargetFilter(SwccgGame game, PhysicalCard self) {
-        return Filters.and(getEligibleSeekerTargetFilter(game, self), getSeekerRangeFilter(self),
+        return Filters.and(getEligibleSeekerTargetFilter(game, self), getTargetProximityFilter(self),
                 Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
     }
 
@@ -129,7 +123,7 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
         if (ignoreList.isEmpty()) {
             return;
         }
-        Collection<PhysicalCard> presentWithSeeker = Filters.filterActive(game, self, getSeekerRangeFilter(self));
+        Collection<PhysicalCard> presentWithSeeker = Filters.filterActive(game, self, getTargetProximityFilter(self));
         Set<String> presentIds = new HashSet<String>();
         for (PhysicalCard card : presentWithSeeker) {
             presentIds.add(String.valueOf(card.getCardId()));
@@ -249,5 +243,41 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
         action.appendTargeting(
                 getMakeCharacterLostEffect(action, playerId, self, filter));
         return Collections.singletonList(action);
+    }
+
+    /**
+     * Gets the filter for where the Seeker finds its targets: present with it. The printed (1995) seekers find them at
+     * the same location (docs/legacy-versions.md "Text states").
+     */
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
+        return Filters.presentWith(self);
+    }
+
+    /**
+     * Whether the Seeker moves during its owner's control phase, as printed in 1995, instead of like an undercover spy
+     * (docs/legacy-versions.md "Text states").
+     */
+    protected boolean movesDuringYourControlPhase() {
+        return false;
+    }
+
+    @Override
+    public Action getMoveUsingLandspeedAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean asReact, boolean asMoveAway, boolean skipPhaseCheck, boolean asAdditionalMove, Integer landspeedOverride, Filter moveTargetFilter) {
+        if (movesDuringYourControlPhase() && !asReact && !asMoveAway && !skipPhaseCheck) {
+            if (!GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())) {
+                return null;
+            }
+            skipPhaseCheck = true;
+        }
+        return super.getMoveUsingLandspeedAction(playerId, game, self, forFree, changeInCost, asReact, asMoveAway, skipPhaseCheck, asAdditionalMove, landspeedOverride, moveTargetFilter);
+    }
+
+    @Override
+    protected boolean checkUnlimitedMoveRequirements(String playerId, SwccgGame game, PhysicalCard self, boolean skipMovePhaseCheck) {
+        if (movesDuringYourControlPhase() && !skipMovePhaseCheck) {
+            return GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())
+                    && super.checkUnlimitedMoveRequirements(playerId, game, self, true);
+        }
+        return super.checkUnlimitedMoveRequirements(playerId, game, self, skipMovePhaseCheck);
     }
 }
