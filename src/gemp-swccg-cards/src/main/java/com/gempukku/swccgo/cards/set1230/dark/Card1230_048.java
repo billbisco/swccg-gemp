@@ -76,7 +76,7 @@ public class Card1230_048 extends AbstractUsedInterrupt {
                                                             if (GameConditions.canActivateForce(game, playerId)) {
                                                                 action.appendEffect(
                                                                         new PlayoutDecisionEffect(action, playerId,
-                                                                                new IntegerAwaitingDecision("Choose Force to activate", 0, x, x) {
+                                                                                new IntegerAwaitingDecision("Choose Force to activate", 1, x, x) {
                                                                                     @Override
                                                                                     public void decisionMade(int result) throws DecisionResultInvalidException {
                                                                                         action.appendEffect(
