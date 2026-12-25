@@ -224,9 +224,10 @@ public class Card_1220_138_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("jess"));
         scn.SkipToLSTurn(Phase.CONTROL);
         stackFaceUp(scn, stacked);
+        if (dsForcePile >= 0) // before the Force is counted: Beggar may be in the Force Pile
+            scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetLSCard("beggar"));
         setForcePile(scn, scn.LS, forcePile);
         if (dsForcePile >= 0) {
-            scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetLSCard("beggar"));
             setForcePile(scn, scn.DS, dsForcePile);
         }
         scn.SkipToPhase(Phase.DEPLOY); // fresh action list for the arranged state

@@ -161,6 +161,34 @@ public class SabaccCampaignContentTests {
         }
     }
 
+    /** Every picture the campaign names exists, where the pages load it from (the web root, via CampaignBook.webPath). */
+    @Test
+    public void everyChapterAndStoryPictureIsThere() throws Exception {
+        java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web");
+        org.junit.Assume.assumeTrue("the web module sits next to this one", web.isDirectory());
+        JSONObject campaign = JSON.parseObject(new String(SabaccCampaignContentTests.class.getResourceAsStream("/sabacc/campaign.json").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        java.util.List<String> arts = new java.util.ArrayList<>();
+        java.util.List<Object> pages = new java.util.ArrayList<>(campaign.getJSONArray("prologue"));
+        pages.addAll(campaign.getJSONObject("pity").getJSONArray("pages"));
+        pages.addAll(campaign.getJSONObject("finale").getJSONArray("epilogue"));
+        for (Object c : campaign.getJSONArray("chapters")) {
+            JSONObject chapter = (JSONObject) c;
+            arts.add(chapter.getString("art"));
+            pages.addAll(chapter.getJSONArray("intro"));
+            pages.addAll(chapter.getJSONArray("outro"));
+        }
+        for (Object p : pages)
+            arts.add(((JSONObject) p).getString("art"));
+        for (String art : arts) {
+            if (art == null)
+                continue;
+            String path = com.gempukku.swccgo.sabacc.campaign.CampaignBook.webPath(art);
+            assertTrue(art + " is served from " + path, new java.io.File(web, path).isFile());
+        }
+        assertEquals("images/sabacc/bg-dune-ls.png", com.gempukku.swccgo.sabacc.campaign.CampaignBook.webPath("bg-dune-ls.png"));
+        assertEquals("images/sabacc/x.png", com.gempukku.swccgo.sabacc.campaign.CampaignBook.webPath("images/sabacc/x.png"));
+    }
+
     private static int bankOfRegulars(JSONObject chapter) {
         int sum = 0;
         for (Object o : chapter.getJSONArray("opponents"))

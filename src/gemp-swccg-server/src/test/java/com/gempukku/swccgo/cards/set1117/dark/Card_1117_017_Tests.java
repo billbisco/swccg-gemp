@@ -495,6 +495,7 @@ public class Card_1117_017_Tests {
         var hunt = scn.GetDSCard("hunt");
         var fighter = scn.GetDSCard("fighter");
         scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(fighter);
         assertTrue(scn.DSCardActionAvailable(hunt, "Galen's Fighter"));
         scn.DSUseCardAction(hunt, "Galen's Fighter");
         scn.PassAllResponses();

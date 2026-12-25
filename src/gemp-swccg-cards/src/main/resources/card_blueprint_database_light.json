@@ -3251,7 +3251,7 @@
     "lore": "The Jedi won't tolerate silly behavior for very long.",
     "gameText": "Plays on table. Once per game, may ▲ an Immediate Effect. Unless opponent occupies a battleground system, Mobilization Points is suspended.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -4252,7 +4252,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Cybot Galactica 3PO human-cyborg relations droid. Fluent in over six million forms of communication. 112 years old. Has never been memorywiped... as far as he knows.",
+    "lore": "Cybot Galactica 3PO human-cyborg relations droid. Fluent in over six million forms of communication. 112 years old. Has never been memory-wiped... as far as he knows.",
     "gameText": "During a battle at a site with R2-D2, may not be targeted by weapons, and may draw one destiny; subtract that amount from opponent's total power. Once per game, may place all your non-Immune to Alter Effects on table in Used Pile.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -5478,7 +5478,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The Guiderhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
+    "lore": "The Guidenhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
     "gameText": "Deploy on opponent's starfighter with a permanent pilot. Starfighter's game text (except related to identity and ability of permanent pilot, and capacity) is suspended and it is forfeit +5. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -5720,7 +5720,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -5941,6 +5941,7 @@
         "count": 1
       }
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -6079,7 +6080,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tanned and trained the native tauntauns.",
+    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tamed and trained the native tauntauns.",
     "gameText": "Creature vehicles he 'rides' are power +2. While 'riding' a Tauntaun, adds one battle destiny. May cancel any result of Tauntaun Bones.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -6102,6 +6103,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SCOUT"
     ],
     "hasVirtualSuffix": true
   },
@@ -6196,6 +6200,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -6272,6 +6279,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SPY"
     ],
     "hasVirtualSuffix": true
   },
@@ -6388,7 +6398,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "The huge Imperial officers corps, with its high rate of turnover, is ripe with competitiveness and ambition. Advancement comes at the expense of another's career.",
+    "lore": "The huge Imperial officers corps, with its high rate of turnover, is rife with competitiveness and ambition. Advancement comes at the expense of another's career.",
     "gameText": "USED: Take Demotion into hand from Reserve Deck; reshuffle. OR For remainder of turn, cancel the game text of an Imperial (except a Dark Jedi) present with another Imperial. LOST: Cancel Imperial Command (unless limiting your battle destiny draws).",
     "destiny": 3.0,
     "credits": 0,
@@ -6605,7 +6615,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -7620,7 +7630,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The doors on Cloud City use a special computer controlled locking system, making them difficult to bypass without altering the security codes.",
+    "lore": "The doors on Cloud City use a specialized computer controlled locking system, making them difficult to bypass without altering the security codes.",
     "gameText": "Deploy on table. At Cloud City sites, Stunning Leader may not be played and your non-[Permanent Weapon] Rebels of ability > 3 are immune to attrition < 4. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -7961,9 +7971,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -8151,7 +8167,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of commnication.",
+    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of communication.",
     "gameText": "If this card is lost from your Reserve Deck, it satisfies an additional 2 Force loss. If your Lando and Lobot are defending in a battle, add two destiny to power only and one battle destiny.",
     "destiny": 4.0,
     "credits": 0,
@@ -8264,6 +8280,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
@@ -8686,6 +8706,7 @@
     "keywords": [
       "FEMALE"
     ],
+    "species": "NIMBANEL",
     "hasVirtualSuffix": true
   },
   {
@@ -11630,6 +11651,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -12397,6 +12419,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "EFFECT",
         "count": 1
       }
@@ -12576,7 +12602,6 @@
     "cardTypes": [
       "EPIC_EVENT"
     ],
-    "lore": "Yoda opened himself to the flow of the Force, seeing what was and what would be.",
     "gameText": "If you deployed only 1 (non-[Coruscant], non-[Special Edition]) location, play this Epic Event instead of a Starting Interrupt. Deploy Battle Plan, Do, Or Do Not, and an [Immune to Alter] Effect from Reserve Deck. Insert cards and your [Permanent Weapon] and [Maintenance] cards are lost. You go first. Choose one: Jedi: Deploy on table. At start of your turn, turn all cards here face up. During your turn, may use 1 Force for each card stacked here to stack a card from hand face up here. Instead of using X Force, may turn X cards here face down. Agent of Evil: Take Luke and a site into hand from Reserve Deck. Deploy on opponent's side of table; their total battle and duel destiny is +3.",
     "deployCost": 0.0,
     "destiny": 5.0,
@@ -13512,6 +13537,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
@@ -14823,7 +14852,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility. Scoundrel and Gambler.",
+    "lore": "Gambler. Scoundrel. Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility.",
     "gameText": "Adds 2 to power of anything he pilots (3 if piloting Falcon). May convert opponent's Lando present at a site. While with Leia, Lando is Heroic. During battle, may use 1 Force to cancel the game text of opponent's character of ability < 5 (or with a [Permanent Weapon]) at same site.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -14978,7 +15007,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffi stick.",
+    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffii stick.",
     "gameText": "Use 1 Force to deploy on Crell, Luke (of ability < 5), or Owen Lars. May target a character or creature using 1 Force. Draw destiny. If destiny + X > defense value, target's power = 0 (lost if a creature), where X = the number of your devices at same and related locations.",
     "destiny": 5.0,
     "credits": 0,
@@ -15921,6 +15950,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "TRANSPORT_SHIP"
+    ],
     "modelTypes": [
       "MODIFIED_LIGHT_FREIGHTER"
     ],
@@ -16015,6 +16047,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "FEMALE"
     ],
     "hasVirtualSuffix": true
   },
@@ -17767,7 +17802,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "REFLECTIONS_III",
+        "icon": "JABBAS_PALACE",
         "count": 1
       },
       {
@@ -21525,7 +21560,6 @@
     "cardTypes": [
       "DEFENSIVE_SHIELD"
     ],
-    "lore": "Blank",
     "gameText": "Unless you have deployed a Skywalker this game, plays on table. 'Luke' and 'Son Of Vader' on opponent's [Death Star II] cards are treated as 'Leia' and 'Lady Vader,' respectively. Once during your turn, opponent may activate 1 Force.",
     "deployCost": 0.0,
     "destiny": 0.0,
@@ -21994,6 +22028,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -24356,7 +24391,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffi stick.",
+    "lore": "Czerka 6-2Aug2. Extended barrel provides long-range targeting without expensive laser sight. Sturdy construction, but no match for a Tusken Raider's gaderffii stick.",
     "gameText": "Use 1 Force to deploy on Crell, Luke (of ability < 5), or Owen Lars. May target a character or creature using 1 Force. Draw destiny. If destiny + X > defense value, target's power = 0 (lost if a creature), where X = the number of your devices at same and related locations.",
     "destiny": 5.0,
     "credits": 0,
@@ -24620,6 +24655,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "FEMALE"
     ],
     "hasVirtualSuffix": true
   },
@@ -25227,6 +25265,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -25296,6 +25338,7 @@
         "count": 1
       }
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -25422,7 +25465,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tanned and trained the native tauntauns.",
+    "lore": "Corman Quien is a typical Scout at Echo Base. Captured, tamed and trained the native tauntauns.",
     "gameText": "Creature vehicles he 'rides' are power +2. While 'riding' a Tauntaun, adds one battle destiny. May cancel any result of Tauntaun Bones.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -25449,6 +25492,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SCOUT"
     ],
     "hasVirtualSuffix": true
   },
@@ -25551,6 +25597,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -25595,6 +25644,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SPY"
     ],
     "hasVirtualSuffix": true
   },
@@ -25750,7 +25802,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The doors on Cloud City use a special computer controlled locking system, making them difficult to bypass without altering the security codes.",
+    "lore": "The doors on Cloud City use a specialized computer controlled locking system, making them difficult to bypass without altering the security codes.",
     "gameText": "Deploy on table. At Cloud City sites, Stunning Leader may not be played and your non-[Permanent Weapon] Rebels of ability > 3 are immune to attrition < 4. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -26890,7 +26942,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "The huge Imperial officers corps, with its high rate of turnover, is ripe with competitiveness and ambition. Advancement comes at the expense of another's career.",
+    "lore": "The huge Imperial officers corps, with its high rate of turnover, is rife with competitiveness and ambition. Advancement comes at the expense of another's career.",
     "gameText": "USED: Take Demotion into hand from Reserve Deck; reshuffle. OR For remainder of turn, cancel the game text of an Imperial (except a Dark Jedi) present with another Imperial. LOST: Cancel Imperial Command (unless limiting your battle destiny draws).",
     "destiny": 3.0,
     "credits": 0,
@@ -27210,7 +27262,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of commnication.",
+    "lore": "After working together for a long time, Lando and Lobot developed a speechless form of communication.",
     "gameText": "If this card is lost from your Reserve Deck, it satisfies an additional 2 Force loss. If your Lando and Lobot are defending in a battle, add two destiny to power only and one battle destiny.",
     "destiny": 4.0,
     "credits": 0,
@@ -28143,7 +28195,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility. Scoundrel and Gambler.",
+    "lore": "Gambler. Scoundrel. Former owner of the Millennium Falcon. Despite a notorious past, has become a successful chief administrator of a Tibanna gas mining facility.",
     "gameText": "Adds 2 to power of anything he pilots (3 if piloting Falcon). May convert opponent's Lando present at a site. While with Leia, Lando is Heroic. During battle, may use 1 Force to cancel the game text of opponent's character of ability < 5 (or with a [Permanent Weapon]) at same site.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -28283,9 +28335,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -29476,7 +29534,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "From a mysterious species known as Hoovers. Possesses tremendous technical abilities. Small size allows him to easy manipulate detailed electronic equipment.",
+    "lore": "From a mysterious species known only as Hoovers. Possesses tremendous technical abilities. Small size allows him to easily manipulate detailed electronic equipment.",
     "gameText": "During your control phase, if No Love For The Empire on table, may retrieve a non-unique alien of a different species than your Rep.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -30424,6 +30482,7 @@
     "keywords": [
       "FEMALE"
     ],
+    "species": "NIMBANEL",
     "hasVirtualSuffix": true
   },
   {
@@ -31113,6 +31172,10 @@
       {
         "icon": "PLANET",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ]
   },
@@ -31463,6 +31526,9 @@
         "icon": "SCOMP_LINK",
         "count": 1
       }
+    ],
+    "keywords": [
+      "TRANSPORT_SHIP"
     ],
     "modelTypes": [
       "MODIFIED_LIGHT_FREIGHTER"
@@ -34630,10 +34696,6 @@
     "pilotCapacity": 3,
     "passengerCapacity": 4,
     "icons": [
-      {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
@@ -38732,6 +38794,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39156,6 +39222,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39212,6 +39282,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39258,6 +39332,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -39313,6 +39391,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39363,6 +39445,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -39422,6 +39508,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39471,6 +39561,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39509,6 +39603,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39544,6 +39642,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39578,6 +39680,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -39615,6 +39721,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -39668,6 +39778,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -39719,6 +39833,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -40067,6 +40185,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "REFLECTIONS_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -40152,6 +40274,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -40227,6 +40353,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -40268,6 +40398,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -40356,6 +40490,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40412,6 +40550,10 @@
     "defenseValue": 5.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40463,6 +40605,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40513,6 +40659,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40560,6 +40710,10 @@
     "landspeed": 1.0,
     "politics": 3.0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -40635,6 +40789,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -40713,6 +40871,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40755,6 +40917,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40796,6 +40962,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40831,6 +41001,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -40879,6 +41053,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -40932,6 +41110,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -40949,6 +41131,10 @@
       },
       {
         "icon": "UNDERGROUND",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -41158,6 +41344,10 @@
     "pilotCapacity": 6,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41213,6 +41403,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41290,6 +41484,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41333,6 +41531,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41384,6 +41586,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41438,6 +41644,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41488,6 +41698,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41532,6 +41746,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41567,6 +41785,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41611,6 +41833,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41690,6 +41916,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41725,6 +41955,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41766,6 +42000,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41800,6 +42038,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41836,6 +42078,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -41946,6 +42192,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -41998,6 +42248,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -42045,6 +42299,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -42097,6 +42355,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -42140,6 +42402,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -42178,6 +42444,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -42249,6 +42519,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -42427,6 +42701,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -42464,6 +42742,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -42934,6 +43216,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -42980,6 +43266,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -43197,6 +43487,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -43458,6 +43752,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -44018,6 +44316,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -44050,6 +44352,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -44325,6 +44631,10 @@
     "maneuver": 5.0,
     "landspeed": 3.0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -89502,7 +89812,6 @@
     "cardTypes": [
       "DEFENSIVE_SHIELD"
     ],
-    "lore": "Blank",
     "gameText": "Unless you have deployed a Skywalker this game, plays on Table. 'Luke' and 'Son of Vader' on opponent's (Death Star II) cards are treated as 'Leia'and 'Lady Vader,' respectively. Once during your turn, opponent may activate 1 Force.",
     "deployCost": 0.0,
     "destiny": 0.0,
@@ -89988,6 +90297,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -90387,6 +90697,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -90509,6 +90823,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -91853,6 +92168,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
       },
@@ -91930,6 +92249,7 @@
     "personas": [
       "HAN"
     ],
+    "species": "CORELLIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -93129,6 +93449,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_1",
         "count": 1
@@ -95179,9 +95503,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -96860,9 +97190,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -97271,9 +97607,15 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "LEADER",
+      "SENATOR"
+    ],
     "personas": [
       "LEIA"
     ],
+    "species": "ALDERAANIAN",
     "hasVirtualSuffix": true
   },
   {
@@ -103623,10 +103965,6 @@
     "passengerCapacity": 4,
     "icons": [
       {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
-      {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
       },
@@ -104491,10 +104829,6 @@
     "pilotCapacity": 3,
     "passengerCapacity": 4,
     "icons": [
-      {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
@@ -105674,10 +106008,6 @@
     "pilotCapacity": 3,
     "passengerCapacity": 4,
     "icons": [
-      {
-        "icon": "DEATH_STAR_II",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_5",
         "count": 1
@@ -113201,6 +113531,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -113439,6 +113773,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -113840,6 +114178,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -113895,6 +114237,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114003,6 +114349,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -114104,6 +114454,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -114153,6 +114507,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114226,6 +114584,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114301,6 +114663,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -114337,6 +114703,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114382,6 +114752,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114438,6 +114812,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114546,6 +114924,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -114647,6 +115029,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -114697,6 +115083,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -114731,6 +115121,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114809,6 +115203,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -114917,6 +115315,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -115018,6 +115420,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -115072,6 +115478,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -115172,6 +115582,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -115244,6 +115658,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -115318,6 +115736,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "TATOOINE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -115402,6 +115824,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -115518,6 +115944,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
       },
@@ -115559,6 +115989,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -115634,6 +116068,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -115747,6 +116185,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_7",
         "count": 1
@@ -116645,6 +117087,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -116700,6 +117146,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -116750,6 +117200,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -116797,6 +117251,10 @@
     "landspeed": 1.0,
     "politics": 3.0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -116873,6 +117331,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -116907,6 +117369,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -116950,6 +117416,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -116991,6 +117461,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117024,6 +117498,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117107,6 +117585,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117162,6 +117644,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117209,6 +117695,10 @@
     "landspeed": 1.0,
     "politics": 3.0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117285,6 +117775,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117319,6 +117813,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117362,6 +117860,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117403,6 +117905,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117436,6 +117942,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117480,6 +117990,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117537,6 +118051,10 @@
     "defenseValue": 5.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117588,6 +118106,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117638,6 +118160,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117686,6 +118212,10 @@
     "politics": 3.0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117730,6 +118260,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117808,6 +118342,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117841,6 +118379,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117915,6 +118457,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -117949,6 +118495,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -117992,6 +118542,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118032,6 +118586,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118101,6 +118659,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118215,6 +118777,10 @@
     "pilotCapacity": 6,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118270,6 +118836,10 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118351,6 +118921,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118462,6 +119036,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118512,6 +119090,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118547,6 +119129,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118595,6 +119181,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118631,6 +119221,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118665,6 +119259,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118705,6 +119303,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118756,6 +119358,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118869,6 +119475,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118919,6 +119529,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -118954,6 +119568,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -119003,6 +119621,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -119055,6 +119677,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -119105,6 +119731,10 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -119140,6 +119770,10 @@
     "destiny": 5.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "REFLECTIONS_III",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -119188,6 +119822,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -119224,6 +119862,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -119258,6 +119900,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -119297,6 +119943,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -119331,6 +119981,10 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -119431,6 +120085,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -119467,6 +120125,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -119501,6 +120163,10 @@
     "destiny": 2.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -119583,6 +120249,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -119615,6 +120285,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -119703,6 +120377,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -119735,6 +120413,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
@@ -119878,6 +120560,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "LEGACY_BLOCK_9",
         "count": 1
       },
@@ -119910,6 +120596,10 @@
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
       {
         "icon": "LEGACY_BLOCK_9",
         "count": 1

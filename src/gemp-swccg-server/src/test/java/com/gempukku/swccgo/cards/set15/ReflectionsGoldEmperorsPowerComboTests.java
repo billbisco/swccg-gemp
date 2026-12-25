@@ -31,8 +31,9 @@ public class ReflectionsGoldEmperorsPowerComboTests {
     private void addDestiny(boolean loseEffect) {
         var scn=scenario(); var combo=scn.GetDSCard("combo"); var site=scn.GetDSStartingLocation();
         scn.MoveCardsToLocation(site,scn.GetDSFiller(1),scn.GetDSFiller(2),scn.GetLSCard("luke"));
-        scn.SkipToPhase(Phase.BATTLE); scn.DSInitiateBattle(site); scn.PassAllResponses();
-        scn.PrepareDSDestiny(3);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.PrepareDSDestiny(3); // before the battle: with an empty Reserve Deck the second choice is not offered
+        scn.DSInitiateBattle(site); scn.PassAllResponses();
         int before=scn.GetDSBattleDestinyCount(); int reserve=scn.GetDSReserveDeckCount();
         scn.DSUseCardAction(combo,loseEffect?"Lose Effect":"Lose 1 Force"); scn.PassAllResponses();
         if(!loseEffect) { assertTrue(scn.AwaitingDSForceLossPayment()); scn.DSPayRemainingForceLossFromReserveDeck(); scn.PassAllResponses(); }

@@ -45,7 +45,7 @@ public class Card_15_097_Tests {
     @Test public void LightManeuversAndJediLevitationUsesHighestCharacterAbilityForLostSearchCost() {
         var scn = scenario();
         var combo = scn.GetLSCard("combo");
-        var target = scn.GetLSFiller(1);
+        var target = scn.GetLSCard("system"); // only one copy, so the choice cannot fall on another card
         scn.StartGame();
         scn.MoveCardsToHand(combo);
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetLSCard("obiwan"));

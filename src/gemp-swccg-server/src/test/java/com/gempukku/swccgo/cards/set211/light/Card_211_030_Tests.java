@@ -68,7 +68,7 @@ public class Card_211_030_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("cantina"), scn.GetLSCard("system"));
         scn.LSPlayCard(scn.GetLSCard("card"), "Deploy a Tatooine battleground");
         scn.PassAllResponses();
-        assertEquals(1, scn.LSGetSelectableCount());
+        assertEquals(2, scn.LSGetSelectableCount()); // Cantina and Dune Sea, not Tibrin
         scn.LSChooseCard(scn.GetLSCard("cantina"));
         scn.LSChoose("Left");
         scn.PassAllResponses();

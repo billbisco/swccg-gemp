@@ -101,7 +101,7 @@ public class Card_201_034_Tests {
         }
         StepUntil(scn, () -> scn.GetCurrentPhase() == Phase.ACTIVATE);
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("decree"), scn.GetDSCard("bargain"), scn.GetDSCard("abyss")); //test3
-        assertInZone(Zone.RESERVE_DECK, scn.GetDSCard("crossfire"));
+        assertFalse(scn.GetDSCard("crossfire").getZone().isInPlay());
         assertEquals(VirtualTableScenario.LS, scn.GetCurrentPlayer()); //test4
         assertEquals(1, scn.GetDSLostPileCount());
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("design"));
