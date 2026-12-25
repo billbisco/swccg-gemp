@@ -741,14 +741,21 @@ public class FireWeaponActionBuilder {
      */
     private Filter getSameSiteWeaponProximityFilter() {
         Filter presentAt = Filters.presentAt(Filters.wherePresent(_weaponOrCardWithPermanentWeapon));
-        Filter betweenSitesAsIfPresent = Filters.and(
+        return Filters.or(presentAt,
+                Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent),
+                getBetweenSitesAsIfPresentFilter());
+    }
+
+    /**
+     * Between-sites cards (Laser Gate) that may be targeted as if present, from their two bounding sites only,
+     * whatever the range of the weapon.
+     */
+    private Filter getBetweenSitesAsIfPresentFilter() {
+        return Filters.and(
                 Filters.canBeTargetedByWeaponAsIfPresent,
                 Filters.or(
                         Filters.betweenSitesNextToWherePresent(_weaponOrCardWithPermanentWeapon),
                         Filters.deployedBetweenSitesIncluding(Filters.wherePresent(_weaponOrCardWithPermanentWeapon))));
-        return Filters.or(presentAt,
-                Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent),
-                betweenSitesAsIfPresent);
     }
 
     /**
@@ -855,7 +862,7 @@ public class FireWeaponActionBuilder {
      */
     public FireWeaponActionBuilder targetAtSameOrAdjacentSiteForFree(Filter targetFilter, TargetingReason targetingReason) {
         Filter presentAt = Filters.presentAt(Filters.sameOrAdjacentSite(_weaponOrCardWithPermanentWeapon));
-        _proximityFilterList.add(Filters.or(presentAt,
+        _proximityFilterList.add(Filters.or(presentAt, getBetweenSitesAsIfPresentFilter(),
                 Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent)));
         _targetFilterList.add(Filters.and(Filters.or(Filters.opponents(_weaponOrCardWithPermanentWeapon), Filters.creature), targetFilter));
         _targetsForFree.add(true);
@@ -874,7 +881,7 @@ public class FireWeaponActionBuilder {
     public FireWeaponActionBuilder targetAtSameSiteOrUpToTwoExteriorSitesAwayForFree(Filter targetFilter, TargetingReason targetingReason) {
         Filter presentAt = Filters.presentAt(Filters.or(Filters.sameSite(_weaponOrCardWithPermanentWeapon),
                 Filters.and(Filters.exterior_site, Filters.siteWithinDistance(_weaponOrCardWithPermanentWeapon, 2))));
-        _proximityFilterList.add(Filters.or(presentAt,
+        _proximityFilterList.add(Filters.or(presentAt, getBetweenSitesAsIfPresentFilter(),
                 Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent)));
         _targetFilterList.add(Filters.and(Filters.or(Filters.opponents(_weaponOrCardWithPermanentWeapon), Filters.creature), targetFilter));
         _targetsForFree.add(true);
@@ -907,7 +914,7 @@ public class FireWeaponActionBuilder {
     public FireWeaponActionBuilder targetAtSameOrAdjacentSiteUsingForce(int numTargets, Filter targetFilter, int useForceCost, TargetingReason targetingReason) {
         _numTargets = numTargets;
         Filter presentAt = Filters.presentAt(Filters.sameOrAdjacentSite(_weaponOrCardWithPermanentWeapon));
-        _proximityFilterList.add(Filters.or(presentAt,
+        _proximityFilterList.add(Filters.or(presentAt, getBetweenSitesAsIfPresentFilter(),
                 Filters.and(Filters.stackedOn(_weaponOrCardWithPermanentWeapon, presentAt), Filters.canBeTargetedByWeaponAsIfPresent)));
         _targetFilterList.add(Filters.and(Filters.or(Filters.opponents(_weaponOrCardWithPermanentWeapon), Filters.creature), targetFilter));
         _targetsForFree.add(false);
@@ -6560,6 +6567,16 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponF11DBlasterRifleAction() {
+        return buildFireWeaponF11DBlasterRifleAction(0);
+    }
+
+    /**
+     * Builds a fire weapon action for F-11D Blaster Rifle.
+     *
+     * @param plusToDestiny amount added to the destiny whoever fires it (1 in the texts before December 2019)
+     * @return the action
+     */
+    public FireSingleWeaponAction buildFireWeaponF11DBlasterRifleAction(final int plusToDestiny) {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(_sourceCard, _weaponOrCardWithPermanentWeapon, _permanentWeapon, _repeatedFiring, _targetedAsCharacter, _defenseValueAsCharacter, _fireAtTargetFilter, _ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(_game));
 
@@ -6619,7 +6636,7 @@ public class FireWeaponActionBuilder {
                                                         }
                                                         gameState.sendMessage("Defense value: " + GuiUtils.formatAsString(valueToCompare));
 
-                                                        if ((totalDestiny + (Filters.stormtrooper.accepts(game, gameState.getWeaponFiringState().getCardFiringWeapon()) ? 1 : 0)) > valueToCompare) {
+                                                        if ((totalDestiny + plusToDestiny + (Filters.stormtrooper.accepts(game, gameState.getWeaponFiringState().getCardFiringWeapon()) ? 1 : 0)) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
                                                             action.appendEffect(
                                                                     new HitCardAndMayNotBeUsedToSatisfyAttritionEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));

@@ -89,8 +89,10 @@ public class Card4_110 extends AbstractCreature {
                                     Collection<PhysicalCard> mynocks = Filters.filterAllOnTable(game, Filters.and(Filters.mynock, Filters.attachedTo(host)));
                                     if (!mynocks.isEmpty()) {
                                         PhysicalCard mynockToDetach = GameUtils.getRandomCards(game, mynocks, 1).get(0);
-                                        action.appendEffect(
-                                                new AddUntilEndOfTurnModifierEffect(action, new MayNotAttackModifier(self, mynockToDetach), null));
+                                        if (!mayAttachAgainThisTurn()) {
+                                            action.appendEffect(
+                                                    new AddUntilEndOfTurnModifierEffect(action, new MayNotAttackModifier(self, mynockToDetach), null));
+                                        }
                                         action.appendEffect(
                                                 new DetachParasiteEffect(action, mynockToDetach));
                                     }
@@ -106,5 +108,12 @@ public class Card4_110 extends AbstractCreature {
     @Override
     public boolean isMovesLikeStarfighter() {
         return true;
+    }
+
+    /**
+     * Determines if a Mynock that just detached may attach again during the same turn.
+     */
+    protected boolean mayAttachAgainThisTurn() {
+        return false;
     }
 }

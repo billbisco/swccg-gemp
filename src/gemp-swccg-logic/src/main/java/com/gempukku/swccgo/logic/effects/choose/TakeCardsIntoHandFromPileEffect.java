@@ -181,6 +181,8 @@ abstract class TakeCardsIntoHandFromPileEffect extends AbstractSubActionEffect i
         }
 
         final SubAction subAction = new SubAction(_action);
+        if (_cardsToTakeIntoHand == null && !LegacyFreeSearchCost.beginSearch(game, subAction, _playerId, _zone, _cardPileOwner))
+            return subAction;
 
         // 1) Trigger is "about to remove just-lost card from Lost Pile" if for just-lost cards.
         // When responding to the trigger, the preventEffectOnCard method can be called to prevent specified cards from being returned to hand.

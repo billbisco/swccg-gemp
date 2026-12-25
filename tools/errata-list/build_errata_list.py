@@ -41,6 +41,8 @@ for card_id, label in json.load(open(RES / 'card_labels.json', encoding='utf-8')
         add(card_id, 'D' if mark.startswith('D-') else 'P')
 
 for path in CARDS.glob('set*/*/Card*.java'):
+    if '_BACK' in path.name:
+        continue  # the front has the same record
     text = path.read_text(encoding='utf-8')
     if 'new LegacyVersion(' in text:
         current = re.search(r'new LegacyVersion\(\s*"([^"]+)"', text)
@@ -50,9 +52,15 @@ for path in CARDS.glob('set*/*/Card*.java'):
         dates = re.findall(r'LocalDate\.of\((\d{4})', state[:state.index(';')])
         current = re.search(r'new TextState\(\s*"([^"]+)"', state)[1]
         # Decipher's own changes ended with its last rules documents; the Players Committee's came years later
-        add(current, 'D' if len(dates) > 1 and int(dates[1]) <= 2004 else 'P' if len(dates) > 1 else '')
+        if current.startswith('15_'):
+            continue  # Reflections Gold: the 2001 playtest text and its remaster are two editions, not errata
+        if len(dates) > 1:
+            add(current, 'D' if int(dates[1]) <= 2004 else 'P')
         if re.search(r'"D-E\d', state[:state.index(';')]):
             add(current, 'D')
+        if not issuers.get(aliases.get(current, current)):
+            raise SystemExit(f'{path.name}: no issuer: the text state has no date when it was replaced. '
+                             f'Add the date, or a line for {current} in wiki-errata.tsv.')
 
 
 def order(card_id):

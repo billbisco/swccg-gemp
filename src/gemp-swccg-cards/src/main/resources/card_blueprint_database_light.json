@@ -45046,7 +45046,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Good-natured former pilot whose family owns a galactic transportation company. Years of travel has her to learn many loopholes in spaceport protocol.",
+    "lore": "Good-natured former pilot whose family owns a galactic transportation company. Years of travel has enabled her to learn many loopholes in spaceport protocol.",
     "gameText": "Deploys for free at a docking bay. Adds 2 to the power of anything she pilots. While at opponent's docking bay, adds 2 to your Force drains there, and your other characters there are defense value +1 and immune to attrition < 4.",
     "deployCost": 4.0,
     "destiny": 2.0,
@@ -54412,7 +54412,7 @@
     "lore": "",
     "gameText": "Once per game, retrieve 1 Force for each of your senators at Galactic Senate. (Immune to Sense.) OR Take one senator (or Coruscant Guard, Sei Taria or Mas Amedda) into hand from Reserve Deck; reshuffle.",
     "destiny": 5.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -55831,7 +55831,7 @@
     "lore": "",
     "gameText": "Target an escort alone and its captive. Draw destiny. Escort lost if destiny + captive's power > escort's ability + power. OR During a battle at a site where Leia is an escorted captive, add one battle destiny.",
     "destiny": 7.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -55866,7 +55866,7 @@
     "lore": "",
     "gameText": "Take top card of Force Pile into hand. OR If opponent just revealed a combat card, it is canceled (place in opponent's Used Pile) and opponent must draw destiny instead (that destiny is reduced by 1). OR Cancel Maul Strikes, Dark Strike, or You Are Beaten.",
     "destiny": 3.0,
-    "credits": 2,
+    "credits": 3,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -59097,14 +59097,14 @@
   },
   {
     "cardId": "15_71",
-    "title": "Clinging To The Very Edge",
-    "slug": "clinging-to-the-very-edge",
-    "slugWithSetName": "clinging-to-the-very-edge-reflections-gold",
+    "title": "Clinging To The Edge",
+    "slug": "clinging-to-the-edge",
+    "slugWithSetName": "clinging-to-the-edge-reflections-gold",
     "side": "LIGHT",
     "uniqueness": "UNIQUE",
     "titleComponents": [
       {
-        "name": "Clinging To The Very Edge",
+        "name": "Clinging To The Edge",
         "uniqueness": "UNIQUE"
       }
     ],
@@ -59390,7 +59390,7 @@
     "lore": "",
     "gameText": "USED: If a battle was just initiated, place the top card of your Used Pile on top of your Reserve Deck. LOST: Use 3 Force to cause opponent to reveal hand. All cards opponent has 3 or more of in hand are lost.",
     "destiny": 4.0,
-    "credits": 3,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -59920,7 +59920,7 @@
     "lore": "",
     "gameText": "Cancel Imperial Barrier, None Shall Pass, or Set For Stun. OR Peek at the top card of your Force Pile; either return it, or place it under your Force Pile or Reserve Deck.",
     "destiny": 4.0,
-    "credits": 1,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -60232,7 +60232,7 @@
     "lore": "",
     "gameText": "USED: During battle, place top card of opponent's Lost Pile on top of their Reserve Deck. LOST: Use 1 Force to 'repair' your Podracer. OR Target a Podracer. Draw destiny. If destiny > Podracer's destiny number, target is 'damaged.'",
     "destiny": 6.0,
-    "credits": 3,
+    "credits": 2,
     "icons": [
       {
         "icon": "REFLECTIONS_GOLD",
@@ -120505,7 +120505,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The Guiderhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
+    "lore": "The Guidenhouser ejection seat has saved many pilots from their exploding starships. However, system malfunctions have sometimes caused spontaneous ejection.",
     "gameText": "Use 1 Force to target a starfighter having one or more permanent pilots. Draw destiny. If destiny > 2, deploy on starfighter to remove all permanent pilots (otherwise, Effect is lost). May add one pilot for each permanent pilot removed. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -126799,7 +126799,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "2 kilo lifting capacity and 85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.",
+    "lore": "2 kilo lifting capacity and .85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.",
     "gameText": "Deploy on any R-unit droid to give that droid thief skill. Once during each of your control phases, you may use 1 Force to target a weapon or device present. Draw destiny. If destiny > 2, target is 'stolen.' Target may then be transferred for free. Droid may not be Disarmed.",
     "destiny": 4.0,
     "credits": 0,
@@ -126888,7 +126888,7 @@
       }
     ],
     "keywords": [
-      "DEPLOYS_ON_SITE"
+      "DEPLOYS_ON_LOCATION"
     ]
   },
   {
@@ -144649,7 +144649,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured.",
+    "gameText": "While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured. Place out of play if Leia is lost from table.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -154877,7 +154877,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "By recruiting the Mon Calamari, a race of master shipwrights, the Rebel starfleet gained capital starships rivaling the dreaded Imperial Star Destroyers.",
-    "gameText": "Deploy on any system. Once per game, may take Home One into from Reserve Deck; reshuffle. Your Force drains are +1 at battleground systems where you have a Star Cruiser piloted by a character. Effect canceled when Rendezvous Point on table. (Immune to Alter.)",
+    "gameText": "Deploy on any system. Once per game, may take one Home One into hand from Reserve Deck; reshuffle. Your Force drains are +1 at battleground systems where you have a Star Cruiser piloted by a character. Effect canceled when Rendezvous Point on table. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -157701,7 +157701,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Weapon of a truly powerful warrior. Constructed by Luke as part of his training.",
+    "lore": "Weapon of a truly powerful warrior. Constructed by Luke as part of his Jedi training.",
     "gameText": "Deploy on Luke. Adds 1 to defense value and training destiny. May add 1 to Force drain where present. May target a character, creature, speeder bike, or swoop for free. Draw 2 destiny. Target hit, and its forfeit = 0 if total destiny > defense value.",
     "destiny": 1.0,
     "credits": 0,

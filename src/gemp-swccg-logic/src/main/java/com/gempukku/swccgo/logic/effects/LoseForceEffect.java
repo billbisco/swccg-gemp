@@ -138,6 +138,10 @@ public class LoseForceEffect extends AbstractSubActionEffect {
         }
     }
 
+    public String getPlayerToLoseForce() {
+        return _playerToLoseForce;
+    }
+
     @Override
     public String getText(SwccgGame game) {
         return _playerToLoseForce + " loses " + GuiUtils.formatAsString(_initialAmount) + " Force";
@@ -245,6 +249,14 @@ public class LoseForceEffect extends AbstractSubActionEffect {
 
         final GameState gameState = game.getGameState();
         final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
+
+        // Printed text state "must come from Reserve Deck only": no more Force is lost once the Reserve Deck is empty
+        if (isForceDrain() && gameState.getReserveDeckSize(_playerToLoseForce) == 0
+                && modifiersQuerying.hasFlagActive(gameState, ModifierFlag.FORCE_DRAIN_LOST_FROM_RESERVE_DECK_ONLY, _playerToLoseForce)) {
+            gameState.sendMessage(_playerToLoseForce + "'s Reserve Deck is empty, so no more Force is lost from the Force drain");
+            _forceLossComplete = true;
+            return true;
+        }
 
         // Get the maximum amount of Force that can be lost
         _maxForceLossAllowed = Integer.MAX_VALUE;

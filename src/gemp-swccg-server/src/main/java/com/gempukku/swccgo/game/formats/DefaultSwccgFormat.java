@@ -350,8 +350,9 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
             throw new DeckInvalidException("Deck contains card type, from card <span class=\"validate-invalid-card-type\">" + fullName + "</span>, not permitted in this format.");
 
         // An older text state (2_45o, 2_45d) is legal only where the format allows text states (docs/legacy-versions.md)
-        if (TextState.isTextStateBlueprint(blueprintId) && !_textStates
-                && (_cardTexts == null || !_cardTexts.selects(blueprintId)))
+        // (an aliased state, 15_1o, is checked by the id in the deck: its base id is the bare card)
+        if (TextState.isTextStateBlueprint(listedBlueprintId) && !_textStates
+                && (_cardTexts == null || !_cardTexts.selects(listedBlueprintId)))
             throw new DeckInvalidException("Deck contains an older text of a card, <span class=\"validate-invalid-card-set\">" + fullName + "</span>, not permitted in this format.");
 
         if (_validCards.contains(blueprintId) || _validCards.contains(listedBlueprintId))
@@ -654,6 +655,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
         addCardsToDefaultCollection(_library, CardCounts.DREAM_CARD_SETS_CARD_COUNTS, 401, _allCardBlueprints);
         addCardsToDefaultCollection(_library, CardCounts.PLAYTESTING_SETS_CARD_COUNTS, 501, _allCardBlueprints);
         LegacyCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
+        com.gempukku.swccgo.collection.ReplacedCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
         com.gempukku.swccgo.collection.TextStateCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
 
         if (_cardTexts != null)

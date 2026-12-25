@@ -16,6 +16,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -118,9 +120,8 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.CONTROL);
 		scn.DSPlayCard(scn.GetDSCard("frustration"));
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 	}
 
 	/**
@@ -130,9 +131,8 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.CONTROL);
 		scn.DSPlayCard(scn.GetDSCard("frustration"));
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(scn.GetLSCard("trooper"));
 		scn.PassAllResponses();
 	}
@@ -315,9 +315,8 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.CONTROL);
 		scn.DSPlayCard(frustration);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
@@ -453,9 +452,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration));
 		scn.DSPlayCard(frustration);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(kfc);
 		scn.PassAllResponses();
 
@@ -552,9 +550,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
@@ -592,9 +589,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(pilot));
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
@@ -635,9 +631,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(pilot));
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
@@ -664,7 +659,7 @@ public class Card_4_142_Tests {
 
 	@Test
 	public void FrustrationCannotTargetLocationWithNoPrintedDeployCost() {
-		// #178: a location has no deploy cost, so Frustration cannot target it.
+		// A location has no deploy cost, so Frustration cannot target it.
 		var scn = GetScenario();
 		var frustration = scn.GetDSCard("frustration");
 		var mosEisley = scn.GetLSCard("mosEisley");
@@ -724,9 +719,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(kfc);
 		scn.PassAllResponses();
 
@@ -844,9 +838,8 @@ public class Card_4_142_Tests {
 		assertFalse(scn.LSCardPlayAvailable(ihabfat));
 
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(trooper);
 		scn.PassAllResponses();
 
@@ -913,9 +906,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(chewieBowcaster));
 	}
@@ -1251,9 +1243,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration) || scn.DSCardActionAvailable(frustration));
 		scn.DSPlayCard(frustration);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceNotAvailable(quads));
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
@@ -1498,15 +1489,7 @@ public class Card_4_142_Tests {
 		scn.SkipToLSTurn(Phase.DEPLOY);
 		assertTrue(scn.LSDeployAvailable(tk422));
 		scn.LSDeployCard(tk422);
-		if (scn.LSHasCardChoiceAvailable(mosEisley)) {
-			scn.LSChooseCard(mosEisley);
-		}
-		else if (scn.LSDecisionAvailable("Choose where to deploy") || scn.LSDecisionAvailable("Choose location where to deploy")) {
-			scn.LSChooseCard(mosEisley);
-		}
-		else {
-			fail("Expected Mos Eisley as TK-422 deploy site");
-		}
+		scn.LSChooseCard(mosEisley);
 		scn.PassAllResponses();
 
 		assertEquals(Zone.HAND, tk422b.getZone());
@@ -1543,15 +1526,7 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.DEPLOY);
 		assertTrue(scn.DSDeployAvailable(dsPistol));
 		scn.DSDeployCard(dsPistol);
-		if (scn.DSHasCardChoiceAvailable(stormtrooper)) {
-			scn.DSChooseCard(stormtrooper);
-		}
-		else if (scn.DSDecisionAvailable("Choose where to deploy") || scn.DSDecisionAvailable("Choose target")) {
-			scn.DSChooseCard(stormtrooper);
-		}
-		else {
-			fail("Expected Stormtrooper as DS pistol deploy target");
-		}
+		scn.DSChooseCard(stormtrooper);
 		scn.PassAllResponses();
 
 		AdvanceThroughEndOfDSNextTurn(scn);
@@ -1625,13 +1600,367 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceNotAvailable(pilot));
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
 	}
 
+	/** Default systems give Light Side 2 Force icons on table; only the given Light Side cards are in play besides Frustration. */
+	private VirtualTableScenario GetScenarioWithLightCards(HashMap<String, String> lightCards) {
+		return new VirtualTableScenario(
+				lightCards,
+				new HashMap<>()
+				{{
+					put("frustration", "4_142");
+					put("badFeeling", "4_116"); //Luke, Leia, Han, Chewie, Lando, Yoda, and Obi-Wan are deploy +2
+					put("noBargain", "7_233"); //Rebels are deploy +2 to Jabba's Palace sites
+					put("dungeon", "6_164"); //Jabba's Palace site without Light Side icons
+					put("emperor", "9_109"); //Dark Jedi Master
+				}},
+				20,
+				20,
+				StartingSetup.DefaultLSSpaceSystem,
+				StartingSetup.DefaultDSSpaceSystem,
+				StartingSetup.NoLSStartingInterrupts,
+				StartingSetup.NoDSStartingInterrupts,
+				StartingSetup.NoLSShields,
+				StartingSetup.NoDSShields,
+				VirtualTableScenario.Open
+		);
+	}
 
+	/** Dark Side plays Frustration in its control phase and closes the view of Light Side's hand. */
+	private void PlayFrustrationAndPeek(VirtualTableScenario scn) {
+		scn.MoveCardsToDSHand(scn.GetDSCard("frustration"));
+		scn.SkipToPhase(Phase.CONTROL);
+		scn.DSPlayCard(scn.GetDSCard("frustration"));
+		scn.PassAllResponses();
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
+	}
+
+	private float LightSideIconsOnTable(VirtualTableScenario scn) {
+		return scn.game().getModifiersQuerying().getTotalForceIconCount(scn.gameState(), scn.LS);
+	}
+
+	@Test
+	public void FrustrationShowsOpponentsWholeHandToYouOnly() {
+		var scn = GetScenario();
+		var trooper = scn.GetLSCard("trooper");
+		var protector = scn.GetLSCard("protector");
+		var mosEisley = scn.GetLSCard("mosEisley");
+
+		scn.StartGame();
+		scn.MoveCardsToLSHand(trooper, protector, mosEisley);
+		scn.MoveCardsToDSHand(scn.GetDSCard("frustration"));
+		scn.SkipToPhase(Phase.CONTROL);
+		scn.DSPlayCard(scn.GetDSCard("frustration"));
+		scn.PassAllResponses();
+
+		scn.DSExpectDecision("hand");
+		assertEquals(scn.GetLSHandCount(), scn.DSGetBPChoices().size());
+		assertTrue(scn.DSGetBPChoices().contains(trooper.getBlueprintId(true)));
+		assertTrue(scn.DSGetBPChoices().contains(protector.getBlueprintId(true)));
+		assertTrue(scn.DSGetBPChoices().contains(mosEisley.getBlueprintId(true)));
+		assertFalse(scn.LSAnyDecisionsAvailable());
+	}
+
+	@Test
+	public void FrustrationCanTargetCostDefinedAsOneForceFromEachPlayer() {
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("jawa", "1_12");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLSHand(scn.GetLSCard("jawa"));
+		assertEquals(2, LightSideIconsOnTable(scn), scn.epsilon);
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("jawa")));
+	}
+
+	@Test
+	public void FrustrationUsesCurrentValueOfDeployCostDefinedByHandSize() {
+		// Brainiac's deploy cost is the number of cards in Light Side's hand
+		//test1: 1 card in hand, cost 1 < 2 icons
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("brainiac", "2_2");
+			put("trooper", "1_28");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLSHand(scn.GetLSCard("brainiac"));
+		assertEquals(1, scn.GetLSHandCount());
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("brainiac"))); //test1
+
+		//test2: 2 cards in hand, cost 2 is not < 2
+		scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("brainiac", "2_2");
+			put("trooper", "1_28");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLSHand(scn.GetLSCard("brainiac"), scn.GetLSCard("trooper"));
+		assertEquals(2, scn.GetLSHandCount());
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("trooper")));
+		assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("brainiac"))); //test2
+	}
+
+	@Test
+	public void FrustrationCannotTargetSquadronWithoutDeployCost() {
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("squadron", "7_150");
+			put("trooper", "1_28");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLSHand(scn.GetLSCard("squadron"), scn.GetLSCard("trooper"));
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("trooper")));
+		assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("squadron")));
+	}
+
+	@Test
+	public void FrustrationIgnoresFreeDeploymentThatDependsOnTheTarget() {
+		//test1: Mercenary Armor (2, free on Leia) and Ardon Crell (2, free on Tatooine): 2 is not < 2 icons
+		//test2: with 3 icons both are legal targets
+		var cards = new HashMap<String, String>() {{
+			put("armor", "10_11");
+			put("ardon", "6_2");
+			put("trooper", "1_28");
+			put("walkway", "5_79");
+		}};
+		var scn = GetScenarioWithLightCards(cards);
+		scn.StartGame();
+		scn.MoveCardsToLSHand(scn.GetLSCard("armor"), scn.GetLSCard("ardon"), scn.GetLSCard("trooper"));
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("trooper")));
+		assertTrue(scn.DSHasCardChoicesNotAvailable(scn.GetLSCard("armor"), scn.GetLSCard("ardon"))); //test1
+
+		scn = GetScenarioWithLightCards(cards);
+		scn.StartGame();
+		scn.MoveLocationToTable(scn.GetLSCard("walkway"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("armor"), scn.GetLSCard("ardon"));
+		assertEquals(3, LightSideIconsOnTable(scn), scn.epsilon);
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoicesAvailable(scn.GetLSCard("armor"), scn.GetLSCard("ardon"))); //test2
+	}
+
+	@Test
+	public void FrustrationCanTargetJawaWeaponUsingLowerOfTwoCosts() {
+		// Jawa Ion Gun: 1 on Jawa, 3 on warrior
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("ionGun", "2_78");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLSHand(scn.GetLSCard("ionGun"));
+		assertEquals(2, LightSideIconsOnTable(scn), scn.epsilon);
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("ionGun")));
+	}
+
+	@Test
+	public void FrustrationCanTargetEffectOnlyIfItHasADeployCost() {
+		// 4 icons. Restricted Deployment: "Use 3 Force to deploy". Wise Advice has no deploy cost.
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("costsThree", "1_61");
+			put("noCost", "7_81");
+			put("mosEisley", "1_133");
+		}});
+		scn.StartGame();
+		scn.MoveLocationToTable(scn.GetLSCard("mosEisley"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("costsThree"), scn.GetLSCard("noCost"));
+		assertEquals(4, LightSideIconsOnTable(scn), scn.epsilon);
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("costsThree")));
+		assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("noCost")));
+	}
+
+	@Test
+	public void FrustrationCanTargetCardThatMayOptionallyDeployForFree() {
+		// Wise Advice: Immediate Effects may deploy for free. Grappling Hook still has its cost of 1.
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("grabber", "2_33");
+			put("wiseAdvice", "7_81");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLSSideOfTable(scn.GetLSCard("wiseAdvice"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("grabber"));
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("grabber")));
+	}
+
+	@Test
+	public void FrustrationIgnoresCostIncreaseThatAppliesToSomeLocationsOnly() {
+		// No Bargain makes Rebels deploy +2 to Jabba's Palace sites, the only site on table: Rebel Trooper stays 1 < 2
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("trooper", "1_28");
+		}});
+		scn.StartGame();
+		scn.MoveLocationToTable(scn.GetDSCard("dungeon"));
+		scn.MoveCardsToDSSideOfTable(scn.GetDSCard("noBargain"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("trooper"));
+		assertEquals(2, LightSideIconsOnTable(scn), scn.epsilon);
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("trooper")));
+	}
+
+	@Test
+	public void FrustrationCountsGlobalCostIncreaseOfObiWan() {
+		//test1: 6 icons, Obi-Wan's 5 is less
+		//test2: Bad Feeling Have I makes him 7
+		var cards = new HashMap<String, String>() {{
+			put("obiWan", "1_21");
+			put("trooper", "1_28");
+			put("mosEisley", "1_133");
+			put("farm", "1_132");
+		}};
+		for (boolean badFeeling : new boolean[]{false, true}) {
+			var scn = GetScenarioWithLightCards(cards);
+			scn.StartGame();
+			scn.MoveLocationToTable(scn.GetLSCard("mosEisley"));
+			scn.MoveLocationToTable(scn.GetLSCard("farm"));
+			scn.MoveCardsToLSHand(scn.GetLSCard("obiWan"), scn.GetLSCard("trooper"));
+			if (badFeeling) {
+				scn.MoveCardsToDSSideOfTable(scn.GetDSCard("badFeeling"));
+			}
+			assertEquals(6, LightSideIconsOnTable(scn), scn.epsilon);
+			PlayFrustrationAndPeek(scn);
+			assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("trooper")));
+			assertEquals(!badFeeling, scn.DSHasCardChoiceAvailable(scn.GetLSCard("obiWan"))); //test1 test2
+		}
+	}
+
+	@Test
+	public void FrustrationDoesNotCountForceGenerationBonus() {
+		// Luke not on Tatooine: Light Side's Force generation is +1, but there are still only 2 Light Side icons
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("luke", "1_19");
+			put("pilot", "1_27");
+			put("trooper", "1_28");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("pilot"), scn.GetLSCard("trooper"));
+		assertTrue(scn.game().getModifiersQuerying().getTotalForceGeneration(scn.gameState(), scn.LS) > 3);
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("trooper")));
+		assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("pilot")));
+	}
+
+	@Test
+	public void FrustrationDoesNotCountDarkJediMaster() {
+		var scn = GetScenarioWithLightCards(new HashMap<>() {{
+			put("pilot", "1_27");
+			put("trooper", "1_28");
+		}});
+		scn.StartGame();
+		scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("emperor"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("pilot"), scn.GetLSCard("trooper"));
+		PlayFrustrationAndPeek(scn);
+		assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("trooper")));
+		assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("pilot")));
+	}
+
+	private HashMap<String, String> TwoSnivvians() {
+		return new HashMap<>() {{
+			put("first", "6_41"); //Snivvian, deploy 2, may deploy as a 'react'
+			put("second", "6_41");
+			put("rebel", "1_28");
+			put("panic", "1_103");
+			put("mosEisley", "1_133");
+		}};
+	}
+
+	/** Frustration has targeted the first Snivvian, Dark Side's second turn is in the battle phase, and Dark Side can battle a Rebel Trooper. */
+	private VirtualTableScenario SnivvianTargetedAndDarkSideCanBattle() {
+		var scn = GetScenarioWithLightCards(TwoSnivvians());
+		var mosEisley = scn.GetLSCard("mosEisley");
+		scn.StartGame();
+		scn.MoveLocationToTable(mosEisley);
+		scn.MoveCardsToLSHand(scn.GetLSCard("first"));
+		PlayFrustrationAndPeek(scn);
+		scn.DSChooseCard(scn.GetLSCard("first"));
+		scn.PassAllResponses();
+		scn.SkipToLSTurn();
+		scn.SkipToDSTurn(Phase.DEPLOY);
+		scn.MoveCardsToLocation(mosEisley, scn.GetLSCard("rebel"));
+		scn.MoveCardsToLocation(mosEisley, scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+		scn.EnsureLSForcePile(3);
+		scn.SkipToPhase(Phase.BATTLE);
+		return scn;
+	}
+
+	@Test
+	public void FrustrationLosesAnotherCopyThatCameIntoHand() {
+		var scn = GetScenarioWithLightCards(TwoSnivvians());
+		var first = scn.GetLSCard("first");
+		var second = scn.GetLSCard("second");
+		scn.StartGame();
+		scn.MoveLocationToTable(scn.GetLSCard("mosEisley"));
+		scn.MoveCardsToLSHand(first);
+		PlayFrustrationAndPeek(scn);
+		scn.DSChooseCard(first);
+		scn.PassAllResponses();
+
+		scn.MoveCardsToTopOfLSUsedPile(first);
+		scn.MoveCardsToLSHand(second);
+		AdvanceThroughEndOfDSNextTurn(scn);
+		assertTrue(scn.GetLSLostPile().contains(second));
+		assertFalse(scn.GetLSLostPile().contains(first));
+	}
+
+	@Test
+	public void FrustrationSatisfiedByDeployingAnotherCopyFromReserveDeck() {
+		var scn = SnivvianTargetedAndDarkSideCanBattle();
+		var first = scn.GetLSCard("first");
+		var second = scn.GetLSCard("second");
+		var panic = scn.GetLSCard("panic");
+		var mosEisley = scn.GetLSCard("mosEisley");
+		scn.MoveCardsToLSHand(panic);
+		scn.MoveCardsToTopOfLSReserveDeck(second);
+
+		scn.DSInitiateBattle(mosEisley);
+		scn.LSPlayCard(panic);
+		scn.PassAllResponses();
+		scn.LSDecided(1);
+		scn.LSPass();
+		scn.DSPass();
+		scn.LSChooseCard(second);
+		scn.PassAllResponses();
+		assertAtLocation(mosEisley, second);
+
+		EndDarkSideTurnAfterBattle(scn);
+		assertInZone(Zone.HAND, first);
+	}
+
+	@Test
+	public void FrustrationSatisfiedByDeployingAnotherCopyAsReactDuringYourTurn() {
+		var scn = SnivvianTargetedAndDarkSideCanBattle();
+		var first = scn.GetLSCard("first");
+		var second = scn.GetLSCard("second");
+		var mosEisley = scn.GetLSCard("mosEisley");
+		scn.MoveCardsToLSHand(second);
+
+		scn.DSInitiateBattle(mosEisley);
+		scn.LSUseCardAction(second);
+		scn.LSChooseCard(mosEisley);
+		scn.PassAllResponses();
+		assertAtLocation(mosEisley, second);
+		assertTrue(scn.IsParticipatingInBattle(second));
+
+		EndDarkSideTurnAfterBattle(scn);
+		assertInZone(Zone.HAND, first);
+	}
+
+	/** Light Side pays the battle damage and Dark Side's turn ends. */
+	private void EndDarkSideTurnAfterBattle(VirtualTableScenario scn) {
+		scn.SkipToDamageSegment(false);
+		scn.LSPayRemainingBattleDamageFromReserveDeck();
+		scn.PassDamageSegmentActions();
+		scn.PassAllResponses();
+		scn.SkipToPhase(Phase.DRAW);
+		scn.PassDrawActions();
+		DrainPendingDecisions(scn, 30);
+		assertTrue(scn.AwaitingLSActivatePhaseActions());
+	}
 }

@@ -100,12 +100,17 @@ public class CardAttributeFilterTests {
         return TextState.isTextStateBlueprint(id) || LegacyVersion.isVersionBlueprint(id);
     }
 
+    /** The playtest texts of Reflections Gold are older texts, but the remaster is not errata. */
+    private static boolean isReflectionsGold(String id) {
+        return id.startsWith("15_");
+    }
+
     @Test
     public void EveryOlderTextBelongsToACardOnTheErrataList() {
         // Fails for a new older text: run tools/errata-list/build_errata_list.py
         for (CardItem item : pool) {
             String id = item.getBlueprintId();
-            if (isOlderText(id))
+            if (isOlderText(id) && !isReflectionsGold(id))
                 assertFalse(id + " is missing in errata.txt", ErrataCards.getIssuers(id, library).isEmpty());
             if (LegacyVersion.isVersionBlueprint(id) || "PC-E1".equals(labelOf(id)))
                 assertTrue(id, ErrataCards.getIssuers(id, library).contains("P"));
@@ -129,7 +134,7 @@ public class CardAttributeFilterTests {
         assertFalse(never.stream().anyMatch(CardAttributeFilterTests::isOlderText));
 
         Set<String> both = new HashSet<>(errata);
-        both.addAll(old);
+        old.stream().filter(id -> !isReflectionsGold(id)).forEach(both::add);
         assertEquals(both, new HashSet<>(find("errata:OLD_AND_NEW")));
 
         Set<String> issued = new HashSet<>(find("errata:DECIPHER"));

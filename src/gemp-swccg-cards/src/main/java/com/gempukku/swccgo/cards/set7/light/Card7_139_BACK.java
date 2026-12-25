@@ -41,7 +41,7 @@ import java.util.List;
 public class Card7_139_BACK extends AbstractObjective {
     public Card7_139_BACK() {
         super(Side.LIGHT, 7, Title.Sometimes_I_Amaze_Even_Myself, ExpansionSet.SPECIAL_EDITION, Rarity.R);
-        setGameText("While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured.");
+        setGameText("While this side up, for opponent to initiate a Force drain, opponent must use +1 Force. During battle, opponent's unique (•) characters, vehicles and starships lost from table are placed out of play; Leia adds one battle destiny; attrition against opponent is +2; and Imperials, Dark Jedi and Imperial starships lose all immunity to attrition. Flip this card if Leia is captured. Place out of play if Leia is lost from table.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

@@ -54,14 +54,24 @@ public final class TextStateCardPool {
         return _listedIds;
     }
 
-    /** Listed text states that load a card (an alias line in blueprintMapping.txt is not listed separately). */
+    /**
+     * Listed text states that load a card: a class of its own, or an alias line in blueprintMapping.txt (a printing that
+     * plays as the bare card but has its own picture, e.g. the Reflections Gold originals 15_1o).
+     */
     public static List<String> implementedIds(SwccgCardBlueprintLibrary library) {
         List<String> ids = new ArrayList<>();
         for (String id : listedIds()) {
-            if (library.getBaseBlueprintId(id).equals(id) && library.getSwccgoCardBlueprint(id) != null)
+            if (library.getSwccgoCardBlueprint(id) != null)
                 ids.add(id);
         }
         return ids;
+    }
+
+    /** The id a deck card is shown as: a text state keeps its own id (and picture), any other alias its base card's. */
+    public static String displayId(SwccgCardBlueprintLibrary library, String id) {
+        String printing = library.stripBlueprintModifiers(id);
+        return TextState.isTextStateBlueprint(printing) && library.getSwccgoCardBlueprint(printing) != null
+                ? printing : library.getBaseBlueprintId(id);
     }
 
     public static void addCards(SwccgCardBlueprintLibrary library, DefaultCardCollection collection) {

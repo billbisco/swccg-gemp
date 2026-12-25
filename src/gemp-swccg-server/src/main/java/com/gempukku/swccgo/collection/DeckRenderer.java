@@ -119,12 +119,12 @@ public class DeckRenderer {
 
         DefaultCardCollection deckCards = new DefaultCardCollection();
         for (String card : deck.getCards()) {
-            deckCards.addItem(_bpLibrary.getBaseBlueprintId(card), 1);
+            deckCards.addItem(TextStateCardPool.displayId(_bpLibrary, card), 1);
         }
 
         DefaultCardCollection sideDeck = new DefaultCardCollection();
         for (String card : deck.getCardsOutsideDeck()) {
-            sideDeck.addItem(_bpLibrary.getBaseBlueprintId(card), 1);
+            sideDeck.addItem(TextStateCardPool.displayId(_bpLibrary, card), 1);
         }
 
         result.append("<h3>Deck:</h3>");

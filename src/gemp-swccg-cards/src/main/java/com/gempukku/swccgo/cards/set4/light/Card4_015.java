@@ -12,7 +12,6 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
@@ -48,7 +47,7 @@ import java.util.List;
 public class Card4_015 extends AbstractCharacterDevice {
     public Card4_015() {
         super(Side.LIGHT, 4, "Retractable Arm", Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.C);
-        setLore("2 kilo lifting capacity and 85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.");
+        setLore("2 kilo lifting capacity and .85 meter reach. Better than 1 micrometer placement accuracy. Feisty Rebel droids can use this tool for sneaky purposes.");
         setGameText("Deploy on any R-unit droid to give that droid thief skill. Once during each of your control phases, you may use 1 Force to target a weapon or device present. Draw destiny. If destiny > 2, target is 'stolen.' Target may then be transferred for free. Droid may not be Disarmed.");
         addIcons(Icon.DAGOBAH);
         addKeywords(Keyword.DEVICE_THAT_DEPLOYS_ON_DROIDS);
@@ -70,7 +69,7 @@ public class Card4_015 extends AbstractCharacterDevice {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new KeywordModifier(self, hasAttached, Keyword.THIEF));
-        modifiers.add(new MayNotBeDisarmedModifier(self, Filters.hasAttached(self)));
+        modifiers.add(getDisarmedModifier(self));
         return modifiers;
     }
 
@@ -148,7 +147,7 @@ public class Card4_015 extends AbstractCharacterDevice {
                 && GameConditions.canUseDevice(game, self)
                 && self.getAttachedTo() != null) {
             final Filter yourCharacterPresent = Filters.and(Filters.your(self), Filters.character, Filters.present(self));
-            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterActive(game, self, SpotOverride.INCLUDE_STOLEN,
+            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterAllOnTable(game,
                     Filters.and(Filters.or(Filters.device, Filters.weapon), Filters.stolen, Filters.attachedTo(self.getAttachedTo()), Filters.deviceOrWeaponCanBeTransferredTo(true, yourCharacterPresent)));
             if (!stolenDevicesAndWeapons.isEmpty()) {
 
@@ -188,5 +187,12 @@ public class Card4_015 extends AbstractCharacterDevice {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the modifier for the droid's protection from being Disarmed.
+     */
+    protected Modifier getDisarmedModifier(PhysicalCard self) {
+        return new MayNotBeDisarmedModifier(self, Filters.hasAttached(self));
     }
 }

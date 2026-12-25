@@ -179,6 +179,8 @@ class DeployCardsFromPileEffect extends AbstractSubActionEffect {
             _reshuffle = false;
         }
         final SubAction subAction = new SubAction(_action, _playerId);
+        if (!LegacyFreeSearchCost.beginSearch(game, subAction, _playerId, _cardPile, _playerId))
+            return subAction;
 
         subAction.appendEffect(getChooseOneCardToDeployEffect(subAction));
         subAction.appendEffect(

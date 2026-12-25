@@ -47,8 +47,7 @@ public class Card3_140 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         final TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
-        Filter atatFilter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, Filters.presentAt(Filters.and(Filters.exterior_site,
-                Filters.sameOrAdjacentSiteAs(self, Filters.and(Filters.opponents(self), Filters.artillery_weapon, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST))))));
+        Filter atatFilter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, getAtAtLocationFilter(self, Filters.and(getArtilleryWeaponFilter(self), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST))));
 
         // Check condition(s)
         if (GameConditions.canTarget(game, self, targetingReason, atatFilter)) {
@@ -60,7 +59,7 @@ public class Card3_140 extends AbstractUsedInterrupt {
                     new TargetCardOnTableEffect(action, playerId, "Choose AT-AT", atatFilter) {
                         @Override
                         protected void cardTargeted(final int targetGroupId1, final PhysicalCard atat) {
-                            Filter weaponFilter = Filters.and(Filters.opponents(self), Filters.artillery_weapon, Filters.at(Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSite(atat))));
+                            Filter weaponFilter = Filters.and(getArtilleryWeaponFilter(self), Filters.at(Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSite(atat))));
                             // Choose target(s)
                             action.appendTargeting(
                                     new TargetCardOnTableEffect(action, playerId, "Choose artillery weapon", targetingReason, weaponFilter) {
@@ -124,5 +123,19 @@ public class Card3_140 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for where your AT-AT must be, given the filter for the artillery weapon.
+     */
+    protected Filter getAtAtLocationFilter(PhysicalCard self, Filter artilleryWeapon) {
+        return Filters.presentAt(Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSiteAs(self, artilleryWeapon)));
+    }
+
+    /**
+     * Gets the filter for the artillery weapons that may be targeted.
+     */
+    protected Filter getArtilleryWeaponFilter(PhysicalCard self) {
+        return Filters.and(Filters.opponents(self), Filters.artillery_weapon);
     }
 }

@@ -14,7 +14,8 @@ import java.util.Map;
  * The cards with errata (errata.txt, written by tools/errata-list), for the deck builder's Errata filter.
  * <p>
  * The card's own id has the current text. An older text is a card of its own (docs/legacy-versions.md): a text state
- * (2_45o, 2_45d) or an older Legacy version (2261_33).
+ * (2_45o, 2_45d) or an older Legacy version (2261_33). The Reflections Gold playtest texts (15_2o) are older texts
+ * too, but their remaster is another edition, not errata, so those cards are not on the list.
  */
 class ErrataCards {
     /** Current card id, as the library loads it -> issuers: "D" (Decipher), "P" (Players Committee) or "DP". */
@@ -27,7 +28,7 @@ class ErrataCards {
             case "HAS_ERRATA" -> !older && !issuers.isEmpty();
             case "DECIPHER" -> !older && issuers.contains("D");
             case "PLAYERS_COMMITTEE" -> !older && issuers.contains("P");
-            case "OLD_AND_NEW" -> older || !issuers.isEmpty();
+            case "OLD_AND_NEW" -> !issuers.isEmpty();
             case "OLD" -> older;
             case "NO_ERRATA" -> !older && issuers.isEmpty();
             default -> false;

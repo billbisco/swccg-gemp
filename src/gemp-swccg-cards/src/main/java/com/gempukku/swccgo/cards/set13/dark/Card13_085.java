@@ -45,7 +45,7 @@ import java.util.List;
 public class Card13_085 extends AbstractNormalEffect {
     public Card13_085() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Sando_Aqua_Monster, Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_III, Rarity.PM);
-        setLore("Huge creature that is feline in nature and moves on its hind legs. Slow movement makes it difficult for the monster to feed but whenever a confrontation arises it always wins.");
+        setLore("Huge creature that is feline in nature and moves on its hind legs. Slow movement makes it difficult for the monster to feed, but whenever a confrontation arises it always wins.");
         setGameText("Deploy on table. Cancels Colo Claw Fish. While no card here, you may draw destiny and place it face-up here. If you are about to draw a card for weapon or battle destiny, you may instead use card here, then place it in Lost Pile. (Immune to Alter.)");
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Alter);

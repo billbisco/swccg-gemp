@@ -48,9 +48,9 @@ public class Card3_120 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         // Check condition(s)
-        Filter atatFilter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, Filters.presentAt(Filters.site));
-        Filter filter = Filters.and(Filters.opponents(self), Filters.non_creature_vehicle, Filters.not(Filters.crashed),
-                Filters.presentAt(Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSiteAs(self, atatFilter))));
+        Filter atatFilter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, getAtAtLocationFilter());
+        Filter filter = Filters.and(Filters.non_creature_vehicle, Filters.not(Filters.crashed),
+                getVehicleFilter(self, Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSiteAs(self, atatFilter))));
         final TargetingReason targetingReason = TargetingReason.TO_BE_CRASHED;
 
         // Check condition(s)
@@ -63,8 +63,8 @@ public class Card3_120 extends AbstractUsedInterrupt {
                         @Override
                         protected void cardSelected(final PhysicalCard atat) {
                             action.addAnimationGroup(atat);
-                            Filter vehicleFilter = Filters.and(Filters.opponents(self), Filters.non_creature_vehicle, Filters.not(Filters.crashed),
-                                    Filters.presentAt(Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSite(atat))));
+                            Filter vehicleFilter = Filters.and(Filters.non_creature_vehicle, Filters.not(Filters.crashed),
+                                    getVehicleFilter(self, Filters.and(Filters.exterior_site, Filters.sameOrAdjacentSite(atat))));
                             action.appendTargeting(
                                     new TargetCardOnTableEffect(action, playerId, "Choose vehicle", targetingReason, vehicleFilter) {
                                         @Override
@@ -121,5 +121,19 @@ public class Card3_120 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for where your AT-AT must be.
+     */
+    protected Filter getAtAtLocationFilter() {
+        return Filters.presentAt(Filters.site);
+    }
+
+    /**
+     * Gets the filter for the vehicles that may be targeted at the sites accepted by the site filter.
+     */
+    protected Filter getVehicleFilter(PhysicalCard self, Filter siteFilter) {
+        return Filters.and(Filters.opponents(self), Filters.presentAt(siteFilter));
     }
 }

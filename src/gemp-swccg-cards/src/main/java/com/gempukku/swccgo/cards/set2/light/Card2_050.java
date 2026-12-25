@@ -46,7 +46,7 @@ public class Card2_050 extends AbstractLostInterrupt {
         if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
                 && GameConditions.isDuringBattleLostBy(game, playerId)
                 && GameConditions.isBattleDamageRemaining(game, playerId)
-                && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.participatingInBattle, Filters.mayBeForfeited))) {
+                && hasNoCardsLeftToForfeit(game, self, playerId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Cancel all remaining battle damage");
@@ -92,5 +92,10 @@ public class Card2_050 extends AbstractLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** You have no cards left in the battle that can be forfeited (overridden by the printed text state). */
+    protected boolean hasNoCardsLeftToForfeit(SwccgGame game, PhysicalCard self, String playerId) {
+        return !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.participatingInBattle, Filters.mayBeForfeited));
     }
 }
