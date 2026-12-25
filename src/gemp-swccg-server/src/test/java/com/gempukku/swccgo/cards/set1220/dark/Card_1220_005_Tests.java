@@ -24,7 +24,7 @@ public class Card_1220_005_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
-                    put("xwing", "1_146");
+                    put("xwing", "1_146"); put("frigate", "9_80");
                 }},
                 new HashMap<>() {{
                     put("lennox", "1220_5");
@@ -123,5 +123,24 @@ public class Card_1220_005_Tests {
     private float deployCostTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         return scn.game().getModifiersQuerying().getDeployCost(
                 scn.gameState(), card, card, target, false, null, false, 0, null, false);
+    }
+
+    @Test
+    public void CaptainLennoxCountsOpponentsStarfighterInACargoBayHere() {
+        var scn = GetScenario();
+        var tyrant = scn.GetDSCard("tyrant");
+        var tatooine = scn.GetDSCard("tatooine");
+        var frigate = scn.GetLSCard("frigate");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, tyrant, frigate);
+        scn.BoardAsPilot(tyrant, scn.GetDSCard("lennox"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        int power = scn.GetPower(tyrant);
+        scn.BoardAsVehicle(frigate, scn.GetLSCard("xwing"));
+        scn.DSInitiateBattle(tatooine);
+        scn.PassAllResponses();
+        assertEquals(power + 1, scn.GetDSTotalPower());
     }
 }

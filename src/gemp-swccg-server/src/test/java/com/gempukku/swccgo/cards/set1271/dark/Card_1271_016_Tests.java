@@ -73,4 +73,13 @@ public class Card_1271_016_Tests {
         assertEquals(priorLost, s.GetLSLostPile().getFirst());
         assertEquals(journal, s.GetLSLostPile().getLast());
     }
+
+    @Test public void VadersHelmetPowerBonusCountsOpponentsHighAbilityCharacterAboardAVehicle() {
+        var s = board("helmet");
+        var speeder = s.GetLSCard("speeder");
+        s.MoveCardsToLocation(s.GetDSStartingLocation(), speeder);
+        assertEquals(6, s.GetPower(s.GetDSCard("vader")));
+        s.BoardAsPassenger(speeder, s.GetLSCard("obi"));
+        assertEquals(7, s.GetPower(s.GetDSCard("vader")));
+    }
 }

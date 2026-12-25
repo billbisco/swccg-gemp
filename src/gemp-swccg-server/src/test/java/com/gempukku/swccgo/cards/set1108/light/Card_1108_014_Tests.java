@@ -28,7 +28,7 @@ public class Card_1108_014_Tests {
                     put("mwyhl", "7_138");
                 }},
                 new HashMap<>() {{
-                    put("vader", "1_168");
+                    put("vader", "1_168"); put("walker", "3_157");
                     put("stormtrooper", "1_194");
                 }},
                 10, 10,
@@ -131,7 +131,7 @@ public class Card_1108_014_Tests {
                     put("training", "4_88");
                 }},
                 new HashMap<>() {{
-                    put("vader", "1_168");
+                    put("vader", "1_168"); put("walker", "3_157");
                     put("stormtrooper", "1_194");
                 }},
                 10, 10,
@@ -159,5 +159,19 @@ public class Card_1108_014_Tests {
         scn.EnsureLSForcePile(2);
         assertTrue(scn.AwaitingLSControlPhaseActions());
         assertFalse(scn.LSForceDrainAvailable(training));
+    }
+
+    @Test
+    public void ObiWanKenobiIsImmuneToAttritionLessThanEightWithADarkJediAboardAVehicle() {
+        var scn = GetScenario();
+        var obiwan = scn.GetLSCard("obiwan");
+        var walker = scn.GetDSCard("walker");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, obiwan, walker);
+        assertEquals(5, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), obiwan), scn.epsilon);
+        scn.BoardAsPassenger(walker, scn.GetDSCard("vader"));
+        assertEquals(8, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), obiwan), scn.epsilon);
     }
 }

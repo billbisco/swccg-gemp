@@ -20,6 +20,7 @@ public final class LegacyVaderScenario {
         var light = new HashMap<String, String>();
         light.put("luke", "1_19");
         light.put("obi", "1_21");
+        light.put("speeder", "3_69");
         light.put("fambaa", "14_59");
         light.put("booma", "14_63");
         light.put("clash", "5_38");

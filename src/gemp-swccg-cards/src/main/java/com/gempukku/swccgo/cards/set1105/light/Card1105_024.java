@@ -42,7 +42,7 @@ public class Card1105_024 extends AbstractNormalEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
-        Filter battlesWhereYourJediIsPresent = Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.Jedi));
+        Filter battlesWhereYourJediIsPresent = Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.Jedi));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayNotDrawMoreThanBattleDestinyModifier(self, battlesWhereYourJediIsPresent, 2, playerId));

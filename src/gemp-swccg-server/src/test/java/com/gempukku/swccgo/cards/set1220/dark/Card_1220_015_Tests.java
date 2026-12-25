@@ -28,8 +28,8 @@ public class Card_1220_015_Tests {
                 }},
                 new HashMap<>() {{
                     put("probe", "1220_15");
-                    put("trooper1", "1_194");
-                    put("trooper2", "1_194");
+                    put("trooper1", "1_194"); put("walker", "3_157");
+                    put("trooper2", "1_194"); put("vader", "1_168");
                     put("trooper3", "1_194");
                     put("trooper4", "1_194");
                 }},
@@ -120,5 +120,30 @@ public class Card_1220_015_Tests {
     private float deployCostTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         return scn.game().getModifiersQuerying().getDeployCost(
                 scn.gameState(), card, card, target, false, null, false, 0, null, false);
+    }
+
+    /** Dark's total battle destiny with Vader, Probe Droid and, if asked, a stormtrooper on foot or aboard a walker. */
+    private int TotalBattleDestiny(boolean trooperHere, boolean aboardWalker) {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var walker = scn.GetDSCard("walker");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("probe"), scn.GetDSCard("vader"), walker, scn.GetLSCard("luke"));
+        if (trooperHere) {
+            scn.MoveCardsToLocation(site, scn.GetDSCard("trooper1"));
+            if (aboardWalker) scn.BoardAsPassenger(walker, scn.GetDSCard("trooper1"));
+        }
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PrepareDSDestiny(3);
+        scn.SkipToEndOfPowerSegment(true);
+        return scn.GetDSTotalDestiny();
+    }
+
+    @Test
+    public void ProbeDroidAddsOneToTotalBattleDestinyForEachImperialHereOnFootOrAboardAVehicle() {
+        int withoutTrooper = TotalBattleDestiny(false, false);
+        assertEquals(withoutTrooper + 1, TotalBattleDestiny(true, false));
+        assertEquals(withoutTrooper + 1, TotalBattleDestiny(true, true));
     }
 }

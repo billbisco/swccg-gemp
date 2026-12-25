@@ -30,7 +30,7 @@ public class Card_1220_161_Tests {
                     put("luke", "1_19");
                 }},
                 new HashMap<>() {{
-                    put("stormtrooper", "1_194");
+                    put("stormtrooper", "1_194"); put("alien", "1_190"); put("walker", "3_157");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -170,5 +170,20 @@ public class Card_1220_161_Tests {
                 card.getGameText());
         org.junit.Assert.assertNull(card.getLegacyVersion());
         org.junit.Assert.assertFalse(card.getGameText().contains("If your Imperial present"));
+    }
+
+    @Test
+    public void HothEchoMedLabForceDrainBonusIgnoresAnImperialAboardAVehicle() {
+        var scn = GetScenario();
+        var medlab = scn.GetLSCard("medlab");
+        var walker = scn.GetDSCard("walker");
+        var mods = scn.game().getModifiersQuerying();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(medlab);
+        float base = mods.getForceDrainAmount(scn.gameState(), medlab, scn.DS);
+        scn.MoveCardsToLocation(medlab, scn.GetDSCard("alien"), walker);
+        scn.BoardAsPassenger(walker, scn.GetDSCard("stormtrooper"));
+        assertEquals(base, mods.getForceDrainAmount(scn.gameState(), medlab, scn.DS), scn.epsilon);
     }
 }

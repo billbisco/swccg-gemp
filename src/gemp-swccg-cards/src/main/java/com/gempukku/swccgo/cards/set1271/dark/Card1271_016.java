@@ -36,7 +36,7 @@ public class Card1271_016 extends LegacyVaderEquipment {
         Condition withHighAbilityOpponent = (state, modifiers) -> {
             PhysicalCard vader = self.getAttachedTo();
             return vader != null && GameConditions.canSpot(game, self, Filters.and(
-                Filters.opponents(self), Filters.character, Filters.abilityMoreThan(4), Filters.presentWith(vader)));
+                Filters.opponents(self), Filters.character, Filters.abilityMoreThan(4), Filters.with(vader)));
         };
         return List.of(new PowerModifier(self, wearer, withHighAbilityOpponent, 1),
             new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, wearer, withHighAbilityOpponent, 2));

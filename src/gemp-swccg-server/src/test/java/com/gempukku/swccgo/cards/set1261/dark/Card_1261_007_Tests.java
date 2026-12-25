@@ -21,7 +21,7 @@ public class Card_1261_007_Tests {
         return new VirtualTableScenario(
                 new HashMap<>(Map.of("luke", "1_19")),
                 new HashMap<>(Map.of("terrik", "1261_7", "felth", "2_106", "trooper", "1_194",
-                        "trooper2", "1_194", "droid", "1_192", "vader", "1_168")),
+                        "trooper2", "1_194", "walker", "3_157", "droid", "1_192", "vader", "1_168")),
                 20, 20, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
@@ -151,5 +151,17 @@ public class Card_1261_007_Tests {
     private float cost(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl site) {
         return scn.game().getModifiersQuerying().getDeployCost(scn.gameState(), card, card, site,
                 false, null, false, 0, null, false);
+    }
+
+    @Test
+    public void CaptainModTerrikCountsATrooperAboardAVehicleAtTheSite() {
+        var scn = scenario();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("terrik"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("trooper"), scn.GetDSCard("walker"), scn.GetLSCard("luke"));
+        scn.BoardAsPassenger(scn.GetDSCard("walker"), scn.GetDSCard("trooper2"));
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        assertEquals(1, scn.GetDSBattleDestinyCount());
     }
 }

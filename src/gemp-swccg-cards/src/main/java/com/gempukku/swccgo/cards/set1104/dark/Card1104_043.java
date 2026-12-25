@@ -3,7 +3,7 @@ package com.gempukku.swccgo.cards.set1104.dark;
 import com.gempukku.swccgo.cards.AbstractDroid;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.PeekAtOpponentsHandEffect;
-import com.gempukku.swccgo.cards.evaluators.PresentEvaluator;
+import com.gempukku.swccgo.cards.evaluators.HereEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -57,7 +57,7 @@ public class Card1104_043 extends AbstractDroid {
         modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(self), Filters.Imperial),
                 new EndOfTurnLimitCounterNotReachedCondition(self, 3), -1, Filters.sameSite(self)));
         modifiers.add(new TotalBattleDestinyModifier(self, Filters.here(self),
-                new PresentEvaluator(self, Filters.and(Filters.your(self), Filters.Imperial)), playerId));
+                new HereEvaluator(self, Filters.and(Filters.your(self), Filters.Imperial)), playerId));
         return modifiers;
     }
 

@@ -23,7 +23,7 @@ public class Card_1230_053_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
-                    put("xwing", "1_146");
+                    put("xwing", "1_146"); put("frigate", "9_80");
                     put("ywing", "1_147");
                     put("falcon", "1_143");
                 }},
@@ -130,5 +130,20 @@ public class Card_1230_053_Tests {
         assertEquals(8, card.getPassengerCapacity());
         assertEquals(2, card.getVehicleCapacity());
         assertEquals(4, card.getStarfighterOrTIECapacity());
+    }
+
+    @Test
+    public void AccuserCountsARebelStarfighterInACargoBayHere() {
+        var scn = GetScenario();
+        var accuser = scn.GetDSCard("accuser");
+        var tatooine = scn.GetDSCard("tatooine");
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, accuser, scn.GetLSCard("frigate"));
+        int power = scn.GetPower(accuser);
+        int forfeit = scn.GetForfeit(accuser);
+        scn.BoardAsVehicle(scn.GetLSCard("frigate"), scn.GetLSCard("xwing"));
+        assertEquals(power + 1, scn.GetPower(accuser));
+        assertEquals(forfeit + 1, scn.GetForfeit(accuser));
     }
 }

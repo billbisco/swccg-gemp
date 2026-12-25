@@ -4,7 +4,7 @@ import com.gempukku.swccgo.cards.AbstractCapitalStarship;
 import com.gempukku.swccgo.cards.AbstractPermanentAboard;
 import com.gempukku.swccgo.cards.AbstractPermanentPilot;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
-import com.gempukku.swccgo.cards.evaluators.PresentEvaluator;
+import com.gempukku.swccgo.cards.evaluators.HereEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.ModelType;
@@ -58,7 +58,7 @@ public class Card1230_053 extends AbstractCapitalStarship {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        PresentEvaluator rebelStarshipsHere = new PresentEvaluator(self, Filters.and(Filters.Rebel_starship, Filters.here(self)));
+        HereEvaluator rebelStarshipsHere = new HereEvaluator(self, Filters.and(Filters.Rebel_starship, Filters.here(self)));
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new PowerModifier(self, rebelStarshipsHere));
         modifiers.add(new ForfeitModifier(self, rebelStarshipsHere));

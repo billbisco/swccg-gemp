@@ -22,7 +22,7 @@ public class Card_1114_016_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("xwing", "1_146");
+                    put("xwing", "1_146"); put("frigate", "9_80");
                     put("corvette", "1_140");
                     put("yt", "8_80");
                 }},
@@ -127,5 +127,20 @@ public class Card_1114_016_Tests {
         scn.MoveLocationToTable(scn.GetDSCard("endor"));
         scn.MoveCardsToDSHand(scn.GetDSCard("accuser"));
         assertEquals(8, scn.GetDeployCost(scn.GetDSCard("accuser")));
+    }
+
+    @Test
+    public void AccuserCountsARebelStarfighterInACargoBayHere() {
+        var scn = GetScenario();
+        var accuser = scn.GetDSCard("accuser");
+        var tatooine = scn.GetDSCard("tatooine");
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, accuser, scn.GetLSCard("frigate"));
+        int power = scn.GetPower(accuser);
+        int forfeit = scn.GetForfeit(accuser);
+        scn.BoardAsVehicle(scn.GetLSCard("frigate"), scn.GetLSCard("xwing"));
+        assertEquals(power + 1, scn.GetPower(accuser));
+        assertEquals(forfeit + 1, scn.GetForfeit(accuser));
     }
 }

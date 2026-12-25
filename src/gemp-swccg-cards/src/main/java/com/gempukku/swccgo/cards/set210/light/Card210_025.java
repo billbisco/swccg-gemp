@@ -119,7 +119,7 @@ public class Card210_025 extends AbstractObjective {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        Filter maulNotWithQuigon = Filters.and(Filters.Maul, Filters.not(Filters.with(self, Filters.QuiGon)));
+        Filter maulNotWithQuigon = Filters.and(Filters.Maul, Filters.not(Filters.presentWith(self, Filters.QuiGon)));
         modifiers.add(new ImmuneToAttritionModifier(self, maulNotWithQuigon));
         return modifiers;
     }

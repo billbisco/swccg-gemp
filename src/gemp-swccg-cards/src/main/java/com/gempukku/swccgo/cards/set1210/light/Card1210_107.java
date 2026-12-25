@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1210.light;
 
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.conditions.PresentCondition;
+import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.cards.evaluators.ConditionEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -48,7 +49,7 @@ public class Card1210_107 extends AbstractRebel {
         modifiers.add(new MayNotTargetToBeCapturedModifier(self, self));
         modifiers.add(new IgnoresObjectiveRestrictionsWhenForceDrainingAtLocationModifier(self, Filters.sameLocation(self),
                 new NotCondition(new PresentCondition(self, Filters.and(Filters.Jedi, Filters.other(self)))), playerId));
-        modifiers.add(new ImmuneToAttritionLessThanModifier(self, new ConditionEvaluator(5, 8, new PresentCondition(self, Filters.Dark_Jedi))));
+        modifiers.add(new ImmuneToAttritionLessThanModifier(self, new ConditionEvaluator(5, 8, new WithCondition(self, Filters.Dark_Jedi))));
         return modifiers;
     }
 }

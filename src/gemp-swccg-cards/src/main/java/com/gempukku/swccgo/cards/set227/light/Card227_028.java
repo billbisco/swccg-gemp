@@ -46,7 +46,7 @@ public class Card227_028 extends AbstractJediMaster {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotCancelBattleDestinyModifier(self, Filters.wherePresent(self, Filters.and(Filters.your(self), Filters.Jedi))));
+        modifiers.add(new MayNotCancelBattleDestinyModifier(self, Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.Jedi))));
         modifiers.add(new CancelImmunityToAttritionModifier(self, Filters.here(self), new WithCondition(self, Filters.Dark_Jedi_Master)));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 6));
         return modifiers;

@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set1220.dark;
 
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.conditions.AboardCondition;
-import com.gempukku.swccgo.cards.evaluators.PresentEvaluator;
+import com.gempukku.swccgo.cards.evaluators.HereEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -51,7 +51,7 @@ public class Card1220_005 extends AbstractImperial {
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3, Filters.Star_Destroyer));
         modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, new AboardCondition(self, Filters.Tyrant), 1));
         modifiers.add(new TotalPowerModifier(self, Filters.here(self), new AboardCondition(self, Filters.Tyrant),
-                new PresentEvaluator(self, Filters.and(Filters.opponents(self), Filters.starfighter)), self.getOwner()));
+                new HereEvaluator(self, Filters.and(Filters.opponents(self), Filters.starfighter)), self.getOwner()));
         return modifiers;
     }
 }

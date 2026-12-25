@@ -30,7 +30,7 @@ public class Card1261_007 extends AbstractImperial {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         Filter yourTroopers = Filters.and(Filters.your(self), Filters.trooper);
         Filter troopersAtBattleSite = Filters.and(yourTroopers, Filters.participatingInBattle,
-                Filters.presentAt(Filters.and(Filters.site, Filters.battleLocation)));
+                Filters.at(Filters.and(Filters.site, Filters.battleLocation)));
         Filter yourAbilityOneTroopers = Filters.and(yourTroopers, Filters.abilityEqualTo(1));
         Modifier forfeitBonus = new ForfeitModifier(self, yourAbilityOneTroopers, 2);
         forfeitBonus.setOnlyIfNoOtherBonus(true);

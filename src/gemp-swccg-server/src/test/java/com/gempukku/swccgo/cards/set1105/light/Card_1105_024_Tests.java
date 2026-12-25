@@ -28,11 +28,11 @@ public class Card_1105_024_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("wars", "1105_24");
-                    put("obi", "1_21");
+                    put("obi", "1_21"); put("xwing", "1_146");
                     put("inner", "13_24");
                 }},
                 new HashMap<>() {{
-                    put("vader", "1_168");
+                    put("vader", "1_168"); put("destroyer", "1_302"); put("system", "1_289");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -144,5 +144,23 @@ public class Card_1105_024_Tests {
         assertFalse(scn.LSCardActionAvailable(wars, "Take Inner Strength into hand from Reserve Deck"));
         scn.SkipToLSTurn(Phase.CONTROL);
         assertTrue(scn.LSCardActionAvailable(wars, "Take Inner Strength into hand from Reserve Deck"));
+    }
+
+    @Test
+    public void WarsNotMakeOneGreatDoesNotLimitBattleDestinyWhereYourJediIsOnlyAboardAStarship() {
+        var scn = GetScenario();
+        var system = scn.GetDSCard("system");
+        var xwing = scn.GetLSCard("xwing");
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("wars"));
+        scn.MoveLocationToTable(system);
+        scn.MoveCardsToLocation(system, xwing, scn.GetDSCard("destroyer"));
+        scn.BoardAsPilot(xwing, scn.GetLSCard("obi"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(system);
+        scn.PassBattleStartResponses();
+        assertTrue(scn.GetLSBattleDestinyLimit() > 2);
+        assertTrue(scn.GetDSBattleDestinyLimit() > 2);
     }
 }
