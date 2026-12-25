@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import java.util.List;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -168,6 +169,15 @@ public interface Prohibited extends BaseQuery, Flags {
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_PLAY_TO_CANCEL_CARD, card))
             if (modifier.isAffectedTarget(gameState, query(), targetCard))
                 return true;
+        // "May be canceled by ..." on the target card itself, also while it is being played
+        List<Modifier> ownModifiers = targetCard.getBlueprint().getAlwaysOnModifiers(gameState.getGame(), targetCard);
+        if (ownModifiers != null) {
+            for (Modifier modifier : ownModifiers)
+                if (modifier.getModifierType() == ModifierType.MAY_PLAY_TO_CANCEL_CARD
+                        && modifier.affectsCard(gameState, query(), card)
+                        && modifier.isAffectedTarget(gameState, query(), targetCard))
+                    return true;
+        }
         return false;
     }
 
