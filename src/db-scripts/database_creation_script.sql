@@ -115,6 +115,7 @@ CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`game_history` (
   `winner_side` VARCHAR(45) CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL DEFAULT NULL ,
   `dark_deck_string` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' ,
   `light_deck_string` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' ,
+  `game_setup` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NULL ,
   `winner_id` INT(11) NULL ,
   `loser_id` INT(11) NULL ,
   PRIMARY KEY (`id`) ,

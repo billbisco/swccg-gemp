@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * `gemp-swccg` schema; tables are copied into a throwaway database.
  */
 @EnabledIfEnvironmentVariable(named = "SWCCG_TEST_GEMP_JDBC", matches = ".+")
-public class DbPlayerDAOEraseIT {
+public class DbPlayerDAOEraseTests {
     private static final String DB = "a9_gemp_erase_it";
     private static BasicDataSource ds;
 
