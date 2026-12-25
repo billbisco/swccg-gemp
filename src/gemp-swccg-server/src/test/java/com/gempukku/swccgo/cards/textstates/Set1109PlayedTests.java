@@ -398,6 +398,37 @@ public class Set1109PlayedTests extends PlayedTextStateTestBase {
             }
     }
 
+    @Test
+    public void SuperficialDamageAndItsTwinPrintedDownloadOneWeaponEachDeployPhase() {
+        for (boolean light : List.of(true, false)) {
+            String player = light ? LS : DS;
+            var scn = game(cards("effect", light ? "1109_19o" : "1_28", "ship1", "1_146", "ship2", "1_146", "w1", "7_162", "w2", "7_162", "system", "1_127"),
+                    cards("effect", light ? TROOPER : "1109_39o", "ship1", "1_304", "ship2", "1_304", "w1", "9_181", "w2", "9_181"));
+            Function<String, PhysicalCardImpl> card = name -> light ? scn.GetLSCard(name) : scn.GetDSCard(name);
+            var system = scn.GetLSCard("system");
+            scn.StartGame();
+            scn.MoveLocationToTable(system);
+            scn.MoveCardsToSideOfTable(player, card.apply("effect"));
+            scn.MoveCardsToHand(card.apply("ship1"), card.apply("ship2"));
+            ready(scn, player, Phase.DEPLOY, 10);
+            inReserveDeck(scn, card.apply("w1"), card.apply("w2"));
+            for (String ship : List.of("ship1", "ship2")) {
+                if (light) scn.LSDeployCard(card.apply(ship));
+                else scn.DSDeployCard(card.apply(ship));
+                choose(scn, player, system);
+                boolean offered = offeredBefore(scn, player, card.apply("effect"), "Deploy a weapon for free",
+                        () -> light ? scn.AwaitingDSDeployPhaseActions() : scn.AwaitingLSDeployPhaseActions());
+                assertEquals(player + ship, ship.equals("ship1"), offered);
+                if (offered) {
+                    use(scn, player, card.apply("effect"), "Deploy a weapon for free");
+                    chooseUntil(scn, player, () -> light ? scn.AwaitingDSDeployPhaseActions() : scn.AwaitingLSDeployPhaseActions(), card.apply("w1"), card.apply("ship1"));
+                    assertTrue(card.apply("w1").getAttachedTo() == card.apply("ship1") || card.apply("w2").getAttachedTo() == card.apply("ship1"));
+                }
+                scn.PlayerPass(light ? DS : LS);
+            }
+        }
+    }
+
     // ---- 1109_23o Tydirium
 
     @Test
@@ -470,6 +501,30 @@ public class Set1109PlayedTests extends PlayedTextStateTestBase {
     }
 
     // ---- 1109_32o Dreaded Imperial Starfleet
+
+    @Test
+    public void DreadedImperialStarfleetPrintedDownloadsAnyTieSquadronForTwoLess() {
+        // Death Star Assault Squadron has neither of the icons that the current text needs
+        for (String squadron : List.of("2_153", "7_303")) {
+            var scn = game(cards(), cards("dreaded", "1109_32o", "isd", "1_302", "squadron", squadron, "tatooine", squadron.equals("7_303") ? "2_143" : "1_289"));
+            var tatooine = scn.GetDSCard("tatooine");
+            var squad = scn.GetDSCard("squadron");
+            scn.StartGame();
+            scn.MoveLocationToTable(tatooine);
+            scn.MoveCardsToDSSideOfTable(scn.GetDSCard("dreaded"));
+            scn.MoveCardsToDSHand(scn.GetDSCard("isd"));
+            ready(scn, DS, Phase.DEPLOY, 20);
+            inReserveDeck(scn, squad);
+            scn.DSDeployCard(scn.GetDSCard("isd"));
+            choose(scn, DS, tatooine);
+            for (int i = 0; i < 10 && !offered(scn, DS, scn.GetDSCard("dreaded"), "Deploy a squadron there"); i++) step(scn);
+            int force = scn.GetDSForcePileCount();
+            search(scn, DS, scn.GetDSCard("dreaded"), "Deploy a squadron there", squad);
+            stepUntil(scn, () -> scn.AwaitingLSDeployPhaseActions());
+            assertAtLocation(tatooine, squad, scn.GetDSCard("isd"));
+            assertEquals(squadron, squadron.equals("2_153") ? 0 : squad.getBlueprint().getDeployCost().intValue() - 2, force - scn.GetDSForcePileCount());
+        }
+    }
 
     // ---- 1109_34o Establish Secret Base
 

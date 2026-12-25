@@ -4,12 +4,15 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.DrawCardIntoHandFromReserveDeckEffect;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 
 import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
 import static com.gempukku.swccgo.framework.Assertions.assertNotAtLocation;
@@ -78,33 +81,41 @@ public class Sets1110To1116PlayedTests extends PlayedTextStateTestBase {
     // ---- 1110_7o Shocking Information
 
     @Test
-    public void ShockingInformationPrintedAnswersAnyDrawExceptWithAStartingEffect() {
-        for (String id : List.of("1110_7o", "1110_7"))
+    public void ShockingInformationAndRevelationPrintedAnswerAnyDrawExceptWithAStartingEffect() {
+        for (String id : List.of("1110_7o", "1110_7", "1110_11o", "1110_11"))
             for (String source : List.of("character", "effect", "starting")) {
-                var scn = game(cards("shocking", id), cards("character", TROOPER, "effect", "1_211", "starting", "13_69"));
-                var shocking = scn.GetLSCard("shocking");
-                var card = scn.GetDSCard(source);
+                boolean light = id.startsWith("1110_7");
+                String player = light ? LS : DS;
+                String opponent = light ? DS : LS;
+                var scn = light ? game(cards("shocking", id), cards("character", TROOPER, "effect", "1_211", "starting", "13_69"))
+                        : game(cards("character", REBEL_TROOPER, "effect", "1_62", "starting", "13_5"), cards("shocking", id));
+                var shocking = light ? scn.GetLSCard("shocking") : scn.GetDSCard("shocking");
+                var card = light ? scn.GetDSCard(source) : scn.GetLSCard(source);
+                IntSupplier hand = () -> light ? scn.GetDSHandCount() : scn.GetLSHandCount();
+                BooleanSupplier over = () -> light ? scn.AwaitingLSControlPhaseActions() : scn.AwaitingDSControlPhaseActions();
                 scn.StartGame();
-                scn.MoveCardsToLSHand(shocking);
-                for (int i = 1; i <= 4; i++) scn.MoveCardsToDSHand(scn.GetDSFiller(i));
+                scn.MoveCardsToHand(shocking);
+                for (int i = 1; i <= 4; i++) scn.MoveCardsToHand(light ? scn.GetDSFiller(i) : scn.GetLSFiller(i));
                 if (source.equals("character")) scn.MoveCardsToLocation(dark(scn), card);
-                else scn.MoveCardsToDSSideOfTable(card);
-                scn.SkipToDSTurn(Phase.CONTROL);
-                scn.EnsureLSForcePile(2);
-                var action = new TopLevelGameTextAction(card, DS, card.getCardId());
-                action.appendEffect(new DrawCardIntoHandFromReserveDeckEffect(action, DS));
-                scn.carryOutEffectInPhaseActionByPlayer(DS, action);
-                boolean offered = offeredBefore(scn, LS, shocking, null, () -> scn.AwaitingLSControlPhaseActions());
+                else scn.MoveCardsToSideOfTable(opponent, card);
+                toTurn(scn, opponent, Phase.CONTROL);
+                scn.EnsureForcePile(player, 2);
+                var action = new TopLevelGameTextAction(card, opponent, card.getCardId());
+                action.appendEffect(new DrawCardIntoHandFromReserveDeckEffect(action, opponent));
+                scn.carryOutEffectInPhaseActionByPlayer(opponent, action);
+                boolean offered = offeredBefore(scn, player, shocking, null, over);
                 assertEquals(id + source, source.equals("character") || source.equals("effect") && id.endsWith("o"), offered);
                 if (!offered || !source.equals("effect")) continue;
-                int hand = scn.GetDSHandCount();
-                scn.LSPlayCard(shocking);
-                for (int i = 0; i < 20 && !scn.AwaitingLSControlPhaseActions(); i++) {
-                    var choices = scn.GetADParamAsList(DS, "cardId");
-                    if (scn.DSGetDecision() != null && choices != null && scn.GetADParamAsList(DS, "actionId") == null) scn.DSDecided(String.join(",", choices.subList(0, scn.DSGetChoiceMin())));
+                int before = hand.getAsInt();
+                if (light) scn.LSPlayCard(shocking);
+                else scn.DSPlayCard(shocking);
+                for (int i = 0; i < 20 && !over.getAsBoolean(); i++) {
+                    var choices = scn.GetAwaitingDecision(opponent) == null ? null : scn.GetADParamAsList(opponent, "cardId");
+                    if (choices != null && scn.GetADParamAsList(opponent, "actionId") == null)
+                        scn.PlayerDecided(opponent, String.join(",", choices.subList(0, light ? scn.DSGetChoiceMin() : scn.LSGetChoiceMin())));
                     else step(scn);
                 }
-                assertEquals(hand - 2, scn.GetDSHandCount());
+                assertEquals(id, before - 2, hand.getAsInt());
             }
     }
 
@@ -193,32 +204,35 @@ public class Sets1110To1116PlayedTests extends PlayedTextStateTestBase {
     // ---- 1111_15o Strikeforce
 
     @Test
-    public void StrikeforcePrintedStacksAlsoYourOwnInterruptAndRetrievesARebelStarshipIntoHand() {
-        for (String id : List.of("1111_15o", "1111_15")) {
+    public void StrikeforceAndItsTwinPrintedStackAlsoYourOwnInterruptAndRetrieveAStarshipIntoHand() {
+        for (String id : List.of("1111_15o", "1111_15", "1111_30o", "1111_30")) {
             boolean old = id.endsWith("o");
-            var scn = game(cards("strikeforce", id, "interrupt", "5_33", "falcon", "1_143", "luke", LUKE, "xwing", "1_146"), cards("vader", VADER));
-            var strikeforce = scn.GetLSCard("strikeforce");
-            var interrupt = scn.GetLSCard("interrupt");
-            var xwing = scn.GetLSCard("xwing");
+            boolean light = id.startsWith("1111_15");
+            String player = light ? LS : DS;
+            var scn = game(light ? cards("effect", id, "interrupt", "5_33", "ship", "1_146") : cards(), light ? cards() : cards("effect", id, "interrupt", "5_155", "ship", "1_302"));
+            Function<String, PhysicalCardImpl> card = name -> light ? scn.GetLSCard(name) : scn.GetDSCard(name);
+            BooleanSupplier over = () -> light ? scn.AwaitingDSControlPhaseActions() : scn.AwaitingLSControlPhaseActions();
+            var effect = card.apply("effect");
+            var interrupt = card.apply("interrupt");
+            var ship = card.apply("ship");
             scn.StartGame();
-            scn.MoveCardsToLSSideOfTable(strikeforce);
-            scn.MoveCardsToLSHand(interrupt);
-            scn.SkipToLSTurn(Phase.CONTROL);
-            scn.EnsureLSForcePile(4);
-            assertTrue(interrupt.getBlueprint().getGameText(), scn.LSCardPlayAvailable(interrupt));
-            scn.LSPlayCard(interrupt);
-            boolean offered = offeredBefore(scn, LS, strikeforce, "'Grab'", () -> scn.AwaitingDSControlPhaseActions());
+            scn.MoveCardsToSideOfTable(player, effect);
+            scn.MoveCardsToHand(interrupt);
+            toTurn(scn, player, Phase.CONTROL);
+            if (light) scn.LSPlayCard(interrupt);
+            else scn.DSPlayCard(interrupt);
+            boolean offered = offeredBefore(scn, player, effect, "'Grab'", over);
             assertEquals(id, old, offered);
             if (!old) continue;
-            use(scn, LS, strikeforce, "'Grab'");
-            stepUntil(scn, () -> scn.AwaitingDSControlPhaseActions());
-            assertTrue(scn.IsStackedOn(strikeforce, interrupt));
-            scn.DSPass();
-            scn.MoveCardsToTopOfLSLostPile(xwing);
-            use(scn, LS, strikeforce, "Place in Lost Pile");
-            chooseUntil(scn, LS, () -> xwing.getZone() == Zone.HAND, xwing);
-            stepUntil(scn, () -> scn.AwaitingDSControlPhaseActions());
-            assertTrue(scn.GetLSLostPile().contains(strikeforce));
+            use(scn, player, effect, "'Grab'");
+            stepUntil(scn, over);
+            assertTrue(scn.IsStackedOn(effect, interrupt));
+            scn.PlayerPass(light ? DS : LS);
+            scn.MoveCardsToTopOfLostPile(player, ship);
+            use(scn, player, effect, "Place in Lost Pile");
+            chooseUntil(scn, player, () -> ship.getZone() == Zone.HAND, ship);
+            stepUntil(scn, over);
+            assertTrue(effect.getZone() == Zone.LOST_PILE || effect.getZone() == Zone.TOP_OF_LOST_PILE);
             assertTrue(inUsedPile(interrupt));
         }
     }
@@ -268,5 +282,14 @@ public class Sets1110To1116PlayedTests extends PlayedTextStateTestBase {
             chooseUntil(scn, player, () -> card.apply("shield").getZone().isInPlay(), card.apply("shield"));
             assertTrue(scn.IsAttachedTo(guard, weapon));
         }
+    }
+
+    // ---- "[Immune to Alter]" on older texts whose current text is not
+
+    @Test
+    public void OlderTextsPrintedImmuneToAlterAre() {
+        var library = new SwccgCardBlueprintLibrary();
+        for (String id : List.of("1106_50o", "1108_22o", "1108_31o", "1109_8o", "1111_8o", "1111_27o"))
+            assertTrue(id, library.getSwccgoCardBlueprint(id).isImmuneToCardTitle(Title.Alter));
     }
 }
