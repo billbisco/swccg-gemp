@@ -109,7 +109,8 @@ public class Card_1108_045_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("info"));
         assertFalse(mayChoose(scn, "quick"));
-        assertTrue(scn.GetDSReserveDeck().contains(scn.GetDSCard("advisor")));
+        // placed in Reserve Deck, from which the starting hand has been drawn by now
+        assertTrue(scn.GetDSReserveDeck().contains(scn.GetDSCard("advisor")) || scn.GetDSHand().contains(scn.GetDSCard("advisor")));
     }
 
     @Test
