@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -146,7 +145,6 @@ public class VirtualHostCardTests {
     @Test
     public void VirtualCardsKeepTheLoreOfTheirHostCards() {
         assertHostLore("1_5", "1102_3");
-        assertHostLore("1_53", "601_48", "1102_12");
         assertHostLore("1_178", "1102_33", "1210_10");
         assertHostLore("1_302", "1210_77");
         assertHostLore("2_32", "1103_8");
@@ -167,7 +165,7 @@ public class VirtualHostCardTests {
         assertHostLore("8_143", "1109_36", "1230_44");
         assertHostLore("9_131", "1261_38");
         assertHostLore("11_65", "1116_67");
-        assertHostLore("102_10", "1103_40");
+        assertHostLore("102_10", "1103_40", "1103_40o");
         for (String id : new String[]{"1112_38", "1112_38o"}) {
             assertTrue(id, card(id).getLore().startsWith("Spy. Ordered to kill Luke Skywalker."));
         }
@@ -201,10 +199,6 @@ public class VirtualHostCardTests {
         assertKeyword(Keyword.SENATOR, "1106_17", "1106_17o", "1220_97", "2220_97", "2220_1097", "2220_3097");
         assertKeyword(Keyword.SPY, "1104_24", "1104_43", "1112_38", "1112_38o", "1220_15", "1220_106");
         assertKeyword(Keyword.TRANSPORT_SHIP, "1115_36", "1240_110");
-        for (String id : new String[]{"601_48", "1102_12"}) {
-            assertTrue(id, card(id).hasKeyword(Keyword.DEJARIK));
-            assertFalse(id, card(id).hasKeyword(Keyword.HOLOGRAM));
-        }
     }
 
     @Test

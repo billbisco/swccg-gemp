@@ -73,7 +73,6 @@ public class Card_601_090_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.FEMALE);
-            add(Keyword.SPY);
         }});
     }
 

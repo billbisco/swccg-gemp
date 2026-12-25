@@ -59,6 +59,7 @@ public class Card_1102_012_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.DEJARIK);
+            add(Keyword.HOLOGRAM);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);

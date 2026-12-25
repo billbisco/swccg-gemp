@@ -39,7 +39,7 @@ public class Card1103_040o extends AbstractImperial {
     public Card1103_040o() {
         super(Side.DARK, 1, 1, 3, 3, 5, "Motti", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_3, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Senior Navy Commander of Death Star. Believes in technology. Ridiculed the Force. Ambitious leader. Promoted due to support of New Order, not military skills. Hates Vader.");
+        setLore("Considered an overrated leader by many subordinates. Has a disturbing lack of faith. Became a member of the Death Star's command triumvirate despite his failings.");
         setGameText("[Pilot] 2. Once per game, may [download] Kuat Drive Yards. Kuat DriveYards is [Immune to Alter]. Unique (•) Star Destroyers are power +2 (+5 if armed with a starship weapon).");
         addPersona(Persona.MOTTI);
         addKeyword(Keyword.LEADER);
