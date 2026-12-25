@@ -117,8 +117,8 @@ public class Card_11_083_Tests {
         scn.EnsureLSForcePile(3);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(scn.GetLSCard("surprises"));
-        scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.LSChooseCard(scn.GetDSCard("vader"));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         assertTrue(Offered(scn, VirtualTableScenario.DS, scn.GetDSCard("parry")));
         scn.DSPlayCard(scn.GetDSCard("parry"));
         scn.PassAllResponsesUntil("Choose effect");
@@ -126,7 +126,28 @@ public class Card_11_083_Tests {
         return scn;
     }
 
+    @Test
+    public void LightsaberParryLetsOpponentCancelDuel() {
+        var scn = ParryDuel();
+        int lost = scn.GetLSLostPileCount();
+        scn.LSChooseOption("Cancel duel");
+        scn.PassAllResponses();
+        assertFalse(scn.gameState().isDuringDuel());
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("parry"));
+        assertTrue(scn.GetLSLostPileCount() <= lost + 1);
+    }
 
+    @Test
+    public void LightsaberParryLetsOpponentLoseFourForceToContinueDuel() {
+        var scn = ParryDuel();
+        int lost = scn.GetLSLostPileCount();
+        scn.LSChooseOption("Lose 4 Force");
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        assertEquals(lost + 4, scn.GetLSLostPileCount());
+        assertTrue(scn.gameState().isDuringDuel());
+    }
 
     /** Passes responses until the player is offered an action of the card; false if that never happens. */
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card) {

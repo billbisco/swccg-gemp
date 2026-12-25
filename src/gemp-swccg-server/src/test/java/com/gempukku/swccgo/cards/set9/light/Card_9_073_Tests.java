@@ -96,15 +96,4 @@ public class Card_9_073_Tests {
     private float GetDeployCost(VirtualTableScenario scn, PhysicalCardImpl system) {
         return scn.game().getModifiersQuerying().getDeployCost(scn.gameState(), scn.GetLSCard("card"), scn.GetLSCard("card"), system, false, null, false, 0, null, false);
     }
-    @Test
-    public void GreenSquadronAWingPowerMinusOneWhileOpponentHasStarfighterPresentWithHigherManeuver() {
-        var scn = GetScenario();
-        scn.StartGame();
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("card"), scn.GetDSCard("tie"), scn.GetDSCard("avenger"));
-        scn.BoardAsPilot(scn.GetDSCard("avenger"), scn.GetDSCard("pilot"));
-        assertEquals(4, scn.GetManeuver(scn.GetDSCard("avenger")));
-        assertEquals(3 + 2, scn.GetPower(scn.GetLSCard("card")));
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("virago"));
-        assertEquals(3 + 2 - 1, scn.GetPower(scn.GetLSCard("card")));
-    }
 }

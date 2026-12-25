@@ -75,4 +75,22 @@ public class Card_7_053_Tests {
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("luke"), scn.GetLSCard("card")));
         assertEquals(force, scn.GetLSForcePileCount());
     }
+    @Test
+    public void PortableScannerTakesDeviceOrWeaponExceptLightsaberIntoHandOncePerControlPhase() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("blaster"), scn.GetLSCard("bolt"), scn.GetLSCard("saber"));
+        scn.LSUseCardAction(scn.GetLSCard("card"), "into hand");
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetLSCard("blaster"), scn.GetLSCard("bolt")));
+        assertEquals(2, scn.LSGetSelectableCount());
+        scn.LSChooseCard(scn.GetLSCard("blaster"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("blaster"));
+        scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card")));
+    }
 }

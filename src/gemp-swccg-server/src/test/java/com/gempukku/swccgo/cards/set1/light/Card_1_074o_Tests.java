@@ -69,9 +69,25 @@ public class Card_1_074o_Tests {
         int force = scn.GetLSForcePileCount();
         scn.PrepareLSDestiny(destiny);
         scn.LSPlayCard(scn.GetLSCard("card"));
+        scn.LSChooseCard(scn.GetLSCard("tatooine"));
+        scn.LSChooseCards(scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
         scn.PassAllResponses();
         assertEquals(force - 1, scn.GetLSForcePileCount());
         return scn;
+    }
+    @Test
+    public void CollisionPrintedMakesOpponentChooseOneStarshipToLoseWhenDestinyIsLess() {
+        var scn = GetPlayed(1);
+        assertTrue(scn.DSHasCardChoicesAvailable(scn.GetDSCard("tie1"), scn.GetDSCard("tie2")));
+        scn.DSChooseCard(scn.GetDSCard("tie2"));
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("tie2"), scn.GetLSCard("card"));
+        assertAtLocation(scn.GetLSCard("tatooine"), scn.GetDSCard("tie1"));
+    }
+    @Test
+    public void CollisionPrintedDoesNothingWhenDestinyEqualsNumberOfStarships() {
+        var scn = GetPlayed(2);
+        assertAtLocation(scn.GetLSCard("tatooine"), scn.GetDSCard("tie1"), scn.GetDSCard("tie2"));
     }
     @Test
     public void CollisionPrintedRequiresTwoOpponentsStarships() {

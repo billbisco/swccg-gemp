@@ -84,4 +84,23 @@ public class Card_8_003_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertFalse(scn.LSDeployAvailable(scn.GetLSCard("card")));
     }
+    @Test
+    public void ChiefChirpaDeploysNonUniqueEwokToSameEndorSiteFromReserveDeckOncePerDeployPhase() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("forest"));
+        scn.MoveCardsToLocation(scn.GetLSCard("forest"), scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("tribesman"), scn.GetLSCard("wuta"));
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(scn.GetLSCard("card"), "from Reserve Deck");
+        scn.PassAllResponses();
+        assertEquals(1, scn.LSGetSelectableCount());
+        scn.LSChooseCard(scn.GetLSCard("tribesman"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSCard("forest"), scn.GetLSCard("tribesman"));
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card")));
+    }
 }

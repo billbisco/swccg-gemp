@@ -109,8 +109,15 @@ public class Card_4_097_Tests {
         scn.DSUseCardAction(mosEisley, "Initiate battle");
         scn.PassForceUseResponses();
         scn.DSPass();
-        scn.LSExpectDecision("BATTLE_INITIATED");
+        scn.LSExpectDecision("attle");
         return scn.LSCardActionAvailable(bike);
     }
 
+    @Test
+    public void CommanderNemetPreventsOpponentFromReactingToOrFromSameLocation() {
+        //test1: Nemet elsewhere; test2: at the battle; test3: at the Speeder Bike
+        assertTrue(SpeederBikeMayReactWithNemetAt("elsewhere"));
+        assertFalse(SpeederBikeMayReactWithNemetAt("mosEisley")); //test2
+        assertFalse(SpeederBikeMayReactWithNemetAt("starting-location")); //test3
+    }
 }

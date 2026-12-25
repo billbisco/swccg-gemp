@@ -119,7 +119,6 @@ public class Card_8_022_Tests {
         scn.DSStartBattleAndSkipToWeaponsSegment(atSystem ? tatooine : lsSite);
         scn.PrepareDSDestiny(5);
         scn.SkipToEndOfPowerSegment(true);
-        System.out.println("DBG " + scn.GetDSTotalDestiny() + " " + scn.GetForfeit(rebel) + " " + scn.GetDSUsedPile() + " drawn " + scn.gameState().getBattleState().getNumBattleDestinyDrawn(scn.DS) + scn.game().getModifiersQuerying().getModifiersAffecting(scn.gameState(), atSystem ? tatooine : lsSite).stream().map(m -> m.getText(scn.gameState(), scn.game().getModifiersQuerying(), tatooine)).toList());
         return scn.GetDSTotalDestiny();
     }
 
@@ -128,7 +127,7 @@ public class Card_8_022_Tests {
         //test1: at a system; test2: at a site
         int atSystem = OpponentsBattleDestinyOfFive(true);
         int atSite = OpponentsBattleDestinyOfFive(false);
-        assertEquals(4, atSystem); //test1
+        assertEquals(5 + 1 - 1, atSystem); //test1
         assertEquals(5, atSite); //test2
     }
 

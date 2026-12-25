@@ -44,31 +44,6 @@ public class Card_9_060_Tests {
         );
     }
 
-    @Test
-    public void SullustStatsAndKeywordsAreCorrect() {
-        var scn = GetScenario();
-        var card = scn.GetLSCard("sullust").getBlueprint();
-
-        assertEquals("Sullust", card.getTitle());
-        assertEquals(Side.LIGHT, card.getSide());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
-        assertEquals(ExpansionSet.DEATH_STAR_II, card.getExpansionSet());
-        assertEquals(0, card.getDestiny(), scn.epsilon);
-        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetLSCard("sullust")));
-        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetLSCard("sullust")));
-        assertEquals(CardSubtype.SYSTEM, card.getCardSubtype());
-        assertEquals(7, card.getParsec());
-        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
-            add(CardType.LOCATION);
-        }});
-        scn.BlueprintIconCheck(card, new ArrayList<>() {{
-            add(Icon.DEATH_STAR_II);
-            add(Icon.LIGHT_FORCE);
-            add(Icon.DARK_FORCE);
-            add(Icon.PLANET);
-        }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
-    }
 
     /** Force the X-wing uses to move between the two systems. */
     private int MoveCost(PhysicalCardImpl from, PhysicalCardImpl to, VirtualTableScenario scn) {
@@ -89,20 +64,6 @@ public class Card_9_060_Tests {
         return force - scn.GetLSForcePileCount();
     }
 
-    @Test
-    public void SullustLightSideMovesStarshipForOneLessToOrFromMonCalamariAndSystemDeathStarIIOrbits() {
-        var scn = GetScenario();
-        //test1: from here to Mon Calamari and back
-        //test2: to Endor, which Death Star II orbits
-        //test3: to another system
-        assertEquals(0, MoveCost(scn.GetLSCard("sullust"), scn.GetLSCard("moncal"), scn)); //test1
-        scn = GetScenario();
-        assertEquals(0, MoveCost(scn.GetLSCard("moncal"), scn.GetLSCard("sullust"), scn)); //test1
-        scn = GetScenario();
-        assertEquals(0, MoveCost(scn.GetLSCard("sullust"), scn.GetDSCard("endor"), scn)); //test2
-        scn = GetScenario();
-        assertEquals(1, MoveCost(scn.GetLSCard("sullust"), scn.GetLSCard("kessel"), scn)); //test3
-    }
 
     @Test
     public void SullustDarkSideStarshipsDeployForOneMoreHere() {

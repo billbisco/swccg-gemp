@@ -94,6 +94,14 @@ public class Card_12_131_Tests {
         return scn.DSDecisionAvailable("esponses") && scn.DSCardActionAvailable(scn.GetDSCard("card"), "Stack");
     }
     @Test
+    public void DoTheyHaveACodeClearanceMayStackInterruptOpponentJustRetrievedForceWith() {
+        var scn = GetRetrieval(false);
+        assertEquals(3 - 1, scn.GetLSLostPileCount()); // offered after the first card
+        scn.DSUseCardAction(scn.GetDSCard("card"), "Stack");
+        scn.PassAllResponses();
+        assertTrue(scn.IsStackedOn(scn.GetDSCard("card"), scn.GetLSCard("might")));
+    }
+    @Test
     public void DoTheyHaveACodeClearanceReducesOpponentsRetrievalByNumberOfCardsHere() {
         var scn = GetRetrieval(true);
         assertEquals(3 - (2 - 1), scn.GetLSLostPileCount());

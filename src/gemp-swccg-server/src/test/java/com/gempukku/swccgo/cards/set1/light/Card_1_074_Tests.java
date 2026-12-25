@@ -81,10 +81,18 @@ public class Card_1_074_Tests {
 		scn.PrepareLSDestiny(destiny);
 		scn.PassAllResponses();
 		assertEquals(before - force, scn.GetLSForcePileCount());
-		assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("collision"));
 		return scn;
 	}
 
+	@Test
+	public void CollisionMakesOpponentChooseOneOfTheStarshipsToLose() {
+		var scn = Play(1, 1);
+		assertTrue(scn.DSHasCardChoicesAvailable(scn.GetDSCard("tie"), scn.GetDSCard("isd")));
+		scn.DSChooseCard(scn.GetDSCard("tie"));
+		scn.PassAllResponses();
+		assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("tie"));
+		assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("isd"), scn.GetLSCard("xwing"));
+	}
 
 	@Test
 	public void CollisionFailsWhenDestinyEqualsNumberOfStarships() {

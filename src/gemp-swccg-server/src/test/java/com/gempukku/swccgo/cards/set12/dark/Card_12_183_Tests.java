@@ -37,6 +37,36 @@ public class Card_12_183_Tests {
                 VirtualTableScenario.Open);
     }
 
+    @Test
+    public void MaulsSithInfiltratorStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("card").getBlueprint();
+
+        assertEquals("Maul's Sith Infiltrator", card.getTitle());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(6, card.getDestiny(), scn.epsilon);
+        assertEquals(3, card.getDeployCost(), scn.epsilon);
+        assertEquals(4, card.getPower(), scn.epsilon);
+        assertEquals(5, card.getManeuver(), scn.epsilon);
+        assertEquals(6, card.getHyperspeed(), scn.epsilon);
+        assertEquals(6, card.getForfeit(), scn.epsilon);
+        assertEquals(CardSubtype.STARFIGHTER, card.getCardSubtype());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.STARSHIP);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.STARSHIP);
+            add(Icon.CORUSCANT);
+            add(Icon.NAV_COMPUTER);
+            add(Icon.INDEPENDENT);
+            add(Icon.EPISODE_I);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
+            add(Persona.MAULS_SITH_INFILTRATOR);
+        }});
+    }
 
     @Test
     public void MaulsSithInfiltratorMaulDeploysAboardForThreeLess() {

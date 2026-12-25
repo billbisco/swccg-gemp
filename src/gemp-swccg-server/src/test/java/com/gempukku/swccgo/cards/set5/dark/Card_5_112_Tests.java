@@ -127,4 +127,28 @@ public class Card_5_112_Tests {
         assertFalse(scn.GetLSCard("luke").isHit());
     }
 
+    @Test
+    public void AllTooEasyIsLostIfCaptiveIsReleased() {
+        var scn = VaderSwingsAtLuke(true, 5);
+        var luke = scn.GetLSCard("luke");
+        var easy = scn.GetDSCard("easy");
+        assertTrue(Offered(scn));
+        scn.DSPlayCard(easy);
+        scn.DSChooseCard(luke);
+        scn.PassAllResponses();
+        scn.DSChooseSeizeCaptive();
+        scn.PassAllResponses();
+        scn.SkipToDamageSegment();
+        scn.PassAllResponses();
+        scn.MoveCardsToLocation(scn.GetDSCard("chamber"), scn.GetLSCard("r2"));
+        scn.AttachCardsTo(scn.GetLSCard("r2"), scn.GetLSCard("welder"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.IsAttachedTo(luke, easy));
+        scn.LSUseCardAction(scn.GetLSCard("welder"));
+        scn.LSChooseCard(luke);
+        scn.PassAllResponses();
+        scn.PassAllResponses();
+        assertFalse(luke.isCaptive());
+        assertTrue(scn.GetDSLostPile().contains(easy));
+    }
 }

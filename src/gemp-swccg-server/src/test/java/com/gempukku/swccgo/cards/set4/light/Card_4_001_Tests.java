@@ -98,4 +98,28 @@ public class Card_4_001_Tests {
         scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("card"));
         assertEquals(3 + 2, scn.GetPower(scn.GetLSCard("falcon")));
     }
+    @Test
+    public void SonOfSkywalkerDeploysLightsaberOnHimForFreeFromReserveDeckOncePerGame() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card")));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("saber"), scn.GetLSCard("jedisaber"), scn.GetLSCard("blaster"));
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(scn.GetLSCard("card"), "Deploy lightsaber");
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetLSCard("saber"), scn.GetLSCard("jedisaber")));
+        assertEquals(2, scn.LSGetSelectableCount());
+        scn.LSChooseCard(scn.GetLSCard("jedisaber"));
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(scn.GetLSCard("card"), scn.GetLSCard("jedisaber")));
+        assertEquals(force, scn.GetLSForcePileCount());
+        if (scn.DSAnyDecisionsAvailable()) scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card"), "Deploy lightsaber"));
+        scn.SkipToDSTurn();
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card"), "Deploy lightsaber"));
+    }
 }

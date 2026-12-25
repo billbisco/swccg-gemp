@@ -103,8 +103,19 @@ public class Card_3_018_Tests {
         scn.EnsureDSForcePile(3);
         scn.LSUseCardAction(mosEisley, "Initiate battle");
         scn.PassForceUseResponses();
-        scn.DSExpectDecision("BATTLE_INITIATED");
+        scn.DSExpectDecision("attle");
         return scn;
     }
 
+    @Test
+    public void RomasLockNavanderPreventsOpponentFromReactingToOrFromSameLocation() {
+        //test1: Romas elsewhere; test2: at the battle; test3: at the Speeder Bike
+        var scn = SpeederBikeCouldReact(false, false);
+        var bike = scn.GetDSCard("bike");
+        assertTrue(scn.DSCardActionAvailable(bike)); //test1
+        scn = SpeederBikeCouldReact(true, false);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bike"))); //test2
+        scn = SpeederBikeCouldReact(false, true);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bike"))); //test3
+    }
 }

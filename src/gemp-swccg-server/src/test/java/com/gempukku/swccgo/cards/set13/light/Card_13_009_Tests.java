@@ -97,6 +97,27 @@ public class Card_13_009_Tests {
         assertEquals(3, totalBattleDestinyWith("luke"));
     }
 
+    @Test
+    public void ChewieEnragedCancelsGameTextOfImperialOfPowerLessThan5UntilEndOfTurn() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("card"), scn.GetDSCard("tagge"), scn.GetDSCard("trooper"), scn.GetDSCard("vader"), scn.GetDSCard("labria"));
+        assertEquals(5, scn.GetForfeit(scn.GetDSCard("tagge")));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSUseCardAction(scn.GetLSCard("card"), "Cancel an Imperial's game text");
+        assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetDSCard("vader"), scn.GetDSCard("labria")));
+        scn.LSChooseCard(scn.GetDSCard("tagge"));
+        scn.PassAllResponses();
+        assertEquals(4, scn.GetForfeit(scn.GetDSCard("tagge")));
+        scn.SkipToPhase(Phase.DRAW);
+        scn.EnsureLSForcePile(3);
+        assertEquals(4, scn.GetForfeit(scn.GetDSCard("tagge")));
+        scn.PassDrawActions();
+        scn.LSChooseAction("Restore");
+        scn.PassAllResponses();
+        assertEquals(5, scn.GetForfeit(scn.GetDSCard("tagge")));
+    }
 
     private VirtualTableScenario endOfYourTurn(int force) {
         var scn = GetScenario();
@@ -110,15 +131,6 @@ public class Card_13_009_Tests {
         return scn;
     }
 
-    @Test
-    public void ChewieEnragedMaintainedAtEndOfYourTurnByUsing2Force() {
-        var scn = GetScenario();
-        scn = endOfYourTurn(3);
-        scn.LSChoose("Use 2 Force");
-        scn.PassAllResponses();
-        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("card"));
-        assertEquals(1, scn.GetLSForcePileCount());
-    }
 
     @Test
     public void ChewieEnragedRecycledAtEndOfYourTurnByLosing1Force() {

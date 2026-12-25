@@ -102,9 +102,20 @@ public class Card_13_077_Tests {
         scn.DSUseCardAction(scn.GetDSCard("saber"));
         scn.DSChooseCard(scn.GetLSCard(rebel));
         scn.PassAllResponses();
+        if (here && !rebel.equals("obi")) {
+            // Light Side chooses the order of the two cards in Used Pile
+            scn.LSChooseCard(scn.GetLSCard("pistol"));
+            scn.PassAllResponses();
+        }
         return scn;
     }
 
+    @Test
+    public void NabooTheedPalaceGeneratorCorePlacesLightSideCharacterAboutToBeHitInUsedPile() {
+        var scn = HitRebel("luke", true);
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("luke"), scn.GetLSCard("pistol"));
+        assertFalse(scn.GetLSCard("luke").isHit());
+    }
 
     @Test
     public void NabooTheedPalaceGeneratorCoreDoesNotAffectAbilityFiveOrMoreOrOtherSites() {
@@ -116,4 +127,23 @@ public class Card_13_077_Tests {
         assertTrue(elsewhere.GetLSCard("luke").isHit());
     }
 
+    @Test
+    public void NabooTheedPalaceGeneratorCorePlacesDarkSideCharacterAboutToBeHitInUsedPile() {
+        var scn = GetScenario();
+        var core = scn.GetDSCard("core");
+        scn.StartGame();
+        scn.MoveLocationToTable(core);
+        scn.MoveCardsToLocation(core, scn.GetLSCard("luke"), scn.GetDSCard("stormtrooper"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("pistol"));
+        scn.AttachCardsTo(scn.GetDSCard("stormtrooper"), scn.GetDSCard("blaster"));
+        scn.EnsureLSForcePile(4);
+        scn.LSStartBattleAndSkipToWeaponsSegment(core);
+        scn.PrepareLSDestiny(5);
+        scn.LSUseCardAction(scn.GetLSCard("pistol"));
+        scn.LSChooseCard(scn.GetDSCard("stormtrooper"));
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSCard("blaster"));
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("stormtrooper"), scn.GetDSCard("blaster"));
+    }
 }

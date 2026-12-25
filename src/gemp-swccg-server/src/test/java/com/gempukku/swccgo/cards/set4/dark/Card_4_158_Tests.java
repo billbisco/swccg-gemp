@@ -59,6 +59,15 @@ public class Card_4_158_Tests {
         assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
     }
 
+    @Test
+    public void DagobahCaveCancelsYourForceIconsHereIfOpponentHasPresence() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("cave"));
+        assertEquals(2, scn.GetDSIconsOnLocation(scn.GetDSCard("cave")));
+        scn.MoveCardsToLocation(scn.GetDSCard("cave"), scn.GetLSCard("luke"));
+        assertEquals(0, scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), scn.GetDSCard("cave"), VirtualTableScenario.DS), scn.epsilon);
+    }
 
     /** Yoda is at the Cave (on Dagobah) or at Chasm Walkway in Light Side's control phase. */
     private VirtualTableScenario GetYoda(boolean onDagobah) {

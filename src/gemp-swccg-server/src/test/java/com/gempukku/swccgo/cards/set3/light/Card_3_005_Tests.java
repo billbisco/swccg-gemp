@@ -41,6 +41,33 @@ public class Card_3_005_Tests {
         );
     }
 
+    @Test
+    public void DerekHobbieKlivianStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetLSCard("hobbie").getBlueprint();
+
+        assertEquals("Derek 'Hobbie' Klivian", card.getTitle());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(ExpansionSet.HOTH, card.getExpansionSet());
+        assertEquals(2, card.getDestiny(), scn.epsilon);
+        assertEquals(2, card.getDeployCost(), scn.epsilon);
+        assertEquals(2, card.getPower(), scn.epsilon);
+        assertEquals(2, card.getAbility(), scn.epsilon);
+        assertEquals(4, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.REBEL);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.PILOT);
+            add(Icon.WARRIOR);
+            add(Icon.HOTH);
+            add(Icon.REBEL);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.ROGUE_SQUADRON);
+        }});
+    }
 
     private float GetPower(VirtualTableScenario scn, PhysicalCardImpl card) {
         return scn.game().getModifiersQuerying().getPower(scn.gameState(), card);

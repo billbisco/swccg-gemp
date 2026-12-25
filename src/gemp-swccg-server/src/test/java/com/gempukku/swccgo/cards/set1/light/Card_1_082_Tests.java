@@ -85,4 +85,20 @@ public class Card_1_082_Tests {
         var scn = GetBattle(null);
         assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("card"), "Add two battle destiny"));
     }
+    @Test
+    public void GiftOfTheMentorTakesLightsaberIntoHandFromReserveDeckForOneForce() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfOwnReserveDeck(scn.GetLSCard("saber"), scn.GetLSCard("blaster"));
+        int force = scn.GetLSForcePileCount();
+        scn.LSPlayCard(scn.GetLSCard("card"), "Take lightsaber");
+        scn.PassAllResponses();
+        assertEquals(1, scn.LSGetSelectableCount());
+        scn.LSChooseCard(scn.GetLSCard("saber"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("saber"));
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+    }
 }
