@@ -156,7 +156,7 @@ class ClassicSeats {
         const index = this.index(id), line = $(this.lines[index]), dark = this.deckSide(id) === "dark";
         const name = ClassicSeats.esc(playerNameText(id)), team = this.teamName(id);
         line.contents().filter(function () { return this.nodeType === 3; }).remove();
-        line.prepend(this.badge(id) + "<b class='cs-name' title='" + name + "'>" + name + "</b>" + (team ? "<span class='cs-team'>" + team + "</span>" : "") + "<span class='cs-state'></span>");
+        line.prepend(this.badge(id) + "<b class='cs-name' title='" + name + "'>" + name + "</b>" + (team ? "<span class='cs-team'>" + team + "</span><span class='cs-team-short' title='" + team + "'>" + (team === "Your team" ? "Ally" : "T" + team.slice(5)) + "</span>" : "") + "<span class='cs-state'></span>");
         // The icons are the first player's dark and everybody else's light ones; here the deck decides
         [["hand", "Handsize", "Cards in hand"], ["sabaccHand", "SabaccHandsize", "Sabacc hand"], ["outOfPlay", "OutOfPlayPileSize", "Out of play"], ["forceGeneration", "ForceGeneration", "Force generation"],
             ["politicsTotal", "PoliticsTotal", "Politics"], ["raceTotal", "RaceTotal", "Race total"]].forEach(([box, type, title]) =>
@@ -402,11 +402,11 @@ class ClassicSeats {
         return best;
     }
 
-    /** About how wide each of `count` cards can be in this space: columns of cards, each covering half of the one above. */
+    /** About how wide each of `count` cards can be in this space: columns wide enough for a card on its side, each card covering half of the one above. */
     static cardWidth(count, width, height) {
         let best = 0;
         for (let columns = 1; columns <= count; columns++)
-            best = Math.max(best, Math.min(width / columns, height / (1 + (Math.ceil(count / columns) - 1) / 2) / 1.4));
+            best = Math.max(best, Math.min(width / columns * 0.71, height / (1 + (Math.ceil(count / columns) - 1) / 2) / 1.4));
         return best;
     }
 

@@ -8,7 +8,7 @@
 .cs-head { position: absolute; z-index: 55; box-sizing: border-box; border-radius: 0; border-left: 4px solid var(--cs-seat); overflow: hidden; cursor: pointer; display: flex; }
 .cs-head.cs-me { cursor: default; }
 .cs-head .player { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 0 4px; font: 13px/20px Arial, sans-serif; }
-.cs-head .cs-name { flex: 0 1 auto; min-width: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-head .cs-name { flex: 0 1 auto; min-width: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-head .cs-team { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11px; opacity: .85; }
 .cs-head .cs-state { flex: none; font-size: 11px; font-weight: bold; color: #ffc767; }
 .cs-head .cs-state:empty { display: none; }
@@ -22,8 +22,8 @@
 .cs-head .playerStats > .showStats, .cs-head .playerStats > div[id^=sabaccHand] { display: none !important; }
 .cs-head .playerStats > .darkForceGeneration { color: darkred !important; } .cs-head .playerStats > .lightForceGeneration { color: darkblue !important; }
 .cs-gone { opacity: .5; } .cs-waits { box-shadow: inset 0 -2px 0 #ffc767; } .cs-choose { outline: 2px solid #00ff00; outline-offset: -2px; }
-.cs-narrow .cs-team { display: none; } .cs-narrow .phase { display: none; }
-.cs-tiny .playerStats > div[id^=outOfPlay], .cs-tiny .cs-state { display: none; }
+.cs-team-short { flex: none; font-size: 11px; opacity: .85; } .cs-head:not(.cs-narrow) .cs-team-short, .cs-narrow .cs-team { display: none; } .cs-narrow .phase { font-size: 11px; }
+.cs-tiny .playerStats > div[id^=outOfPlay], .cs-tiny .cs-state, .cs-tiny .phase { display: none; }
 
 .cs-count { display: block; width: 100%; color: #fff; text-align: center; font-size: 75%; }
 
