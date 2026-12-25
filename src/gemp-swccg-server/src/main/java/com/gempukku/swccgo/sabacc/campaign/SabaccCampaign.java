@@ -523,7 +523,7 @@ public class SabaccCampaign {
             c.put("state", chapterState);
             if (!"locked".equals(chapterState)) {
                 c.put("variant", chapter.variant().getName());
-                c.put("art", chapter.art());
+                c.put("art", CampaignBook.webPath(chapter.art()));
                 if ("done".equals(chapterState) && chapter.prizeTitle() != null) {
                     Map<String, Object> prize = new LinkedHashMap<>();
                     prize.put("title", chapter.prizeTitle());
