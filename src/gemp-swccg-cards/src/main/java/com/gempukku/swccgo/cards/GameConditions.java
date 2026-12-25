@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.game.asking.OpponentsMoment;
 import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.common.Side;
@@ -625,8 +626,8 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringOpponentsTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        return isOpponentsTurn(game, playerId)
-                && game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1;
+        return OpponentsMoment.is(isOpponentsTurn(game, playerId)
+                && game.getModifiersQuerying().getUntilEndOfTurnLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId).getUsedLimit() < 1);
     }
 
 
@@ -1599,12 +1600,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, PhysicalCard card, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(card));
+        return OpponentsMoment.is((game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(card)));
     }
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, String playerId, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(playerId));
+        return OpponentsMoment.is((game.getGameState().getCurrentPhase() == phase && game.getGameState().isOpponentsTurn(playerId)));
     }
 
     /**
