@@ -28,7 +28,7 @@ import java.util.*;
  *
  * <ul>
  *   <li>GET /sabacc/setup: the dealers, the player's decks and their credits</li>
- *   <li>POST /sabacc/table: dealer, deckName or libraryDeck, stakes ("credits" or "fun"), fairDecks, isPrivate;
+ *   <li>POST /sabacc/table: dealer, deckChoice ("sabacc", "own" or "library") with deckName or libraryDeck, stakes ("credits" or "fun"), fairDecks, isPrivate, bestValuesAid;
  *   answers {gameId}</li>
  *   <li>GET /sabacc/view/{gameId}: the table as this viewer sees it, for the sabacc table page</li>
  *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
@@ -114,6 +114,9 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             SwccgGameMediator mediator = mediator(gameId);
             if (!mediator.isPlayerPlaying(player.getName()))
                 throw new HttpProcessingException(403);
+            // "Aid: Best values" is a table option, off unless chosen when the table was made
+            if (!com.gempukku.swccgo.sabacc.SabaccTableView.bestValuesAid(mediator.getSabaccTableInfo()))
+                throw new HttpProcessingException(403);
             int answered = mediator.answerWithAi(player, new SabaccAi(), decision -> {
                 String text = decision.getText() == null ? "" : decision.getText();
                 for (String prompt : VALUE_PROMPTS)
@@ -132,14 +135,16 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
         try {
             Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
             String dealer = getFormParameterSafely(post, "dealer");
+            String deckChoice = getFormParameterSafely(post, "deckChoice");
             String deckName = getFormParameterSafely(post, "deckName");
             String libraryDeck = getFormParameterSafely(post, "libraryDeck");
             boolean forFun = !"credits".equalsIgnoreCase(getFormParameterSafely(post, "stakes"));
             boolean fairDecks = Boolean.parseBoolean(getFormParameterSafely(post, "fairDecks"));
             boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
+            boolean bestValuesAid = Boolean.parseBoolean(getFormParameterSafely(post, "bestValuesAid"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createSabaccTable(player, dealer, deckName, libraryDeck, forFun, fairDecks, isPrivate));
+                body.put("gameId", _hallServer.createSabaccTable(player, dealer, deckChoice, deckName, libraryDeck, forFun, fairDecks, isPrivate, bestValuesAid));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

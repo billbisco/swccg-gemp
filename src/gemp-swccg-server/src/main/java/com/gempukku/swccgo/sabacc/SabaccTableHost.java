@@ -87,7 +87,15 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
         String means = line.getString("means");
         String mood = line.getString("mood") != null ? line.getString("mood") : "neutral";
         _table.say(say, means, mood);
-        game.getGameState().sendMessage(_dealer.getName() + ": «" + say + "»" + (means != null ? " (" + means + ")" : ""));
+        game.getGameState().sendMessage(chatLine(_dealer.getName(), say, means));
+    }
+
+    /**
+     * A dealer's line as it goes in chat and the game log: the dealer's name, then just the words (no quote marks),
+     * then the Basic translation in brackets when the dealer spoke another language.
+     */
+    static String chatLine(String dealerName, String say, String means) {
+        return dealerName + ": " + say + (means != null && !means.isEmpty() ? " (" + means + ")" : "");
     }
 
     /** The most particular line key for an event. */

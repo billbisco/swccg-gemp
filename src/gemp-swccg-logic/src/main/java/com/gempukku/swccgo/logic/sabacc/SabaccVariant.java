@@ -175,6 +175,28 @@ public enum SabaccVariant {
         return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone + ".";
     }
 
+    /**
+     * At a sabacc table (swccg-guild/work#89) the player and the dealer both count as gamblers (and, at Trooper
+     * Sabacc, as troopers), so each card's "a gambler may ..." perk is theirs. This says so in plain words, with the
+     * perk it gives in this variant; {@code wildAndCloneCards} false (no wild or clone cards) has no perks.
+     */
+    public String describeTablePerks(boolean wildAndCloneCards) {
+        String who = "At this table you count as a gambler, and so does the dealer";
+        if (!wildAndCloneCards)
+            return who + ". With no wild or clone cards there are no perks.";
+        switch (this) {
+            case CLOUD_CITY:
+                return who + ", so \u201cA gambler may clone 0\u201d applies to you: either of you may give a clone card the value 0.";
+            case JABBAS_PALACE:
+                return who + ", so \u201cA gambler may clone 4\u201d applies to you: either of you may give a clone card the value 4.";
+            case TROOPER:
+                return who + ", and both of you count as troopers, so weapons are wild cards for both of you.";
+            case DUNE_SEA:
+            default:
+                return who + ". Dune Sea Sabacc gives gamblers no extra perk.";
+        }
+    }
+
     /** The values a wild card may take in this variant, as {lowest, highest}. */
     public int[] wildRange() {
         switch (this) {
