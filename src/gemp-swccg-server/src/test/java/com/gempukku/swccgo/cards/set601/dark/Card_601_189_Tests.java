@@ -136,8 +136,7 @@ public class Card_601_189_Tests {
         scn.SkipToPhase(Phase.MOVE);
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("card"));
-        if (scn.DSDecisionAvailable("Target"))
-            scn.DSChooseCard(scn.GetLSCard("spy"));
+        scn.DSChooseCard(scn.GetLSCard("spy"));
         scn.PassAllResponses();
         assertFalse(scn.GetLSCard("spy").isUndercover());
         assertEquals(force - 1, scn.GetDSForcePileCount());

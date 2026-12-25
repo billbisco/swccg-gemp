@@ -118,8 +118,7 @@ public class Card_214_011_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("jakku"), scn.GetDSCard("dathomir"), scn.GetDSCard("vader"));
         scn.DSUseCardAction(scn.GetDSCard("card"));
         scn.PassAllResponses();
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard("jakku")))
-            scn.DSChooseCard(scn.GetDSCard("jakku"));
+        scn.DSChooseCard(scn.GetDSCard("jakku"));
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, scn.GetDSCard("jakku"));
         scn.SkipToDSTurn(Phase.DEPLOY);

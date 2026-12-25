@@ -102,7 +102,7 @@ public class Card_601_030_Tests {
         public void Setup(VirtualTableScenario scn) {
             for (int i = 0; i < 20 && scn.DSAnyDecisionsAvailable() && !scn.DSDecisionAvailable("Activate action"); i++) {
                 var parameters = scn.GetAwaitingDecisionParams(VirtualTableScenario.DS);
-                if (scn.DSDecisionAvailable("On which side"))
+                if (scn.GetCurrentDecision().getText().contains("On which side"))
                     scn.DSChoose("Left");
                 else if (parameters.containsKey("cardId") && !parameters.containsKey("selectable"))
                     scn.DSDecided(parameters.get("cardId")[0]);

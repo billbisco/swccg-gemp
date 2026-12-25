@@ -95,9 +95,9 @@ public class Card_203_019_Tests {
     private static void DeployObjectiveCards(VirtualTableScenario scn) {
         for (int i = 0; i < 20 && scn.LSAnyDecisionsAvailable(); i++) {
             var parameters = scn.GetAwaitingDecisionParams(VirtualTableScenario.LS);
-            if (scn.LSDecisionAvailable("Activate action"))
+            if (scn.GetCurrentDecision().getText().contains("Activate action"))
                 return;
-            if (scn.LSDecisionAvailable("On which side"))
+            if (scn.GetCurrentDecision().getText().contains("On which side"))
                 scn.LSChoose("Left");
             else if (parameters.containsKey("cardId") && !parameters.containsKey("selectable"))
                 scn.LSDecided(parameters.get("cardId")[0]);
@@ -152,10 +152,7 @@ public class Card_203_019_Tests {
         scn.PassAllResponses();
         assertEquals(2, scn.LSGetSelectableCount());
         scn.LSChooseCard(scn.GetLSCard("cantina"));
-        if (scn.LSDecisionAvailable("next to"))
-            scn.LSChooseCard(scn.GetLSCard("dune"));
-        if (scn.LSDecisionAvailable("On which side"))
-            scn.LSChoose("Left");
+        scn.LSChooseCard(scn.GetLSCard("dune"));
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, scn.GetLSCard("cantina"));
         scn.DSPass();
@@ -175,7 +172,7 @@ public class Card_203_019_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(scn.GetLSCard("tatooine"));
         for (int i = 0; i < 60 && scn.IsActiveBattle(); i++) {
-            if (scn.LSDecisionAvailable("from battle") || scn.DSDecisionAvailable("from battle"))
+            if (scn.GetCurrentDecision().getText().contains("from battle") || scn.GetCurrentDecision().getText().contains("from battle"))
                 return false;
             if (scn.GetDecidingPlayer().equals(VirtualTableScenario.LS) && scn.GetCurrentDecision().getText().contains("esponses") && scn.LSCardActionAvailable(scn.GetLSCard("card")))
                 return true;
@@ -193,7 +190,7 @@ public class Card_203_019_Tests {
         assertTrue(MayForfeitTantiveIV(scn, true));
         scn.LSUseCardAction(scn.GetLSCard("card"));
         for (int i = 0; i < 10 && scn.IsActiveBattle(); i++) {
-            if (scn.LSDecisionAvailable("Choose card to put on Lost Pile"))
+            if (scn.GetCurrentDecision().getText().contains("Choose card to put on Lost Pile"))
                 scn.LSDecided(scn.GetAwaitingDecisionParams(VirtualTableScenario.LS).get("cardId")[0]);
             scn.PassAllResponses();
         }

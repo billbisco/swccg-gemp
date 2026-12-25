@@ -119,8 +119,7 @@ public class Card_220_007_Tests {
         scn.PassAllResponses();
         assertEquals(3, scn.LSGetSelectableCount()); //both cards of Han, and Chewie
         scn.LSChooseCard(scn.GetLSCard("chewie"));
-        if (scn.LSDecisionAvailable("capacity slot"))
-            scn.LSChooseOption("Pilot");
+        scn.LSChooseOption("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboardAsPilot(scn.GetLSCard("card"), scn.GetLSCard("chewie")));
         scn.EnsureLSForcePile(8);

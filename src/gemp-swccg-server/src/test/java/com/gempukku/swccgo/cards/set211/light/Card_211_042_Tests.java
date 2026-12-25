@@ -82,7 +82,7 @@ public class Card_211_042_Tests {
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(scn.GetLSCard("card"), "Move a clone");
         for (var choice : new PhysicalCardImpl[]{scn.GetLSCard("card"), scn.GetLSStartingLocation(), scn.GetLSCard("clone")}) {
-            if (scn.LSDecisionAvailable("Choose card") && scn.LSHasCardChoiceAvailable(choice))
+            if (scn.GetCurrentDecision().getText().contains("Choose card") && scn.LSHasCardChoiceAvailable(choice))
                 scn.LSChooseCard(choice);
             scn.PassAllResponses();
         }

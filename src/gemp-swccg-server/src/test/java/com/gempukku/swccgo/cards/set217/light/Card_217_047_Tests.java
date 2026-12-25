@@ -97,9 +97,9 @@ public class Card_217_047_Tests {
         for (var site : new PhysicalCardImpl[]{scn.GetLSCard("card"), scn.GetLSCard("cantina")}) {
             scn.LSDeployCard(site);
             for (int i = 0; i < 6 && !site.getZone().isInPlay(); i++) {
-                if (scn.LSDecisionAvailable("On which side"))
+                if (scn.GetCurrentDecision().getText().contains("On which side"))
                     scn.LSChoose("Left");
-                else if (scn.LSDecisionAvailable("Choose"))
+                else if (scn.GetCurrentDecision().getText().contains("Choose"))
                     scn.LSChooseCard(scn.LSHasCardChoiceAvailable(scn.GetLSCard("quarters")) ? scn.GetLSCard("quarters") : scn.GetLSCard("card"));
                 else
                     scn.PassAllResponses();

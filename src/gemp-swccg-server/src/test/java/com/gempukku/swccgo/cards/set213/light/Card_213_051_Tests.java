@@ -97,9 +97,6 @@ public class Card_213_051_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(scn.GetLSCard("card"), "Useless Gesture");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose"))
-            scn.LSChooseCard(scn.GetLSCard("luke"));
-        scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("luke")));
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("card")));
     }
@@ -118,9 +115,9 @@ public class Card_213_051_Tests {
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("luke"));
         scn.SkipToPhase(Phase.MOVE);
         for (int i = 0; i < 10 && !(scn.GetDecidingPlayer().equals(VirtualTableScenario.LS) && scn.LSCardPlayAvailable(scn.GetLSCard("card"), "retrieve")); i++) {
-            if (scn.LSDecisionAvailable("Choose card to"))
+            if (scn.GetCurrentDecision().getText().contains("Choose card to"))
                 scn.LSChooseCard(scn.GetLSCard("coaxium"));
-            else if (scn.GetDecidingPlayer().equals(VirtualTableScenario.LS) && scn.LSDecisionAvailable("Required"))
+            else if (scn.GetDecidingPlayer().equals(VirtualTableScenario.LS) && scn.GetCurrentDecision().getText().contains("Required"))
                 scn.LSDecided("0");
             else
                 scn.PlayerPass(scn.GetDecidingPlayer());

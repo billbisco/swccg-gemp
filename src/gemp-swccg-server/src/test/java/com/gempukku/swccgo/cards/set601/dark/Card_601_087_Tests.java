@@ -86,9 +86,9 @@ public class Card_601_087_Tests {
     private static void DeployObjectiveCards(VirtualTableScenario scn) {
         for (int i = 0; i < 20 && scn.DSAnyDecisionsAvailable(); i++) {
             var parameters = scn.GetAwaitingDecisionParams(VirtualTableScenario.DS);
-            if (scn.DSDecisionAvailable("Activate action"))
+            if (scn.GetCurrentDecision().getText().contains("Activate action"))
                 return;
-            if (scn.DSDecisionAvailable("On which side"))
+            if (scn.GetCurrentDecision().getText().contains("On which side"))
                 scn.DSChoose("Left");
             else if (parameters.containsKey("cardId") && !parameters.containsKey("selectable"))
                 scn.DSDecided(parameters.get("cardId")[0]);
@@ -117,8 +117,7 @@ public class Card_601_087_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("shadow"), scn.GetDSCard("vader"));
         scn.DSUseCardAction(scn.GetDSCard("card"), "Rogue Shadow");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("shadow")))
-            scn.DSChooseCard(scn.GetDSCard("shadow"));
+        scn.DSChooseCard(scn.GetDSCard("shadow"));
         scn.PassAllResponses();
         assertInHand(scn.GetDSCard("shadow"));
     }

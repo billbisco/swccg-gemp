@@ -82,10 +82,7 @@ public class Card_209_044_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(scn.GetDSCard("saber"), scn.GetDSCard("vader"));
         scn.DSUseCardAction(scn.GetDSCard("card"), "Reserve Deck");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose"))
-            scn.DSChooseCard(scn.GetDSCard("saber"));
-        if (scn.DSDecisionAvailable("Choose where"))
-            scn.DSChooseCard(scn.GetDSCard("maul"));
+        scn.DSChooseCard(scn.GetDSCard("saber"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("maul"), scn.GetDSCard("saber")));
         scn.LSPass();
@@ -103,10 +100,7 @@ public class Card_209_044_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSUseCardAction(scn.GetDSCard("card"), "Lost Pile");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose"))
-            scn.DSChooseCard(scn.GetDSCard("saber"));
-        if (scn.DSDecisionAvailable("Choose where"))
-            scn.DSChooseCard(scn.GetDSCard("maul"));
+        scn.DSChooseCard(scn.GetDSCard("saber"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("maul"), scn.GetDSCard("saber")));
         assertInZone(Zone.OUT_OF_PLAY, scn.GetDSCard("card"));
@@ -121,7 +115,7 @@ public class Card_209_044_Tests {
         scn.SkipToLSTurn(Phase.ACTIVATE);
         scn.LSActivateMaxForceAndPass();
         for (int i = 0; i < 10; i++) {
-            if (scn.DSAnyDecisionsAvailable() && scn.DSDecisionAvailable("ptional responses") && scn.DSCardActionAvailable(scn.GetDSCard("card")))
+            if (scn.DSAnyDecisionsAvailable() && scn.GetCurrentDecision().getText().contains("ptional responses") && scn.DSCardActionAvailable(scn.GetDSCard("card")))
                 return true;
             if (scn.GetCurrentDecision().getText().contains("Control action"))
                 return false;
@@ -135,8 +129,7 @@ public class Card_209_044_Tests {
         var scn = GetScenario();
         assertTrue(MayRelocateTo(scn, "obi"));
         scn.DSUseCardAction(scn.GetDSCard("card"));
-        if (scn.DSDecisionAvailable("Choose site"))
-            scn.DSChooseCard(scn.GetLSStartingLocation());
+        scn.DSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSStartingLocation(), scn.GetDSCard("maul"));
         assertFalse(MayRelocateTo(GetScenario(), "luke"));
