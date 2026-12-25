@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.logic.effects.CancelPreviousBattleDestinyDrawsEffect;
 import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.common.Side;
@@ -5319,7 +5320,8 @@ public class GameConditions {
         if (battleState == null)
             return false;
 
-        return battleState.getNumBattleDestinyDrawnCancelableByOpponent(game.getOpponent(playerId)) > 0;
+        return battleState.getNumBattleDestinyDrawnCancelableByOpponent(game.getOpponent(playerId)) > 0
+                || CancelPreviousBattleDestinyDrawsEffect.getNumCancelableDrawsInProgress(game, game.getOpponent(playerId), playerId) > 0;
     }
 
     /**
