@@ -371,7 +371,7 @@ public final class AskingRule {
     }
 
     private static Object window(Action action, AskingSettings.Moment now) {
-        return action.getAskHint() == AskHint.ONCE_A_ROUND ? (Object) now.ownTurn() : now;
+        return action.getAskHint() == AskHint.ONCE_A_ROUND ? (Object) now.ownTurn() : now.turnOf() + " " + now.turn();
     }
 
     /** Actions that cancel a card appear because an opponent put it on table. */
