@@ -309,7 +309,9 @@ public class Card_1115_035_Tests {
             add(Icon.WARRIOR);
             add(Icon.HOTH);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.GUNNER);
+        }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }

@@ -54,11 +54,11 @@ public class Card1210_143 extends AbstractNormalEffect {
     }
 
     /**
-     * The cards that may provide ability for this Effect's game text to be active: aliens and [Independent] starships
-     * (whose permanent pilots provide the ability).
+     * The cards that may provide ability for this Effect's game text to be active: aliens and the pilots of [Independent]
+     * starships (permanent pilots, whose ability the starship provides, and characters piloting).
      */
     static Filter aliensAndIndependentStarships() {
-        return Filters.or(Filters.alien, Filters.and(Filters.starship, Icon.INDEPENDENT));
+        return Filters.or(Filters.alien, Filters.and(Filters.starship, Icon.INDEPENDENT), Filters.piloting(Filters.and(Filters.starship, Icon.INDEPENDENT)));
     }
 
     /**

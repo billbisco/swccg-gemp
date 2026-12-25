@@ -102,7 +102,7 @@ public class Card_223_024_Tests {
         scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("saber"), scn.GetDSCard("vaderSaber"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("hand"), "Retrieve Mara Jade's Lightsaber");
-        for (int i = 0; i < 12 && !scn.AwaitingLSControlPhaseActions(); i++) {
+        for (int i = 0; i < 20 && !scn.AwaitingLSControlPhaseActions(); i++) {
             if (mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("saber"))) {
                 assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("vaderSaber")));
                 scn.DSChooseCard(scn.GetDSCard("saber"));

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1210.dark;
 
+import com.gempukku.swccgo.cards.conditions.DestinyDrawNumberCondition;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfDrawDestinyModifierEffect;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.DestinyType;
@@ -15,7 +17,6 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
 import com.gempukku.swccgo.logic.effects.CancelDestinyAndCauseRedrawEffect;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
@@ -85,7 +86,7 @@ public class Card1210_070 extends AbstractUsedInterrupt {
         if (drawDestinyState == null) {
             return actions;
         }
-        DrawDestinyEffect drawDestinyEffect = drawDestinyState.getDrawDestinyEffect();
+        final DrawDestinyEffect drawDestinyEffect = drawDestinyState.getDrawDestinyEffect();
         if (drawDestinyEffect.getDestinyType() != DestinyType.BATTLE_DESTINY
                 || !playerId.equals(drawDestinyEffect.getPlayerDrawingDestiny())) {
             return actions;
@@ -121,10 +122,10 @@ public class Card1210_070 extends AbstractUsedInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             action.appendEffect(
                                     new CancelDestinyAndCauseRedrawEffect(action));
+                            // Only the redrawn destiny may not be modified, not later draws
                             action.appendEffect(
-                                    new AddUntilEndOfBattleModifierEffect(action,
-                                            new MayNotModifyBattleDestinyModifier(self, playerId),
-                                            "Battle destiny may not be modified"));
+                                    new AddUntilEndOfDrawDestinyModifierEffect(action,
+                                            new MayNotModifyBattleDestinyModifier(self, playerId, new DestinyDrawNumberCondition(drawDestinyEffect))));
                         }
                     }
             );

@@ -26,6 +26,7 @@ public class Card_3_026_Tests {
                     put("cards2", "1_189");
                     put("djas", "1_171");
                     put("cards3", "4_92");
+                    put("warroom", "1_287");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -119,5 +120,21 @@ public class Card_3_026_Tests {
         var scanner = scn.GetLSCard("scanner");
 
         assertEquals(5, BattleDestinyDrawnWith(scn, scanner)); //test1
+    }
+
+    @Test
+    public void WyronSerperPeeksAtAllCardsIfOpponentHasFewerThanX() {
+        var scn = GetScenario();
+        var wyron = scn.GetLSCard("wyron");
+        var site = scn.GetDSCard("warroom");
+        scn.StartGame();
+        scn.MoveLocationToTable(site);
+        scn.MoveCardsToLocation(site, wyron);
+        scn.MoveCardsToDSHand(scn.GetDSCard("cards1"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.GetDSIconsOnLocation(site) > 1);
+        scn.LSUseCardAction(wyron, "Peek at 1 random card");
+        scn.PassAllResponses();
+        assertEquals(1, scn.LSGetBPChoices().size());
     }
 }

@@ -127,7 +127,7 @@ public class Card601_087_BACK extends AbstractObjective {
         // Whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table, opponent loses 2 Force.
         // Even if the hit character already left table: a character hit outside battle is also lost by rule in response
         // to the same hit, and the owner may resolve that first (Bill, 2026-11-07: both apply).
-        if (TriggerConditions.justHitByEvenIfLeftTable(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.or(Persona.GALENS_LIGHTSABER, Persona.VADERS_LIGHTSABER))) {
+        if (TriggerConditions.justHitByEvenIfLeftTable(game, effectResult, Filters.character, Filters.or(Persona.GALENS_LIGHTSABER, Persona.VADERS_LIGHTSABER))) {
             PhysicalCard justHitCard = ((HitResult)effectResult).getCardHit();
 
             if (justHitCard != null) {

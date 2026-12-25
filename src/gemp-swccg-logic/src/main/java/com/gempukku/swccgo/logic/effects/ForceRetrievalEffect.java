@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.logic.timing.results.ForceRetrievalCompletedResult;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
@@ -406,6 +407,9 @@ public class ForceRetrievalEffect extends AbstractSubActionEffect {
                                         protected void doPlayEffect(SwccgGame game) {
                                             gameState.endForceRetrieval();
                                             cardsRetrieved(_cardsRetrieved);
+                                            if (!_cardsRetrieved.isEmpty()) {
+                                                game.getActionsEnvironment().emitEffectResult(new ForceRetrievalCompletedResult(_playerToRetrieveForce, _cardsRetrieved.size()));
+                                            }
                                         }
                                     }
                             );

@@ -69,7 +69,8 @@ public class Card225_001 extends AbstractAlien {
 
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardFromReserveDeckEffect(action, Filters.and(Icon.JABBAS_PALACE, Filters.No_Bargain), true));
+                    // The only No Bargain has the Special Edition icon: "[Jabba's Palace]" is taken as a misprint
+                    new DeployCardFromReserveDeckEffect(action, Filters.No_Bargain, true));
 
             actions.add(action);
         }
