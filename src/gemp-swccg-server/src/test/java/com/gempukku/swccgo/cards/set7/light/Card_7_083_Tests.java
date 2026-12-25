@@ -30,9 +30,6 @@ public class Card_7_083_Tests {
                     put("slip", "2_47");
                     put("luke", "1_19");
                     put("wedge", "2_23");
-                    put("xwing", "1_146");
-                    put("red5", "2_71");
-                    put("red", "2_71");
                     put("biggs", "1_3");
                     put("corvette", "1_140");
                     put("tatooine", "1_127");
@@ -40,6 +37,7 @@ public class Card_7_083_Tests {
                 new HashMap<>() {{
                     put("tie", "1_304");
                     put("tie2", "1_303");
+                    put("tie3", "1_304");
                     put("star", "1_302");
                 }},
                 20, 20,
@@ -112,6 +110,21 @@ public class Card_7_083_Tests {
         scn.PassAllResponses();
         assertFalse(scn.IsParticipatingInBattle(scn.GetDSCard("tie2")));
         assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("tie"), scn.GetDSCard("star")));
+    }
+
+    @Test
+    public void AntillesManeuverMayNotExcludeStarfighterInCargoBay() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
+        scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("corvette"), scn.GetDSCard("star"), scn.GetDSCard("tie"), scn.GetDSCard("tie3"));
+        scn.BoardAsVehicle(scn.GetDSCard("star"), scn.GetDSCard("tie2"));
+        scn.BoardAsPilot(scn.GetLSCard("corvette"), scn.GetLSCard("luke"), scn.GetLSCard("wedge"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"));
+        scn.LSStartBattleAndSkipToWeaponsSegment(scn.GetLSCard("tatooine"));
+        scn.LSPlayCard(scn.GetLSCard("card"), "Exclude");
+        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("tie"), scn.GetDSCard("tie3")));
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetDSCard("tie2")));
     }
 
     @Test
