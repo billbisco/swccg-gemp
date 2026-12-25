@@ -145,6 +145,11 @@
       "id": "rystall",
       "beats": [
         {
+          "text": "Rystall's table sits by the windows over the Downtown Plaza.",
+          "bg": "card:7_270",
+          "transition": "fade"
+        },
+        {
           "speaker": "Rystall",
           "portrait": "card:7_200",
           "text": "A new face at my table. Lando likes new faces. They leave lighter."

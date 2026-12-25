@@ -409,7 +409,7 @@ var SabaccTablePage = (function () {
         var limits = [];
         if (odds)
             limits.push(odds);
-        if (t.maxBet)
+        if (t.maxBet && !t.prologue)
             limits.push(t.minBet > 1 ? "Bets " + t.minBet + " to " + t.maxBet : "Bets up to " + t.maxBet);
         line(limits.join(" \u00b7 "), "sb-rules-odds");
         line("Best values: " + (t.bestValuesAid ? "on" : "off"), "sb-rules-aid");
