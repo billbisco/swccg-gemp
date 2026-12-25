@@ -1699,6 +1699,10 @@ var GempSwccgGameUI = Class.extend({
         this.suspendDecisionCountdown();
 
         var tar = $(event.target);
+        // The wiki link in the card popup: returning false below would close the popup and stop the link from opening
+        if (tar.closest(".card-wiki-link a").length > 0)
+            return true;
+
         if (tar.hasClass("cardHint")) {
             var blueprintId = tar.attr("value");
             var testingText = tar.attr("data-testingText");
