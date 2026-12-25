@@ -22,7 +22,7 @@ public class Card7_068o extends Card7_068 {
         setGameText("If you just won a battle in which opponent lost a starship, deploy on your participating starfighter. Once during each of opponent's move phases, opponent loses 1 Force (2 if starfighter is Falcon or Red 5). Also, that starfighter is power +2. (Immune to Control.)");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_68", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
     }
 }

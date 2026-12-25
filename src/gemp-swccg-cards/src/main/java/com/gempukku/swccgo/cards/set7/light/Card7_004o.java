@@ -42,10 +42,9 @@ public class Card7_004o extends Card7_004 {
     public Card7_004o() {
         super();
         setGameText("Deploys only on Tatooine. When in a duel, adds 2 to your total. Once per turn, if a battle just ended, may 'revive' (place here from Lost Pile) one character forfeited from same site this turn. Immune to attrition < 5.");
-        // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_4", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

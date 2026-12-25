@@ -128,7 +128,7 @@ public class Card2_048 extends AbstractLostInterrupt {
             actions.add(action);
         }
 
-        Filter filter2 = Filters.and(Filters.opponents(self), Filters.Tonnika_Sisters, Filters.presentAt(Filters.site));
+        Filter filter2 = Filters.and(Filters.opponents(self), Filters.Tonnika_Sisters, getTonnikaSistersPlaceFilter());
 
         // Check condition(s)
         if (GameConditions.canTarget(game, self, filter2)) {
@@ -162,5 +162,10 @@ public class Card2_048 extends AbstractLostInterrupt {
             actions.add(action);
         }
         return actions;
+    }
+
+    /** Where the Tonnika Sisters must be to cross over (overridden by the printed text state). */
+    protected Filter getTonnikaSistersPlaceFilter() {
+        return Filters.presentAt(Filters.site);
     }
 }

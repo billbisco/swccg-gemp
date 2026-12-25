@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.async.handler;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.cards.packs.RarityReader;
 import com.gempukku.swccgo.cards.packs.SetRarity;
@@ -214,7 +215,7 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
                 elem = doc.createElement("pack");
 
             elem.setAttribute("count", String.valueOf(collection.getItemCount(blueprintId)));
-            if (blueprintId.contains("_") && !blueprintId.endsWith("*") && !blueprintId.endsWith("^") && collection.getItemCount(blueprintId) >= 4 && currency >= MerchantService.TRADE_FOIL_COST)
+            if (blueprintId.contains("_") && !BlueprintModifiers.isModified(blueprintId) && collection.getItemCount(blueprintId) >= 4 && currency >= MerchantService.TRADE_FOIL_COST)
                 elem.setAttribute("tradeFoil", "true");
             elem.setAttribute("blueprintId", blueprintId);
             

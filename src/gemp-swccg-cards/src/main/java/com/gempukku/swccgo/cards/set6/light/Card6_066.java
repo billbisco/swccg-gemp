@@ -56,7 +56,7 @@ public class Card6_066 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, locationFilter)) {
-            Filter targetFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.presentInBattle);
+            Filter targetFilter = getCharacterFilter(self, Filters.presentInBattle);
             if (GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -85,12 +85,9 @@ public class Card6_066 extends AbstractUsedInterrupt {
                                                             @Override
                                                             protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                                                                 GameState gameState = game.getGameState();
-                                                                float totalDefenseValue = 0;
-                                                                for (PhysicalCard target : finalCharacters) {
-                                                                    totalDefenseValue += game.getModifiersQuerying().getDefenseValue(gameState, target);
-                                                                }
+                                                                float totalDefenseValue = getTotalToExceed(game, finalCharacters);
                                                                 gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
-                                                                gameState.sendMessage("Total defense value: " + GuiUtils.formatAsString(totalDefenseValue));
+                                                                gameState.sendMessage(getTotalToExceedName() + ": " + GuiUtils.formatAsString(totalDefenseValue));
                                                                 if (totalDestiny != null && (totalDestiny + 2) > totalDefenseValue) {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     action.appendEffect(
@@ -116,7 +113,7 @@ public class Card6_066 extends AbstractUsedInterrupt {
             AttackState attackState = game.getGameState().getAttackState();
             if (attackState.getDefenderOwner().equals(playerId)) {
                 if (attackState.isNonCreatureAttackingCreature()) {
-                    Filter targetFilter = Filters.and(Filters.opponents(self), Filters.character, Filters.presentInAttack);
+                    Filter targetFilter = getCharacterFilter(self, Filters.presentInAttack);
                     if (GameConditions.canTarget(game, self, targetingReason, targetFilter)) {
 
                         final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -145,12 +142,9 @@ public class Card6_066 extends AbstractUsedInterrupt {
                                                                     @Override
                                                                     protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                                                                         GameState gameState = game.getGameState();
-                                                                        float totalDefenseValue = 0;
-                                                                        for (PhysicalCard target : finalCharacters) {
-                                                                            totalDefenseValue += game.getModifiersQuerying().getDefenseValue(gameState, target);
-                                                                        }
+                                                                        float totalDefenseValue = getTotalToExceed(game, finalCharacters);
                                                                         gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
-                                                                        gameState.sendMessage("Total defense value: " + GuiUtils.formatAsString(totalDefenseValue));
+                                                                        gameState.sendMessage(getTotalToExceedName() + ": " + GuiUtils.formatAsString(totalDefenseValue));
                                                                         if (totalDestiny != null && (totalDestiny + 2) > totalDefenseValue) {
                                                                             gameState.sendMessage("Result: Succeeded");
                                                                             action.appendEffect(
@@ -225,5 +219,32 @@ public class Card6_066 extends AbstractUsedInterrupt {
         }
 
         return actions;
+    }
+
+    /**
+     * Gets the filter for the opponent's characters that may be targeted.
+     * @param self the card
+     * @param presentFilter accepts characters present in the battle or attack
+     */
+    protected Filter getCharacterFilter(PhysicalCard self, Filter presentFilter) {
+        return Filters.and(Filters.opponents(self), Filters.character, presentFilter);
+    }
+
+    /**
+     * Gets the total that destiny +2 must exceed to make the targeted characters lost (an older text state says ability).
+     */
+    protected float getTotalToExceed(SwccgGame game, Collection<PhysicalCard> characters) {
+        float total = 0;
+        for (PhysicalCard target : characters) {
+            total += game.getModifiersQuerying().getDefenseValue(game.getGameState(), target);
+        }
+        return total;
+    }
+
+    /**
+     * Gets the name of that total for the game log.
+     */
+    protected String getTotalToExceedName() {
+        return "Total defense value";
     }
 }

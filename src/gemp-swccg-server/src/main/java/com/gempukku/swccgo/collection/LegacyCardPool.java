@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.collection;
 
 import com.gempukku.swccgo.common.LegacyVersion;
+import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.DeckInvalidException;
 import com.gempukku.swccgo.game.DefaultCardCollection;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
@@ -53,11 +54,19 @@ public final class LegacyCardPool {
         return ids;
     }
 
-    /** Numbered printings on the same published sheet keep their own artwork in All Cards decks. */
+    /**
+     * Numbered printings on the same published sheet keep their own artwork in All Cards decks, and the large cards
+     * every player can use keep their size.
+     */
     public static String defaultDeckPrinting(SwccgCardBlueprintLibrary library, String id) {
+        if (LargeCardPool.contains(id))
+            return id;
         String base = library.getBaseBlueprintId(id);
         if (id.equals(base))
             return id;
+        // An aliased text state (e.g. 15_1o, docs/legacy-versions.md) keeps its own picture
+        if (TextState.isTextStateBlueprint(id))
+            return TextStateCardPool.displayId(library, id);
         for (int[] sheet : SHEETS) {
             String prefix = sheet[0] + "_";
             if (isNumberedPrinting(id, prefix, sheet[1]) && isNumberedPrinting(base, prefix, sheet[1])

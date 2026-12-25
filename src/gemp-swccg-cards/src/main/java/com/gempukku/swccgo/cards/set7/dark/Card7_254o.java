@@ -22,7 +22,7 @@ public class Card7_254o extends Card7_254 {
         setGameText("If you have a Star Destroyer in a battle, during the weapons segment use its tractor beam for free. Add 2 to tractor beam destiny if targeting a unique (•) starship. If not captured, target is power and maneuver -3 for remainder of battle.");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_254", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
     }
 }

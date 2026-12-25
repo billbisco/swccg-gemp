@@ -207,7 +207,8 @@ printing (errata)".
   `_BACK` after it (`7_100d_BACK`).
 - **Loader:** `SwccgCardBlueprintLibrary` resolves `2_45d` to class `cards/set2/light/Card2_045d.java`
   (`TextState.paddedCardNumber`). A state whose text equals another id may instead be an alias line in
-  `blueprintMapping.txt` (`2_45o,2_45`); an aliased id is not listed in the card pool. An id with a state letter and no
+  `blueprintMapping.txt` (`2_45o,2_45`); list the id in `textStates.txt` to offer it in the card pool with its own
+  picture (as the Reflections Gold originals). An id with a state letter and no
   class or alias is an unknown card (it no longer crashes the loader).
 - `TextState.currentIdOf("2_45d")` → `"2_45"`; `TextState.textStateIdOf("2_45", "o")` → `"2_45o"`.
 
@@ -301,6 +302,30 @@ system; Meditation `213_47` compares characters participating in the battle; Sha
 [Set 13] Maul; The Falcon, Junkyard Garbage back `204_35_BACK` has no Scomp link icon. Also Black 3 `210_28` (bottom-of-deck destiny draws during any battle while DS-61-3 pilots it), Death Star Reactor Terminal `210_43` (once during your turn, in any phase) and Lieutenant Venka `209_38` (your Imperial just won a battle at a related site). Every ALT printing in this pass
 prints its base card's wording, so no new `CardNNN_NNNai` class was needed.
 
+Done (Virtual Modern, Virtual Sets 1-8, 24 Dec 2026; tests `cards/set20N/*/Card_20N_NNN_TextStates_Tests.java`, helpers
+`cards/textstates/TextStateScenarios.java`): first printings and older errata that play differently from the current card:
+`201_31o 201_41o 203_11o 203_11o1 203_12o 203_13o 203_14o 203_18o 203_19o 203_19o1 203_19o2 203_26o 203_28o 204_10o 204_15o
+204_18o 204_29o 204_32o 204_32o1 204_32o2 204_35o 204_40o 204_40o1 204_41o 204_47o 204_57o 204_57o1 205_14o 205_18o 205_23o
+206_11o 206_14o 207_14o 207_15o 207_17o 207_23o 207_25o 208_23o 208_25o 208_25o1 208_25o2 208_32o 208_33o 208_33o1 208_34o
+208_46o 208_49o`. Read this way: "Luke may not be captured by Bring Him Before Me unless there are 2 or more cards stacked on
+Insignificant Rebellion during any move phase" (`208_25o`, `208_25o1`) = captured only in a move phase with two or more cards
+stacked; "stack a card from hand" without "face down" = face up. `203_11o` is reconstructed (no copy of the first printing is
+known): the 2016 errata notice says which two immunities it added. Hoth: Ice Plains (5th Marker) (V): the current image (E1,
+30 August 2022) prints "Ice Storm is canceled at Hoth sites" on the Dark Side; bare `208_49` now follows it and `208_49o`
+keeps it on the Light Side. No state for wording-only texts: `203_31` Coruscant, `204_34`, `205_13`, `207_13` (first titled
+I Can Take Care Of Myself), `207_21` ("suspended" / "canceled"), `207_27`.
+Done (24 Dec 2026, A New Hope 2_38 on and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
+Done (24 Dec 2026, A New Hope from 2_38 and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
+texts that play differently from the bare card. Interrupts and Effects: `2_38o 2_42o 2_44o 2_48o 2_50o 2_50d 2_53o 2_57o 2_117o 2_118o
+2_132o 2_139o 3_42o 3_43o 3_44o 3_50o`; characters, starships and vehicles: `2_69o 2_82o 2_84o 2_92o 2_97o 2_100o 2_107o 2_154o 3_3o
+3_4o 3_16o 3_17o 3_19o 3_24o 3_26o 3_67o`; devices and weapons: `2_80o 2_111o 2_112o 2_115o 2_160o 3_71o 3_75o 3_76o 3_77d`. What differs is
+in each class comment. Readings used for all of them: "any" warrior, scout or non-thief on a card you deploy is your own (as `2_126o`);
+"at same location / site" also covers cards aboard vehicles and starships there, "present" does not; a printed "during your control
+phase, may" has no per-phase limit (as `2_126o`); a move not called a regular move is an additional move (`3_19o`); "must come from
+Reserve Deck only" (`2_97o`) ends the loss when the Reserve Deck is empty (`ModifierFlag.FORCE_DRAIN_LOST_FROM_RESERVE_DECK_ONLY`).
+Wording only, so no class: `2_49o 2_52o 2_76d 2_100d 2_101o 2_115d 2_116o 2_126d 2_131o 2_133o 2_134o 2_136d 2_142o 2_157o 3_28o 3_64o 3_70d
+3_79o 3_81o 3_87o`.
+
 ### Printed weapons (o)
 
 Decipher's printed weapons (1995–1998) say "Character hit if destiny > ability. Vehicle hit if destiny > maneuver or
@@ -362,3 +387,75 @@ same card) and `RuledTextStatesGameplayTests.java`.
   matching and the uniqueness rule see one title ("same card title for all game play purposes (e.g. uniqueness rules,
   Grimtaash, etc.)", 2023 Advanced Rulebook): a bare unique copy may not deploy while a printed copy is on table, but
   a printed copy is non-unique (`CardTraits.getComponentUniqueness` returns the printed uniqueness).
+
+### Reflections Gold originals (2 Nov 2026 decision, done 24 Dec 2026)
+
+Set 15's bare ids are the Reflections Gold Remastered text. All 310 original playtest cards (Decipher, December 2001; the
+set was never released) have a `15_No` id with their own scan (`RG-C1-*.jpg` on the wiki, `CardImages.js`), listed in
+`textStates.txt`. Every original's text, stats, credits and uniqueness dots were compared with the bare class.
+
+- **300 play as the bare card:** alias lines in `blueprintMapping.txt` (`15_1o,15_1`). They have no text of their own in
+  the game's card info; the picture is the original's. Differences in punctuation, lore wording, misprints ("Deploy of
+  table", "cannot not fall below zero") and the ability label (Force-Sensitive printed beside ability 3 on `15_5`,
+  `15_8`, `15_16`; the rules use the ability number) do not make a class.
+- **10 have a class:** `15_2o` (power 3), `15_62o` (weapon from Reserve Deck only, not free, no participating character
+  needed), `15_72o` and `15_133o` (Used Interrupt, so their LOST functions go to the Used Pile too), `15_82o` (no
+  uniqueness dots), `15_116o` (destiny 3), `15_136o` (1 credit), `15_150o` (Were You Looking For Me? without a dot),
+  `15_162o` (Display Title "Governer Tarkin") and `15_309o` (landspeed 2, no hyperspeed).
+- A combination printed with other dots than the bare card overrides `getPrintedComponentUniqueness(TitleComponent)`; its
+  title components stay the bare card's.
+- **Format** `reflections_gold_original` "Reflections Gold Original (2001 playtest)": the sets of Premiere - Reflections
+  Gold with `"originalTextSets": [15]`, which selects the `o` state of every set 15 card. A deck saved with bare set 15
+  ids plays the originals; the deck builder offers only the `o` ids there. An aliased text state is legal only where text
+  states are, like any other state.
+- Tests: `cards/set15/ReflectionsGoldOriginalsTests.java`, `game/formats/ReflectionsGoldOriginalFormatTests.java`.
+## Markers after an id
+
+`^` alternate image, `*` foil, `~` large (the oversized cards, drawn at twice the size). They combine, written in the
+order `^*~` (`7_297*~`) and read in any order (`BlueprintModifiers`). A marked id is an entry of its own, with its own
+count, in collections and decks; for deck legality, copy limits, bans and play it is the bare card. Large cards players
+can use are listed in `LargeCardPool`: the box-topper Objectives of Reflections, 7_138 and 7_297.
+### Printed texts of Cloud City to Coruscant (24 Dec 2026)
+
+Tests `cards/textstates/PrintedRules*Tests.java`. Coded because a game can go differently from the current card:
+`5_26o` Hindsight (end of every turn), `5_48o` Gambler's Luck (any gambler), `5_50o` Higher Ground (target of your weapon;
+battle destiny canceled before it is drawn), `5_139o` End This Destructive Conflict (same LOST function), `5_65o` Put That
+Down and `5_142o` Force Field (any targeting in battle), `5_91o` Boba Fett (starships only; aboard Slave I), `5_110o`
+Ability, Ability, Ability (2 Force at any time of the deploy phase), `5_123o` Special Delivery (no limit per captive),
+`6_1o` 8D8 (no once per turn), `6_10o 6_42o 6_125o` (power to starships only), `6_12o` Elom (only the armor he deploys),
+`6_33o` Pucumir Thryss (related sites, not his own), `6_66o` Fallen Portal (total ability; not only present), `6_124o` Taym
+Dren-garen (lifts the limit printed on `1_196o`), `6_132o` Weequay Marksman (any character still 'hit'), `7_4d` Ben Kenobi
+(any battle just ended), `7_159o` Intruder Missile (YT-class freighters), `12_50o` We're Leaving and `12_136o` Mind Tricks
+Don't Work On Me (just forfeited your last participant), `106_6o` Rebel Trooper Recruit and `106_16o` Stormtrooper Cadet
+(+1 all the time to one warrior).
+
+Readings taken from Decipher's own rulings (Glossary 2.0, 1998; Glossary Supplement, 2002), so no state was made:
+
+- "May add 6 passengers" on a transport vehicle: one of them is the driver ("If more than one character is aboard a
+  transport vehicle, you must designate which one is driving"), the same as "1 driver and 5 passengers" (`6_88 6_172 6_173`).
+- "To move requires +2 Force" (Jabba The Hutt `6_109`) "applies only when Jabba is using his own landspeed".
+- "Sumner" on Lieutenant Sheckil `5_101` "is a misprint and should read Sheckil"; the Dodge misprints "play the same".
+- Lone Rogue `104_2`: "must be played on your own lone T-47".
+- An action that deploys a card is used in your deploy phase unless it says otherwise (Atmospheric Assault `5_131`).
+- Moving with landspeed because of game text is a regular move (Run Luke, Run! `101_3`).
+- "During your control phase, may take one ..." is once during that phase (Artoo `6_3`): "the context indicates that the
+  action is singular".
+- The players re-circulate before GEMP's "end of turn" result, so "at the end of every turn" for the Used Pile is the end of
+  the draw phase (`5_26o`).
+Done (24 Dec 2026, printed and Decipher errata texts of Hoth, Dagobah and Cloud City that play differently from the
+current card; tests `cards/textstates/HothDagobahCloudCityTextStatesTests.java` for texts and dates, and
+`HothPrintedTextStatesGameplayTests`, `DagobahPrintedTextStatesGameplayTests`, `DagobahCreatureTextStatesGameplayTests`):
+- Pilots of "any starship": `4_1o 4_92o 4_93o 5_1o`. "On" a named starship is played as piloting it.
+- "At" instead of "present", and either player's cards where the errata says "opponent's": `3_102o 3_109o 3_120o 3_138o
+  3_140o 3_141o`. A vehicle in a cargo bay is never piloted, so an AT-AT there still does not count.
+- Parasites: Bog-wing `4_3o 4_3d 4_108o 4_108d` (habitat; carried two sites away if possible), Mynock `4_4o 4_4d 4_110o
+  4_110d` (may attach again in the turn it detached), Vine Snake `4_7o 4_7d 4_113o 4_113d` (droids too).
+- `3_127o` I'd Just As Soon Kiss A Wookiee: any just deployed card (not a location) returns to hand, and must be deployed
+  to the same location for free on opponent's next turn: free there, not elsewhere while it can deploy there, and
+  deployed at the end of the deploy phase if still in hand.
+- "Must choose to deploy ... or lose Force" (`4_126o 5_20o`): the player may lose the Force at any time in the phase, and
+  loses it at the end of the phase if they have done neither.
+- "Here" on a character is the character's location: `4_1o`'s lightsaber may deploy on another character there.
+- "Considered matching pilot ... adds at least 2 to maneuver" (`4_14o 4_14d`): raises what the pilot adds to 2, no limit.
+- One rule each: `3_91o 3_130o 3_134o 3_160o 4_10o 4_15o 4_17o 4_20o 4_39o 4_49o 4_50o 4_57o 4_84o 4_93d 4_120o 4_127o
+  4_142o 4_142d` (see each class).

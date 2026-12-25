@@ -44,7 +44,7 @@ assert.strictEqual(defaults.CardUnderTest.resUrl(undefined), undefined);
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('unknown_card'), null);
 // Current-card override after // END legacy wins over the generated entry (docs/legacy-versions.md, "Current card image")
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_124'), 'https://wiki.swccg.com/images/c/c4/VL-history-1210-124-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_124'), 'https://wiki.swccg.com/images/5/54/VB1-123-Faithful_Service.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_124'), 'https://swccg.com/wiki/images/f/ff/VB1-123-Faithful_Service-original-cardmaker.png');
 // Batch B04: current cards show the CardMaker image of their latest text; versions keep their own images
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_84'), 'https://wiki.swccg.com/images/b/b3/VL-history-1210-84-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_96'), 'https://wiki.swccg.com/images/0/0b/VL-history-1210-96-master.png');
@@ -59,8 +59,8 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_10'), 'https://swccg
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_36'), 'https://wiki.swccg.com/images/2/24/VL-history-1220-36-front-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_273'), 'https://wiki.swccg.com/images/8/8c/VB2-36-I_m_Sorry-PC-E2-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1036'), 'https://wiki.swccg.com/images/b/b7/VB2-36-I_m_Sorry-PC-E1-cardmaker.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_36'), 'https://wiki.swccg.com/images/f/f6/VB2-36-I_m_Sorry.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_84'), 'https://wiki.swccg.com/images/0/01/VB1-84E-Han_Seeker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_36'), 'https://swccg.com/wiki/images/7/75/VB2-36-I_m_Sorry-original-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_84'), 'https://swccg.com/wiki/images/d/da/VB1-84E-Han_Seeker-original-cardmaker.png');
 // Batch B03: current cards show the CardMaker image of their latest text; versions keep the slip
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_4'), 'https://wiki.swccg.com/images/0/0c/VL-history-1210-4-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_6'), 'https://wiki.swccg.com/images/3/34/VB1-06-Danz_Borin-PC-E1-cardmaker.png');
@@ -73,9 +73,9 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_43'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_44'), 'https://wiki.swccg.com/images/9/92/VB1-44E-Luke_Luuuuke-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_45'), 'https://wiki.swccg.com/images/9/9d/VL-history-1210-45-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_56'), 'https://wiki.swccg.com/images/e/ef/VL-history-1210-56-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_4'), 'https://wiki.swccg.com/images/2/28/VB1-04-Commander_Praji.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_4'), 'https://swccg.com/wiki/images/8/80/VB1-04-Commander_Praji-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1156'), 'https://wiki.swccg.com/images/b/ba/VB2-156-Through_The_Force_Things_You_Will_See-PC-E1-cardmaker.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_156'), 'https://wiki.swccg.com/images/8/80/VB2-156-Through_The_Force_Things_You_Will_See.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_156'), 'https://swccg.com/wiki/images/5/58/VB2-156-Through_The_Force_Things_You_Will_See-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_156'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/throughtheforcethingsyouwillsee.gif');
 // Batch B05 (Virtual Block 2): current cards and PC-E1 version cards show the CardMaker image of their own text
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_60'), 'https://wiki.swccg.com/images/f/fa/VB2-60-He_s_All_Yours_Bounty_Hunter-PC-E1-cardmaker.png');
@@ -91,29 +91,29 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_167'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1064'), 'https://wiki.swccg.com/images/e/ee/VB2-64-Release_Your_Anger-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1121'), 'https://wiki.swccg.com/images/7/78/VB2-121-Evacuation_Control-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_121'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/evacuationcontrol.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_121'), 'https://wiki.swccg.com/images/1/18/VB2-121-Evacuation_Control.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_121'), 'https://swccg.com/wiki/images/1/1c/VB2-121-Evacuation_Control-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_36'), 'https://wiki.swccg.com/images/4/47/VL-history-1210-36-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_36'), 'https://wiki.swccg.com/images/2/2e/VB1-36-Forced_Servitude.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_36'), 'https://swccg.com/wiki/images/1/1b/VB1-36-Forced_Servitude-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_63'), 'https://wiki.swccg.com/images/0/0f/VL-history-1210-63-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_63'), 'https://wiki.swccg.com/images/9/9e/VB1-63-Local_Trouble.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_63'), 'https://swccg.com/wiki/images/c/c1/VB1-63-Local_Trouble-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_101'), 'https://wiki.swccg.com/images/b/bd/VL-history-1210-101-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_101'), 'https://wiki.swccg.com/images/d/d7/VB1-99E-Han_Solo.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_101'), 'https://swccg.com/wiki/images/0/03/VB1-99E-Han_Solo-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_43'), 'https://wiki.swccg.com/images/6/6a/VL-history-1220-43-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_43'), 'https://wiki.swccg.com/images/b/b3/VB2-43-Precision_Targeting.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_43'), 'https://swccg.com/wiki/images/4/49/VB2-43-Precision_Targeting-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_1'), 'https://wiki.swccg.com/images/e/e6/VL-history-1240-1-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_1'), 'https://wiki.swccg.com/images/e/e6/VB4-01-Arica.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_29'), 'https://wiki.swccg.com/images/3/33/VL-history-1240-29-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_29'), 'https://wiki.swccg.com/images/0/04/VB4-30E-Krayt_Dragon_Bones.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_92'), 'https://wiki.swccg.com/images/a/ab/VL-history-1210-92-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_92'), 'https://wiki.swccg.com/images/a/a6/VB1-92-C_3PO_See_Threepio.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_92'), 'https://swccg.com/wiki/images/2/22/VB1-92-C_3PO_See_Threepio-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_123'), 'https://wiki.swccg.com/images/a/ad/VL-history-1220-123-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_123'), 'https://wiki.swccg.com/images/5/59/VB2-123-Frostbite.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_123'), 'https://swccg.com/wiki/images/7/7f/VB2-123-Frostbite-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_9'), 'https://wiki.swccg.com/images/e/e8/VL-history-1240-9-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_9'), 'https://wiki.swccg.com/images/1/1a/VB4-07-Imperial_Stormtrooper.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_68'), 'https://wiki.swccg.com/images/d/dd/VL-history-1240-68-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_68'), 'https://wiki.swccg.com/images/7/73/VB4-70-LE_BO2D9_Leebo.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_102'), 'https://wiki.swccg.com/images/3/37/VL-history-1230-102-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_102'), 'https://wiki.swccg.com/images/8/89/VB3-103-Diversionary_Tactics.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_102'), 'https://swccg.com/wiki/images/e/ed/VB3-103-Diversionary_Tactics-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_180'), 'https://wiki.swccg.com/images/e/e6/VL-history-1240-1-master.png');
 // Batch B11 (Virtual Blocks 6-7): each current card and version card shows the image of its own text
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1263_21'), 'https://swccg.com/cards/legacy/VirtualBlock6-Dark/large/droidwalker.gif');
@@ -160,7 +160,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_47'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_63'), 'https://wiki.swccg.com/images/b/be/VL-history-1240-63-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_211'), 'https://wiki.swccg.com/images/b/be/VL-history-1240-63-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_92'), 'https://wiki.swccg.com/images/9/9c/VL-history-1240-92-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_114'), 'https://wiki.swccg.com/images/a/a2/VB3-117-Tydirium.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_114'), 'https://swccg.com/wiki/images/8/86/VB3-117-Tydirium-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_36'), 'https://wiki.swccg.com/images/7/74/VB4-34E-There_Is_No_Try_Oppressive_Enforcement.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_63'), 'https://wiki.swccg.com/images/0/07/VB4-62-Stinger.png');
 // Batch B06 (Virtual Block 3 + Luke's Blaster Pistol (V)): current cards and the PC-E1 version card show the CardMaker image of their own text
@@ -177,8 +177,8 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_158'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_113'), 'https://wiki.swccg.com/images/7/78/VL-history-1230-113-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1169'), 'https://wiki.swccg.com/images/3/35/VB2-169-Luke_s_Blaster_Pistol-PC-E3-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_169'), 'https://wiki.swccg.com/images/e/e7/VL-history-1220-169-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_169'), 'https://wiki.swccg.com/images/9/91/VB2-169-Luke_s_Blaster_Pistol.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_109'), 'https://wiki.swccg.com/images/3/36/VB3-110-Rebel_Leadership.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_169'), 'https://swccg.com/wiki/images/3/31/VB2-169-Luke_s_Blaster_Pistol-original-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_109'), 'https://swccg.com/wiki/images/6/6c/VB3-110-Rebel_Leadership-original-cardmaker.png');
 // Batch B12 (Virtual Block 7-8): current cards and version cards show the image of their own text
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1273_30'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/wesjansonrogueveteran.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1273_32'), 'https://swccg.com/cards/legacy/VirtualBlock7-Light/large/bactainfirmary.gif');
@@ -278,8 +278,8 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_67'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_72'), 'https://wiki.swccg.com/images/0/0b/VB2-72E-Imperial_Occupation-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1008'), 'https://swccg.com/cards/legacy/VirtualBlock1-Dark/large/deathstargunner.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_110'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/rebeltech.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_8'), 'https://wiki.swccg.com/images/8/8d/VB1-08-Death_Star_Gunner.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_80'), 'https://wiki.swccg.com/images/b/b3/VB1-80E-Dewback.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_8'), 'https://swccg.com/wiki/images/9/9d/VB1-08-Death_Star_Gunner-original-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_80'), 'https://swccg.com/wiki/images/2/28/VB1-80E-Dewback-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_72'), 'https://wiki.swccg.com/images/e/e7/VB2-72E-Imperial_Occupation.png');
 // Batch B14 (Virtual Blocks 2-4): current cards show the CardMaker image of their latest text; version cards and unchanged current images stay
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_136'), 'https://wiki.swccg.com/images/2/20/VB2-135-Wars_Not_Make_One_Great-PC-E1-cardmaker.png');
@@ -291,9 +291,9 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_4'), 'https://wiki.s
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_27'), 'https://wiki.swccg.com/images/1/12/VB4-26-Imperial_Propaganda-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_88'), 'https://wiki.swccg.com/images/1/12/VB4-26-Imperial_Propaganda-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_237'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/maneuveringflaps.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_128'), 'https://wiki.swccg.com/images/f/fa/VB2-128-Maneuvering_Flaps.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_163'), 'https://wiki.swccg.com/images/3/35/VB2-164E-Local_Uprising.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_13'), 'https://wiki.swccg.com/images/5/57/VB3-13E-Lord_Vader.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_128'), 'https://swccg.com/wiki/images/3/38/VB2-128-Maneuvering_Flaps-original-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_163'), 'https://swccg.com/wiki/images/1/19/VB2-164E-Local_Uprising-original-cardmaker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_13'), 'https://swccg.com/wiki/images/0/08/VB3-13E-Lord_Vader-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_2'), 'https://wiki.swccg.com/images/a/a9/VB4-02-Juno_Eclipse_Black_Leader.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_8'), 'https://wiki.swccg.com/images/9/93/VB4-04-Galen_Marek_Starkiller.png');
 // Batch B19 (Virtual Blocks 7-8): current cards show the image of their latest text; version cards show their own text
@@ -404,7 +404,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_151'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_109'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/r2d2.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_98'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/commandervandenwillard.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_150'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/noooooooooooo.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_62'), 'https://wiki.swccg.com/images/6/67/VB2-62E-Levitation_Attack.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_62'), 'https://swccg.com/wiki/images/5/58/VB2-62E-Levitation_Attack-PC-E2-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_95'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/lobot.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_75'), 'https://swccg.com/cards/legacy/VirtualBlock3-Light/large/lukeskywalkerrebelscout.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2250_59'), 'https://swccg.com/cards/legacy/VirtualBlock5-Light/large/ajedisplans.gif');
@@ -599,7 +599,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1291_71'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_69'), 'https://wiki.swccg.com/images/f/f4/VB9-00-Republic_At_War_Aggressive_Negotiations.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_69_BACK'), 'https://wiki.swccg.com/images/a/ab/VB9-07-Republic_At_War_Aggressive_Negotiations.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1291_69_BACK'), 'https://wiki.swccg.com/images/1/1e/VB9-07-Republic_At_War_Aggressive_Negotiations-PC-E3-cardmaker.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_136'), 'https://wiki.swccg.com/images/c/c1/VB1-137-Rycar_Ryjerd.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_136'), 'https://swccg.com/wiki/images/3/31/VB1-137-Rycar_Ryjerd-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_136'), 'https://wiki.swccg.com/images/a/a7/VB1-137-Rycar_Ryjerd-PC-E4-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_101'), 'https://wiki.swccg.com/images/a/a7/VB1-137-Rycar_Ryjerd-PC-E4-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2282_23'), 'https://wiki.swccg.com/images/9/98/VB8-03-Found_Someone_You_Have_Higher_Ground.png');
@@ -639,7 +639,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_1069_BACK'), 'https:
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_2069'), 'https://swccg.com/cards/legacy/VirtualBlock9-Light/large/republicatwar.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_2069_BACK'), 'https://swccg.com/cards/legacy/VirtualBlock9-Light/large/aggressivenegotiations.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1136'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/rycarryjerd.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2136'), 'https://wiki.swccg.com/images/3/39/VL-history-1210-136-front-master.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2136'), 'https://swccg.com/wiki/images/3/31/VB1-137-Rycar_Ryjerd-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2282_1023'), 'https://wiki.swccg.com/images/2/2a/VL-history-1282-23-front-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2282_2023'), 'https://swccg.com/cards/legacy/VirtualBlock8-Light/large/foundsomeoneyouhave&higherground.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_1009'), 'https://wiki.swccg.com/images/9/97/VL-history-1291-9-front-master.png');
@@ -683,7 +683,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('1271_39'), 'https://wiki.
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1261_65'), 'https://wiki.swccg.com/images/5/59/VL-history-1261-65-front-master.png');
 // Batch C2/C3 (swccg-guild/work#236)
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_37'), 'https://wiki.swccg.com/images/0/02/VL-history-1210-37-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_37'), 'https://wiki.swccg.com/images/6/6e/VB1-37-Hyperwave_Scan.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_37'), 'https://swccg.com/wiki/images/8/84/VB1-37-Hyperwave_Scan-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1037'), 'https://wiki.swccg.com/images/5/57/VB1-37-Hyperwave_Scan-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2037'), 'https://swccg.com/cards/legacy/VirtualBlock1-Dark/large/hyperwavescan.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_74'), 'https://wiki.swccg.com/images/a/a6/VL-history-1230-74-master.png');
@@ -757,7 +757,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2281_1014'), 'https://wik
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2281_2014'), 'https://wiki.swccg.com/images/5/57/VL-history-1281-14-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_4'), 'https://wiki.swccg.com/images/d/d5/VL-history-1220-4-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_4'), 'https://swccg.com/cards/legacy/VirtualBlock2-Dark/large/captainbewil.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1004'), 'https://wiki.swccg.com/images/9/9d/VB2-04E-Captain_Bewil.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1004'), 'https://swccg.com/wiki/images/f/f8/VB2-04E-Captain_Bewil-PC-E2-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2004'), 'https://wiki.swccg.com/images/a/ad/VB2-04E-Captain_Bewil-PC-E3-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1240_23'), 'https://wiki.swccg.com/images/0/03/VL-history-1240-23-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2240_23'), 'https://swccg.com/cards/legacy/VirtualBlock4-Dark/large/dreadedimperialstarfleet.gif');
@@ -1206,58 +1206,58 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2281_2015'), 'https://wik
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2282_2019'), 'https://wiki.swccg.com/images/f/fd/VB8-p4-76-Rennek.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2250_2001'), 'https://swccg.com/cards/legacy/VirtualBlock5-Dark/large/nothingcangetthroughourshield.gif');
 // Batch R8-U (every publication is a version)
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2057'), 'https://wiki.swccg.com/images/7/72/VB1-57-Emergency_Deployment.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2057'), 'https://swccg.com/wiki/images/a/a3/VB1-57-Emergency_Deployment-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1057'), 'https://wiki.swccg.com/images/6/65/VB1-57-Emergency_Deployment-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3057'), 'https://swccg.com/cards/legacy/VirtualBlock1-Dark/large/emergencydeployment.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_57'), 'https://wiki.swccg.com/images/f/fb/VL-history-1210-57-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2064'), 'https://wiki.swccg.com/images/e/e2/VB1-64-Look_Sir_Droids.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2064'), 'https://swccg.com/wiki/images/8/80/VB1-64-Look_Sir_Droids-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1064'), 'https://wiki.swccg.com/images/6/66/VB1-64-Look_Sir_Droids-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3064'), 'https://swccg.com/cards/legacy/VirtualBlock1-Dark/large/looksirdroids.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_64'), 'https://wiki.swccg.com/images/1/1c/VL-history-1210-64-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_66'), 'https://wiki.swccg.com/images/f/f0/VB1-66-Surface_Defense.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_66'), 'https://swccg.com/wiki/images/6/67/VB1-66-Surface_Defense-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1066'), 'https://wiki.swccg.com/images/8/8b/VB1-66-Surface_Defense-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3066'), 'https://swccg.com/cards/legacy/VirtualBlock1-Dark/large/surfacedefense.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_66'), 'https://wiki.swccg.com/images/a/a8/VL-history-1210-66-front-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_201'), 'https://wiki.swccg.com/images/a/a8/VL-history-1210-66-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2105'), 'https://wiki.swccg.com/images/7/72/VB1-105-Luke_Skywalker.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2105'), 'https://swccg.com/wiki/images/0/09/VB1-105-Luke_Skywalker-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1105'), 'https://wiki.swccg.com/images/f/f9/VB1-105-Luke_Skywalker-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3105'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/lukeskywalker.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_105'), 'https://wiki.swccg.com/images/5/5c/VL-history-1210-105-front-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_229'), 'https://wiki.swccg.com/images/5/5c/VL-history-1210-105-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2108'), 'https://wiki.swccg.com/images/2/2b/VB1-108-Owen_Lars.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2108'), 'https://swccg.com/wiki/images/d/da/VB1-108-Owen_Lars-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1108'), 'https://wiki.swccg.com/images/3/3a/VB1-108-Owen_Lars-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3108'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/owenlars.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_108'), 'https://wiki.swccg.com/images/1/1d/VL-history-1210-108-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2150'), 'https://wiki.swccg.com/images/5/50/VB1-151-Don_t_Tread_On_Me.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2150'), 'https://swccg.com/wiki/images/2/22/VB1-151-Don_t_Tread_On_Me-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1150'), 'https://wiki.swccg.com/images/6/6c/VB1-151-Don_t_Tread_On_Me-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3150'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/donttreadonme.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_150'), 'https://wiki.swccg.com/images/c/c5/VL-history-1210-150-front-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_241'), 'https://wiki.swccg.com/images/c/c5/VL-history-1210-150-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2154'), 'https://wiki.swccg.com/images/7/7f/VB1-155E-Harvest.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2154'), 'https://swccg.com/wiki/images/b/b4/VB1-155E-Harvest-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1154'), 'https://wiki.swccg.com/images/6/6a/VB1-155E-Harvest-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3154'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/harvest.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_154'), 'https://wiki.swccg.com/images/d/d7/VL-history-1210-154-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2158'), 'https://wiki.swccg.com/images/a/a1/VB1-159-Panic.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2158'), 'https://swccg.com/wiki/images/b/bd/VB1-159-Panic-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1158'), 'https://wiki.swccg.com/images/1/12/VB1-159-Panic-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_3158'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/panic.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1210_158'), 'https://wiki.swccg.com/images/6/66/VL-history-1210-158-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2020'), 'https://wiki.swccg.com/images/5/50/VB2-20-One_Arm.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2020'), 'https://swccg.com/wiki/images/4/41/VB2-20-One_Arm-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1020'), 'https://wiki.swccg.com/images/d/d1/VB2-20-One_Arm-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3020'), 'https://swccg.com/cards/legacy/VirtualBlock2-Dark/large/onearm.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_20'), 'https://wiki.swccg.com/images/5/55/VL-history-1220-20-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2044'), 'https://wiki.swccg.com/images/1/1d/VB2-44-Pride_Of_The_Empire.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2044'), 'https://swccg.com/wiki/images/8/88/VB2-44-Pride_Of_The_Empire-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1044'), 'https://wiki.swccg.com/images/3/3c/VB2-44-Pride_Of_The_Empire-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3044'), 'https://swccg.com/cards/legacy/VirtualBlock2-Dark/large/prideoftheempire.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_44'), 'https://wiki.swccg.com/images/e/e0/VL-history-1220-44-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2057'), 'https://wiki.swccg.com/images/c/c4/VB2-57-Debris_Zone.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2057'), 'https://swccg.com/wiki/images/0/0e/VB2-57-Debris_Zone-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1057'), 'https://wiki.swccg.com/images/8/86/VB2-57-Debris_Zone-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3057'), 'https://swccg.com/cards/legacy/VirtualBlock2-Dark/large/debriszone.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_57'), 'https://wiki.swccg.com/images/7/7e/VL-history-1220-57-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2066'), 'https://wiki.swccg.com/images/e/e7/VB2-66-Shocking_Revelation.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2066'), 'https://swccg.com/wiki/images/1/1d/VB2-66-Shocking_Revelation-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1066'), 'https://wiki.swccg.com/images/8/89/VB2-66-Shocking_Revelation-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3066'), 'https://swccg.com/cards/legacy/VirtualBlock2-Dark/large/shockingrevelation.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_66'), 'https://wiki.swccg.com/images/d/d0/VL-history-1220-66-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_97'), 'https://wiki.swccg.com/images/6/63/VB2-97-Princess_Leia.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_97'), 'https://swccg.com/wiki/images/6/67/VB2-97-Princess_Leia-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1097'), 'https://wiki.swccg.com/images/4/41/VB2-97-Princess_Leia-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3097'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/princessleia.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_97'), 'https://wiki.swccg.com/images/c/c0/VL-history-1220-97-front-master.png');
@@ -1265,51 +1265,51 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_133'), 'https://wiki
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1133'), 'https://wiki.swccg.com/images/c/c8/VB2-133E-Heroic_Sacrifi_ce-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3133'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/rebelinfantry.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_133'), 'https://wiki.swccg.com/images/9/94/VL-history-1220-133-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2153'), 'https://wiki.swccg.com/images/e/e9/VB2-153-Shocking_Information.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2153'), 'https://swccg.com/wiki/images/9/92/VB2-153-Shocking_Information-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_1153'), 'https://wiki.swccg.com/images/6/61/VB2-153-Shocking_Information-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3153'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/shockinginformation.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_153'), 'https://wiki.swccg.com/images/9/9d/VL-history-1220-153-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2002'), 'https://wiki.swccg.com/images/f/f7/VB3-02-Bib_Fortuna.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2002'), 'https://swccg.com/wiki/images/3/36/VB3-02-Bib_Fortuna-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1002'), 'https://wiki.swccg.com/images/1/13/VB3-02-Bib_Fortuna-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3002'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/bibfortuna.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_2'), 'https://wiki.swccg.com/images/4/4f/VL-history-1230-2-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2003'), 'https://wiki.swccg.com/images/8/82/VB3-03-Captain_Yorr.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2003'), 'https://swccg.com/wiki/images/3/3a/VB3-03-Captain_Yorr-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1003'), 'https://wiki.swccg.com/images/3/3f/VB3-03-Captain_Yorr-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3003'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/captainyorr.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_3'), 'https://wiki.swccg.com/images/3/3b/VL-history-1230-3-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2005'), 'https://wiki.swccg.com/images/9/9e/VB3-05-Fozec.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2005'), 'https://swccg.com/wiki/images/1/1a/VB3-05-Fozec-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1005'), 'https://wiki.swccg.com/images/2/2c/VB3-05-Fozec-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3005'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/fozec.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_5'), 'https://wiki.swccg.com/images/e/ec/VL-history-1230-5-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2021'), 'https://wiki.swccg.com/images/6/6e/VB3-21-Wooof.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2021'), 'https://swccg.com/wiki/images/c/cb/VB3-21-Wooof-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1021'), 'https://wiki.swccg.com/images/0/0f/VB3-21-Wooof-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3021'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/wooof.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_21'), 'https://wiki.swccg.com/images/0/07/VL-history-1230-21-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2032'), 'https://wiki.swccg.com/images/4/41/VB3-30-Flagship_Operations.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2032'), 'https://swccg.com/wiki/images/f/ff/VB3-30-Flagship_Operations-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1032'), 'https://wiki.swccg.com/images/f/fc/VB3-30-Flagship_Operations-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3032'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/flagshipoperations.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_32'), 'https://wiki.swccg.com/images/8/81/VL-history-1230-32-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2040'), 'https://wiki.swccg.com/images/b/b0/VB3-41-Abyssin_Ornament_Wounded_Wookiee.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2040'), 'https://swccg.com/wiki/images/3/34/VB3-41-Abyssin_Ornament_Wounded_Wookiee-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1040'), 'https://wiki.swccg.com/images/2/2a/VB3-41-Abyssin_Ornament_Wounded_Wookiee-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3040'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/abyssinornament&woundedwookiee.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_40'), 'https://wiki.swccg.com/images/4/47/VL-history-1230-40-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2045'), 'https://wiki.swccg.com/images/c/c8/VB3-44-Imperial_Tyranny.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2045'), 'https://swccg.com/wiki/images/0/07/VB3-44-Imperial_Tyranny-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1045'), 'https://wiki.swccg.com/images/c/cb/VB3-44-Imperial_Tyranny-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3045'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/imperialtyranny.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_45'), 'https://wiki.swccg.com/images/0/04/VL-history-1230-45-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2046'), 'https://wiki.swccg.com/images/3/3c/VB3-46-Outflank.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2046'), 'https://swccg.com/wiki/images/c/cf/VB3-46-Outflank-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1046'), 'https://wiki.swccg.com/images/9/9d/VB3-46-Outflank-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3046'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/outflank.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_46'), 'https://wiki.swccg.com/images/a/a0/VL-history-1230-46-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2061'), 'https://wiki.swccg.com/images/5/57/VB3-60-Feltipern_Trevaggs_Stun_Rifle.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2061'), 'https://swccg.com/wiki/images/1/13/VB3-60-Feltipern_Trevaggs_Stun_Rifle-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1061'), 'https://wiki.swccg.com/images/e/ef/VB3-60-Feltipern_Trevaggs_Stun_Rifle-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3061'), 'https://swccg.com/cards/legacy/VirtualBlock3-Dark/large/feltiperntrevaggsstunrifle.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_61'), 'https://wiki.swccg.com/images/e/e3/VL-history-1230-61-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2065'), 'https://wiki.swccg.com/images/d/dd/VB3-65-Aved_Luun.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2065'), 'https://swccg.com/wiki/images/4/41/VB3-65-Aved_Luun-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1065'), 'https://wiki.swccg.com/images/5/57/VB3-65-Aved_Luun-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3065'), 'https://swccg.com/cards/legacy/VirtualBlock3-Light/large/avedluun.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_65'), 'https://wiki.swccg.com/images/d/db/VL-history-1230-65-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2105'), 'https://wiki.swccg.com/images/9/95/VB3-106-Ke_Chu_Ke_Kukuta.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_2105'), 'https://swccg.com/wiki/images/f/f2/VB3-106-Ke_Chu_Ke_Kukuta-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_1105'), 'https://wiki.swccg.com/images/b/b3/VB3-106-Ke_Chu_Ke_Kukuta-PC-E1-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2230_3105'), 'https://swccg.com/cards/legacy/VirtualBlock3-Light/large/kechukekukuta.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1230_105'), 'https://wiki.swccg.com/images/a/a7/VL-history-1230-105-front-master.png');
@@ -1421,7 +1421,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2262_2006'), 'https://wik
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2262_3006'), 'https://swccg.com/cards/legacy/VirtualBlock6-Dark/large/deploymentorders.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2262_1006'), 'https://wiki.swccg.com/images/e/ea/VB6-06-Deployment_Orders-PC-E2-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1262_6'), 'https://wiki.swccg.com/images/5/58/VL-history-1262-6-front-master.png');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2129'), 'https://wiki.swccg.com/images/7/78/VB2-129-Nick_Of_Time.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_2129'), 'https://swccg.com/wiki/images/9/9d/VB2-129-Nick_Of_Time-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2220_3129'), 'https://swccg.com/cards/legacy/VirtualBlock2-Light/large/nickoftime.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1220_129'), 'https://wiki.swccg.com/images/3/3f/VL-history-1220-129-front-master.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2272_2001'), 'https://wiki.swccg.com/images/9/95/VB7-02-General_Nevar.png');
@@ -1466,7 +1466,6 @@ for (const [id, file] of Object.entries(dec24))
 
 // Second batch of 24 December 2026: slips that are the current card, PC card images that are older versions, and ids for PC card images
 const dec24b = {
-    '2272_26': 'VB7-p4-76-The_Camp.png', '1272_26': 'VirtualBlock7-Light/large/thecamp.gif', '2210_127': 'VB1-127-I_Can_t_Believe_He_s_Gone.png',
     '1200_2': 'VL-history-1200-2-shield-master.png', '2200_2': 'VSh-D-ifindyourlackoffaithdisturbing-pre.gif', '1200_4': 'VL-history-1200-4-shield-master.png', '2200_4': 'VSh-D-reactorterminal-pre.gif',
     '1200_12': 'VL-history-1200-12-shield-master.png', '2200_12': 'VSh-L-trafficcontrol-pre.gif', '1200_13': 'VL-history-1200-13-shield-master.png', '2200_13': 'VSh-L-weaponsdisplay-pre.gif',
     '1200_20': 'VSh2013-D-Battle_Order.png', '2200_20': 'PC-VSHIELDS-D-battleorder.gif', '1220_111': 'VL-history-1220-111-master.png', '2220_1111': 'VB2-L-advantage-pre.gif',

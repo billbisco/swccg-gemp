@@ -409,11 +409,12 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
                     String nonfoilId = _library.stripBlueprintModifiers(blueprintId);
                     if (_library.getSwccgoCardBlueprint(nonfoilId) != null) { //card exists
                         int nonfoil = collection.getItemCount(nonfoilId);
-                        int foil = collection.getItemCount(nonfoilId + "*");
+                        int foil = collection.getItemCount(nonfoilId + "*") + collection.getItemCount(nonfoilId + "*~");
+                        int large = collection.getItemCount(nonfoilId + "~");
                         int ai = collection.getItemCount(nonfoilId + "^");
 
                         available++;
-                        if(nonfoil+foil+ai>0)
+                        if(nonfoil+foil+ai+large>0)
                             allCollected++;
                         if(foil>0)
                             foilsCollected++;

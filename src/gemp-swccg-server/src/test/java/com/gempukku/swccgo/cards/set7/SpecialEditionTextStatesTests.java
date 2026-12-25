@@ -105,7 +105,7 @@ public class SpecialEditionTextStatesTests {
             assertNotNull(id, state);
             assertEquals(id, bareId, state.currentId());
             assertEquals(id, "Printed", state.label());
-            assertEquals(id, LocalDate.of(1999, 11, 1), state.printedOn());
+            assertEquals(id, LocalDate.of(1998, 11, 1), state.printedOn());
             assertEquals(id, bare.getTitle() + " [Printed]", GameUtils.getFullName(card));
             assertNull(bareId, bare.getTextState());
             assertEquals(bareId, bare.getTitle(), GameUtils.getFullName(bare));

@@ -48,6 +48,7 @@ var GempSwccgGameUI = Class.extend({
     frozenAssetsPlayer: null,
     frozenAssetsOpponent: null,
     lastFrozenAssetsLayoutState: null,
+    lastLargeCardsLayoutState: "",
     topOfUsedPileOpponent: null,
     topOfLostPileOpponent: null,
     topOfDrawnDestinyOpponent: null,
@@ -819,6 +820,16 @@ var GempSwccgGameUI = Class.extend({
         return found;
     },
 
+    /** Where a large card (~) lies, so that its line of the table is higher: S my side of the table, O the opponent's, H my hand. */
+    largeCardsLayoutState: function () {
+        if (!Card.anyLarge || !this.gameUiInitialized)
+            return "";
+        var holdsLarge = function (group) {
+            return group != null && group.getCardElems().some(function (elem) { return NormalCardGroup.isLarge(elem.data("card")); });
+        };
+        return (holdsLarge(this.sideOfTablePlayer) ? "S" : "") + (holdsLarge(this.sideOfTableOpponent) ? "O" : "") + (holdsLarge(this.hand) ? "H" : "");
+    },
+
     frozenAssetsLayoutState: function () {
         var opponentId = null;
         for (var i = 0; i < this.allPlayerIds.length; i++) {
@@ -896,6 +907,10 @@ var GempSwccgGameUI = Class.extend({
     },
 
     layoutGroupWithCard: function (cardId) {
+        if (this.largeCardsLayoutState() != this.lastLargeCardsLayoutState) {
+            this.layoutUI(false);
+            return;
+        }
         this.layoutGroupWithCardOnly(cardId);
         this.layoutFrozenAssetsBeside();
     },
@@ -1919,16 +1934,22 @@ var GempSwccgGameUI = Class.extend({
         var MIN_PLAYER_AREA_HEIGHT = MIN_OPPONENT_AREA_HEIGHT * Math.floor(PLAYER_AREA_HEIGHT_SCALE / OPPONENT_AREA_HEIGHT_SCALE);
         var MAX_PLAYER_AREA_HEIGHT = MAX_OPPONENT_AREA_HEIGHT * Math.floor(PLAYER_AREA_HEIGHT_SCALE / OPPONENT_AREA_HEIGHT_SCALE);
 
+        // A line with a large card gets more height, at most a fifth of the window for all such lines together
+        var largeCards = this.largeCardsLayoutState();
+        this.lastLargeCardsLayoutState = largeCards;
+        var LARGE_CARD_EXTRA = largeCards == "" ? 0 : Math.floor(Math.min(110, height * 0.2 / largeCards.length));
+        var extraFor = function (line) { return largeCards.indexOf(line) >= 0 ? LARGE_CARD_EXTRA : 0; };
+
         // Sets the top and height of the opponent/player/table areas of the UI.
         var OPPONENT_AREA_TOP = 0;
-        var OPPONENT_AREA_HEIGHT = Math.min(MAX_OPPONENT_AREA_HEIGHT, Math.max(MIN_OPPONENT_AREA_HEIGHT, Math.floor(height * OPPONENT_AREA_HEIGHT_SCALE)));
+        var OPPONENT_AREA_HEIGHT = Math.min(MAX_OPPONENT_AREA_HEIGHT, Math.max(MIN_OPPONENT_AREA_HEIGHT, Math.floor(height * OPPONENT_AREA_HEIGHT_SCALE))) + extraFor("O");
         var OPPONENT_CARD_PILE_TOP_1 = OPPONENT_AREA_TOP;
         var OPPONENT_CARD_PILE_HEIGHT_1 = Math.floor(OPPONENT_AREA_HEIGHT / 2);
         var OPPONENT_CARD_PILE_TOP_2 = OPPONENT_AREA_TOP + OPPONENT_CARD_PILE_HEIGHT_1 + BORDER_PADDING - 1;
         var OPPONENT_CARD_PILE_HEIGHT_2 = OPPONENT_AREA_HEIGHT - OPPONENT_CARD_PILE_HEIGHT_1 - BORDER_PADDING + 1;
-        var PLAYER_AREA_HEIGHT = Math.min(MAX_PLAYER_AREA_HEIGHT, Math.max(MIN_PLAYER_AREA_HEIGHT, Math.floor(height * PLAYER_AREA_HEIGHT_SCALE)));
+        var PLAYER_AREA_HEIGHT = Math.min(MAX_PLAYER_AREA_HEIGHT, Math.max(MIN_PLAYER_AREA_HEIGHT, Math.floor(height * PLAYER_AREA_HEIGHT_SCALE))) + extraFor("S") + extraFor("H");
         var PLAYER_AREA_TOP = height - BORDER_PADDING - PLAYER_AREA_HEIGHT;
-        var PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT = Math.floor(PLAYER_AREA_HEIGHT / 2);
+        var PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT = Math.floor((PLAYER_AREA_HEIGHT - extraFor("S") - extraFor("H")) / 2) + extraFor("S");
         var PLAYER_CARD_PILE_TOP_1 = PLAYER_AREA_TOP;
         var PLAYER_CARD_PILE_HEIGHT_1 = Math.floor(PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT / 2);
         var PLAYER_CARD_PILE_TOP_2 = PLAYER_CARD_PILE_TOP_1 + PLAYER_CARD_PILE_HEIGHT_1 + BORDER_PADDING - 1;
@@ -1972,6 +1993,9 @@ var GempSwccgGameUI = Class.extend({
         var SABACC_HAND_WIDTH = Math.floor((width - SABACC_HAND_LEFT) / 3) - BORDER_PADDING;
         var HAND_WITH_SABACC_LEFT = SABACC_HAND_LEFT + SABACC_HAND_WIDTH + BORDER_PADDING - 1;
         var HAND_WITH_SABACC_WIDTH = (width - HAND_WITH_SABACC_LEFT) - BORDER_PADDING;
+
+        // The hand ends before the buttons of a replay (or of watching) in the bottom right corner, placed below
+        var CORNER_BUTTONS_WIDTH = this.replayMode ? 70 + 4 + BORDER_PADDING : this.watchMode ? 64 + 8 + BORDER_PADDING : 0;
 
         // Sets the side of table left and width (for with and without Sabacc)
         var SIDE_OF_TABLE_LEFT = CARD_PILE_LEFT_3 + CARD_PILE_WIDTH_3 + BORDER_PADDING - 1;
@@ -2366,14 +2390,14 @@ var GempSwccgGameUI = Class.extend({
                         this.lightSabaccHandTotal.css({ position: "absolute", left: SABACC_HAND_LEFT + SABACC_HAND_WIDTH - SMALL_STAT_BOX_SIZE - STAT_BOX_PADDING + "px", top: PLAYER_ACTION_AREA_AND_HAND_TOP + STAT_BOX_PADDING + "px", width: SMALL_STAT_BOX_SIZE, height: SMALL_STAT_BOX_SIZE, "z-index": 50 });
                         this.lightSabaccHandTotal.show();
                     }
-                    this.hand.setBounds(HAND_WITH_SABACC_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WITH_SABACC_LEFT, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
+                    this.hand.setBounds(HAND_WITH_SABACC_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WITH_SABACC_WIDTH - CORNER_BUTTONS_WIDTH, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
                     this.hand.layoutCards();
                 }
                 else {
                     this.sabaccHand.hide();
                     this.darkSabaccHandTotal.hide();
                     this.lightSabaccHandTotal.hide();
-                    this.hand.setBounds(HAND_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WIDTH, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
+                    this.hand.setBounds(HAND_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WIDTH - CORNER_BUTTONS_WIDTH, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
                     this.hand.layoutCards();
                 }
             }

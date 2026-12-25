@@ -103,8 +103,8 @@ public class Card3_160 extends AbstractAutomatedWeapon {
                                                             }
 
                                                             gameState.sendMessage("Destiny: " + GuiUtils.formatAsString(totalDestiny));
-                                                            float defenseValue = game.getModifiersQuerying().getDefenseValue(game.getGameState(), characterTargeted);
-                                                            gameState.sendMessage("Defense value: " + GuiUtils.formatAsString(defenseValue));
+                                                            float defenseValue = getValueToExceed(game, characterTargeted);
+                                                            gameState.sendMessage(getValueToExceedName() + ": " + GuiUtils.formatAsString(defenseValue));
                                                             if ((totalDestiny + 2) > defenseValue) {
                                                                 gameState.sendMessage("Result: Succeeded");
                                                                 action.appendEffect(
@@ -135,5 +135,19 @@ public class Card3_160 extends AbstractAutomatedWeapon {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the character's value that the total destiny is compared to.
+     */
+    protected float getValueToExceed(SwccgGame game, PhysicalCard character) {
+        return game.getModifiersQuerying().getDefenseValue(game.getGameState(), character);
+    }
+
+    /**
+     * Gets the name of the value that the total destiny is compared to.
+     */
+    protected String getValueToExceedName() {
+        return "Defense value";
     }
 }
