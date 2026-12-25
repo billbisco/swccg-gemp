@@ -75,6 +75,22 @@ public class SabaccCampaignTests {
         return ids;
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    public void theStorySoFarListsThePagesAlreadyReadInOrder() throws Exception {
+        SabaccCampaign campaign = campaign(new SabaccCampaignDAO.InMemory(), new Opener(), 1);
+        Map<String, Object> view = campaign.start("han", false);
+        assertTrue(((List<Object>) view.get("storySoFar")).isEmpty());
+        campaign.seen("han", "prologue-1");
+        campaign.seen("han", "t-in");
+        campaign.seen("han", "prologue-1");
+        List<String> ids = new ArrayList<>();
+        for (Map<String, Object> page : (List<Map<String, Object>>) campaign.view("han").get("storySoFar"))
+            ids.add((String) page.get("id"));
+        assertEquals(List.of("prologue-1", "t-in"), ids);
+        assertEquals("a restart starts the story over", 0, ((List<Object>) campaign.start("han", true).get("storySoFar")).size());
+    }
+
     private static void close(SabaccCampaign.Sitting sitting) {
         sitting.onTableEvent(null, "close", null);
     }
