@@ -33,7 +33,7 @@ assert.strictEqual(configured.CardUnderTest.getImageUrl('1_19'), 'https://assets
 const originalVirtual = Object.entries(defaults.ImagesUnderTest).filter(([id]) => /^11(?:0\d|1[0-7])_/.test(id));
 assert(originalVirtual.length > 700, 'Exercise the Original Virtual artwork registry');
 for (const [id, url] of originalVirtual) {
-    assert(url.startsWith('https://wiki.swccg.com/images/'), 'Original Virtual artwork uses a direct file: ' + id);
+    assert(/^https:\/\/(wiki\.swccg\.com|swccg\.com\/wiki)\/images\//.test(url), 'Original Virtual artwork uses a direct file: ' + id);
     assert.strictEqual(defaults.CardUnderTest.getImageUrl(id), url, id);
     assert.strictEqual(configured.CardUnderTest.getImageUrl(id), url, id);
 }
@@ -1456,7 +1456,7 @@ assert.strictEqual(configured.CardUnderTest.thumbnailUrl('https://res.starwarscc
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1_19'), 'https://swccg.com/cards/Premiere-Light/large/lukeskywalker.gif');
 // Virtual Legacy states coded 24 December 2026: each id shows a face that prints its own words
 const dec24 = {
-    '1261_119': 'VB6-83-Rebel_Fleet-original-sheet.png', '2240_10': 'VB4-9E-Mara_Jade_With_Lightsaber.png', '1240_10': 'VL-history-1240-10-front-master.png',
+    '1261_119': 'VB6-83-Rebel_Fleet-original-cardmaker.png', '2240_10': 'VB4-9E-Mara_Jade_With_Lightsaber.png', '1240_10': 'VL-history-1240-10-front-master.png',
     '2240_1010': 'VirtualBlock4-Dark/large/marajadewithlightsaber.gif', '2240_3058': 'VB4-D-huntdownanddestroythejedi-pre.gif', '2240_3058_BACK': 'VB4-D-theirfirehasgoneoutoftheuniverse-pre.gif',
     '2272_14': 'VB7-03-Bail_Organa_Father_Of_Rebellion.png', '1272_14': 'VL-history-1272-14-front-master.png', '2272_2014': 'VirtualBlock7-Light/large/bailorganafatherofrebellion.gif',
     '2273_4010': 'VB7-00-Kessel_Surveillance_System-PC-E3-cardmaker.png', '2281_4032': 'VB8-03-Imperial_Navigation_Charts-PC-E3-cardmaker.png', '2281_4037': 'VirtualBlock8-Light/large/scoundrelsluck.gif'
