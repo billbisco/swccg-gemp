@@ -86,6 +86,7 @@ public class Card_14_060_Tests {
         scn.DSInitiateBattle(scn.GetLSCard("courtyard"));
         scn.DSPass();
         scn.LSUseCardAction(scn.GetLSCard("card"), "react");
+        scn.LSChooseCard(scn.GetLSCard("courtyard"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("courtyard"), scn.GetLSCard("card"));
         assertTrue(scn.IsParticipatingInBattle(scn.GetLSCard("card")));
