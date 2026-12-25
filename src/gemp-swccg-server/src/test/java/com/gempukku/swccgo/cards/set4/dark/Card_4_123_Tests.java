@@ -22,6 +22,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class Card_4_123_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "4_123";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
@@ -30,7 +35,7 @@ public class Card_4_123_Tests {
                     put("droid", "1_12");
                 }},
                 new HashMap<>() {{
-                    put("ready", "4_123");
+                    put("ready", CardId());
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -43,6 +48,10 @@ public class Card_4_123_Tests {
         );
     }
 
+    protected Uniqueness CardUniqueness() {
+        return Uniqueness.UNIQUE;
+    }
+
     @Test
     public void HeIsNotReadyStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
@@ -50,7 +59,7 @@ public class Card_4_123_Tests {
 
         assertEquals("He Is Not Ready", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(CardUniqueness(), card.getUniqueness());
         assertEquals(ExpansionSet.DAGOBAH, card.getExpansionSet());
         assertEquals(Rarity.C, card.getRarity());
         assertEquals(4, card.getDestiny(), scn.epsilon);

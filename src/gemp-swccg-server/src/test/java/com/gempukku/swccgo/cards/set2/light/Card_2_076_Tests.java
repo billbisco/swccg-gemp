@@ -24,10 +24,15 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class Card_2_076_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "2_76";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("bantha", "2_76");
+                    put("bantha", CardId());
                     put("luke", "1_19");
                     put("trooper", "1_28");
                     put("trooper2", "1_28");

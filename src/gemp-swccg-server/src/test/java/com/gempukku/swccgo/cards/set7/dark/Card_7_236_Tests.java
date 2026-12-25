@@ -24,6 +24,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_7_236_Tests {
+    /** The printing under test; other printings that play the same run these tests too. */
+    protected String CardId() {
+        return "7_236";
+    }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
@@ -31,7 +36,7 @@ public class Card_7_236_Tests {
                     put("cruiser", "9_74");
                 }},
                 new HashMap<>() {{
-                    put("card", "7_236");
+                    put("card", CardId());
                     put("vader", "1_168");
                     put("tie", "1_304");
                     put("interceptor", "9_175");
