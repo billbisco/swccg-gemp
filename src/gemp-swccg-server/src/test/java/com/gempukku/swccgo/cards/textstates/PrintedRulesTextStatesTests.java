@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.textstates;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
@@ -101,14 +102,14 @@ public class PrintedRulesTextStatesTests {
             assertNull(bareId, bare.getTextState());
             assertTrue(id, bare.getClass().isInstance(card));
             assertEquals(id, bare.getTitle(), card.getTitle());
-            assertEquals(id, bare.getUniqueness(), card.getUniqueness());
+            BaseCardPrintTests.assertPrintedUniqueness(bare, card);
             assertEquals(id, bare.getPersonas(), card.getPersonas());
             assertEquals(id, bare.getCardTypes(), card.getCardTypes());
             assertEquals(id, bare.getCardSubtype(), card.getCardSubtype());
             assertEquals(id, bare.getExpansionSet(), card.getExpansionSet());
             assertEquals(id, bare.getRarity(), card.getRarity());
             assertEquals(id, bare.getDestiny(), card.getDestiny());
-            assertEquals(id, bare.getLore(), card.getLore());
+            BaseCardPrintTests.assertPrintedLore(bare, card);
             for (Keyword keyword : Keyword.values())
                 assertEquals(id + " " + keyword, bare.hasKeyword(keyword), card.hasKeyword(keyword));
         }

@@ -32,7 +32,7 @@ import java.util.List;
 public class Card3_006 extends AbstractRebel {
     public Card3_006() {
         super(Side.LIGHT, 3, 2, 2, 1, 3, "Echo Base Trooper", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.C3);
-        setLore("The personnel assigned to protect Echo Base are veteran warriors. Troopers such as Jess Allashane are trained to counter Imperial tactics in cold environment.");
+        setLore("The personnel assigned to protect Echo Base are veteran warriors. Troopers such as Jess Allashane are trained to counter Imperial tactics in cold environments.");
         setGameText("Deploy only on Hoth, but may move elsewhere. Power -1 when at a site other than a Hoth site.");
         addIcons(Icon.HOTH, Icon.WARRIOR);
         addKeywords(Keyword.ECHO_BASE_TROOPER);

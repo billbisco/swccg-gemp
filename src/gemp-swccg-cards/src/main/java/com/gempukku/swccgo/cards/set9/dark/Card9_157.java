@@ -32,7 +32,7 @@ public class Card9_157 extends AbstractCapitalStarship {
     public Card9_157() {
         super(Side.DARK, 4, 12, 12, 12, null, 2, 15, "Flagship Executor", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setAsHorizontal(true);
-        setLore("Command ship of the Imperial Fleet at the Battle of Endor. Originally constructed at the Fondor shipyards. Admiral Piett stationed aboard.");
+        setLore("Command ship of the Imperial Fleet at the Battle of Endor. Originally constructed at the Fondor ship yards. Admiral Piett stationed aboard.");
         setGameText("May add unlimited pilots, passengers and starfighters. Has ship-docking capability. Permanent pilot provides ability of 3. Immune to attrition if target of Flagship Operations.");
         addPersona(Persona.EXECUTOR);
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);

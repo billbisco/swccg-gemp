@@ -27,6 +27,7 @@ import java.util.List;
 public class Card1_027o extends Card1_027 {
     public Card1_027o() {
         super();
+        setLore("Lt. Wenton Chan, from Corulag, is typical of the raw pilots who volunteer for dangerous duty in the Rebellion. Few have Academy training. Most learn piloting on skyhoppers.");
         setGameText("* Power = 0 when at any site, but adds 2 to power of any starship he pilots.");
         setTextState(new TextState("1_27", "Printed", "Premiere (December 1995)",
                 LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));

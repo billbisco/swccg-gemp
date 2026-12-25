@@ -44,7 +44,7 @@ public class TextStatesTests {
      * ai-team-skills RULINGS.md "printed-text readings" 6; SWCCG 2023 Advanced Rulebook Appendix A). The only text
      * states whose uniqueness differs from the bare card. Tests: UniquenessErrataTextStatesTests.
      */
-    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o", "54_123");
+    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o", "54_123", "7_68o", "7_236o");
     /** The Reflections Gold original printed without the dots of the remastered card (ReflectionsGoldOriginalsTests). */
     private static final String REFLECTIONS_GOLD_NON_UNIQUE = "15_82o";
 
@@ -57,7 +57,8 @@ public class TextStatesTests {
     /** Text states printed with another uniqueness than the current card (StatVersionsTests); the title is still the same. */
     public static final Map<String, Uniqueness> PRINTED_WITH_ANOTHER_UNIQUENESS = Map.of(
             "1_112o", Uniqueness.UNRESTRICTED, "1_255o", Uniqueness.UNRESTRICTED, "209_19o", Uniqueness.UNIQUE,
-            "223_20o", Uniqueness.UNIQUE, "224_21o", Uniqueness.UNIQUE, "225_59o", Uniqueness.UNIQUE);
+            "223_20o", Uniqueness.UNIQUE, "224_21o", Uniqueness.UNIQUE, "225_59o", Uniqueness.UNIQUE,
+            "7_216o", Uniqueness.UNRESTRICTED, "2_66o", Uniqueness.UNIQUE, "2_149o", Uniqueness.UNIQUE);
 
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;

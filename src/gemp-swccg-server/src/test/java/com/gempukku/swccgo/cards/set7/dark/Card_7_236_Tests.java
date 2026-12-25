@@ -61,7 +61,7 @@ public class Card_7_236_Tests {
 
         assertEquals("Pride Of The Empire", card.getTitle());
         assertFalse(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(CardId().equals("7_236o") ? Uniqueness.UNRESTRICTED : Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(3, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{

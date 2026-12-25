@@ -34,7 +34,7 @@ import java.util.List;
 public class Card9_121 extends AbstractNormalEffect {
     public Card9_121() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Combat_Response, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.C);
-        setLore("Being stationed at Endor during the construction of the second Death Star allows Imperial pilots time to train in the latest starfighter combat techniques.");
+        setLore("Being stationed at Endor during the construction of the second Death Star allowed Imperial pilots time to train in the latest starfighter combat techniques.");
         setGameText("Deploy on table. During your deploy phase, you may reveal one unpiloted starfighter from hand to take its matching pilot character from Reserve Deck (or vice versa) and deploy both simultaneously; reshuffle. (Immune to Alter.)");
         addIcons(Icon.DEATH_STAR_II);
         addImmuneToCardTitle(Title.Alter);

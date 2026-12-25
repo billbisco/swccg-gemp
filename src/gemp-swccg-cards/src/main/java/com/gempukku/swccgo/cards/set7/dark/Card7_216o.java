@@ -48,12 +48,12 @@ import java.util.List;
  * Text state: o (as printed, 1999; docs/legacy-versions.md "Text states")
  * <p>
  * The print retrieves 2 Force for each cloud sector or gas miner drawn and revealed; the Players Committee Advanced
- * Rulebook (Appendix A) lowered it to 1 (the bare card). The print shows no uniqueness dots; as for every text state,
- * this state keeps the bare card's uniqueness (docs/legacy-versions.md "Same card").
+ * Rulebook (Appendix A) lowered it to 1 (the bare card). The print shows no uniqueness dot, so this state is not unique.
  */
 public class Card7_216o extends Card7_216 {
     public Card7_216o() {
         super();
+        setUniqueness(Uniqueness.UNRESTRICTED);
         setGameText("Deploy on a cloud sector (limit one per sector). Force you activate may be drawn into hand (one per turn for each of your Floating Refineries on table). Each cloud sector or gas miner drawn in this way may be revealed to retrieve 2 Force.");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_216", "Printed",

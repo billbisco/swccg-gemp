@@ -31,7 +31,7 @@ import java.util.List;
 public class Card7_313 extends AbstractCombatVehicle {
     public Card7_313() {
         super(Side.DARK, 1, 7, 5, 7, null, 1, 6, "Dune Walker", Uniqueness.RESTRICTED_3, ExpansionSet.SPECIAL_EDITION, Rarity.R);
-        setLore("Enclosed armored transport adapted for hot climates by replacing tertiary weapons systems with additional Sienar t23 heat dissipation units.");
+        setLore("Enclosed armored transport adapted for hot climates by replacing tertiary weapons systems with additional Sienar z23 heat dissipation units.");
         setGameText("Deploy -1 to a desert or Tatooine site. May add 1 pilot and 8 passengers. Immune to attrition < 4. Landspeed may not be increased. Permanent pilot provides ability of 1.");
         addModelType(ModelType.AT_AT);
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.SCOMP_LINK);

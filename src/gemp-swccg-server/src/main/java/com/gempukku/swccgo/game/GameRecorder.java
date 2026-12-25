@@ -122,7 +122,12 @@ public class GameRecorder {
         File file = findRecordingFile(playerId, gameId);
         if (file == null)
             return null;
-        return new InflaterInputStream(new FileInputStream(file));
+        // A replay is a bare deflate stream, whatever its name says; one put here by hand may be a real gzip file
+        BufferedInputStream in = new BufferedInputStream(new FileInputStream(file));
+        in.mark(2);
+        boolean gzip = in.read() == 0x1f && in.read() == 0x8b;
+        in.reset();
+        return gzip ? new java.util.zip.GZIPInputStream(in) : new InflaterInputStream(in);
     }
 
     File findRecordingFile(String name, String gameId) {

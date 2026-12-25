@@ -1266,6 +1266,22 @@ var GempSwccgCommunication = Class.extend({
         });
     },
     
+    /** The announcement this player should see now; without one an empty object. Trouble is not shown: the hall asks again. */
+    getAnnouncement:function (callback, failed) {
+        $.ajax({type:"GET", url:this.url + "/announcement", cache:false, success:callback, error:failed, dataType:"json"});
+    },
+
+    /** answer: read or later. */
+    answerAnnouncement:function (answer, id) {
+        $.ajax({type:"POST", url:this.url + "/announcement/" + answer, cache:false, data:{id:id}, dataType:"json"});
+    },
+
+    /** action: "" for the current announcement, /preview, /post or /end. */
+    adminAnnouncement:function (action, data, callback, failed) {
+        $.ajax({type:data ? "POST" : "GET", url:this.url + "/admin/announcement" + action, cache:false, data:data,
+            success:callback, error:failed || this.errorCheck(), dataType:"json"});
+    },
+
     setMOTD:function (motd, callback, errorMap) {
         $.ajax({
             type:"POST",

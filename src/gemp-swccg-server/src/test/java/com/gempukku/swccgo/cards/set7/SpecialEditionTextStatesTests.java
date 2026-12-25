@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set7;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Zone;
@@ -99,12 +100,12 @@ public class SpecialEditionTextStatesTests {
                     assertFalse(id + " differs from the bare text", text.equals(bare.getGameText()));
             }
             assertEquals(id, bare.getTitle(), card.getTitle());
-            assertEquals(id, bare.getUniqueness(), card.getUniqueness());
+            BaseCardPrintTests.assertPrintedUniqueness(bare, card);
             assertEquals(id, bare.getSide(), card.getSide());
             assertEquals(id, bare.getCardCategory(), card.getCardCategory());
             assertEquals(id, bare.getExpansionSet(), card.getExpansionSet());
             assertEquals(id, bare.getRarity(), card.getRarity());
-            assertEquals(id, bare.getLore(), card.getLore());
+            BaseCardPrintTests.assertPrintedLore(bare, card);
             TextState state = card.getTextState();
             assertNotNull(id, state);
             assertEquals(id, bareId, state.currentId());

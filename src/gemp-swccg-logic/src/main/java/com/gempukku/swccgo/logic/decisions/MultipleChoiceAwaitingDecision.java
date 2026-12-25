@@ -80,6 +80,9 @@ public abstract class MultipleChoiceAwaitingDecision extends AbstractAwaitingDec
         } catch (NumberFormatException exp) {
             throw new DecisionResultInvalidException("Unknown response number");
         }
+        // Not checked, this would call the game off: a player about to lose could do that on purpose
+        if (index < 0 || index >= _possibleResults.length)
+            throw new DecisionResultInvalidException("Unknown response number");
         validDecisionMade(index, _possibleResults[index]);
     }
 

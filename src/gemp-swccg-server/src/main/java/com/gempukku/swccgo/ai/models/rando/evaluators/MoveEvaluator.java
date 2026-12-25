@@ -213,7 +213,7 @@ public class MoveEvaluator extends ActionEvaluator {
                 action.addReasoning("Move phase", 0.0f);
             }
 
-            logger.debug("[MoveEvaluator] Scored '{}' -> {:.1f}",
+            logger.debug("[MoveEvaluator] Scored '{}' -> {}",
                 actionText.length() > 40 ? actionText.substring(0, 40) + "..." : actionText,
                 action.getScore());
 

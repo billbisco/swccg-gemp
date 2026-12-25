@@ -34,7 +34,7 @@ import java.util.List;
 public class Card9_116 extends AbstractImperial {
     public Card9_116() {
         super(Side.DARK, 2, 2, 2, 2, 3, Title.Phennir, Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.U);
-        setLore("Executive officer of the 181st Imperial Fighter Wing. Older brother killed by Wedge Antilles at the Battle of Yavin.");
+        setLore("Executive officer of 181st Imperial Fighter Wing. Older brother killed by Wedge Antilles at the Battle of Yavin.");
         setGameText("Adds 3 to power of any TIE he pilots. When piloting Saber 2, draws one battle destiny if not able to otherwise. Once per game, you may take Fighters Coming In into hand from Reserve Deck; reshuffle.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT);
         addKeywords(Keyword.SABER_SQUADRON);

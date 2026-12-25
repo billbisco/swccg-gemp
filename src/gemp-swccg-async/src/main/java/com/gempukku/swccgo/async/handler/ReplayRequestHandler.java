@@ -41,7 +41,7 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (uri.startsWith("/") && request.method() == HttpMethod.GET) {
-            String replayId = uri.substring(1);
+            String replayId = decoded(uri.substring(1));
             if (replayId.equals("cardDetails")) {
                 getCardDetails(request, responseWriter);
                 return;
@@ -49,7 +49,8 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
 
             if (!replayId.contains("$"))
                 throw new HttpProcessingException(404);
-            if (replayId.contains("."))
+            // What names a file must stay in the folder of the replays
+            if (replayId.chars().anyMatch(c -> c < ' ' || "./\\".indexOf(c) >= 0))
                 throw new HttpProcessingException(404);
 
             final String[] split = replayId.split("\\$");
@@ -97,6 +98,15 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
         if (details == null)
             throw new HttpProcessingException(404);
         responseWriter.writeJsonResponse(DeckRequestHandler.cardDetailsJson(details).toString());
+    }
+
+    /** Pages write the "$" of a link as it is or as %24, and the server in front of this one does not always decode it. */
+    private static String decoded(String id) throws HttpProcessingException {
+        try {
+            return QueryStringDecoder.decodeComponent(id.replace("+", "%2B"));
+        } catch (IllegalArgumentException exp) {
+            throw new HttpProcessingException(404);
+        }
     }
 
     /** A replay of the three battle-damage steps. No login and no "Select OK". */

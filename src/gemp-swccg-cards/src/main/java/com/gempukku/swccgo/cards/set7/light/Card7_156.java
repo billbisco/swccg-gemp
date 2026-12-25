@@ -30,7 +30,7 @@ import java.util.List;
 public class Card7_156 extends AbstractCombatVehicle {
     public Card7_156() {
         super(Side.LIGHT, 1, 2, 3, null, 4, 4, 4, "Sandspeeder", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.F);
-        setLore("Enclosed Incom T-47 airspeeder adapted for use in hot, dry conditions. Maximum speed 600 kilometers per hour. Drive section left exposed for easier maintenance.");
+        setLore("Incom T-47 airspeeder adapted for use in hot, dry conditions. Maximum speed 600 kilometers per hour. Drive section left exposed for easier maintenance. Enclosed.");
         setGameText("May add 1 pilot or passenger. Permanent pilot provides ability of 1. May move as a 'react' to Tatooine or desert sites.");
         addModelType(ModelType.T_47);
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT);

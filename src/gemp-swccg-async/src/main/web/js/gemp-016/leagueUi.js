@@ -326,11 +326,16 @@ var LeaguePages = {
         $.each(game.earlier, function (i, old) {
             var replay = old.aReplay || old.bReplay;
             if (replay)
-                box.append($("<a></a>").attr("href", "../game.html?replayId=" + encodeURIComponent(replay)).text("replay " + (i + 1))).append(" ");
+                box.append(LeaguePages.replayLink(replay, "replay " + (i + 1))).append(" ");
             else
                 box.append(document.createTextNode("#" + old.game + " "));
         });
         return box;
+    },
+
+    /** Anybody with the link can watch a replay. These pages and the hall's Events tab lie in different folders. */
+    replayLink: function (replay, words) {
+        return $("<a></a>").attr("href", GEMP_UI_ROOT + "game.html?replayId=" + encodeURIComponent(replay)).text(words || "Replay");
     },
 
     overdueBadge: function () {
@@ -784,7 +789,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         var nameCell = $("<td></td>");
         if (played) {
             nameCell.append($("<a></a>")
-                .attr("href", "league-game.html?pairing=" + encodeURIComponent(pairingId))
+                .attr("href", GEMP_UI_ROOT + "includes/league-game.html?pairing=" + encodeURIComponent(pairingId))
                 .text(name));
         } else {
             nameCell.text(name);
@@ -797,12 +802,10 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
             resultCell.text("Not yet played").css("color", "#8d8d96");
             if (overdue)
                 resultCell.append(" ").append(LeaguePages.overdueBadge());
-        } else if (replay) {
-            resultCell.append($("<a></a>")
-                .attr("href", "../game.html?replayId=" + encodeURIComponent(replay))
-                .text(won ? "Win" : "Loss"));
         } else {
             resultCell.text(won ? "Win" : "Loss");
+            if (replay)
+                resultCell.append(" ").append(LeaguePages.replayLink(replay).css("whiteSpace", "nowrap").attr("title", "Watch the game as " + name + " saw it"));
         }
         return [nameCell, sideCell, resultCell];
     }
@@ -938,8 +941,7 @@ LeagueGameUI.prototype.show = function (body) {
             cell.append($("<p></p>").css({color: "#8d8d96"}).text("The deck shows here once the game is finished."));
         }
         if (seat.replay != null && String(seat.replay) !== "") {
-            cell.append($("<p></p>").append(
-                $("<a></a>").attr("href", "../game.html?replayId=" + encodeURIComponent(seat.replay)).text("Replay")));
+            cell.append($("<p></p>").append(LeaguePages.replayLink(seat.replay)));
         }
         row.append(cell);
     });
@@ -1035,7 +1037,7 @@ LeagueDirectorUI.prototype.attentionPanel = function (body, note) {
                 line.append($("<div></div>").css({fontSize: "90%", color: "#e5e5ea"}).text((item.winner || "") + " won: " + (item.reason || "")));
             var replay = item.aReplay || item.bReplay;
             if (replay)
-                line.append($("<a></a>").attr("href", "../game.html?replayId=" + encodeURIComponent(replay)).text("Replay")).append(" ");
+                line.append(LeaguePages.replayLink(replay)).append(" ");
             line.append(that.attentionButtons(item, note));
         } else if (item.kind === "concedes")
             line.append($("<span></span>").css({color: "#fca5a5"}).text("Concedes"))

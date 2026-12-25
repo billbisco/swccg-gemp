@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.cards.BaseCardPrintTests;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -52,12 +53,12 @@ public class Card_1_027_TextStates_Tests {
         assertEquals("Printed", state.label());
         assertEquals(LocalDate.of(1995, 12, 1), state.printedOn());
         assertEquals(bare.getTitle(), printed.getTitle());
-        assertEquals(bare.getUniqueness(), printed.getUniqueness());
+        BaseCardPrintTests.assertPrintedUniqueness(bare, printed);
         assertEquals(bare.getPersonas(), printed.getPersonas());
         assertEquals(bare.getSide(), printed.getSide());
         assertEquals(bare.getRarity(), printed.getRarity());
         assertEquals(bare.getExpansionSet(), printed.getExpansionSet());
-        assertEquals(bare.getLore(), printed.getLore());
+        BaseCardPrintTests.assertPrintedLore(bare, printed);
         assertEquals(bare.getDestiny(), printed.getDestiny(), scn.epsilon);
         assertEquals(bare.getPower(), printed.getPower(), scn.epsilon);
         assertEquals(bare.getAbility(), printed.getAbility(), scn.epsilon);

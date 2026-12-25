@@ -27,6 +27,7 @@ import java.util.List;
 public class Card3_004o extends Card3_004 {
     public Card3_004o() {
         super();
+        setLore("Born in an Imperial labor camp on Kalist 6. Joined the Rebellion after his escape. Young student of Commander Skywalker. Experienced crack-shot gunner.");
         setGameText("If aboard a starship as a passenger, adds 1 to starship's weapon destiny draws (adds 3 if aboard Rogue 1 or with Luke).");
         setTextState(new TextState("3_4", "Printed",
                 "Hoth printing (Decipher, November 1996)",

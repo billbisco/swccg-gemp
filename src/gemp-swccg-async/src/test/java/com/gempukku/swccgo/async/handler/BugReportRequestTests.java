@@ -8,12 +8,18 @@ import com.gempukku.swccgo.db.BugReportDAO;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.SwccgGameParticipant;
+import com.gempukku.swccgo.game.capture.GameCapture;
+import com.gempukku.swccgo.game.capture.GameCaptures;
+import com.gempukku.swccgo.game.capture.GameTape;
+import com.gempukku.swccgo.game.save.GameSaveHeader;
 import com.gempukku.swccgo.guest.GuestIdentity;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 
+import java.nio.file.Path;
 import java.util.Date;
 import java.util.List;
 
@@ -23,6 +29,8 @@ import static org.mockito.Mockito.*;
 
 /** POST and GET /bugReports: who may report, who may read, and that a player gets nothing back but "saved". */
 public class BugReportRequestTests {
+    @TempDir
+    Path _folder;
     private final BugReportDAO _stored = mock(BugReportDAO.class);
     private GuestHandlerFixture _f;
     private BugReportRequestHandler _handler;
@@ -161,5 +169,43 @@ public class BugReportRequestTests {
         //test5: a database without the table says so
         when(_stored.isAvailable()).thenReturn(false);
         assertFalse(JSON.parseObject(get("", vader).body).getBooleanValue("available"));
+    }
+
+    @Test
+    public void ACapturedGameGoesToAdminsOnly() throws Exception {
+        GameCaptures captures = new GameCaptures(_folder);
+        GameSaveHeader header = new GameSaveHeader();
+        header.gameId = "t1";
+        SwccgDeck deck = new SwccgDeck("Mine");
+        deck.addCard("1_168");
+        header.seats.add(GameSaveHeader.seat("vader", "vader", null, deck));
+        GameTape tape = new GameTape(header);
+        String report = captures.keep(tape, "report-3", GameCapture.REPORT, null);
+        String error = captures.keep(tape, GameCapture.ERROR, new IllegalStateException("vader is stuck"));
+        assertEquals("report-3", report);
+        _f.context.put(GameCaptures.class, captures);
+        _handler = new BugReportRequestHandler(_f.context);
+        when(_stored.list(eq(true), anyInt(), anyInt())).thenReturn(List.of(new BugReportDAO.Report(3, new Date(5), true, 12, "luke", "t1", "Open",
+                "words", "log", "[]", List.of(), List.of(12, 13))));
+        //test1: nobody but admins
+        String luke = signIn(12, "luke", "u"), yoda = signIn(20, "yoda", "ua"), vader = signIn(13, "vader", "ua");
+        assertEquals(403, get("/errors", luke).status);
+        assertEquals(403, get("/capture?id=" + report, luke).status);
+        assertEquals(401, get("/capture?id=" + report, null).status);
+        //test2: the list and the file, without the player's name
+        JSONObject group = JSON.parseObject(get("/errors", yoda).body).getJSONArray("errors").getJSONObject(0);
+        assertEquals(1, group.getIntValue("count"));
+        assertEquals(List.of(error), group.getJSONArray("captures"));
+        RecordingResponseWriter file = get("/capture?id=" + report, yoda);
+        assertTrue(file.body.contains("1_168"));
+        assertFalse(file.body.contains("vader"));
+        assertFalse(get("/errors", yoda).body.contains("vader"));
+        assertEquals("report-3", JSON.parseObject(get("", yoda).body).getJSONArray("reports").getJSONObject(0).getString("capture"));
+        //test3: no other file; an admin at this table waits for the end of the game
+        assertEquals(404, get("/capture?id=report-4", yoda).status);
+        assertEquals(404, get("/capture?id=..%2Freport-3", yoda).status);
+        assertEquals(403, get("/capture?id=" + report, vader).status);
+        when(_game.isFinished()).thenReturn(true);
+        assertEquals(200, get("/capture?id=" + report, vader).status);
     }
 }

@@ -10107,4 +10107,5 @@ const fixedImages = {
 "1111_5o":"https://swccg.com/wiki/images/e/ed/VS11O-05-Green_Squadron_1-2005.png",
 "1111_29o":"https://swccg.com/wiki/images/1/1d/VS11O-29-Sim_Aloo-2005.png",
 "1111_11o":"https://swccg.com/wiki/images/d/dd/VS11O-11-ObiWan_Kenobi_Jedi_Knight-2005.png",
+"13_13o":"https://swccg.com/wiki/images/c/c7/Ref3-L-desperatetimes-hires.webp",
 };

@@ -51,6 +51,11 @@ import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.game.save.DecisionApplier;
 import com.gempukku.swccgo.game.save.DecisionLog;
+import com.gempukku.swccgo.game.capture.GameCapture;
+import com.gempukku.swccgo.game.capture.GameCaptures;
+import com.gempukku.swccgo.game.capture.GameTape;
+import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.game.save.SaveBuild;
 import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
@@ -136,6 +141,9 @@ public class SwccgGameMediator {
     /** Shorter questions are not told, so that nothing flickers and passes made for a player do not show. */
     private static final long WAIT_TOLD_AFTER_MILLIS = 500;
     private Long _randomSeed;
+    private GameCaptures _captures;
+    /** How the game came here, for a capture; null for a game that can't be played again from its answers. */
+    private volatile GameTape _tape;
     private final Map<String, String> _autoPass = new HashMap<String, String>();
 
     /**
@@ -422,6 +430,62 @@ public class SwccgGameMediator {
 
     public void setPodraceInfo(String podraceInfo) {
         _podraceInfo = podraceInfo;
+    }
+
+    /** Where this game is kept when something goes wrong in it. Call before {@link #startGame()} or {@link #resumeGame()}. */
+    public void setCaptures(GameCaptures captures) {
+        _captures = captures;
+    }
+
+    /** A game that goes on from its save: what was played before. */
+    public void continueTape(GameSaveHeader header, DecisionLog log) {
+        _tape = new GameTape(header, log.getEntries());
+    }
+
+    /** From its first answer on, a game is remembered; nothing is written unless something goes wrong. */
+    private void startTape() {
+        if (_captures == null || getSabaccTable() != null)
+            return;
+        if (_randomSeed == null)
+            setRandomSeed(new java.util.Random().nextLong());
+        GameSaveHeader header = new GameSaveHeader();
+        header.gameId = _gameId;
+        header.formatCode = _gameSetup != null ? _gameSetup.getFormatCode() : getFormat().getCode();
+        header.gameSetup = _gameSetup != null ? _gameSetup.toJson() : null;
+        header.seed = _randomSeed;
+        header.startingCredits = _swccgoGame.getGameState().getStartingCredits();
+        header.bonusAbilities = _swccgoGame.useBonusAbilities() ? true : null;
+        header.buildCommit = SaveBuild.current().getBuildCommit();
+        header.createdAt = System.currentTimeMillis();
+        SeatPlan plan = _swccgoGame.getGameState().getSeatsInPlay() == null ? null : _swccgoGame.getGameState().getSeatsInPlay().getPlan();
+        header.mode = plan == null ? null : plan.getMode().getId();
+        for (String player : _seatOrder)
+            for (SwccgGameParticipant participant : _playersPlaying)
+                if (participant.getPlayerId().equals(player)) {
+                    GameSaveHeader.Seat seat = GameSaveHeader.seat(player, player, Player.isBot(player) ? player : null, participant.getDeck());
+                    seat.side = plan == null ? null : plan.getSeat(player).getDeckSide().name();
+                    header.seats.add(seat);
+                }
+        _tape = new GameTape(header);
+    }
+
+    private void trying(String playerId, String answer, AwaitingDecision decision) {
+        GameTape tape = _tape;
+        if (tape != null)
+            tape.trying(playerId, answer, decision.getText());
+    }
+
+    /**
+     * Keeps this game as it is now, so that it can be played again. Needs no lock: a stuck game can be captured too.
+     * @return the capture's id, or null when there is none
+     */
+    public String capture(String kind, Throwable failure) {
+        return capture(null, kind, failure);
+    }
+
+    /** @param id the id to keep it under, or null for a new one */
+    public String capture(String id, String kind, Throwable failure) {
+        return _captures == null ? null : _captures.keep(_tape, id, kind, failure);
     }
 
     /** The seed set with {@link #setRandomSeed}, or null. */
@@ -1660,7 +1724,17 @@ public class SwccgGameMediator {
         _writeLock.lock();
         try {
             watchPassing();
-            _swccgoGame.startGame();
+            try {
+                startTape();
+            } catch (RuntimeException e) {
+                LOG.error("Game " + _gameId + " is not remembered", e);
+            }
+            try {
+                _swccgoGame.startGame();
+            } catch (RuntimeException | StackOverflowError | LinkageError e) {
+                capture(GameCapture.ERROR, e);
+                throw e;
+            }
             SaveHooks hooks = _saveHooks;
             if (hooks != null)
                 hooks.started();
@@ -1685,6 +1759,9 @@ public class SwccgGameMediator {
     }
 
     private void answered(String playerId, String answer) {
+        GameTape tape = _tape;
+        if (tape != null)
+            tape.answered(playerId, answer);
         SaveHooks hooks = _saveHooks;
         if (hooks != null)
             hooks.answered(playerId, answer);
@@ -1858,6 +1935,9 @@ public class SwccgGameMediator {
                             Long askedAt = _askedAt.remove(playerName);
                             String decisionText = awaitingDecision.getText();
                             try {
+                                if (answer == null)
+                                    throw new DecisionResultInvalidException("The page sent no answer");
+                                trying(playerName, answer, awaitingDecision);
                                 _userFeedback.participantDecided(playerName);
                                 awaitingDecision.decisionMade(answer);
                                 _botLoopGuard.personAnswered();
@@ -1873,10 +1953,14 @@ public class SwccgGameMediator {
 
                             } catch (DecisionResultInvalidException decisionResultInvalidException) {
                                 // Participant provided wrong answer - send a warning message, and ask again for the same decision
+                                if (_tape != null)
+                                    _tape.refused();
                                 _userFeedback.sendWarning(playerName, decisionResultInvalidException.getWarningMessage());
                                 _userFeedback.sendAwaitingDecision(playerName, awaitingDecision);
-                            } catch (RuntimeException runtimeException) {
-                                LOG.error("Error processing game decision", runtimeException);
+                            } catch (RuntimeException | StackOverflowError | OutOfMemoryError | LinkageError failure) {
+                                // An Error too: without this the game would hang, with nobody asked anything
+                                LOG.error("Error processing a decision in game " + _gameId, failure);
+                                capture(GameCapture.ERROR, failure);
                                 _swccgoGame.abortGame();
                             } finally {
                                 logIfSlow("player", playerName, decisionId, decisionText, answer, startedAt);
@@ -2126,8 +2210,9 @@ public class SwccgGameMediator {
             } while (System.nanoTime() < until);
             _swccgoGame.holdGameStats(false);
             letBotsAnswer();
-        } catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+        } catch (RuntimeException | StackOverflowError | OutOfMemoryError | LinkageError e) {
             LOG.error("Error processing a bot's decision in game " + _gameId, e);
+            capture(GameCapture.ERROR, e);
             _swccgoGame.abortGame();
             _swccgoGame.dropHeldGameStats();
         } finally {
@@ -2194,6 +2279,7 @@ public class SwccgGameMediator {
         _decisionQuerySentTimes.remove(playerId);
         if (_pace != null)
             _pace.personPassed();
+        trying(_manySeats && DefaultUserFeedback.hasNoChoice(decision) ? DecisionLog.Mark.PASS.of(playerId) : playerId, "", decision);
         try {
             decision.decisionMade("");
         } catch (DecisionResultInvalidException e) {
@@ -2258,8 +2344,10 @@ public class SwccgGameMediator {
                 } catch (RuntimeException e) {
                     // the whole stack once in a while: a bot that fails at every question would fill the log
                     String failed = "Bot " + playerId + " failed to answer \"" + decision.getText() + "\" in game " + _gameId + "; it passes";
-                    if (_botFailures++ < 3)
+                    if (_botFailures++ < 3) {
                         LOG.error(failed, e);
+                        capture(GameCapture.BOT, e);
+                    }
                     else
                         LOG.error(failed + ": " + e);
                 }
@@ -2297,6 +2385,7 @@ public class SwccgGameMediator {
                 answers.addAll(SafeAnswers.of(decision));
             }
             try {
+                trying(playerId, answers.get(i), decision);
                 _userFeedback.participantDecided(playerId);
                 decision.decisionMade(answers.get(i));
                 return answers.get(i);
@@ -2314,6 +2403,8 @@ public class SwccgGameMediator {
         _botsGivenUp.add(playerId);
         _botLoopGuard.gaveUp();
         addTimeSpentOnDecisionToUserClock(playerId);
+        if (_tape != null)
+            _tape.trying(DecisionLog.Mark.OUT.of(playerId), GameEndReason.LOSS__DECISION_TIMEOUT.name(), null);
         _swccgoGame.playerLost(playerId, GameEndReason.LOSS__DECISION_TIMEOUT);
         if (!_swccgoGame.isFinished()) {
             _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
@@ -2328,6 +2419,8 @@ public class SwccgGameMediator {
      */
     private void playerDropsOut(String playerId, GameEndReason reason) {
         addTimeSpentOnDecisionToUserClock(playerId);
+        if (_tape != null)
+            _tape.trying(DecisionLog.Mark.OUT.of(playerId), reason.name(), null);
         _swccgoGame.playerLost(playerId, reason);
         if (!_manySeats || _swccgoGame.isFinished())
             return;
@@ -2336,8 +2429,9 @@ public class SwccgGameMediator {
             answered(DecisionLog.Mark.OUT.of(playerId), reason.name());
             _decisionQuerySentTimes.keySet().retainAll(_userFeedback.getUsersPendingDecision());
             startClocksForUsersPendingDecision();
-        } catch (RuntimeException | StackOverflowError e) {
+        } catch (RuntimeException | StackOverflowError | LinkageError e) {
             LOG.error("Error after " + playerId + " went out of game " + _gameId, e);
+            capture(GameCapture.ERROR, e);
             _swccgoGame.abortGame();
         }
     }

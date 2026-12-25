@@ -26,6 +26,7 @@ import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.hall.Announcements;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.league.LeagueFactory;
 import com.gempukku.swccgo.league.LeagueScheduleService;
@@ -38,6 +39,7 @@ import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
 import com.gempukku.swccgo.service.AdminService;
 import com.gempukku.swccgo.service.AuthService;
 import com.gempukku.swccgo.bugreport.BugReports;
+import com.gempukku.swccgo.game.capture.GameCaptures;
 import com.gempukku.swccgo.service.LoginThrottle;
 import com.gempukku.swccgo.security.LegacyHashMigration;
 import com.gempukku.swccgo.security.PasswordHasher;
@@ -190,6 +192,10 @@ public class ServerBuilder {
                         extract(objectMap, ChatServer.class),
                         extract(objectMap, GameRecorder.class),
                         extract(objectMap, InGameStatisticsDAO.class)));
+        // Beside the replays: that folder outlives a deploy
+        GameCaptures captures = new GameCaptures(java.nio.file.Path.of(com.gempukku.swccgo.common.ApplicationConfiguration.getProperty("application.root"), "replays", "captures"));
+        objectMap.put(GameCaptures.class, captures);
+        extract(objectMap, SwccgoServer.class).setCaptures(captures);
 
         objectMap.put(HallServer.class,
                 new HallServer(
@@ -218,6 +224,7 @@ public class ServerBuilder {
                 extract(objectMap, PlayerGameSettingsDAO.class), extract(objectMap, PlayerDAO.class));
         objectMap.put(com.gempukku.swccgo.game.asking.KeptAsking.class, keptAsking);
         extract(objectMap, HallServer.class).setKeptAsking(keptAsking);
+        objectMap.put(Announcements.class, new Announcements(extract(objectMap, PlayerGameSettingsDAO.class)));
         extract(objectMap, HallServer.class).setLeagueEvents(leagueEvents);
         extract(objectMap, HallServer.class).setPlayerTournamentDAO(extract(objectMap, PlayerTournamentDAO.class));
         // The Sabacc campaign (swccg-guild/work#1802): its tables are opened by the Hall

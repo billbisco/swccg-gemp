@@ -21,6 +21,7 @@ import java.util.Set;
 public class Card2_050o extends Card2_050 {
     public Card2_050o() {
         super();
+        setLore("Dejarik hologram creature. These ferocious-looking beasts are gentle, loyal, and often domesticated as guard animals or pets on Kinyen, the Gran homeworld.");
         setGameText("If you just lost a battle and after having forfeited all cards from the battle location still have battle damage remaining, cancel all the remaining battle damage. (Immune to Sense.) OR Cancel Sunsdown.");
         setTextState(new TextState("2_50", "Printed",
                 "A New Hope printing (Decipher, July 1996)",

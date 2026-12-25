@@ -21,6 +21,7 @@ import java.util.Set;
 public class Card2_132o extends Card2_132 {
     public Card2_132o() {
         super();
+        setLore("Dejarik hologram of creature from Clak'dor VII. Ghhhk rise with the dawn, screeching their mating calls across the jungle. Locals use their skin oils as a healing salve.");
         setGameText("If you just lost a battle and after having forfeited all cards from the battle location still have battle damage remaining, cancel all the remaining battle damage. (Immune to Sense.) OR Cancel Nightfall.");
         setTextState(new TextState("2_132", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
