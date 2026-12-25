@@ -27,7 +27,7 @@ public class Card52_160 extends Card2_160o {
     }
 
     @Override
-    protected Filter getSeekerRangeFilter(PhysicalCard self) {
+    protected Filter getTargetProximityFilter(PhysicalCard self) {
         return Filters.presentWith(self);
     }
 }
