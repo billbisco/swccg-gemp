@@ -291,7 +291,7 @@ public class PodraceGameProcess implements GameProcess {
             _placed.computeIfAbsent(racer, r -> new ArrayList<>()).add(card);
         }
         if (!cards.isEmpty())
-            _table.event(game, "raced", racer).text(racer.getName() + "'s race total is " + number(total(game, racer)) + ".");
+            _table.event(game, "raced", racer).text(possessive(racer.getName()) + " race total is " + number(total(game, racer)) + ".");
     }
 
     // ---- the pit window: whoever is behind goes first
@@ -757,7 +757,7 @@ public class PodraceGameProcess implements GameProcess {
         racer.getPodracer().setDamaged(true);
         game.getGameState().invertCard(game, racer.getPodracer(), true);
         game.getGameState().sendMessage(GameUtils.getCardLink(racer.getPodracer()) + " is 'damaged'");
-        _table.event(game, "damaged", racer).text(racer.getName() + "'s Podracer is 'damaged': each race destiny costs 1 Force until it is 'repaired'.");
+        _table.event(game, "damaged", racer).text(possessive(racer.getName()) + " Podracer is 'damaged': each race destiny costs 1 Force until it is 'repaired'.");
         tell(game, "damaged", racer);
     }
 
@@ -765,7 +765,7 @@ public class PodraceGameProcess implements GameProcess {
         racer.getPodracer().setDamaged(false);
         game.getGameState().invertCard(game, racer.getPodracer(), false);
         game.getGameState().sendMessage(GameUtils.getCardLink(racer.getPodracer()) + " is 'repaired'");
-        _table.event(game, "repaired", racer).text(racer.getName() + "'s Podracer is 'repaired'.");
+        _table.event(game, "repaired", racer).text(possessive(racer.getName()) + " Podracer is 'repaired'.");
     }
 
     private void jam(SwccgGame game, PodraceRacer racer) {
@@ -784,7 +784,7 @@ public class PodraceGameProcess implements GameProcess {
         String words = to == Zone.HAND ? "goes back to hand" : to == Zone.LOST_PILE ? "is lost" : "goes to the Used Pile";
         game.getGameState().sendMessage(racer.getSeat() + "'s race destiny " + GameUtils.getCardLink(card) + " " + words);
         _table.event(game, "remove", racer).card(shownCard).with("to", where)
-                .text(racer.getName() + "'s race destiny " + card.getBlueprint().getTitle() + " (" + number(shownCard.value()) + ") " + words + ".");
+                .text(possessive(racer.getName()) + " race destiny " + card.getBlueprint().getTitle() + " (" + number(shownCard.value()) + ") " + words + ".");
     }
 
     private void dealPitCard(SwccgGame game, PodraceRacer racer, boolean tell) {
@@ -963,6 +963,11 @@ public class PodraceGameProcess implements GameProcess {
             words.append(")");
         }
         return words.toString();
+    }
+
+    /** "Sebulba's", "Ben Quadinaros'": as the Podracer cards have it. */
+    private static String possessive(String name) {
+        return name + (name.endsWith("s") ? "'" : "'s");
     }
 
     private static String number(float value) {
