@@ -98,7 +98,7 @@ public class Card_2_132_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("card"));
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetLSCard("nightfall"))) scn.DSChooseCard(scn.GetLSCard("nightfall"));
+        scn.DSChooseCard(scn.GetLSCard("nightfall"));
         scn.PassAllResponses();
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("nightfall"), scn.GetDSCard("card"));
     }

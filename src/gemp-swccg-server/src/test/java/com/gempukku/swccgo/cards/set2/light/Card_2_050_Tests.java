@@ -98,7 +98,7 @@ public class Card_2_050_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(scn.GetLSCard("card"));
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetDSCard("sunsdown"))) scn.LSChooseCard(scn.GetDSCard("sunsdown"));
+        scn.LSChooseCard(scn.GetDSCard("sunsdown"));
         scn.PassAllResponses();
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("sunsdown"), scn.GetLSCard("card"));
     }
