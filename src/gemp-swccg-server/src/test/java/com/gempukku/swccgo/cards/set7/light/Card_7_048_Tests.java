@@ -134,9 +134,8 @@ public class Card_7_048_Tests {
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("threebee"));
         scn.SkipToDSTurn(Phase.MOVE);
         scn.DSUseCardAction(scn.GetDSCard("threebee"), "'Break cover' of a spy");
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetLSCard("card"))) scn.DSChooseCard(scn.GetLSCard("card"));
+        scn.DSChooseCard(scn.GetLSCard("card"));
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("capture")) scn.DSChoose("Escape");
         scn.PassAllResponses();
         assertFalse(scn.GetLSCard("card").isUndercover());
     }

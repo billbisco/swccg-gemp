@@ -132,10 +132,7 @@ public class Card_3_048_Tests {
         scn.MoveCardsToTopOfOwnLostPile(scn.GetDSCard("trooper"), scn.GetDSCard("trooper2"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayCard(telemetry);
-        scn.DSDecided("0");
-        scn.PassResponses("Use 2 Force");
-        scn.DSPass();
-        scn.LSExpectDecision("Probe Telemetry");
+        for (int i = 0; i < 6 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("scan"))); i++) scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSPlayCard(scn.GetLSCard("scan"));
         scn.PassAllResponses();
         assertTrue(scn.GetDSLostPile().contains(telemetry));

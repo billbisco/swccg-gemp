@@ -86,8 +86,8 @@ public class Card_4_120_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("card"));
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(scn.GetDSCard("card"));
-        if (scn.DSHasCardChoiceAvailable(cave)) scn.DSChooseCard(cave);
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(cave);
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(cave, scn.GetDSCard("card")));
         scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
@@ -100,7 +100,7 @@ public class Card_4_120_Tests {
         scn.LSChooseCard(scn.GetLSCard("yoda"));
         scn.LSChooseCard(apprentice);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(apprentice)) scn.LSChooseCard(apprentice);
+        scn.LSChooseCard(apprentice);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("cave"), jediTest));
     }

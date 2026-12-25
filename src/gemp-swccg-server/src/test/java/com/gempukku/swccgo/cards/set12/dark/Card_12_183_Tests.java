@@ -82,7 +82,6 @@ public class Card_12_183_Tests {
         scn.DSDeployCard(scn.GetDSCard("maul"));
         scn.DSChooseCard(scn.GetDSCard("card"));
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("capacity slot")) scn.DSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboard(scn.GetDSCard("card"), scn.GetDSCard("maul")));
         assertEquals(force - (8 - 3), scn.GetDSForcePileCount());

@@ -101,7 +101,7 @@ public class Card_4_101o_Tests {
         assertTrue(scn.IsActiveBattle());
         scn.PrepareDSDestiny(0);
         scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"));
         scn.LSPass();
@@ -124,7 +124,7 @@ public class Card_4_101o_Tests {
         var scn = GetBattle();
         scn.PrepareDSDestiny(7);
         scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         for (int i = 0; i < 40 && scn.GetCurrentDecision().getText().contains("esponses") && !(scn.DSDecisionAvailable("esponses") && scn.DSCardActionAvailable(scn.GetDSCard("card"), "ssassinate")); i++) scn.PlayerPass(scn.GetDecidingPlayer());
         scn.DSUseCardAction(scn.GetDSCard("card"), "ssassinate");
         scn.DSChooseCard(scn.GetLSCard("luke"));

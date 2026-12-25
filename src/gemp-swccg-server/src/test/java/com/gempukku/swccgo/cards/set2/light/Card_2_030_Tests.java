@@ -83,7 +83,7 @@ public class Card_2_030_Tests {
         assertTrue(scn.LSHasCardChoicesAvailable(scn.GetLSCard("corridor"), scn.GetLSCard("compactor")));
         assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetLSCard("bay"), scn.GetLSStartingLocation()));
         scn.LSChooseCard(scn.GetLSCard("compactor"));
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("leia"))) scn.LSChooseCard(scn.GetLSCard("leia"));
+        scn.LSChooseCard(scn.GetLSCard("leia"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("compactor"), scn.GetLSCard("card")));
         return scn;
