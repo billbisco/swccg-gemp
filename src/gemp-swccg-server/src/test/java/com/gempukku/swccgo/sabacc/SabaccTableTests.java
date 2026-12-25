@@ -467,7 +467,8 @@ public class SabaccTableTests {
         assertEquals(2, SabaccTable.payout(2, win, PUNTER, 0.85, () -> 0.6));
         assertEquals(3, SabaccTable.payout(2, win, PUNTER, 1.65, () -> 0.4));
         assertEquals(4, SabaccTable.payout(2, win, PUNTER, 1.65, () -> 0.2));
-        assertEquals(17, SabaccTable.payout(10, win, PUNTER, 1.65, () -> 0.99));
+        assertEquals(17, SabaccTable.payout(10, win, PUNTER, 1.65, () -> 0.1));
+        assertEquals(16, SabaccTable.payout(10, win, PUNTER, 1.65, () -> 0.99));
         Random random = new Random(3);
         long paid = 0;
         for (int i = 0; i < 100_000; i++)
