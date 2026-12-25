@@ -475,9 +475,10 @@ current card; tests `cards/textstates/HothDagobahCloudCityTextStatesTests.java` 
   3_140o 3_141o`. A vehicle in a cargo bay is never piloted, so an AT-AT there still does not count.
 - Parasites: Bog-wing `4_3o 4_3d 4_108o 4_108d` (habitat; carried two sites away if possible), Mynock `4_4o 4_4d 4_110o
   4_110d` (may attach again in the turn it detached), Vine Snake `4_7o 4_7d 4_113o 4_113d` (droids too).
-- `3_127o` I'd Just As Soon Kiss A Wookiee: any just deployed card (not a location) returns to hand, and must be deployed
-  to the same location for free on opponent's next turn: free there, not elsewhere while it can deploy there, and
-  deployed at the end of the deploy phase if still in hand.
+- `3_44o` It Can Wait and `3_127o` I'd Just As Soon Kiss A Wookiee play alike (`ReturnToHandAndRedeploy`): any just
+  deployed card (not a location) returns to hand, and must be deployed to the same location for free on opponent's next
+  turn: free there, not elsewhere while it can deploy there, and deployed at the end of the deploy phase if still in
+  hand. If it cannot deploy there it may deploy elsewhere, for its normal cost.
 - "Must choose to deploy ... or lose Force" (`4_126o 5_20o`): the player may lose the Force at any time in the phase, and
   loses it at the end of the phase if they have done neither.
 - "Here" on a character is the character's location: `4_1o`'s lightsaber may deploy on another character there.
@@ -499,3 +500,20 @@ when it plays differently from the current card, also if it plays as the printed
 - `2_42d` Attack Run has the 2002 text ("TIE pilots present").
 - No state, plays as the current card: the 1998 text of `3_138` (every vehicle has either armor or maneuver) and the other
   errata pages whose words differ.
+
+### White-border reprints (24 Dec 2026)
+
+Decipher's white-border sets repeat the black-border card numbers, some with a new text. A reprint gets a card only when
+its text plays differently from every black-border state of the card; otherwise its id is an unknown card. Tests:
+`WhiteBorderReprintsTests`, `WhiteBorderReprintsGameplayTests`.
+
+- **Ids:** `51_` Premiere Unlimited, `52_` / `53_` / `54_` Revised A New Hope / Hoth / Dagobah, `61_` / `62_` / `63_`
+  The Empire Strikes Back Two-Player, `71_` Premiere Two-Player, each with the black-border card number.
+- **Registration:** `TextState` reads such an id as a text state of the black-border card (`53_44` is a state of `3_44`),
+  so copy limits, bans, formats, the card pool and the "Older card texts" filter need nothing of their own. A format's
+  sets and the deck builder's set filter count it with the set it reprints. No new `ExpansionSet`.
+- **To add one:** class `cards/set53/light/Card53_044` with `setTextState(new TextState("3_44", "Revised", ...))`, the id
+  in `textStates.txt`, its picture in `CardImages.js`, a line in both tests.
+- **Coded:** `52_80 52_160 53_44 53_127 54_57 54_69 54_123 54_125 54_127 54_132 54_143 54_159 54_172 54_178`.
+- `53_44` and `53_127`: "same target(s)" is the card it was attached to, otherwise its location.
+- The anthology previews (`57_` to `59_`) stay aliases of `105_` and `107_` in `blueprintMapping.txt`.

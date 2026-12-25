@@ -1,6 +1,10 @@
 package com.gempukku.swccgo.cards.set3.dark;
 
+<<<<<<< HEAD
 import com.gempukku.swccgo.cards.ReturnJustDeployedCardToHand;
+=======
+import com.gempukku.swccgo.cards.ReturnToHandAndRedeploy;
+>>>>>>> vp/dp6
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -18,11 +22,9 @@ import java.util.List;
  * <p>
  * As printed it returns any card opponent just deployed (the current card, Card3_127, names characters, starships,
  * vehicles, weapons and devices), and on opponent's next turn that same card must be deployed, if possible, to the
- * same location for free; the current card only lets it, or a card of the same title, deploy for free. Played here
- * as: during that turn the card deploys free to that location and, while it can deploy there, not to another; if
- * it is still in hand at the end of the deploy phase, it is then deployed there. A card that was not at a location
- * (e.g. an Effect on a side of the table) just deploys for free again. A location is not returned (it has no "same
- * location" to be deployed to).
+ * same location for free; the current card only lets it, or a card of the same title, deploy for free. {@link
+ * ReturnToHandAndRedeploy} explains how each part of the text is played. Its twin, It Can Wait (Card3_044o), plays
+ * the same.
  */
 public class Card3_127o extends Card3_127 {
     public Card3_127o() {
@@ -35,6 +37,10 @@ public class Card3_127o extends Card3_127 {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
+<<<<<<< HEAD
         return ReturnJustDeployedCardToHand.getActions(playerId, game, effectResult, self, Filters.any, false);
+=======
+        return ReturnToHandAndRedeploy.getActions(playerId, game, effectResult, self, Filters.any, false);
+>>>>>>> vp/dp6
     }
 }

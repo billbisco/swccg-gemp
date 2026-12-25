@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set4.dark;
 
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -35,7 +36,7 @@ public class Card4_127o extends Card4_127 {
 
     @Override
     protected boolean isPilotJustLost(SwccgGame game, EffectResult effectResult) {
-        if (!TriggerConditions.justLostFromLocation(game, effectResult, Filters.pilot, Filters.system)) {
+        if (!TriggerConditions.justLostFromLocation(game, effectResult, Filters.pilot, getLostFromFilter())) {
             return false;
         }
         PhysicalCard wasAboard = ((LostFromTableResult) effectResult).getFromAttachedTo();
@@ -46,5 +47,12 @@ public class Card4_127o extends Card4_127 {
     @Override
     protected Condition getMayBeTargetedCondition() {
         return new TrueCondition();
+    }
+
+    /**
+     * Gets the filter for where the starfighter must have been lost.
+     */
+    protected Filter getLostFromFilter() {
+        return Filters.system;
     }
 }
