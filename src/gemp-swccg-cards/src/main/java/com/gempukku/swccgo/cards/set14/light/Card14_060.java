@@ -30,7 +30,7 @@ public class Card14_060 extends AbstractTransportVehicle {
     public Card14_060() {
         super(Side.LIGHT, 2, 2, 2, null, 4, 3, 3, "Gian Speeder", Uniqueness.UNRESTRICTED, ExpansionSet.THEED_PALACE, Rarity.C);
         setLore("Military repulsorlift armed with three light repeating blasters. With a top speed of 160 kilometers per hour, they have the ability to out-flank an opponent in battle.");
-        setGameText("May add 1 driver and 3 passengers. May move as a 'react' to Naboo sites. Your battle destiny draws are +1 for each of your Royal Naboo Security present. (Limit +3.)");
+        setGameText("May add 1 driver and 3 passengers. May move as a 'react' to Naboo sites. Your battle destiny draws at same site are +1 for each of your Royal Naboo Security present. (Limit +3.)");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         setDriverCapacity(1);
         setPassengerCapacity(3);

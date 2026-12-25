@@ -24,6 +24,11 @@ public class Card4_010o extends Card4_010 {
     }
 
     @Override
+    protected Filter getExceptedFilter() {
+        return Filters.none;
+    }
+
+    @Override
     protected Filter getEffectFilter() {
         return Filters.Effect;
     }

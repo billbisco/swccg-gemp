@@ -31,7 +31,7 @@ public class Card2_010 extends AbstractAlien {
     public Card2_010() {
         super(Side.LIGHT, 3, 4, 4, 1.5, 4, "Hunchback", Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.R1);
         setLore("What hump?");
-        setGameText("On a hunch, if opponent just initiated a Force drain at an adjacent site, you may use 1 Force to search opponent's Force Pile and place out of play one card there that has 'back' in the title; reshuffle.");
+        setGameText("On a hunch, if opponent just announced a Force drain at an adjacent site, you may use 1 Force to search through the opponent's Force Pile and cause one card that has 'back' in the title to be placed out of play. Shuffle, cut and replace.");
         addIcons(Icon.A_NEW_HOPE);
     }
 

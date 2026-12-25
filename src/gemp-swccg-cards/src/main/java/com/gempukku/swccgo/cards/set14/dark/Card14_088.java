@@ -30,7 +30,7 @@ public class Card14_088 extends AbstractRepublic {
     public Card14_088() {
         super(Side.DARK, 2, 2, 2, 2, 4, "Sil Unch", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setLore("Neimoidian Trade Federation Droid Control Ship officer. Specialized in battle droid control programming and interfaces. Does not enjoy being commanded by Daultay Dofine.");
-        setGameText("Adds 3 to power of anything he pilots. While aboard a battleship, that battleship is immune to attrition < 4 and draws a battle destiny if not able to otherwise.");
+        setGameText("Adds 3 to power of anything he pilots. While aboard a battleship, that battleship is immune to attrition < 4 and draws one battle destiny if unable to otherwise.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.PILOT);
         setSpecies(Species.NEIMOIDIAN);
     }

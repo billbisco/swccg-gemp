@@ -25,6 +25,11 @@ public class Card3_024o extends Card3_024 {
     }
 
     @Override
+    protected boolean savesOnlyWhenForfeited() {
+        return false;
+    }
+
+    @Override
     protected Filter getRelatedPlaceFilter(PhysicalCard self) {
         return Filters.relatedSystem(self);
     }

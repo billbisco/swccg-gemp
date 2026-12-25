@@ -38,7 +38,7 @@ public class Card2_102 extends AbstractAlien {
     public Card2_102() {
         super(Side.DARK, 3, 3, 1, 1, 3, Title.Reegesk, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U2);
         setLore("Ranat thief and scavenger from Aralia. Regularly trades with Jawas. Adept at pilfering items without alerting the owner. Willing to steal anything, even trash.");
-        setGameText("Once during each of your control phases, may lose 1 Force to take one vehicle, droid, weapon or device from opponent's Lost Pile or Crash Site Memorial into hand to use as your own.");
+        setGameText("Once each turn during your control phase, may lose 1 Force to search through opponent's Lost Pile or Crash Site Memorial and take one vehicle, droid, weapon or device into your hand to use as your own.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.THIEF, Keyword.SCAVENGER);
         setSpecies(Species.RANAT);

@@ -43,7 +43,7 @@ public class Card5_037 extends AbstractUsedOrLostInterrupt {
     public Card5_037() {
         super(Side.LIGHT, 4, Title.Captive_Pursuit, Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.C);
         setLore("Han could have used a hand. Fortunately, Luke still had one to give.");
-        setGameText("USED: If a battle was just initiated at a site, target a captive present. Captive released if you win battle. LOST: Cancel Aiiii! Aaa! Aggggggggggggg!, Sonic Bombardment, Interrogation Array, This Is Some Rescue or Special Delivery.");
+        setGameText("USED: If a battle was just initiated at a site, target a captive present. Captive released if you win battle. LOST: Cancel Aiiii! Aaa! Agggggggggg!, Sonic Bombardment, Interrogation Array, This Is Some Rescue or Special Delivery.");
         addIcons(Icon.CLOUD_CITY);
     }
 
