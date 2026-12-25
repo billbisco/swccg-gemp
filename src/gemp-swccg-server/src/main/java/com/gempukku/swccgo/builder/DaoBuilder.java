@@ -61,6 +61,7 @@ public class DaoBuilder {
         CachedDeckDAO deckDao = new CachedDeckDAO(dbDeckDao);
         objectMap.put(DeckDAO.class, deckDao);
         objectMap.put(DeckExtrasDAO.class, new DbDeckExtrasDAO(dbAccess));
+        objectMap.put(PublicDeckDAO.class, new DbPublicDeckDAO(dbAccess));
 
         DbCollectionDAO dbCollectionDao = new DbCollectionDAO(dbAccess, collectionSerializer);
         CachedCollectionDAO collectionDao = new CachedCollectionDAO(dbCollectionDao);
