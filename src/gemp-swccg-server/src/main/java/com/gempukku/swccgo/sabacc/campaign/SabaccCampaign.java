@@ -504,13 +504,13 @@ public class SabaccCampaign {
                 pending.add(page.toJson());
         }
         body.put("pendingStory", pending);
-        // The pages already read, in the order they were read (the story so far), for "Read the story so far"
+        // The pages already read, in the story's own order (prologue, each chapter's intro and outro, epilogue), for
+        // "Read the story so far". Not the order read: the saved state doesn't keep it (a JSON set loads back in any
+        // order). Lando's pity notes are left out: they repeat, and they aren't the story.
         List<Map<String, Object>> soFar = new ArrayList<>();
-        for (String id : state.seen) {
-            CampaignBook.Page page = _book.page(id);
-            if (page != null)
+        for (CampaignBook.Page page : _book.storyPages())
+            if (state.seen.contains(page.id()))
                 soFar.add(page.toJson());
-        }
         body.put("storySoFar", soFar);
         List<Map<String, Object>> chapters = new ArrayList<>();
         for (CampaignBook.Chapter chapter : _book.chapters()) {

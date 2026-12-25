@@ -250,6 +250,17 @@ public final class CampaignBook {
     }
 
     /** Any page of the book by id (to show a pending page), or null. */
+    /** Every story page in the order the story tells them: prologue, each chapter's intro then outro, epilogue. */
+    public List<Page> storyPages() {
+        List<Page> pages = new ArrayList<>(prologue());
+        for (Chapter chapter : chapters()) {
+            pages.addAll(chapter.intro());
+            pages.addAll(chapter.outro());
+        }
+        pages.addAll(epilogue());
+        return pages;
+    }
+
     public Page page(String id) {
         List<List<Page>> all = new ArrayList<>();
         all.add(_prologue);
