@@ -50,6 +50,23 @@ public final class AchievementBoard {
         return tiles;
     }
 
+    /**
+     * The earns as another player sees them (swccg-guild/work#1449): a casual game stays private, so its replay is left
+     * out, because anybody with a replay's link can watch it. A league or tournament game keeps its replay.
+     */
+    public static List<PlayerEarn> forOthers(List<PlayerEarn> earns) {
+        List<PlayerEarn> shown = new ArrayList<>();
+        if (earns == null)
+            return shown;
+        for (PlayerEarn earn : earns) {
+            if (earn == null || earn.eventKey() != null)
+                shown.add(earn);
+            else
+                shown.add(new PlayerEarn(earn.achievementId(), earn.metal(), earn.earnedAt(), null, null));
+        }
+        return shown;
+    }
+
     private static Tile tile(AchievementCatalog.Entry entry, List<ShownEarn> earns) {
         String metal = "black";
         boolean silver = false;

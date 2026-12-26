@@ -36,6 +36,19 @@ var PlayerMenu = (function () {
         return String(info.name).toLowerCase() !== me.toLowerCase();
     }
 
+    /**
+     * "Achievements" for a real player (swccg-guild/work#1449): their board, in the hall's own tab; from any other page
+     * (a game) in a new browser tab, so that nobody leaves a game by it. null for guests and bots, which have no board.
+     */
+    function achievementsAction(info) {
+        if (!info || info.kind !== "player" || !info.name)
+            return null;
+        var hash = "#account/achievements?player=" + encodeURIComponent(info.name);
+        if (typeof GempLinks !== "undefined" && GempLinks.started)
+            return {label: "Achievements", href: hash};
+        return {label: "Achievements", href: (typeof GEMP_UI_ROOT === "string" ? GEMP_UI_ROOT : "") + "hall.html" + hash, newTab: true};
+    }
+
     /** {name, kind, playerId} from a chat <user> element (ChatRequestHandler); older servers send only the text. */
     function infoFromUser(user) {
         var text = user.childNodes.length ? user.childNodes[0].nodeValue : "";
@@ -145,7 +158,7 @@ var PlayerMenu = (function () {
 
     /**
      * Opens the menu next to anchor. info: {name, kind, playerId}. actions: [{label, run: function(info)} or
-     * {label, href}], shown under the id line.
+     * {label, href, newTab}], shown under the id line, before the link to a player's achievements.
      */
     function open(anchor, info, actions) {
         var same = anchorEl === anchor;
@@ -157,12 +170,17 @@ var PlayerMenu = (function () {
         menu = $("<div class='player-menu' role='dialog'></div>").attr("aria-label", "Player " + nameText(info.name));
         menu.append($("<div class='player-menu-name'></div>").text(nameText(info.name)));
         menu.append(idLine(info));
+        var board = achievementsAction(info);
+        if (board)
+            actions = (actions || []).concat([board]);
         if (actions && actions.length) {
             var list = $("<div class='player-menu-actions'></div>");
             $.each(actions, function (i, a) {
                 var item = a.href
                     ? $("<a class='player-menu-action'></a>").attr("href", a.href).text(a.label)
                     : $("<button type='button' class='player-menu-action'></button>").text(a.label);
+                if (a.newTab)
+                    item.attr({target: "_blank", rel: "noopener"});
                 item.bind("click", function (e) {
                     if (a.run) {
                         e.preventDefault();
@@ -232,7 +250,7 @@ var PlayerMenu = (function () {
         });
     }
 
-    var api = {open: open, close: close, bind: bind, copyText: copyText, kindOf: kindOf, infoFromUser: infoFromUser, canInviteToTable: canInviteToTable};
+    var api = {open: open, close: close, bind: bind, copyText: copyText, kindOf: kindOf, infoFromUser: infoFromUser, canInviteToTable: canInviteToTable, achievementsAction: achievementsAction};
     if (typeof module === "object" && module.exports)
         module.exports = api;
     return api;

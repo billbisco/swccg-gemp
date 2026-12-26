@@ -33,7 +33,8 @@ import java.util.Set;
 /**
  * GET /achievements[?player=Name]
  * The logged-in player's board, or another player's board when {@code player} names them.
- * Every catalog achievement is returned. An earn carries the replay id of that game when one was stored.
+ * Every catalog achievement is returned. An earn carries the replay id of that game when one was stored; on another
+ * player's board only a league or tournament game does (AchievementBoard.forOthers).
  * GET /achievements/event?event=KEY lists every achievement earned in that event, and who earned it.
  */
 public class AchievementsRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
@@ -69,12 +70,15 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
                 throw new HttpProcessingException(404);
         }
 
+        boolean self = owner.getId() == viewer.getId();
         List<PlayerEarn> earns = _awards.listForPlayer(owner.getId());
+        if (!self)
+            earns = AchievementBoard.forOthers(earns);
         List<AchievementBoard.Tile> tiles = AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, owner.getName());
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("player", owner.getName());
-        body.put("self", owner.getName().equals(viewer.getName()));
+        body.put("self", self);
         body.put("groups", groups(tiles));
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
     }

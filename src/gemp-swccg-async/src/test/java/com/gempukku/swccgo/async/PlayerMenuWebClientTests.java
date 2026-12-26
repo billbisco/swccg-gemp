@@ -63,7 +63,9 @@ public class PlayerMenuWebClientTests {
         Process p = new ProcessBuilder("node", Paths.get("src", "test", "js", "playerMenuTests.js").toString(),
                 WEB.resolve("js/gemp-016/playerMenu.js").toAbsolutePath().toString(),
                 WEB.resolve("js/gemp-016/hallUi.js").toAbsolutePath().toString(),
-                WEB.resolve("js/gemp-016/hall-muted-users/muted-user.functions.js").toAbsolutePath().toString())
+                WEB.resolve("js/gemp-016/hall-muted-users/muted-user.functions.js").toAbsolutePath().toString(),
+                WEB.resolve("js/gemp-016/hallLinks.js").toAbsolutePath().toString(),
+                WEB.resolve("js/gemp-016/achievementsUi.js").toAbsolutePath().toString())
                 .redirectErrorStream(true).start();
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(p.waitFor(60, TimeUnit.SECONDS), "node timed out");

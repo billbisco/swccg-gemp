@@ -101,4 +101,31 @@ public class AchievementBoardTests {
     private static AchievementBoard.Tile tile(List<AchievementBoard.Tile> tiles, String id) {
         return tiles.stream().filter(tile -> id.equals(tile.id())).findFirst().orElseThrow();
     }
+
+    /** swccg-guild/work#1449: a casual game stays private on a board that somebody else looks at. */
+    @Test
+    public void othersSeeNoReplayOfACasualGame() {
+        List<PlayerEarn> earns = List.of(
+                new PlayerEarn("got-him", "silver", 10L, null, "casual"),
+                new PlayerEarn("got-him", "gold", 20L, "League", "league"),
+                new PlayerEarn("i-have-you-now", "silver", 30L, null, "casual2"));
+
+        AchievementBoard.Tile both = tileOf(AchievementBoard.forOthers(earns), "got-him");
+        assertEquals("the count stays", 2, both.count());
+        assertEquals("gold", both.metal());
+        assertEquals(Long.valueOf(10L), both.firstEarnedAt());
+        assertEquals("the league game can be watched", "Luke$league", both.replay());
+        assertNull(both.earns().get(0).replay());
+
+        AchievementBoard.Tile casual = tileOf(AchievementBoard.forOthers(earns), "i-have-you-now");
+        assertEquals(1, casual.count());
+        assertNull(casual.replay());
+
+        assertEquals("the player's own board keeps it", "Luke$casual", tileOf(earns, "got-him").replay());
+    }
+
+    private static AchievementBoard.Tile tileOf(List<PlayerEarn> earns, String id) {
+        return AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, "Luke").stream()
+                .filter(tile -> tile.id().equals(id)).findFirst().orElseThrow();
+    }
 }
