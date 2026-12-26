@@ -13,6 +13,14 @@ event, player, card and more. The server does the searching (`DeckFinder`), from
 Where the server has the deck catalogue (`deck-catalogue.md`), all of these but a player's own decks come from its table and are opened from it, also for a
 visitor and also from the links on wiki pages. The rest of this page is about a server without it.
 
+## By card
+
+"Has this card" takes a whole title ("Darth Vader": every version of that card), words of titles ("luke sky"), or the name of a version as the wiki and the decks
+write it ("Prophetess (V)", "Sense (Light) (Premiere)", "Hidden Base / Systems Will Slip Through Your Fingers"). Such a name finds every version too, like the title.
+Spellings of one title are one card, except that three dots count: "Han Solo" and "Han... Solo" are two cards.
+
+A few titles belong to two different cards, such as Alter of Premiere and of Coruscant. The finder knows only titles, so it finds the decks of both.
+
 ## The wiki's decklists
 
 The file is `decks.jsonl.gz`, made by `authoring/decks/refresh.sh` in the wiki's repository; its format is in `SCHEMA.md` there.

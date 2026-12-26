@@ -16,6 +16,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -129,8 +130,8 @@ public class DeckFinder {
         }
     }
 
-    /** Every part is {@code null} for all. words: each must be in the name, player, event or wiki page. card: a title as it is written, or words that
-     *  are all in one title. */
+    /** Every part is {@code null} for all. words: each must be in the name, player, event or wiki page. card: a title as it is written, words that
+     *  are all in one title, or the name of a version: "Prophetess (V)". */
     public record Question(String kind, Integer year, String event, String player, Side side, String start, String format, String card, String words) {
     }
 
@@ -168,6 +169,8 @@ public class DeckFinder {
     /** Every title of a card has a number, for as long as the server runs. */
     private final Map<String, Integer> _numbers = new HashMap<>();
     private final List<String> _named = new ArrayList<>();
+    /** The same titles by their spelling(). */
+    private final List<String> _spelled = new ArrayList<>();
     private final DeckCatalog _catalog;
     /** Whether _all is from the catalogue. */
     private volatile boolean _catalogued;
@@ -339,6 +342,7 @@ public class DeckFinder {
                 if (_named.size() >= Character.MAX_VALUE)
                     throw new IllegalStateException("Too many titles of cards");
                 _named.add(key);
+                _spelled.add(spelling(key));
                 return _named.size() - 1;
             });
         }
@@ -459,18 +463,28 @@ public class DeckFinder {
         List<String> cardWords = words(question.card()), words = words(question.words());
         BitSet wanted = null;
         if (!cardWords.isEmpty()) {
-            BitSet exact = new BitSet(), some = new BitSet();
+            String asked = question.card().strip();
+            boolean whole = false;
+            BitSet same = spelled(asked), some = new BitSet();
             synchronized (_named) {
                 for (int i = 0; i < _named.size(); i++) {
-                    if (_named.get(i).equals(question.card().strip()))
-                        exact.set(i);
+                    whole |= _named.get(i).equals(asked);
                     if (has(_named.get(i), cardWords))
                         some.set(i);
                 }
             }
             // A whole title, as the list of cards has it, means that card and not also "Luke Skywalker's Lightsaber"; "luke" is
             // a word of many titles, though there is a card "Luke"
-            wanted = decks.stream().anyMatch(deck -> hasAny(deck, exact)) ? exact : some;
+            wanted = whole && inAny(decks, same) ? same : some;
+            // Nothing has all of the words: perhaps it is the name of a version, as the wiki and the lists of cards write it
+            if (!inAny(decks, wanted))
+                for (String title : WikiDecks.titlesIn(asked)) {
+                    BitSet version = spelled(title);
+                    if (inAny(decks, version)) {
+                        wanted = version;
+                        break;
+                    }
+                }
         }
         BitSet cards = wanted;
 
@@ -514,6 +528,30 @@ public class DeckFinder {
         best.sort(Comparator.comparingInt(Choice::count).reversed().thenComparing(Choice::label));
         best = List.copyOf(best.subList(0, Math.min(CARDS_NAMED, best.size())));
         return new Answer(decks, choices, best);
+    }
+
+    /**
+     * A title without capitals, accents and signs: GEMP has "Romas 'Lock' Navander" and "Romas \"Lock\" Navander", "There Is Another" and "There is
+     * Another". Three dots count, because "Han Solo" and "Han... Solo" are two cards.
+     */
+    static String spelling(String title) {
+        return Normalizer.normalize(title.replace("\u2026", "..."), Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replace("...", "\u2026").replaceAll("[^\\p{L}\\p{N}\u2026]", "");
+    }
+
+    /** The numbers of the titles that are spelled like this one. */
+    private BitSet spelled(String title) {
+        String spelling = spelling(title);
+        BitSet numbers = new BitSet();
+        synchronized (_named) {
+            for (int i = 0; i < _spelled.size(); i++)
+                if (_spelled.get(i).equals(spelling))
+                    numbers.set(i);
+        }
+        return numbers;
+    }
+
+    private static boolean inAny(List<Found> decks, BitSet titles) {
+        return !titles.isEmpty() && decks.stream().anyMatch(deck -> hasAny(deck, titles));
     }
 
     private static boolean hasAny(Found deck, BitSet titles) {
