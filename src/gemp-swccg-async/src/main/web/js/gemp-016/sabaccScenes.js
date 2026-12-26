@@ -20,7 +20,8 @@
 //               focus: the % of its width kept in view on a narrow screen
 //   toss        {credits, images, to: [x, y], from: [x, y]}: a few credits thrown into the sand in front of you, bouncing,
 //               with "+50 credits" under them (x, y: % of the screen). They lie there until the next bg or cut. Its sound
-//               is timed to the first one landing
+//               is timed to the first one landing. Without credits no sum is shown; near: true throws them from where you
+//               stand (big at first), a tip on the floor of somebody's hall
 //   purse       {from, to}: a small credits counter at the top that runs up (or down); gone at the next beat without one
 //   sound       a sound effect (path), played once as the beat starts (with a flight: as it takes off), at the volume and
 //               mute of the music; it fades when the beat is over early
@@ -873,7 +874,8 @@ var SabaccScenes = (function () {
                 credits.push({ node: credit[0], shade: shade[0], late: late, x: from[0] / 100 * W - x, y: from[1] / 100 * H - y,
                     slide: (roll() - 0.3) * size * 0.8, turns: 2 + Math.round(roll() * 2), tilt: (roll() - 0.5) * 26 });
             });
-            sand.append(sum);
+            if (toss.credits)
+                sand.append(sum);
             function draw(t) {
                 $.each(credits, function (i, c) {
                     var u = t - c.late, x, y, scale = 1, flip = 1, turn = c.tilt, up = 0;
@@ -882,7 +884,7 @@ var SabaccScenes = (function () {
                         x = (c.x - c.slide) * (1 - s);
                         up = 4 * s * (1 - s) * size * 1.7;
                         y = c.y * (1 - s * s);
-                        scale = 0.25 + 0.75 * s;
+                        scale = toss.near ? 2.4 - 1.4 * s : 0.25 + 0.75 * s;
                         flip = Math.cos(s * c.turns * 2 * Math.PI);
                         turn += (1 - s) * 260;
                         x -= c.slide * s;
@@ -909,7 +911,7 @@ var SabaccScenes = (function () {
                     c.shade.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
                 });
             }
-            var length = TOSS.lands[TOSS.lands.length - 1] + TOSS.throwMs + 500, rung = false, mine = sum[0];
+            var length = TOSS.lands[TOSS.lands.length - 1] + TOSS.throwMs + 500, rung = false, mine = credits[0].node;
             function ring() {
                 if (rung)
                     return;

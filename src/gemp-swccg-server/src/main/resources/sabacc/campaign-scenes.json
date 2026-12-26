@@ -1,0 +1,630 @@
+{
+  "about": "The Sabacc campaign's scenes between its tables (swccg-guild/work#1802): each is a scene like the prologue's, played by sabaccScenes.js. Pictures are cut from the cards (rooms, people, the sandcrawler: Wittin's Sandcrawler); the gate is drawn; the sounds were made for GEMP (audio/sabacc/campaign/LICENSES.md).",
+  "huttese": {
+    "about": "Huttese in these scenes is made of the words in dealer-lines.json and campaign-lines.json, and these, all from the card Ke Chu Ke Kukuta? (6_69).",
+    "words": ["ke", "chu", "kukuta", "balka"]
+  },
+  "scenes": {
+    "sandcrawler": {
+      "id": "sandcrawler",
+      "type": "scene",
+      "flights": {
+        "crossing": {
+          "bright": true,
+          "stages": [
+            {
+              "name": "far-off",
+              "ms": 4300,
+              "still": 2600,
+              "sound": "audio/sabacc/campaign/sandcrawler.mp3",
+              "say": {"text": "The Jawas haul you across the Dune Sea in their sandcrawler…", "delay": 700, "ms": 4000},
+              "layers": [
+                {
+                  "image": "images/sabacc/campaign/scenes/dune-sea.jpg",
+                  "focus": 45,
+                  "stay": 600,
+                  "path": [{"at": 0, "x": 0, "scale": 1.05}, {"at": 4900, "x": 2, "scale": 1.1}]
+                },
+                {
+                  "image": "images/sabacc/campaign/scenes/dune-near.webp",
+                  "focus": 45,
+                  "stay": 600,
+                  "path": [{"at": 0, "x": 0, "y": 38, "scale": 1.05}, {"at": 4900, "x": 4, "y": 36.5, "scale": 1.16}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 16,
+                  "delay": 500,
+                  "stay": 600,
+                  "in": 500,
+                  "out": 700,
+                  "path": [
+                    {"at": 0, "x": 63, "y": 17.5, "scale": 0.3, "opacity": 0.75},
+                    {"at": 1900, "x": 68, "y": 15.9, "scale": 1.0, "tilt": 10}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 16,
+                  "delay": 1000,
+                  "stay": 600,
+                  "in": 500,
+                  "out": 700,
+                  "path": [
+                    {"at": 0, "x": 57, "y": 18.2, "scale": 0.3, "opacity": 0.75},
+                    {"at": 1900, "x": 62, "y": 16.599999999999998, "scale": 1.0, "tilt": 10}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 16,
+                  "delay": 1500,
+                  "stay": 600,
+                  "in": 500,
+                  "out": 700,
+                  "path": [
+                    {"at": 0, "x": 52, "y": 18.8, "scale": 0.3, "opacity": 0.75},
+                    {"at": 1900, "x": 57, "y": 17.2, "scale": 1.0, "tilt": 10}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 16,
+                  "delay": 2000,
+                  "stay": 600,
+                  "in": 500,
+                  "out": 700,
+                  "path": [
+                    {"at": 0, "x": 46, "y": 19.4, "scale": 0.3, "opacity": 0.75},
+                    {"at": 1900, "x": 51, "y": 17.799999999999997, "scale": 1.0, "tilt": 10}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 16,
+                  "delay": 2500,
+                  "stay": 600,
+                  "in": 500,
+                  "out": 700,
+                  "path": [
+                    {"at": 0, "x": 41, "y": 20, "scale": 0.3, "opacity": 0.75},
+                    {"at": 1900, "x": 46, "y": 18.4, "scale": 1.0, "tilt": 10}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 16,
+                  "delay": 3000,
+                  "stay": 600,
+                  "in": 500,
+                  "out": 700,
+                  "path": [
+                    {"at": 0, "x": 35, "y": 20.6, "scale": 0.3, "opacity": 0.75},
+                    {"at": 1900, "x": 40, "y": 19.0, "scale": 1.0, "tilt": 10}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 16,
+                  "delay": 3500,
+                  "stay": 600,
+                  "in": 500,
+                  "out": 700,
+                  "path": [
+                    {"at": 0, "x": 29.5, "y": 21.2, "scale": 0.3, "opacity": 0.75},
+                    {"at": 1900, "x": 34.5, "y": 19.599999999999998, "scale": 1.0, "tilt": 10}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/campaign/scenes/sandcrawler.webp",
+                  "size": 100,
+                  "stay": 600,
+                  "path": [
+                    {"at": 0, "x": 60, "y": 12.5, "scale": 0.15, "tilt": 0.8},
+                    {"at": 1500, "x": 44, "y": 13.2, "scale": 0.165, "tilt": -0.8},
+                    {"at": 3000, "x": 27, "y": 14, "scale": 0.185, "tilt": 0.6},
+                    {"at": 4900, "x": 4, "y": 15, "scale": 0.215, "tilt": -0.4}
+                  ]
+                },
+                {
+                  "frames": {
+                    "images": [
+                      "images/sabacc/campaign/scenes/tracks-1.webp",
+                      "images/sabacc/campaign/scenes/tracks-2.webp",
+                      "images/sabacc/campaign/scenes/tracks-3.webp"
+                    ],
+                    "ms": 130
+                  },
+                  "size": 100,
+                  "stay": 600,
+                  "path": [
+                    {"at": 0, "x": 60, "y": 12.5, "scale": 0.15, "tilt": 0.8},
+                    {"at": 1500, "x": 44, "y": 13.2, "scale": 0.165, "tilt": -0.8},
+                    {"at": 3000, "x": 27, "y": 14, "scale": 0.185, "tilt": 0.6},
+                    {"at": 4900, "x": 4, "y": 15, "scale": 0.215, "tilt": -0.4}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "beside-you",
+              "ms": 6000,
+              "shake": 3,
+              "still": 2900,
+              "say": {"text": "…to the gates of Jabba's Palace.", "delay": 2000, "ms": 3300},
+              "layers": [
+                {
+                  "image": "images/sabacc/campaign/scenes/dune-sea.jpg",
+                  "focus": 60,
+                  "delay": -300,
+                  "stay": 1900,
+                  "in": 500,
+                  "path": [{"at": 0, "x": -4, "y": 14, "scale": 1.5}, {"at": 8200, "x": 5, "y": 14, "scale": 1.56}]
+                },
+                {
+                  "image": "images/sabacc/campaign/scenes/dune-near.webp",
+                  "focus": 55,
+                  "delay": -300,
+                  "stay": 1900,
+                  "in": 500,
+                  "path": [{"at": 0, "x": -6, "y": 38, "scale": 1.5}, {"at": 8200, "x": 12, "y": 38, "scale": 1.56}]
+                },
+                {
+                  "image": "images/sabacc/campaign/scenes/sandcrawler.webp",
+                  "size": 92,
+                  "delay": -100,
+                  "stay": 200,
+                  "path": [
+                    {"at": 0, "x": 118, "y": -3, "scale": 0.92, "tilt": 0.3},
+                    {"at": 900, "x": 88, "y": -2.4, "scale": 0.95, "tilt": -0.7},
+                    {"at": 1900, "x": 54, "y": -3, "scale": 0.99, "tilt": 0.6},
+                    {"at": 3000, "x": 14, "y": -2, "scale": 1.03, "tilt": -0.6},
+                    {"at": 4100, "x": -30, "y": -2.6, "scale": 1.07, "tilt": 0.5},
+                    {"at": 5200, "x": -78, "y": -1.6, "scale": 1.11, "tilt": -0.5},
+                    {"at": 6300, "x": -128, "y": -2, "scale": 1.15, "tilt": 0.3}
+                  ]
+                },
+                {
+                  "frames": {
+                    "images": [
+                      "images/sabacc/campaign/scenes/tracks-1.webp",
+                      "images/sabacc/campaign/scenes/tracks-2.webp",
+                      "images/sabacc/campaign/scenes/tracks-3.webp"
+                    ],
+                    "ms": 75
+                  },
+                  "size": 92,
+                  "delay": -100,
+                  "stay": 200,
+                  "path": [
+                    {"at": 0, "x": 118, "y": -3, "scale": 0.92, "tilt": 0.3},
+                    {"at": 900, "x": 88, "y": -2.4, "scale": 0.95, "tilt": -0.7},
+                    {"at": 1900, "x": 54, "y": -3, "scale": 0.99, "tilt": 0.6},
+                    {"at": 3000, "x": 14, "y": -2, "scale": 1.03, "tilt": -0.6},
+                    {"at": 4100, "x": -30, "y": -2.6, "scale": 1.07, "tilt": 0.5},
+                    {"at": 5200, "x": -78, "y": -1.6, "scale": 1.11, "tilt": -0.5},
+                    {"at": 6300, "x": -128, "y": -2, "scale": 1.15, "tilt": 0.3}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 46,
+                  "delay": 1000,
+                  "stay": 1800,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 64, "y": 28, "scale": 0.4, "opacity": 0.85},
+                    {"at": 2700, "x": 80, "y": 22, "scale": 1.8, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 46,
+                  "delay": 1700,
+                  "stay": 1800,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 42, "y": 30, "scale": 0.4, "opacity": 0.85},
+                    {"at": 2700, "x": 58, "y": 24, "scale": 1.8, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 46,
+                  "delay": 2400,
+                  "stay": 1800,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 34, "y": 29, "scale": 0.4, "opacity": 0.85},
+                    {"at": 2700, "x": 50, "y": 23, "scale": 1.8, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 46,
+                  "delay": 3000,
+                  "stay": 1800,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 10, "y": 31, "scale": 0.4, "opacity": 0.85},
+                    {"at": 2700, "x": 26, "y": 25, "scale": 1.8, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 46,
+                  "delay": 3600,
+                  "stay": 1800,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 8, "y": 28, "scale": 0.4, "opacity": 0.85},
+                    {"at": 2700, "x": 24, "y": 22, "scale": 1.8, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 46,
+                  "delay": 4200,
+                  "stay": 1800,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -14, "y": 31, "scale": 0.4, "opacity": 0.85},
+                    {"at": 2700, "x": 2, "y": 25, "scale": 1.8, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 46,
+                  "delay": 4700,
+                  "stay": 1800,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -20, "y": 29, "scale": 0.4, "opacity": 0.85},
+                    {"at": 2700, "x": -4, "y": 23, "scale": 1.8, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 60,
+                  "delay": 3300,
+                  "stay": 1900,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 22, "y": 36, "scale": 0.6, "opacity": 0.8},
+                    {"at": 3200, "x": 30, "y": 24, "scale": 2.1, "tilt": -14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 60,
+                  "delay": 4300,
+                  "stay": 1900,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -8, "y": 38, "scale": 0.6, "opacity": 0.8},
+                    {"at": 3200, "x": 6, "y": 26, "scale": 2.2, "tilt": 170}
+                  ]
+                },
+                {
+                  "fill": "linear-gradient(rgba(58,30,92,.62) 0%, rgba(168,66,92,.42) 42%, rgba(214,104,48,.34) 100%)",
+                  "front": true,
+                  "delay": 500,
+                  "stay": 1900,
+                  "in": 5200
+                }
+              ]
+            },
+            {"name": "evening", "ms": 1700, "still": false}
+          ]
+        },
+        "gates": {
+          "stages": [
+            {
+              "name": "the-palace",
+              "ms": 5200,
+              "still": 3500,
+              "layers": [
+                {
+                  "image": "images/sabacc/campaign/scenes/jabbas-palace.jpg",
+                  "focus": 33,
+                  "path": [{"at": 0, "x": 0, "y": 0, "scale": 1.02}, {"at": 5200, "x": 4.5, "y": 7, "scale": 1.2}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 70,
+                  "delay": 0,
+                  "stay": 0,
+                  "in": 1200,
+                  "out": 1400,
+                  "path": [
+                    {"at": 0, "x": -60, "y": 34, "scale": 1, "opacity": 0.16},
+                    {"at": 4200, "x": 50, "y": 29, "scale": 1.5, "tilt": 9}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 70,
+                  "delay": 900,
+                  "stay": 0,
+                  "in": 1200,
+                  "out": 1400,
+                  "path": [
+                    {"at": 0, "x": -60, "y": 24, "scale": 1, "opacity": 0.16},
+                    {"at": 4200, "x": 50, "y": 19, "scale": 1.5, "tilt": 9}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "gate-opens": {
+          "stages": [
+            {
+              "name": "shut",
+              "ms": 500,
+              "still": 200,
+              "layers": [
+                {
+                  "image": "images/sabacc/campaign/scenes/entrance-tunnel.jpg",
+                  "focus": 47,
+                  "stay": 4100,
+                  "path": [{"at": 0, "scale": 1.0}, {"at": 4600, "x": 0, "y": 1, "scale": 1.12}]
+                },
+                {
+                  "fill": "linear-gradient(rgba(0,0,0,.9), rgba(0,0,0,.55))",
+                  "stay": 3300,
+                  "path": [{"at": 0, "opacity": 1}, {"at": 3700, "opacity": 0}]
+                },
+                {
+                  "image": "images/sabacc/campaign/scenes/gate.webp",
+                  "front": true,
+                  "stay": 3500,
+                  "path": [
+                    {"at": 0, "y": 2.5, "scale": 1.06},
+                    {"at": 420, "y": 2.5},
+                    {"at": 620, "y": -4},
+                    {"at": 1200, "y": -26},
+                    {"at": 1500, "y": -33},
+                    {"at": 2200, "y": -62},
+                    {"at": 2500, "y": -69},
+                    {"at": 3300, "y": -108},
+                    {"at": 3700, "y": -114}
+                  ]
+                }
+              ],
+              "sound": "audio/sabacc/campaign/palace-gate.mp3"
+            },
+            {
+              "name": "grinding",
+              "ms": 2900,
+              "shake": 4,
+              "still": 1500,
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 50,
+                  "delay": 0,
+                  "stay": 900,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -34, "y": 46, "scale": 0.5, "opacity": 0.55},
+                    {"at": 2600, "x": -50, "y": 30, "scale": 1.6, "tilt": -14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 50,
+                  "delay": 150,
+                  "stay": 900,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 32, "y": 46, "scale": 0.5, "opacity": 0.55},
+                    {"at": 2600, "x": 48, "y": 31, "scale": 1.6, "tilt": 166}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 44,
+                  "delay": 500,
+                  "stay": 900,
+                  "in": 400,
+                  "out": 1200,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 0, "y": 47, "scale": 0.5, "opacity": 0.5},
+                    {"at": 2600, "x": 3, "y": 36, "scale": 1.7, "tilt": 10}
+                  ]
+                }
+              ]
+            },
+            {"name": "open", "ms": 1200, "still": 900}
+          ]
+        }
+      },
+      "beats": [
+        {
+          "text": "R'kik's pouch is empty, and his pride is worse. A deal is a deal.",
+          "bg": "images/sabacc/campaign/scenes/dune-sea.jpg",
+          "transition": "fade",
+          "music": "audio/sabacc/prologue/desert-wind.mp3"
+        },
+        {"flight": "crossing"},
+        {"bg": "images/sabacc/campaign/scenes/jabbas-palace.jpg", "transition": "fade", "flight": "gates"},
+        {
+          "speaker": "Gatekeeper droid",
+          "portrait": "images/sabacc/people/gatekeeper.jpg",
+          "text": "Ke chu ke kukuta? (Who's there? What do you want?)",
+          "bg": "images/sabacc/campaign/scenes/jabbas-palace.jpg",
+          "parked": "gates:end"
+        },
+        {"speaker": "You", "text": "I'm here to see Jabba. And I have plenty of credits."},
+        {
+          "speaker": "Gatekeeper droid",
+          "portrait": "images/sabacc/people/gatekeeper.jpg",
+          "text": "Balka! (Why didn't you say so?)"
+        },
+        {"flight": "gate-opens"},
+        {"bg": "images/sabacc/campaign/scenes/entrance-tunnel.jpg", "parked": "gate-opens:end", "hold": 400}
+      ]
+    },
+    "palace-door": {
+      "id": "palace-door",
+      "type": "scene",
+      "beats": [
+        {
+          "speaker": "Bib Fortuna",
+          "portrait": "images/sabacc/people/bib.jpg",
+          "text": "Achuta, pateesa. Moulee-rah? (Welcome, friend. And what did you bring for poor Bib?)",
+          "bg": "images/sabacc/campaign/rooms/entrance-cavern.jpg",
+          "transition": "fade",
+          "aside": true
+        },
+        {
+          "toss": {
+            "images": [
+              "images/sabacc/prologue/flight/credit-1.webp",
+              "images/sabacc/prologue/flight/credit-2.webp",
+              "images/sabacc/prologue/flight/credit-3.webp",
+              "images/sabacc/prologue/flight/credit-4.webp"
+            ],
+            "from": [56, 108],
+            "to": [58, 66],
+            "near": true
+          },
+          "sound": "audio/sabacc/prologue/credits-drop.mp3",
+          "aside": true
+        },
+        {
+          "speaker": "Bib Fortuna",
+          "portrait": "images/sabacc/people/bib.jpg",
+          "text": "Dopa, dopa. Kee-bah. Jabba yanee chuba. (Good, good. Wait in line. When Jabba is ready, you will be called.)",
+          "aside": true
+        },
+        {
+          "text": "Every gambler in the palace owes Jabba something. Win enough from them, and the Hutt himself might deal you in sooner.",
+          "cast": null
+        }
+      ]
+    },
+    "malakili-before": {
+      "id": "malakili-before",
+      "type": "scene",
+      "beats": [
+        {
+          "speaker": "Malakili",
+          "portrait": "images/sabacc/people/malakili.jpg",
+          "text": "Mind the bones. It's been fed.",
+          "bg": "images/sabacc/campaign/rooms/rancor-pit.jpg",
+          "transition": "fade"
+        },
+        {"speaker": "You", "text": "And if you leave the room?"},
+        {"speaker": "Malakili", "portrait": "images/sabacc/people/malakili.jpg", "text": "Then it's still hungry. Sit."}
+      ]
+    },
+    "malakili-after": {
+      "id": "malakili-after",
+      "type": "scene",
+      "beats": [
+        {
+          "speaker": "Malakili",
+          "portrait": "images/sabacc/people/malakili.jpg",
+          "text": "That was the meat money! What's it supposed to eat now?",
+          "bg": "images/sabacc/campaign/rooms/rancor-pit.jpg"
+        },
+        {"text": "Malakili looks at the dark end of the pit. Then he looks at you."},
+        {
+          "cut": "images/sabacc/people/rancor.jpg",
+          "focus": 22,
+          "effect": "shake",
+          "sound": "audio/sabacc/campaign/rancor-growl.mp3",
+          "hold": 2900
+        },
+        {
+          "speaker": "Malakili",
+          "portrait": "images/sabacc/people/malakili.jpg",
+          "text": "Run. I'm counting to three, and I can't count."
+        },
+        {
+          "text": "You don't stay to hear two.",
+          "bg": "images/sabacc/campaign/rooms/lower-passages.jpg",
+          "transition": "flash",
+          "effect": "shake"
+        }
+      ]
+    },
+    "jabba-summons": {
+      "id": "jabba-summons",
+      "type": "scene",
+      "beats": [
+        {
+          "speaker": "Bib Fortuna",
+          "portrait": "images/sabacc/people/bib.jpg",
+          "text": "Achuta, pateesa. Jabba yanee chuba. Boska! (There you are, friend. Jabba has summoned you. Come!)",
+          "bg": "images/sabacc/campaign/rooms/antechamber.jpg",
+          "transition": "fade"
+        },
+        {
+          "speaker": "Bib Fortuna",
+          "portrait": "images/sabacc/people/bib.jpg",
+          "text": "Bo shuda! Sooga Jabba! (On your best manners. His Eminence, Jabba the Hutt!)",
+          "bg": "images/sabacc/campaign/rooms/audience-chamber.jpg",
+          "transition": "fade",
+          "aside": true
+        },
+        {
+          "speaker": "Jabba the Hutt",
+          "portrait": "images/sabacc/people/jabba.jpg",
+          "text": "Ho ho! Chuba, koochoo. Ke chu? (Ho ho! The little gambler. And what do you want?)"
+        },
+        {"speaker": "You", "text": "A ship. And safe passage out of this system."},
+        {
+          "speaker": "Jabba the Hutt",
+          "portrait": "images/sabacc/people/jabba.jpg",
+          "text": "Keepuna? Dopa. Boska? Ho ho, na. (A ship, I can find. Safe passage? Ho ho. No promises.)"
+        },
+        {
+          "speaker": "Jabba the Hutt",
+          "portrait": "images/sabacc/people/jabba.jpg",
+          "text": "Coona bata keepuna. Kava keepuna, mee jah! (Imperial Star Destroyers love to stop a ship for inspection. The nice ones, they keep.)"
+        },
+        {"speaker": "You", "text": "I thought nothing leaves Tatooine without your say."},
+        {
+          "speaker": "Jabba the Hutt",
+          "portrait": "images/sabacc/people/jabba.jpg",
+          "text": "Ho ho ho! Jabba yanee. Chuba sabacc sooga? Bata! (Ho ho ho! I'll think about it. They call you a legend at sabacc. Show me.)"
+        },
+        {
+          "speaker": "Bib Fortuna",
+          "portrait": "images/sabacc/people/bib.jpg",
+          "text": "Kee-bah, pateesa. Nolya dopa. (Sit, friend. And lose politely.)",
+          "cast": [
+            {"name": "Bib Fortuna", "portrait": "images/sabacc/people/bib.jpg"},
+            {"name": "Jabba the Hutt", "portrait": "images/sabacc/people/jabba.jpg"}
+          ]
+        }
+      ]
+    }
+  }
+}
