@@ -43,7 +43,7 @@ public class Card225_031 extends AbstractImmediateEffect {
     public Card225_031() {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, "The Client's Bounty", Uniqueness.UNIQUE, ExpansionSet.SET_25, Rarity.V);
         setLore("One of the most profitable occupations in the galaxy is hunting down and capturing wanted beings. The more notable the quarry, the more profitable the venture.");
-        setGameText("Deploy on opponent's just deployed character. Once per turn, if a bounty hunter here, may reveal the top card of each player's Reserve Deck. If this character is about to be captured, retrieve 2 Force (3 if The Client on table) and return this card to your hand. [Immune to Control.]");
+        setGameText("Deploy on opponent's just deployed character. Once per turn, if a bounty hunter here, may reveal the top card of each player's Reserve Deck. If this character about to be captured, retrieve 2 Force (3 if The Client on table) and return this card to your hand. [Immune to Control.]");
         addIcons(Icon.VIRTUAL_SET_25);
         addImmuneToCardTitle(Title.Control);
         addKeywords(Keyword.BOUNTY, Keyword.DEPLOYS_ON_CHARACTERS);

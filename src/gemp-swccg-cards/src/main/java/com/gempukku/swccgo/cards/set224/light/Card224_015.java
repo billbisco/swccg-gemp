@@ -36,7 +36,7 @@ public class Card224_015 extends AbstractRebel {
     public Card224_015() {
         super(Side.LIGHT, 1, 3, 3, 3, 6, Title.Madine, Uniqueness.UNIQUE, ExpansionSet.SET_24, Rarity.V);
         setLore("Military advisor to Mon Mothma. Leader of commando project. Corellian native. Defected to the Alliance shortly after the Battle of Yavin. Rescued by Rogue Squadron.");
-        setGameText("Scout. Once during your deploy phase, if present at a battleground, may [upload] a scout of ability < 3 (or any [Endor] scout). During battle here (or same system as Ackbar) may retrieve 1 Force if you played Critical Error Revealed.");
+        setGameText("Scout. Once during your deploy phase, if present at a battleground, may [upload] a scout of ability < 3 (or any [Endor] scout). During battle here or at same system as Ackbar, if you just played Critical Error Revealed, may retrieve 1 Force.");
         addIcons(Icon.ENDOR, Icon.WARRIOR, Icon.VIRTUAL_SET_24);
         addKeywords(Keyword.GENERAL, Keyword.LEADER, Keyword.SCOUT);
         setSpecies(Species.CORELLIAN);
