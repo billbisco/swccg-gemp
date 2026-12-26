@@ -321,3 +321,20 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c79a62; }
     .pr-bump, .pr-pop, .pr-bonus, .pr-chip-new, .pr-finish, .pr-hurt .pr-cam img, .pr-flash-on { animation: none !important; }
     .pr-place-in { animation-name: pr-call; }
 }
+
+/* the notch and the home bar: everything to read and to press stays clear of them, the picture goes on under them */
+#podrace { overflow: visible; inset: env(safe-area-inset-top) env(safe-area-inset-right) max(0px, env(safe-area-inset-bottom) - 8px) env(safe-area-inset-left); }
+.pr-world, .pr-flash, .pr-dialog { width: auto; height: auto; inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * max(0px, env(safe-area-inset-bottom) - 8px)) calc(-1 * env(safe-area-inset-left)); }
+/* the help first, then the cards to choose from, where both do not fit beside each other */
+@media (max-width: 1360px), (max-height: 560px) {
+    #podrace:has(.pr-help:not([hidden])) .pr-tray:not(.pr-bet) { display: none; }
+    #podrace:has(:is(.pr-chat, .pr-menu):not([hidden])) .pr-help { display: none; }
+}
+@media (max-width: 1000px), (max-height: 560px) {
+    #podrace:has(.pr-help:not([hidden])) .pr-tray { display: none; }
+    .pr-help { max-height: calc(100% - 16px); overflow-y: auto; } #podrace .pr-help-ok { position: sticky; bottom: 0; background: #331e11; }
+    .pr-chat, .pr-menu { z-index: 10; max-height: calc(100% - 16px); overflow-y: auto; }
+}
+/* the course is short there: "Lap 2" and "Finish" do not both fit */
+@media (min-width: 641px) and (max-width: 1000px) and (min-height: 521px) { .pr-lapgate:nth-last-child(2) { font-size: 0; } }
+@media (min-width: 641px) and (max-width: 790px) and (min-height: 521px) { .pr-lapgate:nth-last-child(3) { font-size: 0; } }

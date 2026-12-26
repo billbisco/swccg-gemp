@@ -119,6 +119,14 @@ body.ss-playing { overflow: hidden; }
     .ss-aside .ss-person { width: calc(50vw - 16px); }
     .ss-subtitle .ss-text { font-size: 18px; }
 }
+@media (pointer: coarse) { .ss-skip, .ss-sound { min-height: 42px; } }
+/* a phone on its side: a lower box, and the people keep a size to be seen in */
+@media (max-height: 520px) and (orientation: landscape) {
+    .ss-text { font-size: 16px; line-height: 1.35; }
+    .ss-dialog { bottom: 8px; padding: 10px 16px; }
+    .ss-cast { top: 10px; bottom: 104px; }
+    .ss-person { width: min(calc((100vh - 114px) * 1.5), calc((94vw - (var(--people) - 1) * 2vw) / var(--people))); }
+}
 @media (prefers-reduced-motion: reduce) {
     .ss-bg, .ss-shake { animation: none; }
 }

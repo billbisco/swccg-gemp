@@ -527,3 +527,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     #senate *, #senate *::before { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; transition: none !important; }
     .sb-ticker p { animation: none !important; }
 }
+
+/* the notch and the home bar: everything to read and to press stays clear of them, the chamber goes on under them */
+#senate { padding: env(safe-area-inset-top) env(safe-area-inset-right) max(0px, env(safe-area-inset-bottom) - 8px) env(safe-area-inset-left); }
+.sb-panel { margin: env(safe-area-inset-top) env(safe-area-inset-right) 0 0; }
+@media (max-width: 700px) { #senate { padding-bottom: 0; } } /* the desk has it there */
+@media (pointer: coarse) {
+    #senate .sb-third, #senate .sb-btn-small { min-height: 40px; }
+    #senate .sb-tabs button, #senate .sb-pace button { min-height: 44px; }
+    #senate #chatBox .chatTalk { flex: none; height: 44px !important; font-size: 16px !important; }
+}
+#senate:has(:is(.sb-chat, .sb-menu):not([hidden])) .sb-help { display: none; } /* they open in the same corner */
