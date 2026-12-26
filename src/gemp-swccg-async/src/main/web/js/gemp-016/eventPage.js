@@ -65,6 +65,11 @@ EventPage.prototype.failed = function (title, text) {
     this.root.attr("aria-busy", "false").empty().append($("<h1></h1>").text(title), $("<p role='alert'></p>").text(text), this.ways());
 };
 
+/** The link to what is shown now. */
+EventPage.prototype.copy = function () {
+    return $("<p></p>").append(copyLinkButton(this.url(this.player && !this.game ? this.player : null, this.game)));
+};
+
 /** The links at the end of every view. */
 EventPage.prototype.ways = function () {
     return $("<nav aria-label='More'></nav>").append($("<a href='decks.html'>Find decks</a>"), $("<a href='hall.html'>Game Hall</a>"));
@@ -112,7 +117,7 @@ EventPage.prototype.facts = function () {
 EventPage.prototype.showEvent = function () {
     var event = this.event, that = this;
     this.title();
-    this.root.empty().append($("<h1></h1>").text(event.name), $("<p class='ep-facts'></p>").text(this.facts()));
+    this.root.empty().append($("<h1></h1>").text(event.name), $("<p class='ep-facts'></p>").text(this.facts()), this.copy());
     if (event.decks)
         this.root.append($("<p class='ep-ways'></p>").append($("<a>The decks of this event</a>").attr("href", "decks.html?event=" + encodeURIComponent(event.id))));
 
@@ -184,7 +189,7 @@ EventPage.prototype.showPlayer = function (row) {
     this.root.empty().append(this.back(), $("<h1></h1>").text(row.player),
         $("<p class='ep-facts'></p>").text(["Place " + row.standing + " of " + this.event.standings.length, EventPage.record(row), EventPage.count(row.points, "point"),
             row.dropped ? "Left early" : null].filter(Boolean).join(" \u00b7 ")),
-        this.deck(row));
+        this.copy(), this.deck(row));
     if (!games.length)
         this.root.append("<p>No game has been played yet.</p>");
     this.games(games, row.player);
@@ -195,7 +200,7 @@ EventPage.prototype.showGame = function (game) {
     var that = this, names = [game.dark, game.light].filter(Boolean);
     this.title(names.join(" and "));
     this.root.empty().append(this.back(), $("<h1></h1>").text(names.join(" and ")), $("<p class='ep-facts'></p>").text(EventPage.round(game)),
-        $("<p></p>").append(this.words(game)), $("<p></p>").text(EventPage.about(game)));
+        $("<p></p>").append(this.words(game)), $("<p></p>").text(EventPage.about(game)), this.copy());
     $.each(this.event.standings, function (i, row) {
         if ($.inArray(row.player, names) >= 0)
             that.root.append(that.deck(row));

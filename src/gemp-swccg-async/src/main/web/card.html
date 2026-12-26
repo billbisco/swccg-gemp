@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Card - Gemp-Swccg</title>
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/cardDetails.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/cardPage.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-migrate-1.4.1.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardDetailsPanel.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cardPage.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () { new CardPage($("#card")); });
+    </script>
+</head>
+<body>
+<main class="card-page">
+    <div id="card" aria-busy="true"><p role="status">Loading...</p></div>
+    <nav aria-label="More"><a href="decks.html">Find decks</a><a href="formats.html">Formats</a><a href="hall.html">Game Hall</a></nav>
+</main>
+</body>
+</html>

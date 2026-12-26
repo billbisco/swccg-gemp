@@ -22,6 +22,7 @@
 .card-detail-versions button { flex: 1; text-align: left; }
 .card-detail-versions button[aria-pressed=true] { background: #554400; border-color: #d4af37; }
 .card-detail-versions a { padding: 0.35em 0.2em; }
+.card-detail-link { margin-top: 1em; }
 .card-detail-formats { columns: 2; column-gap: 1em; font-size: 0.86em; }
 .card-detail-formats li { break-inside: avoid; margin-bottom: 2px; }
 

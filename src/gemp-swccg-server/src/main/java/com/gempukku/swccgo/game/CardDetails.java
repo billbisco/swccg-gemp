@@ -96,6 +96,14 @@ public record CardDetails(String id, String title, Version version, String errat
                 ErrataCards.of(library).getIssuers(id, library), textsOf(library, id, card), legal, versions);
     }
 
+    /**
+     * The same for somebody without an account, as a link to a card shows it: without playtesting, and without a card whose current text no format allows yet.
+     */
+    public static CardDetails forVisitor(SwccgCardBlueprintLibrary library, Collection<SwccgFormat> formats, String blueprintId) {
+        CardDetails details = of(library, formats, blueprintId, false);
+        return details == null || details.formats().isEmpty() && details.version().kind().equals("current") ? null : details;
+    }
+
     /** As validating a deck does: the format may play another text of the card, and that one is checked. */
     public static boolean allows(SwccgFormat format, String id) {
         try {
