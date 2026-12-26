@@ -1,6 +1,6 @@
 # Sabacc campaign prologue music (swccg-guild/work#1829)
 
-Every track here must be CC0 (public domain dedication: no copyright, no attribution required). The page plays silence when a file is missing.
+Every music track here must be CC0 (public domain dedication: no copyright, no attribution required). The page plays silence when a file is missing.
 
 | File | Track | Artist | Source | Licence |
 |---|---|---|---|---|
@@ -9,3 +9,5 @@ Every track here must be CC0 (public domain dedication: no copyright, no attribu
 | desert-wind.mp3 | Looping Gentle Wind Ambience on an Open Desert Plain | dhallcomposer | https://freesound.org/s/697217 | Creative Commons 0 |
 
 Licences checked on the source pages on 25 Dec 2026.
+
+The sound effects credits-drop.mp3, engine-landing.mp3 and engine-liftoff.mp3 were made for GEMP (26 Dec 2026): synthesised from sine waves and noise, with no recording or sample in them.
