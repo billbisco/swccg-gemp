@@ -211,7 +211,9 @@ public class SabaccTableGameProcess implements GameProcess {
     }
 
     private void askForBet(SwccgGame game) {
-        int minimum = _table.getMinimumBet();
+        // A dealer with less left than the table's smallest bet plays for what they have
+        final int cap = Math.max(1, _table.getListener().betCap());
+        final int minimum = Math.min(_table.getMinimumBet(), cap);
         if (_table.getMaxHands() > 0 && _handNumber >= _table.getMaxHands()) {
             endTable(game, "the table's last hand has been played");
             return;
@@ -239,7 +241,7 @@ public class SabaccTableGameProcess implements GameProcess {
         }
         _step = Step.PLAY_HAND;
         _table.update("bet", _handNumber, _bet, _punterBalance);
-        final int maximum = Math.max(Math.min(minimum, _punterBalance), Math.min(_table.getListener().betCap(),
+        final int maximum = Math.max(Math.min(minimum, _punterBalance), Math.min(cap,
                 _table.getMaximumBet() > 0 ? Math.min(_table.getMaximumBet(), _punterBalance) : _punterBalance));
         game.getUserFeedback().sendAwaitingDecision(_punter,
                 new IntegerAwaitingDecision("Hand " + (_handNumber + 1) + ": choose your bet (" + minimum + " to " + maximum

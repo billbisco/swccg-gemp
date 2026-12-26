@@ -30,7 +30,7 @@ import static org.junit.Assert.*;
 /**
  * The Sabacc campaign's real prologue (swccg-guild/work#1829, prologue.json): every card it names exists, every
  * scripted table deals and ends exactly as the script says on the real engine, the coach's every step can be done,
- * and the money adds up from table to table to 30,000, down to nothing, and
+ * and the money adds up from table to table (the beaten dealers in between included) to 30,000, down to nothing, and
  * on to a debt of 40,000 to Lando.
  */
 public class SabaccPrologueContentTests {
@@ -55,11 +55,11 @@ public class SabaccPrologueContentTests {
                 new Played(PUNTER, 10, 9, 800, 2000, 0),
                 new Played(PUNTER, 10, 10, 1000, 3000, 0)});      // a tie won on fewer cards
         EXPECTED.put("lando-light-table", new Played[]{
-                new Played(PUNTER, 11, 10, 1000, 4000, 0),
-                new Played(PUNTER, 8, 14, 2000, 6000, 0),
-                new Played(PUNTER, 11, -1, 3000, 12000, 0),       // perfect sabacc: double
-                new Played(PUNTER, 12, 13, 4000, 16000, 0),       // both bust, the player by less
-                new Played(PUNTER, 11, -1, 7000, 30000, 0)});     // perfect sabacc again: the peak
+                new Played(PUNTER, 11, 10, 1000, 8000, 0),
+                new Played(PUNTER, 8, 14, 2000, 10000, 0),
+                new Played(PUNTER, 11, -1, 3000, 16000, 0),       // perfect sabacc: double
+                new Played(PUNTER, 12, 13, 4000, 20000, 0),       // both bust, the player by less
+                new Played(PUNTER, 11, -1, 5000, 30000, 0)});     // perfect sabacc again: the peak
         EXPECTED.put("lando-dark-table", new Played[]{
                 new Played(DEALER, 12, 10, 8000, 22000, 0),
                 new Played(DEALER, 10, 10, 10000, 12000, 0),      // a tie lost on more cards
@@ -116,6 +116,84 @@ public class SabaccPrologueContentTests {
         assertEquals("the Lucky Break", PrologueBook.parse(json).ship().get("name"));
     }
 
+    /** You land on Platform 327 and play the technician there (your ship behind them), meet Rystall in the plaza, and only then see the Casino. */
+    @Test
+    public void theFirstTablesStandWhereTheStoryIs() throws Exception {
+        PrologueBook book = PrologueBook.parse(text());
+        String[][] places = {
+                {"technician", "Cloud City: Platform 327", "lucky-break.jpg"},
+                {"rystall-table", "Cloud City: Downtown Plaza", "downtown-plaza.jpg"},
+                {"lando-light-table", "Cloud City: Casino", "casino-light.jpg"}};
+        for (String[] place : places) {
+            PrologueBook.Item item = book.item(place[0]);
+            SabaccDealers.Dealer dealer = SabaccDealers.get().byId(item.table().dealerId());
+            PrologueTable table = new PrologueTable(item, dealer, PUNTER, t -> { });
+            assertEquals(place[0], place[1], table.getLairTitle());
+            assertEquals(place[0], "images/sabacc/prologue/" + place[2], item.table().background());
+            com.gempukku.swccgo.game.SwccgCardBlueprint site = LIBRARY.getSwccgoCardBlueprint(table.getLair());
+            assertTrue(site.getTitle() + " is " + place[1], site.getTitle().startsWith(place[1]));
+            assertEquals(place[0] + ": a site of the dealer's side", dealer.getSide(), site.getSide().name());
+            assertTrue(place[0] + ": the site is in the dealer's deck", table.dealerDeck().getCards().contains(table.getLair()));
+        }
+    }
+
+    /** Between two tables a scene's credits counter runs on from the last purse, step by step, to the next one. */
+    @Test
+    public void theDealersCounterRunsFromPurseToPurse() throws Exception {
+        List<PrologueBook.Item> sequence = PrologueBook.parse(text()).sequence();
+        int counted = 0;
+        for (int i = 1; i < sequence.size() - 1; i++) {
+            PrologueBook.Item item = sequence.get(i);
+            if (item.isTable())
+                continue;
+            Played[] before = EXPECTED.get(sequence.get(i - 1).id());
+            int purse = before[before.length - 1].purse(); // each table starts where the last one, and the scene after it, ended
+            for (Object o : item.raw().getJSONArray("beats")) {
+                JSONObject counter = ((JSONObject) o).getJSONObject("purse");
+                if (counter == null)
+                    continue;
+                assertEquals(item.id() + " counts on", purse, counter.getIntValue("from"));
+                assertTrue(item.id() + " counts up", counter.getIntValue("to") > purse);
+                purse = counter.getIntValue("to");
+                counted++;
+            }
+            assertEquals(item.id() + " ends on the next table's purse", sequence.get(i + 1).table().purse(), purse);
+        }
+        assertEquals("four beaten dealers", 4, counted);
+    }
+
+    /** One spelling of a name per portrait up to the lift-off, so the right person is lit; Bom Vimdin's plate says what he is. */
+    @Test
+    public void everyFaceHasOneName() throws Exception {
+        Map<String, String> names = new HashMap<>();
+        for (PrologueBook.Item item : PrologueBook.parse(text()).sequence()) {
+            List<JSONObject> scenes = new ArrayList<>();
+            if (!item.isTable())
+                scenes.add(item.raw());
+            else
+                for (PrologueBook.Hand hand : item.table().hands())
+                    if (hand.sceneAfter() != null)
+                        scenes.add(hand.sceneAfter());
+            for (JSONObject scene : scenes)
+                for (Object o : scene.getJSONArray("beats")) {
+                    JSONObject beat = (JSONObject) o;
+                    if (beat.containsKey("flight") && "exile".equals(item.id()))
+                        break; // the desert is told on its own
+                    if (beat.getString("portrait") != null)
+                        assertName(names, beat.getString("portrait"), beat.getString("speaker"));
+                    if (beat.getJSONArray("cast") != null)
+                        for (Object p : beat.getJSONArray("cast"))
+                            assertName(names, ((JSONObject) p).getString("portrait"), ((JSONObject) p).getString("name"));
+                }
+        }
+        assertEquals("Bom Vimdin, Advosze", names.get("images/sabacc/people/bom.jpg"));
+    }
+
+    private static void assertName(Map<String, String> names, String portrait, String name) {
+        String known = names.putIfAbsent(portrait, name);
+        assertTrue(portrait + " is " + known + " and " + name, known == null || known.equals(name));
+    }
+
     @Test
     public void everyScriptedTablePlaysAsWritten() throws Exception {
         PrologueBook book = PrologueBook.parse(text());
@@ -126,8 +204,6 @@ public class SabaccPrologueContentTests {
                 continue;
             Played[] expected = EXPECTED.get(item.id());
             assertNotNull("an expected result for table " + item.id(), expected);
-            if (purseAfter >= 0)
-                assertEquals("table " + item.id() + " starts with what the last one ended on", purseAfter, item.table().purse());
             purseAfter = play(item, expected);
             hands += expected.length;
             lastDebt = expected[expected.length - 1].debt();
@@ -246,7 +322,7 @@ public class SabaccPrologueContentTests {
             public String currency() {
                 return script.currency();
             }
-        }, script.handCount()).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+        }, script.handCount()).withDealerCharacter(dealer.getName()).withLair(script.getLair())
                 .withMaximumBet(1_000_000).withHousePays(1.0).withChance(() -> 0.0).withHandHook(script).withScripted(true);
         script.setTable(table);
         game.setSabaccTable(table);

@@ -220,6 +220,23 @@ public class SabaccTableTests {
         }
     }
 
+    /** A dealer with fewer credits left than the table's smallest bet plays for what they have (4 left, bets from 5). */
+    @Test
+    public void theSmallestBetShrinksToTheDealersLastCredits() throws Exception {
+        JSONArray decks = dealerDecks();
+        Bank bank = new Bank(100) {
+            @Override
+            public int betCap() {
+                return 4;
+            }
+        };
+        Table table = new Table(decks.getJSONObject(0), decks.getJSONObject(1), bank, new Bot(7, 5), 1, false, false,
+                usual -> new SabaccTable(DEALER, null, false, 5, bank, 1));
+        table.playOut();
+        assertEquals("a bet of 5 isn't asked for, or taken", List.of(4), bank.bets);
+        assertTrue(table.bot.decisionTexts.keySet().toString(), table.bot.decisionTexts.keySet().stream().anyMatch(t -> t.contains("choose your bet")));
+    }
+
     @Test
     public void eachDealerPlaysTwentyHandsAgainstEveryOtherDeck() throws Exception {
         JSONArray decks = dealerDecks();

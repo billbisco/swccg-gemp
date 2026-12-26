@@ -716,11 +716,28 @@ var SabaccTablePage = (function () {
             var exact = this.exactBet(v, decision);
             if (exact)
                 this.betDraft = null;
+            // A bet kept from the hand before never stands over what this hand allows (a dealer's last credits)
+            if (this.betDraft)
+                this.betDraft = Math.max(min, Math.min(max, this.betDraft));
             var current = exact || this.betDraft || this.defaultBet(decision);
             // One exact bet: a plain read-only box, which has no arrows and takes no wheel, keys or typing
             var input = exact ? $("<input type='text' class='sb-bet-box sb-bet-locked' readonly='readonly' tabindex='-1' aria-label='Bet'>").val(exact.toLocaleString())
-                : $("<input type='number' class='sb-bet-box' aria-label='Bet'>").attr({ min: min, max: max }).val(current);
-            if (!exact) input.bind("input change", function () { that.betDraft = parseInt(input.val(), 10) || null; that.drawCentre(that.view, decision); });
+                : $("<input type='number' class='sb-bet-box' aria-label='Bet'>").attr({ min: min }).val(current);
+            // Too much is put right at once, and the dealer (or the table) says why. No max on the box, so its arrow
+            // can ask for one credit too many
+            if (!exact) input.bind("input change", function (e) {
+                var typed = parseInt(input.val(), 10);
+                if (typed > max) {
+                    typed = max;
+                    input.val(max);
+                    that.tooMuch(max);
+                } else if (e.type === "change" && !(typed >= min)) {
+                    typed = min;
+                    input.val(min);
+                }
+                that.betDraft = typed || null;
+                that.drawCentre(that.view, decision);
+            });
             var chips = $("<div class='sb-quick'></div>");
             var limit = v.table && v.table.maxBet;
             var amounts = [[5, "5"], [10, "10"], [25, "25"], [50, "50"], [Math.floor(max / 2), "Half"], [max, limit && max === limit ? "Max" : "All"]];
@@ -746,10 +763,7 @@ var SabaccTablePage = (function () {
                         return;
                     }
                     var bet = parseInt(input.val(), 10);
-                    if (isNaN(bet) || bet < min || bet > max) {
-                        that.toast("Bet from " + min + " to " + max + ".");
-                        return;
-                    }
+                    bet = isNaN(bet) ? min : Math.max(min, Math.min(max, bet));
                     that.betDraft = bet;
                     LastBet.set(that.betGame(), bet);
                     that.decide(decision.id, String(bet));
@@ -843,6 +857,21 @@ var SabaccTablePage = (function () {
     };
 
     // ---- the dealer's lines
+    /** The player asks to bet more than this hand allows: the dealer minds if it's their last credits, else the table says so. */
+    SabaccTablePage.prototype.tooMuch = function (max) {
+        var v = this.view || {}, c = v.campaign || {};
+        var lines = c.overBank || [];
+        if (c.bankLeft === max && lines.length) {
+            // A different line each time, starting anywhere
+            this.overBankAt = this.overBankAt == null ? Math.floor(Math.random() * lines.length) : this.overBankAt + 1;
+            var line = lines[this.overBankAt % lines.length];
+            this.showSay(line.say, line.means, line.mood);
+            return;
+        }
+        this.toast(v.balance != null && max >= v.balance ? "That's all you have: " + this.money(max, v.currency) + "."
+            : "The most you can bet here is " + this.money(max, v.currency) + ".");
+    };
+
     SabaccTablePage.prototype.drawSay = function (v) {
         var says = v.says || [];
         if (!says.length)
@@ -853,8 +882,13 @@ var SabaccTablePage = (function () {
         this.lastSayId = latest.id;
         if (latest.ageMs > 8000)
             return;
+        this.showSay(latest.text, latest.translation, latest.mood);
+    };
+
+    /** The dealer's words in the bubble, with the face to match. */
+    SabaccTablePage.prototype.showSay = function (text, translation, mood) {
         var bubble = this.$(".sb-bubble");
-        var mood = latest.mood || "neutral";
+        mood = mood || "neutral";
         var moods = "sb-mood-happy sb-mood-angry sb-mood-neutral sb-mood-smug sb-mood-bored sb-mood-surprised";
         bubble.removeClass(moods).addClass("sb-mood-" + mood);
         // The dealer's face moves with the line: an angry shake, a happy bounce, a smug lean, a bored sag, a start
@@ -862,8 +896,8 @@ var SabaccTablePage = (function () {
         face.removeClass(moods);
         if (face.length && face[0].offsetWidth >= 0) // restart the animation
             face.addClass("sb-mood-" + mood);
-        bubble.find(".sb-bubble-text").text(latest.text);
-        bubble.find(".sb-bubble-means").text(latest.translation || "");
+        bubble.find(".sb-bubble-text").text(text);
+        bubble.find(".sb-bubble-means").text(translation || "");
         bubble.stop(true, true).fadeIn(200);
         clearTimeout(this.sayTimer);
         this.sayTimer = setTimeout(function () { bubble.fadeOut(400); }, 5500);

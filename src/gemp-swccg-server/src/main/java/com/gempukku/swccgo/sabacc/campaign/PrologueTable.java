@@ -125,6 +125,16 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
         return _dealer;
     }
 
+    /** The site laid on the table: the script's place, or else the dealer's lair. */
+    public String getLair() {
+        return _script.lair() != null ? _script.lair() : _dealer.getLair();
+    }
+
+    /** The place in the page's heading: the script's, or else the dealer's lair. */
+    public String getLairTitle() {
+        return _script.lairTitle() != null ? _script.lairTitle() : _dealer.getLairTitle();
+    }
+
     /** How many hands the table deals (it closes after the last). */
     public int handCount() {
         return _script.hands().size();
@@ -143,6 +153,8 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
 
     public SwccgDeck dealerDeck() {
         SwccgDeck deck = _dealer.deck(_dealer.getName() + "'s sabacc deck");
+        if (_script.lair() != null)
+            deck.addCard(_script.lair());
         for (PrologueBook.Hand hand : _script.hands()) {
             for (String card : hand.dealerCards())
                 deck.addCard(card);

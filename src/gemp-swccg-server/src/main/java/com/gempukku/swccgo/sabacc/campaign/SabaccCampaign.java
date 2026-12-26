@@ -468,6 +468,8 @@ public class SabaccCampaign {
         campaign.put("role", sitting._opponent.role());
         campaign.put("bank", sitting._opponent.bank());
         campaign.put("bankLeft", bankLeft(state, sitting._chapter, sitting._opponent));
+        // What the dealer says to a bet over the credits they have left (the page picks one)
+        campaign.put("overBank", com.gempukku.swccgo.sabacc.SabaccTableHost.linesOf(sitting._dealer.getId(), "overBank"));
         campaign.put("purse", state.purse);
         campaign.put("beaten", sitting._brokeBank);
         campaign.put("currency", "credits");

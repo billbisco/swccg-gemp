@@ -8,26 +8,210 @@
   "sequence": [
     {
       "type": "scene",
-      "id": "casino",
+      "id": "arrival",
+      "flights": {
+        "arrival": {
+          "craft": {
+            "image": "images/sabacc/prologue/flight/ship-body.webp",
+            "gear": "images/sabacc/prologue/flight/ship-gear.webp",
+            "size": 62,
+            "ratio": 0.305,
+            "engine": [99, 49],
+            "flare": 0.8,
+            "shadow": [10, 82, 82, 27],
+            "start": {"x": 57, "y": -26, "scale": 0.06, "tilt": -2, "glow": 0.9}
+          },
+          "bright": true,
+          "stages": [
+            {
+              "name": "cloud-city",
+              "ms": 2900,
+              "still": 1700,
+              "sound": "audio/sabacc/prologue/engine-liftoff.mp3",
+              "craft": {"x": 31, "y": -15, "scale": 0.24},
+              "say": {"text": "Cloud City. High above the clouds of Bespin, your luck is running hot.", "delay": 400, "ms": 4300},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/sky-light.webp",
+                  "stay": 2900,
+                  "path": [{"at": 0, "x": 0, "y": 0, "scale": 1.04}, {"at": 5800, "x": 2, "y": 2, "scale": 1.16}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/city-light.webp",
+                  "size": 92,
+                  "stay": 2900,
+                  "path": [
+                    {"at": 0, "x": -9, "y": 12, "scale": 0.66},
+                    {"at": 3000, "x": -7, "y": 13, "scale": 0.84},
+                    {"at": 5800, "x": 4, "y": 19, "scale": 1.4}
+                  ]
+                },
+                {
+                  "delay": -1200,
+                  "stay": 600,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-white.webp"],
+                    "count": 5,
+                    "size": [30, 80],
+                    "ms": [4200, 2600],
+                    "angle": 12,
+                    "opacity": 0.8,
+                    "seed": 8
+                  }
+                }
+              ]
+            },
+            {"name": "nearer", "ms": 1900, "still": 1300, "craft": {"x": -4, "y": 1, "scale": 0.86, "tilt": 2, "glow": 1}},
+            {
+              "name": "into-the-clouds",
+              "ms": 850,
+              "still": false,
+              "craft": {"x": -27, "y": 9, "scale": 1.05, "tilt": 1},
+              "layers": [
+                {
+                  "delay": -900,
+                  "stay": 500,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-white.webp"],
+                    "count": 9,
+                    "size": [80, 170],
+                    "ms": [1500, 900],
+                    "angle": 10,
+                    "seed": 3
+                  }
+                },
+                {
+                  "fill": "radial-gradient(circle, #ffffff, #dfeaf2)",
+                  "front": true,
+                  "delay": 0,
+                  "stay": 900,
+                  "in": 800,
+                  "out": 750
+                }
+              ]
+            },
+            {
+              "name": "over-the-pad",
+              "ms": 150,
+              "still": false,
+              "craft": {"x": 21, "y": -74, "scale": 0.6, "tilt": -3, "glow": 0.5}
+            },
+            {
+              "name": "descent",
+              "ms": 1900,
+              "still": false,
+              "sound": "audio/sabacc/prologue/engine-landing.mp3",
+              "craft": {"x": 6, "y": -22, "scale": 0.76, "tilt": 2, "gear": 0.55, "lift": 0.7, "glow": 0.3},
+              "layers": [
+                {"fill": "linear-gradient(#3b2c44 0%, #624254 30%, #a8745a 62%, #d99a62 100%)", "delay": -150, "stay": 3000},
+                {
+                  "image": "images/sabacc/prologue/flight/skyline.webp",
+                  "focus": 46,
+                  "delay": -150,
+                  "stay": 3000,
+                  "path": [{"at": 0, "y": -3, "scale": 1.15}, {"at": 3400, "y": -6, "scale": 1.12}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/platform.webp",
+                  "focus": 46,
+                  "delay": -150,
+                  "stay": 3000,
+                  "path": [{"at": 0, "y": 0, "scale": 1.17}, {"at": 3400, "y": -6, "scale": 1.12}]
+                },
+                {
+                  "fill": "linear-gradient(rgba(255,190,130,.08), rgba(255,140,80,.20))",
+                  "front": true,
+                  "delay": -150,
+                  "stay": 3000
+                }
+              ]
+            },
+            {
+              "name": "touchdown",
+              "ms": 1300,
+              "shake": 2,
+              "still": false,
+              "craft": {"x": -1, "y": 12.5, "scale": 0.84, "tilt": 0, "gear": 1, "lift": 1, "glow": 0.25},
+              "say": {"text": "Platform 327.", "delay": 300, "ms": 2400},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 38,
+                  "delay": 200,
+                  "stay": 1600,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -6, "y": 21, "scale": 0.4, "opacity": 0.7},
+                    {"at": 2400, "x": -34, "y": 25, "scale": 1.25, "tilt": -8}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 38,
+                  "delay": 300,
+                  "stay": 1600,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 6, "y": 21, "scale": 0.4, "opacity": 0.7},
+                    {"at": 2400, "x": 32, "y": 26, "scale": 1.3, "tilt": 172}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 34,
+                  "delay": 650,
+                  "stay": 1500,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": 0, "y": 24, "scale": 0.5, "opacity": 0.7},
+                    {"at": 2400, "x": -3, "y": 33, "scale": 1.5, "tilt": -12}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 30,
+                  "delay": 100,
+                  "stay": 1500,
+                  "in": 350,
+                  "out": 1100,
+                  "path": [
+                    {"at": 0, "x": 2, "y": 18, "scale": 0.5, "opacity": 0.7},
+                    {"at": 2400, "x": 14, "y": 17, "scale": 1.3, "tilt": 10}
+                  ]
+                }
+              ]
+            },
+            {"name": "engines-off", "ms": 1700, "still": 1600, "craft": {"y": 13, "lift": 0, "glow": 0}}
+          ]
+        }
+      },
       "beats": [
         {
-          "text": "Cloud City. High above the clouds of Bespin, your luck is running hot.",
-          "bg": "images/sabacc/prologue/casino-light.jpg",
-          "transition": "eyelid",
+          "flight": "arrival",
           "music": "audio/sabacc/prologue/casino-bright.mp3"
         },
         {
-          "text": "Your purse: 500 credits. Your ship, {ship}, waits on Platform 327."
+          "text": "Your ship: {ship}. Your purse: 500 credits.",
+          "bg": "images/sabacc/prologue/lucky-break.jpg",
+          "parked": "arrival:end"
         },
         {
+          "aside": true,
           "speaker": "Lobot",
           "portrait": "images/sabacc/people/lobot-light.jpg",
-          "text": "Lobot nods once. The lights on his headset blink."
+          "text": "Lobot is waiting for you. He nods once. The lights on his headset blink."
         },
         {
+          "aside": true,
           "speaker": "Cloud City Technician",
           "portrait": "images/sabacc/people/technician.jpg",
-          "text": "Lobot welcomes you to the Casino. He says your credits are very welcome here.",
+          "text": "Lobot welcomes you to Cloud City and its fine amenities. The spas, the sunsets, the Casino.",
           "cast": [
             {
               "name": "Lobot",
@@ -40,13 +224,27 @@
           ]
         },
         {
+          "aside": true,
           "speaker": "You",
           "text": "Does he always let you do the talking?"
         },
         {
+          "aside": true,
           "speaker": "Cloud City Technician",
           "portrait": "images/sabacc/people/technician.jpg",
-          "text": "He's got the whole city in his head. Talking would slow him down. Fancy a friendly hand?"
+          "text": "He's got the whole city in his head. Talking would slow him down."
+        },
+        {
+          "aside": true,
+          "speaker": "Cloud City Technician",
+          "portrait": "images/sabacc/people/technician.jpg",
+          "text": "But we know who you are. Everybody who's ever lost at sabacc does."
+        },
+        {
+          "aside": true,
+          "speaker": "Cloud City Technician",
+          "portrait": "images/sabacc/people/technician.jpg",
+          "text": "One game, right here? I'd never forgive myself."
         }
       ]
     },
@@ -54,11 +252,13 @@
       "type": "table",
       "id": "technician",
       "dealer": "cc-technician",
+      "lair": "5_83",
+      "lairTitle": "Cloud City: Platform 327",
       "playerDeck": "lando-dark",
       "purse": 500,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/cc-technician.png",
-      "background": "images/sabacc/prologue/casino-light.jpg",
+      "background": "images/sabacc/prologue/lucky-break.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
@@ -80,7 +280,7 @@
               "mood": "happy"
             },
             "win": {
-              "say": "Bust. That's the house being generous. Don't get used to it.",
+              "say": "Bust. That was my lunch money.",
               "mood": "surprised"
             }
           },
@@ -117,7 +317,7 @@
               "mood": "smug"
             },
             "win": {
-              "say": "You've done this before. Lobot, is this one a professional?",
+              "say": "And that was my rent.",
               "mood": "surprised"
             }
           },
@@ -135,15 +335,11 @@
           "sceneAfter": {
             "beats": [
               {
-                "speaker": "Lobot",
-                "portrait": "images/sabacc/people/lobot-light.jpg",
-                "text": "Lobot's headset blinks twice.",
-                "bg": "images/sabacc/prologue/casino-light.jpg"
-              },
-              {
+                "aside": true,
                 "speaker": "Cloud City Technician",
                 "portrait": "images/sabacc/people/technician.jpg",
-                "text": "He says: probably.",
+                "text": "You live up to your reputation.",
+                "bg": "images/sabacc/prologue/lucky-break.jpg",
                 "cast": [
                   {
                     "name": "Lobot",
@@ -154,6 +350,18 @@
                     "portrait": "images/sabacc/people/technician.jpg"
                   }
                 ]
+              },
+              {
+                "aside": true,
+                "speaker": "Lobot",
+                "portrait": "images/sabacc/people/lobot-light.jpg",
+                "text": "Lobot's headset blinks twice."
+              },
+              {
+                "aside": true,
+                "speaker": "Cloud City Technician",
+                "portrait": "images/sabacc/people/technician.jpg",
+                "text": "He says he could have told me that. The Casino is this way."
               }
             ]
           }
@@ -165,17 +373,22 @@
       "id": "rystall",
       "beats": [
         {
-          "text": "Rystall's table sits by the windows over the Downtown Plaza.",
+          "text": "The way to the Casino crosses the Downtown Plaza. You don't get far.",
           "bg": "images/sabacc/prologue/downtown-plaza.jpg",
           "transition": "fade"
         },
         {
           "speaker": "Rystall",
           "portrait": "images/sabacc/people/rystall.jpg",
-          "text": "A new face at my table. Lando likes new faces. They tend to leave lighter."
+          "text": "Lando likes new faces. They tend to leave lighter."
         },
         {
-          "text": "New table, new tricks: wild cards and clone cards."
+          "speaker": "Rystall",
+          "portrait": "images/sabacc/people/rystall.jpg",
+          "text": "Why should he have all the fun? Play me first."
+        },
+        {
+          "text": "New opponent, new tricks: wild cards and clone cards."
         }
       ]
     },
@@ -187,7 +400,7 @@
       "purse": 800,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/rystall.png",
-      "background": "images/sabacc/prologue/casino-light.jpg",
+      "background": "images/sabacc/prologue/downtown-plaza.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
@@ -324,11 +537,55 @@
       "id": "lando-arrives",
       "beats": [
         {
-          "speaker": "Lando Calrissian",
-          "portrait": "images/sabacc/people/lando-light.jpg",
-          "text": "Friend, you've cleaned out every table on the floor. Let's see what you've really got.",
+          "text": "The Casino. Word gets around. The dealers try you one at a time.",
           "bg": "images/sabacc/prologue/casino-light.jpg",
           "transition": "fade"
+        },
+        {
+          "speaker": "Chyler",
+          "portrait": "images/sabacc/people/chyler.jpg",
+          "text": "Lando's going to kill me.",
+          "purse": {
+            "from": 3000,
+            "to": 3500
+          }
+        },
+        {
+          "speaker": "Barquin D'an",
+          "portrait": "images/sabacc/people/barquin.jpg",
+          "text": "Bidd'ak. Dooz nar vee. (Fine. Back to the band.)",
+          "purse": {
+            "from": 3500,
+            "to": 4500
+          }
+        },
+        {
+          "speaker": "Sergeant Edian",
+          "portrait": "images/sabacc/people/edian.jpg",
+          "text": "We're supposed to make money for the Casino, not lose it.",
+          "purse": {
+            "from": 4500,
+            "to": 5500
+          }
+        },
+        {
+          "speaker": "Willrow Hood",
+          "portrait": "images/sabacc/people/hood.jpg",
+          "text": "Take the credits. You're not getting this.",
+          "purse": {
+            "from": 5500,
+            "to": 7000
+          }
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/people/lando-light.jpg",
+          "text": "Welcome to Cloud City. Lando Calrissian. You, of course, need no introduction."
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/people/lando-light.jpg",
+          "text": "Forgive my dealers, they're not in your class. You belong at the highest-stakes table in the house. Mine."
         },
         {
           "speaker": "You",
@@ -337,7 +594,7 @@
         {
           "speaker": "Lando Calrissian",
           "portrait": "images/sabacc/people/lando-light.jpg",
-          "text": "My casino, my table. The rules are the same for everybody. Mostly."
+          "text": "My casino, my table. The rules are the same for everybody."
         },
         {
           "speaker": "Lando Calrissian",
@@ -355,7 +612,7 @@
       "id": "lando-light-table",
       "dealer": "lando-light",
       "playerDeck": "lando-dark",
-      "purse": 3000,
+      "purse": 7000,
       "housePays": 1.0,
       "portrait": "images/sabacc/lando-light.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
@@ -487,7 +744,7 @@
             },
             "win": {
               "say": "You went bust. I went bust worse.",
-              "mood": "angry"
+              "mood": "bored"
             }
           },
           "steps": [
@@ -507,7 +764,7 @@
           ]
         },
         {
-          "bet": 7000,
+          "bet": 5000,
           "punter": [
             "1_235",
             "3_135"
@@ -526,8 +783,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "7000",
-              "coach": "Tonight you can't lose. Bet 7,000."
+              "answer": "5000",
+              "coach": "Tonight you can't lose. Bet 5,000."
             }
           ]
         }
@@ -823,7 +1080,7 @@
               {
                 "speaker": "Lando Calrissian",
                 "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "Sorry, friend. Just unlucky."
+                "text": "Sorry, friend. You were just unlucky. Don't blame your bad luck on me."
               },
               {
                 "speaker": "Lando Calrissian",
@@ -874,6 +1131,276 @@
       "type": "scene",
       "id": "exile",
       "flights": {
+        "desert-landing": {
+          "bright": true,
+          "craft": {
+            "image": "images/sabacc/prologue/flight/craft-body.webp",
+            "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+            "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+            "size": 36,
+            "ratio": 0.965,
+            "hinge": 65.8,
+            "engine": [93.5, 50.5],
+            "start": {"x": 46, "y": -66, "scale": 0.42, "tilt": -4, "glow": 0.9}
+          },
+          "stages": [
+            {
+              "name": "coming-in",
+              "ms": 1900,
+              "still": false,
+              "sound": "audio/sabacc/prologue/engine-landing.mp3",
+              "craft": {"x": 2, "y": -34, "scale": 0.74, "tilt": 6, "gear": 0.2, "lift": 0.5, "glow": 0.6},
+              "layers": [{"image": "images/sabacc/prologue/tatooine-desert.jpg", "focus": 56, "stay": 3100}],
+              "say": {"text": "Tatooine. The Dune Sea.", "delay": 1300, "ms": 3000}
+            },
+            {
+              "name": "touchdown",
+              "ms": 1300,
+              "shake": 2,
+              "still": false,
+              "craft": {"x": -15, "y": 4.6, "scale": 0.92, "tilt": 0, "wing": 0, "gear": 1, "glow": 0.3, "lift": 1},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 40,
+                  "delay": -300,
+                  "stay": 2000,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -20, "y": 16, "scale": 0.4, "opacity": 0.7},
+                    {"at": 2900, "x": -46, "y": 18, "scale": 1.4, "tilt": -8}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 40,
+                  "delay": -150,
+                  "stay": 2000,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -9, "y": 16, "scale": 0.4, "opacity": 0.7},
+                    {"at": 2800, "x": 18, "y": 19, "scale": 1.45, "tilt": 172}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 36,
+                  "delay": 250,
+                  "stay": 1700,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -15, "y": 18, "scale": 0.5, "opacity": 0.7},
+                    {"at": 2400, "x": -14, "y": 27, "scale": 1.7, "tilt": -12}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 34,
+                  "delay": 0,
+                  "stay": 1700,
+                  "in": 350,
+                  "out": 1100,
+                  "path": [
+                    {"at": 0, "x": -14, "y": 12, "scale": 0.5, "opacity": 0.7},
+                    {"at": 2400, "x": -4, "y": 9, "scale": 1.5, "tilt": 10}
+                  ]
+                }
+              ]
+            },
+            {"name": "engines-idle", "ms": 1800, "still": 1700, "craft": {"y": 5, "lift": 0, "glow": 0}}
+          ]
+        },
+        "desert-liftoff": {
+          "bright": true,
+          "craft": {
+            "image": "images/sabacc/prologue/flight/craft-body.webp",
+            "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+            "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+            "size": 36,
+            "ratio": 0.965,
+            "hinge": 65.8,
+            "engine": [93.5, 50.5],
+            "start": {"x": -15, "y": 5, "scale": 0.92, "tilt": 0, "wing": 0, "gear": 1, "glow": 0, "lift": 0}
+          },
+          "stages": [
+            {
+              "name": "engines",
+              "ms": 1500,
+              "shake": 3,
+              "still": 1100,
+              "sound": "audio/sabacc/prologue/engine-liftoff.mp3",
+              "craft": {"y": 4.2, "lift": 1, "glow": 0.5},
+              "layers": [
+                {"image": "images/sabacc/prologue/tatooine-desert.jpg", "focus": 56, "stay": 4700},
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 42,
+                  "delay": 250,
+                  "stay": 1700,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -20, "y": 16, "scale": 0.4, "opacity": 0.7},
+                    {"at": 2900, "x": -50, "y": 16, "scale": 1.6, "tilt": -8}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 42,
+                  "delay": 380,
+                  "stay": 1700,
+                  "in": 350,
+                  "out": 1100,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -9, "y": 16, "scale": 0.4, "opacity": 0.7},
+                    {"at": 2800, "x": 26, "y": 19, "scale": 1.7, "tilt": 172}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 34,
+                  "delay": 600,
+                  "stay": 1500,
+                  "in": 350,
+                  "out": 1100,
+                  "path": [
+                    {"at": 0, "x": -14, "y": 12, "scale": 0.5, "opacity": 0.7},
+                    {"at": 2400, "x": -2, "y": 6, "scale": 1.7, "tilt": 10}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "rise",
+              "ms": 1300,
+              "shake": 1,
+              "still": 900,
+              "craft": {"x": -13, "y": -18, "scale": 0.88, "tilt": 9, "wing": 1, "gear": 0, "lift": 0.45, "glow": 0.9},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 70,
+                  "delay": -700,
+                  "stay": 1500,
+                  "in": 500,
+                  "out": 1500,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -12, "y": 18, "scale": 0.5, "opacity": 0.95},
+                    {"at": 2700, "x": 4, "y": 30, "scale": 2.3, "tilt": 14}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/dust.webp",
+                  "size": 60,
+                  "delay": -500,
+                  "stay": 1700,
+                  "in": 500,
+                  "out": 1500,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -16, "y": 20, "scale": 0.5, "opacity": 0.95},
+                    {"at": 2900, "x": -34, "y": 34, "scale": 2.2, "tilt": 190}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "away",
+              "ms": 1900,
+              "still": 700,
+              "craft": {"x": -46, "y": -44, "scale": 0.13, "tilt": 13, "lift": 0, "glow": 1}
+            },
+            {"name": "gone", "ms": 300, "still": false, "craft": {"x": -51, "y": -47, "scale": 0.08, "opacity": 0}},
+            {"name": "alone", "ms": 1200, "still": 700}
+          ]
+        },
+        "farmer-walk": {
+          "bright": true,
+          "stages": [
+            {
+              "name": "far-off",
+              "ms": 2300,
+              "still": 1500,
+              "layers": [
+                {"image": "images/sabacc/prologue/tatooine-desert.jpg", "focus": 56, "stay": 3300},
+                {
+                  "frames": {
+                    "images": [
+                      "images/sabacc/prologue/flight/figure-1.webp",
+                      "images/sabacc/prologue/flight/figure-2.webp",
+                      "images/sabacc/prologue/flight/figure-3.webp",
+                      "images/sabacc/prologue/flight/figure-2.webp"
+                    ],
+                    "ms": 210
+                  },
+                  "size": 10,
+                  "stay": 450,
+                  "in": 700,
+                  "out": 450,
+                  "path": [
+                    {"at": 0, "x": 6, "y": -7.5, "scale": 0.17, "haze": 1},
+                    {"at": 2750, "x": 4.5, "y": -3.5, "scale": 0.3, "haze": 0.55}
+                  ]
+                },
+                {
+                  "fill": "radial-gradient(closest-side, rgba(255,250,228,.85), rgba(255,248,220,.45) 55%, rgba(255,248,220,0))",
+                  "size": 46,
+                  "ratio": 0.12,
+                  "front": true,
+                  "stay": 450,
+                  "in": 500,
+                  "out": 450,
+                  "path": [
+                    {"at": 0, "x": 6, "y": -3.6, "opacity": 0.75, "haze": 0.6},
+                    {"at": 2750, "x": 4.5, "y": 1, "opacity": 0.35, "haze": 0.3}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "nearer",
+              "ms": 3300,
+              "still": 1500,
+              "layers": [
+                {
+                  "fill": "radial-gradient(closest-side, rgba(60,36,10,.6), rgba(60,36,10,0))",
+                  "size": 17,
+                  "ratio": 0.2,
+                  "delay": -150,
+                  "in": 450,
+                  "path": [{"at": 0, "x": 2.6, "y": 7, "scale": 0.28}, {"at": 3450, "x": 0.5, "y": 36, "scale": 1}]
+                },
+                {
+                  "frames": {
+                    "images": [
+                      "images/sabacc/prologue/flight/figure-1.webp",
+                      "images/sabacc/prologue/flight/figure-2.webp",
+                      "images/sabacc/prologue/flight/figure-3.webp",
+                      "images/sabacc/prologue/flight/figure-2.webp"
+                    ],
+                    "ms": 210
+                  },
+                  "size": 20,
+                  "delay": -150,
+                  "in": 450,
+                  "path": [
+                    {"at": 0, "x": 3, "y": 0, "scale": 0.3, "haze": 0.35},
+                    {"at": 3450, "x": 1, "y": 10, "scale": 1.12, "haze": 0}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
         "bespin-tatooine": {
           "craft": {
             "image": "images/sabacc/prologue/flight/craft-body.webp",
@@ -892,7 +1419,7 @@
               "shake": 5,
               "still": 1200,
               "craft": {"y": 13.4, "lift": 1, "glow": 0.35},
-              "say": {"speaker": "Bom Vimdin", "text": "Vrakka! (Hold on!)", "delay": 500, "ms": 2200},
+              "say": {"speaker": "Bom Vimdin, Advosze", "text": "Vrakka! (Hold on!)", "delay": 500, "ms": 2200},
               "layers": [
                 {"fill": "linear-gradient(#3b2c44 0%, #624254 30%, #a8745a 62%, #d99a62 100%)", "stay": 4600},
                 {
@@ -1136,7 +1663,7 @@
       },
       "beats": [
         {
-          "text": "Lobot and two Wing Guard troopers walk you to the landing platform.",
+          "text": "Lobot and two Wing Guard troopers walk you back to Platform 327.",
           "bg": "images/sabacc/prologue/platform-327.jpg",
           "transition": "fade",
           "cast": [
@@ -1175,7 +1702,7 @@
           "text": "Lobot points at a battered landing craft."
         },
         {
-          "speaker": "Bom Vimdin",
+          "speaker": "Bom Vimdin, Advosze",
           "portrait": "images/sabacc/people/bom.jpg",
           "text": "Hrrask! Vhoka tem, krrik. (In you go, deadbeat.)",
           "parked": "bespin-tatooine",
@@ -1186,7 +1713,7 @@
               "portrait": "images/sabacc/people/blendin.jpg"
             },
             {
-              "name": "Bom Vimdin",
+              "name": "Bom Vimdin, Advosze",
               "portrait": "images/sabacc/people/bom.jpg"
             }
           ]
@@ -1194,35 +1721,78 @@
         {
           "speaker": "Trooper Jerrol Blendin",
           "portrait": "images/sabacc/people/blendin.jpg",
-          "text": "Bom flies Lando's deadbeats out. Where to, Bom?",
+          "text": "Bom's an Advosze. He flies Lando's deadbeats out. Where to, Bom?",
           "aside": true
         },
         {
-          "speaker": "Bom Vimdin",
+          "speaker": "Bom Vimdin, Advosze",
           "portrait": "images/sabacc/people/bom.jpg",
           "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)",
           "aside": true
         },
         {
-          "flight": "bespin-tatooine"
+          "flight": "bespin-tatooine",
+          "sound": "audio/sabacc/prologue/engine-liftoff.mp3"
         },
         {
-          "text": "You wake up in the desert.",
+          "flight": "desert-landing",
           "bg": "images/sabacc/prologue/tatooine-desert.jpg",
           "transition": "eyelid",
           "music": "audio/sabacc/prologue/desert-wind.mp3"
         },
         {
-          "speaker": "Bom Vimdin",
-          "portrait": "images/sabacc/people/bom.jpg",
-          "text": "Zhaal vasha. Krrik ohk-tor. (Fifty credits. Pay Lando back, deadbeat.)"
+          "speaker": "Bom Vimdin, Advosze",
+          "text": "Hrrask, krrik. Vhoka ohk-tor. (Out you get, deadbeat. Look at you. I almost feel sorry for you.)"
         },
         {
-          "text": "The landing craft lifts off and leaves you in its dust."
+          "toss": {
+            "credits": 50,
+            "images": [
+              "images/sabacc/prologue/flight/credit-1.webp",
+              "images/sabacc/prologue/flight/credit-2.webp",
+              "images/sabacc/prologue/flight/credit-3.webp",
+              "images/sabacc/prologue/flight/credit-4.webp"
+            ],
+            "from": [
+              41,
+              46
+            ],
+            "to": [
+              62,
+              65
+            ]
+          },
+          "sound": "audio/sabacc/prologue/credits-drop.mp3"
+        },
+        {
+          "speaker": "Bom Vimdin, Advosze",
+          "text": "Zhaal vasha. Krrik ohk-tor. (Fifty credits. Even deadbeats have to eat. Win some more, and pay Lando back.)"
+        },
+        {
+          "flight": "desert-liftoff"
         },
         {
           "speaker": "You",
-          "text": "Fifty credits. One day, Lando, I'm taking back {ship}, every credit, and then some."
+          "text": "One day, Lando.",
+          "cut": "images/sabacc/people/lando-dark.jpg",
+          "focus": 52,
+          "hold": 3000
+        },
+        {
+          "speaker": "You",
+          "text": "I'm taking back {ship}.",
+          "cut": "images/sabacc/prologue/lucky-break.jpg",
+          "focus": 33,
+          "hold": 3000
+        },
+        {
+          "speaker": "You",
+          "text": "Every credit. And then some.",
+          "cut": "images/sabacc/prologue/credits.jpg",
+          "hold": 3400
+        },
+        {
+          "flight": "farmer-walk"
         },
         {
           "speaker": "Moisture Farmer",
@@ -1247,7 +1817,7 @@
         },
         {
           "speaker": "You",
-          "text": "Then I need enough credits to get into Jabba's Palace.",
+          "text": "I'll play sabacc with the Jawas here and win enough credits to get into Jabba's Palace. That's my way off this wasteland.",
           "bg": "images/sabacc/prologue/jawa-camp.jpg",
           "transition": "fade"
         }

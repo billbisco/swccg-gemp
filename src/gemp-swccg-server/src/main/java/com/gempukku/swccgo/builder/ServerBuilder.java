@@ -263,7 +263,12 @@ public class ServerBuilder {
                     hall.createSabaccCampaignTable(players.getPlayer(player), dealer, playersDeck, minBet, maxBet, money, info));
             campaign.setPrologueOpener((player, dealer, house, table) ->
                     hall.createSabaccPrologueTable(players.getPlayer(player), dealer, house, table));
-            campaign.setGameRunning(gameId -> games.getGameById(gameId) != null);
+            // A finished game stays on the server for a while: a table that ended by conceding or by the idle clock
+            // must not keep the player from the next one
+            campaign.setGameRunning(gameId -> {
+                com.gempukku.swccgo.game.SwccgGameMediator game = games.getGameById(gameId);
+                return game != null && !game.isFinished();
+            });
             objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class, campaign);
         }
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
