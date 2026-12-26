@@ -711,7 +711,7 @@ COLLATE=utf8_bin;
 
 
 -- -----------------------------------------------------
--- The deck catalogue; what is in it: update_add_deck_catalog.sql
+-- The deck catalogue; what is in it: update_add_deck_catalog.sql, update_deck_catalog_event_type.sql
 -- -----------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog` (
@@ -725,6 +725,7 @@ CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog` (
   `player` VARCHAR(190) NULL ,
   `event_id` VARCHAR(190) NULL ,
   `event` VARCHAR(190) NULL ,
+  `event_type` VARCHAR(20) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NULL ,
   `stage` VARCHAR(60) NULL ,
   `format` VARCHAR(100) NULL ,
   `format_name` VARCHAR(100) NULL ,

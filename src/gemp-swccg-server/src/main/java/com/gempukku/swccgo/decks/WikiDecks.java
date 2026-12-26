@@ -284,7 +284,7 @@ final class WikiDecks {
         }
 
         private DeckFinder.Found deck(JsonReader json) throws IOException {
-            String page = null, event = null, stage = null, date = null, format = null, finish = null, start = null, title = null, strategy = null, gemp = null, side = null, deckFile = null;
+            String page = null, event = null, stage = null, date = null, format = null, finish = null, start = null, title = null, strategy = null, gemp = null, side = null, deckFile = null, eventType = null;
             long id = 0;
             Integer year = null;
             boolean whole = true;
@@ -305,6 +305,7 @@ final class WikiDecks {
                         json.endArray();
                     }
                     case "event" -> event = one(json, "name", "page");
+                    case "event_type" -> eventType = text(json);
                     case "date" -> date = text(json);
                     case "year" -> {
                         String text = text(json);
@@ -350,7 +351,7 @@ final class WikiDecks {
             return new DeckFinder.Found("wiki:" + id, DeckFinder.WIKI, title != null ? title : strategy != null ? strategy : page,
                     players.isEmpty() ? null : players.size() == 1 ? players.get(0) : String.join(" & ", players), event, event, stage, format == null ? null : _formatCode.apply(format), format,
                     time(date, year), date, year, null, finish, of, start == null ? null : _cards.get(number(start, start, of)).title, DeckFinder.sorted(all), size, whole,
-                    new Lines(page, file, _cards, deck, beside));
+                    new Lines(page, file, _cards, deck, beside), eventType);
         }
     }
 

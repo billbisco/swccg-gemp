@@ -17,9 +17,11 @@ public interface DeckCatalogDAO {
      * @param side     "L", "D" or {@code null}
      * @param cards    see {@link CatalogDeck}; empty when GEMP can't tell the cards
      * @param titles   of all of its cards, also those that GEMP lacks; not filled in for a deck that was read
+     * @param eventType the wiki's kind of event (DeckFinder.EVENT_TYPES); {@code null} for a deck that is not of the wiki, where the table has no column for it yet, and for one deck
+     *                  that was read alone
      */
     record Row(String source, String key, String alias, String name, String page, String player, String eventId, String event, String stage, String format, String formatName, long playedAt,
-               String date, Integer year, String side, String finish, Integer wins, String start, String archetype, int size, boolean whole, String cards, String notes, List<String> titles) {
+               String date, Integer year, String side, String finish, Integer wins, String start, String archetype, int size, boolean whole, String cards, String notes, List<String> titles, String eventType) {
         /** To be raised when the same deck has to be written differently. */
         private static final String FORM = "1";
 
@@ -36,16 +38,22 @@ public interface DeckCatalogDAO {
             finish = cut(finish, 60);
             start = cut(start, 190);
             archetype = cut(archetype, 120);
+            eventType = cut(eventType, 20);
             titles = titles.stream().map(title -> cut(title, 190)).distinct().sorted().toList();
+        }
+
+        public Row(String source, String key, String alias, String name, String page, String player, String eventId, String event, String stage, String format, String formatName, long playedAt,
+                   String date, Integer year, String side, String finish, Integer wins, String start, String archetype, int size, boolean whole, String cards, String notes, List<String> titles) {
+            this(source, key, alias, name, page, player, eventId, event, stage, format, formatName, playedAt, date, year, side, finish, wins, start, archetype, size, whole, cards, notes, titles, null);
         }
 
         private static String cut(String text, int most) {
             return text == null || text.codePointCount(0, text.length()) <= most ? text : text.substring(0, text.offsetByCodePoints(0, most)).strip();
         }
 
-        /** The same for the same deck, and another one when anything about it has changed. */
+        /** The same for the same deck, and another one when anything about it has changed. Without a kind of event it is what it was before there were any. */
         public String revision() {
-            return sha1(FORM + this);
+            return sha1(FORM + (eventType == null ? toString().replaceFirst(", eventType=null]$", "]") : this));
         }
 
         static String sha1(String text) {
@@ -68,6 +76,9 @@ public interface DeckCatalogDAO {
     boolean isAvailable();
 
     boolean has(String source);
+
+    /** Whether the table has the column for the kind of event (db-scripts/update_deck_catalog_event_type.sql). Everything else works without it. */
+    boolean hasEventTypes();
 
     /** By source_key. */
     Map<String, State> states(String source);

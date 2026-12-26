@@ -588,7 +588,7 @@ def decks(browser):
     page = open_page(browser, server, "deckBuild.html")
     page.locator("#manageDecks button[title='Deck list'], #manageDecks #deckListBut").first.click()
     page.wait_for_timeout(500)
-    page.locator(".deckSearch").fill("racing 11")
+    page.locator("#myDeckWords").fill("racing 11")
     item = page.locator(".deckItem:visible")
     check("the deck builder's list can be searched", item.count() == 1, item.count())
     item.locator("button[title='Tags']").click()

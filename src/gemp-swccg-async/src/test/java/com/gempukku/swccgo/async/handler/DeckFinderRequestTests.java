@@ -63,7 +63,7 @@ public class DeckFinderRequestTests {
         _f.context.put(CollectionsManager.class, collections);
         _file = Files.createTempFile("decks", ".gz");
         try (var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(_file))) {
-            out.write(("{\"id\":12345,\"page\":\"2001 Worlds & Co\",\"players\":[{\"name\":\"Hunter\",\"page\":null}],\"event\":{\"name\":\"2001 World Championship\",\"page\":null},\"stage\":\"Day 2\","
+            out.write(("{\"id\":12345,\"page\":\"2001 Worlds & Co\",\"players\":[{\"name\":\"Hunter\",\"page\":null}],\"event\":{\"name\":\"2001 World Championship\",\"page\":null},\"event_type\":\"world\",\"stage\":\"Day 2\","
                     + "\"format\":{\"name\":\"x\",\"page\":\"Premiere - Death Star II\"},\"year\":2001,\"date\":\"2001-07\",\"side\":\"Dark\",\"finish\":\"1\",\"complete\":true,\"gemp\":null,"
                     + "\"cards\":[[\"Darth Vader (Premiere)\",2,\"Character\",null],[null,4,\"Not identified\",\"Vadr\"]],\"outside\":[[\"Rare Card\",1,\"x\",null]]}").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
@@ -106,6 +106,40 @@ public class DeckFinderRequestTests {
         for (String query : List.of("side=UP", "year=1", "year=20x4", "from=-1", "from=9999999"))
             assertEquals(400, refused("/find", query, null), query);
         assertEquals(0, find("format=nothing", null).getIntValue("count"));
+    }
+
+    @Test
+    public void TheKindOfEventIsAFilterWithItsNumbers() throws Exception {
+        assertEquals("world 1, online 1", find("", null).getJSONObject("choices").getJSONArray("type").stream().map(one -> ((JSONObject) one).getString("value") + " " + ((JSONObject) one).get("count")).collect(java.util.stream.Collectors.joining(", ")));
+        JSONObject worlds = find("type=world", null);
+        assertEquals("1 wiki:12345", worlds.getIntValue("count") + " " + worlds.getJSONArray("decks").getJSONObject(0).getString("id"));
+        assertEquals(1, find("type=online&player=leia", null).getIntValue("count"));
+        assertEquals(0, find("type=nonsense", null).getIntValue("count"));
+    }
+
+    @Test
+    public void SearchingInMyOwnDecksKeepsAndShowsNothingToOthers() throws Exception {
+        when(_f.swccgoServer.createDeckWithValidate(any(), any())).thenAnswer(call -> DeckSerialization.buildDeckFromContents("", call.getArgument(1), LIBRARY));
+        assertEquals("{\"cards\":[\"1_168\"]}", post("/findInThis", "filter=name%3Avader&deckContents=1_168%2C1_19%7C13_54", _cookie).body);
+        assertEquals("{\"cards\":[]}", post("/findInThis", "filter=name%3Ayoda&deckContents=1_168%7C", _cookie).body);
+        JSONObject mine = JSON.parseObject(post("/findInMine", "filter=name%3Avader&version=", _cookie).body), deck = mine.getJSONArray("decks").getJSONObject(0);
+        assertEquals("1 My secret 1 0 Darth Vader", mine.getJSONArray("decks").size() + " " + deck.getString("name") + " " + deck.get("inDeck") + " " + deck.get("outside") + " " + deck.getJSONArray("cards").get(0));
+        assertEquals(1, JSON.parseObject(post("/findInMine", "filter=name%3Avader&version=id%3A1_168", _cookie).body).getJSONArray("decks").size());
+        assertEquals(0, JSON.parseObject(post("/findInMine", "filter=name%3Avader&version=id%3A1_169", _cookie).body).getJSONArray("decks").size());
+        //test2: another player has their own decks only, also when they name me; without a sign-in there is nothing
+        assertEquals("{\"decks\":[],\"versions\":[]}", post("/findInMine", "filter=name%3Avader&participantId=bill", _f.member("han")).body);
+        for (String uri : List.of("/findInThis", "/findInMine")) {
+            assertEquals(401, assertThrows(HttpProcessingException.class, () -> post(uri, "filter=name%3Avader&deckContents=1_168%7C", null)).getStatus());
+            for (String filter : List.of("", "side%3AUP", "rarity%3AR"))
+                assertEquals(400, assertThrows(HttpProcessingException.class, () -> post(uri, "deckContents=1_168%7C&filter=" + filter, _cookie)).getStatus());
+            var writer = get(uri, "filter=name%3Avader", _cookie);
+            assertEquals(404, writer.status, "never by an address");
+        }
+        //test3: nobody finds it afterwards, and no deck was written
+        assertFalse(get("/find", "card=vader", _cookie).body.contains("My secret"));
+        assertEquals(2, find("", null).getIntValue("count"));
+        verify(_decks, never()).saveDeckForPlayer(any(), any(), any());
+        verify(_decks, never()).updateDeckIndex(any(), any(), any(), any());
     }
 
     @Test
