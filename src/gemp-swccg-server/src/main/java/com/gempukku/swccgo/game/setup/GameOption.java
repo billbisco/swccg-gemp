@@ -113,8 +113,7 @@ public final class GameOption {
         if (label != null)
             return label;
         String value = getDefault(format);
-        Choice choice = choice(value);
-        return choice != null ? choice.getLabel() : value;
+        return value != null ? getValueLabel(value) : null;
     }
 
     public int getMin(SwccgFormat format) { return _min.applyAsInt(format); }
