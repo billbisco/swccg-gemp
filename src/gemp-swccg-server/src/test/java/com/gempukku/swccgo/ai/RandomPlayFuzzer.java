@@ -591,7 +591,7 @@ public final class RandomPlayFuzzer {
             String previous = "";
             int repeats = 0;
             boolean objectivesCounted = false;
-            int turn = 0, turnStart = 0, savedAt = 0;
+            int turn = 0, turnStart = 0, savedAt = 0, lifeForceHalfway = 0;
             Undo undo = null;
             Random undoRandom = new Random(seed + 1), concedeRandom = new Random(seed + 2);
             while (!game.isFinished() && !game.isCancelled() && decisions < maxDecisions) {
@@ -725,6 +725,8 @@ public final class RandomPlayFuzzer {
                 int turnNow = 0;
                 for (String seated : players)
                     turnNow += game.getGameState().getPlayersLatestTurnNumber(seated);
+                if (decisions >= maxDecisions / 2 && lifeForceHalfway == 0)
+                    lifeForceHalfway = lifeForce(game, players);
                 if (turnNow != turn) {
                     turn = turnNow;
                     turnStart = decisions;
@@ -765,8 +767,11 @@ public final class RandomPlayFuzzer {
                 if (problem != null)
                     return fail("ENDING", problem, lastAction, decisions, details(seed, recent, new IllegalStateException(problem), decks, game));
                 endings.merge(ending.reason, 1, Integer::sum);
-            } else
+            } else {
                 unfinished.incrementAndGet();
+                // a long game loses Life Force all the time, one that goes round in circles does not
+                System.out.println("CUT OFF seed " + seed + " in turn " + turn + ", Life Force of all players " + lifeForceHalfway + " halfway, " + lifeForce(game, players) + " at the end");
+            }
             return null;
         } catch (Throwable exp) {
             details(seed, recent, exp, decks, game);
@@ -775,6 +780,10 @@ public final class RandomPlayFuzzer {
             if (!listedDecks.isEmpty())
                 addCardUse(deckOf, drawn, used);
         }
+    }
+
+    private static int lifeForce(DefaultSwccgGame game, List<String> players) {
+        return players.stream().mapToInt(player -> game.getGameState().getPlayerLifeForce(player)).sum();
     }
 
     /** Writes what led up to a failure: the decks, the last events, the table and the whole stack. Returns null. */
