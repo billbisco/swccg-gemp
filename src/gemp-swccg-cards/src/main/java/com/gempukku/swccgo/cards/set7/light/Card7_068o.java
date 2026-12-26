@@ -16,6 +16,7 @@ import java.time.LocalDate;
  * dot, so this state is not unique.
  * The difference is wording only and plays the same in GEMP, so this state reuses the bare card's code
  * (Card7_068) and differs only in its game text and text-state information.
+ * Superseded by the Decipher Glossary Supplement (29 January 2002).
  */
 public class Card7_068o extends Card7_068 {
     public Card7_068o() {
@@ -25,6 +26,6 @@ public class Card7_068o extends Card7_068 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_68", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 }

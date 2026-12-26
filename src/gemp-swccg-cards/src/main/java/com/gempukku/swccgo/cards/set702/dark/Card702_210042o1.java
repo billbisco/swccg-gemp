@@ -24,6 +24,7 @@ import java.util.List;
  * PC-E1: any Ralltiir system (the current card: [Set 20] Ralltiir), +1 Force generation at every Ralltiir location
  * (the current card: sites), immunity to every Ounee Ta, and [Coruscant] Do They Have A Code Clearance? may be
  * played.
+ * Superseded by the Players Committee errata sheet (12 December 2022).
  */
 public class Card702_210042o1 extends Card702_210042 {
     public Card702_210042o1() {
@@ -31,7 +32,7 @@ public class Card702_210042o1 extends Card702_210042 {
         setGameText("Deploy Ralltiir system. For remainder of game, spaceport sites are immune to Always Thinking With Your Stomach, He Hasn't Come Back Yet, and Ounee Ta. Your Force generation is +1 at each Ralltiir location. While this side up, once per turn, may [download] a site (or non-unique Imperial) to Ralltiir. Flip this card if Imperials control at least three Ralltiir sites and opponent controls no Ralltiir locations.");
         setTextState(new TextState("702_210042", "PC-E1",
                 "Players Committee \"December 2019 Errata\" sheet, 8 December 2019, effective immediately; the card image is of 11 January 2021",
-                LocalDate.of(2019, 12, 8), LocalDate.of(2022, 12, 11)));
+                LocalDate.of(2019, 12, 8), LocalDate.of(2022, 12, 12)));
     }
 
     @Override

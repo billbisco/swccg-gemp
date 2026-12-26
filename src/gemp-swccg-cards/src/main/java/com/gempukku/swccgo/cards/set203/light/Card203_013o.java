@@ -21,13 +21,14 @@ import java.util.List;
  * Text state: 203_13o (docs/legacy-versions.md "Text states")
  * <p>
  * Planetary Defenses (V) as first published: does not cancel Program Trap.
+ * Superseded by the Players Committee rules post 1227655 (26 October 2018).
  */
 public class Card203_013o extends Card203_013 {
     public Card203_013o() {
         setGameText("Plays on any site. This location may not be targeted by Proton Bombs. Unless Death Star: Docking Bay 327 on table, Commence Primary Ignition is canceled.");
         setTextState(new TextState("203_13", "Printed",
                 "Virtual Set 3 sheet, official text as of 1 August 2016; PC card image uploaded by 8 July 2018 (Holotable 022435b)",
-                LocalDate.of(2016, 8, 1), LocalDate.of(2018, 11, 1)));
+                LocalDate.of(2016, 8, 1), LocalDate.of(2018, 10, 26)));
     }
 
     @Override

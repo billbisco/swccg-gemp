@@ -15,6 +15,7 @@ import java.time.LocalDate;
  * state is the current card without the Grabber icon. The Players Committee's errata (earliest source found: the PC Decipher Errata sheet, "Official text as of June 1, 2017";
  * 2023 Advanced Rulebook Appendix A) gives the current text (bare id); the date the PC first issued it is not established.
  * Text from wiki.swccg.com [[Allegations Of Corruption]].
+ * Superseded by the Players Committee "Decipher Errata" sheet (PDF made on 16 April 2013).
  */
 public class Card12_128o extends Card12_128 {
     public Card12_128o() {
@@ -22,6 +23,6 @@ public class Card12_128o extends Card12_128 {
         removeIcon(Icon.GRABBER);
         setTextState(new TextState("12_128", "Printed",
                 "Coruscant printing (Decipher, 8 August 2001)",
-                LocalDate.of(2001, 8, 8), LocalDate.of(2017, 6, 1)));
+                LocalDate.of(2001, 8, 8), LocalDate.of(2013, 4, 16)));
     }
 }

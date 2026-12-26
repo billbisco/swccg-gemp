@@ -35,9 +35,11 @@ import java.util.Set;
  * Title: Dannik Jerriko
  * Text state: o (as printed, July 1996; docs/legacy-versions.md "Text states")
  * <p>
- * Text from swccg.com/wiki [[Dannik Jerriko]]; superseded by the Decipher Glossary Version 2.0 errata (November 1998).
+ * Text from swccg.com/wiki [[Dannik Jerriko]]; the Decipher Glossary Version 2.0 (November 1998) still prints
+ * these words.
  * As printed the victim need not be "just" lost: he may wait and eat the soup of any opposing non-droid character lost or
  * forfeited at same site earlier in that battle, whenever another one is lost there or when the battle ends.
+ * The errata: Players Committee Advanced Rulebook 1.7.1, Appendix A (6 July 2007; the errata can be older).
  */
 public class Card2_084o extends Card2_084 {
     public Card2_084o() {
@@ -45,7 +47,7 @@ public class Card2_084o extends Card2_084 {
         setGameText("Once per battle, may use 1 Force to 'eat the soup' of (place out of play) one opposing non-droid character lost or forfeited at same site. * Power = 1 + total ability of all victims whose soup was eaten.");
         setTextState(new TextState("2_84", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
-                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1)));
+                LocalDate.of(1996, 7, 1), LocalDate.of(2007, 7, 6)));
     }
 
     /** Remembers the characters lost at same site during the battle. */

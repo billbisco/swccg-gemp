@@ -51,6 +51,7 @@ import java.util.List;
  * Text state: o, as first published (23 June 2021) (docs/legacy-versions.md "Text states")
  * <p>
  * Every blaster hit makes opponent lose 1 Force (no once-per-turn limit); I Can't Believe He's Gone is limited, not canceled.
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card215_017o_BACK extends AbstractObjective {
     public Card215_017o_BACK() {
@@ -61,7 +62,7 @@ public class Card215_017o_BACK extends AbstractObjective {
         hideFromDeckBuilder();
         setTextState(new TextState("215_17", "Printed",
                 "PC card image, 23 June 2021 (Virtual Set 15)",
-                LocalDate.of(2021, 6, 23), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2021, 6, 23), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

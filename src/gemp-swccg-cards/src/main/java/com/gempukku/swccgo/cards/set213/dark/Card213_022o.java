@@ -41,6 +41,7 @@ import java.util.List;
  * <p>
  * Printed as a Lost Interrupt; the errata of 29 December 2024 made it an Effect. Both are one lineage, so the title and uniqueness
  * are shared.
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card213_022o extends AbstractLostInterrupt {
     public Card213_022o() {
@@ -51,7 +52,7 @@ public class Card213_022o extends AbstractLostInterrupt {
         addKeyword(Keyword.HOLOGRAM);
         setTextState(new TextState("213_22", "Printed",
                 "PC card image, 9 November 2020 (Virtual Set 13)",
-                LocalDate.of(2020, 11, 9), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2020, 11, 9), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

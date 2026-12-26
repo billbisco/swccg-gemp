@@ -91,7 +91,7 @@ public class HothDagobahCloudCityTextStatesTests {
                     "During opponent's control phase, if opponent has two or more capital starships at same system, draw destiny. If destiny -1 < number of opponent's capital starships there, those starships may not move or participate in battle until end of your next turn."},
             {"4_57o", "Moving To Attack Position", "1997,4,1", "2017,5,31",
                     "Target one starfighter participating in a battle at a system. For remainder of turn, starfighter may not move, is immune to attrition and, if piloted by any Corellian, is power +2."},
-            {"4_84o", "Dagobah", "1997,4,1", "2013,4,16",
+            {"4_84o", "Dagobah", "1997,4,1", "2002,1,29",
                     null},
             {"4_92o", "Bossk", "1997,4,1", "1998,11,1",
                     "Adds 2 to power of any starship he pilots. On Hound's Tooth, draws one battle destiny if not able to otherwise. Adds 1 to attrition against opponent in battles at same site. May reduce Chewie's forfeit to zero while present."},

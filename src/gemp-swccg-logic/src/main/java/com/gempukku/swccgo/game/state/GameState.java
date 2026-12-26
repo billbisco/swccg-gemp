@@ -179,6 +179,29 @@ public class GameState implements Snapshotable<GameState> {
     /** Fixed from the game's saved setup before play starts. */
     public void setOperativeRuleEnabled(boolean enabled) { _noOperativeRule = !enabled; }
 
+    // Game option "Rules: original persona rule"; off in an older saved game.
+    private boolean _originalPersonaRule;
+
+    /**
+     * Decipher's rule: no more than one version of a unique persona on table, "even if they are on different sides of
+     * the Force" (Glossary Supplement, 2002), instead of one for each player. Off while starting cards are played.
+     */
+    public boolean isOnePersonaForAll() {
+        return _originalPersonaRule && getCurrentPhase() != Phase.PLAY_STARTING_CARDS;
+    }
+
+    /** Fixed from the game's saved setup before play starts. */
+    public void setOriginalPersonaRule(boolean original) { _originalPersonaRule = original; }
+
+    // Game option "Reverts: limit"; null is no limit, as in an older saved game.
+    private Integer _mostReverts;
+
+    /** @return how many times each player may take the game back, or null without a limit */
+    public Integer getMostReverts() { return _mostReverts; }
+
+    /** Fixed from the game's saved setup before play starts. */
+    public void setMostReverts(Integer mostReverts) { _mostReverts = mostReverts; }
+
     // swccg-guild/work#142 R2a (game option "Starting: locations/Objectives"): how many starting locations and
     // Objectives each player may choose at game start. 1 is the rules. Set at game setup only.
     private int _startingCardsCount = 1;
@@ -281,6 +304,8 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._objectiveOptional = _objectiveOptional;
         snapshot._shieldsNoPlayLimit = _shieldsNoPlayLimit;
         snapshot._noOperativeRule = _noOperativeRule;
+        snapshot._mostReverts = _mostReverts;
+        snapshot._originalPersonaRule = _originalPersonaRule;
         snapshot._startingCardsCount = _startingCardsCount;
         snapshot._startingInterruptsCount = _startingInterruptsCount;
         snapshot._startingEffectsCount = _startingEffectsCount;

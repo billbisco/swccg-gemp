@@ -35,6 +35,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 8 slip (24 November 2004); docs/legacy-versions.md "Text states")
  * <p>
  * On any battleground location: +X ability everywhere you occupy, and ignore up to X battle damage once each turn. Creature vehicles and Independent starship pilots count as aliens.
+ * Superseded by the Players Committee sheet of Virtual Set 8 (text of 17 September 2007).
  */
 public class Card1108_022o extends Card1108_022 {
     public Card1108_022o() {
@@ -43,7 +44,7 @@ public class Card1108_022o extends Card1108_022 {
         addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("1108_22", "Printed",
                 "Original Virtual Set 8 slip (24 November 2004)",
-                LocalDate.of(2004, 11, 24), LocalDate.of(2007, 1, 1)));
+                LocalDate.of(2004, 11, 24), LocalDate.of(2007, 9, 17)));
     }
 
     @Override

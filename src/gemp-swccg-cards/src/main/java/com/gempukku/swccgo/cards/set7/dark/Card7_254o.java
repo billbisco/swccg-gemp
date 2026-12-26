@@ -15,6 +15,7 @@ import java.time.LocalDate;
  * modifiers until the end of the battle.
  * The difference is wording only and plays the same in GEMP, so this state reuses the bare card's code
  * (Card7_254) and differs only in its game text and text-state information.
+ * Superseded by the Players Committee rules post 1334011 (8 March 2021).
  */
 public class Card7_254o extends Card7_254 {
     public Card7_254o() {
@@ -23,6 +24,6 @@ public class Card7_254o extends Card7_254 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_254", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2021, 3, 8)));
     }
 }

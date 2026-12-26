@@ -25,7 +25,7 @@ public class Card_2_084_TextStates_Tests extends TextStateTestBase {
         var card = scn.GetDSCard("card");
         assertTextState(card, "2_84", "Printed",
                 "Once per battle, may use 1 Force to 'eat the soup' of (place out of play) one opposing non-droid character lost or forfeited at same site. * Power = 1 + total ability of all victims whose soup was eaten.",
-                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1));
+                LocalDate.of(1996, 7, 1), LocalDate.of(2007, 7, 6));
         var blueprint = card.getBlueprint();
         assertEquals(Uniqueness.UNIQUE, blueprint.getUniqueness());
         assertEquals(2, blueprint.getDestiny(), VirtualTableScenario.epsilon);

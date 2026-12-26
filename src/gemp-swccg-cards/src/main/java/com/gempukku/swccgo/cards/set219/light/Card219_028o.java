@@ -42,6 +42,7 @@ import java.util.List;
  * Type: Character (Droid)
  * Title: Artoo (V)
  * Text state: o (as first published)
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card219_028o extends AbstractDroid {
     public Card219_028o () {
@@ -57,7 +58,7 @@ public class Card219_028o extends AbstractDroid {
         addIcons(Icon.VIRTUAL_SET_19, Icon.NAV_COMPUTER, Icon.JABBAS_PALACE);
         setTextState(new TextState("219_28", "Printed",
                 "PC card image, 10 August 2022",
-                LocalDate.of(2022, 8, 10), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2022, 8, 10), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

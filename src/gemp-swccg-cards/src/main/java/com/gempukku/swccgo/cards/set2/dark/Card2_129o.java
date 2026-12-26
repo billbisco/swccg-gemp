@@ -10,8 +10,9 @@ import java.time.LocalDate;
  * Title: Undercover (Dark)
  * Text state: o (as printed, 1996; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Undercover (Dark)]] (Decipher archive scan); superseded by the Players Committee errata, wiki [[Undercover (Dark) (PC Errata)]] (date unknown; upper bound March 2017).
+ * Printed text from wiki.swccg.com [[Undercover (Dark)]] (Decipher archive scan); superseded by the Players Committee errata, wiki [[Undercover (Dark) (PC Errata)]].
  * The printed text has no "(Immune to Alter.)" (the errata added it); otherwise this state plays as the bare card (Card2_129).
+ * The errata: Decipher Glossary, Version 2.0 (November 1998).
  */
 public class Card2_129o extends Card2_129 {
     public Card2_129o() {
@@ -20,6 +21,6 @@ public class Card2_129o extends Card2_129 {
         removeImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("2_129", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
-                LocalDate.of(1996, 7, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1)));
     }
 }

@@ -3467,6 +3467,8 @@ public class GameConditions {
                         continue;
                     return true;
                 }
+                if (gameState.isOnePersonaForAll() && Filters.canSpotForUniquenessChecking(game, persona))
+                    continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.your(playerId), persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.opponents(playerId), Filters.stolen, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))

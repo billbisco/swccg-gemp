@@ -36,6 +36,7 @@ import java.util.List;
  * <p>
  * Deploys only as a starting location and keeps There Is Another from making [Reflections II] Luke lost; does not make battles free while Anakin
  * 'communing.'
+ * Superseded by the Players Committee errata sheet (12 December 2022).
  */
 public class Card217_034o extends AbstractSite {
     public Card217_034o() {
@@ -46,7 +47,7 @@ public class Card217_034o extends AbstractSite {
         addIcons(Icon.SKYWALKER, Icon.EXTERIOR_SITE, Icon.PLANET, Icon.VIRTUAL_SET_17);
         setTextState(new TextState("217_34", "Printed",
                 "PC card image, 21 December 2021 (Virtual Set 17)",
-                LocalDate.of(2021, 12, 21), LocalDate.of(2022, 12, 11)));
+                LocalDate.of(2021, 12, 21), LocalDate.of(2022, 12, 12)));
     }
 
     @Override

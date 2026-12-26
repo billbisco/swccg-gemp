@@ -3695,6 +3695,10 @@ public class HallServer extends AbstractServer {
         }
         gameState.setOperativeRuleEnabled(gameSetup == null
                 || !"false".equals(gameSetup.get(GameOptions.OPERATIVE_RULE, optionFormat)));
+        gameState.setOriginalPersonaRule(gameSetup != null
+                && "true".equals(gameSetup.get(GameOptions.ORIGINAL_PERSONA_RULE, optionFormat)));
+        String mostReverts = gameSetup == null ? null : gameSetup.get(GameOptions.REVERT_LIMIT, optionFormat);
+        gameState.setMostReverts(mostReverts == null ? null : Integer.valueOf(mostReverts));
     }
 
     private class NotifyHallListenersGameResultListener implements GameResultListener {

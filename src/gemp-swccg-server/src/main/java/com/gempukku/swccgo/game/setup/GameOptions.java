@@ -62,6 +62,11 @@ public final class GameOptions {
     public static final String FOUR_TWENTY = "fourTwenty";
     public static final String OPERATIVE_RULE = "operativeRule";
     public static final String PROJECTIVE_TELEPATHY = "projectiveTelepathy";
+    /** Decipher's persona rule: one of each person on table, not one for each player. */
+    public static final String ORIGINAL_PERSONA_RULE = "originalPersonaRule";
+    /** How many times each player may take the game back; no value is no limit. */
+    public static final String REVERT_LIMIT = "revertLimit";
+    public static final int REVERT_LIMIT_MAX = 20;
     /** Most starting locations and Objectives a player may choose (#142 R2a). */
     public static final int STARTING_CARDS_MAX = 10;
 
@@ -271,6 +276,18 @@ public final class GameOptions {
                 .choice("printed", "Printed text", "Rules: printed Telepathy")
                 .choice("current", "Current errata", "Rules: current Telepathy")
                 .build());
+        register(GameOption.builder(ORIGINAL_PERSONA_RULE, Kind.PLAY_RULES, Type.BOOLEAN, "Rules: original persona rule")
+                .help("Decipher's rule: only one card of the same person, starship or weapon may be on the table, whoever owns it. For example, one Lando. Otherwise each player may have their own.")
+                .defaultValue(f -> "false")
+                .shortLabel(v -> "true".equals(v) ? "Rules: original persona rule" : "Rules: a persona for each player")
+                .build());
+        register(GameOption.builder(REVERT_LIMIT, Kind.TABLE, Type.INTEGER, "Reverts: limit")
+                .help("How many times each player may take the game back, with the other player's consent. A refused request does not count. 0 turns reverts off; empty is no limit.")
+                .defaultValue(f -> null)
+                .defaultLabel(f -> "No limit")
+                .range(f -> 0, f -> REVERT_LIMIT_MAX)
+                .shortLabel(v -> "0".equals(v) ? "Reverts: none" : "Reverts: at most " + v + " a player")
+                .build());
         GameOption.Builder timer = GameOption.builder(TIMER, Kind.TABLE, Type.CHOICE, "Timer: game")
                 .help("Each player's time bank and the time per decision.")
                 .scopes(Scope.CASUAL)
@@ -293,6 +310,8 @@ public final class GameOptions {
             return "is only for games with teams";
         if (ONLY_FOR_BIG_TABLES.contains(id) && seats.getSeats() <= 2)
             return "is only for more than two players";
+        if (ORIGINAL_PERSONA_RULE.equals(id) && seats.getSeats() > 2)
+            return "is only for two players; use \"Players: unique cards\"";
         return null;
     }
 

@@ -40,6 +40,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 7 slip (16 July 2004); docs/legacy-versions.md "Text states")
  * <p>
  * X is the X of the first slip of Weapons Display (V), her Force drain protection covers all related planet sites and does not need a battleground.
+ * Superseded by the Players Committee sheet of Virtual Set 7 (12 October 2004).
  */
 public class Card1107_010o extends AbstractAlien {
     public Card1107_010o() {
@@ -57,7 +58,7 @@ public class Card1107_010o extends AbstractAlien {
         addKeywords(Keyword.FEMALE);
         setTextState(new TextState("1107_10", "Printed",
                 "Original Virtual Set 7 slip (16 July 2004)",
-                LocalDate.of(2004, 7, 16), LocalDate.of(2004, 9, 1)));
+                LocalDate.of(2004, 7, 16), LocalDate.of(2004, 10, 12)));
     }
 
 

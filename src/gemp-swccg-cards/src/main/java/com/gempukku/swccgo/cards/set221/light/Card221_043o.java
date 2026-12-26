@@ -40,6 +40,7 @@ import java.util.List;
  * Type: Interrupt (Used or Lost)
  * Title: A Jedi's Fury
  * Text state: o (as first published; Used or Lost Interrupt)
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card221_043o extends AbstractUsedOrLostInterrupt {
     public Card221_043o() {
@@ -51,7 +52,7 @@ public class Card221_043o extends AbstractUsedOrLostInterrupt {
         addIcons(Icon.DEATH_STAR_II, Icon.VIRTUAL_SET_21);
         setTextState(new TextState("221_43", "Printed",
                 "PC card image, 18 June 2023",
-                LocalDate.of(2023, 6, 18), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2023, 6, 18), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

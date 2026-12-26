@@ -23,13 +23,14 @@ import java.util.List;
  * January 2002)) made it "anything he pilots", so vehicles get it
  * too, which is how the current card (Card1_179) plays. Everything else plays as Card1_179 ("may cancel one
  * opponent's destiny draw" is read as once per battle, which the 2002 Glossary Supplement wording states).
+ * Superseded by the Decipher Glossary, Version 2.0 (November 1998).
  */
 public class Card1_179o extends Card1_179 {
     public Card1_179o() {
         super();
         setGameText("If with Vader in a battle, may cancel one opponent's destiny draw immediately after it is revealed. Adds 2 to power of any starship he pilots.");
         setTextState(new TextState("1_179", "Printed", "Premiere (December 1995)",
-                LocalDate.of(1995, 12, 1), LocalDate.of(2002, 1, 29)));
+                LocalDate.of(1995, 12, 1), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

@@ -32,6 +32,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 8 slip (24 November 2004); docs/legacy-versions.md "Text states")
  * <p>
  * Also a Used Interrupt. No icon limit on the locations; two Effects plus one for each additional battleground of yours.
+ * Superseded by the Players Committee sheet of Virtual Set 8 (text of 25 June 2007).
  */
 public class Card1108_005o extends AbstractUsedOrStartingInterrupt {
     public Card1108_005o() {
@@ -42,7 +43,7 @@ public class Card1108_005o extends AbstractUsedOrStartingInterrupt {
         addIcons(Icon.ENDOR);
         setTextState(new TextState("1108_5", "Printed",
                 "Original Virtual Set 8 slip (24 November 2004)",
-                LocalDate.of(2004, 11, 24), LocalDate.of(2007, 1, 1)));
+                LocalDate.of(2004, 11, 24), LocalDate.of(2007, 6, 25)));
     }
 
 

@@ -18,6 +18,7 @@ import java.util.List;
 /**
  * Set 16: Coruscant: The Works
  * Text state: o (as first published; the [Special Edition] objective text is Light Side text) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee rules post 1366279 (25 January 2022).
  */
 public class Card216_004o extends Card216_004 {
     public Card216_004o() {
@@ -26,7 +27,7 @@ public class Card216_004o extends Card216_004 {
         setLocationLightSideGameText("If opponent's [Special Edition] objective on table, gains one [Light Side] icon and Force drain +2 here.");
         setTextState(new TextState("216_4", "Printed",
                 "PC card image, 3 September 2021",
-                LocalDate.of(2021, 9, 3), LocalDate.of(2022, 4, 21)));
+                LocalDate.of(2021, 9, 3), LocalDate.of(2022, 1, 25)));
     }
 
     @Override

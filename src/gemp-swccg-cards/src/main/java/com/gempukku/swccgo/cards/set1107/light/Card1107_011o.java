@@ -33,6 +33,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 7 slip (16 July 2004); docs/legacy-versions.md "Text states")
  * <p>
  * Musicians boost each other, are destiny +2 while you occupy Clak'dor VII, and retrieve 1 Force for each site you control with one.
+ * Superseded by the Players Committee sheet of Virtual Set 7 (12 October 2004).
  */
 public class Card1107_011o extends Card1107_011 {
     public Card1107_011o() {
@@ -40,7 +41,7 @@ public class Card1107_011o extends Card1107_011 {
         setGameText("Deploy on table. Once per turn, you may [download] Clak'dor VII, Neb Dulo, or a musician. Your musicians are power and forfeit +1 for every other musician present at the same site. If you occupy Clak'dor VII, your musicians are all destiny +2. Never Tell Me The Odds may not be played. During your control phase, you may retrieve 1 Force for each site you control with a musician. [Immune to Alter]");
         setTextState(new TextState("1107_11", "Printed",
                 "Original Virtual Set 7 slip (16 July 2004)",
-                LocalDate.of(2004, 7, 16), LocalDate.of(2004, 9, 1)));
+                LocalDate.of(2004, 7, 16), LocalDate.of(2004, 10, 12)));
     }
 
     @Override

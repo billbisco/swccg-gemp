@@ -23,13 +23,14 @@ import java.util.List;
  * Type: Defensive Shield
  * Title: A Close Race (V)
  * Text state: o (as first published): the spy is lost first (cards that respond to it being lost may do so), then placed out of play
+ * Superseded by the Players Committee card data, errata date (25 July 2024).
  */
 public class Card223_030o extends Card223_030 {
     public Card223_030o() {
         setGameText("Plays on table. You lose no Force to Boonta Eve Podrace. While you occupy three battlegrounds, Watto's Box is suspended. Nevar Yalnal may not target opponent's Undercover spies. If an Undercover spy was just lost, it is placed out of play.");
         setTextState(new TextState("223_30", "Printed",
                 "PC card image, 20 July 2024",
-                LocalDate.of(2024, 7, 20), LocalDate.of(2024, 7, 24)));
+                LocalDate.of(2024, 7, 20), LocalDate.of(2024, 7, 25)));
     }
 
     @Override

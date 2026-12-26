@@ -35,6 +35,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 8 slip (24 November 2004); docs/legacy-versions.md "Text states")
  * <p>
  * Deploy cost 2, forfeit 5; needs no other Tusken Raider, and his own forfeit is +4 too.
+ * Superseded by the Players Committee "Current Rulings/Errata" thread (9 November 2005).
  */
 public class Card1108_046o extends AbstractAlien {
     public Card1108_046o() {
@@ -47,7 +48,7 @@ public class Card1108_046o extends AbstractAlien {
         setSpecies(Species.TUSKEN_RAIDER);
         setTextState(new TextState("1108_46", "Printed",
                 "Original Virtual Set 8 slip (24 November 2004)",
-                LocalDate.of(2004, 11, 24), LocalDate.of(2005, 6, 1)));
+                LocalDate.of(2004, 11, 24), LocalDate.of(2005, 11, 9)));
     }
 
     @Override

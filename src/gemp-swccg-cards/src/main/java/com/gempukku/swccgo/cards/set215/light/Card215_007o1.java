@@ -13,14 +13,15 @@ import java.time.LocalDate;
 /**
  * Set 15: Death Star: Detention Block Corridor (V)
  * Text state: o1 (PC-E2) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card215_007o1 extends Card215_007o {
     public Card215_007o1() {
         super();
         setLocationDarkSideGameText("If [Set 20] Leia is about to leave table (for any reason, even if inactive), imprison her here instead.");
         setTextState(new TextState("215_7", "PC-E2",
-                "PC card image, 11 December 2022 (marked E1)",
-                LocalDate.of(2022, 12, 11), LocalDate.of(2024, 12, 29)));
+                "Players Committee errata of 12 December 2022; the card image is of 11 December 2022 (marked E1)",
+                LocalDate.of(2022, 12, 12), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

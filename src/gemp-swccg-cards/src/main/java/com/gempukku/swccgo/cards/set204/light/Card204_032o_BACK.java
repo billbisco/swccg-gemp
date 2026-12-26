@@ -26,6 +26,7 @@ import java.util.List;
  * <p>
  * We Need Your Help as first published: may also reduce the Force loss from a Force drain at a Jakku location, and the
  * destiny modifier is once per battle (not once per turn).
+ * Superseded by the Players Committee errata sheet Fall 2019 (9 September 2019).
  */
 public class Card204_032o_BACK extends Card204_032_BACK {
     public Card204_032o_BACK() {
@@ -33,7 +34,7 @@ public class Card204_032o_BACK extends Card204_032_BACK {
         addIcons(Icon.PREMIUM);
         setTextState(new TextState("204_32_BACK", "Printed",
                 "PC card images uploaded by 8 July 2018 (Holotable 022435b); Virtual Set 4 released 29 June 2016",
-                LocalDate.of(2016, 6, 29), LocalDate.of(2019, 9, 17)));
+                LocalDate.of(2016, 6, 29), LocalDate.of(2019, 9, 9)));
     }
 
     @Override

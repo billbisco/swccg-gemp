@@ -38,6 +38,7 @@ import java.util.List;
  * <p>
  * The add and the subtract are two separate once-per-turn actions, on any battle or weapon destiny (not only blasters); opponent may
  * not cancel any of your destiny draws.
+ * Superseded by the Players Committee errata sheet (12 December 2022).
  */
 public class Card213_010o extends AbstractSith {
     public Card213_010o() {
@@ -49,7 +50,7 @@ public class Card213_010o extends AbstractSith {
         addIcons(Icon.WARRIOR, Icon.VIRTUAL_SET_13);
         setTextState(new TextState("213_10", "Printed",
                 "PC card image, 9 November 2020 (Virtual Set 13)",
-                LocalDate.of(2020, 11, 9), LocalDate.of(2022, 12, 11)));
+                LocalDate.of(2020, 11, 9), LocalDate.of(2022, 12, 12)));
     }
 
     @Override
