@@ -639,7 +639,7 @@ a rulebook is the latest possible day; the errata can be older. Where the first 
 Theed Palace 12 December 2001), else on the first day of its month. Dated by their own source: `12_79o` `12_170o` (Decipher Errata sheet, 16 April 2013), `9_143o` `9_144o` (the same, 31 May 2017), `112_1o`
 `112_15o` (rules post, 11 April 2021), `1_119o` (rules post, 11 January 2022). Also `702_210042o` Ralltiir Operations (V): December 2019 Errata sheet.
 
-All other dated texts were compared with the wiki's version pages, the rulebooks and the sheets in the same way (26 Dec 2026): 152 more texts end on
+All other dated texts were compared with the wiki's version pages, the rulebooks and the sheets in the same way (26 Dec 2026): 151 more texts end on
 the day of their first errata, each class names the source. Reprints (Revised, Reflections Gold, the Defensive Shields of Reflections III) are not errata.
 An errata sheet for Decipher cards counts from the day its PDF was made (16 April 2013, 31 May 2017), not from its "official text as of" date. Left as
 they were, because no better source was found: `1_253o` (Glossary 2.0 has words of its own), `5_149o`, `11_18o`, `200_26o`, `200_45o`, `200_104o`,
