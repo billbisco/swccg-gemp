@@ -237,7 +237,7 @@ class Card {
     /** For a finger the link takes more room than its words, and the popup stays as it is. */
     static WikiLinkCss() {
         const finger = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        return finger ? { display: "inline-block", padding: 12, margin: -12, "outline-offset": -8 } : {};
+        return finger ? { display: "inline-block", padding: "13px 12px", margin: "-13px -12px", "outline-offset": -8 } : {};
     }
 
     /** The "Go to Wiki Page" line for a popup that shows this card large, or null when the card has no link. */

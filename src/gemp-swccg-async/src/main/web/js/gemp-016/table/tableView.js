@@ -877,11 +877,6 @@ class TableView {
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
         body.toggleClass("nt-tall", this.tall()).toggleClass("nt-flat", this.flat()).toggleClass("nt-low", this.low()).toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
             .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
-        // While it was closed nothing could scroll there: it opens at what was said last
-        const log = this.settings.get("log"), chat = this.ui.chatBox;
-        if (log && !this.logShown && chat && !chat.lockChat && chat.chatMessagesDiv)
-            chat.chatMessagesDiv.prop("scrollTop", chat.chatMessagesDiv.prop("scrollHeight"));
-        this.logShown = log;
         // A window with cards that is open while a phone is turned gets its cards placed again
         const shape = [this.phone(), window.innerWidth, window.innerHeight].join();
         if (this.phone() && shape !== this.shape && this.ui.cardActionDialog && this.ui.cardActionDialog.dialog("isOpen"))

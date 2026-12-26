@@ -80,7 +80,7 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 .nt-count { position: absolute; z-index: 2; left: 0; top: 0; min-width: 17px; padding: 0 3px; background: #0d1013; color: #fff; font: bold 13px/17px Arial, sans-serif; text-align: center; pointer-events: none; }
 #newTable .nt-stackline { display: block; width: 100%; min-height: 0; height: max(14px, calc(var(--nt-w) * .137)); margin-bottom: 1px; padding: 0 2px; border: 0; background: #eef1f4; color: #0d1013; font: 11px/14px Arial, sans-serif; line-height: max(14px, calc(var(--nt-w) * .137)); white-space: nowrap; overflow: hidden; } .nt-stackline b { font-size: 13px; }
 #newTable .nt-stackline { container-type: inline-size; } @container (max-width: 46px) { .nt-stackline span { display: none; } }
-#newTable .nt-stackline:focus-visible { outline-offset: -3px; } .nt-phone #newTable .nt-side .nt-stackline { height: 28px; line-height: 28px; } /* for a finger */
+#newTable .nt-stackline:focus-visible { outline-offset: -3px; } .nt-phone #newTable .nt-side .nt-stackline { height: 32px; line-height: 32px; } /* for a finger */
 #newTable .nt-stackline[aria-expanded=true] { background: #5fd068; }
 .nt-menu.nt-stackview { width: min(640px, calc(100vw - 10px)); max-height: calc(var(--nt-vh) - 150px); overflow-y: auto; } .nt-spread { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; --nt-hand-w: 96px; }
 
@@ -395,7 +395,6 @@ body.new-table.nt-low .ui-dialog.nt-box { position: absolute !important; } .nt-l
  * iPhone makes the page larger for less). An area larger than what is seen is drawn with ::after.
  */
 @media (pointer: coarse) {
-    .ui-dialog .ui-dialog-titlebar-close::after { content: ""; position: absolute; inset: -10px -8px; }
     #main ~ .ui-dialog .ui-button:not(.ui-dialog-titlebar-close), #main .alertButtons .ui-button { min-width: 60px; min-height: 44px; }
     #main ~ .ui-dialog select { min-height: 44px; font-size: 16px; }
     #main > .contextMenu a { height: auto; padding: 11px 10px; font-size: 15px; }
@@ -410,7 +409,7 @@ body.new-table.nt-low .ui-dialog.nt-box { position: absolute !important; } .nt-l
     #newTable .nt-tools button, #newTable .nt-menu button { min-width: 44px; min-height: 44px; }
     #newTable .nt-out, #newTable .nt-fold, #newTable .nt-fold-again { position: relative; } #newTable .nt-out::after { content: ""; position: absolute; inset: -6px -9px; } #newTable .nt-fold-again::before { content: ""; position: absolute; inset: -5px; }
     .nt-block:not(.nt-folded) .nt-fold::before { content: ""; position: absolute; inset: -12px 0 -11px; min-width: 40px; } .nt-phone .nt-pile[data-look]::after { content: ""; position: absolute; inset: -3px -5px; }
-    #newTable .nt-side .nt-stackline { height: 30px; line-height: 30px; }
+    #newTable .nt-side .nt-stackline { height: 32px; line-height: 32px; }
     /* A tablet held sideways: the tools in a row, as with the line about passing; the tabs of the chat in one line */
     body.new-table:not(.nt-phone, .nt-tall) .nt-tools { width: 168px; flex-flow: row wrap; align-content: flex-start; } body.new-table:not(.nt-phone, .nt-tall) #newTable .nt-tools > button:not(.nt-last) { flex: 1 1 auto !important; padding: 0 5px; }
     body.new-table:not(.nt-phone, .nt-tall) .nt-tools > .nt-last { flex: 1 1 100%; order: 3; } .nt-large:not(.nt-phone, .nt-tall) .nt-board { grid-template-columns: 168px minmax(600px, 34%) minmax(0, 1fr) 300px; }
@@ -427,7 +426,7 @@ body.new-table.nt-low .ui-dialog.nt-box { position: absolute !important; } .nt-l
     body:not(.new-table) #tableViewButton { height: 40px; margin-top: 0; } #auto-zoom-li > span { display: none; } body:not(.new-table) :is(#timer-mute-toggle, #auto-zoom-toggle) { width: 40px; height: 40px; margin: 0; }
     #chatBox > #flagMoment { top: 48px; width: 40px; height: 40px; } body:not(.new-table) #lockChatButton::after { content: ""; position: absolute; inset: -8px; }
     /* The keyboard takes half of the screen: whoever writes sees the chat, and not the windows in front of it */
-    body:has(#chatBox > .chatTalk:focus) > .ui-dialog:has(#afterGame) { visibility: hidden; } @media (max-height: 640px) { body:has(#chatBox > .chatTalk:focus) > .ui-dialog { visibility: hidden !important; } }
+    body:has(#chatBox > .chatTalk:focus) > .ui-dialog:has(#afterGame) { visibility: hidden; } @media (max-height: 640px) { body:has(#bottomLeftTabs :is(input:not([type=checkbox]), select):focus) > .ui-dialog { visibility: hidden !important; } }
     #main ~ .ui-dialog .SpinnerControl { display: flex; float: none; } .ui-dialog .SpinnerControl > div { box-sizing: border-box; height: 44px; font: bold 19px/42px Arial, sans-serif; }
     .ui-dialog .SpinnerControl > :is(.LeftButton, .RightButton) { width: 52px; border: 1px solid #68737f; background: #1a1f25 !important; color: #fff; text-align: center; user-select: none; } .ui-dialog .SpinnerControl > .LeftButton::before { content: "\2212"; } .ui-dialog .SpinnerControl > .RightButton::before { content: "+"; }
 }
