@@ -53,7 +53,7 @@ public class Card215_025o extends AbstractEpicEventDeployable {
         addIcons(Icon.VIRTUAL_SET_15);
         setTextState(new TextState("215_25", "Printed",
                 "PC card image, 22 June 2021 (Virtual Set 15)",
-                LocalDate.of(2021, 6, 22), LocalDate.of(2026, 3, 7)));
+                LocalDate.of(2021, 6, 22), LocalDate.of(2026, 3, 9)));
     }
 
     @Override

@@ -30,7 +30,7 @@ public class Card_215_011_TextStates_Tests {
     public void HanSoloOptimisticGeneralFirstErrataTextStateInfoAndStats() {
         var scn = unstarted(cards("card", "215_11o1"), cards());
         var card = scn.GetLSCard("card").getBlueprint();
-        assertTextState(card, "215_11", "PC-E1", LocalDate.of(2021, 11, 27),
+        assertTextState(card, "215_11", "PC-E1", LocalDate.of(2021, 9, 21),
                 "May be targeted instead of a Resistance character by I Want That Map. [Pilot] 3. Your [Endor] scouts are destiny +1. Cancels Kylo's game text here. During battle with Chewie or [Endor] Leia, may add one destiny to total power.");
         assertEquals(1, card.getDestiny(), 0.01);
         assertEquals(4, card.getDeployCost(), 0.01);

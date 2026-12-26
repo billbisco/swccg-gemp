@@ -25,7 +25,7 @@ import java.util.List;
  * Set: Set 9
  * Type: Objective
  * Title: They Have No Idea We're Coming / Until We Win, Or The Chances Are Spent
- * Text state: o2 (PC-E2, 14 October 2020; docs/legacy-versions.md "Text states")
+ * Text state: o2 (PC-E2, 15 October 2020; docs/legacy-versions.md "Text states")
  * <p>
  * PC-E2: takes any Rebel starship except Home One or the [Reflections III] Falcon from Reserve Deck (the current
  * card: Rogue One or a corvette), and Taking Them With Us may be deployed.
@@ -36,8 +36,8 @@ public class Card209_029o2 extends Card209_029 {
         setGameText("Deploy Scarif system, Data Vault (with Stardust there), and Massassi War Room. For remainder of game, you may not deploy Jedi. Baze, Chirrut, and Rebel troopers are spies. While this side up, once per turn, may [download] a Rebel starship (except Home One or [Reflections III] Falcon) or a Scarif site. Flip this card if you control two Scarif locations.");
         addIcons(Icon.PREMIUM);
         setTextState(new TextState("209_29", "PC-E2",
-                "PC errata sheet and card image, 14 October 2020; same words on the images of March 2022",
-                LocalDate.of(2020, 10, 14), LocalDate.of(2022, 12, 12)));
+                "Players Committee \"Errata Sheet 2020 October\", official text as of 15 October 2020; the card image is of 14 October 2020; same words on the images of March 2022",
+                LocalDate.of(2020, 10, 15), LocalDate.of(2022, 12, 12)));
     }
 
     @Override

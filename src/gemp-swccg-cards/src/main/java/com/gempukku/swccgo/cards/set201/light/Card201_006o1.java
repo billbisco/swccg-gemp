@@ -46,7 +46,7 @@ public class Card201_006o1 extends AbstractDroid {
         addKeywords(Keyword.SPY);
         setTextState(new TextState("201_6", "PC-E1",
                 "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020",
-                LocalDate.of(2020, 3, 22), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2020, 3, 22), LocalDate.of(2020, 10, 15)));
     }
 
     @Override
