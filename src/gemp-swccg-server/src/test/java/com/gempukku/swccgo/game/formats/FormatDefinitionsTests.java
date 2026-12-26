@@ -96,6 +96,7 @@ public class FormatDefinitionsTests {
             assertEquals(entry.getKey(), !format.getBannedIcons().isEmpty(), said.contains("No cards with: "));
             assertEquals(entry.getKey(), !format.getBannedRarities().isEmpty(), said.contains("rarities"));
             assertEquals(entry.getKey(), format.hasLoreHeroicRule(), said.contains("Heroic"));
+            assertEquals(entry.getKey(), format.hasPackRule(), said.contains("as one pack"));
             assertEquals(entry.getKey(), format.supportsStartingCredits(), said.contains("starting credits"));
             assertEquals(entry.getKey(), format.getMinimumDeckSize() != 60 || format.getMaximumDeckSize() != 60, said.contains("Decks of"));
         }

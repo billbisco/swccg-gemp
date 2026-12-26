@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1105.dark;
 
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -22,13 +23,10 @@ import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.logic.conditions.PhaseCondition;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.evaluators.BaseEvaluator;
 import com.gempukku.swccgo.logic.evaluators.Evaluator;
-import com.gempukku.swccgo.logic.modifiers.CancelsGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwiseModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -67,7 +65,6 @@ public class Card1105_038 extends AbstractNormalEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
         Filter attachedTo = Filters.hasAttached(self);
-        Condition duringYourMove = new PhaseCondition(Phase.MOVE, playerId);
         Evaluator destinyDraws = new BaseEvaluator() {
             @Override
             public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
@@ -83,10 +80,21 @@ public class Card1105_038 extends AbstractNormalEffect {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, attachedTo, null, destinyDraws));
-        modifiers.add(new MayNotPlayModifier(self, Filters.Counter_Assault));
-        modifiers.add(new CancelsGameTextModifier(self, Filters.Counter_Assault));
-        modifiers.add(new CancelsGameTextModifier(self, Filters.and(Filters.Landing_Claw, Filters.here(self)), duringYourMove));
         return modifiers;
+    }
+
+    /** "During your move phase, Landing Claw is canceled here": it is lost, also while its starship is 'concealed'. */
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        Filter landingClaw = Filters.and(Filters.Landing_Claw, Filters.here(self));
+        if ((TriggerConditions.isTableChanged(game, effectResult) || TriggerConditions.isStartOfYourPhase(game, self, effectResult, Phase.MOVE))
+                && GameConditions.isDuringYourPhase(game, self, Phase.MOVE)
+                && GameConditions.canTargetToCancel(game, self, SpotOverride.INCLUDE_CONCEALED, landingClaw)) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            CancelCardActionBuilder.buildCancelCardAction(action, SpotOverride.INCLUDE_CONCEALED, landingClaw, Title.Landing_Claw);
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 
     @Override

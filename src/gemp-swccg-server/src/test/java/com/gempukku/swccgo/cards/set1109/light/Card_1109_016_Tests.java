@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1109.light;
 
+import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.modifiers.ResetPowerModifier;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -259,7 +261,7 @@ public class Card_1109_016_Tests {
     }
 
     @Test
-    public void NoQuestionsAskedOpponentMayNotReducePower() {
+    public void NoQuestionsAskedOpponentMayNotModifyPower() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
                     put("nqa", "1109_16");
@@ -290,7 +292,19 @@ public class Card_1109_016_Tests {
         scn.BoardAsPilot(xwing, han);
         scn.MoveCardsToLSSideOfTable(nqa);
 
-        assertTrue(scn.game().getModifiersQuerying().isProhibitedFromHavingPowerReduced(scn.gameState(), xwing, scn.DS));
+        var trooper = scn.GetDSCard("trooper");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), trooper);
+        int power = scn.GetPower(xwing);
+        for (int amount : new int[]{3, -2}) {
+            scn.ApplyAdHocModifier(new PowerModifier(trooper, xwing, amount));
+            assertEquals(power, scn.GetPower(xwing));
+        }
+        // Your own cards may
+        scn.ApplyAdHocModifier(new PowerModifier(han, xwing, 1));
+        assertEquals(power + 1, scn.GetPower(xwing));
+        // A reset is not a modifier (Advanced Rulebook, "Values & Numbers": "modifying and resetting")
+        scn.ApplyAdHocModifier(new ResetPowerModifier(trooper, xwing, 0));
+        assertEquals(0, scn.GetPower(xwing));
     }
 
     @Test

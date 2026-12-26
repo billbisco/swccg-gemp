@@ -90,7 +90,7 @@ public class AttackPowerSegmentAction extends SystemQueueAction {
                                     || (_defender && attackState.isNonCreatureAttackingCreature())
                                     || (!_defender && attackState.isCreatureAttackingNonCreature())) {
 
-                                final PhysicalCard creature = _defender ? attackState.getCardsDefending().iterator().next() : attackState.getCardsAttacking().iterator().next();
+                                final PhysicalCard creature = _defender ? attackState.getDefendingCreature() : attackState.getAttackingCreature();
                                 subAction.appendEffect(
                                         new DrawFerocityDestinyEffect(subAction, creature) {
                                             @Override

@@ -4659,8 +4659,11 @@ public class GameState implements Snapshotable<GameState> {
      * @param location the attack location
      * @param cardBeingAttacked the card being attacked
      * @param creatureAttacking the creature attacking, otherwise null if non-creature is attacking a creature
+     * @param packBeingAttacked the pack led by the creature being attacked, or null
+     * @param packAttacking the pack led by the creature attacking, or null
      */
-    public void beginAttack(String playerId, PhysicalCard location, PhysicalCard cardBeingAttacked, PhysicalCard creatureAttacking) {
+    public void beginAttack(String playerId, PhysicalCard location, PhysicalCard cardBeingAttacked, PhysicalCard creatureAttacking,
+                            Collection<PhysicalCard> packBeingAttacked, Collection<PhysicalCard> packAttacking) {
         _attackState = new AttackState(_game, playerId, location);
 
         if (creatureAttacking == null) {
@@ -4673,6 +4676,10 @@ public class GameState implements Snapshotable<GameState> {
         else {
             _attackState.addParticipantsForCreaturesAttackingEachOther(creatureAttacking, cardBeingAttacked);
         }
+        if (packBeingAttacked != null)
+            _attackState.addPack(packBeingAttacked, true);
+        if (packAttacking != null)
+            _attackState.addPack(packAttacking, false);
 
         _attackState.attackStarted();
 

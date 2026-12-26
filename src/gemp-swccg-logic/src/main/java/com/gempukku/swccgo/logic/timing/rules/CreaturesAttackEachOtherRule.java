@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.timing.rules;
 
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.ActionsEnvironment;
@@ -56,10 +57,7 @@ public class CreaturesAttackEachOtherRule implements Rule {
                                 final PhysicalCard location = modifiersQuerying.getLocationThatCardIsAt(gameState, creature);
                                 if (!locationsWithCreaturesToAttackEachOther.contains(location)) {
                                     for (PhysicalCard otherCreature : Filters.filter(creatures, game, Filters.presentWith(creature))) {
-                                        if (modifiersQuerying.getIconCount(gameState, creature, Icon.SELECTIVE_CREATURE) == 0
-                                                || modifiersQuerying.getIconCount(gameState, otherCreature, Icon.SELECTIVE_CREATURE) == 0
-                                                || !creature.getBlueprint().getModelTypes().containsAll(otherCreature.getBlueprint().getModelTypes())
-                                                || !otherCreature.getBlueprint().getModelTypes().containsAll(creature.getBlueprint().getModelTypes())) {
+                                        if (attackEachOther(game, creature, otherCreature)) {
                                             locationsWithCreaturesToAttackEachOther.add(location);
                                             break;
                                         }
@@ -82,10 +80,7 @@ public class CreaturesAttackEachOtherRule implements Rule {
                                                 Collection<PhysicalCard> creatures = Filters.filterAllOnTable(game, Filters.and(Filters.creature, Filters.present(locationWithCreaturesToAttackEachOther)));
                                                 for (PhysicalCard creature : creatures) {
                                                     for (PhysicalCard otherCreature : Filters.filter(creatures, game, Filters.presentWith(creature))) {
-                                                        if (modifiersQuerying.getIconCount(gameState, creature, Icon.SELECTIVE_CREATURE) == 0
-                                                                || modifiersQuerying.getIconCount(gameState, otherCreature, Icon.SELECTIVE_CREATURE) == 0
-                                                                || !creature.getBlueprint().getModelTypes().containsAll(otherCreature.getBlueprint().getModelTypes())
-                                                                || !otherCreature.getBlueprint().getModelTypes().containsAll(creature.getBlueprint().getModelTypes())) {
+                                                        if (attackEachOther(game, creature, otherCreature)) {
                                                             creaturesToAttack.put(creature, otherCreature);
                                                         }
                                                     }
@@ -109,5 +104,16 @@ public class CreaturesAttackEachOtherRule implements Rule {
                     }
                 }
         );
+    }
+
+    /**
+     * "Selective creatures of the same species never attack each other (being the same species is determined by card title or, in
+     * the case of One-Arm, a defined attribute)" (Advanced Rulebook, "Creatures - Selective"). One-Arm is a wampa.
+     */
+    private static boolean attackEachOther(SwccgGame game, PhysicalCard creature, PhysicalCard otherCreature) {
+        Filter selective = Filters.icon(Icon.SELECTIVE_CREATURE);
+        boolean sameSpecies = Filters.sameTitle(creature).accepts(game, otherCreature)
+                || (Filters.wampa.accepts(game, creature) && Filters.wampa.accepts(game, otherCreature));
+        return !sameSpecies || !selective.accepts(game, creature) || !selective.accepts(game, otherCreature);
     }
 }

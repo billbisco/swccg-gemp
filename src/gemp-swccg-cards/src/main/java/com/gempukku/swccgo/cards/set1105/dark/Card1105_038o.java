@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1105.dark;
 
+import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -27,6 +29,14 @@ public class Card1105_038o extends Card1105_038 {
         setTextState(new TextState("1105_38", "Printed",
                 "Original Virtual Set 5 slip (30 May 2003)",
                 LocalDate.of(2003, 5, 30), LocalDate.of(2006, 12, 4)));
+    }
+
+    /** "Counter Assault may not be played", where the current text cancels it. */
+    @Override
+    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
+        List<Modifier> modifiers = super.getGameTextWhileActiveInPlayModifiers(game, self);
+        modifiers.add(new MayNotPlayModifier(self, Filters.Counter_Assault));
+        return modifiers;
     }
 
     @Override

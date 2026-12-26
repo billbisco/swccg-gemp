@@ -1,11 +1,14 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.filters.LegacyCreatureFilters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.AttackState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -17,12 +20,18 @@ import com.gempukku.swccgo.logic.timing.actions.attack.AttackWeaponsSegmentActio
 import com.gempukku.swccgo.logic.timing.results.AttackEndedResult;
 import com.gempukku.swccgo.logic.timing.results.AttackInitiatedResult;
 
+import java.util.Collection;
+import java.util.List;
+
 /**
  * An effect that performs an attack.
  */
 public class AttackEffect extends AbstractSubActionEffect {
     private PhysicalCard _cardBeingAttacked;
     private PhysicalCard _creatureAttacking;
+    private boolean _attackAsPack;
+    private Collection<PhysicalCard> _packBeingAttacked;
+    private Collection<PhysicalCard> _packAttacking;
 
     /**
      * Creates an effect that performs an attack on a creature.
@@ -46,6 +55,60 @@ public class AttackEffect extends AbstractSubActionEffect {
         _creatureAttacking = creatureAttacking;
     }
 
+    /**
+     * Has the creature attack with its pack in every format: for a card that says "pack". Otherwise only the formats of the
+     * rulebooks that had packs know them.
+     */
+    public AttackEffect asPack() {
+        _attackAsPack = true;
+        return this;
+    }
+
+    /**
+     * "During any attack, all the creatures in the pack participate [...] the lead creature is always chosen instead"
+     * (Advanced Rulebook 1.7.1 and 2.0, "Creatures - Packhunters"). Of several most ferocious creatures the owner picks one,
+     * unless that was done when the attack was initiated.
+     */
+    private void appendLeadChoice(final SubAction subAction, SwccgGame game, final boolean defender) {
+        final PhysicalCard creature = defender ? _cardBeingAttacked : _creatureAttacking;
+        if (creature == null || !(game.getFormat().hasPackRule() || (_attackAsPack && !defender))
+                || !LegacyCreatureFilters.packhunter.accepts(game, creature)) {
+            return;
+        }
+        boolean initiated = !defender && !Filters.creature.accepts(game, _cardBeingAttacked);
+        Collection<PhysicalCard> pack = initiated ? LegacyCreatureFilters.attackingPackOf(game, creature) : LegacyCreatureFilters.packOf(game, creature);
+        List<PhysicalCard> leads = LegacyCreatureFilters.leadsOf(game, pack);
+        if (defender) {
+            _packBeingAttacked = pack;
+        }
+        else {
+            _packAttacking = pack;
+        }
+        if (initiated && leads.contains(creature)) {
+            return;
+        }
+        if (leads.size() == 1) {
+            setLead(leads.get(0), defender);
+            return;
+        }
+        subAction.appendEffect(
+                new ChooseCardOnTableEffect(subAction, creature.getOwner(), "Choose lead creature", leads) {
+                    @Override
+                    protected void cardSelected(PhysicalCard selectedCard) {
+                        setLead(selectedCard, defender);
+                    }
+                });
+    }
+
+    private void setLead(PhysicalCard lead, boolean defender) {
+        if (defender) {
+            _cardBeingAttacked = lead;
+        }
+        else {
+            _creatureAttacking = lead;
+        }
+    }
+
     @Override
     public boolean isPlayableInFull(SwccgGame game) {
         return true;
@@ -53,11 +116,20 @@ public class AttackEffect extends AbstractSubActionEffect {
 
     @Override
     protected SubAction getSubAction(final SwccgGame game) {
-        SubAction subAction = new SubAction(_action);
+        final SubAction subAction = new SubAction(_action);
+
+        appendLeadChoice(subAction, game, false);
+        appendLeadChoice(subAction, game, true);
 
         // 1) Record that attack is initiated (and cards involved)
         subAction.appendEffect(
-                new RecordAttackInitiatedEffect(subAction, _cardBeingAttacked, _creatureAttacking));
+                new PassthruEffect(subAction) {
+                    @Override
+                    protected void doPlayEffect(SwccgGame game) {
+                        subAction.insertEffect(
+                                new RecordAttackInitiatedEffect(subAction, _cardBeingAttacked, _creatureAttacking, _packBeingAttacked, _packAttacking));
+                    }
+                });
 
         // 2) Attack just initiated
         subAction.appendEffect(

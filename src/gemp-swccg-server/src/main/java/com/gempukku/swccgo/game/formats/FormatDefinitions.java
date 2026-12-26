@@ -109,6 +109,8 @@ public final class FormatDefinitions {
             rules.add("Players choose cards for their starting hand with " + format.getDefaultStartingCredits() + " starting credits, unless the table says otherwise.");
         if (format.hasLoreHeroicRule())
             rules.add("The few cards whose lore says \"heroic\" are Heroic.");
+        if (format.hasPackRule())
+            rules.add("Selective creatures with landspeed above 1 (Scurrier, Rock Wart) attack, and are attacked, as one pack.");
         return rules;
     }
 

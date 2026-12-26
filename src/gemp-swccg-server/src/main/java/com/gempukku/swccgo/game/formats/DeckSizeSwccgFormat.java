@@ -141,6 +141,11 @@ public class DeckSizeSwccgFormat implements SwccgFormat {
     }
 
     @Override
+    public boolean hasPackRule() {
+        return _base.hasPackRule();
+    }
+
+    @Override
     public boolean hasJpSealedRule() {
         return _base.hasJpSealedRule();
     }

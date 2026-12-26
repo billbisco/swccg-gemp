@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1281.light;
 
+import com.gempukku.swccgo.cards.textstates.OlderVmTexts;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -148,9 +149,19 @@ public class Card_1281_033_Tests {
 
         scn.MoveCardsToLSSideOfTable(redeemed);
         scn.SkipToLSTurn(Phase.MOVE);
-        assertFalse(scn.LSCardPlayAvailable(nabrun));
+        scn.LSPlayCard(nabrun);
+        scn.LSChooseCard(site);
+        scn.LSChooseCard(dsSite);
+        scn.LSChooseCard(jawa);
+        OlderVmTexts.stepUntil(scn, () -> OlderVmTexts.zone(nabrun) == Zone.LOST_PILE);
+        assertTrue(jawa.getAtLocation() == site);
         scn.SkipToDSTurn(Phase.MOVE);
-        assertFalse(scn.DSCardPlayAvailable(elis));
+        scn.DSPlayCard(elis);
+        scn.DSChooseCard(dsSite);
+        scn.DSChooseCard(site);
+        scn.DSChooseCard(bast);
+        OlderVmTexts.stepUntil(scn, () -> OlderVmTexts.zone(elis) == Zone.LOST_PILE);
+        assertTrue(bast.getAtLocation() == dsSite);
     }
 
     /**

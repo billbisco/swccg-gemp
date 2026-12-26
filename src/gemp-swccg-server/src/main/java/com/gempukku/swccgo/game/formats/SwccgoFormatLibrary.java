@@ -76,6 +76,7 @@ public class SwccgoFormatLibrary {
                     if (skipFormatPool != null && skipFormatPool)
                         format.setSkipFormatPool(true);
                     format.setMultipleObjectives(Boolean.TRUE.equals(formatDef.get("multipleObjectives")));
+                    format.setPackRule(Boolean.TRUE.equals(formatDef.get("packRule")));
                     format.setTextStates(Boolean.TRUE.equals(formatDef.get("textStates")));
                     JSONObject cardTexts = (JSONObject) formatDef.get("cardTextOverrides");
                     // Sets played only with their texts as first published: a bare id in a deck plays its o state

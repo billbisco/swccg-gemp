@@ -107,8 +107,8 @@ public interface Attacks extends BaseQuery, Defense, LocationControl {
             }
         }
         if (defender && attackState.isNonCreatureAttackingCreature()) {
-            for (PhysicalCard cardDefending : attackState.getCardsDefending()) {
-                result += getDefenseValue(gameState, cardDefending);
+            if (!attackState.getCardsDefending().isEmpty()) {
+                result += getDefenseValue(gameState, attackState.getDefendingCreature());
             }
         }
 
