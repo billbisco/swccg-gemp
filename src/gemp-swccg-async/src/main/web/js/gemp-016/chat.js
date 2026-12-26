@@ -394,9 +394,11 @@ var ChatBoxUI = Class.extend({
         var errors = this.chatErrorMap();
         // A phone loses its connection now and then: the words come back, and the chat goes on
         errors["0"] = function () {
-            if (that.chatTalkDiv.val() == "")
+            // Who has typed on finds them in the line, to copy
+            var busy = that.chatTalkDiv.val() != "";
+            if (!busy)
                 that.chatTalkDiv.val(message);
-            that.appendMessage("No connection: your message was not sent. Send it again in a moment.", "warningMessage");
+            that.appendMessage("No connection: your message was not sent. " + (busy ? "It was: " + that.escapeHtml(message) : "Send it again in a moment."), "warningMessage");
         };
         this.communication.sendChatMessage(this.name, message, errors);
     },
