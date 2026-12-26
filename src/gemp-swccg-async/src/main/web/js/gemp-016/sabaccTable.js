@@ -57,9 +57,10 @@ var SabaccTablePage = (function () {
         var side = phone === "side";
         var hand = Math.round(side ? Math.max(64, Math.min(96, h * 0.27)) : Math.max(66, Math.min(104, w * 0.235, h * 0.14)));
         var dealer = Math.round(hand * (side ? 0.68 : 0.66));
-        var middle = side ? w * 0.75 - 244 : w; // sabacc.css: the columns of .sb-side
+        var left = w * (w > 640 ? 0.25 : 0.22), right = w > 640 ? 244 : 208; // sabacc.css: the columns of .sb-side
+        var middle = side ? w - left - right : w;
         return { hand: hand, dealer: dealer, back: dealer, shoe: side ? 34 : 40,
-            handWidth: Math.floor(middle - (side ? 96 : 118)), dealerWidth: Math.floor(side ? w * 0.25 - 66 : w - 84), pickWidth: side ? 212 : Math.floor(middle - 44) };
+            handWidth: Math.floor(middle - (side ? 96 : 118)), dealerWidth: Math.floor(side ? left - 66 : w - 84), pickWidth: side ? right - 32 : Math.floor(middle - 44) };
     };
 
     SabaccTablePage.prototype.fit = function () {
@@ -87,8 +88,11 @@ var SabaccTablePage = (function () {
         if (phone !== was)
             this.sheet(null);
         // A showdown that is being staged ends with a new drawing of its own
-        if (this.view && !this.showdownBusy)
+        if (this.view && !this.showdownBusy) {
+            this.turning = true;
             this.draw();
+            this.turning = false;
+        }
     };
 
     /** On a phone the chat and the house rules lie behind buttons: opens "chat" or "rules" over the table, or closes both (null). */
@@ -759,6 +763,8 @@ var SabaccTablePage = (function () {
 
     SabaccTablePage.prototype.drawControls = function (v, decision) {
         var that = this;
+        if (this.turning) // only the cards change their size: a bet that is being typed stays
+            return;
         var box = this.$(".sb-controls").empty();
         var balance = $("<div class='sb-balance'></div>");
         if (v.role === "punter")

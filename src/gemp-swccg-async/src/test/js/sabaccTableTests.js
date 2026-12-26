@@ -128,4 +128,14 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.ok(!played[0][1] && played[0][2] >= ended);
 }
 
+//test9: which windows get the table made for a phone; an open keyboard doesn't turn it on its side
+for (const [w, h, layout] of [[402, 681, 'upright'], [320, 568, 'upright'], [402, 375, 'upright'], [756, 352, 'side'], [780, 275, 'side'], [568, 320, 'side'],
+        [744, 1059, null], [744, 582, null], [1133, 670, null], [1133, 368, null], [984, 1016, null], [1366, 650, null], [1440, 500, null]])
+    assert.strictEqual(T.phoneLayout(w, h), layout, w + 'x' + h);
+for (const [layout, w, h] of [['upright', 320, 568], ['upright', 402, 681], ['side', 568, 320], ['side', 780, 275], ['side', 838, 390]]) {
+    const s = T.phoneSizes(layout, w, h), wide = (n) => s.hand + (n - 1) * (s.hand - T.overlapFor(n, s.hand, 22, s.handWidth));
+    assert.ok(s.hand >= 64 && s.handWidth > s.hand + 50, 'room for a hand on ' + w + 'x' + h);
+    for (let n = 1; n <= 10; n++) assert.ok(wide(n) <= s.handWidth, n + ' cards on ' + w + 'x' + h);
+}
+
 console.log('sabacc table: ok');

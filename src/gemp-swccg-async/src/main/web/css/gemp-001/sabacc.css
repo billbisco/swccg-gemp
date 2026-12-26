@@ -407,4 +407,5 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; ove
 .sb-side #sabacc-stage > .sb-prologue-skip { padding: 0 8px; font-size: 12px; }
 .sb-side.sb-prologue:not(.sb-last-stand) .sb-top-buttons { margin-right: 98px; }
 .sb-side .sb-medallion-label { max-width: 61px; }
+@media (max-width: 640px) { .sb-side #sabacc-stage { grid-template-columns: calc(22% - 8px) minmax(0, 1fr) 200px; } }
 @media (max-height: 230px) { .sb-side .sb-quick { display: none; } }

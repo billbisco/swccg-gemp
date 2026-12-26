@@ -483,4 +483,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
 }
 /* the opponent's cards would lie on the price of the next destiny */
 @media (max-width: 900px) and (min-height: 521px) { .ls-row-label { display: none; } }
-@media (max-width: 340px) { .ls-tracker { column-gap: 8px; } }
+/* narrow upright phones: your six next cards and the count of the rest side by side */
+@media (max-width: 400px) and (orientation: portrait) { #lightsaber { --tc: 36px; } .ls-tracker { column-gap: 8px; } }
+@media (max-width: 340px) { #lightsaber { --tc: 40px; } .ls-tracking .ls-bars:not(.ls-bars-large) { display: none; } }
+/* little height: the totals stay, their parts (a tap on the name lists them) make room */
+@media (max-width: 640px) and (orientation: portrait) and (max-height: 600px) {
+    #lightsaber { --card: 78px; --row: 300px; } #lightsaber.ls-tracking { --row: 384px; }
+    .ls-hand { height: 162px; } .ls-tracker { bottom: 284px; } .ls-extras, .ls-site, .ls-stake { display: none; }
+    .ls-num b { font-size: 46px; } .ls-behind b { font-size: 40px; } .ls-place { top: 82px; }
+}
+@media (max-height: 400px) and (orientation: landscape) { .ls-extras, .ls-bid-words b, .ls-plate .ls-peek { display: none; } }
+@media (pointer: coarse) {
+    #lightsaber .ls-name { position: relative; } #lightsaber .ls-name::after { content: ""; position: absolute; inset: -8px 0 -6px; }
+    .ls-peek::after { inset: -8px 0 -12px; }
+}
