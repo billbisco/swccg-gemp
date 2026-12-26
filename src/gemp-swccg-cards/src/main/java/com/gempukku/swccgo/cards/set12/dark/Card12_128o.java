@@ -9,7 +9,7 @@ import java.time.LocalDate;
  * Set: Coruscant
  * Type: Effect
  * Title: Allegations Of Corruption
- * Text state: o (as printed, August 2001; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 8 August 2001; docs/legacy-versions.md "Text states")
  * <p>
  * The printed card has no Grabber icon; the Players Committee added it (the game text is unchanged), so this
  * state is the current card without the Grabber icon. The Players Committee's errata (earliest source found: the PC Decipher Errata sheet, "Official text as of June 1, 2017";
@@ -21,7 +21,7 @@ public class Card12_128o extends Card12_128 {
         super();
         removeIcon(Icon.GRABBER);
         setTextState(new TextState("12_128", "Printed",
-                "Coruscant printing (Decipher, August 2001)",
-                LocalDate.of(2001, 8, 1), LocalDate.of(2017, 6, 1)));
+                "Coruscant printing (Decipher, 8 August 2001)",
+                LocalDate.of(2001, 8, 8), LocalDate.of(2017, 6, 1)));
     }
 }

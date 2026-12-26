@@ -39,8 +39,8 @@ public class Card6_012o extends Card6_012 {
         super();
         setGameText("Power +3 at same site as any Imperial. Allows Plastoid Armor to deploy on any Rebel or alien at same mobile site (as if 'stolen'); that armor is not unique and is immune to Alter for remainder of game.");
         setTextState(new TextState("6_12", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2013, 4, 16)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2013, 4, 16)));
     }
 
     @Override

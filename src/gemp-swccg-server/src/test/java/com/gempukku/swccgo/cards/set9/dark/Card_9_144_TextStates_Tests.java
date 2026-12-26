@@ -44,7 +44,7 @@ public class Card_9_144_TextStates_Tests {
         TextState state = card.getTextState();
         assertEquals("9_144", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(2000, 7, 1), state.printedOn());
+        assertEquals(LocalDate.of(2000, 7, 19), state.printedOn());
         assertEquals(card.getTitle() + " [Printed]", GameUtils.getFullName(card));
     }
 

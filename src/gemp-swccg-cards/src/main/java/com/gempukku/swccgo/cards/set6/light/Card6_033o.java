@@ -27,8 +27,8 @@ public class Card6_033o extends Card6_033 {
         super();
         setGameText("While on Cloud City, adds 1 to your Force drains at related sites and adds 4 to destiny of your miners drawn for battle destiny. During your deploy phase, may deploy one non-unique Rebel to same Cloud City site from Reserve Deck; reshuffle.");
         setTextState(new TextState("6_33", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(1998, 11, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

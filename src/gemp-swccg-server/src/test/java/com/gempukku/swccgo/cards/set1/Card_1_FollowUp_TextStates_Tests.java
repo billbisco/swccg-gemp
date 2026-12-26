@@ -70,7 +70,7 @@ public class Card_1_FollowUp_TextStates_Tests {
     private static final LocalDate PREMIERE = LocalDate.of(1995, 12, 1);
     private static final LocalDate GLOSSARY_2 = LocalDate.of(1998, 11, 1);
     private static final LocalDate SUPPLEMENT = LocalDate.of(2002, 1, 29);
-    private static final LocalDate AR_2023 = LocalDate.of(2023, 7, 30);
+    private static final LocalDate AR_2007 = LocalDate.of(2007, 7, 6);
 
     // ---------------------------------------------------------------- Narrow Escape (1_98o, 1_98d)
 
@@ -139,7 +139,7 @@ public class Card_1_FollowUp_TextStates_Tests {
     @Test
     public void KalFalnlPrintedHasItsText() {
         assertState("1_15o", "If both players draw one battle destiny involving Kal, and yours is higher, the opponent's destiny is reduced to zero. Landspeed = 3. Adds 2 to power of capital starships she pilots. Legs too long to board starfighters or enclosed vehicles.",
-                "Printed", PREMIERE, AR_2023);
+                "Printed", PREMIERE, GLOSSARY_2);
     }
 
     /** Power of a Corellian Corvette at Kessel, or of a Speeder Bike (open vehicle) at Tatooine: Marketplace, piloted by Kal. */
@@ -170,7 +170,7 @@ public class Card_1_FollowUp_TextStates_Tests {
         assertState("1_196o", "*Total power of a group of Tusken Raiders depends on how many are present. One has a total power of 1, two = 3, three = 6, four = 10. Limit of four at one site. Deploy only to Tatooine, but may move elsewhere.",
                 "Printed", PREMIERE, GLOSSARY_2);
         assertState("1_196d", "Deploys only on Tatooine. Power = 1, +1/2 for each other non-unique Tusken Raider present (limit three other Tusken Raiders that may add to power).",
-                "D-E1", GLOSSARY_2, AR_2023);
+                "D-E1", GLOSSARY_2, AR_2007);
     }
 
     private static VirtualTableScenario tuskens(String id) {

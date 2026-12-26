@@ -18,7 +18,7 @@ import java.util.List;
  * Set: Jabba's Palace
  * Type: Weapon
  * Title: Antipersonnel Laser Cannon
- * Text state: o (as printed, May 1998; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 29 April 1998; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Antipersonnel Laser Cannon]] and its Decipher archive scan (JP-D-antipersonnellasercannon-decipher-archive.gif); superseded by
  * the Decipher Glossary Version 2.0 errata (November 1998).
@@ -29,8 +29,8 @@ public class Card6_174o extends Card6_174 {
         super();
         setGameText("Use 3 Force to deploy on any transport vehicle. Your warrior present, if aboard, may target using 3 Force. Draw destiny. Character hit if destiny +2 > ability. May fire repeatedly for 2 Force each time.");
         setTextState(new TextState("6_174", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(1998, 11, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

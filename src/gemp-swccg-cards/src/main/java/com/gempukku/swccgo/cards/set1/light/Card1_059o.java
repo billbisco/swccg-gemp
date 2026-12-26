@@ -20,16 +20,17 @@ import java.util.List;
  * Title: Plastoid Armor
  * Text state: o (as printed, December 1995; docs/legacy-versions.md "Text states")
  * <p>
- * Text from the wiki article [[Plastoid Armor]] and its image (Premiere-L-plastoidarmor-decipher-archive.gif); superseded by the Players Committee errata (upper bound: Advanced Rulebook 2023 Appendix A, 30 July 2023).
- * As printed, the character gains immunity to weapon destiny &lt; 6 (a weapon whose total weapon destiny is less than 6 has no result), not armor = 5.
- * Otherwise this state plays as the bare card (Card1_059).
+ * Text from the wiki article [[Plastoid Armor]] and its image (Premiere-L-plastoidarmor-decipher-archive.gif);
+ * superseded by the Players Committee Advanced Rulebook 2.0, Appendix A (27 August 2012; not in version 1.7.1 of
+ * 2007). As printed, the character gains immunity to weapon destiny &lt; 6 (a weapon whose total weapon destiny is
+ * less than 6 has no result), not armor = 5. Otherwise this state plays as the bare card (Card1_059).
  */
 public class Card1_059o extends Card1_059 {
     public Card1_059o() {
         super();
         setGameText("Deploy on a Death Star site where a Stormtrooper was just lost. Target one of your characters not on Death Star. When target reaches Utinni Effect, steal 'armor'. Character gains spy skill, power +2, forfeit +2 and immunity to weapon destiny < 6.");
         setTextState(new TextState("1_59", "Printed", "Premiere (December 1995)",
-                LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1995, 12, 1), LocalDate.of(2012, 8, 27)));
     }
 
     @Override

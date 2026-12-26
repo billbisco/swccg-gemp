@@ -21,8 +21,8 @@ public class Card6_001o extends Card6_001 {
         super();
         setGameText("May cancel Torture, Aiiii! Aaa! Agggggggggg! or Sonic Bombardment targeting a character at same site. If with any imprisoned captives during your turn, may draw destiny; if destiny > 3, randomly select one captive there to be released.");
         setTextState(new TextState("6_1", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2002, 1, 29)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

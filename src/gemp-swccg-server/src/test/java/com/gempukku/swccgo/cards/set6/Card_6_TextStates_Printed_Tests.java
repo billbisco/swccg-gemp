@@ -94,7 +94,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_103", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -117,7 +117,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_104", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -140,7 +140,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_18", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -163,7 +163,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_26", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -186,7 +186,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_31", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -209,7 +209,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_45", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -232,7 +232,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_141", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -248,7 +248,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_96", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -264,7 +264,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_34", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -287,7 +287,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_111", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -310,7 +310,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_136", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -333,7 +333,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_97", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -349,7 +349,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_144", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));
@@ -365,7 +365,7 @@ public class Card_6_TextStates_Printed_Tests {
         TextState state = printed.getTextState();
         assertEquals("6_142", state.currentId());
         assertEquals("Printed", state.label());
-        assertEquals(LocalDate.of(1998, 5, 1), state.printedOn());
+        assertEquals(LocalDate.of(1998, 4, 29), state.printedOn());
         assertEquals(bare.getTitle() + " [Printed]", GameUtils.getFullName(printed));
         assertNull(bare.getTextState());
         assertTrue(bare.getClass().isInstance(printed));

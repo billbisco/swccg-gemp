@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Title: For Luck
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
- * Printed Jedi Pack (Decipher, April 1996) text from wiki.swccg.com [[For Luck]] and its Decipher archive scan
+ * Printed Jedi Pack (Decipher, October 1996) text from wiki.swccg.com [[For Luck]] and its Decipher archive scan
  * (Jedi-L-forluck-decipher-archive.gif). The Decipher Glossary Supplement (29 January 2002) rewrote it to "exclude X Dark
  * Jedi" ([[For Luck (Errata)]]), which the bare card plays.
  * <p>
@@ -25,8 +25,8 @@ public class Card102_001o extends Card102_001 {
         super();
         setGameText("Deploy on your side of table. When Counter Assault is played, may use 1 Force to add one destiny to your total. Also, when Sense or Alter is played, may use X Force to exclude X Jedi from being the \"highest-ability character\".");
         setTextState(new TextState("102_1", "Printed",
-                "Jedi Pack printing (Decipher, April 1996)",
-                LocalDate.of(1996, 4, 1), LocalDate.of(2002, 1, 29)));
+                "Jedi Pack printing (Decipher, October 1996)",
+                LocalDate.of(1996, 10, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

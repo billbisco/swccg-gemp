@@ -8,7 +8,7 @@ import java.time.LocalDate;
  * Set: Tatooine
  * Type: Effect
  * Title: I Will Find Them Quickly, Master
- * Text state: o (as printed, May 2001; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 30 May 2001; docs/legacy-versions.md "Text states")
  * <p>
  * The PC text reads "no Jedi there" (where Maul and Amidala are), which is what the printed "here" means.
  * The Players Committee's errata (earliest source found: the PC Decipher Errata sheet, "Official text as of June 1, 2017";
@@ -23,7 +23,7 @@ public class Card11_071o extends Card11_071 {
         setGameText("Deploy on table. Opponent may deploy Amidala from Reserve Deck; reshuffle. If Maul present with Amidala and opponent has no Jedi here, she is captured. Once per game may take If The Trace Was Correct into hand from Reserve Deck; reshuffle. (Immune to Alter.)");
         setLore("Utilizing his \"dark eye\" probe droids and sensory equipment, Maul knew he would eventually find his target.");
         setTextState(new TextState("11_71", "Printed",
-                "Tatooine printing (Decipher, May 2001)",
-                LocalDate.of(2001, 5, 1), LocalDate.of(2017, 6, 1)));
+                "Tatooine printing (Decipher, 30 May 2001)",
+                LocalDate.of(2001, 5, 30), LocalDate.of(2017, 6, 1)));
     }
 }
