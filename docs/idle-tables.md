@@ -6,7 +6,7 @@ gone depends on the table (swccg-guild/work#1844):
 | Table | Play | Test |
 |---|---|---|
 | Play now, against a bot | saved each turn; after 15 minutes without a request saved and taken off the server; its player finds it under Resume for 15 days (`PlayNowSaves`) | the same after 10 minutes |
-| For two against a bot, from Create Table; sabacc, Podrace, lightsaber | stays until its player comes back. It is saved nowhere, so a restart of the server ends it | called off and gone after 10 minutes |
+| For two against a bot, from Create Table; sabacc, Podrace, lightsaber, Senate | stays until its player comes back. It is saved nowhere, so a restart of the server ends it | called off and gone after 10 minutes |
 | For more than two, with bots and one person | stays until its player comes back, also over a restart (`SeatSaves`); never taken off a running server | called off and gone after 10 minutes, its save too |
 | With several people | their clocks run, whoever doesn't answer drops out; when one is left, as above | the same |
 

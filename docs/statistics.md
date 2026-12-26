@@ -27,7 +27,7 @@ Detailed rows (`metrics_event`) are deleted after 90 days. Daily totals (`metric
 | `signup_after_guest` | A guest got an account, and the turn they had got to |
 | `outbound_click` | A link to the wiki or swccg.com, by kind of page (`/card`, `/article`, `/forum` ...), never its address |
 
-Not counted: games of bots alone, sabacc, Podraces, lightsaber matches, look checks, Try a card, and replays.
+Not counted: games of bots alone, sabacc, Podraces, lightsaber matches, Senate debates, look checks, Try a card, and replays.
 
 ## Limits of the numbers
 
