@@ -4,7 +4,7 @@
 Usage: sabacc_client.py BASE_URL LOGIN PASSWORD DEALER LIBRARY_DECK STAKES HANDS [private]
 Registers LOGIN if needed (Test only), opens a table, plays HANDS hands (bets 5, draws below 8), then leaves.
 """
-import random, re, sys, time, urllib.parse, urllib.request
+import atexit, random, re, signal, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 base, login, password, dealer, library, stakes, hands = sys.argv[1:8]
@@ -32,12 +32,31 @@ except Exception as e:
     pass  # already registered
 req("/login", {"login": login, "password": password})
 import json
+
+open_games = set()
+
+
+def end_games():
+    """No table stays open that nobody plays (docs/idle-tables.md): also after an error, Ctrl-C or a kill."""
+    for gid in list(open_games):
+        open_games.discard(gid)
+        try:
+            req("/game/" + gid + "/concede", {"participantId": "null"})
+            print("conceded", gid, flush=True)
+        except Exception as e:
+            print("COULD NOT END GAME", gid, e, flush=True)
+
+
+atexit.register(end_games)
+signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))
+
 setup = json.loads(req("/sabacc/setup"))
 print("setup: credits=%s dealers=%s decks=%d" % (setup.get("credits"), [d["id"] for d in setup["dealers"]], len(setup["decks"])))
 opened = json.loads(req("/sabacc/table", {"dealer": dealer, "libraryDeck": library, "stakes": stakes,
                                           "fairDecks": "false", "isPrivate": "true" if private else "false"}))
 print("table:", opened)
-game_id = opened["gameId"]
+game_id = str(opened["gameId"])
+open_games.add(game_id)
 root = ET.fromstring(req("/game/" + game_id))
 print("sabacc attribute:", root.get("sabacc"))
 cn = root.get("cn")
@@ -77,6 +96,7 @@ while time.time() < deadline:
         if t == "EG":
             print("GAME ENDED")
     if root.find(".//*[@type='EG']") is not None or any("Sabacc table closes" in m for m in messages[-3:]):
+        open_games.discard(game_id)  # over by itself
         break
     if decision is None:
         time.sleep(0.5)

@@ -104,6 +104,9 @@ public class SwccgGameMediator {
     private static final long SLOW_ACTION_THRESHOLD_MS = 1000;
 
     private Map<String, GameCommunicationChannel> _communicationChannels = Collections.synchronizedMap(new HashMap<String, GameCommunicationChannel>());
+    /** When the page of someone whose channel was dropped last asked for news. */
+    private final Map<String, Long> _lastSeen = new java.util.concurrent.ConcurrentHashMap<>();
+    private final long _onServerSince = System.currentTimeMillis();
     private DefaultUserFeedback _userFeedback;
     private SwccgGame _swccgoGame;
     /** The setup the game was created with (#116), recorded with its history. */
@@ -822,6 +825,55 @@ public class SwccgGameMediator {
             return false;
         }
         return System.currentTimeMillis() <= channel.getLastAccessed() + _playerDecisionTimeoutPeriod;
+    }
+
+    /** When this player's page last asked for news; the start of the game (or its return after a restart) when it never did. */
+    public long getLastSeen(String playerId) {
+        long last = _lastSeen.getOrDefault(playerId, _onServerSince);
+        GameCommunicationChannel channel = _communicationChannels.get(playerId);
+        return channel == null ? last : Math.max(last, channel.getLastAccessed());
+    }
+
+    /** The people still in this game whose page has not asked for news for so long, and since when. */
+    public Map<String, Long> getPeopleAway(long millis) {
+        long before = System.currentTimeMillis() - millis;
+        Map<String, Long> away = new LinkedHashMap<>();
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            String player = participant.getPlayerId();
+            if (!AiRegistry.isAi(_gameId, player) && isPlayerStillIn(player) && getLastSeen(player) < before)
+                away.put(player, getLastSeen(player));
+        }
+        return away;
+    }
+
+    /**
+     * Calls off a game that only waits for its one person, when none of its people has been here for so long. A game that several
+     * people play has its clocks for that, and a Play now game is saved and unloaded by itself ({@link SaveHooks}).
+     * @return whether it was called off now; the caller takes it off the server
+     */
+    boolean callOffIfLeft(long millis) {
+        if (!isLeft(millis) || !_writeLock.tryLock())
+            return false;
+        try {
+            if (!isLeft(millis))
+                return false;
+            _swccgoGame.getGameState().sendMessage("Nobody has been here for " + millis / 60_000 + " minutes. The game is called off.");
+            _swccgoGame.performAutoCancelGame();
+            return true;
+        } finally {
+            _writeLock.unlock();
+        }
+    }
+
+    private boolean isLeft(long millis) {
+        if (_swccgoGame.isFinished() || _swccgoGame.getGameState() == null || !isUntimed() || _saveHooks != null && !_manySeats)
+            return false;
+        long before = System.currentTimeMillis() - millis;
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            if (!AiRegistry.isAi(_gameId, participant.getPlayerId()) && getLastSeen(participant.getPlayerId()) >= before)
+                return false;
+        }
+        return true;
     }
 
     /**
@@ -1843,6 +1895,7 @@ public class SwccgGameMediator {
                 GameCommunicationChannel channel = playerChannels.getValue();
                 if (currentTime > channel.getLastAccessed() + _playerDecisionTimeoutPeriod) {
                     _swccgoGame.removeGameStateListener(channel);
+                    _lastSeen.put(playerId, channel.getLastAccessed());
                     _communicationChannels.remove(playerId);
                 }
             }
@@ -1855,7 +1908,7 @@ public class SwccgGameMediator {
             }
 
             // Bot games wait for the player indefinitely (like a video game); an idle one is saved and unloaded
-            // instead, where saves are on.
+            // instead, where saves are on, and on the Test server it is called off (docs/idle-tables.md).
             if (_swccgoGame.getGameState() != null && _swccgoGame.getWinner() == null && !isUntimed() && currentTime >= _clocksStandUntil) {
                 for (Map.Entry<String, Long> playerDecision : new HashMap<String, Long>(_decisionQuerySentTimes).entrySet()) {
                     String playerId = playerDecision.getKey();

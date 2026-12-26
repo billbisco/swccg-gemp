@@ -42,6 +42,7 @@ public class SwccgoServer extends AbstractServer {
     private ChatServer _chatServer;
     private GameRecorder _gameRecorder;
     private volatile GameCaptures _captures;
+    private volatile long _closeIdleBotGamesMillis;
 
     private ReadWriteLock _lock = new ReentrantReadWriteLock();
 
@@ -56,6 +57,11 @@ public class SwccgoServer extends AbstractServer {
     /** Where games are kept when something goes wrong in them; null keeps none. */
     public void setCaptures(GameCaptures captures) {
         _captures = captures;
+    }
+
+    /** After how many minutes without any of its people a game against bots is taken off the server; 0 is never ({@link IdleBotGames}). */
+    public void setCloseIdleBotGamesAfter(int minutes) {
+        _closeIdleBotGamesMillis = minutes * 60_000L;
     }
 
     public GameCaptures getCaptures() {
@@ -103,6 +109,22 @@ public class SwccgoServer extends AbstractServer {
         // for as long as that one action took.
         for (SwccgGameMediator swccgGameMediator : new ArrayList<SwccgGameMediator>(_runningGames.values()))
             swccgGameMediator.cleanup();
+
+        if (_closeIdleBotGamesMillis > 0)
+            closeIdleBotGames();
+    }
+
+    private void closeIdleBotGames() {
+        for (SwccgGameMediator game : new ArrayList<SwccgGameMediator>(_runningGames.values())) {
+            try {
+                if (game.callOffIfLeft(_closeIdleBotGamesMillis)) {
+                    log.info("Game " + game.getGameId() + " against bots closed: nobody was there for " + _closeIdleBotGamesMillis / 60_000 + " minutes");
+                    removeGame(game.getGameId());
+                }
+            } catch (RuntimeException exp) {
+                log.error("The idle game " + game.getGameId() + " could not be closed", exp);
+            }
+        }
     }
 
     public static String getChatRoomName(String gameId) {
