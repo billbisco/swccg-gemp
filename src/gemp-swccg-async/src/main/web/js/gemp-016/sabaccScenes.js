@@ -412,9 +412,9 @@ var SabaccScenes = (function () {
     }
 
     /**
-     * Plays a scene. opts: onDone() when the last beat is over; onSkip() for the Skip button (left out: no Skip);
-     * skipLabel; music (a track to start with). Returns {finish(skipped), pause(t)}: pause holds the running flight
-     * at that moment (ms) and returns its length, for tests and for tuning.
+     * Plays a scene. opts: onDone() when the last beat is over; onBeat(at, count) as each starts; onSkip() for the Skip
+     * button (left out: no Skip); skipLabel; music (a track to start with). Returns {finish(skipped), pause(t)}: pause
+     * holds the running flight at that moment (ms) and returns its length, for tests and for tuning.
      */
     function play(scene, opts) {
         opts = opts || {};
@@ -721,6 +721,8 @@ var SabaccScenes = (function () {
                 return;
             }
             var beat = beats[at] || {};
+            if (opts.onBeat)
+                opts.onBeat(at, beats.length);
             stage.empty();
             root.removeClass("ss-in-flight").toggleClass("ss-aside", !!beat.aside);
             if (beat.music)

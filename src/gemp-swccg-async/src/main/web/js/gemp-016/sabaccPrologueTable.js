@@ -11,12 +11,24 @@
         return;
     var P = SabaccTablePage.prototype;
 
-    function campaignUrl() {
-        var url = "campaign.html";
-        var participantId = getUrlParam("participantId");
-        if (participantId != null)
-            url += "?participantId=" + encodeURIComponent(participantId);
-        return url;
+    var Host = CampaignHost.game; // the campaign's page around this one, if there is one (campaignHost.js)
+
+    if (Host.hosted) {
+        // The scenes here ask that page for their music too; its player goes on when a scene ends
+        var sceneAudio = new Host.Audio();
+        SabaccScenes.music.play = function (src) {
+            if (!src)
+                return;
+            sceneAudio.src = src;
+            sceneAudio.play();
+        };
+        SabaccScenes.music.stop = function () { };
+        var toggle = SabaccScenes.music.toggle;
+        SabaccScenes.music.toggle = function () {
+            var on = toggle.apply(this, arguments);
+            Host.musicLevelChanged();
+            return on;
+        };
     }
 
     function played(key) {
@@ -76,6 +88,10 @@
             if (wasPlaying)
                 this.playQuietly(this.audio);
         }
+        // The table is still showing how the hand came out (Lando's card turning): no scene, and no leaving, before it is over
+        // (the table draws again as it ends: the last hand's scene and the way back follow from that)
+        if (this.showdownBusy)
+            return;
         // Scenes after the last hand, then before the next one
         if (pr.sceneAfter && pr.sceneAfterKey && !played(this.gameId + "/" + pr.sceneAfterKey)) {
             this.playPrologueScene(pr.sceneAfter, pr.sceneAfterKey, 2600);
@@ -97,13 +113,19 @@
         this.prologueBusy = true;
         this.$(".sb-coach").remove();
         markPlayed(this.gameId + "/" + key);
-        setTimeout(function () {
-            if (that.audio)
+        setTimeout(function () { Host.whenShown(function () {
+            if (that.audio && !Host.hosted)
                 that.audio.pause();
             SabaccScenes.play(scene, {
                 vars: { ship: ((that.view && that.view.prologue && that.view.prologue.ship) || {}).name },
                 onDone: function () {
                     that.prologueBusy = false;
+                    if (Host.hosted && that.view && that.view.finished) {
+                        // Over: the scene fades out over its own last place, not over the table once more
+                        that.coverTable(scene);
+                        that.backToCampaign(0);
+                        return;
+                    }
                     if (that.audio && that.musicLevel && that.musicLevel() > 0)
                         that.playQuietly(that.audio);
                     SabaccScenes.music.stop();
@@ -112,7 +134,15 @@
                 // The finale's last stand can't be skipped (#1828); the prologue's scenes can
                 onSkip: that.view && that.view.prologue && that.view.prologue.lastStand ? null : function () { that.skipPrologue(); }
             });
-        }, delay || 0);
+        }); }, delay || 0);
+    };
+
+    P.coverTable = function (scene) {
+        var last = null;
+        $.each(scene.beats || [], function (i, beat) { last = beat.bg || last; });
+        last = last ? SabaccScenes.resolve(last) : this.prologueBg;
+        $("#sabacc-stage").css("visibility", "hidden");
+        $("#sabacc-viewport").css({ background: "#000 center/cover no-repeat", backgroundImage: last ? "url('" + last + "')" : "none" });
     };
 
     P.drawCoach = function (v) {
@@ -217,22 +247,24 @@
     };
 
     P.skipPrologue = function () {
+        var that = this;
         var data = {};
         var participantId = getUrlParam("participantId");
         if (participantId != null)
             data.participantId = participantId;
         $.ajax({
             type: "POST", url: GEMP_SERVER + "/sabacc/campaign/prologue/skip", data: data, dataType: "json",
-            complete: function () { window.location.href = campaignUrl(); }
+            complete: function () { that.leaveForCampaign(true); }
         });
     };
 
-    P.backToCampaign = function () {
+    P.backToCampaign = function (delay) {
+        var that = this;
         if (this.leavingForCampaign)
             return;
         this.leavingForCampaign = true;
         this.closedForGood = true;
-        setTimeout(function () { window.location.href = campaignUrl(); }, 1200);
+        setTimeout(function () { that.leaveForCampaign(); }, delay == null ? 2600 : delay); // the result stays in sight for a moment
     };
 
     // The money beside the controls: what the player owes Lando, and credits put down for the next hand (a marker, the
@@ -261,6 +293,11 @@
     P.showClosed = function (v) {
         if (v && v.prologue)
             return; // drawPrologue plays the closing scene, then goes back to the campaign
+        if (this.prologueDressed) {
+            // The last stand: the server has let go of its script by the time the table closes
+            this.backToCampaign();
+            return;
+        }
         showClosed.apply(this, arguments);
     };
 })();

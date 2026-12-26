@@ -907,6 +907,9 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** The page that shows the Sabacc campaign and its tables. */
+    static final String SABACC_CAMPAIGN_PAGE = "campaign.html";
+
     /**
      * Opens a table for a Sabacc campaign sitting (swccg-guild/work#1802): a private table against the opponent, with
      * the campaign's purse as the punter's money ({@code money}), the opponent's bet limits, wild and clone cards on.
@@ -954,6 +957,7 @@ public class HallServer extends AbstractServer {
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
                         // The campaign's achievements go to the punter in this game (swccg-guild/work#1660)
                         if (money instanceof com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) {
                             final String punter = player.getName();
@@ -1013,6 +1017,7 @@ public class HallServer extends AbstractServer {
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
                         mediator.setDecisionGuard(script);
                         // Recorded so the prologue's own award (Fleeced, #1660) is kept; a scripted table gives no other
                         final String punter = player.getName();
@@ -2991,10 +2996,14 @@ public class HallServer extends AbstractServer {
                         Map<String, Long> away = swccgGameMediator.getPeopleAway(AWAY_AFTER_MILLIS);
                         if (!away.isEmpty())
                             visitor.visitPlayersAway(runningGame.getKey(), away);
+                        if (stillIn && swccgGameMediator.getCampaignPage() != null)
+                            visitor.visitCampaignTable(runningGame.getKey(), swccgGameMediator.getCampaignPage());
                     } else {
                         finishedTables.put(runningGame.getKey(), runningTable);
                     }
-                    if (!swccgGameMediator.isFinished() && swccgGameMediator.isPlayerStillIn(player.getName()))
+                    // A campaign's game is shown by the campaign's own page: the hall doesn't call the player to it
+                    if (!swccgGameMediator.isFinished() && swccgGameMediator.getCampaignPage() == null
+                            && swccgGameMediator.isPlayerStillIn(player.getName()))
                         visitor.runningPlayerGame(swccgGameMediator.getGameId());
                 }
             }

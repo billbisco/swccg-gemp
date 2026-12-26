@@ -1,0 +1,111 @@
+package com.gempukku.swccgo.hall;
+
+import com.gempukku.swccgo.game.GameRecorder;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.sabacc.campaign.SabaccCampaign;
+import com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/** A campaign shows its games on its own page: the Hall never announces them as new games (swccg-guild/work#1849). */
+public class CampaignGamesHallTests {
+    private static final String NAME = "Traveller";
+    private final PlayNowTestServer _server = new PlayNowTestServer();
+    private final Player _player = _server.member(21, NAME);
+
+    /** What a Hall page is told: the tables' attributes by game id, and the games to open. */
+    private static final class HallPage {
+        final Map<String, Map<String, String>> tables = new HashMap<>();
+        final List<String> newGames = new ArrayList<>();
+        final HallChannelVisitor visitor = mock(HallChannelVisitor.class);
+
+        HallPage() {
+            doAnswer(i -> tables.put(i.<Map<String, String>>getArgument(1).get("gameId"), i.getArgument(1))).when(visitor).addTable(any(), any());
+            doAnswer(i -> newGames.add(i.getArgument(0))).when(visitor).newPlayerGame(any());
+        }
+    }
+
+    private HallPage openHall(Player player) {
+        HallPage page = new HallPage();
+        _server.hallServer.signupUserForHall(player, page.visitor);
+        return page;
+    }
+
+    private SabaccCampaign campaign() throws Exception {
+        when(_server.gameRecorder.recordGame(any(), any(), any(), any(), any())).thenReturn(mock(GameRecorder.GameRecordingInProgress.class));
+        SabaccCampaign campaign = new SabaccCampaign(new SabaccCampaignDAO.InMemory());
+        campaign.setTableOpener((player, dealer, playersDeck, minBet, maxBet, money, info) ->
+                _server.hallServer.createSabaccCampaignTable(_player, dealer, playersDeck, minBet, maxBet, money, info));
+        campaign.setPrologueOpener((player, dealer, house, table) ->
+                _server.hallServer.createSabaccPrologueTable(_player, dealer, house, table));
+        campaign.setGameRunning(gameId -> _server.swccgoServer.getGameById(gameId) != null);
+        campaign.start(NAME, false);
+        return campaign;
+    }
+
+    private void theHallKeepsQuietAbout(String gameId) {
+        assertNotNull(gameId);
+        SwccgGameMediator game = _server.swccgoServer.getGameById(gameId);
+        assertEquals("campaign.html", game.getCampaignPage());
+        // a Hall page opened (or refreshed) while the game is running
+        for (int visit = 0; visit < 2; visit++) {
+            HallPage mine = openHall(_player);
+            assertEquals(List.of(), mine.newGames, "no sound, no tab");
+            assertEquals("true", mine.tables.get(gameId).get("playing"), "still listed as the player's game");
+            assertEquals("campaign.html", mine.tables.get(gameId).get("campaignPage"), "its link opens the campaign");
+        }
+        assertNull(openHall(_server.member(22, "Onlooker")).tables.get(gameId).get("campaignPage"), "nobody else's campaign");
+    }
+
+    @Test
+    public void aPrologueTableIsNotANewGame() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueNext(NAME, 0);
+        theHallKeepsQuietAbout(campaign.prologueSit(NAME));
+    }
+
+    @Test
+    public void aCampaignSittingIsNotANewGame() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueSkip(NAME);
+        theHallKeepsQuietAbout(campaign.sit(NAME, "kitwik"));
+    }
+
+    /** The Hall page that was open before the game started hears nothing either. */
+    @Test
+    public void anOpenHallHearsNothingWhenTheGameStarts() throws Exception {
+        HallPage page = openHall(_player);
+        var channelNumber = org.mockito.ArgumentCaptor.forClass(Integer.class);
+        org.mockito.Mockito.verify(page.visitor).channelNumber(channelNumber.capture());
+        SabaccCampaign campaign = campaign();
+        campaign.prologueNext(NAME, 0);
+        String gameId = campaign.prologueSit(NAME);
+        _server.hallServer.getCommunicationChannel(_player, channelNumber.getValue())
+                .processCommunicationChannel(_server.hallServer, _player, page.visitor);
+        assertNotNull(page.tables.get(gameId));
+        assertEquals(List.of(), page.newGames);
+    }
+
+    @Test
+    public void anotherGameIsStillAnnounced() throws Exception {
+        String race = _server.hallServer.createPodrace(_player, "anakin", "sebulba", true, true, false);
+        HallPage page = openHall(_player);
+        assertEquals(List.of(race), page.newGames);
+        assertNull(page.tables.get(race).get("campaignPage"));
+        assertFalse(page.tables.isEmpty());
+    }
+}
