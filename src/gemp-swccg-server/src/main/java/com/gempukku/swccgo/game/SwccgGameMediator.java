@@ -135,6 +135,7 @@ public class SwccgGameMediator {
     private ReentrantReadWriteLock.ReadLock _readLock = _lock.readLock();
     private ReentrantReadWriteLock.WriteLock _writeLock = _lock.writeLock();
     private int _channelNextIndex;
+    private final Object _signingUp = new Object();
     private volatile boolean _destroyed;
     private volatile SaveHooks _saveHooks;
     /** Set after a restart: nobody's time runs before this moment. */
@@ -2220,13 +2221,16 @@ public class SwccgGameMediator {
         _readLock.lock();
         try {
             touched(playerName);
-            int number = _channelNextIndex;
-            _channelNextIndex++;
-
-            GameCommunicationChannel participantCommunicationChannel = new GameCommunicationChannel(playerName, number);
-            _communicationChannels.put(playerName, participantCommunicationChannel);
-
-            _swccgoGame.addGameStateListener(playerName, participantCommunicationChannel);
+            GameCommunicationChannel participantCommunicationChannel;
+            int number;
+            // Several pages may open at the same moment: the read lock lets them all in, and the game's set of listeners is not
+            // made for that. A page left out of it would never hear of the game again.
+            synchronized (_signingUp) {
+                number = _channelNextIndex++;
+                participantCommunicationChannel = new GameCommunicationChannel(playerName, number);
+                _communicationChannels.put(playerName, participantCommunicationChannel);
+                _swccgoGame.addGameStateListener(playerName, participantCommunicationChannel);
+            }
             if (!_waitsFor.isEmpty())
                 participantCommunicationChannel.waitsFor(getSecondsAsked());
 
