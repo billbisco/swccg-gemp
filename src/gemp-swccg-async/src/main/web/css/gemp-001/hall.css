@@ -999,6 +999,33 @@ tr.invitedYou {
     outline: 2px solid #c4a035;
 }
 
+/* "Somebody invites you to a table" above the hall's buttons, on every page of the hall (tableInvites.js) */
+#table-invites {
+    flex: none;
+    max-height: 30vh;
+    overflow-y: auto;
+    background-color: #1e4a1e;
+    border: 2px solid #c4a035;
+    color: #ffffff;
+}
+.table-invite-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 6px 10px;
+}
+.table-invite-text {
+    flex: 1 1 14em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.table-invite-line .ui-button {
+    font-size: 13px;
+    min-height: 40px;
+    margin: 0;
+}
+
 
 
 
