@@ -229,6 +229,24 @@ public class DeckCatalogTests {
     }
 
     @Test
+    public void SimilarDecksAreTheSameFromTheCatalogue() throws Exception {
+        load(HUNTER, PART);
+        List<String> seen = new ArrayList<>();
+        for (DeckFinder finder : List.of(finder(null, file(HUNTER, PART)), finder(_dao, null))) {
+            Found mine = finder.own(List.of(saved("Mine", VADER + "," + VADER + "," + HUNT_DOWN)), DeckFinder.MINE).get(0);
+            List<DeckFinder.Similar> similar = finder.similar(mine, 10);
+            assertEquals("copy by copy, also from the names of a wiki page", 3, similar.stream().filter(one -> one.deck().kind().equals("wiki")).findFirst().orElseThrow().shared());
+            assertTrue(similar.stream().noneMatch(one -> one.deck().side() == Side.LIGHT));
+            seen.add(similar.stream().map(one -> one.deck().kind() + " " + one.deck().player() + " " + one.shared()).toList().toString());
+        }
+        assertEquals(seen.get(0), seen.get(1));
+        // What GEMP lacks is among what the other deck has more; what can't be built is not played
+        DeckFinder finder = finder(_dao, null);
+        assertTrue(new DeckMatch(finder, VirtualTableScenario._formatLibrary).look("wiki:71").problem().contains("Missing: Rare Card (Set 99)"));
+        assertTrue(new DeckMatch(finder, VirtualTableScenario._formatLibrary).look("wiki:72").problem().contains("Only a part"));
+    }
+
+    @Test
     public void AnImportWritesOnlyWhatIsDifferent() throws Exception {
         String[] decks = new String[100];
         for (int i = 0; i < 100; i++)

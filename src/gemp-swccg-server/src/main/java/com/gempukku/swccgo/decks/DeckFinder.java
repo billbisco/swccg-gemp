@@ -132,6 +132,17 @@ public class DeckFinder {
     public record Played(String title, String id, int decks) {
     }
 
+    /** So many copies of a card that one deck has beyond those of the other. */
+    public record Extra(String title, int count) {
+    }
+
+    /**
+     * @param shared how many cards of the deck are in both, copy by copy; what is outside the deck does not count
+     * @param more   what it has that the other one lacks, by title
+     */
+    public record Similar(Found deck, int shared, List<Extra> more) {
+    }
+
     private final PublicDeckDAO _public;
     private final DeckDAO _decks;
     private final PlayerDAO _players;
@@ -336,8 +347,11 @@ public class DeckFinder {
     private void add(List<Found> found, PublicDeckDAO.PublicDeck deck, String kind) {
         try {
             SwccgDeck cards = DeckSerialization.buildDeckFromContents(deck.name(), deck.contents(), _library);
+            // A card that GEMP doesn't know is not in "cards"
+            long written = Arrays.stream(deck.contents().split("[,|]")).filter(card -> !card.isEmpty()).count();
+            boolean whole = written == cards.getCards().size() + cards.getCardsOutsideDeck().size();
             if (!cards.getCards().isEmpty())
-                found.add(found(deck.id(), kind, deck.player(), deck.eventId(), deck.event(), deck.format() == null ? null : _formatCode.apply(deck.format()), deck.time(), deck.wins(), cards));
+                found.add(found(deck.id(), kind, deck.player(), deck.eventId(), deck.event(), deck.format() == null ? null : _formatCode.apply(deck.format()), deck.time(), deck.wins(), cards, whole));
         } catch (RuntimeException exp) {
             LOG.error("The deck " + deck.id() + " can't be read and is left out", exp);
         }
@@ -348,12 +362,12 @@ public class DeckFinder {
         List<Found> found = new ArrayList<>();
         for (SwccgDeck deck : decks)
             if (deck != null)
-                found.add(found(kind + ":" + deck.getDeckName(), kind, null, null, null, null, 0, null, deck));
+                found.add(found(kind + ":" + deck.getDeckName(), kind, null, null, null, null, 0, null, deck, true));
         found.sort(Comparator.comparing(Found::name, String.CASE_INSENSITIVE_ORDER));
         return found;
     }
 
-    private Found found(String id, String kind, String player, String eventId, String event, String format, long time, Integer wins, SwccgDeck deck) {
+    private Found found(String id, String kind, String player, String eventId, String event, String format, long time, Integer wins, SwccgDeck deck, boolean whole) {
         Set<String> titles = new HashSet<>();
         String start = null;
         for (String card : new HashSet<>(deck.getCards())) {
@@ -373,7 +387,7 @@ public class DeckFinder {
             numbers[i++] = (char) number(title);
         Integer year = time <= 0 ? null : (Integer) Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC).getYear();
         return new Found(id, kind, deck.getDeckName(), player, eventId, event, null, format, null, time, null, year, wins, null, deck.getSide(_library), start, sorted(numbers),
-                deck.getCards().size(), true, () -> deck);
+                deck.getCards().size(), whole, () -> deck);
     }
 
     /** The title without "(V)" and the like: every version of a card has it. */
@@ -511,6 +525,61 @@ public class DeckFinder {
         else if (!name.equals("event"))
             choices.sort(Comparator.comparing(Choice::label, String.CASE_INSENSITIVE_ORDER));
         return choices;
+    }
+
+    /**
+     * The public decks of the same side that are closest to this one ({@link SimilarDecks}). Only the ones in the answer are opened.
+     *
+     * @param deck one of the public decks as byId() has it, or a player's own from own(), which is not kept
+     */
+    public List<Similar> similar(Found deck, int most) {
+        List<Found> all = all();
+        // Numbers of this deck and of all others are there by now
+        Map<String, Integer> numbers = new HashMap<>();
+        int named;
+        synchronized (_named) {
+            named = _named.size();
+            numbers.putAll(_numbers);
+        }
+        List<Found> closest = SimilarDecks.closest(deck, all, named, one -> one.start() == null ? -1 : numbers.getOrDefault(one.start(), -1), most);
+        Map<String, Integer> here = counted(deck);
+        List<Similar> similar = new ArrayList<>();
+        for (Found one : closest) {
+            Found open = _catalogued ? _catalog.open(one) : one;
+            if (open == null)
+                continue;
+            int shared = 0;
+            List<Extra> more = new ArrayList<>();
+            for (Map.Entry<String, Integer> card : counted(open).entrySet()) {
+                int both = Math.min(card.getValue(), here.getOrDefault(card.getKey(), 0));
+                shared += both;
+                if (card.getValue() > both)
+                    more.add(new Extra(card.getKey(), card.getValue() - both));
+            }
+            similar.add(new Similar(one, shared, more));
+        }
+        return similar;
+    }
+
+    /** GEMP's title of a card as the wiki writes it: without its version, and of two sides the front. */
+    private static String front(String card) {
+        return WikiDecks.printedTitle(card).split(" / ")[0];
+    }
+
+    /** The cards in a deck by title, also those that GEMP lacks; not what is outside it. */
+    private Map<String, Integer> counted(Found deck) {
+        Map<String, Integer> counts = new java.util.TreeMap<>();
+        WikiDeckFile opened = deck.source().opened();
+        if (opened == null && !deck.source().ready())
+            deck.source().lines().stream().filter(line -> !line.outside()).forEach(line -> counts.merge(front(line.title()), line.count(), Integer::sum));
+        else {
+            for (String card : opened == null ? deck.deck().getCards() : opened.cards)
+                if (title(card) != null)
+                    counts.merge(title(card), 1, Integer::sum);
+            if (opened != null)
+                opened.missing.forEach((title, count) -> counts.merge(front(title), count, Integer::sum));
+        }
+        return counts;
     }
 
     /** The public decks that start with this, all or those of a year with the one before and the one after it. */
