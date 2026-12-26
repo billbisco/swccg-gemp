@@ -38,7 +38,9 @@ class Simulator:
         self.folder, self.session = folder, None
         runtimes = [r for r in json.loads(sh("xcrun", "simctl", "list", "runtimes", "-j"))["runtimes"] if r["isAvailable"] and r.get("platform", "iOS") == "iOS"]
         runtime = max(runtimes, key=lambda r: [int(n) for n in r["version"].split(".")])
-        self.id = sh("xcrun", "simctl", "create", "gemp " + device["name"], "com.apple.CoreSimulator.SimDeviceType." + device["simulator"], runtime["identifier"]).strip()
+        kinds = [t for t in json.loads(sh("xcrun", "simctl", "list", "devicetypes", "-j"))["devicetypes"] if t["name"].startswith(device["simulator"])]
+        kind = min(kinds, key=lambda t: (t["name"] != device["simulator"], -t.get("minRuntimeVersion", 0)))    # the very one, else the latest like it
+        self.id = sh("xcrun", "simctl", "create", "gemp", kind["identifier"], runtime["identifier"]).strip()
         self.about = "iOS %s, Safari (simulator)" % runtime["version"]
         # The keyboard on the screen, not that of the Mac
         sh("defaults", "write", "com.apple.iphonesimulator", "ConnectHardwareKeyboard", "-bool", "false")
@@ -96,8 +98,12 @@ class Simulator:
     def picture(self):
         return base64.b64decode(self.ask("GET", "/screenshot")["value"])
 
-    def alerts(self):
-        return None
+    def keyboard(self):
+        """Is the keyboard on the screen?"""
+        return bool(self.ask("POST", "/session/%s/elements" % self.session, {"using": "class name", "value": "XCUIElementTypeKeyboard"})["value"])
+
+    def close(self):
+        sh("xcrun", "simctl", "delete", self.id, check=False)
 
 
 class Emulator:
@@ -109,17 +115,17 @@ class Emulator:
         home, image = os.environ["ANDROID_HOME"], os.environ["ANDROID_IMAGE"]
         self.adb = home + "/platform-tools/adb"
         tools = home + "/cmdline-tools/latest/bin/"
+        os.environ["ANDROID_AVD_HOME"] = avds = os.path.expanduser("~/avds")   # the two tools don't look in the same folder by themselves
+        os.makedirs(avds, exist_ok=True)
         sh(tools + "avdmanager", "create", "avd", "--force", "-n", "gemp", "-k", image, input=b"no\n")
-        where = os.path.join(os.environ.get("ANDROID_AVD_HOME") or os.path.expanduser("~/.android/avd"), "gemp.avd/config.ini")
-        if not os.path.exists(where):
-            where = os.path.expanduser("~/.config/.android/avd/gemp.avd/config.ini")
+        where = os.path.join(avds, "gemp.avd/config.ini")
         width, height = [round(n * self.dense) for n in device["screen"]]
         settings = {"hw.lcd.width": width, "hw.lcd.height": height, "hw.lcd.density": round(160 * self.dense), "hw.keyboard": "no", "hw.ramSize": "4096", "hw.mainKeys": "no", "disk.dataPartition.size": "4G"}
         kept = [line for line in open(where) if line.split("=")[0].strip() not in settings]
         open(where, "w").write("".join(kept) + "".join("%s=%s\n" % kv for kv in settings.items()))
         log = open(os.path.join(folder, "emulator.log"), "w")
         self.process = subprocess.Popen([home + "/emulator/emulator", "-avd", "gemp", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-gpu", "swiftshader_indirect", "-camera-back", "none", "-camera-front", "none", "-cores", "4"], stdout=log, stderr=log)
-        until("Android", lambda: self.shell("getprop sys.boot_completed").strip() == "1", 600, 3)
+        until("Android", self.started, 600, 3)
         until("the packages", lambda: "package:" in self.shell("pm path " + self.CHROME), 120, 3)
         for setting in ("global window_animation_scale 0", "global transition_animation_scale 0", "global animator_duration_scale 0", "system accelerometer_rotation 0", "system user_rotation 0",
                         "secure show_ime_with_hard_keyboard 1", "global stay_on_while_plugged_in 3"):
@@ -129,6 +135,11 @@ class Emulator:
         self.shell("am set-debug-app --persistent " + self.CHROME)
         version = re.search(r"versionName=(\S+)", self.shell("dumpsys package " + self.CHROME))
         self.about = "Android %s, Chrome %s (emulator)" % (self.shell("getprop ro.build.version.release").strip(), version and version[1])
+
+    def started(self):
+        if self.process.poll() is not None:
+            raise SystemExit("the emulator ended: " + open(os.path.join(self.folder, "emulator.log")).read()[-1500:])
+        return self.shell("getprop sys.boot_completed").strip() == "1"
 
     def shell(self, command, seconds=60):
         return sh(self.adb, "shell", command, seconds=seconds)
@@ -166,6 +177,57 @@ class Emulator:
     def picture(self):
         return sh(self.adb, "exec-out", "screencap", "-p", binary=True)
 
-    def alerts(self):
-        """What the system has put over the browser, such as "Chrome isn't responding"."""
-        return None
+    def keyboard(self):
+        return "mInputShown=true" in self.shell("dumpsys input_method")
+
+    def close(self):
+        sh(self.adb, "emu", "kill", check=False)
+
+
+class Imitation:
+    """No phone at all, but Playwright's imitation of one: to try the steps of this check on any computer (--imitate)."""
+
+    def __init__(self, device, folder):
+        from playwright.sync_api import sync_playwright
+        width, height = device.get("screen", [390, 700])
+        self.playwright = sync_playwright().start()
+        engine = self.playwright.webkit if "simulator" in device else self.playwright.chromium
+        self.context = engine.launch().new_context(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True, device_scale_factor=2)
+        self.page, self.about = None, "imitation, no real device"
+
+    def open(self, url):
+        old, self.page = self.page, self.context.new_page()
+        if old:
+            old.close()
+        self.page.goto(url)
+
+    def tap(self, x, y):
+        self.page.touchscreen.tap(x, y)
+
+    def swipe(self, x1, y1, x2, y2):
+        self.page.evaluate("(y) => scrollBy(0, y)", y1 - y2)
+
+    def type(self, text):
+        self.page.keyboard.type(text)
+
+    def turn(self, sideways):
+        width, height = sorted(self.size())
+        if self.page:
+            self.page.set_viewport_size({"width": height, "height": width} if sideways else {"width": width, "height": height})
+
+    def away(self):
+        pass
+
+    back = away
+
+    def size(self):
+        return (self.page.viewport_size["width"], self.page.viewport_size["height"]) if self.page else (0, 0)
+
+    def picture(self):
+        return self.page.screenshot()
+
+    def keyboard(self):
+        return True
+
+    def close(self):
+        self.playwright.stop()

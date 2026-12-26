@@ -38,7 +38,8 @@ def player():
 
 class Site:
     def __init__(self, port=0, address="127.0.0.1"):
-        self.player, self.events, self.answers, self.polls = player(), queue.Queue(), [], 0
+        self.player, self.perf = player(), perf
+        self.events, self.answers = {}, []     # of each game: what it still has to tell; and (game, decision, answer)
         self.page, self.at, self.asked, self.replies, self.news = None, None, None, {}, threading.Condition()
         self.numbers, site = itertools.count(1), self
 
@@ -73,6 +74,9 @@ class Site:
         self.server = Server((address, port), Handler)
         self.port = self.server.server_port
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def send(self, game, events):
+        self.events.setdefault(game, queue.Queue()).put(events)
 
     # ---- what a page asks for
 
@@ -123,18 +127,21 @@ class Site:
         if path == "/hall/update":
             time.sleep(8)
             return http.send(undo.hall.xml("hall", {"channelNumber": 1, "privateGamesEnabledBoolean": "true", "aiTablesEnabledBoolean": "true", "serverTimeMs": undo.hall.NOW}))
-        if path == "/game/1" and http.command == "GET":
+        game = re.fullmatch(r"/game/(\d+)", path)
+        if game and http.command == "GET":
             return http.send('<gameState cn="1">' + perf.board() + "</gameState>")
-        if path == "/game/1":
-            self.polls += 1
+        if game:
             if form.get("decisionId"):
-                self.answers.append((form["decisionId"], form.get("decisionValue", "")))
+                self.answers.append((game[1], form["decisionId"], form.get("decisionValue", "")))
             try:
-                events = self.events.get(timeout=5)
+                events = self.events.setdefault(game[1], queue.Queue()).get(timeout=5)
             except queue.Empty:
                 events = ""
-            return http.send('<update cn="1">' + events + "</update>")
-        if path in ("/cardFacts", "/game/1/passing") and "ids" not in query:
+            try:
+                return http.send('<update cn="1">' + events + "</update>")
+            except OSError:
+                return self.send(game[1], events)       # nobody was there any more: the next question gets it
+        if path.endswith("/passing") or path == "/cardFacts" and "ids" not in query:
             return http.send("{}", "application/json")
         kind, text = self.player.answer(http.command, path, query, form)
         http.send(text, kind)

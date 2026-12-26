@@ -1,30 +1,67 @@
 #!/usr/bin/env python3
-import json, os, sys, time
+"""GEMP in the real browsers of phones and tablets (docs/real-devices.md). Needs Python with playwright and pillow.
+
+    tools/real-devices.py check DEVICE [--out folder] [--only "hall,new table"] [--imitate]
+    tools/real-devices.py report FOLDER          the page report.html and the table of all devices found in the folder
+    tools/real-devices.py serve [--port 8000]    only the pages, for a phone of your own in the same network
+
+check starts the device (on macOS an iPhone or iPad in the simulator, elsewhere an Android in the emulator), opens this
+checkout's pages from a stand-in server and leaves pictures and result.json in the folder. The end is an error (1) when
+report finds a fault that known.json does not name.
+"""
+import argparse, json, os, sys, time
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from real_devices.phones import Emulator, Simulator
-from real_devices.site import Site
-D = {"iphone-17": {"name": "iPhone 17", "simulator": "iPhone-17"}, "galaxy-s24": {"name": "S24", "screen": [360, 780], "scale": 3}}
-t = time.time()
-def say(*a): print(round(time.time() - t), *a, flush=True)
-d = D[sys.argv[1]]; out = sys.argv[2]; os.makedirs(out, exist_ok=True)
-site = Site(8000)
-p = (Simulator if "simulator" in d else Emulator)(d, out)
-say(p.about)
-def pic(n): open(out + "/" + n + ".png", "wb").write(p.picture()); say("picture", n)
-p.open("http://localhost:8000/gemp-swccg/hall.html")
-try:
-    site.arrived("hall.html", seconds=90); time.sleep(4)
-    say(p.size(), site.run("()=>[navigator.userAgent, innerWidth, innerHeight, screen.width, screen.height, visualViewport.height, LAB.errors]"))
-finally:
-    pic("hall")
-site.run("()=>{LAB.armed=true;LAB.tap=null}"); w, h = p.size(); p.tap(w / 2, h * .3); time.sleep(1); say("tap", w / 2, h * .3, site.run("()=>{LAB.armed=false;return LAB.tap}"))
-site.run("()=>{hall.playButton.click();hall.playCasualChoice.click()}"); time.sleep(1); pic("form")
-site.run("()=>{$('#create-table-popup .play-form-deck-row:visible .sp-button').first().click()}"); time.sleep(1)
-r = site.run("()=>{const r=document.querySelector('.sp-search').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"); say(r)
-pic("list")
-off = 0
-site.run("()=>{LAB.armed=true;LAB.tap=null}"); p.tap(w / 2, h * .3); time.sleep(1); tp = site.run("()=>{LAB.armed=false;return LAB.tap}"); say(tp)
-p.tap(r[0] + w / 2 - tp[0], r[1] + h * .3 - tp[1]); time.sleep(2); pic("keyboard"); p.type("rac"); time.sleep(1); pic("typed")
-say(site.run("()=>[document.querySelector('.sp-search').value, innerHeight, visualViewport.height, visualViewport.offsetTop]"))
-p.turn(True); time.sleep(3); pic("sideways"); say(p.size()); p.turn(False); time.sleep(2)
-p.away(); time.sleep(3); pic("away"); p.back(); time.sleep(3); pic("back"); say(site.run("()=>LAB.errors"))
+from real_devices import report
+from real_devices.phones import Emulator, Imitation, Simulator
+
+# The ids are those of tools/devices.json. simulator: the name in Xcode; screen and scale: what the emulator is given.
+DEVICES = {
+    "iphone-17": {"name": "iPhone 17", "group": "phone", "simulator": "iPhone 17"},
+    "iphone-se": {"name": "iPhone SE (3rd generation)", "group": "phone", "simulator": "iPhone SE (3rd generation)"},
+    "ipad-11": {"name": "iPad (11th generation), upright", "group": "tablet", "simulator": "iPad (A16)"},
+    "ipad-pro-13": {"name": "iPad Pro 13, sideways", "group": "tablet", "simulator": "iPad Pro 13-inch", "sideways": True},
+    "galaxy-s24": {"name": "Android phone, the size of a Galaxy S24", "group": "phone", "screen": [360, 780], "scale": 3},
+    "galaxy-tab-s9": {"name": "Android tablet, the size of a Galaxy Tab S9", "group": "tablet", "screen": [640, 1024], "scale": 2.5},
+}
+
+
+def check(asked):
+    from real_devices import steps
+    from real_devices.site import Site
+    device, folder = DEVICES[asked.device], os.path.join(asked.out, asked.device)
+    os.makedirs(folder, exist_ok=True)
+    began = time.time()
+    result = {"id": asked.device, "name": device["name"], "about": "", "steps": [], "startSeconds": None, "seconds": None}
+    try:
+        phone = (Imitation if asked.imitate else Simulator if "simulator" in device else Emulator)(device, folder)
+        result.update(about=phone.about, startSeconds=round(time.time() - began))
+        print("%s: %s, ready after %d s" % (device["name"], phone.about, result["startSeconds"]), flush=True)
+        done = steps.run(phone, Site(asked.port), device, folder, [n.strip() for n in asked.only.split(",") if n.strip()])
+        result["steps"] = done.steps
+        phone.close()
+    finally:
+        result["seconds"] = round(time.time() - began)
+        json.dump(result, open(os.path.join(folder, "result.json"), "w"), indent=1)
+
+
+def serve(asked):
+    from real_devices.site import Site
+    site = Site(asked.port, "0.0.0.0")
+    print("http://<this computer>:%d/gemp-swccg/hall.html, deckBuild.html, guest.html, index.html, game.html?gameId=1&participantId=me&view=new (or original)" % site.port)
+    while True:
+        time.sleep(60)
+
+
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+kinds = parser.add_subparsers(dest="do", required=True)
+one = kinds.add_parser("check")
+one.add_argument("device", choices=DEVICES)
+one.add_argument("--out", default="real-devices")
+one.add_argument("--only", default="")
+one.add_argument("--imitate", action="store_true")
+one.add_argument("--port", type=int, default=8000)
+kinds.add_parser("report").add_argument("folder")
+kinds.add_parser("serve").add_argument("--port", type=int, default=8000)
+asked = parser.parse_args()
+sys.exit({"check": check, "serve": serve, "report": lambda a: report.write(a.folder)}[asked.do](asked))

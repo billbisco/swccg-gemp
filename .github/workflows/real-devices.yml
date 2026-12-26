@@ -1,40 +1,64 @@
+# GEMP in the real browsers of phones and tablets: docs/real-devices.md
 name: real-devices
 on:
   push:
     branches: [vp/real-devices]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  iphone:
-    runs-on: macos-26
-    timeout-minutes: 40
+  apple:
+    name: iphone-17 ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-26, macos-26-intel, macos-15, macos-15-intel]
     steps:
       - uses: actions/checkout@v7
-      - run: python3 -m pip install --break-system-packages playwright pillow
-      - run: |
-          curl -fsSL -o agent.zip https://github.com/appium/WebDriverAgent/releases/download/v16.15.3/WebDriverAgentRunner-Build-Sim-arm64.zip
-          echo "02f22b68338bd9c63b30626bb0c639f9e7d6fb260d3b9e30e72c3eb2dd710e1e  agent.zip" | shasum -a 256 -c
-          unzip -q agent.zip -d agent; find agent -maxdepth 2
-          echo "AGENT_APP=$PWD/agent/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
-      - run: python3 tools/real-devices.py iphone-17 out
+      - name: WebDriverAgent, as built by its makers
+        run: |
+          case "$(uname -m)" in
+            arm64) kind=arm64 sum=02f22b68338bd9c63b30626bb0c639f9e7d6fb260d3b9e30e72c3eb2dd710e1e ;;
+            *) kind=x86_64 sum=3afe526c18fdd3100228af60d8149edfcbb41feb1fd8f8a7e81738aabe54a50c ;;
+          esac
+          curl -fsSL --retry 3 -o agent.zip "https://github.com/appium/WebDriverAgent/releases/download/v16.15.3/WebDriverAgentRunner-Build-Sim-$kind.zip"
+          echo "$sum  agent.zip" | shasum -a 256 -c
+          unzip -q agent.zip -d agent
+          echo "AGENT_APP=$(find "$PWD/agent" -maxdepth 2 -name '*.app' | head -1)" >> "$GITHUB_ENV"
+      - run: python3 -m venv venv && venv/bin/pip install -q playwright pillow
+      - run: venv/bin/python tools/real-devices.py check iphone-17
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: iphone, path: out}
+        with:
+          name: apple-${{ matrix.on }}
+          path: real-devices
+
   android:
+    name: ${{ matrix.device }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [galaxy-s24]
     env:
       ANDROID_IMAGE: system-images;android-36;google_apis;x86_64
     steps:
       - uses: actions/checkout@v7
-      - run: python3 -m pip install --break-system-packages playwright pillow
-      - run: |
+      - name: The emulator, with the processor's help (KVM)
+        run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator "$ANDROID_IMAGE" > /dev/null
-          ls -l /dev/kvm; df -h / | tail -1
-      - run: python3 tools/real-devices.py galaxy-s24 out
+      - run: python3 -m venv venv && venv/bin/pip install -q playwright pillow
+      - run: venv/bin/python tools/real-devices.py check ${{ matrix.device }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: android, path: out}
+        with:
+          name: device-${{ matrix.device }}
+          path: real-devices
