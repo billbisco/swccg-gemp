@@ -10146,4 +10146,16 @@ const fixedImages = {
 "200_15o":"https://swccg.com/wiki/images/3/3e/V0-L-harcseff-2018-07-08.gif",
 "200_120o":"https://swccg.com/wiki/images/a/a8/V0-D-forcepush-2018-07-08.gif",
 "207_15o1":"https://swccg.com/wiki/images/7/7c/V7-L-This_Is_MY_Ship-2023-05-31-e41c05e.png",
+// First texts of Virtual Modern cards that play differently (swccg-guild/work#257); 200_108o and 208_37o are CardMaker recreations; 200_42o: Holotable, December 2014
+"200_15o":"https://wiki.swccg.com/images/e/ec/PC-Set0-HarcSeff-2016-08-06-slip.png",
+"200_35o":"https://wiki.swccg.com/images/4/4c/PC-Set0-AngerFearAggression-2016-08-06-slip.png",
+"200_42o":"https://wiki.swccg.com/images/d/d5/VB1-L-klorslug-pre.gif",
+"200_78o":"https://wiki.swccg.com/images/c/c3/PC-Set0-DarthVader-2016-08-06.png",
+"200_108o":"https://wiki.swccg.com/images/6/6b/V0-D-imperialdecree-original-cardmaker.png",
+"200_110o":"https://wiki.swccg.com/images/b/b0/PC-Set0-KnowledgeAndDefense-2016-08-06-slip.png",
+"200_127o":"https://wiki.swccg.com/images/6/6b/PC-Set0-Black2-2016-08-06.png",
+"208_37o":"https://wiki.swccg.com/images/3/3a/V8-D-viceadmiralresdox-original-cardmaker.png",
+"214_7o":"https://wiki.swccg.com/images/c/c7/V14-D-ochi-20210318.png",
+"701_16o":"https://wiki.swccg.com/images/2/2d/PC-Set0-JabbasPrize-2016-08-06.png",
+"701_16o_BACK":"https://wiki.swccg.com/images/d/db/V0-L-jabbasprizeback-2018-07-08.gif",
 };

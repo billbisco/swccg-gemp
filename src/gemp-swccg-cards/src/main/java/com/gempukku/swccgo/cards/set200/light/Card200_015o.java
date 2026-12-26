@@ -13,18 +13,17 @@ import java.util.List;
 /**
  * Set: Set 0
  * Type: Character
- * Subtype: Alien
  * Title: Harc Seff (V)
- * Text state: o (Printed; docs/legacy-versions.md "Text states")
+ * Text state: o, as first published (docs/legacy-versions.md "Text states")
  * <p>
- * Original text: your leaders are also deploy -2 to same site. The ruling of 25 September 2017 took that out, effective immediately.
+ * Also "Your leaders are deploy -2 to same site"; the errata of 25 September 2017 removed it.
  */
 public class Card200_015o extends Card200_015 {
     public Card200_015o() {
         super();
         setGameText("[Pilot] 2. For each of opponent's non-battleground locations on table, your Force generation is +1. Your leaders are deploy -2 to same site. Once per game, may [upload] an Immediate Effect.");
         setTextState(new TextState("200_15", "Printed",
-                "Players Committee Virtual Set 0, released 24 September 2014",
+                "Players Committee release sheet Set-0.pdf, Internet Archive capture of 6 August 2016",
                 LocalDate.of(2014, 9, 24), LocalDate.of(2017, 9, 25)));
     }
 
