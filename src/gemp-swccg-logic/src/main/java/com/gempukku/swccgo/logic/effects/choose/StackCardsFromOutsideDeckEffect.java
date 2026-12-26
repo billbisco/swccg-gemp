@@ -36,6 +36,7 @@ public class StackCardsFromOutsideDeckEffect extends AbstractSubActionEffect {
     private boolean _stackAsManyAsPossible;
     private StackCardsFromOutsideDeckEffect _that;
     private boolean _startingEffectCapacityApplied;
+    private boolean _shieldsSuggested;
 
     /**
      * Creates an effect that stacks cards from outside of deck on a specified card.
@@ -100,6 +101,17 @@ public class StackCardsFromOutsideDeckEffect extends AbstractSubActionEffect {
         _that = this;
     }
 
+    /**
+     * For a Starting Effect that takes "cards" and not only Defensive Shields (swccg-guild/work#1223): cards such as
+     * Advanced Preparation (V) deploy others from under it. While only shields are outside the deck they are stacked as
+     * always. With other cards there the player is asked, with the shields chosen already, as many a card has to stay
+     * outside to be of use (a Lift Tube, a Hidden Base system).
+     */
+    public StackCardsFromOutsideDeckEffect suggestShields() {
+        _shieldsSuggested = true;
+        return this;
+    }
+
     public String getChoiceText(int numCardsToChoose) {
         return "Choose card" + GameUtils.s(numCardsToChoose) + " to stack under " + GameUtils.getCardLink(_stackOn);
     }
@@ -139,9 +151,14 @@ public class StackCardsFromOutsideDeckEffect extends AbstractSubActionEffect {
                     Comparator.comparingDouble(card -> card.getBlueprint().getDestiny()));
         }
 
+        final List<PhysicalCard> shields = new ArrayList<>(Filters.filter(outsideOfDeck, game, Filters.Defensive_Shield));
+        final boolean askWithSuggestion = _shieldsSuggested && shields.size() < outsideOfDeck.size();
+        if (askWithSuggestion)
+            _min = 0;
+
         if (outsideOfDeck.size() >= _min) {
             final int numCardsToStack = Math.min(_max, outsideOfDeck.size());
-            if (_stackAsManyAsPossible && numCardsToStack >= outsideOfDeck.size()) {
+            if (_stackAsManyAsPossible && !askWithSuggestion && numCardsToStack >= outsideOfDeck.size()) {
                 // Just stack them all
                 subAction.appendEffect(
                         new PassthruEffect(subAction) {
@@ -160,9 +177,10 @@ public class StackCardsFromOutsideDeckEffect extends AbstractSubActionEffect {
             // #1514: a bigger pool than the Starting Effect takes is legal (Bill, 7 Dec 2026); the player chooses
             // up to the Starting Effect's number below, and the rest stay outside the deck.
             else {
+                List<PhysicalCard> suggested = askWithSuggestion ? shields.subList(0, Math.min(numCardsToStack, shields.size())) : List.of();
                 subAction.appendEffect(
                         new PlayoutDecisionEffect(subAction, _playerId,
-                                new ArbitraryCardsSelectionDecision(_that.getChoiceText(_max), outsideOfDeck, _min, numCardsToStack) {
+                                new ArbitraryCardsSelectionDecision(_that.getChoiceText(_max), outsideOfDeck, suggested, outsideOfDeck, _min, numCardsToStack, false, null) {
                                     @Override
                                     public void decisionMade(String result) throws DecisionResultInvalidException {
                                         List<PhysicalCard> cards = getSelectedCardsByResponse(result);

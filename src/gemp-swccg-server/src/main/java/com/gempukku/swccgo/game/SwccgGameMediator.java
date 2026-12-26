@@ -2455,6 +2455,18 @@ public class SwccgGameMediator {
         startClocks();
     }
 
+    /** The cards that a question has chosen already for the player, as a bot's answer: it keeps them. Null when there are none. */
+    static String suggestedCards(AwaitingDecision decision) {
+        String[] suggested = decision.getDecisionParameters().get("preselected"), ids = decision.getDecisionParameters().get("cardId");
+        if (suggested == null || ids == null)
+            return null;
+        List<String> chosen = new ArrayList<>();
+        for (int i = 0; i < ids.length; i++)
+            if ("true".equals(suggested[i]))
+                chosen.add(ids[i]);
+        return chosen.isEmpty() ? null : String.join(",", chosen);
+    }
+
     /** The next bot with something to answer, in turn after the one that answered last; null when there is none. */
     private String nextBotAsked() {
         if (_destroyed || _swccgoGame.isFinished())
@@ -2503,8 +2515,9 @@ public class SwccgGameMediator {
                 try {
                     // Provide the full game reference for advanced AI features (e.g., deploy planning)
                     ai.setGame(_swccgoGame);
+                    String suggested = suggestedCards(decision);
                     answers.add(decision.getDecisionParameters().containsKey("startingCredits") ? ""
-                            : ai.decide(playerId, decision, gameState));
+                            : suggested != null ? suggested : ai.decide(playerId, decision, gameState));
                 } catch (RuntimeException e) {
                     // the whole stack once in a while: a bot that fails at every question would fill the log
                     String failed = "Bot " + playerId + " failed to answer \"" + decision.getText() + "\" in game " + _gameId + "; it passes";
