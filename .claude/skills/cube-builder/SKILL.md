@@ -19,12 +19,8 @@ Use this skill when:
 
 ## Workflow
 
-**CRITICAL REQUIREMENT:** Unless explicitly told otherwise, you MUST use side-specific databases with defensive shields filtered out when mapping light/dark side cards. This prevents:
-1. Defensive shield versions being mapped instead of effect versions (e.g., "Battle Plan" as shield vs effect)
-2. Wrong-side cards appearing in drafts (e.g., DARK "Control" in LIGHT side packs)
-3. Slug collision errors
-
-See Step 3 for detailed instructions on creating filtered databases.
+**Map each side with `--side`.** Without it, a name that both sides have (e.g. "Control", "Bespin") can get the card of the
+wrong side. Defensive Shields need no filter any more: the mapper takes one only when nothing else has the name.
 
 ### Step 1: Prepare CSV Files
 
@@ -83,69 +79,28 @@ grep -c '"cardId": "501_' src/gemp-swccg-cards/src/main/resources/card_blueprint
 # Must output: 0
 ```
 
-### Step 3: Create Side-Specific Databases (CRITICAL)
+### Step 3: Decide which printing a name stands for
 
-**IMPORTANT:** Unless explicitly told otherwise, you MUST filter out defensive shields from the side-specific databases to prevent slug collisions. Cards like "Battle Plan" exist as both Effect and Defensive Shield with the same slug - without filtering, the defensive shield version will be incorrectly mapped instead of the effect.
+The database has every printing, so one name often has several ids. `bin/map_card_names_to_ids` chooses on purpose
+(swccg-guild/work#342):
 
-**Create filtered databases excluding defensive shields:**
+| In the CSV | Card |
+|---|---|
+| `Han Solo` | the original printing: Decipher's sets first, then the Players Committee's; reprints come last |
+| `Han Solo (V)` | the virtual card; `--era modern` (default), `original` (2002 to 2008) or `legacy` (Virtual Blocks) |
+| `7_214` | this card id, as it is |
 
-```bash
-bash <<'BASH'
-cd src/gemp-swccg-cards/src/main/resources
-
-# Create light side database without defensive shields
-jq '[.[] | select(.side == "LIGHT" and .cardCategory != "DEFENSIVE_SHIELD")]' \
-  card_blueprint_database.json > /tmp/card_blueprint_database_light_no_shields.json
-
-# Create dark side database without defensive shields
-jq '[.[] | select(.side == "DARK" and .cardCategory != "DEFENSIVE_SHIELD")]' \
-  card_blueprint_database.json > /tmp/card_blueprint_database_dark_no_shields.json
-BASH
-```
-
-**Verify filtering worked:**
-
-```bash
-bash <<'BASH'
-echo "Light side defensive shields (should be 0):"
-jq '[.[] | select(.cardCategory == "DEFENSIVE_SHIELD")] | length' \
-  /tmp/card_blueprint_database_light_no_shields.json
-
-echo "Dark side defensive shields (should be 0):"
-jq '[.[] | select(.cardCategory == "DEFENSIVE_SHIELD")] | length' \
-  /tmp/card_blueprint_database_dark_no_shields.json
-BASH
-```
-
-**Why this matters:**
-- Prevents defensive shields from being mapped when effect versions exist
-- Prevents side-mixing (e.g., DARK "Control" appearing in LIGHT side packs)
-- Resolves slug collisions for cards with same names on both sides
+Write the id where a name means two different cards, as "Control" (Dagobah and Coruscant) or a second virtual version. In
+`default_cards.csv`, which has both sides, write the id of every location that both sides have.
 
 ### Step 4: Map Card Names to IDs
-
-Map each CSV file to card IDs using the `map_card_names_to_ids` script with **side-specific, defensive-shield-filtered databases**:
 
 ```bash
 CUBE_DIR="src/gemp-swccg-server/src/main/resources/draft/cube_building/<cube_name>"
 
-# Map default/core cards (use main database)
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/default_cards.csv \
-  $CUBE_DIR/default_cards_mapped.json \
-  src/gemp-swccg-cards/src/main/resources/card_blueprint_database.json
-
-# Map light side packs (use light-only, no shields)
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_lightside.csv \
-  $CUBE_DIR/cube_worlds_lightside_mapped.json \
-  /tmp/card_blueprint_database_light_no_shields.json
-
-# Map dark side packs (use dark-only, no shields)
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_darkside.csv \
-  $CUBE_DIR/cube_worlds_darkside_mapped.json \
-  /tmp/card_blueprint_database_dark_no_shields.json
+bin/map_card_names_to_ids $CUBE_DIR/default_cards.csv
+bin/map_card_names_to_ids $CUBE_DIR/cube_worlds_lightside.csv --side LIGHT
+bin/map_card_names_to_ids $CUBE_DIR/cube_worlds_darkside.csv --side DARK
 ```
 
 **Output Files:**
@@ -154,13 +109,12 @@ CUBE_DIR="src/gemp-swccg-server/src/main/resources/draft/cube_building/<cube_nam
 
 **Review the logs** for:
 - Missing cards (slug shown for debugging)
-- Multiple matches (script auto-selects first match)
+- `warnings`: every name with more than one printing, the chosen one first. Read those that say "on both sides of the Force"
 - Success rate (should be >95%)
 
 **Script Behavior:**
 - Detects single vs multi-column by checking for non-empty columns
-- Slugifies card names (lowercase, special chars → `-`)
-- Tries exact slug match, then slug + set name, then slug with `-v` suffix (virtual fallback)
+- Compares titles without capitals and punctuation, then the slugs with a set name
 - Logs all issues for review
 
 ### Step 5: Generate Cube Configuration
@@ -415,53 +369,16 @@ mkdir -p src/gemp-swccg-server/src/main/resources/draft/cube_building/my_cube
 # 3. Update card database
 bin/regen-blueprint-db   # fresh local copy; never commit it (the workflow does, swccg-guild/work#284)
 
-# 4. Create side-specific databases WITHOUT defensive shields
-bash <<'BASH'
-cd src/gemp-swccg-cards/src/main/resources
-
-# Light side without defensive shields
-jq '[.[] | select(.side == "LIGHT" and .cardCategory != "DEFENSIVE_SHIELD")]' \
-  card_blueprint_database.json > /tmp/card_blueprint_database_light_no_shields.json
-
-# Dark side without defensive shields
-jq '[.[] | select(.side == "DARK" and .cardCategory != "DEFENSIVE_SHIELD")]' \
-  card_blueprint_database.json > /tmp/card_blueprint_database_dark_no_shields.json
-
-# Verify filtering
-echo "Light side shields (should be 0):"
-jq '[.[] | select(.cardCategory == "DEFENSIVE_SHIELD")] | length' \
-  /tmp/card_blueprint_database_light_no_shields.json
-
-echo "Dark side shields (should be 0):"
-jq '[.[] | select(.cardCategory == "DEFENSIVE_SHIELD")] | length' \
-  /tmp/card_blueprint_database_dark_no_shields.json
-BASH
-
-# 5. Map all cards with side-specific databases
+# 4. Map the names (Step 3 says which printing a name gets), then read the *_log.json files
 CUBE_DIR="src/gemp-swccg-server/src/main/resources/draft/cube_building/my_cube"
+bin/map_card_names_to_ids $CUBE_DIR/default_cards.csv
+bin/map_card_names_to_ids $CUBE_DIR/cube_worlds_lightside.csv --side LIGHT
+bin/map_card_names_to_ids $CUBE_DIR/cube_worlds_darkside.csv --side DARK
 
-# Default cards - use main database
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/default_cards.csv \
-  $CUBE_DIR/default_cards_mapped.json \
-  src/gemp-swccg-cards/src/main/resources/card_blueprint_database.json
-
-# Light side - use filtered light-only database
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_lightside.csv \
-  $CUBE_DIR/cube_worlds_lightside_mapped.json \
-  /tmp/card_blueprint_database_light_no_shields.json
-
-# Dark side - use filtered dark-only database
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_darkside.csv \
-  $CUBE_DIR/cube_worlds_darkside_mapped.json \
-  /tmp/card_blueprint_database_dark_no_shields.json
-
-# 6. Generate config
+# 5. Generate config
 python3 bin/create_cube $CUBE_DIR src/gemp-swccg-server/src/main/resources/draft/cubeMyCube.json
 
-# 7. Verify no playtesting or defensive shields
+# 6. Verify no playtesting or defensive shields
 echo "Playtesting cards (should be 0):"
 grep -c '"501_' src/gemp-swccg-server/src/main/resources/draft/cubeMyCube.json || echo "0"
 
