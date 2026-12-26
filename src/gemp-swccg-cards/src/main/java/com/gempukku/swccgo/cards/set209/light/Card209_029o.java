@@ -27,7 +27,7 @@ public class Card209_029o extends Card209_029o2 {
         setGameText("Deploy Scarif system, Data Vault (with Stardust there), and Massassi War Room. For remainder of game, you may not deploy Jedi. Baze, Chirrut, and Rebel troopers are spies. While this side up, once per turn, may [download] a Rebel starship (except Home One or [Reflections III] Falcon) or a Scarif site. Each player's characters (except Imperials and spies) and vehicles deploy +2 to Scarif sites that player does not occupy. Flip this card if you control two Scarif locations.");
         setTextState(new TextState("209_29", "Printed",
                 "PC card image by 8 July 2018 (Virtual Set 9, 6 July 2018)",
-                LocalDate.of(2018, 7, 6), LocalDate.of(2019, 9, 26)));
+                LocalDate.of(2018, 7, 6), LocalDate.of(2019, 9, 9)));
     }
 
     @Override

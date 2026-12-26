@@ -181,6 +181,6 @@ public class Card_211_016_TextStates_Tests {
     @Test
     public void VadersAngerTextStates() {
         assertState(withAnger("211_16o").GetDSCard("anger").getBlueprint(), "211_16", "Printed", LocalDate.of(2019, 8, 2), "If a lightsaber swung by Vader just 'hit' a character, cancel that character's game text. OR If you just drew Vader for destiny, take him into hand to cancel and redraw that destiny. OR At Vader's site, cancel Blast The Door, Kid!; Dodge; or Rebel Barrier.");
-        assertState(withAnger("211_16o1").GetDSCard("anger").getBlueprint(), "211_16", "PC-E1", LocalDate.of(2020, 5, 12), "For remainder of turn, opponent may not cancel your lightsaber weapon (or 'choke') destiny draws. OR If Vader in battle alone, your total battle destiny is +1 for each character in battle. OR Cancel It's A Trap!");
+        assertState(withAnger("211_16o1").GetDSCard("anger").getBlueprint(), "211_16", "PC-E1", LocalDate.of(2020, 3, 22), "For remainder of turn, opponent may not cancel your lightsaber weapon (or 'choke') destiny draws. OR If Vader in battle alone, your total battle destiny is +1 for each character in battle. OR Cancel It's A Trap!");
     }
 }

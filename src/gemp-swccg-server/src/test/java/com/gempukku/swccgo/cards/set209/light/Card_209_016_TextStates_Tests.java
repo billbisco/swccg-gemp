@@ -128,7 +128,7 @@ public class Card_209_016_TextStates_Tests {
     public void ABraveResistanceTextStates() {
         String older = "deploy on table. Your Force generation is +1 at Jakku battlegrounds you occupy. During your deploy phase, may place a Resistance character from hand on top of Used Pile to [upload] a Resistance character";
         assertState(onTable("209_16o").GetLSCard("brave").getBlueprint(), "209_16", "Printed", LocalDate.of(2018, 7, 6), "If your [Episode VII] location on table, " + older + ". [Immune to Alter.]");
-        assertState(onTable("209_16o1").GetLSCard("brave").getBlueprint(), "209_16", "PC-E1", LocalDate.of(2020, 7, 12), "If your [Episode VII] location on table, " + older + " of equal or lesser ability. [Immune to Alter.]");
+        assertState(onTable("209_16o1").GetLSCard("brave").getBlueprint(), "209_16", "PC-E1", LocalDate.of(2019, 12, 8), "If your [Episode VII] location on table, " + older + " of equal or lesser ability. [Immune to Alter.]");
         assertState(onTable("209_16o2").GetLSCard("brave").getBlueprint(), "209_16", "PC-E2", LocalDate.of(2021, 3, 19), "If Jakku on table, " + older + " of equal or lesser ability. [Immune to Alter.]");
         assertState(onTable("209_16o3").GetLSCard("brave").getBlueprint(), "209_16", "PC-E5", LocalDate.of(2023, 9, 30), "If Jakku on table, deploy on table (only at start of game). Twice per game, may [upload] a Resistance leader. Resistance characters with printed forfeit < 6 are forfeit +1. Where you have a Resistance Agent, your total power is +3. Strike Planning is canceled. [Immune to Alter.]");
     }

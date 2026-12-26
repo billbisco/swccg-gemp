@@ -40,7 +40,7 @@ import java.util.List;
  * Text state: o (Printed; docs/legacy-versions.md "Text states")
  * <p>
  * Original text: does not cancel Ice Storm, Lost In The Wilderness or Sandwhirl; Lost In The Wilderness makes landspeed 0
- * instead of missing. The end date is an upper bound (GEMP changed by 7 June 2020).
+ * instead of missing.
  */
 public class Card200_095o extends AbstractDefensiveShield {
     public Card200_095o() {
@@ -52,7 +52,7 @@ public class Card200_095o extends AbstractDefensiveShield {
         addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_DEFENSIVE_SHIELD);
         setTextState(new TextState("200_95", "Printed",
                 "PC Virtual Set 0 sheet, by 2 August 2016; same words on the card image of 8 July 2018 (Holotable 022435b)",
-                LocalDate.of(2016, 8, 2), LocalDate.of(2020, 6, 7)));
+                LocalDate.of(2016, 8, 2), LocalDate.of(2020, 3, 22)));
     }
 
     @Override

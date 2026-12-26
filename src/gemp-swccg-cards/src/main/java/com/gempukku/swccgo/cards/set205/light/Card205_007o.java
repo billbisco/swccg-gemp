@@ -44,7 +44,7 @@ public class Card205_007o extends AbstractStarfighter {
         addModelType(ModelType.HEAVILY_MODIFIED_LIGHT_FREIGHTER);
         setTextState(new TextState("205_7", "Printed",
                 "PC card image by 8 July 2018 (Holotable 022435b)",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 5, 12)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 3, 22)));
     }
 
     @Override

@@ -48,8 +48,8 @@ public class Card200_026o1 extends AbstractDefensiveShield {
         setGameText("Plays on table. Always Thinking With Your Stomach, Ice Storm, and Sandwhirl are canceled. Once per game, may [upload] an Immediate Effect. Unless opponent occupies a battleground system, Mobilization Points is suspended.");
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I, Icon.VIRTUAL_DEFENSIVE_SHIELD);
         setTextState(new TextState("200_26", "PC-E1",
-                "PC card image, 12 July 2020 (Holotable fdfe14b)",
-                LocalDate.of(2020, 7, 12), LocalDate.of(2024, 7, 22)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 July 2020 (Holotable fdfe14b)",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2024, 7, 22)));
     }
 
     @Override

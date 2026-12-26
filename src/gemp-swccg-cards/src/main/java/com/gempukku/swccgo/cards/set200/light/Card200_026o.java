@@ -45,7 +45,7 @@ public class Card200_026o extends AbstractDefensiveShield {
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I, Icon.VIRTUAL_DEFENSIVE_SHIELD);
         setTextState(new TextState("200_26", "Printed",
                 "PC Virtual Set 0 sheet, by 2 August 2016; same words on the card image of 8 July 2018 (Holotable 022435b)",
-                LocalDate.of(2016, 8, 2), LocalDate.of(2020, 7, 12)));
+                LocalDate.of(2016, 8, 2), LocalDate.of(2020, 3, 22)));
     }
 
     @Override
