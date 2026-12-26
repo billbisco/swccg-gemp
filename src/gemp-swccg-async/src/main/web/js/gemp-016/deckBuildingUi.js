@@ -243,7 +243,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         saveDeckBut.click(
                 function () {
                     if (that.deckName == null || that.sampleDeck) {
-                        var newDeckName = prompt("Enter the name of the deck", that._wikiDeck != null ? SwccgWikiDeck.deckName(that._wikiDeck.name, that._wikiDeck.title) : "");
+                        var newDeckName = prompt("Enter the name of the deck", that._wikiDeck != null ? SwccgWikiDeck.deckName(that._wikiDeck.name, that._wikiDeck.title)
+                            : that.sampleDeck && that.deckName != null ? that.deckName.slice(0, 40) : "");
                         if (newDeckName == null)
                             return;
                         if (newDeckName.length < 3 || newDeckName.length > 40)
@@ -337,6 +338,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         this.drawDeckLabelDiv = $("<div id='deckZoneLabel'>Cards in deck <span class='card-details-hint'></span></div>");
         $(".card-details-hint", this.drawDeckLabelDiv).text(onTouchDevice() ? "(hold a card for its details)" : "(right-click a card for its details)");
+        this.drawDeckLabelDiv.append(this.startLine());
         this.drawDeckDiv = $("<div id=\"cards-in-deck\"></div>");
         this.drawDeckDiv.click(
                 function () {
@@ -1368,6 +1370,22 @@ var GempSwccgDeckBuildingUI = Class.extend({
         }, {"0": failed, "401": failed, "500": failed, "502": failed, "503": failed, "504": failed});
     },
 
+    /** In an empty deck: the way to one that is ready to play. */
+    startLine:function () {
+        var that = this;
+        return $("<div class='deckStart'></div>").toggle(this._joinFix == null)
+            .append(document.createTextNode("Search for cards and add them, or start with a deck that is ready to play."),
+                $("<button type='button'>Open a sample deck</button>").click(function () { that.loadLibraryDeckList(); }));
+    },
+
+    /** The deck is there to see; a list that covers it on a phone, or that was only opened for a start, is in the way. */
+    closeDeckList:function (sampleDeck) {
+        if (sampleDeck)
+            this.libraryDeckListDialog.dialog("close");
+        else if ($("body").hasClass("deckPhone"))
+            this.deckListDialog.dialog("close");
+    },
+
     loadLibraryDeckList:function () {
         var that = this;
         this.comm.getLibraryDecks(function (xml) {
@@ -1394,6 +1412,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 that.generateDeckRow(lightDecks, "[LIGHT] ", true);
                 var otherDecks = root.getElementsByTagName("otherDeck");
                 that.generateDeckRow(otherDecks, "[UNKNOWN] ", true);
+            }
+            // Those made for a first game come first, under a heading of their own
+            var rows = that.libraryDeckListDialog.find(".deckItem");
+            var first = rows.filter(function () { return /beginner/i.test($(this).attr("data-deck")); });
+            if (first.length > 0 && first.length < rows.length) {
+                var others = $("<h3 class='deckKind'>All other decks</h3>").insertBefore(rows.first());
+                $("<h3 class='deckKind'>For a first game</h3>").insertBefore(others).after(first);
             }
 
             that.libraryDeckListDialog.dialog("open");
@@ -1451,6 +1476,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 var text = $(this).text().toLowerCase();
                 $(this).toggle($.grep(words, function (word) { return text.indexOf(word) < 0; }).length === 0);
             });
+            dialog.find(".deckKind").toggle($.trim(field.val()) === "");
         });
         dialog.append($("<h3>Search the sample decks</h3>"), $("<label for='sampleDeckWords'>Name or side</label>"), field);
         this.addDeckFinders(dialog);
@@ -1506,7 +1532,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             deckElem.append(form);
             field.focus();
         });
-        deckElem.find("button").last().after(button);
+        deckElem.find(".ui-button").last().after(button);
         deckElem.append(chips);
     },
 
@@ -1538,7 +1564,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
             if (!sampleDeck) {
                 deckElem.append(deleteDeckBut);
             }
-            deckElem.append($("<div/>").text(prefix + deckName).html());
+            deckElem.append($("<button type='button' class='deckOpen'></button>").text(prefix + deckName).click((function (open) {
+                return function () { open.click(); };
+            })(openDeckBut)));
             if (!sampleDeck)
                 this.addDeckTags(deckElem, deckName, deck.getAttribute("tags"));
 
@@ -1563,12 +1591,14 @@ var GempSwccgDeckBuildingUI = Class.extend({
                                 that.comm.getLibraryDeck(deckName,
                                         function (xml) {
                                             that.setupDeck(xml, deckName, sampleDeck);
+                                            that.closeDeckList(sampleDeck);
                                         });
                             }
                             else {
                                 that.comm.getDeck(deckName,
                                         function (xml) {
                                             that.setupDeck(xml, deckName, sampleDeck);
+                                            that.closeDeckList(sampleDeck);
                                         }, null, true);
                             }
                         };
@@ -2206,6 +2236,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     layoutDeck:function () {
+        this.drawDeckLabelDiv.find(".deckStart").toggle(this._joinFix == null && $(".card", this.drawDeckDiv).length + $(".card", this.outsideDeckDiv).length === 0);
         this.outsideDeckGroup.layoutCards();
         this.deckGroup.layoutCards();
         if (this.extras != null)

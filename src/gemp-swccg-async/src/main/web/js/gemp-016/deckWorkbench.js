@@ -560,6 +560,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             group("Maybe pile", this.maybe, "maybe");
         var focus = this.focusIn(this.list);
         this.list.empty().append(bar, columns);
+        if (this.rows.length + this.outside.length + this.maybe.length === 0 && this.ui._joinFix == null)
+            columns.append(this.ui.startLine());
         $(".deckRow", this.list).each(function () { $(this).data("card", that.titles[$(this).attr("data-id")]); });
         this.list.scrollTop(scroll);
         this.focusAgain(this.list, focus);
