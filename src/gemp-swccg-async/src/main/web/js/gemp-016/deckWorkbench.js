@@ -215,7 +215,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         }
         if (this.touch) {
             // The buttons say what they do: a finger gets no tooltip
-            var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Maybe pile: cards you may want, beside the deck": "Maybe", "Notes, earlier versions and compare": "Notes", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
+            var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Find in this deck": "Find", "Maybe pile: cards you may want, beside the deck": "Maybe", "Notes, earlier versions and compare": "Notes", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
                 "Import Deck": "Import", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields"};
             this.ui.manageDecksDiv.children("button").each(function () {
                 $(this).attr("data-word", words[$(this).attr("title")] || null);
@@ -563,6 +563,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         $(".deckRow", this.list).each(function () { $(this).data("card", that.titles[$(this).attr("data-id")]); });
         this.list.scrollTop(scroll);
         this.focusAgain(this.list, focus);
+        if (this.ui.findInDeck != null)
+            this.ui.findInDeck.mark();
     },
 
     /** What has the keyboard's focus in a part that is about to be drawn again. */

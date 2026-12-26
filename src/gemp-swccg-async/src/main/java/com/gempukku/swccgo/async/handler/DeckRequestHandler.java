@@ -12,6 +12,7 @@ import com.gempukku.swccgo.db.PublicDeckDAO;
 import com.gempukku.swccgo.decks.DeckCatalogDAO;
 import com.gempukku.swccgo.decks.DeckFinder;
 import com.gempukku.swccgo.decks.DeckMatch;
+import com.gempukku.swccgo.decks.OwnDeckSearch;
 import com.gempukku.swccgo.decks.WikiDeckFile;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.DeckFormatIndex;
@@ -153,7 +154,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else if (uri.equals("/version") && request.method() == HttpMethod.GET) {
             getVersion(request, responseWriter);
         /*
-         * GET /gemp-swccg-server/deck/find?year=&event=&player=&side=&start=&kind=&format=&card=&words=&from=0&mine=true&list=player
+         * GET /gemp-swccg-server/deck/find?year=&event=&type=&player=&side=&start=&kind=&format=&card=&words=&from=0&mine=true&list=player
          * searches the sample decks and the decks that events made public; needs no sign-in. mine: also my own decks.
          * GET /gemp-swccg-server/deck/found?id=t12
          * one of the public ones, as an XML format deck list. open=true: to be opened in the deck builder, which needs a sign-in.
@@ -180,6 +181,15 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
          */
         } else if (uri.equals("/similar") && (request.method() == HttpMethod.GET || request.method() == HttpMethod.POST)) {
             getSimilarDecks(request, responseWriter);
+        /*
+         * POST /gemp-swccg-server/deck/findInThis (filter, deckContents)
+         * which cards of the deck that the player is building the search finds.
+         * POST /gemp-swccg-server/deck/findInMine (filter, version)
+         * which of my saved decks have a card, in any version or in one. filter, for both: words of the card search, "name:luke name:sky", "gametext:" or "lore:".
+         * Both are sent in the body, so that they are in no log of addresses, and nothing is kept.
+         */
+        } else if ((uri.equals("/findInThis") || uri.equals("/findInMine")) && request.method() == HttpMethod.POST) {
+            searchOwnDecks(request, uri.equals("/findInMine"), responseWriter);
         /*
          * GET /gemp-swccg-server/deck/play?id=c12&words=
          * whether this public deck can be played, and decks of the other side to play it against.
@@ -1073,7 +1083,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         List<DeckFinder.Found> own = mine ? finder.own(_deckDao.getAllDecksForPlayer(player), DeckFinder.MINE) : List.of();
         Player librarian = format == null ? null : getLibrarian();
         DeckFinder.Answer answer = finder.find(new DeckFinder.Question(asked(query, "kind"), year == null ? null : Integer.valueOf(year), asked(query, "event"), asked(query, "player"),
-                side == null ? null : Side.valueOf(side), asked(query, "start"), format == null ? formatCode : format.getCode(), asked(query, "card"), asked(query, "words")), own,
+                side == null ? null : Side.valueOf(side), asked(query, "start"), format == null ? formatCode : format.getCode(), asked(query, "card"), asked(query, "words"), asked(query, "type")), own,
                 deck -> format != null && isLegal(deck.kind().equals(DeckFinder.MINE) ? player : librarian, deck.deck(), format.getCode()));
 
         JSONObject json = new JSONObject(true);
@@ -1240,6 +1250,52 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
         json.put("decks", decks);
         responseWriter.writeJsonResponse(json.toString());
+    }
+
+    private void searchOwnDecks(HttpRequest request, boolean saved, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String filter = getFormParameterSafely(postDecoder, "filter");
+            if (!OwnDeckSearch.isWords(filter))
+                throw new HttpProcessingException(400);
+            OwnDeckSearch search = new OwnDeckSearch(_library);
+            JSONObject json = new JSONObject(true);
+            if (saved) {
+                String version = getFormParameterSafely(postDecoder, "version");
+                OwnDeckSearch.Answer answer = search.find(filter, version == null || version.isEmpty() ? null : version, _deckDao.getAllDecksForPlayer(player));
+                JSONArray decks = new JSONArray(), versions = new JSONArray();
+                for (OwnDeckSearch.Hit hit : answer.decks()) {
+                    JSONObject one = new JSONObject(true);
+                    one.put("name", hit.deck());
+                    one.put("inDeck", hit.inDeck());
+                    one.put("outside", hit.outside());
+                    one.put("cards", hit.cards());
+                    decks.add(one);
+                }
+                for (OwnDeckSearch.Version choice : answer.versions()) {
+                    JSONObject one = new JSONObject(true);
+                    one.put("value", choice.value());
+                    one.put("label", choice.label());
+                    one.put("decks", choice.decks());
+                    versions.add(one);
+                }
+                json.put("decks", decks);
+                json.put("version", answer.version());
+                json.put("versions", versions);
+            } else {
+                String contents = getFormParameterSafely(postDecoder, "deckContents");
+                SwccgDeck deck = contents == null ? null : _swccgoServer.createDeckWithValidate("", contents);
+                if (deck == null)
+                    throw new HttpProcessingException(400);
+                List<String> cards = new ArrayList<>(deck.getCards());
+                cards.addAll(deck.getCardsOutsideDeck());
+                json.put("cards", search.matching(filter, cards));
+            }
+            responseWriter.writeJsonResponse(json.toString());
+        } finally {
+            postDecoder.destroy();
+        }
     }
 
     private void lookToPlay(HttpRequest request, ResponseWriter responseWriter) throws Exception {

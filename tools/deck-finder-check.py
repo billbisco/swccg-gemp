@@ -27,11 +27,13 @@ DECKS = [deck("mine:My dark deck", "mine", "My dark deck", cards=("1_3", "1_3", 
          deck("wiki:12345", "wiki", "Hunt <b>Down</b>", "Brian Hunter", "2001 World Championship", 2001, ("1_8", "1_5"), "Watch Your Step"),
          deck("sample:First steps", "sample", "First steps", cards=("1_8",), side="LIGHT")] + [deck("t%d" % n, "tournament", "Old %d" % n, "Luke", "Old Cup", 2019, ("1_6",)) for n in range(100, 175)]
 DECKS[4].update(date="2001-07", stage="Day 2", finish="2", page="2001 Worlds & Co", file="deck-12345.txt", format="Premiere - Death Star II", whole=True)
+for d in DECKS:
+    d["type"] = {"tournament": "online", "league": "online", "wiki": "world"}.get(d["kind"])
 PLAYERS = ["Player %d" % n for n in range(400)]
 
 
 class Server(extras.Server):
-    signed_in = member = bots = True
+    signed_in = member = bots = typed = True
 
     def __init__(self):
         super().__init__()
@@ -41,7 +43,7 @@ class Server(extras.Server):
         if path == "/deck/find":
             self.searches.append(query)
             title = undo.NAMES
-            tests = {"year": lambda d: str(d["year"]) == query["year"], "event": lambda d: d["event"] == query["event"], "player": lambda d: d["player"] == query["player"],
+            tests = {"year": lambda d: str(d["year"]) == query["year"], "event": lambda d: d["event"] == query["event"], "type": lambda d: d["type"] == query["type"], "player": lambda d: d["player"] == query["player"],
                      "side": lambda d: d["side"] == query["side"], "start": lambda d: d["start"] == query["start"], "kind": lambda d: d["kind"] == query["kind"]}
             found = [d for d in DECKS if d["kind"] != "mine" or query.get("mine")]
             cards = [t for t in title.values() if t.lower() == query.get("card", "").lower()] or [t for t in title.values() if query.get("card", "").lower() in t.lower()]
@@ -57,6 +59,8 @@ class Server(extras.Server):
                         counts[str(d[name])] = counts.get(str(d[name]), 0) + 1
                 choices[name] = [{"value": k, "label": k, "count": n} for k, n in counts.items()]
             found = [d for d in found if all(t(d) for n, t in tests.items() if query.get(n))]
+            if not self.typed:
+                choices["type"] = []
             choices["card"] = [{"value": t, "label": t, "count": 1} for t in cards] if query.get("card") else []
             choices["format"] = [{"value": "open", "label": "Open", "count": 0}]
             if query.get("list"):
@@ -153,6 +157,20 @@ def alone(browser, width):
     p.fits("the list")
     page.evaluate("scrollTo(0, 0)")
     hall.picture(page, f"finder-page-{width}")
+    check(f"{p.name}: the kinds of events in plain words, with their numbers", p.choices("type") == ["All kinds", "Online (78)", "Worlds (1)"] and page.get_by_label("Kind of event").count() >= 1, p.choices("type"))
+    p.pick("type", "world")
+    check(f"{p.name}: by kind of event", p.rows() == ["Hunt <b>Down</b>"] and page.evaluate("location.search") == "?type=world" and p.choices("year") == ["All years", "2001 (1)"], [p.rows(), page.url])
+    if width < 600:
+        check(f"{p.name}: large enough for a finger", page.locator("#df-type").bounding_box()["height"] >= 40, page.locator("#df-type").bounding_box())
+    hall.picture(page, f"finder-kind-{width}")
+    p.pick("type", "")
+    server.typed = False
+    p.type("words", "hunt") if page.locator("#df-words").is_visible() else p.pick("year", "2001")
+    check(f"{p.name}: a server that doesn't know the kinds offers none", not page.locator("#df-type").is_visible())
+    server.typed = True
+    page.locator("button", has_text="Clear").click()
+    page.wait_for_timeout(200)
+    check(f"{p.name}: and later it does", page.locator("#df-type").is_visible())
     p.type("card", "card 3")
     check(f"{p.name}: by card", p.rows() == ["<img src=x onerror=alert(1)> Hunt", "Season deck"] and page.evaluate("location.search") == "?card=card+3", [p.rows(), page.url])
     p.pick("year", "2026")
@@ -451,7 +469,7 @@ def in_builder(browser, layout, phone):
     b.add("1_8")
     b.press("Sample decks")
     page.wait_for_timeout(200)
-    page.locator(".deckFindMore", has_text="Find a deck").locator("visible=true").click()
+    page.locator(".deckFindMore", has_text="Search public decks").locator("visible=true").click()
     page.wait_for_selector(".df-row")
     check(f"{p.name}: opened from the list of decks, with my own", p.rows()[0] == "My dark deck" and "81 decks" in p.said() and page.locator(".ui-dialog:visible").count() == 1, [p.rows()[:2], p.said()])
     p.pick("event", "Winter Cup")
@@ -473,7 +491,7 @@ def in_builder(browser, layout, phone):
     b.close()
     before = len(b.told)
     b.press("Deck list")
-    page.locator(".deckFindMore", has_text="Find a deck").locator("visible=true").click()
+    page.locator(".deckFindMore", has_text="Search public decks").locator("visible=true").click()
     page.wait_for_timeout(200)
     page.locator("button", has_text="Open a copy").click()
     page.wait_for_timeout(300)

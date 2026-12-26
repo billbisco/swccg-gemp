@@ -43,6 +43,23 @@ public class DbDeckCatalogDAO implements DeckCatalogDAO {
         }
     }
 
+    private static boolean hasEventTypes(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'deck_catalog' AND COLUMN_NAME = 'event_type'");
+             ResultSet rs = statement.executeQuery()) {
+            return rs.next();
+        }
+    }
+
+    /** Asked each time: the script can be run while the server is. */
+    @Override
+    public boolean hasEventTypes() {
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            return hasEventTypes(connection);
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to read the deck catalogue", exp);
+        }
+    }
+
     /** A player has another name now, or a closed account: the copies of the event decks follow at once. A name on the wiki is no account. */
     public static void renamed(Connection connection, String before, String now) throws SQLException {
         if (!hasTables(connection))
@@ -121,11 +138,12 @@ public class DbDeckCatalogDAO implements DeckCatalogDAO {
                     remove(connection, source, gone.subList(i, Math.min(gone.size(), i + AT_ONCE)));
                     connection.commit();
                 }
+                boolean eventTypes = hasEventTypes(connection);
                 Map<String, Integer> titles = new HashMap<>();
                 readTitles(connection, titles, "", List.of());
                 List<Row> rows = new ArrayList<>(put);
                 for (int i = 0; i < rows.size(); i += AT_ONCE) {
-                    put(connection, source, rows.subList(i, Math.min(rows.size(), i + AT_ONCE)), titles);
+                    put(connection, source, rows.subList(i, Math.min(rows.size(), i + AT_ONCE)), titles, eventTypes);
                     connection.commit();
                 }
             } catch (SQLException | RuntimeException exp) {
@@ -181,7 +199,7 @@ public class DbDeckCatalogDAO implements DeckCatalogDAO {
         }
     }
 
-    private static void put(Connection connection, String source, List<Row> rows, Map<String, Integer> titles) throws SQLException {
+    private static void put(Connection connection, String source, List<Row> rows, Map<String, Integer> titles, boolean eventTypes) throws SQLException {
         Set<String> added = new HashSet<>();
         for (Row row : rows)
             for (String title : row.titles())
@@ -197,19 +215,21 @@ public class DbDeckCatalogDAO implements DeckCatalogDAO {
         Map<String, Integer> ids = ids(connection, source, rows.stream().map(Row::key).toList());
         if (!ids.isEmpty())
             update(connection, "DELETE FROM deck_catalog_card WHERE deck_id IN (" + marks(ids.size()) + ")", List.copyOf(ids.values()));
-        String columns = FIELDS + ", cards, notes, revision";
+        String columns = FIELDS + ", cards, notes, revision" + (eventTypes ? ", event_type" : "");
         List<int[]> cards = new ArrayList<>();
-        try (PreparedStatement insert = connection.prepareStatement("INSERT INTO deck_catalog (" + columns + ") VALUES (" + marks(FIELD_COUNT) + ")", Statement.RETURN_GENERATED_KEYS);
+        try (PreparedStatement insert = connection.prepareStatement("INSERT INTO deck_catalog (" + columns + ") VALUES (" + marks(eventTypes ? FIELD_COUNT + 1 : FIELD_COUNT) + ")", Statement.RETURN_GENERATED_KEYS);
              PreparedStatement change = connection.prepareStatement("UPDATE deck_catalog SET " + columns.replace(",", " = ?,") + " = ? WHERE id = ?")) {
             for (Row row : rows) {
                 Integer id = ids.get(row.key());
                 PreparedStatement statement = id == null ? insert : change;
-                Object[] values = {source, row.key(), row.alias(), row.name(), row.page(), row.player(), row.eventId(), row.event(), row.stage(), row.format(), row.formatName(), row.playedAt(),
-                        row.date(), row.year(), row.side(), row.finish(), row.wins(), row.start(), row.archetype(), row.size(), row.whole(), row.cards(), row.notes(), row.revision()};
-                for (int i = 0; i < values.length; i++)
-                    statement.setObject(i + 1, values[i]);
+                List<Object> values = new ArrayList<>(Arrays.asList(source, row.key(), row.alias(), row.name(), row.page(), row.player(), row.eventId(), row.event(), row.stage(), row.format(), row.formatName(), row.playedAt(),
+                        row.date(), row.year(), row.side(), row.finish(), row.wins(), row.start(), row.archetype(), row.size(), row.whole(), row.cards(), row.notes(), row.revision()));
+                if (eventTypes)
+                    values.add(row.eventType());
+                for (int i = 0; i < values.size(); i++)
+                    statement.setObject(i + 1, values.get(i));
                 if (id != null)
-                    statement.setInt(values.length + 1, id);
+                    statement.setInt(values.size() + 1, id);
                 statement.executeUpdate();
                 if (id == null)
                     try (ResultSet key = insert.getGeneratedKeys()) {
@@ -246,11 +266,11 @@ public class DbDeckCatalogDAO implements DeckCatalogDAO {
         while (rs.next())
             rows.add(new Stored(rs.getInt(24), new Row(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8),
                     rs.getString(9), rs.getString(10), rs.getString(11), rs.getLong(12), rs.getString(13), number(rs, 14), rs.getString(15), rs.getString(16), number(rs, 17), rs.getString(18),
-                    rs.getString(19), rs.getInt(20), rs.getBoolean(21), rs.getString(22), rs.getString(23), List.of())));
+                    rs.getString(19), rs.getInt(20), rs.getBoolean(21), rs.getString(22), rs.getString(23), List.of(), rs.getString(25))));
         return rows;
     }
 
-    private static final String WHOLE = "SELECT " + FIELDS + ", cards, notes, id FROM deck_catalog WHERE ";
+    private static final String WHOLE = "SELECT " + FIELDS + ", cards, notes, id, NULL FROM deck_catalog WHERE ";
 
     private Stored one(String where, Object... values) {
         List<Stored> rows = query(WHOLE + where + " LIMIT 1", List.of(values), DbDeckCatalogDAO::rows);
@@ -293,11 +313,12 @@ public class DbDeckCatalogDAO implements DeckCatalogDAO {
     @Override
     public void read(Collection<String> sources, Reader reader) {
         String of = "source IN (" + marks(sources.size()) + ")";
+        String type = hasEventTypes() ? "event_type" : "NULL";
         int last = 0;
         while (true) {
             List<Object> values = new ArrayList<>(sources);
             values.addAll(List.of(last, READ_AT_ONCE));
-            List<Stored> decks = query("SELECT " + FIELDS + ", IF(cards = '', '', '?'), NULL, id FROM deck_catalog WHERE " + of + " AND id > ? ORDER BY id LIMIT ?", values, DbDeckCatalogDAO::rows);
+            List<Stored> decks = query("SELECT " + FIELDS + ", IF(cards = '', '', '?'), NULL, id, " + type + " FROM deck_catalog WHERE " + of + " AND id > ? ORDER BY id LIMIT ?", values, DbDeckCatalogDAO::rows);
             if (decks.isEmpty())
                 return;
             int first = last + 1;

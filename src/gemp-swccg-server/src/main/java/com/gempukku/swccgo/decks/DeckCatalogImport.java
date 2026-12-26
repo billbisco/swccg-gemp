@@ -50,6 +50,8 @@ public final class DeckCatalogImport {
     private final List<String> _titles = new ArrayList<>();
     private final TextInForce _texts;
     private final Predicate<String> _dailyFormat;
+    /** Whether the table has a place for the kind of event. Without it the decks are the same as before, and the import after the script fills it. */
+    private boolean _eventTypes;
 
     /** @param dailyFormat whether a format, by its code, is played with the texts of the day: {@link TextInForce#dailyFormats} */
     DeckCatalogImport(DeckCatalogDAO dao, SwccgCardBlueprintLibrary library, Supplier<? extends Collection<String>> cards, UnaryOperator<String> formatCode, Predicate<String> dailyFormat) {
@@ -73,6 +75,7 @@ public final class DeckCatalogImport {
      * @param manyLost  true: also when many decks are lost with this file
      */
     Result run(Path file, boolean write, boolean manyLost) throws IOException {
+        _eventTypes = _dao.hasEventTypes();
         Map<String, Row> rows = new LinkedHashMap<>();
         Map<String, State> before = _dao.states(DeckFinder.WIKI);
         int[] counts = new int[5]; // read, without cards, unreadable, no longer to be opened, with newer texts
@@ -139,7 +142,8 @@ public final class DeckCatalogImport {
         String upload = more.uploaded() == null || !WikiDeckFile.isValidName(more.uploaded()) ? null : DeckCatalog.alias(more.uploaded());
         return new Row(DeckFinder.WIKI, key, upload, deck.name(), deck.source().page(), deck.player(), deck.eventId(), deck.event(), deck.stage(), deck.format(), deck.formatName(), deck.time(), deck.date(),
                 deck.year(), CatalogDeck.letter(deck.side()), deck.finish(), null, deck.start(), more.strategy(), deck.size(), deck.whole(), cards,
-                cards.isEmpty() ? CatalogDeck.notes(deck.source().lines()) : CatalogDeck.notes(file), List.copyOf(titles));
+                cards.isEmpty() ? CatalogDeck.notes(deck.source().lines()) : CatalogDeck.notes(file), List.copyOf(titles),
+                _eventTypes ? deck.eventType() : null);
     }
 
     public static void main(String[] args) {
@@ -158,6 +162,8 @@ public final class DeckCatalogImport {
             SwccgoFormatLibrary formats = new SwccgoFormatLibrary(library);
             Result result = new DeckCatalogImport(dao, library, () -> collections.getDefaultCollection(false).getAll().keySet(), DeckFinder.formatCodes(formats), TextInForce.dailyFormats(formats))
                     .run(Path.of(asked.get(0)), !dry, many);
+            if (!dao.hasEventTypes())
+                System.out.println("The table has no column event_type, so the decks can't be found by kind of event. Run db-scripts/update_deck_catalog_event_type.sql and import again");
             System.out.println((dry ? "Nothing written. " : "") + result);
             System.exit(0);
         } catch (RefusedException exp) {

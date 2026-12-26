@@ -57,6 +57,8 @@ public class DeckFinder {
     /** Of each kind, the latest. */
     static final int MOST = 5000;
     static final int CARDS_NAMED = 12;
+    /** The kinds of events, as the wiki's index names them (event_type), in the order of the list. "strategy": published without an event. */
+    static final List<String> EVENT_TYPES = List.of("world", "continental", "national", "regional", "state", "major", "online", "local", "retro", "other", "strategy");
     public static final String SAMPLE = "sample", TOURNAMENT = "tournament", LEAGUE = "league", MINE = "mine", WIKI = "wiki";
 
     /** What a found deck is made of. Only looked at when somebody opens the deck, or for what decks with one start played. */
@@ -114,9 +116,10 @@ public class DeckFinder {
      * @param titles     the numbers of the titles of all of its cards, outside the deck too, sorted
      * @param size       the cards in the deck
      * @param whole      false when only some of its cards are known
+     * @param eventType  one of EVENT_TYPES; {@code null} when it is not known
      */
     public record Found(String id, String kind, String name, String player, String eventId, String event, String stage, String format, String formatName, long time, String date,
-                        Integer year, Integer wins, String finish, Side side, String start, char[] titles, int size, boolean whole, Source source) {
+                        Integer year, Integer wins, String finish, Side side, String start, char[] titles, int size, boolean whole, Source source, String eventType) {
         public SwccgDeck deck() {
             return source.deck();
         }
@@ -131,8 +134,11 @@ public class DeckFinder {
     }
 
     /** Every part is {@code null} for all. words: each must be in the name, player, event or wiki page. card: a title as it is written, words that
-     *  are all in one title, or the name of a version: "Prophetess (V)". */
-    public record Question(String kind, Integer year, String event, String player, Side side, String start, String format, String card, String words) {
+     *  are all in one title, or the name of a version: "Prophetess (V)". eventType: one of EVENT_TYPES. */
+    public record Question(String kind, Integer year, String event, String player, Side side, String start, String format, String card, String words, String eventType) {
+        public Question(String kind, Integer year, String event, String player, Side side, String start, String format, String card, String words) {
+            this(kind, year, event, player, side, start, format, card, words, null);
+        }
     }
 
     /** One choice in a list, and how many decks it leaves. */
@@ -175,6 +181,8 @@ public class DeckFinder {
     /** Whether _all is from the catalogue. */
     private volatile boolean _catalogued;
     private volatile List<Found> _all;
+    /** Whether it is known of the wiki's decks what kind of event they are from. Until then the list of kinds would only have GEMP's own events. */
+    private volatile boolean _typed;
     /** Games whose list was played again later, with the game that it is found by: "g5d", "g7d". A link that was sent before still leads to it. */
     private volatile Map<String, String> _playedAgain = Map.of();
     private volatile long _loaded;
@@ -272,6 +280,7 @@ public class DeckFinder {
             if (samples != null)
                 all.addAll(samples);
         }
+        _typed = all.stream().anyMatch(deck -> deck.kind().equals(WIKI) && deck.eventType() != null);
         _all = List.copyOf(all);
         _loaded = _clock.getAsLong();
     }
@@ -411,7 +420,12 @@ public class DeckFinder {
             numbers[i++] = (char) number(title);
         Integer year = time <= 0 ? null : (Integer) Instant.ofEpochMilli(time).atZone(ZoneOffset.UTC).getYear();
         return new Found(id, kind, deck.getDeckName(), player, eventId, event, null, format, null, time, null, year, wins, null, deck.getSide(_library), start, sorted(numbers),
-                deck.getCards().size(), whole, () -> deck);
+                deck.getCards().size(), whole, () -> deck, eventType(kind, null));
+    }
+
+    /** Events on GEMP are online; of the others the wiki knows it. */
+    static String eventType(String kind, String known) {
+        return kind.equals(TOURNAMENT) || kind.equals(LEAGUE) ? "online" : known;
     }
 
     /** The title without "(V)" and the like: every version of a card has it. Two cards with one title are told apart ({@link SameTitles}). */
@@ -453,7 +467,7 @@ public class DeckFinder {
     /**
      * @param own      the asking player's decks (own()), or none
      * @param playable whether a deck without a format of its own can be played in the format of the question
-     * @return the decks, and for year, event, player, side, start and kind what each choice would leave, given the others
+     * @return the decks, and for year, event, type, player, side, start and kind what each choice would leave, given the others
      */
     public Answer find(Question question, List<Found> own, Predicate<Found> playable) {
         List<Found> decks = new ArrayList<>(own);
@@ -492,6 +506,7 @@ public class DeckFinder {
         Map<String, Predicate<Found>> filters = new LinkedHashMap<>();
         filters.put("year", deck -> question.year() == null || question.year().equals(deck.year()));
         filters.put("event", deck -> question.event() == null || question.event().equals(deck.eventId()));
+        filters.put("type", deck -> question.eventType() == null || question.eventType().equals(deck.eventType()));
         filters.put("player", deck -> question.player() == null || question.player().equals(deck.player()));
         filters.put("side", deck -> question.side() == null || question.side() == deck.side());
         filters.put("start", deck -> question.start() == null || question.start().equals(deck.start()));
@@ -505,6 +520,7 @@ public class DeckFinder {
         Map<String, Function<Found, String>> values = new LinkedHashMap<>();
         values.put("year", deck -> deck.year() == null ? null : String.valueOf(deck.year()));
         values.put("event", Found::eventId);
+        values.put("type", deck -> _typed ? deck.eventType() : null);
         values.put("player", Found::player);
         values.put("side", deck -> deck.side() == null ? null : deck.side().name());
         values.put("start", Found::start);
@@ -566,7 +582,7 @@ public class DeckFinder {
         return text == null ? "" : text;
     }
 
-    /** Years and events the latest first, everything else by its name. */
+    /** Years and events the latest first, the kinds of events the largest first, everything else by its name. */
     private static List<Choice> count(List<Found> decks, String name, Function<Found, String> value) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         Map<String, Found> first = new HashMap<>();
@@ -581,6 +597,8 @@ public class DeckFinder {
         counts.forEach((one, count) -> choices.add(new Choice(one, name.equals("event") ? first.get(one).event() : one, count)));
         if (name.equals("year"))
             choices.sort(Comparator.comparing(Choice::value).reversed());
+        else if (name.equals("type"))
+            choices.sort(Comparator.comparingInt((Choice choice) -> EVENT_TYPES.contains(choice.value()) ? EVENT_TYPES.indexOf(choice.value()) : EVENT_TYPES.size()).thenComparing(Choice::value));
         else if (!name.equals("event"))
             choices.sort(Comparator.comparing(Choice::label, String.CASE_INSENSITIVE_ORDER));
         return choices;

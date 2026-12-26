@@ -9,6 +9,7 @@
  * new DeckFinder(root, {
  *   mine      true: also my own decks
  *   search    "?card=Darth+Vader": what to start with
+ *   intro     a line above the search
  *   changed   function (search), after each search
  *   own       function (): the cards of the deck that is being built, "1_2,1_2|3_4"; then there is a way to decks like it
  *   address   true: the page is only this, so each deck has an address of its own: decks.html?deck=wiki:12345
@@ -97,6 +98,7 @@ class DeckFinder {
         };
         const list = () => $("<select></select>"), line = (hint) => $("<input type='text' maxlength='100' autocomplete='off'>").attr("placeholder", hint);
         add(box, "year", "Year", list());
+        add(box, "type", "Kind of event", list());
         add(box, "event", "Event", list());
         add(box, "player", "Player", list());
         add(box, "card", "Has this card", line("Darth Vader").attr("list", "df-cards"));
@@ -118,10 +120,11 @@ class DeckFinder {
         });
         this.list = $("<div class='df-list'></div>");
         this.deck = $("<div class='df-deck'></div>").hide();
-        this.found = $("<div></div>").append(...(like ? [like] : []), box, more, $("<div class='df-bar'></div>").append(this.said, this.clear), this.list);
+        const intro = this.page.intro ? $("<p class='df-small'></p>").text(this.page.intro) : null;
+        this.found = $("<div></div>").append(...(intro ? [intro] : []), ...(like ? [like] : []), box, more, $("<div class='df-bar'></div>").append(this.said, this.clear), this.list);
         this.root.append(this.found, this.deck);
 
-        ["year", "event", "player", "side", "start", "format", "kind"].forEach((name) => this.fields[name].change(() => this.choose(name, this.fields[name].val())));
+        ["year", "type", "event", "player", "side", "start", "format", "kind"].forEach((name) => this.fields[name].change(() => this.choose(name, this.fields[name].val())));
         ["card", "words"].forEach((name) => this.fields[name].bind("input", () => {
             clearTimeout(this.typing);
             this.typing = setTimeout(() => this.choose(name, this.fields[name].val().trim()), 350);
@@ -183,13 +186,16 @@ class DeckFinder {
         if (chosen !== "" && !choices.some((choice) => choice.value === chosen))
             select.append($("<option></option>").attr("value", chosen).text(names[chosen] || chosen));
         select.val(chosen);
+        // The server doesn't know the kind of every event yet: then there is nothing to choose
+        if (name === "type")
+            select.parent().toggle(choices.length > 0 || chosen !== "");
     }
 
     show(answer, from) {
         this.more = Object.assign({}, answer.more);
         this.member = answer.member;
         this.answered = true;
-        ["year", "event", "player", "side", "start", "format", "kind"].forEach((name) => this.options(name, answer.choices[name] || []));
+        ["year", "type", "event", "player", "side", "start", "format", "kind"].forEach((name) => this.options(name, answer.choices[name] || []));
         ["card", "words"].forEach((name) => {
             if (this.fields[name][0] !== document.activeElement || !this.asked[name])
                 this.fields[name].val(this.asked[name] || "");
@@ -681,9 +687,10 @@ class DeckPlay {
             }, error: (xhr) => refused(() => this.failed(xhr, "The server did not answer. Look in the Game Hall before you try again."))});
     }
 }
-DeckFinder.FILTERS = ["year", "event", "player", "card", "side", "start", "format", "kind", "words"];
-DeckFinder.ALL = {year: "All years", event: "All events", player: "All players", side: "Both sides", start: "Anything", format: "All formats", kind: "All decks"};
-DeckFinder.NAMES = {side: {DARK: "Dark Side", LIGHT: "Light Side"}, kind: {tournament: "Tournaments", league: "Leagues", sample: "Sample decks", mine: "My decks", wiki: "Decklists of the wiki"}};
+DeckFinder.FILTERS = ["year", "type", "event", "player", "card", "side", "start", "format", "kind", "words"];
+DeckFinder.ALL = {year: "All years", type: "All kinds", event: "All events", player: "All players", side: "Both sides", start: "Anything", format: "All formats", kind: "All decks"};
+DeckFinder.NAMES = {type: {world: "Worlds", continental: "Continental", national: "National", regional: "Regional", state: "State", major: "Other major event", online: "Online",
+        local: "Local tournament", retro: "Retro", other: "Other", strategy: "Not from an event"}, side: {DARK: "Dark Side", LIGHT: "Light Side"}, kind: {tournament: "Tournaments", league: "Leagues", sample: "Sample decks", mine: "My decks", wiki: "Decklists of the wiki"}};
 if (typeof window !== "undefined")
     window.DeckFinder = DeckFinder;
 if (typeof module !== "undefined")
