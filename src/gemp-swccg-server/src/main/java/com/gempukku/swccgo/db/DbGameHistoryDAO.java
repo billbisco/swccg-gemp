@@ -232,6 +232,22 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
         }
     }
 
+    @Override
+    public Map<Integer, SortedSet<Long>> getDaysPlayed() {
+        Map<Integer, SortedSet<Long>> days = new HashMap<>();
+        try (Connection connection = open();
+             PreparedStatement statement = connection.prepareStatement(
+                     "select winner_id, end_date div 86400000 from game_history where winner_id is not null and end_date > 0"
+                             + " union select loser_id, end_date div 86400000 from game_history where loser_id is not null and end_date > 0");
+             ResultSet rs = statement.executeQuery()) {
+            while (rs.next())
+                days.computeIfAbsent(rs.getInt(1), id -> new TreeSet<>()).add(rs.getLong(2));
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to get the days on which players played", exp);
+        }
+        return days;
+    }
+
     public int getActivePlayersCount() {
         try {
             Connection connection = open();
