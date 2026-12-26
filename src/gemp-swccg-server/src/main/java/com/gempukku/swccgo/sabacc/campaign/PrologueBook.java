@@ -23,6 +23,7 @@ import java.util.Map;
  *   "sequence": [
  *     { "type": "scene", "id": "…", "beats": [ {beat}, … ] },
  *     { "type": "table", "id": "…", "dealer": "lando-light", "playerDeck": "…", "purse": 200, "housePays": 1,
+ *       "lair": "5_83", "lairTitle": "…",   // this table's place, instead of the dealer's lair: its site and its heading
  *       "wild": "…",   // what the rules panel says of wild cards here, instead of the variant's own list
  *       "portrait": "…", "background": "…", "music": "…",
  *       "hands": [ { "bet": 10,
@@ -76,8 +77,8 @@ public final class PrologueBook {
         }
     }
 
-    /** A scripted table. */
-    public record TableScript(String dealerId, String playerDeckId, int purse, double housePays, String portrait,
+    /** A scripted table; {@code lair} (a site's blueprint) and {@code lairTitle} are null for the dealer's own lair. */
+    public record TableScript(String dealerId, String lair, String lairTitle, String playerDeckId, int purse, double housePays, String portrait,
                               String background, String music, List<Hand> hands) {
     }
 
@@ -157,7 +158,7 @@ public final class PrologueBook {
                 hands.add(hand(array.getJSONObject(i)));
         if (hands.isEmpty())
             throw new IllegalArgumentException("Prologue table " + item.getString("id") + " has no hands");
-        return new TableScript(lower(item.getString("dealer")), lower(item.getString("playerDeck")),
+        return new TableScript(lower(item.getString("dealer")), item.getString("lair"), item.getString("lairTitle"), lower(item.getString("playerDeck")),
                 item.containsKey("purse") ? item.getIntValue("purse") : 100,
                 item.containsKey("housePays") ? item.getDoubleValue("housePays") : 1.0,
                 item.getString("portrait"), item.getString("background"), item.getString("music"),
