@@ -223,6 +223,15 @@ const two2 = [[unit(), unit()], [unit(), unit()]], widest = TableLayout.half(two
 assert.deepStrictEqual(plain([widest.lines, TableLayout.half(two2, 4, 60, true).lines, TableLayout.half([], 2, 60, true).lines]), [[1, 1], [2], []]);
 const TableView = load(['tableLayout', 'tableModel', 'displaySettings', 'tableView'], {$: () => ({appendTo() { return this; }, delegate() {}, click() {}, 0: {addEventListener() {}}})})('TableView');
 assert.strictEqual(TableView.esc('<b>"x"'), '&lt;b&gt;&quot;x&quot;');
+// A place with somebody who may be chosen does not stay folded, unless there are many of them (#1806)
+const foldedPlace = (n, state) => {
+    const places = Array.from({length: n}, (x, i) => ({index: i, system: 'S', cards: [{id: 'L' + i}], groups: [{near: false, cards: [{id: i, state: state}]}]}));
+    const view = Object.assign(Object.create(TableView.prototype), {model: {locations: places}, systemOpen: {}});
+    return [view.foldsPlace(places[0], TableView.CROWDED), view.folds({name: 'S', places: places}, 3)];
+};
+assert.deepStrictEqual(foldedPlace(2, ''), [true, true]);
+assert.deepStrictEqual(foldedPlace(2, 'can'), [false, false]);
+assert.deepStrictEqual(foldedPlace(4, 'can'), [true, true]);
 // The open hand on a phone: any question that it cannot answer closes it, one with buttons as well (#1806)
 const handAfter = (hand, other) => {
     const view = {handOpen: true, phone: () => true, ui: {pendingDecisionId: 7}, settings: {get: () => false, toggle() {}}};
