@@ -273,6 +273,29 @@ public class DeckFinderRequestTests {
     }
 
     @Test
+    public void TheShieldsOfADay() throws Exception {
+        when(_f.swccgoServer.createDeckWithValidate(any(), any())).thenAnswer(call -> DeckSerialization.buildDeckFromContents("", call.getArgument(1), LIBRARY));
+        JSONObject answer = JSON.parseObject(post("/shields", "deckContents=1_168%7C13_54&format=open&date=2023-10-07", _cookie).body);
+        assertEquals("null 7 October 2023 Open", answer.get("problem") + " " + answer.get("day") + " " + answer.get("format"));
+        List<String> ids = answer.getJSONArray("cards").stream().map(one -> ((JSONObject) one).getString("id")).toList();
+        assertTrue(ids.contains("200_99o") && ids.contains("13_51") && !ids.contains("13_54") && ids.stream().noneMatch(id -> id.startsWith("225_")), ids.toString());
+        assertFalse(answer.getJSONArray("cards").getJSONObject(0).getString("title").isEmpty());
+        for (String form : List.of("deckContents=1_168%7C&format=open", "deckContents=1_168%7C&date=2023-10-07", "deckContents=1_168%7C&format=nothing&date=2023-10-07", "deckContents=1_168%7C&format=playtesting&date=2023-10-07",
+                "deckContents=%7C&format=open&date=2023-10-07", "deckContents=1_168%7C&format=open&date=x")) {
+            answer = JSON.parseObject(post("/shields", form, _cookie).body);
+            assertNotNull(answer.getString("problem"), form);
+            assertEquals(0, answer.getJSONArray("cards").size(), form);
+        }
+        assertEquals(401, assertThrows(HttpProcessingException.class, () -> post("/shields", "deckContents=1_168%7C&format=open&date=2023-10-07", null)).getStatus());
+        assertEquals(400, assertThrows(HttpProcessingException.class, () -> post("/shields", "format=open&date=2023-10-07", _cookie)).getStatus());
+        //test2: a deck that was found says its day and format; the page of the wiki here has the month only
+        Element deck = get("/found", "id=t12", null).xml.getDocumentElement(), wiki = get("/found", "id=wiki:12345", null).xml.getDocumentElement();
+        assertEquals("true 2023-11-14 open", deck.getAttribute("ofADay") + " " + deck.getAttribute("date") + " " + deck.getAttribute("format"));
+        assertEquals("true 2001-07 premiere_ds2", wiki.getAttribute("ofADay") + " " + wiki.getAttribute("date") + " " + wiki.getAttribute("format"));
+        verify(_decks, never()).saveDeckForPlayer(any(), any(), any());
+    }
+
+    @Test
     public void ADeckThatCannotBePlayedIsNotStarted() throws Exception {
         assertEquals(401, refused("/play", "id=t12", null));
         assertEquals(404, refused("/play", "id=t99", _cookie));
@@ -308,10 +331,19 @@ public class DeckFinderRequestTests {
         assertEquals("t2 event", look.getJSONArray("others").getJSONObject(0).getString("id") + " " + look.getJSONArray("others").getJSONObject(0).getString("same"));
         assertEquals("{\"gameId\":\"g5\",\"format\":\"Open\"}", post("/play", "id=t1&other=t2&against=bot&aiSkill=RANDO", _cookie).body);
         verify(_f.hall).createTableWithDecks(eq("open"), argThat(player -> player.getName().equals("bill")), argThat(deck -> deck.getDeckName().equals("Dark")), argThat(deck -> deck.getDeckName().equals("Light")), eq("RANDO"), any());
-        //test2: a table that one friend may join
+        //test2: with the shields of each deck's day, for this game only
+        int before = look.getJSONObject("shields").getJSONArray("cards").size();
+        assertTrue(before > 0, look.toString());
+        assertEquals("14 November 2023", look.getJSONObject("shields").getString("day"));
+        String more = post("/play", "id=t1&other=t2&against=bot&aiSkill=RANDO&shields=true", _cookie).body;
+        assertTrue(more.contains("g5"), more);
+        int[] outside = {com.gempukku.swccgo.guest.GuestDecks.deck(com.gempukku.swccgo.guest.PlayNowSide.DARK).getCardsOutsideDeck().size()};
+        verify(_f.hall).createTableWithDecks(any(), any(), argThat(deck -> deck.getCardsOutsideDeck().size() == outside[0] + before), argThat(deck -> deck.getCardsOutsideDeck().size() > 0), eq("RANDO"), any());
+        assertEquals(before, JSON.parseObject(get("/play", "id=t1", _cookie).body).getJSONObject("shields").getJSONArray("cards").size(), "the found deck is as it was");
+        //test3: a table that one friend may join
         assertEquals("{\"format\":\"Open\"}", post("/play", "id=t1&other=t2&against=person&friend=han", _cookie).body);
         verify(_f.hall).createTableWithDecks(any(), any(), any(), any(), isNull(), argThat(access -> access.inviteOnly() && access.invited().equals("han")));
-        //test3: one side twice, no games against the computer, and what the hall says
+        //test4: one side twice, no games against the computer, and what the hall says
         assertTrue(JSON.parseObject(post("/play", "id=t1&other=t1&against=bot", _cookie).body).getString("problem").contains("other side"));
         when(_f.hall.aiTablesEnabled()).thenReturn(false);
         assertTrue(JSON.parseObject(post("/play", "id=t1&other=t2&against=bot", _cookie).body).getString("problem").contains("switched off"));

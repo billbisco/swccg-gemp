@@ -159,7 +159,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
 
     page.route("**/*", answer)
     page.goto("http://page.test/gemp-swccg/" + url)
-    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|formats|game|raft|includes\\/.*).html/.test(location.pathname))", timeout=60000)
+    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|formats|game|raft|event|card|includes\\/.*).html/.test(location.pathname))", timeout=60000)
     page.wait_for_timeout(800)
     return page
 
@@ -354,7 +354,7 @@ def finding(browser):
         if code == "anything_goes":
             picture(page, "formats-about-1280")
     links = page.evaluate("() => [...document.querySelector('#create-table-popup .format-about').querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])")
-    check("with links that leave the form as it is", links[:2] == [["formats.html#format-anything_goes", "_blank"], ["formats.html#help/formats?compare=anything_goes", "_blank"]], links)
+    check("with links that leave the form as it is", links[:2] == [["formats.html?format=anything_goes", "_blank"], ["formats.html#help/formats?compare=anything_goes", "_blank"]], links)
     page.locator("#create-table-popup .play-close-button:visible").first.click()
     name = page.locator(".waitingTables a.format-name-text, .tables a.format-name-text, a.format-name-text").first
     check("the format of a table is a link", name.get_attribute("href") == "hall.html#format-open", name.get_attribute("href"))
@@ -982,7 +982,7 @@ def beside_the_hall(browser):
     # what a format is, in a page of its own
     for width in (1280, 390):
         server = Server()
-        page = open_page(browser, server, "formats.html#format-ewok", width, 780)
+        page = open_page(browser, server, "formats.html?format=ewok", width, 780)
         page.wait_for_selector("#format-ewok .fd-body dl")
         wide = page.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
         check(f"{width}: a format in a page of its own, which is no second hall", wide[0] <= wide[1] + 1 and not [a for a in server.asked if a[1] in ("/hall", "/hall/update") or a[1].startswith("/chat")] and not page.errors, [wide, page.errors])
@@ -1040,7 +1040,7 @@ def format_definitions(browser):
     picture(page, "definitions-390")
     wide = page.locator("#formats").bounding_box()["width"]
     check("the page has the width of the phone", wide > 330, wide)
-    page.locator("#format-ewok .fd-facts button").click()
+    page.locator("#format-ewok .fd-facts button", has_text="Compare").click()
     page.wait_for_selector(".fd-difference:not(.fd-difference-head)")
     picture(page, "definitions-compare-390")
     check("the comparison fits the phone", page.evaluate("() => document.scrollingElement.scrollWidth") <= 390)
@@ -1088,7 +1088,7 @@ def format_definitions(browser):
     page = open_page(browser, server, "hall.html")
     play_form(page)
     page.locator("#create-table-popup .sp-button:visible").first.click()
-    check("the format picker links to the definition", page.locator(".sp-foot a").first.get_attribute("href") == "formats.html#format-anything_goes", page.locator(".sp-foot").inner_html())
+    check("the format picker links to the definition", page.locator(".sp-foot a").first.get_attribute("href") == "formats.html?format=anything_goes", page.locator(".sp-foot").inner_html())
     picture(page, "definitions-picker-1280")
     close(page)
 

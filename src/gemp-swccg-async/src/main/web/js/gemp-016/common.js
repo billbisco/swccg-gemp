@@ -11,9 +11,9 @@ function formatDate(date) {
     return monthNames[date.getMonth()] + " " + date.getDate() + " " + formatToTwoDigits(date.getHours()) + ":" + formatToTwoDigits(date.getMinutes()) + ":" + formatToTwoDigits(date.getSeconds());
 }
 
-// Money is credits (swccg-guild/work#1646): one stored unit is one credit, shown with the credit icon.
+// One stored unit is one credit, shown with the credit icon.
 function creditIconHtml() {
-    return "<img class='credit-icon' src='images/icons/reflections-gold-credit.png' alt=' credits' title='Credits'"
+    return "<img class='credit-icon' src='images/icons/credit.svg' alt=' credits' title='Credits'"
         + " style='width:1em;height:1em;vertical-align:-0.15em;margin-left:0.15em'/>";
 }
 
@@ -90,4 +90,39 @@ function goToHall() {
     } catch (e) { /* the window that opened this one shows another site now */ }
     if (!window.closed)
         location.href = GEMP_UI_ROOT + "hall.html";
+}
+
+/**
+ * "Copy link", the same everywhere: a button that copies the full address of a page, and says so. Where the browser does not allow that, the address is
+ * shown to be copied by hand. The posted link then shows a title and a text (docs/share-links.md).
+ * page: such as "decks.html?deck=t12", or a full address from the root of the site
+ */
+function copyLinkButton(page) {
+    var said = $("<span class='copy-link-said' role='status'></span>");
+    return $("<span class='copy-link'></span>").append($("<button type='button'>Copy link</button>").bind("click", function () {
+        var link = location.origin + (page.charAt(0) === "/" ? page : GEMP_UI_ROOT + page);
+        var byHand = function () {
+            said.empty().append($("<input type='text' readonly aria-label='Link to copy'>").val(link)).children("input").focus().select();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText)
+            navigator.clipboard.writeText(link).then(function () { said.text("Link copied."); }, byHand);
+        else
+            byHand();
+        return false;
+    }), " ", said);
+}
+
+/**
+ * The address of the page of one event, or of a player's or one game of it, for anybody (docs/event-page.md).
+ * id: of a tournament, "league-" and the code of a league, or "lr3" for the Players Championship and the Challenger League, which have a page of their own.
+ */
+function eventPageUrl(id, player, game) {
+    var league = /^lr(\d+)$/.exec(id), more = "";
+    if (league && game)
+        return GEMP_UI_ROOT + "includes/league-game.html?pairing=" + encodeURIComponent(game);
+    if (player)
+        more += "&player=" + encodeURIComponent(player);
+    if (game)
+        more += "&game=" + encodeURIComponent(game);
+    return GEMP_UI_ROOT + (league ? "includes/league.html?event=" + league[1] : "event.html?event=" + encodeURIComponent(id)) + more;
 }

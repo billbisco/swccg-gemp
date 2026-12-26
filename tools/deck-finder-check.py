@@ -329,7 +329,7 @@ def to_a_game(browser, width):
     page.keyboard.press("Enter")
     page.wait_for_timeout(200)
     form = {k: v for k, v in server.played[-1].items() if k != "participantId"}
-    check(f"{p.name}: what the server is asked", form == {"id": "t1", "other": "t51", "against": "person", "aiSkill": "BEGINNER", "friend": "Han Solo"}, form)
+    check(f"{p.name}: what the server is asked", form == {"id": "t1", "other": "t51", "against": "person", "aiSkill": "BEGINNER", "shields": "false", "friend": "Han Solo"}, form)
     check(f"{p.name}: where it goes on", "Han Solo can join it in the Game Hall" in text(".df-beside .df-said") and active() == "Go to the Game Hall", text(".df-beside .df-said"))
     hall.picture(page, f"play-table-{width}")
     # against the computer: the game opens here, and a hall in another tab leaves it alone
@@ -406,11 +406,11 @@ def addresses(browser, width):
     page.locator("button", has_text="Copy link").focus()
     page.keyboard.press("Enter")
     page.wait_for_timeout(100)
-    check(f"{p.name}: Copy link", page.evaluate("window.copied") == root + "decks.html?deck=t1" and page.locator(".df-copied").inner_text() == "Link copied.", page.evaluate("window.copied"))
+    check(f"{p.name}: Copy link", page.evaluate("window.copied") == root + "decks.html?deck=t1" and page.locator(".copy-link-said").inner_text() == "Link copied.", page.evaluate("window.copied"))
     hall.picture(page, f"address-{width}")
     page.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable: true, value: undefined})")
     page.locator("button", has_text="Copy link").click()
-    check(f"{p.name}: where a page may not copy, the link is there to be copied", page.locator(".df-copied input").input_value() == root + "decks.html?deck=t1" and page.evaluate("getSelection().toString() || document.activeElement.value") != "")
+    check(f"{p.name}: where a page may not copy, the link is there to be copied", page.locator(".copy-link-said input").input_value() == root + "decks.html?deck=t1" and page.evaluate("getSelection().toString() || document.activeElement.value") != "")
     p.fits("the link by hand")
     # signing in to play comes back to this deck
     page.locator("button", has_text="Play this deck").click()

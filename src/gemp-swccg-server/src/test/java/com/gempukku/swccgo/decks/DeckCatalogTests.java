@@ -258,6 +258,33 @@ public class DeckCatalogTests {
         assertTrue(finder.byId("wiki:78887").deck().getCardsOutsideDeck().contains("200_99o"));
     }
 
+    /** A real deck file through the real import: its shields are the ones of the day; without them it gets them, for a game and in the deck builder, and the row stays as it was. */
+    @Test
+    public void ShieldsAreAddedBesideWhatTheListHas() throws Exception {
+        String file = new String(DatedShieldsTests.alperstein(), StandardCharsets.UTF_8), line = """
+                {"id":%d,"page":"%s","players":[{"name":"P","page":null}],"event":{"name":"2026 World Championship","page":null},"date":"2026-10-24","year":2026,"format":{"name":"Open","page":"open"},
+                "side":"Light","stage":null,"finish":"1","starting":null,"strategy":null,"title":null,"cards":[["Luke Skywalker",1,"Character",null]],"outside":[],"complete":true,"gemp":null,"deck_file":%s}""".replace("\n", " ");
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        load(line.formatted(78883, "With shields", gson.toJson(file)), line.formatted(78884, "Without", gson.toJson(file.replaceAll("<cardOutsideDeck[^>]*blueprintId=\"(?!13_16)[^>]*/>", ""))));
+        DeckFinder finder = finder(_dao, null);
+        DeckMatch match = new DeckMatch(finder, VirtualTableScenario._formatLibrary);
+        String row = one("SELECT cards FROM deck_catalog WHERE source_key = '78884'");
+        DeckMatch.Playable whole = match.look("wiki:78883"), bare = match.look("wiki:78884");
+        assertNull(whole.problem(), whole.problem());
+        assertEquals("2026-10-24", DatedShields.dateOf(whole.deck()));
+        assertEquals("2026-10-24 open", finder.wikiFile("deck-78884.txt").date + " " + finder.wikiFile("deck-78884.txt").format);
+        assertEquals(29, whole.cards().getCardsOutsideDeck().size());
+        assertEquals(List.of("13_16"), bare.cards().getCardsOutsideDeck());
+        List<String> added = DatedShields.of(LIBRARY, VirtualTableScenario._formatLibrary.getFormat("open"), DatedShields.dateOf(bare.deck()), bare.deck().side(), bare.cards().getCardsOutsideDeck()).cards();
+        DeckMatch.Playable more = match.with(bare, added);
+        assertNull(more.problem(), more.problem());
+        assertEquals(new java.util.TreeSet<>(whole.cards().getCardsOutsideDeck()), new java.util.TreeSet<>(more.cards().getCardsOutsideDeck()));
+        assertEquals("still in Open", "open", match.format(more, match.with(whole, List.of())));
+        assertEquals("the list stays", List.of("13_16"), match.look("wiki:78884").cards().getCardsOutsideDeck());
+        assertEquals(row, one("SELECT cards FROM deck_catalog WHERE source_key = '78884'"));
+        assertEquals(0, load(line.formatted(78883, "With shields", gson.toJson(file)), line.formatted(78884, "Without", gson.toJson(file.replaceAll("<cardOutsideDeck[^>]*blueprintId=\"(?!13_16)[^>]*/>", "")))).changed());
+    }
+
     @Test
     public void TheLinkOfADeckStays() throws Exception {
         List<String> links = List.of("t1", "g7d", "sample:Zebra", "wiki:71");

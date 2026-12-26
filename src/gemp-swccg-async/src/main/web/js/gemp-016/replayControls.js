@@ -266,7 +266,7 @@ class ReplayControls {
         this.turns.forEach((turn, i) => this.select.append($("<option></option>").attr("value", i).text(ReplayControls.nameOf(turn))));
         this.select.change(() => this.seek(this.select.val() === "" ? 0 : this.turns[Number(this.select.val())].at));
         this.speed = $("<span class='rp-speed' role='status'></span>");
-        const link = button("replayLink", "Copy a link to this moment", "Link", () => this.copyLink());
+        const link = button("replayLink", "Copy a link to this moment", "Copy link", () => this.copyLink());
         const more = $("<div class='rp-more'></div>").append(this.select, $("#slowerButton", box), this.speed, $("#fasterButton", box), link);
         const opener = button("replayMore", "Turns and speed", "\u22EF", () => { box.toggleClass("rp-open"); opener.attr("aria-expanded", String(box.hasClass("rp-open"))); }).attr("aria-expanded", "false");
         main.append(opener);
@@ -312,10 +312,10 @@ class ReplayControls {
 
     copyLink() {
         const link = ReplayControls.linkTo(window.location.href, this.at), said = $("#replayLink", this.box);
-        const tell = (text) => { said.text(text); setTimeout(() => said.text("Link"), 2000); };
+        const tell = (text) => { said.text(text); setTimeout(() => said.text("Copy link"), 2000); };
         const byHand = () => window.prompt("The link to this moment:", link);
         if (navigator.clipboard && navigator.clipboard.writeText)
-            navigator.clipboard.writeText(link).then(() => tell("Copied"), byHand);
+            navigator.clipboard.writeText(link).then(() => tell("Link copied."), byHand);
         else
             byHand();
     }

@@ -93,6 +93,14 @@ public class FormatDefinitionsRequestTests {
     }
 
     @Test
+    public void AnybodyMayReadTheFormatsWithoutPlaytesting() throws Exception {
+        String visitor = get("/formats/json", "details=true", null);
+        assertEquals(get("/formats/json", "details=true", cookie), visitor);
+        JsonParser.parseString(visitor).getAsJsonObject().getAsJsonArray("formats")
+                .forEach(format -> assertFalse(FORMATS.getFormat(format.getAsJsonObject().get("code").getAsString()).isPlaytesting()));
+    }
+
+    @Test
     public void ACardIsFoundByNameAndEveryFormatAnswers() throws Exception {
         String name = JsonParser.parseString(get("/formats/cards", "q=darth+va", cookie)).getAsJsonArray().get(0).getAsString();
         assertEquals("Darth Vader", name);

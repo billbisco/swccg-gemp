@@ -133,6 +133,8 @@ var LeaguePages = {
         if (game.seatOpen)
             notes = notes.add($("<div></div>").css({color: "#fca5a5", fontSize: "85%"})
                 .text("Seat open: waits for the director to seat a replacement"));
+        if (LeaguePages.howText(game))
+            notes = notes.add($("<div class='league-how'></div>").css({color: "#c8c8d0", fontSize: "85%"}).text(LeaguePages.howText(game)));
         if (game.conceded)
             notes = notes.add($("<div></div>").css({color: "#fca5a5", fontSize: "85%"}).text("Conceded before play"));
         if (game.differential != null && game.state === "PLAYED")
@@ -147,6 +149,13 @@ var LeaguePages = {
             notes = notes.add($("<div></div>").css({color: "#fdba74", fontSize: "85%"})
                 .text("Won on time or a timeout: the director reviews it"));
         return notes;
+    },
+
+    /** How and when a finished game ended; for one that was never played, that it was not. */
+    howText: function (game) {
+        if (game.state === "FORFEIT")
+            return "Not played";
+        return [game.how, game.playedAt ? "Played " + LeaguePages.weekText(game.playedAt) : null].filter(Boolean).join(" ");
     },
 
     signed: function (value) {
@@ -446,15 +455,20 @@ LeagueUI.prototype.load = function (player) {
     this.container.html("<p>Loading the schedule…</p>");
     $.ajax({
         type: "GET",
-        url: LeaguePages.eventUrl(this.server, this.eventId, player),
+        // All games in every case: the lists above them choose, and the address can name a player
+        url: LeaguePages.eventUrl(this.server, this.eventId, "all"),
         cache: false,
         dataType: "json",
-        success: function (body) { that.show(body); },
+        success: function (body) {
+            that.player = player;
+            that.show(body);
+        },
         error: function () { that.container.html("<p>This league could not be loaded.</p>"); }
     });
 };
 
 LeagueUI.prototype.show = function (body) {
+    var that = this;
     var root = $("<div></div>");
     var name = (body && body.name) || "League";
     document.title = name;
@@ -467,6 +481,15 @@ LeagueUI.prototype.show = function (body) {
             .text("Director tools");
         root.append($("<p></p>").append(tools));
     }
+    // Of what is chosen in the lists below, as the address says it
+    var copy = $("<p></p>").appendTo(root), eventId = this.eventId;
+    this.drawCopy = function () {
+        copy.empty().append(copyLinkButton(eventPageUrl("lr" + eventId, that.player && that.player !== "all" ? that.player : null)));
+    };
+    this.drawCopy();
+    var over = $.grep((body && body.games) || [], function (game) { return game.state === "PLAYED"; }).length;
+    if (over)
+        root.append($("<p></p>").append($("<a>The decks of these games</a>").attr("href", GEMP_UI_ROOT + "decks.html?event=lr" + encodeURIComponent(this.eventId))));
     root.append(LeaguePages.noticesBox(this.server, body && body.id != null ? [body.id] : null));
     root.append(this.leaguePanel(body || {}));
     this.container.empty().append(root);
@@ -692,7 +715,8 @@ LeaguePages.standingsTable = function (body) {
         if (body.you && row.player === body.you)
             tr.css({outline: "1px solid #8ecbff"});
         tr.append($("<td></td>").text(i + 1))
-            .append($("<td></td>").text(row.player + (row.seatOpen ? " (dropped · seat open)" : row.withdrawn ? " (withdrawn)" : "")))
+            .append($("<td></td>").append($("<a></a>").attr("href", LeaguePages.withParticipant(eventPageUrl("lr" + body.id, row.player))).text(row.player))
+                .append(document.createTextNode(row.seatOpen ? " (dropped · seat open)" : row.withdrawn ? " (withdrawn)" : "")))
             .append($("<td></td>").text(row.wins))
             .append($("<td></td>").text(row.losses))
             .append($("<td></td>").text(row.differential != null ? row.differential : 0))
@@ -723,6 +747,14 @@ LeagueUI.prototype.leaguePanel = function (body) {
             option.attr("selected", "selected");
         who.append(option);
     });
+    // The page of one league: its address can name a player, also one who has left
+    if (that.eventId && that.player) {
+        var known = false;
+        who.children().each(function () { known = known || this.value === that.player; });
+        if (!known)
+            who.append($("<option></option>").attr("value", that.player).text(that.player));
+        who.val(that.player);
+    }
     var format = $("<select aria-label='Format'></select>").append($("<option></option>").attr("value", "all").text("All formats"));
     var seen = {};
     $.each(games, function (i, game) {
@@ -741,7 +773,14 @@ LeagueUI.prototype.leaguePanel = function (body) {
     function draw() {
         tableHost.empty().append(that.gamesTable(games, who.val(), format.val(), status.val(), summary, body));
     }
-    who.bind("change", draw);
+    who.bind("change", function () {
+        that.player = who.val();
+        if (that.eventId && window.history.replaceState)
+            window.history.replaceState(null, "", LeaguePages.withParticipant("league.html?event=" + encodeURIComponent(that.eventId) + "&player=" + encodeURIComponent(that.player)));
+        if (that.drawCopy)
+            that.drawCopy();
+        draw();
+    });
     format.bind("change", draw);
     status.bind("change", draw);
     if (body.formats && body.formats.length) {
@@ -767,13 +806,14 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
     var i;
     for (i = 0; i < games.length; i++) {
         var game = games[i];
-        if (game.state === "VOID")
+        // One that the director has taken out is only there with the reason
+        if (game.state === "VOID" && !LeaguePages.changeNote(game))
             continue;
         if (formatName !== "all" && LeaguePages.formatName(game.format) !== formatName)
             continue;
         if (personal && game.playerA !== who && game.playerB !== who)
             continue;
-        var done = game.state === "PLAYED" || game.state === "FORFEIT";
+        var done = game.state === "PLAYED" || game.state === "FORFEIT" || game.state === "VOID";
         if (status === "done" && !done)
             continue;
         if (status === "open" && done)
@@ -795,7 +835,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         head.append($("<th></th>").text("Dark")).append($("<th></th>").text("Side")).append($("<th></th>").text("Result"));
     }
     table.append(head);
-    var overdue = false;
+    var overdue = false, cancelled = false;
     function person(name, side, won, played, replay, pairingId) {
         var nameCell = $("<td></td>");
         if (played) {
@@ -810,7 +850,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         var sideCell = $("<td></td>").text(side);
         var resultCell = $("<td></td>");
         if (!played) {
-            resultCell.text("Not yet played").css("color", "#8d8d96");
+            resultCell.text(cancelled ? "Cancelled" : "Not yet played").css("color", "#8d8d96");
             if (overdue)
                 resultCell.append(" ").append(LeaguePages.overdueBadge());
         } else {
@@ -822,7 +862,8 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
     }
     $.each(filtered, function (index, game) {
         var played = game.state === "PLAYED" || game.state === "FORFEIT";
-        overdue = !!game.overdue;
+        cancelled = game.state === "VOID";
+        overdue = !!game.overdue && !cancelled;
         var lightName = game.light || game.playerA;
         var darkName = lightName === game.playerA ? game.playerB : game.playerA;
         var lightReplay = lightName === game.playerA ? game.aReplay : game.bReplay;
@@ -852,7 +893,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         if (yours)
             notes = notes.add(LeaguePages.playerButtons(that.server, body, game, function () {
                 if (that.eventId)
-                    that.load(LeaguePages.param("player"));
+                    that.load(that.player);
                 else
                     that.showIndex();
             }));
@@ -902,11 +943,13 @@ LeagueGameUI.prototype.load = function () {
 
 LeagueGameUI.prototype.show = function (body) {
     body = body || {};
+    LeaguePages.learnFormats(body);
     var root = $("<div></div>");
     var title = body.eventName || "League game";
     document.title = title;
     root.append($("<h1></h1>").text(title));
-    root.append($("<p></p>").append($("<a></a>").attr("href", "league.html").text("Leagues")));
+    root.append($("<p></p>").append(body.eventId ? $("<a>All games of this league</a>").attr("href", LeaguePages.withParticipant("league.html?event=" + encodeURIComponent(body.eventId) + "&player=all"))
+        : $("<a></a>").attr("href", "league.html").text("Leagues")));
     var bits = [];
     if (body.format)
         bits.push(LeaguePages.formatName(body.format));
@@ -916,10 +959,15 @@ LeagueGameUI.prototype.show = function (body) {
     if (week)
         bits.push(week);
     if (body.result)
-        bits.push(body.result);
+        bits.push(body.result + " won");
     if (bits.length)
         root.append($("<p></p>").text(bits.join(" · ")));
     var seats = body.seats || [];
+    if (seats.length === 2)
+        document.title = seats[0].name + " and " + seats[1].name + " - " + title;
+    if (body.id != null && body.eventId)
+        root.append($("<p></p>").append(copyLinkButton(eventPageUrl("lr" + body.eventId, null, body.id))));
+    root.append($("<div></div>").append(LeaguePages.gameNotes(body)).append(LeaguePages.changeNote(body) || $()));
     if (!seats.length) {
         root.append("<p>No decks were saved for this game.</p>");
         this.container.empty().append(root);
@@ -936,7 +984,7 @@ LeagueGameUI.prototype.show = function (body) {
         }
         cell.append($("<h2></h2>").text(seat.deckName || ""));
         if (seat.name)
-            cell.append($("<p></p>").text(seat.name));
+            cell.append($("<p></p>").append(body.eventId ? $("<a></a>").attr("href", LeaguePages.withParticipant(eventPageUrl("lr" + body.eventId, seat.name))).text(seat.name) : document.createTextNode(seat.name)));
         if (seat.cards && seat.cards.length) {
             var list = $("<div class='league-deck'></div>");
             $.each(seat.cards, function (g, group) {
@@ -949,7 +997,7 @@ LeagueGameUI.prototype.show = function (body) {
         } else if (seat.deck) {
             cell.append($("<pre class='league-deck'></pre>").text(seat.deck));
         } else {
-            cell.append($("<p></p>").css({color: "#8d8d96"}).text("The deck shows here once the game is finished."));
+            cell.append($("<p></p>").css({color: "#8d8d96"}).text(body.state === "FORFEIT" ? "This game was not played." : body.state === "PLAYED" ? "No deck was saved." : "The deck shows here once the game is finished."));
         }
         if (seat.replay != null && String(seat.replay) !== "") {
             cell.append($("<p></p>").append(LeaguePages.replayLink(seat.replay)));

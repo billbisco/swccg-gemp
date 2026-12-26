@@ -54,41 +54,19 @@ grep -c '"501_' src/gemp-swccg-server/src/main/resources/draft/<output>.json
 
 ## Card Mapping Issues
 
-### Problem: Multiple matches warning for same card
+### Problem: The mapper took another printing than you meant
 
-**Symptom:**
+**Symptom:** a warning in `*_mapped_log.json`:
 ```
-Row 1, Col N/A: Multiple cards found, using first match: 5_164
+"message": "2 printings on both sides of the Force, chosen: 5_76", "alternatives": ["5_76", "5_164"]
 ```
 
-**Cause:**
-Card name exists in multiple sets (e.g., "Bespin" appears in Premiere, Cloud City, Virtual sets)
-
-**How Mapping Works:**
-1. Slugifies card name: "Bespin" → "bespin"
-2. Searches for exact slug match
-3. If multiple found, searches with set name: "bespin-premiere", "bespin-cloud-city"
-4. If still multiple, selects first match
+**Cause:** the name belongs to more than one card id. Which one is taken is in Step 3 of the skill.
 
 **Solution:**
-```bash
-# 1. Check the log to see what was selected
-cat $CUBE_DIR/default_cards_mapped_log.json | grep -A 5 "Bespin"
-
-# 2. Verify in card database
-grep -i '"slug": "bespin"' src/gemp-swccg-cards/src/main/resources/card_blueprint_database.json
-
-# 3. If wrong card selected, update CSV with set identifier
-# Change: "Bespin"
-# To: "Bespin (Cloud City)"
-# Or use: "Bespin (V)" for virtual version
-```
-
-**Common Cards with Multiple Versions:**
-- Locations (often reprinted)
-- Generic characters (Stormtrooper, Rebel Trooper)
-- Equipment (Blaster Rifle, Lightsaber)
-- Virtual vs non-virtual versions
+- Both sides: map with `--side LIGHT` or `--side DARK`.
+- The virtual card is meant: write `Bespin (V)`, with `--era original` or `--era legacy` for the older ones.
+- Anything else: write the card id (`5_164`) in the CSV in place of the name.
 
 ### Problem: Missing cards in log
 

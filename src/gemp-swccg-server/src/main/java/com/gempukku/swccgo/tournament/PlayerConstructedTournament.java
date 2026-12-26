@@ -75,6 +75,10 @@ public class PlayerConstructedTournament implements Tournament {
     private final List<ConstructedPairing.GamePair> _gamesToStart = new ArrayList<ConstructedPairing.GamePair>();
     /** The server has restarted since the last pairing. */
     private boolean _restarted;
+    /** Every game so far, those that are played now without a winner; also the byes. */
+    private final List<MadeEventResult.Game> _results = new ArrayList<MadeEventResult.Game>();
+    private long _startedAt = System.currentTimeMillis();
+    private long _finishedAt;
     private long _draftHeldUntil;
 
     public PlayerConstructedTournament(String tournamentId, String tournamentName, String format, String pairing,
@@ -237,6 +241,13 @@ public class PlayerConstructedTournament implements Tournament {
             _finishedThisGame.add(loser);
             addWin(winner, score);
             addLoss(loser, score);
+            for (MadeEventResult.Game game : _results)
+                if (game.winner == null && game.round == _gameNumber && game.light != null
+                        && (game.dark.equals(winner) && game.light.equals(loser) || game.dark.equals(loser) && game.light.equals(winner))) {
+                    game.winner = winner;
+                    game.winReason = score == null ? null : score.getWinReason();
+                    game.finished = System.currentTimeMillis();
+                }
 
             Side winnerForce = "Dark".equalsIgnoreCase(winnerSide) ? Side.DARK : Side.LIGHT;
             if (winnerForce == Side.DARK)
@@ -546,6 +557,7 @@ public class PlayerConstructedTournament implements Tournament {
         for (ConstructedPairing.GamePair pair : result.pairs) {
             _currentlyPlayingPlayers.add(pair.darkPlayer);
             _currentlyPlayingPlayers.add(pair.lightPlayer);
+            addResult(pair.darkPlayer, pair.lightPlayer);
             startGame(tournamentCallback, pair);
         }
 
@@ -632,7 +644,48 @@ public class PlayerConstructedTournament implements Tournament {
         return a.compareTo(b);
     }
 
+    private void addResult(String dark, String light) {
+        MadeEventResult.Game game = new MadeEventResult.Game();
+        game.round = _gameNumber;
+        game.dark = dark;
+        game.light = light;
+        _results.add(game);
+    }
+
+    /** How it went so far, or in the end, without the decks. */
+    public MadeEventResult getResult(com.gempukku.swccgo.game.formats.SwccgoFormatLibrary formats) {
+        _lock.readLock().lock();
+        try {
+            MadeEventResult result = new MadeEventResult();
+            result.id = _tournamentId;
+            result.name = _tournamentName;
+            result.format = _format;
+            result.options = getGameSetup(formats).chipsText();
+            result.elimination = PlayerMadeQueue.PAIRING_MATCH_PLAY.equals(_pairing);
+            result.over = _stage == Stage.FINISHED;
+            result.started = _startedAt;
+            result.finished = _finishedAt;
+            result.round = _gameNumber;
+            for (ConstructedPlayerStanding row : constructedStandingsSnapshot()) {
+                MadeEventResult.Standing standing = new MadeEventResult.Standing();
+                standing.player = row.getPlayerName();
+                standing.standing = row.getStanding();
+                standing.points = row.getPoints();
+                standing.gamesPlayed = row.getGamesPlayed();
+                standing.differential = row.getDifferential();
+                standing.lostPile = row.getLostPile();
+                standing.dropped = !result.elimination && _droppedPlayers.contains(row.getPlayerName());
+                result.standings.add(standing);
+            }
+            result.games.addAll(_results);
+            return result.named(player -> player, null);
+        } finally {
+            _lock.readLock().unlock();
+        }
+    }
+
     private void awardBye(String player) {
+        addResult(player, null);
         bump(_points, player, 1);
         bump(_gamesPlayed, player, 1);
         bump(_playerByes, player, 1);
@@ -663,9 +716,11 @@ public class PlayerConstructedTournament implements Tournament {
 
     private void finish(TournamentCallback tournamentCallback) {
         _stage = Stage.FINISHED;
+        _finishedAt = System.currentTimeMillis();
         _currentStandings = null;
         List<ConstructedPlayerStanding> rows = constructedStandingsSnapshot();
-        tournamentCallback.broadcastMessage(ConstructedFinishTable.html(_tournamentName, rows), new ArrayList<String>(_players));
+        tournamentCallback.broadcastMessage(ConstructedFinishTable.html(_tournamentName, rows)
+                + (_privateEvent || _gameNumber == 0 ? "" : "<a href='event.html?event=" + _tournamentId + "' target='_blank'>All games of this tournament</a>"), new ArrayList<String>(_players));
     }
 
     private List<String> activePlayers() {
@@ -732,6 +787,8 @@ public class PlayerConstructedTournament implements Tournament {
             state.darkDecks = PlayerMadeEventState.decks(_darkDecks);
             state.stage = _stage;
             state.gameNumber = _gameNumber;
+            state.results = new ArrayList<MadeEventResult.Game>(_results);
+            state.startedAt = _startedAt;
             state.deckBuildStart = _deckBuildStart;
             state.cubeSoloType = _cubeSoloType;
             state.matchPlayGame2 = _matchPlayGame2;
@@ -790,6 +847,10 @@ public class PlayerConstructedTournament implements Tournament {
             t._deckBuildStart = Math.max(state.deckBuildStart,
                     now + RESTART_DECK_BUILD_MS - TournamentProduct.DECK_BUILD_MS);
         t._gameNumber = state.gameNumber;
+        if (state.results != null) {
+            t._results.addAll(state.results);
+            t._startedAt = state.startedAt;
+        }
         t._matchPlayGame2 = state.matchPlayGame2;
         t._currentlyPlayingPlayers.addAll(state.playing);
         t._currentPairs.addAll(PlayerMadeEventState.gamePairs(state.currentPairs));

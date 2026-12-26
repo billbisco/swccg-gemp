@@ -81,6 +81,9 @@ public final class WikiDeckFile {
      *  Only filled in by the import of the deck catalogue, which knows the day. */
     public final Map<String, String> newerTexts = new LinkedHashMap<>();
 
+    /** The day of the deck as far as it is known ("2001-07-14", "2001-07") and its format, both or {@code null}. Only the deck catalogue knows them. */
+    public String date, format;
+
     WikiDeckFile() {
     }
 

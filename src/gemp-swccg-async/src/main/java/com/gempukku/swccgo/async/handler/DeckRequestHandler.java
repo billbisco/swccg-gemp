@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.DeckExtrasDAO;
 import com.gempukku.swccgo.db.DeckSerialization;
 import com.gempukku.swccgo.db.PublicDeckDAO;
+import com.gempukku.swccgo.decks.DatedShields;
 import com.gempukku.swccgo.decks.DeckCatalogDAO;
 import com.gempukku.swccgo.decks.DeckFinder;
 import com.gempukku.swccgo.decks.DeckMatch;
@@ -191,9 +192,15 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else if ((uri.equals("/findInThis") || uri.equals("/findInMine")) && request.method() == HttpMethod.POST) {
             searchOwnDecks(request, uri.equals("/findInMine"), responseWriter);
         /*
+         * POST /gemp-swccg-server/deck/shields (deckContents, format, date=2018-07-14 or 2001-07)
+         * the Defensive Shields that this deck lacks and that were legal for its side in this format on this day. Nothing is changed or kept.
+         */
+        } else if (uri.equals("/shields") && request.method() == HttpMethod.POST) {
+            getDatedShields(request, responseWriter);
+        /*
          * GET /gemp-swccg-server/deck/play?id=c12&words=
          * whether this public deck can be played, and decks of the other side to play it against.
-         * POST /gemp-swccg-server/deck/play (id, other, against=bot|person, aiSkill, friend)
+         * POST /gemp-swccg-server/deck/play (id, other, against=bot|person, aiSkill, friend, shields=true)
          * starts that game, or opens a table where "other" is offered to whoever joins. Nothing is saved among the player's decks.
          */
         } else if (uri.equals("/play") && request.method() == HttpMethod.GET) {
@@ -248,10 +255,12 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     /** The text GEMP plays for a card, where the card is legal, and its other versions, for the Deck Builder's card details. */
     private void getCardDetails(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
-        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
-        boolean mayPlaytest = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
-        CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
-                getQueryParameterSafely(queryDecoder, "blueprintId"), mayPlaytest);
+        // A link to a card (card.html) opens for anybody
+        Player resourceOwner = visitorOrPlayer(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean mayPlaytest = resourceOwner != null && (resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER));
+        String id = getQueryParameterSafely(queryDecoder, "blueprintId");
+        CardDetails details = resourceOwner == null ? CardDetails.forVisitor(_library, _formatLibrary.getAllFormats().values(), id)
+                : CardDetails.of(_library, _formatLibrary.getAllFormats().values(), id, mayPlaytest);
         if (details == null)
             throw new HttpProcessingException(404);
         JSONObject json = cardDetailsJson(details);
@@ -423,6 +432,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         Document doc = serializeDeck(deck);
         Element root = doc.getDocumentElement();
         root.setAttribute("name", deck.getDeckName());
+        setDay(root, file.date, file.format);
         appendLeftOut(root, "missingCard", file.missing);
         appendLeftOut(root, "unreadCard", file.notIdentified);
         appendLeftOut(root, "otherSideCard", file.otherSide);
@@ -1063,6 +1073,11 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         return value.isEmpty() ? null : value.length() <= 255 ? value : value.substring(0, 255);
     }
 
+    /** For the previews of links; {@code null} where the server has none. */
+    DeckFinder deckFinder() {
+        return _finder;
+    }
+
     private DeckFinder finder() throws HttpProcessingException {
         if (_finder == null)
             throw new HttpProcessingException(404);
@@ -1152,6 +1167,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         json.put("name", deck.name());
         json.put("player", deck.player() == null ? null : PlayerNames.forDisplay(deck.player()));
         json.put("event", deck.event());
+        // The number of an event on this server, which has a page (event.html); an event of the wiki has none
+        json.put("eventId", deck.kind().equals(DeckFinder.TOURNAMENT) || deck.kind().equals(DeckFinder.LEAGUE) ? deck.eventId() : null);
         json.put("stage", deck.stage());
         SwccgFormat format = deck.format() == null ? null : _formatLibrary.getFormat(deck.format());
         json.put("format", deck.formatName() != null ? deck.formatName() : format == null ? deck.format() : format.getName());
@@ -1199,6 +1216,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         Document doc = serializeDeck(deck.source().page() == null ? deck.deck() : new SwccgDeck(deck.name()));
         Element root = doc.getDocumentElement();
         root.setAttribute("name", deck.name());
+        if (!deck.kind().equals(DeckFinder.SAMPLE))
+            setDay(root, DatedShields.dateOf(deck), deck.format());
         // A deck of the wiki that the catalogue has no cards of is opened from its file (/deck/wiki); here is what the page lists
         for (DeckFinder.Line line : deck.source().lines()) {
             Element listed = doc.createElement(line.outside() ? "listedOutside" : "listed");
@@ -1209,6 +1228,15 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             root.appendChild(listed);
         }
         responseWriter.writeXmlResponse(doc);
+    }
+
+    /** For a deck that was played or published once: when, and in which format, as far as it is known. */
+    private static void setDay(Element deck, String date, String format) {
+        deck.setAttribute("ofADay", "true");
+        if (date != null)
+            deck.setAttribute("date", date);
+        if (format != null)
+            deck.setAttribute("format", format);
     }
 
     private void getSimilarDecks(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -1298,9 +1326,59 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    /** A format for this player, or {@code null}. */
+    private SwccgFormat formatFor(Player player, String code) {
+        SwccgFormat format = code == null ? null : _formatLibrary.getFormat(code);
+        return format == null || format.isPlaytesting() && !player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.PLAYTESTER) ? null : format;
+    }
+
+    private JSONObject shieldsJson(DatedShields.Answer answer) {
+        JSONObject json = new JSONObject(true);
+        json.put("problem", answer.problem());
+        json.put("day", answer.day());
+        JSONArray cards = new JSONArray();
+        for (String id : answer.cards()) {
+            JSONObject card = new JSONObject(true);
+            card.put("id", id);
+            card.put("title", GameUtils.getFullName(_library.getSwccgoCardBlueprint(id)));
+            cards.add(card);
+        }
+        json.put("cards", cards);
+        json.put("unsure", answer.unsure());
+        return json;
+    }
+
+    private void getDatedShields(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String contents = getFormParameterSafely(postDecoder, "deckContents"), date = getFormParameterSafely(postDecoder, "date");
+            SwccgDeck deck = contents == null ? null : _swccgoServer.createDeckWithValidate("", contents);
+            if (deck == null)
+                throw new HttpProcessingException(400);
+            SwccgFormat format = formatFor(player, getFormParameterSafely(postDecoder, "format"));
+            JSONObject json = shieldsJson(DatedShields.of(_library, format, date == null || date.isBlank() ? null : date.strip(), deck.getSide(_library), allCards(deck)));
+            json.put("format", format == null ? null : format.getName());
+            responseWriter.writeJsonResponse(json.toString());
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    private static List<String> allCards(SwccgDeck deck) {
+        List<String> cards = new ArrayList<>(deck.getCards());
+        cards.addAll(deck.getCardsOutsideDeck());
+        return cards;
+    }
+
+    /** For a found deck, by its own day and format. */
+    private DatedShields.Answer shieldsOf(Player player, DeckMatch.Playable deck) {
+        return DatedShields.of(_library, formatFor(player, deck.deck().format()), DatedShields.dateOf(deck.deck()), deck.deck().side(), allCards(deck.cards()));
+    }
+
     private void lookToPlay(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder query = new QueryStringDecoder(request.uri());
-        getResourceOwnerSafely(request, asked(query, "participantId"));
+        Player player = getResourceOwnerSafely(request, asked(query, "participantId"));
         DeckMatch match = new DeckMatch(finder(), _formatLibrary);
         DeckMatch.Playable deck = match.look(asked(query, "id"));
         if (deck == null)
@@ -1308,6 +1386,9 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         JSONObject json = new JSONObject(true);
         json.put("problem", deck.problem());
         json.put("standIns", deck.standIns());
+        // A sample deck is of no day
+        if (deck.problem() == null && !deck.deck().kind().equals(DeckFinder.SAMPLE))
+            json.put("shields", shieldsJson(shieldsOf(player, deck)));
         json.put("bots", _hallServer != null && _hallServer.aiTablesEnabled());
         JSONArray others = new JSONArray();
         if (deck.problem() == null)
@@ -1334,6 +1415,12 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             if (deck == null || other == null)
                 throw new HttpProcessingException(404);
             JSONObject json = new JSONObject(true);
+            if ("true".equals(getFormParameterSafely(postDecoder, "shields"))) {
+                if (deck.problem() == null)
+                    deck = match.with(deck, shieldsOf(player, deck).cards());
+                if (other.problem() == null)
+                    other = match.with(other, shieldsOf(player, other).cards());
+            }
             String format = deck.problem() != null || other.problem() != null ? null : match.format(deck, other);
             if (deck.problem() != null || other.problem() != null)
                 json.put("problem", deck.problem() != null ? deck.problem() : "The other deck: " + other.problem());

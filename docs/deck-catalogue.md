@@ -66,6 +66,22 @@ another older text or the current one.
 
 After a change of a date in `TextState`, import again. The import says how many decks were read this way (`newerTexts`).
 
+## The Defensive Shields of a day
+
+Many lists don't have the cards outside the deck. "Add the shields legal on ..." in the deck builder (`POST /deck/shields`), and a box to tick in "Play this deck", add the Defensive Shields that the deck
+lacks and that were legal then, by side, format and day (`DatedShields`), each with the text of that day. For any other deck the button "Defensive Shields of a day" asks for the day.
+
+- **The recorded list stays apart.** The row in the catalogue and what the finder shows are never changed. In the deck builder the added cards are one step for Undo, and a line in the deck's notes
+  names them, also after a save. In a game they are at that table only.
+- **`defensive-shield-dates.json`** has the first and last day of every text of the 67 shields of Reflections III and the current Virtual Sets, withdrawn ones (702) too, and of The Mythrol. The first day counts, the
+  day a text was replaced doesn't. `unsure`: days for which there is no proof; these cards are named and not added. A new shield, or a changed date in `TextState` or the table of withdrawn cards,
+  makes `DatedShieldsTests` fail until the list follows.
+- **One card once:** all texts and printings of a title are one, and its Virtual card is another one. A deck that has one keeps its own version.
+- **When only the month is known,** only cards that were legal in all of it, with one text. When the day (or only its year), the format or the side is not known, nothing is offered and the page says why.
+- **Not known yet:** formats with older Virtual cards (sets 601 and 1100 to 1292), and Open before 24 September 2014.
+- The bans are those that the format has today. A deck with an older text or a withdrawn shield can be played in Anything Goes only.
+- Not among them: cards that come from outside the deck by another card, such as the systems of Hidden Base.
+
 ## Decks of events and sample decks
 
 The server puts them in itself, when it starts and with the first search after ten minutes. It takes exactly what `PublicDeckDAO` and the Librarian's decks have at that
@@ -89,7 +105,7 @@ reads names, dates and title numbers of all decks from the table (0.7 to 0.9 s),
 
 On disk the tables take about 88 MB (`deck_catalog` 24, `deck_catalog_card` 64), 103 MB with free space. The first import took about 65 s, one without changes 12 to 25 s.
 
-Checks: `TextInForceTests`, `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
+Checks: `TextInForceTests`, `DatedShieldsTests`, `DeckShieldsWebClientTests`, `tools/deck-shields-check.py`, `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
 
 ## Bots play these decks
 

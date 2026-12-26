@@ -123,7 +123,7 @@ class FormatDefinitionsPage {
             this.shown = null;
             this.draw();
             this.input.scrollIntoView({block: "nearest"});
-            GempLinks.setLink("#help/formats?" + GempLinks.buildQuery({card: name}));
+            FormatDefinitionsPage.setAddress("#help/formats?" + GempLinks.buildQuery({card: name}));
         }), PickerSettings.errors(() => {
             if (request === this.request)
                 this.status.textContent = "No card with this name was found.";
@@ -223,7 +223,7 @@ class FormatDefinitionsPage {
             body.textContent = "";
             if (now) {
                 this.fill(body, format);
-                GempLinks.setLink("#format-" + format.code);
+                FormatDefinitionsPage.setAddress("#format-" + format.code, format.code);
             }
         });
         return entry;
@@ -261,6 +261,7 @@ class FormatDefinitionsPage {
             fact("Tenets", [link(format.tenets, format.tenets)]);
         if (format.wiki)
             fact("Wiki", [link("About " + format.name + " on the wiki", FormatPicker.wikiPage(format.wiki))]);
+        fact("Link", [copyLinkButton(FormatDefinitionsPage.address(format.code))[0]]);
         const lists = [["Banned cards", format.banned], ["Restricted cards (one copy in a deck)", format.restricted], ["Also allowed, from other sets", format.alsoValid]];
         lists.forEach(([name, ids]) => {
             if (!ids.length)
@@ -339,7 +340,7 @@ class FormatDefinitionsPage {
             const entry = document.getElementById("format-" + code);
             entry.scrollIntoView();
             entry.querySelector(".fd-toggle").focus({preventScroll: true});
-            GempLinks.setLink("#format-" + code);
+            FormatDefinitionsPage.setAddress("#format-" + code, code);
             if (now)
                 this.status.textContent = "“" + asked + "” is now " + now.name + ", with a setting that is chosen for the table.";
         });
@@ -359,7 +360,7 @@ class FormatDefinitionsPage {
             this.drawComparison();
             if (!first)
                 return;
-            GempLinks.setLink("#help/formats?" + GempLinks.buildQuery({compare: first.code, with: second.code}));
+            FormatDefinitionsPage.setAddress("#help/formats?" + GempLinks.buildQuery({compare: first.code, with: second.code}));
             this.comparison.scrollIntoView();
         });
     }
@@ -418,6 +419,21 @@ class FormatDefinitionsPage {
         add("Card texts", (first.texts || []).join(" ") || "Current", (second.texts || []).join(" ") || "Current");
         add("Rules only here", only(first.rules, second.rules).join(" "), only(second.rules, first.rules).join(" "));
         return rows;
+    }
+
+    static address(code) {
+        return "formats.html?format=" + encodeURIComponent(code);
+    }
+
+    /**
+     * The address of what is shown: in the hall the part after "#". On formats.html one format is named before it, because only that part is sent to the
+     * server, which puts the preview of the link into the page.
+     */
+    static setAddress(hash, code) {
+        if (!/\/formats\.html$/.test(location.pathname))
+            GempLinks.setLink(hash);
+        else
+            history.replaceState(history.state, "", code ? FormatDefinitionsPage.address(code) : "formats.html" + hash);
     }
 
     /** Runs a link on the page, now or once Help has loaded it: the page of this sub-tab comes after the link. */
