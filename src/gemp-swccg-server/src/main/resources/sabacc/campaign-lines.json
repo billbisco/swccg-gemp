@@ -713,6 +713,262 @@
     }
    ]
   },
+  "ev-9d9": {
+   "open": [
+    {
+     "say": "Ah, good. New acquisitions. Sit.",
+     "mood": "smug"
+    },
+    {
+     "say": "You're a feisty little one. You'll soon learn some respect.",
+     "mood": "smug"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Stake recorded. Proceed.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Accepted. Hold still.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "A high tolerance for risk. Let's find its limit.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "That is the sound I like.",
+     "mood": "happy"
+    },
+    {
+     "say": "You bend nicely.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc. Precisely to specification.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "A fault. Not mine.",
+     "mood": "angry"
+    },
+    {
+     "say": "Do that again and I'll want to look inside you.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc? Nothing organic is that well made.",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three in a row. I'd very much like to see how you're wired.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Overload. I usually do that to others.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Nobody broke. How dull.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Dismissed. Mind the power droid. It's still warm.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "Go, then. I never forget a serial number.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Come back when you've been repaired.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "I supervised droids on Cloud City. They break just the same here.",
+     "mood": "smug"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "Reserves critical. I don't enjoy being on this end of it.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "That exceeds my capacity. Nothing exceeds my capacity.",
+     "mood": "angry"
+    },
+    {
+     "say": "You can't drain more than there is. I've tried. On others.",
+     "mood": "angry"
+    },
+    {
+     "say": "You're overloading me. I know exactly what comes after that.",
+     "mood": "surprised"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Broken. Me. Do you know how many I've broken?",
+     "mood": "angry"
+    }
+   ]
+  },
+  "malakili": {
+   "open": [
+    {
+     "say": "Sit. Keep your fingers away from the gate.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Quiet. Somebody's sleeping in there.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "That's a leg of bantha.",
+     "mood": "neutral"
+    },
+    {
+     "say": "Your credits. My meat money.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "That's a whole bantha!",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Supper's paid for.",
+     "mood": "happy"
+    },
+    {
+     "say": "Good. Seconds tonight.",
+     "mood": "happy"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc! Somebody gets a treat.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "That was tomorrow's breakfast.",
+     "mood": "angry"
+    },
+    {
+     "say": "Somebody's going hungry now. Not me.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc? In front of my rancor?",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three in a row. My rancor's looking at you.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Too big. Nothing wrong with big.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Even. Hear that growl? That's boredom.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Off you go. Walk. Never run.",
+     "mood": "neutral"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "You're taking food out of that mouth. Have you seen that mouth?",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Come back soon. We both like visitors.",
+     "mood": "happy"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "I worked for the Circus Horrificus. Even there, nobody treated a rancor like Jabba does.",
+     "mood": "angry"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "I'm down to the meat money. Stop there.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "There's no more. Do you know what a rancor eats in a day?",
+     "mood": "angry"
+    },
+    {
+     "say": "I can't bet what I haven't got. And you can't have the rancor.",
+     "mood": "angry"
+    },
+    {
+     "say": "Don't shout. That's all there is, and you're upsetting somebody.",
+     "mood": "surprised"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "All of it. You took all of it.",
+     "mood": "angry"
+    }
+   ]
+  },
   "jabba": {
    "open": [
     {

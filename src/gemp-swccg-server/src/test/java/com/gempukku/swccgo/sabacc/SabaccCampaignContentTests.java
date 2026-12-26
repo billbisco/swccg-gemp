@@ -106,7 +106,12 @@ public class SabaccCampaignContentTests {
                     bosses++;
                     JSONObject requires = opponent.getJSONObject("requires");
                     assertNotNull(id + " requires", requires);
-                    for (Object b : requires.getJSONArray("beaten"))
+                    // Either everyone named, or any so many of the chapter's regulars (Jabba, 26 Dec 2026)
+                    JSONArray named = requires.getJSONArray("beaten");
+                    int count = requires.getIntValue("beatenCount");
+                    assertTrue(id + " requires some regulars beaten, named or counted", named != null ^ count > 0);
+                    assertTrue(id + ": enough regulars to beat " + count, count <= inChapter.size());
+                    for (Object b : named != null ? named : new JSONArray())
                         assertTrue(id + " requires " + b + " from its own chapter", inChapter.contains(b));
                     assertTrue(id + ": the boss's required purse is reachable from the regulars' banks", requires.getIntValue("purse") <= campaign.getIntValue("startPurse") + bankOfRegulars(chapter));
                 } else {
@@ -160,6 +165,45 @@ public class SabaccCampaignContentTests {
             assertNotNull(id + " lair " + deck.getString("lair"), LIBRARY.getSwccgoCardBlueprint(deck.getString("lair")));
             assertTrue(id + " art", deck.getString("art").startsWith("campaign/"));
         }
+    }
+
+    /** Jabba's Palace: six residents, each in a room of their own story, and any two of them get you to Jabba. */
+    @Test
+    public void thePalaceHasSixResidentsInTheirRooms() throws Exception {
+        JSONObject palace = null;
+        for (Object c : resource("campaign.json").getJSONArray("chapters"))
+            if ("palace".equals(((JSONObject) c).getString("id")))
+                palace = (JSONObject) c;
+        assertNotNull(palace);
+        Map<String, JSONObject> dealers = allDealers();
+        List<String> seats = new ArrayList<>();
+        for (Object o : palace.getJSONArray("opponents")) {
+            JSONObject opponent = (JSONObject) o;
+            String id = opponent.getString("dealerId"), room = opponent.getString("room");
+            seats.add(id + " " + room);
+            assertEquals(id, room, opponent.getString("roomTitle").replace("Jabba's Palace: ", "").toLowerCase(Locale.ROOT).replace(' ', '-'));
+            // The site on the table is the room, for the dealers whose side has a card of it
+            if (Set.of("max-rebo", "ev-9d9", "malakili", "jabba").contains(id)) {
+                JSONObject dealer = dealers.get(id);
+                assertEquals(id, opponent.getString("roomTitle"), dealer.getString("lairTitle"));
+                assertEquals(id, dealer.getString("lairTitle"), LIBRARY.getSwccgoCardBlueprint(dealer.getString("lair")).getTitle());
+                assertTrue(id + "'s site is in the deck", dealer.getJSONArray("cards").contains(dealer.getString("lair")));
+            }
+        }
+        assertEquals(List.of("doallyn entrance-cavern", "max-rebo antechamber", "ev-9d9 droid-workshop", "thul-fain antechamber",
+                "vedain lower-passages", "malakili rancor-pit", "jabba audience-chamber"), seats);
+        JSONObject requires = palace.getJSONArray("opponents").getJSONObject(6).getJSONObject("requires");
+        assertEquals(2, requires.getIntValue("beatenCount"));
+        assertEquals(160, requires.getIntValue("purse"));
+    }
+
+    /** Every dealer's picture is there. */
+    @Test
+    public void everyCampaignDealersPortraitIsThere() throws Exception {
+        java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web/images/sabacc");
+        org.junit.Assume.assumeTrue("the web module sits next to this one", web.isDirectory());
+        for (JSONObject dealer : allDealers().values())
+            assertTrue(dealer.getString("art"), new java.io.File(web, dealer.getString("art")).isFile());
     }
 
     /** Every picture the campaign names exists, where the pages load it from (the web root, via CampaignBook.webPath). */

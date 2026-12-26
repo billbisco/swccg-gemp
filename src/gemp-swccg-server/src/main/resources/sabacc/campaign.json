@@ -144,6 +144,8 @@
     {
      "dealerId": "doallyn",
      "role": "regular",
+     "room": "entrance-cavern",
+     "roomTitle": "Jabba's Palace: Entrance Cavern",
      "bank": 100,
      "minBet": 5,
      "maxBet": 50,
@@ -153,6 +155,8 @@
     {
      "dealerId": "max-rebo",
      "role": "regular",
+     "room": "antechamber",
+     "roomTitle": "Jabba's Palace: Antechamber",
      "bank": 100,
      "minBet": 5,
      "maxBet": 60,
@@ -160,17 +164,21 @@
      "blurb": "Jabba's keyboard player. Signed a lifetime contract for unlimited food, and gambles for snacks."
     },
     {
-     "dealerId": "vedain",
+     "dealerId": "ev-9d9",
      "role": "regular",
+     "room": "droid-workshop",
+     "roomTitle": "Jabba's Palace: Droid Workshop",
      "bank": 200,
      "minBet": 10,
-     "maxBet": 75,
-     "pays": 1.67,
-     "blurb": "A Nikto scout sold to Jabba as a slave. Plays sabacc with the other Nikto, fast and in Huttese."
+     "maxBet": 80,
+     "pays": 1.5,
+     "blurb": "Runs Jabba's droid workshop, and likes her work far too much. She has never been the one to break."
     },
     {
      "dealerId": "thul-fain",
      "role": "regular",
+     "room": "antechamber",
+     "roomTitle": "Jabba's Palace: Antechamber",
      "bank": 200,
      "minBet": 10,
      "maxBet": 80,
@@ -178,20 +186,42 @@
      "blurb": "A smuggler who bets on how long the rancor's victims last. He is taking bets on you."
     },
     {
+     "dealerId": "vedain",
+     "role": "regular",
+     "room": "lower-passages",
+     "roomTitle": "Jabba's Palace: Lower Passages",
+     "bank": 200,
+     "minBet": 10,
+     "maxBet": 75,
+     "pays": 1.67,
+     "blurb": "A Nikto scout sold to Jabba as a slave. Plays sabacc with the other Nikto, fast and in Huttese."
+    },
+    {
+     "dealerId": "malakili",
+     "role": "regular",
+     "room": "rancor-pit",
+     "roomTitle": "Jabba's Palace: Rancor Pit",
+     "bank": 200,
+     "minBet": 10,
+     "maxBet": 80,
+     "pays": 1.5,
+     "blurb": "The rancor's keeper. He plays in the pit, with the meat money, and he loves exactly one thing in this palace.",
+     "before": "malakili-before",
+     "after": "malakili-after"
+    },
+    {
      "dealerId": "jabba",
      "role": "boss",
+     "room": "audience-chamber",
+     "roomTitle": "Jabba's Palace: Audience Chamber",
      "bank": 600,
      "minBet": 20,
      "maxBet": 110,
      "pays": 1.39,
      "blurb": "Jabba the Hutt. He plays for his spare freighter, and he hates to lose. Win his whole pot and his court will see him beaten.",
+     "before": "jabba-summons",
      "requires": {
-      "beaten": [
-       "doallyn",
-       "max-rebo",
-       "vedain",
-       "thul-fain"
-      ],
+      "beatenCount": 2,
       "purse": 160
      }
     }
