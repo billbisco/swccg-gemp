@@ -19,7 +19,11 @@ visitor and also from the links on wiki pages. The rest of this page is about a 
 write it ("Prophetess (V)", "Sense (Light) (Premiere)", "Hidden Base / Systems Will Slip Through Your Fingers"). Such a name finds every version too, like the title.
 Spellings of one title are one card, except that three dots count: "Han Solo" and "Han... Solo" are two cards.
 
-A few titles belong to two different cards, such as Alter of Premiere and of Coruscant. The finder knows only titles, so it finds the decks of both.
+28 titles belong to two different cards of one side, such as Alter of Premiere and of Coruscant. The finder calls them "Alter (Premiere)" and "Alter (Coruscant)"
+(`SameTitles`). "Alter" finds the decks of both, and the list of cards offers each; the card pages of the wiki link to the one. GEMP doesn't know which
+printings are one card, so the list (`same-title-cards.json`) comes from the wiki's version table: `authoring/decks/src/same_title.py` in the wiki's repository
+writes it. When GEMP gets a new card with such a title, `SameTitlesTests` fails and says so: add the card to the wiki, then run that program again. After a change of the list
+the next import of the deck catalogue brings the decks up to date.
 
 ## The wiki's decklists
 

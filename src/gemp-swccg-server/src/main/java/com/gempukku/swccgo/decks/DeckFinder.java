@@ -414,11 +414,11 @@ public class DeckFinder {
                 deck.getCards().size(), whole, () -> deck);
     }
 
-    /** The title without "(V)" and the like: every version of a card has it. */
+    /** The title without "(V)" and the like: every version of a card has it. Two cards with one title are told apart ({@link SameTitles}). */
     private String title(String id) {
         String title = _titles.computeIfAbsent(id, key -> {
             SwccgCardBlueprint card = _library.getSwccgoCardBlueprint(key);
-            return card == null || card.getTitle() == null ? "" : card.getTitle();
+            return card == null || card.getTitle() == null ? "" : SameTitles.name(_library.getBaseBlueprintId(key), card.getTitle());
         });
         return title.isEmpty() ? null : title;
     }
@@ -468,7 +468,7 @@ public class DeckFinder {
             BitSet same = spelled(asked), some = new BitSet();
             synchronized (_named) {
                 for (int i = 0; i < _named.size(); i++) {
-                    whole |= _named.get(i).equals(asked);
+                    whole |= _named.get(i).equals(asked) || SameTitles.title(_named.get(i)).equals(asked);
                     if (has(_named.get(i), cardWords))
                         some.set(i);
                 }
@@ -477,8 +477,9 @@ public class DeckFinder {
             // a word of many titles, though there is a card "Luke"
             wanted = whole && inAny(decks, same) ? same : some;
             // Nothing has all of the words: perhaps it is the name of a version, as the wiki and the lists of cards write it
+            SameTitles.Card shared = SameTitles.ofPage(asked);
             if (!inAny(decks, wanted))
-                for (String title : WikiDecks.titlesIn(asked)) {
+                for (String title : shared != null ? List.of(shared.name(), shared.title()) : WikiDecks.titlesIn(asked)) {
                     BitSet version = spelled(title);
                     if (inAny(decks, version)) {
                         wanted = version;
@@ -538,13 +539,13 @@ public class DeckFinder {
         return Normalizer.normalize(title.replace("\u2026", "..."), Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replace("...", "\u2026").replaceAll("[^\\p{L}\\p{N}\u2026]", "");
     }
 
-    /** The numbers of the titles that are spelled like this one. */
+    /** The numbers of the titles that are spelled like this one; for a title that two cards share, of both. */
     private BitSet spelled(String title) {
         String spelling = spelling(title);
         BitSet numbers = new BitSet();
         synchronized (_named) {
             for (int i = 0; i < _spelled.size(); i++)
-                if (_spelled.get(i).equals(spelling))
+                if (_spelled.get(i).equals(spelling) || !SameTitles.title(_named.get(i)).equals(_named.get(i)) && spelling(SameTitles.title(_named.get(i))).equals(spelling))
                     numbers.set(i);
         }
         return numbers;
@@ -621,7 +622,8 @@ public class DeckFinder {
 
     /** GEMP's title of a card as the wiki writes it: without its version, and of two sides the front. */
     private static String front(String card) {
-        return WikiDecks.printedTitle(card).split(" / ")[0];
+        SameTitles.Card shared = SameTitles.ofPage(card);
+        return shared != null ? shared.name() : WikiDecks.printedTitle(card).split(" / ")[0];
     }
 
     /** The cards in a deck by title, also those that GEMP lacks; not what is outside it. */
