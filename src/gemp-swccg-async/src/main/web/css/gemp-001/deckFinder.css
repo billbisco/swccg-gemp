@@ -53,3 +53,5 @@
 .deckFinder .df-small { font-size: 13px; color: #ccc; }
 .deckFinder button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 600px), (pointer: coarse) { .deckFinder button:not(.sp-button, .df-row, .sp-popup button), .deckFinder a.df-go, .deckFinder .df-field input, .deckFinder .df-field select { min-height: 42px; } }
+.deckFinder .df-copied { align-self: center; flex: 0 1 auto; max-width: 100%; color: #ffcc66; }
+.deckFinder .df-copied:has(input) { flex: 1 1 260px; }

@@ -11,6 +11,7 @@
  *   search    "?card=Darth+Vader": what to start with
  *   changed   function (search), after each search
  *   own       function (): the cards of the deck that is being built, "1_2,1_2|3_4"; then there is a way to decks like it
+ *   address   true: the page is only this, so each deck has an address of its own: decks.html?deck=wiki:12345
  *   buttons   function (deck): [{text, run}] for a deck that is shown. deck.xml has its cards; when deck.listed, only their names
  * })
  *
@@ -19,15 +20,24 @@
 class DeckFinder {
     constructor(root, page) {
         this.root = $(root).addClass("deckFinder");
-        this.page = Object.assign({mine: false, search: "", changed: () => {}, buttons: () => [], own: null, leave: (url) => location.href = url}, page);
+        this.page = Object.assign({mine: false, search: "", changed: () => {}, buttons: () => [], own: null, address: false, leave: (url) => location.href = url}, page);
         this.asked = DeckFinder.read(this.page.search);
         this.request = 0;
         this.trail = [];
         this.fields = {};
         this.pickers = {};
         this.more = {};
+        this.known = {};
         this.build();
-        this.find();
+        if (this.page.address) {
+            this.pageTitle = document.title;
+            history.scrollRestoration = "manual";
+            window.addEventListener("popstate", () => this.follow());
+        }
+        if (this.page.address && new URLSearchParams(location.search).get("deck"))
+            this.follow();
+        else
+            this.find();
     }
 
     /** The search that an address says. */
@@ -207,30 +217,96 @@ class DeckFinder {
 
     /** Shows something instead of the list. "Back" leads to what was there before, at last to the same place in the list. */
     go(view) {
-        if (!this.trail.length)
+        if (this.found.is(":visible"))
             this.left = {place: this.scrolls().scrollTop(), focus: document.activeElement};
         this.trail.push(view);
         view();
     }
 
+    /** In the page every deck is a step in the browser's history too, so its "Back" and this one are the same. */
     back() {
-        this.request++;
-        this.trail.pop();
-        if (this.trail.length) {
-            this.trail[this.trail.length - 1]();
-            return;
+        if (this.page.address && history.state && history.state.steps)
+            history.back();
+        else if (this.page.address) {
+            // The page was opened with a deck: there is no search to go back to
+            history.replaceState(null, "", location.pathname + DeckFinder.write(this.asked));
+            this.showList();
+        } else {
+            this.request++;
+            this.trail.pop();
+            if (this.trail.length)
+                this.trail[this.trail.length - 1]();
+            else
+                this.showList();
         }
+    }
+
+    /** The search as it was left. */
+    showList() {
+        this.request++;
+        this.trail = [];
         this.deck.hide().empty();
         this.found.show();
-        this.scrolls().scrollTop(this.left.place);
-        $(this.left.focus).focus();
+        this.title(null);
+        this.scrolls().scrollTop(this.left ? this.left.place : 0);
+        $(this.left ? this.left.focus : this.fields.year).focus();
         if (!this.answered)
             this.find();
     }
 
+    title(name) {
+        if (this.page.address)
+            document.title = (name ? name + " - " : "") + this.pageTitle;
+    }
+
+    /** "decks.html?deck=wiki:12345". play: with "Play this deck" open */
+    static address(deck, play) {
+        return "decks.html?deck=" + encodeURIComponent(deck.link).replace(/%3A/g, ":") + (play ? "&play=1" : "");
+    }
+
+    /** Shows what the address says: a deck, or else the search. */
+    follow() {
+        const given = new URLSearchParams(location.search), id = given.get("deck"), before = DeckFinder.write(this.asked);
+        if (!id) {
+            this.asked = DeckFinder.read(location.search);
+            if (DeckFinder.write(this.asked) !== before)
+                this.answered = false;
+            this.showList();
+            return;
+        }
+        const deck = this.known[id], play = given.get("play") === "1";
+        this.trail = [];
+        if (deck) {
+            this.go(() => this.showDeck(deck, play));
+            return;
+        }
+        this.go(() => {
+            const request = ++this.request;
+            this.blank("Loading...", "");
+            $.ajax({type: "GET", url: GEMP_SERVER + "/deck/about", cache: false, dataType: "json", data: {id: id}, success: (answer) => {
+                if (request !== this.request)
+                    return;
+                this.member = answer.member;
+                this.known[answer.deck.link] = answer.deck;
+                // An older name of the deck
+                history.replaceState(history.state, "", DeckFinder.address(answer.deck, play));
+                this.showDeck(answer.deck, play);
+            }, error: (xhr) => {
+                if (request !== this.request)
+                    return;
+                if (xhr.status === 404)
+                    this.blank("This deck is not here", "It was taken away, or the link is not complete. You can search all the other decks.");
+                else
+                    this.blank("This deck could not be loaded", "Please try again.");
+                this.title("Deck not found");
+            }});
+        });
+    }
+
     /** An empty page with "Back", a heading and a line under it. The answer is the bar for more buttons. */
     blank(name, text) {
-        const back = $("<button type='button'></button>").text(this.trail.length > 1 ? "Back" : "Back to the decks").click(() => this.back());
+        const back = $("<button type='button'></button>").text(this.page.address ? (!history.state || !history.state.steps ? "Search the decks" : history.state.after ? "Back" : "Back to the decks")
+            : this.trail.length > 1 ? "Back" : "Back to the decks").click(() => this.back());
         const bar = $("<div class='df-buttons'></div>").append(back);
         this.found.hide();
         this.deck.empty().append(bar, $("<h2></h2>").text(name), $("<p></p>").text(text)).show();
@@ -241,33 +317,51 @@ class DeckFinder {
 
     /** One deck with its cards. */
     open(deck) {
+        if (this.page.address) {
+            this.known[deck.link] = deck;
+            // The place in the list first: the browser's "Back" needs it too
+            const steps = (history.state && history.state.steps || 0) + 1, after = !this.found.is(":visible");
+            this.go(() => {
+                history.pushState({steps: steps, after: after}, "", DeckFinder.address(deck));
+                this.showDeck(deck);
+            });
+            return;
+        }
         this.go(() => this.showDeck(deck));
     }
 
-    showDeck(deck) {
+    /** play: with "Play this deck" open, as after signing in for it */
+    showDeck(deck, play) {
+        this.title(deck.name);
         const request = ++this.request, bar = this.blank(deck.name, DeckFinder.about(deck));
-        const beside = $("<div class='df-beside'></div>"), cards = $("<div class='df-cards'></div>").text("Loading...");
+        const beside = $("<div class='df-beside'></div>"), cards = $("<div class='df-cards'></div>").text("Loading..."), copied = $("<span class='df-copied' role='status'></span>");
         this.deck.append(beside, cards);
         const mine = deck.kind === "mine", file = this.member && deck.file && !deck.ready;
         const load = (url, data, failed) => $.ajax({type: "GET", url: GEMP_SERVER + url, cache: false, dataType: "xml", data: data, success: (xml) => {
             if (request !== this.request)
                 return;
             deck.xml = xml;
+            const buttons = {};
             if (deck.kind !== "mine")
-                bar.append($("<button type='button' class='df-go'>Play this deck</button>").click(() => new DeckPlay(this, deck, beside)));
+                bar.append(buttons.play = $("<button type='button' class='df-go'>Play this deck</button>").click(() => new DeckPlay(this, deck, beside)));
             bar.append($("<button type='button'>Similar decks</button>").click(() => this.similar(beside, deck)));
             this.page.buttons(deck).forEach((button) => bar.append(button.href ? $("<a class='df-go'></a>").attr("href", button.href).text(button.text)
                 : $("<button type='button' class='df-go'></button>").text(button.text).click(button.run)));
             if (deck.page)
                 bar.append($("<a class='df-wiki' target='_blank' rel='noopener'>Wiki page</a>").attr("href", DeckFinder.wikiPage(deck.page)));
+            if (deck.link)
+                bar.append($("<button type='button'>Copy link</button>").click(() => this.copyLink(deck, copied)), copied);
             cards.empty();
             this.drawOthers(cards, xml);
             this.drawCards(cards, xml, "card", "In the deck");
             this.drawCards(cards, xml, "cardOutsideDeck", "Outside the deck");
             this.drawLines(cards, xml, "listed", "In the deck");
             this.drawLines(cards, xml, "listedOutside", "Outside the deck");
-            // Coming back from one of them
-            if (deck.similar)
+            if (play) {
+                // Only once: loading the page again shows the deck
+                history.replaceState(history.state, "", DeckFinder.address(deck));
+                buttons.play.click();
+            } else if (deck.similar) // coming back from one of them
                 this.similar(beside, deck);
         }, error: () => {
             if (request === this.request)
@@ -287,6 +381,15 @@ class DeckFinder {
             });
         else
             found();
+    }
+
+    copyLink(deck, said) {
+        const link = location.origin + GEMP_UI_ROOT + DeckFinder.address(deck);
+        const byHand = () => said.empty().append($("<input type='text' readonly aria-label='Link to this deck'>").val(link)).children("input").focus().select();
+        if (navigator.clipboard && navigator.clipboard.writeText)
+            navigator.clipboard.writeText(link).then(() => said.text("Link copied."), byHand);
+        else
+            byHand();
     }
 
     /** The public decks closest to the one that is being built. */
@@ -439,7 +542,7 @@ class DeckPlay {
 
     signIn() {
         this.box.children(":not(h3)").remove();
-        this.box.append($("<p></p>").append($("<a class='df-go'>Sign in to play</a>").attr("href", "index.html?return=" + encodeURIComponent(location.pathname + location.search))));
+        this.box.append($("<p></p>").append($("<a class='df-go'>Sign in to play</a>").attr("href", "index.html?return=" + encodeURIComponent(this.finder.page.address ? GEMP_UI_ROOT + DeckFinder.address(this.deck, true) : location.pathname + location.search))));
     }
 
     /** Whether the page still shows this. */

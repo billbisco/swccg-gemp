@@ -29,6 +29,24 @@ first and rename it, so that GEMP never meets half a file:
 - Without the file the finder has the other sources. A file that can't be read is logged, and the decks from before stay.
 - 18,000 decks take about 15 MB of memory and are read in about two seconds, beside the searches.
 
+## The address of a deck
+
+`decks.html?deck=<id>` shows one deck at once, also to a visitor (`GET /deck/about?id=`). Opening a deck in the page gives it this address, as a step in the
+browser's history; "Copy link" copies it. `&play=1` opens "Play this deck" too; signing in to play comes back this way.
+
+The address says where the deck is from, not its number in the catalogue: `wiki:12345` (the number of the wiki page), `t12` (the entry in the tournament), `g34d` (the game
+and side) and `sample:First steps`. `DeckFinder.byId` finds these with and without the catalogue.
+
+| What happens | Its link |
+|---|---|
+| The nightly import, also with a corrected deck | stays; so does `c123` |
+| The server gets the catalogue, or can't use it for a while | stays; `c123` works only with the catalogue |
+| The tables are emptied and filled anew | stays; `c123` can then be nobody's, or another deck |
+| A league list is played again | the deck is found by its latest game, and the link with an earlier game leads there |
+| A sample deck gets another name; the wiki page is deleted and made again | is gone: the page says so and offers the search |
+
+Every id that was used before still opens its deck, `c123` too. The page then shows the lasting address.
+
 ## Similar decks
 
 From a deck that is shown (`GET /deck/similar?id=c12`, also for visitors) and from the deck that is being built (`POST`, signed in): the ten closest public decks

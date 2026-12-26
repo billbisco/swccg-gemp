@@ -162,6 +162,12 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
          */
         } else if (uri.equals("/find") && request.method() == HttpMethod.GET) {
             findDecks(request, responseWriter);
+        /*
+         * GET /gemp-swccg-server/deck/about?id=wiki:12345
+         * what a search says of one public deck, by any of its ids: for decks.html?deck=. Needs no sign-in.
+         */
+        } else if (uri.equals("/about") && request.method() == HttpMethod.GET) {
+            aboutDeck(request, responseWriter);
         } else if (uri.equals("/found") && request.method() == HttpMethod.GET) {
             getFoundDeck(request, responseWriter);
         } else if (uri.equals("/played") && request.method() == HttpMethod.GET) {
@@ -1125,6 +1131,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     private JSONObject foundJson(DeckFinder.Found deck) {
         JSONObject json = new JSONObject(true);
         json.put("id", deck.id());
+        json.put("link", deck.link());
         json.put("kind", deck.kind());
         json.put("name", deck.name());
         json.put("player", deck.player() == null ? null : PlayerNames.forDisplay(deck.player()));
@@ -1145,6 +1152,17 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         json.put("start", deck.start());
         json.put("cards", deck.size());
         return json;
+    }
+
+    private void aboutDeck(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        String id = asked(new QueryStringDecoder(request.uri()), "id");
+        DeckFinder.Found deck = id == null ? null : finder().byId(id);
+        if (deck == null)
+            throw new HttpProcessingException(404);
+        JSONObject json = new JSONObject(true);
+        json.put("member", getLoggedUser(request) != null);
+        json.put("deck", foundJson(deck));
+        responseWriter.writeJsonResponse(json.toString());
     }
 
     private void getFoundDeck(HttpRequest request, ResponseWriter responseWriter) throws Exception {

@@ -204,9 +204,9 @@ public class DeckCatalogTests {
         assertEquals(List.of(VADER, HUNT_DOWN, TROOPER, TROOPER), deck.getCards());
         assertEquals(List.of(SHIELD), deck.getCardsOutsideDeck());
         //test2: the ids from before the catalogue
-        for (String[] one : new String[][]{{"t1", event.id()}, {"wiki:71", null}, {"sample:Zebra", null}, {"g7d", null}})
+        for (String[] one : new String[][]{{"t1", event.id()}, {"wiki:71", null}, {"sample:Zebra", null}, {"g7d", null}, {"g5d", finder.byId("g7d").id()}})
             assertEquals(one[0], one[1] == null ? finder.byId(one[0]).id() : one[1], finder.byId(finder.byId(one[0]).id()).id());
-        for (String none : List.of("c999999", "c", "t99", "g5d", "mine:Mine", "sample:t1", "wiki:x", "71"))
+        for (String none : List.of("c999999", "c", "t99", "g6d", "mine:Mine", "sample:t1", "wiki:x", "71"))
             assertNull(none, finder.byId(none));
         //test3: a deck of the wiki has its exact cards, and what is to be said about them
         Found hunter = finder.byId("wiki:71");
@@ -226,6 +226,36 @@ public class DeckCatalogTests {
         assertNull(finder.wikiFile("deck-72.txt"));
         assertNull(finder.wikiFile("deck-99.txt"));
         assertNull(finder.wikiFile("Another.txt"));
+    }
+
+    @Test
+    public void TheLinkOfADeckStays() throws Exception {
+        List<String> links = List.of("t1", "g7d", "sample:Zebra", "wiki:71");
+        DeckFinder before = finder(null, file(HUNTER, PART));
+        List<String> names = links.stream().map(link -> before.byId(link).name()).toList();
+        load(HUNTER, PART);
+        DeckFinder finder = finder(_dao, null);
+        List<String> ids = links.stream().map(link -> finder.byId(link).id()).toList();
+        assertEquals("the same decks as before the catalogue", names, links.stream().map(link -> finder.byId(link).name()).toList());
+        for (DeckFinder one : List.of(before, finder)) {
+            assertEquals(links, links.stream().map(link -> one.byId(link).link()).toList());
+            assertTrue("in the list as in the deck", one.all().stream().allMatch(deck -> deck.link().equals(one.byId(deck.id()).link())));
+        }
+        //test2: a nightly import with a corrected deck keeps link and id
+        load(HUNTER.replace("Brian Hunter", "B. Hunter"), PART);
+        _now += DeckFinder.KEEP_MILLIS + 1;
+        finder.all();
+        assertEquals("B. Hunter", finder.byId("wiki:71").player());
+        assertEquals(ids, links.stream().map(link -> finder.byId(link).id()).toList());
+        //test3: tables that were made and filled anew give other ids; the links stay
+        drop();
+        script();
+        run("ALTER TABLE deck_catalog AUTO_INCREMENT = 500");
+        load(PART, HUNTER);
+        DeckFinder again = finder(_dao, null);
+        assertEquals(links, links.stream().map(link -> again.byId(link).link()).toList());
+        assertEquals(names, links.stream().map(link -> again.byId(link).name()).toList());
+        assertNull("the old id is nobody's", again.byId(ids.get(3)));
     }
 
     @Test

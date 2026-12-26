@@ -146,6 +146,20 @@ final class CatalogDeck implements DeckFinder.Source {
         return !_row.cards().isEmpty();
     }
 
+    static String link(Row row) {
+        return switch (row.source()) {
+            case DeckFinder.WIKI -> "wiki:" + row.key();
+            case DeckFinder.TOURNAMENT -> "t" + row.key();
+            case DeckFinder.LEAGUE -> row.alias();
+            default -> null;
+        };
+    }
+
+    @Override
+    public String link() {
+        return link(_row);
+    }
+
     @Override
     public String page() {
         return _row.page();

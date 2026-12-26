@@ -323,4 +323,13 @@ public class DeckFinderTests {
         when(_public.leagueDecks(anyInt())).thenReturn(List.of());
         assertEquals("the latest of them", List.of("t2", "t3"), _finder.similar(_finder.own(List.of(saved("Mine", VADER)), DeckFinder.MINE).get(0), 10).stream().map(one -> one.deck().id()).filter(id -> id.startsWith("t")).toList());
     }
+
+    @Test
+    public void ALinkToAListThatWasPlayedAgainStillLeadsToIt() {
+        assertEquals("g7d", _finder.byId("g7d").link());
+        assertEquals("the game before", "g7d", _finder.byId("g5d").link());
+        assertNull(_finder.byId("g6d"));
+        assertEquals("sample:Zebra", _finder.byId("sample:Zebra").link());
+        assertNull(_finder.own(List.of(saved("Mine", VADER)), DeckFinder.MINE).get(0).link());
+    }
 }

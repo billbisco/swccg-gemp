@@ -16,7 +16,7 @@ DAY = 86400000
 
 
 def deck(id, kind, name, player=None, event=None, year=None, cards=("1_3",), start=None, side="DARK", wins=None):
-    return {"id": id, "kind": kind, "name": name, "player": player, "event": event, "format": "Open" if event else None, "side": side, "start": start, "wins": wins, "cards": 60,
+    return {"id": id, "link": None if kind == "mine" else id, "kind": kind, "name": name, "player": player, "event": event, "format": "Open" if event else None, "side": side, "start": start, "wins": wins, "cards": 60,
             "time": None if year is None else (year - 1970) * 365.25 * DAY, "year": year, "list": list(cards)}
 
 
@@ -69,6 +69,10 @@ class Server(extras.Server):
             d = next(d for d in DECKS if d["id"] == query.get("id") or d.get("file", "-") == query.get("file"))
             more = '<missingCard title="Rare &amp; Lost" count="2"/><standIn title="Card 3" played="Card 3 (Premiere)"/></deck>' if d["kind"] == "wiki" else "</deck>"
             return "text/xml", self.xml(d["list"], ["200_1"]).replace("</deck>", more).replace("<deck ", '<deck name="%s" ' % hall.escape(d["name"]).replace('"', "&quot;"), 1)
+        if path == "/deck/about":
+            one = next((d for d in DECKS if query["id"] in (d["id"], "c" + d["id"]) and d["kind"] != "mine"), None)
+            if one:
+                return "application/json", json.dumps({"member": self.member, "deck": one})
         if path == "/deck/similar":
             self.similar.append((method, query, form))
             if form.get("deckContents") == "|":
@@ -184,7 +188,7 @@ def alone(browser, width):
     check(f"{p.name}: the wiki's way to the deck builder", page.locator("a.df-go").get_attribute("href") == "deckBuild.html?wikideck=deck-12345.txt")
     # in the deck catalogue: a visitor has the pictures too, and the wiki's file is not asked for
     DECKS[4]["ready"], server.member, server.failing = True, False, {"/deck/wiki": 500}
-    page.reload()
+    page.goto("http://page.test/gemp-swccg/decks.html?kind=wiki")
     page.wait_for_selector(".df-row")
     page.locator(".df-row").click()
     page.wait_for_selector(".df-grid")
@@ -311,7 +315,7 @@ def to_a_game(browser, width):
     check(f"{p.name}: where it goes on", "Han Solo can join it in the Game Hall" in text(".df-beside .df-said") and active() == "Go to the Game Hall", text(".df-beside .df-said"))
     hall.picture(page, f"play-table-{width}")
     # against the computer: the game opens here, and a hall in another tab leaves it alone
-    page.reload()
+    page.goto("http://page.test/gemp-swccg/decks.html?event=Winter+Cup")
     page.wait_for_selector(".df-row")
     page.locator(".df-row").first.click()
     page.wait_for_selector(".df-grid")
@@ -332,15 +336,89 @@ def to_a_game(browser, width):
     page.wait_for_selector(".df-grid")
     page.locator("button", has_text="Play this deck").click()
     link = page.locator(".df-beside a").get_attribute("href")
-    check(f"{p.name}: a visitor signs in first and comes back", link == "index.html?return=" + urllib.parse.quote("/gemp-swccg/decks.html?event=Winter+Cup", safe=""), link)
+    check(f"{p.name}: a visitor signs in first and comes back", link == "index.html?return=" + urllib.parse.quote("/gemp-swccg/decks.html?deck=t1&play=1", safe=""), link)
     server.member = True
-    page.reload()
+    page.goto("http://page.test/gemp-swccg/decks.html?event=Winter+Cup")
     page.wait_for_selector(".df-row")
     page.locator(".df-row").first.click()
     page.wait_for_selector(".df-grid")
     page.locator("button", has_text="Play this deck").click()
     page.wait_for_selector(".df-others label")
     check(f"{p.name}: only a friend when the computer doesn't play", page.locator("input[name=df-against]").count() == 1 and page.locator("#df-friend").is_visible())
+    page.close()
+
+
+def addresses(browser, width):
+    """Every deck has an address: decks.html?deck=<id>."""
+    server = Server()
+    page = hall.open_page(browser, server, "deckBuild.html", width, 844 if width < 600 else 900, phone=width < 600)
+    p, at = Page(page, f"address {width}"), lambda: page.evaluate("location.pathname.split('/').pop() + location.search")
+    root = "http://page.test/gemp-swccg/"
+    shown = lambda name: (page.wait_for_selector(".df-grid, .df-lines"), page.locator(".df-deck h2").inner_text() == name)[1]
+    page.goto(root + "decks.html?year=2019")
+    page.wait_for_selector(".df-row")
+    page.locator(".df-next").click()
+    page.wait_for_timeout(200)
+    page.locator(".df-row").nth(70).click()
+    check(f"{p.name}: a deck that is opened has its address and names the page", shown("Old 170") and at() == "decks.html?deck=t170" and page.title() == "Old 170 - Find a deck - Gemp-Swccg", [at(), page.title()])
+    page.go_back()
+    page.wait_for_timeout(200)
+    check(f"{p.name}: the browser's Back leads to the search as it was", at() == "decks.html?year=2019" and len(p.rows()) == 75 and page.locator(".df-row").nth(70).is_visible() and page.evaluate("scrollY") > 500
+          and page.evaluate("document.activeElement.textContent").startswith("Old 170") and page.title() == "Find a deck - Gemp-Swccg", [at(), len(p.rows()), page.evaluate("scrollY"), page.title()])
+    page.go_forward()
+    check(f"{p.name}: and Forward to the deck", shown("Old 170") and at() == "decks.html?deck=t170", at())
+    page.locator("button", has_text="Similar decks").click()
+    page.wait_for_selector(".df-like")
+    page.locator(".df-like .df-row").first.click()
+    check(f"{p.name}: a similar deck is one step more", shown("Season deck") and at() == "decks.html?deck=g7d", at())
+    page.locator(".df-buttons button", has_text="Back").click()
+    page.wait_for_selector(".df-like")
+    check(f"{p.name}: Back in the page is the same step", shown("Old 170") and at() == "decks.html?deck=t170", at())
+    page.locator("button", has_text="Back to the decks").click()
+    page.wait_for_timeout(200)
+    check(f"{p.name}: and then the search", at() == "decks.html?year=2019" and page.locator(".df-row").first.is_visible() and page.evaluate("history.state") is None, at())
+    # a visitor opens the address, here with an older name of the deck
+    server.member, before = False, len(server.searches)
+    page.goto(root + "decks.html?deck=ct1")
+    check(f"{p.name}: the address shows the deck at once, to a visitor too", shown("<img src=x onerror=alert(1)> Hunt") and at() == "decks.html?deck=t1" and len(server.searches) == before and not page.locator("img[src=x]").count(), at())
+    p.fits("a deck by its address")
+    if width < 600:
+        check(f"{p.name}: large enough for a finger", small(page, ".df-deck") == [], small(page, ".df-deck"))
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: (t) => { window.copied = t; return Promise.resolve(); }}})")
+    page.locator("button", has_text="Copy link").focus()
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(100)
+    check(f"{p.name}: Copy link", page.evaluate("window.copied") == root + "decks.html?deck=t1" and page.locator(".df-copied").inner_text() == "Link copied.", page.evaluate("window.copied"))
+    hall.picture(page, f"address-{width}")
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable: true, value: undefined})")
+    page.locator("button", has_text="Copy link").click()
+    check(f"{p.name}: where a page may not copy, the link is there to be copied", page.locator(".df-copied input").input_value() == root + "decks.html?deck=t1" and page.evaluate("getSelection().toString() || document.activeElement.value") != "")
+    p.fits("the link by hand")
+    # signing in to play comes back to this deck
+    page.locator("button", has_text="Play this deck").click()
+    back = urllib.parse.unquote(page.locator(".df-beside a").get_attribute("href").split("return=")[1])
+    server.member = True
+    page.goto("http://page.test" + back)
+    page.wait_for_selector(".df-others label")
+    check(f"{p.name}: back from signing in, with Play this deck open", shown("<img src=x onerror=alert(1)> Hunt") and at() == "decks.html?deck=t1", at())
+    page.locator("button", has_text="Search the decks").click()
+    page.wait_for_selector(".df-row")
+    check(f"{p.name}: from an address to the search", at() == "decks.html" and "80 decks" in p.said(), [at(), p.said()])
+    # names with signs of an address, a deck that is gone, a server in trouble
+    page.goto(root + "decks.html?deck=sample:First%20steps")
+    check(f"{p.name}: a sample deck", shown("First steps") and at() == "decks.html?deck=sample:First%20steps", at())
+    server.failing = {"/deck/about": 404}
+    page.goto(root + "decks.html?deck=t99999")
+    page.wait_for_function("() => /not here/.test($('.df-deck h2').text())")
+    check(f"{p.name}: a deck that is gone says so", "taken away" in page.locator(".df-deck").inner_text() and page.title().startswith("Deck not found"), page.locator(".df-deck").inner_text())
+    hall.picture(page, f"address-gone-{width}")
+    page.locator("button", has_text="Search the decks").click()
+    page.wait_for_selector(".df-row")
+    check(f"{p.name}: and offers the search", at() == "decks.html" and page.title() == "Find a deck - Gemp-Swccg", [at(), page.title()])
+    server.failing = {"/deck/about": 500}
+    page.goto(root + "decks.html?deck=t1")
+    page.wait_for_function("() => /could not be loaded/.test($('.df-deck h2').text())")
+    check(f"{p.name}: a server in trouble is not a deck that is gone; no script error", not page.errors, page.errors)
     page.close()
 
 
@@ -468,6 +546,7 @@ def main():
             alone(browser, width)
         for width in (1280, 390):
             to_a_game(browser, width)
+            addresses(browser, width)
             offered(browser, width)
         for width in (1280, 768, 390):
             in_hall(browser, width)

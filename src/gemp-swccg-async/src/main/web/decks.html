@@ -26,8 +26,9 @@
         $(document).ready(function () {
             new DeckFinder("#finder", {
                 search: location.search,
+                address: true,
                 // The address says the search, so it can be sent to somebody
-                changed: function (search) { history.replaceState(null, "", location.pathname + search); },
+                changed: function (search) { history.replaceState(history.state, "", location.pathname + search); },
                 buttons: function (deck) {
                     // A deck of the wiki that GEMP has no cards of opens from its deck file; a page with a part of the cards has none
                     var from = deck.page && !deck.ready ? "wikideck=" + encodeURIComponent(deck.file) : "finddeck=" + encodeURIComponent(deck.id);

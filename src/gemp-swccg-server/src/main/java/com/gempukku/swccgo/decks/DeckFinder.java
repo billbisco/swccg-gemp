@@ -78,6 +78,11 @@ public class DeckFinder {
             return page() == null;
         }
 
+        /** The deck's name for its address, for a deck of the catalogue; else {@code null}. */
+        default String link() {
+            return null;
+        }
+
         /** The cards of a deck of the catalogue with what is to be said about them, or {@code null}. */
         default WikiDeckFile opened() {
             return null;
@@ -113,6 +118,14 @@ public class DeckFinder {
                         Integer year, Integer wins, String finish, Side side, String start, char[] titles, int size, boolean whole, Source source) {
         public SwccgDeck deck() {
             return source.deck();
+        }
+
+        /**
+         * What the deck is called in its address: by where it is from ("wiki:12345", "t12", "g34d", "sample:name"), with and without the catalogue. byId()
+         * finds it by this name also after the catalogue was filled anew, when "c123" can be another deck. {@code null} for a player's own.
+         */
+        public String link() {
+            return kind.equals(MINE) ? null : source.link() != null ? source.link() : kind.equals(SAMPLE) ? "sample:" + name : id;
         }
     }
 
@@ -159,6 +172,8 @@ public class DeckFinder {
     /** Whether _all is from the catalogue. */
     private volatile boolean _catalogued;
     private volatile List<Found> _all;
+    /** Games whose list was played again later, with the game that it is found by: "g5d", "g7d". A link that was sent before still leads to it. */
+    private volatile Map<String, String> _playedAgain = Map.of();
     private volatile long _loaded;
     private final AtomicBoolean _loading = new AtomicBoolean();
 
@@ -269,11 +284,16 @@ public class DeckFinder {
         }
         if (leagues != null) {
             // The same list played again by the same player in the same league is shown once, at its latest game
-            Set<String> seen = new HashSet<>();
+            Map<String, String> seen = new HashMap<>(), again = new HashMap<>();
             List<Found> found = new ArrayList<>();
-            for (PublicDeckDAO.PublicDeck deck : leagues)
-                if (seen.add(deck.eventId() + "\n" + deck.player() + "\n" + deck.contents()))
+            for (PublicDeckDAO.PublicDeck deck : leagues) {
+                String latest = seen.putIfAbsent(deck.eventId() + "\n" + deck.player() + "\n" + deck.contents(), deck.id());
+                if (latest == null)
                     add(found, deck, LEAGUE);
+                else
+                    again.put(deck.id(), latest);
+            }
+            _playedAgain = again;
             events.put(LEAGUE, found);
         }
         return events;
@@ -402,7 +422,7 @@ public class DeckFinder {
     /** Only what is public now is found, whatever the catalogue has. */
     public Found byId(String id) {
         List<Found> all = all();
-        String now = _catalogued ? _catalog.id(id) : id;
+        String shown = _playedAgain.getOrDefault(id, id), now = _catalogued ? _catalog.id(shown) : shown;
         Found found = all.stream().filter(deck -> deck.id().equals(now)).findFirst().orElse(null);
         return found == null || !_catalogued ? found : _catalog.open(found);
     }

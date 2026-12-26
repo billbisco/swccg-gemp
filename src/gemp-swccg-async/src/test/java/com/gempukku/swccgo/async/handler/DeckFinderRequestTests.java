@@ -285,4 +285,15 @@ public class DeckFinderRequestTests {
         assertEquals("Too many tables", JSON.parseObject(post("/play", "id=t1&other=t2&against=person", _cookie).body).getString("problem"));
         verify(_decks, never()).saveDeckForPlayer(any(), any(), any());
     }
+
+    @Test
+    public void ADeckByItsAddressNeedsNoSignIn() throws Exception {
+        JSONObject answer = JSON.parseObject(get("/about", "id=t12", null).body);
+        assertFalse(answer.getBooleanValue("member"));
+        assertEquals("t12 <b>Hunt</b>", answer.getJSONObject("deck").getString("link") + " " + answer.getJSONObject("deck").getString("name"));
+        assertTrue(JSON.parseObject(get("/about", "id=wiki:12345", _cookie).body).getBooleanValue("member"));
+        for (String id : List.of("id=t99", "id=c12", "id=mine:My+secret", ""))
+            assertEquals(404, refused("/about", id, _cookie), id);
+        assertNull(find("mine=true&kind=mine", _cookie).getJSONArray("decks").getJSONObject(0).getString("link"));
+    }
 }
