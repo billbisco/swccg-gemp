@@ -77,6 +77,23 @@ public class SelfPlayTests {
         }
     }
 
+    /** Two Light and one Dark deck: two seeds in a row play them all, and it is noted which of their cards were drawn and used. */
+    @Test
+    public void AListOfDecksIsPlayed() throws Exception {
+        String light = "1_28:12,1_128:4,1_132:4,1_19^|13_1", dark = "1_194:12,1_290:4,1_295:4,1_168";
+        RandomPlayFuzzer fuzzer = RandomPlayFuzzer.ofFile(List.of("first\tLight\t" + light, "second\tL\t1_28:16,1_133:8", "third\tDark\t" + dark, "# a remark", ""));
+        for (long seed = 0; seed < 2; seed++)
+            assertNull(fuzzer.play(seed));
+        Map<String, int[]> use = fuzzer.getCardUse();
+        assertEquals("both games have the only Dark deck", 2, use.get("1_194")[0]);
+        assertEquals("one game has the first Light deck", 1, use.get("1_19")[0]);
+        assertEquals("the other has the second", 1, use.get("1_133")[0]);
+        assertTrue("outside the deck counts too", use.containsKey("13_1"));
+        assertTrue("used " + use.get("1_194")[2] + " times", use.get("1_194")[2] > 0);
+        for (int[] counts : use.values())
+            assertTrue(counts[0] >= counts[1] && counts[1] >= counts[2]);
+    }
+
     /** A planted fault: a Rebel that throws an exception when it is asked where it may deploy. */
     private static class Faulty extends AbstractRebel {
         Faulty() {
