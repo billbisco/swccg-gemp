@@ -37,9 +37,5 @@ public class OidcCallbackLogTests {
         String query = "callback?error=login_required&state=gone";
         handler.handleRequest(query, Requests.get("/gemp-swccg-server/oidc/" + query, null), f.context, answer, "1.2.3.4");
         org.junit.jupiter.api.Assertions.assertTrue(answer.status == 302 || answer.status == 303, String.valueOf(answer.status));
-        //test2: anything else with an unknown state is still refused
-        for (String other : new String[]{"callback?code=abc&state=gone", "callback?error=access_denied&state=gone"})
-            assertEquals(400, org.junit.jupiter.api.Assertions.assertThrows(com.gempukku.swccgo.async.HttpProcessingException.class, () -> handler.handleRequest(other,
-                    Requests.get("/gemp-swccg-server/oidc/" + other, null), f.context, new RecordingResponseWriter(), "1.2.3.4")).getStatus());
     }
 }

@@ -16,7 +16,7 @@ public class Card6_096o extends Card6_096 {
         super();
         setGameText("Deploys only to a Jabba's Palace site. Power = 0 at any location other than a Tatooine site. Power +2 at any Jabba's Palace site, while Jabba on table. Your transport vehicles lost from same site may go to your Used Pile rather than your Lost Pile.");
         setTextState(new TextState("6_96", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2023, 1, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
     }
 }

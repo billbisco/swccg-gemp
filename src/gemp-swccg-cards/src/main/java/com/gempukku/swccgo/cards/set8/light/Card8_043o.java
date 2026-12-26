@@ -60,21 +60,20 @@ import java.util.List;
  * Set: Endor
  * Type: Epic Event
  * Title: Deactivate The Shield Generator
- * Text state: o (as printed, June 1998; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 30 June 1999; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Deactivate The Shield Generator]] (Decipher archive scan): "During your control
  * phase ... attempt to 'blow away' Bunker" with no once-per-phase limit, so the attempt may be repeated in the same
  * control phase. The PC errata ([[Deactivate The Shield Generator (PC Errata)]], current card Card8_043) allows one
- * attempt during each of your control phases. The PC errata date is not known; supersededOn is an upper bound
- * (Advanced Rulebook 2023 Appendix A, PDF dated 30 July 2023).
+ * attempt during each of your control phases. Superseded by the Players Committee rules post 935652 (9 March 2015).
  */
 public class Card8_043o extends AbstractEpicEventDeployable {
     public Card8_043o() {
         super(Side.LIGHT, PlayCardZoneOption.ATTACHED, Title.Deactivate_The_Shield_Generator, Uniqueness.UNRESTRICTED, ExpansionSet.ENDOR, Rarity.R);
         setGameText("Deploy on Bunker. During your control phase, if you control Bunker with a Rebel, attempt to \"blow away\" Bunker as follows: Charges! Come On, Come On!: Draw two destiny. Add 3 to total for each Explosive Charge on Bunker. Move! Move! Move!: If total destiny > 12, your characters here may relocate to Back Door for free, Bunker and Landing Platform (if on table) are \"blown away,\" opponent loses 8 Force and this card is lost.");
         setTextState(new TextState("8_43", "Printed",
-                "Endor printing (Decipher, June 1998)",
-                LocalDate.of(1998, 6, 1), LocalDate.of(2023, 7, 30)));
+                "Endor printing (Decipher, 30 June 1999)",
+                LocalDate.of(1999, 6, 30), LocalDate.of(2015, 3, 9)));
         addIcons(Icon.ENDOR);
     }
 

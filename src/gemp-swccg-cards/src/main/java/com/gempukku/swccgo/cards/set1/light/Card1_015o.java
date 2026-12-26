@@ -23,13 +23,14 @@ import java.util.List;
  * printed she adds 2 to power only of capital starships she pilots. The Players Committee's errata
  * ([[Kal'Falnl C'ndros (PC Errata)]], SWCCG 2023 Advanced Rulebook Appendix A) made it "anything she pilots", which is
  * the current card (Card1_015). Her battle destiny text and boarding limits play as the current card.
+ * Superseded by the Decipher Glossary Version 2.0 (November 1998).
  */
 public class Card1_015o extends Card1_015 {
     public Card1_015o() {
         super();
         setGameText("If both players draw one battle destiny involving Kal, and yours is higher, the opponent's destiny is reduced to zero. Landspeed = 3. Adds 2 to power of capital starships she pilots. Legs too long to board starfighters or enclosed vehicles.");
         setTextState(new TextState("1_15", "Printed", "Premiere (December 1995)",
-                LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1995, 12, 1), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

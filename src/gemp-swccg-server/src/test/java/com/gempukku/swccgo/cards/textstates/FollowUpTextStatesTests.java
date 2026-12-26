@@ -76,14 +76,15 @@ public class FollowUpTextStatesTests {
         return state;
     }
 
-    private static final LocalDate AR_2023 = LocalDate.of(2023, 7, 30);
+    /** Players Committee Advanced Rulebook 1.7.1. */
+    private static final LocalDate AR_2007 = LocalDate.of(2007, 7, 6);
 
     // ---------------------------------------------------------------- Dark Rage (13_64o): no Jedi targeted
 
     @Test
     public void DarkRagePrintedHasItsText() {
         assertState("13_64o", "If opponent just initiated a duel, use 3 Force to cancel it. OR Take Deep Hatred into hand from Reserve Deck; reshuffle. OR If Maul has no combat cards, place an opponent's combat card (random selection) in opponent's Used Pile. (Immune to Sense.)",
-                "Printed", LocalDate.of(2001, 10, 31), AR_2023);
+                "Printed", LocalDate.of(2001, 10, 31), LocalDate.of(2016, 5, 31));
     }
 
     /** Maul (no combat cards) and a Rebel Trooper with a combat card; returns the scenario with Dark Rage in hand. */
@@ -118,7 +119,7 @@ public class FollowUpTextStatesTests {
     @Test
     public void DfsSquadronStarfighterPrintedHasArmorAndNoManeuver() {
         var printed = assertState("14_115o", "Deploys -1 to Naboo or same system as your battleship. While at same system as your battleship, may deploy Droid Starfighter Laser Cannons here from Reserve Deck; reshuffle.",
-                "Printed", LocalDate.of(2001, 12, 1), AR_2023);
+                "Printed", LocalDate.of(2001, 12, 12), AR_2007);
         var bare = library.getSwccgoCardBlueprint("14_115");
         assertEquals(2f, printed.getArmor(), 0.01f);
         assertNull(printed.getManeuver());
@@ -165,25 +166,25 @@ public class FollowUpTextStatesTests {
     @Test
     public void WatchYourStepPrintedFlipsToItsOwnSevenSide() {
         var front = assertState("10_26o", "Deploy Cantina, Docking Bay 94, and Tatooine system. For remainder of game, opponent activates no Force at your Cantina. Your cards with ability are deploy +6 except Luke, smugglers, freighters, and [Independent] starships. Opponent's game text on Kessel system is canceled. While this side up, once during each of your deploy phases, may take Corellia or Kessel into hand from Reserve Deck; reshuffle. Flip this card if you occupy two battlegrounds with smugglers or have completed two Kessel Runs.",
-                "Printed", LocalDate.of(2001, 1, 10), AR_2023);
+                "Printed", LocalDate.of(2001, 1, 10), AR_2007);
         assertEquals("Card10_026o", front.getClass().getSimpleName());
         var back = library.getSwccgoCardBlueprintBack("10_26o");
         assertEquals("Card10_026o_BACK", back.getClass().getSimpleName());
         assertState(back, library.getSwccgoCardBlueprintBack("10_26"), "10_26_BACK",
                 "While this side up, your Force generation is +1 at each system you control with a smuggler. Opponent's Force generation at non-battlegrounds is limited to 1. When you have two or more smugglers in a battle, add one battle destiny. Each of your smugglers is forfeit +2. Once during each turn, may play one interrupt from Lost Pile (then place that card out of play). Sense, Alter, and Keep Your Eyes Open may not be played. Flip this card if you do not occupy two battlegrounds (unless you have completed two Kessel Runs).",
-                "Printed", LocalDate.of(2001, 1, 10), AR_2023);
+                "Printed", LocalDate.of(2001, 1, 10), AR_2007);
         assertNull(library.getSwccgoCardBlueprintBack("10_26").getTextState());
     }
 
     @Test
     public void HyperdriveGeneratorsGonePrintedFlipsToItsOwnSevenSide() {
-        var front = assertState("12_89o", null, "Printed", LocalDate.of(2001, 8, 1), AR_2023);
+        var front = assertState("12_89o", null, "Printed", LocalDate.of(2001, 8, 8), AR_2007);
         assertEquals("Card12_089o", front.getClass().getSimpleName());
         var back = library.getSwccgoCardBlueprintBack("12_89o");
         assertEquals("Card12_089o_BACK", back.getClass().getSimpleName());
         assertState(back, library.getSwccgoCardBlueprintBack("12_89"), "12_89_BACK",
                 "While this side up, your unique (•) Republic characters are power +1 and forfeit +2. Aliens may not have their deploy cost modified and Imperials deploy +1 to Tatooine sites. Whenever you draw battle destiny, may retrieve 1 Force (Force retrieved in this way may be taken into hand.) While Queen's Royal Starship at a planet system, once during each of opponent's control phases may activate up to 2 Force. Once during each of your control phases, opponent loses 1 Force for each battleground site you occupy with a senator.",
-                "Printed", LocalDate.of(2001, 8, 1), AR_2023);
+                "Printed", LocalDate.of(2001, 8, 8), AR_2007);
         assertNull(library.getSwccgoCardBlueprintBack("12_89").getTextState());
     }
 

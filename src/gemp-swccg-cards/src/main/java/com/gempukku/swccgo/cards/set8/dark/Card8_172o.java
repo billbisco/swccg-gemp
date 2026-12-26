@@ -30,12 +30,12 @@ import java.util.List;
  * Type: Vehicle
  * Subtype: Combat
  * Title: Tempest Scout 1
- * Text state: o (as printed, June 1998; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 30 June 1999; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Tempest Scout 1]] (Decipher archive scan): "adds 1 to attrition against
  * opponent" with no "here", so while Arnet pilots it, attrition against opponent is +1 in every battle. The PC errata
- * ([[Tempest Scout 1 (PC Errata)]], current card Card8_172) limits it to battles here. The PC errata date is not
- * known; supersededOn is an upper bound (Advanced Rulebook 2023 Appendix A, PDF dated 30 July 2023).
+ * ([[Tempest Scout 1 (PC Errata)]], current card Card8_172) limits it to battles here. Superseded by the Players
+ * Committee Advanced Rulebook 3.0, Appendix A (released 18 January 2016; not in version 2.0 of 2012).
  */
 public class Card8_172o extends AbstractCombatVehicle {
     public Card8_172o() {
@@ -43,8 +43,8 @@ public class Card8_172o extends AbstractCombatVehicle {
         setLore("Enclosed AT-ST assigned as first response to incidents at Endor control bunker. Piloted by Lieutenant Arnet.");
         setGameText("May add 2 pilots or passengers. May move as a 'react' for free. When Arnet piloting, immune to attrition < 4 and adds 1 to attrition against opponent.");
         setTextState(new TextState("8_172", "Printed",
-                "Endor printing (Decipher, June 1998)",
-                LocalDate.of(1998, 6, 1), LocalDate.of(2023, 7, 30)));
+                "Endor printing (Decipher, 30 June 1999)",
+                LocalDate.of(1999, 6, 30), LocalDate.of(2016, 1, 18)));
         addModelType(ModelType.AT_ST);
         addIcons(Icon.ENDOR, Icon.SCOMP_LINK);
         addKeywords(Keyword.ENCLOSED);

@@ -36,8 +36,8 @@ public class Card6_111o extends Card6_111 {
         super();
         setGameText("* Power = 1 + ability of opponent's highest-ability character present. Deploys only on Tatooine. Adds 1 to power of any starship he pilots.");
         setTextState(new TextState("6_111", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2023, 1, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
     }
 
     @Override

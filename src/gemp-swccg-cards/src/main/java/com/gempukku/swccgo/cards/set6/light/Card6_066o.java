@@ -23,8 +23,8 @@ public class Card6_066o extends Card6_066 {
         super();
         setGameText("Target one creature or up to two characters that just initiated an attack or battle against you at Back Door, Rancor Pit, Tatooine: Jabba's Palace or any docking bay. Draw destiny. Target(s) immediately lost if destiny +2 > defense value or total ability.");
         setTextState(new TextState("6_66", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2002, 1, 29)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

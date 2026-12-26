@@ -31,7 +31,7 @@ public class DecipherErrataTextStatesTests extends TextStateTestBase {
                     "If opponent just deployed a card (except an Immediate Effect), use 3 Force to return it to opponent's hand. Any Force used to deploy that card remains used. On opponent's next turn, if possible, opponent must redeploy that card (for free) using same target(s)."},
             {"3_127o1", "1998, 11, 1", "2002, 1, 29",
                     "If opponent just deployed a card (except an Immediate Effect), use 3 Force to return it to opponent's hand. Any Force used to deploy that card remains used. On opponent's next turn, if possible, opponent must redeploy that card (for free) using same target(s)."},
-            {"2_118d", "1998, 11, 1", "2017, 3, 1",
+            {"2_118d", "1998, 11, 1", "2003, 1, 27",
                     "Use 1 Force to target a starfighter's permanent pilot. Draw destiny. If destiny > 2, deploy on starfighter to remove permanent pilot (otherwise, Effect is lost). May add 1 pilot. (Immune to Alter.)"},
             {"3_76d", "1998, 11, 1", "2017, 3, 1",
                     "Deploy at same exterior site as your mining droid. 'Explodes' if a character deploys or moves (without using a vehicle or starfighter) to or across same site. Draw destiny. Character lost if destiny +2 > ability. Infantry Mine is also lost."},

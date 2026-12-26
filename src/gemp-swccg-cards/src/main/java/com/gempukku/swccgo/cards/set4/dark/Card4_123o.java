@@ -13,10 +13,11 @@ import java.time.LocalDate;
  * <p>
  * Printed Dagobah (Decipher, April 1997) card from wiki.swccg.com [[He Is Not Ready]] and its Decipher archive scan
  * (Dagobah-D-heisnotready-decipher-archive.gif): the same game text, printed without the uniqueness dot. The Players
- * Committee errata (SWCCG 2023 Advanced Rulebook Appendix A, p. 114: "This Effect is now unique (•)"; upper bound
- * 30 July 2023) made it unique, which the bare card has. Bill 2026-11-12 (ai-team-skills RULINGS.md "printed-text
- * readings" 6): the printed card is non-unique; the training destiny modifier of two copies on one character does not
- * stack (cumulative rule, ModifiersLogic).
+ * Committee errata (SWCCG 2023 Advanced Rulebook Appendix A, p. 114: "This Effect is now unique (•)"; first in the
+ * Players Committee Advanced Rulebook 2022, Appendix A (19 February 2022; not in version 3.27 of 13 January 2021))
+ * made it unique, which the bare card has. Bill 2026-11-12 (ai-team-skills RULINGS.md "printed-text readings" 6): the
+ * printed card is non-unique; the training destiny modifier of two copies on one character does not stack (cumulative
+ * rule, ModifiersLogic).
  */
 public class Card4_123o extends Card4_123 {
     public Card4_123o() {
@@ -24,6 +25,6 @@ public class Card4_123o extends Card4_123 {
         setUniqueness(Uniqueness.UNRESTRICTED);
         setTextState(new TextState("4_123", "Printed",
                 "Dagobah printing (Decipher, April 1997)",
-                LocalDate.of(1997, 4, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1997, 4, 1), LocalDate.of(2022, 2, 19)));
     }
 }

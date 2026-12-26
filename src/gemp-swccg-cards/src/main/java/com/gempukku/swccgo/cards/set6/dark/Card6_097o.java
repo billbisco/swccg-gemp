@@ -45,8 +45,8 @@ public class Card6_097o extends Card6_097 {
         super();
         setGameText("* Replaces any male Rodian for free (Rodian goes to Used Pile) or deploys for 3 Force. While at Audience Chamber, all your other Rodians are power +2 and whenever Greedo 'threatens' a smuggler you may add 2 to your destiny draw.");
         setTextState(new TextState("6_97", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2023, 1, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
     }
 
     @Override
