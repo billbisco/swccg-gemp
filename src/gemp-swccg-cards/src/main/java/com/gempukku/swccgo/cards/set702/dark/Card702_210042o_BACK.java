@@ -44,7 +44,7 @@ public class Card702_210042o_BACK extends Card702_210042_BACK {
         setGameText("Immediately, may [upload] any one card. While this side up, opponent's Force drains are -1 at non-Ralltiir locations. Your total battle destiny is +X, where X = number of Ralltiir locations your Imperials occupy. Always Thinking With Your Stomach is canceled. Flip this card and place a card from hand on Used Pile (if possible) if opponent controls at least two Ralltiir locations.");
         setTextState(new TextState("702_210042_BACK", "Printed",
                 "PC card image, 7 January 2019 (Virtual Set 10, 8 January 2019)",
-                LocalDate.of(2019, 1, 7), LocalDate.of(2021, 1, 11)));
+                LocalDate.of(2019, 1, 7), LocalDate.of(2019, 12, 8)));
     }
 
     @Override

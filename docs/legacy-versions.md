@@ -630,3 +630,6 @@ same words but no dates. Tests: `cards/textstates/DatedVersionsTests.java`.
 Also so: 15 October 2020 (errata sheet), 21 September 2021, 21 April 2022 (errata sheet), 15 August 2022 and 9 March 2026 (errata sheet and PC
 card data). `221_27o` ends on 28 June 2023, the first card image with the new words. `207_15o1` This Is MY Ship! is the text of 3 June 2023 to
 30 December 2024 (wording only). A date in a preview or spoiler post is not used: those texts went live later.
+Decipher cards: most printed texts with Players Committee errata end on 30 July 2023, the day of the Advanced Rulebook that was compared; the errata can
+be older. Dated by their own source: `12_79o` `12_170o` (Decipher Errata sheet, 16 April 2013), `9_143o` `9_144o` (the same, 31 May 2017), `112_1o`
+`112_15o` (rules post, 11 April 2021), `1_119o` (rules post, 11 January 2022). Also `702_210042o` Ralltiir Operations (V): December 2019 Errata sheet.

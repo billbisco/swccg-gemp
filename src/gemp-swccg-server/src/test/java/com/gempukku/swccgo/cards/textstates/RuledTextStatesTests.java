@@ -73,12 +73,12 @@ public class RuledTextStatesTests {
 
     @Test
     public void NabooBattlePlainsPrintedSaysTanks() {
-        var light = check("12_79o", null, LocalDate.of(2001, 8, 1), AR_2023);
+        var light = check("12_79o", null, LocalDate.of(2001, 8, 1), LocalDate.of(2013, 4, 16));
         assertEquals("Your tanks deploy +1 here.", light.getLocationDarkSideGameText());
         assertEquals("Your AATs deploy +1 here.", library.getSwccgoCardBlueprint("12_79").getLocationDarkSideGameText());
         assertEquals(library.getSwccgoCardBlueprint("12_79").getLocationLightSideGameText(), light.getLocationLightSideGameText());
 
-        var dark = check("12_170o", null, LocalDate.of(2001, 8, 1), AR_2023);
+        var dark = check("12_170o", null, LocalDate.of(2001, 8, 1), LocalDate.of(2013, 4, 16));
         assertEquals("Unless Gungan Energy Shield on table, your tanks are each power +2 here.", dark.getLocationDarkSideGameText());
         assertEquals(library.getSwccgoCardBlueprint("12_170").getLocationLightSideGameText(), dark.getLocationLightSideGameText());
         // Wording only (Bill 2026-11-12): every AAT is a tank, so the printed classes add no behaviour

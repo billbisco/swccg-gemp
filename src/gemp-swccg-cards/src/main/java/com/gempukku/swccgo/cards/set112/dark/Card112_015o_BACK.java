@@ -16,6 +16,6 @@ public class Card112_015o_BACK extends Card112_015_BACK {
         super();
         setTextState(new TextState("112_15_BACK", "Printed",
                 "Jabba's Palace Sealed Deck printing (Decipher, October 2000)",
-                LocalDate.of(2000, 10, 25), LocalDate.of(2024, 10, 15)));
+                LocalDate.of(2000, 10, 25), LocalDate.of(2021, 4, 11)));
     }
 }

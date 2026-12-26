@@ -37,7 +37,7 @@ public class Card702_210042o extends Card702_210042o1 {
         setGameText("Deploy Ralltiir system. For remainder of game, spaceport sites are immune to He Hasn't Come Back Yet and Ounee Ta. Your Force generation is +1 at each Ralltiir location. Once per battle, when you draw battle destiny, may exchange a card in hand with a card of same card type in Lost Pile. While this side up, once per turn, may [download] a site (or non-unique Imperial) to Ralltiir. Flip this card if Imperials control at least three Ralltiir sites and opponent controls no Ralltiir locations.");
         setTextState(new TextState("702_210042", "Printed",
                 "PC card image, 7 January 2019 (Virtual Set 10, 8 January 2019)",
-                LocalDate.of(2019, 1, 7), LocalDate.of(2021, 1, 11)));
+                LocalDate.of(2019, 1, 7), LocalDate.of(2019, 12, 8)));
     }
 
     @Override

@@ -19,7 +19,7 @@ import java.util.List;
  * Type: Objective
  * Former PC id: 210_42 until 15 July 2023
  * Title: Ralltiir Operations / In The Hands Of The Empire (V)
- * Text state: o1 (PC-E1, 11 January 2021; docs/legacy-versions.md "Text states")
+ * Text state: o1 (PC-E1, 8 December 2019; docs/legacy-versions.md "Text states")
  * <p>
  * PC-E1: any Ralltiir system (the current card: [Set 20] Ralltiir), +1 Force generation at every Ralltiir location
  * (the current card: sites), immunity to every Ounee Ta, and [Coruscant] Do They Have A Code Clearance? may be
@@ -30,8 +30,8 @@ public class Card702_210042o1 extends Card702_210042 {
         super();
         setGameText("Deploy Ralltiir system. For remainder of game, spaceport sites are immune to Always Thinking With Your Stomach, He Hasn't Come Back Yet, and Ounee Ta. Your Force generation is +1 at each Ralltiir location. While this side up, once per turn, may [download] a site (or non-unique Imperial) to Ralltiir. Flip this card if Imperials control at least three Ralltiir sites and opponent controls no Ralltiir locations.");
         setTextState(new TextState("702_210042", "PC-E1",
-                "PC card image, 11 January 2021 (the Players Committee's GEMP already played this text on 7 June 2020)",
-                LocalDate.of(2021, 1, 11), LocalDate.of(2022, 12, 11)));
+                "Players Committee \"December 2019 Errata\" sheet, 8 December 2019, effective immediately; the card image is of 11 January 2021",
+                LocalDate.of(2019, 12, 8), LocalDate.of(2022, 12, 11)));
     }
 
     @Override

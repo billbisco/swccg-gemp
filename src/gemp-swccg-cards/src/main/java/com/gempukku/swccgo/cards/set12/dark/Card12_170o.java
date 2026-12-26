@@ -24,6 +24,6 @@ public class Card12_170o extends Card12_170 {
         setLocationDarkSideGameText("Unless Gungan Energy Shield on table, your tanks are each power +2 here.");
         setTextState(new TextState("12_170", "Printed",
                 "Coruscant printing (Decipher, August 2001)",
-                LocalDate.of(2001, 8, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(2001, 8, 1), LocalDate.of(2013, 4, 16)));
     }
 }
