@@ -63,6 +63,7 @@ public final class LightsaberTableView {
             attack.put("defender", table.getOther(table.getAttacker()).getSeat());
             attack.put("need", table.getAttack() == Attack.STRIKE ? table.getNeed() : null);
             attack.put("riposte", table.isStrikeBack());
+            attack.put("lowerWins", table.isLowerWins());
             attack.put("leader", table.getLeader() != null ? table.getLeader().getSeat() : null);
             view.put("attack", attack);
         }
@@ -152,7 +153,9 @@ public final class LightsaberTableView {
                 seen.add(physical(card));
             d.put("seenCombatCards", seen);
         }
-        d.put("deck", deck(gameState, duelist, seat.equals(viewer)));
+        d.put("deck", deck(gameState, table, duelist, viewer));
+        if (seat.equals(viewer) && "clash".equals(table.getAsk(viewer)))
+            d.put("pressOutcome", pressOutcome(gameState, table, duelist));
         List<Map<String, Object>> destinies = new ArrayList<>();
         for (Duelist.Destiny destiny : duelist.getDestinies()) {
             Map<String, Object> shown = card(destiny.getCard());
@@ -184,6 +187,10 @@ public final class LightsaberTableView {
                 c.put("short", fightCard != null ? fightCard.getText() : null);
                 c.put("cost", fightCard != null ? fightCard.getCost() : null);
                 c.put("when", fightCard != null ? fightCard.getWhen().getText() : null);
+                // nothing but its destiny number
+                c.put("plain", fightCard == null);
+                c.put("ready", fightCard != null && fightCard.getWhen() == FightCard.When.READY);
+                c.put("lost", fightCard != null && fightCard.isLostWhenPlayed());
                 cards.add(c);
             }
             d.put("hand", cards);
@@ -191,8 +198,21 @@ public final class LightsaberTableView {
         return d;
     }
 
+    /** What drawing one more destiny would do, for a duelist who knows the next card and may draw it; otherwise null. */
+    private static Map<String, Object> pressOutcome(GameState gameState, LightsaberTable table, Duelist duelist) {
+        PhysicalCard next = gameState.getTopOfReserveDeck(duelist.getSeat());
+        if (next == null || !duelist.isKnown(next, false) || !table.canPress(duelist, gameState.getForcePile(duelist.getSeat()).size()))
+            return null;
+        // the Force for it comes off the Force Pile, so this is the card that is drawn
+        Map<String, Object> outcome = new LinkedHashMap<>();
+        outcome.put("feint", table.isFeint(duelist, number(next)));
+        outcome.put("value", table.getPressWorth(duelist, number(next)));
+        return outcome;
+    }
+
     /** What somebody who has kept track knows of a duelist's Reserve Deck and Force Pile, from the top. */
-    private static Map<String, Object> deck(GameState gameState, Duelist duelist, boolean own) {
+    private static Map<String, Object> deck(GameState gameState, LightsaberTable table, Duelist duelist, String viewer) {
+        boolean own = duelist.getSeat().equals(viewer);
         Map<String, Object> deck = new LinkedHashMap<>();
         Map<Integer, Integer> unseen = new TreeMap<>();
         double sum = 0;
@@ -201,7 +221,7 @@ public final class LightsaberTableView {
         for (boolean reserve : new boolean[]{true, false}) {
             List<Object> pile = new ArrayList<>();
             for (PhysicalCard card : reserve ? gameState.getReserveDeck(duelist.getSeat()) : gameState.getForcePile(duelist.getSeat())) {
-                boolean known = duelist.isKnown(card, !own);
+                boolean known = table.isKnownTo(viewer, duelist, card);
                 pile.add(known ? physical(card) : null);
                 if (!known)
                     hidden.add(card);
@@ -285,6 +305,8 @@ public final class LightsaberTableView {
             c.put("value", card.value());
         if (card.source() != null)
             c.put("source", card.source());
+        if ("left".equals(card.source()))
+            c.put("canceled", true);
         return c;
     }
 }

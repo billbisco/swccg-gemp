@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.processes.lightsaber;
 
+import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -11,6 +12,7 @@ import com.gempukku.swccgo.logic.lightsaber.Attack;
 import com.gempukku.swccgo.logic.lightsaber.DuelOption;
 import com.gempukku.swccgo.logic.lightsaber.DuelShownCard;
 import com.gempukku.swccgo.logic.lightsaber.Duelist;
+import com.gempukku.swccgo.logic.lightsaber.EffectKind;
 import com.gempukku.swccgo.logic.lightsaber.FightCard;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.stakes.Stakes;
@@ -39,8 +41,6 @@ public class LightsaberGameProcess implements GameProcess {
     /** A match nobody has won by then goes to the one who is ahead. */
     private static final int MOST_EXCHANGES = 80;
     private static final int MARAS_FIRST_ATTACK = 2;
-    private static final int DODGE = 3;
-    private static final int FORCE_LIGHTNING = 4;
     private static final int MACE_STRIKES_BACK = 2;
     private static final int BEN_COMES_BACK = 2;
 
@@ -57,10 +57,9 @@ public class LightsaberGameProcess implements GameProcess {
     private Duelist _next;
     /** Who made the attack that a strike back answers. */
     private Duelist _first;
-    private boolean _dodged;
-    private boolean _clinging;
-    private boolean _thrown;
     private boolean _over;
+    /** Who has played a READY card before this exchange. */
+    private final Set<Duelist> _readied = new HashSet<>();
     /** Who places no more combat cards this round. */
     private final Set<Duelist> _placedAll = new HashSet<>();
 
@@ -244,6 +243,8 @@ public class LightsaberGameProcess implements GameProcess {
         game.getGameState().removeCardsFromZone(List.of(card));
         put(game, card, Zone.USED_PILE);
         other.sees(card);
+        // Darth Sidious has seen it too, and where it went
+        other.showsToOther(card);
         game.getGameState().stackCard(top, other.getCharacter(), true, false, false);
         other.addCombatCard(top);
         other.sees(top);
@@ -256,9 +257,7 @@ public class LightsaberGameProcess implements GameProcess {
         _table.nextExchange();
         _using.clear();
         _passed.clear();
-        _dodged = false;
-        _clinging = false;
-        _thrown = false;
+        _readied.clear();
         _over = false;
         _first = null;
         // The Used Piles go under the Reserve Decks as they lie: whoever kept track knows what comes
@@ -300,6 +299,15 @@ public class LightsaberGameProcess implements GameProcess {
             List<PhysicalCard> hand = duelist.getTerminal() == null ? List.of() : hand(game, duelist);
             for (PhysicalCard card : hand)
                 options.add(new DuelOption("stack", "stack", "Return " + title(card) + " to your Used Pile", title(duelist.getTerminal()) + ": it comes back under your Reserve Deck.", null, shown(card)));
+            List<PhysicalCard> ready = new ArrayList<>();
+            if (!_readied.contains(duelist))
+                for (PhysicalCard card : hand(game, duelist)) {
+                    FightCard fightCard = fightCard(card);
+                    if (fightCard != null && fightCard.getWhen() == FightCard.When.READY && canPlayReady(game, duelist, fightCard)) {
+                        ready.add(card);
+                        options.add(new DuelOption("card", "ready", title(card), fightCard.getText(), fightCard.getCost(), shown(card)));
+                    }
+                }
             ask(game, duelist, "activate", "Activate Force", options, index -> {
                 if (index <= most) {
                     for (int i = 0; i < index; i++)
@@ -308,6 +316,10 @@ public class LightsaberGameProcess implements GameProcess {
                     String text = duelist.getName() + " activates " + (index == 0 ? "no" : String.valueOf(index)) + " Force.";
                     game.getGameState().sendMessage(text);
                     _table.event(game, "activate", duelist).with("amount", index).text(text);
+                    return;
+                }
+                if (index > most + hand.size()) {
+                    _todo.addFirst(g -> playReady(g, duelist, ready.get(index - most - 1 - hand.size())));
                     return;
                 }
                 PhysicalCard card = hand.get(index - most - 1);
@@ -321,6 +333,179 @@ public class LightsaberGameProcess implements GameProcess {
                 _table.event(game, "stacked", duelist).cards(List.of(shownCard)).onlyForSeat().text(duelist.getName() + " returns a card from hand to the Used Pile.");
             });
         }
+    }
+
+    // ---- READY cards: one before each exchange
+
+    private void playReady(SwccgGame game, Duelist duelist, PhysicalCard card) {
+        _todo.addFirst(g -> askToActivate(g, List.of(duelist)));
+        FightCard fightCard = fightCard(card);
+        // the other one's READY card came first and may have changed things
+        if (!canPlayReady(game, duelist, fightCard))
+            return;
+        _readied.add(duelist);
+        play(game, duelist, card, fightCard, g -> {
+            for (int i = fightCard.getEffects().size() - 1; i >= 0; i--) {
+                FightCard.Effect effect = fightCard.getEffects().get(i);
+                _todo.addFirst(h -> ready(h, duelist, effect));
+            }
+        });
+    }
+
+    private boolean canPlayReady(SwccgGame game, Duelist duelist, FightCard fightCard) {
+        if (force(game, duelist) < fightCard.getForce())
+            return false;
+        for (FightCard.Effect effect : fightCard.getEffects())
+            if (canReady(game, duelist, effect))
+                return true;
+        return false;
+    }
+
+    private boolean canReady(SwccgGame game, Duelist duelist, FightCard.Effect effect) {
+        GameState gameState = game.getGameState();
+        int reserve = gameState.getReserveDeckSize(duelist.getSeat());
+        int theirs = gameState.getReserveDeckSize(_table.getOther(duelist).getSeat());
+        int hand = gameState.getHand(duelist.getSeat()).size();
+        switch (effect.kind()) {
+            case ARRANGE:
+                return reserve > 1;
+            case ON_TOP:
+                // this card and another
+                return hand > 1;
+            case UNDER:
+                return reserve > 0;
+            case DRAW:
+                return hand <= LightsaberTable.MOST_CARDS;
+            case ACTIVATE:
+                return reserve > LightsaberTable.LEFT_IN_RESERVE;
+            case RATTLE:
+            case PEEK:
+                return theirs > 0;
+            default:
+                return false;
+        }
+    }
+
+    private void ready(SwccgGame game, Duelist duelist, FightCard.Effect effect) {
+        GameState gameState = game.getGameState();
+        Duelist other = _table.getOther(duelist);
+        List<PhysicalCard> reserve = gameState.getReserveDeck(duelist.getSeat());
+        switch (effect.kind()) {
+            case ARRANGE:
+                arrange(game, duelist, effect.number());
+                break;
+            case ON_TOP:
+                putOnTop(game, duelist);
+                break;
+            case UNDER: {
+                int amount = Math.min(effect.number(), reserve.size());
+                for (int i = 0; i < amount; i++) {
+                    PhysicalCard card = gameState.getTopOfReserveDeck(duelist.getSeat());
+                    gameState.removeCardsFromZone(List.of(card));
+                    put(game, card, Zone.USED_PILE);
+                }
+                String text = duelist.getName() + " puts the top " + (amount == 1 ? "card" : amount + " cards") + " of the Reserve Deck on the Used Pile.";
+                gameState.sendMessage(text);
+                _table.event(game, "under", duelist).with("amount", amount).text(text);
+                break;
+            }
+            case DRAW: {
+                List<DuelShownCard> drawn = new ArrayList<>();
+                for (int i = 0; i < effect.number() && hand(game, duelist).size() < LightsaberTable.MOST_CARDS; i++) {
+                    PhysicalCard card = drawIntoHand(game, duelist);
+                    if (card != null)
+                        drawn.add(shown(card));
+                }
+                String text = duelist.getName() + " draws " + drawn.size() + " card" + GameUtils.s(drawn.size()) + ".";
+                gameState.sendMessage(text);
+                _table.event(game, "tookCard", duelist).cards(drawn).onlyForSeat().text(text);
+                break;
+            }
+            case ACTIVATE: {
+                int amount = Math.max(0, Math.min(effect.number(), reserve.size() - LightsaberTable.LEFT_IN_RESERVE));
+                for (int i = 0; i < amount; i++)
+                    activate(game, duelist);
+                String text = duelist.getName() + " activates " + amount + " more Force.";
+                gameState.sendMessage(text);
+                _table.event(game, "activate", duelist).with("amount", amount).with("more", true).text(text);
+                break;
+            }
+            case RATTLE: {
+                PhysicalCard card = gameState.getTopOfReserveDeck(other.getSeat());
+                if (card == null)
+                    break;
+                gameState.removeCardsFromZone(List.of(card));
+                put(game, card, Zone.USED_PILE);
+                // it lands face up
+                other.shows(card);
+                String text = "The top card of " + possessive(other.getName()) + " Reserve Deck, " + title(card) + " (" + number(destinyNumber(card)) + "), goes to the Used Pile.";
+                gameState.sendMessage(text);
+                _table.event(game, "rattle", duelist).target(other.getSeat()).card(shown(card)).text(text);
+                break;
+            }
+            case PEEK: {
+                List<PhysicalCard> theirs = gameState.getReserveDeck(other.getSeat());
+                List<DuelShownCard> shown = new ArrayList<>();
+                for (PhysicalCard card : theirs.subList(0, Math.min(effect.number(), theirs.size()))) {
+                    other.showsToOther(card);
+                    shown.add(shown(card));
+                }
+                String text = duelist.getName() + " looks at the top " + (shown.size() == 1 ? "card" : shown.size() + " cards") + " of " + possessive(other.getName()) + " Reserve Deck.";
+                gameState.sendMessage(text);
+                _table.event(game, "peek", duelist).target(other.getSeat()).cards(shown).onlyForSeat().text(text);
+                break;
+            }
+            default:
+                break;
+        }
+        foresee(game, duelist);
+        foresee(game, other);
+    }
+
+    /** Looks at the top cards of the own Reserve Deck and puts one of them on top. */
+    private void arrange(SwccgGame game, Duelist duelist, int amount) {
+        List<PhysicalCard> reserve = game.getGameState().getReserveDeck(duelist.getSeat());
+        List<PhysicalCard> cards = new ArrayList<>(reserve.subList(0, Math.min(amount, reserve.size())));
+        if (cards.isEmpty())
+            return;
+        List<DuelOption> options = new ArrayList<>();
+        for (PhysicalCard card : cards) {
+            // nobody else can tell any more which of them lies where
+            duelist.sees(card);
+            options.add(new DuelOption("card", "top", title(card), card == cards.get(0) ? "It stays on top." : "Put it on top: your next destiny is " + number(destinyNumber(card)) + ".", null, shown(card)));
+        }
+        ask(game, duelist, "pick", "Put one of these on top of your Reserve Deck", options, index -> {
+            PhysicalCard card = cards.remove(index);
+            cards.add(0, card);
+            game.getGameState().removeCardsFromZone(List.of(card));
+            put(game, card, Zone.RESERVE_DECK);
+            foresee(game, duelist);
+            List<DuelShownCard> shown = new ArrayList<>();
+            for (PhysicalCard each : cards)
+                shown.add(shown(each));
+            String text = duelist.getName() + " looks at the top " + cards.size() + " cards of the Reserve Deck and puts one of them on top.";
+            game.getGameState().sendMessage(text);
+            _table.event(game, "arranged", duelist).cards(shown).onlyForSeat().text(text);
+        });
+    }
+
+    private void putOnTop(SwccgGame game, Duelist duelist) {
+        List<PhysicalCard> cards = hand(game, duelist);
+        if (cards.isEmpty())
+            return;
+        List<DuelOption> options = new ArrayList<>();
+        for (PhysicalCard card : cards)
+            options.add(new DuelOption("card", "top", title(card), "Put it on top: your next destiny is " + number(destinyNumber(card)) + ".", null, shown(card)));
+        ask(game, duelist, "pick", "Put a card from hand on top of your Reserve Deck", options, index -> {
+            PhysicalCard card = cards.get(index);
+            game.getGameState().removeCardsFromZone(List.of(card));
+            put(game, card, Zone.RESERVE_DECK);
+            duelist.sees(card);
+            foresee(game, duelist);
+            String text = duelist.getName() + " puts a card from hand on top of the Reserve Deck.";
+            game.getGameState().sendMessage(text);
+            _table.event(game, "onTop", duelist).cards(List.of(shown(card))).onlyForSeat().text(text);
+        });
     }
 
     private static void foresee(SwccgGame game, Duelist duelist) {
@@ -374,7 +559,7 @@ public class LightsaberGameProcess implements GameProcess {
                 add(options, steps, "attack", "combat", Attack.COMBAT.getName(), "Each draws 2 destiny or uses combat cards. The higher total wins.", null, null,
                         g -> attack(g, attacker, Attack.COMBAT, false));
             if (last != Attack.DUEL && force >= LightsaberTable.ATTACK_PRICE) {
-                add(options, steps, "attack", "duel", Attack.DUEL.getName(), "Each draws 2 destiny. You add " + (attacker.getDuelNumber() + LightsaberTable.CHALLENGE + attacker.getDuelBonus()) + ", they add " + (defender.getDuelNumber() + defender.getDuelBonus()) + ". Pressing costs less.", "Use 1 Force", null,
+                add(options, steps, "attack", "duel", Attack.DUEL.getName(), "Each draws 2 destiny. You add " + (attacker.getDuelNumber() + LightsaberTable.CHALLENGE + attacker.getDuelBonus()) + ", they add " + (defender.getDuelNumber() + defender.getDuelBonus()) + ". One more destiny uses only 1 Force.", "Use 1 Force", null,
                         g -> attack(g, attacker, Attack.DUEL, false));
                 if (is(attacker, "vader") && !attacker.isPerkUsed())
                     add(options, steps, "attack", "throw", "Duel and throw your lightsaber", "Add 1 to each of your duel destinies. Then you fight on without it: defense " + (attacker.getDefense() - 2) + ", no strike.", "Use 1 Force",
@@ -394,14 +579,6 @@ public class LightsaberGameProcess implements GameProcess {
                 _table.event(g, "ability", attacker).card(shown(card)).text(attacker.getName() + " takes Force Lightning into hand.");
                 _todo.addFirst(h -> askForAttack(h, attacker));
             });
-        for (PhysicalCard card : hand(game, attacker)) {
-            FightCard fightCard = fightCard(card);
-            if (fightCard != null && fightCard.getWhen() == FightCard.When.ATTACK_OR_ANSWER && force >= fightCard.getForce() && !defender.getCombatCards().isEmpty())
-                addCard(options, steps, card, fightCard, null, g -> {
-                    _todo.addFirst(h -> askForAttack(h, attacker));
-                    play(g, attacker, card, fightCard, h -> forcePush(h, attacker));
-                });
-        }
         ask(game, attacker, "attack", "Your attack", options, index -> _todo.addFirst(steps.get(index)));
     }
 
@@ -422,7 +599,7 @@ public class LightsaberGameProcess implements GameProcess {
             PhysicalCard lightsaber = attacker.getLightsaber();
             attacker.setPerkUsed(true);
             attacker.setLightsaberThrown();
-            _thrown = true;
+            _table.setThrown();
             _table.event(game, "ability", attacker).card(shown(lightsaber)).text(attacker.getName() + " throws his lightsaber: 1 more for each of his duel destinies.");
             game.getGameState().sendMessage(attacker.getSeat() + " throws " + GameUtils.getCardLink(lightsaber));
             game.getGameState().removeCardsFromZone(List.of(lightsaber));
@@ -448,7 +625,6 @@ public class LightsaberGameProcess implements GameProcess {
         Duelist defender = _table.getOther(attacker);
         _table.clearAttack();
         _passed.clear();
-        _dodged = false;
         _table.setAttack(Attack.STRIKE, attacker);
         _table.setStrikeBack(true);
         String text = attacker.getName() + " strikes back.";
@@ -471,15 +647,14 @@ public class LightsaberGameProcess implements GameProcess {
         for (PhysicalCard card : hand(game, defender)) {
             FightCard fightCard = fightCard(card);
             if (fightCard == null || !fightCard.isFor(attack) || force(game, defender) < fightCard.getForce()
-                    || (fightCard.getWhen() != FightCard.When.ANSWER && fightCard.getWhen() != FightCard.When.ATTACK_OR_ANSWER))
+                    || fightCard.getWhen() != FightCard.When.ANSWER)
                 continue;
-            if (fightCard == FightCard.DODGE && _dodged
-                    || fightCard == FightCard.CLINGING_TO_THE_EDGE && (_clinging || attacker.getCombatCards().isEmpty() || !defender.getCombatCards().isEmpty())
-                    || fightCard == FightCard.FORCE_PUSH && attacker.getCombatCards().isEmpty())
+            List<FightCard.Effect> effects = fightCard.getEffects(attack);
+            if (effects.stream().noneMatch(this::canAnswer))
                 continue;
             addCard(options, steps, card, fightCard, null, g -> {
                 _todo.addFirst(h -> askForAnswer(h, defender));
-                play(g, defender, card, fightCard, h -> answer(h, defender, fightCard));
+                play(g, defender, card, fightCard, h -> answer(h, defender, effects));
             });
         }
         if (options.isEmpty())
@@ -492,33 +667,61 @@ public class LightsaberGameProcess implements GameProcess {
                 });
     }
 
-    private void answer(SwccgGame game, Duelist defender, FightCard fightCard) {
-        Duelist attacker = _table.getAttacker();
-        switch (fightCard) {
-            case DODGE:
-                _dodged = true;
-                _table.event(game, "answer", defender).with("amount", -DODGE).text("Each destiny of the strike is " + DODGE + " less.");
-                break;
-            case CLINGING_TO_THE_EDGE:
-                _clinging = true;
-                _table.event(game, "answer", defender).text(defender.getName() + " will draw 3 destiny and use the best 2.");
-                break;
-            case FORCE_PUSH:
-                forcePush(game, defender);
-                break;
-            case PROJECTIVE_TELEPATHY:
-                askToPay(game, attacker, 2, Zone.USED_PILE);
-                break;
-            case A_JEDIS_CONCENTRATION:
-            case LIGHTSABER_PARRY:
-                if (_table.getAttack() == Attack.DUEL)
-                    askToPay(game, attacker, 4, Zone.LOST_PILE);
-                else
-                    cancelAttack(game);
-                break;
+    /** Whether it would change anything now: the same thing does not count twice. */
+    private boolean canAnswer(FightCard.Effect effect) {
+        switch (effect.kind()) {
+            case CANCEL:
+            case PAY:
+            case PAY_LOST:
+                return true;
+            case LESS:
+                return _table.getLess() < effect.number();
+            case BEST_OF_3:
+                return !_table.isBestOf3();
+            case LOWER_WINS:
+                return !_table.isLowerWins();
             default:
-                cancelAttack(game);
-                break;
+                return false;
+        }
+    }
+
+    private void answer(SwccgGame game, Duelist defender, List<FightCard.Effect> effects) {
+        Duelist attacker = _table.getAttacker();
+        for (FightCard.Effect effect : effects) {
+            if (_over || !canAnswer(effect))
+                continue;
+            switch (effect.kind()) {
+                case LESS: {
+                    _table.setLess(effect.number());
+                    String text = "Each destiny of " + attacker.getName() + " is " + effect.number() + " less in this attack.";
+                    game.getGameState().sendMessage(text);
+                    _table.event(game, "answer", defender).with("amount", -effect.number()).text(text);
+                    break;
+                }
+                case BEST_OF_3: {
+                    _table.setBestOf3();
+                    String text = defender.getName() + " will draw 3 destiny and use the best 2.";
+                    game.getGameState().sendMessage(text);
+                    _table.event(game, "answer", defender).text(text);
+                    break;
+                }
+                case LOWER_WINS: {
+                    _table.setLowerWins();
+                    String text = "The lower total wins this lightsaber combat.";
+                    game.getGameState().sendMessage(text);
+                    _table.event(game, "lowerWins", defender).text(text);
+                    break;
+                }
+                case PAY:
+                    askToPay(game, attacker, effect.number(), Zone.USED_PILE);
+                    break;
+                case PAY_LOST:
+                    askToPay(game, attacker, effect.number(), Zone.LOST_PILE);
+                    break;
+                default:
+                    cancelAttack(game);
+                    break;
+            }
         }
     }
 
@@ -538,7 +741,7 @@ public class LightsaberGameProcess implements GameProcess {
             }
             payForce(g, attacker, amount, to);
             g.getGameState().sendMessage(attacker.getSeat() + (to == Zone.LOST_PILE ? " loses " : " uses ") + amount + " Force");
-            _table.event(g, "answer", attacker).with("amount", amount).text(attacker.getName() + (to == Zone.LOST_PILE ? " loses " : " uses ") + amount + " Force and goes on.");
+            _table.event(g, "paid", attacker).with("amount", amount).text(attacker.getName() + (to == Zone.LOST_PILE ? " loses " : " uses ") + amount + " Force and goes on.");
         }));
     }
 
@@ -549,25 +752,6 @@ public class LightsaberGameProcess implements GameProcess {
         _table.event(game, "canceledAttack", attacker).with("kind", _table.getAttack().getId()).text(text);
         tell(game, "blocked", attacker);
         endWithoutScore();
-    }
-
-    private void forcePush(SwccgGame game, Duelist duelist) {
-        Duelist other = _table.getOther(duelist);
-        if (other.getCombatCards().isEmpty())
-            return;
-        PhysicalCard card = other.getCombatCards().get(game.getGameState().getRandom().nextInt(other.getCombatCards().size()));
-        DuelShownCard shownCard = shown(card);
-        boolean success = destinyNumber(card) > 4;
-        other.shows(card);
-        if (success) {
-            other.removeCombatCard(card);
-            game.getGameState().removeCardsFromZone(List.of(card));
-            put(game, card, Zone.RESERVE_DECK);
-        } else
-            payForce(game, duelist, 1, Zone.LOST_PILE);
-        String text = "The combat card is " + title(card) + " (" + number(destinyNumber(card)) + "): " + (success ? "it goes back on the Reserve Deck." : duelist.getName() + " loses 1 Force.");
-        game.getGameState().sendMessage(text);
-        _table.event(game, "blocked", other).card(shownCard).with("success", success).text(text);
     }
 
     // ---- the destinies
@@ -595,7 +779,7 @@ public class LightsaberGameProcess implements GameProcess {
             }
             options.add(new DuelOption("draw", "draw", "Draw 2 destiny", "Keep your combat cards.", null, null));
             uses.add(List.of());
-            ask(game, duelist, "draws", "Use combat cards, or draw", options, index -> _using.put(duelist, uses.get(index)));
+            ask(game, duelist, "draws", _table.isLowerWins() ? "The lower total wins: use combat cards, or draw" : "Use combat cards, or draw", options, index -> _using.put(duelist, uses.get(index)));
         }
     }
 
@@ -641,7 +825,8 @@ public class LightsaberGameProcess implements GameProcess {
             game.getGameState().removeCardsFromZone(List.of(card));
             shown.add(count(game, duelist, card, "combat", 0));
         }
-        boolean chooses = _clinging && duelist != _table.getAttacker();
+        // only somebody who draws can draw one more
+        boolean chooses = _table.isBestOf3() && duelist != _table.getAttacker() && shown.size() < 2;
         List<PhysicalCard> drawn = new ArrayList<>();
         while (shown.size() + drawn.size() < (chooses ? 3 : 2)) {
             PhysicalCard card = takeTopOfReserve(game, duelist);
@@ -649,25 +834,26 @@ public class LightsaberGameProcess implements GameProcess {
                 break;
             drawn.add(card);
         }
-        PhysicalCard left = chooses ? drawn.stream().min(Comparator.comparing(LightsaberGameProcess::destinyNumber)).orElse(null) : null;
+        Comparator<PhysicalCard> byDestiny = Comparator.comparing(LightsaberGameProcess::destinyNumber);
+        PhysicalCard left = shown.size() + drawn.size() < 3 ? null : drawn.stream().min(_table.isLowerWins() ? byDestiny.reversed() : byDestiny).orElse(null);
+        List<DuelShownCard> counted = new ArrayList<>(shown);
         for (PhysicalCard card : drawn)
             if (card == left) {
                 put(game, card, Zone.USED_PILE);
                 duelist.shows(card);
-            } else
-                shown.add(count(game, duelist, card, "deck", 0));
+                shown.add(shown(card, 0f, "left"));
+            } else {
+                DuelShownCard count = count(game, duelist, card, "deck", 0);
+                shown.add(count);
+                counted.add(count);
+            }
         _table.event(game, "draw", duelist).cards(shown).with("value", duelist.getTotal())
-                .text(duelist.getName() + (shown.isEmpty() ? " has no card left to draw." : ": " + words(shown) + (left != null ? " (" + title(left) + ", " + number(destinyNumber(left)) + ", is left out)" : "") + "."));
+                .text(duelist.getName() + (counted.isEmpty() ? " has no card left to draw." : ": " + words(counted) + (left != null ? " (" + title(left) + ", " + number(destinyNumber(left)) + ", is left out)" : "") + "."));
     }
 
     /** One destiny counts for a duelist; its card goes to the Used Pile. */
     private DuelShownCard count(SwccgGame game, Duelist duelist, PhysicalCard card, String source, float change) {
-        float value = destinyNumber(card) + change;
-        if (_table.getAttack() == Attack.STRIKE && duelist == _table.getAttacker())
-            value += duelist.getStrikeBonus() - (_dodged ? DODGE : 0);
-        else if (_table.getAttack() == Attack.DUEL && duelist == _table.getAttacker() && _thrown)
-            value++;
-        value = Math.max(0, value);
+        float value = _table.getValue(duelist, destinyNumber(card) + change);
         DuelShownCard shownCard = shown(card, value, source);
         duelist.addDestiny(new Duelist.Destiny(shownCard, value));
         put(game, card, Zone.USED_PILE);
@@ -683,7 +869,7 @@ public class LightsaberGameProcess implements GameProcess {
         game.getGameState().sendMessage(text);
     }
 
-    // ---- the clash: whoever is behind presses, plays a card or yields
+    // ---- the clash: whoever is behind draws one more destiny, plays a card or yields
 
     private void clash(SwccgGame game) {
         if (_over)
@@ -714,11 +900,11 @@ public class LightsaberGameProcess implements GameProcess {
         List<Step> steps = new ArrayList<>();
         for (PhysicalCard card : hand(game, duelist)) {
             FightCard fightCard = fightCard(card);
-            if (fightCard != null && canPlayInClash(game, duelist, fightCard, tie))
-                addCard(options, steps, card, fightCard, clashDetail(game, duelist, fightCard), g -> {
+            if (fightCard != null && !usable(game, duelist, fightCard, tie).isEmpty())
+                addCard(options, steps, card, fightCard, clashDetail(game, duelist, fightCard, tie), g -> {
                     _passed.clear();
                     _todo.addFirst(this::clash);
-                    play(g, duelist, card, fightCard, h -> playedInClash(h, duelist, fightCard, title(card)));
+                    play(g, duelist, card, fightCard, h -> playedInClash(h, duelist, fightCard, title(card), tie));
                 });
         }
         addClashAbility(duelist, options, steps);
@@ -726,7 +912,7 @@ public class LightsaberGameProcess implements GameProcess {
         boolean parries = _table.getAttack() == Attack.STRIKE && duelist != _table.getAttacker();
         boolean presses = _table.canPress(duelist, force(game, duelist));
         if (presses)
-            options.add(0, new DuelOption("press", "press", parries ? "Parry" : "Press the attack", parries ? "Draw 1 destiny and subtract it from the strike." : "Draw 1 more destiny.", "Use " + price + " Force", null));
+            options.add(0, new DuelOption("press", "press", parries ? "Draw 1 destiny against the strike" : "Draw 1 more destiny", pressDetail(duelist, parries), "Use " + price + " Force", null));
         if (presses)
             steps.add(0, g -> press(g, duelist, price, parries));
         if (options.isEmpty()) {
@@ -734,7 +920,7 @@ public class LightsaberGameProcess implements GameProcess {
             return;
         }
         options.add(new DuelOption("yield", "yield", tie ? "Play nothing" : "Yield", tie ? "It stays a tie." : _table.getAttack() == Attack.STRIKE && duelist == _table.getAttacker() ? "The strike misses." : "They win the round.", null, null));
-        ask(game, duelist, "clash", tie ? "A tie: press, play a card, or let it be" : behindBy(duelist), options, index -> {
+        ask(game, duelist, "clash", tie ? "A tie: draw 1 more destiny, play a card, or let it be" : behindBy(duelist), options, index -> {
             if (index < steps.size())
                 _todo.addFirst(steps.get(index));
             else
@@ -746,35 +932,64 @@ public class LightsaberGameProcess implements GameProcess {
         });
     }
 
+    private String pressDetail(Duelist duelist, boolean parries) {
+        String what = parries ? "It is subtracted from the strike" : _table.isLowerWins() ? "It is subtracted from your total" : _table.getAttack() == Attack.STRIKE ? "It adds to your strike" : "It adds to your total";
+        String feint = _table.getAttack() == Attack.STRIKE && !parries ? "their defense value is " + LightsaberTable.FEINT_AGAINST_DEFENSE + " less instead"
+                : "it cancels " + (_table.isLowerWins() ? "your" : "their") + " highest destiny instead";
+        return what + ". A " + (LightsaberTable.FEINT - 1) + " or " + LightsaberTable.FEINT + " is a feint: " + feint + ".";
+    }
+
     private void press(SwccgGame game, Duelist duelist, int price, boolean parries) {
         _passed.clear();
         _todo.addFirst(this::clash);
         payForce(game, duelist, price, Zone.USED_PILE);
         duelist.press();
-        String text = duelist.getName() + (parries ? " parries" : " presses") + ", using " + price + " Force.";
+        String text = duelist.getName() + " uses " + price + " Force to draw 1 " + (parries ? "destiny against the strike." : "more destiny.");
         game.getGameState().sendMessage(text);
         _table.event(game, "press", duelist).with("amount", price).with("parry", parries).text(text);
         tell(game, "press", duelist);
-        // The Emperor's will is stronger than his arm
-        int more = is(duelist, "emperor") ? 1 : 0;
-        if (parries)
-            subtract(game, duelist, "Parry", more);
-        else
-            addDestiny(game, duelist, more);
-    }
-
-    /** Draws destiny and subtracts it from the strike. */
-    private void subtract(SwccgGame game, Duelist duelist, String label, int more) {
-        Duelist other = _table.getOther(duelist);
         PhysicalCard card = takeTopOfReserve(game, duelist);
         if (card == null)
             return;
-        float value = destinyNumber(card) + more;
+        float printed = destinyNumber(card);
+        if (_table.isFeint(duelist, printed))
+            feint(game, duelist, card);
+        else if (_table.isPressSubtracted(duelist))
+            subtract(game, duelist, card, _table.getPressValue(duelist, printed), parries ? "Parry" : "One more destiny");
+        else
+            addDestiny(game, duelist, card, is(duelist, "emperor") ? 1 : 0);
+    }
+
+    /** A low card drawn by pressing: it does not count, but takes away their best. */
+    private void feint(SwccgGame game, Duelist duelist, PhysicalCard card) {
+        Duelist other = _table.getOther(duelist);
+        String text = duelist.getName() + " draws " + title(card) + " (" + number(destinyNumber(card)) + "): a feint";
+        put(game, card, Zone.USED_PILE);
+        duelist.shows(card);
+        if (_table.getAttack() == Attack.STRIKE && duelist == _table.getAttacker()) {
+            float less = _table.getFeintValue(duelist);
+            _table.setNeed(_table.getNeed() - LightsaberTable.FEINT_AGAINST_DEFENSE);
+            text += ". " + possessive(other.getName()) + " defense value is " + _table.getNeed() + " for this strike.";
+            game.getGameState().sendMessage(text);
+            _table.event(game, "feint", duelist).target(other.getSeat()).card(shown(card)).with("value", less).with("need", _table.getNeed()).text(text);
+            return;
+        }
+        Duelist.Destiny destiny = _table.getFeinted(duelist);
+        text += " that cancels " + (_table.isLowerWins() ? "their own " : "") + destiny.getCard().title() + " (" + number(destiny.getValue()) + ").";
+        game.getGameState().sendMessage(text);
+        _table.event(game, "feint", duelist).target(other.getSeat()).card(shown(card)).with("value", destiny.getValue()).text(text);
+        cancelDestiny(game, _table.isLowerWins() ? duelist : other, destiny);
+    }
+
+    /** Subtracts a destiny drawn: from the strike against this duelist, or from their own total when the lower one wins. */
+    private void subtract(SwccgGame game, Duelist duelist, PhysicalCard card, float value, String label) {
+        Duelist from = _table.getAttack() == Attack.STRIKE ? _table.getOther(duelist) : duelist;
         put(game, card, Zone.USED_PILE);
         duelist.shows(card);
         game.getGameState().sendMessage(duelist.getSeat() + " draws destiny " + GameUtils.getCardLink(card) + ": " + number(value));
-        other.addExtra(label, -value);
-        _table.event(game, "bonus", other).card(shown(card)).with("value", -value).with("label", label).text(title(card) + ": " + number(value) + " is subtracted from the strike.");
+        from.addExtra(label, -value);
+        _table.event(game, "bonus", from).card(shown(card)).with("value", -value).with("label", label)
+                .text(title(card) + ": " + number(value) + " is subtracted from " + (from == duelist ? possessive(duelist.getName()) + " total." : "the strike."));
     }
 
     private String behindBy(Duelist duelist) {
@@ -782,7 +997,7 @@ public class LightsaberGameProcess implements GameProcess {
         if (_table.getAttack() == Attack.STRIKE)
             return duelist == attacker ? "Your strike misses: " + number(attacker.getTotal()) + ", needs more than " + _table.getNeed()
                     : "The strike hits: " + number(attacker.getTotal()) + " against defense " + _table.getNeed();
-        return "You are behind, " + number(duelist.getTotal()) + " to " + number(_table.getOther(duelist).getTotal());
+        return (_table.isLowerWins() ? "The lower total wins, and you are behind, " : "You are behind, ") + number(duelist.getTotal()) + " to " + number(_table.getOther(duelist).getTotal());
     }
 
     private void nothingMore(SwccgGame game, Duelist duelist, boolean tie) {
@@ -806,78 +1021,89 @@ public class LightsaberGameProcess implements GameProcess {
         score(game, _table.getOther(duelist));
     }
 
-    private boolean canPlayInClash(SwccgGame game, Duelist duelist, FightCard fightCard, boolean tie) {
-        Duelist other = _table.getOther(duelist);
+    /** What the card would do for this duelist now; empty if it can't be played. */
+    private List<FightCard.Effect> usable(SwccgGame game, Duelist duelist, FightCard fightCard, boolean tie) {
         boolean attacking = duelist == _table.getAttacker();
-        if (!fightCard.isFor(_table.getAttack()) || force(game, duelist) < fightCard.getForce())
+        FightCard.When when = fightCard.getWhen();
+        if (force(game, duelist) < fightCard.getForce() || !when.isBehind()
+                || when == FightCard.When.BEHIND_ATTACKING && !attacking || when == FightCard.When.BEHIND_DEFENDING && attacking)
+            return List.of();
+        List<FightCard.Effect> usable = new ArrayList<>();
+        for (FightCard.Effect effect : fightCard.getEffects(_table.getAttack()))
+            if (canUse(game, duelist, effect, tie))
+                usable.add(effect);
+        return usable;
+    }
+
+    private boolean canUse(SwccgGame game, Duelist duelist, FightCard.Effect effect, boolean tie) {
+        Duelist other = _table.getOther(duelist);
+        boolean strike = _table.getAttack() == Attack.STRIKE;
+        boolean attacking = duelist == _table.getAttacker();
+        if (effect.kind() == EffectKind.AWAY)
+            return !tie && !(strike && attacking);
+        // everything else makes the own total higher or the other's lower, which only helps the other when the lower one wins
+        if (_table.isLowerWins())
             return false;
-        switch (fightCard.getWhen()) {
-            case BEHIND:
-                break;
-            case BEHIND_ATTACKING:
-                if (!attacking)
-                    return false;
-                break;
-            case BEHIND_DEFENDING:
-                if (attacking)
-                    return false;
-                break;
+        Duelist.Destiny lowest = duelist.getDestiny(false);
+        switch (effect.kind()) {
+            case ADD:
+            case ADD_DESTINY:
+                return !strike || attacking;
+            case ADD_LOST:
+                return (!strike || attacking) && destinyNumber(game.getGameState().getTopOfLostPile(duelist.getSeat())) > 0;
+            case REDRAW:
+                return lowest != null;
+            case ABILITY:
+                return lowest != null && lowest.getValue() < duelist.getAbility();
+            case CANCEL_HIGHEST:
+                return other.getDestiny(true) != null;
+            case CANCEL_COMBAT_CARD:
+                return other.getUsedCombatCard() != null;
+            case NEED:
+                return strike && attacking;
+            case SUBTRACT:
+            case SUBTRACT_DESTINY:
+                return strike && !attacking;
             default:
                 return false;
-        }
-        switch (fightCard) {
-            case HOUJIX:
-            case GHHHK:
-                return !tie && !_table.canPress(duelist, force(game, duelist)) && !(_table.getAttack() == Attack.STRIKE && attacking);
-            case A_JEDIS_RESILIENCE:
-                return !tie;
-            case FORCE_LIGHTNING:
-                return is(duelist, "emperor");
-            case STRIKE_BLOCKED:
-            case BLOW_PARRIED:
-                return other.getUsedCombatCard() != null;
-            case GLANCING_BLOW:
-            case END_THIS_DESTRUCTIVE_CONFLICT:
-                return other.getDestiny(true) != null;
-            case A_JEDIS_PATIENCE:
-                return duelist.getDestiny(false) != null;
-            case SMOKE_SCREEN:
-                return duelist.getDestiny(false) != null && duelist.getDestiny(false).getValue() < duelist.getAbility();
-            case A_JEDIS_FOCUS:
-                return destinyNumber(game.getGameState().getTopOfLostPile(duelist.getSeat())) > 0;
-            default:
-                return true;
         }
     }
 
     /** What the card would do right now, with the numbers. */
-    private String clashDetail(SwccgGame game, Duelist duelist, FightCard fightCard) {
+    private String clashDetail(SwccgGame game, Duelist duelist, FightCard fightCard, boolean tie) {
         Duelist other = _table.getOther(duelist);
-        switch (fightCard) {
-            case STRIKE_BLOCKED:
-            case BLOW_PARRIED:
-                return "Cancel their combat card " + other.getUsedCombatCard().getCard().title() + " (" + number(other.getUsedCombatCard().getValue()) + "). They draw destiny instead, minus 1.";
-            case GLANCING_BLOW:
-            case END_THIS_DESTRUCTIVE_CONFLICT:
-                return "Cancel their " + other.getDestiny(true).getCard().title() + " (" + number(other.getDestiny(true).getValue()) + ").";
-            case A_JEDIS_PATIENCE:
-                return "Cancel your " + number(duelist.getDestiny(false).getValue()) + " and draw another.";
-            case SMOKE_SCREEN:
-                return "Your ability, " + duelist.getAbility() + ", in place of your " + number(duelist.getDestiny(false).getValue()) + ".";
-            case A_JEDIS_FOCUS: {
-                PhysicalCard top = game.getGameState().getTopOfLostPile(duelist.getSeat());
-                return "Add " + number(destinyNumber(top)) + ": " + title(top) + " is on top of your Lost Pile.";
+        List<String> details = new ArrayList<>();
+        for (FightCard.Effect effect : usable(game, duelist, fightCard, tie))
+            switch (effect.kind()) {
+                case CANCEL_COMBAT_CARD:
+                    details.add("Cancel their combat card " + other.getUsedCombatCard().getCard().title() + " (" + number(other.getUsedCombatCard().getValue()) + "). They draw destiny instead" + (effect.number() > 0 ? ", minus " + effect.number() : "") + ".");
+                    break;
+                case CANCEL_HIGHEST:
+                    details.add("Cancel their " + other.getDestiny(true).getCard().title() + " (" + number(other.getDestiny(true).getValue()) + ").");
+                    break;
+                case REDRAW:
+                    details.add("Cancel your " + number(duelist.getDestiny(false).getValue()) + " and draw another.");
+                    break;
+                case ABILITY:
+                    details.add("Your ability, " + duelist.getAbility() + ", in place of your " + number(duelist.getDestiny(false).getValue()) + ".");
+                    break;
+                case ADD_LOST: {
+                    PhysicalCard top = game.getGameState().getTopOfLostPile(duelist.getSeat());
+                    details.add("Add " + number(destinyNumber(top)) + ": " + title(top) + " is on top of your Lost Pile.");
+                    break;
+                }
+                default:
+                    // its text says it already
+                    return null;
             }
-            default:
-                return null;
-        }
+        return String.join(" ", details);
     }
 
     private void addClashAbility(Duelist duelist, List<DuelOption> options, List<Step> steps) {
         if (duelist.isPerkUsed())
             return;
-        if (is(duelist, "quigon") && duelist.getDestiny(false) != null && (_table.getAttack() != Attack.STRIKE || duelist == _table.getAttacker()))
-            add(options, steps, "ability", "redraw", "Redraw a destiny", "Cancel your " + number(duelist.getDestiny(false).getValue()) + " and draw another. Once a round.", null, shown(duelist.getCharacter()), g -> {
+        if (is(duelist, "quigon") && worst(duelist) != null)
+            add(options, steps, "ability", "redraw", "Redraw a destiny", "Cancel your " + number(worst(duelist).getValue()) + " and draw another. Once a round.", null, shown(duelist.getCharacter()), g -> {
                 ability(g, duelist, "redraws a destiny");
                 redraw(g, duelist);
             });
@@ -885,8 +1111,15 @@ public class LightsaberGameProcess implements GameProcess {
             add(options, steps, "ability", "again", "Strike again", "Draw 2 new destiny. Once a round.", null, shown(duelist.getLightsaber()), g -> {
                 ability(g, duelist, "strikes again with the other blade");
                 duelist.clearExchange();
+                // it is a new strike
+                _table.setNeed(_table.getOther(duelist).getDefense());
                 drawTwo(g, duelist);
             });
+    }
+
+    /** The destiny that serves the duelist least: the lowest, or the highest when the lower total wins. */
+    private Duelist.Destiny worst(Duelist duelist) {
+        return duelist.getDestiny(_table.isLowerWins());
     }
 
     private void ability(SwccgGame game, Duelist duelist, String what) {
@@ -897,61 +1130,61 @@ public class LightsaberGameProcess implements GameProcess {
         _table.event(game, "ability", duelist).card(shown(duelist.getCharacter())).text(duelist.getName() + " " + what + ".");
     }
 
-    private void playedInClash(SwccgGame game, Duelist duelist, FightCard fightCard, String title) {
+    private void playedInClash(SwccgGame game, Duelist duelist, FightCard fightCard, String title, boolean tie) {
+        for (FightCard.Effect effect : fightCard.getEffects(_table.getAttack()))
+            if (!_over && canUse(game, duelist, effect, tie))
+                use(game, duelist, fightCard, effect, title);
+    }
+
+    private void use(SwccgGame game, Duelist duelist, FightCard fightCard, FightCard.Effect effect, String title) {
         Duelist other = _table.getOther(duelist);
-        switch (fightCard) {
-            case SWING_AND_A_MISS: {
-                subtract(game, duelist, title, 0);
+        switch (effect.kind()) {
+            case ADD:
+                extra(game, duelist, title, effect.number(), "bonus");
                 break;
-            }
-            case A_JEDIS_FOCUS: {
-                PhysicalCard top = game.getGameState().getTopOfLostPile(duelist.getSeat());
-                // A Jedi's Focus itself is lost when played: the card under it was the one meant
+            case ADD_DESTINY:
+                addDestiny(game, duelist, effect.number());
+                break;
+            case ADD_LOST: {
                 List<PhysicalCard> lost = game.getGameState().getLostPile(duelist.getSeat());
-                if (FightCard.A_JEDIS_FOCUS == fightCard(top) && lost.size() > 1)
+                PhysicalCard top = lost.get(0);
+                // this card itself is lost when played: the card under it was the one meant
+                if (fightCard(top) == fightCard && fightCard.isLostWhenPlayed() && lost.size() > 1)
                     top = lost.get(1);
                 extra(game, duelist, title(top), destinyNumber(top), "bonus");
                 break;
             }
-            case A_JEDIS_PATIENCE:
+            case REDRAW:
                 redraw(game, duelist);
                 break;
-            case COURAGE_OF_A_SKYWALKER:
-            case THE_FORCE_IS_STRONG_WITH_THIS_ONE:
-            case FOCUSED_ATTACK:
-            case I_HAVE_YOU_NOW:
-            case RELEASE_YOUR_ANGER:
-                addDestiny(game, duelist, 0);
-                break;
-            case GLANCING_BLOW:
-            case END_THIS_DESTRUCTIVE_CONFLICT:
-                cancelDestiny(game, other, other.getDestiny(true));
-                break;
-            case STRIKE_BLOCKED:
-            case BLOW_PARRIED:
-                cancelDestiny(game, other, other.getUsedCombatCard());
-                addDestiny(game, other, -1);
-                break;
-            case SMOKE_SCREEN:
+            case ABILITY:
                 cancelDestiny(game, duelist, duelist.getDestiny(false));
                 extra(game, duelist, "Ability", duelist.getAbility(), "bonus");
                 break;
-            case DONT_TREAD_ON_ME:
-            case SURFACE_DEFENSE:
-            case VADERS_ANGER:
-            case THE_EBB_OF_BATTLE:
-                extra(game, duelist, title, 1, "bonus");
+            case CANCEL_HIGHEST:
+                cancelDestiny(game, other, other.getDestiny(true));
                 break;
-            case DARK_STRIKE:
-                extra(game, duelist, title, 3, "bonus");
+            case CANCEL_COMBAT_CARD:
+                cancelDestiny(game, other, other.getUsedCombatCard());
+                addDestiny(game, other, -effect.number());
                 break;
-            case FORCE_LIGHTNING:
-                _table.setNeed(_table.getNeed() - FORCE_LIGHTNING);
-                _table.event(game, "bonus", other).with("need", _table.getNeed()).with("label", "Force Lightning").text(possessive(other.getName()) + " defense value is " + _table.getNeed() + ".");
+            case NEED: {
+                _table.setNeed(_table.getNeed() - effect.number());
+                String text = possessive(other.getName()) + " defense value is " + _table.getNeed() + " for this strike.";
+                game.getGameState().sendMessage(text);
+                _table.event(game, "bonus", other).with("need", _table.getNeed()).with("label", title).text(text);
                 break;
-            case A_JEDIS_RESILIENCE:
-            case HOUJIX:
-            case GHHHK:
+            }
+            case SUBTRACT:
+                extra(game, other, title, -effect.number(), "bonus");
+                break;
+            case SUBTRACT_DESTINY: {
+                PhysicalCard card = takeTopOfReserve(game, duelist);
+                if (card != null)
+                    subtract(game, duelist, card, destinyNumber(card) + effect.number(), title);
+                break;
+            }
+            case AWAY:
                 game.getGameState().sendMessage("Nobody wins this exchange");
                 _table.event(game, "saved", duelist).text(duelist.getName() + " gets away: nobody wins this exchange.");
                 tell(game, "blocked", other);
@@ -964,8 +1197,11 @@ public class LightsaberGameProcess implements GameProcess {
 
     private void addDestiny(SwccgGame game, Duelist duelist, float change) {
         PhysicalCard card = takeTopOfReserve(game, duelist);
-        if (card == null)
-            return;
+        if (card != null)
+            addDestiny(game, duelist, card, change);
+    }
+
+    private void addDestiny(SwccgGame game, Duelist duelist, PhysicalCard card, float change) {
         DuelShownCard shownCard = count(game, duelist, card, "added", change);
         _table.event(game, "added", duelist).card(shownCard).with("value", shownCard.value()).text(duelist.getName() + " adds " + words(List.of(shownCard)) + ".");
     }
@@ -980,7 +1216,7 @@ public class LightsaberGameProcess implements GameProcess {
     }
 
     private void redraw(SwccgGame game, Duelist duelist) {
-        cancelDestiny(game, duelist, duelist.getDestiny(false));
+        cancelDestiny(game, duelist, worst(duelist));
         addDestiny(game, duelist, 0);
     }
 
@@ -989,7 +1225,9 @@ public class LightsaberGameProcess implements GameProcess {
     /** Plays a fight card: it leaves the hand, its Force is paid, and it does what it does unless the other one cancels it. */
     private void play(SwccgGame game, Duelist duelist, PhysicalCard card, FightCard fightCard, Step effect) {
         DuelShownCard shownCard = putAway(game, duelist, card, fightCard);
-        _todo.addFirst(g -> mayBeCanceled(g, duelist, shownCard, fightCard, effect));
+        // Sense is only for Interrupts
+        boolean sensed = !fightCard.isImmuneToSense() && card.getBlueprint().getCardCategory() == CardCategory.INTERRUPT;
+        _todo.addFirst(g -> mayBeCanceled(g, duelist, shownCard, fightCard, sensed, effect));
     }
 
     private DuelShownCard putAway(SwccgGame game, Duelist duelist, PhysicalCard card, FightCard fightCard) {
@@ -1003,25 +1241,25 @@ public class LightsaberGameProcess implements GameProcess {
         return shownCard;
     }
 
-    private void mayBeCanceled(SwccgGame game, Duelist duelist, DuelShownCard played, FightCard fightCard, Step effect) {
+    private void mayBeCanceled(SwccgGame game, Duelist duelist, DuelShownCard played, FightCard fightCard, boolean sensed, Step effect) {
         Duelist other = _table.getOther(duelist);
         List<DuelOption> options = new ArrayList<>();
         List<Step> steps = new ArrayList<>();
         Set<String> offered = new HashSet<>();
         for (PhysicalCard card : hand(game, other)) {
             FightCard canceler = fightCard(card);
-            if (canceler == null || !offered.add(card.getBlueprintId(true)))
+            if (canceler == null || canceler.getForce() > force(game, other) || !offered.add(card.getBlueprintId(true)))
                 continue;
             if (canceler.cancels(fightCard))
-                add(options, steps, "cancel", "cancel", "Cancel it with " + title(card), null, null, shown(card), g -> {
+                add(options, steps, "cancel", "cancel", "Cancel it with " + title(card), null, canceler.getCost(), shown(card), g -> {
                     DuelShownCard shownCard = putAway(g, other, card, canceler);
                     canceled(g, other, duelist, shownCard, played);
                 });
-            else if (canceler.isSense() && !fightCard.isSense() && !fightCard.isImmuneToSense())
-                add(options, steps, "cancel", "sense", "Cancel it with Sense", "Draw destiny: less than your ability (" + other.getAbility() + ") cancels it.", null, shown(card), g -> {
+            else if (canceler.isSense() && !fightCard.isSense() && sensed)
+                add(options, steps, "cancel", "sense", "Cancel it with Sense", "Draw destiny: " + LightsaberTable.SENSE_DESTINY + " or less cancels it.", canceler.getCost(), shown(card), g -> {
                     DuelShownCard sense = putAway(g, other, card, canceler);
                     // Control may answer Sense
-                    _todo.addFirst(h -> mayBeCanceled(h, other, sense, canceler, i -> sense(i, other, duelist, sense, played, effect)));
+                    _todo.addFirst(h -> mayBeCanceled(h, other, sense, canceler, false, i -> sense(i, other, duelist, sense, played, effect)));
                     _afterCanceledSense = effect;
                 });
         }
@@ -1051,13 +1289,13 @@ public class LightsaberGameProcess implements GameProcess {
     private void sense(SwccgGame game, Duelist duelist, Duelist owner, DuelShownCard sense, DuelShownCard played, Step effect) {
         PhysicalCard card = takeTopOfReserve(game, duelist);
         float value = card == null ? 99 : destinyNumber(card);
-        boolean success = value < duelist.getAbility();
+        boolean success = value <= LightsaberTable.SENSE_DESTINY;
         if (card != null) {
             put(game, card, Zone.USED_PILE);
             duelist.shows(card);
-            String text = "Sense: destiny " + number(value) + ", needs less than " + duelist.getAbility() + ". " + (success ? "It works." : "It fails.");
+            String text = "Sense: destiny " + number(value) + ", needs " + LightsaberTable.SENSE_DESTINY + " or less. " + (success ? "It works." : "It fails.");
             game.getGameState().sendMessage(text);
-            _table.event(game, "sense", duelist).card(shown(card)).with("value", value).with("need", duelist.getAbility()).with("success", success).text(text);
+            _table.event(game, "sense", duelist).card(shown(card)).with("value", value).with("need", LightsaberTable.SENSE_DESTINY).with("success", success).text(text);
         }
         if (success)
             canceled(game, duelist, owner, sense, played);
@@ -1083,11 +1321,11 @@ public class LightsaberGameProcess implements GameProcess {
     private void score(SwccgGame game, Duelist winner) {
         Duelist loser = _table.getOther(winner);
         Attack attack = _table.getAttack();
-        float by = attack == Attack.STRIKE ? winner.getTotal() - _table.getNeed() : winner.getTotal() - loser.getTotal();
+        float by = attack == Attack.STRIKE ? winner.getTotal() - _table.getNeed() : Math.abs(winner.getTotal() - loser.getTotal());
         _over = true;
         winner.winRound();
         String text = attack == Attack.STRIKE ? winner.getName() + " hits, " + number(winner.getTotal()) + " against defense " + _table.getNeed()
-                : winner.getName() + " wins the " + attack.getName().toLowerCase(Locale.ROOT) + ", " + number(winner.getTotal()) + " to " + number(loser.getTotal());
+                : winner.getName() + " wins the " + attack.getName().toLowerCase(Locale.ROOT) + ", " + number(winner.getTotal()) + " to " + number(loser.getTotal()) + (_table.isLowerWins() ? " (the lower total wins)" : "");
         text += ". Round " + _table.getRound() + " is won.";
         game.getGameState().sendMessage(text);
         _table.event(game, "score", winner).target(loser.getSeat()).with("kind", attack.getId()).with("value", by).text(text);

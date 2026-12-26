@@ -31,6 +31,7 @@ public class LightsaberTableHost implements LightsaberTableListener {
     private Consumer<EarnedAchievement> _awards;
     private int _eventsSeen;
     private String _attack;
+    private boolean _lowerWins;
     private int _lastExchange = -1;
     private String _lastSaid;
 
@@ -64,14 +65,19 @@ public class LightsaberTableHost implements LightsaberTableListener {
         List<DuelEvent> events = table.getEvents();
         for (; _eventsSeen < events.size(); _eventsSeen++) {
             DuelEvent event = events.get(_eventsSeen);
-            if ("attack".equals(event.getType()))
+            if ("attack".equals(event.getType())) {
                 _attack = String.valueOf(event.getExtra().get("kind"));
+                _lowerWins = false;
+            } else if ("lowerWins".equals(event.getType()))
+                _lowerWins = true;
             else if ("score".equals(event.getType()) && _awards != null) {
                 Duelist winner = table.getDuelist(event.getSeat());
                 Duelist loser = winner != null ? table.getOther(winner) : null;
                 if (loser != null)
                     for (EarnedAchievement earned : LightsaberAwards.round(_attack, winner.getSeat(), winner.getName(), loser.getSeat(), loser.getName()))
-                        _awards.accept(earned);
+                        // the winner did not have the higher total then
+                        if (!_lowerWins || !earned.achievementId().equals(LightsaberAwards.HIGHER) && !earned.achievementId().equals(LightsaberAwards.LOWEST))
+                            _awards.accept(earned);
             }
         }
     }
