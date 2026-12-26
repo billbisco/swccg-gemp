@@ -36,7 +36,7 @@ public class Card223_009 extends AbstractNormalEffect {
     public Card223_009() {
         super(Side.DARK, 3, PlayCardZoneOption.ATTACHED, Title.Dark_Deal, Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
         setLore("'Perhaps you think you're being treated unfairly?' 'No.' 'Good. It would be unfortunate if I had to leave a garrison here.'");
-        setGameText("If you control two Cloud City sites and opponent controls none, deploy on [Special Edition] Bespin. At related sites where you have an alien/Imperial pair, your Force drains are +1 and, if you just won a battle there, may take any one card into hand from Used Pile; reshuffle.");
+        setGameText("If you control two Cloud City sites and opponent controls none, deploy on [Special Edition] Bespin system. At related sites where you have an alien/Imperial pair, your Force drains are +1 and, if you just won a battle there, may take any card into hand from Used Pile; reshuffle. [Immune to Alter.]");
         addImmuneToCardTitle(Title.Alter);
         addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_23);
         addKeywords(Keyword.DEPLOYS_ON_LOCATION);

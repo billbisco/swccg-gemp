@@ -1,6 +1,10 @@
 package com.gempukku.swccgo.cards.set214.dark;
 
 import com.gempukku.swccgo.common.TextState;
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.time.LocalDate;
 
@@ -20,6 +24,11 @@ public class Card214_007o extends Card214_007 {
         setTextState(new TextState("214_7", "Printed",
                 "PC card image, 18 March 2021 (Virtual Set 14)",
                 LocalDate.of(2021, 3, 18), LocalDate.of(2024, 12, 30)));
+    }
+
+    @Override
+    protected boolean characterJustPlacedOutOfPlay(SwccgGame game, EffectResult effectResult, String playerId) {
+        return TriggerConditions.justPlacedOutOfPlayFromTableOrWhileJustLostFromTable(game, effectResult, Filters.and(Filters.opponents(playerId), Filters.character));
     }
 
     @Override

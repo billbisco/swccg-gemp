@@ -82,12 +82,13 @@ public class VirtualModernFirstTextsTests extends ModernTextStateSupport {
     @Test
     public void KlorslugFirstTextDoesNotSaveAStarfighter() {
         for (String id : List.of("200_42o", "200_42")) {
-            var scn = table(cards("slug=" + id, "xwing=1_146", "kessel=1_126"), cards("tie=1_304", "cannon=7_324"));
+            var scn = table(cards("slug=" + id, "xwing=1_146", "kessel=1_126"), cards("tie=9_175", "cannon=7_324"));
             scn.MoveCardsToLSSideOfTable(scn.GetLSCard("slug"));
             scn.MoveLocationToTable(scn.GetLSCard("kessel"));
             scn.MoveCardsToLocation(scn.GetLSCard("kessel"), scn.GetLSCard("xwing"), scn.GetDSCard("tie"));
             scn.AttachCardsTo(scn.GetDSCard("tie"), scn.GetDSCard("cannon"));
             scn.SkipToDSTurn(Phase.BATTLE);
+            scn.EnsureDSForcePile(6);
             scn.PrepareDSDestiny(5);
             scn.DSInitiateBattle(scn.GetLSCard("kessel"));
             scn.DSUseCardAction(scn.GetDSCard("cannon"), "Fire");
@@ -161,8 +162,16 @@ public class VirtualModernFirstTextsTests extends ModernTextStateSupport {
             @Override
             public HashMap<String, String> Cards() { return map; }
 
+            /** The Starting Effect asks which cards to stack if it may not take them all: take as many as allowed. */
             @Override
-            public void Setup(VirtualTableScenario scn) { }
+            public void Setup(VirtualTableScenario scn) {
+                for (String player : List.of(DS, LS)) {
+                    var decision = scn.GetAwaitingDecision(player);
+                    if (decision == null || !decision.getText().contains("Choose cards to stack")) continue;
+                    var parameters = scn.GetAwaitingDecisionParams(player);
+                    scn.PlayerDecided(player, String.join(",", List.of(parameters.get("cardId")).subList(0, Integer.parseInt(parameters.get("max")[0]))));
+                }
+            }
         };
     }
 
@@ -289,6 +298,51 @@ public class VirtualModernFirstTextsTests extends ModernTextStateSupport {
             var battle = scn;
             scn.DSInitiateBattle(scn.GetDSStartingLocation());
             assertEquals(id.equals("200_108"), offeredUntil(scn, DS, decree, "Place out of play", () -> !battle.IsActiveBattle() || battle.IsReachedDamageSegment()));
+        }
+    }
+
+    /** Words that GEMP had differently from the current card image. */
+    @Test
+    public void CurrentCardsHaveTheWordsOfTheirImage() {
+        for (String[] entry : new String[][]{
+                {"200_105", "to a system within 3 parsecs"},
+                {"201_10", "and/or [Theed Palace] leader"},
+                {"204_19", "are in a battle together"},
+                {"208_18", "Starfighter's game text (except"},
+                {"209_45", "destiny + X > 8"},
+                {"209_45", "'blown away' and"},
+                {"209_46", "draws 2 battle destiny"},
+                {"210_21", "-1 Force"},
+                {"211_31", "with Executor there"},
+                {"213_31", "exactly one [Dark Side Force]."},
+                {"218_1", "(and if a moff in battle, your total battle destiny is +1)"},
+                {"221_9", "If present at opponent's site, may add 1 to Force drain here."},
+                {"221_61", "For remainder of turn, your clones are armor +2."},
+                {"221_61", "add 1 to that destiny."},
+                {"223_9", "[Special Edition] Bespin system."},
+                {"223_9", "take any card into hand from Used Pile; reshuffle. [Immune to Alter.]"},
+                {"223_22", "Cancel Path Of Least Resistance or Run Luke, Run! OR [Upload] [Set 0] Imperial Decree. OR"},
+                {"223_22", "Plaza Corridor game text"},
+                {"223_28", "Once during your turn, if C-3PO at a non-battleground, may"},
+                {"223_28", "two cards of your Reserve"},
+                {"223_37", "Once during your turn, if 4-LOM at a non-battleground, may"},
+                {"223_37", "two cards of your Reserve"},
+                {"223_33", "may add one destiny"},
+                {"223_33", "Kazuda, Poe, or Rey"},
+                {"223_43", "starship card (uses"},
+                {"224_15", "During battle here or at same system as Ackbar, if you just played Critical Error Revealed, may retrieve 1 Force."},
+                {"225_11", "character or vehicle. Draw destiny. Add 1 if at an [Episode VII] site. If total destiny +1 > defense value, target hit, its forfeit is cumulatively -3 and, if during battle, opponent's characters and vehicles there are cumulatively power -1."},
+                {"225_26", "During battle at a site related to a system your dreadnaught or Star Destroyer occupies, add 1 to your total battle destiny. If you also control that system (or occupy it with Fulminatrix), add 2 instead"},
+                {"225_31", "character about to be"},
+                {"225_37", "If your [Skywalker] Epic"},
+                {"225_37", "Once per turn, may relocate"},
+                {"226_3", "three battlegrounds and"},
+                {"226_6", "(limit +2)"},
+                {"226_25", "a Tatooine site, or a docking bay,"},
+                {"226_25", "with Grogu, a Jawa, or a landed starfighter"},
+                {"227_11", "[Clone Army] system not"}}) {
+            String text = LIBRARY.getSwccgoCardBlueprint(entry[0]).getGameText();
+            assertTrue(entry[0] + ": " + text, text.contains(entry[1]));
         }
     }
 

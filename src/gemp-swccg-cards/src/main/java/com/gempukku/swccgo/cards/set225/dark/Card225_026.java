@@ -30,7 +30,7 @@ import java.util.List;
 public class Card225_026 extends AbstractUsedInterrupt {
     public Card225_026() {
         super(Side.DARK, 5, "Orbital Bombardment", Uniqueness.UNIQUE, ExpansionSet.SET_25, Rarity.V);
-        setGameText("During battle at a site, if your Dreadnaught or Star Destroyer occupies the related system, your total battle destiny is +1. If you control the system or Fulminatrix there, +2 instead and the number of battle destiny draws may not be limited.");
+        setGameText("During battle at a site related to a system your dreadnaught or Star Destroyer occupies, add 1 to your total battle destiny. If you also control that system (or occupy it with Fulminatrix), add 2 instead and the number of battle destiny draws may not be limited.");
         addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_25);
     }
 

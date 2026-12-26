@@ -41,7 +41,7 @@ public class Card226_025 extends AbstractAlien {
     public Card226_025() {
         super(Side.LIGHT, 2, 2, 1, 3, 4, "Peli Motto", Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setLore("Female mechanic and scavenger.");
-        setGameText("While at Starship Graveyard, a docking bay, or on Tatooine, power +3 and may cancel I’ve Lost Artoo! or Lateral Damage (or Restraining Bolt here). During your control phase, if at a battleground with a Jawa, landed starfighter or Grogu, may retrieve 1 Force.");
+        setGameText("While at Starship Graveyard, a Tatooine site, or a docking bay, power +3 and may cancel I’ve Lost Artoo! or Lateral Damage (or Restraining Bolt here). During your control phase, if at a battleground with Grogu, a Jawa, or a landed starfighter, may retrieve 1 Force.");
         addKeywords(Keyword.FEMALE, Keyword.SCAVENGER);
         addIcons(Icon.VIRTUAL_SET_26);
     }

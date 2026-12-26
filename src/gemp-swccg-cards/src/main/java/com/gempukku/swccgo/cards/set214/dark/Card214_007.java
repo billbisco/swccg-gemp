@@ -54,6 +54,11 @@ public class Card214_007 extends AbstractSith {
         return modifiers;
     }
 
+    /** Opponent's character was just placed out of play, from Lost Pile too (the first text had no "even from Lost Pile": 214_7o). */
+    protected boolean characterJustPlacedOutOfPlay(SwccgGame game, EffectResult effectResult, String playerId) {
+        return TriggerConditions.justPlacedOutOfPlay(game, effectResult, Filters.and(Filters.opponents(playerId), Filters.character));
+    }
+
     /** Whether a character placed out of play from Lost Pile counts (not on the first text: 214_7o). */
     protected boolean countsLostPile() {
         return true;
@@ -67,7 +72,7 @@ public class Card214_007 extends AbstractSith {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.justPlacedOutOfPlay(game, effectResult, Filters.and(Filters.opponents(playerId), Filters.character))) {
+        if (characterJustPlacedOutOfPlay(game, effectResult, playerId)) {
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Opponent loses 1 force");
             action.setActionMsg("Opponent loses 1 force");
