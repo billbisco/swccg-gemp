@@ -72,4 +72,7 @@ Checks: `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of
 `tools/selfplay-decks.py deck-catalogue.jsonl.gz > decks.txt` picks about 1,100 decks that together have every card of all decks, and
 `tools/selfplay.sh 0 560 out 240 decks.txt` lets random players play them, Light against Dark, with all checks of the self-play. As many seeds in a row
 as the side with more decks has play every deck once; later seeds put them together differently. `out/groups.txt` has the faults, `out/cards.tsv` in how
-many games each card was in a deck, drawn and used. Allow about 20 seconds for a game.
+many games each card was in a deck, drawn and used. Allow about 10 seconds for a game. A second run shows the cards that were never used early in the game:
+
+    tools/selfplay-decks.py --times 3 --unused out/cards.tsv deck-catalogue.jsonl.gz > unused.txt
+    SELFPLAY_OPTIONS=-Dgemp.selfplay.wanted=$PWD/out/cards.tsv tools/selfplay.sh 0 200 out2 240 unused.txt
