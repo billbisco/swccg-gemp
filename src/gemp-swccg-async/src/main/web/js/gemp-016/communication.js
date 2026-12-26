@@ -1100,14 +1100,16 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    /** seat: the seat to take at a table for more than two players, from 1; leave it out at a table for two. */
-    joinTable:function (tableId, deckName, sampleDeck, callback, errorMap, seat) {
+    /** seat: the seat to take at a table for more than two players, from 1; leave it out at a table for two. offeredDeck: true to play the deck that the table has for whoever joins. */
+    joinTable:function (tableId, deckName, sampleDeck, callback, errorMap, seat, offeredDeck) {
         var data = {
             deckName:deckName,
             sampleDeck:sampleDeck,
             participantId:getUrlParam("participantId")};
         if (seat != null)
             data.seat = seat;
+        if (offeredDeck)
+            data.offeredDeck = "true";
         $.ajax({
             type:"POST",
             url:this.url + "/hall/" + tableId,

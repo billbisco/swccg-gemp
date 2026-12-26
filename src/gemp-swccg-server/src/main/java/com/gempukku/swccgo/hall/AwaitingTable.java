@@ -41,6 +41,9 @@ public class AwaitingTable {
     /** Whoever opened the table: may come back to it; null for a table that a finished game opened. */
     private String _openedBy;
 
+    /** A deck for whoever joins, if they want it; else null. */
+    private SwccgDeck _offeredDeck;
+
     public AwaitingTable(SwccgFormat swccgFormat, CollectionType collectionType, League league, LeagueSeriesData leagueSeries, String tableDesc, boolean isPrivate) {
         this(swccgFormat, collectionType, league, leagueSeries, tableDesc, isPrivate, false, null);
     }
@@ -265,6 +268,14 @@ public class AwaitingTable {
         _aiPlayerId = aiPlayerId;
         _aiDeck = aiDeck;
         _aiSkill = aiSkill;
+    }
+
+    void offerDeck(SwccgDeck deck) {
+        _offeredDeck = deck;
+    }
+
+    public SwccgDeck getOfferedDeck() {
+        return _offeredDeck;
     }
 
     public boolean hasAi() {

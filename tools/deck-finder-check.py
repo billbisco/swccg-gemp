@@ -31,11 +31,11 @@ PLAYERS = ["Player %d" % n for n in range(400)]
 
 
 class Server(extras.Server):
-    signed_in = member = True
+    signed_in = member = bots = True
 
     def __init__(self):
         super().__init__()
-        self.searches = []
+        self.searches, self.similar, self.asked_to_play, self.played = [], [], [], []
 
     def answer(self, method, path, query, form):
         if path == "/deck/find":
@@ -69,6 +69,25 @@ class Server(extras.Server):
             d = next(d for d in DECKS if d["id"] == query.get("id") or d.get("file", "-") == query.get("file"))
             more = '<missingCard title="Rare &amp; Lost" count="2"/><standIn title="Card 3" played="Card 3 (Premiere)"/></deck>' if d["kind"] == "wiki" else "</deck>"
             return "text/xml", self.xml(d["list"], ["200_1"]).replace("</deck>", more).replace("<deck ", '<deck name="%s" ' % hall.escape(d["name"]).replace('"', "&quot;"), 1)
+        if path == "/deck/similar":
+            self.similar.append((method, query, form))
+            if form.get("deckContents") == "|":
+                return "application/json", json.dumps({"side": None, "cards": 0, "decks": []})
+            more = [{"title": "Rare <b>one</b>", "count": 2}] + [{"title": "Card %d" % n, "count": 1} for n in range(20, 28)]
+            return "application/json", json.dumps({"side": "DARK", "cards": 60, "decks": [{**d, "shared": 40 - n, "more": more[:9 - 8 * n]} for n, d in enumerate((DECKS[3], DECKS[2])) if d["id"] != query.get("id")]})
+        if path == "/deck/play" and method == "GET":
+            self.asked_to_play.append(query)
+            if query["id"] == "t2":
+                return "application/json", json.dumps({"problem": "GEMP doesn't have all cards of this deck yet, so it can't be played. Missing: Rare <b>one</b>.", "standIns": [], "bots": True, "others": []})
+            others = [{**deck("t50", "tournament", "Rebels <i>first</i>", "Luke", "Winter Cup", 2026, side="LIGHT"), "same": "event", "standIns": []},
+                      {**deck("t51", "tournament", "Operatives", "Wedge", "Spring Cup", 2026, side="LIGHT"), "same": "year", "standIns": ["Card 9", "Card 8"]}]
+            others += [{**deck("t%d" % n, "tournament", "Older %d" % n, "Biggs", "Old Cup", 2019, side="LIGHT"), "same": None, "standIns": []} for n in range(52, 60)]
+            return "application/json", json.dumps({"problem": None, "standIns": ["Card 3 (Premiere)"], "bots": self.bots, "others": [d for d in others if query.get("words", "").lower() in (d["name"] + d["player"]).lower()]})
+        if path == "/deck/play":
+            self.played.append(form)
+            if form["friend"] == "Nobody":
+                return "application/json", json.dumps({"problem": "There is no player named 'Nobody'"})
+            return "application/json", json.dumps({"gameId": "g77", "format": "Open"} if form["against"] == "bot" else {"format": "Open"})
         if path == "/deck/played":
             if query.get("year"):
                 return "application/json", json.dumps({"decks": 2, "from": 2020, "to": 2021, "cards": [{"title": "Card 3", "id": "1_3", "decks": 1, "horizontal": False}]})
@@ -215,6 +234,136 @@ def alone(browser, width):
     page.close()
 
 
+def small(page, where):
+    """What can be pressed there and is lower than a finger needs."""
+    return page.evaluate("(w) => $(w).find('button, a.df-go, select, input[type=text], label.df-pick').filter(':visible').get().filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.className + ' ' + e.textContent.slice(0, 30))", where)
+
+
+def to_a_game(browser, width):
+    """Similar decks and "Play this deck" on the page of its own, with the keyboard too."""
+    server = Server()
+    page = hall.open_page(browser, server, "deckBuild.html", width, 844 if width < 600 else 900, phone=width < 600)
+    page.goto("http://page.test/gemp-swccg/decks.html?event=Winter+Cup")
+    page.wait_for_selector(".df-row")
+    p = Page(page, f"play {width}")
+    text = lambda what: page.locator(what).inner_text()
+    active = lambda: page.evaluate("document.activeElement.textContent || document.activeElement.value")
+    page.locator(".df-row").first.click()
+    page.wait_for_selector(".df-grid")
+    page.locator("button", has_text="Similar decks").focus()
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".df-like")
+    first = page.locator(".df-like").first.inner_text()
+    check(f"{p.name}: similar decks: how many cards are shared, and what they have more", "Season deck" in first and "40 of its 60 cards are in this deck" in first and "It also has: 2x Rare <b>one</b>, Card 20" in first and "and 3 more" in first, first)
+    check(f"{p.name}: a public deck is asked for by its id", server.similar == [("GET", {"id": "t1", "_": server.similar[0][1].get("_")}, {})], server.similar)
+    check(f"{p.name}: the keyboard is at the answer", active() == "Similar decks", active())
+    p.fits("similar decks")
+    if width < 600:
+        check(f"{p.name}: large enough for a finger", small(page, ".df-deck") == [], small(page, ".df-deck"))
+    hall.picture(page, f"similar-{width}")
+    page.locator(".df-all").first.click()
+    check(f"{p.name}: all of them", "Card 27." in page.locator(".df-like p").first.inner_text(), page.locator(".df-like p").first.inner_text())
+    page.locator(".df-like .df-row").nth(1).focus()
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".df-grid")
+    check(f"{p.name}: one of them opens", text(".df-deck h2") == "Scum", text(".df-deck h2"))
+    # a deck that GEMP can't build
+    page.locator("button", has_text="Play this deck").click()
+    page.wait_for_timeout(200)
+    check(f"{p.name}: a deck that can't be built says so and has no way to start", "Missing: Rare <b>one</b>." in text(".df-beside") and page.locator(".df-beside button").count() == 0, text(".df-beside"))
+    hall.picture(page, f"play-refused-{width}")
+    page.locator(".df-buttons button", has_text="Back").click()
+    page.wait_for_selector(".df-like")
+    check(f"{p.name}: back to the deck before, with its similar decks", "Hunt" in text(".df-deck h2") and page.locator(".df-like").count() == 2, text(".df-deck h2"))
+    page.locator("button", has_text="Back to the decks").click()
+    check(f"{p.name}: and then to the list", page.locator(".df-row").first.is_visible() and page.evaluate("document.activeElement.className") == "df-row")
+    # a table for a friend
+    page.locator(".df-row").first.click()
+    page.wait_for_selector(".df-grid")
+    page.locator("button", has_text="Play this deck").click()
+    page.wait_for_selector(".df-others label")
+    seen = text(".df-beside")
+    check(f"{p.name}: the same event first, then the year", [page.locator(".df-from").nth(i).inner_text() for i in range(3)] == ["From the same event", "From the same year", "From other years"] and "Rebels <i>first</i>" in seen
+          and "2 cards in another version" in seen and "One card is played in another version" in seen, seen)
+    check(f"{p.name}: the first one and the computer are chosen", page.locator("input[name=df-other]:checked").get_attribute("value") == "t50" and page.locator("#df-skill").is_visible() and not page.locator("#df-friend").is_visible() and "Start the game" in seen, seen)
+    p.fits("the choice before a game")
+    if width < 600:
+        check(f"{p.name}: the choice is large enough for a finger", small(page, ".df-deck") == [], small(page, ".df-deck"))
+    page.locator(".df-beside").evaluate("(e) => e.scrollIntoView()")
+    hall.picture(page, f"play-{width}")
+    page.locator("input[name=df-against]").first.focus()
+    page.keyboard.press("ArrowDown")
+    check(f"{p.name}: a friend, by the keyboard", page.locator("#df-friend").is_visible() and not page.locator("#df-skill").is_visible() and page.locator("button", has_text="Open the table").count() == 1)
+    page.fill("#df-other-words", "wedge")
+    page.wait_for_timeout(600)
+    check(f"{p.name}: another deck by its player", page.locator(".df-others label").count() == 1 and server.asked_to_play[-1]["words"] == "wedge", page.locator(".df-others").inner_text())
+    page.fill("#df-friend", "Nobody")
+    page.locator("button", has_text="Open the table").click()
+    page.wait_for_timeout(200)
+    check(f"{p.name}: a refusal is said and leaves the choice", "no player named 'Nobody'" in text(".df-beside .df-said") and page.locator("button", has_text="Open the table").is_enabled(), text(".df-beside .df-said"))
+    page.fill("#df-friend", "Han Solo")
+    page.keyboard.press("Tab")
+    page.locator("button", has_text="Open the table").focus()
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(200)
+    form = {k: v for k, v in server.played[-1].items() if k != "participantId"}
+    check(f"{p.name}: what the server is asked", form == {"id": "t1", "other": "t51", "against": "person", "aiSkill": "BEGINNER", "friend": "Han Solo"}, form)
+    check(f"{p.name}: where it goes on", "Han Solo can join it in the Game Hall" in text(".df-beside .df-said") and active() == "Go to the Game Hall", text(".df-beside .df-said"))
+    hall.picture(page, f"play-table-{width}")
+    # against the computer: the game opens here, and a hall in another tab leaves it alone
+    page.reload()
+    page.wait_for_selector(".df-row")
+    page.locator(".df-row").first.click()
+    page.wait_for_selector(".df-grid")
+    page.locator("button", has_text="Play this deck").click()
+    page.wait_for_selector(".df-others label")
+    page.select_option("#df-skill", "RANDO")
+    page.route("**/game.html*", lambda route: route.fulfill(body="<title>the game</title>", content_type="text/html"))
+    page.locator("button", has_text="Start the game").click()
+    page.wait_for_url("**/game.html?gameId=g77")
+    note = page.evaluate("JSON.parse(localStorage.getItem('gemp.rematch'))")
+    check(f"{p.name}: against the computer, straight to the game", server.played[-1]["against"] == "bot" and server.played[-1]["aiSkill"] == "RANDO" and note["gameId"] == "g77", [server.played[-1], note])
+    check(f"{p.name}: nothing was saved, no script error", server.sent == [] and not page.errors, page.errors)
+    # a visitor; and a server without games against the computer
+    server.member, server.bots = False, False
+    page.goto("http://page.test/gemp-swccg/decks.html?event=Winter+Cup")
+    page.wait_for_selector(".df-row")
+    page.locator(".df-row").first.click()
+    page.wait_for_selector(".df-grid")
+    page.locator("button", has_text="Play this deck").click()
+    link = page.locator(".df-beside a").get_attribute("href")
+    check(f"{p.name}: a visitor signs in first and comes back", link == "index.html?return=" + urllib.parse.quote("/gemp-swccg/decks.html?event=Winter+Cup", safe=""), link)
+    server.member = True
+    page.reload()
+    page.wait_for_selector(".df-row")
+    page.locator(".df-row").first.click()
+    page.wait_for_selector(".df-grid")
+    page.locator("button", has_text="Play this deck").click()
+    page.wait_for_selector(".df-others label")
+    check(f"{p.name}: only a friend when the computer doesn't play", page.locator("input[name=df-against]").count() == 1 and page.locator("#df-friend").is_visible())
+    page.close()
+
+
+def offered(browser, width):
+    """The friend, in the hall: joins with the deck that the table has."""
+    server = Server()
+    joined = []
+    kept = server.answer
+    server.answer = lambda method, path, query, form: (joined.append(form), ("text/xml", "<ok/>"))[1] if path == "/hall/T1" else kept(method, path, query, form)
+    server.tables = [hall.xml("table", {"action": "add", "id": "T1", "status": "WAITING", "statusDescription": "Waiting", "format": "Open", "formatCode": "open", "collectionCode": "default", "tournament": "Casual", "players": "Leia (DARK)",
+                                        "playerIds": "", "playing": "false", "watchable": "false", "isInviteOnly": "true", "invitedYou": "true", "options": "", "offeredDeck": "Rebels <i>first</i>"})]
+    page = hall.open_page(browser, server, "hall.html", width, 844 if width < 600 else 900, phone=width < 600)
+    page.locator("button", has_text="Join table").first.click()
+    page.wait_for_timeout(500)
+    offer = page.locator(".join-offered-deck")
+    check(f"offered {width}: the table's deck is offered", "This table has a deck for you: Rebels <i>first</i>." in offer.inner_text() and offer.locator("button").bounding_box()["height"] >= 40, offer.inner_text())
+    hall.picture(page, f"offered-{width}")
+    offer.locator("button").click()
+    page.wait_for_timeout(300)
+    check(f"offered {width}: joined with it", len(joined) == 1 and joined[0].get("offeredDeck") == "true" and not page.errors, [joined, page.errors])
+    hall.close(page)
+
+
 def in_builder(browser, layout, phone):
     kept, extras.Server = extras.Server, Server
     b = extras.Builder(browser, layout, phone)
@@ -224,7 +373,7 @@ def in_builder(browser, layout, phone):
     b.add("1_8")
     b.press("Sample decks")
     page.wait_for_timeout(200)
-    page.locator(".deckFindMore").locator("visible=true").click()
+    page.locator(".deckFindMore", has_text="Find a deck").locator("visible=true").click()
     page.wait_for_selector(".df-row")
     check(f"{p.name}: opened from the list of decks, with my own", p.rows()[0] == "My dark deck" and "81 decks" in p.said() and page.locator(".ui-dialog:visible").count() == 1, [p.rows()[:2], p.said()])
     p.pick("event", "Winter Cup")
@@ -246,11 +395,31 @@ def in_builder(browser, layout, phone):
     b.close()
     before = len(b.told)
     b.press("Deck list")
-    page.locator(".deckFindMore").locator("visible=true").click()
+    page.locator(".deckFindMore", has_text="Find a deck").locator("visible=true").click()
     page.wait_for_timeout(200)
     page.locator("button", has_text="Open a copy").click()
     page.wait_for_timeout(300)
     check(f"{p.name}: a copy opens, after the question about unsaved changes", len(b.told) == before + 1 and b.deck() == "1_3,1_4,1_7,1_7|200_1" and page.locator("#deckFinderDialog").is_hidden(), [b.told, b.deck()])
+    b.press("Deck list")
+    page.locator(".deckFindMore", has_text="Decks like").locator("visible=true").click()
+    page.wait_for_selector(".df-like")
+    sent = b.server.similar[-1]
+    check(f"{p.name}: decks like the one here, which is in no address", sent[0] == "POST" and sent[2]["deckContents"] == "1_3,1_4,1_7,1_7|200_1" and "1_3" not in str(sent[1]) and "are in your deck" in page.locator(".df-like").first.inner_text(), sent)
+    p.fits("decks like the one here")
+    b.picture("like-mine")
+    page.locator(".df-like .df-row").first.click()
+    page.wait_for_selector(".df-grid")
+    page.locator("button", has_text="Play this deck").click()
+    page.wait_for_selector(".df-others label")
+    page.locator("button", has_text="Start the game").click()
+    page.wait_for_timeout(200)
+    go = page.locator(".df-beside a.df-go")
+    check(f"{p.name}: a game leaves the deck builder as it is", go.get_attribute("target") == "_blank" and "gameId=g77" in go.get_attribute("href") and b.deck() == "1_3,1_4,1_7,1_7|200_1", go.get_attribute("href"))
+    page.locator(".df-buttons button", has_text="Back").first.click()
+    page.wait_for_selector(".df-like")
+    page.locator("button", has_text="Back to the decks").click()
+    page.wait_for_timeout(200)
+    page.evaluate("$('#deckFinderDialog').dialog('close')")
     b.press("Save deck")
     check(f"{p.name}: saved as a new deck only", b.server.sent[-1].get("createOnly") == "true", b.server.sent[-1])
 
@@ -297,6 +466,9 @@ def main():
         browser = p.chromium.launch()
         for width in (1280, 390):
             alone(browser, width)
+        for width in (1280, 390):
+            to_a_game(browser, width)
+            offered(browser, width)
         for width in (1280, 768, 390):
             in_hall(browser, width)
         for layout, phone in (("classic", False), ("pictures", False), ("list", True)):

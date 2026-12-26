@@ -29,6 +29,35 @@ first and rename it, so that GEMP never meets half a file:
 - Without the file the finder has the other sources. A file that can't be read is logged, and the decks from before stay.
 - 18,000 decks take about 15 MB of memory and are read in about two seconds, beside the searches.
 
+## Similar decks
+
+From a deck that is shown (`GET /deck/similar?id=c12`, also for visitors) and from the deck that is being built (`POST`, signed in): the ten closest public decks
+of the same side, how many cards of each are in the deck, copy by copy, and what it has more.
+
+- `SimilarDecks` compares the numbers of the titles that the finder has in memory anyway. No cards are read for it, and nothing is added to memory.
+- A title counts `log(decks of the side / decks that have it)`, so a card that everybody plays counts next to nothing. What a deck starts with counts four times.
+  The result is what both have, divided by what either has.
+- Only the ten in the answer are opened, for the exact cards. The same cards by the same player are there once.
+- A player's own deck is sent in the body of the request, not in the address, so it is in no log of addresses. It is looked at for the answer and forgotten.
+- Without an Objective GEMP can't tell what a player's own deck starts with. Then the starting location of the other deck counts four times, if the deck has it.
+
+Measured with the 18,048 decklists of the wiki on a busy computer with two cores: 8 ms to find them (at most 28), 20 ms with opening the ten, 37 ms with the way to the page.
+Memory after 400 answers: the same as before (within 0.4 MB of 11.5).
+
+## Play this deck
+
+`GET /deck/play?id=c12` says whether the deck can be played, and offers decks for the other side: of the same event first, then of the same year, then by the years
+between them; `words` searches in them. `POST /deck/play` starts the game against the computer, or opens a table. It needs a sign-in (`DeckMatch`).
+
+- **Not started**, with the reason in words: a deck of which only a part is known, with cards that GEMP lacks or nobody could identify, with cards of the other side, or
+  that no format allows. Cards in another version than the one that was played are said, and don't stop it.
+- **The format** is the first in which both decks are valid: that of the deck, that of the other one, Open, Anything Goes.
+- **The hall usually takes the name of a saved deck.** `HallServer.createTableWithDecks` takes the two decks themselves. From there on they go the same way as a saved
+  deck: the same checks, table, bot and game. They are at the table and in its game only; no saved deck is read or written.
+- **At a table for a friend** the second deck waits for whoever joins (`offeredDeck` in the hall's list). "Join with this deck" sends `offeredDeck=true` instead of a
+  name; any deck of their own works as at every other table. With a friend's name the table is for that player only.
+- A Game Hall that is open in another tab leaves a game against the computer to the page that started it, as with a rematch.
+
 ## Opening one
 
 The index names cards by their wiki pages, not by GEMP's card ids. So the finder searches by title, and the deck itself comes from
@@ -54,4 +83,4 @@ the wiki, because it writes the wiki's layout and reads its card and player page
 Decks of a league game are public as soon as the game is over. The program refuses a league that is not `FINISHED`.
 A change of these names has to be made there too; `DeckFinderRequestTests` holds those of the first three.
 
-Checks: `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
+Checks: `DeckFinderTests`, `DeckFinderRequestTests`, `FoundDeckHallTests`, `tools/deck-finder-check.py`.

@@ -32,3 +32,24 @@
 .deckFinder .df-lines { columns: 250px; list-style: none; margin: 0; padding: 0; }
 .deckFinder .df-lines li { break-inside: avoid; padding: 3px 0; overflow-wrap: anywhere; }
 .deckFinder .df-lines a { color: inherit; }
+.deckFinder .df-mine { margin-bottom: 10px; }
+.deckFinder .df-beside { margin-top: 8px; }
+.deckFinder h3:focus, .deckFinder .df-like p:focus { outline: none; }
+.deckFinder .df-like { border-bottom: 1px solid #444; }
+.deckFinder .df-like .df-row { border-bottom: 0; }
+.deckFinder .df-like strong { display: block; font-size: 14px; font-weight: normal; color: #ffcc66; }
+.deckFinder .df-like p { margin: 0 6px 10px; font-size: 14px; overflow-wrap: anywhere; }
+.deckFinder fieldset { min-width: 0; margin: 8px 0; padding: 0; border: 0; }
+.deckFinder legend { padding: 0; font-size: 14px; color: #ffcc66; }
+.deckFinder label.df-pick { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 0; padding: 4px 6px; font-size: 15px; color: #ddd; cursor: pointer; overflow-wrap: anywhere; }
+.deckFinder label.df-pick:hover { background: #2a2a2a; }
+.deckFinder .df-pick input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; }
+.deckFinder .df-pick b { display: block; color: #fff; }
+.deckFinder .df-pick b + span { font-size: 13px; }
+.deckFinder .df-others { max-height: 380px; overflow-y: auto; }
+.deckFinder .df-from { margin: 6px 0 0; font-size: 13px; color: #ccc; }
+.deckFinder .df-field { max-width: 480px; margin: 8px 0; }
+.deckFinder .df-beside .df-buttons button.df-go { color: #1a1a1a; background: #ffcc66; border-color: #ffcc66; }
+.deckFinder .df-small { font-size: 13px; color: #ccc; }
+.deckFinder button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 600px), (pointer: coarse) { .deckFinder button:not(.sp-button, .df-row, .sp-popup button), .deckFinder a.df-go, .deckFinder .df-field input, .deckFinder .df-field select { min-height: 42px; } }

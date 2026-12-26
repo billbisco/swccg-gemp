@@ -499,13 +499,14 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     /** Find a deck, in a window. */
-    openDeckFinder:function () {
+    openDeckFinder:function (likeThis) {
         var that = this;
         $(".ui-dialog-content:visible").dialog("close");
         if (this.finderDialog == null) {
             this.finderDialog = $("<div id='deckFinderDialog'></div>").dialog({title:"Find a deck", autoOpen:false, closeOnEscape:true, resizable:true, modal:true});
-            new DeckFinder($("<div></div>").appendTo(this.finderDialog), {
+            this.finder = new DeckFinder($("<div></div>").appendTo(this.finderDialog), {
                 mine: true,
+                own: function () { return that.getDeckContents(); },
                 buttons: function (deck) {
                     return deck.listed ? [] : [{text: deck.kind === "mine" ? "Open" : "Open a copy", run: function () {
                         if (deck.kind !== "mine") {
@@ -525,6 +526,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         }
         this.finderDialog.dialog("option", {width:Math.min(900, $(window).width() - 20), height:Math.min(720, $(window).height() - 20)});
         this.finderDialog.dialog("open");
+        if (likeThis)
+            this.finder.likeMine();
     },
 
     /** Shows a deck file from the wiki as an unsaved deck. The saved decks are not touched. */
@@ -1413,7 +1416,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         });
         dialog.append(field);
         if (this._joinFix == null)
-            dialog.append($("<button type='button' class='deckFindMore'>Find a deck by card, event or player</button>").click(function () { that.openDeckFinder(); }));
+            dialog.append($("<button type='button' class='deckFindMore'>Find a deck by card, event or player</button>").click(function () { that.openDeckFinder(); }),
+                $("<button type='button' class='deckFindMore'>Decks like the one you are building</button>").click(function () { that.openDeckFinder(true); }));
     },
 
     /** The tags of one of my decks, as chips, and the button that changes them where they stand. */

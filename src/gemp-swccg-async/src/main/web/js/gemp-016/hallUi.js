@@ -1618,12 +1618,13 @@ var GempSwccgHallUI = Class.extend({
         }
     },
 
-    openJoinTablePopup:function(tableId, formatName, playersStr, formatCode, collectionCode, tableOptions) {
+    openJoinTablePopup:function(tableId, formatName, playersStr, formatCode, collectionCode, tableOptions, offeredDeck) {
         var hostSide = this.parseHostSideFromPlayersStr(playersStr);
         var requiredSide = this.tableAllowsSameSide(formatCode, tableOptions) ? null : this.oppositeForceSide(hostSide);
         this.openJoinPopup({
             kind: "table",
             id: tableId,
+            offeredDeck: offeredDeck || null,
             formatName: formatName || "",
             formatCode: formatCode || null,
             collectionCode: collectionCode || null,
@@ -1751,6 +1752,13 @@ var GempSwccgHallUI = Class.extend({
             var isEvent = pending.kind === "queue" || pending.kind === "playerTournament" || pending.kind === "lockDecks";
             var opener = this.rulesOpener(isEvent ? {eventId: pending.id} : {tableId: pending.id});
             $("<button type='button' class='join-all-rules'>All the rules of this game</button>").on("click", opener).appendTo(this.joinContextDiv.show());
+        }
+        // "Play this deck" of Find a deck: the host has chosen a deck for the other side
+        if (pending.offeredDeck) {
+            var offer = this;
+            $("<div class='join-offered-deck'></div>").append($("<span></span>").text("This table has a deck for you: " + pending.offeredDeck + "."),
+                $("<button type='button' class='join-all-rules'>Join with this deck</button>").click(function () { offer.submitJoin(true); }),
+                $("<span></span>").text("Or choose one of your own below.")).appendTo(this.joinContextDiv.show());
         }
         // #222: a custom card pool's rules, before the player picks decks
         if (pending.kind === "playerTournament" && pending.hasCardPool && typeof CardPoolForm !== "undefined") {
@@ -2073,7 +2081,8 @@ var GempSwccgHallUI = Class.extend({
         this.joinResultDiv.text(message).show();
     },
 
-    submitJoin:function() {
+    /** offered: true to play the deck that the table has for whoever joins */
+    submitJoin:function(offered) {
         var that = this;
         if (this.joinPending == null) {
             return;
@@ -2083,7 +2092,8 @@ var GempSwccgHallUI = Class.extend({
             this.submitPlayerMadeJoin(pending);
             return;
         }
-        var picked = this.selectedDeckFromPair(this.joinPlayerDeckSelect, this.joinLibraryDeckSelect);
+        offered = offered === true;
+        var picked = offered ? {name: pending.offeredDeck, sample: "false", side: null} : this.selectedDeckFromPair(this.joinPlayerDeckSelect, this.joinLibraryDeckSelect);
         if (picked == null || picked.name == null || picked.name === "") {
             this.showJoinError("You must select a deck.");
             return;
@@ -2128,7 +2138,7 @@ var GempSwccgHallUI = Class.extend({
                 var root = xml.documentElement;
                 if (root != null && root.tagName == "error") {
                     var message = root.getAttribute("message");
-                    if (sampleDeck !== "true" && DeckDraftHistory.isDeckJoinFailure(message))
+                    if (!offered && sampleDeck !== "true" && DeckDraftHistory.isDeckJoinFailure(message))
                         that.showJoinDeckFix(message, deck, picked.side);
                     else
                         that.showJoinError(message != null ? message : "Unable to join.");
@@ -2164,6 +2174,8 @@ var GempSwccgHallUI = Class.extend({
                     that.comm.addSeatBot(pending.id, seats.shift(), skill, deck, sampleDeck, addNext, errorMap);
             };
             addNext(null);
+        } else if (offered) {
+            that.comm.joinTable(pending.id, "", "false", handleXml, errorMap, null, true);
         } else if (pending.seat) {
             that.comm.joinTable(pending.id, deck, sampleDeck, handleXml, errorMap, pending.seat);
         } else {
@@ -5830,11 +5842,11 @@ var GempSwccgHallUI = Class.extend({
                             var collectionCode = table.getAttribute("collectionCode");
                             var but = $("<button>Join table</button>");
                             $(but).button().click((
-                                function(tableId, fmt, owners, fmtCode, collCode, opts) {
+                                function(tableId, fmt, owners, fmtCode, collCode, opts, offered) {
                                     return function() {
-                                        that.openJoinTablePopup(tableId, fmt, owners, fmtCode, collCode, opts);
+                                        that.openJoinTablePopup(tableId, fmt, owners, fmtCode, collCode, opts, offered);
                                     };
-                                })(id, tableOptions ? formatName + " · " + tableOptions : formatName, that.playersWithSides(players), formatCode, collectionCode, tableOptions));
+                                })(id, tableOptions ? formatName + " · " + tableOptions : formatName, that.playersWithSides(players), formatCode, collectionCode, tableOptions, table.getAttribute("offeredDeck")));
                             lastField.append(but);
                         }
                     } else if (status == "PLAYING") {

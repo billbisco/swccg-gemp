@@ -447,6 +447,26 @@ public class HallServer extends AbstractServer {
             TableAccess access, Player librarian, boolean playVsAi, String aiSkill, String aiDeckName, boolean aiDeckSample,
             Map<String, String> options)
             throws HallException {
+        return createNewTable(type, player, deckName, sampleDeck, tableDesc, access, librarian, playVsAi, aiSkill, aiDeckName, aiDeckSample, options, null, null);
+    }
+
+    /**
+     * A table for two with a public deck for each side ("Play this deck" of Find a deck). The decks are handed over as they are and checked like
+     * any other; they are at the table and in its game only, and nobody's saved decks are read or written.
+     *
+     * @param other   the deck of the bot, or the one that whoever joins may play ({@link #joinTableWithOfferedDeck}) instead of their own
+     * @param aiSkill the bot's; {@code null} for a table where somebody else may join
+     */
+    public AwaitingTable createTableWithDecks(String type, Player player, SwccgDeck deck, SwccgDeck other, String aiSkill, TableAccess access) throws HallException {
+        return createNewTable(type, player, deck.getDeckName(), false, null, access, null, aiSkill != null, aiSkill, other.getDeckName(), false, null, deck, other);
+    }
+
+    /** @param givenDeck  the player's deck itself, instead of the name of a saved one; {@code null} everywhere but in createTableWithDecks()
+     *  @param otherDeck  the same for the bot's, or the deck to be offered to whoever joins */
+    private AwaitingTable createNewTable(String type, Player player, String deckName, boolean sampleDeck, String tableDesc,
+            TableAccess access, Player librarian, boolean playVsAi, String aiSkill, String aiDeckName, boolean aiDeckSample,
+            Map<String, String> options, SwccgDeck givenDeck, SwccgDeck otherDeck)
+            throws HallException {
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -513,7 +533,7 @@ public class HallServer extends AbstractServer {
 
             verifyNotExceedingMaxTables(player, true);
 
-            SwccgDeck swccgDeck = validateUserAndDeck(format, player, deckName, collectionType, sampleDeck, librarian);
+            SwccgDeck swccgDeck = validateUserAndDeck(format, player, deckName, collectionType, sampleDeck, librarian, player, givenDeck);
 
             // Lock-in league: replace deck with locked version if one exists
             if (league != null) {
@@ -577,7 +597,8 @@ public class HallServer extends AbstractServer {
                         collectionType,
                         aiDeckSample,
                         librarian,
-                        player);
+                        player,
+                        otherDeck);
 
                 Side aiSide = aiDeck.getSide(_library);
 
@@ -619,6 +640,12 @@ public class HallServer extends AbstractServer {
                 _awaitingTables.put(tableId, table);
                 hallChanged();
                 return table;
+            }
+            if (otherDeck != null && !playVsAi) {
+                SwccgDeck offered = validateUserAndDeck(format, player, null, collectionType, false, null, player, otherDeck);
+                if (offered.getSide(_library) == side)
+                    throw new HallException("The deck for the other player must be of the other side of the Force");
+                table.offerDeck(offered);
             }
             _awaitingTables.put(tableId, table);
 
@@ -2313,6 +2340,16 @@ public class HallServer extends AbstractServer {
      */
     public boolean joinTableAsPlayer(String tableId, Player player, String deckName, boolean sampleDeck,
             Player librarian, Integer seatNumber) throws HallException {
+        return joinTableAsPlayer(tableId, player, deckName, sampleDeck, librarian, seatNumber, false);
+    }
+
+    /** Joins with the deck that the table has for the other side (see {@link #createTableWithDecks}). */
+    public void joinTableWithOfferedDeck(String tableId, Player player) throws HallException {
+        joinTableAsPlayer(tableId, player, null, false, null, null, true);
+    }
+
+    private boolean joinTableAsPlayer(String tableId, Player player, String deckName, boolean sampleDeck,
+            Player librarian, Integer seatNumber, boolean offered) throws HallException {
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -2325,6 +2362,9 @@ public class HallServer extends AbstractServer {
             AwaitingTable awaitingTable = _awaitingTables.get(tableId);
             if (awaitingTable == null)
                 throw new HallException("Table is already taken or was removed");
+
+            if (offered && awaitingTable.getOfferedDeck() == null)
+                throw new HallException("This table has no deck for you. Choose one of yours.");
 
             if (awaitingTable.getSeats() != null) {
                 takeSeat(tableId, awaitingTable, player, deckName, sampleDeck, librarian, seatNumber);
@@ -2349,7 +2389,7 @@ public class HallServer extends AbstractServer {
             verifyNotExceedingMaxTables(player, false);
 
             SwccgDeck swccgDeck = validateUserAndDeck(awaitingTable.getSwccgoFormat(), player, deckName,
-                    awaitingTable.getCollectionType(), sampleDeck, librarian);
+                    awaitingTable.getCollectionType(), sampleDeck, librarian, player, offered ? awaitingTable.getOfferedDeck() : null);
 
             // Lock-in league: replace deck with locked version if one exists
             if (awaitingTable.getLeague() != null) {
@@ -2409,7 +2449,7 @@ public class HallServer extends AbstractServer {
                 throw new HallException("AI deck must be selected");
             // as at a table for two: the deck is the host's or the library's, playtesting access is the host's
             SwccgDeck deck = validateUserAndDeck(table.getSwccgoFormat(), sampleDeck ? librarian : host, deckName,
-                    table.getCollectionType(), sampleDeck, librarian, host);
+                    table.getCollectionType(), sampleDeck, librarian, host, null);
             table.getSeats().seatBot(seatNumber - 1, aiSkill, deck);
             hallChanged();
         } finally {
@@ -2901,6 +2941,8 @@ public class HallServer extends AbstractServer {
                 visitor.visitTableAccess(tableInformation.getKey(), table.getInvitees(),
                         !table.isPrivate() ? TableAccess.Watch.ANYONE : table.getWatchers().isEmpty() ? TableAccess.Watch.NOBODY : TableAccess.Watch.NAMED,
                         isHost(table, player.getName()));
+                if (table.getOfferedDeck() != null)
+                    visitor.visitOfferedDeck(tableInformation.getKey(), table.getOfferedDeck().getDeckName());
                 if (table.getSeats() != null)
                     visitor.visitTableSeats(tableInformation.getKey(), seatsJson(table.getSeats(), player.getName(),
                             GameOptions.getTableRules(table.getGameSetup(), optionFormat(_formatLibrary, table.getSwccgoFormat()))));
@@ -3049,11 +3091,11 @@ public class HallServer extends AbstractServer {
 
     private SwccgDeck validateUserAndDeck(SwccgFormat format, Player player, String deckName,
             CollectionType collectionType, boolean sampleDeck, Player librarian) throws HallException {
-        return validateUserAndDeck(format, player, deckName, collectionType, sampleDeck, librarian, player);
+        return validateUserAndDeck(format, player, deckName, collectionType, sampleDeck, librarian, player, null);
     }
 
     private SwccgDeck validateUserAndDeck(SwccgFormat format, Player player, String deckName,
-            CollectionType collectionType, boolean sampleDeck, Player librarian, Player playtestingAccessPlayer)
+            CollectionType collectionType, boolean sampleDeck, Player librarian, Player playtestingAccessPlayer, SwccgDeck given)
             throws HallException {
 
         /*
@@ -3067,7 +3109,9 @@ public class HallServer extends AbstractServer {
         }
 
         SwccgDeck swccgDeck;
-        if (sampleDeck)
+        if (given != null)
+            swccgDeck = given;
+        else if (sampleDeck)
             /*
              * Sample decks come from the Librarian user.
              */

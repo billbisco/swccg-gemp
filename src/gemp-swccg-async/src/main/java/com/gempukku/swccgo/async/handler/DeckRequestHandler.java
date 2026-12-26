@@ -11,6 +11,7 @@ import com.gempukku.swccgo.db.DeckSerialization;
 import com.gempukku.swccgo.db.PublicDeckDAO;
 import com.gempukku.swccgo.decks.DeckCatalogDAO;
 import com.gempukku.swccgo.decks.DeckFinder;
+import com.gempukku.swccgo.decks.DeckMatch;
 import com.gempukku.swccgo.decks.WikiDeckFile;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.DeckFormatIndex;
@@ -18,7 +19,9 @@ import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.setup.GameSetup;
 import com.gempukku.swccgo.game.setup.GameOptions;
 import com.gempukku.swccgo.game.setup.GameOption;
+import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
+import com.gempukku.swccgo.hall.TableAccess;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import com.gempukku.swccgo.service.PlayerNames;
@@ -58,7 +61,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     static final int MAYBE_CARDS = 100;
     /** The decks that events made public, and the sample decks; {@code null} where the server does not have them. */
     private final DeckFinder _finder;
-    static final int FOUND_AT_ONCE = 60, PLAYED_CARDS = 60, CHOICES_AT_ONCE = 300;
+    static final int FOUND_AT_ONCE = 60, PLAYED_CARDS = 60, CHOICES_AT_ONCE = 300, SIMILAR_DECKS = 10, OPPONENTS = 12;
     /** A save with this many characters of any script still fits into one request. */
     static final int NOTES_LENGTH = 2000;
 
@@ -163,6 +166,24 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             getFoundDeck(request, responseWriter);
         } else if (uri.equals("/played") && request.method() == HttpMethod.GET) {
             getPlayedCards(request, responseWriter);
+        /*
+         * GET /gemp-swccg-server/deck/similar?id=c12
+         * the public decks closest to a public one; needs no sign-in.
+         * POST /gemp-swccg-server/deck/similar (deckContents)
+         * the ones closest to the deck that the player is building, which is in no address and is not kept.
+         */
+        } else if (uri.equals("/similar") && (request.method() == HttpMethod.GET || request.method() == HttpMethod.POST)) {
+            getSimilarDecks(request, responseWriter);
+        /*
+         * GET /gemp-swccg-server/deck/play?id=c12&words=
+         * whether this public deck can be played, and decks of the other side to play it against.
+         * POST /gemp-swccg-server/deck/play (id, other, against=bot|person, aiSkill, friend)
+         * starts that game, or opens a table where "other" is offered to whoever joins. Nothing is saved among the player's decks.
+         */
+        } else if (uri.equals("/play") && request.method() == HttpMethod.GET) {
+            lookToPlay(request, responseWriter);
+        } else if (uri.equals("/play") && request.method() == HttpMethod.POST) {
+            playFoundDeck(request, responseWriter);
         /*
          * GET /gemp-swccg-server/deck/html
          * returns an HTML format deck list.
@@ -1154,6 +1175,108 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             root.appendChild(listed);
         }
         responseWriter.writeXmlResponse(doc);
+    }
+
+    private void getSimilarDecks(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        DeckFinder.Found deck;
+        if (request.method() == HttpMethod.GET) {
+            String id = asked(new QueryStringDecoder(request.uri()), "id");
+            deck = id == null ? null : finder().byId(id);
+            if (deck == null)
+                throw new HttpProcessingException(404);
+        } else {
+            HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+            try {
+                getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+                String contents = getFormParameterSafely(postDecoder, "deckContents");
+                SwccgDeck cards = contents == null ? null : _swccgoServer.createDeckWithValidate("", contents);
+                if (cards == null)
+                    throw new HttpProcessingException(400);
+                deck = finder().own(List.of(cards), DeckFinder.MINE).get(0);
+            } finally {
+                postDecoder.destroy();
+            }
+        }
+        JSONObject json = new JSONObject(true);
+        json.put("side", deck.side() == null ? null : deck.side().name());
+        json.put("cards", deck.size());
+        JSONArray decks = new JSONArray();
+        for (DeckFinder.Similar similar : finder().similar(deck, SIMILAR_DECKS)) {
+            JSONObject one = foundJson(similar.deck());
+            one.put("shared", similar.shared());
+            JSONArray more = new JSONArray();
+            for (DeckFinder.Extra card : similar.more()) {
+                JSONObject extra = new JSONObject(true);
+                extra.put("title", card.title());
+                extra.put("count", card.count());
+                more.add(extra);
+            }
+            one.put("more", more);
+            decks.add(one);
+        }
+        json.put("decks", decks);
+        responseWriter.writeJsonResponse(json.toString());
+    }
+
+    private void lookToPlay(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        getResourceOwnerSafely(request, asked(query, "participantId"));
+        DeckMatch match = new DeckMatch(finder(), _formatLibrary);
+        DeckMatch.Playable deck = match.look(asked(query, "id"));
+        if (deck == null)
+            throw new HttpProcessingException(404);
+        JSONObject json = new JSONObject(true);
+        json.put("problem", deck.problem());
+        json.put("standIns", deck.standIns());
+        json.put("bots", _hallServer != null && _hallServer.aiTablesEnabled());
+        JSONArray others = new JSONArray();
+        if (deck.problem() == null)
+            for (DeckMatch.Opponent opponent : match.opponents(deck, asked(query, "words"), OPPONENTS)) {
+                JSONObject one = foundJson(opponent.deck().deck());
+                one.put("same", opponent.same());
+                one.put("standIns", opponent.deck().standIns());
+                others.add(one);
+            }
+        json.put("others", others);
+        responseWriter.writeJsonResponse(json.toString());
+    }
+
+    private void playFoundDeck(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String against = getFormParameterSafely(postDecoder, "against"), friend = getFormParameterSafely(postDecoder, "friend"), aiSkill = getFormParameterSafely(postDecoder, "aiSkill");
+            if (_hallServer == null || !"bot".equals(against) && !"person".equals(against))
+                throw new HttpProcessingException(400);
+            boolean bot = against.equals("bot"), invited = !bot && friend != null && !friend.isBlank();
+            DeckMatch match = new DeckMatch(finder(), _formatLibrary);
+            DeckMatch.Playable deck = match.look(getFormParameterSafely(postDecoder, "id")), other = match.look(getFormParameterSafely(postDecoder, "other"));
+            if (deck == null || other == null)
+                throw new HttpProcessingException(404);
+            JSONObject json = new JSONObject(true);
+            String format = deck.problem() != null || other.problem() != null ? null : match.format(deck, other);
+            if (deck.problem() != null || other.problem() != null)
+                json.put("problem", deck.problem() != null ? deck.problem() : "The other deck: " + other.problem());
+            else if (deck.deck().side() == other.deck().side())
+                json.put("problem", "Choose a deck of the other side.");
+            else if (format == null)
+                json.put("problem", "There is no format in which both decks may be played. Choose another deck for the other side.");
+            else if (bot && !_hallServer.aiTablesEnabled())
+                json.put("problem", "Games against the computer are switched off right now.");
+            else
+                try {
+                    var table = _hallServer.createTableWithDecks(format, player, deck.cards(), other.cards(), !bot ? null : aiSkill == null ? "" : aiSkill,
+                            invited ? new TableAccess(true, friend, TableAccess.Watch.ANYONE, null) : TableAccess.OPEN);
+                    if (bot)
+                        json.put("gameId", table.getStartedGameId());
+                    json.put("format", table.getSwccgoFormat().getName());
+                } catch (HallException exp) {
+                    json.put("problem", exp.getMessage());
+                }
+            responseWriter.writeJsonResponse(json.toString());
+        } finally {
+            postDecoder.destroy();
+        }
     }
 
     private void getPlayedCards(HttpRequest request, ResponseWriter responseWriter) throws Exception {
