@@ -38,6 +38,13 @@ Not counted: games of bots alone, sabacc, Podraces, lightsaber matches, Senate d
 - A game that is running when the server stops has no end; one that goes on after a restart has an end without a new start.
 - A guest who clears their cookies is a new guest. The ids can follow a guest for 90 days at most.
 
+## Do new players come back?
+
+A table from the game history, for as long as GEMP keeps it: accounts by the month of their first finished game, and how many finished another
+game 1 to 7, 8 to 30 and 31 to 90 days later. Only totals leave the server. An account counts in a period only when the period is over, so a
+young month shows few. All kinds of games are in it, also sabacc and Podraces; guests have no account and are not.
+One person with two accounts is two players, and an account that is deleted leaves the table. Test accounts of a server are in its own numbers.
+
 ## How it works
 
 `GameMetrics` is told by `HallServer` about starts, returns and sign-ups, and looks at the running games once a minute on a

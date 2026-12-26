@@ -78,6 +78,28 @@ var StatisticsAdmin = {
         one("The same by format, the last 12 weeks", named(this.answer.ranByFormat, {}));
     },
 
+    /** "4 of 10 (40%)"; nothing when no player's time is over yet. */
+    cameBack: function (back) {
+        return back[1] === 0 ? "\u2013" : back[0] + " of " + back[1] + " (" + Math.round(100 * back[0] / back[1]) + "%)";
+    },
+
+    /** Whether new players come back, by the month of their first game. */
+    drawReturning: function (root) {
+        var that = this, names = ["New players", "Back in days 1 to 7", "Back in days 8 to 30", "Back in days 31 to 90"];
+        $("<h2></h2>").text("Do new players come back?").appendTo(root);
+        $("<p></p>").text("Accounts by the month of their first finished game, and how many finished another one later. All kinds of games count, also sabacc and Podraces; "
+            + "guests do not. One person with two accounts is two. Only players whose days are over are counted.").appendTo(root);
+        var body = $("<tbody></tbody>").appendTo($("<table></table>").appendTo(root).append($("<thead></thead>").append($("<tr></tr>").append(
+            $.map(["First game"].concat(names), function (name) { return $("<th scope='col'></th>").text(name).get(); })))));
+        $.each(this.answer.returning || [], function (i, row) {
+            var line = $("<tr></tr>").appendTo(body).append($("<th scope='row'></th>").text(
+                new Date(row.month + "-01T00:00:00Z").toLocaleDateString("en-GB", {month: "short", year: "numeric", timeZone: "UTC"})));
+            $.each([row.players].concat($.map(row.back, function (back) { return that.cameBack(back); })), function (k, text) {
+                $("<td></td>").attr("data-name", names[k]).text(text).appendTo(line);
+            });
+        });
+    },
+
     draw: function () {
         var that = this;
         var today = $("#statistics-today").empty(), table = $("#statistics-table").empty();
@@ -115,6 +137,7 @@ var StatisticsAdmin = {
                     $("<small></small>").text(that.split(values)).appendTo(cell);
             });
         });
+        this.drawReturning(table);
         this.drawRan(table);
         if (this.by === "weeks")
             $("<p></p>").text("A week adds up its days: a browser that comes on three days is three visits.").appendTo(table);

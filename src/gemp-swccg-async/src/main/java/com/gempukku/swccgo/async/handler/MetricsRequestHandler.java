@@ -2,6 +2,7 @@ package com.gempukku.swccgo.async.handler;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.gempukku.swccgo.db.GameHistoryDAO;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
@@ -13,6 +14,7 @@ import com.gempukku.swccgo.metrics.GameMetrics;
 import com.gempukku.swccgo.metrics.MetricsEventType;
 import com.gempukku.swccgo.metrics.MetricsRecorder;
 import com.gempukku.swccgo.metrics.MetricsService;
+import com.gempukku.swccgo.metrics.ReturningPlayers;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
@@ -67,6 +69,7 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
     private final GameMetrics _gameMetrics;
     private final SwccgoServer _swccgoServer;
     private final SwccgoFormatLibrary _formats;
+    private final GameHistoryDAO _gameHistory;
 
     public MetricsRequestHandler(Map<Type, Object> context) {
         super(context);
@@ -75,6 +78,7 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
         _gameMetrics = extractObject(context, GameMetrics.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _formats = extractObject(context, SwccgoFormatLibrary.class);
+        _gameHistory = extractObject(context, GameHistoryDAO.class);
     }
 
     /** Whether the browser sends Do Not Track or Global Privacy Control. */
@@ -178,12 +182,27 @@ public class MetricsRequestHandler extends SwccgoServerRequestHandler implements
             answer.put("ranByFormat", ranBy(all, "format"));
             answer.put("days", days);
             answer.put("weeks", weeks);
+            answer.put("returning", returning(today));
         } catch (RuntimeException exp) {
             LOG.warn("The statistics could not be read", exp);
             answer.clear();
             answer.put("available", false);
         }
         json(responseWriter, JSON.toJSONString(answer, SerializerFeature.DisableCircularReferenceDetect));
+    }
+
+    /** By the month of the first game: {month, players, back: [[played again, of], ...] for days 1-7, 8-30 and 31-90}. */
+    private List<Object> returning(LocalDate today) {
+        List<Object> months = new ArrayList<>();
+        if (_gameHistory != null)
+            for (ReturningPlayers.Cohort cohort : ReturningPlayers.byMonth(_gameHistory.getDaysPlayed().values(), today)) {
+                Map<String, Object> month = new LinkedHashMap<>();
+                month.put("month", cohort.month().toString());
+                month.put("players", cohort.players());
+                month.put("back", cohort.back());
+                months.add(month);
+            }
+        return months;
     }
 
     /** One line of the page: for each column all, of guests and of members, and a few plain numbers. */

@@ -331,9 +331,11 @@ def game_gone(browser, width, height):
         said = page.locator(".ui-dialog:visible")
         hall.check(f"{width}: {status} is explained once, with a way on", said.count() == 1 and words in said.inner_text() and button in said.inner_text(), said.all_inner_texts())
         if status == 401:
+            been = []  # the sign-in page goes straight back when somebody is signed in, as here
+            page.on("framenavigated", lambda frame: been.append(frame.url))
             said.locator("button", has_text=button).click()
-            page.wait_for_url("**/index.html*")
-            hall.check(f"{width}: signing in leads back to the game", page.url.endswith("index.html?return=%2Fgemp-swccg%2Fgame.html%3FgameId%3Dg1"), page.url)
+            page.wait_for_timeout(2500)
+            hall.check(f"{width}: signing in leads back to the game", any(url.endswith("index.html?return=%2Fgemp-swccg%2Fgame.html%3FgameId%3Dg1") for url in been), been)
         page.close()
 
 
