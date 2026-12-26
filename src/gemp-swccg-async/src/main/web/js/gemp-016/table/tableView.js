@@ -1064,6 +1064,9 @@ class TableView {
         this.growing[key] = setTimeout(grow, 120);
     }
 
+    /** The width below which the pictures of those who fight should not go while others at the location are shown large. */
+    static FIGHTER = {phone: 72, desktop: 110};
+
     fitFight() {
         const panel = $(".nt-fight-panel", this.board)[0];
         if (!panel) {
@@ -1082,7 +1085,12 @@ class TableView {
             return;
         }
         this.fightShape = shape;
-        this.root.removeClass("nt-grown");
+        this.root.removeClass("nt-grown nt-asidesmall");
+        // Whoever fights comes first: with many others at the location, these get small (#1806)
+        if ($(".nt-fasides, .nt-frest", panel).length) {
+            this.measureTo("--nt-fight-w", this.phone() ? TableView.FIGHTER.phone : TableView.FIGHTER.desktop);
+            this.root.toggleClass("nt-asidesmall", over() > 1);
+        }
         // A first guess near the end saves tries: the more players on a side, the smaller
         const most = Math.max(1, ...this.model.fight.sides.map((s) => (s.parties || []).length)), guess = most > 2 ? (this.phone() ? 38 : 62) : most > 1 ? (this.phone() ? 58 : 100) : this.fightWidth || 90;
         this.settle("fight", this.widths[shape] || guess, 34, this.phone() ? 110 : 150, (w) => this.measureTo("--nt-fight-w", w), over, (w) => this.fightWidth = this.widths[shape] = w);
