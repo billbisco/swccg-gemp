@@ -38,7 +38,7 @@ public class Card226_003 extends AbstractUsedInterrupt {
     public Card226_003() {
         super(Side.DARK, 4, "Endless Legions", Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setLore("");
-        setGameText("If your stormtroopers occupy three battleground and/or Rebel Base locations, choose: Draw three cards from Force Pile, then place two cards from hand on Force Pile. OR Once per game, if you just lost a non-[Maintenance] stormtrooper, take it into hand.");
+        setGameText("If your stormtroopers occupy three battlegrounds and/or Rebel Base locations, choose: Draw three cards from Force Pile, then place two cards from hand on Force Pile. OR Once per game, if you just lost a non-[Maintenance] stormtrooper, take it into hand.");
         addIcons(Icon.VIRTUAL_SET_26);
     }
     

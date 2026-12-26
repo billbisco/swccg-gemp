@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -49,12 +50,17 @@ public class Card200_078 extends AbstractImperial {
         return modifiers;
     }
 
+    /** The pilot that lets Vader subtract twice (the first text said "a", not "your": 200_78o). */
+    protected Filter blackSquadronPilot(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.Black_Squadron_pilot);
+    }
+
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isDestinyJustDrawn(game, effectResult)
                 && GameConditions.isDuringBattleAt(game, Filters.sameSystem(self))) {
-            int numTimes = GameConditions.isWith(game, self, Filters.and(Filters.your(self), Filters.Black_Squadron_pilot)) ? 2 : 1;
+            int numTimes = GameConditions.isWith(game, self, blackSquadronPilot(self)) ? 2 : 1;
             if (GameConditions.isNumTimesPerBattle(game, self, playerId, numTimes, gameTextSourceCardId)) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);

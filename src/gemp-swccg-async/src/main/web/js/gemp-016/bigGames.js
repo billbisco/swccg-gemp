@@ -21,6 +21,10 @@ var BigGames = {
     saveTable: function (big, id, store) {
         try { (store || window.localStorage).setItem(big ? "gempTableViewBig" : "gempTableView", id); } catch (e) { /* this page only */ }
     },
+    /** The hall asks in two places, the table form and the seats panel: both show the same choice (#1806). */
+    showSavedTable: function () {
+        $(".big-table-choice select").val(BigGames.savedTable(true));
+    },
 
     /** What a player should know before the first big game; a table may have chosen other rules, see RULES. */
     HOW: [

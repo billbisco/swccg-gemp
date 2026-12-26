@@ -56,7 +56,7 @@ abstract class SeatsHallGame {
     /** A person at a page: signed up for the game, answering on their channel. */
     protected class Person {
         final Player player;
-        final SwccgAiController mind = new MultiSeatAi(new BeginnerAi());
+        SwccgAiController mind = new MultiSeatAi(new BeginnerAi());
         int channel = -1;
         int events;
         int answers;

@@ -39,6 +39,13 @@ public interface HallInfoVisitor {
     default void visitTableSeats(String tableId, String seatsJson) {
     }
 
+    /**
+     * People at a table that is played whose page has not asked for news for a while, and since when (milliseconds); called after
+     * {@link #visitTable}, and only when there are any.
+     */
+    default void visitPlayersAway(String tableId, Map<String, Long> away) {
+    }
+
     void visitTournamentQueue(String tournamentQueueKey, int cost, String collectionName, String formatName, String tournamentQueueName, String tournamentPrizes,
                                      String pairingDescription, String startCondition, int playerCount, boolean playerSignedUp, boolean joinable,
                                      String formatCode, boolean playerMade, boolean isHost, boolean startable, boolean canCancel,

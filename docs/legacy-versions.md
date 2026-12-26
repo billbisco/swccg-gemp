@@ -339,6 +339,14 @@ known): the 2016 errata notice says which two immunities it added. Hoth: Ice Pla
 30 August 2022) prints "Ice Storm is canceled at Hoth sites" on the Dark Side; bare `208_49` now follows it and `208_49o`
 keeps it on the Light Side. No state for wording-only texts: `203_31` Coruscant, `204_34`, `205_13`, `207_13` (first titled
 I Can Take Care Of Myself), `207_21` ("suspended" / "canceled"), `207_27`.
+Done (Virtual Modern, first texts found by the check of all versions, 26 Dec 2026, swccg-guild/work#257; tests
+`cards/textstates/VirtualModernFirstTextsTests.java`): `200_15o` Harc Seff (V) (your leaders deploy -2 to same site), `200_35o`
+Anger, Fear, Aggression (V) and `200_110o` Knowledge And Defense (V) (at most 15 cards; only a Defensive Shield may be played
+from there), `701_16o` Jabba's Prize (V) (takes one of those 15), `200_108o` Imperial Decree (V) (Light Side icons for 1 Force, no
+battle destiny), `200_42o` K'lor'slug (V) (characters only; Bad Feeling Have I), `200_78o` Darth Vader (V) ("a" Black Squadron pilot,
+also an opponent's), `200_127o` Black 2 (V) (the two cancels work without a battle), `208_37o` Vice Admiral Resdox (first name of
+Captain Peavey: an admiral, no captain) and `214_7o` Ochi (not from Lost Pile). No state for wording only: the 2021 E card of Yoda,
+Master Of The Force (V) ("as a regular move" without "(for free)": the relocation costs nothing with either text).
 Done (24 Dec 2026, A New Hope 2_38 on and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
 Done (24 Dec 2026, A New Hope from 2_38 and Hoth Light; one test class per card, `cards/set2|set3/*/Card_<set>_<nnn>_TextStates_Tests.java`):
 texts that play differently from the bare card. Interrupts and Effects: `2_38o 2_42o 2_44o 2_48o 2_50o 2_50d 2_53o 2_57o 2_117o 2_118o

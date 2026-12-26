@@ -3200,7 +3200,10 @@ var GempSwccgHallUI = Class.extend({
     bigGameTableChoice:function() {
         var select = $("<select><option value='new'>New</option><option value='original'>Classic</option></select>")
             .val(BigGames.savedTable(true))
-            .change(function () { BigGames.saveTable(true, $(this).val()); });
+            .change(function () {
+                BigGames.saveTable(true, $(this).val());
+                BigGames.showSavedTable();
+            });
         return $("<div class='big-table-choice'></div>").append($("<label>How your screen shows the game: </label>").append(select),
             "<div class='play-subtitle'>Only for you. You can change it during the game.</div>");
     },
@@ -5161,6 +5164,8 @@ var GempSwccgHallUI = Class.extend({
         $(".table-age", this.tablesDiv).each(function () {
             that.renderTableAge($(this));
         });
+        if (typeof PlayersAway !== "undefined")
+            PlayersAway.refresh(this.tablesDiv, this.serverClockOffset);
         this.refreshReadyCheckLabels();
     },
 
@@ -5830,6 +5835,8 @@ var GempSwccgHallUI = Class.extend({
                         row.append(this.seatsCell(tableSeats, players, tablePlayerIds, status));
                     else
                         row.append(this.playersCell(players, tablePlayerIds));
+                    if (typeof PlayersAway !== "undefined")
+                        PlayersAway.show(row.children().last(), table.getAttribute("away"), this.serverClockOffset);
 
                     var lastField = $("<td></td>");
                     if (this.seatsPanel != null) {

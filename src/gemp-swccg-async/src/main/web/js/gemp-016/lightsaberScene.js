@@ -14,7 +14,7 @@ var LightsaberScene = (function () {
         quigon: { tall: 0.8, head: 0.52, hilt: [900, 760], tip: [960, 420], bare: true },
         mace: { tall: 0.78, head: 0.6, hilt: [900, 760], tip: [960, 420], bare: true },
         vader: { tall: 0.9, head: 0.6, hilt: [236, 640], tip: [120, 230], own: [500, 766, -40, 730, 120], bare: true },
-        maul: { tall: 0.98, head: 0.35, hilt: [259, 450], tip: [0, 450] },
+        maul: { tall: 0.82, head: 0.54, hilt: [170, 760], tip: [110, 420], bare: true },
         emperor: { tall: 1.04, head: 0.5, hilt: [580, 725], tip: [640, 400], turn: true },
         yoda: { tall: 0.74, head: 0.48, hilt: [850, 480], tip: [930, 240], bare: true },
         sidious: { tall: 1.14, head: 0.5, hilt: [60, 680], tip: [10, 400], bare: true },

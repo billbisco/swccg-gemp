@@ -75,11 +75,16 @@ public class Card200_127 extends AbstractStarfighter {
         return null;
     }
 
+    /** When All Wings Report In and Organized Attack are canceled (the first text had no "During battle": 200_127o). */
+    protected boolean cancelsInterrupts(SwccgGame game, PhysicalCard self) {
+        return GameConditions.isInBattle(game, self);
+    }
+
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, Filters.or(Filters.All_Wings_Report_In, Filters.Organized_Attack))
-                && GameConditions.isInBattle(game, self)
+                && cancelsInterrupts(game, self)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
@@ -96,7 +101,7 @@ public class Card200_127 extends AbstractStarfighter {
 
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.isInBattle(game, self)) {
+                && cancelsInterrupts(game, self)) {
             if (GameConditions.canTargetToCancel(game, self, Filters.All_Wings_Report_In)) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

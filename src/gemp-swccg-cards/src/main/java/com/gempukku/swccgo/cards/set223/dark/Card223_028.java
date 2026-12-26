@@ -32,7 +32,7 @@ public class Card223_028 extends AbstractNormalEffect {
     public Card223_028() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Your Eyes Can Deceive You", Uniqueness.UNRESTRICTED, ExpansionSet.SET_23, Rarity.V);
         setLore("'With the blast shield down, I can't even see. How am I supposed to fight?'");
-        setGameText("Deploy on table. If C-3PO at a non-battleground, once during your turn, may peek at the top two cards of Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.");
+        setGameText("Deploy on table. Once during your turn, if C-3PO at a non-battleground, may peek at the top two cards of your Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.");
         addIcons(Icon.VIRTUAL_SET_23);
         setVirtualSuffix(true);
     }

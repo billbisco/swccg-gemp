@@ -16,7 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -122,7 +121,7 @@ final class WikiDecks {
 
     private static String key(String title, Side side, boolean virtual) {
         // Without accents: GEMP has "Padme Naberrie"
-        return Normalizer.normalize(title, Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "") + "|" + side + "|" + virtual;
+        return DeckFinder.spelling(title) + "|" + side + "|" + virtual;
     }
 
     /** The first printing of every title of a side, by key(). */
@@ -139,6 +138,18 @@ final class WikiDecks {
         return _ids = ids;
     }
 
+    /** What the title in "Hoth: North Ridge (4th Marker) (V) (Virtual Block 6)" can be, the longest first; of two sides also the front. */
+    static List<String> titlesIn(String page) {
+        List<String> titles = new ArrayList<>();
+        String title = page.replaceAll("(?i)\\s*\\(V\\)", "").strip();
+        for (String before = ""; !title.equals(before) && !title.isEmpty(); title = LAST_BRACKETS.matcher(before).replaceFirst("")) {
+            titles.add(title);
+            titles.add(title.split(" / ")[0]);
+            before = title;
+        }
+        return titles;
+    }
+
     Card card(String page, String label, Side side) {
         if (page == null) {
             String text = label == null || label.isBlank() ? "?" : label;
@@ -146,14 +157,8 @@ final class WikiDecks {
         }
         boolean virtual = page.contains("(V)");
         // "Hoth: North Ridge (4th Marker) (V) (Virtual Block 6)": what is in brackets at the end can be the version or the title's own
-        List<String> titles = new ArrayList<>();
-        String title = page.replaceAll("\\s*\\(V\\)", "").strip(), id = null;
-        for (String before = ""; !title.equals(before) && !title.isEmpty(); title = LAST_BRACKETS.matcher(before).replaceFirst("")) {
-            titles.add(title);
-            titles.add(title.split(" / ")[0]);
-            before = title;
-        }
-        for (String one : titles)
+        String id = null;
+        for (String one : titlesIn(page))
             for (boolean version : new boolean[]{virtual, !virtual})
                 for (Side of : side == null ? new Side[]{Side.LIGHT, Side.DARK} : new Side[]{side})
                     if (id == null)

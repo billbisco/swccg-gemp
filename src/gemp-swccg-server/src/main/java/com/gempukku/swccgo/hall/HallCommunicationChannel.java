@@ -165,6 +165,14 @@ public class HallCommunicationChannel implements LongPollableResource {
                     }
 
                     @Override
+                    public void visitPlayersAway(String tableId, Map<String, Long> away) {
+                        // since when, not how long: the row changes only when somebody goes or comes back
+                        List<String> list = new ArrayList<String>();
+                        away.forEach((name, since) -> list.add(since + " " + name));
+                        tablesOnServer.get(tableId).put("away", String.join(",", list));
+                    }
+
+                    @Override
                     public void visitTournamentQueue(String tournamentQueueKey, int cost, String collectionName, String formatName, String tournamentQueueName,
                                                      String tournamentPrizes, String pairingDescription, String startCondition, int playerCount, boolean playerSignedUp, boolean joinable,
                                                      String formatCode, boolean playerMade, boolean isHost, boolean startable, boolean canCancel,

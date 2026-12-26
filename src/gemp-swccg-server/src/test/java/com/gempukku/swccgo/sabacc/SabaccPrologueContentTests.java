@@ -58,9 +58,11 @@ public class SabaccPrologueContentTests {
     public void everyCardThePrologueNamesExists() throws Exception {
         String json = text();
         Set<String> ids = new TreeSet<>();
-        Matcher m = Pattern.compile("card:([0-9]+_[0-9]+)").matcher(json);
-        while (m.find())
-            ids.add(m.group(1));
+        // Scenes show the picture cut out of a card, never the whole card (Bill, 25 Dec 2026)
+        assertFalse("no whole cards in the prologue's scenes", json.contains("\"card:"));
+        try (InputStream in = SabaccPrologueContentTests.class.getResourceAsStream("/sabacc/last-stand.json")) {
+            assertFalse("no whole cards in Lando's last stand", new String(in.readAllBytes(), StandardCharsets.UTF_8).contains("\"card:"));
+        }
         JSONObject root = JSON.parseObject(json);
         for (Object o : root.getJSONArray("sequence")) {
             JSONObject item = (JSONObject) o;

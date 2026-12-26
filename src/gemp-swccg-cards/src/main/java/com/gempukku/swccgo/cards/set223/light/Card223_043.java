@@ -30,7 +30,7 @@ import java.util.List;
 public class Card223_043 extends AbstractCreature {
     public Card223_043() {
         super(Side.LIGHT, 5, 2, 1, 3, 0, "Porg", Uniqueness.RESTRICTED_3, ExpansionSet.SET_23, Rarity.V);
-        setGameText("Habitat: Ahch-To sites, either player's starship (uses no capacity). Does not attack. Starship porg is aboard or characters present with porg are power and defense value -1 (+2 if yours). Adds one [Light Side] icon here.");
+        setGameText("Habitat: Ahch-To sites, either player's starship card (uses no capacity). Does not attack. Starship porg is aboard or characters present with porg are power and defense value -1 (+2 if yours). Adds one [Light Side] icon here.");
         addModelType(ModelType.SEADWELLING);
         addIcons(Icon.EPISODE_VII, Icon.SELECTIVE_CREATURE, Icon.VIRTUAL_SET_23);
     }

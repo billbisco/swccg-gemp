@@ -52,7 +52,7 @@ public class Card213_031 extends AbstractObjective {
         super(Side.DARK, 0, Title.Hunt_Down_And_Destroy_The_Jedi, ExpansionSet.SET_13, Rarity.V);
         setFrontOfDoubleSidedCard(true);
         setVirtualSuffix(true);
-        setGameText("Deploy Vader's Castle, [Set 13] Visage Of The Emperor, and a [Cloud City] site with exactly one [DS] icon.\n" +
+        setGameText("Deploy Vader's Castle, [Set 13] Visage Of The Emperor, and a [Cloud City] site with exactly one [Dark Side Force].\n" +
                 "For remainder of game, you may not deploy characters except bounty hunters, droids, and Imperials. Where you have an Inquisitor, your total battle destiny is +1 (+2 if with a 'Hatred' card). Inquisitors are destiny +1.\n" +
                 "While this side up, once per turn, may [download] a [Cloud City] or Malachor battleground site.\n" +
                 "Flip this card if Vader is at a battleground site unless Luke, a Jedi, or a Padawan at a battleground site.");

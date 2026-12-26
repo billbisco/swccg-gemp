@@ -70329,7 +70329,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Actions borne of the love for one's planet can heavily outweigh those generated from simple battle orders.",
-    "gameText": "If We Have A Plan on table, deploy on table. Wokling is canceled. While you occupy Theed Palace Throne Room, you may ignore your Objective's location deployment restrictions. Once per game, may [upload] an [Episode I] system and/or a [Theed Palace] leader. [Immune to Alter]",
+    "gameText": "If We Have A Plan on table, deploy on table. Wokling is canceled. While you occupy Theed Palace Throne Room, you may ignore your Objective's location deployment restrictions. Once per game, may [upload] an [Episode I] system and/or [Theed Palace] leader. [Immune to Alter]",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -73368,7 +73368,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Starship blaster, often slung in turret mounts to take advantage of light weight and quick targeting motions. Installed on many starships including the Millennium Falcon.",
-    "gameText": "If Finn and either Poe or Rey are in battle together, you may add two battle destiny. OR [Download] Finn aboard any starship or vehicle.",
+    "gameText": "If Finn and either Poe or Rey are in a battle together, you may add two battle destiny. OR [Download] Finn aboard any starship or vehicle.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -76999,7 +76999,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "First perfected by Corellian starship battle tacticians, this dangerous counter-maneuver has saved numerous hot-shot pilots in life-or-death situations.",
-    "gameText": "During battle, target opponent's starfighter with your snub fighter. Starfighter's gametext (except related to any capacity and the ability and identity of any permanent pilots) is canceled. OR If your pilot of ability < 3 was just lost from aboard a snub fighter, take pilot into hand.",
+    "gameText": "During battle, target opponent's starfighter with your snub fighter. Starfighter's game text (except related to any capacity and the ability and identity of any permanent pilots) is canceled. OR If your pilot of ability < 3 was just lost from aboard a snub fighter, take pilot into hand.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -77454,7 +77454,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, during battle at sites related to systems you occupy, for each piloted unique (•) snub fighter present at that system, your total power is +2. Once during your draw phase, if a system is 'liberated', may place a card from your Lost Pile out of play to retrieve 1 Force. Flip this card if you do not occupy two battlegrounds (unless four Rebels are on table).",
+    "gameText": "While this side up, during battles at sites related to systems you occupy, for each piloted unique (•) snub fighter present at that system, your total power is +2. Once during your draw phase, if a system is 'liberated', may place a card from your Lost Pile out of play to retrieve 1 Force. Flip this card if you do not occupy two battlegrounds (unless four Rebels are on table).",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -80177,7 +80177,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Wookiees are known to be creatures of great emotion and are very protective of family and friends. Chewbacca has come to treat Luke as a member of his own family.",
-    "gameText": "Deploy on your non-alien, non-Jedi character. When deployed, choose a species of an alien here. Character gains that species. Aliens of that species may deploy (for -1Force if non-unique) or move here as a 'react'. While on Endor, adds one [Light Side Force] icon.",
+    "gameText": "Deploy on your non-alien, non-Jedi character. When deployed, choose a species of an alien here. Character gains that species. Aliens of that species may deploy (for -1 Force if non-unique) or move here as a 'react'. While on Endor, adds one [Light Side Force] icon.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -81014,7 +81014,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on table. Once per game, if Quiet Mining Colony on table, may search your hand and/or Reserve Deck and reveal an [Independent] starfighter and matching pilot; place both in hand, reshuffle; they each deploy -1 this turn. Once per game, if a battle just initiated at Bespin system while Executor there, may cancel that battle unless opponent uses 15 Force. [Immune to Alter.]",
+    "gameText": "Deploy on table. Once per game, if Quiet Mining Colony on table, may search your hand and/or Reserve Deck and reveal an [Independent] starfighter and matching pilot; place both in hand, reshuffle; they each deploy -1 this turn. Once per game, if a battle just initiated at Bespin system with Executor there, may cancel that battle unless opponent uses 15 Force. [Immune to Alter.]",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -94564,7 +94564,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "gameText": "Your clones are armor +2 for remainder of turn. OR Cancel You Are Beaten. OR If your clone in battle, cancel an attempt by opponent to target your character to be lost. [Immune to Sense.] OR If you just drew a clone for destiny, add 1 to that destiny draw.",
+    "gameText": "For remainder of turn, your clones are armor +2. OR Cancel You Are Beaten. OR If your clone in battle, cancel an attempt by opponent to target your character to be lost. [Immune to Sense.] OR If you just drew a clone for destiny, add 1 to that destiny.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -100395,7 +100395,7 @@
       "DROID"
     ],
     "lore": "Female.",
-    "gameText": "[Episode VII] characters deploy -1 here. During battle, each player with two other participating [Episode VII] characters may add a destiny to attrition. While with Kazuda, Poe or Rey, gains Resistance Agent.",
+    "gameText": "[Episode VII] characters deploy -1 here. During battle, each player with two other participating [Episode VII] characters may add one destiny to attrition. While with Kazuda, Poe, or Rey, gains Resistance Agent.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -100596,7 +100596,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'I don't like the look of this.'",
-    "gameText": "Deploy on table. If 4-LOM at a non-battleground, once during your turn, may peek at the top two cards of Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.",
+    "gameText": "Deploy on table. Once during your turn, if 4-LOM at a non-battleground, may peek at the top two cards of your Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -100885,7 +100885,7 @@
     "cardTypes": [
       "CREATURE"
     ],
-    "gameText": "Habitat: Ahch-To sites, either player's starship (uses no capacity). Does not attack. Starship porg is aboard or characters present with porg are power and defense value -1 (+2 if yours). Adds one [Light Side] icon here.",
+    "gameText": "Habitat: Ahch-To sites, either player's starship card (uses no capacity). Does not attack. Starship porg is aboard or characters present with porg are power and defense value -1 (+2 if yours). Adds one [Light Side] icon here.",
     "deployCost": 2.0,
     "destiny": 5.0,
     "credits": 0,
@@ -102758,7 +102758,7 @@
       "REBEL"
     ],
     "lore": "Military advisor to Mon Mothma. Leader of commando project. Corellian native. Defected to the Alliance shortly after the Battle of Yavin. Rescued by Rogue Squadron.",
-    "gameText": "Scout. Once during your deploy phase, if present at a battleground, may [upload] a scout of ability < 3 (or any [Endor] scout). During battle here (or same system as Ackbar) may retrieve 1 Force if you played Critical Error Revealed.",
+    "gameText": "Scout. Once during your deploy phase, if present at a battleground, may [upload] a scout of ability < 3 (or any [Endor] scout). During battle here or at same system as Ackbar, if you just played Critical Error Revealed, may retrieve 1 Force.",
     "deployCost": 3.0,
     "destiny": 1.0,
     "credits": 0,
@@ -106452,7 +106452,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "",
-    "gameText": "If a [Skywalker] Epic Event on table, deploy on table. May [download] Be With Me, Jedi Village, or Leia's Lightsaber. Once per turn, you may relocate Anakin's Lightsaber between Rey and a Skywalker. Once per game, may exchange a Skywalker from hand with Ben Solo in Lost Pile. [Immune to Alter.]",
+    "gameText": "If your [Skywalker] Epic Event on table, deploy on table. May [download] Be With Me, Jedi Village, or Leia's Lightsaber. Once per turn, may relocate Anakin's Lightsaber between Rey and a Skywalker. Once per game, may exchange a Skywalker from hand with Ben Solo in Lost Pile. [Immune to Alter.]",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -112164,7 +112164,7 @@
       "ALIEN"
     ],
     "lore": "Female mechanic and scavenger.",
-    "gameText": "While at Starship Graveyard, a docking bay, or on Tatooine, power +3 and may cancel I’ve Lost Artoo! or Lateral Damage (or Restraining Bolt here). During your control phase, if at a battleground with a Jawa, landed starfighter or Grogu, may retrieve 1 Force.",
+    "gameText": "While at Starship Graveyard, a Tatooine site, or a docking bay, power +3 and may cancel I’ve Lost Artoo! or Lateral Damage (or Restraining Bolt here). During your control phase, if at a battleground with Grogu, a Jawa, or a landed starfighter, may retrieve 1 Force.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
