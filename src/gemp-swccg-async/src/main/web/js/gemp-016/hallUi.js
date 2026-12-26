@@ -4694,6 +4694,14 @@ var GempSwccgHallUI = Class.extend({
         var that = this;
         return {
             "0": function() {
+                // A phone cuts the connection whenever another app is opened: the hall comes back by itself, and an open form stays
+                that.lostTries = (that.lostTries || 0) + 1;
+                if (that.lostTries <= 40) {
+                    if (that.connection)
+                        that.connection.set("reconnecting");
+                    setTimeout(function () { that.getHall(); }, that.lostTries === 1 ? 500 : 3000);
+                    return;
+                }
                 if (that.connection)
                     that.connection.set("disconnected", {message: "Unable to connect to server.", action: "reload"});
                 that.showErrorDialog("Server connection error", "Unable to connect to server. Either server is down or there is a problem with your internet connection.", true, false);
@@ -5645,6 +5653,10 @@ var GempSwccgHallUI = Class.extend({
         var root = xml.documentElement;
         if (root.tagName == "hall") {
             this.loadWatchScenarios();
+            if (this.lostTries) { // the whole hall comes again
+                this.lostTries = 0;
+                $("tr[class^=queue], tr[class^=tournament], tr[class^=table]", this.tablesDiv).remove();
+            }
             this.hallChannelId = root.getAttribute("channelNumber");
 
             var currency = parseInt(root.getAttribute("currency"));
