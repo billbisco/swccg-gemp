@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -51,10 +52,15 @@ public class Card200_042 extends AbstractNormalEffect {
         addImmuneToCardTitle(Title.Alter);
     }
 
+    /** What this text saves from being lost before the damage segment (the first text said "character" only: 200_42o). */
+    protected Filter protectedCards() {
+        return Filters.or(Filters.character, Filters.starship, Filters.vehicle);
+    }
+
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, final int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isAboutToBeLost(game, effectResult, Filters.and(Filters.your(self), Filters.or(Filters.character, Filters.starship, Filters.vehicle), Filters.participatingInBattle))
+        if (TriggerConditions.isAboutToBeLost(game, effectResult, Filters.and(Filters.your(self), protectedCards(), Filters.participatingInBattle))
                 && GameConditions.isDuringBattle(game)
                 && !GameConditions.isDamageSegmentOfBattle(game)) {
             final AboutToLoseCardFromTableResult result = (AboutToLoseCardFromTableResult) effectResult;

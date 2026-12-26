@@ -55,6 +55,16 @@ public class Card200_035 extends AbstractStartingEffect {
         return modifiers;
     }
 
+    /** How many cards may be placed here (the first text said "up to 15": 200_35o). */
+    protected int mostShields(SwccgGame game) {
+        return Integer.MAX_VALUE;
+    }
+
+    /** The cards that may be played from here (the first text said "a Defensive Shield": 200_35o). */
+    protected Filter playableFromHere() {
+        return Filters.any;
+    }
+
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
@@ -66,7 +76,7 @@ public class Card200_035 extends AbstractStartingEffect {
             action.skipInitialMessageAndAnimation();
             // Perform result(s)
             action.appendEffect(
-                    new StackCardsFromOutsideDeckEffect(action, playerId, 1, Integer.MAX_VALUE, self, Filters.Defensive_Shield));
+                    new StackCardsFromOutsideDeckEffect(action, playerId, 1, mostShields(game), self, Filters.Defensive_Shield));
             return Collections.singletonList(action);
         }
         return null;
@@ -75,7 +85,7 @@ public class Card200_035 extends AbstractStartingEffect {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.ANGER_FEAR_AGGRESSION__PLAY_CARD;
-        Filter filter = Filters.playable(self);
+        Filter filter = Filters.and(playableFromHere(), Filters.playable(self));
 
         // Check condition(s)
         if (GameConditions.isFourTimesPerGame(game, self, gameTextActionId)

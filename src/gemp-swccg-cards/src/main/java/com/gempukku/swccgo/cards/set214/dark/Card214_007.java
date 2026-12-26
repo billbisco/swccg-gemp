@@ -54,6 +54,11 @@ public class Card214_007 extends AbstractSith {
         return modifiers;
     }
 
+    /** Whether a character placed out of play from Lost Pile counts (not on the first text: 214_7o). */
+    protected boolean countsLostPile() {
+        return true;
+    }
+
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<>();
@@ -74,7 +79,7 @@ public class Card214_007 extends AbstractSith {
         }
 
         // Check condition(s)
-        if (TriggerConditions.justPlacedOutOfPlayFromOffTable(game, effectResult, Filters.and(Filters.opponents(playerId), Filters.character))) {
+        if (countsLostPile() && TriggerConditions.justPlacedOutOfPlayFromOffTable(game, effectResult, Filters.and(Filters.opponents(playerId), Filters.character))) {
             PlacedCardOutOfPlayFromOffTableResult result = (PlacedCardOutOfPlayFromOffTableResult)effectResult;
 
             if (result.getPreviousZone() == Zone.LOST_PILE || result.getPreviousZone() == Zone.TOP_OF_LOST_PILE) {
