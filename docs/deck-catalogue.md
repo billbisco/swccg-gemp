@@ -84,3 +84,11 @@ reads names, dates and title numbers of all decks from the table (0.7 to 0.9 s),
 On disk the tables take about 88 MB (`deck_catalog` 24, `deck_catalog_card` 64), 103 MB with free space. The first import took about 65 s, one without changes 12 to 25 s.
 
 Checks: `TextInForceTests`, `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
+Checks: `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
+
+## Bots play these decks
+
+`tools/selfplay-decks.py deck-catalogue.jsonl.gz > decks.txt` picks about 1,100 decks that together have every card of all decks, and
+`tools/selfplay.sh 0 560 out 240 decks.txt` lets random players play them, Light against Dark, with all checks of the self-play. As many seeds in a row
+as the side with more decks has play every deck once; later seeds put them together differently. `out/groups.txt` has the faults, `out/cards.tsv` in how
+many games each card was in a deck, drawn and used. Allow about 20 seconds for a game.

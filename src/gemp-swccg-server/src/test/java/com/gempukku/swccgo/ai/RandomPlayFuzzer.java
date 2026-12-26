@@ -28,6 +28,7 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
+import com.gempukku.swccgo.game.formats.OccupancyRewriter;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 
 import java.io.PrintWriter;
@@ -59,6 +60,11 @@ import java.util.concurrent.atomic.AtomicLong;
  * "short": the same with decks of 24 to 40 cards (20 to 30 for "seats"), players who like Force drains and battles, and now and then one who
  * concedes, so that nearly every game is played to its end.
  * "seats": like "short", for three to six players in teams or each alone, with random table rules.
+ * A file with one deck per line plays those decks, Light against Dark in Anything Goes: a name, a tab, "Light" or "Dark" (or L, D), a tab and
+ * the cards as in the deck catalogue ("1_168:2,7_297|13_54", those outside the deck last). As many seeds in a row as the side with more decks has
+ * play every deck; the next seeds put them together differently. cards.tsv then has every card of the decks and in how many games it was
+ * in a deck, drawn (in a hand or on table) and used (on table, or an action of it chosen). With -Dgemp.selfplay.wanted=<that file> the cards that
+ * were never used come to the top of the Reserve Decks when the first turn begins.
  * A game depends only on the pool and its seed, so a failure is replayed by running its seed alone.
  * With -Dgemp.fuzz.companions=&lt;file of blueprint ids&gt; every deck starts with an Objective, together with the cards of
  * that file that the Objective's text names, so that it can really start.
@@ -96,6 +102,11 @@ public final class RandomPlayFuzzer {
     /** The text states of each group, half of the picks of the pool "all"; empty for a pool file. */
     private final Map<String, List<String>> textStates = new HashMap<>();
     private boolean everyCard;
+    /** The decks of a list of decks, by side; empty for all other pools. */
+    private final Map<Side, List<ListedDeck>> listedDecks = new HashMap<>();
+    private final Collection<String> wanted = wanted(System.getProperty("gemp.selfplay.wanted"));
+    /** For a list of decks: in how many games each card was in a deck, drawn and used. */
+    private final Map<String, int[]> cardUse = new TreeMap<>();
     private boolean shortGames, seats;
     /** With -Dgemp.selfplay.measure=true games are measured (GameMeter, docs/large-games.md) and not checked. */
     private final boolean measure = Boolean.getBoolean("gemp.selfplay.measure");
@@ -117,8 +128,31 @@ public final class RandomPlayFuzzer {
     private final AtomicInteger undone = new AtomicInteger();
     private final AtomicInteger saved = new AtomicInteger();
 
+    /** The cards of a cards.tsv that were never used. */
+    private static Collection<String> wanted(String file) {
+        if (file == null)
+            return List.of();
+        try (java.util.stream.Stream<String> lines = Files.lines(Path.of(file))) {
+            return lines.map(line -> line.split("\t")).filter(columns -> columns[columns.length - 1].equals("0")).map(columns -> columns[0]).collect(java.util.stream.Collectors.toSet());
+        } catch (java.io.IOException exp) {
+            throw new java.io.UncheckedIOException(exp);
+        }
+    }
+
+    private void wantedToTheTop(DefaultSwccgGame game) {
+        for (String player : game.getGameState().getSeatedPlayers())
+            for (PhysicalCard card : List.copyOf(game.getGameState().getReserveDeck(player)))
+                if (wanted.contains(plainId(card))) {
+                    game.getGameState().removeCardsFromZone(Collections.singleton(card));
+                    game.getGameState().addCardToTopOfZone(card, Zone.RESERVE_DECK, player);
+                }
+    }
+
+    private record ListedDeck(String name, List<String> cards, List<String> outside) {
+    }
+
     public static void main(String[] args) throws Exception {
-        RandomPlayFuzzer fuzzer = List.of("all", "short", "seats").contains(args[0]) ? everyCard(args[0]) : new RandomPlayFuzzer(Files.readAllLines(Path.of(args[0])));
+        RandomPlayFuzzer fuzzer = List.of("all", "short", "seats").contains(args[0]) ? everyCard(args[0]) : ofFile(Files.readAllLines(Path.of(args[0])));
         long first = Long.parseLong(args[1]);
         int games = Integer.parseInt(args[2]);
         Path out = Path.of(args[3]);
@@ -138,7 +172,8 @@ public final class RandomPlayFuzzer {
                     long seed;
                     while ((seed = next.getAndIncrement()) < first + games && System.currentTimeMillis() < deadline) {
                         String failure = fuzzer.play(seed);
-                        done.incrementAndGet();
+                        if (done.incrementAndGet() % 25 == 0)
+                            fuzzer.saveCardUse(out);
                         fuzzer.answeredAt = Long.MAX_VALUE;
                         if (failure != null) {
                             failed.incrementAndGet();
@@ -161,6 +196,7 @@ public final class RandomPlayFuzzer {
         new TreeMap<>(groups).forEach((cause, seeds) -> causes.add(seeds.size() + " games, seeds " + seeds + "\n    " + cause));
         Files.write(out.resolve("groups.txt"), causes);
         fuzzer.writePlayed(out);
+        fuzzer.writeCardUse(out);
         System.out.println("END seeds from " + first + ": " + done + " games, " + failed + " failed, " + fuzzer.unfinished + " cut off after " + fuzzer.maxDecisions + " decisions, "
                 + fuzzer.undone + " undone, " + fuzzer.saved + " saved and loaded, " + fuzzer.played.size() + " cards used, next seed " + (first + done.get())
                 + (fuzzer.endings.isEmpty() ? "" : "\nEndings: " + new TreeMap<>(fuzzer.endings)));
@@ -193,6 +229,116 @@ public final class RandomPlayFuzzer {
     private static String cause(String failure) {
         String[] columns = failure.split("\t", -1);
         return (columns[0] + " " + columns[1] + " " + columns[2] + (columns[1].isEmpty() ? columns[3] : "")).replaceAll("<[^>]*>", "").replaceAll("\\b\\d+\\b", "#");
+    }
+
+    /** A list of cards, or a list of decks if its lines have tabs. */
+    static RandomPlayFuzzer ofFile(List<String> lines) {
+        if (lines.stream().noneMatch(line -> line.contains("\t")))
+            return new RandomPlayFuzzer(lines);
+        RandomPlayFuzzer fuzzer = new RandomPlayFuzzer(List.of());
+        java.util.Set<String> unknown = new java.util.TreeSet<>();
+        for (String line : lines) {
+            if (line.isBlank() || line.startsWith("#"))
+                continue;
+            String[] columns = line.split("\t");
+            if (columns.length != 3 || !columns[1].matches("(?i)L|D|Light|Dark"))
+                throw new IllegalArgumentException("Not a deck (name, tab, Light or Dark, tab, cards): " + line);
+            String[] parts = columns[2].split("\\|", -1);
+            fuzzer.listedDecks.computeIfAbsent(columns[1].toUpperCase().startsWith("L") ? Side.LIGHT : Side.DARK, side -> new ArrayList<>())
+                    .add(new ListedDeck(columns[0], fuzzer.listed(parts[0], unknown), parts.length > 1 ? fuzzer.listed(parts[1], unknown) : List.of()));
+        }
+        unknown.forEach(id -> System.out.println("UNLOADABLE " + id));
+        // checked and played like short games: to the end, with battles and Force drains; but nobody concedes, so that more cards are drawn
+        fuzzer.shortGames = true;
+        return fuzzer;
+    }
+
+    private List<String> listed(String text, Collection<String> unknown) {
+        List<String> cards = new ArrayList<>();
+        for (String entry : text.split(",")) {
+            if (entry.isBlank())
+                continue;
+            String[] idAndCount = entry.trim().split(":");
+            SwccgCardBlueprint blueprint = null;
+            try {
+                blueprint = library.getSwccgoCardBlueprint(idAndCount[0]);
+            } catch (RuntimeException exp) {
+                // the same as an unknown card
+            }
+            // a card that has another number now, as when the decks of the wiki are opened
+            String id = blueprint == null ? OccupancyRewriter.currentIdOf(idAndCount[0]) : idAndCount[0];
+            if (id == null)
+                unknown.add(idAndCount[0]);
+            else
+                cards.addAll(Collections.nCopies(idAndCount.length > 1 ? Integer.parseInt(idAndCount[1]) : 1, id));
+        }
+        return cards;
+    }
+
+    private SwccgDeck listedDeck(Side side, String player, long seed) {
+        int most = listedDecks.values().stream().mapToInt(List::size).max().getAsInt();
+        // a list with decks of one side only is played against itself
+        List<ListedDeck> decks = listedDecks.getOrDefault(side, listedDecks.values().iterator().next());
+        long shift = side == Side.LIGHT ? 37 * Math.floorDiv(seed, (long) most) : 0;
+        ListedDeck listed = decks.get((int) Math.floorMod(seed + shift, (long) decks.size()));
+        SwccgDeck deck = new SwccgDeck(listed.name());
+        listed.cards().forEach(deck::addCard);
+        listed.outside().forEach(deck::addCardOutsideDeck);
+        return deck;
+    }
+
+    /** Notes which cards are in a hand or on table. */
+    private void see(DefaultSwccgGame game, Map<PhysicalCard, String> deckOf, Collection<String> drawn, Collection<String> used) {
+        for (PhysicalCard card : deckOf.keySet()) {
+            Zone zone = card.getZone();
+            if (zone == null)
+                continue;
+            if (zone.isInPlay())
+                used.add(plainId(card));
+            if (zone == Zone.HAND || zone == Zone.VOID || zone.isInPlay())
+                drawn.add(plainId(card));
+        }
+    }
+
+    private String plainId(PhysicalCard card) {
+        return library.stripBlueprintModifiers(card.getBlueprintId(true));
+    }
+
+    private synchronized void addCardUse(Map<PhysicalCard, String> deckOf, Collection<String> drawn, Collection<String> used) {
+        java.util.Set<String> all = new java.util.HashSet<>();
+        deckOf.keySet().forEach(card -> all.add(plainId(card)));
+        for (String id : all) {
+            int[] counts = cardUse.computeIfAbsent(id, key -> new int[3]);
+            counts[0]++;
+            if (drawn.contains(id) || used.contains(id))
+                counts[1]++;
+            if (used.contains(id))
+                counts[2]++;
+        }
+    }
+
+    /** Now and then during a run, so that a run that hangs or is stopped has shown something. */
+    private void saveCardUse(Path out) {
+        try {
+            writeCardUse(out);
+        } catch (java.io.IOException exp) {
+            throw new java.io.UncheckedIOException(exp);
+        }
+    }
+
+    private synchronized void writeCardUse(Path out) throws java.io.IOException {
+        if (listedDecks.isEmpty())
+            return;
+        List<String> lines = new ArrayList<>(List.of("card\ttitle\tgames\tdrawn\tused"));
+        cardUse.forEach((id, counts) -> lines.add(id + "\t" + library.getSwccgoCardBlueprint(id).getTitle() + "\t" + counts[0] + "\t" + counts[1] + "\t" + counts[2]));
+        Files.write(out.resolve("cards.tsv"), lines);
+        System.out.println("Cards of the decks so far: " + cardUse.size() + ", never drawn " + cardUse.values().stream().filter(counts -> counts[1] == 0).count()
+                + ", never used " + cardUse.values().stream().filter(counts -> counts[2] == 0).count());
+    }
+
+    /** In how many games a card was in a deck, drawn and used. */
+    Map<String, int[]> getCardUse() {
+        return cardUse;
     }
 
     /** Every card of the card database and of the text states. */
@@ -382,6 +528,9 @@ public final class RandomPlayFuzzer {
             plan = SeatPlan.of(mode, players, sides);
             for (int seat = 0; seat < mode.getSeats(); seat++)
                 decks.put(players.get(seat), deck(sides.get(seat), players.get(seat), random));
+        } else if (!listedDecks.isEmpty()) {
+            decks.put(DS, listedDeck(Side.DARK, DS, seed));
+            decks.put(LS, listedDeck(Side.LIGHT, LS, seed));
         } else {
             decks.put(DS, deck(first, DS, random));
             decks.put(LS, deck(sameSide ? first : Side.LIGHT, LS, random));
@@ -398,10 +547,12 @@ public final class RandomPlayFuzzer {
         DefaultSwccgGame game = null;
         GameMeter meter = null;
         double memoryBefore = measure ? GameMeter.usedMb() : 0;
+        Map<PhysicalCard, String> deckOf = Map.of();
+        Collection<String> drawn = new java.util.HashSet<>(), used = new java.util.HashSet<>();
         try {
             if (measure)
                 meter = new GameMeter(detailFolder, seed);
-            game = new DefaultSwccgGame(formats.getFormat("open"), plan, decks, feedback, library, clocks, false);
+            game = new DefaultSwccgGame(formats.getFormat(listedDecks.isEmpty() ? "open" : "anything_goes"), plan, decks, feedback, library, clocks, false);
             feedback.setGame(game);
             if (seats)
                 tableRules(game.getGameState().getSeatsInPlay(), random);
@@ -435,7 +586,7 @@ public final class RandomPlayFuzzer {
             game.startGame();
             if (meter != null)
                 meter.stop(game, feedback, players, 0);
-            Map<PhysicalCard, String> deckOf = deckOf(game);
+            deckOf = deckOf(game);
             Map<String, Integer> cardCounts = countByDeck(deckOf.values());
             String previous = "";
             int repeats = 0;
@@ -444,7 +595,7 @@ public final class RandomPlayFuzzer {
             Undo undo = null;
             Random undoRandom = new Random(seed + 1), concedeRandom = new Random(seed + 2);
             while (!game.isFinished() && !game.isCancelled() && decisions < maxDecisions) {
-                if (shortGames && !measure && concedeRandom.nextInt(CONCEDE_EVERY) == 0) {
+                if (shortGames && listedDecks.isEmpty() && !measure && concedeRandom.nextInt(CONCEDE_EVERY) == 0) {
                     List<String> stillIn = seats ? new ArrayList<>(game.getGameState().getSeatsInPlay().getPlayersIn()) : players;
                     String gone = stillIn.get(concedeRandom.nextInt(stillIn.size()));
                     remember(recent, "CONCEDES: " + gone);
@@ -522,16 +673,18 @@ public final class RandomPlayFuzzer {
                 if (meter != null)
                     meter.start();
                 for (int attempt = 0; attempt < 30 && !accepted; attempt++) {
-                    Choice choice = attempt < 29 ? choose(decision, random, attempt == 0 && decisions - turnStart > PASS_AFTER, shortGames) : new Choice("", "");
+                    Choice choice = attempt < 29 ? choose(decision, random, attempt == 0 && decisions - turnStart > PASS_AFTER, shortGames, listedDecks.isEmpty() ? null : used) : new Choice("", "");
                     feedback.participantDecided(player);
                     try {
                         decision.decisionMade(choice.answer);
                         accepted = true;
-                        PhysicalCard used = choice.cardId.matches("\\d+") ? game.getGameState().findCardById(Integer.parseInt(choice.cardId)) : null;
-                        remember(recent, player + ": " + (used == null ? "" : "(" + used.getBlueprintId(true) + ") ") + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
+                        PhysicalCard source = choice.cardId.matches("\\d+") ? game.getGameState().findCardById(Integer.parseInt(choice.cardId)) : null;
+                        if (source != null)
+                            used.add(plainId(source));
+                        remember(recent, player + ": " + (source == null ? "" : "(" + source.getBlueprintId(true) + ") ") + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
                         if (noop != null && !choice.description.isEmpty()) {
                             if (topLevel)
-                                noopCheck = new NoopCheck(before, choice, used, player);
+                                noopCheck = new NoopCheck(before, choice, source, player);
                             else if (noopCheck != null)
                                 noopCheck.others++;
                         }
@@ -563,6 +716,8 @@ public final class RandomPlayFuzzer {
                 if (meter != null)
                     meter.stop(game, feedback, players, decisions);
                 pages.forEach(GameCommunicationChannel::consumeGameEvents);
+                if (!listedDecks.isEmpty())
+                    see(game, deckOf, drawn, used);
                 answeredAt = System.currentTimeMillis();
                 int turnNow = 0;
                 for (String seated : players)
@@ -577,6 +732,8 @@ public final class RandomPlayFuzzer {
                 }
                 if (!objectivesCounted && turnNow > 0) {
                     objectivesCounted = true;
+                    if (!wanted.isEmpty())
+                        wantedToTheTop(game);
                     for (String player2 : players) {
                         PhysicalCard objective = game.getGameState().getObjectivePlayed(player2);
                         if (objective != null)
@@ -611,6 +768,9 @@ public final class RandomPlayFuzzer {
         } catch (Throwable exp) {
             details(seed, recent, exp, decks, game);
             return fail(exp.getClass().getSimpleName(), step, lastAction, decisions, exp);
+        } finally {
+            if (!listedDecks.isEmpty())
+                addCardUse(deckOf, drawn, used);
         }
     }
 
@@ -622,7 +782,7 @@ public final class RandomPlayFuzzer {
             exp.printStackTrace(writer);
             writer.println("\nLast events:");
             recent.forEach(writer::println);
-            new TreeMap<>(decks).forEach((player, deck) -> writer.println("\nDeck of " + player + ": " + deck.getCards() + "\nOutside the deck: " + deck.getCardsOutsideDeck()));
+            new TreeMap<>(decks).forEach((player, deck) -> writer.println("\nDeck of " + player + " (" + deck.getDeckName() + "): " + deck.getCards() + "\nOutside the deck: " + deck.getCardsOutsideDeck()));
             if (game == null)
                 return null;
             var state = game.getGameState();
@@ -737,7 +897,8 @@ public final class RandomPlayFuzzer {
                 return name(card) + " is at a location that is not on table";
             int depth = 0;
             for (PhysicalCard carrier = card.getAttachedTo(); carrier != null; carrier = carrier.getAttachedTo()) {
-                if (!carrier.getZone().isInPlay())
+                // a character keeps its weapons and devices when it is relocated to Weather Vane, but not its captives
+                if (!carrier.getZone().isInPlay() && (carrier.getZone() != Zone.STACKED || card.isCaptive()))
                     return name(card) + " is attached to " + name(carrier) + ", which is in " + carrier.getZone();
                 if (++depth > 20)
                     return name(card) + " is attached to itself";
@@ -1002,7 +1163,8 @@ public final class RandomPlayFuzzer {
         }
     }
 
-    private static Choice choose(AwaitingDecision decision, Random random, boolean pass, boolean eager) {
+    /** @param used if not null, cards that are not in it are preferred, so that a game shows more of its cards */
+    private static Choice choose(AwaitingDecision decision, Random random, boolean pass, boolean eager, Collection<String> used) {
         Map<String, String[]> params = decision.getDecisionParameters();
         switch (decision.getDecisionType()) {
             case INTEGER: {
@@ -1026,6 +1188,12 @@ public final class RandomPlayFuzzer {
                         fights.add(i);
                 if (!fights.isEmpty() && random.nextBoolean())
                     index = pick(fights, random);
+                List<Integer> fresh = new ArrayList<>();
+                for (int i = 0; used != null && params.get("blueprintId") != null && i < ids.length; i++)
+                    if (params.get("blueprintId")[i] != null && params.get("blueprintId")[i].contains("_") && !used.contains(params.get("blueprintId")[i].replaceAll("[*^]", "")))
+                        fresh.add(i);
+                if (!fresh.isEmpty() && random.nextBoolean())
+                    index = pick(fresh, random);
                 String card = params.get("cardId") == null ? "" : params.get("cardId")[index];
                 String blueprint = params.get("blueprintId") == null ? "" : params.get("blueprintId")[index];
                 String[] texts = params.get("actionText");

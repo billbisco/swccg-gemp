@@ -2,7 +2,8 @@
 # Bots play whole random games with random decks of every card and report crashes, games that stop, lost cards and wrong endings.
 # usage: tools/selfplay.sh <first seed> <games> <output folder> [minutes] [kind of game]
 # Kinds: all (default; decks of 60 cards), short (small decks, played to the end), seats (three to six players),
-# or a file with one card id per line. Needs Java 21 and maven; it compiles what is not compiled yet.
+# a file with one card id per line, or a file of decks that people played (tools/selfplay-decks.py makes it, docs/deck-catalogue.md).
+# Needs Java 21 and maven; it compiles what is not compiled yet.
 # A seed replays a game of its kind: tools/selfplay.sh <seed> 1 <output folder> 10 <kind>
 # Read <output folder>/groups.txt first: failures with the same cause together. <seed>.txt has all about one game.
 # Status 0: nothing found, 1: failures, 3: a game hangs, see failures.tsv.
