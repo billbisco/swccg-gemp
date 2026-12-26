@@ -385,3 +385,8 @@ body.new-table.nt-low .ui-dialog.nt-box { position: absolute !important; } .nt-l
 .nt-asidesmall .nt-fasides .nt-group { max-width: 150px; gap: 3px; } .nt-asidesmall .nt-frest .nt-group { max-width: 96px; gap: 3px; } .nt-asidesmall .nt-fasides .nt-unit:has(.nt-can, .nt-picked), .nt-asidesmall .nt-frest .nt-unit:has(.nt-can, .nt-picked) { --nt-w: 52px; }
 /* On a phone a destiny being shown is no taller than the cards beside it, so that the panel stays as it is */
 .nt-phone .nt-fdestiny span { display: none; } .nt-phone .nt-fdestiny .nt-handcard { width: calc(var(--nt-w) * .53); height: calc(var(--nt-w) * .74); }
+
+/* Tips for beginners (questionTips.js): a plain line below a question */
+.nt-tip { display: none; }
+body.new-table.nt-show-tips .nt-tip { display: block; margin-top: 4px; font: 14px/1.35 Arial, sans-serif; color: inherit; opacity: .9; }
+body.new-table.nt-show-tips #arbitraryChoice ~ .nt-tip { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; background: #ffc767; color: #1b1405; border-radius: 4px; opacity: 1; pointer-events: none; }

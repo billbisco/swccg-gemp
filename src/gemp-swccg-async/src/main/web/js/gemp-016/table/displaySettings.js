@@ -11,6 +11,8 @@ class DisplaySettings {
         {key: "owner", label: "Whose card", on: true},
         {key: "icons", label: "Force icons", on: true},
         {key: "power", label: "Total power", on: true},
+        // One plain line below the usual questions (questionTips.js); a guest is here for the first time
+        {key: "tips", label: "Tips for beginners", on: () => typeof location !== "undefined" && /[?&]guest=1(&|$)/.test(location.search)},
         {key: "asking", label: "Always/never ask signs", on: true},
         // On by itself when the browser asks for less movement (simpleGraphics.js)
         {key: "simple", label: "Simple graphics", on: () => typeof SimpleGraphics !== "undefined" && SimpleGraphics.wanted()},

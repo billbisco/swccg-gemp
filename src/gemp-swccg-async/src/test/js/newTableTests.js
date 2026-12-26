@@ -27,6 +27,20 @@ assert.strictEqual(settings.get('owner'), false);
 store.data.gempTableDisplay = '{broken';
 assert.strictEqual(new DisplaySettings(store, false).get('owner'), true, 'unreadable saved values fall back to the defaults');
 
+// Tips for beginners (#1885): on for a guest, off for others until they press it; on another's turn the phases say something else
+{
+    const shown = (search) => new (load(['displaySettings'], {location: {search}})('DisplaySettings'))({getItem: () => null, setItem() {}}, true).get('tips');
+    assert.deepStrictEqual([shown('?gameId=a&playNow=1&guest=1'), shown('?gameId=a&playNow=1'), shown('')], [true, false, false]);
+    const Tips = require(dir + '/../questionTips.js');
+    ['Activate', 'Control', 'Deploy', 'Battle', 'Move', 'Draw'].forEach((phase) => {
+        const mine = Tips.of('Choose ' + phase + ' action or Pass', true);
+        assert.ok(mine && mine !== Tips.OTHERS_TURN, phase);
+        assert.strictEqual(Tips.of('Choose ' + phase + ' action or Pass', false), Tips.OTHERS_TURN);
+    });
+    assert.strictEqual(Tips.html('Choose a character to target', true), '');
+    assert.ok(Tips.html('Choose Force to lose', false).startsWith("<span class='nt-tip'>"));
+}
+
 // Simple graphics: on by itself only when the browser asks for less movement; what the player chooses counts more
 {
     const asks = (matches) => load(['simpleGraphics', 'displaySettings'], {window: {matchMedia: () => ({matches})}})('DisplaySettings');

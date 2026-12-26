@@ -3195,6 +3195,11 @@ var GempSwccgGameUI = Class.extend({
         setTimeout(function () { that.decisionFunction(id, 0) }, timeout);
     },
 
+    /** One line in plain words for who is new to the game (questionTips.js); the new table shows it when it is asked to. */
+    questionTip: function (text) {
+        return typeof QuestionTips === "undefined" || this.replayMode ? "" : QuestionTips.html(text, this.currentPlayerId === this.bottomPlayerId);
+    },
+
     integerDecision: function (decision) {
         var id = decision.getAttribute("id");
         var text = decision.getAttribute("text");
@@ -3218,7 +3223,7 @@ var GempSwccgGameUI = Class.extend({
             return;
         }
         this.smallDialog
-            .html(text + "<br /><input id='integerDecision' type='text' value='0'>");
+            .html(text + this.questionTip(text) + "<br /><input id='integerDecision' type='text' value='0'>");
 
         if (!this.replayMode) {
             this.smallDialog.dialog("option", "buttons",
@@ -3472,6 +3477,9 @@ var GempSwccgGameUI = Class.extend({
         this.cardActionDialog
             .html("<div id='arbitraryChoice'></div>")
             .dialog("option", "title", startingCredits != null ? "Choose opening-hand cards (or choose none)" : text);
+        var tip = this.questionTip(text);
+        if (tip)
+            this.cardActionDialog.append(tip);
         if (startingCredits != null)
             $("#arbitraryChoice").append("<div class='startingCreditBudget'>Budget: " + this.creditCostHtml(startingCredits) + "</div><div id='creditSelectionError' role='alert'></div>");
 
@@ -3705,7 +3713,7 @@ var GempSwccgGameUI = Class.extend({
         var selectedCardIds = new Array();
 
         if (this.alertText != null) {
-            this.alertTextMsg = text;
+            this.alertTextMsg = text + this.questionTip(text);
             this.alertText.html(this.alertTextMsg);
         }
         if (this.alertBox != null)
@@ -4152,7 +4160,7 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
 
         if (this.alertText != null) {
-            this.alertTextMsg = text;
+            this.alertTextMsg = text + this.questionTip(text);
             this.alertText.html(this.alertTextMsg);
         }
         if (this.alertBox != null)
