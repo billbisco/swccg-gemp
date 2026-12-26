@@ -379,6 +379,21 @@ public class SenateBattleTableTests {
     }
 
     @Test
+    public void whoeverCrossesTheFloorSaysWhy() {
+        int crossings = 0;
+        for (int seed = 0; seed < 20; seed++) {
+            Battle battle = new Battle("palpatine", "orn", SenateBattleTable.FULL_GAME, SenateBattleMotions.get().all(), false, seed);
+            battle.playToTheEnd(Set.of(LIGHT, DARK), new Random(seed));
+            for (SenateBattleEvent event : battle.table.getEvents())
+                if (event.getType().equals("cross")) {
+                    assertNotNull(event.getText(), event.getExtra().get("line"));
+                    crossings++;
+                }
+        }
+        assertTrue(crossings > 0);
+    }
+
+    @Test
     public void anyAnswersComeToAnEnd() {
         for (int seed = 0; seed < 60; seed++)
             new Battle(seed % 2 == 0 ? "horox" : "palpatine", seed % 3 == 0 ? "orn" : "passel", SenateBattleTable.FULL_GAME, SenateBattleMotions.get().all(), seed % 4 < 2, seed).playToTheEnd(Set.of(), new Random(seed));

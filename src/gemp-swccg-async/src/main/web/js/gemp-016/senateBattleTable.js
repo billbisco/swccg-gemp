@@ -320,7 +320,7 @@ var SenateBattlePage = (function () {
         var whom = L.find(this.shown, L.cardId(e.target));
         if (whom) this.speaker[whom.seat] = L.cardId(e.target);
         this.caption(i, null);
-        this.caption(1 - i, e.line, e.success ? "bad" : "good", e.success ? "Lobbied" : "Not for sale");
+        this.caption(1 - i, e.line || null, e.success ? "bad" : "good", e.success ? "Lobbied" : "Not for sale");
         this.big(e.card ? [e.card] : [], { pop: number(e.destiny), over: "Lobbying " + (whom ? whom.senator.name : ""), text: "Needs a destiny above " + number(e.need), stamp: e.success ? "It works" : "It fails", side: e.success ? i : 1 - i });
         this.call(this.words(e));
         this.sound.play(e.success ? "gasp" : "boo");
