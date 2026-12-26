@@ -79,12 +79,14 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final LoggedUserHolder _loggedUserHolder;
 
     public RootUriRequestHandler(Map<Type, Object> context, LongPollingSystem longPollingSystem) {
-        _webRequestHandler = new WebRequestHandler(ApplicationConfiguration.getProperty("web.path"));
         String originAllowedPattern = ApplicationConfiguration.getProperty("origin.allowed.pattern");
         _originPolicy = new OriginPolicy(originAllowedPattern);
 
         _hallRequestHandler = new HallRequestHandler(context, longPollingSystem);
         _deckRequestHandler = new DeckRequestHandler(context);
+        String web = ApplicationConfiguration.getProperty("web.path");
+        _webRequestHandler = new WebRequestHandler(web, new LinkPreviews(context, _deckRequestHandler.deckFinder(),
+                new CardPictures(java.nio.file.Path.of(web == null ? "" : web, "js/gemp-016/cards/CardImages.js")), System::currentTimeMillis));
         _statusRequestHandler = new StatusRequestHandler(context);
         _adminRequestHandler = new AdminRequestHandler(context);
         _chatRequestHandler = new ChatRequestHandler(context, longPollingSystem);

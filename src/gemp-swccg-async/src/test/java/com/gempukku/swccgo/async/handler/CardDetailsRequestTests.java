@@ -62,10 +62,11 @@ public class CardDetailsRequestTests {
     }
 
     @Test
-    public void onlyPlayersAskAndOnlyAboutCards() {
-        //test3: signed out, an unknown card, no card
-        assertThrows(HttpProcessingException.class, () -> details("blueprintId=2_45", null));
-        for (String query : new String[]{"blueprintId=1_9999", "blueprintId=%3Cb%3E", ""})
-            assertEquals(404, assertThrows(HttpProcessingException.class, () -> details(query, cookie)).getStatus());
+    public void anybodyMayAskAndOnlyAboutCards() throws Exception {
+        //test3: somebody who follows a link has no account; then an unknown card, no card
+        assertEquals(details("blueprintId=2_45", cookie), details("blueprintId=2_45", null));
+        for (String asWhom : new String[]{cookie, null})
+            for (String query : new String[]{"blueprintId=1_9999", "blueprintId=%3Cb%3E", ""})
+                assertEquals(404, assertThrows(HttpProcessingException.class, () -> details(query, asWhom)).getStatus());
     }
 }

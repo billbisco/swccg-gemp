@@ -177,6 +177,15 @@ public class SwccgoServerRequestHandler {
         return resourceOwner;
     }
 
+    /** {@code null} for somebody who is not signed in. Only for what anybody may read. */
+    protected final Player visitorOrPlayer(HttpRequest request, String participantId) {
+        try {
+            return getResourceOwnerSafely(request, participantId);
+        } catch (HttpProcessingException notSignedIn) {
+            return null;
+        }
+    }
+
     /** The guest id from a valid guestSession cookie, or null. A guest cookie is never a login. */
     protected static String getGuestId(HttpRequest request) {
         String token = getCookieValue(request, GuestIdentity.COOKIE);

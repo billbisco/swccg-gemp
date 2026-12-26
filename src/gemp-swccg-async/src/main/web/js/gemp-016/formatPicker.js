@@ -64,7 +64,7 @@ class FormatPicker {
         const words = [family, code].concat(known.formerCodes || []).join(" ");
         return {code: code, family: family, group: family, note: known.description || item.option.getAttribute("data-note"), words: words,
             starred: FormatPicker.codes(saved.favorites).includes(code),
-            links: [known.code ? {text: "Full definition of " + known.name, href: "formats.html#format-" + code} : null,
+            links: [known.code ? {text: "Full definition of " + known.name, href: "formats.html?format=" + code} : null,
                 known.wiki ? {text: "About " + known.name + " on the wiki", href: FormatPicker.wikiPage(known.wiki)} : null].filter(Boolean)};
     }
 

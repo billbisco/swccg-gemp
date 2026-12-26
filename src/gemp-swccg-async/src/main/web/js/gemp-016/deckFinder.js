@@ -340,7 +340,7 @@ class DeckFinder {
     showDeck(deck, play) {
         this.title(deck.name);
         const request = ++this.request, bar = this.blank(deck.name, DeckFinder.about(deck));
-        const beside = $("<div class='df-beside'></div>"), cards = $("<div class='df-cards'></div>").text("Loading..."), copied = $("<span class='df-copied' role='status'></span>");
+        const beside = $("<div class='df-beside'></div>"), cards = $("<div class='df-cards'></div>").text("Loading...");
         this.deck.append(beside, cards);
         const mine = deck.kind === "mine", file = this.member && deck.file && !deck.ready;
         const load = (url, data, failed) => $.ajax({type: "GET", url: GEMP_SERVER + url, cache: false, dataType: "xml", data: data, success: (xml) => {
@@ -358,7 +358,7 @@ class DeckFinder {
             if (deck.eventId)
                 bar.append($("<a class='df-wiki'>All games of this event</a>").attr("href", eventPageUrl(deck.eventId)));
             if (deck.link)
-                bar.append($("<button type='button'>Copy link</button>").click(() => this.copyLink(deck, copied)), copied);
+                bar.append(copyLinkButton(DeckFinder.address(deck)));
             cards.empty();
             this.drawOthers(cards, xml);
             this.drawCards(cards, xml, "card", "In the deck");
@@ -389,15 +389,6 @@ class DeckFinder {
             });
         else
             found();
-    }
-
-    copyLink(deck, said) {
-        const link = location.origin + GEMP_UI_ROOT + DeckFinder.address(deck);
-        const byHand = () => said.empty().append($("<input type='text' readonly aria-label='Link to this deck'>").val(link)).children("input").focus().select();
-        if (navigator.clipboard && navigator.clipboard.writeText)
-            navigator.clipboard.writeText(link).then(() => said.text("Link copied."), byHand);
-        else
-            byHand();
     }
 
     /** The public decks closest to the one that is being built. */

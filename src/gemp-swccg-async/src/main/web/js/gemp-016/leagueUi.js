@@ -469,6 +469,7 @@ LeagueUI.prototype.load = function (player) {
 };
 
 LeagueUI.prototype.show = function (body) {
+    var that = this;
     var root = $("<div></div>");
     var name = (body && body.name) || "League";
     document.title = name;
@@ -481,6 +482,12 @@ LeagueUI.prototype.show = function (body) {
             .text("Director tools");
         root.append($("<p></p>").append(tools));
     }
+    // Of what is chosen in the lists below, as the address says it
+    var copy = $("<p></p>").appendTo(root), eventId = this.eventId;
+    this.drawCopy = function () {
+        copy.empty().append(copyLinkButton(eventPageUrl("lr" + eventId, that.player && that.player !== "all" ? that.player : null)));
+    };
+    this.drawCopy();
     var over = $.grep((body && body.games) || [], function (game) { return game.state === "PLAYED"; }).length;
     if (over)
         root.append($("<p></p>").append($("<a>The decks of these games</a>").attr("href", GEMP_UI_ROOT + "decks.html?event=lr" + encodeURIComponent(this.eventId))));
@@ -771,6 +778,8 @@ LeagueUI.prototype.leaguePanel = function (body) {
         that.player = who.val();
         if (that.eventId && window.history.replaceState)
             window.history.replaceState(null, "", LeaguePages.withParticipant("league.html?event=" + encodeURIComponent(that.eventId) + "&player=" + encodeURIComponent(that.player)));
+        if (that.drawCopy)
+            that.drawCopy();
         draw();
     });
     format.bind("change", draw);
@@ -957,6 +966,8 @@ LeagueGameUI.prototype.show = function (body) {
     var seats = body.seats || [];
     if (seats.length === 2)
         document.title = seats[0].name + " and " + seats[1].name + " - " + title;
+    if (body.id != null && body.eventId)
+        root.append($("<p></p>").append(copyLinkButton(eventPageUrl("lr" + body.eventId, null, body.id))));
     root.append($("<div></div>").append(LeaguePages.gameNotes(body)).append(LeaguePages.changeNote(body) || $()));
     if (!seats.length) {
         root.append("<p>No decks were saved for this game.</p>");
