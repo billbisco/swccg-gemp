@@ -24699,7 +24699,7 @@
     ],
     "cardSubtype": "UTINNI",
     "lore": "'All right. I'll be right there, Aunt Beru.'",
-    "gameText": "Deploy on your non-droid character present at a battleground site; character may not be carried from here or move. Target a Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.",
+    "gameText": "Deploy on your non-droid character present at a battleground site; character may not leave here or move. Target a Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
