@@ -352,9 +352,9 @@ var SabaccTablePage = (function () {
             centre.append(this.resultBanner(v));
         else {
             if (v.bet && v.handInProgress)
-                centre.append(this.pot(this.money(v.bet, v.currency)));
+                centre.append(this.pot("", this.moneyIcon(v.bet, v.currency)));
             else if (v.role === "punter" && decision && decision.text.indexOf(BET_TEXT) >= 0)
-                centre.append(this.pot("Your bet: " + this.money(this.exactBet(v, decision) || this.betDraft || this.defaultBet(decision), v.currency)));
+                centre.append(this.pot("Your bet: ", this.moneyIcon(this.exactBet(v, decision) || this.betDraft || this.defaultBet(decision), v.currency)));
             centre.append(this.shoe(v));
         }
     };
@@ -481,7 +481,7 @@ var SabaccTablePage = (function () {
         return "Wins pay \u00d7" + pays;
     };
 
-    SabaccTablePage.prototype.pot = function (label) {
+    SabaccTablePage.prototype.pot = function (words, amount) {
         var pot = $("<div class='sb-pot'><div class='sb-chips'></div></div>");
         var chips = pot.find(".sb-chips");
         var stacks = [4, 6, 3];
@@ -491,7 +491,7 @@ var SabaccTablePage = (function () {
                 stack.append($("<div class='sb-chip'></div>").css("bottom", (c * 6) + "px").addClass(s === 1 ? "sb-chip-silver" : ""));
             chips.append(stack);
         }
-        pot.append($("<div class='sb-pot-label'></div>").text(label));
+        pot.append($("<div class='sb-pot-label'></div>").text(words).append(amount));
         return pot;
     };
 
@@ -695,7 +695,7 @@ var SabaccTablePage = (function () {
         var box = this.$(".sb-controls").empty();
         var balance = $("<div class='sb-balance'></div>");
         if (v.role === "punter")
-            balance.text(this.money(v.balance, v.currency));
+            balance.append(this.moneyIcon(v.balance, v.currency));
         else if (v.role === "spectator")
             balance.text("You are watching " + (v.punter || "the player") + (v.bet ? " · bet " + this.money(v.bet, v.currency) : ""));
         box.append(balance);
@@ -832,6 +832,14 @@ var SabaccTablePage = (function () {
         if (Math.abs(n) === 1)
             unit = unit.replace(/s$/, "");
         return n.toLocaleString() + " " + unit;
+    };
+
+    // An amount on its own is shown with the coin; sentences keep the word from money().
+    SabaccTablePage.prototype.moneyIcon = function (amount, currency) {
+        var shown = $("<span></span>");
+        if (/^credits?$/i.test(currency || "credits") && typeof creditIconHtml === "function")
+            return shown.text(Number(amount || 0).toLocaleString()).append(creditIconHtml());
+        return shown.text(this.money(amount, currency));
     };
 
     // ---- the dealer's lines

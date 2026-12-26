@@ -3425,7 +3425,7 @@ var GempSwccgGameUI = Class.extend({
     creditCostHtml: function (value) {
         // Only numeric server-provided costs enter this markup; retain a spoken unit.
         if (!/^[0-9]+$/.test(String(value))) return "";
-        return value + "<img src='images/icons/reflections-gold-credit.png' alt=' credits' title='Credits' style='width:1em;height:1em;vertical-align:middle'>";
+        return value + creditIconHtml();
     },
 
     refreshCardSelection: function (eligibleIds, selectedIds, max) {

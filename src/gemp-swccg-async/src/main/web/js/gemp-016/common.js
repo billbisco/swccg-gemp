@@ -11,9 +11,9 @@ function formatDate(date) {
     return monthNames[date.getMonth()] + " " + date.getDate() + " " + formatToTwoDigits(date.getHours()) + ":" + formatToTwoDigits(date.getMinutes()) + ":" + formatToTwoDigits(date.getSeconds());
 }
 
-// Money is credits (swccg-guild/work#1646): one stored unit is one credit, shown with the credit icon.
+// One stored unit is one credit, shown with the credit icon.
 function creditIconHtml() {
-    return "<img class='credit-icon' src='images/icons/reflections-gold-credit.png' alt=' credits' title='Credits'"
+    return "<img class='credit-icon' src='images/icons/credit.svg' alt=' credits' title='Credits'"
         + " style='width:1em;height:1em;vertical-align:-0.15em;margin-left:0.15em'/>";
 }
 
