@@ -12,6 +12,7 @@
 //   travel      {from, to, label}: the first picture shrinks away, the second grows in
 //   parked      a flight's name: its first moment as the place (the craft standing on its landing platform);
 //               "<name>:end" is its last moment. After a flight its last moment stays anyway, until a beat has a bg
+//               without naming it here (such a bg is what stays on the page when the scene is over)
 //   flight      a flight's name (or the flight itself): flies it, then goes on by itself; see "Flights" below. With a bg
 //               and a transition of its own the flight is already under way as, say, the eyelids open
 //   cut         a picture that fills the whole screen for a moment (what you think of: a face, your ship), fading in over
@@ -998,7 +999,9 @@ var SabaccScenes = (function () {
                 Sounds.play(beat.sound);
             if (beat.bg) {
                 wait = Math.max(wait, setBg(beat.bg, beat.transition || "cut"));
-                leaveFlight(beat.transition === "fade");
+                // parked where the flight just ended: its picture stays, over the background
+                if (!air || !beat.parked || airOf !== flights[String(beat.parked).replace(/:end$/, "")])
+                    leaveFlight(beat.transition === "fade");
             }
             if (beat.parked)
                 park(beat.parked);
