@@ -9,7 +9,7 @@
    "purse": 0,
    "housePays": 1.0,
    "portrait": "images/sabacc/lando-dark.png",
-   "background": "images/sabacc/bg-cloud-ds.png",
+   "background": "images/sabacc/prologue/casino-dark.jpg",
    "hands": [
     {
      "bet": 0,
@@ -31,15 +31,15 @@
      "sceneBefore": {
       "beats": [
        {
-        "bg": "images/sabacc/bg-cloud-ds.png",
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
         "speaker": "Lando Calrissian",
-        "portrait": "images/sabacc/lando-dark.png",
+        "portrait": "images/sabacc/people/lando-dark.jpg",
         "text": "Well, old buddy. You've nearly cleaned me out. One more hand: everything you've got against everything I've got.",
         "effect": "shake"
        },
        {
         "stake": {
-         "image": "card:8_80",
+         "image": "images/sabacc/people/yt1300.jpg",
          "label": "Every credit you have goes onto the table. Lando matches it with the deed, and the keys to the {ship}."
         },
         "text": "It's just like that night on Cloud City. Only this time, you know his tell."
@@ -50,9 +50,10 @@
       "beats": [
        {
         "speaker": "Lando Calrissian",
-        "portrait": "images/sabacc/lando-dark.png",
+        "portrait": "images/sabacc/people/lando-dark.jpg",
         "text": "All right, all right! Keep your voice down. You caught me fair and square.",
-        "effect": "shake"
+        "effect": "shake",
+        "bg": "images/sabacc/prologue/casino-dark.jpg"
        },
        {
         "text": "The room goes silent. Then Lando laughs, and pushes every credit across the table."
@@ -96,7 +97,7 @@
    "purse": 0,
    "housePays": 1.0,
    "portrait": "images/sabacc/lando-light.png",
-   "background": "images/sabacc/bg-cloud-ls.png",
+   "background": "images/sabacc/prologue/casino-light.jpg",
    "hands": [
     {
      "bet": 0,
@@ -118,15 +119,15 @@
      "sceneBefore": {
       "beats": [
        {
-        "bg": "images/sabacc/bg-cloud-ls.png",
+        "bg": "images/sabacc/prologue/casino-light.jpg",
         "speaker": "Lando Calrissian",
-        "portrait": "images/sabacc/lando-light.png",
+        "portrait": "images/sabacc/people/lando-light.jpg",
         "text": "Well, old buddy. You've nearly cleaned me out. One more hand: everything you've got against everything I've got.",
         "effect": "shake"
        },
        {
         "stake": {
-         "image": "card:8_80",
+         "image": "images/sabacc/people/yt1300.jpg",
          "label": "Every credit you have goes onto the table. Lando matches it with the deed, and the keys to the {ship}."
         },
         "text": "It's just like that night on Cloud City. Only this time, you know his tell."
@@ -137,9 +138,10 @@
       "beats": [
        {
         "speaker": "Lando Calrissian",
-        "portrait": "images/sabacc/lando-light.png",
+        "portrait": "images/sabacc/people/lando-light.jpg",
         "text": "All right, all right! Keep your voice down. You caught me fair and square.",
-        "effect": "shake"
+        "effect": "shake",
+        "bg": "images/sabacc/prologue/casino-light.jpg"
        },
        {
         "text": "The room goes silent. Then Lando laughs, and pushes every credit across the table."

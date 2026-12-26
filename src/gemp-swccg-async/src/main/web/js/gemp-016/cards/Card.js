@@ -301,8 +301,13 @@ class Card {
         return this.foil;
     }
 
+    /** A booster pack's picture, or null. The game table has no packs, so it does not load PackImages.js. */
+    static packPicture(blueprintId) {
+        return typeof packBlueprints === "undefined" ? null : packBlueprints[blueprintId];
+    }
+
     isPack() {
-        return packBlueprints[this.blueprintId] != null;
+        return Card.packPicture(this.blueprintId) != null;
     }
 
     /**
@@ -488,8 +493,9 @@ class Card {
         if (fixedImages[blueprintId] != null)
             return Card.resUrl(fixedImages[blueprintId]);
 
-        if (packBlueprints[blueprintId] != null)
-            return Card.resUrl(packBlueprints[blueprintId]);
+        var pack = Card.packPicture(blueprintId);
+        if (pack != null)
+            return Card.resUrl(pack);
 
         return null;
     }

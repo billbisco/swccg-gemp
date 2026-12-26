@@ -3,10 +3,11 @@
 //   bg          a background (a path, or "card:<blueprintId>" for a card's picture)
 //   transition  how the background arrives: "cut" (default), "fade", "transform" (a red flash and a shake: Lando
 //               turning to the Dark side), "eyelid" (black, opening from the middle, like waking up), "flash"
-//   speaker, portrait, side ("left"/"right"), text    a line of dialogue (portrait: a path or "card:<id>")
-//   cast        up to 3 people standing on screen: [{name, portrait}, …]; the one named as speaker is lit, the
-//               others dimmed (the Dark Side Lobot and two troopers walking you to the landing platform)
-//   card        a card shown large in the middle ("card:<id>"), with an optional caption
+//   speaker, portrait, text    a line of dialogue. The portrait is the speaker's picture (the art cut out of the card,
+//               never the card itself: Bill, 25 Dec 2026), shown large in the middle with the dialogue box below it.
+//               It stays on screen, dimmed, while the player answers, until someone else speaks or the place changes
+//   cast        up to 3 people side by side: [{name, portrait}, …]; the one named as speaker is lit, the others
+//               dimmed (the Dark Side Lobot and two troopers walking you to the landing platform)
 //   stake       {image, label, credits}: something slides onto the table and a credits counter fills
 //   travel      {from, to, label}: the first picture shrinks away, the second grows in; or a chain,
 //               {steps: [{image, zoom: "in"|"out", hold}], label}: each picture in turn, zooming in (growing from
@@ -127,8 +128,8 @@ var SabaccScenes = (function () {
         var castRow = el("div", "ss-cast");
         var vars = opts.vars || {};
         var dialog = el("div", "ss-dialog").hide();
-        var portrait = el("div", "ss-portrait"), who = el("div", "ss-who"), text = el("div", "ss-text");
-        dialog.append(portrait).append(el("div", "ss-words").append(who).append(text)).append(el("div", "ss-next").text("Next \u203a"));
+        var who = el("div", "ss-who"), text = el("div", "ss-text");
+        dialog.append(el("div", "ss-words").append(who).append(text)).append(el("div", "ss-next").text("Next \u203a"));
         var top = el("div", "ss-top");
         var sound = $("<button type='button' class='ss-sound'></button>");
         var paint = function () { sound.text(Music.level() > 0 ? "Sound on" : "Sound off"); };
@@ -202,22 +203,49 @@ var SabaccScenes = (function () {
             return 0;
         }
 
-        function showCard(beat) {
-            var url = resolve(beat.card);
-            if (!url)
-                return 0;
-            var box = el("div", "ss-card ss-pop").append($("<img alt=''>").attr("src", url));
-            if (beat.caption)
-                box.append(el("div", "ss-caption").text(fill(beat.caption, vars)));
-            stage.append(box);
-            return 700;
+        // who stands on screen now: [{name, portrait}], and which of them is speaking
+        var people = [];
+
+        function showPeople(now, speaker) {
+            var same = now.length === people.length && now.every(function (p, i) { return p.name === people[i].name; });
+            if (!same) {
+                castRow.empty();
+                $.each(now, function () {
+                    castRow.append(el("div", "ss-person").append(el("div", "ss-person-art")).append(el("div", "ss-person-name")));
+                });
+            }
+            people = now;
+            castRow.attr("data-people", now.length);
+            root.toggleClass("ss-has-people", now.length > 0);
+            castRow.children().each(function (i) {
+                var url = resolve(now[i].portrait);
+                $(this).toggleClass("ss-person-dim", now[i].name !== speaker && !(now.length > 1 && !speaker))
+                    .find(".ss-person-art").css("background-image", url ? "url('" + url + "')" : "none");
+                $(this).find(".ss-person-name").text(fill(now[i].name || "", vars));
+            });
+        }
+
+        function peopleFor(beat) {
+            if (beat.cast)
+                return beat.cast.slice(0, 3);
+            var here = beat.cast === null || beat.bg || beat.stake || beat.travel ? [] : people;
+            if (!beat.speaker || !beat.portrait)
+                return here;
+            var known = false;
+            here = here.map(function (p) {
+                if (p.name !== beat.speaker)
+                    return p;
+                known = true;
+                return { name: p.name, portrait: beat.portrait };
+            });
+            return known ? here : [{ name: beat.speaker, portrait: beat.portrait }];
         }
 
         function showStake(stake) {
             var box = el("div", "ss-stake");
             var url = resolve(stake.image);
             if (url)
-                box.append(el("div", "ss-stake-card").append($("<img alt=''>").attr("src", url)));
+                box.append(el("div", "ss-stake-art").append($("<img alt=''>").attr("src", url)));
             if (stake.label)
                 box.append(el("div", "ss-caption").text(fill(stake.label, vars)));
             var counter = el("div", "ss-credits").text("+0");
@@ -301,36 +329,15 @@ var SabaccScenes = (function () {
                 flash.addClass("ss-flash-white");
                 setTimeout(function () { flash.removeClass("ss-flash-white"); }, 600);
             }
-            if (beat.card)
-                wait = Math.max(wait, showCard(beat));
             if (beat.stake)
                 wait = Math.max(wait, showStake(beat.stake));
             if (beat.travel)
                 wait = Math.max(wait, showTravel(beat.travel));
-            if (beat.cast) {
-                castRow.empty();
-                $.each(beat.cast.slice(0, 3), function (i, person) {
-                    var url = resolve(person.portrait);
-                    var fig = el("div", "ss-cast-one").toggleClass("ss-cast-lit", !!beat.speaker && person.name === beat.speaker);
-                    if (url)
-                        fig.css("background-image", "url('" + url + "')");
-                    fig.append(el("div", "ss-cast-name").text(person.name || ""));
-                    castRow.append(fig);
-                });
-                castRow.toggleClass("ss-cast-talking", !!beat.speaker);
-            } else if (beat.cast === null || beat.bg) {
-                castRow.empty();
-            } else if (beat.speaker) {
-                castRow.children().each(function () {
-                    $(this).toggleClass("ss-cast-lit", $(this).find(".ss-cast-name").text() === beat.speaker);
-                });
-            }
+            showPeople(peopleFor(beat), beat.speaker);
             if (beat.text) {
-                var face = resolve(beat.portrait);
-                portrait.toggle(!!face).css("background-image", face ? "url('" + face + "')" : "none");
                 who.toggle(!!beat.speaker).text(beat.speaker || "");
                 text.text(fill(beat.text, vars));
-                dialog.toggleClass("ss-dialog-right", beat.side === "right").toggleClass("ss-narration", !beat.speaker).show()
+                dialog.toggleClass("ss-narration", !beat.speaker).show()
                     .removeClass("ss-in");
                 setTimeout(function () { dialog.addClass("ss-in"); }, 20);
             } else {

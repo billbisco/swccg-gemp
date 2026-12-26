@@ -3,9 +3,11 @@
     font-family: Inter, "Segoe UI", Arial, sans-serif; cursor: pointer; opacity: 1; transition: opacity .45s; }
 .ss-overlay.ss-out { opacity: 0; }
 body.ss-playing { overflow: hidden; }
-.ss-bg { position: absolute; inset: -3%; background: #000 center / cover no-repeat; opacity: 0; transition: opacity .9s ease;
+.ss-bg { position: absolute; inset: -3%; background: #000 center / cover no-repeat; opacity: 0; transition: opacity .9s ease, filter .6s ease;
     animation: ss-drift 24s ease-in-out infinite alternate; }
 .ss-bg.ss-bg-on { opacity: 1; }
+/* behind people the place goes soft, like a camera focused on them */
+.ss-has-people .ss-bg { filter: blur(5px) brightness(.85); }
 @keyframes ss-drift { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
 .ss-overlay::after { content: ""; position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.75) 100%); }
@@ -29,12 +31,13 @@ body.ss-playing { overflow: hidden; }
 .ss-lids-open .ss-lid-bottom { transform: translateY(100%); }
 
 .ss-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; }
-.ss-card, .ss-stake-card { width: min(34vh, 260px); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.7); }
-.ss-card img, .ss-stake-card img { width: 100%; display: block; }
+.ss-stake-art { width: min(60vh, 84vw, 680px); border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.7);
+    border: 1px solid rgba(245,199,90,.45); }
+.ss-stake-art img { width: 100%; display: block; }
 .ss-pop { animation: ss-pop .7s cubic-bezier(.2,1.4,.4,1); }
 @keyframes ss-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .ss-stake { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.ss-stake-card { animation: ss-slide 1s cubic-bezier(.2,.9,.3,1); }
+.ss-stake-art { animation: ss-slide 1s cubic-bezier(.2,.9,.3,1); }
 @keyframes ss-slide { from { transform: translateY(60vh) rotate(8deg); } to { transform: translateY(0) rotate(-2deg); } }
 .ss-caption { font-size: 18px; text-shadow: 0 2px 6px #000; text-align: center; max-width: 80vw; }
 .ss-credits { font-family: Cinzel, Georgia, serif; font-size: 40px; color: #f5c75a; text-shadow: 0 0 18px rgba(245,199,90,.6), 0 2px 4px #000; }
@@ -47,13 +50,21 @@ body.ss-playing { overflow: hidden; }
 .ss-travel-to.ss-travel-go { transform: scale(1); opacity: 1; }
 .ss-travel-label { position: absolute; bottom: 18%; font-family: Cinzel, Georgia, serif; font-size: 22px; letter-spacing: .08em; text-shadow: 0 2px 6px #000; }
 
-/* the cast: up to three people standing on screen, the speaker lit */
-.ss-cast { position: absolute; left: 0; right: 0; bottom: 27%; display: flex; justify-content: center; gap: 4vw; z-index: 2; pointer-events: none; }
-.ss-cast-one { width: min(22vh, 180px); height: min(30vh, 250px); border-radius: 12px; background: #111 center 20% / cover no-repeat;
-    border: 1px solid rgba(255,255,255,.2); box-shadow: 0 16px 40px rgba(0,0,0,.7); position: relative; transition: filter .3s, transform .3s; animation: ss-pop .6s ease-out; }
-.ss-cast-talking .ss-cast-one { filter: brightness(.45) saturate(.6); }
-.ss-cast-talking .ss-cast-one.ss-cast-lit { filter: none; transform: translateY(-8px) scale(1.04); border-color: #f5c75a; }
-.ss-cast-name { position: absolute; left: 0; right: 0; bottom: -24px; text-align: center; font-size: 13px; color: #f2ead8; text-shadow: 0 2px 4px #000; }
+/* the people on screen: their picture large in the middle, the dialogue box below; the speaker lit */
+.ss-cast { --people: 1; position: absolute; left: 0; right: 0; top: 64px; bottom: calc(6% + 148px); display: flex; justify-content: center;
+    align-items: flex-end; gap: 2vw; z-index: 2; pointer-events: none; }
+.ss-cast[data-people="2"] { --people: 2; }
+.ss-cast[data-people="3"] { --people: 3; }
+.ss-person { position: relative; aspect-ratio: 3 / 2; flex: 0 0 auto;
+    width: min(calc((94vh - 212px) * 1.5), calc((94vw - (var(--people) - 1) * 2vw) / var(--people)), 1000px);
+    transition: filter .35s, transform .35s; animation: ss-pop .6s ease-out; }
+.ss-person-art { position: absolute; inset: 0; border-radius: 16px; background: #111 center 25% / cover no-repeat;
+    border: 1px solid rgba(245,199,90,.55); box-shadow: 0 24px 70px rgba(0,0,0,.75); transition: background-image .4s; }
+.ss-person-name { display: none; }
+.ss-cast[data-people="2"] .ss-person-name, .ss-cast[data-people="3"] .ss-person-name { display: block; position: absolute; left: 0; right: 0;
+    bottom: 0; padding: 26px 8px 9px; text-align: center; font-size: 14px; color: #f2ead8; border-radius: 0 0 16px 16px;
+    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.8)); text-shadow: 0 2px 4px #000; }
+.ss-person-dim { filter: brightness(.5) saturate(.7); transform: scale(.97); }
 /* a travel chain: each picture zooms in or out in turn */
 .ss-chain { transition: transform 1.5s ease-in-out, opacity .6s ease; opacity: 0; }
 .ss-chain-out { transform: scale(1.35); }
@@ -62,14 +73,11 @@ body.ss-playing { overflow: hidden; }
 .ss-chain-in.ss-chain-go { opacity: 1; transform: scale(1); }
 .ss-chain.ss-chain-gone { opacity: 0; }
 
-.ss-dialog { position: absolute; left: 50%; bottom: 6%; transform: translate(-50%, 12px); width: min(860px, 92vw); z-index: 5;
+.ss-dialog { box-sizing: border-box; position: absolute; left: 50%; bottom: 6%; transform: translate(-50%, 12px); width: min(860px, 92vw); z-index: 5;
     display: flex; gap: 16px; align-items: flex-end; padding: 16px 18px; border-radius: 14px; opacity: 0;
     background: linear-gradient(180deg, rgba(14,12,20,.82), rgba(8,6,12,.92)); border: 1px solid rgba(245,199,90,.35);
     box-shadow: 0 12px 40px rgba(0,0,0,.6); transition: opacity .35s, transform .35s; }
 .ss-dialog.ss-in { opacity: 1; transform: translate(-50%, 0); }
-.ss-dialog-right { flex-direction: row-reverse; text-align: right; }
-.ss-portrait { flex: 0 0 auto; width: 96px; height: 120px; border-radius: 10px; background: #222 center 20% / cover no-repeat;
-    border: 1px solid rgba(255,255,255,.2); margin-top: -40px; box-shadow: 0 8px 20px rgba(0,0,0,.6); }
 .ss-words { flex: 1; min-width: 0; }
 .ss-who { font-family: Cinzel, Georgia, serif; color: #f5c75a; font-size: 15px; letter-spacing: .06em; margin-bottom: 4px; }
 .ss-text { font-size: 19px; line-height: 1.45; }
@@ -84,7 +92,8 @@ body.ss-playing { overflow: hidden; }
 
 @media (max-width: 640px) {
     .ss-text { font-size: 16px; }
-    .ss-portrait { width: 64px; height: 80px; margin-top: -24px; }
+    .ss-cast { gap: 8px; }
+    .ss-cast[data-people="3"] .ss-person { aspect-ratio: 3 / 4; }
     .ss-credits { font-size: 30px; }
 }
 
