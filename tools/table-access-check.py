@@ -4,7 +4,7 @@
     tools/table-access-check.py [folder for pictures]
 """
 import importlib.util, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -118,7 +118,7 @@ def lists(browser, width, height):
 
 
 with sync_playwright() as p:
-    chromium = p.chromium.launch()
+    chromium = launch(p)
     for size in ((1280, 1000), (390, 844)):
         form(chromium, *size)
         lists(chromium, *size)

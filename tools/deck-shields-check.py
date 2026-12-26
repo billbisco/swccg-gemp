@@ -4,7 +4,7 @@
     python3 tools/deck-shields-check.py [folder for pictures]
 """
 import importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("finder_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck-finder-check.py"))
 finder = importlib.util.module_from_spec(spec)
@@ -156,7 +156,7 @@ def to_a_game(browser, width):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for layout, phone in (("classic", False), ("list", False), ("list", True), ("pictures", True)):
             in_builder(browser, layout, phone)
         the_rest(browser)

@@ -6,9 +6,10 @@
 Opens this checkout's hall.html and deckBuild.html with a stand-in server that has made-up tables, decks and formats
 (the formats are those of swccgFormats.json) and one account whose saved settings every page shares.
 """
+# run-checks: parts formats finding lists decks help rules options definitions beside
 import json, mimetypes, os, re, sys, urllib.parse
 from xml.sax.saxutils import escape, quoteattr
-from playwright.sync_api import sync_playwright
+from check_browser import failed, launch, sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/")
 WEB = os.environ.get("HALL_WEB") or ROOT + "gemp-swccg-async/src/main/web"
@@ -181,6 +182,8 @@ def picture(page, name):
 def check(what, ok, seen=""):
     print(("ok    " if ok else "FAIL  ") + what + ("" if ok else "   saw: %r" % (seen,)))
     check.failed = check.failed or not ok
+    if not ok:
+        failed(what)
 
 
 check.failed = False
@@ -1095,7 +1098,7 @@ def format_definitions(browser):
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
+        chromium = launch(playwright)
         for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("rules", rules), ("options", options), ("definitions", format_definitions), ("beside", beside_the_hall)):
             if not ONLY or name in ONLY:
                 part(chromium)

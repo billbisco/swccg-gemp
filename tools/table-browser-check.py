@@ -23,8 +23,10 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   8. real phones, whose page is as wide as it says: the New table unless the player chose Classic, upright and sideways; the
      hand makes room for a question about the table, opens for one about the hand, and leaves my piles in sight.
 """
+# run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz {games}/tables/sabacc.xml.gz
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
-from playwright.sync_api import sync_playwright
+import check_browser
+from check_browser import launch, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
@@ -80,7 +82,7 @@ def read(path):
 class Page:
     def __init__(self, playwright, xml, size, view, server=None, touch=False, **more):
         """server: a game instead of a replay; it answers (what, parameters) with xml."""
-        self.browser = playwright.chromium.launch()
+        self.browser = launch(playwright)
         self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=touch, **more)
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
@@ -916,6 +918,8 @@ def main(files):
         nonlocal failed
         failed += not good
         print(("ok    " if good else "FAILED ") + what, more)
+        if not good:
+            check_browser.failed(what)
 
     with sync_playwright() as p:
         for path in files:

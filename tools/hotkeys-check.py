@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser checks of the keyboard shortcuts. Needs Python Playwright with Chromium (and Firefox, if installed); no server.
+"""Browser checks of the keyboard shortcuts. Needs Python Playwright; no server.
 
     tools/hotkeys-check.py [folder for pictures]
 
@@ -8,7 +8,7 @@ the settings (change, clear, switch off, reload, restore, one player's keys are 
 dialogs, and in a game on both tables that Pass and Done have no key at first, act on the open question only, and once.
 """
 import mimetypes, os, re, sys, urllib.parse
-from playwright.sync_api import sync_playwright
+from check_browser import ENGINE, failed, launch, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
@@ -20,6 +20,7 @@ def report(what, good, more=""):
     print(("ok    " if good else "WRONG ") + what + ("" if good else "   " + str(more)), flush=True)
     if not good:
         FAILED.append(what)
+        failed(what)
 
 
 def table(number, status, players, action="add"):
@@ -101,7 +102,7 @@ class Server:
 
 class Page:
     def __init__(self, kind, address, server, size=(1280, 860), **more):
-        self.browser = kind.launch()
+        self.browser = launch(kind)
         self.context = self.browser.new_context(viewport={"width": size[0], "height": size[1]}, **more)
         self.server, self.errors, self.address, self.dialogs = server, [], address, []
         self.context.route("**/*", lambda route: self.server.answer(route))
@@ -481,11 +482,7 @@ def main():
     if OUT:
         os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as p:
-        for name in ("chromium", "firefox"):
-            kind = getattr(p, name)
-            if not os.path.exists(kind.executable_path):
-                print("not installed: " + name)
-                continue
+        for name, kind in ((ENGINE, p),):
             hall(kind, name)
             settings(kind, name)
             deck(kind, name)

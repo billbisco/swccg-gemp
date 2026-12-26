@@ -8,7 +8,7 @@ empty screen, and that the Hall uses one tab.
 """
 import http.server, json, os, sys, threading, time
 from urllib.parse import urlparse, parse_qs
-from playwright.sync_api import sync_playwright
+from check_browser import failed, launch, sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')
 WEB = os.path.realpath(os.path.join(ROOT, 'gemp-swccg-async/src/main/web'))
@@ -155,6 +155,7 @@ def check(what, ok, more=''):
     print(('ok    ' if ok else 'WRONG ') + what + (' ' + str(more) if more != '' and not ok else ''))
     if not ok:
         failures.append(what)
+        failed(what)
 
 
 def run(out):
@@ -162,7 +163,7 @@ def run(out):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/gemp-swccg/' % server.server_address[1]
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
 
         def open_page(url='campaign.html', size=(1440, 900), spy=True):
             context = browser.new_context(viewport={'width': size[0], 'height': size[1]})

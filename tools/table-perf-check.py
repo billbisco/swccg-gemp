@@ -15,6 +15,7 @@ The work of a clock and of a move is told twice: in milliseconds, and as the num
 layouts the browser made. Those numbers, bytes, elements and listeners are about the same on every computer. Times are
 not, so --no-times leaves them out of the verdict. The end is an error (1) when anything is over the budget.
 """
+# run-checks: not here: it compares with a budget, in table-performance.yml
 import argparse, base64, gzip, hashlib, http.server, json, mimetypes, os, queue, re, statistics, sys, threading, time, urllib.parse
 from playwright.sync_api import sync_playwright
 

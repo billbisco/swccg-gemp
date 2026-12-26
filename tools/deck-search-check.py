@@ -7,7 +7,7 @@
 their titles, as the real one does. A search must leave the deck, its order and what is saved of it as they are.
 """
 import importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("extras_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck-extras-check.py"))
 extras = importlib.util.module_from_spec(spec)
@@ -272,7 +272,7 @@ def the_rest(browser):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for layout, phone in (("classic", False), ("pictures", False), ("list", False), ("list", True), ("pictures", True), ("classic", True)):
             this_deck(browser, layout, phone)
         for layout, phone in (("classic", False), ("list", True)):

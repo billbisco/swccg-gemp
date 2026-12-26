@@ -1,0 +1,172 @@
+name: browser-checks
+# Every tools/*-check.py in a browser, on several machines (docs/browser-checks.md). The same on a computer: tools/run-checks.py
+on:
+  pull_request:
+    paths: &paths
+      - "src/gemp-swccg-async/src/main/web/**"
+      - "tools/*check*"
+      - "tools/check-games/**"
+      - "tools/devices.json"
+      - "tools/device*"
+      - ".github/workflows/browser-checks.yml"
+  push:
+    branches:
+      - master
+      - vp/ci-browser   # TRYING
+    paths: *paths
+  schedule:
+    - cron: "23 5 * * *"    # each night also Firefox, WebKit (Safari) and more devices
+  workflow_dispatch:
+    inputs:
+      engines:
+        description: Browsers
+        type: choice
+        options: [chromium, firefox, webkit, all]
+        default: all
+      names:
+        description: Only these checks, for example "undo hall-browser:decks" (nothing - all)
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  list:
+    name: Find the checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      checks: ${{ steps.list.outputs.checks }}
+      machines: ${{ steps.list.outputs.machines }}
+      sweeps: ${{ steps.list.outputs.sweeps }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: list
+        env:
+          NIGHT: ${{ github.event_name == 'schedule' }}
+          ENGINES: ${{ inputs.engines || (github.event_name == 'schedule' && 'all' || github.ref == 'refs/heads/vp/ci-browser' && 'all' || 'chromium') }}
+          NAMES: ${{ inputs.names }}
+        run: |
+          [ "$ENGINES" = all ] && ENGINES="chromium firefox webkit"
+          for engine in $ENGINES; do
+            tools/run-checks.py $NAMES --engine "$engine" --shares 480 | jq -c --arg engine "$engine" '.[] | {engine: $engine, shard: .}'
+          done | jq -sc . > checks.json
+          echo "checks=$(cat checks.json)" >> "$GITHUB_OUTPUT"
+          echo "machines=$(jq length checks.json)" >> "$GITHUB_OUTPUT"
+          if [ ! -f tools/device-sweep.py ]; then sweeps='[]'
+          elif [ "$NIGHT" = true ]; then sweeps=$(jq -nc '[range(1; 7) | {tier: 2, shard: "\(.)/6"}]')
+          else sweeps=$(jq -nc '[range(1; 4) | {tier: 1, shard: "\(.)/3"}]'); fi
+          echo "sweeps=$sweeps" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: ${{ matrix.engine }} ${{ matrix.shard }}
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.checks) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/check-requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.engine }}-${{ hashFiles('tools/check-requirements.txt') }}
+
+      - name: Install Playwright with ${{ matrix.engine }}
+        run: |
+          python3 -m pip install --quiet --requirement tools/check-requirements.txt
+          python3 -m playwright install --with-deps ${{ matrix.engine }}
+
+      - name: Run this machine's share
+        env:
+          NAMES: ${{ inputs.names }}
+        run: tools/run-checks.py $NAMES --engine ${{ matrix.engine }} --shard ${{ matrix.shard }} --out results
+
+      - id: name
+        if: always()
+        run: echo "name=results-${{ matrix.engine }}-$(echo '${{ matrix.shard }}' | cut -d/ -f1)" >> "$GITHUB_OUTPUT"
+
+      # all-pictures, the pictures that scripts always take, stay behind
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: |
+            results/results-*.json
+            results/logs
+            results/pictures
+          retention-days: 1
+
+  result:
+    name: Browser checks
+    needs: [list, checks]
+    if: always() && needs.list.result == 'success' && needs.checks.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          pattern: results-*
+          merge-multiple: true
+
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-checks
+          path: results
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Summary
+        run: |
+          tools/run-checks.py --report results --expect ${{ needs.list.outputs.machines }} --link '${{ steps.upload.outputs.artifact-url }}' | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+
+  devices:
+    name: Devices ${{ matrix.shard }}
+    needs: list
+    if: needs.list.outputs.sweeps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.sweeps) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/check-requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-all-${{ hashFiles('tools/check-requirements.txt') }}
+
+      - name: Install Playwright with all browsers
+        run: |
+          python3 -m pip install --quiet --requirement tools/check-requirements.txt
+          python3 -m playwright install --with-deps chromium firefox webkit
+
+      - name: Look at the pages on these devices
+        run: python3 tools/device-sweep.py --tier ${{ matrix.tier }} --shard ${{ matrix.shard }}

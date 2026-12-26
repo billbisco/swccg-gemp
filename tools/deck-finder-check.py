@@ -6,7 +6,7 @@
 The stand-in server searches a few made-up decks as the real one does. Desktop and phone.
 """
 import importlib.util, json, os, sys, urllib.parse
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("extras_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck-extras-check.py"))
 extras = importlib.util.module_from_spec(spec)
@@ -559,7 +559,7 @@ def in_hall(browser, width):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for width in (1280, 390):
             alone(browser, width)
         for width in (1280, 390):

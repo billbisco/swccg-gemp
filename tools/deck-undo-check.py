@@ -7,7 +7,7 @@ In every layout, on a desktop and on a phone, the same changes are made by click
 that reaches the server must be the same everywhere.
 """
 import importlib.util, json, os, sys
-from playwright.sync_api import sync_playwright
+from check_browser import launch, sync_playwright
 
 spec = importlib.util.spec_from_file_location("hall_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hall-browser-check.py"))
 hall = importlib.util.module_from_spec(spec)
@@ -228,7 +228,7 @@ def layouts_and_answers(browser):
 def main():
     saved = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for layout, phone in (("classic", False), ("pictures", False), ("list", False), ("list", True), ("pictures", True), ("classic", True)):
             one(browser, layout, phone, saved)
         check("the same deck is saved in every layout", len(saved) == 6 and set(saved.values()) == {"1_3,1_5,1_6,1_3|200_2,200_3"}, saved)
