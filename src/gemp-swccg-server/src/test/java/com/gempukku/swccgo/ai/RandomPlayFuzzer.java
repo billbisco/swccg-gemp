@@ -897,7 +897,8 @@ public final class RandomPlayFuzzer {
                 return name(card) + " is at a location that is not on table";
             int depth = 0;
             for (PhysicalCard carrier = card.getAttachedTo(); carrier != null; carrier = carrier.getAttachedTo()) {
-                if (!carrier.getZone().isInPlay())
+                // a character keeps its weapons and devices when it is relocated to Weather Vane, but not its captives
+                if (!carrier.getZone().isInPlay() && (carrier.getZone() != Zone.STACKED || card.isCaptive()))
                     return name(card) + " is attached to " + name(carrier) + ", which is in " + carrier.getZone();
                 if (++depth > 20)
                     return name(card) + " is attached to itself";
