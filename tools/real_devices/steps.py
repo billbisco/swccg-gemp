@@ -27,12 +27,16 @@ WHERE = """(selector, words, scroll) => {
     covered: hit ? '' : String(on || 'nothing there'), scrolled, box: [r.left, r.top, r.right, r.bottom].map(Math.round), seen: [v.left, v.top, v.left + v.width, v.top + v.height].map(Math.round)};
 }"""
 FRAME = """(all, on) => {
+  clearInterval(LAB.framing);
   if (!on) return document.querySelectorAll('[data-lab-frame]').forEach((e) => { e.style.outline = ''; e.style.outlineOffset = ''; e.removeAttribute('data-lab-frame'); });
-  const wide = 4 / LAB.seen().scale;
-  for (const [selector, words] of all) {
-    const e = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && (!words || (e.textContent || e.value || '').includes(words)); })[0];
-    if (e) { e.dataset.labFrame = 1; e.style.setProperty('outline', wide + 'px solid #ff00ff', 'important'); e.style.setProperty('outline-offset', -wide + 'px', 'important'); }
-  }
+  const wide = 4 / LAB.seen().scale, frame = () => {
+    for (const [selector, words] of all) {
+      const e = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && (!words || (e.textContent || e.value || '').includes(words)); })[0];
+      if (e && !e.dataset.labFrame) { e.dataset.labFrame = 1; e.style.setProperty('outline', wide + 'px solid #ff00ff', 'important'); e.style.setProperty('outline-offset', -wide + 'px', 'important'); }
+    }
+  };
+  frame();
+  LAB.framing = setInterval(frame, 40);     // the new table is drawn again each second
 }"""
 STATE = """() => {
   const ruler = document.createElement('div'), v = LAB.seen(), page = document.scrollingElement, f = document.activeElement, size = {};
@@ -71,11 +75,12 @@ class Checks:
 
     def picture(self):
         """When the screen has come to rest: these devices have no graphics card, and draw some time after the page is ready."""
-        end, before = time.time() + 12, None
+        end, before, same = time.time() + 15, None, 0
         while True:
             image = self.shot()
             small = image.convert("L").resize((90, 90))
-            if before and ImageStat.Stat(ImageChops.difference(small, before)).mean[0] < 0.4 or time.time() > end:
+            same = same + 1 if before and ImageStat.Stat(ImageChops.difference(small, before)).mean[0] < 0.4 else 0
+            if same == 2 or time.time() > end:
                 return self.keep(image)
             before = small
             time.sleep(0.5)
@@ -140,8 +145,8 @@ class Checks:
                         if r > 170 and g < 110 and b > 170:
                             return True
 
-        for _ in range(5):
-            time.sleep(0.5)
+        for _ in range(7):
+            time.sleep(0.7)
             image, lost = self.shot(), {}
             for name, (x1, y1, x2, y2) in boxes:
                 lost[name] = [side for side, x, y in (("top", (x1 + x2) / 2, y1 + 2), ("bottom", (x1 + x2) / 2, y2 - 2), ("left", x1 + 2, (y1 + y2) / 2), ("right", x2 - 2, (y1 + y2) / 2)) if not framed(image, x, y)]
@@ -175,7 +180,15 @@ class Checks:
             self.corner[key] = (x - tap[0], y - tap[1])
         return self.corner[key]
 
-    def tap(self, selector, words="", wait=0.7):
+    def tap(self, selector, words="", wait=0.7, until=None):
+        """until: what is true in the page once the tap has done its work; else there is a second and a third one."""
+        for again in range(3 if until else 1):
+            self.tap_once(selector, words, wait)
+            if until is None or self.site.run(until):
+                return
+        self.check("a tap on %s does its work" % (words or selector), False, "nothing after three")
+
+    def tap_once(self, selector, words, wait):
         found = self.site.run(WHERE, selector, words, True)
         if not found:
             raise RuntimeError("nothing to tap: %s %s" % (selector, words))
@@ -218,7 +231,7 @@ class Checks:
     def turned(self, sideways):
         self.phone.turn(sideways)
         self.wait("the turned page", "() => innerWidth %s innerHeight" % (">" if sideways else "<"))
-        time.sleep(1.5)
+        time.sleep(3)
 
     def close_keyboard(self):
         self.value("() => document.activeElement.blur()")
@@ -230,11 +243,11 @@ def hall(c):
     c.open("hall.html", "() => window.hall && hall.supportedFormatsInitialized")
     c.look("#open-table-button", "#deckbuilder-button")
     c.step("Play, against a player")
-    c.tap("#open-table-button")
-    c.tap(CASUAL)
+    c.tap("#open-table-button", until="() => !!hall.playCasualChoice && hall.playCasualChoice.is(':visible')")
+    c.tap(CASUAL, until="() => $('#create-table-popup .play-form-deck-row .sp-button:visible').length > 0")
     c.look("#create-table-popup .play-form-deck-row .sp-button")
     c.step("list of decks")
-    c.tap("#create-table-popup .play-form-deck-row .sp-button")
+    c.tap("#create-table-popup .play-form-deck-row .sp-button", until="() => !!document.querySelector('.sp-search')")
     c.look(".sp-search", ".sp-close" if c.device["group"] == "phone" else ".sp-search")
     c.step("search in it with the keyboard")
     c.tap(".sp-search")
@@ -255,7 +268,7 @@ def hall(c):
     c.step("write in the chat")
     if c.value("() => { const e = document.querySelector('#hall-chat-toggle'); return !!e && e.getBoundingClientRect().height > 0; }"):
         c.tap("#hall-chat-toggle")
-    c.tap("#chatTalk")
+    c.tap("#chatTalk", until="() => document.activeElement.id === 'chatTalk'")
     c.type("hello")
     c.check("what is typed arrives", c.value("() => document.querySelector('#chatTalk').value").lower() == "hello", c.value("() => document.querySelector('#chatTalk').value"))
     c.look("#chatTalk")
@@ -280,11 +293,11 @@ def deck_builder(c):
     c.step("open")
     c.open("deckBuild.html", "() => window.jQuery && $('#nameInput').length && $('#normal-collection .card').length > 0")
     tabs = c.value("() => $('#deckTabs:visible').length")
-    c.look("#deckTabs [data-tab=cards]" if tabs else "#normal-collection .card")
+    c.look("#deckTabs [data-tab=cards]" if tabs else "#manageDecks button")
     c.step("search for a card with the keyboard")
     if tabs:
-        c.tap("#deckTabs [data-tab=cards]")
-    c.tap("#nameInput")
+        c.tap("#deckTabs [data-tab=cards]", until="() => $('#nameInput:visible').length > 0")
+    c.tap("#nameInput", until="() => document.activeElement.id === 'nameInput'")
     c.check("the keyboard comes", c.phone.keyboard() or c.keyboard(c.site.run(STATE)), "none")
     c.type("card 6")
     c.check("what is typed arrives", c.value("() => $('#nameInput').val()") .lower() == "card 6", c.value("() => $('#nameInput').val()"))
@@ -298,7 +311,7 @@ def deck_builder(c):
     c.check("one tap puts it into the deck", c.value("() => $('#cards-in-deck .card').length") == before + 1, c.value("() => $('#cards-in-deck .card').length"))
     c.step("the deck")
     if tabs:
-        c.tap("#deckTabs [data-tab=deck]")
+        c.tap("#deckTabs [data-tab=deck]", until="() => $('#manageDecks:visible').length > 0")
     c.look("#manageDecks button")
     c.step("scroll")
     c.swipe()

@@ -23,18 +23,16 @@ env:
 
 jobs:
   apple:
-    name: ${{ matrix.device }}
-    runs-on: ${{ matrix.on }}
-    timeout-minutes: 45
+    name: ${{ matrix.kind }}
+    # Not an Intel one: too slow for the simulator. Two devices share a machine, because these are scarce.
+    runs-on: macos-26
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        # Two kinds of machines, for two versions of iOS. Machines with an Intel processor are too slow for the simulator.
         include:
-          - {device: iphone-17, on: macos-26}
-          - {device: iphone-se, on: macos-15}
-          - {device: ipad-11, on: macos-15}
-          - {device: ipad-pro-13, on: macos-26}
+          - {kind: iphones, devices: "iphone-17 iphone-se"}
+          - {kind: ipads, devices: "ipad-11 ipad-pro-13"}
     steps:
       - uses: actions/checkout@v7
       - name: WebDriverAgent, as built by its makers
@@ -44,11 +42,14 @@ jobs:
           unzip -q agent.zip -d agent
           echo "AGENT_APP=$PWD/agent/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
       - run: python3 -m venv venv && venv/bin/pip install -q playwright pillow
-      - run: venv/bin/python tools/real-devices.py check ${{ matrix.device }} --only "$ONLY"
+      - run: |
+          failed=0
+          for device in ${{ matrix.devices }}; do venv/bin/python tools/real-devices.py check "$device" --only "$ONLY" || failed=1; done
+          exit $failed
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: device-${{ matrix.device }}
+          name: device-${{ matrix.kind }}
           path: real-devices
           retention-days: 7
 

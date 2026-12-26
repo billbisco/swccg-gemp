@@ -40,6 +40,10 @@ def player():
 @functools.lru_cache(None)
 def card(path):
     """A picture instead of the card's: its number on a colour of its own. A JPEG, as the real ones; browsers don't agree on how to stretch an SVG."""
+    if "pixel" in path:      # the clear one that lies over every card
+        out = io.BytesIO()
+        Image.new("RGBA", (1, 1), (0, 0, 0, 0)).save(out, "PNG")
+        return out.getvalue()
     small = "/thumb/" in path
     picture = Image.new("RGB", (350, 490), "hsl(%d, 35%%, 32%%)" % (zlib.crc32(path.encode()) % 360))
     draw = ImageDraw.Draw(picture)
@@ -110,7 +114,7 @@ class Site:
             form = dict(urllib.parse.parse_qsl(body.decode("utf-8", "replace"), keep_blank_values=True))
             return self.game(http, path[len("/gemp-swccg-server"):] or "/", query, form)
         if path.startswith(("/cards/", "/gemp/", "/packs/")):
-            return http.send(card(path), "image/jpeg", Cache_Control="public, max-age=31536000")
+            return http.send(card(path), "image/png" if "pixel" in path else "image/jpeg", Cache_Control="public, max-age=31536000")
         local = os.path.realpath(os.path.join(WEB, path[len("/gemp-swccg/"):])) if path.startswith("/gemp-swccg/") else ""
         if not os.path.isfile(local) or not local.startswith(os.path.realpath(WEB) + os.sep):
             return http.send("", "text/plain", 404)
