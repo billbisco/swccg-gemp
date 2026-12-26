@@ -194,6 +194,8 @@ var LeagueResultsUI = Class.extend({
                 target.append(links);
             }
 
+            target.append($("<div class='event-links'></div>").append(EventDrawer.pageLink("league-" + leagueType)));
+
             var tabDiv = $("<div width='100%'></div>");
             var tabNavigation = $("<ul></ul>");
             tabDiv.append(tabNavigation);
@@ -203,7 +205,7 @@ var LeagueResultsUI = Class.extend({
 
             var standings = league.getElementsByTagName("leagueStanding");
             if (standings.length > 0)
-                tabContent.append(this.createStandingsTable(standings));
+                tabContent.append(this.createStandingsTable(standings, leagueType));
             tabDiv.append(tabContent);
 
             tabNavigation.append($("<li></li>").append($("<a>Overall results</a>").attr("href", "#" + idPrefix + "overall")));
@@ -268,7 +270,7 @@ var LeagueResultsUI = Class.extend({
 
                 var serieStandings = serie.getElementsByTagName("standing");
                 if (serieStandings.length > 0)
-                    serieContent.append(this.createStandingsTable(serieStandings));
+                    serieContent.append(this.createStandingsTable(serieStandings, leagueType));
                 tabDiv.append(serieContent);
 
                 tabNavigation.append($("<li></li>").append($("<a></a>").attr("href", "#" + idPrefix + "serie" + j).text("Serie " + (j + 1))));
@@ -588,19 +590,7 @@ var LeagueResultsUI = Class.extend({
     },
 
     // Standing, Player, Points, Games played, W, L, Opp. Win %, in two columns of rows.  Every value goes in as text.
-    createStandingsTable:function (xmlstandings) {
-        var standingsTable = $("<table class='standings'></table>");
-        var headers = ["Standing", "Player", "Points", "Games played", "W", "L", "Opp. Win %"];
-        var headerRow = $("<tr></tr>");
-        var columns = EventDrawer.oneColumn() ? 1 : 2;
-        for (var h = 0; h < columns; h++) {
-            if (h == 1)
-                headerRow.append("<th></th>");
-            for (var c = 0; c < headers.length; c++)
-                headerRow.append($("<th></th>").text(headers[c]));
-        }
-        standingsTable.append(headerRow);
-
+    createStandingsTable:function (xmlstandings, leagueType) {
         var standings = [];
         for (var k = 0; k < xmlstandings.length; k++) {
             var xmlstanding = xmlstandings[k];
@@ -621,26 +611,10 @@ var LeagueResultsUI = Class.extend({
 
         standings.sort(function (a, b) { return a.currentStanding - b.currentStanding; });
 
-        var cells = function (standing) {
-            var out = [];
-            var values = [standing.currentStanding, standing.player == null ? null : playerNameText(standing.player), standing.points, standing.gamesPlayed, standing.wins,
-                standing.losses, standing.opponentWinPerc];
-            for (var v = 0; v < values.length; v++)
-                out.push($("<td></td>").text(values[v] == null ? "" : String(values[v])));
-            return out;
-        };
-
-        var secondColumnBaseIndex = Math.ceil(standings.length / columns);
-        var rows = [];
-        for (var k = 0; k < secondColumnBaseIndex; k++) {
-            var row = $("<tr></tr>").append(cells(standings[k]));
-            rows.push(row);
-            standingsTable.append(row);
-        }
-        for (var k = secondColumnBaseIndex; k < standings.length; k++)
-            rows[k - secondColumnBaseIndex].append("<td></td>").append(cells(standings[k]));
-
-        return standingsTable;
+        var column = function (title, key) { return {title: title, value: function (row) { return row[key]; }}; };
+        return EventDrawer.standingsTable(standings, [column("Standing", "currentStanding"),
+            {title: "Player", value: function (row) { return row.player == null ? "" : EventDrawer.playerLink("league-" + leagueType, playerNameText(row.player)); }},
+            column("Points", "points"), column("Games played", "gamesPlayed"), column("W", "wins"), column("L", "losses"), column("Opp. Win %", "opponentWinPerc")], !EventDrawer.oneColumn());
     }
 });
 LeagueResultsUI.drawerRenders = 0;   // makes each drawer's tab ids unique on the page

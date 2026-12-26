@@ -228,7 +228,7 @@ public class HallCommunicationChannel implements LongPollableResource {
                     @Override
                     public void visitTournament(String tournamentKey, String collectionName, String formatName, String tournamentName, String pairingDescription,
                                                 String tournamentStage, int round, int playerCount, boolean playerInCompetition,
-                                                String collectionCode, boolean decksLocked, long deckBuildEndsAt, String cubeSoloType, String formatCode, String setupChips) {
+                                                String collectionCode, boolean decksLocked, long deckBuildEndsAt, String cubeSoloType, String formatCode, String setupChips, boolean privateEvent) {
                         Map<String, String> props = new HashMap<String, String>();
                         props.put("collection", collectionName);
                         props.put("format", formatName);
@@ -248,6 +248,9 @@ public class HallCommunicationChannel implements LongPollableResource {
                             props.put("cubeSoloType", cubeSoloType);
                         if (formatCode != null)
                             props.put("formatCode", formatCode);
+                        // One without a page of its own (event.html)
+                        if (privateEvent)
+                            props.put("private", "true");
 
                         tournamentsOnServer.put(tournamentKey, props);
                     }

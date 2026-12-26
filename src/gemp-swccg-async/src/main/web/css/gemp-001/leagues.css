@@ -3,8 +3,9 @@
     .league-page { box-sizing: border-box; padding: 8px; }
     :is(.league-page, .championship-leagues) :is(button, select, input, textarea) { box-sizing: border-box; min-height: 40px; max-width: 100%; font-size: 16px; }
     :is(.league-page, .championship-leagues) button { min-width: 40px; font-size: 14px; }
-    :is(.league-page, .championship-leagues) p > a, .league-games a, .league-achievements a { display: inline-flex; align-items: center; min-width: 40px; min-height: 40px; }
+    :is(.league-page, .championship-leagues) p > a, .league-games a, .league-standings td a, .league-achievements a { display: inline-flex; align-items: center; min-width: 40px; min-height: 40px; }
     .league-player-actions button { margin: 0 4px 6px 0; }
+    .league-standings td { vertical-align: middle; }
     .league-standings td:nth-child(2) { overflow-wrap: anywhere; }
 
     /* a game: its week, who plays with what and how it ended, then the format and what the player can do */

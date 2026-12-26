@@ -91,3 +91,18 @@ function goToHall() {
     if (!window.closed)
         location.href = GEMP_UI_ROOT + "hall.html";
 }
+
+/**
+ * The address of the page of one event, or of a player's or one game of it, for anybody (docs/event-page.md).
+ * id: of a tournament, "league-" and the code of a league, or "lr3" for the Players Championship and the Challenger League, which have a page of their own.
+ */
+function eventPageUrl(id, player, game) {
+    var league = /^lr(\d+)$/.exec(id), more = "";
+    if (league && game)
+        return GEMP_UI_ROOT + "includes/league-game.html?pairing=" + encodeURIComponent(game);
+    if (player)
+        more += "&player=" + encodeURIComponent(player);
+    if (game)
+        more += "&game=" + encodeURIComponent(game);
+    return GEMP_UI_ROOT + (league ? "includes/league.html?event=" + league[1] : "event.html?event=" + encodeURIComponent(id)) + more;
+}

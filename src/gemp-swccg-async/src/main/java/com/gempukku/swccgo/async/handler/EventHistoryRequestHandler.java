@@ -5,6 +5,7 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.events.EventHistoryService;
+import com.gempukku.swccgo.events.EventPageService;
 import com.gempukku.swccgo.game.Player;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
@@ -21,6 +22,8 @@ import java.util.Map;
  * <p>
  * GET /eventHistory/months?kind=league|tournament - the months holding at least one completed event of that kind,
  * newest first.<br>
+ * GET /eventHistory/event?id=... - one tournament or league ("league-" and its code) with its standings and games, for event.html.
+ * Needs no sign-in and says the same to everybody ({@link EventPageService}).<br>
  * GET /eventHistory?month=yyyy-MM&amp;kind=league|tournament - that month's completed events of that kind.
  * <p>
  * {@code kind} is required on both; a missing or unknown kind, or a missing or malformed month, is a 400 whose
@@ -33,10 +36,12 @@ import java.util.Map;
  */
 public class EventHistoryRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private final EventHistoryService _eventHistoryService;
+    private final EventPageService _eventPages;
 
     public EventHistoryRequestHandler(Map<Type, Object> context) {
         super(context);
         _eventHistoryService = extractObject(context, EventHistoryService.class);
+        _eventPages = (EventPageService) context.get(EventPageService.class);
     }
 
     @Override
@@ -45,6 +50,11 @@ public class EventHistoryRequestHandler extends SwccgoServerRequestHandler imple
             getEventHistory(request, responseWriter);
         } else if (uri.equals("/months") && request.method() == HttpMethod.GET) {
             getEventHistoryMonths(request, responseWriter);
+        } else if (uri.equals("/event") && request.method() == HttpMethod.GET) {
+            Map<String, Object> page = _eventPages == null ? null : _eventPages.page(getQueryParameterSafely(new QueryStringDecoder(request.uri()), "id"));
+            if (page == null)
+                throw new HttpProcessingException(404);
+            responseWriter.writeJsonResponse(JSON.toJSONString(page, SerializerFeature.WriteMapNullValue, SerializerFeature.DisableCircularReferenceDetect));
         } else {
             throw new HttpProcessingException(404);
         }

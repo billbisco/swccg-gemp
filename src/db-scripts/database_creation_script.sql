@@ -122,7 +122,9 @@ CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`game_history` (
   INDEX `game_history_winner` (`winner`) ,
   INDEX `game_history_loser` (`loser`) ,
   INDEX `game_history_winner_id` (`winner_id`) ,
-  INDEX `game_history_loser_id` (`loser_id`) )
+  INDEX `game_history_loser_id` (`loser_id`) ,
+  INDEX `game_history_tournament` (`tournament`(100), `start_date`) ,
+  INDEX `game_history_league` (`league_type`, `start_date`) )
 ENGINE = InnoDB
 AUTO_INCREMENT = 71300
 DEFAULT CHARACTER SET = utf8

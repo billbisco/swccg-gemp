@@ -5,6 +5,8 @@ import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.db.vo.StoredLeagueGame;
 import com.gempukku.swccgo.game.GameHistoryService;
+import com.gempukku.swccgo.events.EventPageDAO;
+import com.gempukku.swccgo.events.EventPageService;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.hall.HallException;
 import com.gempukku.swccgo.hall.HallServer;
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * GET /lr-event and GET /lr-event/{id} are the schedule and the win table.
@@ -38,11 +41,14 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     private final com.gempukku.swccgo.game.formats.SwccgoFormatLibrary _formats;
 
     private final com.gempukku.swccgo.game.SwccgCardBlueprintLibrary _library;
+    /** {@code null} where the server has none: then it is not said how and when a game was won, and there are no replays. */
+    private final EventPageDAO _games;
 
     public LongRunningEventRequestHandler(Map<Type, Object> context) {
         super(context);
         _events = extractObject(context, LongRunningEventService.class);
         _hall = extractObject(context, HallServer.class);
+        _games = (EventPageDAO) context.get(EventPageDAO.class);
         _history = extractObject(context, GameHistoryService.class);
         Object library = context.get(com.gempukku.swccgo.game.SwccgCardBlueprintLibrary.class);
         _library = library instanceof com.gempukku.swccgo.game.SwccgCardBlueprintLibrary
@@ -153,6 +159,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             legs.put(leg.id(), leg);
         boolean director = viewer != null && _events.isDirector(eventId, viewer.getName());
         long now = System.currentTimeMillis();
+        Map<String, EventPageDAO.LeagueGame> stored = stored(_events.pairings(eventId));
         List<Map<String, Object>> games = new ArrayList<>();
         for (EventPairing pairing : _events.pairings(eventId)) {
             EventLeg leg = legs.get(pairing.legId());
@@ -206,12 +213,13 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             }
             row.put("problems", problems);
             row.put("review", _events.openReview(pairing.id()) != null);
-            StoredLeagueGame finished = stored(pairing.gameId());
+            EventPageDAO.LeagueGame finished = stored.get(pairing.gameId());
+            putHow(row, eventId, pairing, finished, names);
             row.put("aReplay", replayFor(sideA, finished));
             row.put("bReplay", replayFor(sideB, finished));
             List<Map<String, Object>> earlier = new ArrayList<>();
             for (String gameId : _events.earlierGames(pairing.id())) {
-                StoredLeagueGame old = stored(gameId);
+                EventPageDAO.LeagueGame old = stored.get(gameId);
                 Map<String, Object> line = new LinkedHashMap<>();
                 line.put("game", gameId);
                 line.put("aReplay", replayFor(sideA, old));
@@ -220,13 +228,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             }
             row.put("earlier", earlier);
             List<com.gempukku.swccgo.lrevent.EventAudit> history = _events.pairingHistory(pairing.id());
-            Map<String, Object> lastChange = null;
-            for (com.gempukku.swccgo.lrevent.EventAudit audit : history) {
-                // A problem report shows under the game (problems) until answered; it is not a change.
-                if (audit.note() != null && !"problem".equals(audit.action()))
-                    lastChange = auditRow(audit, eventId, names, null);
-            }
-            row.put("lastChange", lastChange);
+            row.put("lastChange", lastChange(pairing, names));
             if (director) {
                 List<Map<String, Object>> log = new ArrayList<>();
                 for (com.gempukku.swccgo.lrevent.EventAudit audit : history)
@@ -293,7 +295,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                         notes.add(problem.actor() + ": " + problem.note());
                     line.put("notes", notes);
                     line.put("at", open.get(open.size() - 1).at());
-                    StoredLeagueGame finished = stored(pairing.gameId());
+                    EventPageDAO.LeagueGame finished = stored.get(pairing.gameId());
                     line.put("aReplay", replayFor(seat(eventId, pairing.playerA()), finished));
                     line.put("bReplay", replayFor(seat(eventId, pairing.playerB()), finished));
                     line.put("state", pairing.state().name());
@@ -313,7 +315,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                     line.put("state", pairing.state().name());
                     line.put("playerA", seatName(eventId, pairing.playerA(), names));
                     line.put("playerB", seatName(eventId, pairing.playerB(), names));
-                    StoredLeagueGame finished = stored(pairing.gameId());
+                    EventPageDAO.LeagueGame finished = stored.get(pairing.gameId());
                     line.put("aReplay", replayFor(seat(eventId, pairing.playerA()), finished));
                     line.put("bReplay", replayFor(seat(eventId, pairing.playerB()), finished));
                     attention.add(line);
@@ -387,6 +389,17 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         }
         body.put("games", games);
         responseWriter.writeJsonResponse(toJson(body));
+    }
+
+    /** The last thing that somebody has changed about this game, with the reason, or {@code null}. */
+    private Map<String, Object> lastChange(EventPairing pairing, Map<Integer, String> names) {
+        Map<String, Object> lastChange = null;
+        for (com.gempukku.swccgo.lrevent.EventAudit audit : _events.pairingHistory(pairing.id())) {
+            // A problem report shows under the game (problems) until answered; it is not a change.
+            if (audit.note() != null && !"problem".equals(audit.action()))
+                lastChange = auditRow(audit, pairing.eventId(), names, null);
+        }
+        return lastChange;
     }
 
     private void direct(HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -638,8 +651,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         body.put("eventName", event == null ? "" : event.name());
         EventLeg format = leg(pairing.eventId(), pairing.legId());
         body.put("format", format == null ? "" : format.formatCode());
+        if (format != null)
+            body.put("formatNames", Map.of(format.formatCode(), formatName(format.formatCode())));
         body.put("week", pairing.windowStart());
         body.put("result", pairing.winnerId() == null ? "" : seatName(pairing.eventId(), pairing.winnerId(), names));
+        body.put("eventId", pairing.eventId());
+        body.put("id", pairing.id());
+        body.put("state", pairing.state().name());
+        body.put("conceded", _events.concededBeforePlay(pairing.id()));
+        putHow(body, pairing.eventId(), pairing, stored(List.of(pairing)).get(pairing.gameId()), names);
+        body.put("lastChange", lastChange(pairing, names));
         StoredLeagueGame game = stored(pairing.gameId());
         List<Map<String, Object>> seats = new ArrayList<>();
         seats.add(seatRecord(pairing.eventId(), pairing.playerA(), pairing.lightPlayerId(), game, names));
@@ -797,10 +818,36 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         }
     }
 
-    private static String replayFor(EventParticipant participant, StoredLeagueGame game) {
+    /** All games of these pairings at once, also those that were replayed later, by their ids as the pairings have them. */
+    private Map<String, EventPageDAO.LeagueGame> stored(List<EventPairing> pairings) {
+        Set<Integer> ids = new java.util.TreeSet<>();
+        for (EventPairing pairing : pairings) {
+            List<String> all = new ArrayList<>(_events.earlierGames(pairing.id()));
+            all.add(pairing.gameId());
+            for (String id : all)
+                if (id != null && id.matches("\\d{1,9}"))
+                    ids.add(Integer.valueOf(id));
+        }
+        Map<String, EventPageDAO.LeagueGame> games = new LinkedHashMap<>();
+        if (_games != null)
+            _games.gamesById(ids).forEach(game -> games.put(String.valueOf(game.game().id()), game));
+        return games;
+    }
+
+    /** When the game was over, and how it was won. A director can have given it to the other player: then only the time is right. */
+    private void putHow(Map<String, Object> row, int eventId, EventPairing pairing, EventPageDAO.LeagueGame game, Map<Integer, String> names) {
+        if (game == null || pairing.state() != com.gempukku.swccgo.lrevent.PairingState.PLAYED)
+            return;
+        row.put("playedAt", game.game().end());
+        EventParticipant winner = pairing.winnerId() == null ? null : seat(eventId, pairing.winnerId());
+        if (winner != null && winner.playerId() != null && winner.playerId().equals(game.game().winnerId()))
+            row.put("how", EventPageService.why(seatName(eventId, pairing.winnerId() == pairing.playerA() ? pairing.playerB() : pairing.playerA(), names), game.game().winReason()));
+    }
+
+    private static String replayFor(EventParticipant participant, EventPageDAO.LeagueGame game) {
         if (game == null || participant == null || participant.playerId() == null)
             return "";
-        boolean winner = game.winnerId() != null && game.winnerId().equals(participant.playerId());
+        boolean winner = game.game().winnerId() != null && game.game().winnerId().equals(participant.playerId());
         String recording = winner ? game.winnerRecording() : game.loserRecording();
         if (recording == null || recording.isBlank())
             return "";

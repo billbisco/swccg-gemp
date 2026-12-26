@@ -53,7 +53,11 @@ public class PlayerTournamentRestartTests {
             rows.put(id, state);
         }
         @Override public void delete(String id) { rows.remove(id); }
-        @Override public Map<String, String> loadAll() { return new LinkedHashMap<>(rows); }
+        @Override public Map<String, String> loadAll() {
+            Map<String, String> running = new LinkedHashMap<>(rows);
+            running.keySet().removeIf(id -> id.startsWith("done:"));
+            return running;
+        }
     }
 
     private final Table _table = new Table();
@@ -310,6 +314,52 @@ public class PlayerTournamentRestartTests {
         assertEquals("both games count", 2, t.getCurrentStandings().get(0).getPoints());
         assertEquals(winner, t.getCurrentStandings().get(0).getPlayerName());
         assertFalse("the row of a finished tournament goes", _table.rows.containsKey(id));
+    }
+
+    @Test
+    public void TheResultStaysWhenItIsOver() throws Exception {
+        for (boolean secret : new boolean[]{false, true}) {
+            _table.rows.clear();
+            var before = server("Ackbar", "Bossk");
+            before.hallServer.createPlayerMadeQueue(before.playerDAO.getPlayer("Ackbar"), "Friday", "open", "matchPlay", 2, 2, 0, secret,
+                    "light", false, "dark", false, null, null, "constructed", null, null, 0, null, null);
+            join(before, "Bossk");
+            before.hallServer.cleanup();
+            step(before);
+            step(before);
+            SwccgGameMediator first = games(before).get(0);
+            String winner = first.getGameState().getDarkPlayer(), loser = first.getGameState().getLightPlayer();
+            win(tournament(before), first, true);
+            before.hallServer.cleanup();
+
+            // the first game was before a restart
+            var after = server("Ackbar", "Bossk");
+            after.hallServer.cleanup();
+            step(after);
+            PlayerConstructedTournament t = tournament(after);
+            win(t, games(after).get(0), true);
+            after.hallServer.cleanup();
+            after.hallServer.cleanup();
+            assertEquals(Tournament.Stage.FINISHED, t.getTournamentStage());
+            String kept = _table.rows.get("done:" + t.getTournamentId());
+            assertEquals("a private one leaves nothing", secret, kept == null);
+            assertEquals(secret ? 0 : 1, _table.rows.size());
+            if (secret)
+                continue;
+            assertFalse("numbers of accounts, no names and no decks: " + kept, kept.contains("Ackbar") || kept.contains("Bossk") || kept.contains("1_281"));
+            var result = com.gempukku.swccgo.tournament.MadeEventResult.fromJson(kept, id -> id < 100 ? null : NAMES[id - 100]);
+            assertTrue(result.name, result.name.startsWith("Friday"));
+            assertTrue(result.over && result.finished >= result.started);
+            assertEquals(2, result.games.size());
+            assertEquals(winner, result.games.get(0).winner);
+            assertEquals("the sides are switched", loser, result.games.get(1).dark);
+            assertEquals("Life Force depleted", result.games.get(1).winReason);
+            assertEquals(2, result.standings.size());
+
+            // and the next server does not take it for a tournament that goes on
+            var last = server("Ackbar", "Bossk");
+            assertNull(tournament(last));
+        }
     }
 
     @Test

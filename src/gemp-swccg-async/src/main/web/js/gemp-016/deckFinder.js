@@ -355,6 +355,8 @@ class DeckFinder {
                 : $("<button type='button' class='df-go'></button>").text(button.text).click(button.run)));
             if (deck.page)
                 bar.append($("<a class='df-wiki' target='_blank' rel='noopener'>Wiki page</a>").attr("href", DeckFinder.wikiPage(deck.page)));
+            if (deck.eventId)
+                bar.append($("<a class='df-wiki'>All games of this event</a>").attr("href", eventPageUrl(deck.eventId)));
             if (deck.link)
                 bar.append($("<button type='button'>Copy link</button>").click(() => this.copyLink(deck, copied)), copied);
             cards.empty();
@@ -599,7 +601,7 @@ class DeckPlay {
         this.start = $("<button type='button' class='df-go'></button>").click(() => this.play());
         if (answer.standIns.length)
             this.box.append($("<p class='df-other'></p>").text(DeckPlay.versions(answer.standIns)));
-        this.box.append(against, this.skillField, this.friendField, this.others, field("df-other-words", "Look for another deck for the other side", words), this.said, $("<div class='df-buttons'></div>").append(this.start),
+        this.box.append(against, this.skillField, this.friendField, this.dayShields(answer.shields), this.others, field("df-other-words", "Look for another deck for the other side", words), this.said, $("<div class='df-buttons'></div>").append(this.start),
             $("<p class='df-small'>Neither deck is saved among your decks. To keep this one, open it in the deck builder and save it there.</p>"));
         against.find("input").change(() => this.choose()).first().attr("checked", "checked");
         this.choose();
@@ -608,6 +610,20 @@ class DeckPlay {
             clearTimeout(this.typing);
             this.typing = setTimeout(() => this.ask(words.val().trim(), (found) => this.draw(found.others)), 350);
         });
+    }
+
+    /** The Defensive Shields of the deck's own day, for this one game: which, and a box to tick. */
+    dayShields(shields) {
+        this.shields = $("<input type='checkbox'>");
+        if (!shields)
+            return $();
+        if (shields.problem || !shields.cards.length)
+            return $("<p class='df-small'></p>").text(shields.problem || "This deck's list has every Defensive Shield that GEMP knows was legal then.");
+        const list = (names) => names.join(", ") + ".";
+        return $("<div class='df-shields'></div>").append($("<label class='df-pick'></label>").append(this.shields, $("<span></span>").text("Add the Defensive Shields legal " + (/^\d/.test(shields.day) ? "on " : "in ") + shields.day
+                + " that the list doesn't have (" + shields.cards.length + "). The other deck gets those of its own day.")),
+            $("<details></details>").append($("<summary></summary>").text("Which ones"), $("<p class='df-small'></p>").text(list(shields.cards.map((card) => card.title)) + " It is not known whether the player had them."),
+                shields.unsure.length ? $("<p class='df-small'></p>").text("Left out, because it is not known whether they were legal then: " + list(shields.unsure)) : ""));
     }
 
     against() {
@@ -664,7 +680,7 @@ class DeckPlay {
             say();
         };
         $.ajax({type: "POST", url: GEMP_SERVER + "/deck/play", cache: false, dataType: "json", data: {id: this.deck.id, other: this.others.find("input:checked").val(), against: bot ? "bot" : "person",
-            aiSkill: this.skill.val(), friend: bot ? "" : friend, participantId: getUrlParam("participantId")}, success: (answer) => {
+            aiSkill: this.skill.val(), shields: this.shields[0].checked, friend: bot ? "" : friend, participantId: getUrlParam("participantId")}, success: (answer) => {
                 if (answer.problem) {
                     refused(() => this.said.text(answer.problem));
                     return;

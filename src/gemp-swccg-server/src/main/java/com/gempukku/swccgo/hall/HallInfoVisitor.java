@@ -60,7 +60,7 @@ public interface HallInfoVisitor {
 
     void visitTournament(String tournamentKey, String collectionName, String formatName, String tournamentName, String pairingDescription, String tournamentStage, int round, int playerCount, boolean playerInCompetition,
                          String collectionCode, boolean decksLocked, long deckBuildEndsAt, String cubeSoloType, String formatCode,
-                         String setupChips);
+                         String setupChips, boolean privateEvent);
 
     void runningPlayerGame(String gameId);
 }
