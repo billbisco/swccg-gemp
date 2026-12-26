@@ -257,7 +257,6 @@ public class OidcRequestHandler extends SwccgoServerRequestHandler implements Ur
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Sign-in did not finish - Gemp-Swccg</title>\n"
                 + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/gemp-001/index.css\">\n"
                 + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css\">\n"
-                + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/gemp-001/jquery-ui-1.13-compat.css\">\n"
                 + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/gemp-001/jquery-ui-1.13-pages.css\">\n"
                 + "<style>div.centerContainer { max-width: 420px; margin: 24px auto; padding: 0 12px; text-align: center; font-size: 16px; line-height: 1.5; }\n"
                 + "div.centerContainer .ui-button { padding: 11px 20px; font-size: 16px; line-height: 20px; }</style>\n"

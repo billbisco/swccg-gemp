@@ -330,7 +330,7 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
  * Common interface elements
  */
 
-:root { --button-text: .7; }   /* jquery-ui-1.13-compat.css */
+:root { --button-text: .7; }   /* jquery-ui-1.13-pages.css */
 
 #set {
     width: 120px;

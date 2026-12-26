@@ -1,10 +1,74 @@
 /*
- * What else keeps the jQuery UI 1.8 look on the pages beside the hall.  Loaded right after jquery-ui-1.13-compat.css,
- * which explains --button-text and --button-room.
+ * Keeps the jQuery UI 1.8 look on jQuery UI 1.13 on the pages beside the hall (the hall has jquery-ui-1.13-compat.css, made
+ * for its own buttons).  Loaded right after jquery-ui.css.
+ *
+ * jQuery UI 1.8's .button() put the label in an inner <span class="ui-button-text"> and padded that span; 1.13 puts the
+ * label straight in the button and pads the button.  How large the label is differs from page to page, or part of a page:
+ *   --button-text  the size of the label, as a part of the button's own font size
+ *   --button-room  the space around the label
  */
 html {
     --button-text: 1;
     --button-room: .2em .3em;
+}
+
+/* ---- Defaults, at the specificity of jQuery UI's own rules, so the style sheets of a page still win over them as
+   they did over jQuery UI 1.8's. ---- */
+
+/* 1.13 adds vertical-align: middle; 1.8 left buttons on the baseline (keeps table section header heights). */
+.ui-button {
+    vertical-align: baseline;
+}
+
+/* Text buttons made by .button(): 1.8's inner span had font-size 70% and padding .2em .5em and
+   line-height 1.4.  Buttons written as plain markup with ui-button classes (muted users dialog) carry
+   ui-state-default, which 1.13's .button() never adds; they look the same on both versions and are left alone. */
+.ui-button:where(:not(.ui-button-icon-only):not(.ui-state-default)) {
+    padding: var(--button-room);
+    line-height: 1.4;
+    margin: calc(.1em / var(--button-text));    /* 1.8: margin .1em of the unshrunk button font */
+}
+
+/* The font size needs one element in the selector to beat jQuery UI's ".ui-widget button { font-size: 1em }". */
+:is(a, button, div, span).ui-button:where(:not(.ui-button-icon-only):not(.ui-state-default)) {
+    font-size: calc(1.1em * var(--button-text));    /* the button itself was 1.1em */
+}
+
+.ui-widget :is(a, button, div, span).ui-button:where(:not(.ui-button-icon-only):not(.ui-state-default)) {
+    font-size: calc(1em * var(--button-text));      /* inside a widget the button itself was 1em (".ui-widget .ui-widget") */
+}
+
+/* Icon-only buttons (section toggles, chat buttons): no padding, size set inline by the code, as in 1.8. */
+.ui-button:where(.ui-button-icon-only:not(.ui-dialog-titlebar-close)) {
+    padding: 0;
+    margin: .1em;
+}
+
+/* 1.13 makes icon-only buttons border-box; 1.8 left <div>/<a> buttons content-box (<button> is border-box anyway). */
+.ui-button:where(.ui-button-icon-only:not(button):not(input)) {
+    box-sizing: content-box;
+    line-height: 2.2;              /* 1.8's hidden label sat lower; keeps the section header height */
+}
+
+.ui-button-icon-only .ui-icon {
+    top: 50%;
+}
+
+/* 1.8 stacked dialogs and overlays from z-index 1000; 1.13 uses .ui-front at 100, under the connection popup (200). */
+.ui-front {
+    z-index: 1000;
+}
+
+/* Dialog close: 1.8 drew a bare icon and boxed it only on hover; 1.13 makes it a themed button (and focuses it when
+   the dialog has nothing else to focus).  Show the box on hover or keyboard focus only. */
+body .ui-dialog .ui-dialog-titlebar-close.ui-button:not(:hover):not(:focus-visible) {
+    background: transparent;
+    border-color: transparent;
+}
+
+/* Dialog button pane: 1.8 margin .5em .4em .5em 0 of the unshrunk font. */
+body .ui-dialog .ui-dialog-buttonpane button.ui-button {
+    margin: calc(.5em / var(--button-text, .7)) calc(.4em / var(--button-text, .7)) calc(.5em / var(--button-text, .7)) 0;
 }
 
 .ui-widget.ui-widget-content {

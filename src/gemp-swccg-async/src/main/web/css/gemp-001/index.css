@@ -3,7 +3,7 @@ body {
     background-color:#000000;
 }
 
-:root { --button-text: .7; }   /* jquery-ui-1.13-compat.css */
+:root { --button-text: .7; }   /* jquery-ui-1.13-pages.css */
 
 a { color: gray; }
 

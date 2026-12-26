@@ -1,14 +1,9 @@
 /*
- * Keeps the jQuery UI 1.8 look on jQuery UI 1.13.  Every page with jQuery UI loads it right after jquery-ui.css.
+ * Hall only: keeps the jQuery UI 1.8 look on jQuery UI 1.13.  Loaded after jquery-ui.css and before hall.css.
  *
  * jQuery UI 1.8's .button() put the label in an inner <span class="ui-button-text"> and padded that span; 1.13 puts
  * the label straight in the button and pads the button.  hall.css styles the 1.8 span, so these rules give 1.13
- * buttons the same size, padding and font as before.
- *
- * How large the label is in its button differs from page to page.  The values of the hall are the ones used here; the
- * other pages load jquery-ui-1.13-pages.css too, and set their own:
- *   --button-text  the size of the label, as a part of the button's own font size (.7)
- *   --button-room  the space around the label (.2em .5em)
+ * buttons the same size, padding and font as before.  Other pages load jquery-ui-1.13-pages.css.
  */
 
 /* ---- Defaults, at the specificity of jQuery UI's own rules, so hall.css and hallPages.css still win over them as
@@ -23,18 +18,18 @@
    line-height 1.4.  Buttons written as plain markup with ui-button classes (muted users dialog) carry
    ui-state-default, which 1.13's .button() never adds; they look the same on both versions and are left alone. */
 .ui-button:where(:not(.ui-button-icon-only):not(.ui-state-default)) {
-    padding: var(--button-room, .2em .5em);
+    padding: .2em .5em;
     line-height: 1.4;
-    margin: calc(.1em / var(--button-text, .7));    /* 1.8: margin .1em of the unshrunk button font */
+    margin: .143em;                /* 1.8: margin .1em of the unshrunk button font */
 }
 
 /* The font size needs one element in the selector to beat jQuery UI's ".ui-widget button { font-size: 1em }". */
 :is(a, button, div, span).ui-button:where(:not(.ui-button-icon-only):not(.ui-state-default)) {
-    font-size: calc(1.1em * var(--button-text, .7));    /* 70% of the 1.1em .ui-widget size */
+    font-size: .77em;              /* 70% of the 1.1em .ui-widget size */
 }
 
 .ui-widget :is(a, button, div, span).ui-button:where(:not(.ui-button-icon-only):not(.ui-state-default)) {
-    font-size: calc(1em * var(--button-text, .7));      /* inside a widget the button itself was 1em (".ui-widget .ui-widget") */
+    font-size: .7em;               /* inside a widget the button itself was 1em (".ui-widget .ui-widget") */
 }
 
 /* Icon-only buttons (section toggles, chat buttons): no padding, size set inline by the code, as in 1.8. */
@@ -100,7 +95,7 @@ body .ui-dialog .ui-dialog-titlebar-close.ui-button:not(:hover):not(:focus-visib
 
 /* Dialog button pane: 1.8 margin .5em .4em .5em 0 of the unshrunk font. */
 body .ui-dialog .ui-dialog-buttonpane button.ui-button {
-    margin: calc(.5em / var(--button-text, .7)) calc(.4em / var(--button-text, .7)) calc(.5em / var(--button-text, .7)) 0;
+    margin: .714em .571em .714em 0;
 }
 
 /* Play overlay choices. */

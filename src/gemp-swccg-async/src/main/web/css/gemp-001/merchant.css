@@ -54,7 +54,7 @@ body.foil-none .foilOverlay {
     opacity: 0.9;
 }
 
-:root { --button-text: .7; }   /* jquery-ui-1.13-compat.css */
+:root { --button-text: .7; }   /* jquery-ui-1.13-pages.css */
 
 /* The buttons on a card have the size that merchantUi.js gives them; the room around the words is inside it. */
 #cardList .card .ui-button { padding: 0; }
