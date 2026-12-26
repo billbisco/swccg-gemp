@@ -44,7 +44,7 @@ public class Card1105_018o extends Card1105_018 {
         setGameText("Deploy on table. Opponent may not look at or remove cards from your hand while you hold < 13 cards. Once per turn, you may peek at any face down card just placed on table, [upload] Logistical Delay, or lose 2 Force to cancel a Political Effect. [Immune to Alter]");
         setTextState(new TextState("1105_18", "Printed",
                 "Original Virtual Set 5 slip (30 May 2003)",
-                LocalDate.of(2003, 5, 30), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2003, 5, 30), LocalDate.of(2003, 6, 19)));
     }
 
     @Override
@@ -53,10 +53,15 @@ public class Card1105_018o extends Card1105_018 {
         String opponent = game.getOpponent(playerId);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotRemoveCardsFromOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.any));
-        modifiers.add(new MayNotLookAtOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.any));
+        modifiers.add(new MayNotRemoveCardsFromOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), getCardsKeptOffHand()));
+        modifiers.add(new MayNotLookAtOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), getCardsKeptOffHand()));
         modifiers.add(new ModifyGameTextModifier(self, Filters.Youre_A_Slave, ModifyGameTextType.SCRAMBLED_TRANSMISSION_V__MAY_PEEK_AT_CARD_PLACED_BY_YOURE_A_SLAVE));
         return modifiers;
+    }
+
+    /** The opponent's cards that may not look at the hand or remove cards from it (the revised slip overrides this). */
+    protected Filter getCardsKeptOffHand() {
+        return Filters.any;
     }
 
     @Override

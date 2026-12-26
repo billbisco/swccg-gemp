@@ -63,6 +63,12 @@ public class Card1230_092 extends AbstractNormalEffect {
             actions.add(action);
         }
 
+        actions.add(getActivateForceAction(playerId, game, self, gameTextSourceCardId));
+        return actions;
+    }
+
+    /** "May place this Effect out of play to cause a player to activate 2 Force" */
+    protected TopLevelGameTextAction getActivateForceAction(final String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId activateId = GameTextActionId.LEGACY__LUKES_ULTIMATUM_V__ACTIVATE;
         final String opponent = game.getOpponent(playerId);
         final TopLevelGameTextAction activateAction = new TopLevelGameTextAction(self, gameTextSourceCardId, activateId);
@@ -80,8 +86,6 @@ public class Card1230_092 extends AbstractNormalEffect {
                         }
                 )
         );
-        actions.add(activateAction);
-
-        return actions;
+        return activateAction;
     }
 }

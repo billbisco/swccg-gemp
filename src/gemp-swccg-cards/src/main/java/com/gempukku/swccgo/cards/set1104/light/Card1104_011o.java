@@ -38,7 +38,7 @@ public class Card1104_011o extends Card1104_011 {
         setGameText("Deploy Hoth, Echo Command Center, and Main Power Generators. May deploy Echo Base Garrison and/or Maneuvering Flaps. For remainder of game, you may not play Hoth Sentry or non-Hoth locations (except Rendezvous Point), and you may only play T-47 Battle Formation twice. While this side up, once per turn, you may [download] one exterior Hoth site or non-unique Rebel to Hoth. Flip this card during your move phase if your T-47s and/or non-unique Rebels control 3 exterior Hoth sites. Place out of play if 1st Marker \"blown away.\"");
         setTextState(new TextState("1104_11", "Printed",
                 "Original Virtual Set 4 slip (4 February 2003)",
-                LocalDate.of(2003, 2, 4), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2003, 2, 4), LocalDate.of(2003, 6, 10)));
     }
 
     @Override

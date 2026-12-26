@@ -142,7 +142,7 @@ public class Card_1116_042_Tests {
 
         assertTrue(scn.DSCardActionAvailable(guard, "Take Expand The Empire"));
         scn.DSUseCardAction(guard, "Take Expand The Empire");
-        assertTrue("Premiere Expand The Empire is not [Virtual Block 5]",
+        assertTrue("Premiere Expand The Empire is not [Virtual Set 16]",
                 scn.DSHasCardChoiceNotAvailable(expand));
         scn.PassAllResponses();
         assertTrue(expand.getZone() == Zone.RESERVE_DECK || expand.getZone() == Zone.TOP_OF_RESERVE_DECK);

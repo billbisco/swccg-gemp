@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -40,7 +41,7 @@ public class Card1104_011o_BACK extends Card1104_011_BACK {
         setGameText("While this side up, each time you must lose Force (except from your card, battle damage, or a Force drain at a battleground) it is limited to 1. Once during each of your control phases, may use 2 Force to [upload] any card. During your control phase, opponent loses 1 Force for each marker site you control with a speeder. Flip this card if you do not control 2 exterior Hoth sites. Place out of play if 1st Marker \"blown away.\"");
         setTextState(new TextState("1104_11_BACK", "Printed",
                 "Original Virtual Set 4 slip (4 February 2003)",
-                LocalDate.of(2003, 2, 4), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2003, 2, 4), LocalDate.of(2003, 6, 10)));
     }
 
     @Override
@@ -49,9 +50,7 @@ public class Card1104_011o_BACK extends Card1104_011_BACK {
         String opponent = game.getOpponent(playerId);
 
         GameTextActionId loseForceId = GameTextActionId.OTHER_CARD_ACTION_2;
-        int numSites = Filters.countTopLocationsOnTable(game, Filters.and(
-                Filters.marker_site,
-                Filters.controlsWith(playerId, self, Filters.speeder)));
+        int numSites = Filters.countTopLocationsOnTable(game, getMarkerSites(self));
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, loseForceId, Phase.CONTROL)
                 && numSites > 0) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, loseForceId);
@@ -108,9 +107,7 @@ public class Card1104_011o_BACK extends Card1104_011_BACK {
         }
 
         GameTextActionId loseForceId = GameTextActionId.OTHER_CARD_ACTION_2;
-        int numSites = Filters.countTopLocationsOnTable(game, Filters.and(
-                Filters.marker_site,
-                Filters.controlsWith(playerId, self, Filters.speeder)));
+        int numSites = Filters.countTopLocationsOnTable(game, getMarkerSites(self));
         if (TriggerConditions.isEndOfYourPhase(game, effectResult, Phase.CONTROL, playerId)
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, loseForceId, Phase.CONTROL)
                 && numSites > 0) {
@@ -144,6 +141,11 @@ public class Card1104_011o_BACK extends Card1104_011_BACK {
         }
 
         return actions;
+    }
+
+    /** The marker sites that count for the Force loss (the 2003 erratum overrides this). */
+    protected Filter getMarkerSites(PhysicalCard self) {
+        return Filters.and(Filters.marker_site, Filters.controlsWith(self.getOwner(), self, Filters.speeder));
     }
 
     @Override

@@ -32,7 +32,7 @@ public class Card1116_053 extends AbstractSite {
     public Card1116_053() {
         super(Side.DARK, Title.Death_Star_Conference_Room, Title.Death_Star, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
         setVirtualSuffix(true);
-        setGameText("Dark: While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor. Light: While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Block 4] Laser Gate is Immune to Sabotage.");
+        setGameText("Dark: While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor. Light: While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2. [Virtual Set 12] Laser Gate is Immune to Sabotage.");
         setLocationDarkSideGameText("While you occupy two non-Death Star battlegrounds and your total influence here is > 5, you lose no Force to Visage of the Emperor.");
         setLocationLightSideGameText("While opponent has total influence > 5 here, your Sense and Alter destiny draws are +2.");
         addIcon(Icon.DARK_FORCE, 1);
@@ -46,7 +46,7 @@ public class Card1116_053 extends AbstractSite {
                 occupiesTwoNonDeathStarBattlegroundsWithInfluenceHereGreaterThan(playerOnDarkSideOfLocation, self, 5),
                 playerOnDarkSideOfLocation));
         // Not side text. Persistent so canceling one side of this site does not drop it. Still only while this site is in play.
-        Modifier laserGate = new ImmuneToTitleModifier(self, virtualBlock4LaserGate(), Title.Sabotage);
+        Modifier laserGate = new ImmuneToTitleModifier(self, virtualSet12LaserGate(), Title.Sabotage);
         laserGate.setPersistent(true);
         modifiers.add(laserGate);
         return modifiers;
@@ -88,11 +88,11 @@ public class Card1116_053 extends AbstractSite {
         };
     }
 
-    private Filter virtualBlock4LaserGate() {
+    private Filter virtualSet12LaserGate() {
         return Filters.and(Filters.title(Title.Laser_Gate), new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_16;
+                return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_12;
             }
         });
     }

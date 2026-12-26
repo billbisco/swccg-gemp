@@ -601,6 +601,16 @@ not those immune to Alter or Control), `4_19o` At Peace (relocates by itself; ba
 disagree: Luke's Blaster Pistol `5_90` and Commence Recharging `2_31`. Bare cards without errata show Decipher's printed
 wording. Tests: `cards/PcErrataBareCardsTests.java` and `cards/set1|set3|set4/*/Card_<set>_<nnn>_TextStates_Tests.java`.
 
+Done (Original Virtual slips that decks name and that play differently from the 2006 card; tests
+`cards/textstates/OriginalVirtualSlipTextsTests.java`): `1102_19o` Rebel Trooper and `1102_45o` Stormtrooper (armed is enough,
+also aboard a vehicle), `1104_28o` Blizzard 1 (attrition after drawing battle destiny, not before it), `1104_11o2` Liberation
+(erratum of June 2003: a speeder and a Rebel, not at the 1st Marker), `1105_18o2` Scrambled Transmission (Monnok excepted),
+`1106_48o` Vader's Bounty (Boba Fett and Vader may not be forfeited either), `1107_7o` Mercenary Armor (+1 to destiny is a
+choice for each draw), `1107_12o2` Bane Malar (only while he is at a battleground) and `1230_92o` Luke's Ultimatum (the text of
+2008: applies by itself, Interrupts may not be canceled). `1105_21o2` Son Of Skywalker plays as `1105_21o`, and the 2006
+erratum of Han's Toolkit as the bare `1111_6`, so neither has a state. Bare `1116_53`: the Laser Gate that is immune to
+Sabotage is the one of Virtual Set 12, as on the slip.
+
 Done (versions that real decklists name; tests `cards/textstates/PlayedVersionsTests.java`), each played against the
 current card: `201_32o` Ng'ok War Beast (characters only), `1101_8o` Black 2 (two Interrupts may not be played),
 `1102_12o` K'lor'slug and `1102_42o` Molator (the saved character is forfeited, and must be present), `1102_32o1` Fear
