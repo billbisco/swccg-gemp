@@ -37,7 +37,7 @@ public class Card301_008 extends AbstractStarfighter {
         super(Side.LIGHT, 2, 2, 3, null, 4, 5, 4, Title.Red_12, Uniqueness.UNIQUE, ExpansionSet.DEMO_DECK, Rarity.V);
         setLore("");
         setGameText("May add 1 pilot. If Puck Naeco piloting, he may be placed in Used Pile instead of Lost Pile when he is forfeited. Immune to attrition < 4.");
-        addIcons(Icon.A_NEW_HOPE, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
+        addIcons(Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.X_WING);
         setPilotCapacity(1);
         addKeywords(Keyword.RED_SQUADRON);

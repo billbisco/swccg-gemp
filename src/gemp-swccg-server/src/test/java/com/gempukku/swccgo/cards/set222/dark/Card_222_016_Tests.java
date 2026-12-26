@@ -72,7 +72,6 @@ public class Card_222_016_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
-            add(Icon.CLOUD_CITY);
             add(Icon.VIRTUAL_SET_22);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());

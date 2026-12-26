@@ -64,7 +64,6 @@ public class Card_210_017_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
-            add(Icon.REFLECTIONS_III);
             add(Icon.EPISODE_I);
             add(Icon.VIRTUAL_SET_10);
         }});

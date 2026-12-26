@@ -40,7 +40,7 @@ public class Card226_027 extends AbstractLostOrStartingInterrupt {
         super(Side.LIGHT, 3, Title.Something_About_This_Boy, Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setLore("'What'd he mean by that?' 'I'll tell you later.'");
         setGameText("LOST: Relocate Prophecy Of The Force to a site. STARTING: If your starting location was Skywalker Hut, deploy Prophecy Of The Force there, Do, Or Do Not and Jedi Business. Light Side goes first. Place Interrupt in Reserve Deck.");
-        addIcons(Icon.EPISODE_I, Icon.VIRTUAL_SET_26);
+        addIcons(Icon.TATOOINE, Icon.EPISODE_I, Icon.VIRTUAL_SET_26);
     }
 
     @Override
