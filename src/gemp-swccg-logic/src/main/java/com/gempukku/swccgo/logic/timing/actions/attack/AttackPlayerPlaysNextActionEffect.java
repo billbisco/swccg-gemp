@@ -38,7 +38,7 @@ class AttackPlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
         final List<Action> playableActions = game.getActionsEnvironment().getTopLevelActions(playerId);
 
         game.getUserFeedback().sendAwaitingDecision(playerId,
-                new CardActionSelectionDecision(1, "Choose weapons segment action to play or Pass", playableActions, playerId.equals(game.getGameState().getCurrentPlayerId()), false, false, false, true) {
+                new CardActionSelectionDecision(1, "Choose weapons segment action to play or Pass", playableActions, playerId.equals(game.getGameState().getCurrentPlayerId()), false, false, false, game.mayRevert(playerId)) {
                     @Override
                     public void decisionMade(String result) throws DecisionResultInvalidException {
                         // Check if revert to previous game state was chosen

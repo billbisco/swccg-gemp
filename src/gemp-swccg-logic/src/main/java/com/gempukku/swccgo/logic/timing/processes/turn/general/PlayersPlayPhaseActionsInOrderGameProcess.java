@@ -56,7 +56,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
 
         // Ask the player to choose an action or pass
         game.getUserFeedback().sendAwaitingDecision(playerId,
-                new CardActionSelectionDecision(1, "Choose " + game.getGameState().getCurrentPhase().getHumanReadable() + " action or Pass" + whyNoForceDrain(game, playerId), playableActions, playerId.equals(game.getGameState().getCurrentPlayerId()), true, false, false, true) {
+                new CardActionSelectionDecision(1, "Choose " + game.getGameState().getCurrentPhase().getHumanReadable() + " action or Pass" + whyNoForceDrain(game, playerId), playableActions, playerId.equals(game.getGameState().getCurrentPlayerId()), true, false, false, game.mayRevert(playerId)) {
                     @Override
                     public void decisionMade(String result) throws DecisionResultInvalidException {
                         // Check if revert to previous game state was chosen
