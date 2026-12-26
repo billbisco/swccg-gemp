@@ -1,5 +1,5 @@
 /* The Sabacc campaign's prologue scenes (swccg-guild/work#1802): sabaccScenes.js */
-.ss-overlay { position: fixed; inset: 0; z-index: 9000; background: #000; overflow: hidden; color: #f2ead8;
+.ss-overlay { position: fixed; inset: 0; z-index: 9000; background: #000; overflow: hidden; overflow: clip; color: #f2ead8;
     font-family: Inter, "Segoe UI", Arial, sans-serif; cursor: pointer; opacity: 1; transition: opacity .45s; }
 .ss-overlay.ss-out { opacity: 0; }
 body.ss-playing { overflow: hidden; }
@@ -71,7 +71,7 @@ body.ss-playing { overflow: hidden; }
 .ss-aside .ss-person { width: min(25vw, 420px); }
 
 /* a flight (sabaccScenes.js, "Flights"): layers and the craft, moved by transform and opacity only */
-.ss-flight { position: absolute; inset: 0; overflow: hidden; background: #000; opacity: 0; visibility: hidden; transition: opacity .45s ease; }
+.ss-flight { position: absolute; inset: 0; overflow: hidden; overflow: clip; background: #000; opacity: 0; visibility: hidden; transition: opacity .45s ease; }
 .ss-flight-on { opacity: 1; visibility: visible; }
 .ss-flight-on.ss-flight-fade { opacity: 0; }
 .ss-flight-world, .ss-flight-layers { position: absolute; inset: 0; }

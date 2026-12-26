@@ -344,6 +344,19 @@ public class SabaccPrologueTests {
     }
 
     @Test
+    public void thePageGetsEverySceneWholeWithTheFlightsItsBeatsName() throws Exception {
+        PrologueBook book = PrologueBook.get();
+        for (PrologueBook.Item item : book.sequence()) {
+            if (item.isTable())
+                continue;
+            SabaccCampaign campaign = new SabaccCampaign(new SabaccCampaignDAO.InMemory(), CampaignBook.parse(BOOK), SabaccDealers.get(), new Random(1), () -> 1000L);
+            campaign.setPrologue(PrologueBook.parse("{\"sequence\": [" + item.raw().toJSONString() + "]}"));
+            Map<String, Object> prologue = (Map<String, Object>) campaign.start("bill", false).get("prologue");
+            assertEquals(item.id(), new java.util.TreeMap<>(item.raw()).toString(), new java.util.TreeMap<>((Map<String, Object>) prologue.get("item")).toString());
+        }
+    }
+
+    @Test
     public void skippingThePrologueNeverCountsAsCompletingIt() throws Exception {
         SabaccCampaign campaign = new SabaccCampaign(new SabaccCampaignDAO.InMemory(), CampaignBook.parse(BOOK),
                 SabaccDealers.get(), new Random(1), () -> 1000L);
