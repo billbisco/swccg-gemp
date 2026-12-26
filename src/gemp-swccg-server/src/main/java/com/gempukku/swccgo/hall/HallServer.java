@@ -1007,7 +1007,7 @@ public class HallServer extends AbstractServer {
             String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName() + " (prologue)";
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
                     dealerSeat, dealer.getVariant(), true, 1, script, script.handCount()).withDealerCharacter(dealer.getName())
-                    .withLair(dealer.getLair()).withMaximumBet(1_000_000).withHousePays(script.getItem().table().housePays())
+                    .withLair(script.getLair()).withMaximumBet(1_000_000).withHousePays(script.getItem().table().housePays())
                     .withChance(() -> 0.0).withHandHook(script).withScripted(true);
             // Lando's last stand lets the punter call the script's cheat (swccg-guild/work#1828)
             if (script instanceof com.gempukku.swccgo.logic.sabacc.SabaccCheatWatch)
@@ -1026,6 +1026,7 @@ public class HallServer extends AbstractServer {
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, false, false, true, false));
                         info.put("stakes", "prologue");
                         info.put("prologue", true);
+                        info.put("lair", script.getLairTitle());
                         info.put("maxBet", 0); // no table limit to show: the coach says what to bet
                         info.put("minBet", 1);
                         info.put("housePays", script.getItem().table().housePays());

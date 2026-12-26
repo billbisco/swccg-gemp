@@ -8,7 +8,7 @@
   "sequence": [
     {
       "type": "scene",
-      "id": "casino",
+      "id": "arrival",
       "beats": [
         {
           "text": "Cloud City. High above the clouds of Bespin, your luck is running hot.",
@@ -22,12 +22,14 @@
         {
           "speaker": "Lobot",
           "portrait": "images/sabacc/people/lobot-light.jpg",
-          "text": "Lobot nods once. The lights on his headset blink."
+          "text": "Lobot is waiting for you. He nods once. The lights on his headset blink.",
+          "bg": "images/sabacc/prologue/platform-327.jpg",
+          "transition": "fade"
         },
         {
           "speaker": "Cloud City Technician",
           "portrait": "images/sabacc/people/technician.jpg",
-          "text": "Lobot welcomes you to the Casino. He says your credits are very welcome here.",
+          "text": "Lobot welcomes you to Cloud City and its fine amenities. The spas, the sunsets, the Casino.",
           "cast": [
             {
               "name": "Lobot",
@@ -46,7 +48,17 @@
         {
           "speaker": "Cloud City Technician",
           "portrait": "images/sabacc/people/technician.jpg",
-          "text": "He's got the whole city in his head. Talking would slow him down. Fancy a friendly hand?"
+          "text": "He's got the whole city in his head. Talking would slow him down."
+        },
+        {
+          "speaker": "Cloud City Technician",
+          "portrait": "images/sabacc/people/technician.jpg",
+          "text": "But we know who you are. Everybody who's ever lost at sabacc does."
+        },
+        {
+          "speaker": "Cloud City Technician",
+          "portrait": "images/sabacc/people/technician.jpg",
+          "text": "One game, right here? I'd never forgive myself."
         }
       ]
     },
@@ -54,11 +66,13 @@
       "type": "table",
       "id": "technician",
       "dealer": "cc-technician",
+      "lair": "5_83",
+      "lairTitle": "Cloud City: Platform 327",
       "playerDeck": "lando-dark",
       "purse": 500,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/cc-technician.png",
-      "background": "images/sabacc/prologue/casino-light.jpg",
+      "background": "images/sabacc/prologue/platform-327.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
@@ -80,7 +94,7 @@
               "mood": "happy"
             },
             "win": {
-              "say": "Bust. That's the house being generous. Don't get used to it.",
+              "say": "Bust. That was my lunch money.",
               "mood": "surprised"
             }
           },
@@ -117,7 +131,7 @@
               "mood": "smug"
             },
             "win": {
-              "say": "You've done this before. Lobot, is this one a professional?",
+              "say": "And that was my rent.",
               "mood": "surprised"
             }
           },
@@ -135,15 +149,10 @@
           "sceneAfter": {
             "beats": [
               {
-                "speaker": "Lobot",
-                "portrait": "images/sabacc/people/lobot-light.jpg",
-                "text": "Lobot's headset blinks twice.",
-                "bg": "images/sabacc/prologue/casino-light.jpg"
-              },
-              {
                 "speaker": "Cloud City Technician",
                 "portrait": "images/sabacc/people/technician.jpg",
-                "text": "He says: probably.",
+                "text": "You live up to your reputation.",
+                "bg": "images/sabacc/prologue/platform-327.jpg",
                 "cast": [
                   {
                     "name": "Lobot",
@@ -154,6 +163,16 @@
                     "portrait": "images/sabacc/people/technician.jpg"
                   }
                 ]
+              },
+              {
+                "speaker": "Lobot",
+                "portrait": "images/sabacc/people/lobot-light.jpg",
+                "text": "Lobot's headset blinks twice."
+              },
+              {
+                "speaker": "Cloud City Technician",
+                "portrait": "images/sabacc/people/technician.jpg",
+                "text": "He says he could have told me that. The Casino is this way."
               }
             ]
           }
@@ -165,17 +184,22 @@
       "id": "rystall",
       "beats": [
         {
-          "text": "Rystall's table sits by the windows over the Downtown Plaza.",
+          "text": "The way to the Casino crosses the Downtown Plaza. You don't get far.",
           "bg": "images/sabacc/prologue/downtown-plaza.jpg",
           "transition": "fade"
         },
         {
           "speaker": "Rystall",
           "portrait": "images/sabacc/people/rystall.jpg",
-          "text": "A new face at my table. Lando likes new faces. They tend to leave lighter."
+          "text": "Lando likes new faces. They tend to leave lighter."
         },
         {
-          "text": "New table, new tricks: wild cards and clone cards."
+          "speaker": "Rystall",
+          "portrait": "images/sabacc/people/rystall.jpg",
+          "text": "Why should he have all the fun? Play me first."
+        },
+        {
+          "text": "New opponent, new tricks: wild cards and clone cards."
         }
       ]
     },
@@ -187,7 +211,7 @@
       "purse": 800,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/rystall.png",
-      "background": "images/sabacc/prologue/casino-light.jpg",
+      "background": "images/sabacc/prologue/downtown-plaza.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
@@ -324,11 +348,55 @@
       "id": "lando-arrives",
       "beats": [
         {
-          "speaker": "Lando Calrissian",
-          "portrait": "images/sabacc/people/lando-light.jpg",
-          "text": "Friend, you've cleaned out every table on the floor. Let's see what you've really got.",
+          "text": "The Casino. Word gets around. The dealers try you one at a time.",
           "bg": "images/sabacc/prologue/casino-light.jpg",
           "transition": "fade"
+        },
+        {
+          "speaker": "Chyler",
+          "portrait": "images/sabacc/people/chyler.jpg",
+          "text": "Lando's going to kill me.",
+          "purse": {
+            "from": 3000,
+            "to": 3500
+          }
+        },
+        {
+          "speaker": "Barquin D'an",
+          "portrait": "images/sabacc/people/barquin.jpg",
+          "text": "Bidd'ak. Dooz nar vee. (Fine. Back to the band.)",
+          "purse": {
+            "from": 3500,
+            "to": 4500
+          }
+        },
+        {
+          "speaker": "Sergeant Edian",
+          "portrait": "images/sabacc/people/edian.jpg",
+          "text": "We're supposed to make money for the Casino, not lose it.",
+          "purse": {
+            "from": 4500,
+            "to": 5500
+          }
+        },
+        {
+          "speaker": "Willrow Hood",
+          "portrait": "images/sabacc/people/hood.jpg",
+          "text": "Take the credits. You're not getting this.",
+          "purse": {
+            "from": 5500,
+            "to": 7000
+          }
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/people/lando-light.jpg",
+          "text": "Welcome to Cloud City. Lando Calrissian. You, of course, need no introduction."
+        },
+        {
+          "speaker": "Lando Calrissian",
+          "portrait": "images/sabacc/people/lando-light.jpg",
+          "text": "Forgive my dealers, they're not in your class. You belong at the highest-stakes table in the house. Mine."
         },
         {
           "speaker": "You",
@@ -337,7 +405,7 @@
         {
           "speaker": "Lando Calrissian",
           "portrait": "images/sabacc/people/lando-light.jpg",
-          "text": "My casino, my table. The rules are the same for everybody. Mostly."
+          "text": "My casino, my table. The rules are the same for everybody."
         },
         {
           "speaker": "Lando Calrissian",
@@ -355,7 +423,7 @@
       "id": "lando-light-table",
       "dealer": "lando-light",
       "playerDeck": "lando-dark",
-      "purse": 3000,
+      "purse": 7000,
       "housePays": 1.0,
       "portrait": "images/sabacc/lando-light.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
@@ -487,7 +555,7 @@
             },
             "win": {
               "say": "You went bust. I went bust worse.",
-              "mood": "angry"
+              "mood": "bored"
             }
           },
           "steps": [
@@ -507,7 +575,7 @@
           ]
         },
         {
-          "bet": 7000,
+          "bet": 5000,
           "punter": [
             "1_235",
             "3_135"
@@ -526,8 +594,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "7000",
-              "coach": "Tonight you can't lose. Bet 7,000."
+              "answer": "5000",
+              "coach": "Tonight you can't lose. Bet 5,000."
             }
           ]
         }
@@ -823,7 +891,7 @@
               {
                 "speaker": "Lando Calrissian",
                 "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "Sorry, friend. Just unlucky."
+                "text": "Sorry, friend. You were just unlucky. Don't blame your bad luck on me."
               },
               {
                 "speaker": "Lando Calrissian",
@@ -1136,7 +1204,7 @@
       },
       "beats": [
         {
-          "text": "Lobot and two Wing Guard troopers walk you to the landing platform.",
+          "text": "Lobot and two Wing Guard troopers walk you back to Platform 327.",
           "bg": "images/sabacc/prologue/platform-327.jpg",
           "transition": "fade",
           "cast": [
@@ -1175,7 +1243,7 @@
           "text": "Lobot points at a battered landing craft."
         },
         {
-          "speaker": "Bom Vimdin",
+          "speaker": "Bom Vimdin, Advosze",
           "portrait": "images/sabacc/people/bom.jpg",
           "text": "Hrrask! Vhoka tem, krrik. (In you go, deadbeat.)",
           "parked": "bespin-tatooine",
@@ -1186,7 +1254,7 @@
               "portrait": "images/sabacc/people/blendin.jpg"
             },
             {
-              "name": "Bom Vimdin",
+              "name": "Bom Vimdin, Advosze",
               "portrait": "images/sabacc/people/bom.jpg"
             }
           ]
@@ -1194,11 +1262,11 @@
         {
           "speaker": "Trooper Jerrol Blendin",
           "portrait": "images/sabacc/people/blendin.jpg",
-          "text": "Bom flies Lando's deadbeats out. Where to, Bom?",
+          "text": "Bom's an Advosze. He flies Lando's deadbeats out. Where to, Bom?",
           "aside": true
         },
         {
-          "speaker": "Bom Vimdin",
+          "speaker": "Bom Vimdin, Advosze",
           "portrait": "images/sabacc/people/bom.jpg",
           "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)",
           "aside": true

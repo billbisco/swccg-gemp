@@ -78,6 +78,15 @@ public class CampaignGamesHallTests {
         theHallKeepsQuietAbout(campaign.prologueSit(NAME));
     }
 
+    /** The first game is played where the ship landed, so the table's heading isn't the technician's Casino. */
+    @Test
+    public void aPrologueTableIsHeadedWithTheScriptsPlace() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueNext(NAME, 0);
+        SwccgGameMediator game = _server.swccgoServer.getGameById(campaign.prologueSit(NAME));
+        assertEquals("Cloud City: Platform 327", com.alibaba.fastjson.JSON.parseObject(game.getSabaccTableInfo()).getString("lair"));
+    }
+
     @Test
     public void aCampaignSittingIsNotANewGame() throws Exception {
         SabaccCampaign campaign = campaign();
