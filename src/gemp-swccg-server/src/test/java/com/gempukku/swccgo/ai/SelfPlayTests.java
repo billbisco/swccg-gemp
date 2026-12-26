@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.ai;
 
+import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.PlayCardOptionId;
@@ -17,12 +18,14 @@ import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,6 +60,34 @@ public class SelfPlayTests {
         assertTrue("cards used: " + fuzzer.getPlayed().size(), fuzzer.getPlayed().size() > 100);
         assertTrue("positions taken back: " + fuzzer.getUndone(), fuzzer.getUndone() > 5);
         assertTrue("games saved and loaded: " + fuzzer.getSaved(), fuzzer.getSaved() > 1);
+    }
+
+    /** The same games with and without somebody who looks for achievements: each question, the places of all cards at it, and the end are the same (swccg-guild/work#1447). */
+    @Test
+    public void LookingForAchievementsChangesNoGame() throws Exception {
+        List<List<String>> courses = new ArrayList<>();
+        int[] seen = {0}, earned = {0};
+        for (boolean watched : new boolean[]{false, true}) {
+            RandomPlayFuzzer fuzzer = RandomPlayFuzzer.everyCard("short");
+            fuzzer.course = new ArrayList<>();
+            if (watched)
+                fuzzer.beforeStart = game -> {
+                    BattleAchievementWatcher watcher = new BattleAchievementWatcher((player, achievement, detail) -> earned[0]++);
+                    game.setAchievementListener((AchievementListener) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{AchievementListener.class}, (proxy, method, arguments) -> {
+                        seen[0]++;
+                        return method.invoke(watcher, arguments);
+                    }));
+                };
+            for (long seed = 1; seed <= 4; seed++) {
+                fuzzer.course.add("seed " + seed);
+                assertNull(fuzzer.play(seed));
+            }
+            courses.add(fuzzer.course);
+        }
+        assertTrue("it looked " + seen[0] + " times", seen[0] > 1000);
+        assertTrue("achievements earned: " + earned[0], earned[0] > 0);
+        assertTrue("questions: " + courses.get(0).size(), courses.get(0).size() > 500);
+        assertEquals(courses.get(0), courses.get(1));
     }
 
     @Test

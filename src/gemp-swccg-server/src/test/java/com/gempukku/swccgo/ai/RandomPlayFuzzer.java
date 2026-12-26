@@ -120,6 +120,9 @@ public final class RandomPlayFuzzer {
     private static final long HANG_MILLIS = 240_000L;
     private volatile long answeredAt = Long.MAX_VALUE;
     private int maxDecisions = MAX_DECISIONS;
+    /** For tests: what to do with a game before it starts, and each question with the places of all cards at that moment. */
+    java.util.function.Consumer<DefaultSwccgGame> beforeStart = game -> { };
+    List<String> course;
     private Path detailFolder;
     /** With -Dgemp.fuzz.noop=true, top-level actions after which nothing changed are listed in noop.tsv. */
     private PrintWriter noop;
@@ -583,6 +586,7 @@ public final class RandomPlayFuzzer {
                 meter.listen(game, players, inspector);
                 meter.start();
             }
+            beforeStart.accept(game);
             game.startGame();
             if (meter != null)
                 meter.stop(game, feedback, players, 0);
@@ -617,6 +621,8 @@ public final class RandomPlayFuzzer {
                     return fail("NO_DECISION", "", lastAction, decisions, details(seed, recent, new IllegalStateException("No decision"), decks, game));
                 AwaitingDecision decision = feedback.getAwaitingDecision(player);
                 String key = player + decision.getText();
+                if (course != null)
+                    course.add(key + " " + decision.getDecisionParameters().keySet() + " " + GameStateHash.of(game));
                 repeats = key.equals(previous) ? repeats + 1 : 0;
                 previous = key;
                 if (repeats > STUCK_REPEATS)
