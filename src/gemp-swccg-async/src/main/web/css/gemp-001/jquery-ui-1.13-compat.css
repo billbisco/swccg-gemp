@@ -3,7 +3,7 @@
  *
  * jQuery UI 1.8's .button() put the label in an inner <span class="ui-button-text"> and padded that span; 1.13 puts
  * the label straight in the button and pads the button.  hall.css styles the 1.8 span, so these rules give 1.13
- * buttons the same size, padding and font as before.  Other pages stay on 1.8 and do not load this file.
+ * buttons the same size, padding and font as before.  Other pages load jquery-ui-1.13-pages.css.
  */
 
 /* ---- Defaults, at the specificity of jQuery UI's own rules, so hall.css and hallPages.css still win over them as

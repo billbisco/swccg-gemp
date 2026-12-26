@@ -3,10 +3,7 @@ body {
     background-color:#000000;
 }
 
-.ui-button-text-only .ui-button-text {
-    font-size: 70%;
-    padding: .2em .5em;
-}
+:root { --button-text: .7; }   /* jquery-ui-1.13-pages.css */
 
 a { color: gray; }
 
@@ -43,8 +40,7 @@ div.centerContainer div.interaction a { color: inherit; }
     #signin-page-welcome-message h1 { font-size: 24px; color: #ffffff; }
     div.centerContainer { position: static !important; box-sizing: border-box; max-width: 420px; margin: 16px auto; padding: 0 12px; }
     div.centerContainer p { line-height: 1.5; }
-    div.centerContainer .ui-button { box-sizing: border-box; min-width: 40px; min-height: 44px; margin: 4px 4px 4px 0; }
-    div.centerContainer .ui-button .ui-button-text { padding: 11px 14px; font-size: 16px; line-height: 20px; }
+    div.centerContainer .ui-button { box-sizing: border-box; min-width: 40px; min-height: 44px; margin: 4px 4px 4px 0; padding: 11px 14px; font-size: 16px; line-height: 20px; }
     div.centerContainer input { box-sizing: border-box; width: 100%; min-height: 40px; margin: 0 0 6px; font-size: 16px; }
     #signin-page-packs { position: static !important; }
     #signin-page-packs img { max-width: 12vw; height: auto; }

@@ -17,7 +17,7 @@
  *   groups       function (items): [names]: buttons that show one group only; an item says its own with "group"
  *   tools        function (): [{text, run}], buttons below the list
  *   onShow       function (value): the field shows this value now, whoever set it
- * Works with the hall's jQuery 3 and the deck builder's jQuery 1.6. Player text is only ever set as text.
+ * Player text is only ever set as text.
  */
 class SearchPicker {
     constructor(select, settings) {

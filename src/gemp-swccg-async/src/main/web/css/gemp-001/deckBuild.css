@@ -330,9 +330,7 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
  * Common interface elements
  */
 
-.ui-button-text-only .ui-button-text {
-    font-size: 70%;
-}
+:root { --button-text: .7; }   /* jquery-ui-1.13-pages.css */
 
 #set {
     width: 120px;
@@ -491,7 +489,7 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckPhone #deckTabs button[aria-pressed=false] { color: #fff; background: #222; }
 .deckTouch #manageDecks { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 3px; overflow: visible; box-sizing: border-box; left: 0 !important; width: 100% !important; padding: 0 4px; }
 .deckTouch #manageDecks > .ui-button { width: auto; height: 46px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; line-height: 1.1; white-space: normal; }
-.deckTouch #manageDecks > .ui-button .ui-button-text { padding: 0; }
+.deckTouch #manageDecks > .ui-button { padding: 0; }
 .deckTouch #manageDecks > .ui-button::after { content: attr(data-word); }
 .deckTouch #deckHall { display: grid; place-items: center; height: 44px; color: #8ac6f2; font: 12px Arial, sans-serif; text-align: center; border: 1px solid #555; border-radius: 4px; }
 .deckTouch #editingDeck { order: -1; grid-column: 1 / -1; font-size: 16px; }
@@ -534,8 +532,7 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 /* The editor over a form of the hall on a touch screen: its own buttons, no choice of a layout */
 .deckTouch #manageDecks:has(#joinFixBar) > :is(#deckLayout, #deckHall, #openAllPacksBut) { display: none !important; }
 .deckTouch #joinFixBar { grid-column: 1 / -1; order: 70; font: 14px/1.4 Arial, sans-serif !important; }
-.deckTouch #joinFixBar button { min-height: 40px; margin: 0 4px 4px 0; font-size: 14px; }
-.deckTouch #joinFixBar .ui-button-text { padding: 4px 10px; }
+.deckTouch #joinFixBar button { min-height: 40px; margin: 0 4px 4px 0; padding: 4px 10px; font-size: 9.8px; }
 .deckTouch .joinFixHint { display: none; }
 /* a phone has no keyboard for hotkeys, and on its side no room for a word of welcome */
 .deckPhone #joinFixBar .hk-open { display: none; }

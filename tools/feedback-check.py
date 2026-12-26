@@ -325,7 +325,7 @@ def game_gone(browser, width, height):
     """A game that is not on the server any more, and somebody who was signed out by a restart: said in the middle of the page."""
     for status, words, button in ((404, "It is no longer on the server.", "Go to Game Hall"), (401, "Please sign in again.", "Sign in")):
         server = Server()
-        server.failing = {"/game/g1": status}
+        server.failing = {"/game/g1": status, **({"/deck/list": 401} if status == 401 else {})}   # signed out: the sign-in page stays
         page = hall.open_page(browser, server, "game.html?gameId=g1", width, height)
         page.wait_for_timeout(1500)
         said = page.locator(".ui-dialog:visible")

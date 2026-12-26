@@ -18,25 +18,20 @@ const SimpleGraphics = {
     },
 
     /**
-     * Every movement of the classic table goes through here (jQuery's fx.update). The first step goes to the end at once and
-     * the others do nothing; what follows still waits its time. What fades away stays whole until then, so it is seen as long.
+     * Every movement of the classic table goes through here (the run of jQuery's Tween). The first step goes to the end at
+     * once and the others do nothing; what follows still waits its time. What fades away stays whole until then, so it is
+     * seen as long.
      */
     install: function (fx) {
-        const update = fx.prototype.update;
-        fx.prototype.update = function () {
-            if (!SimpleGraphics.on || this.state >= 1)
-                return update.call(this);
+        const run = fx.prototype.run;
+        fx.prototype.run = function (done) {
+            if (!SimpleGraphics.on || done >= 1)
+                return run.call(this, done);
             if (this.jumped)
-                return;
+                return this;
             this.jumped = true;
-            const real = {state: this.state, pos: this.pos, now: this.now}, leaves = this.end < this.start && (this.prop === "opacity" || this.end === 0), at = leaves ? 0 : 1;
-            this.state = this.pos = at;
-            this.now = at ? this.end : this.start;
-            try {
-                update.call(this);
-            } finally {
-                Object.assign(this, real);
-            }
+            const leaves = this.end < this.start && (this.prop === "opacity" || this.end === 0);
+            return run.call(this, leaves ? 0 : 1);
         };
     }
 };

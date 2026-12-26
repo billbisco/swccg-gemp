@@ -54,9 +54,11 @@ body.foil-none .foilOverlay {
     opacity: 0.9;
 }
 
-.ui-button-text-only .ui-button-text {
-    font-size: 70%;
-}
+:root { --button-text: .7; }   /* jquery-ui-1.13-pages.css */
+
+/* The buttons on a card have the size that merchantUi.js gives them; the room around the words is inside it. */
+#cardList .card .ui-button { padding: 0; }
+#cardList .card .ui-button > span { display: block; padding: .2em .3em; line-height: 1.4; }
 
 .filterLabel {
     color: #ffffff;
@@ -116,12 +118,13 @@ body.merchantTouch { margin: 0; font: 14px Arial, sans-serif; }
 .merchantTouch #previousPage, .merchantTouch #nextPage { width: 44px; height: 40px; margin: 0; }
 .merchantTouch .ui-slider-handle::after { content: ""; position: absolute; inset: -11px; }
 .merchantTouch .card :is(.buyPrice, .sellPrice, .tradeFoil, .sellAll) { display: grid; place-items: center; line-height: 1.1; }
-.merchantTouch .card .ui-button .ui-button-text { padding: 0; font-size: 13px; }
+.merchantTouch #cardList .card .ui-button { font-size: 13px; }
+.merchantTouch #cardList .card .ui-button > span { padding: 0; }
 .merchantTouch .ui-dialog { max-width: 100%; box-sizing: border-box; }
 .merchantTouch .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 40px; margin: -20px 0 0; }
 .merchantTouch .merchantAsk { display: flex; align-items: flex-start; }
 .merchantTouch .merchantAsk > div:not(#cardEffects) { zoom: 0.4; margin-right: 24px; }
 .merchantTouch .merchantAsk button { min-width: 80px; min-height: 44px; margin: 12px 8px 0 0; }
-.merchantTouch .merchantAsk button .ui-button-text { font-size: 16px; }
+.merchantTouch .merchantAsk button.ui-button { font-size: 16px; }
 /* the handle of a slider is seen on its bar */
 body .ui-slider .ui-slider-handle { border-color: #dddddd; }
