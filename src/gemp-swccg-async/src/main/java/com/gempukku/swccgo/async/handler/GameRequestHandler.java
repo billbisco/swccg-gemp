@@ -398,6 +398,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         // and so has a lightsaber match
         if (gameMediator.getLightsaberInfo() != null)
             gameState.setAttribute("lightsaber", gameMediator.getLightsaberInfo());
+        // and a Senate debate
+        if (gameMediator.getSenateInfo() != null)
+            gameState.setAttribute("senate", gameMediator.getSenateInfo());
         doc.appendChild(gameState);
 
         responseWriter.writeXmlResponse(doc);

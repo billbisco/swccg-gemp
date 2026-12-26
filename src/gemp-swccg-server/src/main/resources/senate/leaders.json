@@ -1,0 +1,54 @@
+{
+  "leaders": [
+    {
+      "id": "amidala", "politician": "AMIDALA", "ability": "LAST_HOPE", "side": "LIGHT", "world": "Naboo",
+      "blurb": "The underdog. The further behind she is, the better she speaks.",
+      "cards": ["12_28", "12_15", "12_32", "13_42", "12_27", "12_34", "12_56", "12_55", "12_63", "12_62", "12_62", "12_70", "12_70", "12_69", "12_60", "12_61", "12_64", "12_71", "12_54", "12_37", "12_10", "12_68", "14_35", "12_57", "12_72", "12_54"]
+    },
+    {
+      "id": "palpatine", "politician": "PALPATINE", "ability": "STIR", "side": "LIGHT", "world": "Naboo",
+      "blurb": "Everybody's friend. He raises and lowers the temper of the chamber as it suits him.",
+      "cards": ["12_22", "12_15", "12_27", "12_11", "12_8", "1_17", "12_56", "12_56", "12_55", "12_55", "12_62", "12_70", "12_69", "12_3", "12_3", "12_61", "12_64", "12_64", "12_71", "12_71", "12_54", "12_57", "12_68", "12_68", "12_72", "12_13"]
+    },
+    {
+      "id": "valorum", "politician": "VALORUM", "ability": "CHAIR", "side": "LIGHT", "world": "The Chancellor's office",
+      "blurb": "The highest politics in the Senate, mired in procedure. A tie goes to him.",
+      "cards": ["12_15", "12_27", "12_32", "12_11", "12_8", "12_34", "12_63", "12_63", "12_56", "12_55", "12_62", "12_70", "12_57", "12_57", "12_69", "12_3", "12_60", "12_61", "12_71", "12_71", "12_54", "12_10", "12_10", "12_13", "12_68", "14_35"]
+    },
+    {
+      "id": "yarua", "politician": "YARUA", "ability": "WOOKIEE", "side": "LIGHT", "world": "Kashyyyk",
+      "blurb": "Loud, honest and four times as strong as you. Everybody agrees that he makes a good point.",
+      "cards": ["12_22", "12_32", "12_30", "1_17", "12_15", "12_8", "12_62", "12_62", "12_70", "12_70", "12_69", "12_69", "12_3", "12_60", "12_60", "12_55", "12_56", "12_37", "12_10", "12_10", "12_68", "14_35", "12_69", "12_62", "12_56", "12_69"]
+    },
+    {
+      "id": "horox", "politician": "HOROX_RYYDER", "ability": "PATIENT", "side": "LIGHT", "world": "Gravlex Med",
+      "blurb": "All the time in the galaxy. His side makes its case, and makes it again.",
+      "cards": ["12_30", "12_15", "12_27", "12_32", "12_11", "12_22", "12_60", "12_60", "12_60", "12_56", "12_63", "12_70", "12_57", "12_69", "12_69", "12_3", "12_3", "12_61", "12_71", "12_13", "12_68", "14_35", "12_70", "12_69", "12_13", "14_35"]
+    },
+    {
+      "id": "lottdod", "politician": "LOTT_DOD", "ability": "OBJECTION", "side": "DARK", "world": "The Trade Federation",
+      "blurb": "He objects. To the motion, to the speaker, and to the tone of this description.",
+      "cards": ["12_97", "12_98", "12_126", "12_117", "12_116", "12_105", "12_151", "12_151", "12_149", "12_119", "12_152", "12_132", "12_100", "12_159", "12_154", "12_160", "12_162", "12_145", "12_146", "12_139", "12_112", "12_157", "14_100", "12_163", "12_139", "12_146"]
+    },
+    {
+      "id": "orn", "politician": "ORN_FREE_TAA", "ability": "BUY", "side": "DARK", "world": "Ryloth",
+      "blurb": "His votes are not for sale. They are for rent, by the hour.",
+      "cards": ["12_110", "12_123", "12_122", "12_126", "12_116", "12_117", "12_122", "12_151", "12_149", "12_119", "12_152", "12_132", "12_132", "12_143", "12_159", "12_154", "12_154", "12_162", "12_146", "12_156", "12_156", "12_163", "12_155", "12_157", "12_109", "14_100"]
+    },
+    {
+      "id": "aksmoe", "politician": "AKS_MOE", "ability": "DELAY", "side": "DARK", "world": "Malastare",
+      "blurb": "Before anything is decided he demands a commission, and before the commission a committee.",
+      "cards": ["12_98", "12_110", "12_105", "12_116", "12_123", "12_126", "12_151", "12_149", "12_149", "12_119", "12_152", "12_132", "12_159", "12_159", "12_154", "12_160", "12_162", "12_162", "12_145", "12_146", "12_139", "12_112", "12_157", "14_100", "12_163", "12_139"]
+    },
+    {
+      "id": "passel", "politician": "PASSEL_ARGENTE", "ability": "DEFLECT", "side": "DARK", "world": "Kooriva",
+      "blurb": "Whatever happened, he was in another pod at the time.",
+      "cards": ["12_110", "12_97", "12_105", "12_123", "12_113", "12_117", "12_151", "12_149", "12_149", "12_119", "12_152", "12_132", "12_143", "12_143", "12_155", "12_155", "12_159", "12_154", "12_160", "12_156", "12_112", "12_146", "12_157", "14_78", "12_109", "12_156"]
+    },
+    {
+      "id": "toonbuck", "politician": "TOONBUCK_TOORA", "ability": "SALON", "side": "DARK", "world": "Sy Myrth",
+      "blurb": "Once an idealist. Now she knows everybody, and what everybody owes her.",
+      "cards": ["12_110", "12_97", "12_116", "12_105", "12_113", "12_122", "12_126", "12_151", "12_149", "12_119", "12_152", "12_132", "12_100", "12_100", "12_159", "12_154", "12_162", "12_146", "12_156", "12_155", "12_157", "12_157", "12_109", "14_100", "12_143", "12_156"]
+    }
+  ]
+}

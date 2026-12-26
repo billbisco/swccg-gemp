@@ -74,7 +74,7 @@ public class StaySignedInTests {
     @Test
     public void ChatRejoinsAndAClosedTableSaysSoOnce() throws IOException {
         for (String page : new String[] {
-                "hall.html", "game.html", "deckBuild.html", "sabacc.html", "podrace.html", "lightsaber.html",
+                "hall.html", "game.html", "deckBuild.html", "sabacc.html", "podrace.html", "lightsaber.html", "senate.html",
                 "index.html", "merchant.html", "soloDraft.html"}) {
             String html = read(WEB.resolve(page));
             int choice = html.indexOf("js/gemp-016/chatReconnect.js");

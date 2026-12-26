@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Senate Politics</title>
+    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/senate.css">
+    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/gameTab.js"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/senateLogic.js"></script>
+    <script type="text/javascript" src="js/gemp-016/senateSound.js"></script>
+    <script type="text/javascript" src="js/gemp-016/senateTable.js"></script>
+</head>
+<body>
+<div id="senate" class="se-loading">
+    <div class="se-chamber" aria-hidden="true"></div>
+    <h1 class="se-hidden">Senate Politics</h1>
+
+    <header class="se-head">
+        <span class="se-live"><i></i>HoloNet live</span>
+        <div class="se-motion" aria-live="polite"></div>
+        <nav class="se-tools" aria-label="Debate menu">
+            <button type="button" class="se-tool se-tool-help" aria-label="How to debate" title="How to debate">?</button>
+            <button type="button" class="se-tool se-tool-chat" aria-label="Chat and minutes" title="Chat and minutes" aria-expanded="false"></button>
+            <button type="button" class="se-tool se-tool-sound" aria-label="Mute the sound" title="Sound"></button>
+            <button type="button" class="se-tool se-tool-menu" aria-label="Debate menu" title="Menu" aria-expanded="false"></button>
+        </nav>
+    </header>
+
+    <main class="se-stage">
+        <section class="se-side se-side-0"></section>
+        <section class="se-middle">
+            <div class="se-chart" role="img"></div>
+            <div class="se-rancor" role="img"></div>
+            <div class="se-call" role="status" aria-live="polite"></div>
+        </section>
+        <section class="se-side se-side-1"></section>
+        <div class="se-big" aria-hidden="true"></div>
+    </main>
+
+    <section class="se-desk">
+        <div class="se-hand" aria-label="Your hand"></div>
+        <div class="se-actions" aria-label="Your choices"></div>
+    </section>
+    <div class="se-ticker" aria-hidden="true"><b>Coming up</b><p></p></div>
+
+    <section class="se-tray" hidden></section>
+    <section class="se-bet" aria-label="Your bet" hidden></section>
+    <div class="se-uproar" aria-hidden="true" hidden><img src="images/senate/rancor.webp" alt=""><b>Uproar!</b></div>
+
+    <aside class="se-panel se-chat" hidden>
+        <div class="se-tabs" role="tablist">
+            <button type="button" role="tab" class="se-tab" data-tab="chat" aria-selected="true">Chat</button>
+            <button type="button" role="tab" class="se-tab" data-tab="log" aria-selected="false">Minutes</button>
+            <button type="button" role="tab" class="se-tab" data-tab="players" aria-selected="false">Players</button>
+            <button type="button" class="se-close" aria-label="Close the chat">&#215;</button>
+        </div>
+        <div class="se-pane se-pane-chat" id="chatBox"></div>
+        <ol class="se-pane se-pane-log" hidden></ol>
+        <div class="se-pane se-pane-players" hidden></div>
+    </aside>
+    <aside class="se-panel se-menu" hidden>
+        <label class="se-menu-row">Sound volume <input type="range" class="se-volume" min="0" max="100" step="5"></label>
+        <div class="se-menu-row"><span id="se-pace-label">Pace</span>
+            <div class="se-pace" role="group" aria-labelledby="se-pace-label"><button type="button" data-pace="normal">Normal</button><button type="button" data-pace="fast">Fast</button></div></div>
+        <button type="button" class="se-menu-link se-leave">Leave the debate</button>
+    </aside>
+    <aside class="se-panel se-help" hidden>
+        <h2>How to debate</h2>
+        <ul>
+            <li class="se-help-goal"></li>
+            <li><b>Make the case:</b> politics in votes, and 3 more when the motion is on the delegate's agenda. Little rancor.</li>
+            <li><b>Thunder:</b> politics and a destiny in votes. The rancor rises by the destiny too.</li>
+            <li><b>Accuse:</b> silence one of theirs and take 3 votes. They answer: a good comeback saves them.</li>
+            <li><b>Rancor:</b> whoever drives it to the limit causes an uproar and loses the motion. If you lead, a hot chamber is your friend.</li>
+            <li>Each delegate speaks once a motion. Call more delegates with Force: they stay.</li>
+            <li>When both yield, each side draws destiny for the roll call, and the votes are counted. A tie defeats the motion.</li>
+            <li>A motion you propose and carry becomes law, and helps you until the end. The side that lost proposes next.</li>
+        </ul>
+        <button type="button" class="se-btn se-help-ok">Got it</button>
+    </aside>
+
+    <div class="se-zoom" aria-hidden="true" hidden></div>
+    <div class="se-dialog" role="dialog" aria-modal="true" hidden></div>
+    <section class="se-finish" aria-label="Result" hidden></section>
+</div>
+</body>
+</html>

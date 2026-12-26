@@ -1,0 +1,118 @@
+package com.gempukku.swccgo.async.handler;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.gempukku.swccgo.async.HttpProcessingException;
+import com.gempukku.swccgo.async.ResponseWriter;
+import com.gempukku.swccgo.collection.CollectionsManager;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.hall.HallException;
+import com.gempukku.swccgo.hall.HallServer;
+import com.gempukku.swccgo.senate.SenateLeaders;
+import com.gempukku.swccgo.senate.SenateTableView;
+import com.gempukku.swccgo.stakes.CreditPurse;
+import io.netty.handler.codec.http.HttpMethod;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
+
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Senate Politics. A debate is a GEMP game against one leader of the computer; others may watch and chat unless it is
+ * private. This handler lists the leaders, starts a debate and shows it to its page.
+ *
+ * <ul>
+ *   <li>GET /senate/setup: the leaders and the player's credits</li>
+ *   <li>POST /senate/debate: leader, opponent (a leader of the other side or "random"), quick, stakes ("credits" or "fun"), isPrivate; answers {gameId} or {error}</li>
+ *   <li>GET /senate/view/{gameId}: the debate as this viewer sees it</li>
+ * </ul>
+ */
+public class SenateRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
+    private final HallServer _hallServer;
+    private final SwccgoServer _swccgoServer;
+    private final CollectionsManager _collections;
+    private final SwccgCardBlueprintLibrary _library;
+
+    public SenateRequestHandler(Map<Type, Object> context) {
+        super(context);
+        _hallServer = extractObject(context, HallServer.class);
+        _swccgoServer = extractObject(context, SwccgoServer.class);
+        _collections = extractObject(context, CollectionsManager.class);
+        _library = extractObject(context, SwccgCardBlueprintLibrary.class);
+    }
+
+    @Override
+    public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
+        if (("/setup".equals(uri) || "".equals(uri)) && request.method() == HttpMethod.GET)
+            setup(request, responseWriter);
+        else if ("/debate".equals(uri) && request.method() == HttpMethod.POST)
+            startDebate(request, responseWriter);
+        else if (uri.startsWith("/view/") && request.method() == HttpMethod.GET)
+            view(request, uri.substring("/view/".length()), responseWriter);
+        else
+            throw new HttpProcessingException(404);
+    }
+
+    private void setup(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player player = getResourceOwnerSafely(request, null);
+        List<Map<String, Object>> leaders = new ArrayList<>();
+        for (SenateLeaders.Entry leader : SenateLeaders.get().all()) {
+            Map<String, Object> l = new LinkedHashMap<>();
+            l.put("id", leader.getId());
+            l.put("name", leader.getName());
+            l.put("side", leader.getSide().name());
+            l.put("world", leader.getWorld());
+            l.put("card", leader.getPolitician().getBlueprintId());
+            l.put("politics", leader.getPolitician().getPolitics());
+            l.put("about", SenateLeaders.about(leader.getPolitician()));
+            l.put("ability", leader.getAbility().getText());
+            l.put("blurb", leader.getBlurb());
+            l.put("portrait", leader.getPortrait());
+            l.put("deck", leader.shownDeck(_library));
+            leaders.add(l);
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("credits", new CreditPurse(_collections, player, "Senate Politics").balance());
+        body.put("leaders", leaders);
+        responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.DisableCircularReferenceDetect));
+    }
+
+    private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        Player player = getResourceOwnerSafely(request, null);
+        SwccgGameMediator mediator = _swccgoServer.getGameById(gameId);
+        if (mediator == null || mediator.getSenateTable() == null)
+            throw new HttpProcessingException(404);
+        if (!mediator.canWatch(player))
+            throw new HttpProcessingException(403);
+        responseWriter.writeJsonResponse(JSON.toJSONString(SenateTableView.build(mediator, player.getName()),
+                SerializerFeature.DisableCircularReferenceDetect, SerializerFeature.WriteMapNullValue));
+    }
+
+    private void startDebate(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            String leader = getFormParameterSafely(post, "leader");
+            String opponent = getFormParameterSafely(post, "opponent");
+            boolean quick = Boolean.parseBoolean(getFormParameterSafely(post, "quick"));
+            boolean forFun = !"credits".equalsIgnoreCase(getFormParameterSafely(post, "stakes"));
+            boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
+            Map<String, Object> body = new LinkedHashMap<>();
+            try {
+                body.put("gameId", _hallServer.createSenateDebate(player, leader, opponent, quick, forFun, isPrivate));
+            } catch (HallException e) {
+                body.put("error", e.getMessage());
+            }
+            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        } finally {
+            post.destroy();
+        }
+    }
+}

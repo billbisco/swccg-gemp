@@ -150,6 +150,23 @@ public interface SwccgGame {
     }
 
     /**
+     * The Senate debate this game is played as, or null for a normal game of the card game.
+     * @return the debate, or null
+     */
+    default com.gempukku.swccgo.logic.senate.SenateTable getSenateTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a Senate debate.
+     * @param winner the player who won the debate
+     * @param reason how it ended, shown to the players
+     */
+    default void endSenateTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a Senate debate");
+    }
+
+    /**
      * Ends the game, by specifying the losing player and reason for losing.
      * @param playerId the player
      * @param reason the reason

@@ -494,6 +494,27 @@ public class SwccgGameMediator {
         _lightsaberInfo = lightsaberInfo;
     }
 
+    /** Makes this game a Senate debate. Call before {@link #startGame()}. */
+    public void setSenateTable(com.gempukku.swccgo.logic.senate.SenateTable senateTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setSenateTable(senateTable);
+    }
+
+    /** The Senate debate this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.senate.SenateTable getSenateTable() {
+        return _swccgoGame != null ? _swccgoGame.getSenateTable() : null;
+    }
+
+    private String _senateInfo;
+
+    /** What the debate's page needs besides the debate itself (leaders, target), as JSON; null for a normal game. */
+    public String getSenateInfo() {
+        return _senateInfo;
+    }
+
+    public void setSenateInfo(String senateInfo) {
+        _senateInfo = senateInfo;
+    }
+
     /** Where this game is kept when something goes wrong in it. Call before {@link #startGame()} or {@link #resumeGame()}. */
     public void setCaptures(GameCaptures captures) {
         _captures = captures;
@@ -937,6 +958,9 @@ public class SwccgGameMediator {
             return;
         // A lightsaber match gives only what winning or losing a duel or lightsaber combat gives, and only to the person
         if (!com.gempukku.swccgo.achievements.LightsaberAwards.atLightsaberTable(getLightsaberTable(), playerId, achievementId))
+            return;
+        // A Senate debate gives none yet
+        if (getSenateTable() != null)
             return;
         boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));

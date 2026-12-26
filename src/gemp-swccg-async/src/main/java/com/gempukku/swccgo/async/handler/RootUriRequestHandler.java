@@ -42,6 +42,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final SabaccRequestHandler _sabaccRequestHandler;
     private final PodraceRequestHandler _podraceRequestHandler;
     private final LightsaberRequestHandler _lightsaberRequestHandler;
+    private final SenateRequestHandler _senateRequestHandler;
     private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
@@ -100,6 +101,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _sabaccRequestHandler = new SabaccRequestHandler(context);
         _podraceRequestHandler = new PodraceRequestHandler(context);
         _lightsaberRequestHandler = new LightsaberRequestHandler(context);
+        _senateRequestHandler = new SenateRequestHandler(context);
         _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
@@ -148,6 +150,12 @@ public class RootUriRequestHandler implements UriRequestHandler {
     /** Lightsaber Combat Dueling is open as a Beta; {@code lightsaber.enabled=false} in gemp-swccg.properties turns it off. */
     static boolean lightsaberEnabled() {
         String value = ApplicationConfiguration.getProperty("lightsaber.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** Senate Politics is open as a Beta; {@code senate.enabled=false} in gemp-swccg.properties turns it off. */
+    static boolean senateEnabled() {
+        String value = ApplicationConfiguration.getProperty("senate.enabled");
         return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
     }
 
@@ -300,6 +308,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (!lightsaberEnabled())
                     throw new HttpProcessingException(404);
                 _lightsaberRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lightsaber".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "senate")) {
+                if (!senateEnabled())
+                    throw new HttpProcessingException(404);
+                _senateRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "senate".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "achievements")) {
                 _achievementsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "achievements".length()), request,
