@@ -30,9 +30,11 @@ import java.util.List;
  * Title: Fire Extinguisher
  * Text state: o (as printed, July 1996; docs/legacy-versions.md "Text states")
  * <p>
- * Text from the wiki article [[Fire Extinguisher]] and its image (ANH-L-fireextinguisher-decipher-archive.gif); superseded by the Players Committee errata (upper bound: Advanced Rulebook 2023 Appendix A, 30 July 2023).
- * As printed, it cancels Lateral Damage and the effects of an ion cannon on the starship it is aboard (the errata makes that starship immune, so neither may target it), and with R2-D2 it may cancel a battle where present at any time, not only one just initiated.
- * Otherwise this state plays as the bare card (Card2_025).
+ * Text from the wiki article [[Fire Extinguisher]] and its image (ANH-L-fireextinguisher-decipher-archive.gif);
+ * superseded by the Decipher Glossary Version 2.0 (November 1998). As printed, it cancels Lateral Damage and the
+ * effects of an ion cannon on the starship it is aboard (the errata makes that starship immune, so neither may target
+ * it), and with R2-D2 it may cancel a battle where present at any time, not only one just initiated. Otherwise this
+ * state plays as the bare card (Card2_025).
  */
 public class Card2_025o extends Card2_025 {
     public Card2_025o() {
@@ -40,7 +42,7 @@ public class Card2_025o extends Card2_025 {
         setLore("Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battles.");
         setGameText("Deploy on any astromech droid. Cancels Lateral Damage, an exploding Program Trap or the effects of an Ion Cannon where present. Also, if deployed on R2-D2, may cancel a battle where present at a site, after which extinguisher is lost.");
         setTextState(new TextState("2_25", "Printed", "A New Hope printing (Decipher, July 1996)",
-                LocalDate.of(1996, 7, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

@@ -28,8 +28,8 @@ import java.util.WeakHashMap;
 class ErrataCards {
     private static final String DECIPHER = "D";
     private static final String PLAYERS_COMMITTEE = "P";
-    /** Decipher's last rules documents; the Players Committee's first errata came years later. */
-    private static final LocalDate LAST_DECIPHER_ERRATA = LocalDate.of(2004, 12, 31);
+    /** Decipher's last errata: Glossary Supplement, 29 January 2002. The Players Committee's first: Rules Supplement, 27 January 2003. */
+    private static final LocalDate LAST_DECIPHER_ERRATA = LocalDate.of(2002, 12, 31);
 
     private static final Map<SwccgCardBlueprintLibrary, ErrataCards> LOADED = new WeakHashMap<>();
 

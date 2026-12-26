@@ -62,7 +62,6 @@ public class RuledTextStatesTests {
 
     private static final LocalDate PREMIERE = LocalDate.of(1995, 12, 1);
     private static final LocalDate GLOSSARY_2 = LocalDate.of(1998, 11, 1);
-    private static final LocalDate AR_2023 = LocalDate.of(2023, 7, 30);
 
     @Test
     public void ForLuckPrinted() {
@@ -111,9 +110,9 @@ public class RuledTextStatesTests {
     @Test
     public void UniquenessOnlyErrataPrintedStatesAreNonUnique() {
         var beru = check("1_72o", null, PREMIERE, GLOSSARY_2);
-        var doOrDoNot = check("4_21o", null, LocalDate.of(1997, 4, 1), AR_2023);
-        var notReady = check("4_123o", null, LocalDate.of(1997, 4, 1), AR_2023);
-        var coward = check("7_224o", null, LocalDate.of(1998, 11, 1), AR_2023);
+        var doOrDoNot = check("4_21o", null, LocalDate.of(1997, 4, 1), LocalDate.of(2016, 1, 18));
+        var notReady = check("4_123o", null, LocalDate.of(1997, 4, 1), LocalDate.of(2022, 2, 19));
+        var coward = check("7_224o", null, LocalDate.of(1998, 11, 1), LocalDate.of(2016, 12, 29));
         var scoundrel = check("5_53o", "USED: If opponent just targeted one of your gamblers, opponent must choose to select a new target or lose 2 Force. LOST: Cancel any Effect (except those Immune to Alter) deployed on Han or your Lando.",
                 LocalDate.of(1997, 11, 1), LocalDate.of(2002, 1, 29));
         // Same game text as the bare card except Innocent Scoundrel's wording

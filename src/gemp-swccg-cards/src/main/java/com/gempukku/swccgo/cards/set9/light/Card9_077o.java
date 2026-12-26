@@ -17,11 +17,12 @@ import java.util.List;
  * Title: Luminous
  * Text state: o (as printed, July 2000; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Luminous]] (Decipher archive scan); the current text is
- * [[Luminous (PC Errata)]]. The PC errata removed "Has ship-docking capability" and added "(even while landed)" to Covert Landing; this
- * state keeps ship-docking capability (every capital starship has it in GEMP) and may not use Covert Landing while landed (a landed
- * starship's game text applies only while piloted; the errata grants Covert Landing even while landed). Everything else plays as the current card (Card9_077). The PC errata date is not known; supersededOn is an upper bound (Advanced
- * Rulebook 2023 Appendix A, PDF dated 30 July 2023).
+ * Printed text from wiki.swccg.com [[Luminous]] (Decipher archive scan); the current text is [[Luminous (PC
+ * Errata)]]. The PC errata removed "Has ship-docking capability" and added "(even while landed)" to Covert Landing;
+ * this state keeps ship-docking capability (every capital starship has it in GEMP) and may not use Covert Landing
+ * while landed (a landed starship's game text applies only while piloted; the errata grants Covert Landing even while
+ * landed). Everything else plays as the current card (Card9_077). Superseded by the Players Committee rules post
+ * 930210 (2 February 2015).
  */
 public class Card9_077o extends Card9_077 {
     public Card9_077o() {
@@ -29,7 +30,7 @@ public class Card9_077o extends Card9_077 {
         setGameText("Deploys and moves like a starfighter. May add 1 pilot and 6 passengers. Has ship-docking capability. Permanent pilot provides ability of 2. May use Covert Landing like a shuttle or starfighter.");
         setTextState(new TextState("9_77", "Printed",
                 "Death Star II printing (Decipher, July 2000)",
-                LocalDate.of(2000, 7, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(2000, 7, 1), LocalDate.of(2015, 2, 2)));
         addKeyword(Keyword.SHIP_DOCKING_CAPABILITY);
     }
 

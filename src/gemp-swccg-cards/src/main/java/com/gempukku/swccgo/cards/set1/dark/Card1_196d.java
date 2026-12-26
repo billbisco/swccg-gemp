@@ -27,6 +27,7 @@ import java.util.List;
  * printed group totals (1, 3, 6, 10). The Players Committee's errata (SWCCG 2023 Advanced Rulebook Appendix A,
  * [[Tusken Raider (PC Errata)]]) is the current card (Card1_196). The glossary prints a stray symbol ("W") before
  * "Power"; it is left out here.
+ * Superseded by the Players Committee Advanced Rulebook 1.7.1, Appendix A (6 July 2007; the errata can be older).
  */
 public class Card1_196d extends Card1_196 {
     public Card1_196d() {
@@ -34,7 +35,7 @@ public class Card1_196d extends Card1_196 {
         setGameText("Deploys only on Tatooine. Power = 1, +1/2 for each other non-unique Tusken Raider present (limit three other Tusken Raiders that may add to power).");
         setTextState(new TextState("1_196", "D-E1",
                 "Decipher Glossary Version 2.0, November 1998; Glossary Supplement, 29 January 2002",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2007, 7, 6)));
     }
 
     @Override

@@ -23,16 +23,17 @@ import java.util.List;
  * Title: Dantooine
  * Text state: o (as printed, December 1995; docs/legacy-versions.md "Text states")
  * <p>
- * Text from the wiki article [[Dantooine]] and its image (Premiere-D-dantooinedark-decipher-archive.gif); superseded by the Players Committee errata (upper bound: Advanced Rulebook 2023 Appendix A, 30 July 2023).
- * As printed, your starships may move here at any time during the opponent's turn (if within range), not only when a battle or Force drain is initiated here.
- * Otherwise this state plays as the bare card (Card1_282).
+ * Text from the wiki article [[Dantooine]] and its image (Premiere-D-dantooinedark-decipher-archive.gif); superseded
+ * by the Players Committee Advanced Rulebook 1.7.1, Appendix A (6 July 2007; the errata can be older). As printed,
+ * your starships may move here at any time during the opponent's turn (if within range), not only when a battle or
+ * Force drain is initiated here. Otherwise this state plays as the bare card (Card1_282).
  */
 public class Card1_282o extends Card1_282 {
     public Card1_282o() {
         super();
         setLocationDarkSideGameText("Your starships may move here as a 'react' (if within range) at any time during the opponent's turn.");
         setTextState(new TextState("1_282", "Printed", "Premiere (December 1995)",
-                LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1995, 12, 1), LocalDate.of(2007, 7, 6)));
     }
 
     @Override
