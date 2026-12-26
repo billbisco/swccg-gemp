@@ -115,7 +115,7 @@ var SabaccScenes = (function () {
     }
 
     /**
-     * Plays a scene. opts: onDone() when the last beat is over; onSkip() for the Skip button (left out: no Skip);
+     * Plays a scene. opts: onDone() when the last beat is over; onBeat(at, count) as each starts; onSkip() for the Skip button (left out: no Skip);
      * skipLabel; music (a track to start with).
      */
     function play(scene, opts) {
@@ -315,6 +315,8 @@ var SabaccScenes = (function () {
                 return;
             }
             var beat = beats[at] || {};
+            if (opts.onBeat)
+                opts.onBeat(at, beats.length);
             stage.empty();
             if (beat.music)
                 Music.play(beat.music);

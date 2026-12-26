@@ -852,13 +852,7 @@ var GempSwccgHallUI = Class.extend({
             .append($("<div class='sabacc-campaign-title'></div>").text("Campaign: The Long Way Back"))
             .append($("<div class='sabacc-campaign-blurb'></div>").text("Lando left you stranded on Tatooine. Win your way to Cloud City.")));
         var campaignButton = $("<button type='button'>Campaign</button>");
-        campaignButton.button().click(function () {
-            var url = "campaign.html";
-            var participantId = getUrlParam("participantId");
-            if (participantId != null)
-                url += "?participantId=" + encodeURIComponent(participantId);
-            window.open(url, "_blank");
-        });
+        campaignButton.button().click(function () { that.openCampaign("campaign.html"); });
         campaignBanner.append(campaignButton);
         this.playSabaccPanel.append(campaignBanner);
         // shown once the server has the campaign (Test first, then Play)
@@ -4503,6 +4497,31 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
+    campaignUrl:function(page) {
+        var participantId = getUrlParam("participantId");
+        return page + (participantId != null ? "?participantId=" + encodeURIComponent(participantId) : "");
+    },
+
+    /** A campaign has one tab: the one this Hall opened comes forward as it is, with the game that is running in it. */
+    openCampaign:function(page) {
+        var url = this.campaignUrl(page);
+        // by name, so that it is found again after the Hall is refreshed; one tab a seat for an admin who plays both
+        var name = "gemp-" + url.replace(/[^a-zA-Z0-9]+/g, "-");
+        var win = window.open("", name);
+        if (!win) {
+            this.openOrOffer("campaign:" + url, url, "Your campaign", "Your browser blocked the new window.", "Open the campaign");
+            return;
+        }
+        var there = false;
+        try {
+            there = win.location.pathname.split("/").pop() === page;
+        } catch (e) {
+        }
+        if (!there)
+            win.location.href = url;
+        win.focus();
+    },
+
     openStartedGame:function(gameId, existingWin) {
         if (gameId == null || gameId === "") {
             if (existingWin && !existingWin.closed)
@@ -5886,7 +5905,14 @@ var GempSwccgHallUI = Class.extend({
                             gamePage = "lightsaber.html";
                             this.markLightsaberGame(gameId);
                         }
-                        if (playing == "true") {
+                        if (playing == "true" && table.getAttribute("campaignPage")) {
+                            // a campaign's game: its own page shows it (swccg-guild/work#1849)
+                            (function (page, hall) {
+                                lastField.append($("<a class='hall-row-link'></a>").attr("href", hall.campaignUrl(page))
+                                    .text("Back to the campaign").button()
+                                    .click(function (e) { e.preventDefault(); hall.openCampaign(page); }));
+                            })(table.getAttribute("campaignPage"), this);
+                        } else if (playing == "true") {
                             var participantId = getUrlParam("participantId");
                             var participantIdAppend = "";
                             if (participantId != null)
