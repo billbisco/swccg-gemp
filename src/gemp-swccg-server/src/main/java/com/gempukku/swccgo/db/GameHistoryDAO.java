@@ -50,6 +50,11 @@ public interface GameHistoryDAO {
     /** Leagues and tournaments the player has games in, most recent first. */
     public List<String> getGameHistoryEvents(Player player, int limit);
 
+    /** The UTC days (days since 1970) on which each account ended a game, bots and guests left out. Each day once. */
+    default Map<Integer, java.util.SortedSet<Long>> getDaysPlayed() {
+        return Map.of();
+    }
+
     public int getActivePlayersCount();
 
     public int getActivePlayersCount(long from, long duration);

@@ -124,6 +124,18 @@ public class MetricsRequestTests {
     }
 
     @Test
+    public void AdminsSeeWhetherNewPlayersComeBackWithoutSayingWho() throws Exception {
+        com.gempukku.swccgo.db.GameHistoryDAO games = mock(com.gempukku.swccgo.db.GameHistoryDAO.class);
+        long first = LocalDate.of(2026, 9, 1).toEpochDay();
+        when(games.getDaysPlayed()).thenReturn(Map.of(4711, new java.util.TreeSet<>(java.util.Set.of(first, first + 2)), 4712, new java.util.TreeSet<>(java.util.Set.of(first))));
+        _f.context.put(com.gempukku.swccgo.db.GameHistoryDAO.class, games);
+        _handler = new MetricsRequestHandler(_f.context);
+        String body = ask("", Requests.get("/gemp-swccg-server/metrics", signIn("bill", "ua")), "1").body;
+        assertTrue(body.contains("\"returning\":[{\"month\":\"2026-09\",\"players\":2,\"back\":[[1,2],[0,2],[0,0]]}]"), body);
+        assertFalse(body.contains("471"));
+    }
+
+    @Test
     public void WithoutTheTablesTheAdminIsToldSo() throws Exception {
         when(_service.countsSince(any())).thenThrow(new RuntimeException("Table 'metrics_daily' doesn't exist"));
         assertEquals("{\"available\":false}", ask("", Requests.get("/gemp-swccg-server/metrics", signIn("bill", "ua")), "1").body);
