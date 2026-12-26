@@ -4,7 +4,7 @@
 	the page says how to load the details and, if cards can be added there, how to add one:
 
 	load(blueprintId, callback, failed), canAdd(), addLabel(), add(card), feedback()
-	other(card)  one more button, or null: {text, said, run}; run() answers false when it can't be pressed again
+	other(card)  one more button, a list of them, or null: {text, said, run}; run() answers false when it can't be pressed again
 
 	In a game (the inspector) the page also gives:
 
@@ -237,9 +237,10 @@ class CardDetailsPanel {
 	}
 
 	drawOther(panel, card) {
-		const other = this.page.other ? this.page.other(card) : null;
-		if (!other)
-			return;
+		[].concat(this.page.other ? this.page.other(card) : []).filter(Boolean).forEach((other) => this.drawOneOther(panel, other));
+	}
+
+	drawOneOther(panel, other) {
 		const row = $("<div>", { "class": "card-detail-add" }).appendTo(panel);
 		const button = $("<button>", { type: "button" }).text(other.text).appendTo(row);
 		const said = $("<span>", { role: "status" }).appendTo(row);

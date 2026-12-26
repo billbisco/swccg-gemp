@@ -108,12 +108,13 @@ final class DeckCatalog {
         boolean ready = !row.cards().isEmpty();
         return new Found("c" + stored.id(), once(same, row.source()), once(same, row.name()), once(same, row.player()), once(same, row.eventId()), once(same, row.event()), once(same, row.stage()),
                 once(same, row.format()), once(same, row.formatName()), row.playedAt(), once(same, row.date()), row.year(), row.wins(), once(same, row.finish()), CatalogDeck.side(row.side()), once(same, row.start()),
-                titles, row.size(), row.whole(), new Kept(stored.id(), CatalogDeck.link(row), row.page(), new CatalogDeck(row, _isCard).file(), ready));
+                titles, row.size(), row.whole(), new Kept(stored.id(), CatalogDeck.link(row), row.page(), new CatalogDeck(row, _isCard).file(), ready),
+                DeckFinder.eventType(row.source(), once(same, row.eventType())));
     }
 
     private static Found copy(Found deck, String id, DeckFinder.Source source) {
         return new Found(id, deck.kind(), deck.name(), deck.player(), deck.eventId(), deck.event(), deck.stage(), deck.format(), deck.formatName(), deck.time(), deck.date(), deck.year(), deck.wins(), deck.finish(),
-                deck.side(), deck.start(), deck.titles(), deck.size(), deck.whole(), source);
+                deck.side(), deck.start(), deck.titles(), deck.size(), deck.whole(), source, deck.eventType());
     }
 
     /** A deck whose cards are in its row. */

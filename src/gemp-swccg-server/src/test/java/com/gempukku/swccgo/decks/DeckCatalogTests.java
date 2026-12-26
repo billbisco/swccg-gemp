@@ -79,7 +79,12 @@ public class DeckCatalogTests {
     }
 
     private void script() throws Exception {
-        Path script = Path.of("db-scripts", "update_add_deck_catalog.sql");
+        script("update_add_deck_catalog.sql");
+        script("update_deck_catalog_event_type.sql");
+    }
+
+    private void script(String name) throws Exception {
+        Path script = Path.of("db-scripts", name);
         if (!Files.exists(script))
             script = Path.of("..").resolve(script);
         run(Files.readAllLines(script).stream().filter(line -> !line.startsWith("--")).collect(Collectors.joining("\n")).split(";"));
@@ -143,13 +148,13 @@ public class DeckCatalogTests {
     }
 
     private static final String HUNTER = """
-            {"id":71,"page":"2001 Worlds Hunter","revid":5,"players":[{"name":"Brian Hunter","page":null}],"event":{"name":"2001 World Championship","page":null},"date":"2001-07","year":2001,
+            {"id":71,"page":"2001 Worlds Hunter","revid":5,"players":[{"name":"Brian Hunter","page":null}],"event":{"name":"2001 World Championship","page":null},"event_type":"world","date":"2001-07","year":2001,
             "format":{"name":"DSII","page":"old"},"side":"Dark","stage":"Day 2","finish":"1st","starting":{"page":"Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe","label":"Hunt Down"},
             "strategy":"Hunt Down","title":null,"cards":[["Darth Vader (Premiere)",2,"Character",null],["Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe",1,"Objective","Hunt Down"],[null,3,"Not identified","Vadr"]],
             "outside":[["Rare Card (Set 99)",1,"Defensive Shield",null]],"complete":true,"gemp":null,
             "deck_file":"<deck><!-- deck: PDSII HD Hunter DS 2001 Worlds --><!-- missing: 1x Rare Card (Set 99) --><!-- not identified: 3x Vadr --><!-- Darth Vader (Premiere) played: GEMP has no card with its text; 1_168 (Darth Vader) stands in --><card blueprintId='1_168'/><card blueprintId='1_168'/><card blueprintId='7_297'/><cardOutsideDeck blueprintId='13_54'/></deck>"}""".replace("\n", " ");
     private static final String PART = """
-            {"id":72,"page":"Bill's 100% list_1","players":[{"name":"Bill","page":null},{"name":"Brian Hunter","page":null}],"event":null,"date":"1999-02-03","year":1999,"format":{"name":"Paper only","page":null},"side":null,
+            {"id":72,"page":"Bill's 100% list_1","players":[{"name":"Bill","page":null},{"name":"Brian Hunter","page":null}],"event":null,"event_type":"strategy","date":"1999-02-03","year":1999,"format":{"name":"Paper only","page":null},"side":null,
             "stage":null,"finish":null,"starting":null,"strategy":null,"title":null,"cards":[["Luke Skywalker (V)",1,"Character",null],[null,2,"x","Padm\u00e9?"]],"outside":[],"complete":false,"gemp":null,"deck_file":null}""".replace("\n", " ");
 
     private DeckFinder finder(DeckCatalogDAO dao, Path file) {
@@ -158,7 +163,7 @@ public class DeckCatalogTests {
 
     /** What a player sees of an answer; ids of the catalogue are its own. */
     private static String seen(Answer answer) {
-        return answer.decks().size() + " " + answer.decks().stream().map(deck -> String.join("/", deck.kind(), deck.name(), "" + deck.player(), "" + deck.event(), "" + deck.stage(), "" + deck.format(), "" + deck.formatName(),
+        return answer.decks().size() + " " + answer.decks().stream().map(deck -> String.join("/", deck.kind(), deck.name(), "" + deck.player(), "" + deck.event(), "" + deck.eventType(), "" + deck.stage(), "" + deck.format(), "" + deck.formatName(),
                 "" + deck.time(), "" + deck.date(), "" + deck.year(), "" + deck.wins(), "" + deck.finish(), "" + deck.side(), "" + deck.start(), "" + deck.size(), "" + deck.whole(), "" + deck.source().page())).toList()
                 + "\n" + answer.choices() + "\n" + answer.cards();
     }
@@ -170,7 +175,8 @@ public class DeckCatalogTests {
         List<Found> own = memory.own(List.of(saved("Mine", VADER), saved("My second", LUKE)), DeckFinder.MINE), mine = catalogue.own(List.of(saved("Mine", VADER), saved("My second", LUKE)), DeckFinder.MINE);
         String start = memory.byId("t1").start();
         List<Question> questions = new ArrayList<>(List.of(ALL, new Question(null, 2024, null, null, null, null, null, null, null), new Question(null, null, "b", null, null, null, null, null, null),
-                new Question(null, 2024, null, "Bill", null, null, null, null, null), new Question(null, null, null, null, Side.LIGHT, null, null, null, null),
+                new Question(null, 2024, null, "Bill", null, null, null, null, null), new Question(null, null, null, null, null, null, null, null, null, "world"),
+                new Question(null, 2025, null, null, null, null, null, null, null, "online"), new Question(null, null, null, null, Side.LIGHT, null, null, null, null),
                 new Question(null, null, null, null, null, start, null, null, null), new Question("league", null, null, null, null, null, null, null, null), new Question("wiki", null, null, null, null, null, null, null, null),
                 new Question(null, null, null, null, null, null, "new", null, null), new Question(null, null, null, null, null, null, "Paper only", null, null),
                 new Question(null, null, null, null, null, null, null, "Darth Vader", null), new Question(null, null, null, null, null, null, null, "sky luke", null),
@@ -333,6 +339,42 @@ public class DeckCatalogTests {
         assertEquals("100", one("SELECT COUNT(*) FROM deck_catalog"));
         assertEquals(50, again.run(file(Arrays.copyOf(decks, 50)), true, true).removed());
         assertEquals("50", one("SELECT COUNT(*) FROM deck_catalog"));
+    }
+
+    @Test
+    public void TheKindOfEventComesWithTheScriptAndTheNextImport() throws Exception {
+        // As a server has it now: the tables without the column, filled
+        run("ALTER TABLE deck_catalog DROP COLUMN event_type");
+        assertFalse(_dao.hasEventTypes());
+        assertEquals(2, load(HUNTER, PART).added());
+        String before = one("SELECT GROUP_CONCAT(revision ORDER BY id) FROM deck_catalog WHERE source = 'wiki'");
+        DeckFinder finder = finder(_dao, null);
+        Question worlds = new Question(null, null, null, null, null, null, null, null, null, "world");
+        assertEquals(8, finder.find(ALL, List.of(), deck -> false).decks().size());
+        assertEquals("no list with only a part of it", List.of(), finder.find(ALL, List.of(), deck -> false).choices().get("type"));
+        assertEquals(0, finder.find(worlds, List.of(), deck -> false).decks().size());
+        assertEquals("nothing is written again for the lack of it", 0, load(HUNTER, PART).changed());
+        //test2: the script, while the server runs; then the import
+        String id = finder.byId("wiki:71").id();
+        script("update_deck_catalog_event_type.sql");
+        script("update_deck_catalog_event_type.sql");
+        _now += DeckFinder.KEEP_MILLIS + 1;
+        assertEquals(8, finder.find(ALL, List.of(), deck -> false).decks().size());
+        assertEquals("the script alone changes no deck", before, one("SELECT GROUP_CONCAT(revision ORDER BY id) FROM deck_catalog WHERE source = 'wiki'"));
+        assertEquals(new DeckCatalogImport.Result(2, 0, 2, 0, 0, 1, 0, 0), load(HUNTER, PART));
+        assertEquals(0, load(HUNTER, PART).changed());
+        _now += DeckFinder.KEEP_MILLIS + 1;
+        finder.all();
+        assertEquals("[Choice[value=world, label=world, count=1], Choice[value=online, label=online, count=4], Choice[value=strategy, label=strategy, count=1]]", finder.find(worlds, List.of(), deck -> false).choices().get("type").toString());
+        assertEquals(List.of(id), finder.find(worlds, List.of(), deck -> false).decks().stream().map(Found::id).toList());
+        assertEquals("world", finder.byId("wiki:71").eventType());
+        assertEquals("events on GEMP are online anyway", "0", one("SELECT COUNT(*) FROM deck_catalog WHERE source <> 'wiki' AND event_type IS NOT NULL"));
+        //test3: taken back
+        run("ALTER TABLE deck_catalog DROP COLUMN event_type");
+        assertEquals(2, load(HUNTER, PART).changed());
+        assertEquals(before, one("SELECT GROUP_CONCAT(revision ORDER BY id) FROM deck_catalog WHERE source = 'wiki'"));
+        _now += DeckFinder.KEEP_MILLIS + 1;
+        assertEquals(8, finder.find(ALL, List.of(), deck -> false).decks().size());
     }
 
     @Test

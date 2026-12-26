@@ -552,3 +552,30 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 }
 /* the handle of a slider is seen on its bar */
 body .ui-slider .ui-slider-handle { border-color: #dddddd; }
+
+/* Which cards are searched, and "Find in this deck" and "My decks" (deckSearch.js) */
+#cardsScope { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0 0 4px; color: #ffffff; font: 13px/1.4 Arial, Helvetica, sans-serif; }
+#cardsScope h2, #myDecks h3, .ui-dialog-content > h3 { margin: 0; font-size: 15px; color: #ffcc66; }
+#cardsNone { position: absolute; top: 12px; left: 10px; right: 10px; margin: 0; color: #ffffff; font: 15px/1.4 Arial, Helvetica, sans-serif; text-align: center; }
+#deckFind { position: absolute; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 0; color: #ffffff; font: 13px/1.4 Arial, Helvetica, sans-serif; }
+#deckFind input, #deckFind select, #deckFind button { box-sizing: border-box; height: 26px; padding: 2px 6px; font: inherit; color: #ffffff; background: #222; border: 1px solid #888; border-radius: 3px; }
+#deckFind input { flex: 0 1 180px; min-width: 90px; }
+#deckFind button { background: #333 linear-gradient(#555, #222); cursor: pointer; }
+#deckFind :is(input, select, button):focus-visible, .deckSearch:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+#deckFindSaid { flex: 1 1 200px; color: #ffcc66; }
+#deckFindSaid:empty { display: none; }
+/* A match has a frame, the other cards step back a little; nothing moves */
+.deckFinding .card:not(.deckHit) { opacity: .45; }
+.deckFinding .card.deckHit::after { content: ""; position: absolute; inset: 0; border: 3px solid #ffd24a; border-radius: 5px; box-shadow: 0 0 0 2px #000; pointer-events: none; }
+.deckRow.deckHit { outline: 2px solid #ffd24a; outline-offset: -2px; background: #3a3000; }
+.deckRow.deckHitNow { background: #5c4a00; }
+.myDeckSearch label, label[for=sampleDeckWords] { display: block; margin: 6px 0 2px; font-size: 13px; }
+.myDeckSearch .deckSearch { margin-bottom: 0; font-size: 14px; }
+.deckSaid { margin: 8px 0; color: #ffcc66; font-size: 14px; }
+.deckHas { margin: 0 0 6px 6px; font-size: 13px; color: #ffcc66; overflow-wrap: anywhere; }
+.deckTouch #deckFind { font-size: 16px; }
+.deckTouch #deckFind :is(input, select, button) { height: 40px; }
+.deckTouch #deckFind input { flex: 1 1 130px; }
+.deckTouch #deckFind label { flex-basis: 100%; }
+.deckTouch .myDeckSearch label, .deckTouch label[for=sampleDeckWords], .deckTouch .deckHas, .deckTouch .deckSaid { font-size: 15px; }
+.deckTouch .myDeckSearch .deckSearch { height: 40px; font-size: 16px; }

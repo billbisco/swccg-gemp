@@ -25,11 +25,30 @@ printings are one card, so the list (`same-title-cards.json`) comes from the wik
 writes it. When GEMP gets a new card with such a title, `SameTitlesTests` fails and says so: add the card to the wiki, then run that program again. After a change of the list
 the next import of the deck catalogue brings the decks up to date.
 
+## By kind of event
+
+"Kind of event" is `event_type` of the wiki's index: `world`, `continental`, `national`, `regional`, `state`, `major`, `online`, `local`, `retro`, `other`, and `strategy`
+for a list that was published without an event. GEMP's own tournaments and leagues are `online`. The rules are the wiki's (`SCHEMA.md` there); `DeckFinder.NAMES` in
+`deckFinder.js` has the names for players, `DeckFinder.EVENT_TYPES` the order. A new kind is shown under its own name until it gets one.
+
+With the deck catalogue it takes `db-scripts/update_deck_catalog_event_type.sql` and the next import. Until both are done the list is not offered, because it would have GEMP's own events only.
+
+## In my own decks
+
+The deck builder says at each search where it looks: "Search all cards" (or "my cards") over the filters, "Find in this deck", "Search my decks", "Search public decks".
+
+- **Find in this deck** puts a frame on the cards that match, and says how many copies are in the deck and outside it. The deck, its order and its undo are not touched. On a touch screen the
+  button "Find" opens it. The join screen's editor goes without.
+- **My decks, "With this card"**: any version, or exactly one. A foil, another picture or a reprint with the same text is the same version. "My decks with this card" in a card's details starts it.
+- Both use the words of the card search (`SortAndFilterCards`: `name:`, `gametext:`, `lore:`, a phrase with `_`), and nothing else of its language.
+- `POST /deck/findInThis` and `/deck/findInMine` (`OwnDeckSearch`) need a sign-in. Words and cards are in the body of the request, so they are in no log of addresses. The saved decks are read for the
+  answer and forgotten; the finder's memory and the catalogue never get them.
+
 ## The wiki's decklists
 
 The file is `decks.jsonl.gz`, made by `authoring/decks/refresh.sh` in the wiki's repository; its format is in `SCHEMA.md` there.
 GEMP makes nothing of its own and asks the wiki nothing when somebody searches. It reads these fields: `id`, `page`, `players`,
-`event`, `stage`, `date`, `year`, `format`, `side`, `finish`, `starting`, `strategy`, `title`, `cards`, `outside`, `complete`, `gemp`.
+`event`, `event_type`, `stage`, `date`, `year`, `format`, `side`, `finish`, `starting`, `strategy`, `title`, `cards`, `outside`, `complete`, `gemp`.
 
 Put it at `<application.root>/replays/wiki-decks/decks.jsonl.gz`, a folder that a deploy leaves alone. Copy it beside the old one
 first and rename it, so that GEMP never meets half a file:
@@ -113,4 +132,4 @@ the wiki, because it writes the wiki's layout and reads its card and player page
 Decks of a league game are public as soon as the game is over. The program refuses a league that is not `FINISHED`.
 A change of these names has to be made there too; `DeckFinderRequestTests` holds those of the first three.
 
-Checks: `DeckFinderTests`, `DeckFinderRequestTests`, `FoundDeckHallTests`, `tools/deck-finder-check.py`.
+Checks: `DeckFinderTests`, `DeckFinderRequestTests`, `FoundDeckHallTests`, `tools/deck-finder-check.py`; for one's own decks `OwnDeckSearchTests`, `DeckSearchWebClientTests`, `tools/deck-search-check.py`.
