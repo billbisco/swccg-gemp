@@ -1402,7 +1402,7 @@ var GempSwccgGameUI = Class.extend({
             // Guests read the chat (spectators can coach them) but can't write in it.
             this.chatBox.chatTalkDiv.hide();
             if (!this.lookCheckMode)
-                this.chatBox.appendMessage("Spectators can give you tips here. <a href='index.html' target='_blank'>Create an account</a> to chat back.", "systemMessage");
+                this.chatBox.appendMessage("Spectators can give you tips here. <a href='" + PlayNow.accountUrl() + "' target='_blank'>Create an account</a> to chat back.", "systemMessage");
         }
 
         if (this.playNowMode && !this.spectatorMode) {
@@ -2586,6 +2586,14 @@ var GempSwccgGameUI = Class.extend({
                 that.showErrorDialog("Inactivity error", "You were inactive for too long and have been removed from observing this game. If you wish to start again, click \"Refresh page\".", true, false, false);
             }
         };
+    },
+
+    /** The way off the table: the hall, or for a guest, who cannot enter it, the page that starts a game. */
+    leaveTable: function () {
+        if (this.guestMode)
+            location.href = GEMP_UI_ROOT + this.guestStartPage;
+        else
+            goToHall();
     },
 
     /** The sign-in page, which leads back to this game. */

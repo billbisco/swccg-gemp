@@ -223,6 +223,10 @@ const two2 = [[unit(), unit()], [unit(), unit()]], widest = TableLayout.half(two
 assert.deepStrictEqual(plain([widest.lines, TableLayout.half(two2, 4, 60, true).lines, TableLayout.half([], 2, 60, true).lines]), [[1, 1], [2], []]);
 const TableView = load(['tableLayout', 'tableModel', 'displaySettings', 'tableView'], {$: () => ({appendTo() { return this; }, delegate() {}, click() {}, 0: {addEventListener() {}}})})('TableView');
 assert.strictEqual(TableView.esc('<b>"x"'), '&lt;b&gt;&quot;x&quot;');
+// The end of a game: a guest has no hall to go back to, so the way on is a new game (#1885)
+const ended = (ui) => { const view = Object.assign(Object.create(TableView.prototype), {ui}); return view.news({players: [{id: 'a', name: 'a', mine: true}, {id: 'b', name: 'b'}], result: {winners: ['b'], reason: 'Opponent conceded'}}); };
+assert.ok(ended({}).includes('>Back to the hall<'));
+assert.ok(ended({guestMode: true}).includes("data-tool='hall'>New game<"));
 // A place with somebody who may be chosen does not stay folded, unless there are many of them (#1806)
 const foldedPlace = (n, state) => {
     const places = Array.from({length: n}, (x, i) => ({index: i, system: 'S', cards: [{id: 'L' + i}], groups: [{near: false, cards: [{id: i, state: state}]}]}));

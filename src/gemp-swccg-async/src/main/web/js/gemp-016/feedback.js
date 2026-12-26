@@ -373,7 +373,7 @@ var FeedbackForm = {
         else if (ui.allPlayerIds.length > 2)
             buttons["Play again"] = function () { ui.playAgain(); };
         if (ui.guestMode)
-            buttons["Create an account"] = go("");
+            buttons["Create an account"] = function () { location.href = PlayNow.accountUrl(); };
         else
             buttons["Go to Game Hall"] = goToHall;
         buttons["Stay here"] = function () { $(this).dialog("close"); };

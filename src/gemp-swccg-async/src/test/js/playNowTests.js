@@ -30,3 +30,8 @@ assert.strictEqual(PlayNow.describeGame({side: "dark", bot: "yoda", saved: true,
 assert.strictEqual(PlayNow.describeGame({side: "light", bot: "ozzel", saved: false}), "Light Side vs OzzelBot (in progress)");
 assert.strictEqual(PlayNow.describeGame({side: "light", bot: "ozzel", saved: true, turn: 0}), "Light Side vs OzzelBot");
 console.log("playNow resume ok");
+
+//test6: "Create an account" goes straight to the sign-in page; the Test server has none.
+assert.strictEqual(PlayNow.accountUrl(), "index.html");
+PlayNow.SERVER = "/play/gemp-swccg-server";
+assert.strictEqual(PlayNow.accountUrl(), "/play/gemp-swccg-server/oidc/start");
