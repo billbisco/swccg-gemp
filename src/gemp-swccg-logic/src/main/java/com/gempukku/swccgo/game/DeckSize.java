@@ -9,11 +9,17 @@ package com.gempukku.swccgo.game;
  * series, tournaments, saved games, replays) keeps the size without a schema change.
  * <p>
  * The supported range lives here: setup screens, the format library and validation all read it. A format may allow
- * larger decks than {@link #MAX_SUPPORTED} (its {@code maxDeckSizeOption}, #120), never more than {@link #HARD_MAX}.
+ * larger decks than {@link #MAX_SUPPORTED} (its {@code maxDeckSizeOption}, #120), never more than {@link #HARD_MAX}, and
+ * smaller ones than {@link #MIN_SUPPORTED} (its {@code minDeckSizeOption}, #80), never less than {@link #HARD_MIN}.
  */
 public final class DeckSize {
     /** Smallest deck size a table, league or tournament may choose. */
     public static final int MIN_SUPPORTED = 40;
+    /**
+     * Smallest deck size any format may allow (#80: Anything Goes). Bill's example: an Objective with its 3 cards, a
+     * Starting Interrupt with 3 Effects, a Starting Effect and 1 card left as Life Force.
+     */
+    public static final int HARD_MIN = 10;
     /** Largest deck size a table, league or tournament may choose. */
     public static final int MAX_SUPPORTED = 100;
     /**
@@ -31,9 +37,15 @@ public final class DeckSize {
         return size >= MIN_SUPPORTED && size <= MAX_SUPPORTED;
     }
 
-    /** Whether a format may be played at this size: from {@link #MIN_SUPPORTED} to the format's own largest option. */
+    /** Whether a format may be played at this size: from the format's own smallest option to its largest. */
     public static boolean isSupported(SwccgFormat format, int size) {
-        return size >= MIN_SUPPORTED && size <= maxFor(format);
+        return size >= minFor(format) && size <= maxFor(format);
+    }
+
+    /** The format's smallest deck size option, kept within {@link #HARD_MIN}. */
+    public static int minFor(SwccgFormat format) {
+        int min = format == null ? MIN_SUPPORTED : format.getMinDeckSizeOption();
+        return Math.min(MIN_SUPPORTED, Math.max(HARD_MIN, min));
     }
 
     /** The format's largest deck size option, kept within {@link #HARD_MAX}. */
@@ -44,7 +56,7 @@ public final class DeckSize {
 
     /** The message for a deck size outside a format's range. */
     public static String rangeMessage(SwccgFormat format) {
-        return "Deck size must be a whole number from " + MIN_SUPPORTED + " to " + maxFor(format);
+        return "Deck size must be a whole number from " + minFor(format) + " to " + maxFor(format);
     }
 
     /** The format code without a chosen size ({@code open@100} → {@code open}). */

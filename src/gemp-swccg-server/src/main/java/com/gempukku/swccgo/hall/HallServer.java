@@ -2301,8 +2301,8 @@ public class HallServer extends AbstractServer {
         } catch (IllegalArgumentException exp) {
             throw new HallException(exp.getMessage());
         }
-        if (chosenDeckSize != null && (chosenDeckSize < DeckSize.MIN_SUPPORTED || chosenDeckSize > DeckSize.HARD_MAX))
-            throw new HallException("Deck size must be a whole number from " + DeckSize.MIN_SUPPORTED + " to " + DeckSize.HARD_MAX);
+        if (chosenDeckSize != null && (chosenDeckSize < DeckSize.HARD_MIN || chosenDeckSize > DeckSize.HARD_MAX))
+            throw new HallException("Deck size must be a whole number from " + DeckSize.HARD_MIN + " to " + DeckSize.HARD_MAX);
         formatCode = DeckSize.baseCode(formatCode);
         productCode = DeckSize.baseCode(productCode);
         String mode = TournamentProduct.normalizeMode(draftMode);

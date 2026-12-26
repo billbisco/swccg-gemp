@@ -70,12 +70,12 @@ public class SwccgFormatsJsonTests {
             assertEquals("anything_goes", first.get("code"));
             assertEquals("Anything Goes", first.get("name"));
             assertEquals(Boolean.TRUE, first.get("skipFormatPool"));
-            assertEquals(40L, first.get("minDeckSize"));
+            assertEquals(10L, first.get("minDeckSize"));
             assertEquals(60L, first.get("maxDeckSize"));
             assertTrue(((JSONArray) first.get("set")).contains(601L) || ((JSONArray) first.get("set")).contains(601));
         }
         SwccgoFormatLibrary library = new SwccgoFormatLibrary(new com.gempukku.swccgo.game.SwccgCardBlueprintLibrary());
-        assertEquals(40, library.getFormat("anything_goes").getMinimumDeckSize());
+        assertEquals(10, library.getFormat("anything_goes").getMinimumDeckSize());
         assertEquals(60, library.getFormat("anything_goes").getMaximumDeckSize());
         assertTrue(library.getFormat("anything_goes").skipsFormatPool());
         assertFalse(library.getFormat("open").skipsFormatPool());

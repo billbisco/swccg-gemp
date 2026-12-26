@@ -236,5 +236,6 @@ public class CustomPoolSwccgFormat implements SwccgFormat {
     @Override public int getDefaultStartingCredits() { return _inner.getDefaultStartingCredits(); }
     @Override public String getBaseCode() { return _inner.getBaseCode(); }
     @Override public boolean isDeckSizeChosen() { return _inner.isDeckSizeChosen(); }
+    @Override public int getMinDeckSizeOption() { return _inner.getMinDeckSizeOption(); }
     @Override public int getMaxDeckSizeOption() { return _inner.getMaxDeckSizeOption(); }
 }

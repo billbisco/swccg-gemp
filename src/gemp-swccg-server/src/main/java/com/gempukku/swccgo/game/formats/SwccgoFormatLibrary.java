@@ -109,6 +109,10 @@ public class SwccgoFormatLibrary {
                         format.setRequiredDeckSize(deckSize.intValue());
                     }
 
+                    Long minDeckSizeOption = (Long) formatDef.get("minDeckSizeOption");
+                    if (minDeckSizeOption != null)
+                        format.setMinDeckSizeOption(minDeckSizeOption.intValue());
+
                     Long maxDeckSizeOption = (Long) formatDef.get("maxDeckSizeOption");
                     if (maxDeckSizeOption != null)
                         format.setMaxDeckSizeOption(maxDeckSizeOption.intValue());

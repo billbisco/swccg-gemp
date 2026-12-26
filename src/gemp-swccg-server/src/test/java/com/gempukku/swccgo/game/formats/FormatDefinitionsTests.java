@@ -83,7 +83,7 @@ public class FormatDefinitionsTests {
     @Test
     public void TheShortNotesSayWhatTheFormatDoes() {
         assertEquals(List.of(), notes("premiere"));
-        assertTrue(notes("anything_goes").contains("Decks of 40 to 60 cards."));
+        assertTrue(notes("anything_goes").contains("Decks of 10 to 60 cards."));
         assertTrue(notes("anything_goes").contains("Older texts of a card may be played beside its current one."));
         assertTrue(notes("anything_goes").contains("A deck may have more than one Objective."));
         assertTrue(notes("premiere_ds2").contains("An older text is used for: Projective Telepathy."));

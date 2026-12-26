@@ -68,6 +68,11 @@ public class DeckSizeSwccgFormat implements SwccgFormat {
     }
 
     @Override
+    public int getMinDeckSizeOption() {
+        return _base.getMinDeckSizeOption();
+    }
+
+    @Override
     public int getMaxDeckSizeOption() {
         return _base.getMaxDeckSizeOption();
     }
