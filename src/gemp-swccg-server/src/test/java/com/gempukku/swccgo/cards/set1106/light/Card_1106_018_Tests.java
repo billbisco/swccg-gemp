@@ -103,6 +103,9 @@ public class Card_1106_018_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
+            // An Unusual Amount Of Fear asks which other cards go under it; the Hidden Base system stays outside
+            if (scn.LSDecisionAvailable("to stack under"))
+                scn.LSChooseCards();
         }
     };
 

@@ -3,7 +3,6 @@ package com.gempukku.swccgo.cards.set2240.light;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.set601.light.Card601_039;
 import com.gempukku.swccgo.common.LegacyVersion;
-import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -45,7 +44,7 @@ public class Card2240_078 extends Card601_039 {
             action.skipInitialMessageAndAnimation();
             // Perform result(s)
             action.appendEffect(
-                    new StackCardsFromOutsideDeckEffect(action, playerId, 1, GameConditions.startingEffectShieldCap(game, OUTSIDE_DECK_CARDS), self, Filters.Defensive_Shield));
+                    new StackCardsFromOutsideDeckEffect(action, playerId, 1, GameConditions.startingEffectShieldCap(game, OUTSIDE_DECK_CARDS), self).suggestShields());
             return Collections.singletonList(action);
         }
         return null;
