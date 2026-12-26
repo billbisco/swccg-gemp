@@ -27,19 +27,19 @@
     #chat { padding-top: 22px; }
     #chat .hall-chat-resizer { height: 24px; }
 
-    /* the pages of the other tabs, but for the admins' */
-    #main > .ui-tabs-panel > :not(#adminMain) :is(input:not([type=checkbox]):not([type=radio]), select:not(.sp-native), textarea) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
-    #main > .ui-tabs-panel > :not(#adminMain, #gameHallMain) :is(button, .ui-button) { min-height: 40px; }
-    #main > .ui-tabs-panel > :not(#adminMain, #gameHallMain) :is(button, .ui-button) { min-width: 40px; }
+    /* the pages of the other tabs */
+    #main > .ui-tabs-panel > * :is(input:not([type=checkbox]):not([type=radio]), select:not(.sp-native), textarea) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
+    #main > .ui-tabs-panel > :not(#gameHallMain) :is(button, .ui-button) { min-width: 40px; min-height: 40px; }
+    #adminMain :is(input[type=checkbox], input[type=radio]) { width: 28px; height: 28px; vertical-align: middle; }
+    #adminMain :is(button, .ui-button) { font-size: 13px; }
     #main .article { max-width: 100%; box-sizing: border-box; }
-    .fd-pictures { display: inline-flex; align-items: center; min-height: 40px; }
-    .fd-index a { padding: 11px 4px; }
-    #main > .ui-tabs-panel > :not(#adminMain) .sub-tabs li a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
+    #main > .ui-tabs-panel .ui-tabs-nav li a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
 
     .play-flow select:not(.sp-native), .play-flow textarea, .play-flow input:not([type=checkbox]):not([type=radio]), .play-flow .sp-button, .sp-popup .sp-search { box-sizing: border-box; min-height: 40px; font-size: 16px; }
     .play-flow button, .sp-popup button, .sp-popup .sp-option, .sp-popup .sp-link, .play-flow summary, .ui-dialog button { min-height: 40px; }
     .play-flow button, .sp-popup button, .ui-dialog button { min-width: 40px; }
     .play-flow input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
+    .play-flow .play-form-row:has(> input[type=checkbox]) > label { display: flex; align-items: center; min-height: 40px; }
     .play-flow label:has(> input), .play-flow label.play-private-label { min-height: 40px; min-width: 40px; display: flex; align-items: center; gap: 6px; }
     .play-flow .play-submit-button.ui-button, .play-flow .table-create-button.ui-button { min-height: 44px; padding: 4px 18px; font-size: 16px !important; }
     .play-flow .format-about a { display: inline-flex; align-items: center; min-height: 40px; padding: 0; }
@@ -53,7 +53,7 @@
 /* ---- a phone: the lists have the screen, the bar with Play is under the thumb, the chat opens over the lists ---- */
 /* on a tablet the rule for all of these buttons would show it again */
 @media (min-width: 701px) and (min-height: 501px) { #infoButtons .hall-phone-only { display: none; } }
-@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+@media (max-width: 700px), (max-height: 500px) and (max-width: 1000px) and (pointer: coarse) {
     html, body { height: 100%; }
     body { box-sizing: border-box; margin: 0; padding: 4px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); overflow: hidden; }
     @supports (height: 100dvh) { html, body { height: 100dvh; } }
@@ -117,7 +117,7 @@
 }
 
 /* ---- a phone held sideways: one row of tabs, and forms from edge to edge ---- */
-@media (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 1000px) and (pointer: coarse) {
     #tabs .ui-tabs-nav { flex-wrap: nowrap; }
     #tabs .ui-tabs-nav li { flex: 1 1 auto; min-width: 0; }
     .play-flow .play-flow-panel, .play-options-workspace.play-options-active { max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); }
@@ -135,6 +135,8 @@
     .hall-chat-open #chat { flex: 0 0 auto; height: 220px !important; }
     .play-flow .play-form-actions { position: static; }
 }
+/* ---- the keyboard leaves a phone held sideways hardly more than the field: the button at the foot of a form moves away with it ---- */
+@media (max-height: 220px) and (max-width: 1000px) and (pointer: coarse) { .play-flow .play-form-actions { position: static; } }
 @media (max-width: 340px) { #main .hall-primary-actions .hall-play-button { font-size: 13px !important; } #main .hall-play-button .ui-button-text { padding: 0; } }
 /* the tabs of a small window with a mouse */
 @media (max-width: 700px) and (pointer: fine), (max-width: 700px) and (pointer: none) { #tabs .ui-tabs-nav li > a.custom-icon { min-height: 30px; } }

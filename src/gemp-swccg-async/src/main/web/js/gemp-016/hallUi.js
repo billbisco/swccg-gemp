@@ -209,7 +209,8 @@ var HallChatResizer = Class.extend({
         // Without a stored height the chat takes its default, but never more than a third of a short window: on a
         // laptop screen the tables would otherwise be squeezed into a couple of rows before anything is dragged.
         var stored = parseInt($.cookie(this.COOKIE), 10);
-        this.apply(isNaN(stored) ? Math.min(this.DEFAULT_HEIGHT, Math.round($(window).height() / 3)) : stored);
+        this.wanted = isNaN(stored) ? Math.min(this.DEFAULT_HEIGHT, Math.round($(window).height() / 3)) : stored;
+        this.apply(this.wanted);
 
         this.handle.on("pointerdown", function (event) {
             that.start(event.originalEvent || event);
@@ -226,7 +227,8 @@ var HallChatResizer = Class.extend({
             that.save();
         });
         $(window).on("resize.hallChatResize", function () {
-            that.apply(that.chat.height());
+            // The height that the player chose, as far as there is room now: a keyboard on the screen takes half of it for a moment
+            that.apply(that.wanted);
         });
     },
 
@@ -242,7 +244,8 @@ var HallChatResizer = Class.extend({
     },
 
     save: function () {
-        $.cookie(this.COOKIE, this.chat.height(), {expires: 365});
+        this.wanted = this.chat.height();
+        $.cookie(this.COOKIE, this.wanted, {expires: 365});
     },
 
     start: function (event) {

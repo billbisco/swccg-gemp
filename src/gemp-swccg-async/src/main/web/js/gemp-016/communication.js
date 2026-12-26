@@ -2084,19 +2084,6 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
-    getRegistrationForm:function (callback, errorMap) {
-        $.ajax({
-            type:"POST",
-            url:GEMP_UI_ROOT + "includes/registrationForm.html",
-            cache:false,
-            async:false,
-            data:{
-                participantId:getUrlParam("participantId")},
-            success:this.deliveryCheck(callback),
-            error:this.errorCheck(errorMap),
-            dataType:"html"
-        });
-    },
     getTournamentProducts:function (callback, errorMap) {
         $.ajax({
             type:"GET",

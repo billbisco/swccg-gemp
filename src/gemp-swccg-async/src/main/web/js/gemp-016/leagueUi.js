@@ -567,7 +567,7 @@ LeagueUI.prototype.renderLeagues = function (details) {
 /** "How scoring works" (#1434 R3): two or three short lines from the event's settings. */
 LeaguePages.scoringBox = function (body) {
     var lines = (body && body.scoring) || ["Equal records are ordered by differential, then lost-pile differential, then at random."];
-    var box = $("<div class='league-scoring'></div>").css({fontSize: "85%", color: "#8d8d96", margin: "0 0 6px"});
+    var box = $("<div class='league-scoring'></div>").css({fontSize: "max(12px, 85%)", color: "#8d8d96", margin: "0 0 6px"});
     $.each(lines, function (i, line) { box.append($("<div></div>").text(line)); });
     return box;
 };

@@ -54,7 +54,7 @@ class HallPhone {
     /** The server's clock has no room in a phone's bar: it is with the connection, behind the dot. */
     placeClock() {
         const clock = document.querySelector(".hall-server-time"), bar = clock.parentNode, popup = document.getElementById("hall-connection-popup");
-        const phone = window.matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)");
+        const phone = window.matchMedia("(max-width: 700px), (max-height: 500px) and (max-width: 1000px) and (pointer: coarse)");
         const place = () => (phone.matches ? popup : bar).appendChild(clock);
         phone.addEventListener("change", place);
         place();

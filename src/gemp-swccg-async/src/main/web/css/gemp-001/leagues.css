@@ -33,6 +33,8 @@
     :is(.league-page, .championship-leagues) input[size='4'] { min-width: 110px; }
     .league-attention ul { padding-left: 18px; }
 }
+/* half a screen: a list of the director that is wider moves by itself, and not the page */
+@media (min-width: 701px) and (max-width: 1200px) and (pointer: fine) { .league-cards { display: block; overflow-x: auto; } }
 @media (max-width: 700px) {
     .league-standings { font-size: 12px; }
     .league-standings td, .league-standings th { padding: 2px 1px; }

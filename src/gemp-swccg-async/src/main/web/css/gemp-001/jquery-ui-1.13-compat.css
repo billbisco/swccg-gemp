@@ -125,6 +125,9 @@ body .league-join-block-compact .leagueMembership .ui-button.league-join-button 
     white-space: nowrap;
 }
 
+/* The cross is easier to hit than it looks. */
+.ui-dialog .ui-dialog-titlebar-close::after { content: ""; position: absolute; inset: -4px; }
+
 /* ---- Windows for a finger: the closing cross and the buttons at the foot are at least 40px, on every page and in every window. The same rule stands in
    jquery-ui-1.13-pages.css: a page has one of the two files. --page-shrunk: a page that a phone draws smaller says by how much (cardDetails.css). ---- */
 @media (pointer: coarse) {

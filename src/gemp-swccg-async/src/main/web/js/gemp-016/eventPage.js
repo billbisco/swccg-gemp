@@ -132,6 +132,11 @@ EventPage.prototype.showEvent = function () {
         columns.push(column("Diff.", "differential", "The Life Force that was left in the games they won"));
     this.root.append(event.standings.length ? EventDrawer.standingsTable(event.standings, columns, false) : $("<p>Nobody is in it yet.</p>"));
 
+    // What a short head means: a finger can't ask for its title
+    $.each(columns, function (i, one) {
+        if (one.long && event.standings.length && one.title !== "#")
+            that.root.append($("<p class='ep-short'></p>").text(one.title + " " + one.long + "."));
+    });
     this.root.append("<h2>Games</h2>");
     if (!event.games.length)
         this.root.append("<p>No game has been played yet.</p>");
