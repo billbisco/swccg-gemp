@@ -47,7 +47,7 @@ var SwccgWikiDeck = {
 
     /**
      * What the player has to know about the opened deck, one sentence or two per line.
-     * @param deck {title, missing: [{title, count}], unread: same, otherSide: same, standIns: [{title, played}], outside: number}
+     * @param deck {title, missing: [{title, count}], unread: same, otherSide: same, standIns: [{title, played}], newerTexts: [title], outside: number}
      */
     lines: function (deck) {
         var lines = ["\"" + deck.title + "\" is open. It isn't saved yet: change what you like, then press Save deck (the disk) to keep it."];
@@ -70,6 +70,8 @@ var SwccgWikiDeck = {
             }
             lines.push("GEMP doesn't have the version the player used, so the closest one is in its place: " + this.list(items) + ".");
         }
+        if (deck.newerTexts && deck.newerTexts.length > 0)
+            lines.push("The list has an older text of these cards. They are here with the text that was in force on the day of the deck: " + this.list(deck.newerTexts) + ".");
         if (deck.outside > 0)
             lines.push(deck.outside + (deck.outside === 1 ? " card is" : " cards are") + " outside the deck (Defensive Shields and the like).");
         return lines;

@@ -1,6 +1,7 @@
 // The Sabacc Campaign at the table (swccg-guild/work#1802, #1803). Loaded after sabaccTable.js: when the view
 // carries `campaign` (a campaign table), the table shows the chapter, the opponent's bank meter and your purse,
-// and every way out leads back to campaign.html instead of the Hall.
+// and every way out leads back to campaign.html instead of the Hall. Inside the campaign's page (campaignHost.js,
+// swccg-guild/work#1849) a way out tells that page the table is over, and the music plays there.
 (function () {
     if (typeof SabaccTablePage === "undefined")
         return;
@@ -14,12 +15,106 @@
         return url;
     }
 
+    var Host = CampaignHost.game;
+
+    /** Back to the campaign: the page around this one, or its address when the table was opened by itself. */
+    P.leaveForCampaign = function (skipped) {
+        if (!Host.hosted) {
+            window.location.href = campaignUrl();
+            return;
+        }
+        this.closedForGood = true;
+        var v = this.view || {}, c = v.campaign || {};
+        // What the table came to. Without a finished table the game is only left: the campaign offers it again
+        Host.finish(v.finished || skipped ? { gameId: this.gameId, beaten: !!c.beaten, purse: c.purse, skipped: !!skipped } : null);
+    };
+
+    if (Host.hosted) {
+        var page = null;
+        $("body").addClass("sb-hosted");
+        $(document).delegate("a[href]", "click", function (e) {
+            var href = $(this).attr("href");
+            if (href.indexOf("campaign.html") === 0) {
+                e.preventDefault();
+                page.leaveForCampaign();
+            } else if (!$(this).attr("target") && href.charAt(0) !== "#") {
+                $(this).attr("target", "_top");
+            }
+        });
+
+        var start = P.start;
+        P.start = function () {
+            page = this;
+            // What the dealer says and the scenes wait until the player sees the table
+            Host.whenShown(function () {
+                if (page.view)
+                    page.draw();
+            });
+            return start.apply(this, arguments);
+        };
+
+        var drawSay = P.drawSay;
+        P.drawSay = function (v) {
+            if (!Host.isShown())
+                return;
+            if (!this.heardFirst) {
+                // said while the table was loading: still news to the player
+                this.heardFirst = true;
+                var says = v.says || [];
+                if (says.length && !v.handInProgress)
+                    says[says.length - 1].ageMs = 0;
+            }
+            return drawSay.apply(this, arguments);
+        };
+
+        // One player for the whole campaign, in the page around this one; the button and the slider here work on it
+        var startMusic = P.startMusic;
+        P.startMusic = function () {
+            var real = window.Audio;
+            var script = (this.view || {}).prologue;
+            window.Audio = function (src) { return new Host.Audio(script && script.music ? script.music : src); };
+            try {
+                return startMusic.apply(this, arguments);
+            } finally {
+                window.Audio = real;
+            }
+        };
+    }
+
+    /** Tells the campaign's page that the table can be shown, once its pictures are here. */
+    P.readyForHost = function () {
+        if (this.toldReady)
+            return;
+        this.toldReady = true;
+        var v = this.view || {}, t = v.table || {}, pr = v.prologue || {};
+        var left = 0, told = false;
+        var one = function () {
+            if (--left <= 0 && !told) {
+                told = true;
+                Host.ready();
+            }
+        };
+        $.each([pr.background || t.background, pr.portrait || t.portrait], function (i, src) {
+            if (!src)
+                return;
+            left++;
+            var img = new Image();
+            img.onload = img.onerror = one;
+            img.src = src;
+        });
+        if (!left)
+            one();
+        setTimeout(function () { left = 0; one(); }, 2500);
+    };
+
     var draw = P.draw;
     P.draw = function () {
         draw.apply(this, arguments);
         var v = this.view;
         if (v && v.campaign)
             this.drawCampaign(v);
+        if (v && Host.hosted)
+            this.readyForHost();
     };
 
     P.drawCampaign = function (v) {
@@ -37,7 +132,7 @@
             this.$(".sb-leave").unbind("click").bind("click", function () {
                 var cur = that.view || {};
                 if (cur.role !== "punter" || cur.finished) {
-                    window.location.href = campaignUrl();
+                    that.leaveForCampaign();
                     return;
                 }
                 if (cur.handInProgress)
@@ -122,5 +217,7 @@
         fatal.apply(this, arguments);
         if (getUrlParam("campaign") === "1")
             this.$(".sb-overlay a[href='hall.html']").attr("href", campaignUrl()).text("Back to the campaign");
+        if (Host.hosted)
+            this.readyForHost();
     };
 })();

@@ -623,6 +623,9 @@ var GempSwccgHallUI = Class.extend({
         // "Duel again" after a lightsaber match leads here
         if (this.lightsaberPanel != null && getUrlParam("lightsaber"))
             this.showLightsaberPanel();
+        // "Debate again" after a Senate debate leads here
+        if (this.senatePanel != null && getUrlParam("senate"))
+            this.showSenatePanel();
         // "Play again" in a finished game leads here
         if (this.seatsPanel != null && getUrlParam("seats"))
             this.seatsPanel.openNew(getUrlParam("seats"));
@@ -773,6 +776,8 @@ var GempSwccgHallUI = Class.extend({
                 that.showPlaySelection();
             } else if (that.lightsaberPanel != null && that.lightsaberPanel.isOpen()) {
                 that.showPlaySelection();
+            } else if (that.senatePanel != null && that.senatePanel.isOpen()) {
+                that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
                     || (that.playBotPanel != null && that.playBotPanel.is(":visible"))
                     || (that.playTournamentSelectionPanel != null && that.playTournamentSelectionPanel.is(":visible"))
@@ -820,6 +825,11 @@ var GempSwccgHallUI = Class.extend({
             this.lightsaberPanel = new LightsaberPanel(this);
             this.playSelectionPanel.append(this.lightsaberPanel.choiceButton());
         }
+        // Senate Politics: its panel is in senateSetup.js
+        if (typeof SenatePanel !== "undefined" && SenatePanel) {
+            this.senatePanel = new SenatePanel(this);
+            this.playSelectionPanel.append(this.senatePanel.choiceButton());
+        }
         panel.append(this.playSelectionPanel);
 
         this.playTournamentSelectionPanel = $("<div id='create-tournament-selection' class='play-selection' style='display:none'></div>");
@@ -852,13 +862,7 @@ var GempSwccgHallUI = Class.extend({
             .append($("<div class='sabacc-campaign-title'></div>").text("Campaign: The Long Way Back"))
             .append($("<div class='sabacc-campaign-blurb'></div>").text("Lando left you stranded on Tatooine. Win your way to Cloud City.")));
         var campaignButton = $("<button type='button'>Campaign</button>");
-        campaignButton.button().click(function () {
-            var url = "campaign.html";
-            var participantId = getUrlParam("participantId");
-            if (participantId != null)
-                url += "?participantId=" + encodeURIComponent(participantId);
-            window.open(url, "_blank");
-        });
+        campaignButton.button().click(function () { that.openCampaign("campaign.html"); });
         campaignBanner.append(campaignButton);
         this.playSabaccPanel.append(campaignBanner);
         // shown once the server has the campaign (Test first, then Play)
@@ -921,6 +925,8 @@ var GempSwccgHallUI = Class.extend({
             panel.append(this.podracePanel.panel);
         if (this.lightsaberPanel != null)
             panel.append(this.lightsaberPanel.panel);
+        if (this.senatePanel != null)
+            panel.append(this.senatePanel.panel);
         var thatSabacc = this;
         this.sabaccDealerSelect.bind("change", function () { thatSabacc.fillSabaccDecks(); });
         this.sabaccStakesSelect.bind("change", function () { thatSabacc.sabaccRefreshStakeNote(); });
@@ -2280,7 +2286,7 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
-    /** Hides the Sabacc, Podracing and Lightsaber Combat Dueling panels. */
+    /** Hides the Sabacc, Podracing, Lightsaber Combat Dueling and Senate Politics panels. */
     hideSabaccPanels:function() {
         if (this.playSabaccPanel != null)
             this.playSabaccPanel.hide();
@@ -2288,6 +2294,20 @@ var GempSwccgHallUI = Class.extend({
             this.podracePanel.hide();
         if (this.lightsaberPanel != null)
             this.lightsaberPanel.hide();
+        if (this.senatePanel != null)
+            this.senatePanel.hide();
+    },
+
+    showSenatePanel:function() {
+        if (this.senatePanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "senate";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Senate Politics");
+        this.senatePanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
     },
 
     showLightsaberPanel:function() {
@@ -4449,12 +4469,23 @@ var GempSwccgHallUI = Class.extend({
         this.lightsaberGameIds[gameId] = true;
     },
 
-    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, else "game.html". */
+    /** A Senate debate's game: opened on its own page. */
+    markSenateGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.senateGameIds == null)
+            this.senateGameIds = {};
+        this.senateGameIds[gameId] = true;
+    },
+
+    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, "senate.html" for a Senate debate, else "game.html". */
     gamePage:function(gameId) {
         if (this.podraceGameIds != null && this.podraceGameIds[gameId])
             return "podrace.html";
         if (this.lightsaberGameIds != null && this.lightsaberGameIds[gameId])
             return "lightsaber.html";
+        if (this.senateGameIds != null && this.senateGameIds[gameId])
+            return "senate.html";
         if (this.sabaccGameIds != null && this.sabaccGameIds[gameId])
             return "sabacc.html";
         // The table being opened from the Sabacc panel (its newGame can come before the panel's answer)
@@ -4464,6 +4495,8 @@ var GempSwccgHallUI = Class.extend({
             return "podrace.html";
         if (this.lightsaberPanel != null && this.lightsaberPanel.starting)
             return "lightsaber.html";
+        if (this.senatePanel != null && this.senatePanel.starting)
+            return "senate.html";
         return "game.html";
     },
 
@@ -4504,6 +4537,31 @@ var GempSwccgHallUI = Class.extend({
         GameTab.openUnlessShown(gameId, getUrlParam("participantId"), function () {
             that.openUnlessRematch(gameId);
         });
+    },
+
+    campaignUrl:function(page) {
+        var participantId = getUrlParam("participantId");
+        return page + (participantId != null ? "?participantId=" + encodeURIComponent(participantId) : "");
+    },
+
+    /** A campaign has one tab: the one this Hall opened comes forward as it is, with the game that is running in it. */
+    openCampaign:function(page) {
+        var url = this.campaignUrl(page);
+        // by name, so that it is found again after the Hall is refreshed; one tab a seat for an admin who plays both
+        var name = "gemp-" + url.replace(/[^a-zA-Z0-9]+/g, "-");
+        var win = window.open("", name);
+        if (!win) {
+            this.openOrOffer("campaign:" + url, url, "Your campaign", "Your browser blocked the new window.", "Open the campaign");
+            return;
+        }
+        var there = false;
+        try {
+            there = win.location.pathname.split("/").pop() === page;
+        } catch (e) {
+        }
+        if (!there)
+            win.location.href = url;
+        win.focus();
     },
 
     openStartedGame:function(gameId, existingWin) {
@@ -5888,8 +5946,18 @@ var GempSwccgHallUI = Class.extend({
                         } else if (table.getAttribute("formatCode") === "lightsaber") {
                             gamePage = "lightsaber.html";
                             this.markLightsaberGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "senate") {
+                            gamePage = "senate.html";
+                            this.markSenateGame(gameId);
                         }
-                        if (playing == "true") {
+                        if (playing == "true" && table.getAttribute("campaignPage")) {
+                            // a campaign's game: its own page shows it (swccg-guild/work#1849)
+                            (function (page, hall) {
+                                lastField.append($("<a class='hall-row-link'></a>").attr("href", hall.campaignUrl(page))
+                                    .text("Back to the campaign").button()
+                                    .click(function (e) { e.preventDefault(); hall.openCampaign(page); }));
+                            })(table.getAttribute("campaignPage"), this);
+                        } else if (playing == "true") {
                             var participantId = getUrlParam("participantId");
                             var participantIdAppend = "";
                             if (participantId != null)

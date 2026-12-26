@@ -9,16 +9,36 @@
 //   cast        up to 3 people side by side: [{name, portrait}, …]; the one named as speaker is lit, the others
 //               dimmed (the Dark Side Lobot and two troopers walking you to the landing platform)
 //   stake       {image, label, credits}: something slides onto the table and a credits counter fills
-//   travel      {from, to, label}: the first picture shrinks away, the second grows in; or a chain,
-//               {steps: [{image, zoom: "in"|"out", hold}], label}: each picture in turn, zooming in (growing from
-//               small) or out (starting big and shrinking) — Cloud City, the cloud sectors, Bespin shrinking away,
-//               then Tatooine growing
+//   travel      {from, to, label}: the first picture shrinks away, the second grows in
+//   parked      a flight's name: its first moment as the place (the craft standing on its landing platform)
+//   flight      a flight's name (or the flight itself): flies it, then goes on by itself; see "Flights" below
+//   aside       true: the people stand small at the sides, so the place between them stays clear and sharp
 //   effect      "shake" or "flash" on top of the rest
 //   music       a track to switch to (path); the volume and mute are the table's (kept in this browser)
 //   hold        milliseconds to wait, then go on without a click
 // A beat with text waits for a click (or Enter/Space); one without text goes on by itself once its animation ends.
 // "{ship}" (or any {name} in opts.vars) in a beat's text or caption is replaced (the ship's fixed name).
 // Skip (always shown when the page allows it) leaves the whole prologue.
+//
+// Flights: a journey as one unbroken shot (swccg-guild/work#1802, point 7), from layered pictures that the camera moves
+// past while the craft stays in view. A scene keeps its flights by name in "flights"; any journey can be one (Bespin to
+// Tatooine, into the Death Star on a tractor beam, down to Yavin 4). A click or Enter jumps to the flight's end; with
+// prefers-reduced-motion it's a few still pictures that fade into each other. A flight has:
+//   craft       {image, wing, gear, size, hinge, engine: [x, y], start: pose}: the craft cut out of its picture. Wing (the
+//               near one, folding up about the line `hinge` % down) and gear (the landing skids) are optional pictures
+//               on the same canvas; engine is where its exhaust glows, in % of the canvas
+//   stages      [{ms, craft: pose, stars, warp, shake, still, say: {speaker, text, delay, ms}, layers: […]}, …], one after
+//               another. The craft's pose, stars (0-1), warp (0-1, stars drawn out into streaks) and shake (pixels) are
+//               where they stand at the stage's end; anything left out stays as it was, and all of it glides through the
+//               stages without stopping. still: the moment (ms into the stage) shown instead with reduced motion
+//   pose        {x, y, scale, tilt, wing: 0 folded up - 1 down, gear: 0-1, glow: 0-1 (rear engines), lift: 0-1 (the glow
+//               below), opacity}. x and y are % of the screen from its middle, tilt degrees (over 0 lifts a nose on the left)
+//   layer       a picture (image) or a colour or gradient (fill), alive from the start of its stage plus `delay` to the
+//               stage's end plus `stay` (ms); `in` and `out`: how long it fades. It covers the screen (`focus`: the % of its
+//               width kept in view on a narrow one), or has a `size` in % of the screen's mean side (`ratio`: a fill's
+//               height / width). path: [{at, x, y, scale, tilt, opacity}, …], `at` in ms of its life; front: before the craft
+//   layer.puffs for clouds streaming past: {images, count, size: [far, near], ms: [slow, fast], angle (degrees the clouds
+//               move to, 0 right, 90 down), opacity, seed}; the near ones are bigger, faster and in front of the craft
 var SabaccScenes = (function () {
     var VOLUME_KEY = "sabaccVolume", MUTED_KEY = "sabaccMuted";
 
@@ -114,9 +134,287 @@ var SabaccScenes = (function () {
         return $("<" + tag + "></" + tag + ">").addClass(cls || "");
     }
 
+    // ---- flights
+    var REDUCED = "(prefers-reduced-motion: reduce)";
+    var POSE = { x: 0, y: 0, scale: 1, tilt: 0, wing: 1, gear: 0, glow: 0, lift: 0, opacity: 1 };
+
+    function reducedMotion() {
+        return !!(window.matchMedia && window.matchMedia(REDUCED).matches);
+    }
+
+    function clamp(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+
+    /** A smooth line through [[time, value], …] that never overshoots (a monotone cubic), so nothing jerks or stops at a key. */
+    function curve(keys) {
+        var n = keys.length, slope = [], tangent = [], i;
+        for (i = 0; i < n - 1; i++)
+            slope.push((keys[i + 1][1] - keys[i][1]) / Math.max(1, keys[i + 1][0] - keys[i][0]));
+        for (i = 0; i < n; i++) {
+            if (i === 0 || i === n - 1 || slope[i - 1] * slope[i] <= 0)
+                tangent.push(0);
+            else
+                tangent.push(2 * slope[i - 1] * slope[i] / (slope[i - 1] + slope[i]));
+        }
+        return function (t) {
+            if (t <= keys[0][0])
+                return keys[0][1];
+            for (var k = 0; k < n - 1; k++) {
+                var from = keys[k], to = keys[k + 1];
+                if (t < to[0]) {
+                    var h = to[0] - from[0], u = (t - from[0]) / h, u2 = u * u, u3 = u2 * u;
+                    return (2 * u3 - 3 * u2 + 1) * from[1] + (u3 - 2 * u2 + u) * h * tangent[k]
+                        + (3 * u2 - 2 * u3) * to[1] + (u3 - u2) * h * tangent[k + 1];
+                }
+            }
+            return keys[n - 1][1];
+        };
+    }
+
+    /** Curves for these names from key frames {at, name: value, …}; a name a key leaves out has no key there. */
+    function curves(frames, defaults) {
+        var out = {};
+        $.each(defaults, function (name, start) {
+            var keys = [];
+            $.each(frames, function (i, f) {
+                if (typeof f[name] === "number")
+                    keys.push([f.at || 0, f[name]]);
+            });
+            out[name] = curve(keys.length ? keys : [[0, start]]);
+        });
+        return out;
+    }
+
+    /** Numbers that look random but are the same every time. */
+    function dice(seed) {
+        var s = (seed || 1) * 48271 % 2147483647;
+        return function () {
+            s = s * 48271 % 2147483647;
+            return s / 2147483647;
+        };
+    }
+
+    function flightPictures(flight) {
+        var craft = flight.craft || {}, all = [craft.image, craft.wing, craft.gear];
+        $.each(flight.stages || [], function (i, stage) {
+            $.each(stage.layers || [], function (j, layer) {
+                all.push(layer.image);
+                if (layer.puffs)
+                    all = all.concat(layer.puffs.images);
+            });
+        });
+        return all.filter(function (src, i) { return src && all.indexOf(src) === i; });
+    }
+
+    var pictures = {};
+
+    /** Loads a flight's pictures ahead of time; calls ready() once they are here (or after 6 seconds without them). */
+    function loadFlight(flight, ready) {
+        var list = flightPictures(flight), left = list.length, called = false;
+        function finished() {
+            if (!called && ready) {
+                called = true;
+                ready();
+            }
+        }
+        function one() {
+            if (--left <= 0)
+                finished();
+        }
+        if (!left)
+            finished();
+        $.each(list, function (i, src) {
+            var img = pictures[src];
+            if (!img) {
+                img = pictures[src] = new Image();
+                img.src = resolve(src);
+            }
+            if (img.decode)
+                img.decode().then(one, one);
+            else if (img.complete)
+                one();
+            else
+                $(img).one("load error", one);
+        });
+        setTimeout(finished, 6000);
+    }
+
     /**
-     * Plays a scene. opts: onDone() when the last beat is over; onSkip() for the Skip button (left out: no Skip);
-     * skipLabel; music (a track to start with).
+     * Builds a flight in `box`. render(t) draws its moment t (ms): the picture depends on t alone, so it can be stepped
+     * and tested. Each frame changes transforms and opacities (and one canvas of stars), never the layout.
+     */
+    function buildFlight(flight, box) {
+        var W = 0, H = 0, mean = 0, items = [], starts = [], length = 0;
+        var stages = flight.stages || [], craft = flight.craft || {};
+        $.each(stages, function (i, stage) { starts.push(length); length += stage.ms; });
+        var back = el("div", "ss-flight-layers"), front = el("div", "ss-flight-layers");
+        var canvas = $("<canvas class='ss-flight-stars'></canvas>")[0], pen = canvas.getContext("2d");
+        var world = el("div", "ss-flight-world").append(back);
+
+        function picture(src, cls) {
+            return $("<img alt='' draggable='false'>").addClass(cls || "").attr("src", resolve(src));
+        }
+
+        function add(layer, start, end, path) {
+            var node = layer.image ? picture(layer.image) : el("div").css("background", layer.fill);
+            node.addClass("ss-flight-layer").css("visibility", "hidden");
+            (layer.front ? front : back).append(node);
+            items.push({ layer: layer, node: node[0], start: start, end: end, shown: false,
+                at: curves(path || layer.path || [], { x: 0, y: 0, scale: 1, tilt: 0, opacity: 1 }) });
+        }
+
+        function addPuffs(layer, start, end) {
+            var p = layer.puffs, roll = dice(p.seed), dir = (p.angle || 0) * Math.PI / 180;
+            for (var i = 0; i < p.count; i++) {
+                var near = (i + roll()) / p.count;   // 0 far, 1 near
+                var ms = p.ms[0] + (p.ms[1] - p.ms[0]) * near;
+                var size = p.size[0] + (p.size[1] - p.size[0]) * near;
+                var from = start + Math.max(0, end - start - ms) * ((i * 0.618 + roll() * 0.2) % 1);
+                var across = (roll() - 0.5) * 120, far = 75 + size * 0.7;
+                var x = Math.cos(dir), y = Math.sin(dir);
+                add({ image: p.images[i % p.images.length], size: size, front: near > 0.55, in: ms * 0.18, out: ms * 0.18 }, from, from + ms, [
+                    { at: 0, x: -x * far - y * across, y: -y * far + x * across, scale: 0.9, tilt: (roll() - 0.5) * 30, opacity: p.opacity || 1 },
+                    { at: ms, x: x * far - y * across, y: y * far + x * across, scale: 1.15 }]);
+            }
+        }
+
+        $.each(stages, function (i, stage) {
+            $.each(stage.layers || [], function (j, layer) {
+                var start = starts[i] + (layer.delay || 0), end = starts[i] + stage.ms + (layer.stay || 0);
+                if (layer.puffs)
+                    addPuffs(layer, start, end);
+                else
+                    add(layer, start, end);
+            });
+        });
+
+        // the craft: its far parts, the glow of its engines, the near wing
+        var ship = el("div", "ss-craft"), lift = el("div", "ss-craft-lift"), shadow = el("div", "ss-craft-shadow"), glow = el("div", "ss-craft-glow"), wing = null, gear = null;
+        var hinge = craft.hinge || 50, engine = craft.engine || [100, 50];
+        ship.append(shadow).append(lift);
+        if (craft.gear)
+            ship.append(gear = picture(craft.gear).css("transform-origin", "50% 60%"));
+        ship.append(glow.css({ left: engine[0] + "%", top: engine[1] + "%" }));
+        if (craft.image)
+            ship.append(picture(craft.image));
+        if (craft.wing)
+            ship.append(wing = picture(craft.wing).css("transform-origin", "50% " + hinge + "%"));
+        world.append(ship).append(front);
+        box.append(canvas).append(world);
+
+        var frames = [$.extend({ at: 0 }, POSE, craft.start)], sky = [{ at: 0, stars: 0, warp: 0, shake: 0 }];
+        $.each(stages, function (i, stage) {
+            var at = starts[i] + stage.ms;
+            frames.push($.extend({}, frames[frames.length - 1], stage.craft, { at: at }));
+            sky.push($.extend({}, sky[sky.length - 1], { at: at }, typeof stage.stars === "number" ? { stars: stage.stars } : {},
+                typeof stage.warp === "number" ? { warp: stage.warp } : {}, { shake: stage.shake || 0 }));
+        });
+        var pose = curves(frames, POSE), air = curves(sky, { stars: 0, warp: 0, shake: 0 });
+
+        // how far the stars have streamed by each moment (they race in hyperspace)
+        var STEP = 20, flown = [0], roll = dice(11), stars = [], i;
+        for (i = 1; i <= length / STEP + 1; i++)
+            flown.push(flown[i - 1] + STEP / 1000 * (0.035 + 2.6 * Math.pow(air.warp(i * STEP), 2)));
+        for (i = 0; i < 380; i++)
+            stars.push({ angle: (roll() - 0.5) * 1.9, far: roll(), depth: 0.25 + 0.75 * roll(), size: 1 + 1.9 * Math.pow(roll(), 3), blue: roll() });
+
+        function measure() {
+            W = box[0].clientWidth || window.innerWidth;
+            H = box[0].clientHeight || window.innerHeight;
+            mean = Math.sqrt(W * H);
+            var sharp = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.round(W * sharp);
+            canvas.height = Math.round(H * sharp);
+            pen.setTransform(sharp, 0, 0, sharp, 0, 0);
+            $.each(items, function () {
+                var l = this.layer, w = W * 1.04, h = H * 1.04, x = 0;   // a little over, for the shake
+                var ratio = l.ratio || 1, img = l.image && pictures[l.image];
+                if (img && img.naturalWidth)
+                    ratio = img.naturalHeight / img.naturalWidth;
+                if (l.size) {
+                    w = mean * l.size / 100;
+                    h = w * ratio;
+                } else if (l.image) {
+                    w = Math.max(W, H / ratio) * 1.02;
+                    h = w * ratio;
+                    x = Math.max(-(w - W) / 2, Math.min((w - W) / 2, (0.5 - (typeof l.focus === "number" ? l.focus : 50) / 100) * w));
+                }
+                this.shift = x;
+                $(this.node).css({ width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2 });
+            });
+            var size = mean * (craft.size || 36) / 100;
+            ship.css({ width: size, height: size * (craft.ratio || 1), marginLeft: -size / 2, marginTop: -size * (craft.ratio || 1) / 2 });
+        }
+
+        function drawStars(t) {
+            var shine = air.stars(t), warp = air.warp(t);
+            pen.clearRect(0, 0, W, H);
+            if (shine <= 0.01)
+                return;
+            // they stream away from a point far ahead of the nose, on the left
+            var ox = -0.35 * W, oy = 0.42 * H, reach = 1.5 * W + 0.4 * H;
+            var gone = flown[Math.min(flown.length - 1, Math.max(0, Math.round(t / STEP)))];
+            pen.lineCap = "round";
+            for (var i = 0; i < stars.length; i++) {
+                var s = stars[i], r = ((s.far + gone * s.depth) % 1) * reach, c = Math.cos(s.angle), n = Math.sin(s.angle);
+                var len = 0.6 + warp * warp * s.depth * 0.55 * W;
+                pen.globalAlpha = shine * (0.45 + 0.55 * s.depth) * Math.min(1, (1 - r / reach) * 6);
+                pen.strokeStyle = s.blue < 0.25 + 0.5 * warp ? "#bcd4ff" : "#fff8ea";
+                pen.lineWidth = s.size * (1 + warp * 0.9);
+                pen.beginPath();
+                pen.moveTo(ox + c * r, oy + n * r);
+                pen.lineTo(ox + c * (r + len), oy + n * (r + len));
+                pen.stroke();
+            }
+            pen.globalAlpha = 1;
+        }
+
+        function put(node, x, y, scale, tilt) {
+            node.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) rotate(" + tilt.toFixed(3) + "deg) scale(" + scale.toFixed(5) + ")";
+        }
+
+        function render(t) {
+            t = Math.max(0, Math.min(length, t));
+            for (var i = 0; i < items.length; i++) {
+                var it = items[i], l = it.layer, age = t - it.start, on = t >= it.start && t <= it.end;
+                var seen = on ? Math.min(l.in ? clamp(age / l.in) : 1, l.out ? clamp((it.end - t) / l.out) : 1) * it.at.opacity(age) : 0;
+                if (on !== it.shown) {
+                    it.shown = on;
+                    it.node.style.visibility = on ? "visible" : "hidden";
+                }
+                if (!on)
+                    continue;
+                it.node.style.opacity = seen.toFixed(3);
+                put(it.node, it.at.x(age) / 100 * W + it.shift, it.at.y(age) / 100 * H, it.at.scale(age), it.at.tilt(age));
+            }
+            var shake = air.shake(t), jx = shake * (Math.sin(t * 0.071) + Math.sin(t * 0.113)) / 2, jy = shake * (Math.sin(t * 0.083 + 1) + Math.sin(t * 0.137)) / 2;
+            world[0].style.transform = "translate3d(" + jx.toFixed(2) + "px," + jy.toFixed(2) + "px,0)";
+            // it drifts a little while it flies, never quite still
+            var free = 1 - pose.gear(t), flicker = 0.88 + 0.12 * Math.sin(t * 0.05) * Math.sin(t * 0.031);
+            put(ship[0], pose.x(t) / 100 * W + free * Math.sin(t / 900) * mean * 0.006, pose.y(t) / 100 * H + free * Math.sin(t / 640 + 1) * mean * 0.007,
+                pose.scale(t), pose.tilt(t) + free * Math.sin(t / 760) * 1.3);
+            ship[0].style.opacity = pose.opacity(t).toFixed(3);
+            if (wing)
+                wing[0].style.transform = "scaleY(" + (1.92 * pose.wing(t) - 0.92).toFixed(4) + ")";
+            if (gear)
+                gear[0].style.transform = "scaleY(" + Math.max(0.001, pose.gear(t)).toFixed(4) + ")";
+            // on its skids it casts a shadow, gone as it leaves the ground
+            shadow[0].style.opacity = Math.pow(clamp(pose.gear(t)), 4).toFixed(3);
+            glow[0].style.opacity = (pose.glow(t) * flicker).toFixed(3);
+            glow[0].style.transform = "scale(" + (0.55 + 0.45 * pose.glow(t) * flicker).toFixed(3) + ")";
+            lift[0].style.opacity = (pose.lift(t) * flicker).toFixed(3);
+            drawStars(t);
+        }
+
+        measure();
+        return { length: length, starts: starts, stages: stages, render: render, measure: measure, box: box };
+    }
+
+    /**
+     * Plays a scene. opts: onDone() when the last beat is over; onBeat(at, count) as each starts; onSkip() for the Skip
+     * button (left out: no Skip); skipLabel; music (a track to start with). Returns {finish(skipped), pause(t)}: pause
+     * holds the running flight at that moment (ms) and returns its length, for tests and for tuning.
      */
     function play(scene, opts) {
         opts = opts || {};
@@ -126,6 +424,7 @@ var SabaccScenes = (function () {
         var flash = el("div", "ss-flash"), lids = el("div", "ss-lids").append(el("div", "ss-lid ss-lid-top")).append(el("div", "ss-lid ss-lid-bottom"));
         var stage = el("div", "ss-stage");
         var castRow = el("div", "ss-cast");
+        var sky = el("div", "ss-flight"), subtitle = el("div", "ss-subtitle").attr("aria-live", "polite");
         var vars = opts.vars || {};
         var dialog = el("div", "ss-dialog").hide();
         var who = el("div", "ss-who"), text = el("div", "ss-text");
@@ -144,13 +443,24 @@ var SabaccScenes = (function () {
             });
             top.append(skip);
         }
-        root.append(bgA).append(bgB).append(castRow).append(stage).append(flash).append(lids).append(dialog).append(top);
+        root.append(bgA).append(bgB).append(sky).append(castRow).append(stage).append(flash).append(lids).append(dialog).append(subtitle).append(top);
         $("body").append(root).addClass("ss-playing");
+        // The keyboard is the scene's now: a button of the table beneath that was used last must not take Enter from it
+        root.attr("tabindex", "-1").css("outline", "none")[0].focus();
         if (opts.music || scene.music)
             Music.play(scene.music || opts.music);
 
         var at = -1, waiting = false, timer = null, done = false;
         var front = bgA, back = bgB;
+        var flights = scene.flights || {}, air = null, airOf = null, flying = null;
+        // the pictures of the scene's journeys load while the first lines are spoken
+        $.each(flights, function (name, flight) { loadFlight(flight); });
+        $(window).bind("resize.ss", function () {
+            if (air) {
+                air.measure();
+                air.render(flying ? flying.t : 0);
+            }
+        });
 
         function finish(skipped) {
             if (done)
@@ -158,6 +468,9 @@ var SabaccScenes = (function () {
             done = true;
             clearTimeout(timer);
             $(document).unbind("keydown.ss");
+            $(window).unbind("resize.ss");
+            if (flying)
+                flying.over = true;
             root.addClass("ss-out");
             setTimeout(function () {
                 root.remove();
@@ -167,6 +480,124 @@ var SabaccScenes = (function () {
                 opts.onSkip();
             else if (!skipped && opts.onDone)
                 opts.onDone();
+        }
+
+        /** Shows a flight's first moment, once its pictures are here. */
+        function park(ref, then) {
+            var flight = typeof ref === "string" ? flights[ref] : ref;
+            if (!flight) {
+                leaveFlight();
+                if (then)
+                    then(null);
+                return;
+            }
+            if (air && airOf === flight) {
+                if (then)
+                    then(air);
+                return;
+            }
+            var mine = at;
+            loadFlight(flight, function () {
+                if (done || (then && mine !== at))
+                    return;
+                if (airOf !== flight) {
+                    sky.empty();
+                    air = buildFlight(flight, sky);
+                    airOf = flight;
+                    air.render(0);
+                    sky.addClass("ss-flight-on");
+                }
+                if (then)
+                    then(air);
+            });
+        }
+
+        function leaveFlight() {
+            if (!air)
+                return;
+            air = airOf = null;
+            sky.removeClass("ss-flight-on").empty();
+        }
+
+        function subtitleAt(t) {
+            var now = null;
+            $.each(air.stages, function (i, stage) {
+                var from = air.starts[i] + ((stage.say || {}).delay || 0);
+                if (stage.say && t >= from && t < from + (stage.say.ms || 2600))
+                    now = stage.say;
+            });
+            if (now === flying.said)
+                return;
+            flying.said = now;
+            subtitle.toggleClass("ss-in", !!now);
+            if (now)
+                subtitle.empty().append(now.speaker ? el("div", "ss-who").text(fill(now.speaker, vars)) : "")
+                    .append(el("div", "ss-text").text(fill(now.text, vars)));
+        }
+
+        /** Flies: calls next() when it lands (or is cut short by a click). */
+        function fly(ref) {
+            park(ref, function (ready) {
+                if (!ready) {
+                    next();
+                    return;
+                }
+                var run = flying = { t: 0, begun: new Date().getTime(), over: false, held: false, said: null };
+                run.end = function () {
+                    if (run.over)
+                        return;
+                    run.over = true;
+                    subtitle.removeClass("ss-in");
+                    ready.render(ready.length);
+                    flying = null;
+                    // the screen stays on the flight's last picture until the next beat sets the place
+                    next();
+                };
+                root.addClass("ss-in-flight");
+                if (reducedMotion()) {
+                    var at = -1;
+                    (function still() {
+                        if (run.over || run.held)
+                            return;
+                        if (++at >= ready.stages.length) {
+                            run.end();
+                            return;
+                        }
+                        var stage = ready.stages[at];
+                        if (stage.still === false) {
+                            still();
+                            return;
+                        }
+                        sky.addClass("ss-flight-fade");
+                        setTimeout(function () {
+                            if (run.over || run.held)
+                                return;
+                            run.t = ready.starts[at] + (typeof stage.still === "number" ? stage.still : stage.ms / 2);
+                            ready.render(run.t);
+                            subtitleAt(stage.say ? ready.starts[at] + (stage.say.delay || 0) : run.t);
+                            sky.removeClass("ss-flight-fade");
+                            setTimeout(still, 2000);
+                        }, 450);
+                    })();
+                    return;
+                }
+                var before = null;
+                (function frame(now) {
+                    if (run.over || run.held)
+                        return;
+                    // a hidden tab or a slow moment pauses the flight instead of jumping ahead
+                    if (before !== null && now)
+                        run.t += Math.max(0, Math.min(100, now - before));
+                    if (now)
+                        before = now;
+                    ready.render(run.t);
+                    subtitleAt(run.t);
+                    if (run.t >= ready.length)
+                        run.end();
+                    else
+                        window.requestAnimationFrame(frame);
+                })();
+            });
         }
 
         function setBg(src, transition) {
@@ -228,7 +659,7 @@ var SabaccScenes = (function () {
         function peopleFor(beat) {
             if (beat.cast)
                 return beat.cast.slice(0, 3);
-            var here = beat.cast === null || beat.bg || beat.stake || beat.travel ? [] : people;
+            var here = beat.cast === null || beat.bg || beat.stake || beat.travel || beat.flight ? [] : people;
             if (!beat.speaker || !beat.portrait)
                 return here;
             var known = false;
@@ -266,30 +697,7 @@ var SabaccScenes = (function () {
             return 2400;
         }
 
-        function showTravelChain(travel) {
-            var steps = travel.steps || [], t = 50;
-            $.each(steps, function (i, step) {
-                var url = resolve(step.image);
-                var zoomIn = step.zoom === "in";
-                var pic = el("div", "ss-travel ss-chain " + (zoomIn ? "ss-chain-in" : "ss-chain-out"));
-                if (url)
-                    pic.css("background-image", "url('" + url + "')");
-                stage.append(pic);
-                var hold = parseInt(step.hold, 10) || 1500;
-                setTimeout(function () { pic.addClass("ss-chain-go"); }, t);
-                // each picture gives way to the next as it finishes
-                if (i < steps.length - 1)
-                    setTimeout(function () { pic.addClass("ss-chain-gone"); }, t + hold);
-                t += hold;
-            });
-            if (travel.label)
-                stage.append(el("div", "ss-travel-label").text(fill(travel.label, vars)));
-            return t + 400;
-        }
-
         function showTravel(travel) {
-            if (travel.steps)
-                return showTravelChain(travel);
             var from = resolve(travel.from), to = resolve(travel.to);
             var a = el("div", "ss-travel ss-travel-from"), b = el("div", "ss-travel ss-travel-to");
             if (from)
@@ -315,12 +723,19 @@ var SabaccScenes = (function () {
                 return;
             }
             var beat = beats[at] || {};
+            if (opts.onBeat)
+                opts.onBeat(at, beats.length);
             stage.empty();
+            root.removeClass("ss-in-flight").toggleClass("ss-aside", !!beat.aside);
             if (beat.music)
                 Music.play(beat.music);
             var wait = 0;
-            if (beat.bg)
+            if (beat.bg) {
                 wait = Math.max(wait, setBg(beat.bg, beat.transition || "cut"));
+                leaveFlight();
+            }
+            if (beat.parked)
+                park(beat.parked);
             if (beat.effect === "shake") {
                 root.removeClass("ss-shake");
                 setTimeout(function () { root.addClass("ss-shake"); }, 10);
@@ -343,7 +758,9 @@ var SabaccScenes = (function () {
             } else {
                 dialog.hide();
             }
-            if (beat.hold)
+            if (beat.flight)
+                fly(beat.flight);
+            else if (beat.hold)
                 timer = setTimeout(next, Math.max(wait, parseInt(beat.hold, 10)));
             else if (!beat.text)
                 timer = setTimeout(next, wait || 1200);
@@ -351,18 +768,35 @@ var SabaccScenes = (function () {
                 waiting = true;
         }
 
-        root.bind("click", function () {
+        // a click or key goes on: past a line, or to the end of a flight (not one meant for the line before it)
+        function goOn() {
             if (waiting)
                 next();
-        });
+            else if (flying && new Date().getTime() - flying.begun > 700)
+                flying.end();
+            else
+                return false;
+            return true;
+        }
+
+        root.bind("click", goOn);
         $(document).bind("keydown.ss", function (e) {
-            if (waiting && (e.which === 13 || e.which === 32 || e.which === 39)) {
+            if ((e.which === 13 || e.which === 32 || e.which === 39) && !$(e.target).is("button") && goOn())
                 e.preventDefault();
-                next();
-            }
         });
         next();
-        return { finish: finish };
+        return {
+            finish: finish,
+            pause: function (t) {
+                if (!flying)
+                    return -1;
+                flying.held = true;
+                flying.t = t;
+                air.render(t);
+                subtitleAt(t);
+                return air.length;
+            }
+        };
     }
 
     return { play: play, music: Music, resolve: resolve, fill: fill };

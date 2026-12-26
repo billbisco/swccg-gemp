@@ -416,6 +416,12 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         appendLeftOut(root, "missingCard", file.missing);
         appendLeftOut(root, "unreadCard", file.notIdentified);
         appendLeftOut(root, "otherSideCard", file.otherSide);
+        file.newerTexts.forEach((blueprintId, listed) -> {
+            Element newer = doc.createElement("newerText");
+            newer.setAttribute("title", GameUtils.getFullName(_library.getSwccgoCardBlueprint(blueprintId)));
+            newer.setAttribute("listed", listed);
+            root.appendChild(newer);
+        });
         file.standIns.forEach((blueprintId, playedCards) -> {
             for (String played : playedCards) {
                 Element standIn = doc.createElement("standIn");

@@ -26,7 +26,7 @@ import java.util.List;
  * Text state: o (Printed, 2 August 2019; docs/legacy-versions.md "Text states")
  * <p>
  * As first printed: Saw is a Resistance Agent too and may be taken from Reserve Deck once per game (PC-E2, 14
- * October 2020, dropped both), and Rebel spies are deploy -1 everywhere (PC-E1, 12 July 2020: to Scarif).
+ * October 2020, dropped both), and Rebel spies are deploy -1 everywhere (PC-E1, 22 March 2020: to Scarif).
  */
 public class Card211_029o extends Card211_029 {
     public Card211_029o() {
@@ -34,7 +34,7 @@ public class Card211_029o extends Card211_029 {
         setGameText("If Stardust on table, deploy on table. Saw is a Resistance Agent and spy. Once per game, may [download] Saw. Rebel spies are deploy -1. Once per battle, if you just drew a Rebel spy for destiny, may retrieve 1 Force. Nightfall is canceled. [Immune to Alter.]");
         setTextState(new TextState("211_29", "Printed",
                 "PC card image, 2 August 2019 (Virtual Set 11 release); same words on the playtest image of 1 August 2019",
-                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 7, 12)));
+                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 3, 22)));
     }
 
     @Override

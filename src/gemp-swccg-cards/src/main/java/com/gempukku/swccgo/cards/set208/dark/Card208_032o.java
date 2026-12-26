@@ -27,7 +27,7 @@ public class Card208_032o extends Card208_032 {
         setGameText("When deployed, may [upload] a Royal Guard. If in battle with an Imperial, once per game may cancel a non-[Immune to Sense] Interrupt.");
         setTextState(new TextState("208_32", "Printed",
                 "PC card image uploaded by 8 July 2018 (Holotable 022435b); Virtual Set 8 released 30 November 2017",
-                LocalDate.of(2017, 11, 30), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2017, 11, 30), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

@@ -49,8 +49,8 @@ public class Card201_028o1 extends AbstractNormalEffect {
         addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_1);
         addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("201_28", "PC-E1",
-                "PC card image, 12 May 2020 (Holotable a5142dd)",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2024, 12, 30)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020 (Holotable a5142dd)",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

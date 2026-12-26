@@ -69,6 +69,11 @@ public class SabaccPrologueTests {
             }
 
             @Override
+            public int beforeBet(String punterId, int balance) {
+                return money.beforeBet(punterId, balance);
+            }
+
+            @Override
             public int settle(int handNumber, int bet, SabaccHandResult result, int change) {
                 results.add(result);
                 return money.settle(handNumber, bet, result, change);
@@ -220,6 +225,43 @@ public class SabaccPrologueTests {
             default:
                 return "";
         }
+    }
+
+    /** A marker is lent before the bet and owed at once; the ship's credits are only owed once lost; neither twice. */
+    @Test
+    public void aMarkerAndAStakedShipBecomeADebtThatNeverTouchesTheCampaignPurse() throws Exception {
+        PrologueBook book = PrologueBook.parse("{\"sequence\": [{\"type\": \"table\", \"id\": \"t\", \"dealer\": \"lando-light\", \"purse\": 10, \"hands\": ["
+                + "{\"bet\": 10}, {\"bet\": 20, \"marker\": 20}, {\"bet\": 20, \"addToPurse\": 20, \"owesIfLost\": 20}]}]}");
+        SabaccCampaign campaign = new SabaccCampaign(new SabaccCampaignDAO.InMemory(), CampaignBook.parse(BOOK), SabaccDealers.get(), new Random(1), () -> 1000L);
+        campaign.setPrologue(book);
+        PrologueTable[] opened = new PrologueTable[1];
+        campaign.setPrologueOpener((player, dealer, house, table) -> {
+            opened[0] = table;
+            return "g1";
+        });
+        campaign.start("bill", false);
+        campaign.prologueSit("bill");
+        PrologueTable table = opened[0];
+        assertEquals(10, table.beforeBet("bill", 10));
+        assertNull(table.view().get("debt"));
+        assertNull(table.view().get("putDown"));
+        assertEquals("the loss is the hand's own: no marker in it yet", 0, table.settle(1, 10, null, -10));
+        assertEquals(0, table.debt());
+        assertEquals(20, table.beforeBet("bill", 0));
+        assertEquals("only once a hand", 20, table.beforeBet("bill", 20));
+        assertEquals(20, table.debt());
+        assertEquals(20, table.view().get("putDown"));
+        assertEquals(20, table.view().get("lent"));
+        assertEquals(0, table.settle(2, 20, null, -20));
+        assertEquals(20, table.beforeBet("bill", 0));
+        assertEquals("the ship isn't borrowed", 20, table.debt());
+        assertEquals(0, table.view().get("lent"));
+        assertEquals(0, table.settle(3, 20, null, -20));
+        assertEquals("double or nothing: doubled", 40, table.debt());
+        table.onTableEvent(null, "close", null);
+        Map<String, Object> view = campaign.view("bill");
+        assertNull("the prologue is over", view.get("prologue"));
+        assertEquals("the campaign starts with its own 50", 50, view.get("purse"));
     }
 
     // ---- the campaign's prologue steps

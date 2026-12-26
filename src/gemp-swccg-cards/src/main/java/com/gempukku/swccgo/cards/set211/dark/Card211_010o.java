@@ -45,7 +45,7 @@ public class Card211_010o extends Card211_010o1 {
         addIcons(Icon.EPISODE_I);
         setTextState(new TextState("211_10", "Printed",
                 "PC card image, 2 August 2019 (Virtual Set 11 release); same words on the playtest image of 1 August 2019",
-                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 5, 12)));
+                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 3, 22)));
     }
 
     @Override

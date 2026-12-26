@@ -30,7 +30,7 @@ public class Card212_004o extends Card212_004 {
         setGameText("If you have deployed a site with exactly two [Dark Side] (and no other locations), deploy a battleground site. Then, unless you have deployed a site with \"Palace\" in title, may deploy up to three Effects that are always immune to Alter. Place Interrupt in Lost Pile.");
         setTextState(new TextState("212_4", "Printed",
                 "PC card image, 12 May 2020",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2020, 5, 12), LocalDate.of(2020, 10, 15)));
     }
 
     /** The one location you have deployed, if it is a site with exactly two [Dark Side] icons, else null. */

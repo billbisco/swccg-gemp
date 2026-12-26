@@ -45,7 +45,7 @@ public class Card213_057o extends AbstractSystem {
         setVirtualSuffix(true);
         setTextState(new TextState("213_57", "Printed",
                 "PC card image, 9 November 2020 (Virtual Set 13)",
-                LocalDate.of(2020, 11, 9), LocalDate.of(2022, 8, 10)));
+                LocalDate.of(2020, 11, 9), LocalDate.of(2022, 8, 15)));
     }
 
     @Override

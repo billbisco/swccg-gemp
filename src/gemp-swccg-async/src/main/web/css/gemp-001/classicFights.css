@@ -1,4 +1,4 @@
-/* Fights on the classic table with 3 to 8 players (js/gemp-016/table/classicFights.js). --cs-seat is the player's color. */
+/* Fights on the classic table with 3 to 8 players (js/gemp-016/table/ClassicFights in classicSeats.js). --cs-seat is the player's color. */
 .cf-fight, .cf-fight *, .cf-band, .cf-band * { pointer-events: none; }
 .cf-fight [title], .cf-band [title] { pointer-events: auto; }
 .cf-fight .cf-cell[title], .cf-fight .cf-aside[title], .cf-fight .cf-frame[title] { pointer-events: none; }

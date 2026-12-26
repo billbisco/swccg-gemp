@@ -22,7 +22,7 @@ import java.util.List;
  * Type: Interrupt
  * Subtype: Used Or Lost
  * Title: Sith Fury (V)
- * Text state: o1 (PC-E1, PC card image of 12 May 2020; the image of 31 July 2022 prints the same words; docs/legacy-versions.md "Text states")
+ * Text state: o1 (PC-E1, 22 March 2020; PC card image of 12 May 2020; the image of 31 July 2022 prints the same words; docs/legacy-versions.md "Text states")
  * <p>
  * USED as Card200_123o; LOST exchanges a Dark Jedi in hand with a Dark Jedi in Lost Pile, for no Force.
  */
@@ -31,8 +31,8 @@ public class Card200_123o1 extends Card200_123o {
         super();
         setGameText("USED: If you just drew a character for destiny, take that card into hand to cancel and redraw that destiny. LOST: Once per game, exchange a Dark Jedi in hand with a Dark Jedi in Lost Pile.");
         setTextState(new TextState("200_123", "PC-E1",
-                "PC card image, 12 May 2020; same words on the image of 31 July 2022",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2022, 12, 12)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020; same words on the image of 31 July 2022",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2022, 12, 12)));
     }
 
     @Override

@@ -379,3 +379,9 @@ body.new-table.nt-flat .ui-dialog:not(.nt-box) > .ui-dialog-content { max-height
 /* Hardly any height (TableView.low): the table keeps 480 pixels, and the page scrolls */
 body.new-table.nt-low { position: relative; height: 480px; margin: 0; background: #0d1013; } .nt-low #newTable, .nt-low #main { bottom: auto; height: 480px !important; }
 body.new-table.nt-low .ui-dialog.nt-box { position: absolute !important; } .nt-low #newTableReader { position: fixed; } .nt-low #newTableReader img, .nt-low #newTableReader.nt-wide img { width: auto; height: auto; max-width: 96vw; max-height: 92vh; }
+
+/* Cards at the location of a fight that take no part, when they would crowd out those who fight */
+.nt-asidesmall .nt-fasides, .nt-asidesmall .nt-frest { padding: 1px 4px 3px; --nt-w: 26px; } .nt-asidesmall .nt-fasides > span, .nt-asidesmall .nt-frest > span { max-width: none; font-size: 11px; padding-bottom: 1px; white-space: nowrap; }
+.nt-asidesmall .nt-fasides .nt-group { max-width: 150px; gap: 3px; } .nt-asidesmall .nt-frest .nt-group { max-width: 96px; gap: 3px; } .nt-asidesmall .nt-fasides .nt-unit:has(.nt-can, .nt-picked), .nt-asidesmall .nt-frest .nt-unit:has(.nt-can, .nt-picked) { --nt-w: 52px; }
+/* On a phone a destiny being shown is no taller than the cards beside it, so that the panel stays as it is */
+.nt-phone .nt-fdestiny span { display: none; } .nt-phone .nt-fdestiny .nt-handcard { width: calc(var(--nt-w) * .53); height: calc(var(--nt-w) * .74); }

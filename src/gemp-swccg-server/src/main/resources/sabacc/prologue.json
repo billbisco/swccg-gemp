@@ -17,7 +17,7 @@
           "music": "audio/sabacc/prologue/casino-bright.mp3"
         },
         {
-          "text": "Your purse: 100 credits. Your ship, {ship}, waits on Platform 327."
+          "text": "Your purse: 500 credits. Your ship, {ship}, waits on Platform 327."
         },
         {
           "speaker": "Lobot",
@@ -55,14 +55,14 @@
       "id": "technician",
       "dealer": "cc-technician",
       "playerDeck": "lando-dark",
-      "purse": 100,
+      "purse": 500,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/cc-technician.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
-          "bet": 10,
+          "bet": 100,
           "punter": [
             "5_159",
             "1_201",
@@ -87,8 +87,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "10",
-              "coach": "Every hand starts with a bet. Bet 10 credits and press Deal."
+              "answer": "100",
+              "coach": "Every hand starts with a bet. Bet 100 credits and press Deal."
             },
             {
               "do": "draw",
@@ -101,20 +101,19 @@
           ]
         },
         {
-          "bet": 20,
+          "bet": 200,
           "punter": [
             "1_274",
             "1_312"
           ],
           "dealer": [
-            "1_152",
             "1_84",
-            "2_43"
+            "2_54"
           ],
-          "dealerDraws": 1,
+          "dealerDraws": 0,
           "says": {
-            "open": {
-              "say": "Double or nothing on your luck?",
+            "bet": {
+              "say": "Feeling lucky?",
               "mood": "smug"
             },
             "win": {
@@ -125,8 +124,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "20",
-              "coach": "Feeling lucky? Bet 20."
+              "answer": "200",
+              "coach": "Bet 200."
             },
             {
               "do": "stand",
@@ -173,7 +172,7 @@
         {
           "speaker": "Rystall",
           "portrait": "images/sabacc/people/rystall.jpg",
-          "text": "A new face at my table. Lando likes new faces. They leave lighter."
+          "text": "A new face at my table. Lando likes new faces. They tend to leave lighter."
         },
         {
           "text": "New table, new tricks: wild cards and clone cards."
@@ -185,14 +184,14 @@
       "id": "rystall-table",
       "dealer": "rystall",
       "playerDeck": "lando-light",
-      "purse": 130,
+      "purse": 800,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/rystall.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
-          "bet": 25,
+          "bet": 400,
           "punter": [
             "5_30",
             "1_78"
@@ -216,12 +215,12 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "25",
-              "coach": "Bet 25."
+              "answer": "400",
+              "coach": "Bet 400."
             },
             {
               "do": "stand",
-              "coach": "Weather Vane is a wild card: you'll give it a value from 1 to 6. With a 6 already, stand and set it."
+              "coach": "Weather Vane is a wild card: once you stand, you choose its value, 1 to 6. You already have a 6. Stand."
             },
             {
               "do": "pick",
@@ -236,7 +235,7 @@
           ]
         },
         {
-          "bet": 40,
+          "bet": 800,
           "punter": [
             "7_111",
             "2_54"
@@ -248,20 +247,20 @@
           ],
           "dealerDraws": 1,
           "says": {
-            "open": {
-              "say": "One more. I'm warming up.",
+            "bet": {
+              "say": "One more. I'm only warming up.",
               "mood": "smug"
             },
             "win": {
-              "say": "Lando will want to meet you. That's not a compliment.",
-              "mood": "smug"
+              "say": "You learn fast. I hate that.",
+              "mood": "bored"
             }
           },
           "steps": [
             {
               "do": "bet",
-              "answer": "40",
-              "coach": "Bet 40."
+              "answer": "800",
+              "coach": "Bet 800."
             },
             {
               "do": "stand",
@@ -281,6 +280,40 @@
               "do": "cloneOf",
               "answer": "2_54",
               "coach": "Clone the Out Of Commission. 5 + 5 = 10, and 10 beats her 9."
+            }
+          ]
+        },
+        {
+          "bet": 1000,
+          "punter": [
+            "1_74",
+            "1_78"
+          ],
+          "dealer": [
+            "1_201",
+            "1_203",
+            "1_312"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "A thousand? Now I'm awake.",
+              "mood": "surprised"
+            },
+            "win": {
+              "say": "Ten against ten, and your two cards beat my three. Lando will want to meet you.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "1000",
+              "coach": "Bet 1,000."
+            },
+            {
+              "do": "stand",
+              "coach": "10. Stand."
             }
           ]
         }
@@ -309,7 +342,11 @@
         {
           "speaker": "Lando Calrissian",
           "portrait": "images/sabacc/people/lando-light.jpg",
-          "text": "House rule, friend: unless you have a gambler at your side, no wild cards in my Casino."
+          "text": "Just one house rule: no wild cards. I like to see a player win on nerve."
+        },
+        {
+          "speaker": "You",
+          "text": "Nerve I've got."
         }
       ]
     },
@@ -318,14 +355,14 @@
       "id": "lando-light-table",
       "dealer": "lando-light",
       "playerDeck": "lando-dark",
-      "purse": 195,
+      "purse": 3000,
       "housePays": 1.0,
       "portrait": "images/sabacc/lando-light.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
-          "bet": 50,
+          "bet": 1000,
           "punter": [
             "5_159",
             "7_187",
@@ -339,7 +376,7 @@
           "dealerDraws": 1,
           "says": {
             "open": {
-              "say": "House rules: I deal, you hope.",
+              "say": "I deal, you hope.",
               "mood": "smug"
             },
             "win": {
@@ -350,8 +387,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "50",
-              "coach": "Bet 50."
+              "answer": "1000",
+              "coach": "Bet 1,000."
             },
             {
               "do": "draw",
@@ -364,7 +401,41 @@
           ]
         },
         {
-          "bet": 100,
+          "bet": 2000,
+          "punter": [
+            "1_279",
+            "1_203"
+          ],
+          "dealer": [
+            "1_105",
+            "1_37",
+            "1_78"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "Two thousand? I like your style.",
+              "mood": "happy"
+            },
+            "win": {
+              "say": "You stood on eight? Nobody stands on eight.",
+              "mood": "surprised"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "2000",
+              "coach": "Bet 2,000."
+            },
+            {
+              "do": "stand",
+              "coach": "8. Lando looks nervous. Stand."
+            }
+          ]
+        },
+        {
+          "bet": 3000,
           "punter": [
             "1_274",
             "5_159"
@@ -376,15 +447,15 @@
           "dealerDraws": 0,
           "says": {
             "win": {
-              "say": "That's... a lot of luck for one evening.",
-              "mood": "angry"
+              "say": "Perfect sabacc. Naturally.",
+              "mood": "bored"
             }
           },
           "steps": [
             {
               "do": "bet",
-              "answer": "100",
-              "coach": "Lando's sweating. Bet 100. Then watch your first two cards."
+              "answer": "3000",
+              "coach": "Bet 3,000. Then watch your first two cards."
             }
           ],
           "sceneAfter": {
@@ -395,8 +466,73 @@
               }
             ]
           }
+        },
+        {
+          "bet": 4000,
+          "punter": [
+            "1_207",
+            "1_276",
+            "1_199"
+          ],
+          "dealer": [
+            "1_114",
+            "1_40",
+            "1_78"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "You're enjoying this.",
+              "mood": "smug"
+            },
+            "win": {
+              "say": "You went bust. I went bust worse.",
+              "mood": "angry"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "4000",
+              "coach": "Bet 4,000."
+            },
+            {
+              "do": "draw",
+              "coach": "8. Draw."
+            },
+            {
+              "do": "stand",
+              "coach": "12. Bust! But Lando could still do worse. Stand."
+            }
+          ]
+        },
+        {
+          "bet": 7000,
+          "punter": [
+            "1_235",
+            "3_135"
+          ],
+          "dealer": [
+            "1_152",
+            "1_36"
+          ],
+          "dealerDraws": 0,
+          "says": {
+            "win": {
+              "say": "Thirty thousand credits.",
+              "mood": "angry"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "7000",
+              "coach": "Tonight you can't lose. Bet 7,000."
+            }
+          ]
         }
-      ]
+      ],
+      "wild": "No wild cards at Lando's table"
     },
     {
       "type": "scene",
@@ -433,14 +569,14 @@
       "id": "lando-dark-table",
       "dealer": "lando-dark",
       "playerDeck": "lando-light",
-      "purse": 445,
+      "purse": 30000,
       "housePays": 1.0,
       "portrait": "images/sabacc/lando-dark.png",
       "background": "images/sabacc/prologue/casino-dark.jpg",
       "music": "audio/sabacc/prologue/casino-dark.mp3",
       "hands": [
         {
-          "bet": 100,
+          "bet": 8000,
           "punter": [
             "1_74",
             "1_105",
@@ -452,6 +588,10 @@
           ],
           "dealerDraws": 0,
           "says": {
+            "open": {
+              "say": "New deck, new luck.",
+              "mood": "smug"
+            },
             "lose": {
               "say": "Too greedy, friend.",
               "mood": "smug"
@@ -460,8 +600,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "100",
-              "coach": "Bet 100."
+              "answer": "8000",
+              "coach": "Bet 8,000."
             },
             {
               "do": "draw",
@@ -469,22 +609,65 @@
             },
             {
               "do": "stand",
-              "coach": "12. Over 11: a bust. Stand and take your loss."
+              "coach": "12. Bust again. Stand."
             }
           ]
         },
         {
-          "bet": 150,
+          "bet": 10000,
           "punter": [
-            "1_78",
-            "1_152"
+            "1_84",
+            "1_114",
+            "1_40"
           ],
           "dealer": [
-            "1_274",
-            "5_159"
+            "1_318",
+            "1_202"
           ],
           "dealerDraws": 0,
           "says": {
+            "bet": {
+              "say": "Ten thousand. That's the spirit.",
+              "mood": "happy"
+            },
+            "lose": {
+              "say": "Ten and ten. This time my two cards beat your three.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "10000",
+              "coach": "Win it back: bet 10,000."
+            },
+            {
+              "do": "draw",
+              "coach": "6. Draw."
+            },
+            {
+              "do": "stand",
+              "coach": "10. Stand."
+            }
+          ]
+        },
+        {
+          "bet": 12000,
+          "punter": [
+            "1_36",
+            "2_54"
+          ],
+          "dealer": [
+            "1_201",
+            "1_312",
+            "5_159"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "All of it? I admire that.",
+              "mood": "smug"
+            },
             "lose": {
               "say": "Funny how the cards change their mind.",
               "mood": "smug"
@@ -493,13 +676,116 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "150",
-              "coach": "Bet 150."
+              "answer": "12000",
+              "coach": "12,000. It's all you have left. Bet it."
+            },
+            {
+              "do": "stand",
+              "coach": "9. Stand."
             }
-          ]
+          ],
+          "sceneAfter": {
+            "beats": [
+              {
+                "speaker": "You",
+                "text": "Thirty thousand credits. Gone.",
+                "bg": "images/sabacc/prologue/casino-dark.jpg"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "You look like someone who wants one more hand."
+              },
+              {
+                "speaker": "You",
+                "text": "With what?"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Your marker's good here, friend. Say, twenty thousand?"
+              },
+              {
+                "speaker": "You",
+                "text": "Deal."
+              }
+            ]
+          }
         },
         {
-          "bet": 45,
+          "bet": 20000,
+          "marker": 20000,
+          "punter": [
+            "1_153",
+            "2_81"
+          ],
+          "dealer": [
+            "1_207",
+            "1_235"
+          ],
+          "dealerDraws": 0,
+          "says": {
+            "bet": {
+              "say": "Good luck, friend.",
+              "mood": "happy"
+            },
+            "lose": {
+              "say": "Nine beats eight. That's twenty thousand you owe me.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "20000",
+              "coach": "Lando's credits, your debt. Bet all 20,000."
+            },
+            {
+              "do": "stand",
+              "coach": "8. One more card could bust you. Stand."
+            }
+          ],
+          "sceneAfter": {
+            "beats": [
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Double or nothing. Win, and you owe me nothing.",
+                "bg": "images/sabacc/prologue/casino-dark.jpg"
+              },
+              {
+                "speaker": "You",
+                "text": "And if I lose?"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Then you owe me forty thousand. What have you got to cover that?"
+              },
+              {
+                "speaker": "You",
+                "text": "My ship, {ship}."
+              },
+              {
+                "text": "Your YT-1300 goes onto the table.",
+                "stake": {
+                  "image": "images/sabacc/people/yt1300.jpg",
+                  "label": "Stake: {ship}, against your debt",
+                  "credits": 20000
+                }
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Done."
+              }
+            ]
+          }
+        },
+        {
+          "bet": 20000,
+          "addToPurse": 20000,
+          "owesIfLost": 20000,
           "punter": [
             "2_43",
             "1_105"
@@ -515,53 +801,12 @@
             "tell": "Lando's hands move a little too quickly...",
             "reveal": "Lando's Trooper Assault was a 5. Now it's a Trooper Charge, a 6. Lando: 11. Sabacc."
           },
-          "sceneBefore": {
-            "beats": [
-              {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "You look like someone who wants one more hand.",
-                "bg": "images/sabacc/prologue/casino-dark.jpg"
-              },
-              {
-                "speaker": "You",
-                "text": "Everything. All 45 credits."
-              },
-              {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "45 credits won't buy a seat at this table."
-              },
-              {
-                "speaker": "You",
-                "text": "Then I'll put up {ship}."
-              },
-              {
-                "text": "Your YT-1300 goes onto the table.",
-                "stake": {
-                  "image": "images/sabacc/people/yt1300.jpg",
-                  "label": "Stake: {ship}",
-                  "credits": 30000
-                }
-              },
-              {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "Done."
-              }
-            ]
-          },
-          "says": {
-            "lose": {
-              "say": "Sorry, friend. Just unlucky.",
-              "mood": "smug"
-            }
-          },
+          "says": {},
           "steps": [
             {
               "do": "bet",
-              "answer": "45",
-              "coach": "All in: bet everything you have."
+              "answer": "20000",
+              "coach": "Double or nothing. Bet {ship}."
             },
             {
               "do": "stand",
@@ -579,6 +824,11 @@
                 "speaker": "Lando Calrissian",
                 "portrait": "images/sabacc/people/lando-dark.jpg",
                 "text": "Sorry, friend. Just unlucky."
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "That makes forty thousand you owe me. I'll start with the ship."
               },
               {
                 "speaker": "Lando Calrissian",
@@ -601,6 +851,15 @@
                 "text": "A YT-1300 without the modifications? I knew one like it once. Lost her in a sabacc game myself."
               },
               {
+                "speaker": "You",
+                "text": "So we're even?"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Even? I've got your ship, friend, and you still owe me."
+              },
+              {
                 "speaker": "Lando Calrissian",
                 "portrait": "images/sabacc/people/lando-dark.jpg",
                 "text": "Lobot. See our guest to the door. The long way."
@@ -608,11 +867,273 @@
             ]
           }
         }
-      ]
+      ],
+      "wild": "No wild cards at Lando's table"
     },
     {
       "type": "scene",
       "id": "exile",
+      "flights": {
+        "bespin-tatooine": {
+          "craft": {
+            "image": "images/sabacc/prologue/flight/craft-body.webp",
+            "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+            "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+            "size": 36,
+            "ratio": 0.965,
+            "hinge": 65.8,
+            "engine": [93.5, 50.5],
+            "start": {"x": -2, "y": 14, "scale": 1, "tilt": 0, "wing": 0, "gear": 1, "glow": 0, "lift": 0}
+          },
+          "stages": [
+            {
+              "name": "engines",
+              "ms": 2300,
+              "shake": 5,
+              "still": 1200,
+              "craft": {"y": 13.4, "lift": 1, "glow": 0.35},
+              "say": {"speaker": "Bom Vimdin", "text": "Vrakka! (Hold on!)", "delay": 500, "ms": 2200},
+              "layers": [
+                {"fill": "linear-gradient(#3b2c44 0%, #624254 30%, #a8745a 62%, #d99a62 100%)", "stay": 4600},
+                {
+                  "image": "images/sabacc/prologue/flight/skyline.webp",
+                  "focus": 46,
+                  "stay": 3700,
+                  "path": [
+                    {"at": 0, "y": -6, "scale": 1.12},
+                    {"at": 2100, "y": -6, "scale": 1.12},
+                    {"at": 3800, "y": 12, "scale": 1.1},
+                    {"at": 5000, "y": 52, "scale": 1.05},
+                    {"at": 6000, "y": 105, "scale": 1}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/platform.webp",
+                  "focus": 46,
+                  "stay": 2700,
+                  "path": [
+                    {"at": 0, "y": -6, "scale": 1.12},
+                    {"at": 2000, "y": -6, "scale": 1.12},
+                    {"at": 3100, "y": 16, "scale": 1.09},
+                    {"at": 4200, "y": 72, "scale": 1.03},
+                    {"at": 5000, "y": 125, "scale": 1}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 40,
+                  "delay": 300,
+                  "stay": 1100,
+                  "in": 500,
+                  "out": 900,
+                  "path": [
+                    {"at": 0, "x": -8, "y": 21, "scale": 0.4, "opacity": 0.5},
+                    {"at": 3100, "x": -34, "y": 27, "scale": 1.3, "tilt": -8}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 40,
+                  "delay": 450,
+                  "stay": 1100,
+                  "in": 500,
+                  "out": 900,
+                  "path": [
+                    {"at": 0, "x": 6, "y": 21, "scale": 0.4, "opacity": 0.5},
+                    {"at": 2950, "x": 32, "y": 28, "scale": 1.35, "tilt": 172}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 34,
+                  "delay": 900,
+                  "stay": 900,
+                  "in": 500,
+                  "out": 800,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -2, "y": 25, "scale": 0.5, "opacity": 0.4},
+                    {"at": 2300, "x": -6, "y": 36, "scale": 1.5, "tilt": -12}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "rise",
+              "ms": 2700,
+              "shake": 1,
+              "still": 1000,
+              "craft": {"x": 0, "y": -4, "scale": 1.05, "tilt": 9, "wing": 1, "gear": 0, "lift": 0.25, "glow": 0.9}
+            },
+            {
+              "name": "city",
+              "ms": 3100,
+              "still": 1900,
+              "craft": {"x": -9, "y": -10, "scale": 0.72, "tilt": 13, "lift": 0, "glow": 1},
+              "say": {"text": "You don't get to keep {ship}.", "delay": 300, "ms": 2900},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/sky-gold.webp",
+                  "delay": -1300,
+                  "stay": 1700,
+                  "in": 1500,
+                  "out": 600,
+                  "path": [{"at": 0, "y": -6, "scale": 1.35}, {"at": 6300, "y": 8, "scale": 1.12}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/city.webp",
+                  "size": 130,
+                  "delay": -1200,
+                  "stay": 900,
+                  "in": 500,
+                  "out": 500,
+                  "path": [
+                    {"at": 0, "x": 4, "y": 125, "scale": 1.05},
+                    {"at": 1300, "x": 7, "y": 62, "scale": 0.8},
+                    {"at": 2700, "x": 14, "y": 32, "scale": 0.42},
+                    {"at": 4200, "x": 20, "y": 26, "scale": 0.2},
+                    {"at": 5400, "x": 23, "y": 27, "scale": 0.12}
+                  ]
+                },
+                {
+                  "delay": -1500,
+                  "stay": -300,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-gold.webp", "images/sabacc/prologue/flight/cloud-pale.webp"],
+                    "count": 7,
+                    "size": [45, 120],
+                    "ms": [2600, 1500],
+                    "angle": 55,
+                    "opacity": 0.85,
+                    "seed": 5
+                  }
+                }
+              ]
+            },
+            {
+              "name": "clouds",
+              "ms": 2000,
+              "shake": 3,
+              "still": 700,
+              "craft": {"x": -4, "y": -5, "scale": 0.8, "tilt": 15},
+              "layers": [
+                {
+                  "delay": -900,
+                  "stay": 500,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-gold.webp", "images/sabacc/prologue/flight/cloud-pale.webp"],
+                    "count": 14,
+                    "size": [70, 170],
+                    "ms": [1900, 900],
+                    "angle": 35,
+                    "seed": 9
+                  }
+                },
+                {
+                  "fill": "radial-gradient(circle, #ffe9bd, #eeb266)",
+                  "front": true,
+                  "delay": 700,
+                  "stay": 600,
+                  "in": 1100,
+                  "out": 700,
+                  "path": [{"at": 0, "opacity": 0.86}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/bespin.webp",
+                  "size": 210,
+                  "delay": 2700,
+                  "stay": 3700,
+                  "out": 250,
+                  "path": [
+                    {"at": 0, "x": 10, "y": 110, "scale": 1},
+                    {"at": 1300, "x": 14, "y": 60, "scale": 0.66},
+                    {"at": 2600, "x": 21, "y": 28, "scale": 0.34},
+                    {"at": 2900, "x": 60, "y": 32, "scale": 0.05}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/sky-dark.webp",
+                  "delay": 1300,
+                  "stay": 2300,
+                  "in": 400,
+                  "out": 1100,
+                  "path": [{"at": 0, "x": -5, "y": -10, "scale": 1.5}, {"at": 3600, "x": 5, "y": 14, "scale": 1.25}]
+                }
+              ]
+            },
+            {
+              "name": "dark-clouds",
+              "ms": 1500,
+              "shake": 2,
+              "still": 900,
+              "stars": 1,
+              "craft": {"x": -3, "y": -3, "scale": 0.8, "tilt": 12},
+              "layers": [
+                {
+                  "delay": -500,
+                  "stay": 900,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-dark.webp"],
+                    "count": 13,
+                    "size": [80, 180],
+                    "ms": [1900, 950],
+                    "angle": 42,
+                    "seed": 4
+                  }
+                }
+              ]
+            },
+            {"name": "space", "ms": 1900, "stars": 1, "still": 1400, "craft": {"x": -6, "y": -7, "scale": 0.62, "tilt": 5}},
+            {
+              "name": "hyperspace",
+              "ms": 1200,
+              "warp": 1,
+              "shake": 3,
+              "still": 1000,
+              "craft": {"x": -10, "y": -4, "scale": 0.66, "tilt": 0, "glow": 1},
+              "layers": [
+                {
+                  "fill": "radial-gradient(ellipse at 20% 45%, #eaf3ff, #7fa8f0 50%, #1a2c66)",
+                  "delay": 950,
+                  "stay": 300,
+                  "in": 230,
+                  "out": 300,
+                  "path": [{"at": 0, "opacity": 0.8}]
+                }
+              ]
+            },
+            {
+              "name": "arrive",
+              "ms": 300,
+              "warp": 0,
+              "still": false,
+              "craft": {"x": -10, "scale": 0.62},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/tatooine.webp",
+                  "size": 300,
+                  "stay": 2800,
+                  "in": 200,
+                  "path": [
+                    {"at": 0, "x": -26, "y": -8, "scale": 0.025},
+                    {"at": 1000, "x": -21, "y": -6, "scale": 0.06},
+                    {"at": 1900, "x": -12, "y": -2, "scale": 0.2},
+                    {"at": 2600, "x": -4, "y": 2, "scale": 0.52},
+                    {"at": 3100, "x": 0, "y": 6, "scale": 1}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "tatooine",
+              "ms": 2800,
+              "still": 1500,
+              "craft": {"x": 1, "y": 3, "scale": 0.1, "tilt": -4, "glow": 0.9},
+              "layers": [{"fill": "#000", "front": true, "delay": 2000, "in": 750}]
+            }
+          ]
+        }
+      },
       "beats": [
         {
           "text": "Lobot and two Wing Guard troopers walk you to the landing platform.",
@@ -657,14 +1178,8 @@
           "speaker": "Bom Vimdin",
           "portrait": "images/sabacc/people/bom.jpg",
           "text": "Hrrask! Vhoka tem, krrik. (In you go, deadbeat.)",
-          "bg": "images/sabacc/prologue/sentinel-landing-craft.jpg",
-          "transition": "fade",
-          "cast": null
-        },
-        {
-          "speaker": "Trooper Jerrol Blendin",
-          "portrait": "images/sabacc/people/blendin.jpg",
-          "text": "Bom flies Lando's deadbeats out. Where to, Bom?",
+          "parked": "bespin-tatooine",
+          "aside": true,
           "cast": [
             {
               "name": "Trooper Jerrol Blendin",
@@ -677,44 +1192,19 @@
           ]
         },
         {
+          "speaker": "Trooper Jerrol Blendin",
+          "portrait": "images/sabacc/people/blendin.jpg",
+          "text": "Bom flies Lando's deadbeats out. Where to, Bom?",
+          "aside": true
+        },
+        {
           "speaker": "Bom Vimdin",
           "portrait": "images/sabacc/people/bom.jpg",
-          "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)"
+          "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)",
+          "aside": true
         },
         {
-          "text": "You don't get to keep {ship}."
-        },
-        {
-          "travel": {
-            "label": "Bespin to Tatooine",
-            "steps": [
-              {
-                "image": "images/sabacc/prologue/bespin-cloud-city.jpg",
-                "zoom": "out",
-                "hold": 1600
-              },
-              {
-                "image": "images/sabacc/prologue/clouds-light.jpg",
-                "zoom": "out",
-                "hold": 1300
-              },
-              {
-                "image": "images/sabacc/prologue/clouds-dark.jpg",
-                "zoom": "out",
-                "hold": 1300
-              },
-              {
-                "image": "images/sabacc/prologue/bespin-system.jpg",
-                "zoom": "out",
-                "hold": 1900
-              },
-              {
-                "image": "images/sabacc/prologue/tatooine-system.jpg",
-                "zoom": "in",
-                "hold": 1900
-              }
-            ]
-          }
+          "flight": "bespin-tatooine"
         },
         {
           "text": "You wake up in the desert.",

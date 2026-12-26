@@ -6,15 +6,19 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
-import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
+import com.gempukku.swccgo.logic.actions.SubAction;
+import com.gempukku.swccgo.logic.effects.ReleaseCaptivesEffect;
+import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.RelocateToWeatherVaneResult;
 
+import java.util.List;
 
 /**
- * An effect that relocates a card from a location to Weather Vane.
+ * An effect that relocates a card from a location to Weather Vane. Captives that it escorts are released first (Advanced Rulebook, Weather Vane).
  */
-public class RelocateFromLocationToWeatherVane extends AbstractSuccessfulEffect {
+public class RelocateFromLocationToWeatherVane extends AbstractSubActionEffect {
     private PhysicalCard _card;
 
     /**
@@ -28,7 +32,33 @@ public class RelocateFromLocationToWeatherVane extends AbstractSuccessfulEffect 
     }
 
     @Override
-    protected void doPlayEffect(SwccgGame game) {
+    public boolean isPlayableInFull(SwccgGame game) {
+        return true;
+    }
+
+    @Override
+    protected SubAction getSubAction(SwccgGame game) {
+        SubAction subAction = new SubAction(_action);
+        if (Filters.at(Filters.location).accepts(game, _card) && Filters.findFirstActive(game, null, Filters.Weather_Vane) != null) {
+            List<PhysicalCard> captives = game.getGameState().getCaptivesOfEscort(_card);
+            if (!captives.isEmpty())
+                subAction.appendEffect(new ReleaseCaptivesEffect(subAction, captives, true));
+        }
+        subAction.appendEffect(new PassthruEffect(subAction) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                relocate(game);
+            }
+        });
+        return subAction;
+    }
+
+    @Override
+    protected boolean wasActionCarriedOut() {
+        return true;
+    }
+
+    private void relocate(SwccgGame game) {
         GameState gameState = game.getGameState();
         if (Filters.at(Filters.location).accepts(game, _card)) {
             Zone fromZone = _card.getZone();

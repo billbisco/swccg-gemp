@@ -30,7 +30,7 @@ import java.util.function.LongSupplier;
  * Counts games in which at least one person plays: starts, a few turns, ends, games left unfinished, and returns
  * (docs/statistics.md). The hall tells it about games; a look once a minute, on a thread of its own, sees the turns and
  * whether people are still there, so a running game does nothing for it. Games of bots alone, sabacc tables,
- * Podraces and lightsaber matches are not counted; look checks, Try a card and replays never come through the hall.
+ * Podraces, lightsaber matches and Senate debates are not counted; look checks, Try a card and replays never come through the hall.
  * <p>
  * A game is known in the rows by a random number made for them, which is found nowhere else.
  */
@@ -172,7 +172,7 @@ public class GameMetrics {
     }
 
     private Watched watch(SwccgGameMediator game, String guestId) {
-        if (game.getSabaccTable() != null || game.getPodraceTable() != null || game.getLightsaberTable() != null)
+        if (game.getSabaccTable() != null || game.getPodraceTable() != null || game.getLightsaberTable() != null || game.getSenateTable() != null)
             return null;
         Watched watched = new Watched(game, _clock.getAsLong());
         for (SwccgGameParticipant participant : game.getPlayersPlaying()) {

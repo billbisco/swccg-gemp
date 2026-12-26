@@ -2730,6 +2730,9 @@ td.gemp-table-empty {
 .lightsaber-setup .lightsaber-start.ui-button:hover { filter: brightness(1.15); }
 .lightsaber-setup .play-form-result:empty { display: none; }
 
+/* Senate Politics (senateSetup.js) shares these styles */
+.senate-beta-tag { background: #ffd98a; }
+
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     .play-flow.play-flow-lightsaber .play-options-workspace { width: calc(100vw - 16px); }
     .lightsaber-duelists, .lightsaber-rules { grid-template-columns: 1fr; gap: 12px; }

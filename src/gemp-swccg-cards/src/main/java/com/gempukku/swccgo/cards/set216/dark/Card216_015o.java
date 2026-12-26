@@ -50,7 +50,7 @@ public class Card216_015o extends AbstractSite {
         addIcons(Icon.PLANET, Icon.INTERIOR_SITE, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_16);
         setTextState(new TextState("216_15", "Printed",
                 "PC card image, 3 September 2021 (Virtual Set 16)",
-                LocalDate.of(2021, 9, 3), LocalDate.of(2026, 3, 7)));
+                LocalDate.of(2021, 9, 3), LocalDate.of(2026, 3, 9)));
     }
 
     @Override

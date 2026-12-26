@@ -33,7 +33,7 @@ public class Card215_011o extends Card215_011 {
         setGameText("May be targeted instead of a Resistance character by I Want That Map. [Pilot] 3. [Endor] scouts are destiny +1. Cancels Kylo's game text here. During battle with Chewie or [Endor] Leia, may add one destiny to total power.");
         setTextState(new TextState("215_11", "Printed",
                 "PC card image, 22 June 2021 (Virtual Set 15)",
-                LocalDate.of(2021, 6, 22), LocalDate.of(2021, 11, 27)));
+                LocalDate.of(2021, 6, 22), LocalDate.of(2021, 9, 21)));
     }
 
     @Override

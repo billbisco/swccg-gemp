@@ -50,7 +50,7 @@ public class Card201_028o extends AbstractNormalEffect {
         addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("201_28", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b), the earliest found",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 5, 12)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 3, 22)));
     }
 
     @Override

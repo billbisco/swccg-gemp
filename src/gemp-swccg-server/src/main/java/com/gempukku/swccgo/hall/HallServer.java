@@ -907,6 +907,9 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** The page that shows the Sabacc campaign and its tables. */
+    static final String SABACC_CAMPAIGN_PAGE = "campaign.html";
+
     /**
      * Opens a table for a Sabacc campaign sitting (swccg-guild/work#1802): a private table against the opponent, with
      * the campaign's purse as the punter's money ({@code money}), the opponent's bet limits, wild and clone cards on.
@@ -954,6 +957,7 @@ public class HallServer extends AbstractServer {
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
                         // The campaign's achievements go to the punter in this game (swccg-guild/work#1660)
                         if (money instanceof com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) {
                             final String punter = player.getName();
@@ -1013,6 +1017,7 @@ public class HallServer extends AbstractServer {
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
                         mediator.setDecisionGuard(script);
                         // Recorded so the prologue's own award (Fleeced, #1660) is kept; a scripted table gives no other
                         final String punter = player.getName();
@@ -1024,6 +1029,8 @@ public class HallServer extends AbstractServer {
                         info.put("maxBet", 0); // no table limit to show: the coach says what to bet
                         info.put("minBet", 1);
                         info.put("housePays", script.getItem().table().housePays());
+                        if (script.getItem().raw().getString("wild") != null)
+                            info.put("wild", script.getItem().raw().getString("wild"));
                         if (script.getItem().table().portrait() != null)
                             info.put("portrait", script.getItem().table().portrait());
                         if (script.getItem().table().background() != null)
@@ -1229,6 +1236,81 @@ public class HallServer extends AbstractServer {
                         // Game history and replay like a casual game (no bot statistics)
                         _swccgoServer.recordGame(mediator, "Lightsaber Combat", Collections.<String, String>emptyMap());
                         AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.lightsaber.LightsaberAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * Starts a debate of Senate Politics: a GEMP game in which the player and one leader of the computer, always Light
+     * against Dark, debate one motion after the other, for credits or for fun. Others may watch and chat unless it is private.
+     *
+     * @param player     the player
+     * @param leaderId   the player's leader: "amidala", "palpatine", "valorum", "yarua", "horox", "lottdod", "orn", "aksmoe", "passel" or "toonbuck"
+     * @param opponentId the computer's leader, or null, "" or "random" for any of the other side
+     * @param quick      true for the first to win 2 motions instead of 3
+     * @param forFun     true for nothing to bet; else the player bets credits before the debate
+     * @param isPrivate  true for no spectators ("Private Mode")
+     * @return the game id
+     */
+    public String createSenateDebate(Player player, String leaderId, String opponentId, boolean quick, boolean forFun, boolean isPrivate) throws HallException {
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        com.gempukku.swccgo.senate.SenateLeaders leaders = com.gempukku.swccgo.senate.SenateLeaders.get();
+        final com.gempukku.swccgo.senate.SenateLeaders.Entry leader = leaders.byId(leaderId);
+        if (leader == null)
+            throw new HallException("Choose who speaks for you");
+        List<com.gempukku.swccgo.senate.SenateLeaders.Entry> others = leaders.opponentsOf(leader);
+        final com.gempukku.swccgo.senate.SenateLeaders.Entry opponent;
+        if (opponentId == null || opponentId.trim().isEmpty() || "random".equalsIgnoreCase(opponentId.trim()))
+            opponent = others.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(others.size()));
+        else
+            opponent = leaders.byId(opponentId);
+        if (opponent == null)
+            throw new HallException("Choose an opponent");
+        if (!others.contains(opponent))
+            throw new HallException("Choose an opponent from the other side of the Force");
+        final com.gempukku.swccgo.stakes.CreditPurse purse = forFun ? null : purseFor(player, "Senate Politics");
+
+        final String opponentSeat = opponent.getSeatId();
+        final int target = quick ? com.gempukku.swccgo.logic.senate.SenateTable.QUICK_MATCH : com.gempukku.swccgo.logic.senate.SenateTable.FULL_MATCH;
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), leader.deck(leader.getName() + "'s deck")),
+                    new SwccgGameParticipant(opponentSeat, opponent.deck(opponent.getName() + "'s deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("senate");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = leader.getName() + " vs " + opponent.getName() + (quick ? " (quick)" : "");
+            final com.gempukku.swccgo.logic.senate.SenateTable senateTable = new com.gempukku.swccgo.logic.senate.SenateTable(
+                    leader.atTable(player.getName(), false), opponent.atTable(opponentSeat, true), target, new com.gempukku.swccgo.senate.SenateDialogue());
+            if (purse != null)
+                senateTable.setStakes(new com.gempukku.swccgo.logic.stakes.Stakes(player.getName(), leaders.pays(target, leader, opponent), purse));
+            Map<String, Object> info = new LinkedHashMap<String, Object>();
+            info.put("youId", leader.getId());
+            info.put("opponentId", opponent.getId());
+            info.put("target", target);
+            info.put("private", isPrivate);
+            final String infoJson = com.alibaba.fastjson.JSON.toJSONString(info);
+            String gameId = createGame(null, null, tableId, participants, null, format, "Senate Politics", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
+                    mediator -> {
+                        mediator.setSenateTable(senateTable);
+                        mediator.setSenateInfo(infoJson);
+                        if (senateTable.getStakes() != null)
+                            mediator.addGameResultListener(senateTable.getStakes());
+                        // Game history and replay like a casual game (no bot statistics)
+                        _swccgoServer.recordGame(mediator, "Senate Politics", Collections.<String, String>emptyMap());
+                        AiRegistry.register(mediator.getGameId(), opponentSeat, new com.gempukku.swccgo.ai.senate.SenateAi());
                     });
             hallChanged();
             return gameId;
@@ -2989,10 +3071,14 @@ public class HallServer extends AbstractServer {
                         Map<String, Long> away = swccgGameMediator.getPeopleAway(AWAY_AFTER_MILLIS);
                         if (!away.isEmpty())
                             visitor.visitPlayersAway(runningGame.getKey(), away);
+                        if (stillIn && swccgGameMediator.getCampaignPage() != null)
+                            visitor.visitCampaignTable(runningGame.getKey(), swccgGameMediator.getCampaignPage());
                     } else {
                         finishedTables.put(runningGame.getKey(), runningTable);
                     }
-                    if (!swccgGameMediator.isFinished() && swccgGameMediator.isPlayerStillIn(player.getName()))
+                    // A campaign's game is shown by the campaign's own page: the hall doesn't call the player to it
+                    if (!swccgGameMediator.isFinished() && swccgGameMediator.getCampaignPage() == null
+                            && swccgGameMediator.isPlayerStillIn(player.getName()))
                         visitor.runningPlayerGame(swccgGameMediator.getGameId());
                 }
             }

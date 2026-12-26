@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -32,8 +33,9 @@ public final class DeckCatalogImport {
     static final double MOST_LOST = 0.03;
     static final int FEW = 20;
 
-    /** @param lost decks that are gone, and decks that could be opened and can't be with this file */
-    public record Result(int read, int added, int changed, int removed, int lost, int withoutCards, int unreadable) {
+    /** @param lost       decks that are gone, and decks that could be opened and can't be with this file
+     *  @param newerTexts decks with a card that the file has with an older text than the one of the deck's day */
+    public record Result(int read, int added, int changed, int removed, int lost, int withoutCards, int unreadable, int newerTexts) {
     }
 
     static final class RefusedException extends RuntimeException {
@@ -46,10 +48,15 @@ public final class DeckCatalogImport {
     private final SwccgCardBlueprintLibrary _library;
     private final WikiDecks _wiki;
     private final List<String> _titles = new ArrayList<>();
+    private final TextInForce _texts;
+    private final Predicate<String> _dailyFormat;
 
-    DeckCatalogImport(DeckCatalogDAO dao, SwccgCardBlueprintLibrary library, Supplier<? extends Collection<String>> cards, UnaryOperator<String> formatCode) {
+    /** @param dailyFormat whether a format, by its code, is played with the texts of the day: {@link TextInForce#dailyFormats} */
+    DeckCatalogImport(DeckCatalogDAO dao, SwccgCardBlueprintLibrary library, Supplier<? extends Collection<String>> cards, UnaryOperator<String> formatCode, Predicate<String> dailyFormat) {
         _dao = dao;
         _library = library;
+        _texts = new TextInForce(library::getSwccgoCardBlueprint);
+        _dailyFormat = dailyFormat;
         Map<String, Integer> numbers = new HashMap<>();
         _wiki = new WikiDecks(null, library, cards, title -> numbers.computeIfAbsent(title, key -> {
             _titles.add(key);
@@ -68,7 +75,7 @@ public final class DeckCatalogImport {
     Result run(Path file, boolean write, boolean manyLost) throws IOException {
         Map<String, Row> rows = new LinkedHashMap<>();
         Map<String, State> before = _dao.states(DeckFinder.WIKI);
-        int[] counts = new int[4]; // read, without cards, unreadable, no longer to be opened
+        int[] counts = new int[5]; // read, without cards, unreadable, no longer to be opened, with newer texts
         Set<String> gone = new HashSet<>(before.keySet());
         Set<String> seen = new HashSet<>();
         _wiki.read(file, (deck, more) -> {
@@ -83,6 +90,12 @@ public final class DeckCatalogImport {
                 } catch (WikiDeckFile.UnreadableDeckException exp) {
                     counts[2]++;
                 }
+            // One place for the finder, the button on the wiki page and "Play this deck": they all open the deck from here
+            if (cards != null && deck.date() != null && _dailyFormat.test(deck.format())) {
+                _texts.read(cards, deck.date());
+                if (!cards.newerTexts.isEmpty())
+                    counts[4]++;
+            }
             Row row = row(key, deck, more, cards);
             State old = before.get(key);
             gone.remove(key);
@@ -102,7 +115,7 @@ public final class DeckCatalogImport {
                     + " If that is right, run it again with --many-lost");
         if (write)
             _dao.apply(DeckFinder.WIKI, rows.values(), gone);
-        return new Result(counts[0], added, rows.size() - added, gone.size(), lost, counts[1], counts[2]);
+        return new Result(counts[0], added, rows.size() - added, gone.size(), lost, counts[1], counts[2], counts[4]);
     }
 
     private Row row(String key, Found deck, WikiDecks.More more, WikiDeckFile file) {
@@ -117,7 +130,7 @@ public final class DeckCatalogImport {
                 for (String id : new HashSet<>(part)) {
                     SwccgCardBlueprint card = _library.getSwccgoCardBlueprint(id);
                     if (card.getTitle() != null)
-                        titles.add(card.getTitle());
+                        titles.add(SameTitles.name(_library.getBaseBlueprintId(id), card.getTitle()));
                 }
             for (Map<String, Integer> part : List.of(file.missing, file.notIdentified, file.otherSide))
                 for (String title : part.keySet())
@@ -142,7 +155,8 @@ public final class DeckCatalogImport {
                 throw new RefusedException("The tables are not there. Run db-scripts/update_add_deck_catalog.sql first");
             SwccgCardBlueprintLibrary library = new SwccgCardBlueprintLibrary();
             CollectionsManager collections = new CollectionsManager(null, null, null, library);
-            Result result = new DeckCatalogImport(dao, library, () -> collections.getDefaultCollection(false).getAll().keySet(), DeckFinder.formatCodes(new SwccgoFormatLibrary(library)))
+            SwccgoFormatLibrary formats = new SwccgoFormatLibrary(library);
+            Result result = new DeckCatalogImport(dao, library, () -> collections.getDefaultCollection(false).getAll().keySet(), DeckFinder.formatCodes(formats), TextInForce.dailyFormats(formats))
                     .run(Path.of(asked.get(0)), !dry, many);
             System.out.println((dry ? "Nothing written. " : "") + result);
             System.exit(0);

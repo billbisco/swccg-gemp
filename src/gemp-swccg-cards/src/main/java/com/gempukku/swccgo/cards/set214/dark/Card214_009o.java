@@ -25,7 +25,7 @@ public class Card214_009o extends Card214_009 {
         setGameText("May add 6 pilots, 8 passengers, and 2 starfighters. Permanent pilot provides ability of 2. While alone at a battleground, adds Force icons to equalize them for both sides here. Immune to attrition < 4.");
         setTextState(new TextState("214_9", "Printed",
                 "PC card image, 18 March 2021",
-                LocalDate.of(2021, 3, 18), LocalDate.of(2022, 8, 10)));
+                LocalDate.of(2021, 3, 18), LocalDate.of(2022, 8, 15)));
     }
 
     @Override

@@ -31,7 +31,7 @@ public class Card200_104o extends Card200_104 {
         setGameText("Deploy on table. During your deploy phase, if you just deployed a unique (•) character, may [download] a matching weapon on that character. (Immune to Alter.)");
         setTextState(new TextState("200_104", "Printed",
                 "PC card image, 8 July 2018 (upper bound of the date first published)",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 6, 7)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 3, 22)));
     }
 
     @Override

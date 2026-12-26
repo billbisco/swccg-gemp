@@ -42,6 +42,16 @@ public interface SabaccTableListener {
         return null;
     }
 
+    /**
+     * The next bet is about to be asked for: the house may put more on the punter's side of the table first (a scripted
+     * table's marker or starship, swccg-guild/work#1802). It is not part of the last hand's win or loss.
+     * @param balance the punter's balance after the last hand
+     * @return the punter's balance for this bet
+     */
+    default int beforeBet(String punterId, int balance) {
+        return balance;
+    }
+
     /** The most the punter may bet on the next hand beyond the table's own limit (a campaign dealer's bank left). */
     default int betCap() {
         return Integer.MAX_VALUE;

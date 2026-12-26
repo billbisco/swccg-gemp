@@ -51,12 +51,12 @@
        {
         "speaker": "Lando Calrissian",
         "portrait": "images/sabacc/people/lando-dark.jpg",
-        "text": "All right, all right! Keep your voice down. You caught me fair and square.",
+        "text": "All right, all right! Keep your voice down. You caught me.",
         "effect": "shake",
         "bg": "images/sabacc/prologue/casino-dark.jpg"
        },
        {
-        "text": "The room goes silent. Then Lando laughs, and pushes every credit across the table."
+        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
        }
       ]
      },
@@ -139,12 +139,12 @@
        {
         "speaker": "Lando Calrissian",
         "portrait": "images/sabacc/people/lando-light.jpg",
-        "text": "All right, all right! Keep your voice down. You caught me fair and square.",
+        "text": "All right, all right! Keep your voice down. You caught me.",
         "effect": "shake",
         "bg": "images/sabacc/prologue/casino-light.jpg"
        },
        {
-        "text": "The room goes silent. Then Lando laughs, and pushes every credit across the table."
+        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
        }
       ]
      },

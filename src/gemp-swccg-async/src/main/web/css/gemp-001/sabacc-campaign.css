@@ -134,3 +134,6 @@ button[disabled] { cursor: default; }
     .cp-story-title { font-size: 26px; }
     .cp-story-text { font-size: 16px; }
 }
+
+/* the prologue plays over the page: nothing of the map shows between a scene and a table */
+body.cp-in-prologue .cp-page, body.cp-in-prologue .cp-scene { visibility: hidden; }

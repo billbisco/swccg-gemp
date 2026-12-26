@@ -472,6 +472,7 @@ class DeckFinder {
         };
         const missing = say("missingCard", (card) => (card.getAttribute("count") > 1 ? card.getAttribute("count") + "x " : "") + card.getAttribute("title"));
         const unread = say("unreadCard", (card) => card.getAttribute("title")), wrong = say("otherSideCard", (card) => card.getAttribute("title"));
+        const newer = say("newerText", (card) => card.getAttribute("title"));
         const others = say("standIn", (card) => card.getAttribute("played"));
         if (missing)
             box.append($("<p class='df-other'></p>").text("Not in GEMP yet: " + missing + "."));
@@ -479,6 +480,8 @@ class DeckFinder {
             box.append($("<p class='df-other'></p>").text("Nobody could tell which card this is: " + unread + "."));
         if (wrong)
             box.append($("<p class='df-other'></p>").text("Listed, but of the other side: " + wrong + "."));
+        if (newer)
+            box.append($("<p class='df-other'></p>").text("The list has an older text of these cards. They are here with the text that was in force on the day of the deck: " + newer + "."));
         if (others)
             box.append($("<p class='df-other'></p>").text("Played in a version that GEMP doesn't have, shown in the closest one: " + others + "."));
     }

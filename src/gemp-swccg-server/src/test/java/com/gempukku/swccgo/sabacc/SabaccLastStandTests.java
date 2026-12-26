@@ -90,7 +90,7 @@ public class SabaccLastStandTests {
                     return money.currency();
                 }
             }, script.handCount()).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
-                    .withMaximumBet(1_000_000).withHousePays(1.0).withChance(() -> 0.0).withHandHook(script).withCheatCalls(script);
+                    .withMaximumBet(1_000_000).withHousePays(1.0).withChance(() -> 0.0).withHandHook(script).withCheatCalls(script).withScripted(true);
             script.setTable(table);
             game.setSabaccTable(table);
             ScriptedSabaccAi dealerAi = new ScriptedSabaccAi(script);
@@ -112,9 +112,17 @@ public class SabaccLastStandTests {
                     } else {
                         answer = coached(decision, script);
                         if (decision.getText().startsWith("Call the cheat?")) {
+                            // Seen before it's called: 10 against 10, then his 5 turning into a 6
+                            assertEquals(true, SabaccTableView.lastResult(table).get("callPending"));
+                            if (lando.equals("lando-light"))
+                                SabaccPrologueContentTests.assertSwap(lando, table, 0, "2_54", "1_78");
+                            else
+                                SabaccPrologueContentTests.assertSwap(lando, table, 0, "5_159", "1_274");
                             assertNotNull("letting Lando get away with it is refused", script.refuse(game, player, decision, "1"));
                             refusedLettingGo = true;
                         }
+                        else
+                            assertNull(lando + ": no swap before the reveal", table.getLastSwap());
                         assertNull(lando + ": the coached move is accepted: " + decision.getText(), script.refuse(game, player, decision, answer));
                     }
                     feedback.participantDecided(player);
