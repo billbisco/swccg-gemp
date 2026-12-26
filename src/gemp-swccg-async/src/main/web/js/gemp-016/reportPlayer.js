@@ -1,7 +1,7 @@
 /*
  * "Report a Player" in the Game Hall and "Report this player" in a game: who, why, and what happened. Admins read it under
  * Admin > Problem Reports. The page learns only whether it was saved, and the reported player is not told. A report from a
- * game names the game; the server adds its replay when it ends. The hall and the game have different versions of jQuery.
+ * game names the game; the server adds its replay when it ends.
  * A game loads this file only when its player opens the form: the button is in feedbackButton.js.
  */
 var ReportPlayer = {

@@ -73,14 +73,6 @@ public class PlayerMenuWebClientTests {
     }
 
     @Test
-    public void PlayerMenuWorksOnJquery16Pages() throws IOException {
-        //test5: game.html, index.html and the other old pages still run jQuery 1.6.2, which has no .on()/.off()
-        String menu = read("js/gemp-016/playerMenu.js");
-        assertFalse(menu.matches("(?s).*\\.(on|off)\\(.*"), "playerMenu.js must use .bind()/.unbind(), not .on()/.off()");
-        assertTrue(read("game.html").contains("jquery-1.6.2.js"), "if game.html moves off jQuery 1.6.2 this check can go");
-    }
-
-    @Test
     public void MenuIsPlacedAgainAfterCopyFeedback() throws IOException {
         //test7: "Copied" widens the menu; it is kept inside the window (hall user list sits at the right edge)
         String menu = read("js/gemp-016/playerMenu.js");

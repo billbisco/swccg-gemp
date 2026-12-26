@@ -1,7 +1,7 @@
 /*
  * The Feedback form: something a player likes, an idea, something that is broken, and thanking or reporting a player; the
- * notices that a player gets; and the panel at the end of a game. feedbackButton.js opens it. The hall, the game and the
- * Play now page have different versions of jQuery. What others typed, and names, are only ever shown as text.
+ * notices that a player gets; and the panel at the end of a game. feedbackButton.js opens it.
+ * What others typed, and names, are only ever shown as text.
  */
 var FeedbackForm = {
     LENGTH: 2000, // as BugReports.NOTE_LENGTH on the server

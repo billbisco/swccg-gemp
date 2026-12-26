@@ -22,6 +22,12 @@
 ;
 (function ($) {
 
+    // GEMP: this version was written for jQuery 1.6. What jQuery 3 no longer has is worked out here.
+    var agent = navigator.userAgent.toLowerCase();
+    var curCSS = function (el, prop) {
+        return window.getComputedStyle(el).getPropertyValue(prop.replace(/[A-Z]/g, "-$&").toLowerCase());
+    };
+
     /*
      *	GENERIC $.layout METHODS - used by all layouts
      */
@@ -49,14 +55,12 @@
             ,    errContainerHeight:        "UI Layout Initialization Warning\n\nThe layout-container \"CONTAINER\" has no height.\n\nTherefore the layout is 0-height and hence 'invisible'!"
         }
 
-        // can update code here if $.browser is phased out
         ,    browser: {
-            mozilla:    !!$.browser.mozilla
-            ,    webkit:        !!$.browser.webkit || !!$.browser.safari // webkit = jQ 1.4
-            ,    msie:        !!$.browser.msie
-            ,    isIE6:        !!$.browser.msie && $.browser.version == 6
+            mozilla:    agent.indexOf("firefox") >= 0
+            ,    webkit:        agent.indexOf("webkit") >= 0
+            ,    msie:        false
+            ,    isIE6:        false
             ,    boxModel:    false    // page must load first, so will be updated set by _create
-            //,	version:	$.browser.version - not used
         }
 
         /*
@@ -234,7 +238,7 @@
         ,    cssNum: function ($E, prop, allowAuto) {
             if (!$E.jquery) $E = $($E);
             var CSS = $.layout.showInvisibly($E)
-                    ,    p = $.curCSS($E[0], prop, true)
+                    ,    p = curCSS($E[0], prop)
                     ,    v = allowAuto && p == "auto" ? p : (parseInt(p, 10) || 0);
             $E.css(CSS); // RESET
             return v;
@@ -243,7 +247,7 @@
         ,    borderWidth: function (el, side) {
             if (el.jquery) el = el[0];
             var b = "border" + side.substr(0, 1).toUpperCase() + side.substr(1); // left => Left
-            return $.curCSS(el, b + "Style", true) == "none" ? 0 : (parseInt($.curCSS(el, b + "Width", true), 10) || 0);
+            return curCSS(el, b + "Style") == "none" ? 0 : (parseInt(curCSS(el, b + "Width"), 10) || 0);
         }
 
 
@@ -1209,7 +1213,7 @@
             initOptions();
             var o = options;
 
-            $.layout.browser.boxModel = $.support.boxModel;
+            $.layout.browser.boxModel = document.compatMode === "CSS1Compat";
 
             // update options with saved state, if option enabled
             if (o.useStateCookie && o.cookie.autoLoad)
@@ -1352,7 +1356,7 @@
                     ,    isVis = $N.is(":visible")
                     ;
             // sC -> state.container
-            sC.selector = $N.selector.split(".slice")[0];
+            sC.selector = tag.toLowerCase();
             sC.ref = tag + "/" + sC.selector; // used in messages
 
             $N.data("layout", Instance)
@@ -3274,7 +3278,7 @@
                     ,    oldH = sC.innerHeight
                     ;
             // cannot size layout when 'container' is hidden or collapsed
-            if (!$N.is(":visible:")) return;
+            if (!$N.is(":visible")) return;
             $.extend(state.container, elDims($N)); // UPDATE container dimensions
             if (!sC.outerHeight) return;
 
@@ -3595,7 +3599,7 @@
                 ,    enableSlidable = function (pane) {
             if (!isInitialized()) return;
             var $R = $Rs[pane], o = options[pane];
-            if (!$R || !$R.data('draggable')) return;
+            if (!$R || !$R.hasClass('ui-draggable')) return;
             options[pane].slidable = true;
             if (s.isClosed)
                 bindStartSlidingEvent(pane, true);
@@ -3621,7 +3625,7 @@
                 ,    enableResizable = function (pane) {
             if (!isInitialized()) return;
             var $R = $Rs[pane], o = options[pane];
-            if (!$R || !$R.data('draggable')) return;
+            if (!$R || !$R.hasClass('ui-draggable')) return;
             o.resizable = true;
             $R.draggable("enable")
                     .bind("mouseenter." + sID, onResizerEnter)
@@ -3636,7 +3640,7 @@
                 ,    disableResizable = function (pane) {
             if (!isInitialized()) return;
             var $R = $Rs[pane];
-            if (!$R || !$R.data('draggable')) return;
+            if (!$R || !$R.hasClass('ui-draggable')) return;
             options[pane].resizable = false;
             $R.draggable("disable")
                     .unbind("." + sID)

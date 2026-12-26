@@ -36,11 +36,11 @@ assert.strictEqual(new DisplaySettings(store, false).get('owner'), true, 'unread
     new (asks(true))(box, false).toggle('simple');
     assert.strictEqual(new (asks(true))(box, false).get('simple'), false, 'turned off stays off');
     // A movement: one step to the end, then nothing until it is over; what fades away stays whole until then
-    const drawn = [], Fx = function (more) { Object.assign(this, {state: 0, pos: 0}, more); };
-    Fx.prototype.update = function () { drawn.push([this.prop, this.now, this.state]); };
+    const drawn = [], Fx = function (more) { Object.assign(this, more); };    // as jQuery 3's Tween
+    Fx.prototype.run = function (done) { drawn.push([this.prop, this.start + (this.end - this.start) * done, done]); return this; };
     const simple = load(['simpleGraphics'], {})('SimpleGraphics');
     simple.install(Fx);
-    const run = (fx) => { [0, .3, .7, 1].forEach((t) => { fx.state = fx.pos = t; fx.now = fx.start + (fx.end - fx.start) * t; fx.update(); }); return drawn.splice(0); };
+    const run = (fx) => { [0, .3, .7, 1].forEach((t) => assert.strictEqual(fx.run(t), fx)); return drawn.splice(0); };
     assert.strictEqual(run(new Fx({prop: 'left', start: 0, end: 10})).length, 4, 'as always while it is off');
     simple.on = true;
     assert.deepStrictEqual(plainly(run(new Fx({prop: 'left', start: 0, end: 10}))), [['left', 10, 1], ['left', 10, 1]]);

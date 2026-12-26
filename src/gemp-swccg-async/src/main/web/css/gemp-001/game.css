@@ -509,15 +509,8 @@ body.foil-none .foilOverlay {
     text-shadow: 0 0 2px #000, 0 0 2px #000;
 }
 
-.alertButtons .ui-button-text-only .ui-button-text {
-    font-size: 70%;
-    padding: .2em .5em;
-}
-
-.ui-button-text-only.slimButton .ui-button-text {
-    font-size: 70%;
-    padding: .2em .5em;
-}
+/* jquery-ui-1.13-pages.css */
+.alertButtons, .slimButton { --button-text: .7; --button-room: .2em .5em; }
 
 .ui-tabs .ui-tabs-panel.slimPanel {
     padding: 4px;

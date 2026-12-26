@@ -293,7 +293,7 @@ var GempSwccgMerchantUI = Class.extend({
             if (!this.hideMerchant) {
                 if (buyPrice != null) {
                     var formattedBuyPrice = formatPrice(buyPrice);
-                    var buyBut = $("<div class='buyPrice'>Sell for<br/>" + formattedBuyPrice + "</div>").button();
+                    var buyBut = $("<div class='buyPrice'><span>Sell for<br/>" + formattedBuyPrice + "</span></div>").button();
                     buyBut.click(
                             function () {
                                 that.displayMerchantAction(card, "Do you want to sell this card for " + formattedBuyPrice + "?",
@@ -306,7 +306,7 @@ var GempSwccgMerchantUI = Class.extend({
                     cardDiv.append(buyBut);
 
                     if (count > 1) {
-                        var sellAllBut = $("<div class='sellAll'>Sell all</div>").button();
+                        var sellAllBut = $("<div class='sellAll'><span>Sell all</span></div>").button();
                         sellAllBut.click(
                                 function() {
                                     that.displayMerchantAction(card, "Do you want to sell all of your copies of this card?",
@@ -323,7 +323,7 @@ var GempSwccgMerchantUI = Class.extend({
                 }
                 if (sellPrice != null) {
                     var formattedSellPrice = formatPrice(sellPrice);
-                    var sellBut = $("<div class='sellPrice'>Buy for<br/>" + formattedSellPrice + "</div>").button();
+                    var sellBut = $("<div class='sellPrice'><span>Buy for<br/>" + formattedSellPrice + "</span></div>").button();
                     sellBut.click(
                             function () {
                                 that.displayMerchantAction(card, "If you buy this item, it will be added to your 'My Cards' collection, which can be accessed via the Deck Builder.<br/><br/>Do you want to buy this item for " + formattedSellPrice + "?",
@@ -340,7 +340,7 @@ var GempSwccgMerchantUI = Class.extend({
                     cardDiv.append(sellBut);
                 }
                 if (tradeFoil == "true") {
-                    var tradeFoilBut = $("<div class='tradeFoil'>Trade 4 for foil</div>").button();
+                    var tradeFoilBut = $("<div class='tradeFoil'><span>Trade 4 for foil</span></div>").button();
                     tradeFoilBut.click(
                             function () {
                                 that.displayMerchantAction(card, "Do you want to trade 4 of this card and " + formatPrice(TRADE_FOIL_COST_CREDITS) + " for a foil version of the card?",

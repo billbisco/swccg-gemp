@@ -228,7 +228,8 @@ var GempSwccgGameUI = Class.extend({
 
         Card.fitsPictures = true;
 
-        $.expr[':'].cardId = function (obj, index, meta, stack) {
+        GameAnimations.goOnAfterErrors();
+        $.expr.pseudos.cardId = function (obj, index, meta, stack) {
             var cardData = $.data(obj, "card"); // asked for every card on the page, dozens of times a move
             return cardData != null && (cardData.cardId === meta[3] || $.inArray(cardData.cardId, meta[3].split(",")) > -1);
         };
@@ -1868,6 +1869,7 @@ var GempSwccgGameUI = Class.extend({
             .dialog({
                 autoOpen: false,
                 closeOnEscape: false,
+                titleHtml: true,
                 resizable: true,
                 width: 600,
                 height: 400
@@ -3713,7 +3715,7 @@ var GempSwccgGameUI = Class.extend({
                 that.alertButtons.html("");
             if (noPass != "true" && selectedCardIds.length == 0) {
                 if (that.alertButtons != null) {
-                    that.alertButtons.append("<button id='Pass' style='font-size: 2em'>Pass</button>");
+                    that.alertButtons.append("<button id='Pass' style='font-size: 1.4em'>Pass</button>");
                     if (isRevertEligible == "true") {
                         that.alertButtons.append("<button id='Revert' style='float: right'>Revert</button>");
                     }

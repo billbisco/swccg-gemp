@@ -9,9 +9,9 @@ var GuestUi = {
         $("#feedbackButton").button().click(function () { Feedback.open({}); });
         var choice = PlayNow.parseChoice(window.location.search);
         if (choice.side != null)
-            $("input[name=side][value=" + choice.side + "]").attr("checked", true);
+            $("input[name=side][value=" + choice.side + "]").prop("checked", true);
         if (choice.bot != null)
-            $("input[name=bot][value=" + choice.bot + "]").attr("checked", true);
+            $("input[name=bot][value=" + choice.bot + "]").prop("checked", true);
 
         PlayNow.status(function (status) {
             if (!status.enabled) {

@@ -1344,7 +1344,7 @@ body.play-flow-open {
     max-height: calc(100vh - 48px);
     overflow: auto;
     /* LOTR play-dialog textured bg (dark-hive loop) */
-    background: #222222 url(../dark-hive/images/ui-bg_loop_25_000000_21x21.png) 50% 50% repeat;
+    background: #222222 url(../../images/play-form-loop.png) 50% 50% repeat;
     border: 1px solid #888;
     border-radius: 8px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
@@ -1390,7 +1390,7 @@ body.play-flow-open {
     gap: 4px;
     width: 100%;
     text-align: left;
-    background: #222222 url(../dark-hive/images/ui-bg_highlight-soft_35_222222_1x100.png) 50% 50% repeat-x;
+    background: #222222 url(../../images/play-form-shine.png) 50% 50% repeat-x;
     color: #fff;
     border: 1px solid #666;
     border-radius: 6px;

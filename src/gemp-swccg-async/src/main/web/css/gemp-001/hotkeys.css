@@ -27,7 +27,6 @@
 .card.hk-card:focus { outline: 3px solid #e9c16b; outline-offset: 1px; }
 .contextMenu a:focus { outline: 2px solid #e9c16b; outline-offset: -2px; }
 .alertButtons button::after { display: inline-block; margin: 0 6px 0 -4px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 3px; font: bold 11px sans-serif; vertical-align: middle; }
-.alertButtons button > .ui-button-text { display: inline-block; vertical-align: middle; }
 .page-hall-links .hk-open { min-height: 0; margin: 0 4px; padding: 0; border: 0; background: none; color: #8cc8ff; font: inherit; text-decoration: underline; }
 #settingsBox .hk-open { margin: 6px 0; }
 @media (max-width: 700px) {

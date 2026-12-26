@@ -2,7 +2,6 @@
  * Achievements earned in the running Players Championship and Challenger League.
  * GET /achievements/tournament. An icon appears once someone earns it.
  * The name opens that game's deck. Replay opens at the achievement popup.
- * jQuery 1.6.2: bind, not on or off.
  */
 var TournamentAchievementsUI = function (url, container) {
     this.url = url;

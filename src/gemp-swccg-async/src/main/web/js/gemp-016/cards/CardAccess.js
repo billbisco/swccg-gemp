@@ -17,7 +17,6 @@ class CardAccess {
 
 	/** showDetails gets the card's element. */
 	static install(body, showDetails) {
-		// jQuery 1.6 does not pass on the name of the key
 		body[0].addEventListener("keydown", (event) => {
 			const cardElem = $(event.target);
 			if (!cardElem.is(".card[tabindex]") || event.ctrlKey || event.metaKey || event.altKey)

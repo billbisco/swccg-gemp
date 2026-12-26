@@ -1,6 +1,5 @@
 /**
  * Full-width league pages (league.html, league-game.html, league-director.html).
- * jQuery 1.6.2: bind, not on.
  * Week is the UTC date of windowStart, YYYY-MM-DD.
  */
 var LeaguePages = {
@@ -1415,7 +1414,7 @@ LeagueDirectorUI.prototype.direct = function (fields, note) {
  * The director's roster (swccg-guild/work#1431, Bill 12 Dec 2026): every seat, who is in it, and a Change
  * button. A seat is a place in the schedule; its games and record stay with it whoever sits there. A name
  * with no GEMP account is a placeholder, whose games wait until the director links an account.
- * Used by the Events tab director view (championshipUi.js) and league-director.html. jQuery 1.6 safe.
+ * Used by the Events tab director view (championshipUi.js) and league-director.html.
  */
 var LeagueRoster = {
     amber: {background: "#3a2e0a", color: "#fcd34d"},

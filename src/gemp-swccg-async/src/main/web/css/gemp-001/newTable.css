@@ -246,7 +246,7 @@ body.new-table .ui-dialog.nt-choice { visibility: hidden !important; }
 .nt-phone .nt-menu { left: 0; right: 0; width: auto; bottom: calc(52px + var(--nt-ask, 52px)); } .nt-phone #newTable .nt-menu button { min-height: 44px; }
 body.new-table.nt-phone #main > .nt-question { left: 0 !important; right: 0; bottom: 50px; width: 100% !important; min-height: 52px; max-height: 50%; flex-flow: row wrap; align-items: center; padding: 4px 8px; font-size: 15px; line-height: 19px; gap: 4px 8px; }
 body.new-table.nt-phone .nt-question > div:first-child { flex: 1 1 150px; } body.new-table.nt-phone .nt-question .alertButtons { flex: 0 1 auto; max-width: 100%; }
-body.new-table.nt-phone:not(.nt-asked) #main > .nt-question { visibility: hidden !important; } body.new-table.nt-phone .nt-question .alertButtons button { flex: 1 1 auto; min-width: 72px; min-height: 44px; margin: 0; } .nt-phone .nt-question .ui-button-text { padding: 4px 8px; } body.new-table.nt-phone .nt-question .alertButtons:empty { display: none; }
+body.new-table.nt-phone:not(.nt-asked) #main > .nt-question { visibility: hidden !important; } body.new-table.nt-phone .nt-question .alertButtons button { flex: 1 1 auto; min-width: 72px; min-height: 44px; margin: 0; } .nt-phone .nt-question .ui-button { padding: 4px 8px; } body.new-table.nt-phone .nt-question .alertButtons:empty { display: none; }
 body.new-table.nt-phone.nt-show-log #main > #bottomLeftTabs { left: 0 !important; right: 0; top: auto !important; bottom: calc(52px + var(--nt-ask, 52px)); width: 100% !important; height: 45% !important; }
 body.new-table.nt-phone.nt-show-log .nt-seats, body.new-table.nt-phone.nt-show-log .nt-middle { margin-right: 0; }
 /* Chat, Settings, Options (Concede), Players: large enough for a finger */

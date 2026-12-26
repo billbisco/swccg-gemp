@@ -2,7 +2,6 @@
 // gemp-lotr-async/src/main/web/js/gemp-022/hallUi.js (HallConnectionIndicator).
 // States: connecting / connected / reconnecting / disconnected. Hover/focus/click opens details popup.
 // Wired into SWCCG's existing getHall/updateHall/hallErrorMap (no full LOTR poll rewrite).
-// NOTE: hall.html runs jQuery 3.6, but the other pages still load this file on jQuery 1.6.2 — use .bind() not .on().
 var GUEST_ADOPT_FAILED_NOTICE = "Your account was created, but we couldn't move your Play now game to it. "
     + "The game is still saved for you as a guest: log out and open Play now in this browser to carry on.";
 
@@ -2258,7 +2257,6 @@ var GempSwccgHallUI = Class.extend({
     },
 
     bindLeagueInfoToggles:function(root) {
-        // jQuery 1.6.2: .click / .bind only (no .on)
         $(root).find(".info-toggle").each(function () {
             var toggle = $(this);
             if (!toggle.attr("role")) {
@@ -4270,7 +4268,7 @@ var GempSwccgHallUI = Class.extend({
                 // Casual + AI: hall formats only (hide league types)
                 enable = !isLeague;
             }
-            // jQuery 1.6.2: .prop exists (1.6+); disable non-matching options
+            // disable non-matching options
             opt.prop("disabled", !enable);
             if (enable && firstEnabled == null) {
                 firstEnabled = opt.attr("value");

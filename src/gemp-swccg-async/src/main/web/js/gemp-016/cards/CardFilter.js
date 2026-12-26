@@ -1113,7 +1113,6 @@ var CardFilter = Class.extend({
     disableNavigation:function () {
         this.previousPageBut.button("option", "disabled", true);
         this.nextPageBut.button("option", "disabled", true);
-        this.countSlider.button("option", "disabled", true);
     },
 
     calculateDeckFilter:function () {
