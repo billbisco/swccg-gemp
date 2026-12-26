@@ -396,7 +396,7 @@ body.foil-none .foilOverlay {
 }
 
 #settingsBox {
-    font-size: 70%;
+    font-size: 12px;
 }
 
 .indentedSetting {
@@ -474,7 +474,7 @@ body.foil-none .foilOverlay {
 }
 
 #timerAlertSettings .timerAlertHint {
-    font-size: 80%;
+    font-size: 12px;
     margin-left: 8px;
 }
 

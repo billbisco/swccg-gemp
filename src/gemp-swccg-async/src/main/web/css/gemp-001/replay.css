@@ -12,7 +12,7 @@
 .replay #replayTurns { flex: 1; min-width: 0; height: 26px; font: 13px Arial, sans-serif; color: #fff; background: #222; border: 1px solid #888; border-radius: 4px; }
 .replay #slowerButton, .replay #fasterButton { width: 24px; height: 24px; margin: 0; }
 .rp-speed { min-width: 32px; text-align: center; }
-.replay #replayMore { display: none; }
+.replay :is(#replayMore, .rp-turns) { display: none; }
 
 /* A phone: one line; the turns and the speed open above it */
 .nt-phone.nt-replaying #main > .replay { overflow: visible; }
@@ -22,10 +22,17 @@
 .nt-phone.nt-replaying .replay.rp-open .rp-more { display: flex; flex-wrap: wrap; position: absolute; right: 0; bottom: 100%; width: 240px; padding: 6px; background: #14181d; border: 1px solid #555; border-radius: 6px; }
 .nt-phone.nt-replaying .replay.rp-open :is(#replayTurns, #replayLink) { height: 36px; }
 
+.nt-phone.nt-replaying .replay.rp-open .rp-turns { display: flex; gap: 4px; width: 100%; } .rp-turns button { flex: 1; min-height: 36px; font: 15px Arial, sans-serif; color: #fff; background: #333; border: 1px solid #888; border-radius: 4px; cursor: pointer; }
+.nt-tall.nt-replaying #main > .nt-question { display: none !important; }
+/* A tablet held upright: beside the tools, above the hand */
+body.new-table.nt-tall #main > .replay { left: auto !important; right: 5px; top: auto !important; bottom: calc(var(--nt-handrow) + 10px); width: 300px !important; height: 98px !important; }
+
 /* For a finger, on both tables */
 @media (pointer: coarse) {
     .replay .rp-more :is(#replayTurns, #replayLink, #slowerButton, #fasterButton) { min-height: 40px; min-width: 40px; } .replay #replayTurns { font-size: 16px; }
+    .nt-phone.nt-replaying .replay.rp-open .rp-turns button { min-height: 40px; }
     .nt-phone.nt-replaying .replay.rp-open .rp-more { width: min(300px, 96vw); }
+    .nt-phone.nt-replaying #main > .replay { width: 180px !important; } .nt-phone.nt-replaying #newTable .nt-tools .nt-last { margin-right: 182px; }
     .replay .rp-main > button, .nt-phone.nt-replaying .replay #replayButton { min-width: 40px; height: 40px; }
 }
 /* There a word of the phase has no room beside the controls */

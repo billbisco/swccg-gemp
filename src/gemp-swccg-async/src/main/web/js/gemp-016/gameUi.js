@@ -1,3 +1,6 @@
+/** A card to choose with a finger is at least so high (60 wide): with more of them than fit, their window scrolls. */
+var TOUCH_CARD_HEIGHT = 84;
+
 var GempSwccgGameUI = Class.extend({
     padding: 1,
 
@@ -2041,7 +2044,7 @@ var GempSwccgGameUI = Class.extend({
         var LARGE_STAT_BOX_SIZE = 25;
         var SMALL_STAT_BOX_SIZE = 20;
         var STAT_BOX_PADDING = 2;
-        var TAB_PANE_HEIGHT = 25;
+        var TAB_PANE_HEIGHT = PhoneScreen.finger() ? 42 : 25; // the tabs in game.css
         var TAB_PANE_WIDTH_PADDING = 4;
         var CHAT_HEIGHT = PLAYER_AREA_HEIGHT - BORDER_PADDING + 1;
         var CHAT_TOP = PLAYER_AREA_TOP;
@@ -3619,7 +3622,7 @@ var GempSwccgGameUI = Class.extend({
             this.playSound(this.awaitActionSound);
         }
 
-        openSizeDialog(this.cardActionDialog);
+        this.openCardChoice();
         this.arbitraryDialogResize(false);
         $('.ui-dialog :button').blur();
     },
@@ -4161,7 +4164,7 @@ var GempSwccgGameUI = Class.extend({
             this.playSound(this.awaitActionSound);
         }
 
-        openSizeDialog(this.cardActionDialog);
+        this.openCardChoice();
         this.arbitraryDialogResize(false);
         $('.ui-dialog :button').blur();
     },
@@ -4822,10 +4825,20 @@ var GempSwccgGameUI = Class.extend({
             this.classicSeats.choicesChanged();
     },
 
+    /** The window of cards to choose from. A tablet held upright has no width to give away; turned, it gets its size again. */
+    openCardChoice: function () {
+        openSizeDialog(this.cardActionDialog);
+        var shape = window.innerWidth + "x" + window.innerHeight;
+        if ($("body").hasClass("nt-tall") && this.cardChoiceShape !== shape)
+            this.cardActionDialog.dialog("option", {width: window.innerWidth - 16, height: Math.round(window.innerHeight * .8), position: {my: "center", at: "center", of: window}});
+        this.cardChoiceShape = shape;
+    },
+
     dialogResize: function (dialog, group) {
-        var width = dialog.width() + 10;
-        var height = dialog.height() + 10;
-        group.setBounds(this.padding, this.padding, width - 2 * this.padding, height - 2 * this.padding);
+        var width = dialog.width() + 10 - 2 * this.padding;
+        var height = dialog.height() + 10 - 2 * this.padding;
+        var needed = PhoneScreen.finger() ? group.heightFor(TOUCH_CARD_HEIGHT, width) : 0;
+        group.setBounds(this.padding, this.padding, width, Math.max(height, needed));
     },
 
     arbitraryDialogResize: function (texts) {

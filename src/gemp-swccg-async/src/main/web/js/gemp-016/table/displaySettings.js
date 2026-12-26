@@ -14,13 +14,14 @@ class DisplaySettings {
         {key: "asking", label: "Always/never ask signs", on: true},
         // On by itself when the browser asks for less movement (simpleGraphics.js)
         {key: "simple", label: "Simple graphics", on: () => typeof SimpleGraphics !== "undefined" && SimpleGraphics.wanted()},
-        {key: "log", label: "Chat and actions", on: true, phone: false}
+        {key: "log", label: "Chat and actions", on: true, phone: false, tall: false}
     ];
     static STORE = "gempTableDisplay";
 
     constructor(store, phone) {
         this.store = store;
         this.phone = phone;
+        this.tall = false; // a tablet held upright (GameViews)
         this.saved = {};
         try {
             const saved = JSON.parse(store.getItem(DisplaySettings.STORE));
@@ -29,9 +30,10 @@ class DisplaySettings {
         } catch (e) { /* nothing saved, or storage is blocked: the defaults apply */ }
     }
 
-    // A phone keeps its own values: what fits a desktop does not fit a phone.
+    // A phone keeps its own values: what fits a desktop does not fit a phone. On a tablet held upright only the chat is another matter.
     storedKey(key) {
-        return (this.phone ? "phone." : "") + key;
+        const tall = !this.phone && this.tall && DisplaySettings.CHOICES.some((c) => c.key === key && c.tall !== undefined);
+        return (this.phone ? "phone." : tall ? "tall." : "") + key;
     }
 
     get(key) {
@@ -39,7 +41,7 @@ class DisplaySettings {
         if (typeof value === "boolean")
             return value;
         const choice = DisplaySettings.CHOICES.find((c) => c.key === key);
-        const usual = this.phone && choice.phone !== undefined ? choice.phone : choice.on;
+        const usual = this.phone && choice.phone !== undefined ? choice.phone : !this.phone && this.tall && choice.tall !== undefined ? choice.tall : choice.on;
         return typeof usual === "function" ? usual() : usual;
     }
 

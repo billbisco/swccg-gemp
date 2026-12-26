@@ -193,8 +193,8 @@ def table_flows(view):
 
 
 def show_box(page, box):
-    """Settings, options and chat: tabs beside the Classic table and on a computer, a drawer on a phone's New table."""
-    page.evaluate("() => { if ($('body').hasClass('nt-phone') && !$('body').hasClass('nt-show-log')) { const b = $('[data-tool=chat], [data-choice=log], [data-tool=log]').filter(':visible')[0]; if (b) b.click(); else gameViews.view.settings.toggle('log'); } }")
+    """Settings, options and chat: tabs beside the Classic table and on a computer, a drawer on the New table of a phone or an upright tablet."""
+    page.evaluate("() => { if ($('body').hasClass('new-table') && !$('body').hasClass('nt-show-log')) { const b = $('[data-tool=chat], [data-choice=log], [data-tool=log]').filter(':visible')[0]; if (b) b.click(); else gameViews.view.settings.toggle('log'); } }")
     page.evaluate("() => { %s }" % tab(box))
 
 
