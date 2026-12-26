@@ -1342,6 +1342,7 @@ body.play-flow-open {
     z-index: 1;
     width: min(620px, calc(100vw - 32px));
     max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px); /* without what lies under a phone browser's bars */
     overflow: auto;
     /* LOTR play-dialog textured bg (dark-hive loop) */
     background: #222222 url(../../images/play-form-loop.png) 50% 50% repeat;
@@ -1812,6 +1813,7 @@ body.play-flow-open .ui-widget-overlay {
 .play-flow.play-flow-league .play-flow-panel {
     width: min(720px, calc(100vw - 24px));
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px); /* without what lies under a phone browser's bars */
 }
 
 /* Flex helpers (LOTR hall.css) */
