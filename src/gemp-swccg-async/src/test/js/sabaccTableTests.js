@@ -91,6 +91,7 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
         clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].done = true; }
     });
     const load = (file) => vm.runInContext(fs.readFileSync(path.join(dir, file), 'utf8'), page, {filename: file});
+    page.CampaignHost = {game: {hosted: false, whenShown: (what) => what()}}; // campaignHost.js, for a table opened by itself
     load('sabaccTable.js');
     page.SabaccTablePage.prototype.draw = () => {}; // the table itself
     load('sabaccShowdown.js');

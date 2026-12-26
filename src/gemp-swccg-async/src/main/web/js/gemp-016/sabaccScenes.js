@@ -445,6 +445,8 @@ var SabaccScenes = (function () {
         }
         root.append(bgA).append(bgB).append(sky).append(castRow).append(stage).append(flash).append(lids).append(dialog).append(subtitle).append(top);
         $("body").append(root).addClass("ss-playing");
+        // The keyboard is the scene's now: a button of the table beneath that was used last must not take Enter from it
+        root.attr("tabindex", "-1").css("outline", "none")[0].focus();
         if (opts.music || scene.music)
             Music.play(scene.music || opts.music);
 

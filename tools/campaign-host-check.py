@@ -239,13 +239,13 @@ def run(out):
         check('and sound again', not page.evaluate("__audios[0].paused"))
         page.evaluate("__audios[0].log.length = 0")
         # the last hand's cards are still turning when the server says the table is closed
-        frame.evaluate("""() => { const P = SabaccTablePage.prototype, draw = P.draw; P.showdownBusy = true;
-            P.draw = function () { window.table = this; return draw.apply(this, arguments); }; }""")
+        frame.evaluate("""() => { const P = SabaccTablePage.prototype, showView = P.showView; P.showdownBusy = true;
+            P.showView = function () { window.table = this; return showView.apply(this, arguments); }; }""")
         S.close()
         page.wait_for_timeout(4500)
         check('no scene and no leaving while the showdown is staged', frame.locator('.ss-overlay').count() == 0
               and page.locator('.ch-frame-over').count() == 0 and page.locator('.ch-frame-on').count() == 1)
-        frame.evaluate("SabaccTablePage.prototype.showdownBusy = false; table.draw()")
+        frame.evaluate("SabaccTablePage.prototype.showdownBusy = false; table.endShowdown()")
         over = time.time()
         frame.wait_for_selector('.ss-overlay', timeout=10000)   # the technician's scene after the hand, at the table
         check('then the result stays for a moment before the scene', time.time() - over > 2, time.time() - over)
