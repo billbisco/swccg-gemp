@@ -174,11 +174,12 @@ def table_flows(view):
     url = lambda who="me": "game.html?gameId=g1&participantId=%s&view=%s" % (who, view)
     ids = "ui.hand ? ui.hand.getCardElems().map((e) => $(e).data('card').cardId).slice(0, 5) : []"
     prompt = {"main": "#Pass"}
+    table = {"area": ".nt-table" if view == "new" else ("the locations", "[0, ui.tableAreaTop, innerWidth, $('#bottomLeftTabs').offset().top - ui.tableAreaTop]")}
     deploy = lambda page: page.evaluate(FEED, actions(page.evaluate("$('.card').get().map((e) => $(e).data('card')).filter((c) => c && c.zone === 'HAND').map((c) => c.cardId).slice(0, 5)")))
     battle = ask("MULTIPLE_CHOICE", "Do you want to draw battle destiny, or use the weapon of &lt;div class='cardHint' value='1_19'&gt;Luke&lt;/div&gt;?", many("results", ["Yes, draw one", "No"]) + many("defaultIndex", ["-1"]), 23)
     flows = [
         Flow(view + "-table", url(), table_game(perf.board()), [
-            ("full board", None), ("deploy or pass", deploy, prompt), ("yes or no", lambda page: (page.evaluate(DONE), page.evaluate(FEED, battle))),
+            ("full board", None, table), ("deploy or pass", deploy, prompt), ("yes or no", lambda page: (page.evaluate(DONE), page.evaluate(FEED, battle))),
             ("a number", lambda page: (page.evaluate(DONE), page.evaluate(FEED, ask("INTEGER", "How much Force do you want to activate?", many("min", [0]) + many("max", [12]) + many("defaultValue", [3]), 25)))),
             ("choice of 40 cards", lambda page: (page.evaluate(DONE), page.evaluate(FEED, choose_cards(40)))),
             ("a card, large", lambda page: (page.evaluate(DONE), page.evaluate("ui.displayCardInfo($('.card').get().map((e) => $(e).data('card')).filter((c) => c && c.zone === 'AT_LOCATION')[0])"))),
@@ -187,7 +188,7 @@ def table_flows(view):
             ("chat", lambda page: (page.evaluate("$('.ui-dialog-content:visible').dialog('close')"), show_box(page, "chatBox"))),
             ("game over", feed('<ge type="M" message="me is the winner due to: Life Force depleted"/>')), ("connection lost", "ui.showErrorDialog('Server connection error', 'Unable to connect to server. Either server is down or there is a problem with your internet connection.', true, false, true)")]),
         Flow(view + "-start", url(), table_game(EMPTY), [("empty table", None), ("choice of 3 cards", feed(choose_cards(3)))]),
-        Flow(view + "-crowd", url("p1"), table_game("".join(crowd.CROWD)), [("six players", None), ("six players, whom?", feed(ask("MULTIPLE_CHOICE", "Force drain: whom?", many("results", ["p2", "p3", "p5", "p6"]) + many("defaultIndex", ["-1"]), 23, "p1")))]),
+        Flow(view + "-crowd", url("p1"), table_game("".join(crowd.CROWD)), [("six players", None, table), ("six players, whom?", feed(ask("MULTIPLE_CHOICE", "Force drain: whom?", many("results", ["p2", "p3", "p5", "p6"]) + many("defaultIndex", ["-1"]), 23, "p1")))]),
         Flow(view + "-replay", "game.html?replayId=x$x&view=" + view, lambda: Server({"/replay/*": lambda m, p, q, f: {} if p.endswith("/rules") else ("text/xml", "<gameReplay>" + perf.board() + "".join(perf.move(n) for n in range(6)) + "</gameReplay>"), **DETAILS}), [("replay", None)])]
     return flows
 
@@ -201,7 +202,7 @@ def show_box(page, box):
 # ---------------------------------------------------------------- pages and states
 
 class Flow:
-    """A page opened once, and the states it goes through: (name, what to do, {"main": the way on, "wait": ms}). What to do: a script, a
+    """A page opened once, and the states it goes through: (name, what to do, {"main": the way on, "area": what the page is there for, "wait": ms}). What to do: a script, a
     function of the page, or None for the page as it opens."""
     def __init__(self, name, url, server, states, covers=()):
         self.name, self.url, self.server, self.covers = name, url, server, covers
@@ -219,7 +220,7 @@ def hall_flows():
     place = lambda name: (name, go(name), {"wait": 700})
     return [
         Flow("hall", "hall.html", Server, [
-            ("hall", None, {"main": ".hall-play-button-play"}), ("the filter", "$('.hall-filter-toggle:visible').click()"), ("the chat", "$('.hall-filter-toggle:visible').click(); $('#hall-chat-toggle:visible').click()"),
+            ("hall", None, {"main": ".hall-play-button-play", "area": "#hall"}), ("the filter", "$('.hall-filter-toggle:visible').click()"), ("the chat", "$('.hall-filter-toggle:visible').click(); $('#hall-chat-toggle:visible').click()"),
             ("play", "$('#hall-chat-toggle:visible').click(); hall.playButton.click()"), ("create a table", "hall.playCasualChoice.click()", {"wait": 600}), ("choose a format", picker("#create-table-popup .sp-button:visible")),
             ("choose a deck", lambda page: (page.evaluate(shut), picker("#create-table-popup .play-form-deck-row:visible .sp-button")(page))),
             ("game options", shut + "$('.play-options-trigger:visible').click()"), ("play a bot", "hall.showPlayForm('ai')"), ("create a tournament", "hall.showTournamentForm('constructed')"), ("create a draft", "hall.showTournamentForm('draft')"),
@@ -248,11 +249,11 @@ def deck_flows():
     menu = lambda title: lambda page: page.locator("#manageDecks [title='%s']" % title).first.evaluate("(e) => e.click()")
     away = lambda then: lambda page: (page.evaluate(CLOSE), then(page) if callable(then) else page.evaluate(then))
     def steps():
-        return [("new deck", None), ("my decks", menu("Deck list")), ("a deck", lambda page: page.locator("#myDecks .deckItem button, #myDecks button").first.evaluate("(e) => e.click()"), {"wait": 700}),
+        return [("new deck", None, {"area": "#deckDiv"}), ("my decks", menu("Deck list")), ("a deck", lambda page: page.locator("#myDecks .deckItem button, #myDecks button").first.evaluate("(e) => e.click()"), {"wait": 700}),
                 ("sample decks", away(menu("Sample decks"))), ("rename", away(menu("Rename deck"))), ("check the deck", away(menu("Validate Deck"))), ("import", away(menu("Import Deck"))),
                 ("notes and versions", lambda page: (page.evaluate("$('.ui-dialog-content:visible').dialog('close')"), page.locator("#deckExtrasButton, [title^=Notes]").first.evaluate("(e) => e.click()"))),
                 ("a card", away("(() => { const c = $('#deckDiv .card .actionArea, #normal-collection .card .actionArea').first(); c.trigger($.Event('click', {which: 2})); })()")),
-                ("the cards", lambda page: (page.evaluate(CLOSE), page.evaluate("$('#deckTabs button:visible').eq(1).click()")))]
+                ("the cards", lambda page: (page.evaluate(CLOSE), page.evaluate("$('#deckTabs button:visible').eq(1).click()")), {"area": "#collectionDiv"})]
     def server():
         s = Finder()
         return s
@@ -334,6 +335,7 @@ def pages():
 # ---------------------------------------------------------------- a page on a device
 
 PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' rx='16' fill='#2b4a68'/></svg>"
+PACK = PICTURE.replace("width='350' height='490'>", "width='50' height='97'>", 1)    # as swccg.com has them
 SCRIPT = """(() => { let n = 7; Math.random = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }; })()"""
 
 
@@ -405,7 +407,7 @@ def open_page(browser, engine, device, sideways, flow, width=None):
                 return route.fulfill(body=dress(open(local, encoding="utf-8").read(), insets, tall, kind == "text/html"), content_type=kind + "; charset=utf-8")
             return route.fulfill(path=local, content_type=kind + ("; charset=utf-8" if "javascript" in kind else ""))
         if re.search(r"\.(gif|jpe?g|png|webp|svg)$", path, re.I):
-            return route.fulfill(body=PICTURE, content_type="image/svg+xml")
+            return route.fulfill(body=PACK if "/packs/" in path else PICTURE, content_type="image/svg+xml")
         route.fulfill(status=404 if not path.endswith(".js") else 200, body="", content_type="text/javascript" if path.endswith(".js") else "text/plain")
 
     page.add_init_script(SCRIPT)

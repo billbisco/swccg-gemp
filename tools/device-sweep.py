@@ -42,10 +42,15 @@ class Sweep:
 
     # ---------------------------------------------------------------- one state on one device
 
+    def area(self, page, state):
+        """What the page is there for, as the rule main-area wants it: a selector, or (name, script that gives left, top, width, height)."""
+        area = state[2].get("area")
+        return area and ({"name": area, "selector": area} if isinstance(area, str) else {"name": area[0], "box": page.evaluate("() => (%s)" % area[1])})
+
     def look(self, page, device, visit, state, sideways):
         width, height, insets, tall = page.shape
         about = {"touch": device["touch"], "ios": device["touch"] and device["mobile"] and device["engine"] == "webkit", "width": width if device["mobile"] else 0,
-                 "insets": insets, "tall": 0 if sideways else tall, "main": state[2].get("main")}
+                 "insets": insets, "tall": 0 if sideways else tall, "main": state[2].get("main"), "area": self.area(page, state)}
         picture = self.picture(page, visit)
         found = page.evaluate(RULES, about)
         if not any(f["rule"] == "not-fitted" for f in found):
@@ -54,7 +59,7 @@ class Sweep:
                 if not page.evaluate("() => { const e = document.scrollingElement, was = e.scrollTop; e.scrollTop += innerHeight - 60; return e.scrollTop > was + 20; }"):
                     break
                 names = {(f["rule"], f["element"]) for f in found}
-                found += [{**f, "below": n} for f in page.evaluate(RULES, {**about, "main": None, "only": ["overlap", "small-text", "sticks-out"]}) if (f["rule"], f["element"]) not in names]
+                found += [{**f, "below": n} for f in page.evaluate(RULES, {**about, "main": None, "area": None, "only": ["overlap", "small-text", "sticks-out"]}) if (f["rule"], f["element"]) not in names]
             page.evaluate("() => { document.scrollingElement.scrollTop = 0; }")
         for f in found:
             self.fault(visit, f.pop("rule"), f.pop("element"), f.pop("more"), picture=picture, **f)
@@ -62,13 +67,14 @@ class Sweep:
             self.fault(visit, "script-error", re.sub(r"\d+", "0", error)[:90], error)
         page.errors.clear()
         if device["mobile"] and not any(f["rule"] == "not-fitted" for f in self.found[-len(found):] if found):
-            self.keyboard(page, device, visit)
+            if device["engine"] != "webkit":
+                self.keyboard(page, device, visit)
             if not sideways and device["turn"]:
                 self.turn(page, device, visit)
 
     def keyboard(self, page, device, visit):
         """The keyboard on the screen takes nearly half of it. Firefox and Samsung's browser make the page lower then; Safari and Chrome lay the
-        keyboard over it and move the page, so a page that passes here is all right there too."""
+        keyboard over it and move the page, whatever it says, so an iPhone or iPad is not asked."""
         width, height = page.shape[:2]
         fields = page.evaluate_handle(FIELDS)
         count = fields.evaluate("(l) => l.length")
@@ -181,7 +187,7 @@ class Sweep:
         """A window of a computer that is made wider bit by bit; where a rule starts or stops to complain it is looked at more closely."""
         import device_pages
         o, all_pages = self.options, device_pages.pages()
-        only = ["sideways", "out-of-reach", "covered", "overlap", "window", "window-close", "sticks-out", "main-action"]
+        only = ["sideways", "out-of-reach", "covered", "overlap", "window", "window-close", "sticks-out", "main-action", "main-area"]
         steps = list(range(320, 1000, 40)) + list(range(1000, 1600, 100)) + list(range(1600, 2561, 160))
         desk = {"id": "window", "name": "A window", "width": 1280, "height": 800, "screen": [2560, 1440], "scale": 1, "touch": False, "mobile": False, "engine": o.engine or "chromium", "turn": False}
         browser = getattr(playwright, desk["engine"]).launch()
@@ -204,7 +210,7 @@ class Sweep:
                             except Exception:
                                 continue
                         page.wait_for_timeout(state[2].get("wait", 250))
-                        for f in page.evaluate(RULES, {"touch": False, "width": 0, "only": only, "main": state[2].get("main")}):
+                        for f in page.evaluate(RULES, {"touch": False, "width": 0, "only": only, "main": state[2].get("main"), "area": self.area(page, state)}):
                             seen.setdefault((state[0], f["rule"], f["element"]), f)
                 except Exception as e:
                     print("   %s at %d: %s" % (page_name, width, str(e).splitlines()[0][:120]), flush=True)
@@ -254,7 +260,7 @@ def judge(found, visited, known, whole):
     """(new faults, known ones, entries whose fault is gone). whole: every page on every device was looked at."""
     fresh, old, used = [], [], set()
     for f in found:
-        n = next((n for n, e in enumerate(known) if e["rule"] == f["rule"] and e["element"] == f["element"] and fits(e, f)), None)
+        n = next((n for n, e in enumerate(known) if e["rule"] == f["rule"] and e["element"] in (f["element"], "*") and fits(e, f)), None)
         (fresh if n is None else old).append(f)
         used.add(n)
     gone = [e for n, e in enumerate(known) if n not in used and any(fits(e, v) for v in visited)] if whole else []
@@ -275,8 +281,10 @@ def entries(found, reason):
 def order(f):
     """The heaviest first: the devices of tier 1 and the pages on the way to a game, then what stops somebody before what is only ugly."""
     way = ["index.html", "guest.html", "hall.html", "game.html", "deckBuild.html"]
-    heavy = ["script-error", "not-reached", "main-action", "window-close", "window", "out-of-reach", "covered", "vh", "keyboard", "safe-area", "turn", "not-fitted", "sideways", "overlap", "sticks-out", "zooms-in", "small-target", "hover-only", "small-text"]
+    heavy = ["script-error", "not-reached", "main-action", "main-area", "window-close", "window", "out-of-reach", "covered", "vh", "keyboard", "safe-area", "turn", "not-fitted", "sideways", "overlap", "sticks-out", "zooms-in", "small-target", "hover-only", "small-text"]
     tier = next((d["tier"] for d in DEVICES if d["id"] == f["device"]), 2)
+    if f["state"].startswith("admin/") or re.search("admin|ban", f["page"], re.I):    # few people, who know their way
+        tier += 2
     return tier, way.index(f["page"]) if f["page"] in way else len(way), heavy.index(f["rule"]) if f["rule"] in heavy else 99
 
 
@@ -320,6 +328,7 @@ PLANTED = [
     ("window-close", '<div role="dialog" style="position:fixed;left:20px;top:20px;width:300px;height:900px;background:#fff"><p>Words</p><button style="position:absolute;bottom:4px;height:44px;width:90px">Close</button></div>', {}),
     ("vh", '<style>body{overflow:hidden;margin:0}</style><div style="position:fixed;left:0;top:0;width:100%;height:740px"><button style="position:absolute;bottom:0;height:44px;width:120px">Pass</button></div>', {"tall": 740}),
     ("main-action", '<div style="height:1500px"></div><button id="go" style="height:44px;width:100px">Play</button>', {"main": "#go"}),
+    ("main-area", '<div style="height:500px">Hands and chat</div><div id="table" style="height:90px;background:#246">The table</div>', {"area": "#table"}),
     ("safe-area", '<button style="position:fixed;left:0;top:100px;width:60px;height:44px">Menu</button>', {"insets": {"left": 59, "right": 59}}),
     ("hover-only", '<style>.tip{display:none}.word:hover .tip{display:block}</style><div class="word">Force drain <span class="tip">What the opponent loses at your sites</span></div>', {}),
     ("keyboard", '<style>body{overflow:hidden}</style><input style="position:fixed;top:560px;left:10px;width:200px;height:44px;font-size:16px" aria-label="Chat">', {}),
@@ -344,7 +353,7 @@ def self_test(playwright, engines):
             page.on("pageerror", lambda e: page.errors.append(str(e)))
             page.set_content('<!DOCTYPE html><html><head><meta name="viewport" content="%s"><style>body{font:16px sans-serif;background:#fff;color:#000}</style></head><body>%s</body></html>' % (more.get("meta", "width=device-width, initial-scale=1"), body))
             page.wait_for_timeout(200)
-            sweep.look(page, PHONE, {"page": "planted", "flow": "", "state": rule or "clean", "device": "iphone-17", "way": "upright"}, (rule, None, {"main": more.get("main")}), False)
+            sweep.look(page, {**PHONE, "engine": "chromium"} if rule == "keyboard" else PHONE, {"page": "planted", "flow": "", "state": rule or "clean", "device": "iphone-17", "way": "upright"}, (rule, None, {"main": more.get("main"), "area": more.get("area")}), False)
             seen = {f["rule"] for f in sweep.found}
             good = rule in seen if rule else not seen
             # a planted fault may be a second one too (a window that ends below the screen hides its button), but not something else altogether

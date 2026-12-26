@@ -1,5 +1,5 @@
 // What is wrong with a page on a device, among what is in sight now. device-sweep.py calls it with what it knows of the device:
-// {touch, ios, width, insets: {top, right, bottom, left}, tall, main, only: [rules]}. The answer is a list of findings
+// {touch, ios, width, insets: {top, right, bottom, left}, tall, main, area: {name, box or selector}, only: [rules]}. The answer is a list of findings
 // {rule, element, text, more, box}. docs/devices.md says each rule in words; device-sweep.py --self-test plants a fault for each.
 // Few false alarms matter more than many rules: a finding must be something that a person would call a fault.
 (device) => {
@@ -45,8 +45,21 @@
   const layer = (e, other) => { let p = e; while (p.parentElement && !p.parentElement.contains(other)) p = p.parentElement; return p; };
   const CARDS = '.card, [data-card], .nt-card, .cardHint, .nt-slot, .sb-card-box';   // cards lie over each other in this game, and are pictures
 
+  // ---- the part that the page is there for (the table, the list, the cards) has a quarter of the window or more
+  if (device.area) {
+    let [left, top, width, height] = device.area.box || [0, 0, 0, 0], right = left + width, bottom = top + height;
+    const e = device.area.selector && [...document.querySelectorAll(device.area.selector)].find(shown);
+    if (e) {
+      ({left, top, right, bottom} = box(e));
+      for (let p = e; p && p !== document.body && p !== document.documentElement; p = p.parentElement) if (css(p).overflowY !== 'visible') { const q = box(p); left = Math.max(left, q.left); top = Math.max(top, q.top); right = Math.min(right, q.right); bottom = Math.min(bottom, q.bottom); }
+    }
+    width = Math.max(0, Math.min(W, right) - Math.max(0, left)); height = Math.max(0, Math.min(H, bottom) - Math.max(0, top));
+    if (width * height < W * H * .25 && wants('main-area'))
+      found.push({rule: 'main-area', element: device.area.name, text: '', more: 'has ' + Math.round(100 * width * height / (W * H)) + '% of the window (' + Math.round(width) + 'x' + Math.round(height) + ' of ' + W + 'x' + H + ')', box: [left, top, Math.max(2, width), Math.max(2, height)].map(Math.round)});
+  }
+
   // ---- a page that was not made for the screen: everything on it is small, so that is the one thing to say
-  if (device.touch && device.width && W > device.width * 1.15) {
+  if (device.touch && device.width && W > device.width * 1.08) {
     say('not-fitted', document.body, 'the page is drawn ' + W + ' wide and made small for ' + device.width);
     return found;
   }
@@ -130,7 +143,7 @@
     }
     return {...a, width: a.right - a.left, height: a.bottom - a.top};
   };
-  const least = device.touch ? 39.5 : 23.5;
+  const least = device.touch ? 39.5 : 14.5;    // the goal with a mouse is 24, but a line of text in a dense table is no fault
   pressable.forEach((e) => {
     const r = area(e);
     if (e.nodeName === 'LABEL' && e.querySelector('input, select') || pressable.some((o) => o !== e && o.contains(e) && o.nodeName !== 'LABEL')) return;    // its box, or what it stands in, is the target
@@ -141,7 +154,7 @@
     const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, reach = device.touch ? 20 : 12;
     const crowd = pressable.some((o) => { if (o === e || sameTree(o, e)) return false; const q = area(o); return Math.max(q.left - cx, cx - q.right, 0) ** 2 + Math.max(q.top - cy, cy - q.bottom, 0) ** 2 < reach ** 2; });
     if (!crowd && (!device.touch || r.height > 27.5 && r.width > 27.5)) return;
-    say('small-target', e, Math.round(r.width) + 'x' + Math.round(r.height) + (device.touch ? ', a finger wants 40x40' : ', a mouse wants 24x24'));
+    say('small-target', e, Math.round(r.width) + 'x' + Math.round(r.height) + (device.touch ? ', a finger wants 40x40' : ', hard to hit with a mouse'));
   });
   if (device.ios) pressable.forEach((e) => {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.nodeName) && !/checkbox|radio|range|button|submit|file|color/.test(e.type) && parseFloat(css(e).fontSize) < 15.9 && !e.readOnly) say('zooms-in', e, 'letters of ' + css(e).fontSize + '; under 16px an iPhone enlarges the page');
@@ -162,7 +175,7 @@
     texts.forEach(({e, t, r}) => {
       const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, hit = x > 0 && y > 0 && x < W && y < H && document.elementFromPoint(x, y);
       const inFront = hit && (sameTree(e, hit) || css(e).pointerEvents === 'none');
-      if (inFront && t.length > 24 && /\s/.test(t) && parseFloat(css(e).fontSize) * (parseFloat(css(document.body).zoom) || 1) < 11.9) say('small-text', e, css(e).fontSize + ': "' + t.slice(0, 40) + '"');
+      if (inFront && t.length > 24 && /\s/.test(t) && parseFloat(css(e).fontSize) * (parseFloat(css(document.body).zoom) || 1) < 11.5) say('small-text', e, css(e).fontSize + ': "' + t.slice(0, 40) + '"');
       if (r.left < W && r.right > W + 3 && !(page.scrollWidth > W + 1 && pageScrolls('X'))) {
         let scroller = e; while (scroller && !scrolls(scroller, 'X')) scroller = scroller.parentElement;
         if (!scroller && inFront !== false && css(e).textOverflow !== 'ellipsis' && !e.closest('marquee, [data-ticker], .se-ticker')) say('sticks-out', e, 'the words end at ' + Math.round(r.right) + ' in a window of ' + W, r);
