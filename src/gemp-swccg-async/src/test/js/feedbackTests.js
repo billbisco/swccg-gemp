@@ -40,4 +40,10 @@ assert.strictEqual(context.Feedback.momentName(moment(3)), 'Turn 1, Luke');
 assert.strictEqual(context.Feedback.momentName(moment(0)), 'Luke deals');
 const idea = admin.asText({id: 9, time: 0, kind: 'idea', reporter: 'Luke', gameId: '', note: 'More music', replays: []});
 assert.ok(idea.includes('Ideas') && idea.includes('More music') && !idea.includes('Luke'), idea);
+// The end of a game, said to the player; with several players, or without a reason, the log's line stays
+context.TableModel = {why: (reason, won) => reason + (won ? ' +' : ' -')};
+const ending = (line, others) => context.FeedbackForm.ending(line, others);
+assert.strictEqual(ending('Leia is the winner due to: Opponent conceded', ['Leia']), 'Leia won: Opponent conceded -.');
+assert.strictEqual(ending('Luke is the winner due to: Opponent conceded', ['Leia']), 'You won: Opponent conceded +.');
+assert.strictEqual(ending('Luke is the winner due to: X', ['Leia', 'Han']), 'Luke is the winner due to: X');
 console.log('feedback ok');

@@ -336,6 +336,15 @@ var FeedbackForm = {
 
     // ---- the end of a game
 
+    /** The log's line about the winner, said to the player: "You won: your opponent conceded." others: the others at the table; with several the line stays. */
+    ending: function (line, others) {
+        var said = /^(.*?) is the winner due to: (.*)$/.exec(line);
+        if (!said || others.length !== 1)
+            return line;
+        var won = said[1] !== others[0];
+        return (won ? "You won: " : playerNameText(others[0]) + " won: ") + TableModel.why(said[2], won) + ".";
+    },
+
     /** The panel: how it ended, how it ran, and what one can do now. It stands beside the table and can be closed. */
     gameOver: function (where) {
         var that = this, ui = where.ui, others = Feedback.others(ui), box = $("<div id='afterGame'></div>");
@@ -364,7 +373,7 @@ var FeedbackForm = {
         if (!ui.guestMode && others.length > 0)
             more.append(button(others.length === 1 ? "Thank " + playerNameText(others[0]) : "Thank a player", function () { that.open({ui: ui}, "thank"); }), " ");
         var flags = $("<div class='fb-flags'></div>");
-        box.append($("<p class='fb-result'></p>").text(ReplayControls.lineText(where.result)), ask, flags, more);
+        box.append($("<p class='fb-result'></p>").text(FeedbackForm.ending(ReplayControls.lineText(where.result), $.grep(ui.allPlayerIds, function (id) { return id !== ui.bottomPlayerId; }))), ask, flags, more);
         this.drawFlags(ui, flags);
 
         var buttons = {}, go = function (page) { return function () { location.href = GEMP_UI_ROOT + page; }; };

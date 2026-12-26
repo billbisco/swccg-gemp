@@ -1461,7 +1461,7 @@ var GempSwccgGameUI = Class.extend({
         }, {"0": failed, "400": failed, "401": failed, "403": failed, "404": failed, "500": failed, "502": failed, "503": failed});
     },
 
-    /** With more than two seats partners and opponents play on, so a misclick is asked about first. */
+    /** Conceding cannot be taken back, and the button stands among others, so a misclick is asked about first. */
     concedeGame: function () {
         var that = this;
         var concede = function () {
@@ -1469,15 +1469,12 @@ var GempSwccgGameUI = Class.extend({
                 that.leaveQuestion(that.allPlayerIds.length > 2);
             });
         };
-        if (this.allPlayerIds.length <= 2) {
-            concede();
-            return;
-        }
-        $("<div></div>").text("Concede this game? You are out, and the others play on.").dialog({
+        $("<div></div>").text(this.allPlayerIds.length > 2 ? "Concede this game? You are out, and the others play on."
+            : "Concede this game? It ends now, and your opponent wins.").dialog({
             title: "Concede",
             modal: true,
             resizable: false,
-            width: 340,
+            width: Math.min(340, $(window).width() - 16),
             buttons: {
                 "Concede": function () {
                     $(this).dialog("close");
@@ -1486,6 +1483,9 @@ var GempSwccgGameUI = Class.extend({
                 "Keep playing": function () {
                     $(this).dialog("close");
                 }
+            },
+            open: function () {
+                $(this).closest(".ui-dialog").find(".ui-dialog-buttonpane button").last().focus(); // Enter must not concede
             },
             close: function () {
                 $(this).remove();

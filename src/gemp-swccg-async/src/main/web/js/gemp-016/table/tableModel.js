@@ -140,6 +140,13 @@ const TableModel = {
         return null;
     },
 
+    /** Why a game for two ended, said to one of the two: the server writes "Opponent conceded" to both. Other reasons stay as they are. */
+    why: function (reason, won) {
+        const said = {"Opponent conceded": ["you conceded", "your opponent conceded"], "Opponent decision timeout": ["you took too long to answer", "your opponent took too long to answer"],
+            "Depleted opponent's Life Force": ["you have no Life Force left", "your opponent has no Life Force left"], "Opponent ran out of time": ["you ran out of time", "your opponent ran out of time"]}[reason];
+        return said ? said[won ? 1 : 0] : reason.charAt(0).toLowerCase() + reason.slice(1);
+    },
+
     /** "Order of finish: 1. A; 2. B (out in round 3: Conceded) and C" as [[{id, out}], ...], best place first; [] without it. */
     order: function (lines, players) {
         const line = lines.find((text) => text.indexOf("Order of finish: 1. ") === 0);
