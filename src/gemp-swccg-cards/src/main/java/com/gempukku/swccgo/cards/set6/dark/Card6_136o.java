@@ -31,8 +31,9 @@ import java.util.List;
  * Title: Wooof
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Wooof]] (Decipher archive scan); superseded by the Players Committee errata (Advanced Rulebook Appendix A); supersededOn is an upper bound, the exact PC errata date is not on the wiki.
+ * Printed text from wiki.swccg.com [[Wooof]] (Decipher archive scan); superseded by the Players Committee errata (Advanced Rulebook Appendix A)
  * As printed, the pilot bonus is "any starship"; the errata (current card, Card6_136) made it "anything", so this state adds power only to starships it pilots and otherwise plays as the current card.
+ * The errata: Decipher Glossary, Version 2.0 (November 1998).
  */
 public class Card6_136o extends Card6_136 {
     public Card6_136o() {
@@ -40,7 +41,7 @@ public class Card6_136o extends Card6_136 {
         setGameText("Deploys only at Tatooine. Power +2 when defending a battle at a Jabba's Palace site. Adds 2 to power of any starship he pilots (3 if piloting an [Independent] starship or if Jabba is aboard).");
         setTextState(new TextState("6_136", "Printed",
                 "Jabba's Palace printing (Decipher, 29 April 1998)",
-                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

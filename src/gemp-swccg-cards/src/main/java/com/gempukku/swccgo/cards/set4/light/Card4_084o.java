@@ -24,6 +24,7 @@ import java.util.List;
  * As printed the Dark Side player's text cancels opponent's Force drains here and says that the Dark Side player
  * may not Force drain here, so opponent may still initiate a Force drain, and it is then canceled. The current
  * card (Card4_084) says that neither player may Force drain here.
+ * Superseded by the Decipher Glossary Supplement (29 January 2002).
  */
 public class Card4_084o extends Card4_084 {
     public Card4_084o() {
@@ -31,7 +32,7 @@ public class Card4_084o extends Card4_084 {
         setLocationDarkSideGameText("Opponent's Force drains here are canceled. You may not Force drain here.");
         setTextState(new TextState("4_84", "Printed",
                 "Dagobah printing (Decipher, April 1997)",
-                LocalDate.of(1997, 4, 1), LocalDate.of(2013, 4, 16)));
+                LocalDate.of(1997, 4, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

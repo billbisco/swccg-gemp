@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Printed text from wiki.swccg.com [[Sense & Recoil In Fear]] (Decipher archive scan); the current text is [[Sense & Recoil In Fear (PC Errata)]]
  * (Players Committee errata, Advanced Rulebook 2023 Appendix A). The PC errata reworded the card without changing how GEMP plays it, so this state reuses the current card's game
  * text code and differs only in its text and text-state information.
- * supersededOn is the date of the Players Committee Decipher Errata sheet of 1 June 2017, which already has it.
+ * The errata: Players Committee Advanced Rulebook 3.0, Appendix A (18 January 2016; the errata can be older).
  */
 public class Card10_021o extends Card10_021 {
     public Card10_021o() {
@@ -20,6 +20,6 @@ public class Card10_021o extends Card10_021 {
         setGameText("USED: Target your highest-ability character and one just-played Interrupt. Draw destiny. If destiny < ability of target character, cancel target Interrupt. LOST: Use 3 Force. Each player counts cards in hand, then places entire hand and Used Pile onto Reserve Deck; reshuffle. Each player then draws from Reserve Deck the counted number of cards to create a new hand.");
         setTextState(new TextState("10_21", "Printed",
                 "Reflections II printing (Decipher, 10 January 2001)",
-                LocalDate.of(2001, 1, 10), LocalDate.of(2017, 6, 1)));
+                LocalDate.of(2001, 1, 10), LocalDate.of(2016, 1, 18)));
     }
 }

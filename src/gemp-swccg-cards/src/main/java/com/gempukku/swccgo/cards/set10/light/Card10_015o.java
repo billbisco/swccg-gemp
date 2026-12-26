@@ -16,6 +16,7 @@ import java.time.LocalDate;
  * The wording change does not change how the card plays, so this state reuses the current card's game text code
  * and differs only in its text and text-state information.
  * Text from wiki.swccg.com [[Obi-Wan's Journal]].
+ * Superseded by the Players Committee Advanced Rulebook 2.0, Appendix A (27 August 2012; the errata can be older).
  */
 public class Card10_015o extends Card10_015 {
     public Card10_015o() {
@@ -23,6 +24,6 @@ public class Card10_015o extends Card10_015 {
         setGameText("Deploy on Luke or Obi-Wan. Your characters present armed with a unique (•) lightsaber Weapon card are immune to Disarmed, once per battle may cancel a weapon destiny just drawn, and that lightsaber's Force drain modifiers may not be canceled. Lost if stolen.");
         setTextState(new TextState("10_15", "Printed",
                 "Reflections II printing (Decipher, 10 January 2001)",
-                LocalDate.of(2001, 1, 10), LocalDate.of(2017, 6, 1)));
+                LocalDate.of(2001, 1, 10), LocalDate.of(2012, 8, 27)));
     }
 }

@@ -28,6 +28,7 @@ import java.util.List;
 /**
  * Set 10: BoShek, Gritty Smuggler
  * Text state: o (as first published; printed title "BoShek") (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card210_006o extends Card210_006 {
     public Card210_006o() {
@@ -36,7 +37,7 @@ public class Card210_006o extends Card210_006 {
         setGameText("[Pilot] 3. BoShek's deploy cost may not be increased. During battle, may use 1 Force to subtract 1 from opponent's just drawn destiny or cancel an attempt to cancel and redraw a destiny. Immune to attrition < 3.");
         setTextState(new TextState("210_6", "Printed",
                 "PC card image, 7 January 2019",
-                LocalDate.of(2019, 1, 7), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2019, 1, 7), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

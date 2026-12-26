@@ -18,7 +18,7 @@ import java.time.LocalDate;
  * Title: Swilla Corey
  * Text state: o (as printed, 1996; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Swilla Corey]] (Decipher archive scan); superseded by the Players Committee errata, wiki [[Swilla Corey (PC Errata)]] (Advanced Rulebook Appendix A; date unknown, upper bound March 2017), which reads "Once during each of your control phases".
+ * Printed text from wiki.swccg.com [[Swilla Corey]] (Decipher archive scan); superseded by the Players Committee errata, wiki [[Swilla Corey (PC Errata)]] (Advanced Rulebook Appendix A), which reads "Once during each of your control phases".
  * Printed "During your control phase, may" had no per-phase limit (Bill, 12 Nov 2026: nothing in the Premiere / A New
  * Hope rules limited it; the limit came only with the Glossary 2.0 errata), so this state may use the action any
  * number of times in each of your control phases, each use paying its costs. It overrides only that limit; all other
@@ -26,6 +26,7 @@ import java.time.LocalDate;
  * Printed "Deploy on any non-thief" is either player's: the rule about opponent's characters is for weapons and devices
  * only, and Effects "deploy according to their game text" (Decipher Rulebook 2.0; as Rycar Ryjerd, Card1_063o). On
  * opponent's character it only gives thief skill: you have no use of opponent's character to steal with.
+ * The errata: Decipher Glossary, Version 2.0 (November 1998).
  */
 public class Card2_126o extends Card2_126 {
     public Card2_126o() {
@@ -33,7 +34,7 @@ public class Card2_126o extends Card2_126 {
         setGameText("Deploy on any non-thief to give that character thief skill. During your control phase, may target one device at same site. Draw destiny. If destiny < target's destiny number, it is 'stolen.' OR Deploy on a weapon to prevent theft. (Immune to Alter.)");
         setTextState(new TextState("2_126", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
-                LocalDate.of(1996, 7, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1996, 7, 1), LocalDate.of(1998, 11, 1)));
     }
 
     /** As printed: "any" non-thief, so it may also deploy on an opponent's character. */

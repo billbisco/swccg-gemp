@@ -39,6 +39,7 @@ import java.util.List;
 /**
  * Set 13: Dryden Vos
  * Text state: o (as first published; deploy 6) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card213_004o extends AbstractAlien {
     public Card213_004o() {
@@ -51,7 +52,7 @@ public class Card213_004o extends AbstractAlien {
         addPersona(Persona.VOS);
         setTextState(new TextState("213_4", "Printed",
                 "PC card image, 9 November 2020",
-                LocalDate.of(2020, 11, 9), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2020, 11, 9), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

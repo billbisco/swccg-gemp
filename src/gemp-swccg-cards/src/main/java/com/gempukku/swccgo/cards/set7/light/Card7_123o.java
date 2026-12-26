@@ -33,6 +33,7 @@ import java.util.List;
  * The print says "Opponent's Force drains here are canceled. You may not Force drain here."; the Players Committee
  * Advanced Rulebook (Appendix A) rewrote it as "Neither player may Force drain here." (the bare card). Opponent may
  * initiate a Force drain here, and it is canceled.
+ * Superseded by the Decipher Glossary Supplement (29 January 2002).
  */
 public class Card7_123o extends Card7_123 {
     public Card7_123o() {
@@ -41,7 +42,7 @@ public class Card7_123o extends Card7_123 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_123", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

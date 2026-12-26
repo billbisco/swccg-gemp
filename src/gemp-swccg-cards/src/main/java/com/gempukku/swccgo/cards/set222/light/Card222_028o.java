@@ -39,6 +39,7 @@ import java.util.List;
  * Type: Effect
  * Title: Twilight Is Upon Me (V)
  * Text state: o (as first published)
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card222_028o extends AbstractNormalEffect {
     public Card222_028o() {
@@ -53,7 +54,7 @@ public class Card222_028o extends AbstractNormalEffect {
         addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("222_28", "Printed",
                 "PC card image, 1 October 2023",
-                LocalDate.of(2023, 10, 1), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2023, 10, 1), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

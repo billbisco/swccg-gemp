@@ -27,6 +27,7 @@ import java.util.List;
  * <p>
  * As first printed Forced Servitude may be taken from Reserve Deck (PC-E1, 11 December 2022, cancels it instead),
  * and Levitation may cancel this Effect.
+ * Superseded by the Players Committee errata sheet (12 December 2022).
  */
 public class Card210_045o extends Card210_045 {
     public Card210_045o() {
@@ -35,7 +36,7 @@ public class Card210_045o extends Card210_045 {
         setGameText("Deploy on table. Your droids are destiny +1. Once per turn, if you just drew a non-[Presence] droid for destiny, may take that droid into hand. Once per turn, may [download] Droid Workshop, Forced Servitude, Incinerator, or Wuher. [Immune to Alter.]");
         setTextState(new TextState("210_45", "Printed",
                 "PC card image, 7 January 2019 (Virtual Set 10, 8 January 2019); same words on the image of 25 October 2022",
-                LocalDate.of(2019, 1, 7), LocalDate.of(2022, 12, 11)));
+                LocalDate.of(2019, 1, 7), LocalDate.of(2022, 12, 12)));
     }
 
     @Override

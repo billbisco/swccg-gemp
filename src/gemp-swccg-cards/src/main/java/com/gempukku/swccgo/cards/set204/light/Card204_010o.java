@@ -18,13 +18,14 @@ import java.util.List;
  * Text state: 204_10o (docs/legacy-versions.md "Text states")
  * <p>
  * Senator Mon Mothma as first published: deploys free (not -1) aboard your capital starship.
+ * Superseded by the Players Committee errata sheet (8 December 2019).
  */
 public class Card204_010o extends Card204_010 {
     public Card204_010o() {
         setGameText("Agenda: rebellion. Deploys free aboard your capital starship. Once per turn, while in a senate majority (or Stolen Data Tapes on table), may take your just drawn battle destiny into hand. Once per game, may [download] Chandrila.");
         setTextState(new TextState("204_10", "Printed",
                 "PC card image uploaded by 8 July 2018 (Holotable 022435b); Virtual Set 4 released 29 June 2016",
-                LocalDate.of(2016, 6, 29), LocalDate.of(2019, 12, 6)));
+                LocalDate.of(2016, 6, 29), LocalDate.of(2019, 12, 8)));
     }
 
     @Override

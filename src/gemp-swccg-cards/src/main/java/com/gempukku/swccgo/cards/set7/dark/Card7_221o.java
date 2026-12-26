@@ -14,6 +14,7 @@ import java.time.LocalDate;
  * GEMP's code already moves only to exterior sites and adds the destiny only in a battle here.
  * The difference is wording only and plays the same in GEMP, so this state reuses the bare card's code
  * (Card7_221) and differs only in its game text and text-state information.
+ * Superseded by the Players Committee Advanced Rulebook 3.0, Appendix A (18 January 2016; the errata can be older).
  */
 public class Card7_221o extends Card7_221 {
     public Card7_221o() {
@@ -22,6 +23,6 @@ public class Card7_221o extends Card7_221 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_221", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2016, 1, 18)));
     }
 }

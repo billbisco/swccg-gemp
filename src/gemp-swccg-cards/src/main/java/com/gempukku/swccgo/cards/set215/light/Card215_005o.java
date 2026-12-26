@@ -27,6 +27,7 @@ import java.util.List;
 /**
  * Set 15: Cell 2187 (V)
  * Text state: o (as first published; PC-E1 of 20 April 2022 prints the same words) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (12 December 2022).
  */
 public class Card215_005o extends Card215_005 {
     public Card215_005o() {
@@ -34,7 +35,7 @@ public class Card215_005o extends Card215_005 {
         setGameText("If Leia imprisoned, deploy on table. [Set 8] Luke is a spy and stormtrooper. Han, Leia, and Luke are immune to Nevar Yalnal and Put All Sections On Alert. Once per turn, may [download] a Death Star site. Immune to This Is Some Rescue! [Immune to Alter.]");
         setTextState(new TextState("215_5", "Printed",
                 "PC card image, 22 June 2021 (same words on PC-E1, 20 April 2022)",
-                LocalDate.of(2021, 6, 22), LocalDate.of(2022, 12, 11)));
+                LocalDate.of(2021, 6, 22), LocalDate.of(2022, 12, 12)));
     }
 
     @Override

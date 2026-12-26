@@ -36,7 +36,7 @@ public class Card_221_043_TextStates_Tests extends ModernTextStateTestBase {
         assertGameText("If His Destiny on table, choose: USED: If a character of ability > 4 was just 'hit' during battle, opponent loses 1 Force. OR Peek at the bottom card of your Force Pile; may move it to the top of that pile. LOST: Cancel game text of a Dark Jedi with Luke for remainder of turn.", o);
         assertEquals(CardSubtype.USED_OR_LOST, o.getBlueprint().getCardSubtype());
         var e1 = start("221_43o1", false).GetLSCard("fury");
-        assertTextState(e1, "221_43", "PC-E1", LocalDate.of(2024, 12, 29));
+        assertTextState(e1, "221_43", "PC-E1", LocalDate.of(2024, 12, 30));
         assertGameText("USED: Peek at the bottom card of your Force Pile; may move it to the top of that pile. LOST: Steal Luke's Lightsaber into hand (immune to Weapon Of A Sith). OR If His Destiny on table, cancel game text of a Dark Jedi with Luke for remainder of turn.", e1);
         assertEquals(CardSubtype.USED_OR_LOST, e1.getBlueprint().getCardSubtype());
     }

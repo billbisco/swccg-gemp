@@ -20,6 +20,7 @@ import java.time.LocalDate;
  * Text state: 204_32o (docs/legacy-versions.md "Text states")
  * <p>
  * Old Allies as first published: does not stop you from deploying Harc Seff or Combined Fleet Action.
+ * Superseded by the Players Committee errata sheet Fall 2019 (9 September 2019).
  */
 public class Card204_032o extends Card204_032 {
     public Card204_032o() {
@@ -27,7 +28,7 @@ public class Card204_032o extends Card204_032 {
         addIcons(Icon.PREMIUM);
         setTextState(new TextState("204_32", "Printed",
                 "PC card images uploaded by 8 July 2018 (Holotable 022435b); Virtual Set 4 released 29 June 2016",
-                LocalDate.of(2016, 6, 29), LocalDate.of(2019, 9, 17)));
+                LocalDate.of(2016, 6, 29), LocalDate.of(2019, 9, 9)));
     }
 
     @Override

@@ -33,6 +33,7 @@ import java.util.List;
  * <p>
  * Original text: flips This Deal Is Getting Worse All The Time with Dark Deal, cancels opponent's Admiral's Orders, and
  * is immune to Revolution. The end date is an upper bound (GEMP changed by 7 December 2025).
+ * Superseded by the Players Committee errata sheet (8 December 2025).
  */
 public class Card223_008o extends AbstractSystem {
     public Card223_008o() {
@@ -45,7 +46,7 @@ public class Card223_008o extends AbstractSystem {
         setVirtualSuffix(true);
         setTextState(new TextState("223_8", "Printed",
                 "PC card image, 20 July 2024 (Holotable 335d47f)",
-                LocalDate.of(2024, 7, 20), LocalDate.of(2025, 12, 7)));
+                LocalDate.of(2024, 7, 20), LocalDate.of(2025, 12, 8)));
     }
 
     @Override

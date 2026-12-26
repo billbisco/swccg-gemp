@@ -15,8 +15,9 @@ import java.util.List;
  * Title: H'nemthe
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[H'nemthe]] (Decipher archive scan); superseded by the Players Committee errata (Advanced Rulebook Appendix A); supersededOn is an upper bound, the exact PC errata date is not on the wiki.
+ * Printed text from wiki.swccg.com [[H'nemthe]] (Decipher archive scan); superseded by the Players Committee errata (Advanced Rulebook Appendix A)
  * As printed, the pilot bonus is "any starship"; the errata (current card, Card6_018) made it "anything", so this state adds power only to starships it pilots and otherwise plays as the current card.
+ * The errata: Decipher Glossary, Version 2.0 (November 1998).
  */
 public class Card6_018o extends Card6_018 {
     public Card6_018o() {
@@ -24,7 +25,7 @@ public class Card6_018o extends Card6_018 {
         setGameText("Adds 2 to power of any starship she pilots. Adds 2 to deploy cost of each opponent's male Imperial when that Imperial is deploying to same or adjacent site.");
         setTextState(new TextState("6_18", "Printed",
                 "Jabba's Palace printing (Decipher, 29 April 1998)",
-                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
+                LocalDate.of(1998, 4, 29), LocalDate.of(1998, 11, 1)));
     }
 
     @Override

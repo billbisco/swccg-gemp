@@ -22,6 +22,7 @@ import java.util.List;
 /**
  * Set 10: Ancient Watering Hole
  * Text state: o (as first published) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card210_007o extends Card210_007 {
     public Card210_007o() {
@@ -29,7 +30,7 @@ public class Card210_007o extends Card210_007 {
         setGameText("Deploy on table. Maz and your Rep are immune to attrition. While you have alien characters of five different species on table: your Force drains are +1, your total battle destiny is +1 (+2 if Maz or your Rep in battle), and your aliens are forfeit +1. [Immune to Alter.]");
         setTextState(new TextState("210_7", "Printed",
                 "PC card image, 7 January 2019",
-                LocalDate.of(2019, 1, 7), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2019, 1, 7), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

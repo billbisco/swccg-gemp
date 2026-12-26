@@ -15,14 +15,15 @@ import java.util.List;
 /**
  * Set 15: Cell 2187 (V)
  * Text state: o1 (PC-E2) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card215_005o1 extends Card215_005 {
     public Card215_005o1() {
         super();
         setGameText("If [Set 20] Leia imprisoned, deploy on table. [Set 8] Luke is a spy and stormtrooper. Chewie, Leia, and stormtroopers are immune to Nevar Yalnal, Physical Choke, and Put All Sections On Alert. Once per turn, may [download] a Death Star site. Immune to This Is Some Rescue! [Immune to Alter.]");
         setTextState(new TextState("215_5", "PC-E2",
-                "PC card image, 11 December 2022 (marked E1)",
-                LocalDate.of(2022, 12, 11), LocalDate.of(2024, 12, 29)));
+                "Players Committee errata sheet, 12 December 2022; the card image is of 11 December 2022 (marked E1)",
+                LocalDate.of(2022, 12, 12), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

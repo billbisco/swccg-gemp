@@ -43,7 +43,6 @@ import static org.junit.Assert.assertTrue;
  */
 public class Card_2_ANH_TextStates4_Tests {
     private static final LocalDate GLOSSARY_2_0 = LocalDate.of(1998, 11, 1);
-    private static final LocalDate PC_ERRATA_UPPER_BOUND = LocalDate.of(2017, 3, 1);
 
     private static void assertPrintedState(SwccgCardBlueprint printed, SwccgCardBlueprint bare, String currentId, LocalDate supersededOn) {
         assertEquals(bare.getTitle(), printed.getTitle());
@@ -97,7 +96,7 @@ public class Card_2_ANH_TextStates4_Tests {
         SwccgCardBlueprint printed = new Card2_019o();
         SwccgCardBlueprint bare = new Card2_019();
         assertTrue(printed instanceof Card2_019);
-        assertPrintedState(printed, bare, "2_19", PC_ERRATA_UPPER_BOUND);
+        assertPrintedState(printed, bare, "2_19", LocalDate.of(1998, 11, 1));
         assertEquals("When at one of your war rooms: Cumulatively adds 1 to total of Attack Run. OR During your control phase, may send this tech to your Used Pile; search your Reserve Deck and take Death Star: Trench into hand. Shuffle, cut and replace.", printed.getGameText());
     }
 
@@ -158,7 +157,7 @@ public class Card_2_ANH_TextStates4_Tests {
         SwccgCardBlueprint printed = new Card2_114o();
         SwccgCardBlueprint bare = new Card2_114();
         assertTrue(printed instanceof Card2_114);
-        assertPrintedState(printed, bare, "2_114", PC_ERRATA_UPPER_BOUND);
+        assertPrintedState(printed, bare, "2_114", LocalDate.of(1998, 11, 1));
         assertEquals("Deploy on your Sandcrawler. During your control phase, may target one character present. Draw destiny. If destiny > character's ability, \"suck up\" character (relocate to related interior Sandcrawler site or owner's Used Pile).", printed.getGameText());
     }
 
@@ -222,7 +221,7 @@ public class Card_2_ANH_TextStates4_Tests {
         SwccgCardBlueprint printed = new Card2_028o();
         SwccgCardBlueprint bare = new Card2_028();
         assertTrue(printed instanceof Card2_028);
-        assertPrintedState(printed, bare, "2_28", PC_ERRATA_UPPER_BOUND);
+        assertPrintedState(printed, bare, "2_28", LocalDate.of(1998, 11, 1));
         assertEquals("Use 1 Force to deploy at any site. Moves like a character at normal use of the Force. During your control phase, may: Select one character present to be power or forfeit +1 for remainder of turn. OR Use 2 Force to cancel any seeker present.", printed.getGameText());
     }
 
@@ -278,7 +277,7 @@ public class Card_2_ANH_TextStates4_Tests {
         SwccgCardBlueprint printed = new Card2_126o();
         SwccgCardBlueprint bare = new Card2_126();
         assertTrue(printed instanceof Card2_126);
-        assertPrintedState(printed, bare, "2_126", PC_ERRATA_UPPER_BOUND);
+        assertPrintedState(printed, bare, "2_126", LocalDate.of(1998, 11, 1));
         assertEquals("Deploy on any non-thief to give that character thief skill. During your control phase, may target one device at same site. Draw destiny. If destiny < target's destiny number, it is 'stolen.' OR Deploy on a weapon to prevent theft. (Immune to Alter.)", printed.getGameText());
     }
 

@@ -27,6 +27,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 9 slip (May 2005); docs/legacy-versions.md "Text states")
  * <p>
  * Any Throne Room; cancels any battle destiny, as often as you pay 3 Force; with Luke captive and Emperor here you may shuffle opponent's Reserve Deck each turn.
+ * Superseded by the Players Committee sheet of Virtual Set 9 (text of 17 September 2007).
  */
 public class Card1109_010o extends Card1109_010 {
     public Card1109_010o() {
@@ -34,7 +35,7 @@ public class Card1109_010o extends Card1109_010 {
         setGameText("Deploy on Luke (even if a captive) or any Throne Room; recirculate. Your duel destinies are +1. You may lose 3 Force to cancel a battle destiny. If Luke a captive and Emperor here, once per turn you may shuffle opponent's Reserve Deck.");
         setTextState(new TextState("1109_10", "Printed",
                 "Original Virtual Set 9 slip (May 2005)",
-                LocalDate.of(2005, 5, 1), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2005, 5, 1), LocalDate.of(2007, 9, 17)));
     }
 
     private static final Filter THRONE_ROOM = Filters.and(Filters.site, Filters.titleContains("Throne Room"));

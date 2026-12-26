@@ -34,9 +34,9 @@ import java.util.List;
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Bounty]] (Decipher archive scan): deploys on any non-droid character (yours too).
- * The Players Committee errata (Advanced Rulebook Appendix A; supersededOn is an upper bound, the exact date is not on
- * the wiki) made it an opponent's non-droid character and reworded the capture as "captured, seized by a bounty
+ * The Players Committee errata (Advanced Rulebook Appendix A) made it an opponent's non-droid character and reworded the capture as "captured, seized by a bounty
  * hunter" (the same capture), which the current card (Card5_113) plays; this state differs only in its deploy target.
+ * The errata: Players Committee Advanced Rulebook 2.0, Appendix A (27 August 2012; the errata can be older).
  */
 public class Card5_113o extends Card5_113 {
     public Card5_113o() {
@@ -44,7 +44,7 @@ public class Card5_113o extends Card5_113 {
         setGameText("Deploy on a non-droid character. If subsequently captured by a bounty hunter and then transferred to a prison, retrieve Force equal to character's forfeit -2 and place Effect in Used Pile. (Immune to Alter.)");
         setTextState(new TextState("5_113", "Printed",
                 "Cloud City printing (Decipher, November 1997)",
-                LocalDate.of(1997, 11, 1), LocalDate.of(2023, 1, 1)));
+                LocalDate.of(1997, 11, 1), LocalDate.of(2012, 8, 27)));
     }
 
     @Override

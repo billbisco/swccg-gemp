@@ -67,12 +67,12 @@ public class Card_204_032_TextStates_Tests {
 
     @Test
     public void OldAlliesOlderTexts() {
-        assertTextState("204_32o", front("Luke or"), "Printed", "2016-06-29", "2019-09-17");
-        assertTextState("204_32o_BACK", back(""), "Printed", "2016-06-29", "2019-09-17");
-        assertTextState("204_32o1", front("Harc Seff, Luke, or"), "PC-E1", "2019-09-17", "2019-12-06");
-        assertTextState("204_32o1_BACK", back(""), "PC-E1", "2019-09-17", "2019-12-06");
-        assertTextState("204_32o2", front("Harc Seff, Luke, or"), "PC-E3", "2019-12-06", "2022-12-12");
-        assertTextState("204_32o2_BACK", back(" (except to a Force drain at a Jakku location)"), "PC-E3", "2019-12-06", "2022-12-12");
+        assertTextState("204_32o", front("Luke or"), "Printed", "2016-06-29", "2019-09-09");
+        assertTextState("204_32o_BACK", back(""), "Printed", "2016-06-29", "2019-09-09");
+        assertTextState("204_32o1", front("Harc Seff, Luke, or"), "PC-E1", "2019-09-09", "2019-12-08");
+        assertTextState("204_32o1_BACK", back(""), "PC-E1", "2019-09-09", "2019-12-08");
+        assertTextState("204_32o2", front("Harc Seff, Luke, or"), "PC-E3", "2019-12-08", "2022-12-12");
+        assertTextState("204_32o2_BACK", back(" (except to a Force drain at a Jakku location)"), "PC-E3", "2019-12-08", "2022-12-12");
     }
 
     @Test

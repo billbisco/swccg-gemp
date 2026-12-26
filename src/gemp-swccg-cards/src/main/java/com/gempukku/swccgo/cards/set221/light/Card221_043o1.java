@@ -48,8 +48,8 @@ public class Card221_043o1 extends AbstractUsedOrLostInterrupt {
                 "OR If His Destiny on table, cancel game text of a Dark Jedi with Luke for remainder of turn.");
         addIcons(Icon.DEATH_STAR_II, Icon.VIRTUAL_SET_21);
         setTextState(new TextState("221_43", "PC-E1",
-                "Players Committee errata (E1), 29 December 2024",
-                LocalDate.of(2024, 12, 29), LocalDate.of(2026, 3, 9)));
+                "Players Committee errata (E1), 30 December 2024",
+                LocalDate.of(2024, 12, 30), LocalDate.of(2026, 3, 9)));
     }
 
     @Override

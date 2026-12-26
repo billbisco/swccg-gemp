@@ -47,6 +47,7 @@ import java.util.List;
  * The print retrieves 1 Force each time you deploy a TIE. The Players Committee Advanced Rulebook (Appendix A) added
  * "(or 3 if a TIE squadron)", which the bare card (Card7_241) plays; this state retrieves 1 Force for a TIE squadron too.
  * Everything else is the bare card's code.
+ * Superseded by the Players Committee card image (there by 27 November 2021; the errata can be older).
  */
 public class Card7_241o extends Card7_241 {
     public Card7_241o() {
@@ -55,7 +56,7 @@ public class Card7_241o extends Card7_241 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_241", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2021, 11, 27)));
     }
 
     @Override

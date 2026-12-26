@@ -45,6 +45,7 @@ import java.util.List;
  * <p>
  * Starts with Prisoner 2187 instead of [A New Hope] Leia, does not imprison Leia again when she leaves the table, does not download sites, cancels Path Of
  * Least Resistance and keeps Death Star sites from being converted. The "(Playtest)" back of 22 June 2021 differs only by a title typo.
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card215_017o extends AbstractObjective {
     public Card215_017o() {
@@ -55,7 +56,7 @@ public class Card215_017o extends AbstractObjective {
         addIcons(Icon.SPECIAL_EDITION, Icon.VIRTUAL_SET_15);
         setTextState(new TextState("215_17", "Printed",
                 "PC card image, 23 June 2021 (Virtual Set 15)",
-                LocalDate.of(2021, 6, 23), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2021, 6, 23), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

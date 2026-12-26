@@ -40,7 +40,7 @@ public class Card_2_050_TextStates_Tests extends TextStateTestBase {
         var card = scn.GetLSCard("card");
         assertTextState(card, "2_50", "D-E1",
                 "If you just forfeited all your cards that participated in a battle you lost, cancel all remaining battle damage. (Immune to Sense.) OR Cancel Sunsdown.",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2007, 7, 6));
         var blueprint = card.getBlueprint();
         assertEquals(Uniqueness.UNRESTRICTED, blueprint.getUniqueness());
         assertEquals(1, blueprint.getDestiny(), VirtualTableScenario.epsilon);

@@ -21,6 +21,7 @@ import java.util.List;
  * Type: Location (Site)
  * Title: Kef Bir: Oceanic Wreckage
  * Text state: o (as first published)
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card217_039o extends Card217_039 {
     public Card217_039o() {
@@ -28,7 +29,7 @@ public class Card217_039o extends Card217_039 {
         setLocationLightSideGameText("Unless Ben Solo, Han, or Rey here, Force drain -1 here.");
         setTextState(new TextState("217_39", "Printed",
                 "PC card image, 21 December 2021",
-                LocalDate.of(2021, 12, 21), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2021, 12, 21), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

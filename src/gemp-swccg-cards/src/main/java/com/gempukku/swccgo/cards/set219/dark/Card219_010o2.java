@@ -21,6 +21,7 @@ import java.util.List;
  * Type: Location (System)
  * Title: Lothal
  * Text state: o2 (Players Committee errata E2)
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card219_010o2 extends Card219_010 {
     public Card219_010o2() {
@@ -28,7 +29,7 @@ public class Card219_010o2 extends Card219_010 {
         setLocationLightSideGameText("While you occupy, gains one [Light Side] icon. Unless Ghost or Phantom piloted here, Force drain -1 here.");
         setTextState(new TextState("219_10", "PC-E2",
                 "Players Committee errata (E2), 6 March 2023",
-                LocalDate.of(2023, 3, 6), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2023, 3, 6), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

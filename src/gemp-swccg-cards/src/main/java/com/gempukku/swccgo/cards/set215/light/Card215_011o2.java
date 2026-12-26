@@ -20,6 +20,7 @@ import java.util.List;
  * Text state: o2, PC-E2 (29 June 2022) (docs/legacy-versions.md "Text states")
  * <p>
  * Does not draw one battle destiny if unable to otherwise (added 29 December 2024).
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card215_011o2 extends Card215_011 {
     public Card215_011o2() {
@@ -27,7 +28,7 @@ public class Card215_011o2 extends Card215_011 {
         setGameText("[Pilot] 3. Cancels Kylo's game text here. When deployed, may reveal the top two cards of your Reserve Deck; take one into hand. During battle with Chewie or [Endor] Leia, may add one destiny to total power.");
         setTextState(new TextState("215_11", "PC-E2",
                 "PC card image, 29 June 2022",
-                LocalDate.of(2022, 6, 29), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2022, 6, 29), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

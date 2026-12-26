@@ -10,8 +10,9 @@ import java.time.LocalDate;
  * Title: Tentacle
  * Text state: o (as printed, 1996; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Tentacle]] (Decipher archive scan); superseded by the Players Committee errata, wiki [[Tentacle (PC Errata)]] (date unknown; upper bound March 2017).
+ * Printed text from wiki.swccg.com [[Tentacle]] (Decipher archive scan); superseded by the Players Committee errata, wiki [[Tentacle (PC Errata)]].
  * The printed card has no Grabber icon (the errata added it); otherwise this state plays as the bare card (Card2_127).
+ * The errata: Players Committee "Decipher Errata" sheet (PDF made on 16 April 2013).
  */
 public class Card2_127o extends Card2_127 {
     public Card2_127o() {
@@ -20,6 +21,6 @@ public class Card2_127o extends Card2_127 {
         removeIcon(Icon.GRABBER);
         setTextState(new TextState("2_127", "Printed",
                 "A New Hope printing (Decipher, July 1996)",
-                LocalDate.of(1996, 7, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1996, 7, 1), LocalDate.of(2013, 4, 16)));
     }
 }
