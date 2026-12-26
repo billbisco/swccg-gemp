@@ -108,7 +108,7 @@ final class DeckCatalog {
         boolean ready = !row.cards().isEmpty();
         return new Found("c" + stored.id(), once(same, row.source()), once(same, row.name()), once(same, row.player()), once(same, row.eventId()), once(same, row.event()), once(same, row.stage()),
                 once(same, row.format()), once(same, row.formatName()), row.playedAt(), once(same, row.date()), row.year(), row.wins(), once(same, row.finish()), CatalogDeck.side(row.side()), once(same, row.start()),
-                titles, row.size(), row.whole(), new Kept(stored.id(), row.page(), new CatalogDeck(row, _isCard).file(), ready));
+                titles, row.size(), row.whole(), new Kept(stored.id(), CatalogDeck.link(row), row.page(), new CatalogDeck(row, _isCard).file(), ready));
     }
 
     private static Found copy(Found deck, String id, DeckFinder.Source source) {
@@ -119,11 +119,15 @@ final class DeckCatalog {
     /** A deck whose cards are in its row. */
     private final class Kept implements DeckFinder.Source {
         private final int _id;
-        private final String _page, _file;
+        /** Of a deck of the wiki, whose link is made from it: a text for each of 18,000 decks would be 1 MB. */
+        private final int _pageNumber;
+        private final String _link, _page, _file;
         private final boolean _ready;
 
-        private Kept(int id, String page, String file, boolean ready) {
+        private Kept(int id, String link, String page, String file, boolean ready) {
             _id = id;
+            _pageNumber = link != null && link.matches("wiki:[1-9]\\d{0,8}") ? Integer.parseInt(link.substring(5)) : 0;
+            _link = _pageNumber == 0 ? link : null;
             _page = page;
             _file = file;
             _ready = ready;
@@ -133,6 +137,11 @@ final class DeckCatalog {
         public SwccgDeck deck() {
             Stored stored = _dao.byId(_id);
             return stored == null ? new SwccgDeck("") : new CatalogDeck(stored.row(), _isCard).deck();
+        }
+
+        @Override
+        public String link() {
+            return _pageNumber == 0 ? _link : "wiki:" + _pageNumber;
         }
 
         @Override

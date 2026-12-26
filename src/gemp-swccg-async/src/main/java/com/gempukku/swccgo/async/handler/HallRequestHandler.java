@@ -335,7 +335,10 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             Player librarian = sampleDeck ? getLibrarian() : null;
 
             try {
-                _hallServer.joinTableAsPlayer(tableId, resourceOwner, deckName, sampleDeck, librarian, seat);
+                if ("true".equals(getFormParameterSafely(postDecoder, "offeredDeck")))
+                    _hallServer.joinTableWithOfferedDeck(tableId, resourceOwner);
+                else
+                    _hallServer.joinTableAsPlayer(tableId, resourceOwner, deckName, sampleDeck, librarian, seat);
                 responseWriter.writeXmlResponse(null);
             } catch (HallException e) {
                 responseWriter.writeXmlResponse(marshalException(e));

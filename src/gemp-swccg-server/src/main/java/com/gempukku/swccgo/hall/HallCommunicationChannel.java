@@ -155,6 +155,11 @@ public class HallCommunicationChannel implements LongPollableResource {
                     }
 
                     @Override
+                    public void visitOfferedDeck(String tableId, String deckName) {
+                        tablesOnServer.get(tableId).put("offeredDeck", deckName);
+                    }
+
+                    @Override
                     public void visitTableSeats(String tableId, String seatsJson) {
                         tablesOnServer.get(tableId).put("seats", seatsJson);
                     }
