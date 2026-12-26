@@ -1014,13 +1014,27 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
      * What the format picker shows: every format's code, name, family, one-line description and wiki page. Playtesting
      * formats are listed only for those who may see them. With details=true: the whole definitions, for Help.
      */
+    private String _publicDefinitions;
+    private long _publicDefinitionsUntil;
+
+    /** All formats without playtesting. They are the same for everybody and only change with the server's settings, so they are kept for a minute. */
+    private synchronized String publicDefinitions(FormatDefinitions definitions) {
+        long now = System.currentTimeMillis();
+        if (_publicDefinitions == null || now > _publicDefinitionsUntil) {
+            _publicDefinitions = definitions.all(false).toString();
+            _publicDefinitionsUntil = now + 60_000;
+        }
+        return _publicDefinitions;
+    }
+
     private void getFormatCatalog(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
-        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
-        boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        // A link to a format (formats.html) opens for anybody
+        Player resourceOwner = visitorOrPlayer(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean playtester = resourceOwner != null && (resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER));
         FormatDefinitions definitions = new FormatDefinitions(_library, _formatLibrary);
         if ("true".equals(getQueryParameterSafely(queryDecoder, "details"))) {
-            responseWriter.writeJsonResponse(definitions.all(playtester).toString());
+            responseWriter.writeJsonResponse(playtester ? definitions.all(true).toString() : publicDefinitions(definitions));
             return;
         }
         com.google.gson.JsonArray result = new com.google.gson.JsonArray();

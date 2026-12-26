@@ -255,10 +255,12 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     /** The text GEMP plays for a card, where the card is legal, and its other versions, for the Deck Builder's card details. */
     private void getCardDetails(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
-        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
-        boolean mayPlaytest = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
-        CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
-                getQueryParameterSafely(queryDecoder, "blueprintId"), mayPlaytest);
+        // A link to a card (card.html) opens for anybody
+        Player resourceOwner = visitorOrPlayer(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean mayPlaytest = resourceOwner != null && (resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER));
+        String id = getQueryParameterSafely(queryDecoder, "blueprintId");
+        CardDetails details = resourceOwner == null ? CardDetails.forVisitor(_library, _formatLibrary.getAllFormats().values(), id)
+                : CardDetails.of(_library, _formatLibrary.getAllFormats().values(), id, mayPlaytest);
         if (details == null)
             throw new HttpProcessingException(404);
         JSONObject json = cardDetailsJson(details);
@@ -1069,6 +1071,11 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         List<String> values = query.parameters().get(name);
         String value = values == null || values.isEmpty() ? "" : values.get(0).strip();
         return value.isEmpty() ? null : value.length() <= 255 ? value : value.substring(0, 255);
+    }
+
+    /** For the previews of links; {@code null} where the server has none. */
+    DeckFinder deckFinder() {
+        return _finder;
     }
 
     private DeckFinder finder() throws HttpProcessingException {

@@ -7,6 +7,7 @@ import io.netty.handler.codec.http.HttpRequest;
 
 import java.io.File;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -31,8 +32,17 @@ public class WebRequestHandler implements UriRequestHandler {
     private record Known(long modified, long size, String etag) {
     }
 
+    /** {@code null}: every page is sent as the file has it. */
+    private final LinkPreviews _previews;
+
     public WebRequestHandler(String root) {
+        this(root, null);
+    }
+
+    /** With previews, a page that somebody can link to carries what other sites show about that link (docs/share-links.md). */
+    WebRequestHandler(String root, LinkPreviews previews) {
         _root = root;
+        _previews = previews;
     }
 
     @Override
@@ -58,6 +68,16 @@ public class WebRequestHandler implements UriRequestHandler {
 
         if (!file.isFile()) {
             responseWriter.writeError(404);
+            return;
+        }
+
+        if (_previews != null && LinkPreviews.has(uri.replace(File.separatorChar, '/'))) {
+            byte[] page = _previews.addTo(Files.readString(file.toPath()), uri.replace(File.separatorChar, '/'), request.uri()).getBytes(StandardCharsets.UTF_8);
+            String etag = etagOf(page);
+            if (clientHasCurrentVersion(request, etag))
+                responseWriter.writeError(304, Map.of(HttpHeaderNames.ETAG.toString(), etag, HttpHeaderNames.CACHE_CONTROL.toString(), ASK_EVERY_TIME));
+            else
+                responseWriter.writeFile(file.getName(), page, Map.of(HttpHeaderNames.ETAG.toString(), etag));
             return;
         }
 

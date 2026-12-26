@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Format Definitions - Gemp-Swccg</title>
     <!-- The hall's Help > Format Definitions as a page of its own, for links that open a new tab: a second hall would shut out
-         the first one, and with it the player's waiting table. Links: formats.html#format-<code>, #help/formats?compare=<code> -->
+         the first one, and with it the player's waiting table. Links: formats.html?format=<code> (also #format-<code>, as in the hall), #help/formats?compare=<code> -->
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-compat.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/searchPicker.css">
@@ -46,6 +46,9 @@
                     route.run(route.match, route.hash);
             };
             follow();
+            var asked = new URLSearchParams(location.search).get("format");
+            if (asked && !location.hash)
+                FormatDefinitionsPage.openLink(function (page) { page.show(asked); });
             FormatDefinitionsPage.start("#formatDefinitions", new GempSwccgCommunication(GEMP_SERVER, function () {}));
             $(window).on("hashchange", follow);
         });

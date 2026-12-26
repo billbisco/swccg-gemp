@@ -170,10 +170,16 @@ class CardDetailsPanel {
 		this.drawText(panel, details);
 		this.drawAdd(panel, card, details);
 		this.drawOther(panel, card);
+		// The page of this card, card.html, for anybody
+		$("<div>", { "class": "card-detail-link" }).append(copyLinkButton(CardDetailsPanel.address(details.id))).appendTo(panel);
 		this.drawVersions(panel, details);
 		this.drawFormats(panel, details);
 		this.drawReport(panel, details);
 		return panel;
+	}
+
+	static address(id) {
+		return "card.html?card=" + encodeURIComponent(id);
 	}
 
 	/** page.feedback: where the Feedback form opens (feedbackButton.js); without it there is no button. */
