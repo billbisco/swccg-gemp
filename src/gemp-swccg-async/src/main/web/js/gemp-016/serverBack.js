@@ -41,7 +41,21 @@ class ServerBack {
     }
 
     next() {
-        this.timer(() => this.page.ask((status) => this.answered(status)), ServerBack.EVERY);
+        const turn = this.turn = (this.turn || 0) + 1;
+        this.timer(() => { if (turn === this.turn) this.ask(); }, ServerBack.EVERY);
+    }
+
+    ask() {
+        const turn = this.turn;
+        this.page.ask((status) => { if (turn === this.turn) this.answered(status); });
+    }
+
+    /** The player is back from another app, or the connection is: no need to wait for the next turn. */
+    wake() {
+        if (!this.waiting)
+            return;
+        this.turn++;
+        this.ask();
     }
 
     answered(status) {

@@ -19,8 +19,8 @@ class GameViews {
         this.pending = null;
         this.big = false;       // more than two players
         this.broken = {};       // views that failed in this game
-        const phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : {matches: false};
-        // A phone held sideways is wider, and still a phone
+        const phone = window.matchMedia ? window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-width: 900px)") : {matches: false};
+        // A tablet held upright has no room for the chat beside the table either. A phone held sideways is wider, and still a phone
         const small = () => phone.matches || typeof PhoneScreen !== "undefined" && PhoneScreen.is();
         this.settings = new DisplaySettings(GameViews.storage(), small());
         if (phone.addEventListener)
