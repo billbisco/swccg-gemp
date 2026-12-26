@@ -84,7 +84,6 @@ reads names, dates and title numbers of all decks from the table (0.7 to 0.9 s),
 On disk the tables take about 88 MB (`deck_catalog` 24, `deck_catalog_card` 64), 103 MB with free space. The first import took about 65 s, one without changes 12 to 25 s.
 
 Checks: `TextInForceTests`, `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
-Checks: `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
 
 ## Bots play these decks
 
