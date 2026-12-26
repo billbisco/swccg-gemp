@@ -7,9 +7,9 @@ Opens this checkout's hall.html and deckBuild.html with a stand-in server that h
 (the formats are those of swccgFormats.json) and one account whose saved settings every page shares.
 """
 # run-checks: parts formats finding lists decks help rules options definitions beside
-import json, mimetypes, os, re, sys, urllib.parse
+import json, os, re, sys, urllib.parse
 from xml.sax.saxutils import escape, quoteattr
-from check_browser import failed, launch, sync_playwright
+from check_browser import failed, launch, send_file, sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/")
 WEB = os.environ.get("HALL_WEB") or ROOT + "gemp-swccg-async/src/main/web"
@@ -153,7 +153,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
             return route.fulfill(body=body, content_type=kind)
         local = os.path.join(WEB, path[len("/gemp-swccg/"):]) if path.startswith("/gemp-swccg/") else ""
         if os.path.isfile(local) and not (missing and re.search(missing, local)):
-            return route.fulfill(path=local, content_type=(mimetypes.guess_type(local)[0] or "text/plain") + ("; charset=utf-8" if re.search(r"\.(js|css|html)$", local) else ""))
+            return send_file(route, local)
         if os.environ.get("CARD_PICTURES") and re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
             return route.continue_()
         route.fulfill(status=404, body="")

@@ -24,9 +24,9 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
      hand makes room for a question about the table, opens for one about the hand, and leaves my piles in sight.
 """
 # run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz
-import gzip, mimetypes, os, re, sys, urllib.parse, zlib
+import gzip, os, re, sys, urllib.parse, zlib
 import check_browser
-from check_browser import launch, sync_playwright
+from check_browser import launch, send_file, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
@@ -104,7 +104,7 @@ class Page:
             elif "/gemp-swccg-server" in path:
                 route.fulfill(body="<x/>", content_type="text/xml")
             elif os.path.isfile(local):
-                route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+                send_file(route, local)
             elif re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
                 route.fulfill(body=PICTURE, content_type="image/svg+xml")
             else:
@@ -561,25 +561,26 @@ def fingers_and_sizes(p, report):
     with Page(p, '<gameReplay>' + start + '</gameReplay>', (390, 844), "new", touch=True) as t:
         page = t.page
         t.feed(start + cards)
-        pointer = page.context.new_cdp_session(page)
-        finger = lambda kind, *at: pointer.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": at[0], "y": at[1]}] if at else []})
         page.locator("[data-tool=hand]").tap()
         page.wait_for_timeout(200)
-        first, last = page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
-        for wait, expected in ((20, "1,2,3"), (450, "2,3,1")):  # a quick swipe moves nothing
+        if check_browser.ENGINE == "chromium":    # only there Playwright can hold a finger down and move it
+            pointer = page.context.new_cdp_session(page)
+            finger = lambda kind, *at: pointer.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": at[0], "y": at[1]}] if at else []})
+            first, last = page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
+            for wait, expected in ((20, "1,2,3"), (450, "2,3,1")):  # a quick swipe moves nothing
+                finger("touchStart", first["x"] + 30, first["y"] + 50)
+                page.wait_for_timeout(wait)
+                for i in range(1, 16):
+                    finger("touchMove", first["x"] + 30 + (last["x"] + last["width"] * .9 - first["x"] - 30) * i / 15, first["y"] + 50)
+                finger("touchEnd")
+                page.wait_for_timeout(200)
+                report(f"a finger on the hand, held {wait} ms and moved", page.evaluate(order) == expected and page.locator(".ui-dialog:visible").count() == 0, page.evaluate(order))
             finger("touchStart", first["x"] + 30, first["y"] + 50)
-            page.wait_for_timeout(wait)
-            for i in range(1, 16):
-                finger("touchMove", first["x"] + 30 + (last["x"] + last["width"] * .9 - first["x"] - 30) * i / 15, first["y"] + 50)
+            page.wait_for_timeout(500)
             finger("touchEnd")
-            page.wait_for_timeout(200)
-            report(f"a finger on the hand, held {wait} ms and moved", page.evaluate(order) == expected and page.locator(".ui-dialog:visible").count() == 0, page.evaluate(order))
-        finger("touchStart", first["x"] + 30, first["y"] + 50)
-        page.wait_for_timeout(500)
-        finger("touchEnd")
-        page.wait_for_timeout(300)
-        report("held and let go: the details, whole on the screen", page.evaluate("(() => { const d = $('.ui-dialog:visible')[0], r = d && d.getBoundingClientRect(); return !!d && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && $('img', d).toArray().some((e) => e.offsetWidth > 150); })()"))
-        page.evaluate("$('.ui-dialog-content:visible').dialog('close')")
+            page.wait_for_timeout(300)
+            report("held and let go: the details, whole on the screen", page.evaluate("(() => { const d = $('.ui-dialog:visible')[0], r = d && d.getBoundingClientRect(); return !!d && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && $('img', d).toArray().some((e) => e.offsetWidth > 150); })()"))
+            page.evaluate("$('.ui-dialog-content:visible').dialog('close')")
         page.locator("[data-tool=hand]").tap()
         page.wait_for_timeout(200)
         for name, card, button in (("the other side", "4", "[data-turn]"), ("the next card of a face-down stack", "8", "[data-next]")):

@@ -33,7 +33,7 @@ def main():
         def leave(page):
             # Playwright does not pass on what a page sends while it is left, so it is noted down and handed to the server here
             page.evaluate("() => { navigator.sendBeacon = (url, body) => { localStorage.sent = JSON.stringify([url, body.toString()]); return true; }; }")
-            page.goto("http://page.test/gemp-swccg/hotkeys.css")  # at once, as a player may
+            page.goto("http://page.test/gemp-swccg/css/gemp-001/hotkeys.css")  # at once, as a player may
             errors, sent = page.errors, page.evaluate("localStorage.sent")
             if sent:
                 url, body = json.loads(sent)

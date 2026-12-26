@@ -7,8 +7,8 @@ Opens this checkout's hall.html, deckBuild.html and game.html with a stand-in se
 the settings (change, clear, switch off, reload, restore, one player's keys are not another's), conflicts, typing and
 dialogs, and in a game on both tables that Pass and Done have no key at first, act on the open question only, and once.
 """
-import mimetypes, os, re, sys, urllib.parse
-from check_browser import ENGINE, failed, launch, sync_playwright
+import os, re, sys, urllib.parse
+from check_browser import ENGINE, failed, launch, send_file, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
@@ -63,7 +63,7 @@ class Server:
         xml = lambda body: route.fulfill(body=body, content_type="text/xml")
         if "/gemp-swccg-server" not in path:
             if os.path.isfile(local):
-                return route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+                return send_file(route, local)
             if re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
                 return route.fulfill(body=PICTURE, content_type="image/svg+xml")
             return route.fulfill(body="", content_type="text/javascript" if path.endswith(".js") else "text/plain")

@@ -6,7 +6,7 @@
 The stand-in server searches a few made-up decks as the real one does. Desktop and phone.
 """
 import importlib.util, json, os, sys, urllib.parse
-from check_browser import launch, sync_playwright
+from check_browser import launch, on_phones, sync_playwright
 
 spec = importlib.util.spec_from_file_location("extras_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck-extras-check.py"))
 extras = importlib.util.module_from_spec(spec)
@@ -568,7 +568,7 @@ def main():
             offered(browser, width)
         for width in (1280, 768, 390):
             in_hall(browser, width)
-        for layout, phone in (("classic", False), ("pictures", False), ("list", True)):
+        for layout, phone in on_phones(("classic", False), ("pictures", False), ("list", True)):
             in_builder(browser, layout, phone)
         browser.close()
     sys.exit(1 if check.failed else 0)

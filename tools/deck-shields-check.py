@@ -4,7 +4,7 @@
     python3 tools/deck-shields-check.py [folder for pictures]
 """
 import importlib.util, json, os, sys
-from check_browser import launch, sync_playwright
+from check_browser import launch, on_phones, sync_playwright
 
 spec = importlib.util.spec_from_file_location("finder_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck-finder-check.py"))
 finder = importlib.util.module_from_spec(spec)
@@ -94,7 +94,7 @@ def the_rest(browser):
         b.page.close()
         Server.day = day
     # any deck: the player says the day
-    for layout, phone in (("classic", False), ("list", True)):
+    for layout, phone in on_phones(("classic", False), ("list", True)):
         b = builder(browser, layout, phone, "")
         page = b.page
         b.open("My dark deck")
@@ -157,7 +157,7 @@ def to_a_game(browser, width):
 def main():
     with sync_playwright() as p:
         browser = launch(p)
-        for layout, phone in (("classic", False), ("list", False), ("list", True), ("pictures", True)):
+        for layout, phone in on_phones(("classic", False), ("list", False), ("list", True), ("pictures", True)):
             in_builder(browser, layout, phone)
         the_rest(browser)
         for width in (1280, 390):

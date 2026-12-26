@@ -90,7 +90,8 @@ def picture_of(page, **more):
 
 
 def contrast(page):
-    texts = page.evaluate(TEXTS)
+    # Playwright's WebKit draws a select box in the colours of Linux, whatever the page says; Safari has its own way, so nothing is learned here
+    texts = page.evaluate(TEXTS if ENGINE != "webkit" else TEXTS.replace(", select, textarea", ", textarea"))
     style = page.add_style_tag(content=HIDE)
     page.wait_for_timeout(60)
     behind = picture_of(page, scale="css")

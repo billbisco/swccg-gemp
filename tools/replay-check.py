@@ -13,9 +13,9 @@ at its end (name.json). For each game, on both tables:
      nothing about a card that lies face down; a link to a moment opens at that moment.
 """
 # run-checks: arguments {games}/boards {pictures}
-import json, mimetypes, os, re, sys, time, urllib.parse, zlib
+import json, os, re, sys, time, urllib.parse, zlib
 import xml.etree.ElementTree as ET
-from check_browser import failed, launch, sync_playwright
+from check_browser import failed, launch, send_file, sync_playwright
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 PICTURE = "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
@@ -90,7 +90,7 @@ class Page:
         elif "/gemp-swccg-server" in path:
             route.fulfill(body="<x/>", content_type="text/xml")
         elif os.path.isfile(local):
-            route.fulfill(path=local, content_type=mimetypes.guess_type(local)[0] or "text/plain")
+            send_file(route, local)
         elif re.search(r"\.(gif|jpe?g|png|webp)$", path, re.I):
             route.fulfill(body=PICTURE, content_type="image/svg+xml")
         else:
