@@ -63,6 +63,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
     // "Find in this deck", and the search on top of "My decks" (deckSearch.js); none in the join editor
     findInDeck: null,
     myDeckSearch: null,
+    // The Defensive Shields that were legal on a day (deckShields.js); none in the join editor
+    dayShields: null,
 
     init:function () {
         var that = this;
@@ -201,8 +203,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         if (this._joinFix == null)
             this.extras = new DeckExtras(this);
-        if (this._joinFix == null)
+        if (this._joinFix == null) {
+            this.dayShields = new DeckShields(this);
             this.findInDeck = new FindInDeck(this);
+        }
 
         if(this.autoZoom.autoZoomToggle != null) {
             this.autoZoom.autoZoomToggle.appendTo(this.manageDecksDiv);
@@ -603,6 +607,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             newerTexts: $.map($.makeArray(root.getElementsByTagName("newerText")), function (card) { return card.getAttribute("title"); }),
             outside: root.getElementsByTagName("cardOutsideDeck").length
         }));
+        this.dayShields.offer(this.wikiDeckNotice, root);
+        this.layoutUI(true);
         return true;
     },
 
@@ -1892,6 +1898,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.joinFixRefresh();
             return;
         }
+        if (this.dayShields != null)
+            this.dayShields.changed();
         if (this.history != null) {
             // One edit is one step. Back at the deck that was opened or saved last, nothing is unsaved.
             if (value) {

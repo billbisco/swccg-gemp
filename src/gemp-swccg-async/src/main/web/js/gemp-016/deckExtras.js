@@ -234,6 +234,8 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
         this.cards().remove();
         this.notes = this.savedNotes = "";
         this.stored = {name: null, maybe: "", notes: ""};
+        if (this.ui.dayShields != null)
+            this.ui.dayShields.forget();
         if (this.chosen())
             this.ui.selectionFunc = this.ui.addCardToDeckAndLayout;
         this.tell();
