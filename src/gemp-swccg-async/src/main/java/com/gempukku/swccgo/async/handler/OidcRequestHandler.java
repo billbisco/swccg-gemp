@@ -36,7 +36,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *        the box posts it with the name and password (or a passkey) to swccg-login, or appends
  *        it to /authorize with idp=google etc. Same pending state, cookie binding and limits as start.
  *   GET  /gemp-swccg-server/oidc/callback     code -> ID token -> GEMP session by player id (sub);
- *        an error (bad password etc.) goes back to the login page as ?sso_error=<reason>
+ *        a sign-in that did not finish (an error, or a state that is used or unknown, e.g. after a reload)
+ *        goes to the hall when this browser is signed in to Play, else shows a page with a button to start again
  *   POST /gemp-swccg-server/oidc/logout       Sign out (#504): ends this Play session first, then 303 to
  *        swccg-login's end_session with this session's ID token as id_token_hint (one click, no page).
  *        Without a kept token (classic sign-in, after a restart) it still ends the Play session and goes
@@ -147,19 +148,6 @@ public class OidcRequestHandler extends SwccgoServerRequestHandler implements Ur
         rw.writeByteResponse(json.getBytes(StandardCharsets.UTF_8), h);
     }
 
-    /** Reasons the login page knows how to show; anything else is "failed". */
-    static final java.util.Set<String> SSO_REASONS = java.util.Set.of("bad_credentials", "rate_limited", "unavailable",
-            "blocked", "reset_required", "passkey_failed", "expired", "name_invalid", "name_taken", "weak_password",
-            "signup_limited", "signup_closed", "password_mismatch");
-
-    static String ssoErrorReason(String error, String description) {
-        if (description != null && SSO_REASONS.contains(description))
-            return description;
-        if ("access_denied".equals(error))
-            return "cancelled";
-        return "failed";
-    }
-
     /**
      * #630: one line per sign-in callback, so swccg-signin-trace can follow a Play sign-in: the result, the sign-in's
      * tracking id (swccg_tid, from the verified ID token) and the state fingerprint (sfp, the first 16 hex of SHA-256
@@ -179,35 +167,37 @@ public class OidcRequestHandler extends SwccgoServerRequestHandler implements Ur
         String bind = getCookieValue(request, BIND_COOKIE);
         if (p == null || bind == null
                 || !MessageDigest.isEqual(p.bindHash.getBytes(StandardCharsets.US_ASCII), sha256(bind).getBytes(StandardCharsets.US_ASCII))) {
-            LOG.info(callbackLine("bad_state", null, state, null));
+            String error = first(params, "error");
             // Two tabs looked at the same moment whether somebody is signed in, and the second one's cookie replaced the
             // first one's. "Nobody is signed in" gives nothing away and signs nobody in: show the front page, not an error.
             // The page asks at most once in two minutes, so this can't go round in circles.
-            if ("login_required".equals(first(params, "error"))) {
+            if ("login_required".equals(error)) {
+                LOG.info(callbackLine("bad_state", null, state, null));
                 redirect(rw, playFrontPage(_client.config().redirectUri), null);
                 return;
             }
-            throw new HttpProcessingException(400);
+            notFinished(request, rw, error == null ? "bad_state" : "bad_state:" + errorCode(error), state);
+            return;
         }
         String iss = first(params, "iss");
         if (iss == null || !iss.equals(_client.config().issuer)) {
-            LOG.info(callbackLine("iss_mismatch", null, state, null));
-            throw new HttpProcessingException(400);
+            notFinished(request, rw, "iss_mismatch", state);
+            return;
         }
         if (first(params, "error") != null) {
             String err = first(params, "error");
-            LOG.info(callbackLine((p.silent ? "silent:" : "error:") + (err.matches("[a-z_]{1,40}") ? err : "other"), null, state, null));
             if (p.silent) {   // #518: not signed in at swccg.com either; back to the page, quietly signed out
+                LOG.info(callbackLine("silent:" + errorCode(err), null, state, null));
                 redirect(rw, p.returnTo != null ? p.returnTo : playFrontPage(_client.config().redirectUri), null);
                 return;
             }
-            redirect(rw, "/gemp-swccg/?sso_error=" + ssoErrorReason(err, first(params, "error_description")), null);
+            notFinished(request, rw, "error:" + errorCode(err), state);
             return;
         }
         String code = first(params, "code");
         if (code == null || code.length() > 512) {
-            LOG.info(callbackLine("bad_code", null, state, null));
-            throw new HttpProcessingException(400);
+            notFinished(request, rw, "bad_code", state);
+            return;
         }
         int playerId;
         String idToken, sid, tid;
@@ -235,6 +225,54 @@ public class OidcRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
         LOG.info(callbackLine("ok", tid, state, playerId));
         completeSignIn(request, rw, remoteIp, status.getPlayer().getName(), playerId, idToken, sid, p.returnTo);
+    }
+
+    /** An OAuth error code as it may be logged; anything unusual is "other". */
+    private static String errorCode(String error) {
+        return error.matches("[a-z_]{1,40}") ? error : "other";
+    }
+
+    /**
+     * The callback can't sign anybody in. A browser that is signed in to Play already (the same sign-in came back twice)
+     * goes to the hall. Anybody else gets a page with a button: a person starts the next sign-in, never the page itself,
+     * so it can't go round in circles. Nothing from the request is shown.
+     */
+    private void notFinished(HttpRequest request, ResponseWriter rw, String result, String state) {
+        LOG.warn(callbackLine(result, null, state, null));
+        if (getLoggedUser(request) != null) {
+            redirect(rw, _client.config().afterLoginUrl, null);
+            return;
+        }
+        Map<String, String> h = new HashMap<>();
+        h.put(HttpHeaderNames.CONTENT_TYPE.toString(), "text/html; charset=UTF-8");
+        h.put("Cache-Control", "no-store");
+        rw.writeByteResponse(notFinishedPage(_client.config().redirectUri).getBytes(StandardCharsets.UTF_8), h);
+    }
+
+    /** Looks like Play's front page (index.html), with its style sheets, and works without scripts. */
+    static String notFinishedPage(String redirectUri) {
+        String front = path(playFrontPage(redirectUri)), callback = path(redirectUri);
+        String start = callback.substring(0, callback.lastIndexOf('/') + 1) + "start";
+        return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Sign-in did not finish - Gemp-Swccg</title>\n"
+                + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/gemp-001/index.css\">\n"
+                + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/dark-hive/jquery-ui-1.8.16.custom.css\">\n"
+                + "<style>div.centerContainer { max-width: 420px; margin: 24px auto; padding: 0 12px; text-align: center; font-size: 16px; line-height: 1.5; }\n"
+                + "div.centerContainer .ui-button-text { padding: 11px 20px; font-size: 16px; line-height: 20px; }</style>\n"
+                + "</head>\n<body>\n"
+                + "<div id=\"signin-page-logo\"><a href=\"https://swccg.com/\"><img src=\"https://swccg.com/swccg_gold64.png\" alt=\"Star Wars CCG\" style=\"width:216px;height:147px;\"></a></div>\n"
+                + "<div class=\"centerContainer\">\n<div class=\"interaction\">\n<h1>Sign-in did not finish</h1>\n"
+                + "<p>You are not signed in to Play yet. Start again with the button below. If you just made an account, use its name and password.</p>\n"
+                + "<p><a id=\"signInButton\" class=\"ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only\" href=\"" + start
+                + "\"><span class=\"ui-button-text\">Sign in</span></a></p>\n"
+                + "<p><a href=\"" + front + "\">Play's front page</a></p>\n"
+                + "</div>\n</div>\n</body>\n</html>\n";
+    }
+
+    /** The path of one of our own configured https addresses. */
+    private static String path(String url) {
+        int slash = url.indexOf('/', 8);
+        return slash > 0 ? url.substring(slash) : "/";
     }
 
     /** The verified player signs in: a GEMP session, a new account's guest games, and back to Play. */
