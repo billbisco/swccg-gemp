@@ -2737,12 +2737,13 @@ var GempSwccgGameUI = Class.extend({
             + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
     },
 
-    // And a Senate debate
+    // And a Senate battle, and a debate of the first version of Senate Politics
     readSenate: function (root) {
-        if (!root.getAttribute("senate") || this.replayMode || !getUrlParam("gameId"))
+        var battle = root.getAttribute("senatebattle");
+        if (!(battle || root.getAttribute("senate")) || this.replayMode || !getUrlParam("gameId"))
             return;
         var participant = getUrlParam("participantId");
-        window.location.replace("senate.html?gameId=" + encodeURIComponent(getUrlParam("gameId"))
+        window.location.replace((battle ? "senate-battle.html" : "senate.html") + "?gameId=" + encodeURIComponent(getUrlParam("gameId"))
             + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
     },
 

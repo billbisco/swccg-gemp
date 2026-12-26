@@ -43,6 +43,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final PodraceRequestHandler _podraceRequestHandler;
     private final LightsaberRequestHandler _lightsaberRequestHandler;
     private final SenateRequestHandler _senateRequestHandler;
+    private final SenateBattleRequestHandler _senateBattleRequestHandler;
     private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
@@ -104,6 +105,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _podraceRequestHandler = new PodraceRequestHandler(context);
         _lightsaberRequestHandler = new LightsaberRequestHandler(context);
         _senateRequestHandler = new SenateRequestHandler(context);
+        _senateBattleRequestHandler = new SenateBattleRequestHandler(context);
         _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
@@ -155,10 +157,16 @@ public class RootUriRequestHandler implements UriRequestHandler {
         return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
     }
 
-    /** Senate Politics is open as a Beta; {@code senate.enabled=false} in gemp-swccg.properties turns it off. */
+    /** Senate Politics is open as a Beta; {@code senatebattle.enabled=false} in gemp-swccg.properties turns it off. */
+    static boolean senateBattleEnabled() {
+        String value = ApplicationConfiguration.getProperty("senatebattle.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    /** The first version of Senate Politics is off; {@code senate.enabled=true} in gemp-swccg.properties turns it on. */
     static boolean senateEnabled() {
         String value = ApplicationConfiguration.getProperty("senate.enabled");
-        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+        return value != null && Boolean.parseBoolean(value.trim());
     }
 
     /** Test-only watch scenarios. Off unless GEMP_WATCH_SCENARIOS=true; Play never sets it. */
@@ -310,6 +318,12 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (!lightsaberEnabled())
                     throw new HttpProcessingException(404);
                 _lightsaberRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lightsaber".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "senatebattle")) {
+                // before "senate", which it starts with
+                if (!senateBattleEnabled())
+                    throw new HttpProcessingException(404);
+                _senateBattleRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "senatebattle".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "senate")) {
                 if (!senateEnabled())

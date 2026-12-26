@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Senate Politics in the Hall: the panel's choices, the page's rules, and the pictures. */
+/** The first version of Senate Politics, which the Hall no longer offers: the panel's choices, the page's rules, and the pictures. */
 public class SenateWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 
@@ -52,13 +52,6 @@ public class SenateWebClientTests {
             assertTrue(Files.exists(WEB.resolve(SenateLeaders.portrait(politician))), SenateLeaders.portrait(politician));
         for (String picture : new String[]{"rancor", "hovercam", "chamber-light", "chamber-dark"})
             assertTrue(Files.exists(WEB.resolve("images/senate/" + picture + ".webp")), picture);
-    }
-
-    @Test
-    public void theHallLoadsThePanelBeforeItself() throws IOException {
-        String html = Files.readString(WEB.resolve("hall.html"), StandardCharsets.UTF_8);
-        assertTrue(html.indexOf("js/gemp-016/senateSetup.js") > 0
-                && html.indexOf("js/gemp-016/senateSetup.js") < html.indexOf("js/gemp-016/hallUi.js"));
     }
 
     private static boolean nodeAvailable() {

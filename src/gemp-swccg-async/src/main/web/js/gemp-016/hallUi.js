@@ -623,7 +623,7 @@ var GempSwccgHallUI = Class.extend({
         // "Duel again" after a lightsaber match leads here
         if (this.lightsaberPanel != null && getUrlParam("lightsaber"))
             this.showLightsaberPanel();
-        // "Debate again" after a Senate debate leads here
+        // "Play again" after a Senate battle leads here
         if (this.senatePanel != null && getUrlParam("senate"))
             this.showSenatePanel();
         // "Play again" in a finished game leads here
@@ -825,9 +825,9 @@ var GempSwccgHallUI = Class.extend({
             this.lightsaberPanel = new LightsaberPanel(this);
             this.playSelectionPanel.append(this.lightsaberPanel.choiceButton());
         }
-        // Senate Politics: its panel is in senateSetup.js
-        if (typeof SenatePanel !== "undefined" && SenatePanel) {
-            this.senatePanel = new SenatePanel(this);
+        // Senate Politics: its panel is in senateBattleSetup.js
+        if (typeof SenateBattlePanel !== "undefined" && SenateBattlePanel) {
+            this.senatePanel = new SenateBattlePanel(this);
             this.playSelectionPanel.append(this.senatePanel.choiceButton());
         }
         panel.append(this.playSelectionPanel);
@@ -4477,12 +4477,23 @@ var GempSwccgHallUI = Class.extend({
         this.senateGameIds[gameId] = true;
     },
 
-    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, "senate.html" for a Senate debate, else "game.html". */
+    /** A Senate battle's game: opened on its own page. */
+    markSenateBattleGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.senateBattleGameIds == null)
+            this.senateBattleGameIds = {};
+        this.senateBattleGameIds[gameId] = true;
+    },
+
+    /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, "senate-battle.html" for a Senate battle, "senate.html" for a debate of its first version, else "game.html". */
     gamePage:function(gameId) {
         if (this.podraceGameIds != null && this.podraceGameIds[gameId])
             return "podrace.html";
         if (this.lightsaberGameIds != null && this.lightsaberGameIds[gameId])
             return "lightsaber.html";
+        if (this.senateBattleGameIds != null && this.senateBattleGameIds[gameId])
+            return "senate-battle.html";
         if (this.senateGameIds != null && this.senateGameIds[gameId])
             return "senate.html";
         if (this.sabaccGameIds != null && this.sabaccGameIds[gameId])
@@ -4495,7 +4506,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.lightsaberPanel != null && this.lightsaberPanel.starting)
             return "lightsaber.html";
         if (this.senatePanel != null && this.senatePanel.starting)
-            return "senate.html";
+            return "senate-battle.html";
         return "game.html";
     },
 
@@ -5948,6 +5959,9 @@ var GempSwccgHallUI = Class.extend({
                         } else if (table.getAttribute("formatCode") === "lightsaber") {
                             gamePage = "lightsaber.html";
                             this.markLightsaberGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "senatebattle") {
+                            gamePage = "senate-battle.html";
+                            this.markSenateBattleGame(gameId);
                         } else if (table.getAttribute("formatCode") === "senate") {
                             gamePage = "senate.html";
                             this.markSenateGame(gameId);

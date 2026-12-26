@@ -2757,7 +2757,7 @@ td.gemp-table-empty {
 .lightsaber-setup .lightsaber-start.ui-button:hover { filter: brightness(1.15); }
 .lightsaber-setup .play-form-result:empty { display: none; }
 
-/* Senate Politics (senateSetup.js) shares these styles */
+/* Senate Politics (senateBattleSetup.js) shares these styles */
 .senate-beta-tag { background: #ffd98a; }
 
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
