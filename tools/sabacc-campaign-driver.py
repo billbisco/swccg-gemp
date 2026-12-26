@@ -3,7 +3,7 @@
 
 Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart|resume] [play|skip|prologue-only|grind [dealerId [tables]]]
   The prologue is played by following the coach (default), or skipped. It resumes from the server's saved campaign,
-  so a restart costs nothing. PROGRESS_LOG=file appends a line per table.
+  so a restart costs only the table that was being played: that one is conceded when the driver stops. PROGRESS_LOG=file appends a line per table.
   BASE_URL  the server root, e.g. http://127.0.0.1:17002/gemp-swccg-server
   ENV_FILE  holds CAMPAIGN_LOGIN=... and CAMPAIGN_PASSWORD=... (never printed)
   OUT_JSON  where the playthrough log goes (chapters, hands, purse curve, story pages, lines, problems)
@@ -11,7 +11,7 @@ Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart|resume] [pl
 Player policy: bet about a third of the purse within the table's limits, set wild cards to get closest to 11
 without going over, clone the card that does the same, draw below 8, stand otherwise. No Best values.
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import atexit, json, os, re, signal, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 base, env_file, out_path = sys.argv[1:4]
@@ -32,6 +32,24 @@ def req(path, data=None, timeout=60):
         n, _, rest = h.partition("=")
         cookies[n.strip()] = rest.split(";", 1)[0]
     return resp.read().decode("utf-8", "replace")
+
+
+open_games = set()
+
+
+def end_games():
+    """No table stays open that nobody plays (docs/idle-tables.md): also after an error, Ctrl-C or a kill."""
+    for gid in list(open_games):
+        open_games.discard(gid)
+        try:
+            req("/game/" + gid + "/concede", {"participantId": "null"})
+            print("conceded", gid, flush=True)
+        except Exception as e:
+            print("COULD NOT END GAME", gid, e, flush=True)
+
+
+atexit.register(end_games)
+signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))
 
 
 def jget(path, data=None):
@@ -179,6 +197,7 @@ def play_table(dealer_id, chapter_id, resume=None):
         problem("sit %s: %s" % (dealer_id, r["error"]))
         return None
     gid = str(r["gameId"]); print("SIT", dealer_id, gid, flush=True)
+    open_games.add(gid)
     root = ET.fromstring(req("/game/" + gid))
     cn = root.get("cn")
     stats = {"dealer": dealer_id, "chapter": chapter_id, "game": gid, "hands": 0, "wins": 0, "losses": 0, "draws": 0,
@@ -224,6 +243,7 @@ def play_table(dealer_id, chapter_id, resume=None):
             log["purse"].append({"chapter": chapter_id, "dealer": dealer_id, "purse": camp.get("purse"), "bankLeft": camp.get("bankLeft")})
         if view.get("finished") or view.get("phase") == "closed":
             stats["end"] = camp.get("purse", view.get("balance"))
+            open_games.discard(gid)
             stats["closed"] = view.get("closedReason"); stats["beaten"] = camp.get("beaten"); stats["bankLeft"] = camp.get("bankLeft")
             break
         d = view.get("decision")
@@ -252,6 +272,7 @@ def play_table(dealer_id, chapter_id, resume=None):
         except urllib.error.HTTPError as e:
             problem("decision %s on %s: HTTP %s" % (d.get("text"), gid, e.code))
             time.sleep(1)
+    end_games()  # one that is stuck or took too long
     log["tables"].append(stats)
     print("TABLE", json.dumps(stats), flush=True)
     progress = os.environ.get("PROGRESS_LOG")

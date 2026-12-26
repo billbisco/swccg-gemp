@@ -202,6 +202,8 @@ public class ServerBuilder {
         GameCaptures captures = new GameCaptures(java.nio.file.Path.of(com.gempukku.swccgo.common.ApplicationConfiguration.getProperty("application.root"), "replays", "captures"));
         objectMap.put(GameCaptures.class, captures);
         extract(objectMap, SwccgoServer.class).setCaptures(captures);
+        final int closeIdleBotGames = com.gempukku.swccgo.game.IdleBotGames.closeAfterMinutes();
+        extract(objectMap, SwccgoServer.class).setCloseIdleBotGamesAfter(closeIdleBotGames);
 
         objectMap.put(HallServer.class,
                 new HallServer(
@@ -268,7 +270,8 @@ public class ServerBuilder {
                             extract(objectMap, SwccgoFormatLibrary.class), SaveBuild.current()),
                     Clock.systemUTC(),
                     new SavedGameManager.Settings(guestSettings.maxConcurrentGames(),
-                            Duration.ofMinutes(guestSettings.unloadIdleMinutes()),
+                            Duration.ofMinutes(closeIdleBotGames == 0 ? guestSettings.unloadIdleMinutes()
+                                    : Math.min(closeIdleBotGames, guestSettings.unloadIdleMinutes())),
                             Duration.ofMinutes(guestSettings.capEvictIdleMinutes()),
                             Duration.ofDays(guestSettings.saveRetentionDays())));
         }
