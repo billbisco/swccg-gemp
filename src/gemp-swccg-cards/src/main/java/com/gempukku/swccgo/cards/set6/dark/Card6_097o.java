@@ -36,9 +36,9 @@ import java.util.List;
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Beedo]] (Decipher archive scan): the power bonus is for all your other Rodians, so
- * Beedo himself does not get it. The Players Committee errata (Advanced Rulebook Appendix A; supersededOn is an upper
- * bound, the exact date is not on the wiki) made it "all your Rodians", which the current card (Card6_097) plays; the
+ * Beedo himself does not get it. The Players Committee errata (Advanced Rulebook Appendix A) made it "all your Rodians", which the current card (Card6_097) plays; the
  * printed "any male Rodian" (current: "any other male Rodian") plays the same, as Beedo cannot replace himself.
+ * The errata: Players Committee Rules Supplement (27 January 2003).
  */
 public class Card6_097o extends Card6_097 {
     public Card6_097o() {
@@ -46,7 +46,7 @@ public class Card6_097o extends Card6_097 {
         setGameText("* Replaces any male Rodian for free (Rodian goes to Used Pile) or deploys for 3 Force. While at Audience Chamber, all your other Rodians are power +2 and whenever Greedo 'threatens' a smuggler you may add 2 to your destiny draw.");
         setTextState(new TextState("6_97", "Printed",
                 "Jabba's Palace printing (Decipher, 29 April 1998)",
-                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
+                LocalDate.of(1998, 4, 29), LocalDate.of(2003, 1, 27)));
     }
 
     @Override

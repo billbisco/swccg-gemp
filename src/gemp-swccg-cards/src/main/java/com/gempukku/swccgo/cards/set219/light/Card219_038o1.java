@@ -32,6 +32,7 @@ import java.util.List;
  * Type: Location (System)
  * Title: Lothal
  * Text state: o1 (Players Committee errata E1)
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card219_038o1 extends Card219_038 {
     public Card219_038o1() {
@@ -39,7 +40,7 @@ public class Card219_038o1 extends Card219_038 {
         setLocationLightSideGameText("Hera deploys -1 here. Once per game, may [upload] This Is MY Ship!");
         setTextState(new TextState("219_38", "PC-E1",
                 "Players Committee errata (E1), 12 December 2022",
-                LocalDate.of(2022, 12, 12), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2022, 12, 12), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

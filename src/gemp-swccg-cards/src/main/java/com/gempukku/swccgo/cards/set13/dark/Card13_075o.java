@@ -16,7 +16,7 @@ import java.time.LocalDate;
  * <p>
  * Printed text from wiki.swccg.com [[Maul's Double-Bladed Lightsaber]] (Decipher archive scan); the current text is [[Maul's Double-Bladed Lightsaber (PC Errata)]]
  * (Players Committee errata, Advanced Rulebook 2023 Appendix A). As printed it "May not be stolen" anywhere; the PC errata limits that to while it is on Maul. This state keeps the printed text.
- * supersededOn is the date of the Players Committee Decipher Errata sheet of 1 June 2017, which already has it.
+ * The errata: Players Committee rules post 1018819 (12 March 2016).
  */
 public class Card13_075o extends Card13_075 {
     public Card13_075o() {
@@ -24,7 +24,7 @@ public class Card13_075o extends Card13_075 {
         setGameText("Deploy on Maul. Adds 1 to Maul's lightsaber combat total. May lose 1 Force to add 2 to Force drain where present. Twice per battle, may target a character. Draw two destiny. Target hit, and its forfeit = 0, if total > defense value. May not be stolen.");
         setTextState(new TextState("13_75", "Printed",
                 "Reflections III printing (Decipher, 31 October 2001)",
-                LocalDate.of(2001, 10, 31), LocalDate.of(2017, 6, 1)));
+                LocalDate.of(2001, 10, 31), LocalDate.of(2016, 3, 12)));
     }
 
     /** As printed: may not be stolen, wherever it is. */

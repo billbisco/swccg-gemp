@@ -30,6 +30,7 @@ import java.util.List;
  * Text state: o, as first published (18 March 2021; same words on the image of 31 May 2022) (docs/legacy-versions.md "Text states")
  * <p>
  * Deploys only on Ahsoka or a non-[Episode I] Padawan; opponent loses 1 Force only when the target hit is an Inquisitor, whoever hit it.
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card214_015o extends AbstractCharacterWeapon {
     public Card214_015o() {
@@ -42,7 +43,7 @@ public class Card214_015o extends AbstractCharacterWeapon {
         setMatchingCharacterFilter(Filters.Ahsoka);
         setTextState(new TextState("214_15", "Printed",
                 "PC card image, 18 March 2021 (Virtual Set 14)",
-                LocalDate.of(2021, 3, 18), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2021, 3, 18), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

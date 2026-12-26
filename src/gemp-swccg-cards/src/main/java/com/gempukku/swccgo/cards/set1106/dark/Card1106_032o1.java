@@ -32,8 +32,8 @@ public class Card1106_032o1 extends Card1106_032 {
         super();
         setGameText("Deploy on table. During your turn, while you have a frozen captive, opponent's cards may not move. At same site as Jabba's Prize, opponent's cards are deploy +1 and your Force drains are +2. My Favorite Decoration may not be placed out of play. [Immune to Alter]");
         setTextState(new TextState("1106_32", "PC-E1",
-                "Original Virtual Set 6 slip (by 27 November 2007)",
-                LocalDate.of(2007, 11, 27), LocalDate.of(2007, 12, 18)));
+                "Players Committee sheet of Virtual Set 6, text of 14 September 2007",
+                LocalDate.of(2007, 9, 14), LocalDate.of(2007, 12, 18)));
     }
 
     @Override

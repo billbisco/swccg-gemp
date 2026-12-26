@@ -26,8 +26,8 @@ public class Card204_032o2 extends Card204_032 {
         setGameText("Deploy Jakku system and Niima Outpost Shipyard (with [Episode VII] Falcon there). May deploy Graveyard Of Giants. For remainder of game, you may not deploy Harc Seff, Luke, or Jedi. Your Destiny is suspended. Opponent's [Reflections II] objective targets Rey instead of Luke. While Rey at a battleground site, Visage Of The Emperor is suspended. While this side up, once per turn, may [download] a Jakku location. Flip this card if you control Jakku system and occupy two Jakku battleground sites (or vice versa).");
         addIcons(Icon.PREMIUM);
         setTextState(new TextState("204_32", "PC-E3",
-                "PC errata sheet December 2019 (6 December 2019): 7 side only",
-                LocalDate.of(2019, 12, 6), LocalDate.of(2022, 12, 12)));
+                "PC errata sheet December 2019 (8 December 2019): 7 side only",
+                LocalDate.of(2019, 12, 8), LocalDate.of(2022, 12, 12)));
     }
 
     @Override

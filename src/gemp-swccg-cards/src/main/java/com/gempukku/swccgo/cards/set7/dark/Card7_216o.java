@@ -49,6 +49,7 @@ import java.util.List;
  * <p>
  * The print retrieves 2 Force for each cloud sector or gas miner drawn and revealed; the Players Committee Advanced
  * Rulebook (Appendix A) lowered it to 1 (the bare card). The print shows no uniqueness dot, so this state is not unique.
+ * Superseded by the Decipher Glossary Supplement (29 January 2002).
  */
 public class Card7_216o extends Card7_216 {
     public Card7_216o() {
@@ -58,7 +59,7 @@ public class Card7_216o extends Card7_216 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_216", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

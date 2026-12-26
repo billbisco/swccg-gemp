@@ -22,7 +22,7 @@ public class Card_215_005_TextStates_Tests {
     public void Cell2187OlderTexts() {
         info("215_5o", "Printed", LocalDate.of(2021, 6, 22),
                 "If Leia imprisoned, deploy on table. [Set 8] Luke is a spy and stormtrooper. Han, Leia, and Luke are immune to Nevar Yalnal and Put All Sections On Alert. Once per turn, may [download] a Death Star site. Immune to This Is Some Rescue! [Immune to Alter.]");
-        info("215_5o1", "PC-E2", LocalDate.of(2022, 12, 11),
+        info("215_5o1", "PC-E2", LocalDate.of(2022, 12, 12),
                 "If [Set 20] Leia imprisoned, deploy on table. [Set 8] Luke is a spy and stormtrooper. Chewie, Leia, and stormtroopers are immune to Nevar Yalnal, Physical Choke, and Put All Sections On Alert. Once per turn, may [download] a Death Star site. Immune to This Is Some Rescue! [Immune to Alter.]");
     }
 

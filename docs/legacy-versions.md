@@ -638,3 +638,10 @@ a rulebook is the latest possible day; the errata can be older. Where the first 
 29 April 1998, Endor 30 June 1999, Enhanced Jabba's Palace 12 January 2000, Death Star II 19 July 2000, Tatooine 30 May 2001, Coruscant 8 August 2001,
 Theed Palace 12 December 2001), else on the first day of its month. Dated by their own source: `12_79o` `12_170o` (Decipher Errata sheet, 16 April 2013), `9_143o` `9_144o` (the same, 31 May 2017), `112_1o`
 `112_15o` (rules post, 11 April 2021), `1_119o` (rules post, 11 January 2022). Also `702_210042o` Ralltiir Operations (V): December 2019 Errata sheet.
+
+All other dated texts were compared with the wiki's version pages, the rulebooks and the sheets in the same way (26 Dec 2026): 152 more texts end on
+the day of their first errata, each class names the source. Reprints (Revised, Reflections Gold, the Defensive Shields of Reflections III) are not errata.
+An errata sheet for Decipher cards counts from the day its PDF was made (16 April 2013, 31 May 2017), not from its "official text as of" date. Left as
+they were, because no better source was found: `1_253o` (Glossary 2.0 has words of its own), `5_149o`, `11_18o`, `200_26o`, `200_45o`, `200_104o`,
+`204_29o`, `219_41o`, `219_43o`, `225_32o1`, `226_12o1`, `226_14o`, `226_28o`; and those that end on 1 March or 1 June 2017 (`2_41o`, `2_128o`, `3_71d`,
+`4_125d`, `7_136d`, `12_37o`, `12_131o`, `14_66o`), which differ in an icon, a reading or a rule, not in dated words. Tests: `DatedVersionsTests`.

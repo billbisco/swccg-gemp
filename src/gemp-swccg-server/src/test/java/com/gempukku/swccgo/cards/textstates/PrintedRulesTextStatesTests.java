@@ -27,7 +27,7 @@ public class PrintedRulesTextStatesTests {
     private static final String[][] STATES = {
             {"5_26o", "Printed", "1997-11-1", "2002-1-29",
                     "Deploy on C-3PO. Eyes In The Dark, The Professor, Mantellian Savrip and Hopping Mad are immune to Alter. Also, at the end of every turn, unless C-3PO is present with a Wookiee, you may examine the cards in your Used Pile. (Immune to Alter.)"},
-            {"5_48o", "Printed", "1997-11-1", "2022-3-5",
+            {"5_48o", "Printed", "1997-11-1", "2022-1-11",
                     "If any gambler is defending a battle alone at a site, add one battle destiny (draw two destiny and choose one). OR If your Lando is defending a battle alone at a site, add two battle destiny (draw three destiny and choose two)."},
             {"5_50o", "Printed", "1997-11-1", "1998-11-1",
                     "USED: During a battle at a site, instead of firing one of your character weapons at a target, cause that target to be power -4 until end of turn. LOST: During a battle at a site, before battle destiny is drawn, use 3 Force to cancel one battle destiny."},

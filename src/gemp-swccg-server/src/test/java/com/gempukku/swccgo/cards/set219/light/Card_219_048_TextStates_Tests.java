@@ -64,7 +64,7 @@ public class Card_219_048_TextStates_Tests extends ModernTextStateTestBase {
             assertEquals(state.equals("o"), back.getGameText().contains("Once per turn, may add or subtract X"));
         }
         assertEquals(LocalDate.of(2022, 8, 10), library.getSwccgoCardBlueprint("219_48o").getTextState().printedOn());
-        assertEquals(LocalDate.of(2022, 9, 18), library.getSwccgoCardBlueprint("219_48o1").getTextState().printedOn());
+        assertEquals(LocalDate.of(2022, 9, 19), library.getSwccgoCardBlueprint("219_48o1").getTextState().printedOn());
     }
 
     @Test

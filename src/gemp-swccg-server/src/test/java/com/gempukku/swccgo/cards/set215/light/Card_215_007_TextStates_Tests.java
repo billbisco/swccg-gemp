@@ -25,7 +25,7 @@ public class Card_215_007_TextStates_Tests {
         siteInfo("215_7o", "Printed", LocalDate.of(2021, 6, 23),
                 "If you control with a spy, may use 2 Force to release Leia here (retrieve 1 Force).",
                 "If Leia is about to be lost from a Death Star site, imprison her here instead (even if inactive).");
-        siteInfo("215_7o1", "PC-E2", LocalDate.of(2022, 12, 11),
+        siteInfo("215_7o1", "PC-E2", LocalDate.of(2022, 12, 12),
                 "If you control with a spy, may use 2 Force to release Leia here (retrieve 1 Force).",
                 "If [Set 20] Leia is about to leave table (for any reason, even if inactive), imprison her here instead.");
     }

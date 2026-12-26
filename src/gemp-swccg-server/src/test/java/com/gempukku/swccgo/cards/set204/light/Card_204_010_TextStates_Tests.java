@@ -12,13 +12,13 @@ import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.stepUntil;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Senator Mon Mothma (Virtual Set 4): 204_10o, the first printing (29 June 2016 to 6 December 2019).
+ * Senator Mon Mothma (Virtual Set 4): 204_10o, the first printing (29 June 2016 to 8 December 2019).
  */
 public class Card_204_010_TextStates_Tests {
     @Test
     public void SenatorMonMothmaPrintedText() {
         assertTextState("204_10o", "Agenda: rebellion. Deploys free aboard your capital starship. Once per turn, while in a senate majority (or Stolen Data Tapes on table), may take your just drawn battle destiny into hand. Once per game, may [download] Chandrila.",
-                "Printed", "2016-06-29", "2019-12-06");
+                "Printed", "2016-06-29", "2019-12-08");
     }
 
     @Test

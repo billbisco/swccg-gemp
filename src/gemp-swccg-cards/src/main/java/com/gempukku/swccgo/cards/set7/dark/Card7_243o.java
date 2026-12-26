@@ -14,6 +14,7 @@ import java.time.LocalDate;
  * hunter or Imperial". GEMP's code checks a capture by a bounty hunter or Imperial, as printed.
  * The difference is wording only and plays the same in GEMP, so this state reuses the bare card's code
  * (Card7_243) and differs only in its game text and text-state information.
+ * Superseded by the Players Committee rules post 1119161 (18 May 2017).
  */
 public class Card7_243o extends Card7_243 {
     public Card7_243o() {
@@ -22,6 +23,6 @@ public class Card7_243o extends Card7_243 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_243", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 5, 18)));
     }
 }

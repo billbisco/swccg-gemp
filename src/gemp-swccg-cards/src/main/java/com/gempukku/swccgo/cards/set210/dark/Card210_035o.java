@@ -39,6 +39,7 @@ import java.util.List;
  * As first printed: power 2, Kylo deploys -3 aboard, and with Kylo piloting it may 'spin' (lose immunity to
  * attrition, add maneuver to power). No reveal from hand and no immunity to It Can Wait or Rebel Barrier; only the
  * TIE is immune to attrition (PC-E1, 29 December 2024).
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card210_035o extends AbstractStarfighter {
     public Card210_035o() {
@@ -51,7 +52,7 @@ public class Card210_035o extends AbstractStarfighter {
         setGameText("May add 1 pilot. Kylo deploys -3 aboard. While Kylo piloting, immune to attrition < 5 and, unless Leia here, once per battle may lose immunity to attrition to 'spin': add maneuver to power.");
         setTextState(new TextState("210_35", "Printed",
                 "PC card image, 7 January 2019 (Virtual Set 10, 8 January 2019); same words on the image of 19 August 2024",
-                LocalDate.of(2019, 1, 7), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2019, 1, 7), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

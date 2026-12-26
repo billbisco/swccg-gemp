@@ -32,6 +32,7 @@ import java.util.List;
  * Type: Defensive Shield
  * Title: You Cannot Hide Forever (V)
  * Text state: o (as first published)
+ * Superseded by the Players Committee Defensive Shield update kit (22 July 2024).
  */
 public class Card200_100o extends AbstractDefensiveShield {
     public Card200_100o() {
@@ -42,7 +43,7 @@ public class Card200_100o extends AbstractDefensiveShield {
         addIcons(Icon.REFLECTIONS_III, Icon.VIRTUAL_DEFENSIVE_SHIELD);
         setTextState(new TextState("200_100", "Printed",
                 "PC master set slip, 2 August 2016; same words on the PC card image of 8 July 2018",
-                LocalDate.of(2016, 8, 2), LocalDate.of(2024, 7, 20)));
+                LocalDate.of(2016, 8, 2), LocalDate.of(2024, 7, 22)));
     }
 
     @Override

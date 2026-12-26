@@ -14,6 +14,7 @@ import java.time.LocalDate;
  * one destiny, so the two play the same.
  * The difference is wording only and plays the same in GEMP, so this state reuses the bare card's code
  * (Card7_104) and differs only in its game text and text-state information.
+ * Superseded by the Players Committee "Decipher Errata" sheet (PDF made on 16 April 2013).
  */
 public class Card7_104o extends Card7_104 {
     public Card7_104o() {
@@ -22,6 +23,6 @@ public class Card7_104o extends Card7_104 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_104", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2013, 4, 16)));
     }
 }

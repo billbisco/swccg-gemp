@@ -28,6 +28,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 8 slip (24 November 2004); docs/legacy-versions.md "Text states")
  * <p>
  * Bigger bonuses (forfeit +2, +3 and deploy -2), and the alien deploys free to a Jabba's Palace site.
+ * Superseded by the Players Committee sheet of Virtual Set 8 (text of 4 December 2006).
  */
 public class Card1108_004o extends Card1108_004 {
     public Card1108_004o() {
@@ -35,7 +36,7 @@ public class Card1108_004o extends Card1108_004 {
         setGameText("Deploy on table. Your unique (•) aliens are forfeit +2. Your unique (•) non-smuggler aliens whose printed deploy costs are greater than or equal to their printed forfeit are deploy -2 and forfeit +1. Once per turn, you may [download] Attark, Crell, Ghoel, Laudica, Leslomy, Loje, or Vul (for free if to a Jabba's Palace site). [Immune to Alter]");
         setTextState(new TextState("1108_4", "Printed",
                 "Original Virtual Set 8 slip (24 November 2004)",
-                LocalDate.of(2004, 11, 24), LocalDate.of(2006, 1, 1)));
+                LocalDate.of(2004, 11, 24), LocalDate.of(2006, 12, 4)));
     }
 
     @Override

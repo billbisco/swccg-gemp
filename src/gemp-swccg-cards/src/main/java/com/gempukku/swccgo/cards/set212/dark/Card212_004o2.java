@@ -19,6 +19,7 @@ import java.time.LocalDate;
 /**
  * Set 12: Slip Sliding Away (V)
  * Text state: o2 (PC-E2) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (22 December 2023).
  */
 public class Card212_004o2 extends Card212_004 {
     public Card212_004o2() {
@@ -26,7 +27,7 @@ public class Card212_004o2 extends Card212_004 {
         setGameText("If you have deployed a site (except Imperial Square) with exactly two [Dark Side] (and no other locations), deploy a related (or mobile) battleground site and up to three Effects that deploy for free and are always immune to Alter. Place Interrupt in Lost Pile.");
         setTextState(new TextState("212_4", "PC-E2",
                 "Players Committee errata sheet \"April 2022\" and \"Current Rulings and Errata\", 21 April 2022; the card image is of 20 April 2022 (marked E1)",
-                LocalDate.of(2022, 4, 21), LocalDate.of(2023, 12, 21)));
+                LocalDate.of(2022, 4, 21), LocalDate.of(2023, 12, 22)));
     }
 
     @Override

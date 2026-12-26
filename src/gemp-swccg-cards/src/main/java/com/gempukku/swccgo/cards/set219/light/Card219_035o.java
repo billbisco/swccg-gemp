@@ -30,13 +30,14 @@ import java.util.List;
  * Type: Character (Alien/Rebel)
  * Title: Fenn Rau
  * Text state: o (as first published): opponent's total power -3, and the return to hand is not limited to once per game
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card219_035o extends Card219_035 {
     public Card219_035o() {
         setGameText("[Pilot] 3. During battle, if another Mandalorian here, opponent's total power is -3. At the end of a battle here, may return Fenn Rau to hand to activate 2 Force (if Fenn Rau won a battle this turn, may also retrieve 1 Force).");
         setTextState(new TextState("219_35", "Printed",
                 "PC card image, 10 August 2022",
-                LocalDate.of(2022, 8, 10), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2022, 8, 10), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

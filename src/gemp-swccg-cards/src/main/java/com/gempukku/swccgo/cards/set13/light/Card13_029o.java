@@ -30,6 +30,7 @@ import java.util.List;
  * changed "present" to "here" (current text, Card13_029; earliest source found: the PC Decipher Errata sheet,
  * "Official text as of June 1, 2017"; 2023 Advanced Rulebook Appendix A).
  * Text from wiki.swccg.com [[Leia, Rebel Princess]].
+ * Superseded by the Players Committee news "Errata Revision for Leia, Rebel Princess" (21 October 2009).
  */
 public class Card13_029o extends Card13_029 {
     public Card13_029o() {
@@ -37,7 +38,7 @@ public class Card13_029o extends Card13_029 {
         setGameText("Twice per game, may place top card of Lost Pile on top of Reserve Deck to cancel a Force drain at a related site. Unless opponent's non-alien character present, opponent's total ability at same site = 0. Immune to attrition < 5 if with Luke, Han or Jabba.");
         setTextState(new TextState("13_29", "Printed",
                 "Reflections III printing (Decipher, 31 October 2001)",
-                LocalDate.of(2001, 10, 31), LocalDate.of(2017, 6, 1)));
+                LocalDate.of(2001, 10, 31), LocalDate.of(2009, 10, 21)));
     }
 
     @Override

@@ -24,6 +24,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 11 slip (24 December 2005); docs/legacy-versions.md "Text states")
  * <p>
  * Targets opponent's character with the highest printed power, and opponent may not initiate Force drains there. Droids may carry it.
+ * Superseded by the Players Committee sheet of Virtual Set 11 (text of 25 June 2007).
  */
 public class Card1111_027o extends Card1111_027 {
     public Card1111_027o() {
@@ -32,7 +33,7 @@ public class Card1111_027o extends Card1111_027 {
         addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("1111_27", "Printed",
                 "Original Virtual Set 11 slip (24 December 2005)",
-                LocalDate.of(2005, 12, 24), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2005, 12, 24), LocalDate.of(2007, 6, 25)));
     }
 
     @Override

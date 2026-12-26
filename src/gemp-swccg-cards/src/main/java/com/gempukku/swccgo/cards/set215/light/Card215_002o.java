@@ -26,6 +26,7 @@ import java.util.List;
 /**
  * Set 15: A Power Loss
  * Text state: o (as first published) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card215_002o extends Card215_002 {
     public Card215_002o() {
@@ -34,7 +35,7 @@ public class Card215_002o extends Card215_002 {
         removeIcon(Icon.A_NEW_HOPE);
         setTextState(new TextState("215_2", "Printed",
                 "PC card image, 22 June 2021 (same words on PC-E1, 20 April 2022)",
-                LocalDate.of(2021, 6, 22), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2021, 6, 22), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

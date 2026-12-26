@@ -22,6 +22,7 @@ import java.util.List;
 /**
  * Set 15: Death Star: Detention Block Corridor (V)
  * Text state: o (as first published; the playtest image of 22 June 2021 prints the same words) (docs/legacy-versions.md "Text states")
+ * Superseded by the Players Committee errata sheet (12 December 2022).
  */
 public class Card215_007o extends Card215_007 {
     public Card215_007o() {
@@ -29,7 +30,7 @@ public class Card215_007o extends Card215_007 {
         setLocationDarkSideGameText("If Leia is about to be lost from a Death Star site, imprison her here instead (even if inactive).");
         setTextState(new TextState("215_7", "Printed",
                 "PC card image, 23 June 2021 (same words on the playtest image, 22 June 2021)",
-                LocalDate.of(2021, 6, 23), LocalDate.of(2022, 12, 11)));
+                LocalDate.of(2021, 6, 23), LocalDate.of(2022, 12, 12)));
     }
 
     protected boolean isLeiaToImprison(SwccgGame game, EffectResult effectResult) {

@@ -30,6 +30,7 @@ import java.util.List;
  * PC-E1: Aurra, Bossk, and Cad are destiny +2 (the current card: assassins alone are power +1), and the revealed
  * aliens are always Black Sun agents (the current card: only with your [Reflections II] objective). The remaster
  * of 29 March 2023 (PC-E2) prints the same words.
+ * Superseded by the Players Committee errata sheet (30 December 2024).
  */
 public class Card211_010o1 extends Card211_010 {
     public Card211_010o1() {
@@ -38,7 +39,7 @@ public class Card211_010o1 extends Card211_010 {
         removeIcon(Icon.EPISODE_I);
         setTextState(new TextState("211_10", "PC-E1",
                 "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020",
-                LocalDate.of(2020, 3, 22), LocalDate.of(2024, 12, 29)));
+                LocalDate.of(2020, 3, 22), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

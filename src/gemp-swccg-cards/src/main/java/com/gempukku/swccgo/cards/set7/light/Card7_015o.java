@@ -31,6 +31,7 @@ import java.util.List;
  * Pile)." The Players Committee Advanced Rulebook (Appendix A) made it once per game and dropped the Used Pile clause
  * (the bare card, Card7_015). This state activates (or retrieves) every time, for each Droid Merchant on table, and
  * Spaceport Speeders (Card1_112) places a droid sold at this Droid Merchant's site in the Used Pile.
+ * Superseded by the Decipher Glossary Supplement (29 January 2002).
  */
 public class Card7_015o extends Card7_015 {
     /** An active printed-text Droid Merchant (Spaceport Speeders checks it for the Used Pile clause). */
@@ -48,7 +49,7 @@ public class Card7_015o extends Card7_015 {
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_15", "Printed",
                 "Special Edition printing (Decipher, November 1998)",
-                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
+                LocalDate.of(1998, 11, 1), LocalDate.of(2002, 1, 29)));
     }
 
     @Override

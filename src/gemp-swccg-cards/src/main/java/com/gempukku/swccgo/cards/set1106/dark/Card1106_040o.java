@@ -29,6 +29,7 @@ import java.util.List;
  * Text state: o (Original Virtual Set 6 slip (by 12 January 2004); docs/legacy-versions.md "Text states")
  * <p>
  * Bounty hunters are power +2, the alien may deploy every turn, and your aliens at Jabba's Palace sites may not be attacked.
+ * Superseded by the Players Committee "Current Rulings/Errata" thread (9 November 2005).
  */
 public class Card1106_040o extends Card1106_040 {
     public Card1106_040o() {
@@ -36,7 +37,7 @@ public class Card1106_040o extends Card1106_040 {
         setGameText("Deploy on table. Your gangsters are information brokers. Your aliens at Jabba's Palace sites are immune to creature attacks. Your bounty hunters (except Fett) are power +2. While Xizor on table, Scum And Villainy ignores Emperor Palpatine. If Jabba at Audience Chamber, once per turn may [download] any non-bounty hunter alien. [Immune to Alter]");
         setTextState(new TextState("1106_40", "Printed",
                 "Original Virtual Set 6 slip (by 12 January 2004)",
-                LocalDate.of(2004, 1, 12), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2004, 1, 12), LocalDate.of(2005, 11, 9)));
     }
 
     @Override

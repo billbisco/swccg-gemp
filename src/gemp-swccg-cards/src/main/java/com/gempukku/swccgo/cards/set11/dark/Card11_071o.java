@@ -16,6 +16,7 @@ import java.time.LocalDate;
  * The wording change does not change how the card plays, so this state reuses the current card's game text code
  * and differs only in its text and text-state information.
  * Text from wiki.swccg.com [[I Will Find Them Quickly, Master]].
+ * Superseded by the Players Committee rules post 1131415 (13 July 2017).
  */
 public class Card11_071o extends Card11_071 {
     public Card11_071o() {
@@ -24,6 +25,6 @@ public class Card11_071o extends Card11_071 {
         setLore("Utilizing his \"dark eye\" probe droids and sensory equipment, Maul knew he would eventually find his target.");
         setTextState(new TextState("11_71", "Printed",
                 "Tatooine printing (Decipher, 30 May 2001)",
-                LocalDate.of(2001, 5, 30), LocalDate.of(2017, 6, 1)));
+                LocalDate.of(2001, 5, 30), LocalDate.of(2017, 7, 13)));
     }
 }

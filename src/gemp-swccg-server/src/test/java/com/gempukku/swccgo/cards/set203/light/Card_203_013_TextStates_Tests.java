@@ -13,13 +13,13 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Planetary Defenses (V) (Virtual Set 3): 203_13o, the first text (Set 3 sheet, 1 August 2016, to 1 November 2018).
+ * Planetary Defenses (V) (Virtual Set 3): 203_13o, the first text (Set 3 sheet, 1 August 2016, to 26 October 2018).
  */
 public class Card_203_013_TextStates_Tests {
     @Test
     public void PlanetaryDefensesPrintedText() {
         assertTextState("203_13o", "Plays on any site. This location may not be targeted by Proton Bombs. Unless Death Star: Docking Bay 327 on table, Commence Primary Ignition is canceled.",
-                "Printed", "2016-08-01", "2018-11-01");
+                "Printed", "2016-08-01", "2018-10-26");
     }
 
     @Test

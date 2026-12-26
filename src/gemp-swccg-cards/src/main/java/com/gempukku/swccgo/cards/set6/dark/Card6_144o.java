@@ -35,10 +35,10 @@ import java.util.List;
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Hutt Bounty]] (Decipher archive scan): deploys on any smuggler, gambler or thief (yours
- * too). The Players Committee errata (Advanced Rulebook Appendix A; supersededOn is an upper bound, the exact date is not on
- * the wiki) made it an opponent's smuggler, gambler or thief and reworded the capture as "captured, seized by
+ * too). The Players Committee errata (Advanced Rulebook Appendix A) made it an opponent's smuggler, gambler or thief and reworded the capture as "captured, seized by
  * a bounty hunter" (the same capture), which the current card (Card6_144) plays; this state differs only in its deploy
  * target.
+ * The errata: Players Committee rules post 623187 (20 May 2011).
  */
 public class Card6_144o extends Card6_144 {
     public Card6_144o() {
@@ -46,7 +46,7 @@ public class Card6_144o extends Card6_144 {
         setGameText("Deploy on a smuggler, gambler or thief. If subsequently captured by a bounty hunter and then transferred to Jabba's Palace: Dungeon, retrieve Force equal to character's forfeit (+6 if Han) and lose Effect. (Immune to Alter.)");
         setTextState(new TextState("6_144", "Printed",
                 "Jabba's Palace printing (Decipher, 29 April 1998)",
-                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
+                LocalDate.of(1998, 4, 29), LocalDate.of(2011, 5, 20)));
     }
 
     @Override
