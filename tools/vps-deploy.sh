@@ -127,7 +127,8 @@ if [ "$BACK" = 1 ]; then
   restart; exit 0
 fi
 
-git fetch -q origin master
+# another deploy may fetch in the same second: then once more
+for i in 1 2 3 4 5; do git fetch -q origin master && break; [ $i = 5 ] && exit 1; sleep 5; done
 TO=$(git rev-parse --verify "${2:-origin/master}^{commit}")
 git merge-base --is-ancestor "$TO" origin/master || { echo "$TO is not on master" >&2; exit 1; }
 not_older() { git merge-base --is-ancestor HEAD "$TO" || { echo "$TARGET already has a newer commit than ${TO:0:9}; use: $0 back $TARGET" >&2; exit 1; }; }
