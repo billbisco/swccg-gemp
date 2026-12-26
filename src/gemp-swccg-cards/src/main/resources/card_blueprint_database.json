@@ -133948,10 +133948,6 @@
     "passengerCapacity": 3,
     "icons": [
       {
-        "icon": "REFLECTIONS_II",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_0",
         "count": 1
       },
@@ -155919,10 +155915,6 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "REFLECTIONS_III",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_10",
         "count": 1
       },
@@ -157503,10 +157495,6 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
-      {
-        "icon": "REFLECTIONS_II",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_11",
         "count": 1
@@ -160522,10 +160510,6 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "SPECIAL_EDITION",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_11",
         "count": 1
       },
@@ -162141,10 +162125,6 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
-      {
-        "icon": "SPECIAL_EDITION",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_13",
         "count": 1
@@ -165124,6 +165104,10 @@
       {
         "icon": "INTERRUPT",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ],
     "hasVirtualSuffix": true
@@ -166101,10 +166085,6 @@
       },
       {
         "icon": "INTERRUPT",
-        "count": 1
-      },
-      {
-        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -190334,10 +190314,6 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
-      {
-        "icon": "CLOUD_CITY",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_22",
         "count": 1
@@ -220309,6 +220285,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "TATOOINE",
+        "count": 1
+      },
+      {
         "icon": "VIRTUAL_SET_26",
         "count": 1
       },
@@ -229563,7 +229543,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "REFLECTIONS_III",
+        "icon": "REFLECTIONS_II",
         "count": 1
       },
       {
@@ -230031,6 +230011,10 @@
     "destiny": 6.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "VIRTUAL_SET_27",
         "count": 1
@@ -244443,10 +244427,6 @@
     "hyperspeed": 5.0,
     "pilotCapacity": 1,
     "icons": [
-      {
-        "icon": "A_NEW_HOPE",
-        "count": 1
-      },
       {
         "icon": "STARSHIP",
         "count": 1
