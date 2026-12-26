@@ -3,7 +3,8 @@
 The answers are those of the other checks: the hall and the deck builder of hall-phone-check.py and deck-undo-check.py,
 the full game table of table-perf-check.py. Nothing is asked from any other computer, and the pages are not allowed to.
 """
-import http.server, importlib.util, itertools, json, mimetypes, os, queue, re, sys, threading, time, urllib.parse
+import functools, http.server, importlib.util, io, itertools, json, mimetypes, os, queue, re, sys, threading, time, urllib.parse, zlib
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -34,6 +35,19 @@ def player():
     for deck in server.mine:
         server.kept[deck["name"]] = (["1_3", "1_3", "1_4", "1_5"], [])
     return server
+
+
+@functools.lru_cache(None)
+def card(path):
+    """A picture instead of the card's: its number on a colour of its own. A JPEG, as the real ones; browsers don't agree on how to stretch an SVG."""
+    small = "/thumb/" in path
+    picture = Image.new("RGB", (350, 490), "hsl(%d, 35%%, 32%%)" % (zlib.crc32(path.encode()) % 360))
+    draw = ImageDraw.Draw(picture)
+    draw.rectangle((12, 12, 337, 477), outline="#dddddd", width=5)
+    draw.multiline_text((30, 40), os.path.splitext(os.path.basename(path))[0].replace("-", "\n")[:60], fill="white", font=ImageFont.load_default(44))
+    out = io.BytesIO()
+    (picture.resize((200, 280)) if small else picture).save(out, "JPEG", quality=70)
+    return out.getvalue()
 
 
 class Site:
@@ -96,7 +110,7 @@ class Site:
             form = dict(urllib.parse.parse_qsl(body.decode("utf-8", "replace"), keep_blank_values=True))
             return self.game(http, path[len("/gemp-swccg-server"):] or "/", query, form)
         if path.startswith(("/cards/", "/gemp/", "/packs/")):
-            return http.send(perf.picture(path), "image/svg+xml", Cache_Control="public, max-age=31536000")
+            return http.send(card(path), "image/jpeg", Cache_Control="public, max-age=31536000")
         local = os.path.realpath(os.path.join(WEB, path[len("/gemp-swccg/"):])) if path.startswith("/gemp-swccg/") else ""
         if not os.path.isfile(local) or not local.startswith(os.path.realpath(WEB) + os.sep):
             return http.send("", "text/plain", 404)

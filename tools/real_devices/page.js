@@ -34,6 +34,13 @@
         }, {capture: true, passive: false});
     });
 
+    // What can be seen of the page, in the numbers of getBoundingClientRect. With the keyboard up Safari may move the whole
+    // window; then it tells the same way twice, in scrollY and in visualViewport.offsetTop.
+    lab.seen = function () {
+        var v = window.visualViewport, whole = Math.abs(window.innerHeight - v.height * (v.scale < 1.01 ? 1 : v.scale)) < 2 && Math.abs(v.offsetTop - window.scrollY) < 2;
+        return {left: v.offsetLeft, top: whole ? 0 : v.offsetTop, width: v.width, height: v.height, scale: v.scale};
+    };
+
     function sleep(ms) {
         return new Promise(function (go) { setTimeout(go, ms); });
     }

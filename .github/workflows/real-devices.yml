@@ -10,14 +10,17 @@ permissions:
 
 jobs:
   apple:
-    if: false
-    name: iphone-17 ${{ matrix.on }}
+    name: ${{ matrix.device }}
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        on: [macos-26, macos-26-intel, macos-15, macos-15-intel]
+        include:
+          - {device: iphone-17, on: macos-26}
+          - {device: iphone-se, on: macos-15}
+          - {device: ipad-11, on: macos-15}
+          - {device: ipad-pro-13, on: macos-26}
     steps:
       - uses: actions/checkout@v7
       - name: WebDriverAgent, as built by its makers
@@ -31,11 +34,11 @@ jobs:
           unzip -q agent.zip -d agent
           echo "AGENT_APP=$(find "$PWD/agent" -maxdepth 2 -name '*.app' | head -1)" >> "$GITHUB_ENV"
       - run: python3 -m venv venv && venv/bin/pip install -q playwright pillow
-      - run: venv/bin/python tools/real-devices.py check iphone-17
+      - run: venv/bin/python tools/real-devices.py check ${{ matrix.device }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: apple-${{ matrix.on }}
+          name: device-${{ matrix.device }}
           path: real-devices
 
   android:

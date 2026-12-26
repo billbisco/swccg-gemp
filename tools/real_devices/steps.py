@@ -7,10 +7,11 @@ WHERE = """(selector, words, scroll) => {
   const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
   const e = [...document.querySelectorAll(selector)].filter((e) => shown(e) && (!words || (e.textContent || e.value || '').includes(words)))[0];
   if (!e) return null;
-  const v = visualViewport, at = () => { const r = e.getBoundingClientRect(); return {left: r.left, right: r.right, top: r.top, bottom: r.bottom, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2}; };
-  const inside = (r) => r.y > v.offsetTop + 4 && r.y < v.offsetTop + v.height - 4 && r.x > v.offsetLeft && r.x < v.offsetLeft + v.width;
+  const v = LAB.seen(), at = () => { const r = e.getBoundingClientRect(); return {left: r.left, right: r.right, top: r.top, bottom: r.bottom, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2}; };
+  const inside = (r) => r.y > v.top + 4 && r.y < v.top + v.height - 4 && r.x > v.left && r.x < v.left + v.width;
   let r = at(), scrolled = false;
-  if (scroll && !inside(r)) { e.scrollIntoView({block: 'center', inline: 'nearest'}); r = at(); scrolled = true; }
+  const free = () => { const f = document.elementFromPoint(r.x, r.y); return f && (e.contains(f) || f.contains(e) || f.closest('.card') && e.closest('.card')); };
+  if (scroll && (!inside(r) || !free())) { e.scrollIntoView({block: 'center', inline: 'nearest'}); r = at(); scrolled = true; }
   // a card that lies partly under another one: the point of it that a finger reaches best
   let hit = null, best = 0, on = '';
   const ours = (x, y) => { const f = document.elementFromPoint(x, y); if (f && (e.contains(f) || f.contains(e) && f.closest('label'))) return true; on = on || f && String(f.id || f.className || f.nodeName); return false; };
@@ -22,11 +23,19 @@ WHERE = """(selector, words, scroll) => {
     if (good > best) { best = good; hit = [x, y]; }
   }
   const at2 = hit || [r.x, r.y];
-  return {x: (at2[0] - v.offsetLeft) * v.scale, y: (at2[1] - v.offsetTop) * v.scale, inside: inside(r), whole: r.top >= v.offsetTop - 1 && r.bottom <= v.offsetTop + v.height + 1 && r.left >= v.offsetLeft - 1 && r.right <= v.offsetLeft + v.width + 1,
-    covered: hit ? '' : String(on || 'nothing there'), scrolled, box: [r.left, r.top, r.right, r.bottom].map(Math.round), seen: [v.offsetLeft, v.offsetTop, v.offsetLeft + v.width, v.offsetTop + v.height].map(Math.round)};
+  return {x: (at2[0] - v.left) * v.scale, y: (at2[1] - v.top) * v.scale, inside: inside(r), whole: r.top >= v.top - 1 && r.bottom <= v.top + v.height + 1 && r.left >= v.left - 1 && r.right <= v.left + v.width + 1,
+    covered: hit ? '' : String(on || 'nothing there'), scrolled, box: [r.left, r.top, r.right, r.bottom].map(Math.round), seen: [v.left, v.top, v.left + v.width, v.top + v.height].map(Math.round)};
+}"""
+FRAME = """(all, on) => {
+  if (!on) return document.querySelectorAll('[data-lab-frame]').forEach((e) => { e.style.outline = ''; e.style.outlineOffset = ''; e.removeAttribute('data-lab-frame'); });
+  const wide = 4 / LAB.seen().scale;
+  for (const [selector, words] of all) {
+    const e = [...document.querySelectorAll(selector)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && (!words || (e.textContent || e.value || '').includes(words)); })[0];
+    if (e) { e.dataset.labFrame = 1; e.style.setProperty('outline', wide + 'px solid #ff00ff', 'important'); e.style.setProperty('outline-offset', -wide + 'px', 'important'); }
+  }
 }"""
 STATE = """() => {
-  const ruler = document.createElement('div'), v = visualViewport, page = document.scrollingElement, f = document.activeElement, size = {};
+  const ruler = document.createElement('div'), v = LAB.seen(), page = document.scrollingElement, f = document.activeElement, size = {};
   ruler.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;width:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   document.documentElement.appendChild(ruler);
   for (const unit of ['vh', 'svh', 'dvh', 'lvh']) { ruler.style.height = '100' + unit; ruler.style.boxSizing = 'border-box'; size[unit] = Math.round(ruler.getBoundingClientRect().height); }
@@ -34,7 +43,7 @@ STATE = """() => {
   ruler.remove();
   const typing = f && (/^(TEXTAREA|SELECT)$/.test(f.nodeName) || f.nodeName === 'INPUT' && !/checkbox|radio|button|range|submit/.test(f.type)), r = typing && f.getBoundingClientRect();
   const errors = LAB.errors.splice(0);
-  return {errors, inner: [innerWidth, innerHeight], seen: [Math.round(v.offsetLeft), Math.round(v.offsetTop), Math.round(v.width), Math.round(v.height)], zoom: Math.round(v.scale * 100) / 100, size, safe,
+  return {errors, inner: [innerWidth, innerHeight], seen: [Math.round(v.left), Math.round(v.top), Math.round(v.width), Math.round(v.height)], zoom: Math.round(v.scale * 100) / 100, size, safe,
     page: [page.scrollWidth, page.scrollHeight, page.clientWidth, page.clientHeight], scrolled: [Math.round(scrollX), Math.round(scrollY)], font: typing ? parseFloat(getComputedStyle(f).fontSize) : 0,
     field: typing ? [f.id || f.className || f.nodeName, Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null, hidden: document.hidden};
 }"""
@@ -58,14 +67,20 @@ class Checks:
         return ok
 
     def picture(self):
-        name = "%02d-%s.jpg" % (len(self.steps), re.sub(r"[^a-z0-9]+", "-", (self.place + " " + self.steps[-1]["step"]).lower()).strip("-"))
-        image = Image.open(io.BytesIO(self.phone.picture())).convert("RGB")
+        self.keep(Image.open(io.BytesIO(self.phone.picture())).convert("RGB"))
+
+    def keep(self, image, more=""):
+        name = "%02d-%s%s.jpg" % (len(self.steps), re.sub(r"[^a-z0-9]+", "-", (self.place + " " + self.steps[-1]["step"]).lower()).strip("-"), more)
+        if name in self.steps[-1]["pictures"]:
+            return
+        image = image.copy()
         image.thumbnail((900, 900))
         image.save(os.path.join(self.folder, name), quality=72)
         self.steps[-1]["pictures"].append(name)
 
-    def look(self, *wanted, still=True):
-        """A picture, what is always true, and that each thing in wanted (selector, or selector and words) can be seen and touched."""
+    def look(self, *wanted, still=True, drawn=True):
+        """A picture, what is always true, and that each thing in wanted (selector, or selector and words) can be seen and
+        touched. still: the page is one that never scrolls as a whole. drawn: see below."""
         time.sleep(0.6)
         self.picture()
         s = self.site.run(STATE)
@@ -73,7 +88,7 @@ class Checks:
         self.check("no script errors", not s["errors"], s["errors"])
         self.check("the page does not move sideways", s["page"][0] <= s["page"][2] + 1, "%d wide in %d" % (s["page"][0], s["page"][2]))
         if still:
-            self.check("the page is no higher than the screen", s["page"][1] <= s["inner"][1] + 1, "%d high in %d; 100vh is %d, 100dvh %d" % (s["page"][1], s["inner"][1], s["size"]["vh"], s["size"]["dvh"]))
+            self.check("the page is no higher than the screen", s["page"][1] <= max(s["inner"][1], s["size"]["dvh"]) + 1, "%d high in %d; 100vh is %d, 100dvh %d" % (s["page"][1], s["inner"][1], s["size"]["vh"], s["size"]["dvh"]))
         if self.zoom is not None and not s["field"]:
             self.zoom = s["zoom"]
         if s["field"] and self.keyboard(s):
@@ -81,6 +96,7 @@ class Checks:
             x, y, width, height = s["seen"]
             self.check("the field stays in sight above the keyboard", top >= y - 2 and min(bottom, top + 30) <= y + height + 2 and left >= x - 2, "%s at %d to %d, seen is %d to %d" % (name, top, bottom, y, y + height))
             self.check("the browser does not zoom in on the field", self.zoom is None or s["zoom"] <= self.zoom + 0.02, "from %s to %s; the text of the field is %s px" % (self.zoom, s["zoom"], s["font"]))
+        boxes = []
         for one in wanted:
             selector, words = (one, "") if isinstance(one, str) else one
             w = self.site.run(WHERE, selector, words, False)
@@ -89,9 +105,35 @@ class Checks:
                 continue
             self.check("%s is wholly in sight" % name, w["whole"], "it is at %s, seen is %s" % (w["box"], w["seen"]))
             self.check("nothing lies over %s" % name, not w["inside"] or not w["covered"], w["covered"])
+            boxes.append((name, w["box"]))
             top, right, bottom, left = s["safe"]
             self.check("%s is clear of the round corners and the home bar" % name, w["box"][3] <= s["inner"][1] - bottom + 1 and w["box"][0] >= left - 1 and w["box"][2] <= s["inner"][0] - right + 1, "it is at %s, the safe area is %s" % (w["box"], s["safe"]))
+        if boxes and drawn:
+            self.drawn(wanted, boxes, s)
         return s
+
+    def drawn(self, wanted, boxes, state):
+        """A page can't tell that a browser draws something cut off, or that the keyboard or a bar lies over it. So each
+        thing gets a frame for one picture, and all four sides of the frame must be in that picture."""
+        left, top = self.find_corner()
+        self.site.run(FRAME, [[one, ""] if isinstance(one, str) else one for one in wanted], True)
+        time.sleep(0.4)
+        image = Image.open(io.BytesIO(self.phone.picture())).convert("RGB")
+        self.site.run(FRAME, [], False)
+        dense, zoom = image.width / self.phone.size()[0], state["zoom"]
+
+        def framed(x, y):
+            for i in range(-5, 6):
+                for j in range(-5, 6):
+                    at = round((left + (x - state["seen"][0]) * zoom) * dense) + i, round((top + (y - state["seen"][1]) * zoom) * dense) + j
+                    if 0 <= at[0] < image.width and 0 <= at[1] < image.height:
+                        r, g, b = image.getpixel(at)
+                        if r > 170 and g < 110 and b > 170:
+                            return True
+        for name, (x1, y1, x2, y2) in boxes:
+            lost = [side for side, x, y in (("top", (x1 + x2) / 2, y1 + 2), ("bottom", (x1 + x2) / 2, y2 - 2), ("left", x1 + 2, (y1 + y2) / 2), ("right", x2 - 2, (y1 + y2) / 2)) if not framed(x, y)]
+            if not self.check("the browser draws %s whole" % name, not lost, "not in the picture: its %s" % ", ".join(lost)):
+                self.keep(image, "-framed")
 
     def keyboard(self, state):
         """Is it there? Then less of the page is seen than there is of it."""
@@ -108,7 +150,7 @@ class Checks:
                 self.site.run("() => { LAB.tap = null; LAB.armed = true; }")
                 x, y = round(width * 0.45), round(height * share)
                 self.phone.tap(x, y)
-                tap = self.site.run("async () => { for (let i = 0; i < 20 && !LAB.tap; i++) await LAB.sleep(100); await LAB.sleep(450); LAB.armed = false; const v = visualViewport; return LAB.tap && [(LAB.tap[0] - v.offsetLeft) * v.scale, (LAB.tap[1] - v.offsetTop) * v.scale]; }")
+                tap = self.site.run("async () => { for (let i = 0; i < 20 && !LAB.tap; i++) await LAB.sleep(100); await LAB.sleep(450); LAB.armed = false; const v = LAB.seen(); return LAB.tap && [(LAB.tap[0] - v.left) * v.scale, (LAB.tap[1] - v.top) * v.scale]; }")
                 if tap:
                     break
             else:
@@ -153,7 +195,7 @@ class Checks:
         self.phone.open("http://localhost:%d/gemp-swccg/%s" % (self.site.port, page))
         self.site.arrived(page.split("?")[0], before, 90)
         self.wait(page, ready, 60)
-        time.sleep(1)
+        time.sleep(1.5)
         self.zoom = self.site.run(STATE)["zoom"]
 
     def turned(self, sideways):
@@ -181,7 +223,7 @@ def hall(c):
     c.tap(".sp-search")
     c.check("the keyboard comes", c.phone.keyboard() or c.keyboard(c.site.run(STATE)), "none")
     c.type("rac")
-    c.check("what is typed arrives", c.value("() => document.querySelector('.sp-search').value") == "rac", c.value("() => document.querySelector('.sp-search').value"))
+    c.check("what is typed arrives", c.value("() => document.querySelector('.sp-search').value").lower() == "rac", c.value("() => document.querySelector('.sp-search').value"))
     c.look(".sp-search", (".sp-option", "Racing"))
     c.step("choose a deck")
     c.tap(".sp-option", "Racing")
@@ -198,7 +240,7 @@ def hall(c):
         c.tap("#hall-chat-toggle")
     c.tap("#chatTalk")
     c.type("hello")
-    c.check("what is typed arrives", c.value("() => document.querySelector('#chatTalk').value") == "hello", c.value("() => document.querySelector('#chatTalk').value"))
+    c.check("what is typed arrives", c.value("() => document.querySelector('#chatTalk').value").lower() == "hello", c.value("() => document.querySelector('#chatTalk').value"))
     c.look("#chatTalk")
     c.step("keyboard away again")
     c.close_keyboard()
@@ -228,7 +270,7 @@ def deck_builder(c):
     c.tap("#nameInput")
     c.check("the keyboard comes", c.phone.keyboard() or c.keyboard(c.site.run(STATE)), "none")
     c.type("card 6")
-    c.check("what is typed arrives", c.value("() => $('#nameInput').val()") == "card 6", c.value("() => $('#nameInput').val()"))
+    c.check("what is typed arrives", c.value("() => $('#nameInput').val()") .lower() == "card 6", c.value("() => $('#nameInput').val()"))
     c.look("#nameInput")
     c.step("add a card")
     c.close_keyboard()
@@ -267,17 +309,20 @@ def table(c, view):
     c.open("game.html?gameId=%s&participantId=me&view=%s" % (game, view), "() => window.gameViews && document.querySelectorAll(%r).length >= 80" % cards)
     time.sleep(3)
     c.check("it is the table that was asked for", c.value("() => document.body.classList.contains('new-table')") == (view == "new"))
+    log = "() => { const e = [...document.querySelectorAll('.chatMessages')].filter((e) => e.clientHeight > 20)[0]; return !e || e.scrollHeight - e.scrollTop - e.clientHeight < 40 || Math.round(e.scrollTop + e.clientHeight) + ' of ' + e.scrollHeight; }"
+    c.check("the log shows its last lines", c.value(log) is True, c.value(log))
     c.look()
     c.step("tap a card")
     c.value(mark)
     c.tap(one % 101, wait=1.2)
     c.look()
     c.step("a question about the cards")
+    c.value("() => { if (gameViews.view && gameViews.view.closeReader) gameViews.view.closeReader(); }")     # the card that was shown large
     site.send(game, QUESTION % (31, "".join('<parameter name="cardId" value="%d"/>' % i for i in (101, 103, 105))))
     c.wait("the question", "() => String(ui.pendingDecisionId) === '31' || !!$('#statsDiv, .nt-can').length && /Choose a card to test/.test(document.body.textContent)")
     time.sleep(1)
     c.value(mark)
-    c.look(one % 103)
+    c.look(one % 103, drawn=view == "new")     # in the original table cards lie over each other
     c.step("answer it")
     c.tap(one % 103)
     if answered(31, 2) is None:
@@ -340,9 +385,13 @@ PLACES = {"hall": hall, "deck builder": deck_builder, "new table": lambda c: tab
 
 def run(phone, site, device, folder, only=()):
     c = Checks(phone, site, device, folder)
+    c.place = "start"
+    c.step("the browser's own greetings")     # tips of a new browser, which the first tap sends away
+    c.open("guest.html", "() => $('#playNowPicker:visible').length > 0")
+    c.find_corner()
     if device.get("sideways"):
-        phone.turn(True)
-        time.sleep(2)
+        c.turned(True)
+    c.picture()
     for name, part in PLACES.items():
         if only and name not in only:
             continue

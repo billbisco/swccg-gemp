@@ -46,6 +46,8 @@ class Simulator:
         sh("defaults", "write", "com.apple.iphonesimulator", "ConnectHardwareKeyboard", "-bool", "false")
         sh("xcrun", "simctl", "boot", self.id)
         sh("xcrun", "simctl", "bootstatus", self.id, "-b", seconds=600)
+        # Without the lesson about sliding a finger over the keys, which hides the keyboard
+        sh("xcrun", "simctl", "spawn", self.id, "defaults", "write", "com.apple.keyboard.preferences", "DidShowContinuousPathIntroduction", "-bool", "true")
         sh("xcrun", "simctl", "install", self.id, os.environ["AGENT_APP"])
         until("WebDriverAgent", self.start_agent, 240)
 
@@ -83,7 +85,11 @@ class Simulator:
         self.do("/wda/keys", {"value": list(text)})
 
     def turn(self, sideways):
-        self.do("/orientation", {"orientation": "LANDSCAPE" if sideways else "PORTRAIT"})
+        try:
+            self.do("/orientation", {"orientation": "LANDSCAPE" if sideways else "PORTRAIT"})
+        except RuntimeError as e:
+            if "Unable To Rotate" not in str(e):      # it only waited too short a time; the check looks at the page itself
+                raise
 
     def away(self):
         self.ask("POST", "/wda/homescreen", {})
@@ -163,7 +169,7 @@ class Emulator:
         self.shell("input text '%s'" % text.replace(" ", "%s"))
 
     def turn(self, sideways):
-        self.shell("settings put system user_rotation %d" % (1 if sideways else 0))
+        self.shell("cmd window user-rotation lock %d" % (1 if sideways else 0))
 
     def away(self):
         self.shell("input keyevent KEYCODE_HOME")
