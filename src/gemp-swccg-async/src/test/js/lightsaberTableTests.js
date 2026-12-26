@@ -149,14 +149,14 @@ assert.deepStrictEqual([L.wins(10, 0.95), L.wins(1, 0.2), L.wins(25, 1.4), L.win
 
 //test13: the finish, the card a question is about, the air of a site
 var over = view({ duelists: [duelist("me", { rounds: 1 }), duelist("them")], events: [{ type: "attack", kind: "duel" }, { type: "play", seat: "them", card: card(4) }, { type: "score", seat: "me", totals: { me: 15, them: 12 } }] });
-assert.deepStrictEqual(L.summary(over, "me"), { rounds: 1, how: ["Duel"], best: 15, played: 0, presses: 0 });
+assert.deepStrictEqual(L.summary(over, "me"), { rounds: 1, how: ["Duel"], best: 15, played: 0, presses: 0, feints: 0 });
 assert.strictEqual(L.askedAbout(over).cardId, 4);
 assert.deepStrictEqual([L.airOf("Cloud City: Carbonite Chamber"), L.airOf("Dagobah: Cave"), L.airOf("")], ["steam", "mist", "dust"]);
 
 //test14: everything has an end, also what nobody knows
 assert.ok(L.time("sandstorm") > 0 && L.time("draw", true) < L.time("draw"));
 
-//test15: a press and the destiny it draws are one group, also a parry; a strike back is a group of its own
+//test15: the extra destiny and what it draws are one group, also against a strike; a strike back is a group of its own
 assert.deepStrictEqual(kinds(L.beats([ev("press", "me"), ev("added", "me"), ev("press", "them"), ev("bonus", "me", { card: card(1), label: "Parry" }), ev("bonus", "me"), ev("miss", "me"), ev("attack", "them", { riposte: true }), ev("activate", "me"), ev("activate", "them"), ev("recirculate", "me"), ev("recirculate", "them")])),
     ["press2", "press2", "bonus1", "miss1", "riposte1", "activate2", "recirculate2"]);
 
@@ -166,7 +166,7 @@ function clash(kind, mine, theirs, attacker, deck, id) {
     return view({ attack: { kind: kind, attacker: attacker, defender: attacker === "me" ? "them" : "me", need: 7 }, events: [{ type: "exchange" }, { type: "press", seat: "me" }, { type: "press", seat: "them" }],
         duelists: [duelist("me", { duelistId: id || "luke", total: mine, force: 5, deck: deck }), duelist("them", { duelistId: "vader", total: theirs })] });
 }
-var press = { options: [{ index: 0, kind: "press", action: "press", label: "Press the attack", cost: "Use 2 Force" }, { index: 1, kind: "yield" }] };
+var press = { options: [{ index: 0, kind: "press", action: "press", label: "Draw 1 more destiny", cost: "Use 2 Force" }, { index: 1, kind: "yield" }] };
 var known6 = { reserve: [{ cardId: 1, printed: 6 }, null], force: [], unseen: [{ destiny: 1, count: 2 }, { destiny: 4, count: 1 }] };
 var info = L.pressInfo(clash("combat", 9, 12, "me", known6), press);
 assert.deepStrictEqual([info.cost, info.need, info.enough, info.next, info.does], [2, "Behind by 3", 4, 6, true]);
@@ -181,11 +181,11 @@ var throwing = clash("duel", 9, 12, "me", known6, "vader");
 throwing.duelists[0].destinies = [{ printed: 4, value: 5 }];
 assert.strictEqual(L.pressInfo(throwing, press).next, 7, "what each destiny adds now, the press adds too");
 var cards = { ask: "clash", options: [{ kind: "card" }, { kind: "yield" }] }, used1 = clash("combat", 9, 12, "me");
-assert.strictEqual(L.whyNoPress(used1, cards), "You have used your press.");
+assert.strictEqual(L.whyNoPress(used1, cards), "You have drawn your 1 more destiny.");
 used1.events.push({ type: "attack", seat: "them", riposte: true });
 assert.strictEqual(L.whyNoPress(used1, cards), null);
 used1.duelists[0].force = 1;
-assert.strictEqual(L.whyNoPress(used1, cards), "A press needs 2 Force.");
+assert.strictEqual(L.whyNoPress(used1, cards), "1 more destiny needs 2 Force.");
 assert.strictEqual(L.whyNoPress(clash("combat", 9, 12, "me"), press), null);
 assert.strictEqual(L.pressInfo(view(), { options: [{ kind: "yield" }] }), null);
 assert.strictEqual(L.places(press, []).main.index, 0);
@@ -228,8 +228,8 @@ assert.ok(L.alike("#4aa8ff", "#6f9dff") && !L.alike("#ff2a2a", "#4aa8ff"));
 //test20: the tips: the best line-up in reach, a bad card made Force, a good one too deep
 function up(cards, unseen) { return L.lineUp({ reserve: cards.map(function (n) { return n === null ? null : { printed: n }; }), unseen: unseen || [{ destiny: 4, count: 5 }] }, [0, 1, 2, 3]); }
 assert.strictEqual(up([null, null, null, 6, null]), "Your 6 is 3 cards down. Activate 3 and it is your next destiny.");
-assert.strictEqual(up([6, 1, 1, 1, 1]), "Activate none: your next destinies are a 6 and a 1.");
-assert.strictEqual(up([1, 6, 5, 2, 1]), "Activate 1: your next destinies are a 6 and a 5.");
+assert.strictEqual(up([6, 1, 1, 1, 1]), "Activate none: your next destinies are a 6 and a 1, then a 1 for a feint.");
+assert.strictEqual(up([1, 6, 5, 2, 1]), "Activate 1: your next destinies are a 6 and a 5, then a 2 for a feint.");
 assert.strictEqual(up([null, null, null, null, 6]), "Your 6 is 4 cards down. Activate 3 and it is your second destiny.");
 assert.strictEqual(up([1, null, null, null, null]), "Your 1 is on top. Activate 1 and it becomes Force, not destiny.");
 assert.strictEqual(up([null, null, null, null, null, null, 6]), "Your 6 is 6 cards down, out of reach this time.");
@@ -241,13 +241,14 @@ var six = { printed: 6 }, two = { printed: 2 };
 assert.strictEqual(asked("attack", [{ kind: "attack", action: "strike" }], [six, two]), "Your next destinies are a 6 and a 2: 8 against their defense of 8.");
 assert.ok(/10 with your bonus, against/.test(asked("attack", [{ kind: "attack", action: "strike" }], [six, two], "vader")));
 assert.strictEqual(asked("draws", [], [six, null]), "Your next destiny is a 6. You have not seen the one after it.");
-assert.ok(/Sense works/.test(asked("cancel", [{ action: "sense" }], [two])) && /Sense fails/.test(asked("cancel", [{ action: "sense" }], [six])));
+assert.ok(/Sense works/.test(asked("cancel", [{ action: "sense" }], [two])) && /more than 3: Sense fails/.test(asked("cancel", [{ action: "sense" }], [six])));
+assert.ok(/Sense works/.test(asked("cancel", [{ action: "sense", detail: "Draw destiny. 4 or less: cancel an Interrupt." }], [{ printed: 4 }])), "the number on the card itself counts");
 assert.deepStrictEqual([asked("attack", [], [null]), L.tip(view(), { ask: "attack" })], [null, null]);
 var some = [{ kind: "activate", action: "activate0" }, { kind: "activate", action: "activate1" }];
 function later(force) { return L.tip(view({ events: [{ type: "attack", seat: "me" }], duelists: [duelist("me", { force: force, deck: { reserve: [null, null], unseen: [{ destiny: 5, count: 2 }, { destiny: 2, count: 3 }] } }), duelist("them")] }), { ask: "activate", options: some }); }
-assert.strictEqual(asked("activate", some, [six, { printed: 5 }]), "Activate none: your next destinies are a 6 and a 5. Force pays for a strike, a duel and your press.");
-assert.ok(/^Activate Force to pay/.test(asked("activate", some, [null, null])), "the first time it says what Force is for");
-assert.deepStrictEqual([later(1), later(0), later(5)], ["You have 1 Force. A strike or duel uses 1, your press 2.", "You have no Force. A strike or duel uses 1, your press 2.", "Your next card is not seen yet: 2 of 5 unseen cards are a 5 or more."]);
+assert.strictEqual(asked("activate", some, [six, { printed: 5 }]), "Activate none: your next destinies are a 6 and a 5. Force pays for a strike, a duel and 1 more destiny.");
+assert.ok(/^Force pays for/.test(asked("activate", some, [null, null])), "the first time it says what Force is for");
+assert.deepStrictEqual([later(1), later(0), later(5)], ["You have 1 Force. A strike or duel uses 1, 1 more destiny 2.", "You have no Force. A strike or duel uses 1, 1 more destiny 2.", "Your next card is not seen yet: 2 of 5 unseen cards are a 5 or more."]);
 assert.ok(/face down/.test(asked("combatCard", [], [null])));
 assert.strictEqual(L.comesBack(view({ duelists: [duelist("me", { deck: { reserve: [null, null, null] } }), duelist("them")] }), { seat: "me", cards: [six] }), "Your 6 comes back under your Reserve Deck, about 3 cards down.");
 assert.strictEqual(L.comesBack(view(), { seat: "them", count: 1 }), null);
@@ -262,4 +263,69 @@ shown = L.shownAtStart(v);
 assert.deepStrictEqual(shown.seats.me.deck.reserve, [null, null, null, null, null, null], "nothing is known yet, and the first draw is still on top");
 v.events.forEach(function (e) { L.apply(shown, e, v); });
 assert.deepStrictEqual([shown.seats.me.deck.reserve, shown.seats.them.deck.reserve.length], [eight.concat([null, null]), 2]);
+
+//test22: a feint: the low card is not added, their highest destiny goes; in a strike their defense value is less
+assert.deepStrictEqual(kinds(L.beats([ev("press", "me"), ev("feint", "me", { card: card(9, 1) }), ev("removed", "them", { card: card(5, 6) }), ev("press", "them"), ev("feint", "them"), ev("miss", "me")])), ["feint3", "feint2", "miss1"]);
+assert.deepStrictEqual(kinds(L.beats([ev("feint", "me"), ev("removed", "them")])), ["feint2"], "also when the view came between the Force and the draw");
+assert.deepStrictEqual(kinds(L.beats([ev("feint", "me"), ev("miss", "me")])), ["feint1", "miss1"]);
+function low(kind, attacker, number, more) {
+    var x = clash(kind, kind === "strike" && attacker !== "me" ? null : 5, kind === "strike" && attacker === "me" ? null : 11, attacker, { reserve: [{ cardId: 1, printed: number }], unseen: [] });
+    x.duelists[0].destinies = [card(20, 2), card(21, 3)];
+    x.duelists[1].destinies = kind === "strike" && attacker === "me" ? [] : [card(30, 6), Object.assign(card(31, 7), { canceled: true }), card(32, 5)];
+    Object.assign(x.attack, more);
+    return L.pressInfo(x, press);
+}
+info = low("combat", "me", 1);
+assert.deepStrictEqual([info.feint.cancels, info.enough, info.does, L.pressWords(info, true)], [6, 7, false, "Your next card is a 1: a feint, it cancels their 6. You need 7."]);
+info = low("strike", "me", 2);
+assert.deepStrictEqual([info.feint, info.does, L.pressWords(info, true)], [{ need: 4 }, true, "Your next card is a 2: a feint, their defense is 4 less. That does it."]);
+info = low("strike", "them", 0);
+assert.deepStrictEqual([info.feint.cancels, info.enough, info.does], [6, 4, true]);
+assert.strictEqual(low("combat", "me", 3).feint, null);
+info = low("combat", "me", 1, { lowerWins: true });
+assert.strictEqual(info.lowerWins, true);
+var high = clash("combat", 11, 5, "me", { reserve: [{ cardId: 1, printed: 1 }], unseen: [] });
+high.attack.lowerWins = true;
+high.duelists[0].destinies = [card(20, 7), card(21, 4)];
+info = L.pressInfo(high, press);
+assert.deepStrictEqual([info.need, info.does, L.pressWords(info, true)], ["Too high by 6", true, "Your next card is a 1: a feint, it cancels your own 7. That does it."]);
+v = clash("combat", 5, 11, "me", { reserve: [{ cardId: 1, printed: 2 }], unseen: [] });
+v.duelists[0].pressOutcome = { feint: false, value: 2 };
+assert.deepStrictEqual([L.pressInfo(v, press).feint, L.pressInfo(v, press).next], [null, 2], "nothing to cancel: it counts normally");
+shown = L.shownFrom(view({ duelists: [duelist("me", { deck: { reserve: [null, null] } }), duelist("them", { destinies: [card(30, 6)] })] }));
+L.apply(shown, ev("attack", "me", { target: "them", kind: "strike", need: 8 }));
+L.apply(shown, ev("feint", "me", { card: card(9, 1), value: 4, need: 4 }));
+assert.deepStrictEqual([shown.attack.need, shown.seats.me.destinies.length, shown.seats.me.deck.reserve.length], [4, 0, 1]);
+
+//test23: when the lower total wins, whoever has the higher one is behind, and it is said
+shown = L.shownFrom(view());
+shown.attack = { kind: "combat", attacker: "me", defender: "them" };
+L.apply(shown, ev("lowerWins", "them"));
+shown.seats.me.total = 12;
+shown.seats.them.total = 7;
+st = L.standing(shown, "me", "them");
+assert.deepStrictEqual([st.ahead, st.push < 0, L.verdict(shown, view()).rule], ["them", true, "The lower total wins"]);
+
+//test24: cards that move in and between the piles
+v = view({ duelists: [duelist("me", { deck: { reserve: [card(1), card(2), card(3), null] } }), duelist("them", { deck: { reserve: [null, null, null] } })] });
+shown = L.shownFrom(v);
+function top(seat) { return shown.seats[seat].deck.reserve.map(function (c) { return c && c.cardId; }); }
+L.apply(shown, ev("arranged", "me", { cards: [card(3), card(1), card(2)] }), v);
+assert.deepStrictEqual(top("me"), [3, 1, 2, null]);
+L.apply(shown, ev("onTop", "me", { cards: [card(7)] }), v);
+assert.deepStrictEqual([top("me"), shown.seats.me.handCount], [[7, 3, 1, 2, null], 3]);
+L.apply(shown, ev("under", "me", { amount: 2 }), v);
+assert.deepStrictEqual(top("me"), [1, 2, null]);
+L.apply(shown, ev("peek", "me", { target: "them", cards: [card(40), card(41)] }), v);
+L.apply(shown, ev("rattle", "me", { target: "them", card: card(40) }), v);
+assert.deepStrictEqual(top("them"), [41, null]);
+L.apply(shown, ev("draw", "me", { cards: [card(1, 4), card(2, 5), Object.assign(card(3, 0, "left"), { canceled: true })] }), v);
+assert.deepStrictEqual([shown.seats.me.destinies.length, top("me")], [2, []], "the third of three is drawn but not used");
+
+//test25: cards with nothing but a number; the choice of the top card is a tray
+assert.deepStrictEqual([L.isPlain({ plain: true }), L.isPlain({ short: "Add 2." }), L.isPlain({ short: null }), L.isPlain({ plain: false })], [true, false, true, false]);
+p = L.places({ ask: "pick", options: [{ index: 0, kind: "card", action: "top", card: { cardId: 7 } }, { index: 1, kind: "card", action: "top", card: { cardId: 40 } }] }, hand);
+assert.strictEqual(p.pick.length, 2);
+p = L.places({ ask: "activate", options: [{ index: 0, kind: "activate", action: "activate0" }, { index: 1, kind: "card", action: "ready", card: { cardId: 7 } }, { index: 2, kind: "stack", action: "stack", card: { cardId: 7 } }] }, hand);
+assert.strictEqual(p.hand[7].length, 2);
 console.log("lightsaberTableTests: ok");

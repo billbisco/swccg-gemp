@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.lightsaber;
 
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.stakes.Stakes;
 
@@ -16,8 +17,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <p>Two characters fight; the first to win {@link #getTarget()} rounds wins the match. In each exchange one attacks: a
  * strike (two destiny against the defense value; a miss is answered by a strike back), lightsaber combat (the higher of
  * two totals of two destiny, for which combat cards may be used) or a duel (the same with power or ability added). Then
- * whoever is behind may press once, using Force to draw one more destiny, and play Interrupts as in a battle,
- * see {@link FightCard}. Before each exchange both may return cards from hand to
+ * whoever is behind may press once, using Force to draw one more destiny (a 1 or 2 is a feint: it cancels their highest
+ * destiny instead), and play cards, see {@link FightCard}. Before each exchange both may return cards from hand to
  * their Used Pile with Traffic Control or Reactor Terminal and activate Force from the top of their Reserve Deck. The decks are small
  * and shuffled only at the start: after each exchange the Used Pile goes under the Reserve Deck as it lies, so a duelist
  * who keeps track of the cards knows what comes, and activates (or presses) until the right one is on top. A tie, a miss or a canceled attack scores for nobody, and the other one attacks next.</p>
@@ -31,7 +32,6 @@ public class LightsaberTable {
     public static final int MOST_COMBAT_CARDS = 2;
     /** The most Force a duelist may activate before an exchange. */
     public static final int MOST_ACTIVATED = 3;
-    /** How often a duelist may press in one fight. */
     /** The Force a strike takes; so does a duel. Lightsaber combat is free. */
     public static final int ATTACK_PRICE = 1;
     /** What a duelist adds in a duel for being the challenger. */
@@ -39,7 +39,14 @@ public class LightsaberTable {
     /** The Force it takes to press, and less in a duel. */
     public static final int PRESS_PRICE = 2;
     public static final int PRESS_PRICE_IN_DUEL = 1;
+    /** How often a duelist may press in one fight. */
     public static final int MOST_PRESSES = 1;
+    /** A destiny drawn by pressing whose printed number is this or less is a feint. */
+    public static final int FEINT = 2;
+    /** What a feint in a strike of one's own takes from the other's defense value. */
+    public static final int FEINT_AGAINST_DEFENSE = 4;
+    /** Sense works with a destiny of this or less. */
+    public static final int SENSE_DESTINY = 3;
     /** At the start of an exchange a hand is drawn up to this, or by one card. */
     public static final int HAND = 4;
     public static final String TRAFFIC_CONTROL = "1_66";
@@ -65,6 +72,10 @@ public class LightsaberTable {
     private volatile Duelist _attacker;
     private volatile int _need;
     private volatile boolean _strikeBack;
+    private volatile int _less;
+    private volatile boolean _bestOf3;
+    private volatile boolean _lowerWins;
+    private volatile boolean _thrown;
     private volatile String _winner;
     private volatile String _summary;
     private volatile Stakes _stakes;
@@ -98,6 +109,16 @@ public class LightsaberTable {
 
     public Duelist getOther(Duelist duelist) {
         return _duelists.get(0) == duelist ? _duelists.get(1) : _duelists.get(0);
+    }
+
+    /**
+     * Whether whoever sits in this seat, or only watches, knows this card of the duelist's deck: their own once they have
+     * seen it, the other's once everybody has or they looked at it.
+     */
+    public boolean isKnownTo(String seat, Duelist duelist, PhysicalCard card) {
+        if (duelist.getSeat().equals(seat))
+            return duelist.isKnown(card, false);
+        return getDuelist(seat) != null ? duelist.isKnownToOther(card) : duelist.isKnown(card, true);
     }
 
     public int getTarget() {
@@ -151,6 +172,10 @@ public class LightsaberTable {
         _attacker = null;
         _need = 0;
         _strikeBack = false;
+        _less = 0;
+        _bestOf3 = false;
+        _lowerWins = false;
+        _thrown = false;
         for (Duelist duelist : _duelists)
             duelist.clearExchange();
     }
@@ -184,6 +209,87 @@ public class LightsaberTable {
         _strikeBack = strikeBack;
     }
 
+    /** What is subtracted from each destiny of the attacker. */
+    public int getLess() {
+        return _less;
+    }
+
+    public void setLess(int less) {
+        _less = less;
+    }
+
+    /** Whether the defender draws 3 destiny and uses the best 2. */
+    public boolean isBestOf3() {
+        return _bestOf3;
+    }
+
+    public void setBestOf3() {
+        _bestOf3 = true;
+    }
+
+    /** Whether the lower total wins this lightsaber combat. What a duelist draws by pressing is then subtracted. */
+    public boolean isLowerWins() {
+        return _lowerWins;
+    }
+
+    public void setLowerWins() {
+        _lowerWins = true;
+    }
+
+    /** Whether the attacker has thrown the lightsaber in this duel. */
+    public void setThrown() {
+        _thrown = true;
+    }
+
+    /** What a destiny with this number counts for in the duelist's total in this fight. */
+    public float getValue(Duelist duelist, float number) {
+        float value = number;
+        if (duelist == _attacker) {
+            value -= _less;
+            if (_attack == Attack.STRIKE)
+                value += duelist.getStrikeBonus();
+            else if (_attack == Attack.DUEL && _thrown)
+                value++;
+        }
+        return Math.max(0, value);
+    }
+
+    /** Whether what this duelist draws by pressing is subtracted: from a strike against them, or from their own total when the lower one wins. */
+    public boolean isPressSubtracted(Duelist duelist) {
+        return _lowerWins || _attack == Attack.STRIKE && duelist != _attacker;
+    }
+
+    /** What a destiny with this printed number drawn by pressing counts for, if it is no feint. */
+    public float getPressValue(Duelist duelist, float printed) {
+        // The Emperor's will is stronger than his arm
+        float number = printed + ("emperor".equals(duelist.getId()) ? 1 : 0);
+        return isPressSubtracted(duelist) ? number : getValue(duelist, number);
+    }
+
+    /** The destiny a feint of this duelist cancels: the other's highest; their own highest when the lower total wins. Null in a strike of their own. */
+    public Duelist.Destiny getFeinted(Duelist duelist) {
+        return (_lowerWins ? duelist : getOther(duelist)).getDestiny(true);
+    }
+
+    /** What a feint of this duelist is worth now; 0 when there is nothing to cancel. */
+    public float getFeintValue(Duelist duelist) {
+        if (_attack == Attack.STRIKE && duelist == _attacker)
+            return Math.min(FEINT_AGAINST_DEFENSE, _need);
+        Duelist.Destiny destiny = getFeinted(duelist);
+        return destiny != null ? destiny.getValue() : 0;
+    }
+
+    /** Whether a card with this printed number, drawn by pressing, is a feint: it is low enough, and does no less than adding it would. */
+    public boolean isFeint(Duelist duelist, float printed) {
+        float feint = getFeintValue(duelist);
+        return printed <= FEINT && feint > 0 && feint >= getPressValue(duelist, printed);
+    }
+
+    /** By how much a card with this printed number brings the duelist forward when drawn by pressing. */
+    public float getPressWorth(Duelist duelist, float printed) {
+        return isFeint(duelist, printed) ? getFeintValue(duelist) : getPressValue(duelist, printed);
+    }
+
     /** The Force it takes to press in this fight. */
     public int getPressPrice() {
         return _attack == Attack.DUEL ? PRESS_PRICE_IN_DUEL : PRESS_PRICE;
@@ -214,6 +320,8 @@ public class LightsaberTable {
         if (defender.getTotal() == null)
             return null;
         int compared = Float.compare(attacker.getTotal(), defender.getTotal());
+        if (_lowerWins)
+            compared = -compared;
         return compared > 0 ? attacker : compared < 0 ? defender : null;
     }
 

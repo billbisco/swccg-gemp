@@ -139,7 +139,7 @@ var LightsaberPanel = Class.extend({
 
         this.panel = $("<div id='create-lightsaber' class='table-form inner-table-form lightsaber-setup' style='display:none'></div>");
         this.panel.append("<h1 class='play-form-heading'>Lightsaber Combat Dueling <span class='sabacc-beta-tag lightsaber-beta-tag'>Beta</span></h1>");
-        this.panel.append("<p class='play-subtitle'>Track your destiny, press the attack and win the rounds.</p>");
+        this.panel.append("<p class='play-subtitle'>Track your destiny, surprise them with a feint and win the rounds.</p>");
 
         this.duelistCards = $("<div class='lightsaber-duelists' role='radiogroup' aria-label='Your duelist'></div>");
         this.deckOpen = false;
@@ -182,7 +182,7 @@ var LightsaberPanel = Class.extend({
             + "<path d='M29.5 29.5 6 6' stroke='#ff3b3b' stroke-width='6' opacity='.45'/><path d='M29.5 29.5 6 6' stroke='#ffecec' stroke-width='2.6'/>"
             + "<path d='M11 31 5.5 36.5M31 31l5.5 5.5' stroke='#b9bec6' stroke-width='5'/></g></svg>"
             + "<span>Lightsaber Combat Dueling</span><span class='sabacc-beta-tag lightsaber-beta-tag'>Beta</span></span>"
-            + "<span class='play-subtitle'>Light against Dark: track your destiny, press the attack and win the rounds.</span></button>");
+            + "<span class='play-subtitle'>Light against Dark: track your destiny, surprise them with a feint and win the rounds.</span></button>");
         button.button().click(function () { hall.showLightsaberPanel(); });
         return button;
     },
