@@ -380,9 +380,9 @@ public class SenateBattleProcess implements GameProcess {
         boolean success = destinyNumber(card) > need;
         note(game, "lobby", side, side.getName() + " lobbies " + target.getName() + ": " + number(destinyNumber(card)) + " against " + need + (success ? ". It works." : ". It does not work."))
                 .card(shown(card)).with("actor", side.getLeaderOnFloor().getCardId()).with("target", target.getCardId()).with("destiny", Math.round(destinyNumber(card))).with("need", need).with("success", success)
-                .with("line", _table.getScript().speaker(_table, "lobbied", target, random(game)));
+                .with("line", success ? null : _table.getScript().speaker(_table, "lobbied", target, random(game)));
         if (success)
-            _todo.addFirst(g -> askForOutrage(g, other, target, () -> crosses(g, other, target, null)));
+            _todo.addFirst(g -> askForOutrage(g, other, target, () -> crosses(g, other, target, _table.getScript().speaker(_table, "cross", target, random(g)))));
     }
 
     /** Whether the other side has something against one of theirs being won over. */
@@ -501,8 +501,8 @@ public class SenateBattleProcess implements GameProcess {
             choices.add(new SenateBattleOption("card", Tactic.CREDITS.getAction(), title(card), target.getName() + " crosses the floor to you.", use(cost), shown(card), 0, target.getCardId(), cost), g -> {
                 putAway(g, side, card, Tactic.CREDITS, cost, target.getCardId());
                 _todo.addFirst(h -> askForOutrage(h, other, target, () -> {
-                    note(h, "bribe", side, "Credits will do fine, says " + target.getName() + ".").with("target", target.getCardId()).with("line", _table.getScript().speaker(_table, "lobbied", target, random(h)));
-                    crosses(h, other, target, null);
+                    note(h, "bribe", side, "Credits will do fine, says " + target.getName() + ".").with("target", target.getCardId());
+                    crosses(h, other, target, _table.getScript().speaker(_table, "cross", target, random(h)));
                 }));
             });
         }
