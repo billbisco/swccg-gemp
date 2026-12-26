@@ -42,6 +42,24 @@ right. A file that is cut off or broken ends it with exit 1, also before anythin
 
 Only card ids that this GEMP knows are taken from a deck file. After an update of GEMP with new cards, make the deck files and import again.
 
+### The text of the day
+
+A deck has the texts that were in force on the day of its event. Many files have an older one, mostly because the wiki page links the card by its title, which is the page of
+the first version, and the file is made from the page. Such a card is not allowed in Open ("older text of a card").
+
+The import reads it as the text of that day (`TextInForce`), by the dates of `TextState`: an older text that was replaced by then becomes the one that came after it, which can be
+another older text or the current one.
+
+- **Only from older to newer.** The end that GEMP has for a text can be the last day possible. So a text that ended before the event has surely ended; that a text came too early is never sure.
+- **Not in formats of a certain time** ("Premiere - ..." and the like), which have texts of their own, and not in Anything Goes, where a player may choose. When only the year or the month is known
+  and the text changed in it, the file is right.
+- **Never silently.** Each card is noted (`text` in `notes`), and the deck says so in the finder and in the deck builder.
+- **Why here:** the finder, the button on the wiki page and "Play this deck" all open the deck from the catalogue, the day is known here, and players' own files are read the same way. A server without the
+  catalogue opens the files as they are.
+- Older texts without dates in `TextState` (the Players Committee's withdrawn cards in set 601) stay as the file has them. Those have to be linked right on the wiki.
+
+After a change of a date in `TextState`, import again. The import says how many decks were read this way (`newerTexts`).
+
 ## Decks of events and sample decks
 
 The server puts them in itself, when it starts and with the first search after ten minutes. It takes exactly what `PublicDeckDAO` and the Librarian's decks have at that
@@ -65,4 +83,4 @@ reads names, dates and title numbers of all decks from the table (0.7 to 0.9 s),
 
 On disk the tables take about 88 MB (`deck_catalog` 24, `deck_catalog_card` 64), 103 MB with free space. The first import took about 65 s, one without changes 12 to 25 s.
 
-Checks: `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.
+Checks: `TextInForceTests`, `DeckCatalogTests` (needs `-Dgemp.test.dbUrl`; it drops the catalogue of that database), `DeckFinderTests`, `DeckFinderRequestTests`, `tools/deck-finder-check.py`.

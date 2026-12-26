@@ -77,6 +77,10 @@ public final class WikiDeckFile {
     /** The card the player used, by the id of the card that stands in for it. */
     public final Map<String, Set<String>> standIns = new LinkedHashMap<>();
 
+    /** Cards that the file has with an older text than the one in force on the day of the deck: the id they are read as, and the name of what the file has.
+     *  Only filled in by the import of the deck catalogue, which knows the day. */
+    public final Map<String, String> newerTexts = new LinkedHashMap<>();
+
     WikiDeckFile() {
     }
 

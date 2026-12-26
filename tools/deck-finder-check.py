@@ -67,7 +67,7 @@ class Server(extras.Server):
             return "text/xml", '<deck name="Hunt"><listed title="Card 8 (V)" count="2" page="Card 8 (V)"/><listed title="Vadr &lt;b&gt;" count="1"/><listedOutside title="A &amp; B" count="1" page="A &amp; B"/></deck>'
         if path in ("/deck/found", "/deck/wiki"):
             d = next(d for d in DECKS if d["id"] == query.get("id") or d.get("file", "-") == query.get("file"))
-            more = '<missingCard title="Rare &amp; Lost" count="2"/><standIn title="Card 3" played="Card 3 (Premiere)"/></deck>' if d["kind"] == "wiki" else "</deck>"
+            more = '<missingCard title="Rare &amp; Lost" count="2"/><newerText title="Card 5" listed="Card 5 [Printed]"/><standIn title="Card 3" played="Card 3 (Premiere)"/></deck>' if d["kind"] == "wiki" else "</deck>"
             return "text/xml", self.xml(d["list"], ["200_1"]).replace("</deck>", more).replace("<deck ", '<deck name="%s" ' % hall.escape(d["name"]).replace('"', "&quot;"), 1)
         if path == "/deck/about":
             one = next((d for d in DECKS if query["id"] in (d["id"], "c" + d["id"]) and d["kind"] != "mine"), None)
@@ -182,7 +182,7 @@ def alone(browser, width):
     page.locator(".df-row").click()
     page.wait_for_selector(".df-grid")
     other = page.locator(".df-other").all_inner_texts()
-    check(f"{p.name}: its page, and what GEMP lacks", page.locator(".df-wiki").get_attribute("href") == "https://wiki.swccg.com/2001_Worlds_%26_Co" and "2x Rare & Lost" in other[0] and "Card 3 (Premiere)" in other[1], other)
+    check(f"{p.name}: its page, and what GEMP lacks", page.locator(".df-wiki").get_attribute("href") == "https://wiki.swccg.com/2001_Worlds_%26_Co" and "2x Rare & Lost" in other[0] and "in force on the day of the deck: Card 5." in other[1] and "Card 3 (Premiere)" in other[2], other)
     p.fits("a decklist of the wiki")
     hall.picture(page, f"finder-wiki-{width}")
     check(f"{p.name}: the wiki's way to the deck builder", page.locator("a.df-go").get_attribute("href") == "deckBuild.html?wikideck=deck-12345.txt")
@@ -212,7 +212,7 @@ def alone(browser, width):
     page.goto("http://page.test/gemp-swccg/deckBuild.html?wikideck=deck-12345.txt&layout=classic")
     page.wait_for_timeout(1200)
     notice = page.locator("#wikiDeckNotice").inner_text()
-    check(f"{p.name}: opened, with the same said there", page.evaluate(undo.DECK).startswith("1_8,1_5|") and "Rare & Lost" in notice and "closest one" in notice, notice)
+    check(f"{p.name}: opened, with the same said there", page.evaluate(undo.DECK).startswith("1_8,1_5|") and "Rare & Lost" in notice and "closest one" in notice and "in force on the day of the deck: Card 5." in notice, notice)
     # a long list is asked for in full when it is opened
     page.goto("http://page.test/gemp-swccg/decks.html")
     page.wait_for_selector(".df-row")
