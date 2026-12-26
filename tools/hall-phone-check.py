@@ -8,7 +8,8 @@ stand-in server of hall-browser-check.py. In each place of the hall it looks for
 that moves sideways, something that sticks out, a button or field lower or narrower than 40 px, a field whose text is so small that
 the phone zooms in. HALL_WEB: another folder of web files, for pictures of an older version. LOOK=1: only pictures.
 """
-# run-checks: parts phone sideways tablet windows flow desktop deckbuilder pages leagues director
+# desktop is not one of them: it only makes pictures
+# run-checks: parts phone sideways tablet windows flow deckbuilder pages leagues director
 import datetime, importlib.util, json, os, sys
 from check_browser import launch, sync_playwright
 

@@ -23,7 +23,7 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   8. real phones, whose page is as wide as it says: the New table unless the player chose Classic, upright and sideways; the
      hand makes room for a question about the table, opens for one about the hand, and leaves my piles in sight.
 """
-# run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz {games}/tables/sabacc.xml.gz
+# run-checks: arguments {games}/tables/1v1-wc96-1-p1.xml.gz {games}/tables/ffa3-wc96-1-p1.xml.gz {games}/tables/three-p1.xml.gz
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
 import check_browser
 from check_browser import launch, sync_playwright

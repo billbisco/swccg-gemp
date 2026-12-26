@@ -25,10 +25,6 @@ def launch(playwright, **more):
             failed("broke off")
         if browser in _open:
             _open.remove(browser)
-        for context in browser.contexts:    # or Playwright complains about requests that nobody answers any more
-            context.unroute_all(behavior="ignoreErrors")
-            for page in context.pages:
-                page.unroute_all(behavior="ignoreErrors")
         close(**how)
     browser.close = closing
     _open.append(browser)

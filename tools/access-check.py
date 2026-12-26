@@ -320,7 +320,7 @@ def hall(browser):
 
 def deck(browser):
     for layout in ("classic", "list"):
-        with keys.Page(browser.browser_type, "deckBuild.html?layout=" + layout, keys.Server()) as t:
+        with keys.Page(PLAYWRIGHT[0], "deckBuild.html?layout=" + layout, keys.Server()) as t:
             screen(t.page, "deck builder " + layout)
             for word in ("Deck list", "Sample decks", "Validate Deck", "Notes, earlier versions"):
                 button = t.page.locator("#manageDecks button[title^='%s']" % word)
@@ -411,7 +411,7 @@ def by_keys(browser):
     report("keys: send feedback", all(go) and "The clock is wrong" in str(server_.sent()[-1:]), [go, server_.sent()[-1:]])
     h.close(page)
 
-    with keys.Page(browser.browser_type, "deckBuild.html", keys.Server()) as t:
+    with keys.Page(PLAYWRIGHT[0], "deckBuild.html", keys.Server()) as t:
         go = [to(t.page, "#nameInput")]
         t.page.keyboard.type("luke")
         t.page.wait_for_timeout(700)
@@ -427,7 +427,7 @@ def by_keys(browser):
 
     for view in ("original", "new"):
         card = ".card" if view == "original" else "#newTable [data-card]"
-        with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)])) as t:
+        with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)])) as t:
             t.page.wait_for_timeout(700)
             said = [t.see("$('.onlySaid').text()")]
             go = [to(t.page, card)]
@@ -483,7 +483,7 @@ def table(browser, view):
     several = cards_in_a_window(8)
     number = '<ge type="D" id="9" participantId="me" decisionType="INTEGER" text="How much Force?">' + many("min", [0]) + many("max", [5]) + many("defaultValue", [1]) + "</ge>"
     for name, question in (("action", keys.actions(5)), ("selection", keys.select(6, 1, 3)), ("yes or no", keys.yes_no(7)), ("cards in a window", several), ("number", number)):
-        with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([question, keys.actions(9)])) as t:
+        with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([question, keys.actions(9)])) as t:
             t.page.wait_for_timeout(700)
             screen(t.page, "%s table, %s" % (view, name))
             if name == "action" and view == "new":
@@ -579,7 +579,7 @@ def zoom(browser):
         report(name + ", hall: a table is joined with the mouse", any(m == "POST" and p == "/hall/t1" for m, p, q, f in s.asked), s.asked[-3:])
         h.close(page)
 
-        with keys.Page(browser.browser_type, "deckBuild.html", keys.Server(), size=(width, height), **big) as t:
+        with keys.Page(PLAYWRIGHT[0], "deckBuild.html", keys.Server(), size=(width, height), **big) as t:
             t.page.set_default_timeout(6000)
             shot(t.page, "zoom-%d-deck" % percent)
             report(name + ", deck builder: nothing moves sideways", fits(t.page))
@@ -600,7 +600,7 @@ def zoom(browser):
             report(name + ", deck builder: the page's links are there", t.page.locator(".page-hall-links a:visible").count() >= 3)
 
         for view in ("original", "new"):
-            with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)]), size=(width, height), **big) as t:
+            with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([keys.select(5, 1, 1), keys.yes_no(6), keys.actions(7)]), size=(width, height), **big) as t:
                 t.page.set_default_timeout(6000)
                 t.page.wait_for_timeout(700)
                 asks, seen = ("#main > .nt-question" if view == "new" else "#main > .ui-widget-content"), []
@@ -626,7 +626,7 @@ def zoom(browser):
                     seen.append(str(e)[:300])
                 report(name + ", %s table: a card, No and Pass with the mouse" % view, [a.split(":")[0] for a in t.server.answers] == ["5", "6", "7"] and not t.errors, [t.server.answers, seen, t.errors])
                 report(name + ", %s table: each question comes into sight by itself" % view, seen == [True] * 3, seen)
-            with keys.Page(browser.browser_type, "game.html?gameId=1&participantId=me&view=" + view, keys.Server([cards_in_a_window(8)]), size=(width, height), **big) as t:
+            with keys.Page(PLAYWRIGHT[0], "game.html?gameId=1&participantId=me&view=" + view, keys.Server([cards_in_a_window(8)]), size=(width, height), **big) as t:
                 t.page.set_default_timeout(6000)
                 t.page.wait_for_timeout(900)
                 shot(t.page, "zoom-%d-%s-window" % (percent, view))
@@ -642,7 +642,7 @@ def zoom(browser):
                 report(name + ", %s table: a card is chosen in a window of cards" % view, good is True and not t.errors, [good, t.server.answers, t.errors])
 
     # The page is made larger, and small again, while a deck is open: the player is offered the layout for it
-    with keys.Page(browser.browser_type, "deckBuild.html", keys.Server(), **big) as t:
+    with keys.Page(PLAYWRIGHT[0], "deckBuild.html", keys.Server(), **big) as t:
         t.page.locator("#collectionDiv .card").first.click()
         # Playwright changes the screen with the window; a computer's stays
         t.context.add_init_script("Object.defineProperty(screen, 'width', {value: 1280}); Object.defineProperty(screen, 'height', {value: 900});")

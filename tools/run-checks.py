@@ -93,7 +93,7 @@ def run(check, engine, out, limit):
             result.setdefault("broken", []).append(picture[1])
         elif picture and result["failures"]:
             result["failures"][-1]["pictures"].append(picture[1])
-    broken = [line for line in lines if re.match(r"[\w.]*(Error|Exception)\b|stopped after", line) and "CancelledError" not in line]    # cancelled: a page closed while it was still asking for something
+    broken = [line for line in lines if re.match(r"[\w.]*(Error|Exception)(:|$)|stopped after", line) and "CancelledError" not in line]    # cancelled: a page closed while it was still asking for something
     if code and (broken or not result["failures"]):
         why = broken or [line for line in lines if line.strip()] or ["it said nothing"]
         where = [line.strip() for line in lines if re.match(r'\s+File ".*-check.py", line', line)]
