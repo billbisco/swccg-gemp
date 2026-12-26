@@ -10,12 +10,14 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.lightsaber.Attack;
 import com.gempukku.swccgo.logic.lightsaber.FightCard;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,12 +42,6 @@ public class DuelistsTests {
         for (Duelists.Entry duelist : Duelists.get().all()) {
             String id = duelist.getId();
             assertEquals(id, 24, duelist.getCards().size());
-            int fightCards = 0;
-            for (String card : duelist.getCards())
-                if (FightCard.forBlueprint(card) != null)
-                    fightCards++;
-            assertTrue(id + " has " + fightCards + " fight cards", fightCards >= 9 && fightCards <= 15);
-
             SwccgDeck deck = duelist.deck("Deck");
             assertEquals(id, duelist.getLightsaber() != null ? 27 : 26, deck.getCards().size());
             assertEquals(id, duelist.getCharacter(), deck.getCards().get(0));
@@ -67,6 +63,50 @@ public class DuelistsTests {
         assertEquals("the name without its title", "Mara Jade", Duelists.get().byId("mara").getShortName());
         assertNull(Duelists.get().byId("jarjar"));
         assertNull(Duelists.get().byId(null));
+    }
+
+    /** Every deck has something for each kind of fight, low cards to feint with, and few cards that are only a number. */
+    @Test
+    public void everyDeckHasAnswersForEveryFight() {
+        for (Duelists.Entry duelist : Duelists.get().all()) {
+            String id = duelist.getId();
+            int text = 0, ones = 0, twos = 0;
+            float sum = 0;
+            Map<Attack, Set<FightCard>> answers = new EnumMap<>(Attack.class);
+            Map<Attack, Integer> behind = new EnumMap<>(Attack.class);
+            for (String card : duelist.getCards()) {
+                SwccgCardBlueprint blueprint = VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint(card);
+                float destiny = blueprint.getDestiny();
+                sum += destiny;
+                if (destiny == 1)
+                    ones++;
+                if (destiny == 2)
+                    twos++;
+                FightCard fightCard = FightCard.forBlueprint(card);
+                if (fightCard == null) {
+                    assertTrue(id + ": " + blueprint.getTitle() + " only has its destiny, " + destiny, destiny >= 5 && destiny <= 7);
+                    continue;
+                }
+                text++;
+                for (Attack attack : Attack.values()) {
+                    if (!fightCard.isFor(attack))
+                        continue;
+                    if (fightCard.getWhen() == FightCard.When.ANSWER)
+                        answers.computeIfAbsent(attack, a -> new HashSet<>()).add(fightCard);
+                    if (fightCard.getWhen().isBehind())
+                        behind.merge(attack, 1, Integer::sum);
+                }
+            }
+            assertTrue(id + " has " + text + " cards with text", text >= 18);
+            assertTrue(id + " has " + ones + " cards of destiny 1", ones >= 3);
+            assertTrue(id + " has " + twos + " cards of destiny 2", twos >= 4);
+            float average = sum / duelist.getCards().size();
+            assertTrue(id + " has an average destiny of " + average, average > 3.29f && average < 3.91f);
+            for (Attack attack : Attack.values()) {
+                assertTrue(id + " has two different answers to " + attack, answers.getOrDefault(attack, Set.of()).size() >= 2);
+                assertTrue(id + " has three cards for when it is behind in " + attack, behind.getOrDefault(attack, 0) >= 3);
+            }
+        }
     }
 
     @Test

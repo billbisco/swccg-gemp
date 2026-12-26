@@ -348,13 +348,13 @@ var LightsaberTablePage = (function () {
     };
 
     /** The first cards of your Reserve Deck, in the order they come: turned up one by one, then off into the tracker. */
-    T.beat_look = function (events, at) {
-        var that = this, e = events.filter(function (x) { return L.cardsOf(x).length; })[0], cards = L.cardsOf(e), i = Math.max(0, this.indexOf(e.seat)), flips = [], look;
+    T.beat_look = T.beat_peek = function (events, at) {
+        var that = this, e = events.filter(function (x) { return L.cardsOf(x).length; })[0], cards = L.cardsOf(e), theirs = e.type === "peek", i = Math.max(0, this.indexOf(theirs ? e.target : e.seat)), flips = [], look;
         at(0, function () {
             that.zoom(null);
             that.call("");
             look = el("div", "ls-look ls-side-" + i);
-            look.appendChild(el("p", "ls-look-name", "Remember these: they come in this order"));
+            look.appendChild(el("p", "ls-look-name", theirs ? L.called(that.view.duelists[i]) + "'s next cards" : "Remember these: they come in this order"));
             var fan = look.appendChild(el("div", "ls-fan"));
             fan.style.setProperty("--count", cards.length);
             cards.forEach(function (c, k) {
@@ -375,14 +375,14 @@ var LightsaberTablePage = (function () {
             });
         });
         at(0.8, function () {
-            var strip = that.root.querySelectorAll(".ls-tracker .ls-next"), to = strip.length ? null : that.q(".ls-actions");
+            var strip = that.root.querySelectorAll(theirs ? ".ls-peek .ls-tile" : ".ls-tracker .ls-next"), to = strip.length ? null : that.q(theirs ? ".ls-plate-1" : ".ls-actions");
             look.classList.add("ls-look-gone");
             that.sound.play("sweep");
             if (that.skipping || that.reduced) return;
             flips.forEach(function (f, k) {
                 var a = f.getBoundingClientRect(), b = (to || strip[Math.min(k, strip.length - 1)]).getBoundingClientRect();
                 if (f.animate) f.animate([{ translate: "0 0", scale: 1, opacity: 1 }, { translate: (b.left + b.width / 2 - a.left - a.width / 2) + "px " + (b.top + b.height / 2 - a.top - a.height / 2) + "px", scale: to ? 0.2 : b.width / a.width, opacity: to || k >= strip.length ? 0 : 1 }],
-                    { duration: L.time("look", that.fast) * 0.15, delay: k * 12, easing: "cubic-bezier(.5,0,.4,1)", fill: "forwards" });
+                    { duration: L.time(e.type, that.fast) * 0.15, delay: k * 12, easing: "cubic-bezier(.5,0,.4,1)", fill: "forwards" });
             });
         });
         at(0.98, function () { events.forEach(function (x) { that.applied(x); }); });
@@ -458,9 +458,8 @@ var LightsaberTablePage = (function () {
     };
 
     /**
-     * A press: Force leaves the gauge and runs into the blade, the destiny it draws turns up and is driven into the
-     * total, and the crossing swings. A defender's press against a strike is a parry: its destiny goes to the
-     * attacker's total, which it lowers.
+     * The extra destiny: Force leaves the gauge and runs into the blade, the destiny it draws turns up and is driven
+     * into the total, and the crossing swings. Drawn against a strike it goes to the attacker's total, which it lowers.
      */
     T.beat_press = function (events, at) {
         var that = this, e = events[0], more = events[1], i = Math.max(0, this.indexOf(e.seat)), card = more && L.cardsOf(more)[0], parry = !!more && more.type === "bonus" && more.seat !== e.seat;
@@ -475,7 +474,7 @@ var LightsaberTablePage = (function () {
             that.scene.charge(i, gauge.left + gauge.width / 2, gauge.top + gauge.height / 2, Math.min(4, e.amount || 1));
             that.sound.play("charge");
             var slot = el("div", "ls-press ls-side-" + i);
-            slot.appendChild(el("p", "ls-press-name", L.called(that.view.duelists[i]) + (parry ? (i || !that.view.duelists[i].you ? " parries" : " parry") : (that.view.duelists[i].you ? " press" : " presses"))));
+            slot.appendChild(el("p", "ls-press-name", that.drawsMore(i, parry)));
             if (card) slot.appendChild(flip = that.flipCard(card, that.view.duelists[i].side));
             that.q(".ls-stage").appendChild(slot);
             if (flip) that.fly(flip, that.topOf(i, 0), 240, "in");
@@ -497,6 +496,98 @@ var LightsaberTablePage = (function () {
             if (flip) flip.classList.add("ls-away");
         });
         at(1, function () { clear(that.q(".ls-stage")); });
+    };
+    T.drawsMore = function (i, against) {
+        var d = this.view.duelists[i];
+        return L.called(d) + (d.you ? " draw" : " draws") + (against ? " against the strike" : " 1 more destiny");
+    };
+    /**
+     * A feint: the extra destiny is a low one. It flashes, their highest destiny is struck out (or, in a strike, their
+     * defense value drops), and it is said in words what it did.
+     */
+    T.beat_feint = function (events, at) {
+        // the view may come between two of these events: then the first or the last one is not here
+        var find = function (type) { return events.filter(function (x) { return x.type === type; })[0]; };
+        var that = this, e = find("press"), f = find("feint"), gone = find("removed"), i = Math.max(0, this.indexOf(f.seat)), card = L.cardsOf(f)[0], strike = f.need != null, flip = null, slot;
+        var j = gone ? Math.max(0, this.indexOf(gone.seat)) : (this.shown.attack || {}).lowerWins ? i : 1 - i, n = f.value;
+        var lost = gone ? L.cardsOf(gone)[0] : (this.at(this.view.duelists[j].seat).destinies || []).filter(function (d) { return !strike && !d.canceled && d.value === n; })[0];
+        at(0, function () {
+            clear(that.q(".ls-stage"));
+            that.call("");
+            var gauge = that.q(".ls-plate-" + i + " .ls-pips").getBoundingClientRect();
+            if (e) {
+                that.spend(i, e.amount || 0);
+                that.applied(e);
+                that.scene.charge(i, gauge.left + gauge.width / 2, gauge.top + gauge.height / 2, Math.min(4, e.amount || 1));
+                that.sound.play("charge");
+            }
+            slot = el("div", "ls-press ls-feint ls-side-" + i);
+            slot.appendChild(el("p", "ls-press-name", that.drawsMore(i, ((that.shown.attack || {}).kind === "strike") && !strike)));
+            if (card) slot.appendChild(flip = that.flipCard(card, that.view.duelists[i].side));
+            that.q(".ls-stage").appendChild(slot);
+            if (flip) that.fly(flip, that.topOf(i, 0), 240, "in");
+        });
+        at(0.17, function () { if (flip) flip.classList.add("ls-up"); that.sound.play("flip"); });
+        at(0.25, function () { if (flip) flip.appendChild(el("b", "ls-pop", number(card.printed != null ? card.printed : card.value))); });
+        at(0.36, function () {
+            if (flip) flip.classList.add("ls-flash");
+            slot.appendChild(el("p", "ls-feint-word", "Feint!"));
+            var whose = that.view.duelists[j].you ? "your" : "their";
+            slot.appendChild(el("p", "ls-feint-does", strike ? (whose === "your" ? "Your" : "Their") + " defense is " + number(n) + " less" : "Cancels " + whose + " " + number(n)));
+            that.sound.play("feint");
+        });
+        at(0.5, function () {
+            var chip = lost && that.chip(lost.cardId);
+            if (chip) chip.classList.add("ls-slashed", "ls-struck");
+            if (!strike) { that.sound.play("cut"); return; }
+            var drop = el("span", "ls-gain ls-drop", signed(-n));
+            that.q(".ls-num-" + j).appendChild(drop);
+            setTimeout(function () { drop.remove(); }, 1100);
+        });
+        at(0.6, function () {
+            that.applied(f);
+            if (gone) that.applied(gone);
+            that.scene.impulse(i, 700);
+            that.scene.impulse(1 - i, -520);
+            that.scene.clang(1);
+            that.sound.play("drive");
+        });
+        at(0.93, function () { that.drawRows(); if (flip) flip.classList.add("ls-away"); });
+        at(1, function () { clear(that.q(".ls-stage")); });
+    };
+    /** From now on the lower total wins this attack: said large, and it stays under the crossing. */
+    T.beat_lowerWins = function (events, at) {
+        var that = this, e = events[0], i = Math.max(0, this.indexOf(e.seat));
+        at(0, function () {
+            that.call("");
+            that.applied(e);
+            var box = el("div", "ls-banner ls-lower-banner ls-side-" + i);
+            clear(that.q(".ls-stage"));
+            box.appendChild(el("b", null, "The lower total wins"));
+            box.appendChild(el("span", null, "in this lightsaber combat"));
+            that.q(".ls-stage").appendChild(box);
+            that.scene.impulse(0, -420);
+            that.scene.impulse(1, -420);
+            that.sound.play("feint");
+        });
+        at(0.97, function () { clear(that.q(".ls-stage")); });
+    };
+    // Cards moved in or between the piles
+    T.beat_arranged = T.beat_onTop = T.beat_under = T.beat_paid = function (events, at) {
+        var that = this, e = events[0], strip = this.indexOf(e.seat) ? ".ls-peek" : ".ls-strip";
+        at(0, function () {
+            that.call(e.text);
+            that.applied(e);
+            that.sound.play("flip");
+            var n = that.q(strip);
+            if (n) that.replay(n, "ls-cycles");
+        });
+    };
+    /** The top card of a Reserve Deck goes to the Used Pile: whatever was lined up is broken. */
+    T.beat_rattle = function (events, at) {
+        var that = this, e = events[0];
+        if (L.cardsOf(e).length) this.showCard(e, at); else at(0, function () { that.call(e.text); that.sound.play("flip"); });
+        at(0.45, function () { that.applied(e); that.sound.play("cut"); });
     };
     /** Force on its way out of the gauge. */
     T.spend = function (i, n) {
@@ -592,15 +683,16 @@ var LightsaberTablePage = (function () {
                 laid.forEach(function (d) {
                     if (!d.flips[k]) return;
                     var c = d.e.cards[k], more = c.value - c.printed;
-                    d.flips[k].appendChild(el("b", "ls-pop", number(c.value)));
-                    if (more) d.flips[k].appendChild(el("span", "ls-note", "Destiny " + number(c.printed) + " " + signed(more)));
+                    d.flips[k].appendChild(el("b", "ls-pop", number(c.source === "left" ? c.printed : c.value)));
+                    if (c.canceled) { d.flips[k].classList.add("ls-out"); d.flips[k].appendChild(el("span", "ls-note", "Not used")); }
+                    else if (more) d.flips[k].appendChild(el("span", "ls-note", "Destiny " + number(c.printed) + " " + signed(more)));
                     else if (c.source === "combat") d.flips[k].appendChild(el("span", "ls-note", "Combat card"));
                 });
             });
         });
         at(0.47, function () {
             laid.forEach(function (d) {
-                d.flips.forEach(function (f) { var pop = f.querySelector(".ls-pop"); if (pop) that.fly(pop, that.q(".ls-num-" + d.i), 250, "out"); });
+                d.flips.forEach(function (f) { var pop = f.querySelector(".ls-pop"); if (pop && !f.classList.contains("ls-out")) that.fly(pop, that.q(".ls-num-" + d.i), 250, "out"); });
             });
         });
         at(0.58, function () {
@@ -713,7 +805,7 @@ var LightsaberTablePage = (function () {
         var that = this, e = events[0];
         this.showCard(e, at, function (big) {
             big.appendChild(el("b", "ls-pop", number(e.value)));
-            big.appendChild(el("span", "ls-note " + (e.success ? "ls-good" : "ls-bad"), (e.success ? "Less than ability " : "Not less than ability ") + number(e.need)));
+            big.appendChild(el("span", "ls-note " + (e.success ? "ls-good" : "ls-bad"), (e.success ? number(e.need) + " or less" : "More than " + number(e.need))));
             that.sound.play("tick");
         });
     };
@@ -853,9 +945,10 @@ var LightsaberTablePage = (function () {
     /** What a card does here, in lines. */
     T.about = function (card) {
         var lines = [];
-        if (card.short) lines.push(card.short + (card.cost ? " " + card.cost + "." : "") + (card.when ? " " + card.when + "." : ""));
+        if (card.plain) lines.push("Destiny only: it has no text here. Use it for its number: as a combat card, as a destiny you line up, or in your Used Pile to come back later.");
+        if (card.short) lines.push(card.short + (card.cost ? " " + card.cost + "." : "") + (card.when ? " " + card.when + "." : "") + (card.lost ? " It goes to your Lost Pile." : ""));
         if (card.value != null) lines.push("Destiny " + number(card.value) + (card.value !== card.printed && card.printed != null ? " (" + number(card.printed) + " on the card)" : "") + (card.canceled ? ", canceled" : card.source === "combat" ? ", from a combat card" : card.source === "added" ? ", added" : ""));
-        else if (card.printed != null && !card.sheet) lines.push("As a combat card: destiny " + number(card.printed) + ".");
+        else if (card.printed != null && !card.sheet && !card.plain) lines.push("As a combat card: destiny " + number(card.printed) + ".");
         return lines;
     };
     T.openCard = function (card, options) {
@@ -866,6 +959,7 @@ var LightsaberTablePage = (function () {
         face.classList.add("ls-upright");
         inner.appendChild(face);
         side.appendChild(el("h2", null, card.title || "Card"));
+        if (card.plain) side.appendChild(el("p", "ls-tag", "Destiny " + number(card.printed)));
         this.about(card).forEach(function (line) { side.appendChild(el("p", null, line)); });
         (options || []).forEach(function (o) { side.appendChild(that.optionButton(o, "ls-btn-main")); });
         this.openDialog(box, inner, side, card.title || "Card", "Close");
@@ -1027,14 +1121,16 @@ var LightsaberTablePage = (function () {
     T.drawActivate = function (box, places) {
         var that = this, deck = this.deckOf(0), row = el("div", "ls-acts");
         places.activate.forEach(function (o) {
-            var n = Number((/\d+$/.exec(o.action) || [0])[0]), b = el("button", "ls-act"), next = deck && L.nextDestinies(deck, n);
+            var n = Number((/\d+$/.exec(o.action) || [0])[0]), b = el("button", "ls-act"), next = deck && L.nextDestinies(deck, n), third = deck && n + 2 < deck.reserve.length ? L.destinyOf(deck.reserve[n + 2]) : null;
             b.appendChild(el("b", null, String(n)));
             b.appendChild(el("span", null, "Force"));
             if (next) {
                 var then = b.appendChild(el("span", "ls-then"));
                 next.forEach(function (x, k) { if (n + k < deck.reserve.length) then.appendChild(el("i", x === null ? "ls-tile ls-tile-no" : "ls-tile", x === null ? "?" : number(x))); });
+                // the third one would be the extra destiny, where a low one is a feint
+                if (n + 2 < deck.reserve.length) then.appendChild(el("i", "ls-tile ls-tile-more" + (third === null ? " ls-tile-no" : L.isLow(third) ? " ls-tile-low" : ""), third === null ? "?" : number(third)));
             }
-            b.setAttribute("aria-label", o.label + (next ? ". Your next destinies are then " + next.map(function (x) { return x === null ? "unknown" : x; }).join(" and ") : ""));
+            b.setAttribute("aria-label", o.label + (next ? ". Your next destinies are then " + next.map(function (x) { return x === null ? "unknown" : x; }).join(" and ") + (third !== null ? ", and 1 more would be " + third : "") : ""));
             b.title = "Key " + n;
             function show() { that.activating = n; that.drawTrackers(); }
             b.addEventListener("pointerenter", show);
@@ -1044,7 +1140,7 @@ var LightsaberTablePage = (function () {
         });
         box.appendChild(row);
         var terminal = this.view.duelists[0].terminal;
-        if (!Object.keys(places.hand).length || !terminal) return;
+        if (!terminal || !Object.keys(places.hand).some(function (id) { return places.hand[id].some(function (o) { return o.kind === "stack"; }); })) return;
         // the card on table that lets cards be returned from hand
         var use = el("button", "ls-use");
         use.appendChild(this.face(terminal.blueprintId, true));
@@ -1069,11 +1165,9 @@ var LightsaberTablePage = (function () {
                 power: L.powerOf(d), tint: that.colour(d), double: /double/i.test((d.lightsaber || {}).title || "") };
         }));
         this.both(function (d, i) { root.style.setProperty("--b" + i, that.colour(d)); this.buildPlate(d, i); });
-        this.q(".ls-help-goal").textContent = "First to win " + v.target + " rounds wins. Win a round by hitting, or by the higher total.";
+        this.q(".ls-help-goal").textContent = "The first to win " + v.target + " rounds wins the duel.";
         this.backs = v.duelists.map(function (d) { return that.back(d.side); }); // ready before the first card is drawn
-        this.helpDue = this.playingSeat && stored("lightsaberHelp") !== "seen";
-        // Where the help and the bet do not fit side by side, the bet comes first and the help with the first question
-        if (this.helpDue && !((v.decision || {}).ask === "bet" && (window.innerWidth < 1100 || window.innerHeight < 620))) this.showHelp();
+        this.helpDue = this.playingSeat && stored("lightsaberHelp") !== "seen"; // comes with the first question after the bet
         this.drawPlace();
     };
 
@@ -1131,19 +1225,21 @@ var LightsaberTablePage = (function () {
             box.classList.toggle("ls-ahead", !!st.ahead && st.ahead === seat);
             box.classList.toggle("ls-behind", !!st.ahead && st.ahead !== seat);
             box.classList.toggle("ls-target", n[1] === "defense");
-            box.querySelector("span").textContent = (n[1] === "defense" ? "Defense" : "Total") + (!(that.at(seat) || {}).pressed ? "" : n[1] === "defense" ? ", parried" : ", pressed");
+            box.querySelector("span").textContent = (n[1] === "defense" ? "Defense" : "Total") + ((that.at(seat) || {}).pressed ? ", extra drawn" : "");
             if (b.textContent !== text) {
                 b.textContent = text;
                 if (!that.skipping) that.replay(b, "ls-bump");
             }
         });
-        var words = L.verdict(this.shown, v), box = this.q(".ls-verdict"), key = [words.title, words.line, words.must, words.seat].join("|");
+        var words = L.verdict(this.shown, v), box = this.q(".ls-verdict"), key = [words.title, words.line, words.must, words.seat, words.rule].join("|");
         if (box.dataset.key === key) return;
         box.dataset.key = key;
         clear(box);
         box.hidden = !words.title;
         box.dataset.side = words.seat ? this.indexOf(words.seat) : "";
-        box.appendChild(el("span", "ls-verdict-kind", words.title));
+        if (words.rule) box.appendChild(el("em", "ls-rule", words.rule));
+        this.root.classList.toggle("ls-lower-wins", !!words.rule);
+        if (!words.rule || !words.line) box.appendChild(el("span", "ls-verdict-kind", words.title));
         if (words.line) box.appendChild(el("b", null, words.line));
         if (words.must) box.appendChild(el("span", null, words.must));
     };
@@ -1242,27 +1338,30 @@ var LightsaberTablePage = (function () {
         box.style.setProperty("--count", Math.max(4, hand.length));
         var placing = open && open.ask === "combatCard", firstCan = null;
         hand.forEach(function (c) {
-            var options = places.hand[c.cardId] || [], card = el("div", "ls-card" + (options.length ? " ls-can" : "")), look = el("button", "ls-card-face");
-            look.setAttribute("aria-label", c.title + ", destiny " + number(c.printed) + ". " + (c.short || "") + (c.cost ? " " + c.cost + "." : ""));
+            var options = places.hand[c.cardId] || [], plain = L.isPlain(c), ready = options.some(function (o) { return o.kind !== "stack"; });
+            var card = el("div", "ls-card" + (options.length ? " ls-can" : "") + (plain ? " ls-plain" : "") + (ready && open.ask === "activate" ? " ls-ready-card" : "") + (ready && !plain && !placing ? " ls-wide" : "")), look = el("button", "ls-card-face");
+            look.setAttribute("aria-label", c.title + ", destiny " + number(c.printed) + ". " + (plain ? "Destiny only." : c.short || "") + (c.cost ? " " + c.cost + "." : ""));
             card.dataset.card = c.cardId;
             look.appendChild(that.face(c.blueprintId, true));
-            that.inspectable(look, c, function () { return L.places(that.open(), hand).hand[c.cardId] || []; });
+            look.appendChild(el("b", "ls-worth", number(c.printed)));
+            that.inspectable(look, plain ? Object.assign({}, c, { plain: true }) : c, function () { return (L.places(that.open(), hand).hand[c.cardId] || []); });
             card.appendChild(look);
-            if (options.length && !placing && open.ask !== "activate" && c.short) card.appendChild(el("p", "ls-card-text", c.short));
-            var foot = el("div", "ls-card-foot"), worth = el("b", "ls-worth", number(c.printed));
-            worth.title = "Destiny " + number(c.printed) + ": what it is worth as a combat card";
-            foot.appendChild(worth);
-            options.forEach(function (o) {
-                var b = el("button", "ls-card-play");
-                b.appendChild(el("span", null, placing ? "Place" : o.kind === "stack" ? "Return" : open.ask === "cancel" ? "Cancel it" : options.length > 1 ? o.label : "Play"));
-                if (o.cost) b.appendChild(el("small", null, o.cost));
+            // what a card does is on it all the time; one that does nothing says so
+            var text = el("p", plain ? "ls-card-text ls-tag" : "ls-card-text", plain ? "Destiny only" : c.short);
+            if (!plain && c.cost && !ready) text.appendChild(el("span", "ls-card-cost", " " + c.cost + "."));
+            card.appendChild(text);
+            var foot = el("div", "ls-card-foot");
+            options.slice().sort(function (a, b) { return (a.kind === "stack") - (b.kind === "stack"); }).forEach(function (o) {
+                var b = el("button", "ls-card-play" + (o.kind === "stack" ? " ls-card-return" : ""));
+                b.appendChild(el("span", null, placing ? "Place" : o.kind === "stack" ? "Return" : open.ask === "cancel" ? "Cancel it" : options.length > 1 && open.ask !== "activate" ? o.label : "Play"));
+                if (o.cost) b.appendChild(el("small", null, options.length > 1 ? o.cost.replace(/^Use /, "") : o.cost));
                 b.setAttribute("aria-label", c.title + ": " + o.label + (o.cost ? ", " + o.cost : ""));
                 b.addEventListener("click", function (e) { e.stopPropagation(); that.decide(o); });
                 foot.appendChild(b);
             });
             card.appendChild(foot);
             box.appendChild(card);
-            if (options.length && !firstCan) firstCan = card;
+            if (options.length && (!firstCan || ready && !firstCan.classList.contains("ls-ready-card") && open.ask === "activate")) firstCan = card;
         });
         if (!hand.length) box.appendChild(el("p", "ls-empty", "Your hand is empty. You get a card each exchange."));
         this.fitHand();
@@ -1353,8 +1452,7 @@ var LightsaberTablePage = (function () {
     T.pressHead = function (press) {
         var head = el("div", "ls-bid"), words = el("div", "ls-bid-words");
         words.appendChild(el("b", null, press.need));
-        words.appendChild(el("span", null, !this.tips ? press.aim : press.next !== null ? (press.next === L.destinyOf(press.nextCard) ? "Your next destiny is a" + (press.next === 8 ? "n " : " ") + number(press.next) : "Your next destiny counts " + number(press.next)) + (press.does ? ": that does it." : ", you need " + press.enough + ".") :
-            "You need " + press.enough + "+" + (press.odds ? ": " + press.odds.good + " of " + press.odds.of + " unseen." : ".")));
+        words.appendChild(el("span", press.feint && this.tips ? "ls-feint-tip" : null, L.pressWords(press, this.tips)));
         head.appendChild(words);
         return head;
     };
@@ -1362,12 +1460,13 @@ var LightsaberTablePage = (function () {
         var that = this, o = press.option, b = el("button", "ls-btn ls-btn-main ls-btn-press");
         b.appendChild(el("span", "ls-btn-label", o.label));
         var cost = b.appendChild(el("span", "ls-btn-cost"));
-        cost.appendChild(el("span", "ls-one", "Your one press. "));
+        cost.appendChild(el("span", "ls-one", "Once a fight. "));
         cost.appendChild(document.createTextNode(o.cost || "Use " + press.cost + " Force"));
         if (this.deckOf(0)) { // the card it draws, when it is known
             var next = b.appendChild(el("span", "ls-draws"));
             next.appendChild(press.nextCard ? this.face(press.nextCard.blueprintId, false) : this.back(this.view.duelists[0].side));
             next.appendChild(el("b", null, press.next !== null ? number(press.next) : "?"));
+            if (press.feint) next.appendChild(el("em", null, "Feint"));
             b.classList.toggle("ls-hot", press.does);
         }
         b.title = (o.detail || "Draw one more destiny.") + " Space or Enter";
@@ -1392,6 +1491,7 @@ var LightsaberTablePage = (function () {
         if (tray.hidden) return;
         clear(this.q(".ls-stage"));
         tray.appendChild(el("h2", null, plain(d.text)));
+        if (this.tips && L.tip(this.view, d)) this.drawTip(tray, d);
         var row = tray.appendChild(el("div", "ls-tray-row"));
         places.pick.forEach(function (o) {
             var item = el("button", "ls-pick"), face = that.face(o.card.blueprintId, true), n = o.card.value != null ? o.card.value : o.card.printed;
@@ -1518,7 +1618,7 @@ var LightsaberTablePage = (function () {
             col.appendChild(el("span", "ls-score-name", L.shortName(d)));
             col.appendChild(el("b", null, String(s.rounds)));
             col.appendChild(el("span", null, s.how.length ? s.how.join(", ") : "No rounds won"));
-            col.appendChild(el("span", null, (s.best != null ? "Highest total " + number(s.best) + ". " : "") + s.presses + (s.presses === 1 ? " press, " : " presses, ") + s.played + (s.played === 1 ? " card played." : " cards played.")));
+            [s.best != null ? "Highest total: " + number(s.best) : "", "Extra destiny drawn: " + s.presses + (s.feints ? " (" + s.feints + (s.feints === 1 ? " feint)" : " feints)") : ""), "Cards played: " + s.played].forEach(function (line) { if (line) col.appendChild(el("span", null, line)); });
             score.appendChild(col);
         });
         if (!stakes.forFun && stakes.change && this.playingSeat) {

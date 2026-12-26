@@ -134,6 +134,8 @@ var LightsaberSound = (function () {
         else if (name === "cut") { this.burst("highpass", 5200, 1500, 0.18, 0.42); this.tone("sawtooth", 420, 90, 0.2, 0.1); }
         else if (name === "sweep") { this.burst("bandpass", 240, 1500, 0.7, 0.45, 0.9); this.bend(); }
         else if (name === "charge") { this.tone("sine", 90, 420, 0.42, 0.3); this.burst("bandpass", 200, 2600, 0.4, 0.3, 3); }
+        // a feint: a blade that whips past, a beat of nothing, and a bright ping
+        else if (name === "feint") { this.burst("bandpass", 900, 4200, 0.16, 0.45, 2.2); this.tone("sawtooth", 260, 90, 0.18, 0.1); this.tone("triangle", 1320, 1310, 0.5, 0.2, 0.17); this.tone("sine", 1980, 1970, 0.42, 0.1, 0.17); }
         else if (name === "drive") { this.play("clash"); this.tone("sine", 170, 45, 0.35, 0.55); }
         else if (name === "win" || name === "lose") (name === "win" ? [294, 392, 440, 587] : [294, 277, 220, 147]).forEach(function (hz, k) { that.tone("triangle", hz, hz, 0.7, 0.18, 0.15 * k); });
     };

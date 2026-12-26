@@ -83,22 +83,48 @@
         <button type="button" class="ls-menu-link ls-show-help">How to duel</button>
         <button type="button" class="ls-menu-link ls-leave">Leave the duel</button>
     </aside>
-    <aside class="ls-panel ls-help" hidden>
-        <h2>How to duel</h2>
-        <ul>
-            <li class="ls-help-goal"></li>
-            <li>Behind? Press, once a fight: use 2 Force to draw one more destiny. In a duel, 1 Force.</li>
-            <li>Strike (1 Force): beat their defense. Miss, and they strike back.</li>
-            <li>Lightsaber combat (free): the only place where combat cards count.</li>
-            <li>Duel (1 Force): power or ability counts, and the challenger adds 2.</li>
-        </ul>
-        <h2>How tracking works</h2>
-        <ul class="ls-help-tracking">
-            <li>You see your first 8 cards at the start. Your deck is shuffled only once. Used cards go under it in the same order and come back.</li>
-            <li>The strip shows your next cards. "?" is one you have not seen yet.</li>
-            <li>Force comes off the top of your deck. Activate as much as brings a high destiny to the top.</li>
-            <li>With Traffic Control or Reactor Terminal, return cards from your hand: they come back later.</li>
-        </ul>
+    <aside class="ls-panel ls-help" aria-label="How to duel" hidden>
+        <div class="ls-help-scroll"><div class="ls-help-text">
+            <section>
+                <h2>How to duel</h2>
+                <p><b class="ls-help-goal"></b></p>
+                <h3>One exchange</h3>
+                <ol>
+                    <li>Take a card into hand.</li>
+                    <li>You may play a "before an exchange" card. Activate up to 3 Force.</li>
+                    <li>The attacker chooses a fight, never the same twice in a row. The defender may answer.</li>
+                    <li>Draw destiny. Whoever is behind may play cards, draw 1 more destiny, or yield.</li>
+                    <li>Nobody won? The other one attacks next. A strike that misses is struck back at once.</li>
+                </ol>
+            </section>
+            <section>
+                <h3>Cards</h3>
+                <p>Low destiny cards do the most; "Destiny only" cards are just a number. Each round you may place 2 combat cards face down.</p>
+            </section>
+            <section class="ls-help-fights">
+                <h3>The three fights</h3>
+                <table>
+                    <thead><tr><th scope="col">Fight</th><th scope="col">Draw</th><th scope="col">Add</th><th scope="col">Wins</th><th scope="col">Cost</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Strike</th><td>Attacker 2</td><td>Nothing</td><td>Total over defense</td><td>1 Force</td></tr>
+                        <tr><th scope="row">Lightsaber combat</th><td>Both 2, or combat cards</td><td>Nothing</td><td>Higher total</td><td>Free</td></tr>
+                        <tr><th scope="row">Duel</th><td>Both 2</td><td>Power or ability; attacker +2</td><td>Higher total</td><td>1 Force</td></tr>
+                    </tbody>
+                </table>
+            </section>
+            <section>
+                <h3>1 more destiny, and the feint</h3>
+                <p>Behind? Once a fight, use 2 Force (1 in a duel) to draw 1 more destiny. It adds to your total, or lowers their strike.</p>
+                <p><b>A 1 or 2 is a feint:</b> it cancels their highest destiny instead. When you strike, their defense is 4 less.</p>
+            </section>
+            <section>
+                <h3>Tracking</h3>
+                <ul class="ls-help-tracking">
+                    <li>Your deck is shuffled only once. Used cards go under it in order and come back.</li>
+                    <li>Force comes off the top of your deck: activate until the destiny you want is next.</li>
+                </ul>
+            </section>
+        </div></div>
         <button type="button" class="ls-btn ls-help-ok">Got it</button>
     </aside>
 

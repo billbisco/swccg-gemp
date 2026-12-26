@@ -75,6 +75,8 @@ public final class Duelist {
     /** Cards of this deck the duelist has seen, and those everybody has seen since they were last hidden in a hand. */
     private final Set<PhysicalCard> _seen = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
     private final Set<PhysicalCard> _seenByAll = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
+    /** Cards of this deck only the other duelist has seen, besides those everybody has. */
+    private final Set<PhysicalCard> _seenByOther = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
     private volatile List<PhysicalCard> _combatCards = List.of();
     private volatile List<Destiny> _destinies = List.of();
     private volatile List<Extra> _extras = List.of();
@@ -237,6 +239,12 @@ public final class Duelist {
     public void sees(PhysicalCard card) {
         _seen.add(card);
         _seenByAll.remove(card);
+        _seenByOther.remove(card);
+    }
+
+    /** The other duelist sees this card of the Reserve Deck, and nobody else. */
+    public void showsToOther(PhysicalCard card) {
+        _seenByOther.add(card);
     }
 
     /** Everybody sees this card: drawn for destiny or played. */
@@ -252,6 +260,11 @@ public final class Duelist {
      */
     public boolean isKnown(PhysicalCard card, boolean byAll) {
         return (byAll ? _seenByAll : _seen).contains(card) || (!byAll && "yoda".equals(_id) && card == _foreseen);
+    }
+
+    /** Whether the other duelist has seen this card, by itself or with everybody. */
+    public boolean isKnownToOther(PhysicalCard card) {
+        return _seenByAll.contains(card) || _seenByOther.contains(card);
     }
 
     private volatile PhysicalCard _foreseen;
