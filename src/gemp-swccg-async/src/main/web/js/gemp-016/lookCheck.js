@@ -93,7 +93,7 @@ LookCheckPanel.prototype.waitInEveryPhase = function () {
             return usual.call(ui, decision);
         ui.alertText.html(text);
         ui.alertBox.css({ "border-radius": "0px", "border-color": "#7f7fff", "border-width": "1px" });
-        ui.alertButtons.html("<button id='Pass' style='font-size: 2em'>Pass</button>");
+        ui.alertButtons.html("<button id='Pass' style='font-size: 1.4em'>Pass</button>");
         $("#Pass").button().click(function () {
             ui.cleanupDecision();
             ui.decisionFunction(id, "");

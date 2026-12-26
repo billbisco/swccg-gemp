@@ -525,7 +525,7 @@ var GameAnimations = Class.extend({
                             duration:that.getAnimationLength(putCardIntoPlayDuration / 4),
                             easing:"linear",
                             step:function (now, fx) {
-                                var state = fx.state;
+                                var state = fx.pos;
                                 layoutCardElem(cardDiv,
                                     startLeft + (oldValues["left"] - startLeft) * state,
                                     startTop + (oldValues["top"] - startTop) * state,
@@ -1784,3 +1784,25 @@ var GameAnimations = Class.extend({
         cardDiv && cardDiv[0] && $(cardDiv[0]).removeClass('card-animating')
     }
 });
+
+/**
+ * The moves of a game wait for each other in the queue of #main. One that fails is told to the console and left out, and the
+ * next one is played: otherwise the table would stand still for the rest of the game.
+ */
+GameAnimations.goOnAfterErrors = function () {
+    if (GameAnimations.goesOn)
+        return;
+    GameAnimations.goesOn = true;
+    var dequeue = $.dequeue, taken = 0;
+    $.dequeue = function (elem, type) {
+        var mine = ++taken;
+        try {
+            return dequeue.call($, elem, type);
+        } catch (e) {
+            setTimeout(function () { throw e; }, 0);
+            // not when the failed move had already called the next one
+            if (elem.id === "main" && taken === mine)
+                setTimeout(function () { $.dequeue(elem, type); }, 0);
+        }
+    };
+};
