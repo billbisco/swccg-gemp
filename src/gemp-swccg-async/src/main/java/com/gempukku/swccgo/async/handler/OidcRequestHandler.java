@@ -256,15 +256,17 @@ public class OidcRequestHandler extends SwccgoServerRequestHandler implements Ur
         return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Sign-in did not finish - Gemp-Swccg</title>\n"
                 + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/gemp-001/index.css\">\n"
-                + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/dark-hive/jquery-ui-1.8.16.custom.css\">\n"
+                + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css\">\n"
+                + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/gemp-001/jquery-ui-1.13-compat.css\">\n"
+                + "<link rel=\"stylesheet\" type=\"text/css\" href=\"" + front + "css/gemp-001/jquery-ui-1.13-pages.css\">\n"
                 + "<style>div.centerContainer { max-width: 420px; margin: 24px auto; padding: 0 12px; text-align: center; font-size: 16px; line-height: 1.5; }\n"
-                + "div.centerContainer .ui-button-text { padding: 11px 20px; font-size: 16px; line-height: 20px; }</style>\n"
+                + "div.centerContainer .ui-button { padding: 11px 20px; font-size: 16px; line-height: 20px; }</style>\n"
                 + "</head>\n<body>\n"
                 + "<div id=\"signin-page-logo\"><a href=\"https://swccg.com/\"><img src=\"https://swccg.com/swccg_gold64.png\" alt=\"Star Wars CCG\" style=\"width:216px;height:147px;\"></a></div>\n"
                 + "<div class=\"centerContainer\">\n<div class=\"interaction\">\n<h1>Sign-in did not finish</h1>\n"
                 + "<p>You are not signed in to Play yet. Start again with the button below. If you just made an account, use its name and password.</p>\n"
-                + "<p><a id=\"signInButton\" class=\"ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only\" href=\"" + start
-                + "\"><span class=\"ui-button-text\">Sign in</span></a></p>\n"
+                + "<p><a id=\"signInButton\" class=\"ui-button ui-widget ui-corner-all\" href=\"" + start
+                + "\">Sign in</a></p>\n"
                 + "<p><a href=\"" + front + "\">Play's front page</a></p>\n"
                 + "</div>\n</div>\n</body>\n</html>\n";
     }
