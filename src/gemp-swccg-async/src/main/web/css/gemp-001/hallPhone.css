@@ -3,6 +3,9 @@
  * upright or sideways; and what a low screen needs. A computer with a mouse matches none of them.
  */
 .hall-phone-only { display: none; }
+/* only where homeScreen.js shows it: a phone or tablet that has Play in the browser */
+#home-screen-button[hidden] { display: none !important; }
+.home-screen-steps { margin: 0; padding-left: 24px; font-size: 16px; line-height: 1.6; }
 
 /* ---- touch: at least 40px for a finger, and 16px in a field, or the phone zooms in on it ---- */
 @media (pointer: coarse) {
@@ -72,7 +75,7 @@
     #infoButtons > #feedback-button { order: 0; }
     #infoButtons > #hall-more-toggle { order: 1; }
     /* named one by one, so that something new, as a notice for the player, is seen */
-    body:not(.hall-more-open) #infoButtons > :is(#how-to-test-button, #wiki-button, #merchant-button, #account-link, #signout-form, #find-decks-more, .hk-open) { display: none !important; }
+    body:not(.hall-more-open) #infoButtons > :is(#how-to-test-button, #wiki-button, #merchant-button, #account-link, #signout-form, #find-decks-more, #home-screen-button, .hk-open) { display: none !important; }
     #infoButtons .ui-button { box-sizing: border-box; width: 100%; margin: 0; justify-content: center; }
     .hall-more-open #signout-form { display: block !important; }
     .motd { overflow-wrap: anywhere; }

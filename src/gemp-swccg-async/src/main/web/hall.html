@@ -4,6 +4,9 @@
 <head>
     <title>Gemp-Swccg - Main Hall</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="images/app/apple-touch-icon-180.png">
+    <meta name="apple-mobile-web-app-title" content="SWCCG Play">
 
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-compat.css">
@@ -119,6 +122,7 @@
     <!-- The hall's tab framework and page bootstrap (LOTR src/Hall/GameHall.js) -->
     <script type="text/javascript" src="js/gemp-016/gameHall.js"></script>
     <script type="text/javascript" src="js/gemp-016/hallPhone.js"></script>
+    <script type="text/javascript" src="js/gemp-016/homeScreen.js"></script>
 
 </head>
 
@@ -166,6 +170,7 @@
 
                     <!-- on a phone the links above are behind this one (hallPhone.js) -->
                     <a id="find-decks-more" class="toolbar-button hall-phone-only" href="decks.html" target="_blank" rel="opener"><span>Find decks</span></a>
+                    <button type="button" id="home-screen-button" class="toolbar-button" hidden><span>Play on your home screen</span></button>
                     <button type="button" id="hall-more-toggle" class="hall-phone-only" aria-expanded="false" aria-controls="infoButtons">Account, sign out, more</button>
                 </div>
                 <div class="flex-horiz" id="messageArea">
