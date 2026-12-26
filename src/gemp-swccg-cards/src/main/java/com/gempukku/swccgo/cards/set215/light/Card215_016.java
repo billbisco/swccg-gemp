@@ -36,7 +36,7 @@ public class Card215_016 extends AbstractUsedOrStartingInterrupt {
         setLore("'It's not wise to upset a Wookiee.' 'But sir, nobody worries about upsetting a droid.' 'That's cause a droid don't pull people's arms out of their sockets when they lose.'");
         setGameText("USED: Subtract 2 from a just drawn destiny targeting your Wookiee's ability or defense value. " +
                 "STARTING: If your starting location had exactly two [Light Side], deploy a Kashyyyk location and three Effects that are always immune to Alter. Place Interrupt in Reserve Deck.");
-        addIcons(Icon.A_NEW_HOPE, Icon.VIRTUAL_SET_15);
+        addIcons(Icon.A_NEW_HOPE, Icon.EPISODE_I, Icon.VIRTUAL_SET_15);
     }
 
     @Override

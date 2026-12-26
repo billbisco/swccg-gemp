@@ -69,6 +69,7 @@ public class Card_227_027_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.INTERRUPT);
+            add(Icon.HOTH);
             add(Icon.VIRTUAL_SET_27);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());

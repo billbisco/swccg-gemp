@@ -39,7 +39,7 @@ public class Card_200_134_Tests {
          * Maneuver: 5
          * Hyperspeed: 4
          * Forfeit: 5
-         * Icons: Starship, Reflections Ii, Independent, Pilot, Nav Computer, Scomp Link, Virtual Set 0
+         * Icons: Starship, Independent, Pilot, Nav Computer, Scomp Link, Virtual Set 0
          * Set: Virtual Set 0
          */
         var scn = GetScenario();
@@ -62,7 +62,6 @@ public class Card_200_134_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.STARSHIP);
-            add(Icon.REFLECTIONS_II);
             add(Icon.INDEPENDENT);
             add(Icon.PILOT);
             add(Icon.NAV_COMPUTER);

@@ -23,6 +23,7 @@ public class Card_200_146_Tests {
                     put("quigon", "200_146");
                     put("junkyard", "12_87"); // Tatooine: Watto's Junkyard ([Episode I])
                     put("odds", "11_31"); // Changing The Odds ([Episode I] Interrupt)
+                    put("wookiee", "215_16"); // Let The Wookiee Win (V) ([Episode I] beside its text)
                     put("control", "12_57"); // Control ([Episode I])
                     put("credits", "12_42"); // Credits Will Do Fine
                     put("sense", "1_109");
@@ -125,6 +126,7 @@ public class Card_200_146_Tests {
         assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("quigon"), "Stack a card"));
         scn.LSUseCardAction(scn.GetLSCard("quigon"), "Take card");
         assertTrue(LSMayChoose(scn, "odds")); //test1
+        assertTrue(LSMayChoose(scn, "wookiee"));
         assertTrue(LSOnlySees(scn, "control")); //test2
         assertTrue(LSOnlySees(scn, "sense"));
         assertTrue(LSOnlySees(scn, "junkyard"));

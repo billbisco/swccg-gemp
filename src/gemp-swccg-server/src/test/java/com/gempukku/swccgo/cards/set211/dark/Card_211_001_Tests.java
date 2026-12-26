@@ -69,7 +69,6 @@ public class Card_211_001_Tests {
             add(Icon.IMPERIAL);
             add(Icon.PILOT);
             add(Icon.WARRIOR);
-            add(Icon.REFLECTIONS_II);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.LEADER);
