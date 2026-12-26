@@ -408,8 +408,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 }
 
 /* ---- phones: the monitors side by side, the count below them, then your choices and your hand */
-@media (max-width: 700px) {
-    #senate { min-height: 620px; }
+@media (max-width: 700px) and (max-aspect-ratio: 3/2) {
     .sb-head { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 5px 8px; }
     .sb-live, .sb-tool-sound { display: none; }
     .sb-score { gap: 7px; width: auto; }
@@ -531,10 +530,40 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 /* the notch and the home bar: everything to read and to press stays clear of them, the chamber goes on under them */
 #senate { padding: env(safe-area-inset-top) env(safe-area-inset-right) max(0px, env(safe-area-inset-bottom) - 8px) env(safe-area-inset-left); }
 .sb-panel { margin: env(safe-area-inset-top) env(safe-area-inset-right) 0 0; }
-@media (max-width: 700px) { #senate { padding-bottom: 0; } } /* the desk has it there */
+@media (max-width: 700px) and (max-aspect-ratio: 3/2) { #senate { padding-bottom: 0; } } /* the desk has it there */
 @media (pointer: coarse) {
     #senate .sb-third, #senate .sb-btn-small { min-height: 40px; }
     #senate .sb-tabs button, #senate .sb-pace button { min-height: 44px; }
     #senate #chatBox .chatTalk { flex: none; height: 44px !important; font-size: 16px !important; }
 }
 #senate:has(:is(.sb-chat, .sb-menu):not([hidden])) .sb-help { display: none; } /* they open in the same corner */
+/* an upright phone with little height: the monitors give way, never your choices */
+@media (max-width: 700px) and (max-aspect-ratio: 3/2) and (max-height: 760px) {
+    .sb-screen { height: clamp(26px, 19vh - (760px - 100vh) * 0.75, 19vh); }
+    .sb-chart { height: 48px; }
+    .sb-actions { flex: 1 0 84px; }
+    .sb-ticker { display: none; }
+}
+@media (max-width: 700px) and (max-aspect-ratio: 3/2) and (max-height: 600px) {
+    .sb-motion { min-height: 0; } .sb-motion-card { --tall: 62px; }
+    .sb-pod { height: 46px; } .sb-hand { height: 112px; } .sb-chart { height: 44px; }
+}
+@media (max-width: 400px) { .sb-score { gap: 5px; } .sb-score-mid { max-width: 88px; line-height: 1.1; } .sb-pips { gap: 2px; justify-content: center; } .sb-pips i { width: 18px; } }
+/* a phone on its side: the monitors are name plates, the count its numbers */
+@media (max-height: 500px) and (min-aspect-ratio: 3/2) {
+    .sb-head { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 0 10px; } .sb-live, .sb-ticker { display: none; }
+    .sb-score { gap: 10px; width: auto; } .sb-score-side { gap: 7px; } .sb-score-side b { min-width: 40px; font-size: 20px; } .sb-score-side span { font-size: 13px; }
+    #senate .sb-tool { width: 42px; height: 42px; padding: 10px; }
+    .sb-stage { grid-template-columns: minmax(0, 1fr) minmax(210px, 38vw) minmax(0, 1fr); gap: 8px; padding: 5px 10px 4px; }
+    .sb-side { gap: 3px; } .sb-screen { min-height: 26px; } .sb-third { padding: 2px 8px; } .sb-third b { font-size: 13px; } .sb-third span { display: none; }
+    .sb-state { flex-wrap: nowrap; min-height: 20px; height: 20px; overflow: hidden; font-size: 12px; white-space: nowrap; } .sb-fact:nth-child(3), .sb-fact:nth-child(4) { display: none; }
+    .sb-floor { gap: 3px; } .sb-pod { flex: none; height: 46px; border-width: 1px; border-radius: 4px; } .sb-pol { min-width: 18px; padding: 0 4px; font-size: 14px; } .sb-name { display: none; }
+    .sb-forfeit { padding: 0 3px; font-size: 0; } .sb-forfeit b { font-size: 12px; font-weight: 500; } .sb-mark { bottom: 0; padding: 0 1px 1px; font-size: 0; } .sb-mark::before { content: attr(data-short); font-size: 12px; } .sb-empty { font-size: 0; }
+    .sb-middle { gap: 3px; overflow-y: auto; scrollbar-width: none; } .sb-motion { gap: 7px; min-height: 0; padding: 4px; } .sb-motion-card { --tall: 58px; } .sb-motion-words { gap: 1px; } .sb-resolution { font-size: 13px; line-height: 1.15; } .sb-issue, .sb-next-motion { display: none; } .sb-stands { gap: 1px; } .sb-stands p { padding: 0 5px; font-size: 12px; } .sb-stands b { width: 46px; } .sb-twist { font-size: 12px; }
+    .sb-count { flex: none; gap: 0; } .sb-chart { display: none; } .sb-row { min-height: 20px; } .sb-row-word, .sb-cell small, .sb-row-pay .sb-cell { font-size: 12px; } .sb-cell b { font-size: 15px; } .sb-row-total { min-height: 22px; } .sb-row-total .sb-cell { font-size: 17px; } .sb-drawn .sb-face { width: 18px; height: 20px; margin: 0; }
+    .sb-call { min-height: 0; font-size: 13px; line-height: 1.25; } .sb-call b { font-size: 12px; }
+    .sb-desk, [data-ask="position"] .sb-desk { grid-template-columns: minmax(0, 1fr) minmax(290px, 50vw); gap: 10px; height: 136px; padding: 5px 10px; }
+    .sb-card { flex: 0 0 84px; min-width: 84px; } .sb-hand-key { display: none; } .sb-actions { gap: 4px; } .sb-prompt { font-size: 14px; }
+}
+@media (max-height: 300px) and (min-aspect-ratio: 3/2) { .sb-pod { height: 32px; } .sb-desk, [data-ask="position"] .sb-desk { height: 124px; } .sb-stage { padding-top: 3px; } }
+@media (pointer: coarse) { #senate .sb-btn { min-height: 40px; } }
