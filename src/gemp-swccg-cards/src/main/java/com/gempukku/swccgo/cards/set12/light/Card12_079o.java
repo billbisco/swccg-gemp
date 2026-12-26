@@ -23,6 +23,6 @@ public class Card12_079o extends Card12_079 {
         setLocationDarkSideGameText("Your tanks deploy +1 here.");
         setTextState(new TextState("12_79", "Printed",
                 "Coruscant printing (Decipher, August 2001)",
-                LocalDate.of(2001, 8, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(2001, 8, 1), LocalDate.of(2013, 4, 16)));
     }
 }

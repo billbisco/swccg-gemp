@@ -21,6 +21,6 @@ public class Card9_143o extends Card9_143 {
         setLocationLightSideGameText("When your starship moves from here, draw movement destiny. Add maneuver. If total destiny < 2, starship is lost.");
         setTextState(new TextState("9_143", "Printed",
                 "Death Star II printing (Decipher, July 2000)",
-                LocalDate.of(2000, 7, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(2000, 7, 1), LocalDate.of(2017, 5, 31)));
     }
 }

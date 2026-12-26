@@ -35,8 +35,8 @@ public class PrintedFourTextStatesTests extends TextStateTestBase {
         assertTextState(scn.GetDSCard("comscan"), "3_119", "Printed",
                 "If opponent just moved a character, vehicle or starship as a 'react' to a location, you may immediately move one vehicle or starship, if within range, to that location (at normal use of the Force).",
                 LocalDate.of(1996, 11, 1), LocalDate.of(2013, 4, 16));
-        assertEquals(LocalDate.of(2022, 11, 12), scn.GetLSCard("agents").getBlueprint().getTextState().supersededOn());
-        assertEquals(LocalDate.of(2024, 10, 15), scn.GetDSCard("scum").getBlueprint().getTextState().supersededOn());
+        assertEquals(LocalDate.of(2021, 4, 11), scn.GetLSCard("agents").getBlueprint().getTextState().supersededOn());
+        assertEquals(LocalDate.of(2021, 4, 11), scn.GetDSCard("scum").getBlueprint().getTextState().supersededOn());
         assertTrue(scn.GetLSCard("agents").getBlueprint().getGameText().contains("Reveal one unique (•) alien from your deck whose lore specifies its species."));
         assertTrue(scn.GetDSCard("scum").getBlueprint().getGameText().contains("Reveal one unique (•) alien from your deck whose lore specifies its species."));
     }
