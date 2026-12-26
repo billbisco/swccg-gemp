@@ -20,8 +20,7 @@
 //   toss        {credits, images, to: [x, y], from: [x, y]}: a few credits thrown into the sand in front of you, bouncing,
 //               with "+50 credits" under them (x, y: % of the screen). They lie there until the next bg or cut. Its sound
 //               is timed to the first one landing
-//   purse       {from, to}: a small credits counter at the top that runs up (or down). It stays through the next beats,
-//               until the place changes or a beat says purse: null
+//   purse       {from, to}: a small credits counter at the top that runs up (or down); gone at the next beat without one
 //   sound       a sound effect (path), played once as the beat starts (with a flight: as it takes off), at the volume and
 //               mute of the music; it fades when the beat is over early
 //   aside       true: the people stand small at the sides, so the place between them stays clear and sharp
@@ -990,8 +989,7 @@ var SabaccScenes = (function () {
             sand.find(".ss-toss-sum").removeClass("ss-in");
             if (beat.bg || beat.cut)
                 sand.empty();
-            if (beat.purse || beat.purse === null || beat.bg)
-                wait = showPurse(beat.purse);
+            wait = showPurse(beat.purse);
             showCut(beat.cut, beat.caption, beat.focus);
             root.removeClass("ss-in-flight").toggleClass("ss-aside", !!beat.aside);
             if (beat.music)
