@@ -509,17 +509,17 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 /* The dialogs fill the phone; the card's own dialog lays itself out */
 .deckPhone .ui-dialog:not(:has(#card-info-outer)) { position: fixed; left: 0 !important; top: 0 !important; width: 100% !important; box-sizing: border-box; max-height: 100vh; max-height: 100dvh; display: flex; flex-direction: column; }
 .deckPhone .ui-dialog:not(:has(#card-info-outer)) .ui-dialog-content { width: auto !important; height: auto !important; max-height: none !important; min-height: 0 !important; flex: 0 1 auto; overflow: auto; font-size: 16px; box-sizing: border-box; }
-.deckTouch .ui-dialog .ui-dialog-titlebar { min-height: 30px; font-size: 16px; }
-.deckTouch .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 36px; margin: -18px 0 0 0; display: grid; place-items: center; }
+.deckTouch .ui-dialog .ui-dialog-titlebar { font-size: 16px; }
+/* the cross of a touch screen is in jquery-ui-1.13-pages.css; this is for the narrow window of a computer */
+.deckNarrow .ui-dialog .ui-dialog-titlebar { min-height: 40px; }
+.deckNarrow .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 40px; margin: -20px 0 0 0; display: grid; place-items: center; }
 .deckTouch .deckItem { padding: 6px 0; border-bottom: 1px solid #555; }
 .deckTouch .deckItem .ui-button { width: 42px; height: 40px; margin: 0 6px 4px 0; }
 .deckTouch .deckItem .ui-button .ui-icon { margin: 0 auto; }
 
 /* a touch screen: 40px for a finger, and 16px in a field, or the phone zooms in on it */
 .deckTouch #collectionSelect, .deckTouch #deckLayout { height: 40px; font-size: 16px; }
-.deckTouch .deckRow button, .deckTouch .ui-dialog .ui-dialog-titlebar-close { height: 40px; min-width: 40px; }
-.deckTouch .ui-dialog .ui-dialog-titlebar { min-height: 40px; }
-.deckTouch .ui-dialog .ui-dialog-titlebar-close { margin-top: -20px; }
+.deckTouch .deckRow button { height: 40px; min-width: 40px; }
 .deckTouch .deckSearch { min-height: 40px; font-size: 16px; }
 .deckTouch .ui-slider-handle::after { content: ""; position: absolute; inset: -11px; }
 
@@ -621,5 +621,3 @@ body .ui-slider .ui-slider-handle { border-color: #dddddd; }
 .deckTouch .deckItem { display: flex; flex-wrap: wrap; align-items: center; overflow-wrap: anywhere; }
 .deckTouch .deckItem > .deckItemName { order: -1; flex: 1 1 100%; box-sizing: border-box; min-height: 40px; padding: 9px 0; }
 .deckTouch .deckItem > :is(.deckTagEdit, .deckHas) { flex: 1 1 100%; }
-/* this page fits a touch screen, so the cross of a card's window has its size already */
-.deckTouch .ui-dialog:has(> .card-info-stacked) .ui-dialog-titlebar-close { zoom: var(--page-shrunk, 1); }
