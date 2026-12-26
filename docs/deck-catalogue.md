@@ -42,6 +42,12 @@ right. A file that is cut off or broken ends it with exit 1, also before anythin
 
 Only card ids that this GEMP knows are taken from a deck file. After an update of GEMP with new cards, make the deck files and import again.
 
+### The kind of event
+
+`deck_catalog.event_type` is `event_type` of the index (`update_deck_catalog_event_type.sql`). Script, server and import can come in any order: without the column the server and the import
+leave the kind of event out and everything else is as before. The first import with the column writes every deck of the wiki that has a kind once more, about as long as the first import took;
+ids and links stay. Events on GEMP keep `NULL`: they are online.
+
 ### The text of the day
 
 A deck has the texts that were in force on the day of its event. Many files have an older one, mostly because the wiki page links the card by its title, which is the page of

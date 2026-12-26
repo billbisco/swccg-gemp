@@ -60,6 +60,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
     _restoredFromStash: false,
     // The Maybe pile, notes, earlier versions and compare (deckExtras.js); none in the join editor
     extras: null,
+    // "Find in this deck", and the search on top of "My decks" (deckSearch.js); none in the join editor
+    findInDeck: null,
+    myDeckSearch: null,
 
     init:function () {
         var that = this;
@@ -94,10 +97,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that._collectionFetchGen += 1;
                     var fetchGen = that._collectionFetchGen;
                     var requestedType = that.collectionType;
+                    that.sayCards("Loading the cards…");
                     that.comm.getCollection(requestedType, filter, start, count, function (xml) {
                         if (fetchGen !== that._collectionFetchGen) {
                             return;
                         }
+                        var found = parseInt(xml.documentElement.getAttribute("count"), 10);
+                        that.sayCards(!found ? "No card fits these filters." : found === 1 ? "1 card." : found + " cards.");
                         that.updateOpenAllPacksButton(xml, requestedType);
                         callback(xml);
                     }, {
@@ -127,6 +133,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
         if (this.startFormat == null && window.PickerSettings)
             PickerSettings.of(this.comm).refresh();
         
+        // What is searched here, and what came of it. In the list of cards the same is said when there are none
+        this.cardsHeading = $("<h2></h2>");
+        this.cardsSaid = $("<span role='status'></span>");
+        this.cardsNone = $("<p id='cardsNone' aria-hidden='true'></p>");
+        this.cardsScope = $("<div id='cardsScope'></div>").append(this.cardsHeading, this.cardsSaid);
+        this.cardFilter.fullFilterDiv.prepend(this.cardsScope);
+
         this.autoZoom = new AutoZoom("autoZoomInDeckbuilder");
 
         this.deckDiv = $("#deckDiv");
@@ -188,6 +201,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         if (this._joinFix == null)
             this.extras = new DeckExtras(this);
+        if (this._joinFix == null)
+            this.findInDeck = new FindInDeck(this);
 
         if(this.autoZoom.autoZoomToggle != null) {
             this.autoZoom.autoZoomToggle.appendTo(this.manageDecksDiv);
@@ -198,6 +213,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.manageDecksDiv.append(browseInputDeckInput);
         this.manageDecksDiv.append("<span id='editingDeck'>New deck</span>");
         this.deckDiv.append(this.manageDecksDiv);
+        if (this.findInDeck != null)
+            this.deckDiv.append(this.findInDeck.bar);
 
         if (this._joinFix != null) {
             // The join editor edits one deck and saves only through its own Save changes / Save as new deck buttons.
@@ -302,6 +319,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.collectionType = that.getCollectionType();
                     if (that.collectionType === "default" || that.collectionType === "permanent")
                         that.setOpenAllPacksVisible(false);
+                    that.nameCardsScope();
                     that.cardFilter.getCollection();
                 });
 
@@ -310,7 +328,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
             return true;
         });
         this.normalCollectionGroup.maxCardHeight = 200;
-        this.collectionDiv.append(this.normalCollectionDiv);
+        this.collectionDiv.append(this.normalCollectionDiv.append(this.cardsNone));
+        this.nameCardsScope();
 
         this.drawDeckLabelDiv = $("<div id='deckZoneLabel'>Cards in deck <span class='card-details-hint'></span></div>");
         $(".card-details-hint", this.drawDeckLabelDiv).text(onTouchDevice() ? "(hold a card for its details)" : "(right-click a card for its details)");
@@ -423,7 +442,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 that.addShownCard(card);
             },
             other:function (card) {
-                return that.extras == null ? null : that.extras.action(card);
+                return that.extras == null ? null : [that.extras.action(card), {text: "My decks with this card", said: "", run: function () {
+                    that.cardInfoDialog.close();
+                    that.loadDeckList(card);
+                    return true;
+                }}];
             },
             feedback:function () {
                 return {signedIn: true};
@@ -506,6 +529,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.finderDialog = $("<div id='deckFinderDialog'></div>").dialog({title:"Find a deck", autoOpen:false, closeOnEscape:true, resizable:true, modal:true});
             this.finder = new DeckFinder($("<div></div>").appendTo(this.finderDialog), {
                 mine: true,
+                intro: "Searches the public decks and your own.",
                 own: function () { return that.getDeckContents(); },
                 buttons: function (deck) {
                     return deck.listed ? [] : [{text: deck.kind === "mine" ? "Open" : "Open a copy", run: function () {
@@ -1299,36 +1323,44 @@ var GempSwccgDeckBuildingUI = Class.extend({
         }
     },
 
-    loadDeckList:function () {
+    /** card: from its details, to show the decks with it */
+    loadDeckList:function (card) {
         var that = this;
+        if (this.deckListDialog == null)
+            this.deckListDialog = $("<div id='myDecks'></div>").dialog({
+                title:"My decks",
+                autoOpen:false,
+                closeOnEscape:true,
+                resizable:true,
+                width:Math.min(480, $(window).width() - 20),
+                height:Math.min(560, $(window).height() - 20),
+                modal:true
+            });
+        // After a deck was deleted the search is still there
+        if (this.myDeckSearch == null || card || !this.deckListDialog.dialog("isOpen")) {
+            this.deckListDialog.empty();
+            this.myDeckSearch = new MyDeckSearch(this, this.deckListDialog);
+            this.deckListDialog.append(this.myDeckSearch.box);
+            this.addDeckFinders(this.deckListDialog);
+        }
+        var search = this.myDeckSearch;
+        search.set("loading");
+        if (card)
+            search.startWith(card);
+        this.deckListDialog.dialog("open");
+        var failed = function () { search.set("failed"); };
         this.comm.getDecks(function (xml) {
-            if (that.deckListDialog == null) {
-                that.deckListDialog = $("<div></div>")
-                        .dialog({
-                    title:"Your decks",
-                    autoOpen:false,
-                    closeOnEscape:true,
-                    resizable:true,
-                    width:400,
-                    height:400,
-                    modal:true
-                });
-            }
-            that.deckListDialog.html("");
-            that.addDeckSearch(that.deckListDialog);
-
+            if (search !== that.myDeckSearch)
+                return;
+            that.deckListDialog.find(".deckItem").remove();
             var root = xml.documentElement;
             if (root.tagName == "decks") {
-                var darkDecks = root.getElementsByTagName("darkDeck");
-                that.generateDeckRow(darkDecks, "[DARK] ", false);
-                var lightDecks = root.getElementsByTagName("lightDeck");
-                that.generateDeckRow(lightDecks, "[LIGHT] ", false);
-                var otherDecks = root.getElementsByTagName("otherDeck");
-                that.generateDeckRow(otherDecks, "[UNKNOWN] ", false);
+                that.generateDeckRow(root.getElementsByTagName("darkDeck"), "[DARK] ", false);
+                that.generateDeckRow(root.getElementsByTagName("lightDeck"), "[LIGHT] ", false);
+                that.generateDeckRow(root.getElementsByTagName("otherDeck"), "[UNKNOWN] ", false);
             }
-
-            that.deckListDialog.dialog("open");
-        });
+            search.set("ready");
+        }, {"0": failed, "401": failed, "500": failed, "502": failed, "503": failed, "504": failed});
     },
 
     loadLibraryDeckList:function () {
@@ -1404,10 +1436,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
     }, // validateDeck function
 
 
-    /** A field on top of a list of decks: only those whose name or tags have the typed words stay. */
+    /** A field on top of the sample decks: only those whose name has the typed words stay. */
     addDeckSearch:function (dialog) {
         var that = this;
-        var field = $("<input type='text' class='deckSearch' maxlength='60' placeholder='Search by name or tag' aria-label='Search by name or tag'>");
+        var field = $("<input type='text' class='deckSearch' id='sampleDeckWords' maxlength='60' autocomplete='off'>");
         field.bind("input", function () {
             var words = $.trim(field.val()).toLowerCase().split(/\s+/);
             dialog.find(".deckItem").each(function () {
@@ -1415,9 +1447,14 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 $(this).toggle($.grep(words, function (word) { return text.indexOf(word) < 0; }).length === 0);
             });
         });
-        dialog.append(field);
+        dialog.append($("<h3>Search the sample decks</h3>"), $("<label for='sampleDeckWords'>Name or side</label>"), field);
+        this.addDeckFinders(dialog);
+    },
+
+    addDeckFinders:function (dialog) {
+        var that = this;
         if (this._joinFix == null)
-            dialog.append($("<button type='button' class='deckFindMore'>Find a deck by card, event or player</button>").click(function () { that.openDeckFinder(); }),
+            dialog.append($("<button type='button' class='deckFindMore'>Search public decks by card, event or player</button>").click(function () { that.openDeckFinder(); }),
                 $("<button type='button' class='deckFindMore'>Decks like the one you are building</button>").click(function () { that.openDeckFinder(true); }));
     },
 
@@ -1488,7 +1525,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             var exportDeckBut = $("<button title='Export deck'><span class='ui-icon ui-icon-arrowthickstop-1-s'></span></button>").button();
             var hiddenDeckDownloadLink = $('<a style="height: 0px; width: 0px; display: inline-block"></a>');
 
-            var deckElem = $("<div class='deckItem'></div>");
+            var deckElem = $("<div class='deckItem'></div>").attr({"data-deck": deckName, "data-words": prefix + deckName});
             deckElem.append(openDeckBut);
             deckElem.append(deckListBut);
             deckElem.append(exportDeckBut);
@@ -1870,6 +1907,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this._unsavedChanges = value;
         if (this.workbench != null)
             this.workbench.changed();
+        if (this.findInDeck != null)
+            this.findInDeck.mark();
         var name = (this.deckName == null) ? "New deck" : this.deckName;
         if (this.deckName == null && this._wikiDeck != null)
             name = this._wikiDeck.title + " (" + (this._wikiDeck.from || "from the wiki, not saved") + ")";
@@ -2034,6 +2073,20 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.deckModified(false);
     },
 
+    sayCards:function (text) {
+        this.cardsText = text;
+        if (this.cardsSaid == null)
+            return;
+        this.cardsSaid.text(text);
+        this.cardsNone.text(text);
+    },
+
+    /** "Search all cards", "Search my cards", or the cards of a league. */
+    nameCardsScope:function () {
+        var type = this.getCollectionType();
+        this.cardsHeading.text(type === "default" || type == null ? "Search all cards" : type === "permanent" ? "Search my cards" : "Search the cards of " + $("#collectionSelect option:selected").text());
+    },
+
     clearCollection:function () {
         $(".card", this.normalCollectionDiv).remove();
     },
@@ -2076,6 +2129,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     finishCollection:function () {
+        this.cardsNone.toggle($(".card", this.normalCollectionDiv).length === 0);
         this.normalCollectionGroup.layoutCards();
     },
 
@@ -2097,6 +2151,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
             if (this.wikiDeckNotice != null) {
                 this.wikiDeckNotice.css({left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding});
                 manageHeight += this.wikiDeckNotice.outerHeight() + padding;
+            }
+
+            if (this.findInDeck != null) {
+                var seenWidth = this.workbench != null ? this.workbench.seenWidth(deckWidth) : deckWidth;
+                manageHeight += this.findInDeck.place(padding * 2, manageHeight + 2 * padding, seenWidth - 3 * padding);
             }
 
             if (this.workbench != null)
@@ -2121,7 +2180,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.bottomBarDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + padding + deckHeight - 50, width:deckWidth - 2 * padding, height:50 });
 
             // On a low window the filters scroll, so there is always room for a row of cards
-            var filtersHeight = Math.max(200, Math.min(this.cardFilter.getFiltersHeight(), collectionHeight - 40 - 180));
+            var filtersHeight = Math.max(200, Math.min(this.cardFilter.getFiltersHeight() + this.cardsScope.outerHeight(), collectionHeight - 40 - 180));
             if (this.workbench != null)
                 filtersHeight = this.workbench.filtersHeight(filtersHeight, collectionHeight);
             var cardsTop = 40 + filtersHeight;
@@ -2147,6 +2206,8 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     processError:function (xhr, ajaxOptions, thrownError) {
+        if (this.cardsText === "Loading the cards…")
+            this.sayCards("The cards could not be loaded. Change a filter to try again.");
         if (xhr != null && xhr.status === 401 && (this._wikiDeckLink != null || this._foundDeckLink != null)) {
             this.showSignInNotice();
             return;
