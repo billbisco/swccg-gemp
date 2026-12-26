@@ -130,7 +130,7 @@ public final class DeckCatalogImport {
                 for (String id : new HashSet<>(part)) {
                     SwccgCardBlueprint card = _library.getSwccgoCardBlueprint(id);
                     if (card.getTitle() != null)
-                        titles.add(card.getTitle());
+                        titles.add(SameTitles.name(_library.getBaseBlueprintId(id), card.getTitle()));
                 }
             for (Map<String, Integer> part : List.of(file.missing, file.notIdentified, file.otherSide))
                 for (String title : part.keySet())

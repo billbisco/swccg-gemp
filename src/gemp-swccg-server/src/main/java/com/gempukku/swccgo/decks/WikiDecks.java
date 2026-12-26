@@ -107,7 +107,7 @@ final class WikiDecks {
      *
      * @param text  the title as the wiki shows it
      * @param page  its wiki page, or {@code null} when nobody could tell which card the player wrote
-     * @param title GEMP's title of it, or the printed one when GEMP has no such card
+     * @param title GEMP's title of it, or the printed one when GEMP has no such card; of two cards with one title the finder's name ({@link SameTitles})
      * @param id    a card of GEMP with that title, of the same side, Virtual or not as the page; its version can be another. {@code null}: none
      */
     record Card(String text, String page, String title, String id) {
@@ -156,6 +156,13 @@ final class WikiDecks {
             return new Card(text, null, printedTitle(text), null);
         }
         boolean virtual = page.contains("(V)");
+        SameTitles.Card shared = SameTitles.ofPage(page);
+        if (shared != null && (side == null || side == shared.side())) {
+            // A printing of this card, and not of the other one with its title
+            List<String> known = shared.ids().stream().filter(one -> _library.getSwccgoCardBlueprint(one) != null).toList();
+            return new Card(page, page, shared.name(), known.stream().filter(one -> _library.getSwccgoCardBlueprint(one).hasVirtualSuffix() == virtual).findFirst()
+                    .orElse(known.isEmpty() ? null : known.get(0)));
+        }
         // "Hoth: North Ridge (4th Marker) (V) (Virtual Block 6)": what is in brackets at the end can be the version or the title's own
         String id = null;
         for (String one : titlesIn(page))

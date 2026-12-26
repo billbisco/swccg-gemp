@@ -158,6 +158,26 @@ public class DeckFinderTests {
         assertNotEquals(DeckFinder.spelling("Han Solo"), DeckFinder.spelling("Han... Solo"));
     }
 
+    @Test
+    public void TwoCardsWithOneTitleAreToldApart() {
+        //test1: Alter of Premiere and of Coruscant, each with a Virtual version
+        when(_public.tournamentDecks(anyInt())).thenReturn(List.of(
+                tournament("premiere", "Bill", "a", "open", "2024-12-05", "1_234," + TROOPER, 0),
+                tournament("virtual", "Bill", "a", "open", "2024-12-04", "200_115", 0),
+                tournament("coruscant", "Bill", "a", "open", "2024-12-03", "12_145*", 0),
+                tournament("light", "Bill", "a", "open", "2024-12-02", "12_54", 0)));
+        when(_public.leagueDecks(anyInt())).thenReturn(List.of());
+        assertEquals(List.of("premiere", "virtual"), find(card("Alter (Premiere)")));
+        assertEquals(List.of("coruscant", "light"), find(card("Alter (Coruscant)")));
+        //test2: the title finds both, and the list of cards offers each
+        DeckFinder.Answer both = _finder.find(card("Alter"), List.of(), deck -> false);
+        assertEquals(List.of("premiere", "virtual", "coruscant", "light"), ids(both));
+        assertEquals(List.of("Alter (Coruscant)", "Alter (Premiere)"), both.cards().stream().map(Choice::label).toList());
+        //test3: the names of the wiki's pages lead to the one card
+        assertEquals(List.of("premiere", "virtual"), find(card("Alter (Dark) (Premiere)")));
+        assertEquals(List.of("coruscant", "light"), find(card("Alter (V) (Dark) (Coruscant) (Virtual Block 7)")));
+    }
+
     private static Question card(String card) {
         return new Question(null, null, null, null, null, null, null, card, null);
     }
