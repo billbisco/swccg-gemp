@@ -32,7 +32,7 @@ import java.util.List;
 public class Card1_018 extends AbstractDroid {
     public Card1_018() {
         super(Side.LIGHT, 3, 2, 0, 4, "LIN-V8K (Elleyein-Veeatekay)", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C1);
-        setLore("Armored military droid which specializes in laying explosive mines. Originally intended to set charges inside ore and spice mines, but has also been converted for military use.");
+        setLore("Representative of armored mining/demolition droids. Converted for military duty. Sets and defuses mines and explosives. LIN-V8K was refurbished by Jawas.");
         setGameText("At any time during your turn, may use 1 Force to 'defuse' (lose) any one mine at same site.");
         addModelType(ModelType.MINING);
     }
