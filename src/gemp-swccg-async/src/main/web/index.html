@@ -111,8 +111,6 @@
 
         function signInScreen() {
             $(".interaction").html("");
-            if (/[?&]sso_error=/.test(window.location.search))
-                $(".error").text("Sign-in didn't finish. Try again.");
             var go = $("<a id='signInButton'>Sign in</a>").attr("href", signInHref()).button();
             $(".interaction").append(go);
             $(".interaction").append("<p>Sign in or create an account on the swccg.com sign-in page. One account for Play, the wiki and the forum.</p>");

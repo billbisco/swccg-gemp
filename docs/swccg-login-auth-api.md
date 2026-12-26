@@ -90,7 +90,9 @@ state, nonce and PKCE S256, bound to a `gempOidcBind` cookie; at most 20 open st
 client IP (429 beyond), and the oldest are evicted when 20 000 are open),
 `GET /gemp-swccg-server/oidc/callback` (checks state, browser binding and `iss`,
 exchanges the code with client_secret_basic, verifies the RS256 ID token,
-re-checks the account with GEMP and sets the normal session cookie), and
+re-checks the account with GEMP and sets the normal session cookie; with an error, or a
+state that is used or unknown, a browser already signed in goes to the hall and any other
+gets a page with a button that starts a new sign-in, logged once as a warning), and
 `POST /gemp-swccg-server/oidc/backchannel-logout` (OIDC back-channel logout:
 logs the player out of GEMP; `/oidc/backchannel` is kept as an alias).
 
