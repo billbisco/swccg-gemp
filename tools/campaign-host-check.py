@@ -141,7 +141,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 # Every Audio that plays anywhere, and how it starts, stops and changes track
-SPY = """(() => { const top = window.top; top.__audios = top.__audios || []; const Real = window.Audio;
+SPY = r"""(() => { const top = window.top; top.__audios = top.__audios || []; // A scene's sound effects (an engine, dropped credits) are not the music
+  top.__music = () => top.__audios.filter((a) => !/\/(engine|credits)-/.test(a.src));
+  const Real = window.Audio;
 window.Audio = function (src) { const a = new Real(); let playing = false, track = src || '';
   const o = { get src() { return track; }, set src(v) { track = v; o.log.push('src ' + v); }, volume: 1, loop: false, log: [],
     get paused() { return !playing; }, play() { playing = true; o.log.push('play'); return Promise.resolve(); },
@@ -229,15 +231,15 @@ def run(out):
         shot(page, '2-table')
         frame.locator('.sb-volume').evaluate("e => { e.value = 40; $(e).trigger('change'); }")
         page.wait_for_timeout(200)
-        check('the slider on the table sets the page\'s player', page.evaluate("__audios.length === 1 && __audios[0].volume") == 0.4,
-              page.evaluate("__audios.map(a => a.volume)"))
+        check('the slider on the table sets the page\'s player', page.evaluate("__music().length === 1 && __music()[0].volume") == 0.4,
+              page.evaluate("__music().map(a => a.volume)"))
         frame.locator('.sb-music-btn').click()
         page.wait_for_timeout(200)
-        check('so does mute', page.evaluate("__audios[0].paused"))
+        check('so does mute', page.evaluate("__music()[0].paused"))
         frame.locator('.sb-music-btn').click()
         page.wait_for_timeout(200)
-        check('and sound again', not page.evaluate("__audios[0].paused"))
-        page.evaluate("__audios[0].log.length = 0")
+        check('and sound again', not page.evaluate("__music()[0].paused"))
+        page.evaluate("__music()[0].log.length = 0")
         # the last hand's cards are still turning when the server says the table is closed
         frame.evaluate("""() => { const P = SabaccTablePage.prototype, showView = P.showView; P.showdownBusy = true;
             P.showView = function () { window.table = this; return showView.apply(this, arguments); }; }""")
@@ -259,8 +261,8 @@ def run(out):
         check('the next scene plays', page.locator('.ss-text').inner_text() in [b.get('text') for b in ITEMS[2]['beats']])
         check('and the table\'s page is gone', len(page.frames) == 1)
         shot(page, '3-next-scene')
-        log = page.evaluate("__audios[0].log")
-        check('the music never stopped or started again', page.evaluate("__audios.length") == 1 and not [x for x in log if x != 'play'], log)
+        log = page.evaluate("__music()[0].log")
+        check('the music never stopped or started again', page.evaluate("__music().length") == 1 and not [x for x in log if x != 'play'], log)
         views = len(S.views)
         page.wait_for_timeout(1200)
         check('nothing polls for a finished table', len(S.views) == views)
@@ -281,11 +283,11 @@ def run(out):
         frame.locator('.sb-prologue-skip').click()
         page.wait_for_selector('.ch-frame', state='detached', timeout=15000)
         check('Skip at the table leads to the map', page.locator('.cp-opp-name').is_visible())
-        check('with the music on', page.evaluate("__audios.length === 1 && !__audios[0].paused"))
+        check('with the music on', page.evaluate("__music().length === 1 && !__music()[0].paused"))
         shot(page, '4-map')
 
         # ---- map, table, map
-        track = page.evaluate("__audios[0].log.length = 0, __audios[0].src")
+        track = page.evaluate("__music()[0].log.length = 0, __music()[0].src")
         page.locator('.cp-opp .cp-btn').click()
         frame = on_screen(page)
         shot(page, '5-sitting')
@@ -298,8 +300,8 @@ def run(out):
         frame.locator('.sb-camp-result a').click(timeout=8000)
         page.wait_for_selector('.ch-frame', state='detached')
         check('the result leads back to the map', page.locator('.cp-opp .cp-btn').inner_text() == 'Sit down')
-        log = page.evaluate("__audios[0].log")
-        check('one track from the map to the table and back', not [x for x in log if x != 'play'] and page.evaluate("__audios[0].src") == track, log)
+        log = page.evaluate("__music()[0].log")
+        check('one track from the map to the table and back', not [x for x in log if x != 'play'] and page.evaluate("__music()[0].src") == track, log)
         check('the page never loaded again', page.evaluate("window.__same === true") and len(page.loads) == 1, page.loads)
         check('no script errors', not page.errors, page.errors)
 
@@ -322,7 +324,7 @@ def run(out):
         S.reset(step=len(ITEMS), active='table-1')
         page = open_page('sabacc.html?gameId=table-1&campaign=1')
         page.wait_for_selector('.sb-camp-bank')
-        check('a table by itself plays its own music', page.evaluate("__audios.length === 1 && __audios[0].src === 'audio/sabacc-song.m4a' && !__audios[0].paused"))
+        check('a table by itself plays its own music', page.evaluate("__music().length === 1 && __music()[0].src === 'audio/sabacc-song.m4a' && !__music()[0].paused"))
         S.close()
         page.locator('.sb-camp-result a').click(timeout=8000)
         page.wait_for_url('**/campaign.html')

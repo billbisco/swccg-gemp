@@ -1151,7 +1151,7 @@
               "sound": "audio/sabacc/prologue/engine-landing.mp3",
               "craft": {"x": 2, "y": -34, "scale": 0.74, "tilt": 6, "gear": 0.2, "lift": 0.5, "glow": 0.6},
               "layers": [{"image": "images/sabacc/prologue/tatooine-desert.jpg", "focus": 56, "stay": 3100}],
-              "say": {"text": "You wake up in the desert.", "delay": 1300, "ms": 3000}
+              "say": {"text": "Tatooine. The Dune Sea.", "delay": 1300, "ms": 3000}
             },
             {
               "name": "touchdown",
@@ -1368,7 +1368,7 @@
             },
             {
               "name": "nearer",
-              "ms": 2300,
+              "ms": 3300,
               "still": 1500,
               "layers": [
                 {
@@ -1377,7 +1377,7 @@
                   "ratio": 0.2,
                   "delay": -150,
                   "in": 450,
-                  "path": [{"at": 0, "x": 1.6, "y": 19, "scale": 0.55}, {"at": 2450, "x": 0.5, "y": 36, "scale": 1}]
+                  "path": [{"at": 0, "x": 2.6, "y": 7, "scale": 0.28}, {"at": 3450, "x": 0.5, "y": 36, "scale": 1}]
                 },
                 {
                   "frames": {
@@ -1393,8 +1393,8 @@
                   "delay": -150,
                   "in": 450,
                   "path": [
-                    {"at": 0, "x": 2, "y": 4.5, "scale": 0.62, "haze": 0.12},
-                    {"at": 2450, "x": 1, "y": 10, "scale": 1.12, "haze": 0}
+                    {"at": 0, "x": 3, "y": 0, "scale": 0.3, "haze": 0.35},
+                    {"at": 3450, "x": 1, "y": 10, "scale": 1.12, "haze": 0}
                   ]
                 }
               ]
