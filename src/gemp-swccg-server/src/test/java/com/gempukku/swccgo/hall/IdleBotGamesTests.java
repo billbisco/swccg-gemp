@@ -10,6 +10,7 @@ import com.gempukku.swccgo.game.save.GameSaveCodec;
 import com.gempukku.swccgo.game.save.InMemoryGameSaveDAO;
 import com.gempukku.swccgo.game.save.SaveBuild;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import org.junit.Test;
 
 import java.lang.reflect.Field;
@@ -55,15 +56,28 @@ public class IdleBotGamesTests extends SeatsHallGame {
         ((Map<String, Long>) get(_game, "_lastSeen")).replaceAll((player, seen) -> seen - minutes * 60_000L);
     }
 
-    /** The game goes on until the table waits for Bill. A bot in a game for two answers at once, so there he plays a while. */
+    /** Bill plays a while; then he stops, and the game goes on until it waits for him. */
     private void waitsForBill() throws Exception {
-        if (_game.getSeatCount() > 2) {
-            assertTrue(waitsFor("Bill"));
-            return;
-        }
-        for (int i = 0; i < 30; i++)
-            assertTrue(_people.get("Bill").answer());
-        assertNotNull(_game.getAwaitingDecision("Bill"));
+        long end = System.currentTimeMillis() + MOST_MILLIS;
+        for (int answers = 0; answers < 30 && System.currentTimeMillis() < end; )
+            if (_people.get("Bill").answer())
+                answers++;
+            else
+                Thread.sleep(1);
+        while (asked() == null && System.currentTimeMillis() < end)
+            Thread.sleep(1);
+        assertNotNull("the table waits for Bill", asked());
+    }
+
+    /** What Bill is asked when it is his turn to speak; null while the game goes on by itself: a bot answers, or the server passes for him. */
+    private AwaitingDecision asked() {
+        return _game.readSabaccTable(() -> {
+            try {
+                return (boolean) get(_game, "_botsScheduled") ? null : _game.getAwaitingDecision("Bill");
+            } catch (Exception exp) {
+                throw new AssertionError(exp);
+            }
+        });
     }
 
     private void againstOneBot() throws Exception {
@@ -161,7 +175,7 @@ public class IdleBotGamesTests extends SeatsHallGame {
                 start("2v2", "Bill:dark", "BEGINNER:light", "BEGINNER:dark", "BEGINNER:light");
             waitsForBill();
             SwccgGameMediator before = _game;
-            int asked = _game.getAwaitingDecision("Bill").getAwaitingDecisionId();
+            int asked = asked().getAwaitingDecisionId();
             nobodyThereFor(24 * 60);
             cleanUp();
             cleanUp();
@@ -169,7 +183,7 @@ public class IdleBotGamesTests extends SeatsHallGame {
             assertFalse(_game.isFinished());
             assertEquals("PLAYING", row().get("status"));
             _people.get("Bill").openThePage();
-            assertEquals(asked, _game.getAwaitingDecision("Bill").getAwaitingDecisionId());
+            assertEquals(asked, asked().getAwaitingDecisionId());
             assertTrue(_people.get("Bill").answer());
             waitsForBill();
             concede("Bill");
