@@ -42,7 +42,7 @@ jobs:
             sleep $((minutes * 60)) > /dev/null
             for pid in $(pgrep -x java); do echo "::group::threads of java $pid"; jstack -l "$pid" || true; echo "::endgroup::"; done
           done) &
-          trap "kill $!" EXIT
+          trap "kill $! 2> /dev/null || true" EXIT
           mvn clean verify -Dsurefire.rerunFailingTestsCount=1
         working-directory: src
 
