@@ -28,13 +28,31 @@
 
 /* On a phone the details stand under the card */
 .ui-dialog:has(> .card-info-stacked:not(.card-info-placed)) { top: 4px !important; left: 0 !important; right: 0; margin: 0 auto; position: fixed !important; }
-.card-info-stacked.card-info-detailed:not(.card-info-placed) { max-height: calc(100vh - 40px * var(--page-shrunk, 1) - 16px); overflow-x: hidden; overflow-y: auto; padding: 4px !important; }
+/* the window is as high as the page the browser shows now, its title stays, and what is under it scrolls */
+.ui-dialog:has(> .card-info-detailed.card-info-stacked:not(.card-info-placed)) { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); }
+.card-info-stacked.card-info-detailed:not(.card-info-placed) { flex: 0 1 auto; min-height: 0 !important; overflow-x: hidden; overflow-y: auto; padding: 4px !important; }
+.card-info-stacked:not(.card-info-placed) #card-info-outer { height: auto !important; }
 .card-info-stacked.card-info-placed { overflow-x: hidden; overflow-y: auto; padding: 4px !important; }
 .card-info-stacked #card-info-inner { flex-direction: column !important; align-items: center; }
 .card-info-stacked #cardEffects { width: 100%; padding: 8px !important; overflow: visible; }
 .card-info-stacked .card-detail { font-size: calc(14px * var(--page-shrunk, 1)); }
 .card-info-stacked .card-info-footer { font-size: calc(14px * var(--page-shrunk, 1)); }
 .card-info-stacked .card-detail button { padding: 0.65em 0.7em; }
+@media (pointer: coarse) {
+    .card-detail button { min-height: 40px; }
+    .card-detail-versions a { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; box-sizing: border-box; }
+    .card-detail-add { flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
+    /* what one mostly comes for stays in sight while the words scroll */
+    .card-info-stacked:not(.card-info-placed) .card-detail-main { position: sticky; bottom: 0; z-index: 11; margin: 0 -8px 6px; padding: 6px 8px; background: #000; border-top: 1px solid #555; box-shadow: 0 10px 0 #000; }
+    .card-info-stacked:not(.card-info-placed) .card-detail-main button { flex: 1 0 auto; min-height: 44px; }
+    .card-info-stacked:not(.card-info-placed):has(.card-detail-main) .card-info-footer, .card-info-stacked:not(.card-info-placed):has(.card-detail-main) .card-wiki-link { position: static !important; }
+}
+/* a phone on its side: the words beside the card */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+    .card-info-stacked:not(.card-info-placed) #card-info-inner { flex-direction: row !important; align-items: flex-start; }
+    .card-info-stacked:not(.card-info-placed) #card-image-content { flex: none; position: sticky; top: 0; }
+    .card-info-stacked:not(.card-info-placed) #cardEffects { width: auto; flex: 1 1 0; }
+}
 .ui-dialog:has(> .card-info-stacked) .ui-dialog-titlebar { padding: 0; font-size: calc(14px * var(--page-shrunk, 1)); line-height: 2.4; }
 .ui-dialog:has(> .card-info-stacked) .ui-dialog-title { margin-left: 0.7em; }
 .ui-dialog:has(> .card-info-stacked) .ui-dialog-titlebar-close { zoom: calc(1.6 * var(--page-shrunk, 1)); }

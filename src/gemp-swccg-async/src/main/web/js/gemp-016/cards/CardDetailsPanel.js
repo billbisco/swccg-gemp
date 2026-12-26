@@ -4,6 +4,7 @@
 	the page says how to load the details and, if cards can be added there, how to add one:
 
 	load(blueprintId, callback, failed), canAdd(), addLabel(), add(card), feedback()
+	remove(card)  {text, count(), run()} for the copies of the card that can be taken out, or null; no button while there is none
 	other(card)  one more button, a list of them, or null: {text, said, run}; run() answers false when it can't be pressed again
 
 	In a game (the inspector) the page also gives:
@@ -222,12 +223,13 @@ class CardDetailsPanel {
 	drawAdd(panel, card, details) {
 		if (!this.page.add || !this.page.canAdd())
 			return;
-		const row = $("<div>", { "class": "card-detail-add" }).appendTo(panel);
+		const row = $("<div>", { "class": "card-detail-add card-detail-main" }).appendTo(panel);
 		const format = details.deckFormat;
 		const refused = details.formats.length === 0 && !(format && format.legal) ? "This version is not legal in any format."
 			: format && !format.legal ? "Not legal in " + format.name + ", the format chosen for this deck." : null;
 		const button = $("<button>", { type: "button" }).text(this.page.addLabel()).appendTo(row);
 		const said = $("<span>", { role: "status" }).appendTo(row);
+		const taken = this.drawRemove(card, button, said);
 		if (refused) {
 			button.prop("disabled", true);
 			said.text(refused);
@@ -236,10 +238,28 @@ class CardDetailsPanel {
 		let added = 0;
 		button.click(() => {
 			this.page.add(card);
+			taken();
 			added++;
 			said.text(added === 1 ? "Added." : "Added " + added + ".");
 			return false;
 		});
+	}
+
+	/** The button that takes a copy out, where the page has one. The answer looks again whether there is a copy. */
+	drawRemove(card, after, said) {
+		const remove = this.page.remove ? this.page.remove(card) : null;
+		if (!remove)
+			return () => { };
+		const button = $("<button>", { type: "button" }).text(remove.text).insertAfter(after);
+		const look = () => { button.toggle(remove.count() > 0); };
+		button.click(() => {
+			remove.run();
+			look();
+			said.text(remove.count() === 0 ? "None left." : remove.count() + " left.");
+			return false;
+		});
+		look();
+		return look;
 	}
 
 	drawOther(panel, card) {

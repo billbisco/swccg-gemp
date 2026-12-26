@@ -56,3 +56,11 @@
 .deckFinder .copy-link { align-self: center; flex: 0 1 auto; max-width: 100%; }
 .deckFinder .copy-link-said { color: #ffcc66; }
 .deckFinder .copy-link:has(input) { flex: 1 1 340px; }
+/* a finger: 42px, and letters of 16px in a field, or an iPhone and an iPad enlarge the page */
+@media (pointer: coarse) {
+    .deckFinder select, .deckFinder input:not([type=checkbox], [type=radio]), .deckFinder .sp-button { height: 42px; font-size: 16px; }
+    .deckFinder select { color-scheme: dark; }
+    .deckFinder summary { padding: 10px 0; }
+    .deckFinder .df-wiki { padding: 10px 6px; }
+    .deckFinder .df-go, .deckFinder .df-buttons button { min-height: 42px; }
+}

@@ -175,7 +175,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         var that = this;
         this.menu = $("<select id='deckLayout' title='Layout of the deck builder' aria-label='Layout'></select>");
         $.each(DeckLayouts.LIST, function (i, layout) {
-            that.menu.append($("<option></option>").attr("value", layout.id).text(layout.name));
+            that.menu.append($("<option></option>").attr("value", layout.id).text(layout.name + (layout.id === "classic" && window.deckPhoneScreen ? " (a computer's page, very small)" : "")));
         });
         if (window.deckNarrow)
             this.menu.children("[value=classic]").remove();
@@ -223,6 +223,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             // The links below the page have no place of their own in a narrow window
             this.ui.manageDecksDiv.append(window.deckNarrow ? $(".page-hall-links") : $("<a id='deckHall' href='hall.html#game-hall'>Game Hall</a>"));
         }
+        if (this.phone && window.deckPhoneScreen && this.ui._joinFix == null)
+            this.foldForPhone();
         // The page closes a card on any click, also on the one that opened it: these clicks end here
         this.list.click(function (event) {
             if ($(event.target).hasClass("deckName")) {
@@ -253,6 +255,53 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             if (id != null)
                 that.setStart(id, event.target.checked);
         });
+    },
+
+    /** A phone has room for the deck, or for all buttons and filters: the ones needed most stay, the others are behind "More" and "Filters". */
+    foldForPhone: function () {
+        var that = this, toolbar = this.ui.manageDecksDiv;
+        toolbar.children("button").filter(function () { return ["My decks", "Save", "Undo", "Redo", "Check"].indexOf($(this).attr("data-word")) < 0; }).add("#deckHall, #collectionSelect, #deckLayout").addClass("deckFolds");
+        this.more = $("<button type='button' id='deckMore'><span class='ui-icon ui-icon-triangle-1-s'></span></button>").button().click(function () {
+            that.foldTools(!toolbar.hasClass("deckFolded"));
+            that.toolsChosen = true;
+        });
+        toolbar.append(this.more);
+        this.foldTools(false);
+
+        var table = $("#filterTable");
+        table.prepend($("#nameInput").closest("tr").addClass("filterStays"));
+        this.filtersButton = $("<button type='button' id='deckFilters' aria-controls='filterTable'></button>").click(function () {
+            table.toggleClass("filtersFolded");
+            that.tellFilters();
+            that.ui.layoutUI(true);
+        });
+        this.ui.cardsScope.append(this.filtersButton);
+        table.addClass("filtersFolded").change(function () { setTimeout(function () { that.tellFilters(); }, 0); });
+        this.tellFilters();
+    },
+
+    foldTools: function (folded) {
+        this.ui.manageDecksDiv.toggleClass("deckFolded", folded);
+        this.more.attr({"aria-expanded": String(!folded), "data-word": folded ? "More" : "Less"}).children(".ui-icon").toggleClass("ui-icon-triangle-1-s", folded).toggleClass("ui-icon-triangle-1-n", !folded);
+    },
+
+    /** The button of the filters says the format, and how many others are chosen: folded away they still count. */
+    tellFilters: function () {
+        var table = $("#filterTable"), format = $("#formatSelect option:selected").text();
+        var others = table.find("tr:not(.filterStays)").find("select:not(#formatSelect, #sortSelect, #productSelect), input[type=text]").filter(function () {
+            return this.nodeName === "SELECT" ? this.selectedIndex > 0 : this.value !== "";
+        }).length;
+        this.filtersButton.attr("aria-expanded", String(!table.hasClass("filtersFolded"))).text("Filters: " + format + (others ? " and " + others + " more" : ""));
+    },
+
+    /** On a phone on its side the pictures of a deck stay large enough to tell apart, and the deck scrolls. */
+    leastHeight: function () {
+        return this.phone && this.view !== "list" ? 440 : 0;
+    },
+
+    /** The frame of the deck ends at the edge of a phone, not behind it. */
+    edge: function () {
+        return this.phone ? 8 : 0;
     },
 
     handButtons: function () {
@@ -348,6 +397,11 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
 
     /** On a touch screen the cards found get at least half of the page; the filters scroll. */
     filtersHeight: function (height, pageHeight) {
+        if (this.filtersButton != null) {
+            this.tellFilters();
+            if ($("#filterTable").hasClass("filtersFolded"))
+                return Math.max.apply(null, [this.ui.cardsScope[0], $("#filterTable")[0]].map(function (e) { return e.offsetTop + e.offsetHeight; })) + 2;
+        }
         return this.touch ? Math.min(height, Math.round((pageHeight - 40) * 0.48)) : height;
     },
 
@@ -442,6 +496,9 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             this.start = DeckNumbers.startOf(this.rows, function (card) { return that.factsOf(card); });
         if (this.phone)
             this.tellTabs();
+        // An empty deck leaves room to show everything one can start with
+        if (this.more != null && !this.toolsChosen)
+            this.foldTools(this.total(this.rows) > 0);
         if (this.view === "list")
             this.drawList();
         if (this.shown)

@@ -62,3 +62,11 @@
     .fd-facts dd { margin-bottom: 8px; }
     .fd-card img { height: 120px; }
 }
+@media (pointer: coarse) {
+    .fd-page .fd-search { font-size: 16px; min-height: 42px; }
+    .fd-page button { min-height: 40px; }
+    .fd-pictures { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+    .fd-pictures input { width: 22px; height: 22px; margin: 0; }
+    .fd-facts a { display: inline-flex; align-items: center; min-height: 40px; }
+    .fd-index a { padding: 11px 4px; }
+}

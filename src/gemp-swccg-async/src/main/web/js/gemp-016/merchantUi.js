@@ -84,6 +84,9 @@ var GempSwccgMerchantUI = Class.extend({
                 });
 
         this.cardInfoDialog = new CardInfoDialog(window.innerWidth, window.innerHeight);
+        // Only the picture is shown here: on a phone the room for words beside it would leave none for the card
+        if (window.merchantTouch)
+            this.cardInfoDialog.detailsRoom = 0;
 
         this.questionDialog = $("<div></div>")
                 .dialog({
@@ -138,9 +141,19 @@ var GempSwccgMerchantUI = Class.extend({
     touchToggle:null,
     touchBar:null,
     filtersOpen:false,
+    touchBeside:false,
+
+    showCard:function (card) {
+        if (window.merchantTouch)
+            this.cardInfoDialog.updateMaxBoundaries(window.innerWidth, window.innerHeight);
+        this.cardInfoDialog.showCard(card);
+    },
 
     layoutTouch:function (width, height) {
-        var beside = width >= 700 && height >= 600;   // a tablet has the filters beside the cards
+        // A tablet has the filters beside the cards, also while its keyboard takes the lower half
+        var typing = this.touchBeside && $(document.activeElement).is("input") && $.contains(this.filterDiv[0], document.activeElement);
+        var beside = width >= 700 && (height >= 600 || typing);
+        this.touchBeside = beside;
         var filtersWidth = beside ? 340 : width, open = beside || this.filtersOpen;
         this.touchToggle.toggle(!beside);
         this.filterDiv.css({position:"absolute", left:0, top:0, width:width});
@@ -152,6 +165,8 @@ var GempSwccgMerchantUI = Class.extend({
         var left = beside ? filtersWidth + 6 : 0;
         this.cardsDiv.css({position:"absolute", left:left, top:top, width:width - left, height:height - top, overflowX:"hidden", overflowY:"auto"})
             .toggle(beside || !open);
+        if (height < 600 && $(document.activeElement).is("input") && $.contains(this.filterDiv[0], document.activeElement))
+            document.activeElement.scrollIntoView({block: "nearest"});
         this.layoutTouchCards();
     },
 
@@ -203,7 +218,7 @@ var GempSwccgMerchantUI = Class.extend({
     dragStopCardFunction:function (event) {
         if (this.dragCardData != null) {
             if (this.dragStartY - event.clientY >= 20) {
-                this.cardInfoDialog.showCard(this.dragCardData);
+                this.showCard(this.dragCardData);
                 this.successfulDrag = true;
             }
             this.dragCardData = null;
@@ -232,7 +247,7 @@ var GempSwccgMerchantUI = Class.extend({
             if (event.which >= 1) {
                 if (!this.successfulDrag) {
                     if (event.shiftKey || event.which > 1 || window.merchantTouch) {
-                        this.cardInfoDialog.showCard(selectedCardElem.data("card"));
+                        this.showCard(selectedCardElem.data("card"));
                         return false;
                     }
                     event.stopPropagation();
@@ -414,7 +429,7 @@ var GempSwccgMerchantUI = Class.extend({
         this.cardsGroup.setBounds(0, 0, cardsGroupWidth, cardsGroupHeight);
 
         this.pocketDiv.css({position:"absolute", left:filterWidth - 60, top:35, width:60, height:18});
-        this.hideMerchantDiv.css({position:"absolute", left:filterWidth - 100, top:62, width:100, height:18});
+        this.hideMerchantDiv.css({position:"absolute", left:filterWidth - 100, top:56, width:100, height:18});
         this.countDiv.css({position:"absolute", left:filterWidth - 175, top:80, width:175, height:20});
     },
 

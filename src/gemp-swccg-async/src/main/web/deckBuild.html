@@ -141,6 +141,11 @@
                             wide = $(window).width();
                             panes.sizePane("east", half());
                         }
+                        // After turning, an open window is in the middle again and no wider than the page
+                        if (window.deckTablet)
+                            $(".ui-dialog-content:visible").not(".card-info-stacked").each(function () {
+                                $(this).dialog("option", {width: Math.min($(this).dialog("option", "width"), $(window).width() - 8), position: {my: "center", at: "center", of: window}});
+                            });
                         ui.layoutUI(true);
                     });
 

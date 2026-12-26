@@ -14,6 +14,9 @@ class CardInfoDialog {
 
 	cardDisplay = null;
 
+	// The words beside the card take this much of the window; 0 on a page that shows the picture only
+	detailsRoom = CardInfoDialog.DetailsWidth;
+
 	maxHeight = null;
 	maxWidth = null;
 
@@ -161,7 +164,7 @@ class CardInfoDialog {
 	}
 
 	updateMaxBoundaries(width, height) {
-		this.maxWidth = this.stacked ? width - CardInfoDialog.DialogPadding * 2 : width - CardInfoDialog.DetailsWidth - CardInfoDialog.DialogPadding;
+		this.maxWidth = this.stacked ? width - CardInfoDialog.DialogPadding * 2 : width - this.detailsRoom - CardInfoDialog.DialogPadding;
 
 		// Title bar, slider and the line under the card
 		this.maxHeight = height - (CardInfoDialog.DialogPadding * 3) - CardInfoDialog.FooterHeight;
