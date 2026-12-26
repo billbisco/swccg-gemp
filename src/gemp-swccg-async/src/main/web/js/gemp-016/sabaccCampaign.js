@@ -1,12 +1,42 @@
 // The Sabacc Campaign journey page (swccg-guild/work#1802, #1803). Lando strands you on Tatooine with a few pity
 // credits; you win your way from the Dune Sea to Jabba's Palace, the Death Star, Echo Base and Cloud City.
 // The server keeps the purse, the banks and the story (GET /sabacc/campaign); this page draws the route, the
-// chapter you're looking at, its opponents, and the story pages as a full-screen overlay.
+// chapter you're looking at, its opponents, and the story pages as a full-screen overlay. The page stays loaded for the
+// whole campaign: the tables (sabacc.html) run inside it through campaignHost.js, and it owns the music
+// (SabaccScenes.music), which the tables ask to change track (swccg-guild/work#1849).
 var SabaccCampaignPage = (function () {
     // Bill's lair art, in route order, for chapters that don't name their own
     var FALLBACK_ART = ["images/sabacc/bg-dune-ls.png", "images/sabacc/bg-palace-ds.png", "images/sabacc/bg-trooper-ds.png",
         "images/sabacc/bg-trooper-ls.png", "images/sabacc/bg-cloud-ls.png"];
     var PURSE_KEY = "sabaccCampaignPurse";
+    var TABLE_PAGE = "sabacc.html";
+    var MAP_MUSIC = "audio/sabacc-song.m4a"; // the campaign tables' track, so sitting down doesn't change it
+
+    /** Calls back once the pictures are here, or after a moment: nothing is uncovered before its picture can be drawn. */
+    function whenLoaded(images, done) {
+        var left = 0, called = false;
+        var one = function () {
+            if (--left <= 0 && !called) {
+                called = true;
+                done();
+            }
+        };
+        images = $.grep(images, function (src) { return !!src; });
+        left = images.length || 1;
+        if (!images.length)
+            one();
+        $.each(images, function (i, src) {
+            var img = new Image();
+            img.onload = img.onerror = one;
+            img.src = src;
+        });
+        setTimeout(function () { left = 0; one(); }, 2000);
+    }
+
+    /** The pictures of a scene's beats, in order. */
+    function sceneBackgrounds(item) {
+        return $.map((item && item.beats) || [], function (beat) { return beat.bg ? SabaccScenes.resolve(beat.bg) : null; });
+    }
 
     function SabaccCampaignPage() {
         this.demo = getUrlParam("demo") === "1";
@@ -15,6 +45,8 @@ var SabaccCampaignPage = (function () {
         this.story = [];         // pages being shown
         this.storyAt = 0;
         this.busy = false;
+        this.ahead = null;       // the prologue's next step, fetched during the last line of a scene
+        this.visited = false;    // the map has been drawn since the page loaded
     }
 
     SabaccCampaignPage.prototype.url = function (path) {
@@ -30,6 +62,11 @@ var SabaccCampaignPage = (function () {
         $(".cp-restart").click(function () { that.restart(); });
         $(".cp-story-again").click(function () { that.storySoFar(); });
         $(".cp-prologue-again").click(function () { that.replayPrologue(); });
+        $(".cp-sound").click(function () {
+            SabaccScenes.music.toggle();
+            that.drawSound();
+        });
+        CampaignHost.setMusic(SabaccScenes.music);
         $(document).keydown(function (e) {
             if ($(".cp-story").is(":visible") && (e.which === 13 || e.which === 32 || e.which === 39)) {
                 e.preventDefault();
@@ -39,20 +76,30 @@ var SabaccCampaignPage = (function () {
         this.load();
     };
 
-    SabaccCampaignPage.prototype.load = function () {
+    /** Reads the campaign and shows it; {@code got}, if given, takes the answer instead (null: it could not be read). */
+    SabaccCampaignPage.prototype.load = function (got) {
         var that = this;
         if (this.demo) {
             this.show(SabaccCampaignDemo.state());
             return;
         }
         $.ajax({
-            type: "GET", url: this.url("/sabacc/campaign"), cache: false, dataType: "json",
-            success: function (body) { that.show(body); },
+            type: "GET", url: this.url("/sabacc/campaign"), cache: false, dataType: "json", timeout: 30000,
+            success: function (body) {
+                if (got)
+                    got(body);
+                else
+                    that.show(body);
+            },
             error: function (xhr) {
+                $("body").removeClass("cp-in-prologue");
+                CampaignHost.uncover();
                 if (xhr && xhr.status === 401)
                     that.fatal("Log in to play the campaign.", "hall.html", "Go to the Hall");
                 else
                     that.fatal("The campaign could not be loaded.", "hall.html", "Back to the Hall");
+                if (got)
+                    got(null);
             }
         });
     };
@@ -90,6 +137,8 @@ var SabaccCampaignPage = (function () {
         this.state = state;
         this.drawPurse();
         if (!state.started) {
+            $("body").removeClass("cp-in-prologue");
+            CampaignHost.uncover();
             this.drawStart();
             return;
         }
@@ -97,6 +146,10 @@ var SabaccCampaignPage = (function () {
             this.playPrologue(state);
             return;
         }
+        $("body").removeClass("cp-in-prologue");
+        if (!this.demo)
+            SabaccScenes.music.play(MAP_MUSIC);
+        this.drawSound();
         $(".cp-prologue-again").toggle(!!state.prologueAvailable);
         var chapters = state.chapters || [];
         if (!this.picked || !this.chapter(this.picked) || this.chapter(this.picked).state === "locked")
@@ -109,6 +162,17 @@ var SabaccCampaignPage = (function () {
         $(".cp-restart").show();
         if (!chapters.length)
             $(".cp-chapter").html("<p class='cp-chapter-locked'>The campaign has no chapters yet.</p>");
+        // Opened (or refreshed) while a table is running: straight back to it. Later the map offers it as a button.
+        var first = !this.visited;
+        this.visited = true;
+        if (first && state.activeGameId)
+            this.openTable(state.activeGameId);
+        else
+            CampaignHost.uncover();
+    };
+
+    SabaccCampaignPage.prototype.drawSound = function () {
+        $(".cp-sound").show().text(SabaccScenes.music.level() > 0 ? "Sound on" : "Sound off");
     };
 
     SabaccCampaignPage.prototype.chapter = function (id) {
@@ -288,7 +352,7 @@ var SabaccCampaignPage = (function () {
             sit.attr("disabled", "disabled").attr("title", o.why || "Your purse can't cover the minimum bet");
         if (this.state.activeGameId && state !== "locked") {
             sit.removeAttr("disabled").removeClass("cp-btn-primary").text("Back to your table");
-            sit.unbind("click").click(function () { that.goToTable(that.state.activeGameId); });
+            sit.unbind("click").click(function () { that.openTable(that.state.activeGameId); });
             card.append(body.append(sit));
             return card;
         }
@@ -344,7 +408,7 @@ var SabaccCampaignPage = (function () {
         this.post("/sabacc/campaign/sit", { dealerId: o.dealerId }, function (body) {
             that.busy = false;
             if (body && body.gameId) {
-                that.goToTable(body.gameId);
+                that.openTable(body.gameId);
                 return;
             }
             if (body && body.error)
@@ -353,12 +417,46 @@ var SabaccCampaignPage = (function () {
         });
     };
 
-    SabaccCampaignPage.prototype.goToTable = function (gameId) {
-        var url = "sabacc.html?gameId=" + encodeURIComponent(gameId) + "&campaign=1";
-        var participantId = getUrlParam("participantId");
-        if (participantId != null)
-            url += "&participantId=" + encodeURIComponent(participantId);
-        window.location.href = url;
+    /**
+     * Opens a table inside this page. opts: prologue (a step of the prologue: Back leaves the page, not the table);
+     * hold (load it out of sight; CampaignHost.current().show() brings it on).
+     */
+    SabaccCampaignPage.prototype.openTable = function (gameId, opts) {
+        var that = this;
+        opts = opts || {};
+        return CampaignHost.play({
+            page: TABLE_PAGE, gameId: gameId, title: "Sabacc table",
+            params: { campaign: 1, participantId: getUrlParam("participantId") },
+            hold: opts.hold, back: !opts.prologue,
+            cover: opts.prologue ? null : this.artFor(this.chapter(this.picked)),
+            onFinished: function (result, done) { that.tableOver(gameId, result, done, 0); }
+        });
+    };
+
+    /** The table is over (or left): what comes next is drawn behind its last picture, which then fades. */
+    SabaccCampaignPage.prototype.tableOver = function (gameId, result, done, tries) {
+        var that = this;
+        this.load(function (state) {
+            if (state && result && tries < 6 && (state.activeGameId === gameId || (state.prologue && state.prologue.gameId === gameId))) {
+                // the server is still closing the table
+                setTimeout(function () { that.tableOver(gameId, result, done, tries + 1); }, 400);
+                return;
+            }
+            if (!state) {
+                done();
+                return;
+            }
+            var next = state.prologue && state.prologue.item;
+            if (state.prologue && (state.prologue.gameId || (next && next.type === "table"))) {
+                // From one table straight to the next: this one stays in sight until that one is there
+                that.show(state);
+                return;
+            }
+            whenLoaded(state.prologue ? sceneBackgrounds(next).slice(0, 1) : [], function () {
+                that.show(state);
+                done();
+            });
+        });
     };
 
     SabaccCampaignPage.prototype.restart = function () {
@@ -448,6 +546,7 @@ var SabaccCampaignPage = (function () {
         var that = this;
         var pr = state.prologue || {};
         var item = pr.item;
+        var arriving = !$("body").hasClass("cp-in-prologue");
         $("body").addClass("cp-in-prologue");
         if (!item) {
             this.post("/sabacc/campaign/prologue/skip", {}, function (body) { that.leavePrologue(body); });
@@ -456,14 +555,15 @@ var SabaccCampaignPage = (function () {
         if (pr.gameId || item.type === "table") {
             // The scripted table: straight to it (sitting again returns the same table)
             if (pr.gameId) {
-                this.goToTable(pr.gameId, true);
+                this.showPrologueTable(pr.gameId);
                 return;
             }
             this.post("/sabacc/campaign/prologue/sit", {}, function (body) {
                 if (body && body.gameId)
-                    that.goToTable(body.gameId, true);
-                else if (body && body.error) {
-                    that.toast(body.error);
+                    that.showPrologueTable(body.gameId);
+                else {
+                    if (body && body.error)
+                        that.toast(body.error);
                     that.leavePrologue(null);
                 }
             });
@@ -472,11 +572,22 @@ var SabaccCampaignPage = (function () {
         if (this.playingScene === pr.step)
             return;
         this.playingScene = pr.step;
+        var pictures = sceneBackgrounds(item);
+        whenLoaded(pictures, function () { }); // the scene's places, before they are needed
         SabaccScenes.play(item, {
-            music: pr.music,
+            // On the way through, the track goes on from the step before; a scene that wants another names it
+            music: arriving ? pr.music : null,
             vars: { ship: (pr.ship || {}).name },
+            onBeat: function (at, count) {
+                // (the last scene of all counts as watched only once it is over)
+                if (at === count - 1 && pr.step + 1 < pr.steps)
+                    that.fetchAhead(pr);
+            },
             onDone: function () {
-                that.post("/sabacc/campaign/prologue/next", { step: pr.step }, function (body) {
+                // The scene fades out over its own last place, which stays until the next step is on the screen
+                CampaignHost.cover(pictures[pictures.length - 1]);
+                that.fetchAhead(pr).done(function (body) {
+                    that.ahead = null;
                     that.playingScene = null;
                     if (body && body.prologue)
                         that.show(body);
@@ -485,15 +596,65 @@ var SabaccCampaignPage = (function () {
                 });
             },
             onSkip: function () {
-                that.post("/sabacc/campaign/prologue/skip", {}, function (body) { that.leavePrologue(body); });
+                CampaignHost.cover(pictures[pictures.length - 1]);
+                that.skipPrologue();
             }
         });
+        CampaignHost.uncover();
+    };
+
+    /**
+     * The step after a scene: asked for as the scene's last line comes up, so that a table is loaded, out of sight, by the
+     * time the player has read it. Answers a promise of the campaign as it is then.
+     */
+    SabaccCampaignPage.prototype.fetchAhead = function (pr) {
+        var that = this;
+        if (this.ahead && this.ahead.step === pr.step)
+            return this.ahead.promise;
+        var answer = $.Deferred();
+        this.ahead = { step: pr.step, promise: answer.promise() };
+        this.post("/sabacc/campaign/prologue/next", { step: pr.step }, function (body) {
+            var item = body && body.prologue && body.prologue.item;
+            if (!item || item.type !== "table" || body.prologue.gameId) {
+                answer.resolve(body);
+                return;
+            }
+            that.post("/sabacc/campaign/prologue/sit", {}, function (sat) {
+                if (sat && sat.gameId) {
+                    body.prologue.gameId = sat.gameId;
+                    that.openTable(sat.gameId, { prologue: true, hold: true });
+                }
+                answer.resolve(body);
+            });
+        });
+        return this.ahead.promise;
+    };
+
+    SabaccCampaignPage.prototype.showPrologueTable = function (gameId) {
+        var game = CampaignHost.current();
+        if (!game || game.gameId !== gameId || game.isOver())
+            game = this.openTable(gameId, { prologue: true, hold: true });
+        game.show();
+    };
+
+    SabaccCampaignPage.prototype.skipPrologue = function () {
+        var that = this;
+        var skip = function () {
+            that.ahead = null;
+            if (CampaignHost.current())
+                CampaignHost.current().remove();
+            that.post("/sabacc/campaign/prologue/skip", {}, function (body) { that.leavePrologue(body); });
+        };
+        // a table that is just being opened must be there before the skip lets go of it
+        if (this.ahead)
+            this.ahead.promise.done(skip);
+        else
+            skip();
     };
 
     SabaccCampaignPage.prototype.leavePrologue = function (body) {
         this.playingScene = null;
-        SabaccScenes.music.stop();
-        $("body").removeClass("cp-in-prologue");
+        this.ahead = null;
         if (body && !body.error)
             this.show(body);
         else

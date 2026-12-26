@@ -173,6 +173,60 @@ public class SabaccCheatCallTests {
         assertEquals(0.06, LandoSleight.CAMPAIGN_FALSE_TELLS, 1e-9);
     }
 
+    /** At an ordinary table the changed card is shown once the hand is settled, never while the punter is deciding. */
+    @SuppressWarnings("unchecked")
+    @Test
+    public void theSwappedCardIsShownOnlyOnceTheHandIsSettled() throws Exception {
+        LandoSleight sleight = new LandoSleight(1, 3, null).withFalseTells(0.5);
+        SabaccTable[] seated = new SabaccTable[1];
+        int[] asked = {0}, shown = {0};
+        Events bank = new Events() {
+            @Override
+            public void onTableEvent(SwccgGame game, String event, SabaccHandResult result) {
+                super.onTableEvent(game, event, result);
+                if (result == null)
+                    return;
+                java.util.Map<String, Object> last = SabaccTableView.lastResult(seated[0]);
+                java.util.Map<String, Object> swap = (java.util.Map<String, Object>) last.get("swap");
+                assertEquals(event + ": shown exactly when he cheated", sleight.cheatedThisHand(), swap != null);
+                if (swap == null)
+                    return;
+                shown[0]++;
+                List<java.util.Map<String, Object>> cards = (List<java.util.Map<String, Object>>) last.get("dealerCards");
+                assertEquals(swap.get("to"), cards.get((Integer) swap.get("index")));
+                assertEquals(Math.round(result.dealersTotal()), swap.get("totalAfter"));
+                assertNotEquals(swap.get("totalBefore"), swap.get("totalAfter"));
+                if (cards.stream().allMatch(c -> "fixed".equals(c.get("kind"))) && "fixed".equals(((java.util.Map<String, Object>) swap.get("from")).get("kind"))) {
+                    int before = (Integer) swap.get("totalAfter") - (Integer) ((java.util.Map<String, Object>) swap.get("to")).get("value")
+                            + (Integer) ((java.util.Map<String, Object>) swap.get("from")).get("value");
+                    assertEquals("the cards add up to the total before", swap.get("totalBefore"), before);
+                }
+            }
+        };
+        JSONArray decks = dealerDecks();
+        JSONObject lando = null, other = null;
+        for (int i = 0; i < decks.size(); i++) {
+            if ("lando-dark".equals(decks.getJSONObject(i).getString("id")))
+                lando = decks.getJSONObject(i);
+            if ("lando-light".equals(decks.getJSONObject(i).getString("id")))
+                other = decks.getJSONObject(i);
+        }
+        Table table = new Table(lando, other, bank, new Bot(3, 10), 60, true, true, t -> seated[0] = t.withHandHook(sleight).withCheatCalls(sleight))
+                .withAi(DEALER, new SabaccAi())
+                .withAi(PUNTER, new SabaccAi(10) {
+                    @Override
+                    public String decide(String playerId, com.gempukku.swccgo.logic.decisions.AwaitingDecision decision, com.gempukku.swccgo.game.state.GameState gameState) {
+                        if (decision.getText().contains("Call the cheat?")) {
+                            asked[0]++;
+                            assertFalse("the answer isn't given away", SabaccTableView.lastResult(seated[0]).containsKey("swap"));
+                        }
+                        return super.decide(playerId, decision, gameState);
+                    }
+                });
+        table.start().playOut();
+        assertTrue("asked while he had cheated", asked[0] > 0 && shown[0] > 0);
+    }
+
     /** The campaign's Lando lines cover a call either way. */
     @Test
     public void landoHasLinesForACall() throws Exception {
