@@ -7,9 +7,11 @@
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fonts/sabacc/inter-latin-600-normal.woff") format("woff"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/sabacc/inter-latin-700-normal.woff") format("woff"); }
 
-html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
-#sabacc-viewport { position: fixed; inset: 0; background: #0a0705; }
-#sabacc-stage { position: absolute; width: 1440px; height: 900px; transform-origin: 0 0; overflow: hidden;
+/* clip, not only hidden: a hidden box still scrolls when the browser brings a control into view (a click, Tab, the
+   keyboard), and then the dealer is off the screen */
+html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; overflow: clip; }
+#sabacc-viewport { position: fixed; inset: 0; background: #0a0705; overflow: hidden; overflow: clip; }
+#sabacc-stage { position: absolute; width: 1440px; height: 900px; transform-origin: 0 0; overflow: hidden; overflow: clip;
     font-family: Inter, system-ui, sans-serif; color: #f3ecdc; background: #0a0705; }
 #sabacc-stage button { font-family: Inter, system-ui, sans-serif; cursor: pointer; }
 #sabacc-stage button[disabled] { opacity: 0.5; cursor: default; }

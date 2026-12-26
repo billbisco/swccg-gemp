@@ -867,9 +867,8 @@ public class SabaccCampaign {
                     if (item.raw().get("intro") != null)
                         current.put("intro", item.raw().get("intro"));
                 } else {
-                    current.put("beats", item.raw().get("beats"));
-                    if (item.raw().get("music") != null)
-                        current.put("music", item.raw().get("music"));
+                    // A scene as it is written: its beats and whatever they use (music, the flights they name)
+                    current.putAll(item.raw());
                 }
                 prologue.put("item", current);
             }

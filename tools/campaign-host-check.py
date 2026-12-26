@@ -36,7 +36,7 @@ class Server:
         if self.step < len(ITEMS):
             item = ITEMS[self.step]
             body['prologue'] = {'step': self.step, 'steps': len(ITEMS), 'music': PROLOGUE['music'], 'ship': PROLOGUE['ship'],
-                                'item': {k: item[k] for k in ('type', 'id', 'beats', 'music') if k in item}}
+                                'item': {k: item[k] for k in item if item['type'] == 'scene' or k in ('type', 'id')}}
             if self.game:
                 body['prologue']['gameId'] = self.game
         return body
