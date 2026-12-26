@@ -132434,7 +132434,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Being stationed at Endor during the construction of the second Death Star allows Imperial pilots time to train in the latest starfighter combat techniques.",
-    "gameText": "Deploy on table. Tallon Roll is canceled. Once per turn, may reveal an unpiloted starfighter from hand to [upload] its matching pilot character (or vice versa) and deploy both simultaneously. Your unique (•) TIEs (except Scythe Squadron TIEs) at systems may use 1 Force to relocate (as a regular move) to system within 3 parsecs. [Immune to Alter]",
+    "gameText": "Deploy on table. Tallon Roll is canceled. Once per turn, may reveal an unpiloted starfighter from hand to [upload] its matching pilot character (or vice versa) and deploy both simultaneously. Your unique (•) TIEs (except Scythe Squadron TIEs) at systems may use 1 Force to relocate (as a regular move) to a system within 3 parsecs. [Immune to Alter]",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -139164,7 +139164,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Actions borne of the love for one's planet can heavily outweigh those generated from simple battle orders.",
-    "gameText": "If We Have A Plan on table, deploy on table. Wokling is canceled. While you occupy Theed Palace Throne Room, you may ignore your Objective's location deployment restrictions. Once per game, may [upload] an [Episode I] system and/or a [Theed Palace] leader. [Immune to Alter]",
+    "gameText": "If We Have A Plan on table, deploy on table. Wokling is canceled. While you occupy Theed Palace Throne Room, you may ignore your Objective's location deployment restrictions. Once per game, may [upload] an [Episode I] system and/or [Theed Palace] leader. [Immune to Alter]",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -144205,7 +144205,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Starship blaster, often slung in turret mounts to take advantage of light weight and quick targeting motions. Installed on many starships including the Millennium Falcon.",
-    "gameText": "If Finn and either Poe or Rey are in battle together, you may add two battle destiny. OR [Download] Finn aboard any starship or vehicle.",
+    "gameText": "If Finn and either Poe or Rey are in a battle together, you may add two battle destiny. OR [Download] Finn aboard any starship or vehicle.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -150532,7 +150532,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "First perfected by Corellian starship battle tacticians, this dangerous counter-maneuver has saved numerous hot-shot pilots in life-or-death situations.",
-    "gameText": "During battle, target opponent's starfighter with your snub fighter. Starfighter's gametext (except related to any capacity and the ability and identity of any permanent pilots) is canceled. OR If your pilot of ability < 3 was just lost from aboard a snub fighter, take pilot into hand.",
+    "gameText": "During battle, target opponent's starfighter with your snub fighter. Starfighter's game text (except related to any capacity and the ability and identity of any permanent pilots) is canceled. OR If your pilot of ability < 3 was just lost from aboard a snub fighter, take pilot into hand.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -150987,7 +150987,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, during battle at sites related to systems you occupy, for each piloted unique (•) snub fighter present at that system, your total power is +2. Once during your draw phase, if a system is 'liberated', may place a card from your Lost Pile out of play to retrieve 1 Force. Flip this card if you do not occupy two battlegrounds (unless four Rebels are on table).",
+    "gameText": "While this side up, during battles at sites related to systems you occupy, for each piloted unique (•) snub fighter present at that system, your total power is +2. Once during your draw phase, if a system is 'liberated', may place a card from your Lost Pile out of play to retrieve 1 Force. Flip this card if you do not occupy two battlegrounds (unless four Rebels are on table).",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -154958,7 +154958,7 @@
     "cardTypes": [
       "EPIC_EVENT"
     ],
-    "gameText": "Once per game, deploy on Death Star; it is hyperspeed = 2. Superlaser may not target planet systems. Once during your control phase, may fire Superlaser as follows: Prepare Single Reactor Ignition: If Death Star orbiting Jedha or Scarif, target your related unique (•) battleground site, even if converted (regardless of objective restrictions). Fire!: Draw destiny. It's Beautiful: If destiny +X > 8, site is 'blown away,' and opponent loses 3 Force. X = number of Death Star sites on table.",
+    "gameText": "Once per game, deploy on Death Star; it is hyperspeed = 2. Superlaser may not target planet systems. Once during your control phase, may fire Superlaser as follows: Prepare Single Reactor Ignition: If Death Star orbiting Jedha or Scarif, target your related unique (•) battleground site, even if converted (regardless of objective restrictions). Fire!: Draw destiny. It's Beautiful: If destiny + X > 8, site is 'blown away' and opponent loses 3 Force. X = number of Death Star sites on table.",
     "deployCost": 0.0,
     "destiny": 0.0,
     "credits": 0,
@@ -154999,7 +154999,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "'I shall assume full responsibility for losing them and apologize to Lord Vader.' Needa discovered that Vader was only slightly more forgiving than the Emperor.",
-    "gameText": "During battle, lose an Imperial leader piloting your Star Destroyer. For remainder of turn, that Star Destroyer draws two battle destiny if unable to otherwise, is immune to attrition, and its power may not be increased by Imperial pilots aboard (except Vader).",
+    "gameText": "During battle, lose an Imperial leader piloting your Star Destroyer. For remainder of turn, that Star Destroyer draws 2 battle destiny if unable to otherwise, is immune to attrition, and its power may not be increased by Imperial pilots aboard (except Vader).",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -156144,7 +156144,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Wookiees are known to be creatures of great emotion and are very protective of family and friends. Chewbacca has come to treat Luke as a member of his own family.",
-    "gameText": "Deploy on your non-alien, non-Jedi character. When deployed, choose a species of an alien here. Character gains that species. Aliens of that species may deploy (for -1Force if non-unique) or move here as a 'react'. While on Endor, adds one [Light Side Force] icon.",
+    "gameText": "Deploy on your non-alien, non-Jedi character. When deployed, choose a species of an alien here. Character gains that species. Aliens of that species may deploy (for -1 Force if non-unique) or move here as a 'react'. While on Endor, adds one [Light Side Force] icon.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -158726,7 +158726,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on table. Once per game, if Quiet Mining Colony on table, may search your hand and/or Reserve Deck and reveal an [Independent] starfighter and matching pilot; place both in hand, reshuffle; they each deploy -1 this turn. Once per game, if a battle just initiated at Bespin system while Executor there, may cancel that battle unless opponent uses 15 Force. [Immune to Alter.]",
+    "gameText": "Deploy on table. Once per game, if Quiet Mining Colony on table, may search your hand and/or Reserve Deck and reveal an [Independent] starfighter and matching pilot; place both in hand, reshuffle; they each deploy -1 this turn. Once per game, if a battle just initiated at Bespin system with Executor there, may cancel that battle unless opponent uses 15 Force. [Immune to Alter.]",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -161978,7 +161978,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy Vader's Castle, [Set 13] Visage Of The Emperor, and a [Cloud City] site with exactly one [DS] icon.\nFor remainder of game, you may not deploy characters except bounty hunters, droids, and Imperials. Where you have an Inquisitor, your total battle destiny is +1 (+2 if with a 'Hatred' card). Inquisitors are destiny +1.\nWhile this side up, once per turn, may [download] a [Cloud City] or Malachor battleground site.\nFlip this card if Vader is at a battleground site unless Luke, a Jedi, or a Padawan at a battleground site.",
+    "gameText": "Deploy Vader's Castle, [Set 13] Visage Of The Emperor, and a [Cloud City] site with exactly one [Dark Side Force].\nFor remainder of game, you may not deploy characters except bounty hunters, droids, and Imperials. Where you have an Inquisitor, your total battle destiny is +1 (+2 if with a 'Hatred' card). Inquisitors are destiny +1.\nWhile this side up, once per turn, may [download] a [Cloud City] or Malachor battleground site.\nFlip this card if Vader is at a battleground site unless Luke, a Jedi, or a Padawan at a battleground site.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -170951,7 +170951,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "gameText": "Take an admiral or general into hand from Reserve Deck; reshuffle. OR If your admiral is in battle at a system (or your general is in battle at a site), prevent opponent from drawing more than one battle destiny (your total battle destiny is +1 if a moff in battle). OR Raise your converted location to the top.",
+    "gameText": "Take an admiral or general into hand from Reserve Deck; reshuffle. OR If your admiral is in battle at a system (or your general is in battle at a site), prevent opponent from drawing more than one battle destiny (and if a moff in battle, your total battle destiny is +1). OR Raise your converted location to the top.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -184083,7 +184083,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "gameText": "Your clones are armor +2 for remainder of turn. OR Cancel You Are Beaten. OR If your clone in battle, cancel an attempt by opponent to target your character to be lost. [Immune to Sense.] OR If you just drew a clone for destiny, add 1 to that destiny draw.",
+    "gameText": "For remainder of turn, your clones are armor +2. OR Cancel You Are Beaten. OR If your clone in battle, cancel an attempt by opponent to target your character to be lost. [Immune to Sense.] OR If you just drew a clone for destiny, add 1 to that destiny.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -184954,7 +184954,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "gameText": "Deploy on a Sith. May add 1 to Force drain if present at opponent's site. May target a character (twice per battle if on Ventress). Draw two destiny. Subtract 2 from total if this weapon already fired this battle. Target hit, and its forfeit = 0, if total destiny > defense value.",
+    "gameText": "Deploy on a Sith. If present at opponent's site, may add 1 to Force drain here. May target a character (twice per battle if on Ventress). Draw two destiny. Subtract 2 from total if this weapon already fired this battle. Target hit, and its forfeit = 0, if total destiny > defense value.",
     "destiny": 1.0,
     "credits": 0,
     "icons": [
@@ -196631,7 +196631,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "There are many different paths to becoming a Jedi, each with its own risks and consequences. A student must choose wisely.",
-    "gameText": "Once per game, deploy a Lift Tube from outside your deck. [Immune to Sense.] OR [Upload] [Set 0] Imperial Decree. OR Cancel Path Of Least Resistance or Run Luke, Run! OR Cancel opponent's Mos Eisley or Upper Plaza Corridor site game text for remainder of turn.",
+    "gameText": "Once per game, deploy a Lift Tube from outside your deck. [Immune to Sense.] OR Cancel Path Of Least Resistance or Run Luke, Run! OR [Upload] [Set 0] Imperial Decree. OR Cancel opponent's Mos Eisley or Upper Plaza Corridor game text for remainder of turn.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -196874,7 +196874,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'With the blast shield down, I can't even see. How am I supposed to fight?'",
-    "gameText": "Deploy on table. If C-3PO at a non-battleground, once during your turn, may peek at the top two cards of Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.",
+    "gameText": "Deploy on table. Once during your turn, if C-3PO at a non-battleground, may peek at the top two cards of your Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -197167,7 +197167,7 @@
       "DROID"
     ],
     "lore": "Female.",
-    "gameText": "[Episode VII] characters deploy -1 here. During battle, each player with two other participating [Episode VII] characters may add a destiny to attrition. While with Kazuda, Poe or Rey, gains Resistance Agent.",
+    "gameText": "[Episode VII] characters deploy -1 here. During battle, each player with two other participating [Episode VII] characters may add one destiny to attrition. While with Kazuda, Poe, or Rey, gains Resistance Agent.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -197368,7 +197368,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'I don't like the look of this.'",
-    "gameText": "Deploy on table. If 4-LOM at a non-battleground, once during your turn, may peek at the top two cards of Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.",
+    "gameText": "Deploy on table. Once during your turn, if 4-LOM at a non-battleground, may peek at the top two cards of your Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -197657,7 +197657,7 @@
     "cardTypes": [
       "CREATURE"
     ],
-    "gameText": "Habitat: Ahch-To sites, either player's starship (uses no capacity). Does not attack. Starship porg is aboard or characters present with porg are power and defense value -1 (+2 if yours). Adds one [Light Side] icon here.",
+    "gameText": "Habitat: Ahch-To sites, either player's starship card (uses no capacity). Does not attack. Starship porg is aboard or characters present with porg are power and defense value -1 (+2 if yours). Adds one [Light Side] icon here.",
     "deployCost": 2.0,
     "destiny": 5.0,
     "credits": 0,
@@ -198170,7 +198170,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'Perhaps you think you're being treated unfairly?' 'No.' 'Good. It would be unfortunate if I had to leave a garrison here.'",
-    "gameText": "If you control two Cloud City sites and opponent controls none, deploy on [Special Edition] Bespin. At related sites where you have an alien/Imperial pair, your Force drains are +1 and, if you just won a battle there, may take any one card into hand from Used Pile; reshuffle.",
+    "gameText": "If you control two Cloud City sites and opponent controls none, deploy on [Special Edition] Bespin system. At related sites where you have an alien/Imperial pair, your Force drains are +1 and, if you just won a battle there, may take any card into hand from Used Pile; reshuffle. [Immune to Alter.]",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -202927,7 +202927,7 @@
       "REBEL"
     ],
     "lore": "Military advisor to Mon Mothma. Leader of commando project. Corellian native. Defected to the Alliance shortly after the Battle of Yavin. Rescued by Rogue Squadron.",
-    "gameText": "Scout. Once during your deploy phase, if present at a battleground, may [upload] a scout of ability < 3 (or any [Endor] scout). During battle here (or same system as Ackbar) may retrieve 1 Force if you played Critical Error Revealed.",
+    "gameText": "Scout. Once during your deploy phase, if present at a battleground, may [upload] a scout of ability < 3 (or any [Endor] scout). During battle here or at same system as Ackbar, if you just played Critical Error Revealed, may retrieve 1 Force.",
     "deployCost": 3.0,
     "destiny": 1.0,
     "credits": 0,
@@ -208791,7 +208791,7 @@
       "WEAPON"
     ],
     "cardSubtype": "VEHICLE",
-    "gameText": "Deploy on your AT-M6. May target a character or vehicle at same site. Draw destiny. Add 1 if at an [E7] site. If destiny +1 > than defense value, target is 'hit', cumulatively forfeit -3, and opponent's characters and vehicles at same location are cumulatively power -1.",
+    "gameText": "Deploy on your AT-M6. May target a character or vehicle. Draw destiny. Add 1 if at an [Episode VII] site. If total destiny +1 > defense value, target hit, its forfeit is cumulatively -3 and, if during battle, opponent's characters and vehicles there are cumulatively power -1.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -209606,7 +209606,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "gameText": "During battle at a site, if your Dreadnaught or Star Destroyer occupies the related system, your total battle destiny is +1. If you control the system or Fulminatrix there, +2 instead and the number of battle destiny draws may not be limited.",
+    "gameText": "During battle at a site related to a system your dreadnaught or Star Destroyer occupies, add 1 to your total battle destiny. If you also control that system (or occupy it with Fulminatrix), add 2 instead and the number of battle destiny draws may not be limited.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -209922,7 +209922,7 @@
     ],
     "cardSubtype": "IMMEDIATE",
     "lore": "One of the most profitable occupations in the galaxy is hunting down and capturing wanted beings. The more notable the quarry, the more profitable the venture.",
-    "gameText": "Deploy on opponent's just deployed character. Once per turn, if a bounty hunter here, may reveal the top card of each player's Reserve Deck. If this character is about to be captured, retrieve 2 Force (3 if The Client on table) and return this card to your hand. [Immune to Control.]",
+    "gameText": "Deploy on opponent's just deployed character. Once per turn, if a bounty hunter here, may reveal the top card of each player's Reserve Deck. If this character about to be captured, retrieve 2 Force (3 if The Client on table) and return this card to your hand. [Immune to Control.]",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -210207,7 +210207,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "",
-    "gameText": "If a [Skywalker] Epic Event on table, deploy on table. May [download] Be With Me, Jedi Village, or Leia's Lightsaber. Once per turn, you may relocate Anakin's Lightsaber between Rey and a Skywalker. Once per game, may exchange a Skywalker from hand with Ben Solo in Lost Pile. [Immune to Alter.]",
+    "gameText": "If your [Skywalker] Epic Event on table, deploy on table. May [download] Be With Me, Jedi Village, or Leia's Lightsaber. Once per turn, may relocate Anakin's Lightsaber between Rey and a Skywalker. Once per game, may exchange a Skywalker from hand with Ben Solo in Lost Pile. [Immune to Alter.]",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -220184,7 +220184,7 @@
       "ALIEN"
     ],
     "lore": "Female mechanic and scavenger.",
-    "gameText": "While at Starship Graveyard, a docking bay, or on Tatooine, power +3 and may cancel I’ve Lost Artoo! or Lateral Damage (or Restraining Bolt here). During your control phase, if at a battleground with a Jawa, landed starfighter or Grogu, may retrieve 1 Force.",
+    "gameText": "While at Starship Graveyard, a Tatooine site, or a docking bay, power +3 and may cancel I’ve Lost Artoo! or Lateral Damage (or Restraining Bolt here). During your control phase, if at a battleground with Grogu, a Jawa, or a landed starfighter, may retrieve 1 Force.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
@@ -220388,7 +220388,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "",
-    "gameText": "If your stormtroopers occupy three battleground and/or Rebel Base locations, choose: Draw three cards from Force Pile, then place two cards from hand on Force Pile. OR Once per game, if you just lost a non-[Maintenance] stormtrooper, take it into hand.",
+    "gameText": "If your stormtroopers occupy three battlegrounds and/or Rebel Base locations, choose: Draw three cards from Force Pile, then place two cards from hand on Force Pile. OR Once per game, if you just lost a non-[Maintenance] stormtrooper, take it into hand.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -220542,7 +220542,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'I'm sorry, too.'",
-    "gameText": "If your [Cloud City] objective on table, deploy on table. Elis Helrot, Stunning Leader, and Surreptitious Glance may not be played. Once per turn, may [download] an interior Cloud City site. Your unique (•) characters with printed forfeit < 5 are forfeit +2 (to a maximum of +2). [Immune to Alter.]",
+    "gameText": "If your [Cloud City] objective on table, deploy on table. Elis Helrot, Stunning Leader, and Surreptitious Glance may not be played. Once per turn, may [download] an interior Cloud City site. Your unique (•) characters with printed forfeit < 5 are forfeit +2 (limit +2). [Immune to Alter.]",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -229031,7 +229031,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy [Separatist] Geonosis system, a Geonosis site, a [Clone Army] system, and Droid Racks. Stack six (••• •••) cards from outside your deck on here. For remainder of game, you may not deploy cards with ability except [Episode I] cards. If your [Episode I] system was just converted, raise it to the top. Your (••• •••) cards stacked on Droid Racks may deploy as if from hand. Once per turn, may [download] Invisible Hand: Bridge or a [Separatist] location. Flip this card at the end of turn if your [Clone Army] systems not on table.",
+    "gameText": "Deploy [Separatist] Geonosis system, a Geonosis site, a [Clone Army] system, and Droid Racks. Stack six (••• •••) cards from outside your deck on here. For remainder of game, you may not deploy cards with ability except [Episode I] cards. If your [Episode I] system was just converted, raise it to the top. Your (••• •••) cards stacked on Droid Racks may deploy as if from hand. Once per turn, may [download] Invisible Hand: Bridge or a [Separatist] location. Flip this card at the end of turn if your [Clone Army] system not on table.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
