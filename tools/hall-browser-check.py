@@ -167,7 +167,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
 
 def close(page):
     page.evaluate("() => { if (window.hall) hall.updateHall = () => {}; }")
-    for route in page.held:
+    for route in page.held[:]:    # a page that is answered may ask again at once
         route.fulfill(body="<ok/>", content_type="text/xml")
     page.wait_for_timeout(200)
     page.close()

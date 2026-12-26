@@ -3,13 +3,15 @@
     ENGINE=firefox tools/undo-check.py ...     chromium (when nothing is said), firefox or webkit
     CHECK_PICTURES=folder                      a picture of every open page when a check fails or the script breaks off
 """
-import contextlib, http.server, mimetypes, os, re, sys, threading, types
+import asyncio, contextlib, http.server, logging, mimetypes, os, re, sys, threading, types
 import playwright.sync_api
 
 ENGINE = os.environ.get("ENGINE") or os.environ.get("BROWSER") or "chromium"
 PICTURES = os.environ.get("CHECK_PICTURES")
 MOST = 12    # pictures of one script; when more than that is wrong, the first ones tell why
 _open, _taken = [], []
+# A page that is closed while it still asks for something: a long story in the log about nothing
+logging.getLogger("asyncio").addFilter(lambda r: not (r.exc_info and r.exc_info[0] is asyncio.CancelledError))
 
 
 class _Waiting(http.server.BaseHTTPRequestHandler):

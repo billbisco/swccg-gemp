@@ -109,7 +109,8 @@ class Page:
         self.page = self.context.new_page()
         self.page.set_default_timeout(8000)
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
-        self.page.on("console", lambda m: self.errors.append(m.text[:300]) if m.type == "error" and "unload is not allowed" not in m.text else None)  # jQuery 1.6 on a new Chromium
+        self.page.on("console", lambda m: self.errors.append(m.text[:300]) if m.type == "error" and not re.search("unload is not allowed|due to access control checks", m.text) else None)
+        # the first: jQuery 1.6 on a new Chromium; the second: what WebKit calls a request that ends because the page is loaded again
         self.page.on("dialog", self.dialog)
         self.load()
 

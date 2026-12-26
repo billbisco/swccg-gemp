@@ -63,7 +63,8 @@ def run(browser, width, height):
     text = page.inner_text("main")
     hall.check(f"{width}: names are text", BAD in text and "Autumn <i>Open</i>" in text and not page.locator("main b, main i").count(), text[:200])
     hall.check(f"{width}: three players, three games", page.locator(".standings tr").count() == 4 and page.locator(".ep-games li").count() == 3)
-    lines = [" ".join(line.split()) for line in page.locator(".ep-games li").all_inner_texts()]
+    # line by line, for WebKit leaves out a space where a line is broken
+    lines = [" ".join(line.replace("against", "against ").split()) for line in page.locator(".ep-games li").all_inner_texts()]
     hall.check(f"{width}: who won, how, and what has no result", lines[0].startswith(f"Leia (Light) won against {BAD} (Dark) {BAD} conceded. 16 Nov 2026")
                and lines[1].startswith("Han had a bye") and "This game has no result." in lines[2], lines)
     hall.check(f"{width}: the decks of the event", page.get_by_role("link", name="The decks of this event").get_attribute("href") == "decks.html?event=cup")

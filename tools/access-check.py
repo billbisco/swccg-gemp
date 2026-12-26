@@ -147,6 +147,8 @@ def edges(page):
             inside = seen.crop((x + 3, y + 3, right - 3, bottom - 3))
             dots = sorted(light(c) for c in (inside.getpixel((n % inside.width, n // inside.width)) for n in range(inside.width * inside.height)))
             ground, few = dots[len(dots) // 2], max(1, len(dots) // 50)
+            if not CHROMIUM:
+                few = 1    # their thin signs have few dots of the full colour, and that colour is what counts
             best = max((dots[-few] + 0.05) / (ground + 0.05), (ground + 0.05) / (dots[few - 1] + 0.05))
         if best < 2.95:
             low[t["say"]] = "%s %.1f" % (t["say"], best)

@@ -971,7 +971,8 @@ def main(files):
         whom_help_keys(p, report)
         battles_of_several(p, report)
         pictures_and_simple(p, report)
-        phones(p, report)
+        if check_browser.ENGINE != "firefox":    # it knows no phone screens
+            phones(p, report)
         game_rules(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
