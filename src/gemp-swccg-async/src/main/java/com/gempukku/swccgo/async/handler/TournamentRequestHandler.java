@@ -39,6 +39,7 @@ public class TournamentRequestHandler extends SwccgoServerRequestHandler impleme
     private SwccgCardBlueprintLibrary _library;
     private SortAndFilterCards _sortAndFilterCards;
     private HallServer _hallServer;
+    private final com.gempukku.swccgo.events.EventPageService _eventPages;
 
     public TournamentRequestHandler(Map<Type, Object> context) {
         super(context);
@@ -48,6 +49,7 @@ public class TournamentRequestHandler extends SwccgoServerRequestHandler impleme
         _library = extractObject(context, SwccgCardBlueprintLibrary.class);
         _sortAndFilterCards = new SortAndFilterCards();
         _hallServer = extractObject(context, HallServer.class);
+        _eventPages = (com.gempukku.swccgo.events.EventPageService) context.get(com.gempukku.swccgo.events.EventPageService.class);
     }
 
     @Override
@@ -178,8 +180,14 @@ public class TournamentRequestHandler extends SwccgoServerRequestHandler impleme
         Document doc = documentBuilder.newDocument();
 
         Tournament tournament = _tournamentService.getTournamentById(tournamentId);
-        if (tournament == null)
-            throw new HttpProcessingException(404);
+        if (tournament == null) {
+            // One that a player had made and that was over before the last start of the server
+            com.gempukku.swccgo.tournament.MadeEventResult made = _eventPages == null ? null : _eventPages.made(tournamentId);
+            if (made == null)
+                throw new HttpProcessingException(404);
+            responseWriter.writeXmlResponse(madeTournament(doc, made));
+            return;
+        }
 
         Element tournamentElem = doc.createElement("tournament");
 
@@ -201,6 +209,26 @@ public class TournamentRequestHandler extends SwccgoServerRequestHandler impleme
         doc.appendChild(tournamentElem);
 
         responseWriter.writeXmlResponse(doc);
+    }
+
+    private Document madeTournament(Document doc, com.gempukku.swccgo.tournament.MadeEventResult made) {
+        Element tournamentElem = doc.createElement("tournament");
+        tournamentElem.setAttribute("id", made.id);
+        tournamentElem.setAttribute("name", made.name);
+        tournamentElem.setAttribute("format", _formatLibrary.getFormat(made.format) == null ? made.format : _formatLibrary.getFormat(made.format).getName());
+        tournamentElem.setAttribute("options", made.options == null ? "" : made.options);
+        tournamentElem.setAttribute("collection", com.gempukku.swccgo.db.vo.CollectionType.ALL_CARDS.getFullName());
+        tournamentElem.setAttribute("round", String.valueOf(made.round));
+        tournamentElem.setAttribute("stage", Tournament.Stage.FINISHED.getHumanReadable());
+        for (com.gempukku.swccgo.tournament.MadeEventResult.Standing row : made.standings) {
+            Element standingElem = doc.createElement("tournamentStanding");
+            PlayerStanding standing = new PlayerStanding(row.player, row.points, row.gamesPlayed);
+            standing.setStanding(row.standing);
+            setStandingAttributes(standing, standingElem);
+            tournamentElem.appendChild(standingElem);
+        }
+        doc.appendChild(tournamentElem);
+        return doc;
     }
 
     private void setStandingAttributes(PlayerStanding standing, Element standingElem) {

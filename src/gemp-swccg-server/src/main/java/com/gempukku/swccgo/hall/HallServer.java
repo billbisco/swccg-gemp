@@ -3174,7 +3174,8 @@ public class HallServer extends AbstractServer {
                         tournament.getCurrentRound(), tournament.getPlayersInCompetitionCount(),
                         tournament.isPlayerInCompetition(player.getName()),
                         collectionCode, decksLocked, deckBuildEndsAt, cubeSoloType, tournament.getFormat(),
-                        setupChips(tournament.getGameSetup(_formatLibrary)));
+                        setupChips(tournament.getGameSetup(_formatLibrary)),
+                        tournament instanceof PlayerConstructedTournament made && made.isPrivateEvent());
             }
         } finally {
             _hallDataAccessLock.readLock().unlock();
@@ -3900,8 +3901,14 @@ public class HallServer extends AbstractServer {
                     continue;
                 boolean changed = runningTournament.advanceTournament(new HallTournamentCallback(runningTournament),
                         _collectionsManager);
-                if (runningTournament.getTournamentStage() == Tournament.Stage.FINISHED)
+                if (runningTournament.getTournamentStage() == Tournament.Stage.FINISHED) {
                     _runningTournaments.remove(tournamentEntry.getKey());
+                    if (_playerMadeEvents != null && runningTournament instanceof PlayerConstructedTournament made)
+                        _playerMadeEvents.finished(made, _formatLibrary, name -> {
+                            Player player = _playerDAO.getPlayer(name);
+                            return player == null ? null : player.getId();
+                        });
+                }
                 if (changed)
                     hallChanged();
             }

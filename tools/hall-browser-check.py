@@ -159,7 +159,7 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
 
     page.route("**/*", answer)
     page.goto("http://page.test/gemp-swccg/" + url)
-    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|formats|game|raft|includes\\/.*).html/.test(location.pathname))", timeout=60000)
+    page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|formats|game|raft|event|includes\\/.*).html/.test(location.pathname))", timeout=60000)
     page.wait_for_timeout(800)
     return page
 

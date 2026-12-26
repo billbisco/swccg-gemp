@@ -176,7 +176,21 @@ public class ServerBuilder {
                 extract(objectMap, SwccgoFormatLibrary.class),
                 extract(objectMap, SoloDraftDefinitions.class));
         extract(objectMap, CacheManager.class).addCache(eventHistoryService);
+        eventHistoryService.setPlayerTournamentDAO(extract(objectMap, PlayerTournamentDAO.class), extract(objectMap, PlayerDAO.class));
         objectMap.put(EventHistoryService.class, eventHistoryService);
+
+        com.gempukku.swccgo.events.EventPageService eventPages = new com.gempukku.swccgo.events.EventPageService(
+                extract(objectMap, TournamentDAO.class),
+                extract(objectMap, TournamentService.class),
+                extract(objectMap, LeagueService.class),
+                extract(objectMap, LeagueMatchDAO.class),
+                extract(objectMap, SoloDraftDefinitions.class),
+                extract(objectMap, SwccgoFormatLibrary.class),
+                extract(objectMap, com.gempukku.swccgo.events.EventPageDAO.class),
+                extract(objectMap, PlayerTournamentDAO.class),
+                extract(objectMap, PlayerDAO.class));
+        extract(objectMap, CacheManager.class).addCache(eventPages);
+        objectMap.put(com.gempukku.swccgo.events.EventPageService.class, eventPages);
 
         objectMap.put(MerchantService.class,
                 new MerchantService(

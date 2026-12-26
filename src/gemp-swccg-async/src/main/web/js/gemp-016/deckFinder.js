@@ -355,6 +355,8 @@ class DeckFinder {
                 : $("<button type='button' class='df-go'></button>").text(button.text).click(button.run)));
             if (deck.page)
                 bar.append($("<a class='df-wiki' target='_blank' rel='noopener'>Wiki page</a>").attr("href", DeckFinder.wikiPage(deck.page)));
+            if (deck.eventId)
+                bar.append($("<a class='df-wiki'>All games of this event</a>").attr("href", eventPageUrl(deck.eventId)));
             if (deck.link)
                 bar.append($("<button type='button'>Copy link</button>").click(() => this.copyLink(deck, copied)), copied);
             cards.empty();

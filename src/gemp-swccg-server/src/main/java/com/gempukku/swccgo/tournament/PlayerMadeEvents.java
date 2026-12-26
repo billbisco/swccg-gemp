@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Keeps player-made queues and tournaments in the database, so that they go on after a restart of the server. Without the
@@ -42,9 +43,17 @@ public class PlayerMadeEvents {
     private final PlayerTournamentDAO _dao;
     private final Map<String, String> _stored = new HashMap<>();
     private long _retryAt;
+    /** Results that are not stored yet, by the id of the tournament. */
+    private final Map<String, String> _results = new HashMap<>();
 
     public PlayerMadeEvents(PlayerTournamentDAO dao) {
         _dao = dao;
+    }
+
+    /** A tournament is over: its result is kept with the next store(). A private one leaves nothing, and neither does one without a game. */
+    public void finished(PlayerConstructedTournament tournament, SwccgoFormatLibrary formats, Function<String, Integer> account) {
+        if (!tournament.isPrivateEvent() && tournament.getCurrentRound() > 0)
+            _results.put(tournament.getTournamentId(), tournament.getResult(formats).toJson(account));
     }
 
     /** Stores the events that have changed since the last time, and deletes those that have ended. */
@@ -56,12 +65,16 @@ public class PlayerMadeEvents {
         for (Tournament tournament : tournaments)
             if (tournament instanceof PlayerConstructedTournament made)
                 now.put(made.getTournamentId(), made.saveState());
-        if (now.equals(_stored) || System.currentTimeMillis() < _retryAt)
+        if (now.equals(_stored) && _results.isEmpty() || System.currentTimeMillis() < _retryAt)
             return;
         try {
             if (!_dao.isAvailable()) {
                 _retryAt = System.currentTimeMillis() + RETRY_MS;
                 return;
+            }
+            for (String id : new ArrayList<>(_results.keySet())) {
+                _dao.save(MadeEventResult.KEPT + id, _results.get(id));
+                _results.remove(id);
             }
             for (Map.Entry<String, String> event : now.entrySet()) {
                 if (!event.getValue().equals(_stored.get(event.getKey()))) {

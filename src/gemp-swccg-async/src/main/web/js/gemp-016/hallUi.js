@@ -5815,7 +5815,10 @@ var GempSwccgHallUI = Class.extend({
                     row.append($("<td></td>").append(gameFormatWithChips(tournament.getAttribute("format"), tournament.getAttribute("options"), tournament.getAttribute("formatCode"), this.rulesOpener({eventId: id}, tournament.getAttribute("name")))));
                     this.appendCardPoolRulesLink(row.children().last(), id, tournament.getAttribute("options"), tournament.getAttribute("name"));
                     row.append(this.cell(tournament.getAttribute("collection")));
-                    row.append(this.cell(tournament.getAttribute("name")));
+                    if (tournament.getAttribute("private") == "true")
+                        row.append(this.cell(tournament.getAttribute("name")));
+                    else
+                        row.append($("<td></td>").append($("<a class='event-page-link' target='_blank' title='Standings and all games'></a>").attr("href", eventPageUrl(id)).text(tournament.getAttribute("name"))));
                     row.append(this.cell(tournament.getAttribute("system")));
                     row.append(this.cell(tournament.getAttribute("stage")));
                     row.append(this.cell(tournament.getAttribute("round")));

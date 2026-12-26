@@ -57,7 +57,7 @@ public class PlayerNamesWebClientTests {
                 {"js/gemp-016/hallUi.js", "this.playerListText(playersStr)"},
                 {"js/gemp-016/gameUi.js", "playerNameText(this.allPlayerIds[i])"},
                 {"js/gemp-016/gameHistoryUi.js", "filterLink(playerNameText(row.opponent)"},
-                {"js/gemp-016/tournamentResultsUi.js", ".text(playerNameText(standing.player))"},
+                {"js/gemp-016/tournamentResultsUi.js", "EventDrawer.playerLink(tournamentId, playerNameText(row.player))"},
                 {"js/gemp-016/leagueResultsUi.js", "playerNameText(match.getAttribute(\"winner\"))"},
                 {"js/gemp-016/playerPicker.js", "playerNameText(item.label)"},
         };
