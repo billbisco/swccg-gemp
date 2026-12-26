@@ -139,6 +139,30 @@ public class DeckFinderTests {
     }
 
     @Test
+    public void ByTheNameOfAVersion() {
+        //test1: as the wiki, a deck and the lists of cards write it: every version of the card, as with its title
+        List<String> vader = List.of("g7d", "t1", "sample:Zebra");
+        for (String name : List.of("Darth Vader (V)", "darth vader (v)", "Darth Vader (Premiere)", "Darth Vader (V) (Virtual Block 4) (PC Errata 2013 card)", "Darth Vader (V) (Virtual Set 6: City In The Clouds (Revised))"))
+            assertEquals(name, vader, find(card(name)));
+        //test2: a card with two sides by both names
+        String front = LIBRARY.getSwccgoCardBlueprint(HUNT_DOWN).getTitle();
+        assertEquals(find(card(front)), find(card(front + " / Their Fire Has Gone Out Of The Universe (V)")));
+        assertFalse(find(card(front)).isEmpty());
+        //test3: a name that is no card finds nothing, and brackets alone neither
+        assertEquals(List.of(), find(card("No Such Card (V)")));
+        assertEquals(List.of(), find(card("(V)")));
+        //test4: the spellings of one title are one card; three dots make another
+        assertEquals(DeckFinder.spelling("Romas 'Lock' Navander"), DeckFinder.spelling("Romas \"Lock\" Navander"));
+        assertEquals(DeckFinder.spelling("Where Are You Taking This...Thing?"), DeckFinder.spelling("Where Are You Taking This ... Thing?"));
+        assertEquals(DeckFinder.spelling("Padm\u00e9 Naberrie"), DeckFinder.spelling("Padme Naberrie"));
+        assertNotEquals(DeckFinder.spelling("Han Solo"), DeckFinder.spelling("Han... Solo"));
+    }
+
+    private static Question card(String card) {
+        return new Question(null, null, null, null, null, null, null, card, null);
+    }
+
+    @Test
     public void AListOffersWhatTheOthersLeave() {
         DeckFinder.Answer answer = _finder.find(new Question(null, 2024, null, "Bill", null, null, null, null, null), List.of(), deck -> false);
         assertEquals("the other years of this player", "2026 1, 2024 1", choices(answer, "year"));
