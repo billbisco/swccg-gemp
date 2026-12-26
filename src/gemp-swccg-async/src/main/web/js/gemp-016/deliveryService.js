@@ -24,10 +24,22 @@ function deliveryService(xml) {
         state.items = mergeDeliveryItems(state.items, incoming);
         sortDeliveryItems(state.items);
 
-        openSizeDialog(deliveryDialogs[collectionName]);
-        paginateDeliveryState(collectionName);
-        renderDeliveryDialog(collectionName);
+        showDelivery(collectionName);
     }
+}
+
+var deliveryWaits = {};
+
+/** Not over a form that is being filled in, such as the one for a new table: once it is closed. */
+function showDelivery(collectionName) {
+    if ($(".play-flow:visible").length > 0) {
+        clearTimeout(deliveryWaits[collectionName]);
+        deliveryWaits[collectionName] = setTimeout(function () { showDelivery(collectionName); }, 1000);
+        return;
+    }
+    openSizeDialog(deliveryDialogs[collectionName]);
+    paginateDeliveryState(collectionName);
+    renderDeliveryDialog(collectionName);
 }
 
 function ensureDeliveryDialog(collectionName) {

@@ -564,7 +564,10 @@ var GempSwccgHallUI = Class.extend({
         this.bindExclusiveDeckPair(this.playerDeckSelect, this.libraryDeckSelect, function () {
             that.updateBotDeckSelects();
         });
-        this.bindExclusiveDeckPair(this.botPlayerDeckSelect, this.botLibraryDeckSelect, null);
+        this.bindExclusiveDeckPair(this.botPlayerDeckSelect, this.botLibraryDeckSelect, function () {
+            // the library deck offered to the player is of the other side
+            $.each(that.playPickers || [], function (i, picker) { if (picker.help) picker.help.draw(); });
+        });
 
         // Kept as hidden state for the shared createTable API (submenu picks human vs AI)
         this.opponentSelect = $("<select style='width: 110px'></select>");
@@ -1489,8 +1492,8 @@ var GempSwccgHallUI = Class.extend({
         };
         var chosenText = function (select) { return select.find("option:selected").text(); };
         var side = function (name) { return function () { return name; }; };
-        var play = function (mine, library, format, code, suffix, forSide) {
-            that.playPickers.push(new DeckPicker(mine, library, that.comm, {list: that.playDeckList,
+        var play = function (mine, library, format, code, suffix, forSide, prefer) {
+            that.playPickers.push(new DeckPicker(mine, library, that.comm, {list: that.playDeckList, prefer: prefer,
                 format: function () { return chosenText(format()); },
                 key: function () { return code() ? code() + suffix : null; }, side: forSide,
                 rules: function () { return that.chosenRulesText(chosenText(format())); },
@@ -1501,7 +1504,11 @@ var GempSwccgHallUI = Class.extend({
         };
         var tableFormat = function () { return that.supportedFormatsSelect; };
         var tableCode = function () { return that.supportedFormatsSelect.val(); };
-        play(this.playerDeckSelect, this.libraryDeckSelect, tableFormat, tableCode, "", side(null));
+        play(this.playerDeckSelect, this.libraryDeckSelect, tableFormat, tableCode, "", side(null), function () {
+            // Against a bot a beginner is better off with the other side, also where both may play the same
+            var bot = that.playMode === "ai" ? that.selectedDeckFromPair(that.botPlayerDeckSelect, that.botLibraryDeckSelect) : null;
+            return bot != null ? that.oppositeSide(bot.side) : null;
+        });
         play(this.botPlayerDeckSelect, this.botLibraryDeckSelect, tableFormat, tableCode, " bot", function () { return that.botDeckSide(); });
         var tournamentFormat = function () { return that.tournamentFormatSelect; };
         var tournamentCode = function () { return that.tournamentFormatSelect.val(); };
