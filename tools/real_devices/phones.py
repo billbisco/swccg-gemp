@@ -133,6 +133,7 @@ class Emulator:
         # Without the questions that Chrome asks at its first start
         self.shell("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
         self.shell("am set-debug-app --persistent " + self.CHROME)
+        self.shell("pm grant %s android.permission.POST_NOTIFICATIONS" % self.CHROME)     # or it asks for that over the page
         version = re.search(r"versionName=(\S+)", self.shell("dumpsys package " + self.CHROME))
         self.about = "Android %s, Chrome %s (emulator)" % (self.shell("getprop ro.build.version.release").strip(), version and version[1])
 
@@ -202,7 +203,8 @@ class Imitation:
         self.page.goto(url)
 
     def tap(self, x, y):
-        self.page.touchscreen.tap(x, y)
+        scale = self.page.evaluate("visualViewport.scale")     # Playwright counts in pixels of the page, a screen does not
+        self.page.touchscreen.tap(x / scale, y / scale)
 
     def swipe(self, x1, y1, x2, y2):
         self.page.evaluate("(y) => scrollBy(0, y)", y1 - y2)

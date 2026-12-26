@@ -11,12 +11,15 @@ WHERE = """(selector, words, scroll) => {
   const inside = (r) => r.y > v.offsetTop + 4 && r.y < v.offsetTop + v.height - 4 && r.x > v.offsetLeft && r.x < v.offsetLeft + v.width;
   let r = at(), scrolled = false;
   if (scroll && !inside(r)) { e.scrollIntoView({block: 'center', inline: 'nearest'}); r = at(); scrolled = true; }
-  // a card that lies partly under another one: a point of it that a finger reaches
-  let hit = null, on = '';
-  for (const fy of [.5, .2, .8, .1, .9]) for (const fx of [.5, .2, .8, .1, .9]) {
-    if (hit) break;
-    const x = r.left + fx * (r.right - r.left), y = r.top + fy * (r.bottom - r.top), f = document.elementFromPoint(x, y);
-    if (f && (e.contains(f) || f.contains(e) && f.closest('label'))) hit = [x, y]; else if (f && !on) on = f.id || f.className || f.nodeName;
+  // a card that lies partly under another one: the point of it that a finger reaches best
+  let hit = null, best = 0, on = '';
+  const ours = (x, y) => { const f = document.elementFromPoint(x, y); if (f && (e.contains(f) || f.contains(e) && f.closest('label'))) return true; on = on || f && String(f.id || f.className || f.nodeName); return false; };
+  for (const fy of [.5, .3, .7, .15, .85]) for (const fx of [.5, .3, .7, .15, .85]) {
+    const x = r.left + fx * (r.right - r.left), y = r.top + fy * (r.bottom - r.top);
+    if (best === 9 || !ours(x, y)) continue;
+    let good = 1;
+    for (const n of [4, 10]) for (const [i, j] of [[n, 0], [-n, 0], [0, n], [0, -n]]) if (ours(x + i / v.scale, y + j / v.scale)) good++;
+    if (good > best) { best = good; hit = [x, y]; }
   }
   const at2 = hit || [r.x, r.y];
   return {x: (at2[0] - v.offsetLeft) * v.scale, y: (at2[1] - v.offsetTop) * v.scale, inside: inside(r), whole: r.top >= v.offsetTop - 1 && r.bottom <= v.offsetTop + v.height + 1 && r.left >= v.offsetLeft - 1 && r.right <= v.offsetLeft + v.width + 1,
@@ -279,7 +282,7 @@ def table(c, view):
     c.tap(one % 103)
     if answered(31, 2) is None:
         c.value(mark)
-        c.tap(one % 103)     # the first tap may only have closed a card or a place that was shown large
+        c.tap("#Done")       # unless the player has it otherwise, the original table wants a last word
     c.look()
     c.check("the answer reaches the server", answered(31) == "103", site.answers)
     c.step("turned")
