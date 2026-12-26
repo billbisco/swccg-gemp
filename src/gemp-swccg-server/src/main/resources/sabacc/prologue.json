@@ -17,7 +17,7 @@
           "music": "audio/sabacc/prologue/casino-bright.mp3"
         },
         {
-          "text": "Your purse: 100 credits. Your ship, {ship}, waits on Platform 327."
+          "text": "Your purse: 500 credits. Your ship, {ship}, waits on Platform 327."
         },
         {
           "speaker": "Lobot",
@@ -55,14 +55,14 @@
       "id": "technician",
       "dealer": "cc-technician",
       "playerDeck": "lando-dark",
-      "purse": 100,
+      "purse": 500,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/cc-technician.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
-          "bet": 10,
+          "bet": 100,
           "punter": [
             "5_159",
             "1_201",
@@ -87,8 +87,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "10",
-              "coach": "Every hand starts with a bet. Bet 10 credits and press Deal."
+              "answer": "100",
+              "coach": "Every hand starts with a bet. Bet 100 credits and press Deal."
             },
             {
               "do": "draw",
@@ -101,20 +101,19 @@
           ]
         },
         {
-          "bet": 20,
+          "bet": 200,
           "punter": [
             "1_274",
             "1_312"
           ],
           "dealer": [
-            "1_152",
             "1_84",
-            "2_43"
+            "2_54"
           ],
-          "dealerDraws": 1,
+          "dealerDraws": 0,
           "says": {
-            "open": {
-              "say": "Double or nothing on your luck?",
+            "bet": {
+              "say": "Feeling lucky?",
               "mood": "smug"
             },
             "win": {
@@ -125,8 +124,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "20",
-              "coach": "Feeling lucky? Bet 20."
+              "answer": "200",
+              "coach": "Bet 200."
             },
             {
               "do": "stand",
@@ -173,7 +172,7 @@
         {
           "speaker": "Rystall",
           "portrait": "images/sabacc/people/rystall.jpg",
-          "text": "A new face at my table. Lando likes new faces. They leave lighter."
+          "text": "A new face at my table. Lando likes new faces. They tend to leave lighter."
         },
         {
           "text": "New table, new tricks: wild cards and clone cards."
@@ -185,14 +184,14 @@
       "id": "rystall-table",
       "dealer": "rystall",
       "playerDeck": "lando-light",
-      "purse": 130,
+      "purse": 800,
       "housePays": 1.0,
       "portrait": "images/sabacc/campaign/rystall.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
-          "bet": 25,
+          "bet": 400,
           "punter": [
             "5_30",
             "1_78"
@@ -216,12 +215,12 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "25",
-              "coach": "Bet 25."
+              "answer": "400",
+              "coach": "Bet 400."
             },
             {
               "do": "stand",
-              "coach": "Weather Vane is a wild card: you'll give it a value from 1 to 6. With a 6 already, stand and set it."
+              "coach": "Weather Vane is a wild card: once you stand, you choose its value, 1 to 6. You already have a 6. Stand."
             },
             {
               "do": "pick",
@@ -236,7 +235,7 @@
           ]
         },
         {
-          "bet": 40,
+          "bet": 800,
           "punter": [
             "7_111",
             "2_54"
@@ -248,20 +247,20 @@
           ],
           "dealerDraws": 1,
           "says": {
-            "open": {
-              "say": "One more. I'm warming up.",
+            "bet": {
+              "say": "One more. I'm only warming up.",
               "mood": "smug"
             },
             "win": {
-              "say": "Lando will want to meet you. That's not a compliment.",
-              "mood": "smug"
+              "say": "You learn fast. I hate that.",
+              "mood": "bored"
             }
           },
           "steps": [
             {
               "do": "bet",
-              "answer": "40",
-              "coach": "Bet 40."
+              "answer": "800",
+              "coach": "Bet 800."
             },
             {
               "do": "stand",
@@ -281,6 +280,40 @@
               "do": "cloneOf",
               "answer": "2_54",
               "coach": "Clone the Out Of Commission. 5 + 5 = 10, and 10 beats her 9."
+            }
+          ]
+        },
+        {
+          "bet": 1000,
+          "punter": [
+            "1_74",
+            "1_78"
+          ],
+          "dealer": [
+            "1_201",
+            "1_203",
+            "1_312"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "A thousand? Now I'm awake.",
+              "mood": "surprised"
+            },
+            "win": {
+              "say": "Ten against ten, and your two cards beat my three. Lando will want to meet you.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "1000",
+              "coach": "Bet 1,000."
+            },
+            {
+              "do": "stand",
+              "coach": "10. Stand."
             }
           ]
         }
@@ -309,7 +342,11 @@
         {
           "speaker": "Lando Calrissian",
           "portrait": "images/sabacc/people/lando-light.jpg",
-          "text": "House rule, friend: unless you have a gambler at your side, no wild cards in my Casino."
+          "text": "Just one house rule: no wild cards. I like to see a player win on nerve."
+        },
+        {
+          "speaker": "You",
+          "text": "Nerve I've got."
         }
       ]
     },
@@ -318,14 +355,14 @@
       "id": "lando-light-table",
       "dealer": "lando-light",
       "playerDeck": "lando-dark",
-      "purse": 195,
+      "purse": 3000,
       "housePays": 1.0,
       "portrait": "images/sabacc/lando-light.png",
       "background": "images/sabacc/prologue/casino-light.jpg",
       "music": "audio/sabacc/prologue/casino-bright.mp3",
       "hands": [
         {
-          "bet": 50,
+          "bet": 1000,
           "punter": [
             "5_159",
             "7_187",
@@ -339,7 +376,7 @@
           "dealerDraws": 1,
           "says": {
             "open": {
-              "say": "House rules: I deal, you hope.",
+              "say": "I deal, you hope.",
               "mood": "smug"
             },
             "win": {
@@ -350,8 +387,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "50",
-              "coach": "Bet 50."
+              "answer": "1000",
+              "coach": "Bet 1,000."
             },
             {
               "do": "draw",
@@ -364,7 +401,41 @@
           ]
         },
         {
-          "bet": 100,
+          "bet": 2000,
+          "punter": [
+            "1_279",
+            "1_203"
+          ],
+          "dealer": [
+            "1_105",
+            "1_37",
+            "1_78"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "Two thousand? I like your style.",
+              "mood": "happy"
+            },
+            "win": {
+              "say": "You stood on eight? Nobody stands on eight.",
+              "mood": "surprised"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "2000",
+              "coach": "Bet 2,000."
+            },
+            {
+              "do": "stand",
+              "coach": "8. Lando looks nervous. Stand."
+            }
+          ]
+        },
+        {
+          "bet": 3000,
           "punter": [
             "1_274",
             "5_159"
@@ -376,15 +447,15 @@
           "dealerDraws": 0,
           "says": {
             "win": {
-              "say": "That's... a lot of luck for one evening.",
-              "mood": "angry"
+              "say": "Perfect sabacc. Naturally.",
+              "mood": "bored"
             }
           },
           "steps": [
             {
               "do": "bet",
-              "answer": "100",
-              "coach": "Lando's sweating. Bet 100. Then watch your first two cards."
+              "answer": "3000",
+              "coach": "Bet 3,000. Then watch your first two cards."
             }
           ],
           "sceneAfter": {
@@ -395,8 +466,73 @@
               }
             ]
           }
+        },
+        {
+          "bet": 4000,
+          "punter": [
+            "1_207",
+            "1_276",
+            "1_199"
+          ],
+          "dealer": [
+            "1_114",
+            "1_40",
+            "1_78"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "You're enjoying this.",
+              "mood": "smug"
+            },
+            "win": {
+              "say": "You went bust. I went bust worse.",
+              "mood": "angry"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "4000",
+              "coach": "Bet 4,000."
+            },
+            {
+              "do": "draw",
+              "coach": "8. Draw."
+            },
+            {
+              "do": "stand",
+              "coach": "12. Bust! But Lando could still do worse. Stand."
+            }
+          ]
+        },
+        {
+          "bet": 7000,
+          "punter": [
+            "1_235",
+            "3_135"
+          ],
+          "dealer": [
+            "1_152",
+            "1_36"
+          ],
+          "dealerDraws": 0,
+          "says": {
+            "win": {
+              "say": "Thirty thousand credits.",
+              "mood": "angry"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "7000",
+              "coach": "Tonight you can't lose. Bet 7,000."
+            }
+          ]
         }
-      ]
+      ],
+      "wild": "No wild cards at Lando's table"
     },
     {
       "type": "scene",
@@ -433,14 +569,14 @@
       "id": "lando-dark-table",
       "dealer": "lando-dark",
       "playerDeck": "lando-light",
-      "purse": 445,
+      "purse": 30000,
       "housePays": 1.0,
       "portrait": "images/sabacc/lando-dark.png",
       "background": "images/sabacc/prologue/casino-dark.jpg",
       "music": "audio/sabacc/prologue/casino-dark.mp3",
       "hands": [
         {
-          "bet": 100,
+          "bet": 8000,
           "punter": [
             "1_74",
             "1_105",
@@ -452,6 +588,10 @@
           ],
           "dealerDraws": 0,
           "says": {
+            "open": {
+              "say": "New deck, new luck.",
+              "mood": "smug"
+            },
             "lose": {
               "say": "Too greedy, friend.",
               "mood": "smug"
@@ -460,8 +600,8 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "100",
-              "coach": "Bet 100."
+              "answer": "8000",
+              "coach": "Bet 8,000."
             },
             {
               "do": "draw",
@@ -469,22 +609,65 @@
             },
             {
               "do": "stand",
-              "coach": "12. Over 11: a bust. Stand and take your loss."
+              "coach": "12. Bust again. Stand."
             }
           ]
         },
         {
-          "bet": 150,
+          "bet": 10000,
           "punter": [
-            "1_78",
-            "1_152"
+            "1_84",
+            "1_114",
+            "1_40"
           ],
           "dealer": [
-            "1_274",
-            "5_159"
+            "1_318",
+            "1_202"
           ],
           "dealerDraws": 0,
           "says": {
+            "bet": {
+              "say": "Ten thousand. That's the spirit.",
+              "mood": "happy"
+            },
+            "lose": {
+              "say": "Ten and ten. This time my two cards beat your three.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "10000",
+              "coach": "Win it back: bet 10,000."
+            },
+            {
+              "do": "draw",
+              "coach": "6. Draw."
+            },
+            {
+              "do": "stand",
+              "coach": "10. Stand."
+            }
+          ]
+        },
+        {
+          "bet": 12000,
+          "punter": [
+            "1_36",
+            "2_54"
+          ],
+          "dealer": [
+            "1_201",
+            "1_312",
+            "5_159"
+          ],
+          "dealerDraws": 1,
+          "says": {
+            "bet": {
+              "say": "All of it? I admire that.",
+              "mood": "smug"
+            },
             "lose": {
               "say": "Funny how the cards change their mind.",
               "mood": "smug"
@@ -493,13 +676,116 @@
           "steps": [
             {
               "do": "bet",
-              "answer": "150",
-              "coach": "Bet 150."
+              "answer": "12000",
+              "coach": "12,000. It's all you have left. Bet it."
+            },
+            {
+              "do": "stand",
+              "coach": "9. Stand."
             }
-          ]
+          ],
+          "sceneAfter": {
+            "beats": [
+              {
+                "speaker": "You",
+                "text": "Thirty thousand credits. Gone.",
+                "bg": "images/sabacc/prologue/casino-dark.jpg"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "You look like someone who wants one more hand."
+              },
+              {
+                "speaker": "You",
+                "text": "With what?"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Your marker's good here, friend. Say, twenty thousand?"
+              },
+              {
+                "speaker": "You",
+                "text": "Deal."
+              }
+            ]
+          }
         },
         {
-          "bet": 45,
+          "bet": 20000,
+          "marker": 20000,
+          "punter": [
+            "1_153",
+            "2_81"
+          ],
+          "dealer": [
+            "1_207",
+            "1_235"
+          ],
+          "dealerDraws": 0,
+          "says": {
+            "bet": {
+              "say": "Good luck, friend.",
+              "mood": "happy"
+            },
+            "lose": {
+              "say": "Nine beats eight. That's twenty thousand you owe me.",
+              "mood": "smug"
+            }
+          },
+          "steps": [
+            {
+              "do": "bet",
+              "answer": "20000",
+              "coach": "Lando's credits, your debt. Bet all 20,000."
+            },
+            {
+              "do": "stand",
+              "coach": "8. One more card could bust you. Stand."
+            }
+          ],
+          "sceneAfter": {
+            "beats": [
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Double or nothing. Win, and you owe me nothing.",
+                "bg": "images/sabacc/prologue/casino-dark.jpg"
+              },
+              {
+                "speaker": "You",
+                "text": "And if I lose?"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Then you owe me forty thousand. What have you got to cover that?"
+              },
+              {
+                "speaker": "You",
+                "text": "My ship, {ship}."
+              },
+              {
+                "text": "Your YT-1300 goes onto the table.",
+                "stake": {
+                  "image": "images/sabacc/people/yt1300.jpg",
+                  "label": "Stake: {ship}, against your debt",
+                  "credits": 20000
+                }
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Done."
+              }
+            ]
+          }
+        },
+        {
+          "bet": 20000,
+          "addToPurse": 20000,
+          "owesIfLost": 20000,
           "punter": [
             "2_43",
             "1_105"
@@ -515,53 +801,12 @@
             "tell": "Lando's hands move a little too quickly...",
             "reveal": "Lando's Trooper Assault was a 5. Now it's a Trooper Charge, a 6. Lando: 11. Sabacc."
           },
-          "sceneBefore": {
-            "beats": [
-              {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "You look like someone who wants one more hand.",
-                "bg": "images/sabacc/prologue/casino-dark.jpg"
-              },
-              {
-                "speaker": "You",
-                "text": "Everything. All 45 credits."
-              },
-              {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "45 credits won't buy a seat at this table."
-              },
-              {
-                "speaker": "You",
-                "text": "Then I'll put up {ship}."
-              },
-              {
-                "text": "Your YT-1300 goes onto the table.",
-                "stake": {
-                  "image": "images/sabacc/people/yt1300.jpg",
-                  "label": "Stake: {ship}",
-                  "credits": 30000
-                }
-              },
-              {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "Done."
-              }
-            ]
-          },
-          "says": {
-            "lose": {
-              "say": "Sorry, friend. Just unlucky.",
-              "mood": "smug"
-            }
-          },
+          "says": {},
           "steps": [
             {
               "do": "bet",
-              "answer": "45",
-              "coach": "All in: bet everything you have."
+              "answer": "20000",
+              "coach": "Double or nothing. Bet {ship}."
             },
             {
               "do": "stand",
@@ -579,6 +824,11 @@
                 "speaker": "Lando Calrissian",
                 "portrait": "images/sabacc/people/lando-dark.jpg",
                 "text": "Sorry, friend. Just unlucky."
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "That makes forty thousand you owe me. I'll start with the ship."
               },
               {
                 "speaker": "Lando Calrissian",
@@ -601,6 +851,15 @@
                 "text": "A YT-1300 without the modifications? I knew one like it once. Lost her in a sabacc game myself."
               },
               {
+                "speaker": "You",
+                "text": "So we're even?"
+              },
+              {
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Even? I've got your ship, friend, and you still owe me."
+              },
+              {
                 "speaker": "Lando Calrissian",
                 "portrait": "images/sabacc/people/lando-dark.jpg",
                 "text": "Lobot. See our guest to the door. The long way."
@@ -608,7 +867,8 @@
             ]
           }
         }
-      ]
+      ],
+      "wild": "No wild cards at Lando's table"
     },
     {
       "type": "scene",

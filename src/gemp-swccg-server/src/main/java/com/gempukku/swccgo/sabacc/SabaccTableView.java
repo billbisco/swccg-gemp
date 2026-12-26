@@ -11,6 +11,7 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccSay;
 import com.gempukku.swccgo.logic.sabacc.SabaccShownCard;
+import com.gempukku.swccgo.logic.sabacc.SabaccSwap;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 
@@ -73,22 +74,9 @@ public final class SabaccTableView {
                 view.put("punterHand", hand(game, punter, viewer, variant, table));
             }
 
-            SabaccHandResult last = table.getLastResult();
-            if (last != null) {
-                Map<String, Object> result = new LinkedHashMap<>();
-                // The hand this result is for: during a Call the cheat prompt it's the hand being decided (#1828)
-                result.put("hand", table.getLastResultHand() > 0 ? table.getLastResultHand() : table.getHandNumber());
-                result.put("callPending", "call".equals(table.getPhase()));
-                result.put("winner", last.isDraw() ? "draw" : last.winner().equals(dealer) ? "dealer" : "punter");
-                result.put("perfect", last.perfect());
-                result.put("winsDouble", last.winsDouble());
-                result.put("dealerTotal", last.dealersTotal());
-                result.put("punterTotal", last.puntersTotal());
-                result.put("dealerCards", shown(last.dealersCards()));
-                result.put("punterCards", shown(last.puntersCards()));
-                result.put("change", table.getLastChange());
+            Map<String, Object> result = lastResult(table);
+            if (result != null)
                 view.put("lastResult", result);
-            }
 
             List<Map<String, Object>> says = new ArrayList<>();
             for (SabaccSay say : table.getSays()) {
@@ -139,6 +127,38 @@ public final class SabaccTableView {
             }
             return view;
         });
+    }
+
+    /** The last hand's showdown, or null before any: both hands as revealed, and the card the dealer changed, if any. */
+    static Map<String, Object> lastResult(SabaccTable table) {
+        SabaccHandResult last = table.getLastResult();
+        if (last == null)
+            return null;
+        String dealer = table.getDealerPlayerId();
+        Map<String, Object> result = new LinkedHashMap<>();
+        // The hand this result is for: during a Call the cheat prompt it's the hand being decided (#1828)
+        result.put("hand", table.getLastResultHand() > 0 ? table.getLastResultHand() : table.getHandNumber());
+        result.put("callPending", "call".equals(table.getPhase()));
+        result.put("winner", last.isDraw() ? "draw" : last.winner().equals(dealer) ? "dealer" : "punter");
+        result.put("perfect", last.perfect());
+        result.put("winsDouble", last.winsDouble());
+        result.put("dealerTotal", last.dealersTotal());
+        result.put("punterTotal", last.puntersTotal());
+        result.put("dealerCards", shown(last.dealersCards()));
+        result.put("punterCards", shown(last.puntersCards()));
+        result.put("change", table.getLastChange());
+        SabaccSwap swap = table.getLastSwap();
+        if (swap != null) {
+            Map<String, Object> s = new LinkedHashMap<>();
+            s.put("index", swap.index());
+            s.put("from", shown(List.of(swap.from())).get(0));
+            s.put("to", shown(List.of(swap.to())).get(0));
+            s.put("totalBefore", swap.totalBefore());
+            s.put("totalAfter", swap.totalAfter());
+            s.put("tell", swap.tell());
+            result.put("swap", s);
+        }
+        return result;
     }
 
     private static List<Map<String, Object>> shown(List<SabaccShownCard> cards) {

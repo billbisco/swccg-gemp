@@ -44,6 +44,7 @@ public class SabaccTable {
     private volatile int _punterStartingBalance;
     private volatile SabaccHandResult _lastResult;
     private volatile int _lastResultHand;
+    private volatile SabaccSwap _lastSwap;
     private volatile int _lastChange;
     private volatile String _closedReason;
     private final java.util.List<SabaccSay> _says = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -293,6 +294,7 @@ public class SabaccTable {
     public void settled(SabaccHandResult result, int change, int punterBalance) {
         _lastResult = result;
         _lastResultHand = _handNumber;
+        _lastSwap = swapIn(result);
         _lastChange = change;
         _punterBalance = punterBalance;
         if ("call".equals(_phase))
@@ -306,8 +308,23 @@ public class SabaccTable {
     public void callPending(SabaccHandResult result) {
         _lastResult = result;
         _lastResultHand = _handNumber;
+        // At a scripted table the cheat is the story; anywhere else, showing it now would answer the question
+        _lastSwap = _scripted ? swapIn(result) : null;
         _lastChange = 0;
         _phase = "call";
+    }
+
+    private SabaccSwap swapIn(SabaccHandResult result) {
+        SabaccSwap swap = _handHook != null ? _handHook.swapThisHand() : null;
+        return swap != null ? swap.revealedIn(result) : null;
+    }
+
+    /**
+     * The card the dealer changed in the last result's hand, or null: none, or the punter has still to decide whether to
+     * call the cheat (at a scripted table it shows then too, as the script has it called).
+     */
+    public SabaccSwap getLastSwap() {
+        return _lastSwap;
     }
 
     /** The hand the last result belongs to (0 before any). */
