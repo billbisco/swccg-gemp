@@ -165,6 +165,8 @@ public class SwccgoHttpRequestHandler extends SimpleChannelInboundHandler<FullHt
             contentType = "text/html; charset=UTF-8";
         } else if (fileName.endsWith(".js")) {
             contentType = "application/javascript; charset=UTF-8";
+        } else if (fileName.endsWith(".webmanifest")) {
+            contentType = "application/manifest+json; charset=UTF-8";
         } else if (fileName.endsWith(".css")) {
             contentType = "text/css; charset=UTF-8";
         } else if (fileName.endsWith(".jpg")) {
