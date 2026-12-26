@@ -247,7 +247,7 @@ public class SabaccPrologueContentTests {
                 return script.currency();
             }
         }, script.handCount()).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
-                .withMaximumBet(1_000_000).withHousePays(1.0).withChance(() -> 0.0).withHandHook(script);
+                .withMaximumBet(1_000_000).withHousePays(1.0).withChance(() -> 0.0).withHandHook(script).withScripted(true);
         script.setTable(table);
         game.setSabaccTable(table);
         ScriptedSabaccAi dealerAi = new ScriptedSabaccAi(script);
@@ -285,6 +285,7 @@ public class SabaccPrologueContentTests {
                 } catch (DecisionResultInvalidException e) {
                     throw new AssertionError(item.id() + ": " + player + " answered \"" + answer + "\" to \"" + decision.getText() + "\"", e);
                 }
+                assertNull(item.id() + ": nothing gives the cheat away before the reveal", table.getLastSwap());
                 assertTrue(item.id() + ": the table seems stuck", ++decisions < 2000);
             }
             game.carryOutPendingActionsUntilDecisionNeeded();
@@ -304,7 +305,35 @@ public class SabaccPrologueContentTests {
             assertEquals(where + " debt after", e.debt(), (int) debts.get(i));
         }
         assertTrue(item.id() + ": the table told the campaign it closed", closed[0]);
+        PrologueBook.Hand last = item.table().hands().get(expected.length - 1);
+        if (last.cheat() == null) {
+            assertFalse(SabaccTableView.lastResult(table).containsKey("swap"));
+        } else {
+            assertSwap(item.id(), table, 0, "5_159", "1_274");
+            for (com.gempukku.swccgo.logic.sabacc.SabaccSay say : table.getSays())
+                assertFalse("not said ahead of the page's showdown: " + say.text(), say.text().contains("Eleven") || say.text().contains("too quickly"));
+        }
         return script.balance(PUNTER);
+    }
+
+    /** What the page gets to show 10 against 10, then Lando's 5 turning into a 6 where it lies. */
+    @SuppressWarnings("unchecked")
+    static void assertSwap(String where, SabaccTable table, int index, String out, String in) {
+        Map<String, Object> result = SabaccTableView.lastResult(table);
+        Map<String, Object> swap = (Map<String, Object>) result.get("swap");
+        assertNotNull(where + ": the changed card is shown", swap);
+        assertEquals(where, index, swap.get("index"));
+        Map<String, Object> from = (Map<String, Object>) swap.get("from"), to = (Map<String, Object>) swap.get("to");
+        assertEquals(where, out, from.get("blueprintId"));
+        assertEquals(where, 5, from.get("value"));
+        assertEquals(where, in, to.get("blueprintId"));
+        assertEquals(where, 6, to.get("value"));
+        assertEquals(where, 10, swap.get("totalBefore"));
+        assertEquals(where, 11, swap.get("totalAfter"));
+        assertEquals(where, "Lando's hands move a little too quickly...", swap.get("tell"));
+        assertEquals(where + ": 10 for the player", 10f, (Float) result.get("punterTotal"), 0.01);
+        List<Map<String, Object>> cards = (List<Map<String, Object>>) result.get("dealerCards");
+        assertEquals(where + ": the new card lies where the old one did", to, cards.get(index));
     }
 
     private static String d(AwaitingDecision d) {

@@ -801,12 +801,7 @@
             "tell": "Lando's hands move a little too quickly...",
             "reveal": "Lando's Trooper Assault was a 5. Now it's a Trooper Charge, a 6. Lando: 11. Sabacc."
           },
-          "says": {
-            "lose": {
-              "say": "Eleven. Sabacc.",
-              "mood": "smug"
-            }
-          },
+          "says": {},
           "steps": [
             {
               "do": "bet",
@@ -821,9 +816,14 @@
           "sceneAfter": {
             "beats": [
               {
-                "speaker": "You",
-                "text": "That's cheating! That card was a 5!",
+                "speaker": "Lando Calrissian",
+                "portrait": "images/sabacc/people/lando-dark.jpg",
+                "text": "Eleven. Sabacc.",
                 "bg": "images/sabacc/prologue/casino-dark.jpg"
+              },
+              {
+                "speaker": "You",
+                "text": "That's cheating! That card was a 5!"
               },
               {
                 "speaker": "Lando Calrissian",

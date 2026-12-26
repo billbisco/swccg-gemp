@@ -10,6 +10,8 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandHook;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
+import com.gempukku.swccgo.logic.sabacc.SabaccShownCard;
+import com.gempukku.swccgo.logic.sabacc.SabaccSwap;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
@@ -59,6 +61,7 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
     private int _debt;          // what the player owes the house, in the story
     private int _putDown = -1;  // the last hand whose credits (the ship, a marker) were put on the table
     private boolean _cheated;
+    private SabaccSwap _swap;   // the card changed this hand
     private String _refusal;    // the last refusal, for the page
     private String _gameId;
     private volatile java.util.function.Consumer<String> _earner;
@@ -164,6 +167,7 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
         PrologueBook.Hand hand = hand();
         _dealerDrew = 0;
         _cheated = false;
+        _swap = null;
         if (hand == null)
             return;
         stack(game.getGameState(), dealer, hand.dealerCards());
@@ -228,23 +232,28 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
             return;
         PrologueBook.Cheat cheat = hand.cheat();
         GameState gameState = game.getGameState();
-        PhysicalCard out = find(new ArrayList<>(gameState.getSabaccHand(dealer)), cheat.out(), List.of());
+        List<PhysicalCard> held = new ArrayList<>(gameState.getSabaccHand(dealer));
+        PhysicalCard out = find(held, cheat.out(), List.of());
         PhysicalCard in = find(gameState.getReserveDeck(dealer), cheat.in(), List.of());
         if (in == null)
             in = find(gameState.getUsedPile(dealer), cheat.in(), List.of());
         if (out == null || in == null)
             return;
         _cheated = true;
+        // The page shows the hand as it stood, then this card turning into the other: the tell is said there, in its time
+        int index = held.indexOf(out);
+        _swap = new SabaccSwap(index, new SabaccShownCard(out.getBlueprintId(true), out.getBlueprint().getTitle(), Math.round(out.getSabaccValue()), "fixed"),
+                null, Math.round(game.getModifiersQuerying().getSabaccTotal(gameState, dealer)), null, cheat.tell());
         gameState.removeCardsFromZone(List.of(out, in));
         out.setSabaccValue(-1);
-        gameState.addCardToZone(in, Zone.SABACC_HAND, dealer);
+        gameState.addCardToSpecificPositionInZone(in, Zone.SABACC_HAND, dealer, index);
         in.setSabaccValue(game.getModifiersQuerying().getDestiny(gameState, in));
         gameState.addCardToZone(out, Zone.RESERVE_DECK, dealer);
-        if (cheat.tell() != null) {
-            if (_table != null)
-                _table.say(cheat.tell(), null, "smug");
-            gameState.sendMessage("(" + cheat.tell() + ")");
-        }
+    }
+
+    @Override
+    public SabaccSwap swapThisHand() {
+        return _swap;
     }
 
     /** True if the script's cheat was played in the hand now being settled. */
