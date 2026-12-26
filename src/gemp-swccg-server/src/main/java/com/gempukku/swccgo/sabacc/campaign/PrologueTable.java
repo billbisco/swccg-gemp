@@ -34,8 +34,9 @@ import java.util.Map;
  *   another from his shoe — the prologue's Lando turning a 5 into a 6.</li>
  *   <li><b>The player</b> ({@link #refuse}): each hand has tutorial steps; the server refuses any other move than the
  *   one the coach asks for, and says what to do instead.</li>
- *   <li><b>The money</b>: the table's own purse (it isn't the campaign purse); a hand can add to it before betting (the
- *   player's starship going onto the table).</li>
+ *   <li><b>The money</b> ({@link #beforeBet}, {@link #settle}): the table's own purse and debt (story money, never the
+ *   campaign purse); a hand can add to the purse before betting (the player's starship going onto the table, or a
+ *   marker from the house, which is owed).</li>
  * </ul>
  */
 public class PrologueTable implements SabaccTableListener, SabaccHandHook, DecisionGuard {
@@ -55,6 +56,8 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
     private int _step;          // the next tutorial step of that hand
     private int _dealerDrew;    // the dealer's extra draws this hand
     private int _purse;
+    private int _debt;          // what the player owes the house, in the story
+    private int _putDown = -1;  // the last hand whose credits (the ship, a marker) were put on the table
     private boolean _cheated;
     private String _refusal;    // the last refusal, for the page
     private String _gameId;
@@ -66,7 +69,7 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
         _dealer = dealer;
         _punter = punter;
         _done = done;
-        _purse = _script.purse() + (_script.hands().isEmpty() ? 0 : _script.hands().get(0).addToPurse());
+        _purse = _script.purse();
     }
 
     public void setTable(SabaccTable table) {
@@ -358,18 +361,33 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
         return _purse;
     }
 
+    /** What the player owes the house (story money, shown at the table only). */
+    public synchronized int debt() {
+        return _debt;
+    }
+
+    /** The hand's own credits go on the table before its bet, once: the ship's worth, or a marker, which is owed. */
+    @Override
+    public synchronized int beforeBet(String punterId, int balance) {
+        PrologueBook.Hand hand = hand();
+        if (hand != null && _putDown < _hand) {
+            _putDown = _hand;
+            _purse += hand.addToPurse() + hand.marker();
+            _debt += hand.marker();
+        }
+        return _purse;
+    }
+
     @Override
     public synchronized int settle(int handNumber, int bet, SabaccHandResult result, int change) {
         _purse = Math.max(0, _purse + change);
         PrologueBook.Hand played = hand();
+        if (played != null && change < 0)
+            _debt += played.owesIfLost();
         String reveal = played != null && played.cheat() != null && _cheated ? played.cheat().reveal() : null;
         _hand++;
         _step = 0;
         _refusal = null;
-        // The next hand's addition (the starship going onto the table) is there before its bet is asked
-        PrologueBook.Hand next = hand();
-        if (next != null)
-            _purse += next.addToPurse();
         _pendingReveal = reveal;
         return _purse;
     }
@@ -459,6 +477,13 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
             view.put("sceneAfterKey", _item.id() + "/" + (_hand - 1) + "/after");
         }
         view.put("purse", _purse);
+        if (_debt > 0)
+            view.put("debt", _debt);
+        // What was put on the table for this hand's bet: the page keeps it back while the scene that offers it plays
+        if (hand != null && _putDown == _hand && _step == 0 && hand.addToPurse() + hand.marker() > 0) {
+            view.put("putDown", hand.addToPurse() + hand.marker());
+            view.put("lent", hand.marker());
+        }
         return view;
     }
 }

@@ -30,7 +30,8 @@ import static org.junit.Assert.*;
 /**
  * The Sabacc campaign's real prologue (swccg-guild/work#1829, prologue.json): every card it names exists, every
  * scripted table deals and ends exactly as the script says on the real engine, the coach's every step can be done,
- * and the money adds up from table to table to the 45-credit all in.
+ * and the money adds up from table to table to 30,000, down to nothing, and
+ * on to a debt of 40,000 to Lando.
  */
 public class SabaccPrologueContentTests {
     private static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
@@ -39,13 +40,32 @@ public class SabaccPrologueContentTests {
     private static final String PUNTER = "punter";
     private static final boolean DEBUG = false;
 
-    /** Expected result of each scripted hand: winner, punter's total, dealer's total (-1 for the loser of a perfect sabacc, which reveals at once). */
-    private static final Map<String, Object[][]> EXPECTED = new LinkedHashMap<>();
+    /** A hand as the story needs it: who wins with which totals (-1 for the loser of a perfect sabacc, which reveals at
+     *  once), the bet, and the purse and the debt to Lando after it. */
+    private record Played(String winner, float punter, float dealer, int bet, int purse, int debt) {
+    }
+
+    private static final Map<String, Played[]> EXPECTED = new LinkedHashMap<>();
     static {
-        EXPECTED.put("technician", new Object[][]{{PUNTER, 11f, 13f}, {PUNTER, 9f, 12f}});
-        EXPECTED.put("rystall-table", new Object[][]{{PUNTER, 11f, 10f}, {PUNTER, 10f, 9f}});
-        EXPECTED.put("lando-light-table", new Object[][]{{PUNTER, 11f, 10f}, {PUNTER, 11f, -1f}});
-        EXPECTED.put("lando-dark-table", new Object[][]{{DEALER, 12f, 10f}, {DEALER, -1f, 11f}, {DEALER, 10f, 11f}});
+        EXPECTED.put("technician", new Played[]{
+                new Played(PUNTER, 11, 13, 100, 600, 0),
+                new Played(PUNTER, 9, 8, 200, 800, 0)});
+        EXPECTED.put("rystall-table", new Played[]{
+                new Played(PUNTER, 11, 10, 400, 1200, 0),
+                new Played(PUNTER, 10, 9, 800, 2000, 0),
+                new Played(PUNTER, 10, 10, 1000, 3000, 0)});      // a tie won on fewer cards
+        EXPECTED.put("lando-light-table", new Played[]{
+                new Played(PUNTER, 11, 10, 1000, 4000, 0),
+                new Played(PUNTER, 8, 14, 2000, 6000, 0),
+                new Played(PUNTER, 11, -1, 3000, 12000, 0),       // perfect sabacc: double
+                new Played(PUNTER, 12, 13, 4000, 16000, 0),       // both bust, the player by less
+                new Played(PUNTER, 11, -1, 7000, 30000, 0)});     // perfect sabacc again: the peak
+        EXPECTED.put("lando-dark-table", new Played[]{
+                new Played(DEALER, 12, 10, 8000, 22000, 0),
+                new Played(DEALER, 10, 10, 10000, 12000, 0),      // a tie lost on more cards
+                new Played(DEALER, 9, 11, 12000, 0, 0),           // the whole purse
+                new Played(DEALER, 8, 9, 20000, 0, 20000),        // Lando's marker
+                new Played(DEALER, 10, 11, 20000, 0, 40000)});    // double or nothing, against the ship
     }
 
     private static String text() throws Exception {
@@ -100,23 +120,85 @@ public class SabaccPrologueContentTests {
     public void everyScriptedTablePlaysAsWritten() throws Exception {
         PrologueBook book = PrologueBook.parse(text());
         Set<String> played = new LinkedHashSet<>();
-        int purseAfter = -1;
+        int purseAfter = -1, hands = 0, lastDebt = 0;
         for (PrologueBook.Item item : book.sequence()) {
             if (!item.isTable())
                 continue;
-            Object[][] expected = EXPECTED.get(item.id());
+            Played[] expected = EXPECTED.get(item.id());
             assertNotNull("an expected result for table " + item.id(), expected);
             if (purseAfter >= 0)
                 assertEquals("table " + item.id() + " starts with what the last one ended on", purseAfter, item.table().purse());
             purseAfter = play(item, expected);
+            hands += expected.length;
+            lastDebt = expected[expected.length - 1].debt();
             played.add(item.id());
         }
         assertEquals(EXPECTED.keySet(), played);
-        assertEquals("the all in loses everything", 0, purseAfter);
+        assertEquals("the last hand leaves nothing", 0, purseAfter);
+        assertEquals("and a debt the ship doesn't cover", 40000, lastDebt);
+        assertTrue("14 to 16 hands, no more", hands >= 14 && hands <= 16);
+    }
+
+    /** "One house rule: no wild cards" is true at Lando's tables: neither side is dealt one, and his rules panel says so. */
+    @Test
+    public void landosTablesHaveNoWildCards() throws Exception {
+        int tables = 0;
+        for (PrologueBook.Item item : PrologueBook.parse(text()).sequence()) {
+            if (!item.isTable() || !item.table().dealerId().startsWith("lando"))
+                continue;
+            tables++;
+            assertEquals("No wild cards at Lando's table", item.raw().getString("wild"));
+            for (PrologueBook.Hand hand : item.table().hands()) {
+                List<String> cards = new ArrayList<>(hand.punterCards());
+                cards.addAll(hand.dealerCards());
+                if (hand.cheat() != null)
+                    cards.add(hand.cheat().in());
+                for (String card : cards) {
+                    String title = LIBRARY.getSwccgoCardBlueprint(card).getTitle();
+                    assertFalse(item.id() + ": " + title + " is wild", title.startsWith("Lando Calrissian") || title.equals("Weather Vane"));
+                }
+            }
+        }
+        assertEquals(2, tables);
+    }
+
+    /** Each side is dealt cards of its own side of the Force, and a line that could never be said isn't in the script. */
+    @Test
+    public void theHandsAreDealtFromTheRightDecksAndEveryLineIsHeard() throws Exception {
+        for (PrologueBook.Item item : PrologueBook.parse(text()).sequence()) {
+            if (!item.isTable())
+                continue;
+            com.gempukku.swccgo.common.Side dealers = com.gempukku.swccgo.common.Side.valueOf(SabaccDealers.get().byId(item.table().dealerId()).getSide());
+            for (int i = 0; i < item.table().hands().size(); i++) {
+                PrologueBook.Hand hand = item.table().hands().get(i);
+                for (String card : hand.dealerCards())
+                    assertEquals(item.id() + " dealer's " + card, dealers, LIBRARY.getSwccgoCardBlueprint(card).getSide());
+                for (String card : hand.punterCards())
+                    assertNotEquals(item.id() + " player's " + card, dealers, LIBRARY.getSwccgoCardBlueprint(card).getSide());
+                // "open" is said once, as the table opens
+                assertTrue(item.id() + " hand " + (i + 1) + " says \"open\"", i == 0 || !hand.says().containsKey("open"));
+            }
+        }
+    }
+
+    /** The ship is put up against the debt: the counter under its picture shows the same credits the hand plays for. */
+    @Test
+    public void theShipIsStakedForWhatTheHandIsWorth() throws Exception {
+        List<PrologueBook.Hand> hands = PrologueBook.parse(text()).item("lando-dark-table").table().hands();
+        PrologueBook.Hand last = hands.get(hands.size() - 1), marker = hands.get(hands.size() - 2);
+        int counted = 0;
+        for (Object beat : marker.sceneAfter().getJSONArray("beats")) {
+            JSONObject stake = ((JSONObject) beat).getJSONObject("stake");
+            if (stake != null)
+                counted = stake.getIntValue("credits");
+        }
+        assertEquals(marker.marker(), counted);
+        assertEquals(last.addToPurse(), counted);
+        assertEquals(last.bet(), counted);
     }
 
     /** Plays one scripted table on the real engine, following the coach; returns the punter's purse at the end. */
-    private static int play(PrologueBook.Item item, Object[][] expected) throws Exception {
+    private static int play(PrologueBook.Item item, Played[] expected) throws Exception {
         SabaccDealers.Dealer dealer = SabaccDealers.get().byId(item.table().dealerId());
         SabaccDealers.Dealer house = SabaccDealers.get().byId(item.table().playerDeckId());
         assertNotNull("dealer " + item.table().dealerId(), dealer);
@@ -133,6 +215,7 @@ public class SabaccPrologueContentTests {
         DefaultSwccgGame game = new DefaultSwccgGame(FORMATS.getFormat("open"), decks, feedback, LIBRARY, clocks, false);
         feedback.setGame(game);
         List<SabaccHandResult> results = new ArrayList<>();
+        List<Integer> bets = new ArrayList<>(), purses = new ArrayList<>(), debts = new ArrayList<>();
         SabaccTable table = new SabaccTable(DEALER, dealer.getVariant(), true, 1, new SabaccTableListener() {
             @Override
             public int balance(String punterId) {
@@ -140,9 +223,18 @@ public class SabaccPrologueContentTests {
             }
 
             @Override
+            public int beforeBet(String punterId, int balance) {
+                return script.beforeBet(punterId, balance);
+            }
+
+            @Override
             public int settle(int handNumber, int bet, SabaccHandResult result, int change) {
                 results.add(result);
-                return script.settle(handNumber, bet, result, change);
+                bets.add(bet);
+                int purse = script.settle(handNumber, bet, result, change);
+                purses.add(purse);
+                debts.add(script.debt());
+                return purse;
             }
 
             @Override
@@ -202,9 +294,14 @@ public class SabaccPrologueContentTests {
         for (int i = 0; i < expected.length; i++) {
             SabaccHandResult r = results.get(i);
             String where = item.id() + " hand " + (i + 1);
-            assertEquals(where + " winner (" + r.puntersTotal() + " v " + r.dealersTotal() + ", " + r.puntersCards() + " v " + r.dealersCards() + ")", expected[i][0], r.winner());
-            assertEquals(where + " punter's total", (float) expected[i][1], r.puntersTotal(), 0.01);
-            assertEquals(where + " dealer's total", (float) expected[i][2], r.dealersTotal(), 0.01);
+            Played e = expected[i];
+            assertEquals(where + " winner (" + r.puntersTotal() + " v " + r.dealersTotal() + ", " + r.puntersCards() + " v " + r.dealersCards() + ")", e.winner(), r.winner());
+            assertEquals(where + " punter's total", e.punter(), r.puntersTotal(), 0.01);
+            assertEquals(where + " dealer's total", e.dealer(), r.dealersTotal(), 0.01);
+            assertEquals(where + " bet", e.bet(), (int) bets.get(i));
+            assertEquals(where + " bet as the script writes it", item.table().hands().get(i).bet(), (int) bets.get(i));
+            assertEquals(where + " purse after", e.purse(), (int) purses.get(i));
+            assertEquals(where + " debt after", e.debt(), (int) debts.get(i));
         }
         assertTrue(item.id() + ": the table told the campaign it closed", closed[0]);
         return script.balance(PUNTER);

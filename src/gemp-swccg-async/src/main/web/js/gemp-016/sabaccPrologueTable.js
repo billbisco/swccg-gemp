@@ -235,6 +235,26 @@
         setTimeout(function () { window.location.href = campaignUrl(); }, 1200);
     };
 
+    // The money beside the controls: what the player owes Lando, and credits put down for the next hand (a marker, the
+    // ship) kept back until the scene that offers them has played
+    var drawWithMoney = P.draw;
+    P.draw = function () {
+        drawWithMoney.apply(this, arguments);
+        var v = this.view, pr = v && v.prologue;
+        this.$(".sb-debt").remove();
+        if (!pr || v.role !== "punter")
+            return;
+        var balance = this.$(".sb-balance");
+        var waiting = this.prologueBusy;
+        if (waiting && pr.putDown) {
+            var change = balance.find(".sb-change").detach();
+            balance.text(this.money(v.balance - pr.putDown, v.currency)).prepend(change);
+        }
+        var debt = (pr.debt || 0) - (waiting ? pr.lent || 0 : 0);
+        if (debt > 0)
+            balance.after($("<div class='sb-debt'></div>").text("You owe Lando " + this.money(debt, v.currency)));
+    };
+
     var showClosed = P.showClosed;
     P.showClosed = function (v) {
         if (v && v.prologue)

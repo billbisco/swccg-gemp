@@ -225,6 +225,7 @@ public class SabaccTableGameProcess implements GameProcess {
             endTable(game, closeReason);
             return;
         }
+        _punterBalance = _table.getListener().beforeBet(_punter, _punterBalance);
         if (_table.getFixedBet() > 0) {
             // No bet to ask for: the hand is played for what the table has at stake
             _bet = _table.getFixedBet();

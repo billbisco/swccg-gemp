@@ -1024,6 +1024,8 @@ public class HallServer extends AbstractServer {
                         info.put("maxBet", 0); // no table limit to show: the coach says what to bet
                         info.put("minBet", 1);
                         info.put("housePays", script.getItem().table().housePays());
+                        if (script.getItem().raw().getString("wild") != null)
+                            info.put("wild", script.getItem().raw().getString("wild"));
                         if (script.getItem().table().portrait() != null)
                             info.put("portrait", script.getItem().table().portrait());
                         if (script.getItem().table().background() != null)
