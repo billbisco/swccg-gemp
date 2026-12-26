@@ -21,3 +21,12 @@
 .nt-phone.nt-replaying .replay .rp-more { display: none; }
 .nt-phone.nt-replaying .replay.rp-open .rp-more { display: flex; flex-wrap: wrap; position: absolute; right: 0; bottom: 100%; width: 240px; padding: 6px; background: #14181d; border: 1px solid #555; border-radius: 6px; }
 .nt-phone.nt-replaying .replay.rp-open :is(#replayTurns, #replayLink) { height: 36px; }
+
+/* For a finger, on both tables */
+@media (pointer: coarse) {
+    .replay .rp-more :is(#replayTurns, #replayLink, #slowerButton, #fasterButton) { min-height: 40px; min-width: 40px; } .replay #replayTurns { font-size: 16px; }
+    .nt-phone.nt-replaying .replay.rp-open .rp-more { width: min(300px, 96vw); }
+    .replay .rp-main > button, .nt-phone.nt-replaying .replay #replayButton { min-width: 40px; height: 40px; }
+}
+/* There a word of the phase has no room beside the controls */
+@media (max-width: 380px) { .nt-phone.nt-replaying #newTable .nt-tools .nt-last { display: none; } }
