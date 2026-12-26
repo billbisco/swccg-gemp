@@ -43,7 +43,7 @@ public class Card225_009o extends AbstractUsedInterrupt {
         addIcons(Icon.SKYWALKER, Icon.VIRTUAL_SET_25);
         setTextState(new TextState("225_9", "Printed",
                 "PC card image, 9 April 2025 (Holotable e6f69d5)",
-                LocalDate.of(2025, 4, 9), LocalDate.of(2026, 3, 8)));
+                LocalDate.of(2025, 4, 9), LocalDate.of(2026, 3, 9)));
     }
 
     @Override

@@ -24,7 +24,7 @@ public class Card211_036o_BACK extends Card211_036_BACK {
         setGameText("Immediately place Luke out of play (ignore [Death Star II] objective restrictions, if any). For remainder of battle, opponent may not fire weapons. While this side up, opponent's immunity to attrition is limited to < 5. Your Force drains are +1 where you have two unique (•) Resistance characters. Once during your turn, may peek at the top card of your Force Pile and Reserve Deck; place both cards (in any order) on top of one of those piles. Once per turn during battle, may cancel an opponent's just drawn destiny to cause a re-draw.");
         setTextState(new TextState("211_36_BACK", "Printed",
                 "PC card image, 2 August 2019 (Virtual Set 11 release); same words on the playtest image of 1 August 2019",
-                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

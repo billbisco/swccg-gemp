@@ -40,7 +40,7 @@ public class Card211_019o extends Card211_019 {
         setLocationLightSideGameText("Unless your Resistance leader here, Force drain -1 here.");
         setTextState(new TextState("211_19", "Printed",
                 "PC card image, 2 August 2019 (Virtual Set 11 release); same words on the playtest image of 1 August 2019; also on the images of 19 October 2019 and 29 March 2023",
-                LocalDate.of(2019, 8, 2), LocalDate.of(2026, 3, 7)));
+                LocalDate.of(2019, 8, 2), LocalDate.of(2026, 3, 9)));
     }
 
     @Override

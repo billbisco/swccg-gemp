@@ -609,3 +609,6 @@ Dates (26 Dec 2026): the end of a text is the day the new words were in force by
 the card image. Errata of 27 July 2019, 9 September 2019, 8 December 2019, 22 March 2020 and 15 August 2022 corrected that way. `200_15o` Harc Seff
 (your leaders deploy -2 to same site) and `200_120o` Force Push (wording only) are the texts of 2014; the Legacy cards `601_262` and `601_80` have the
 same words but no dates. Tests: `cards/textstates/DatedVersionsTests.java`.
+Also so: 15 October 2020 (errata sheet), 21 September 2021, 21 April 2022 (errata sheet), 15 August 2022 and 9 March 2026 (errata sheet and PC
+card data). `221_27o` ends on 28 June 2023, the first card image with the new words. `207_15o1` This Is MY Ship! is the text of 3 June 2023 to
+30 December 2024 (wording only). A date in a preview or spoiler post is not used: those texts went live later.

@@ -82,6 +82,6 @@ public class Card_209_018_TextStates_Tests {
     @Test
     public void StardustTextStates() {
         assertState(onLeia("209_18o").GetLSCard("stardust").getBlueprint(), "209_18", "Printed", LocalDate.of(2018, 7, 6), "Deploy on Data Vault. At any time, may relocate Stardust to your spy present. During your control phase, if on your spy at a battleground you occupy, opponent loses 2 Force. If about to leave table, relocate to Data Vault (if possible). [Immune to Alter.]");
-        assertState(onLeia("209_18o1").GetLSCard("stardust").getBlueprint(), "209_18", "PC-E1", LocalDate.of(2020, 10, 14), "Deploy on Data Vault. At any time, may relocate Stardust to your spy present. During your control phase, if on your spy at a battleground you occupy, opponent loses 1 Force. If about to leave table, relocate to Data Vault (if possible). [Immune to Alter.]");
+        assertState(onLeia("209_18o1").GetLSCard("stardust").getBlueprint(), "209_18", "PC-E1", LocalDate.of(2020, 10, 15), "Deploy on Data Vault. At any time, may relocate Stardust to your spy present. During your control phase, if on your spy at a battleground you occupy, opponent loses 1 Force. If about to leave table, relocate to Data Vault (if possible). [Immune to Alter.]");
     }
 }

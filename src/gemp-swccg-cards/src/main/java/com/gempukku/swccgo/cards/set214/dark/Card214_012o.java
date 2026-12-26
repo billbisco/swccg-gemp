@@ -42,7 +42,7 @@ public class Card214_012o extends AbstractNormalEffect {
         addImmuneToCardTitle(Title.Alter);
         setTextState(new TextState("214_12", "Printed",
                 "PC card image, 18 March 2021 (Virtual Set 14)",
-                LocalDate.of(2021, 3, 18), LocalDate.of(2026, 3, 7)));
+                LocalDate.of(2021, 3, 18), LocalDate.of(2026, 3, 9)));
     }
 
     @Override
