@@ -6,6 +6,7 @@ Playwright with its browsers, and Pillow for the pictures; no server. docs/devic
     tools/device-sweep.py --device iphone-17 --page hall   one device (or a group: phone, tablet, ...), pages whose name has "hall" in it
     tools/device-sweep.py --widths --page guest            every width from 320 to 2560 in a window of a computer
     tools/device-sweep.py --shard 2/6 --json part2.json    a part of the work; then --merge part*.json --out folder
+    tools/device-sweep.py --site --page wiki --out folder  live public pages (device-sites.json): only read, one at a time, slowly
     tools/device-sweep.py --self-test                      plants a fault for every rule and proves that each is caught
 
 Known faults are in device-known.json. A new fault fails the run; so does a known one that is gone: take it out of the file.
@@ -18,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from device_rules import DEVICES, RULES
 
+SITES = os.path.join(HERE, "device-sites.json")
 KNOWN = os.path.join(HERE, "device-known.json")
 FIELDS = """() => [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=file]), textarea')].filter((e) => {
   const r = e.getBoundingClientRect(); if (e.disabled || e.readOnly || r.width < 20 || r.height < 8) return false;
@@ -66,7 +68,7 @@ class Sweep:
         for error in dict.fromkeys(page.errors):
             self.fault(visit, "script-error", re.sub(r"\d+", "0", error)[:90], error)
         page.errors.clear()
-        if device["mobile"] and not any(f["rule"] == "not-fitted" for f in self.found[-len(found):] if found):
+        if device["mobile"] and not self.options.site and not any(f["rule"] == "not-fitted" for f in self.found[-len(found):] if found):
             if device["engine"] != "webkit":
                 self.keyboard(page, device, visit)
             if not sideways and device["turn"]:
@@ -179,6 +181,66 @@ class Sweep:
             if not o.quiet:
                 print("%4d/%d  %5.0fs  %-28s %-18s %-9s %-16s %s" % (n + 1, len(work), time.time() - started, page_name, flow.name, "sideways" if sideways else "", device["id"], len(self.found) - before or ""), flush=True)
         if browser:
+            browser.close()
+
+    # ---------------------------------------------------------------- live pages
+
+    def site(self, playwright):
+        """Public pages by their address. Nothing is pressed, typed or sent: a request that is not a plain reading one is stopped. Each page is
+        loaded once for a device, and turned. A site that says no (403, 429, 5xx) is left alone for the rest of the run. The rules about 100vh and
+        the notch need our own copy of a style, so they do not count here."""
+        import device_pages
+        o = self.options
+        plan = json.load(open(SITES if o.site is True else o.site, encoding="utf-8"))
+        chosen = [p for p in plan["pages"] if not o.page or any(q in p["page"] for q in o.page)]
+        devices = [d for d in DEVICES if (not o.tier or d["tier"] <= o.tier) and (not o.device or d["id"] in o.device or d["group"] in o.device)]
+        shut, loaded = set(), 0
+        for device in sorted(devices, key=lambda d: o.engine or d["engine"]):
+            engine = o.engine or device["engine"]
+            browser = getattr(playwright, engine).launch()
+            like = playwright.devices.get(device.get("playwright"), {}).get("user_agent")
+            if not like:
+                blank = browser.new_page()
+                like = blank.evaluate("navigator.userAgent").replace("HeadlessChrome", "Chrome")
+                blank.close()
+            for p in chosen:
+                host = re.sub(r"^\w+://([^/]+).*", r"\1", p["url"])
+                visit = {"page": p["page"], "flow": "live", "state": "live", "device": device["id"], "way": "upright"}
+                if host in shut:
+                    continue
+                if loaded:
+                    time.sleep(max(3, plan.get("pause", 6)))
+                loaded += 1
+                width, height, _, _ = device_pages.shape(device, False, False)
+                more = {"viewport": {"width": width, "height": height}, "screen": dict(zip(("width", "height"), device["screen"])), "device_scale_factor": min(2, device["scale"]), "has_touch": device["touch"],
+                        "reduced_motion": "reduce", "user_agent": like + " swccg-device-sweep", "service_workers": "block"}
+                if device["mobile"] and engine != "firefox":
+                    more["is_mobile"] = True
+                page = browser.new_page(**more)
+                page.errors, before = [], len(self.found)
+                page.on("pageerror", lambda e: page.errors.append(str(e)[:200]))
+                page.on("dialog", lambda d: d.dismiss())
+                page.route("**/*", lambda route: route.continue_() if route.request.method in ("GET", "HEAD") else route.abort())
+                try:
+                    status = page.goto(p["url"], wait_until="load", timeout=45000).status
+                    if status >= 400:
+                        if status in (403, 429) or status >= 500:
+                            shut.add(host)
+                        raise RuntimeError("the site answers %d" % status)
+                    page.wait_for_timeout(1500)
+                    for sideways in (False, True) if device["turn"] and not o.upright else (False,):
+                        wide, high, _, _ = device_pages.shape(device, sideways, False)
+                        if sideways:
+                            page.set_viewport_size({"width": wide, "height": high})
+                            page.wait_for_timeout(600)
+                        page.shape, visit = (wide, high, {}, 0), {**visit, "way": "sideways" if sideways else "upright"}
+                        self.visited.append(visit)
+                        self.look(page, device, visit, ("live", None, p), sideways)
+                except Exception as e:
+                    self.fault(visit, "not-reached", p["page"], "the page could not be opened or looked at: " + str(e).splitlines()[0][:160])
+                finally:
+                    page.close()
+                print("%-24s %-18s %s" % (p["page"], device["id"], len(self.found) - before or ""), flush=True)
             browser.close()
 
     # ---------------------------------------------------------------- every width
@@ -342,7 +404,7 @@ def self_test(playwright, engines):
     for engine in engines:
         browser = getattr(playwright, engine).launch()
         for rule, body, more in [("", CLEAN, {})] + PLANTED:
-            sweep = Sweep(argparse.Namespace(out=None, pictures="none"))
+            sweep = Sweep(argparse.Namespace(out=None, pictures="none", site=None))
             context = {"viewport": {"width": 402, "height": 681}, "screen": {"width": 402, "height": 874}, "has_touch": True}
             if engine != "firefox":
                 context["is_mobile"] = True
@@ -383,6 +445,7 @@ def main():
     p.add_argument("--upright", action="store_true", help="do not turn the devices")
     p.add_argument("--shard", metavar="i/n", help="the i-th of n parts of the work")
     p.add_argument("--widths", action="store_true", help="every width from 320 to 2560 instead of the devices")
+    p.add_argument("--site", nargs="?", const=True, metavar="FILE", help="live public pages, from device-sites.json or another file: only read, one at a time, slowly")
     p.add_argument("--out", help="folder for the page with the pictures and the lists")
     p.add_argument("--pictures", choices=("all", "none"), default="all")
     p.add_argument("--json", help="write what was found to this file (for --merge)")
@@ -409,7 +472,7 @@ def main():
         sweep.found, sweep.visited, sweep.pictures = ([x for part in parts for x in part[key]] for key in ("found", "visited", "pictures"))
     else:
         with sync_playwright() as playwright:
-            sweep.widths(playwright) if o.widths else sweep.run(playwright)
+            sweep.site(playwright) if o.site else sweep.widths(playwright) if o.widths else sweep.run(playwright)
     if o.json or o.out:
         if o.out:
             os.makedirs(o.out, exist_ok=True)
