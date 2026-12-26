@@ -13,9 +13,9 @@ description: This skill should be used when you need to create filtered subsets 
 > (Defensive Shields included). The shield-free subsets below are scratch files: set
 > `BPDB="${TMPDIR:-/tmp}/blueprint-db"; mkdir -p "$BPDB"` first.
 >
-> The database now holds every printing (Reflections Gold, Legacy and Virtual reprints), so a card name often
-> matches several IDs and the mapper takes the first one. Always review `multiple_matches` and
-> `virtual_fallback` in the `_log.json` before using a mapping.
+> The database holds every printing (Reflections Gold, Legacy and Virtual reprints), so a card name often matches several
+> ids. `bin/map_card_names_to_ids` chooses the original printing, or the virtual one for "(V)", and takes `--side` and
+> `--era`. For a cube no filtered copy is needed any more; see the `cube-builder` skill.
 
 ## Overview
 
@@ -108,65 +108,8 @@ jq '[.[] | select(.cardCategory == "DEFENSIVE_SHIELD")] | length' \
 
 ## Integration with Cube Builder
 
-When building cubes with slug collisions, modify the `map_card_names_to_ids` script to use filtered databases:
-
-### Standard Workflow (No Collisions)
-
-```bash
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_lightside.csv \
-  $CUBE_DIR/cube_worlds_lightside_mapped.json
-```
-
-### Modified Workflow (With Slug Collisions)
-
-**Step 1: Create filtered databases**
-
-```bash
-# Light side database (no defensive shields)
-jq '[.[] | select(.side == "LIGHT" and .cardCategory != "DEFENSIVE_SHIELD")]' \
-  src/gemp-swccg-cards/src/main/resources/card_blueprint_database.json \
-  > "$BPDB/card_blueprint_database_light.json"
-
-# Dark side database (no defensive shields)
-jq '[.[] | select(.side == "DARK" and .cardCategory != "DEFENSIVE_SHIELD")]' \
-  src/gemp-swccg-cards/src/main/resources/card_blueprint_database.json \
-  > "$BPDB/card_blueprint_database_dark.json"
-```
-
-**Step 2: Modify map_card_names_to_ids script to accept database path**
-
-The script needs to accept an optional third parameter for the database path:
-
-```bash
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_lightside.csv \
-  $CUBE_DIR/cube_worlds_lightside_mapped.json \
-  "$BPDB/card_blueprint_database_light.json"
-```
-
-**Step 3: Map with appropriate database**
-
-```bash
-CUBE_DIR="src/gemp-swccg-server/src/main/resources/draft/cube_building/worlds_2025"
-
-# Map light side with light database
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_lightside.csv \
-  $CUBE_DIR/cube_worlds_lightside_mapped.json \
-  "$BPDB/card_blueprint_database_light.json"
-
-# Map dark side with dark database
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/cube_worlds_darkside.csv \
-  $CUBE_DIR/cube_worlds_darkside_mapped.json \
-  "$BPDB/card_blueprint_database_dark.json"
-
-# Default cards can use either (or no-shields version if needed)
-./bin/map_card_names_to_ids \
-  $CUBE_DIR/default_cards.csv \
-  $CUBE_DIR/default_cards_mapped.json
-```
+`bin/map_card_names_to_ids <list>.csv --side LIGHT` leaves out the other side and prefers other cards to Defensive Shields by
+itself. A filtered database is only needed for something the options do not cover; give it as the third argument.
 
 ## Complete Cube Building Example with Filtering
 
