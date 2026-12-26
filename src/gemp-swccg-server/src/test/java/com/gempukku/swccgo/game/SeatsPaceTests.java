@@ -16,11 +16,13 @@ import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * How long a round takes, in real time, at a table with two people and bots, through the server's own turn taking
@@ -67,15 +69,29 @@ public class SeatsPaceTests {
         List<Thread> people = new ArrayList<>();
         int rounds = Integer.getInteger("pace.rounds", 2);
         int[] unasked = new int[1];
+        List<Throwable> failed = Collections.synchronizedList(new ArrayList<>());
         for (String name : new String[]{"Ann", "Ben"}) {
-            Thread person = new Thread(() -> person(mediator, name, rounds, think, nothing, asked, unasked));
+            Thread person = new Thread(() -> {
+                try {
+                    person(mediator, name, rounds, think, nothing, asked, unasked);
+                } catch (RuntimeException | Error e) {
+                    failed.add(new IllegalStateException(name + " can't go on", e));
+                }
+            }, "pace-" + name);
+            person.setDaemon(true);
             person.start();
             people.add(person);
         }
         long started = System.nanoTime();
         int round = 0;
         StringBuilder starts = new StringBuilder();
+        long limit = Long.getLong("pace.limit", Math.max(240, 120 * rounds));
         while (people.stream().anyMatch(Thread::isAlive)) {
+            // one person less at the table, and the others would wait for ever
+            if (!failed.isEmpty())
+                throw new AssertionError(whereItStands(mediator, players, asked), failed.get(0));
+            if (System.nanoTime() - started > limit * 1_000_000_000L)
+                fail("not over after " + limit + " s: " + whereItStands(mediator, players, asked));
             int now = mediator.readSabaccTable(() -> mediator.getGameState().getSeatsInPlay().getRound());
             if (now != round)
                 starts.append(String.format(java.util.Locale.ROOT, " round %d at %.1f s;", round = now, (System.nanoTime() - started) / 1e9));
@@ -85,11 +101,48 @@ public class SeatsPaceTests {
         System.out.println("[pace] " + mode.getId() + ": " + mediator.getPace());
         asked.entrySet().stream().sorted((one, other) -> other.getValue() - one.getValue()).limit(14)
                 .forEach(entry -> System.out.println("[pace]    asked " + entry.getValue() + " times: " + entry.getKey()));
+        if (!failed.isEmpty())
+            throw new AssertionError(failed.get(0));
         assertTrue(mediator.isFinished() || mediator.getGameState().getSeatsInPlay().getRound() > rounds);
         if (Boolean.parseBoolean(System.getProperty("pace.strict", "true")))
             assertTrue("questions without a choice that reached a person: " + unasked[0], unasked[0] == 0);
         mediator.destroy();
         AiRegistry.unregisterGame(gameId);
+    }
+
+    /** For a game that stands still: whom it waits for, what was asked so far, and what every thread is doing. */
+    private static String whereItStands(SwccgGameMediator mediator, List<String> players, Map<String, Integer> asked) throws InterruptedException {
+        StringBuilder text = new StringBuilder();
+        List<String> last = mediator.getLastMessages(15, 5000);
+        if (last == null)
+            text.append("the game is busy: its lock is not free for 5 s\n");
+        else {
+            text.append(mediator.readSabaccTable(() -> {
+                StringBuilder table = new StringBuilder("round " + mediator.getGameState().getSeatsInPlay().getRound() + ", " + mediator.getGameState().getCurrentPhase()
+                        + " of " + mediator.getGameState().getCurrentPlayerId() + ", still in: " + mediator.getGameState().getSeatsInPlay().getPlayersIn() + "\n");
+                for (String player : players) {
+                    AwaitingDecision question = mediator.getAwaitingDecision(player);
+                    if (question != null)
+                        table.append("waits for ").append(player).append(": ").append(question.getText()).append(" (").append(question.getAwaitingDecisionId()).append(")\n");
+                }
+                int pages = 0;
+                for (Object ignored : mediator.getSwccgGame().getAllGameStateListeners())
+                    pages++;
+                return table.append("pages and others that hear of the game: ").append(pages).append("\n");
+            }));
+            text.append(mediator.getPace()).append("\n").append(String.join("\n", last)).append("\n");
+        }
+        synchronized (asked) {
+            text.append("asked: ").append(asked).append("\n");
+        }
+        for (Map.Entry<Thread, StackTraceElement[]> thread : Thread.getAllStackTraces().entrySet()) {
+            if (thread.getValue().length == 0)
+                continue;
+            text.append(thread.getKey().getName()).append(" ").append(thread.getKey().getState()).append("\n");
+            for (int i = 0; i < Math.min(25, thread.getValue().length); i++)
+                text.append("    at ").append(thread.getValue()[i]).append("\n");
+        }
+        return text.toString();
     }
 
     /** A person with a page: reads what happened, thinks, answers. */

@@ -35,7 +35,15 @@ jobs:
           cache: maven
 
       - name: mvn build
-        run: mvn clean verify -Dsurefire.rerunFailingTestsCount=1
+        # It takes 20 to 35 minutes. One that hangs is stopped, after its threads were written out twice.
+        timeout-minutes: 50
+        run: |
+          (for minutes in 43 3; do
+            sleep $((minutes * 60)) > /dev/null
+            for pid in $(pgrep -x java); do echo "::group::threads of java $pid"; jstack -l "$pid" || true; echo "::endgroup::"; done
+          done) &
+          trap "kill $! 2> /dev/null || true" EXIT
+          mvn clean verify -Dsurefire.rerunFailingTestsCount=1
         working-directory: src
 
       - name: Every test class has run
