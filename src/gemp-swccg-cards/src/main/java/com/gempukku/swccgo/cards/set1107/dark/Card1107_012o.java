@@ -18,6 +18,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfForceDrainModifierEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainBonusesMayNotBeCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
@@ -47,7 +48,7 @@ public class Card1107_012o extends AbstractAlien {
         setMatchingWeaponFilter(Filters.blaster_rifle);
         setTextState(new TextState("1107_12", "Printed",
                 "Original Virtual Set 7 slip (16 July 2004)",
-                LocalDate.of(2004, 7, 16), LocalDate.of(2006, 12, 4)));
+                LocalDate.of(2004, 7, 16), LocalDate.of(2004, 10, 12)));
     }
 
 
@@ -64,10 +65,16 @@ public class Card1107_012o extends AbstractAlien {
         String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<Modifier>();
         Filter sites = Filters.and(Filters.planet_site, Filters.sameOrRelatedSite(self));
-        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, sites, playerId));
-        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, Filters.your(self), sites));
+        Condition condition = getForceDrainCondition(self);
+        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, sites, condition, playerId));
+        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, condition, Filters.your(self), sites));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 3));
         return modifiers;
+    }
+
+    /** When Bane protects the Force drains: always (the slip of October 2004 overrides this). */
+    protected Condition getForceDrainCondition(PhysicalCard self) {
+        return null;
     }
 
     @Override
