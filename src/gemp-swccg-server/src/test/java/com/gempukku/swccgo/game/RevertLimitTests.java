@@ -34,9 +34,11 @@ public class RevertLimitTests {
         scn.PlayerDecided(player, "revert");
         assertTrue(scn.GetAwaitingDecision(player).getText().startsWith("Choose game state"));
         scn.PlayerDecided(player, String.valueOf(scn.GetAwaitingDecision(player).getDecisionParameters().get("results").length - 2));
-        scn.PlayerDecided(other, allowed ? "0" : "1");
-        if (allowed)
+        scn.ChooseOption(other, allowed ? "Yes" : "No");
+        if (allowed) {
+            scn.ResetGameState();
             scn.SkipToLSTurn(Phase.CONTROL);
+        }
     }
 
     @Test
