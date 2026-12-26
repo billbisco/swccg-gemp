@@ -31,3 +31,29 @@ html {
 .ui-dialog .ui-dialog-titlebar-close .ui-icon {
     background-image: url("../../js/jquery/jquery-ui-1.13.2.custom/images/ui-icons_ffffff_256x240.png");
 }
+
+/* Icons written into a label stood on a line of their own. */
+.ui-icon {
+    display: block;
+    margin-top: 0;
+}
+
+/* A button with only an icon was as large as this; most are given their size where they are used. */
+.ui-button:where(.ui-button-icon-only:not(.ui-dialog-titlebar-close)) {
+    width: 2.4em;
+    height: calc(2.2em + 2px);
+}
+
+.ui-slider .ui-slider-handle {
+    cursor: default;
+}
+
+/* The edges by which a window is made larger were easier to catch. */
+.ui-dialog .ui-resizable-n, .ui-dialog .ui-resizable-s { height: 7px; }
+.ui-dialog .ui-resizable-e, .ui-dialog .ui-resizable-w { width: 7px; }
+.ui-dialog .ui-resizable-n, .ui-dialog .ui-resizable-ne, .ui-dialog .ui-resizable-nw { top: -5px; }
+.ui-dialog .ui-resizable-s, .ui-dialog .ui-resizable-sw { bottom: -5px; }
+.ui-dialog .ui-resizable-e, .ui-dialog .ui-resizable-ne { right: -5px; }
+.ui-dialog .ui-resizable-w, .ui-dialog .ui-resizable-nw, .ui-dialog .ui-resizable-sw { left: -5px; }
+.ui-dialog .ui-resizable-ne, .ui-dialog .ui-resizable-nw, .ui-dialog .ui-resizable-sw { width: 9px; height: 9px; }
+.ui-dialog .ui-resizable-se { width: 14px; height: 14px; right: 3px; bottom: 3px; background-position: -80px -224px; }
