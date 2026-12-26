@@ -123557,7 +123557,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'",
+    "lore": "Pilot DS-61-3. Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'",
     "gameText": "Adds 3 to power of anything he pilots. When piloting Black 3, also adds 1 to maneuver and may draw one battle destiny if not able to otherwise.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -123829,7 +123829,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Armored military droid which specializes in laying explosive mines. Originally intended to set charges inside ore and spice mines, but has also been converted for military use.",
+    "lore": "Representative of armored mining/demolition droids. Converted for military duty. Sets and defuses mines and explosives. LIN-V8K was refurbished by Jawas.",
     "gameText": "At any time during your turn, may use 1 Force to 'defuse' (lose) any one mine at same site.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -124992,7 +124992,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Standard-issue Imperial equipment with full survival and encampment gear, plus ammunition and food for an extended deployment. Makes each trooper self-sufficient.",
+    "lore": "Standard-issue Imperial equipment with full survival and encampment gear, storage, plus ammunition and food for an extended deployment. Makes each trooper self-sufficient.",
     "gameText": "Deploy on your trooper. May use any number of weapons and devices. Trooper is immune to attrition < 3 when at a planet site.",
     "destiny": 5.0,
     "credits": 0,
@@ -126992,7 +126992,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "Immense Ranat scavenger from Aralia. Slyly spies for anyone willing to pay his price. Outcast. Works as a laborer for Hrchek, the Saurin droid trader.",
+    "lore": "Immense Ranat scavenger from Aralia. Slyly spies for anyone willing to pay his price. Outcast. Works as laborer for Hrchek, the Saurin droid trader.",
     "gameText": "If both players have a spy at same site, draw destiny. Add 2 if opponent's spy is Undercover. Opponent's spy is lost if total destiny > 2.",
     "destiny": 6.0,
     "credits": 0,
@@ -127270,7 +127270,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Lt. Wenton Chan, from Corulag, is typical of the new pilots who volunteer for dangerous duty in the Rebellion. Few have Academy training. Most learn piloting on skyhoppers.",
+    "lore": "Lt. Wenton Chan, from Corulag, is typical of the raw pilots who volunteer for dangerous duty in the Rebellion. Few have Academy training. Most learn piloting on skyhoppers.",
     "gameText": "Adds 2 to power of anything he pilots.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -240230,7 +240230,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Del Goren, typical expert in communications and scanner jamming, served aboard the Rebel privateer corvette Spiral before joining the Alliance High Command.",
+    "lore": "Del Goren, typical expert in communications and scanner jamming, served aboard the Rebel privateer corvette Spiral before joing the Alliance High Command.",
     "gameText": "When at your war room: Cumulatively adds 1 to total of Attack Run. OR Once during each of your control phases, may send this tech to your Used Pile and take Death Star: Trench into hand from Reserve Deck; reshuffle.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -240545,7 +240545,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battle.",
+    "lore": "Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battles.",
     "gameText": "Deploy on your astromech droid. Cancels an 'exploding' Program Trap here. Any starship it is aboard is immune to Lateral Damage and ion cannons. If deployed on R2-D2, may lose Fire Extinguisher to cancel a battle just initiated where present at a site.",
     "destiny": 5.0,
     "credits": 0,
@@ -249784,7 +249784,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of regulator coil heaters. Rebels typically nickname converted speeders after the intended environment.",
+    "lore": "Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of repulsor coil heaters. Rebels typically nickname converted speeders after the intended environment.",
     "gameText": "May add 1 pilot or passenger. Permanent pilot aboard provides ability of 1. May move as a 'react' to Hoth sites.",
     "deployCost": 2.0,
     "destiny": 1.0,
@@ -250317,7 +250317,7 @@
       "WEAPON"
     ],
     "cardSubtype": "STARSHIP",
-    "lore": "BlasTech Ax-108 'Ground Buzzer' blaster cannon. Designed to drop from a concealed gun pod on a starship. Targets using proximity motion sensors. Has 360-degree firing arc.",
+    "lore": "BlasTech Ax-108 'Ground Buzzer' blaster cannon. Designed to drop from a concealed gun pod on a starship. Targets using proximity motion sensors. Has 360° firing arc.",
     "gameText": "Use 1 Force to deploy on your starfighter, free on Falcon. May target a character or creature at same site using 1 Force. Draw destiny. Target hit if destiny +1 > defense value.",
     "destiny": 5.0,
     "credits": 0,
@@ -278698,7 +278698,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Instigator of several Sand People raids on Tatooine. Keeps the Tusken Raiders well supplied so they can keep local authorities distracted from Jabba's activities.",
+    "lore": "Instigator of several Sand People raids on Tatooine. Keeps the Tusken Raiders well supplied so they can keep the local authorities distracted from Jabba's activities.",
     "gameText": "When on Tatooine, may cancel any result of Krayt Dragon Bones. While at Audience Chamber, all your Tusken Raiders are power = 3 and forfeit +2.",
     "deployCost": 1.0,
     "destiny": 3.0,
@@ -279099,7 +279099,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Patient and quiet. Jabba uses many of his Weequay henchmen as assassins. Use womp rats for target practice during their religious ceremonies.",
+    "lore": "Patient and quiet. Jabba uses many of his Weequay henchmen as assassins. Use womp rats for target practice during religious ceremonies.",
     "gameText": "Deploys only on Tatooine. May fire one weapon during your control phase (at double use of Force). May use 2 Force to 'assassinate' any character just 'hit' by Weequay Marksman (victim is immediately lost).",
     "deployCost": 4.0,
     "destiny": 2.0,

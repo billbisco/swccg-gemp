@@ -59922,7 +59922,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'",
+    "lore": "Pilot DS-61-3. Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'",
     "gameText": "Adds 3 to power of anything he pilots. When piloting Black 3, also adds 1 to maneuver and may draw one battle destiny if not able to otherwise.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -61189,7 +61189,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Standard-issue Imperial equipment with full survival and encampment gear, plus ammunition and food for an extended deployment. Makes each trooper self-sufficient.",
+    "lore": "Standard-issue Imperial equipment with full survival and encampment gear, storage, plus ammunition and food for an extended deployment. Makes each trooper self-sufficient.",
     "gameText": "Deploy on your trooper. May use any number of weapons and devices. Trooper is immune to attrition < 3 when at a planet site.",
     "destiny": 5.0,
     "credits": 0,
@@ -62937,7 +62937,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "Immense Ranat scavenger from Aralia. Slyly spies for anyone willing to pay his price. Outcast. Works as a laborer for Hrchek, the Saurin droid trader.",
+    "lore": "Immense Ranat scavenger from Aralia. Slyly spies for anyone willing to pay his price. Outcast. Works as laborer for Hrchek, the Saurin droid trader.",
     "gameText": "If both players have a spy at same site, draw destiny. Add 2 if opponent's spy is Undercover. Opponent's spy is lost if total destiny > 2.",
     "destiny": 6.0,
     "credits": 0,
@@ -138577,7 +138577,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Instigator of several Sand People raids on Tatooine. Keeps the Tusken Raiders well supplied so they can keep local authorities distracted from Jabba's activities.",
+    "lore": "Instigator of several Sand People raids on Tatooine. Keeps the Tusken Raiders well supplied so they can keep the local authorities distracted from Jabba's activities.",
     "gameText": "When on Tatooine, may cancel any result of Krayt Dragon Bones. While at Audience Chamber, all your Tusken Raiders are power = 3 and forfeit +2.",
     "deployCost": 1.0,
     "destiny": 3.0,
@@ -138937,7 +138937,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Patient and quiet. Jabba uses many of his Weequay henchmen as assassins. Use womp rats for target practice during their religious ceremonies.",
+    "lore": "Patient and quiet. Jabba uses many of his Weequay henchmen as assassins. Use womp rats for target practice during religious ceremonies.",
     "gameText": "Deploys only on Tatooine. May fire one weapon during your control phase (at double use of Force). May use 2 Force to 'assassinate' any character just 'hit' by Weequay Marksman (victim is immediately lost).",
     "deployCost": 4.0,
     "destiny": 2.0,

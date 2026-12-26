@@ -63653,7 +63653,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "Armored military droid which specializes in laying explosive mines. Originally intended to set charges inside ore and spice mines, but has also been converted for military use.",
+    "lore": "Representative of armored mining/demolition droids. Converted for military duty. Sets and defuses mines and explosives. LIN-V8K was refurbished by Jawas.",
     "gameText": "At any time during your turn, may use 1 Force to 'defuse' (lose) any one mine at same site.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -64073,7 +64073,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Lt. Wenton Chan, from Corulag, is typical of the new pilots who volunteer for dangerous duty in the Rebellion. Few have Academy training. Most learn piloting on skyhoppers.",
+    "lore": "Lt. Wenton Chan, from Corulag, is typical of the raw pilots who volunteer for dangerous duty in the Rebellion. Few have Academy training. Most learn piloting on skyhoppers.",
     "gameText": "Adds 2 to power of anything he pilots.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -121144,7 +121144,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Del Goren, typical expert in communications and scanner jamming, served aboard the Rebel privateer corvette Spiral before joining the Alliance High Command.",
+    "lore": "Del Goren, typical expert in communications and scanner jamming, served aboard the Rebel privateer corvette Spiral before joing the Alliance High Command.",
     "gameText": "When at your war room: Cumulatively adds 1 to total of Attack Run. OR Once during each of your control phases, may send this tech to your Used Pile and take Death Star: Trench into hand from Reserve Deck; reshuffle.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -121459,7 +121459,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battle.",
+    "lore": "Among the various special devices on droids like R2 units are gas-based fire extinguishers. Effective against electrical fires and can cause confusion during battles.",
     "gameText": "Deploy on your astromech droid. Cancels an 'exploding' Program Trap here. Any starship it is aboard is immune to Lateral Damage and ion cannons. If deployed on R2-D2, may lose Fire Extinguisher to cancel a battle just initiated where present at a site.",
     "destiny": 5.0,
     "credits": 0,
@@ -127175,7 +127175,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of regulator coil heaters. Rebels typically nickname converted speeders after the intended environment.",
+    "lore": "Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of repulsor coil heaters. Rebels typically nickname converted speeders after the intended environment.",
     "gameText": "May add 1 pilot or passenger. Permanent pilot aboard provides ability of 1. May move as a 'react' to Hoth sites.",
     "deployCost": 2.0,
     "destiny": 1.0,
@@ -127708,7 +127708,7 @@
       "WEAPON"
     ],
     "cardSubtype": "STARSHIP",
-    "lore": "BlasTech Ax-108 'Ground Buzzer' blaster cannon. Designed to drop from a concealed gun pod on a starship. Targets using proximity motion sensors. Has 360-degree firing arc.",
+    "lore": "BlasTech Ax-108 'Ground Buzzer' blaster cannon. Designed to drop from a concealed gun pod on a starship. Targets using proximity motion sensors. Has 360° firing arc.",
     "gameText": "Use 1 Force to deploy on your starfighter, free on Falcon. May target a character or creature at same site using 1 Force. Draw destiny. Target hit if destiny +1 > defense value.",
     "destiny": 5.0,
     "credits": 0,
