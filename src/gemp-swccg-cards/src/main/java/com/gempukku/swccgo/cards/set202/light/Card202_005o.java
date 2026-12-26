@@ -34,7 +34,7 @@ public class Card202_005o extends Card202_005 {
         setGameText("Deploy on table. [Death Star II] Luke is deploy = 6, may not be Disarmed, and, when in battle, adds 1 to each of your battle destiny draws. Once per turn, may [download] Luke's Lightsaber. During your turn, if Luke is at a battleground, may place a card from hand on Force Pile. [Immune to Alter.]");
         setTextState(new TextState("202_5", "Printed",
                 "PC card image by 8 July 2018 (Holotable 022435b)",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 7, 12)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2019, 12, 8)));
     }
 
     @Override

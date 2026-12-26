@@ -191,7 +191,7 @@ public class Card_211_036_TextStates_Tests {
         String drains = "Your Force drains are +1 where you have two unique (•) Resistance characters. ";
         String peek = "Once during your turn, may peek at the top card of your Force Pile and Reserve Deck; place both cards (in any order) on top of one of those piles. ";
         String[] labels = {"Printed", "PC-E1", "PC-E2", "PC-E3"};
-        LocalDate[] dates = {LocalDate.of(2019, 8, 2), LocalDate.of(2020, 10, 14), LocalDate.of(2021, 3, 18), LocalDate.of(2022, 12, 11)};
+        LocalDate[] dates = {LocalDate.of(2019, 8, 2), LocalDate.of(2020, 10, 15), LocalDate.of(2021, 3, 18), LocalDate.of(2022, 12, 11)};
         String[] fronts = {printed, printed, e2, e2};
         String[] backs = {
                 five + drains + peek + "Once per turn during battle, may cancel an opponent's just drawn destiny to cause a re-draw.",

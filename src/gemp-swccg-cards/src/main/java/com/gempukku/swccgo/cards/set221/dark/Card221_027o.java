@@ -26,7 +26,7 @@ public class Card221_027o extends Card221_027 {
         setGameText("Deploy on table. While Nal Hutta on table and your alien at Audience Chamber, [Reflections III] Leia's game text is canceled and, once during opponent's turn, may activate 1 Force. Once per turn, may [download] Hutt Influence, Bib, or a barge. [Immune to Alter.]");
         setTextState(new TextState("221_27", "Printed",
                 "PC card image, 18 June 2023",
-                LocalDate.of(2023, 6, 18), LocalDate.of(2023, 7, 15)));
+                LocalDate.of(2023, 6, 18), LocalDate.of(2023, 6, 28)));
     }
 
     @Override

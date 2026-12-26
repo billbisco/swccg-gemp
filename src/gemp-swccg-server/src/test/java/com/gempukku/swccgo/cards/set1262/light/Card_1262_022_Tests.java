@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.modifiers.SuspendModifierEffectsModifier;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -74,6 +75,21 @@ public class Card_1262_022_Tests {
         assertTrue(scn.IsCardActive(broken));
         scn.SkipToDSTurn(Phase.CONTROL);
         assertEquals(unprotected, query.getTotalTrainingDestiny(scn.gameState(), test, 6), scn.epsilon);
+    }
+
+    /** Every use adds a modifier; the time for a question doubled with each one, so about fifteen stopped the game. */
+    @Test public void protectionPaidForManyTimesDoesNotStopTheGame() {
+        var scn = fixture(); var hut = scn.GetLSCard("hut"); var peace = scn.GetLSCard("peace"); var test = scn.GetLSCard("testOne");
+        scn.MoveLocationToTable(hut); scn.AttachCardsTo(hut, peace, test); scn.MoveCardsToDSSideOfTable(scn.GetDSCard("broken"));
+        for (var target : Map.of(TargetId.JEDI_TEST_APPRENTICE, scn.GetLSCard("luke"), TargetId.JEDI_TEST_MENTOR, scn.GetLSCard("mentor")).entrySet())
+            test.setTargetedCard(target.getKey(), null, target.getValue(), Filters.sameCardId(target.getValue()));
+        for (int i = 0; i < 40; i++)
+            scn.ApplyAdHocModifier(new SuspendModifierEffectsModifier(peace, Filters.Jedi_Test, Filters.Broken_Concentration));
+        var query = scn.game().getModifiersQuerying();
+        assertTrue(query.isEffectsFromModifierToCardSuspended(scn.gameState(), scn.GetDSCard("broken"), test));
+        assertFalse(query.isEffectsFromModifierToCardSuspended(scn.gameState(), scn.GetDSCard("vader"), test));
+        assertEquals(6, query.getTotalTrainingDestiny(scn.gameState(), test, 6), scn.epsilon);
+        scn.SkipToLSTurn(Phase.CONTROL);
     }
 
     private void swing(boolean completed, boolean accept) {

@@ -23,12 +23,14 @@ import java.util.Map;
  *   "sequence": [
  *     { "type": "scene", "id": "…", "beats": [ {beat}, … ] },
  *     { "type": "table", "id": "…", "dealer": "lando-light", "playerDeck": "…", "purse": 200, "housePays": 1,
+ *       "wild": "…",   // what the rules panel says of wild cards here, instead of the variant's own list
  *       "portrait": "…", "background": "…", "music": "…",
  *       "hands": [ { "bet": 10,
  *                    "punter": ["9_xx", …], "dealer": ["9_yy", …],   // the cards each side draws, in order
  *                    "dealerDraws": 1, "dealerValues": {"9_yy": 5},  // the dealer's draws after the first two, wild values
  *                    "cheat": {"out": "9_a", "in": "9_b", "tell": "…", "reveal": "…"},
- *                    "addToPurse": 0, "portrait": "…", "background": "…",
+ *                    "addToPurse": 0, "marker": 0, "owesIfLost": 0,  // credits put down, borrowed, and owed if the hand is lost
+ *                    "portrait": "…", "background": "…",
  *                    "sceneBefore": {"beats": […]}, "sceneAfter": {"beats": […]},
  *                    "says": {"open"|"win"|"lose"|"draw": {"say": "…", "means": "…", "mood": "…"}},
  *                    "steps": [ {"do": "bet|draw|stand|pick|wild|useWild|cloneOf|cloneValue", "answer": "…", "coach": "…"} ] } ] } ] }
@@ -58,9 +60,12 @@ public final class PrologueBook {
     public record Say(String say, String means, String mood) {
     }
 
-    /** One rigged hand. */
+    /**
+     * One rigged hand. Before its bet, {@code addToPurse} credits are put down for the player (the starship on the table)
+     * and {@code marker} credits are lent by the house, so owed; losing the hand adds {@code owesIfLost} to the debt.
+     */
     public record Hand(int bet, List<String> punterCards, List<String> dealerCards, int dealerDraws,
-                       Map<String, Integer> dealerValues, Cheat cheat, int addToPurse, String portrait, String background,
+                       Map<String, Integer> dealerValues, Cheat cheat, int addToPurse, int marker, int owesIfLost, String portrait, String background,
                        JSONObject sceneBefore, JSONObject sceneAfter, Map<String, Say> says, List<Step> steps) {
     }
 
@@ -183,7 +188,7 @@ public final class PrologueBook {
             }
         return new Hand(h.containsKey("bet") ? h.getIntValue("bet") : 0, strings(h.getJSONArray("punter")),
                 strings(h.getJSONArray("dealer")), h.getIntValue("dealerDraws"), Collections.unmodifiableMap(values), cheat,
-                h.getIntValue("addToPurse"), h.getString("portrait"), h.getString("background"),
+                h.getIntValue("addToPurse"), h.getIntValue("marker"), h.getIntValue("owesIfLost"), h.getString("portrait"), h.getString("background"),
                 h.getJSONObject("sceneBefore"), h.getJSONObject("sceneAfter"), Collections.unmodifiableMap(says),
                 Collections.unmodifiableList(steps));
     }

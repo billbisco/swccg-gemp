@@ -6,6 +6,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandHook;
+import com.gempukku.swccgo.logic.sabacc.SabaccShownCard;
+import com.gempukku.swccgo.logic.sabacc.SabaccSwap;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 
 import java.util.*;
@@ -37,6 +39,7 @@ public class LandoSleight implements SabaccHandHook, com.gempukku.swccgo.logic.s
     private double _falseTellRate;
     private boolean _tellThisHand;
     private boolean _cheatedThisHand;
+    private SabaccSwap _swap;
 
     /** Told when Lando cheats. */
     public interface Listener {
@@ -83,6 +86,11 @@ public class LandoSleight implements SabaccHandHook, com.gempukku.swccgo.logic.s
         return _cheatedThisHand;
     }
 
+    @Override
+    public SabaccSwap swapThisHand() {
+        return _swap;
+    }
+
     /** How many times he has cheated at this table. */
     public int getCheats() {
         return _cheats;
@@ -92,6 +100,7 @@ public class LandoSleight implements SabaccHandHook, com.gempukku.swccgo.logic.s
     public void afterDrawing(SwccgGame game, String dealer, String punter) {
         _tellThisHand = false;
         _cheatedThisHand = false;
+        _swap = null;
         cheatIfHePlaysIt(game, dealer);
         // Decided after the cheat, from its own draw of the dice, so a false tell looks exactly like a real one
         if (!_cheatedThisHand && _falseTellRate > 0 && _random.nextDouble() < _falseTellRate) {
@@ -108,7 +117,8 @@ public class LandoSleight implements SabaccHandHook, com.gempukku.swccgo.logic.s
         List<PhysicalCard> shoe = new ArrayList<>(gameState.getReserveDeck(dealer));
         if (hand.isEmpty() || shoe.isEmpty() || table == null)
             return;
-        SabaccHand.Plan now = SabaccHand.read(game, dealer, table.getPlayedVariant(), table.isWildAndCloneCards(), hand).best();
+        SabaccHand held = SabaccHand.read(game, dealer, table.getPlayedVariant(), table.isWildAndCloneCards(), hand);
+        SabaccHand.Plan now = held.best();
         if (now == null || (now.total >= GOOD_ENOUGH && now.total <= 11))
             return;
         // Decide before looking, so the rate is the same whatever the hand
@@ -134,10 +144,15 @@ public class LandoSleight implements SabaccHandHook, com.gempukku.swccgo.logic.s
         }
         if (palm == null)
             return;
+        int index = hand.indexOf(ditch);
+        Integer value = now.valueOf(ditch);
+        String kind = "clone".equals(held.kindOf(index)) ? "clone" : now.usesAsWild(ditch) || "wild".equals(held.kindOf(index)) ? "wild" : "fixed";
+        _swap = new SabaccSwap(index, new SabaccShownCard(ditch.getBlueprintId(true), ditch.getBlueprint().getTitle(), value != null ? value : 0, kind),
+                null, now.total, null, "Lando's hands move a little too quickly...");
         gameState.removeCardsFromZone(List.of(ditch, palm));
         ditch.setSabaccValue(-1);
         palm.setSabaccValue(-1);
-        gameState.addCardToZone(palm, Zone.SABACC_HAND, dealer);
+        gameState.addCardToSpecificPositionInZone(palm, Zone.SABACC_HAND, dealer, index);
         gameState.addCardToZone(ditch, Zone.RESERVE_DECK, dealer);
         gameState.shuffleReserveDeck(dealer);
         _cheats++;

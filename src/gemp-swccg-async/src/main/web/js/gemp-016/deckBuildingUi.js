@@ -576,6 +576,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             unread: leftOut("unreadCard"),
             otherSide: leftOut("otherSideCard"),
             standIns: standIns,
+            newerTexts: $.map($.makeArray(root.getElementsByTagName("newerText")), function (card) { return card.getAttribute("title"); }),
             outside: root.getElementsByTagName("cardOutsideDeck").length
         }));
         return true;

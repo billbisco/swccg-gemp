@@ -4,6 +4,10 @@
 var SabaccTablePage = (function () {
     var STAGE_W = 1440, STAGE_H = 900;
     var BET_TEXT = "choose your bet";
+    // The two hands are drawn at the same size: the dealer's cards are as readable as your own
+    var HAND_CARD = 118;
+    // Your cards stand in the middle of the table, but never left of this (your hand's total) or wider than this (the controls)
+    var HAND_LEFT = 518, HAND_WIDTH = 544;
 
     function SabaccTablePage() {
         this.gameId = getUrlParam("gameId");
@@ -26,6 +30,7 @@ var SabaccTablePage = (function () {
         this.fit();
         $(window).bind("resize", function () { that.fit(); });
         this.bindChrome();
+        this.bindBigCard();
         this.comm.startGameSession(function (xml) {
             that.readChannel(xml);
             that.startChat();
@@ -67,8 +72,7 @@ var SabaccTablePage = (function () {
             if (!/initiates|draws a card|puts .* on Used Pile|choose/.test(text))
                 pending.push(text);
         }
-        this.pendingLines = pending;
-        this.flushLines();
+        this.pendingLines = pending; // into the chat with the next view (showView)
     };
 
     /** A table line worth the chat: hands, results, what the dealer says ("R'kik: ..."), Lando's tell and reveal. */
@@ -148,9 +152,7 @@ var SabaccTablePage = (function () {
             dataType: "json",
             success: function (view) {
                 that.refreshing = false;
-                that.view = view;
-                that.draw();
-                that.flushLines();
+                that.showView(view);
                 if (that.refreshAgain) {
                     that.refreshAgain = false;
                     that.refresh();
@@ -164,6 +166,15 @@ var SabaccTablePage = (function () {
                     that.fatal("This table has closed.");
             }
         });
+    };
+
+    /** A new view from the server. sabaccShowdown.js stages a showdown first when a card was swapped in it. */
+    SabaccTablePage.prototype.showView = function (view) {
+        this.view = view;
+        this.draw();
+        // Lines newer than this view wait for the next one: they would tell a result the table hasn't shown yet
+        if (!this.refreshAgain)
+            this.flushLines();
     };
 
     // ---- drawing
@@ -234,6 +245,9 @@ var SabaccTablePage = (function () {
         if (opts.rotate)
             box.css("transform", "rotate(" + opts.rotate + "deg) translateY(" + (-(opts.lift || 0)) + "px)");
         box.append(this.cardImg(card ? card.blueprintId : opts.back, width));
+        // Only a card this player sees face up can be opened large (bindBigCard); a face-down card carries no id
+        if (card && card.blueprintId)
+            box.attr({ "data-big-card": card.blueprintId, "data-big-title": card.title || "" });
         if (card && card.title)
             box.attr("title", card.title + (card.clones ? " (copies " + card.clones + ")" : ""));
         if (card) {
@@ -268,6 +282,24 @@ var SabaccTablePage = (function () {
         return row;
     };
 
+    /** How much the cards of a row overlap so that the row is no wider than maxWidth; usual is the overlap when there is room. */
+    SabaccTablePage.prototype.overlapFor = function (count, width, usual, maxWidth) {
+        return count < 2 ? usual : Math.max(usual, Math.ceil(width - (maxWidth - width) / (count - 1)));
+    };
+
+    /** The tilt of card i in a hand of count cards: the outermost never leans more than most degrees. */
+    SabaccTablePage.prototype.tilt = function (i, count, each, most) {
+        return count < 2 ? 0 : (i - (count - 1) / 2) * Math.min(each, 2 * most / (count - 1));
+    };
+
+    /** The dealer's cards lie face up on the table (now, or at the last hand's showdown): the cards, else null. */
+    SabaccTablePage.prototype.dealerFaceUp = function (v) {
+        var hand = v.dealerHand || {};
+        var showLast = !v.handInProgress && v.lastResult && v.lastResult.hand === v.hand;
+        var cards = hand.revealed ? hand.cards : (showLast ? v.lastResult.dealerCards : null);
+        return cards && cards.length ? cards : null;
+    };
+
     SabaccTablePage.prototype.drawOpponent = function (v, decision) {
         var t = v.table || {};
         var hand = v.dealerHand || {};
@@ -281,15 +313,17 @@ var SabaccTablePage = (function () {
             status = "Revealed";
         else
             status = "Holding " + (hand.count || 0) + " card" + (hand.count === 1 ? "" : "s");
+        if (v.lastResult && (v.lastResult.staged || v.lastResult.callPending))
+            status = "Revealed";
         this.$(".sb-status").text(status);
         // Revealed (now, or the last hand's showdown): face up on the dealer's side of the table
         var showLast = !v.handInProgress && v.lastResult && v.lastResult.hand === v.hand;
-        var revealCards = hand.revealed ? hand.cards : (showLast ? v.lastResult.dealerCards : null);
-        if (revealCards && revealCards.length) {
+        var revealCards = this.dealerFaceUp(v);
+        if (revealCards) {
             var shown = [];
             for (var r = 0; r < revealCards.length; r++)
-                shown.push(this.cardBox(revealCards[r], 70, { rotate: (r - (revealCards.length - 1) / 2) * 5 }));
-            var reveal = $("<div class='sb-reveal'></div>").append(this.fan(shown, -8));
+                shown.push(this.cardBox(revealCards[r], HAND_CARD, { rotate: this.tilt(r, revealCards.length, 3, 5) }));
+            var reveal = $("<div class='sb-reveal'></div>").append(this.fan(shown, this.overlapFor(shown.length, HAND_CARD, -8, 580)));
             var dt = showLast ? v.lastResult.dealerTotal : null;
             if (dt != null)
                 reveal.append($("<div class='sb-reveal-total'></div>").text(this.totalText(Math.round(dt))));
@@ -300,13 +334,14 @@ var SabaccTablePage = (function () {
             return;
         var boxes = [];
         for (var i = 0; i < hand.count; i++)
-            boxes.push(this.cardBox(null, 64, { back: this.backId(t.dealerSide), rotate: (i - (hand.count - 1) / 2) * 7 }));
-        area.append(this.fan(boxes, 14));
+            boxes.push(this.cardBox(null, 80, { back: this.backId(t.dealerSide), rotate: this.tilt(i, hand.count, 6, 9) }));
+        area.append(this.fan(boxes, this.overlapFor(boxes.length, 80, 16, 580)));
     };
 
     SabaccTablePage.prototype.drawCentre = function (v, decision) {
         var t = v.table || {};
-        var centre = this.$(".sb-centre").empty();
+        // Under a face-down hand there is more room than under the dealer's cards face up
+        var centre = this.$(".sb-centre").empty().toggleClass("sb-centre-roomy", !this.dealerFaceUp(v));
         var dealerHand = v.dealerHand || {};
         var showLast = !v.handInProgress && v.lastResult && v.lastResult.hand === v.hand;
         if (decision && this.isValuePrompt(decision)) {
@@ -319,7 +354,7 @@ var SabaccTablePage = (function () {
             if (v.bet && v.handInProgress)
                 centre.append(this.pot(this.money(v.bet, v.currency)));
             else if (v.role === "punter" && decision && decision.text.indexOf(BET_TEXT) >= 0)
-                centre.append(this.pot("Your bet: " + this.money(this.betDraft || this.defaultBet(decision), v.currency)));
+                centre.append(this.pot("Your bet: " + this.money(this.exactBet(v, decision) || this.betDraft || this.defaultBet(decision), v.currency)));
             centre.append(this.shoe(v));
         }
     };
@@ -337,6 +372,20 @@ var SabaccTablePage = (function () {
         var r = v.lastResult, t = v.table || {};
         var you = v.role === "punter" ? "You" : (v.punter || "The player");
         var title, line;
+        var words = function (t, l, cls) {
+            return $("<div class='sb-result'></div>").addClass(cls).append($("<div class='sb-result-title'></div>").text(t))
+                .append(l ? $("<div class='sb-result-line'></div>").text(l) : null);
+        };
+        if (r.staged) {
+            var says = SabaccShowdown.headline(r);
+            return words(says.title, says.line, "sb-result-staged");
+        }
+        if (r.swap && r.winner === "dealer") {
+            // The table has just shown one of the dealer's cards become another
+            var total = Math.round(r.swap.totalAfter);
+            return words((this.shortName ? this.shortName(t.dealer) : t.dealer || "The dealer") + ": " + total + "." + (total === 11 ? " Sabacc." : ""),
+                r.callPending ? "The hand is lost, unless you call the cheat" : v.role === "punter" ? "You lose" + (r.change ? " " + this.money(Math.abs(r.change), v.currency) : "") : you + " loses", "sb-result-lose");
+        }
         var change = r.change || 0;
         var tie = r.winner !== "draw" && r.dealerTotal != null && r.punterTotal != null && Math.round(r.dealerTotal) === Math.round(r.punterTotal);
         var why = function (winnerTotal, loserTotal) {
@@ -350,10 +399,10 @@ var SabaccTablePage = (function () {
             title = "A draw";
             line = "The bet is returned";
         } else if (r.winner === "punter") {
-            title = (v.role === "punter" ? "You win " : you + " wins ") + Math.abs(change) + " " + v.currency;
-            line = r.perfect ? "A perfect sabacc pays double" : why(r.punterTotal, r.dealerTotal) + (r.winsDouble ? " \u00b7 wins double" : "");
+            title = (v.role === "punter" ? "You win " : you + " wins ") + Math.abs(change).toLocaleString() + " " + v.currency;
+            line = r.swap ? "Caught! That " + r.swap.to.value + " was a " + r.swap.from.value : r.perfect ? "A perfect sabacc pays double" : why(r.punterTotal, r.dealerTotal) + (r.winsDouble ? " \u00b7 wins double" : "");
         } else {
-            title = (t.dealer || "The dealer") + " wins" + (change ? " " + Math.abs(change) + " " + v.currency : "");
+            title = (t.dealer || "The dealer") + " wins" + (change ? " " + Math.abs(change).toLocaleString() + " " + v.currency : "");
             line = r.perfect ? "A perfect sabacc: wins double" : why(r.dealerTotal, r.punterTotal) + (r.winsDouble ? " \u00b7 wins double" : "");
         }
         return $("<div class='sb-result'></div>").addClass(r.winner === "punter" ? "sb-result-win" : r.winner === "dealer" ? "sb-result-lose" : "")
@@ -394,7 +443,7 @@ var SabaccTablePage = (function () {
         var box = $("<div class='sb-rules'></div>");
         if (t.card) {
             var card = this.cardImg(t.card, 150, "sb-rules-card");
-            card.css("height", "auto").attr("alt", (t.variant || "") + " Sabacc");
+            card.css("height", "auto").attr({ alt: (t.variant || "") + " Sabacc", "data-big-card": t.card, "data-big-title": (t.variant || "") + " Sabacc" });
             box.append($("<div class='sb-rules-card-wrap'></div>").append(card));
         }
         var line = function (text, cls) {
@@ -487,8 +536,8 @@ var SabaccTablePage = (function () {
             if (v.role === "spectator" && hand.count) {
                 var backs = [];
                 for (var b = 0; b < hand.count; b++)
-                    backs.push(this.cardBox(null, 104, { back: "-1_1", rotate: (b - (hand.count - 1) / 2) * 8 }));
-                area.append(this.fan(backs, 22));
+                    backs.push(this.cardBox(null, HAND_CARD, { back: "-1_1", rotate: this.tilt(b, hand.count, 6, 9) }));
+                this.placeHand(area, backs);
             } else if (!v.finished && v.role === "punter" && !v.handInProgress)
                 area.append($("<div class='sb-hint'></div>").text("Place your bet. Your cards are dealt when you bet."));
             return;
@@ -507,8 +556,8 @@ var SabaccTablePage = (function () {
                 var ring = null;
                 if (that.valuing === card.cardId && decision && that.isValuePrompt(decision))
                     ring = "on";
-                boxes.push(that.cardBox(card, 118, {
-                    rotate: (i - (cards.length - 1) / 2) * 6,
+                boxes.push(that.cardBox(card, HAND_CARD, {
+                    rotate: that.tilt(i, cards.length, 6, 9),
                     lift: Math.abs(i - (cards.length - 1) / 2) < 1 ? 8 : 0,
                     range: range,
                     selectable: sel,
@@ -517,7 +566,14 @@ var SabaccTablePage = (function () {
                 }));
             })(cards[i], i);
         }
-        area.append(this.fan(boxes, 22));
+        this.placeHand(area, boxes);
+    };
+
+    /** Your cards: in the middle of the table; a hand of many cards grows to the right, away from its total. */
+    SabaccTablePage.prototype.placeHand = function (area, boxes) {
+        var overlap = this.overlapFor(boxes.length, HAND_CARD, 22, HAND_WIDTH);
+        var width = HAND_CARD + (boxes.length - 1) * (HAND_CARD - overlap);
+        area.append(this.fan(boxes, overlap).css({ position: "absolute", left: Math.max(HAND_LEFT, (STAGE_W - width) / 2) + "px" }));
     };
 
     SabaccTablePage.prototype.wildRange = function (v) {
@@ -569,14 +625,15 @@ var SabaccTablePage = (function () {
         } else if (text.indexOf("Choose card to clone value") === 0) {
             title.text("Copy the value of which card?");
             var choices = decision.choices || [];
-            var crow = $("<div class='sb-clone-row'></div>");
+            var boxes = [], size = this.dealerFaceUp(v) ? 60 : 70;
+            panel.addClass("sb-panel-clone");
             for (var c = 0; c < choices.length; c++) {
                 (function (card) {
-                    var box = that.cardBox(card, 70, { selectable: true, onSelect: function () { that.decide(decision.id, String(card.cardId)); } });
-                    crow.append(box);
+                    var box = that.cardBox(card, size, { selectable: true, onSelect: function () { that.decide(decision.id, String(card.cardId)); } });
+                    boxes.push(box);
                 })(choices[c]);
             }
-            body.append(crow);
+            body.append(this.fan(boxes, this.overlapFor(boxes.length, size, -14, 520)).addClass("sb-clone-row"));
         } else {
             // "Do you want use X as a wild card?" / "Do you want use N as the clone card value?"
             title.text(text.replace("Do you want use", "Use").replace(/<[^>]*>/g, ""));
@@ -607,6 +664,16 @@ var SabaccTablePage = (function () {
     };
 
     // ---- controls (bottom right)
+    /** The one bet a scripted hand takes (the prologue's coach asks for it, the server refuses any other), or null: bet as you like. */
+    SabaccTablePage.prototype.exactBet = function (v, decision) {
+        var step = v && v.prologue && v.prologue.step;
+        if (!step || step["do"] !== "bet" || step.answer == null || !decision || (decision.text || "").indexOf(BET_TEXT) < 0)
+            return null;
+        var answer = step.answer === "all" ? ((decision.params || {}).max || [])[0] : step.answer;
+        var amount = parseInt(answer, 10);
+        return amount > 0 ? amount : null;
+    };
+
     SabaccTablePage.prototype.defaultBet = function (decision) {
         var p = decision.params || {};
         var max = parseInt((p.max || ["1"])[0], 10);
@@ -637,7 +704,7 @@ var SabaccTablePage = (function () {
         var showLast = !v.handInProgress && v.lastResult && v.lastResult.hand === v.hand;
         if (showLast && v.lastResult.change)
             balance.prepend($("<span class='sb-change'></span>").addClass(v.lastResult.change > 0 ? "sb-up" : "sb-down")
-                .text((v.lastResult.change > 0 ? "+" : "−") + Math.abs(v.lastResult.change) + " this hand · "));
+                .text((v.lastResult.change > 0 ? "+" : "−") + Math.abs(v.lastResult.change).toLocaleString() + " this hand · "));
         if (!decision) {
             box.append($("<div class='sb-wait'></div>").text(v.handInProgress ? ((v.table && v.table.dealer) || "The dealer") + " is playing…" : ""));
             return;
@@ -646,9 +713,14 @@ var SabaccTablePage = (function () {
         if (text.indexOf(BET_TEXT) >= 0) {
             var p = decision.params, max = parseInt(p.max[0], 10);
             var m = /\((\d+) to (\d+)/.exec(text), min = m ? parseInt(m[1], 10) : 1;
-            var current = this.betDraft || this.defaultBet(decision);
-            var input = $("<input type='number' class='sb-bet-box' aria-label='Bet'>").attr({ min: min, max: max }).val(current);
-            input.bind("input change", function () { that.betDraft = parseInt(input.val(), 10) || null; that.drawCentre(that.view, decision); });
+            var exact = this.exactBet(v, decision);
+            if (exact)
+                this.betDraft = null;
+            var current = exact || this.betDraft || this.defaultBet(decision);
+            // One exact bet: a plain read-only box, which has no arrows and takes no wheel, keys or typing
+            var input = exact ? $("<input type='text' class='sb-bet-box sb-bet-locked' readonly='readonly' tabindex='-1' aria-label='Bet'>").val(exact.toLocaleString())
+                : $("<input type='number' class='sb-bet-box' aria-label='Bet'>").attr({ min: min, max: max }).val(current);
+            if (!exact) input.bind("input change", function () { that.betDraft = parseInt(input.val(), 10) || null; that.drawCentre(that.view, decision); });
             var chips = $("<div class='sb-quick'></div>");
             var limit = v.table && v.table.maxBet;
             var amounts = [[5, "5"], [10, "10"], [25, "25"], [50, "50"], [Math.floor(max / 2), "Half"], [max, limit && max === limit ? "Max" : "All"]];
@@ -658,7 +730,8 @@ var SabaccTablePage = (function () {
                     if (amount < min || amount > max || seen[amount])
                         return;
                     seen[amount] = true;
-                    chips.append($("<button type='button' class='sb-chip-btn'></button>").text(label).toggleClass("sb-chip-on", amount === current)
+                    chips.append($("<button type='button' class='sb-chip-btn'></button>").text(label).attr("disabled", exact ? "disabled" : null)
+                        .toggleClass("sb-chip-on", !exact && amount === current)
                         .bind("click", function () { that.betDraft = amount; input.val(amount); that.drawControls(that.view, decision); that.drawCentre(that.view, decision); }));
                 })(amounts[i][0], amounts[i][1]);
             }
@@ -666,8 +739,12 @@ var SabaccTablePage = (function () {
             var row = $("<div class='sb-row'></div>").append(input);
             var lastBet = showLast && v.bet ? v.bet : null;
             var deal = $("<button type='button' class='sb-btn sb-btn-primary sb-btn-wide'></button>")
-                .text(lastBet && lastBet === current ? "Same bet (" + lastBet + ")" : "Deal")
+                .text(!exact && lastBet && lastBet === current ? "Same bet (" + lastBet + ")" : "Deal")
                 .bind("click", function () {
+                    if (exact) { // a scripted bet is not what this player likes to bet: LastBet doesn't keep it
+                        that.decide(decision.id, String(exact));
+                        return;
+                    }
                     var bet = parseInt(input.val(), 10);
                     if (isNaN(bet) || bet < min || bet > max) {
                         that.toast("Bet from " + min + " to " + max + ".");
@@ -912,6 +989,95 @@ var SabaccTablePage = (function () {
             if (that.leaveHandler)
                 that.leaveHandler();
         });
+    };
+
+    // ---- a card seen large, as in GEMP's other games (CardInfoDialog): right-click it, or hold a finger on it
+    SabaccTablePage.prototype.bindBigCard = function () {
+        var that = this;
+        var stage = document.getElementById("sabacc-stage");
+        // First: it keeps the phone's own menu for a held picture from the listener below
+        CardAccess.installHold(stage, "[data-big-card]", function (card) { that.openBigCard(card); });
+        stage.addEventListener("contextmenu", function (e) {
+            var card = $(e.target).closest("[data-big-card], .sb-card-box, .sb-shoe-stack");
+            if (!card.length)
+                return;
+            // Also on a face-down card: nothing opens there, not even the browser's menu, which could name the picture
+            e.preventDefault();
+            if (card.is("[data-big-card]"))
+                that.openBigCard(card);
+        });
+        // Open: the next click, right-click or Escape closes it, and does nothing else on the table
+        var isOpen = function () { return that.bigCard && that.bigCard.isOpen(); };
+        var swallow = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        };
+        // The dialog's swipes take the taps on it, so no click comes of them: a tap closes it here. The finger that
+        // opened it went down before it was open, and letting that one go closes nothing.
+        var tap = null;
+        document.addEventListener("touchstart", function (e) {
+            tap = isOpen() && e.touches.length === 1 && !$(e.target).closest(".card-info-footer a").length ? e.touches[0] : null;
+            // Closing is all this tap does: a card under it must not count it as the start of a hold
+            if (tap && $(e.target).closest("#sabacc-stage").length)
+                e.stopPropagation();
+        }, true);
+        document.addEventListener("touchend", function (e) {
+            var end = e.changedTouches[0];
+            if (!tap || !isOpen() || Math.abs(end.clientX - tap.clientX) + Math.abs(end.clientY - tap.clientY) > 15)
+                return;
+            swallow(e);
+            that.bigCard.close();
+        }, { capture: true, passive: false });
+        document.addEventListener("click", function (e) {
+            if (!isOpen() || $(e.target).closest("#card-info-slider, .card-info-footer a").length)
+                return;
+            swallow(e);
+            that.bigCard.mouseUp(); // closes, unless the size slider was being dragged
+        }, true);
+        document.addEventListener("contextmenu", function (e) {
+            if (!isOpen())
+                return;
+            swallow(e);
+            // A held finger opened it, and the browser's menu event for that same finger comes after
+            if (e.pointerType !== "touch" && new Date().getTime() - that.bigCardAt > 300)
+                that.bigCard.close();
+        }, true);
+        document.addEventListener("keydown", function (e) {
+            if (isOpen() && e.keyCode === 27) {
+                swallow(e);
+                that.bigCard.close();
+            }
+        }, true);
+        $(window).bind("resize", function () { if (isOpen()) that.placeBigCard(); });
+    };
+
+    SabaccTablePage.prototype.openBigCard = function (elem) {
+        var that = this;
+        var card = new Card(elem.attr("data-big-card"));
+        if (!card.imageUrl)
+            return;
+        if (!this.bigCard)
+            this.bigCard = new CardInfoDialog(window.innerWidth, window.innerHeight);
+        this.bigCardAt = new Date().getTime();
+        this.bigCard.infoDialog.dialog("option", "title", elem.attr("data-big-title") || "Card");
+        this.placeBigCard();
+        this.bigCard.showCard(card);
+        // The view doesn't say which cards lie on their side (locations); their picture does
+        var picture = new Image();
+        picture.onload = function () {
+            if (picture.naturalWidth > picture.naturalHeight && that.bigCard.card === card) {
+                card.blueprintHorizontal = true;
+                that.bigCard.resize();
+            }
+        };
+        picture.src = card.imageUrl;
+    };
+
+    /** In the middle of the window; on a narrow one as wide as it. */
+    SabaccTablePage.prototype.placeBigCard = function () {
+        this.bigCard.area = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+        this.bigCard.infoDialog.addClass("card-info-placed"); // cardDetails.css leaves its place to area
+        this.bigCard.stack(window.innerWidth < 700);
     };
 
     SabaccTablePage.prototype.toggleChat = function () {

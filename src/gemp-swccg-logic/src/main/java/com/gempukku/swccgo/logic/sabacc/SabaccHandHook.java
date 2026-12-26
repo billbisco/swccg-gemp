@@ -34,4 +34,9 @@ public interface SabaccHandHook {
      */
     default void beforeReveal(SwccgGame game, String dealer, String punter) {
     }
+
+    /** The card the dealer changed this hand (a cheat), or null. The table shows it only once that gives nothing away. */
+    default SabaccSwap swapThisHand() {
+        return null;
+    }
 }

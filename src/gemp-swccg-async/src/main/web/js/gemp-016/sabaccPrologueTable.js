@@ -11,12 +11,24 @@
         return;
     var P = SabaccTablePage.prototype;
 
-    function campaignUrl() {
-        var url = "campaign.html";
-        var participantId = getUrlParam("participantId");
-        if (participantId != null)
-            url += "?participantId=" + encodeURIComponent(participantId);
-        return url;
+    var Host = CampaignHost.game; // the campaign's page around this one, if there is one (campaignHost.js)
+
+    if (Host.hosted) {
+        // The scenes here ask that page for their music too; its player goes on when a scene ends
+        var sceneAudio = new Host.Audio();
+        SabaccScenes.music.play = function (src) {
+            if (!src)
+                return;
+            sceneAudio.src = src;
+            sceneAudio.play();
+        };
+        SabaccScenes.music.stop = function () { };
+        var toggle = SabaccScenes.music.toggle;
+        SabaccScenes.music.toggle = function () {
+            var on = toggle.apply(this, arguments);
+            Host.musicLevelChanged();
+            return on;
+        };
     }
 
     function played(key) {
@@ -76,6 +88,10 @@
             if (wasPlaying)
                 this.playQuietly(this.audio);
         }
+        // The table is still showing how the hand came out (Lando's card turning): no scene, and no leaving, before it is over
+        // (the table draws again as it ends: the last hand's scene and the way back follow from that)
+        if (this.showdownBusy)
+            return;
         // Scenes after the last hand, then before the next one
         if (pr.sceneAfter && pr.sceneAfterKey && !played(this.gameId + "/" + pr.sceneAfterKey)) {
             this.playPrologueScene(pr.sceneAfter, pr.sceneAfterKey, 2600);
@@ -97,13 +113,19 @@
         this.prologueBusy = true;
         this.$(".sb-coach").remove();
         markPlayed(this.gameId + "/" + key);
-        setTimeout(function () {
-            if (that.audio)
+        setTimeout(function () { Host.whenShown(function () {
+            if (that.audio && !Host.hosted)
                 that.audio.pause();
             SabaccScenes.play(scene, {
                 vars: { ship: ((that.view && that.view.prologue && that.view.prologue.ship) || {}).name },
                 onDone: function () {
                     that.prologueBusy = false;
+                    if (Host.hosted && that.view && that.view.finished) {
+                        // Over: the scene fades out over its own last place, not over the table once more
+                        that.coverTable(scene);
+                        that.backToCampaign(0);
+                        return;
+                    }
                     if (that.audio && that.musicLevel && that.musicLevel() > 0)
                         that.playQuietly(that.audio);
                     SabaccScenes.music.stop();
@@ -112,7 +134,15 @@
                 // The finale's last stand can't be skipped (#1828); the prologue's scenes can
                 onSkip: that.view && that.view.prologue && that.view.prologue.lastStand ? null : function () { that.skipPrologue(); }
             });
-        }, delay || 0);
+        }); }, delay || 0);
+    };
+
+    P.coverTable = function (scene) {
+        var last = null;
+        $.each(scene.beats || [], function (i, beat) { last = beat.bg || last; });
+        last = last ? SabaccScenes.resolve(last) : this.prologueBg;
+        $("#sabacc-stage").css("visibility", "hidden");
+        $("#sabacc-viewport").css({ background: "#000 center/cover no-repeat", backgroundImage: last ? "url('" + last + "')" : "none" });
     };
 
     P.drawCoach = function (v) {
@@ -137,7 +167,39 @@
         this.lastRefused = pr.refused || null;
         if (step)
             this.coachControls(v, step, decision);
+        this.placeCoach(box);
     };
+
+    /**
+     * The coach stands beside what the player should use, never on the cards: right of the value picker, right of the
+     * hand when a card in it is to be picked, else above the bet, Draw and Stand controls.
+     */
+    P.placeCoach = function (box) {
+        var GAP = 20, RIGHT = 28, STAGE_W = 1440, STAGE_H = 900;
+        var centre = this.$(".sb-centre"), hand = this.$(".sb-my-cards");
+        var beside = null, parent = centre[0];
+        if (centre.find(".sb-panel .sb-coached").length)
+            beside = centre.find(".sb-panel")[0];
+        else if (hand.find(".sb-coached").length) {
+            beside = hand.find(".sb-fan")[0];
+            parent = hand[0];
+        }
+        box.toggleClass("sb-coach-beside", !!beside);
+        if (beside) {
+            var left = parent.offsetLeft + beside.offsetLeft + beside.offsetWidth + GAP;
+            var middle = parent.offsetTop + beside.offsetTop + beside.offsetHeight / 2;
+            box.css({ left: Math.min(left, STAGE_W - RIGHT - box.outerWidth()) + "px", right: "auto", bottom: "auto",
+                top: Math.min(middle - box.outerHeight() / 2, STAGE_H - 20 - box.outerHeight()) + "px" });
+            return;
+        }
+        var controls = this.$(".sb-controls")[0];
+        box.css({ left: "auto", right: RIGHT + "px", top: "auto", bottom: (STAGE_H - controls.offsetTop + GAP) + "px" });
+    };
+
+    /** Not the card the coach asks for: it can't be chosen, but it can still be opened large. */
+    function notThisCard(box) {
+        box.unbind("click").unbind("keydown").removeClass("sb-selectable sb-ring-pick").removeAttr("tabindex").removeAttr("role");
+    }
 
     /** Glows the control for the coached move and dims the rest. */
     P.coachControls = function (v, step, decision) {
@@ -145,14 +207,7 @@
         var controls = this.$(".sb-controls");
         controls.find(".sb-coached").removeClass("sb-coached");
         if (kind === "bet") {
-            var p = decision.params || {};
-            var amount = step.answer === "all" ? (p.max || ["0"])[0] : step.answer;
-            var input = controls.find(".sb-bet-box");
-            if (amount != null && input.length && String(input.val()) !== String(amount)) {
-                this.betDraft = parseInt(amount, 10);
-                input.val(amount);
-                this.drawCentre(v, decision);
-            }
+            // The bet itself is locked by the table (exactBet in sabaccTable.js)
             controls.find(".sb-quick").addClass("sb-uncoached");
             controls.find(".sb-btn-primary").addClass("sb-coached");
             return;
@@ -194,6 +249,8 @@
             for (var k = 0; k < choices.length && k < options.length; k++) {
                 var hit = String(choices[k].blueprintId || "").replace("*", "") === String(step.answer).replace("*", "");
                 $(options[k]).toggleClass("sb-coached", hit).toggleClass("sb-uncoached", !hit);
+                if (!hit)
+                    notThisCard($(options[k]));
             }
             return;
         }
@@ -203,6 +260,8 @@
             for (var i = 0; i < cards.length && i < boxes.length; i++) {
                 var on = String(cards[i].blueprintId).replace("*", "") === String(step.answer).replace("*", "");
                 $(boxes[i]).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on && $(boxes[i]).hasClass("sb-selectable"));
+                if (!on)
+                    notThisCard($(boxes[i]));
             }
         }
     };
@@ -217,28 +276,61 @@
     };
 
     P.skipPrologue = function () {
+        var that = this;
         var data = {};
         var participantId = getUrlParam("participantId");
         if (participantId != null)
             data.participantId = participantId;
         $.ajax({
             type: "POST", url: GEMP_SERVER + "/sabacc/campaign/prologue/skip", data: data, dataType: "json",
-            complete: function () { window.location.href = campaignUrl(); }
+            complete: function () { that.leaveForCampaign(true); }
         });
     };
 
-    P.backToCampaign = function () {
+    P.backToCampaign = function (delay) {
+        var that = this;
         if (this.leavingForCampaign)
             return;
         this.leavingForCampaign = true;
         this.closedForGood = true;
-        setTimeout(function () { window.location.href = campaignUrl(); }, 1200);
+        setTimeout(function () { that.leaveForCampaign(); }, delay == null ? 2600 : delay); // the result stays in sight for a moment
+    };
+
+    // The money beside the controls: what the player owes Lando, and credits put down for the next hand (a marker, the
+    // ship) kept back until the scene that offers them has played
+    var drawWithMoney = P.draw;
+    P.draw = function () {
+        drawWithMoney.apply(this, arguments);
+        var v = this.view, pr = v && v.prologue;
+        this.$(".sb-debt").remove();
+        if (!pr || v.role !== "punter")
+            return;
+        var balance = this.$(".sb-balance");
+        var waiting = this.prologueBusy;
+        if (waiting && pr.putDown) {
+            var change = balance.find(".sb-change").detach();
+            balance.text(this.money(v.balance - pr.putDown, v.currency)).prepend(change);
+        }
+        // While a showdown is being staged (sabaccShowdown.js), what is owed stays as it was before the hand
+        var debt = this.showdownBusy ? this.debtShown : (pr.debt || 0) - (waiting ? pr.lent || 0 : 0);
+        this.debtShown = debt;
+        if (debt > 0)
+            balance.after($("<div class='sb-debt'></div>").text("You owe Lando " + this.money(debt, v.currency)));
+        // The controls are a line higher now
+        var coach = this.$(".sb-coach");
+        if (coach.length)
+            this.placeCoach(coach);
     };
 
     var showClosed = P.showClosed;
     P.showClosed = function (v) {
         if (v && v.prologue)
             return; // drawPrologue plays the closing scene, then goes back to the campaign
+        if (this.prologueDressed) {
+            // The last stand: the server has let go of its script by the time the table closes
+            this.backToCampaign();
+            return;
+        }
         showClosed.apply(this, arguments);
     };
 })();

@@ -23,9 +23,9 @@ public class Card_212_004_TextStates_Tests {
     public void SlipSlidingAwayOlderTexts() {
         info("212_4o", "Printed", LocalDate.of(2020, 5, 12),
                 "If you have deployed a site with exactly two [Dark Side] (and no other locations), deploy a battleground site. Then, unless you have deployed a site with \"Palace\" in title, may deploy up to three Effects that are always immune to Alter. Place Interrupt in Lost Pile.");
-        info("212_4o1", "PC-E1", LocalDate.of(2020, 10, 14),
+        info("212_4o1", "PC-E1", LocalDate.of(2020, 10, 15),
                 "If you have deployed a site with exactly two [Dark Side] (and no other locations), deploy a battleground site. Then, unless you have deployed Imperial Square or a site with \"Palace\" in title, deploy up to three Effects that are always immune to Alter. Place Interrupt in Lost Pile.");
-        info("212_4o2", "PC-E2", LocalDate.of(2022, 4, 20),
+        info("212_4o2", "PC-E2", LocalDate.of(2022, 4, 21),
                 "If you have deployed a site (except Imperial Square) with exactly two [Dark Side] (and no other locations), deploy a related (or mobile) battleground site and up to three Effects that deploy for free and are always immune to Alter. Place Interrupt in Lost Pile.");
     }
 

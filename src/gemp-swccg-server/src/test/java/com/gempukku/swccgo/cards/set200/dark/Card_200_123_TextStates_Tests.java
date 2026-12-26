@@ -48,10 +48,10 @@ public class Card_200_123_TextStates_Tests {
     public void SithFuryTextStatesAreCorrect() {
         var first = GetScenario("200_123o").GetDSCard("fury").getBlueprint();
         assertEquals("USED: If you just drew a character for destiny, take that card into hand to cancel and redraw that destiny. LOST: Once per game, use 4 Force to [download] a Dark Jedi.", first.getGameText());
-        assertTextState(first, "200_123", "Printed", LocalDate.of(2018, 7, 8), LocalDate.of(2020, 5, 12));
+        assertTextState(first, "200_123", "Printed", LocalDate.of(2018, 7, 8), LocalDate.of(2020, 3, 22));
         var second = GetScenario("200_123o1").GetDSCard("fury").getBlueprint();
         assertEquals("USED: If you just drew a character for destiny, take that card into hand to cancel and redraw that destiny. LOST: Once per game, exchange a Dark Jedi in hand with a Dark Jedi in Lost Pile.", second.getGameText());
-        assertTextState(second, "200_123", "PC-E1", LocalDate.of(2020, 5, 12), LocalDate.of(2022, 12, 12));
+        assertTextState(second, "200_123", "PC-E1", LocalDate.of(2020, 3, 22), LocalDate.of(2022, 12, 12));
         for (var card : new com.gempukku.swccgo.game.SwccgCardBlueprint[]{first, second}) {
             assertEquals("Sith Fury", card.getTitle());
             assertTrue(card.hasVirtualSuffix());

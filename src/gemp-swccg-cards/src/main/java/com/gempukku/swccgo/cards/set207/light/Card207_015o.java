@@ -40,8 +40,8 @@ import java.util.List;
  * Set: Set 7
  * Text state: 207_15o (docs/legacy-versions.md "Text states")
  * <p>
- * This Is MY Ship! as first published: USED deploys Ghost and Hera simultaneously from hand and/or Reserve Deck. The E1 card
- * of 31 May 2023 only adds "reshuffle", which a Reserve Deck search always needs.
+ * This Is MY Ship! as first published: USED deploys Ghost and Hera simultaneously from hand and/or Reserve Deck. PC-E1
+ * (207_15o1) only says "reshuffle" too, which a Reserve Deck search always needs.
  */
 public class Card207_015o extends AbstractUsedOrLostInterrupt {
     public Card207_015o() {
@@ -50,7 +50,7 @@ public class Card207_015o extends AbstractUsedOrLostInterrupt {
         addIcons(Icon.VIRTUAL_SET_7);
         setTextState(new TextState("207_15", "Printed",
                 "PC card image uploaded by 8 July 2018 (Holotable 022435b); Virtual Set 7 released 13 July 2017",
-                LocalDate.of(2017, 7, 13), LocalDate.of(2024, 12, 30)));
+                LocalDate.of(2017, 7, 13), LocalDate.of(2023, 6, 3)));
     }
 
     @Override

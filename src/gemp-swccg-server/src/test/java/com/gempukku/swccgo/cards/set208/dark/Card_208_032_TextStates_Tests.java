@@ -13,13 +13,13 @@ import static com.gempukku.swccgo.cards.textstates.TextStateScenarios.start;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Kir Kanos (V) (Virtual Set 8): 208_32o, the first printing (30 November 2017 to 14 October 2020).
+ * Kir Kanos (V) (Virtual Set 8): 208_32o, the first printing (30 November 2017 to 15 October 2020).
  */
 public class Card_208_032_TextStates_Tests {
     @Test
     public void KirKanosPrintedText() {
         assertTextState("208_32o", "When deployed, may [upload] a Royal Guard. If in battle with an Imperial, once per game may cancel a non-[Immune to Sense] Interrupt.",
-                "Printed", "2017-11-30", "2020-10-14");
+                "Printed", "2017-11-30", "2020-10-15");
     }
 
     @Test

@@ -292,6 +292,22 @@ public class SwccgGameMediator {
         ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setSabaccTable(sabaccTable);
     }
 
+    private String _campaignPage;
+
+    /**
+     * The page of the campaign this game belongs to ("campaign.html"), or null for a game on its own. The campaign's page
+     * shows the game inside itself (campaignHost.js), so the Hall never announces it as a new game and its link in the
+     * Hall opens the campaign (swccg-guild/work#1849). For any kind of game a campaign starts.
+     */
+    public String getCampaignPage() {
+        return _campaignPage;
+    }
+
+    /** Makes this a campaign's game. Call before {@link #startGame()}, so that no Hall page hears of it first. */
+    public void setCampaignPage(String campaignPage) {
+        _campaignPage = campaignPage;
+    }
+
     private String _sabaccTableInfo;
 
     /** What the game page needs to dress a sabacc table (dealer, variant, art), as JSON; null for a normal game. */

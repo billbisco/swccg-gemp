@@ -3077,7 +3077,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     public List<Modifier> getModifiers(GameState gameState, ModifierType modifierType, java.util.function.Predicate<Modifier> applies) {
-        return computeKeywordModifiersAffectingCard(gameState, modifierType, null, null, applies);
+        return computeKeywordModifiersAffectingCard(gameState, modifierType, null, null, null, applies);
     }
 
     public List<Modifier> getModifiersAffectingCard(GameState gameState, ModifierType modifierType, PhysicalCard card) {
@@ -3091,7 +3091,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         }
         // The caller may change the list: the cache keeps its own copy and hands out copies of it.
         return _queryCache.query(ModifierQueryCache.modifiersKey(modifierType, keyword, card), gameState, card, LinkedList::new,
-                () -> computeKeywordModifiersAffectingCard(gameState, modifierType, keyword, card, null));
+                () -> computeKeywordModifiersAffectingCard(gameState, modifierType, keyword, card, null, null));
     }
 
     /** Most questions are about a type (or a keyword) that no modifier in the game has: answered without the cache. */
@@ -3166,7 +3166,27 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return _queryCache.query(ModifierQueryCache.battleCanContinueKey(), gameState, battleState, null, computation);
     }
 
+    /**
+     * Whether a modifier affects a card asks this for the source of the modifier, and so do the suspending modifiers themselves. So only those that
+     * suspend this source are looked at: if every one asked all others first, the time would double with each one on the same card (At Peace
+     * adds one whenever its action is used, and a dozen stopped the game).
+     */
+    @Override
+    public boolean isEffectsFromModifierToCardSuspended(GameState gameState, PhysicalCard source, PhysicalCard affectedCard) {
+        if (hasNoModifierToCheck(ModifierType.SUSPEND_EFFECTS_FROM_CARD, null, affectedCard)) {
+            _queryCache.noteSkipSetTests(ModifierType.SUSPEND_EFFECTS_FROM_CARD);
+            return false;
+        }
+        return !computeKeywordModifiersAffectingCard(gameState, ModifierType.SUSPEND_EFFECTS_FROM_CARD, null, affectedCard,
+                modifier -> modifier.isAffectedTarget(gameState, query(), source), null).isEmpty();
+    }
+
+    /**
+     * @param first if not null, only modifiers it accepts are looked at any further
+     * @param applies if not null, the last test of a modifier that is in effect
+     */
     private List<Modifier> computeKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card,
+                                                                java.util.function.Predicate<Modifier> first,
                                                                 java.util.function.Predicate<Modifier> applies) {
         _queryCache.noteSkipSetTests(modifierType);
         // Get always on modifiers
@@ -3187,6 +3207,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                             if (!_skipSet.contains(modifier)) {
                                 _skipSet.add(modifier);
                                 try {
+                                    if (first != null && !first.test(modifier))
+                                        continue;
                                     if (modifier.getSource(gameState) == null || modifier.isPersistent() || !(isGameTextCanceled(gameState, modifier.getSource(gameState)) || modifier.getSource(gameState).isSuspended())) {
                                         Condition condition = modifier.getCondition();
                                         Condition additionalCondition = modifier.getAdditionalCondition(gameState, query(), card);
@@ -3209,6 +3231,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                         if (!_skipSet.contains(modifier)) {
                             _skipSet.add(modifier);
                             try {
+                                if (first != null && !first.test(modifier))
+                                    continue;
                                 if (modifier.getSource(gameState) == null || modifier.isPersistent() || !(isGameTextCanceled(gameState, modifier.getSource(gameState), false, modifier.isEvenIfUnpilotedInPlay()) || modifier.getSource(gameState).isSuspended())) {
                                     if (modifier.getSource(gameState) == null || modifier.isPersistent() || modifier.getLocationSidePlayer() == null || !isLocationGameTextCanceledForPlayer(gameState, modifier.getSource(gameState), modifier.getLocationSidePlayer())) {
                                         // For some modifier types, the affects card checking is faster than the condition checking, so for those check the affects card first

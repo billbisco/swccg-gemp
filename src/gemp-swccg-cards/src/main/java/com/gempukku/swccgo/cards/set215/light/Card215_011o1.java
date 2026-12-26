@@ -22,7 +22,7 @@ import java.util.List;
  * Type: Character
  * Subtype: Rebel
  * Title: Han Solo, Optimistic General
- * Text state: o1, PC-E1 (27 November 2021) (docs/legacy-versions.md "Text states")
+ * Text state: o1, PC-E1 (21 September 2021) (docs/legacy-versions.md "Text states")
  * <p>
  * As the first text, but only your [Endor] scouts are destiny +1.
  */
@@ -31,8 +31,8 @@ public class Card215_011o1 extends Card215_011 {
         super();
         setGameText("May be targeted instead of a Resistance character by I Want That Map. [Pilot] 3. Your [Endor] scouts are destiny +1. Cancels Kylo's game text here. During battle with Chewie or [Endor] Leia, may add one destiny to total power.");
         setTextState(new TextState("215_11", "PC-E1",
-                "PC card image, 27 November 2021",
-                LocalDate.of(2021, 11, 27), LocalDate.of(2022, 6, 29)));
+                "Players Committee \"Current Rulings and Errata\", 21 September 2021; the card image is of 27 November 2021",
+                LocalDate.of(2021, 9, 21), LocalDate.of(2022, 6, 29)));
     }
 
     @Override
