@@ -1160,6 +1160,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         json.put("name", deck.name());
         json.put("player", deck.player() == null ? null : PlayerNames.forDisplay(deck.player()));
         json.put("event", deck.event());
+        // The number of an event on this server, which has a page (event.html); an event of the wiki has none
+        json.put("eventId", deck.kind().equals(DeckFinder.TOURNAMENT) || deck.kind().equals(DeckFinder.LEAGUE) ? deck.eventId() : null);
         json.put("stage", deck.stage());
         SwccgFormat format = deck.format() == null ? null : _formatLibrary.getFormat(deck.format());
         json.put("format", deck.formatName() != null ? deck.formatName() : format == null ? deck.format() : format.getName());

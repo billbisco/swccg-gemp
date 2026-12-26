@@ -79,10 +79,17 @@ class PlayerMadeEventState {
     /** The players who were Dark in the round's first game, and those who were Light. */
     List<String> lastDark;
     List<String> lastLight;
+    /** The games so far; {@code null} in one that an older server has stored. */
+    List<MadeEventResult.Game> results;
+    long startedAt;
 
     String toJson() {
+        return ascii(GSON.toJson(this));
+    }
+
+    static String ascii(String json) {
         StringBuilder ascii = new StringBuilder();
-        for (char c : GSON.toJson(this).toCharArray()) {
+        for (char c : json.toCharArray()) {
             if (c < 128)
                 ascii.append(c);
             else

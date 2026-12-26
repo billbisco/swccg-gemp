@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.async.handler;
 
 import com.gempukku.swccgo.async.HttpProcessingException;
-import com.gempukku.swccgo.db.vo.StoredLeagueGame;
+import com.gempukku.swccgo.events.EventPageDAO;
 import com.gempukku.swccgo.game.GameHistoryService;
 import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.Player;
@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -24,6 +25,7 @@ public class LeagueReplayLinksTests {
     private static final int LEIA = 41, LUKE = 42;
     private final LongRunningEventService events = new LongRunningEventService(new MemoryLongRunningEventRepository());
     private final GameHistoryService history = mock(GameHistoryService.class);
+    private final EventPageDAO games = mock(EventPageDAO.class);
     private final GameRecorder recorder = mock(GameRecorder.class);
     private GuestHandlerFixture f;
     private int event, game;
@@ -33,6 +35,7 @@ public class LeagueReplayLinksTests {
         f = new GuestHandlerFixture(GuestHandlerFixture.enabled());
         f.context.put(LongRunningEventService.class, events);
         f.context.put(GameHistoryService.class, history);
+        f.context.put(EventPageDAO.class, games);
         f.context.put(GameRecorder.class, recorder);
         when(f.playerDao.getPlayer(LEIA)).thenReturn(new Player(LEIA, "Leia", "x", "u", null, null, null, null));
         when(f.playerDao.getPlayer(LUKE)).thenReturn(new Player(LUKE, "Luke", "x", "u", null, null, null, null));
@@ -58,11 +61,17 @@ public class LeagueReplayLinksTests {
     @Test
     public void AFinishedGameHasBothReplaysWithoutADirector() throws Exception {
         assertEquals("", row().get("aReplay").getAsString());
-        when(history.getStoredGame(9001)).thenReturn(new StoredLeagueGame(9001, "Luke", "Leia", LUKE, LEIA, "lukesview", "leiasview", "", "", "", "", ""));
+        when(games.gamesById(any())).thenReturn(List.of(new EventPageDAO.LeagueGame(new EventPageDAO.Game(9001, "Luke", "Leia", LUKE, LEIA, "Opponent conceded", "Dark", 1000, 2000), "lukesview", "leiasview")));
         events.recordFinishedGame(game, LUKE, LEIA, "9001");
         assertEquals("PLAYED", row().get("state").getAsString());
         assertEquals("41$leiasview", row().get("aReplay").getAsString());
         assertEquals("42$lukesview", row().get("bReplay").getAsString());
+        assertEquals("Leia conceded.", row().get("how").getAsString());
+        assertEquals(2000, row().get("playedAt").getAsLong());
+        // A director gives it to the other one: how it was won is not true any more, and the reason is there
+        events.recordResult(game, events.participants(event).get(0).id(), com.gempukku.swccgo.lrevent.PairingState.PLAYED, com.gempukku.swccgo.lrevent.RecordedBy.TD, "TD", "A wrong deck");
+        assertFalse(row().has("how"));
+        assertEquals("A wrong deck", row().getAsJsonObject("lastChange").get("reason").getAsString());
     }
 
     @Test
