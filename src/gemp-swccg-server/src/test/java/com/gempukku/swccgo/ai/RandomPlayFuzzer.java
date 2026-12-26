@@ -667,8 +667,11 @@ public final class RandomPlayFuzzer {
                         return fail("SAVE", difference, lastAction, decisions, details(seed, recent, new IllegalStateException(difference), decks, game));
                 }
                 GameSnapshot lastStep = lastStep(game);
+                // Whoever conceded while this question was open is taken off the table as soon as it is answered. After an undo
+                // that comes first, and then the question again: another position, so it is not compared.
+                boolean leaving = seats && !game.getGameState().getSeatsInPlay().getLeaving().isEmpty();
                 Undo planned = topLevel && !measure && undo == null && undoRandom.nextInt(40) == 0
-                        ? new Undo(decisions, step, position(game, feedback, inspector), 1 + undoRandom.nextInt(30)) : null;
+                        ? new Undo(decisions, step, leaving ? null : position(game, feedback, inspector), 1 + undoRandom.nextInt(30)) : null;
                 boolean accepted = false;
                 if (meter != null)
                     meter.start();
