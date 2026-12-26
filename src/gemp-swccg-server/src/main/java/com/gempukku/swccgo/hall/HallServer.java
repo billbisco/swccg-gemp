@@ -2902,6 +2902,9 @@ public class HallServer extends AbstractServer {
         return com.gempukku.swccgo.service.PlayerCard.playerId(_playerDAO, name);
     }
 
+    /** A page asks for news every few seconds; someone whose page did not for this long is shown as away. */
+    private static final long AWAY_AFTER_MILLIS = 2 * 60_000;
+
     protected void processHall(Player player, HallInfoVisitor visitor) {
         _hallDataAccessLock.readLock().lock();
         try {
@@ -2983,6 +2986,9 @@ public class HallServer extends AbstractServer {
                                 false, false);
                         if (runningTable.getSeatPlan() != null)
                             visitor.visitTableSeats(runningGame.getKey(), seatsJson(runningTable.getSeatPlan()));
+                        Map<String, Long> away = swccgGameMediator.getPeopleAway(AWAY_AFTER_MILLIS);
+                        if (!away.isEmpty())
+                            visitor.visitPlayersAway(runningGame.getKey(), away);
                     } else {
                         finishedTables.put(runningGame.getKey(), runningTable);
                     }
