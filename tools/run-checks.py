@@ -17,7 +17,7 @@ import argparse, collections, glob, json, os, re, signal, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECONDS = os.path.join(HERE, "check-seconds.json")    # how long each took on GitHub; one that is not in it counts as a minute
-ENGINES = ("chromium", "firefox", "webkit")
+ENGINES = {"chromium": "Chromium", "firefox": "Firefox", "webkit": "WebKit"}
 BAD = re.compile(r"^(?:WRONG|FAILED|FAIL)\s+(.*)")
 
 
@@ -61,12 +61,12 @@ def share(checks, i, n):
 def run(check, engine, out, limit):
     name, path, part, more = check
     label = name.replace(":", "-")
-    pictures = os.path.join(out, "all-pictures", label)
+    pictures = os.path.join(out, "all-pictures", engine, label)
     words = more.get("arguments", "{pictures}" + (" {part}" if part else "")).split()
     arguments = [w.format(games=os.path.join(HERE, "check-games"), pictures=pictures, part=part) for w in words]
-    environment = {**os.environ, "ENGINE": engine, "CHECK_PICTURES": os.path.join(out, "pictures", label), "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+    environment = {**os.environ, "ENGINE": engine, "CHECK_PICTURES": os.path.join(out, "pictures", engine, label), "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
     began, lines = time.time(), []
-    log = os.path.join(out, "logs", label + ".txt")
+    log = os.path.join(out, "logs", engine, label + ".txt")
     os.makedirs(os.path.dirname(log), exist_ok=True)
     process = subprocess.Popen([sys.executable, path] + arguments, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", start_new_session=True)
 
@@ -105,20 +105,20 @@ def run(check, engine, out, limit):
 
 def summary(results, link=None):
     """Markdown for the summary of a run on GitHub."""
-    text = lambda s: re.sub(r"([\\`*_{}\[\]<>|#])", r"\\\1", re.sub(r"\s+", " ", s))
+    text = lambda s: re.sub(r"([\\`*_{}\[\]<>|#])", r"\\\1", re.sub(r"(\s|\\n)+", " ", s))
     wrong = [r for r in results if r["failures"]]
     out = ["## Browser checks: " + ("%d of %d scripts found something wrong" % (len(wrong), len(results)) if wrong else "all %d checks are good" % sum(r["checks"] for r in results)), ""]
     if wrong:
         out += [("Pictures and logs: [download them](%s); the names below are files in it." % link) if link else "Pictures and logs are in the artifacts of this run.", ""]
         for r in wrong:
             again = "tools/run-checks.py %s%s" % (r["name"], "" if r["engine"] == "chromium" else " --engine " + r["engine"])
-            out += ["### %s in %s" % (r["name"], r["engine"].title()), "", "Again on a computer: `%s`" % again, ""]
+            out += ["### %s in %s" % (r["name"], ENGINES[r["engine"]]), "", "Again on a computer: `%s`" % again, ""]
             for failure in r["failures"][:20]:
                 what, saw = (re.split(r"\s{3,}", failure["what"], maxsplit=1) + [""])[:2]
-                out.append("- **%s** %s" % (text(what), text(saw[:400])) + "".join("<br>picture: `%s`" % p for p in failure["pictures"]))
+                out.append("- **%s** %s" % (text(what), text(saw[:400])) + "".join("<br>picture: `pictures/%s/%s/%s`" % (r["engine"], r["name"].replace(":", "-"), p) for p in failure["pictures"]))
             out += ["- and %d more, see the log" % (len(r["failures"]) - 20)] * (len(r["failures"]) > 20) + [""]
     out += ["| Script | Browser | Checks | Failures | Seconds |", "| --- | --- | ---: | ---: | ---: |"]
-    out += ["| %s%s | %s | %d | %s | %d |" % ("❌ " if r["failures"] else "", r["name"], r["engine"], r["checks"], len(r["failures"]) or "", r["seconds"]) for r in sorted(results, key=lambda r: (not r["failures"], r["name"], r["engine"]))]
+    out += ["| %s%s | %s | %d | %s | %d |" % ("❌ " if r["failures"] else "", r["name"], ENGINES[r["engine"]], r["checks"], len(r["failures"]) or "", r["seconds"]) for r in sorted(results, key=lambda r: (not r["failures"], r["name"], r["engine"]))]
     return "\n".join(out) + "\n"
 
 
@@ -177,7 +177,7 @@ def main():
     print("\n%d scripts, %d checks, %d s" % (len(results), sum(r["checks"] for r in results), sum(r["seconds"] for r in results)))
     for r in wrong:
         for failure in r["failures"]:
-            print("FAILED %s: %s" % (r["name"], failure["what"][:300]) + "".join("\n       picture: " + os.path.join(out, "pictures", r["name"].replace(":", "-"), p) for p in failure["pictures"]))
+            print("FAILED %s: %s" % (r["name"], failure["what"][:300]) + "".join("\n       picture: " + os.path.join(out, "pictures", r["engine"], r["name"].replace(":", "-"), p) for p in failure["pictures"]))
     print("all good" if not wrong else "%d scripts found something wrong; logs are in %s" % (len(wrong), out))
     return 1 if wrong else 0
 
