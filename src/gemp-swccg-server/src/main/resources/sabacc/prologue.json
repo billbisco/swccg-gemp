@@ -613,6 +613,267 @@
     {
       "type": "scene",
       "id": "exile",
+      "flights": {
+        "bespin-tatooine": {
+          "craft": {
+            "image": "images/sabacc/prologue/flight/craft-body.webp",
+            "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+            "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+            "size": 36,
+            "ratio": 0.965,
+            "hinge": 65.8,
+            "engine": [93.5, 50.5],
+            "start": {"x": -2, "y": 14, "scale": 1, "tilt": 0, "wing": 0, "gear": 1, "glow": 0, "lift": 0}
+          },
+          "stages": [
+            {
+              "name": "engines",
+              "ms": 2300,
+              "shake": 5,
+              "still": 1200,
+              "craft": {"y": 13.4, "lift": 1, "glow": 0.35},
+              "say": {"speaker": "Bom Vimdin", "text": "Vrakka! (Hold on!)", "delay": 500, "ms": 2200},
+              "layers": [
+                {"fill": "linear-gradient(#3b2c44 0%, #624254 30%, #a8745a 62%, #d99a62 100%)", "stay": 4600},
+                {
+                  "image": "images/sabacc/prologue/flight/skyline.webp",
+                  "focus": 46,
+                  "stay": 3700,
+                  "path": [
+                    {"at": 0, "y": -6, "scale": 1.12},
+                    {"at": 2100, "y": -6, "scale": 1.12},
+                    {"at": 3800, "y": 12, "scale": 1.1},
+                    {"at": 5000, "y": 52, "scale": 1.05},
+                    {"at": 6000, "y": 105, "scale": 1}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/platform.webp",
+                  "focus": 46,
+                  "stay": 2700,
+                  "path": [
+                    {"at": 0, "y": -6, "scale": 1.12},
+                    {"at": 2000, "y": -6, "scale": 1.12},
+                    {"at": 3100, "y": 16, "scale": 1.09},
+                    {"at": 4200, "y": 72, "scale": 1.03},
+                    {"at": 5000, "y": 125, "scale": 1}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 40,
+                  "delay": 300,
+                  "stay": 1100,
+                  "in": 500,
+                  "out": 900,
+                  "path": [
+                    {"at": 0, "x": -8, "y": 21, "scale": 0.4, "opacity": 0.5},
+                    {"at": 3100, "x": -34, "y": 27, "scale": 1.3, "tilt": -8}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 40,
+                  "delay": 450,
+                  "stay": 1100,
+                  "in": 500,
+                  "out": 900,
+                  "path": [
+                    {"at": 0, "x": 6, "y": 21, "scale": 0.4, "opacity": 0.5},
+                    {"at": 2950, "x": 32, "y": 28, "scale": 1.35, "tilt": 172}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/cloud-pale.webp",
+                  "size": 34,
+                  "delay": 900,
+                  "stay": 900,
+                  "in": 500,
+                  "out": 800,
+                  "front": true,
+                  "path": [
+                    {"at": 0, "x": -2, "y": 25, "scale": 0.5, "opacity": 0.4},
+                    {"at": 2300, "x": -6, "y": 36, "scale": 1.5, "tilt": -12}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "rise",
+              "ms": 2700,
+              "shake": 1,
+              "still": 1000,
+              "craft": {"x": 0, "y": -4, "scale": 1.05, "tilt": 9, "wing": 1, "gear": 0, "lift": 0.25, "glow": 0.9}
+            },
+            {
+              "name": "city",
+              "ms": 3100,
+              "still": 1900,
+              "craft": {"x": -9, "y": -10, "scale": 0.72, "tilt": 13, "lift": 0, "glow": 1},
+              "say": {"text": "You don't get to keep {ship}.", "delay": 300, "ms": 2900},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/sky-gold.webp",
+                  "delay": -1300,
+                  "stay": 1700,
+                  "in": 1500,
+                  "out": 600,
+                  "path": [{"at": 0, "y": -6, "scale": 1.35}, {"at": 6300, "y": 8, "scale": 1.12}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/city.webp",
+                  "size": 130,
+                  "delay": -1200,
+                  "stay": 900,
+                  "in": 500,
+                  "out": 500,
+                  "path": [
+                    {"at": 0, "x": 4, "y": 125, "scale": 1.05},
+                    {"at": 1300, "x": 7, "y": 62, "scale": 0.8},
+                    {"at": 2700, "x": 14, "y": 32, "scale": 0.42},
+                    {"at": 4200, "x": 20, "y": 26, "scale": 0.2},
+                    {"at": 5400, "x": 23, "y": 27, "scale": 0.12}
+                  ]
+                },
+                {
+                  "delay": -1500,
+                  "stay": -300,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-gold.webp", "images/sabacc/prologue/flight/cloud-pale.webp"],
+                    "count": 7,
+                    "size": [45, 120],
+                    "ms": [2600, 1500],
+                    "angle": 55,
+                    "opacity": 0.85,
+                    "seed": 5
+                  }
+                }
+              ]
+            },
+            {
+              "name": "clouds",
+              "ms": 2000,
+              "shake": 3,
+              "still": 700,
+              "craft": {"x": -4, "y": -5, "scale": 0.8, "tilt": 15},
+              "layers": [
+                {
+                  "delay": -900,
+                  "stay": 500,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-gold.webp", "images/sabacc/prologue/flight/cloud-pale.webp"],
+                    "count": 14,
+                    "size": [70, 170],
+                    "ms": [1900, 900],
+                    "angle": 35,
+                    "seed": 9
+                  }
+                },
+                {
+                  "fill": "radial-gradient(circle, #ffe9bd, #eeb266)",
+                  "front": true,
+                  "delay": 700,
+                  "stay": 600,
+                  "in": 1100,
+                  "out": 700,
+                  "path": [{"at": 0, "opacity": 0.86}]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/bespin.webp",
+                  "size": 210,
+                  "delay": 2700,
+                  "stay": 3700,
+                  "out": 250,
+                  "path": [
+                    {"at": 0, "x": 10, "y": 110, "scale": 1},
+                    {"at": 1300, "x": 14, "y": 60, "scale": 0.66},
+                    {"at": 2600, "x": 21, "y": 28, "scale": 0.34},
+                    {"at": 2900, "x": 60, "y": 32, "scale": 0.05}
+                  ]
+                },
+                {
+                  "image": "images/sabacc/prologue/flight/sky-dark.webp",
+                  "delay": 1300,
+                  "stay": 2300,
+                  "in": 400,
+                  "out": 1100,
+                  "path": [{"at": 0, "x": -5, "y": -10, "scale": 1.5}, {"at": 3600, "x": 5, "y": 14, "scale": 1.25}]
+                }
+              ]
+            },
+            {
+              "name": "dark-clouds",
+              "ms": 1500,
+              "shake": 2,
+              "still": 900,
+              "stars": 1,
+              "craft": {"x": -3, "y": -3, "scale": 0.8, "tilt": 12},
+              "layers": [
+                {
+                  "delay": -500,
+                  "stay": 900,
+                  "puffs": {
+                    "images": ["images/sabacc/prologue/flight/cloud-dark.webp"],
+                    "count": 13,
+                    "size": [80, 180],
+                    "ms": [1900, 950],
+                    "angle": 42,
+                    "seed": 4
+                  }
+                }
+              ]
+            },
+            {"name": "space", "ms": 1900, "stars": 1, "still": 1400, "craft": {"x": -6, "y": -7, "scale": 0.62, "tilt": 5}},
+            {
+              "name": "hyperspace",
+              "ms": 1200,
+              "warp": 1,
+              "shake": 3,
+              "still": 1000,
+              "craft": {"x": -10, "y": -4, "scale": 0.66, "tilt": 0, "glow": 1},
+              "layers": [
+                {
+                  "fill": "radial-gradient(ellipse at 20% 45%, #eaf3ff, #7fa8f0 50%, #1a2c66)",
+                  "delay": 950,
+                  "stay": 300,
+                  "in": 230,
+                  "out": 300,
+                  "path": [{"at": 0, "opacity": 0.8}]
+                }
+              ]
+            },
+            {
+              "name": "arrive",
+              "ms": 300,
+              "warp": 0,
+              "still": false,
+              "craft": {"x": -10, "scale": 0.62},
+              "layers": [
+                {
+                  "image": "images/sabacc/prologue/flight/tatooine.webp",
+                  "size": 300,
+                  "stay": 2800,
+                  "in": 200,
+                  "path": [
+                    {"at": 0, "x": -26, "y": -8, "scale": 0.025},
+                    {"at": 1000, "x": -21, "y": -6, "scale": 0.06},
+                    {"at": 1900, "x": -12, "y": -2, "scale": 0.2},
+                    {"at": 2600, "x": -4, "y": 2, "scale": 0.52},
+                    {"at": 3100, "x": 0, "y": 6, "scale": 1}
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "tatooine",
+              "ms": 2800,
+              "still": 1500,
+              "craft": {"x": 1, "y": 3, "scale": 0.1, "tilt": -4, "glow": 0.9},
+              "layers": [{"fill": "#000", "front": true, "delay": 2000, "in": 750}]
+            }
+          ]
+        }
+      },
       "beats": [
         {
           "text": "Lobot and two Wing Guard troopers walk you to the landing platform.",
@@ -657,14 +918,8 @@
           "speaker": "Bom Vimdin",
           "portrait": "images/sabacc/people/bom.jpg",
           "text": "Hrrask! Vhoka tem, krrik. (In you go, deadbeat.)",
-          "bg": "images/sabacc/prologue/sentinel-landing-craft.jpg",
-          "transition": "fade",
-          "cast": null
-        },
-        {
-          "speaker": "Trooper Jerrol Blendin",
-          "portrait": "images/sabacc/people/blendin.jpg",
-          "text": "Bom flies Lando's deadbeats out. Where to, Bom?",
+          "parked": "bespin-tatooine",
+          "aside": true,
           "cast": [
             {
               "name": "Trooper Jerrol Blendin",
@@ -677,44 +932,19 @@
           ]
         },
         {
+          "speaker": "Trooper Jerrol Blendin",
+          "portrait": "images/sabacc/people/blendin.jpg",
+          "text": "Bom flies Lando's deadbeats out. Where to, Bom?",
+          "aside": true
+        },
+        {
           "speaker": "Bom Vimdin",
           "portrait": "images/sabacc/people/bom.jpg",
-          "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)"
+          "text": "Tatooine. Shu-vasha. (Tatooine. Cheap fuel.)",
+          "aside": true
         },
         {
-          "text": "You don't get to keep {ship}."
-        },
-        {
-          "travel": {
-            "label": "Bespin to Tatooine",
-            "steps": [
-              {
-                "image": "images/sabacc/prologue/bespin-cloud-city.jpg",
-                "zoom": "out",
-                "hold": 1600
-              },
-              {
-                "image": "images/sabacc/prologue/clouds-light.jpg",
-                "zoom": "out",
-                "hold": 1300
-              },
-              {
-                "image": "images/sabacc/prologue/clouds-dark.jpg",
-                "zoom": "out",
-                "hold": 1300
-              },
-              {
-                "image": "images/sabacc/prologue/bespin-system.jpg",
-                "zoom": "out",
-                "hold": 1900
-              },
-              {
-                "image": "images/sabacc/prologue/tatooine-system.jpg",
-                "zoom": "in",
-                "hold": 1900
-              }
-            ]
-          }
+          "flight": "bespin-tatooine"
         },
         {
           "text": "You wake up in the desert.",
