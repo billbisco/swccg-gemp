@@ -70,6 +70,7 @@ public class OriginalPersonaRuleTests {
     public void ItIsAnOptionForTwoPlayersAndOffByDefault() {
         var format = VirtualTableScenario._formatLibrary.getFormat("open");
         assertEquals("false", GameSetup.of(format, Map.of(), GameOption.Scope.CASUAL).get(GameOptions.ORIGINAL_PERSONA_RULE, format));
+        assertEquals("Off", GameOptions.get(GameOptions.ORIGINAL_PERSONA_RULE).getDefaultLabel(format));
         assertEquals("true", GameSetup.of(format, Map.of(GameOptions.ORIGINAL_PERSONA_RULE, "true"), GameOption.Scope.LEAGUE)
                 .get(GameOptions.ORIGINAL_PERSONA_RULE, format));
     }
