@@ -25,7 +25,7 @@ public class Card_201_006_TextStates_Tests {
     public void R2D2OlderTextsAndDeployCosts() {
         assertEquals(3, info("201_6o", "Printed", LocalDate.of(2018, 7, 8),
                 "While present with a Scomp link, adds one [Light Side] icon here. While aboard a starfighter, adds 2 to power, maneuver, and hyperspeed. Immune to Fire Extinguisher.").getDeployCost(), 0.001);
-        assertEquals(1, info("201_6o1", "PC-E1", LocalDate.of(2020, 5, 12),
+        assertEquals(1, info("201_6o1", "PC-E1", LocalDate.of(2020, 3, 22),
                 "While aboard a starfighter, adds 2 to power, maneuver, and hyperspeed. While with a Scomp link, adds one [Light Side] icon here, and, once per game, if about to be lost, may place in Used Pile. Immune to Fire Extinguisher and Restraining Bolt.").getDeployCost(), 0.001);
         assertEquals(2, info("201_6o2", "PC-E2", LocalDate.of(2020, 10, 14),
                 "While aboard a starfighter, adds 2 to power, maneuver, and hyperspeed. While with a Scomp link, adds one [Light Side] icon here. Immune to Fire Extinguisher and Restraining Bolt.").getDeployCost(), 0.001);

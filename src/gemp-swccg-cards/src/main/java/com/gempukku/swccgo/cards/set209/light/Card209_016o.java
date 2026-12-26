@@ -41,7 +41,7 @@ public class Card209_016o extends Card209_016 {
         setGameText("If your [Episode VII] location on table, deploy on table. Your Force generation is +1 at Jakku battlegrounds you occupy. During your deploy phase, may place a Resistance character from hand on top of Used Pile to [upload] a Resistance character. [Immune to Alter.]");
         setTextState(new TextState("209_16", "Printed",
                 "PC card image by 8 July 2018 (Virtual Set 9, 6 July 2018)",
-                LocalDate.of(2018, 7, 6), LocalDate.of(2020, 7, 12)));
+                LocalDate.of(2018, 7, 6), LocalDate.of(2019, 12, 8)));
     }
 
     @Override

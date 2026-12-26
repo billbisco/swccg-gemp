@@ -23,8 +23,8 @@ public class Card205_007o1 extends Card205_007 {
         setGameText("May add 2 passengers. Permanent pilots are •Han and •Chewie, who provide total ability of 5. While in battle, adds one destiny to total power. Immune to Come With Me, Life Debt, and attrition < 5.");
         setPassengerCapacity(2);
         setTextState(new TextState("205_7", "PC-E1",
-                "PC card image, 12 May 2020 (Holotable a5142dd)",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2023, 12, 11)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020 (Holotable a5142dd)",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2023, 12, 11)));
     }
 
     @Override

@@ -46,7 +46,7 @@ public class Card211_016o extends Card211_016 {
         setGameText("If a lightsaber swung by Vader just 'hit' a character, cancel that character's game text. OR If you just drew Vader for destiny, take him into hand to cancel and redraw that destiny. OR At Vader's site, cancel Blast The Door, Kid!; Dodge; or Rebel Barrier.");
         setTextState(new TextState("211_16", "Printed",
                 "PC card image, 2 August 2019 (Virtual Set 11 release); same words on the playtest image of 1 August 2019",
-                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 5, 12)));
+                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 3, 22)));
     }
 
     private static final Filter CANCELED_INTERRUPTS = Filters.or(Filters.title(Title.Blast_The_Door_Kid), Filters.Dodge, Filters.Rebel_Barrier);

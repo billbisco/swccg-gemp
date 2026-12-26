@@ -25,7 +25,7 @@ public class Card_205_007_TextStates_Tests {
         assertEquals(5, o.getManeuver(), 0.001);
         assertEquals(6, o.getHyperspeed(), 0.001);
         assertEquals(8, o.getForfeit(), 0.001);
-        var o1 = info("205_7o1", "PC-E1", LocalDate.of(2020, 5, 12),
+        var o1 = info("205_7o1", "PC-E1", LocalDate.of(2020, 3, 22),
                 "May add 2 passengers. Permanent pilots are •Han and •Chewie, who provide total ability of 5. While in battle, adds one destiny to total power. Immune to Come With Me, Life Debt, and attrition < 5.");
         assertEquals(6, o1.getDeployCost(), 0.001);
         assertEquals(8, o1.getPower(), 0.001);

@@ -22,7 +22,7 @@ import java.util.List;
  * Title: Wooof
  * Text state: o (Printed; docs/legacy-versions.md "Text states")
  * <p>
- * Original text: the starship need not be piloted. The end date is an upper bound (GEMP changed by 7 October 2022).
+ * Original text: the starship need not be piloted.
  */
 public class Card201_027o extends Card201_027 {
     public Card201_027o() {
@@ -30,7 +30,7 @@ public class Card201_027o extends Card201_027 {
         setGameText("[Pilot] 3. May deploy with any cruiser using Combat Response. While aboard an [Independent] starship, opponent's battle and weapon destiny draws here are -1.");
         setTextState(new TextState("201_27", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b), the earliest found",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2022, 10, 7)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2022, 8, 15)));
     }
 
     @Override

@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Set: Set 11
  * Type: Effect
  * Title: Make Ten Men Feel Like A Hundred
- * Text state: o1 (PC-E1, 12 July 2020; docs/legacy-versions.md "Text states")
+ * Text state: o1 (PC-E1, 22 March 2020; docs/legacy-versions.md "Text states")
  * <p>
  * PC-E1: as printed (Card211_029o), but Rebel spies deploy -1 only to Scarif.
  */
@@ -21,8 +21,8 @@ public class Card211_029o1 extends Card211_029o {
         super();
         setGameText("If Stardust on table, deploy on table. Saw is a Resistance Agent and spy. Once per game, may [download] Saw. Rebel spies deploy -1 to Scarif. Once per battle, if you just drew a Rebel spy for destiny, may retrieve 1 Force. Nightfall is canceled. [Immune to Alter.]");
         setTextState(new TextState("211_29", "PC-E1",
-                "PC card image, 12 July 2020",
-                LocalDate.of(2020, 7, 12), LocalDate.of(2020, 10, 14)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 July 2020",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2020, 10, 14)));
     }
 
     @Override

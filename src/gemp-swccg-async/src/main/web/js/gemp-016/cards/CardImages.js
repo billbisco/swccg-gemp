@@ -10143,4 +10143,6 @@ const fixedImages = {
 "52_125":"https://swccg.com/wiki/images/3/3f/ANH-R-D-spiceminesofkesselwb-card.png",
 "3_28o":"https://swccg.com/wiki/images/8/85/Hoth-L-artilleryremote-decipher-card.png",
 "2_126d":"https://swccg.com/wiki/images/1/14/ANH-D-swillacorey-Decipher-Errata-1998-glossary.png",
+"200_15o":"https://swccg.com/wiki/images/3/3e/V0-L-harcseff-2018-07-08.gif",
+"200_120o":"https://swccg.com/wiki/images/a/a8/V0-D-forcepush-2018-07-08.gif",
 };

@@ -604,3 +604,8 @@ not" only while it is active), `1107_11o2` Uh-oh! (no limit per deploy phase), `
 `1109_4o` Corellian Retort, `1109_11o1` I Wonder Who They Found, `1109_26o` A Bright Center To The Universe (free
 retrieval), `1109_27o` Aratech Corporation (piloted vehicles), `1109_41o` Lieutenant Renz (adds to any of your Force
 drains) and `1110_5o` Luke (immune to attrition < 3).
+
+Dates (26 Dec 2026): the end of a text is the day the new words were in force by an errata sheet or a rules post, when there is one, not the day of
+the card image. Errata of 27 July 2019, 9 September 2019, 8 December 2019, 22 March 2020 and 15 August 2022 corrected that way. `200_15o` Harc Seff
+(your leaders deploy -2 to same site) and `200_120o` Force Push (wording only) are the texts of 2014; the Legacy cards `601_262` and `601_80` have the
+same words but no dates. Tests: `cards/textstates/DatedVersionsTests.java`.

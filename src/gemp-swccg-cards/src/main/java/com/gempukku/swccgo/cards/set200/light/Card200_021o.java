@@ -37,7 +37,7 @@ import java.util.List;
  * Text state: o (Printed; docs/legacy-versions.md "Text states")
  * <p>
  * Original text: forfeit 7 (now 9), deploys -2 to a forest and retrieves Force on Endor; no destiny redraw and no power
- * bonus from Dark Jedi. The end date is an upper bound (GEMP changed by 7 June 2020).
+ * bonus from Dark Jedi.
  */
 public class Card200_021o extends AbstractRebel {
     public Card200_021o() {
@@ -50,7 +50,7 @@ public class Card200_021o extends AbstractRebel {
         addKeywords(Keyword.SCOUT);
         setTextState(new TextState("200_21", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b), the earliest found",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 6, 7)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 3, 22)));
     }
 
     @Override

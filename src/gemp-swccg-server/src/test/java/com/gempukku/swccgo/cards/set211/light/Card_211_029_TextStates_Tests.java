@@ -84,6 +84,6 @@ public class Card_211_029_TextStates_Tests {
     @Test
     public void MakeTenMenTextStates() {
         assertState(onTable("211_29o").GetLSCard("men").getBlueprint(), "211_29", "Printed", LocalDate.of(2019, 8, 2), "If Stardust on table, deploy on table. Saw is a Resistance Agent and spy. Once per game, may [download] Saw. Rebel spies are deploy -1. Once per battle, if you just drew a Rebel spy for destiny, may retrieve 1 Force. Nightfall is canceled. [Immune to Alter.]");
-        assertState(onTable("211_29o1").GetLSCard("men").getBlueprint(), "211_29", "PC-E1", LocalDate.of(2020, 7, 12), "If Stardust on table, deploy on table. Saw is a Resistance Agent and spy. Once per game, may [download] Saw. Rebel spies deploy -1 to Scarif. Once per battle, if you just drew a Rebel spy for destiny, may retrieve 1 Force. Nightfall is canceled. [Immune to Alter.]");
+        assertState(onTable("211_29o1").GetLSCard("men").getBlueprint(), "211_29", "PC-E1", LocalDate.of(2020, 3, 22), "If Stardust on table, deploy on table. Saw is a Resistance Agent and spy. Once per game, may [download] Saw. Rebel spies deploy -1 to Scarif. Once per battle, if you just drew a Rebel spy for destiny, may retrieve 1 Force. Nightfall is canceled. [Immune to Alter.]");
     }
 }

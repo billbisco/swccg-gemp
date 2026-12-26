@@ -25,7 +25,7 @@ import java.util.List;
  * Set: Set 11
  * Type: Effect
  * Title: Quietly Observing (V)
- * Text state: o1 (PC-E1, 12 May 2020; docs/legacy-versions.md "Text states")
+ * Text state: o1 (PC-E1, 22 March 2020; docs/legacy-versions.md "Text states")
  * <p>
  * PC-E1: Aurra, Bossk, and Cad are destiny +2 (the current card: assassins alone are power +1), and the revealed
  * aliens are always Black Sun agents (the current card: only with your [Reflections II] objective). The remaster
@@ -37,8 +37,8 @@ public class Card211_010o1 extends Card211_010 {
         setGameText("Deploy on table. Aurra, Bossk, and Cad are destiny +2. Once per game, may reveal up to two unique (•) aliens from hand and/or Reserve Deck (reshuffle); for remainder of game, those cards are assassins and Black Sun agents. [Immune to Alter.]");
         removeIcon(Icon.EPISODE_I);
         setTextState(new TextState("211_10", "PC-E1",
-                "PC card image, 12 May 2020",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2024, 12, 29)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2024, 12, 29)));
     }
 
     @Override

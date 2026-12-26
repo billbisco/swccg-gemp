@@ -55,8 +55,8 @@ public class Card200_070o1 extends AbstractCharacterWeapon {
         setMatchingCharacterFilter(Filters.or(Filters.Beckett, Filters.Han));
         addIcons(Icon.VIRTUAL_SET_0);
         setTextState(new TextState("200_70", "PC-E1",
-                "PC card image, 12 May 2020 (Holotable a5142dd)",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2024, 12, 30)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020 (Holotable a5142dd)",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2024, 12, 30)));
     }
 
 

@@ -129,6 +129,6 @@ public class Card_211_010_TextStates_Tests {
     @Test
     public void QuietlyObservingTextStates() {
         assertState(onTable("211_10o").GetDSCard("observing").getBlueprint(), "211_10", "Printed", LocalDate.of(2019, 8, 2), "Deploy on table. Aurra, Bossk, and Cad are destiny +2. Once per game, may reveal a unique (•) alien from hand or Reserve Deck (reshuffle); for remainder of game, that card is an assassin and ignores [Reflections II] and [Theed Palace] objective deployment restrictions. [Immune to Alter.]");
-        assertState(onTable("211_10o1").GetDSCard("observing").getBlueprint(), "211_10", "PC-E1", LocalDate.of(2020, 5, 12), "Deploy on table. Aurra, Bossk, and Cad are destiny +2. Once per game, may reveal up to two unique (•) aliens from hand and/or Reserve Deck (reshuffle); for remainder of game, those cards are assassins and Black Sun agents. [Immune to Alter.]");
+        assertState(onTable("211_10o1").GetDSCard("observing").getBlueprint(), "211_10", "PC-E1", LocalDate.of(2020, 3, 22), "Deploy on table. Aurra, Bossk, and Cad are destiny +2. Once per game, may reveal up to two unique (•) aliens from hand and/or Reserve Deck (reshuffle); for remainder of game, those cards are assassins and Black Sun agents. [Immune to Alter.]");
     }
 }

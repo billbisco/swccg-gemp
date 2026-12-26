@@ -56,7 +56,7 @@ public class Card200_070o extends AbstractCharacterWeapon {
         addIcons(Icon.VIRTUAL_SET_0);
         setTextState(new TextState("200_70", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b), the earliest found",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 5, 12)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 3, 22)));
     }
 
     private Filter hanExceptTk422() {
