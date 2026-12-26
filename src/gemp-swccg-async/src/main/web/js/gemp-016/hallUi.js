@@ -3200,7 +3200,10 @@ var GempSwccgHallUI = Class.extend({
     bigGameTableChoice:function() {
         var select = $("<select><option value='new'>New</option><option value='original'>Classic</option></select>")
             .val(BigGames.savedTable(true))
-            .change(function () { BigGames.saveTable(true, $(this).val()); });
+            .change(function () {
+                BigGames.saveTable(true, $(this).val());
+                BigGames.showSavedTable();
+            });
         return $("<div class='big-table-choice'></div>").append($("<label>How your screen shows the game: </label>").append(select),
             "<div class='play-subtitle'>Only for you. You can change it during the game.</div>");
     },
