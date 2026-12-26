@@ -21,7 +21,7 @@ def reason(faults, device, step, check):
 def write(folder, expected=()):
     devices = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(folder, "**", "result.json"), recursive=True))]
     homes = {json.load(open(f, encoding="utf-8"))["id"]: os.path.dirname(f) for f in glob.glob(os.path.join(folder, "**", "result.json"), recursive=True)}
-    devices += [{"id": id, "name": id, "about": "no result: no machine came, or its job broke down", "steps": [], "seconds": 0} for id in expected if id not in homes]
+    devices += [{"id": id, "name": id, "about": "no result: no machine came", "steps": [], "seconds": 0} for id in expected if id not in homes]
     faults, new, lines, listed = known_faults(), 0, ["| Device | System | Steps | Checks | New faults | Known faults | Minutes |", "| --- | --- | --- | --- | --- | --- | --- |"], []
     body, order = [], []
     for d in devices:
@@ -37,13 +37,10 @@ def write(folder, expected=()):
                     bad, old = bad + (c["why"] is None), old + (c["why"] is not None)
                     if c["why"] is None:
                         listed.append("- **%s**, %s: not true that %s (%s)" % (d["name"], key, c["what"], c["saw"].replace("\n", " ")[:220]))
-        if not d["steps"] and d["id"] in homes:
-            bad += 1
-            listed.append("- **%s** did not start" % d["name"])
-        elif not d["steps"]:      # that says nothing about GEMP
-            print("::warning::no result for %s: GitHub had no machine for it, or its job broke down" % d["id"])
+        if not d["steps"]:      # that says nothing about GEMP
+            print("::warning::no result for %s: no machine came for it, or the device did not start" % d["id"])
         new += bad
-        lines.append("| %s | %s | %d | %d | %s | %d | %.1f |" % (d["name"], d["about"] or "did not start", len(d["steps"]), count, "**%d**" % bad if bad else "0", old, d["seconds"] / 60))
+        lines.append("| %s | %s | %d | %d | %s | %d | %.1f |" % (d["name"], d["about"] or "no result: it did not start", len(d["steps"]), count, "**%d**" % bad if bad else "0", old, d["seconds"] / 60))
     table = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(cell.strip().strip("*")) for cell in line.strip("|").split("|")) for i, line in enumerate(lines) if i != 1)
     body.append("<h1>GEMP on phones and tablets</h1><table>%s</table>" % table)
     for key in order:
@@ -64,4 +61,4 @@ def write(folder, expected=()):
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(text)
-    return 1 if new or not homes else 0
+    return 1 if new or not any(d["steps"] for d in devices) else 0

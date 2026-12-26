@@ -40,6 +40,8 @@ class Simulator:
 
     def __init__(self, device, folder):
         self.folder, self.session = folder, None
+        # One at a time: what a device before this one, or a first try, has left running takes all the strength of the machine
+        sh("xcrun", "simctl", "shutdown", "all", check=False)
         runtimes = [r for r in json.loads(sh("xcrun", "simctl", "list", "runtimes", "-j"))["runtimes"] if r["isAvailable"] and r.get("platform", "iOS") == "iOS"]
         runtime = max(runtimes, key=lambda r: [int(n) for n in r["version"].split(".")])
         kinds = [t for t in json.loads(sh("xcrun", "simctl", "list", "devicetypes", "-j"))["devicetypes"] if t["name"].startswith(device["simulator"])]
@@ -53,15 +55,17 @@ class Simulator:
         # Without the lesson about sliding a finger over the keys, which hides the keyboard
         sh("xcrun", "simctl", "spawn", self.id, "defaults", "write", "com.apple.keyboard.preferences", "DidShowContinuousPathIntroduction", "-bool", "true")
         sh("xcrun", "simctl", "install", self.id, os.environ["AGENT_APP"])
-        until("WebDriverAgent", self.start_agent, 240)
+        until("WebDriverAgent", self.start_agent, 420)
 
     def start_agent(self):
         try:
             self.ask("GET", "/status", seconds=5)
         except OSError:
             sh("xcrun", "simctl", "launch", "--terminate-running-process", self.id, self.AGENT, env={**os.environ, "SIMCTL_CHILD_USE_PORT": "8100"})
-            until("the answer of WebDriverAgent", lambda: self.ask("GET", "/status", seconds=5), 60)
+            until("the answer of WebDriverAgent", lambda: self.ask("GET", "/status", seconds=5), 200)     # it is slow just after the start, and starting it again begins anew
         self.session = self.ask("POST", "/session", {"capabilities": {"alwaysMatch": {}}})["sessionId"]
+        if not self.session:
+            raise RuntimeError("no session")
         self.do("/appium/settings", {"settings": {"waitForIdleTimeout": 0, "animationCoolOffTimeout": 0}})
         return True
 

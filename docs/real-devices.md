@@ -17,7 +17,9 @@ background. `.github/workflows/real-devices.yml` opens the pages of a checkout i
 
 - **Each night**, and by hand: Actions, `real-devices`, "Run workflow". "Only" takes some of the places. It does not run
   for pull requests: Apple machines are scarce. A job may wait for one, and GitHub gives up after 15 to 20
-  minutes; then the table says "no result" for its two devices, which is no fault of GEMP and does not make the run fail.
+  minutes; or a simulator does not start in two tries. Then the table says "no result" for that device, with a warning.
+  That is no fault of GEMP and does not make the run fail, unless no device at all has a result.
+- **Time**: about 6 minutes for each Android device, 10 to 14 for each Apple one, half an hour in all when machines are free.
 - **The result**: a table in the summary of the run, and the artifact `real-devices-report` with one page,
   `report.html`: every step in a row, every device beside the others, with its pictures and faults.
 - **On a computer of your own**, with `pip install playwright pillow`:
