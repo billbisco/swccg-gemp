@@ -18,9 +18,10 @@ def reason(faults, device, step, check):
             return f["why"]
 
 
-def write(folder):
+def write(folder, expected=()):
     devices = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(folder, "**", "result.json"), recursive=True))]
     homes = {json.load(open(f, encoding="utf-8"))["id"]: os.path.dirname(f) for f in glob.glob(os.path.join(folder, "**", "result.json"), recursive=True)}
+    devices += [{"id": id, "name": id, "about": "no result at all: the machine did not come, or broke down", "steps": [], "seconds": 0} for id in expected if id not in homes]
     faults, new, lines, listed = known_faults(), 0, ["| Device | System | Steps | Checks | New faults | Known faults | Minutes |", "| --- | --- | --- | --- | --- | --- | --- |"], []
     body, order = [], []
     for d in devices:

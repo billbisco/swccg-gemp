@@ -3,10 +3,23 @@ name: real-devices
 on:
   push:
     branches: [vp/real-devices]
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these places, with commas (hall, deck builder, new table, original table, sign-in, guest); empty: all"
+        default: ""
 
 permissions:
   contents: read
+
+concurrency:
+  group: real-devices-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ONLY: ${{ inputs.only }}
 
 jobs:
   apple:
@@ -16,6 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Two kinds of machines, for two versions of iOS. Machines with an Intel processor are too slow for the simulator.
         include:
           - {device: iphone-17, on: macos-26}
           - {device: iphone-se, on: macos-15}
@@ -25,21 +39,18 @@ jobs:
       - uses: actions/checkout@v7
       - name: WebDriverAgent, as built by its makers
         run: |
-          case "$(uname -m)" in
-            arm64) kind=arm64 sum=02f22b68338bd9c63b30626bb0c639f9e7d6fb260d3b9e30e72c3eb2dd710e1e ;;
-            *) kind=x86_64 sum=3afe526c18fdd3100228af60d8149edfcbb41feb1fd8f8a7e81738aabe54a50c ;;
-          esac
-          curl -fsSL --retry 3 -o agent.zip "https://github.com/appium/WebDriverAgent/releases/download/v16.15.3/WebDriverAgentRunner-Build-Sim-$kind.zip"
-          echo "$sum  agent.zip" | shasum -a 256 -c
+          curl -fsSL --retry 3 -o agent.zip https://github.com/appium/WebDriverAgent/releases/download/v16.15.3/WebDriverAgentRunner-Build-Sim-arm64.zip
+          echo "02f22b68338bd9c63b30626bb0c639f9e7d6fb260d3b9e30e72c3eb2dd710e1e  agent.zip" | shasum -a 256 -c
           unzip -q agent.zip -d agent
-          echo "AGENT_APP=$(find "$PWD/agent" -maxdepth 2 -name '*.app' | head -1)" >> "$GITHUB_ENV"
+          echo "AGENT_APP=$PWD/agent/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
       - run: python3 -m venv venv && venv/bin/pip install -q playwright pillow
-      - run: venv/bin/python tools/real-devices.py check ${{ matrix.device }}
+      - run: venv/bin/python tools/real-devices.py check ${{ matrix.device }} --only "$ONLY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: device-${{ matrix.device }}
           path: real-devices
+          retention-days: 7
 
   android:
     name: ${{ matrix.device }}
@@ -60,9 +71,34 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator "$ANDROID_IMAGE" > /dev/null
       - run: python3 -m venv venv && venv/bin/pip install -q playwright pillow
-      - run: venv/bin/python tools/real-devices.py check ${{ matrix.device }}
+      - run: venv/bin/python tools/real-devices.py check ${{ matrix.device }} --only "$ONLY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: device-${{ matrix.device }}
           path: real-devices
+          retention-days: 7
+
+  report:
+    needs: [apple, android]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: device-*
+          path: devices
+          merge-multiple: true
+      - name: One page and the verdict
+        run: |
+          mkdir -p devices
+          python3 -m venv venv && venv/bin/pip install -q playwright pillow
+          venv/bin/python tools/real-devices.py report devices --expect "iphone-17 iphone-se ipad-11 ipad-pro-13 galaxy-s24 galaxy-tab-s9"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-devices-report
+          path: devices/report.html
+          retention-days: 30

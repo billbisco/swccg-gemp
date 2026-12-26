@@ -1,6 +1,6 @@
 """What is done on every device, and what must be true after each step."""
 import io, os, re, time
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 # Where the middle of something is, in points from the corner of what can be seen of the page, and what is wrong with it
 WHERE = """(selector, words, scroll) => {
@@ -66,8 +66,19 @@ class Checks:
             print("        FAIL  %s   saw: %s" % (what, str(saw)[:300]), flush=True)
         return ok
 
+    def shot(self):
+        return Image.open(io.BytesIO(self.phone.picture())).convert("RGB")
+
     def picture(self):
-        self.keep(Image.open(io.BytesIO(self.phone.picture())).convert("RGB"))
+        """When the screen has come to rest: these devices have no graphics card, and draw some time after the page is ready."""
+        end, before = time.time() + 12, None
+        while True:
+            image = self.shot()
+            small = image.convert("L").resize((90, 90))
+            if before and ImageStat.Stat(ImageChops.difference(small, before)).mean[0] < 0.4 or time.time() > end:
+                return self.keep(image)
+            before = small
+            time.sleep(0.5)
 
     def keep(self, image, more=""):
         name = "%02d-%s%s.jpg" % (len(self.steps), re.sub(r"[^a-z0-9]+", "-", (self.place + " " + self.steps[-1]["step"]).lower()).strip("-"), more)
@@ -117,12 +128,10 @@ class Checks:
         thing gets a frame for one picture, and all four sides of the frame must be in that picture."""
         left, top = self.find_corner()
         self.site.run(FRAME, [[one, ""] if isinstance(one, str) else one for one in wanted], True)
-        time.sleep(0.4)
-        image = Image.open(io.BytesIO(self.phone.picture())).convert("RGB")
-        self.site.run(FRAME, [], False)
-        dense, zoom = image.width / self.phone.size()[0], state["zoom"]
+        size, zoom = self.phone.size(), state["zoom"]
 
-        def framed(x, y):
+        def framed(image, x, y):
+            dense = image.width / size[0]
             for i in range(-5, 6):
                 for j in range(-5, 6):
                     at = round((left + (x - state["seen"][0]) * zoom) * dense) + i, round((top + (y - state["seen"][1]) * zoom) * dense) + j
@@ -130,9 +139,17 @@ class Checks:
                         r, g, b = image.getpixel(at)
                         if r > 170 and g < 110 and b > 170:
                             return True
-        for name, (x1, y1, x2, y2) in boxes:
-            lost = [side for side, x, y in (("top", (x1 + x2) / 2, y1 + 2), ("bottom", (x1 + x2) / 2, y2 - 2), ("left", x1 + 2, (y1 + y2) / 2), ("right", x2 - 2, (y1 + y2) / 2)) if not framed(x, y)]
-            if not self.check("the browser draws %s whole" % name, not lost, "not in the picture: its %s" % ", ".join(lost)):
+
+        for _ in range(5):
+            time.sleep(0.5)
+            image, lost = self.shot(), {}
+            for name, (x1, y1, x2, y2) in boxes:
+                lost[name] = [side for side, x, y in (("top", (x1 + x2) / 2, y1 + 2), ("bottom", (x1 + x2) / 2, y2 - 2), ("left", x1 + 2, (y1 + y2) / 2), ("right", x2 - 2, (y1 + y2) / 2)) if not framed(image, x, y)]
+            if not any(lost.values()):
+                break
+        self.site.run(FRAME, [], False)
+        for name, sides in lost.items():
+            if not self.check("the browser draws %s whole" % name, not sides, "not in the picture: its %s" % ", ".join(sides)):
                 self.keep(image, "-framed")
 
     def keyboard(self, state):
@@ -322,7 +339,7 @@ def table(c, view):
     c.wait("the question", "() => String(ui.pendingDecisionId) === '31' || !!$('#statsDiv, .nt-can').length && /Choose a card to test/.test(document.body.textContent)")
     time.sleep(1)
     c.value(mark)
-    c.look(one % 103, drawn=view == "new")     # in the original table cards lie over each other
+    c.look(one % 103, drawn=False)     # cards lie over each other, and pictures over a card's frame
     c.step("answer it")
     c.tap(one % 103)
     if answered(31, 2) is None:

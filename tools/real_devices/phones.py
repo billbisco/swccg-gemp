@@ -6,6 +6,10 @@ come back, take a picture. Everything is in points: the CSS pixels of a page tha
 import base64, io, json, os, re, subprocess, time, urllib.error, urllib.request
 
 
+class Broken(Exception):
+    """It will not get better by waiting."""
+
+
 def sh(*command, seconds=120, check=True, binary=False, **more):
     done = subprocess.run([str(c) for c in command], capture_output=True, timeout=seconds, **more)
     if check and done.returncode:
@@ -145,7 +149,7 @@ class Emulator:
 
     def started(self):
         if self.process.poll() is not None:
-            raise SystemExit("the emulator ended: " + open(os.path.join(self.folder, "emulator.log")).read()[-1500:])
+            raise Broken("the emulator ended: " + open(os.path.join(self.folder, "emulator.log")).read()[-1500:])
         return self.shell("getprop sys.boot_completed").strip() == "1"
 
     def shell(self, command, seconds=60):

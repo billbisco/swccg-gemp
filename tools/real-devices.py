@@ -34,7 +34,12 @@ def check(asked):
     began = time.time()
     result = {"id": asked.device, "name": device["name"], "about": "", "steps": [], "startSeconds": None, "seconds": None}
     try:
-        phone = (Imitation if asked.imitate else Simulator if "simulator" in device else Emulator)(device, folder)
+        kind = Imitation if asked.imitate else Simulator if "simulator" in device else Emulator
+        try:
+            phone = kind(device, folder)
+        except Exception as e:      # now and then one does not start
+            print("a second try, because %s" % str(e)[:500], flush=True)
+            phone = kind(device, folder)
         result.update(about=phone.about, startSeconds=round(time.time() - began))
         print("%s: %s, ready after %d s" % (device["name"], phone.about, result["startSeconds"]), flush=True)
         done = steps.run(phone, Site(asked.port), device, folder, [n.strip() for n in asked.only.split(",") if n.strip()])
@@ -61,7 +66,9 @@ one.add_argument("--out", default="real-devices")
 one.add_argument("--only", default="")
 one.add_argument("--imitate", action="store_true")
 one.add_argument("--port", type=int, default=8000)
-kinds.add_parser("report").add_argument("folder")
+all_devices = kinds.add_parser("report")
+all_devices.add_argument("folder")
+all_devices.add_argument("--expect", default="", help="devices that must be there")
 kinds.add_parser("serve").add_argument("--port", type=int, default=8000)
 asked = parser.parse_args()
-sys.exit({"check": check, "serve": serve, "report": lambda a: report.write(a.folder)}[asked.do](asked))
+sys.exit({"check": check, "serve": serve, "report": lambda a: report.write(a.folder, a.expect.split())}[asked.do](asked))
