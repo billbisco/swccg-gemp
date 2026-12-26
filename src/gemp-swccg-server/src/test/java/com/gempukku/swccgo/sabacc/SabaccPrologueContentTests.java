@@ -116,12 +116,12 @@ public class SabaccPrologueContentTests {
         assertEquals("the Lucky Break", PrologueBook.parse(json).ship().get("name"));
     }
 
-    /** You land on Platform 327 and play the technician there, meet Rystall in the plaza, and only then see the Casino. */
+    /** You land on Platform 327 and play the technician there (your ship behind them), meet Rystall in the plaza, and only then see the Casino. */
     @Test
     public void theFirstTablesStandWhereTheStoryIs() throws Exception {
         PrologueBook book = PrologueBook.parse(text());
         String[][] places = {
-                {"technician", "Cloud City: Platform 327", "platform-327.jpg"},
+                {"technician", "Cloud City: Platform 327", "lucky-break.jpg"},
                 {"rystall-table", "Cloud City: Downtown Plaza", "downtown-plaza.jpg"},
                 {"lando-light-table", "Cloud City: Casino", "casino-light.jpg"}};
         for (String[] place : places) {

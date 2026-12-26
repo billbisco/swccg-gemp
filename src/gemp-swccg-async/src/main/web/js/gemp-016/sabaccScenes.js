@@ -10,12 +10,24 @@
 //               dimmed (the Dark Side Lobot and two troopers walking you to the landing platform)
 //   stake       {image, label, credits}: something slides onto the table and a credits counter fills
 //   travel      {from, to, label}: the first picture shrinks away, the second grows in
-//   parked      a flight's name: its first moment as the place (the craft standing on its landing platform)
-//   flight      a flight's name (or the flight itself): flies it, then goes on by itself; see "Flights" below
+//   parked      a flight's name: its first moment as the place (the craft standing on its landing platform);
+//               "<name>:end" is its last moment. After a flight its last moment stays anyway, until a beat has a bg
+//               without naming it here (such a bg is what stays on the page when the scene is over)
+//   flight      a flight's name (or the flight itself): flies it, then goes on by itself; see "Flights" below. With a bg
+//               and a transition of its own the flight is already under way as, say, the eyelids open
+//   cut         a picture that fills the whole screen for a moment (what you think of: a face, your ship), fading in over
+//               the place and out again at the next beat without one; the people step back. caption: a line under it;
+//               focus: the % of its width kept in view on a narrow screen
+//   toss        {credits, images, to: [x, y], from: [x, y]}: a few credits thrown into the sand in front of you, bouncing,
+//               with "+50 credits" under them (x, y: % of the screen). They lie there until the next bg or cut. Its sound
+//               is timed to the first one landing
+//   purse       {from, to}: a small credits counter at the top that runs up (or down); gone at the next beat without one
+//   sound       a sound effect (path), played once as the beat starts (with a flight: as it takes off), at the volume and
+//               mute of the music; it fades when the beat is over early
 //   aside       true: the people stand small at the sides, so the place between them stays clear and sharp
 //   effect      "shake" or "flash" on top of the rest
 //   music       a track to switch to (path); the volume and mute are the table's (kept in this browser)
-//   hold        milliseconds to wait, then go on without a click
+//   hold        milliseconds to wait, then go on without a click (a click still goes on at once)
 // A beat with text waits for a click (or Enter/Space); one without text goes on by itself once its animation ends.
 // "{ship}" (or any {name} in opts.vars) in a beat's text or caption is replaced (the ship's fixed name).
 // Skip (always shown when the page allows it) leaves the whole prologue.
@@ -26,8 +38,11 @@
 // prefers-reduced-motion it's a few still pictures that fade into each other. A flight has:
 //   craft       {image, wing, gear, size, hinge, engine: [x, y], start: pose}: the craft cut out of its picture. Wing (the
 //               near one, folding up about the line `hinge` % down) and gear (the landing skids) are optional pictures
-//               on the same canvas; engine is where its exhaust glows, in % of the canvas
-//   stages      [{ms, craft: pose, stars, warp, shake, still, say: {speaker, text, delay, ms}, layers: […]}, …], one after
+//               on the same canvas; engine is where its exhaust glows, in % of the canvas, and flare how large (1).
+//               shadow: [left, top, width, height], where its shadow lies when it stands on its gear, in % of the canvas.
+//               A journey without a craft leaves craft out
+//   bright      true: daylight, so the corners of the screen stay light
+//   stages      [{ms, craft: pose, stars, warp, shake, still, sound, say: {speaker, text, delay, ms}, layers: […]}, …], one after
 //               another. The craft's pose, stars (0-1), warp (0-1, stars drawn out into streaks) and shake (pixels) are
 //               where they stand at the stage's end; anything left out stays as it was, and all of it glides through the
 //               stages without stopping. still: the moment (ms into the stage) shown instead with reduced motion
@@ -36,7 +51,9 @@
 //   layer       a picture (image) or a colour or gradient (fill), alive from the start of its stage plus `delay` to the
 //               stage's end plus `stay` (ms); `in` and `out`: how long it fades. It covers the screen (`focus`: the % of its
 //               width kept in view on a narrow one), or has a `size` in % of the screen's mean side (`ratio`: a fill's
-//               height / width). path: [{at, x, y, scale, tilt, opacity}, …], `at` in ms of its life; front: before the craft
+//               height / width). path: [{at, x, y, scale, tilt, opacity, haze}, …], `at` in ms of its life; front: before
+//               the craft. frames: {images, ms} instead of image: pictures shown in turn (someone walking). haze: 0-1, how
+//               much hot air makes it waver
 //   layer.puffs for clouds streaming past: {images, count, size: [far, near], ms: [slow, fast], angle (degrees the clouds
 //               move to, 0 right, 90 down), opacity, seed}; the near ones are bigger, faster and in front of the craft
 var SabaccScenes = (function () {
@@ -122,6 +139,49 @@ var SabaccScenes = (function () {
         }
     };
 
+    // ---- sound effects: played once, at the music's volume (its slider and mute), loaded ahead
+    var Sounds = {
+        ready: {},
+        playing: [],
+        load: function (src) {
+            if (src && !this.ready[src]) {
+                var audio = this.ready[src] = new Audio();
+                audio.preload = "auto";
+                audio.src = src;
+            }
+            return this.ready[src];
+        },
+        play: function (src) {
+            if (!src || Music.level() === 0)
+                return;
+            var audio = this.load(src);
+            audio.volume = Music.level() / 100;
+            try { audio.currentTime = 0; } catch (e) { /* not loaded yet: it starts at 0 anyway */ }
+            if (this.playing.indexOf(audio) < 0)
+                this.playing.push(audio);
+            quiet(audio.play());
+        },
+        /** Follows the mute button. */
+        level: function () {
+            $.each(this.playing, function () { this.volume = Music.level() / 100; });
+        },
+        /** Whatever still sounds dies away. */
+        fade: function () {
+            $.each(this.playing.splice(0), function (i, audio) {
+                (function down() {
+                    if (audio.paused || audio.ended || Sounds.playing.indexOf(audio) >= 0)
+                        return;
+                    if (audio.volume <= 0.05) {
+                        audio.pause();
+                        return;
+                    }
+                    audio.volume = Math.max(0, audio.volume - 0.05 * Math.max(0.3, Music.level() / 100));
+                    setTimeout(down, 35);
+                })();
+            });
+        }
+    };
+
     function fill(text, vars) {
         if (text == null)
             return text;
@@ -202,12 +262,24 @@ var SabaccScenes = (function () {
                 all.push(layer.image);
                 if (layer.puffs)
                     all = all.concat(layer.puffs.images);
+                if (layer.frames)
+                    all = all.concat(layer.frames.images);
             });
         });
         return all.filter(function (src, i) { return src && all.indexOf(src) === i; });
     }
 
     var pictures = {};
+
+    /** Has a picture ready before it is needed. */
+    function preload(src) {
+        var img = pictures[src];
+        if (!img && src) {
+            img = pictures[src] = new Image();
+            img.src = resolve(src);
+        }
+        return img;
+    }
 
     /** Loads a flight's pictures ahead of time; calls ready() once they are here (or after 6 seconds without them). */
     function loadFlight(flight, ready) {
@@ -225,11 +297,7 @@ var SabaccScenes = (function () {
         if (!left)
             finished();
         $.each(list, function (i, src) {
-            var img = pictures[src];
-            if (!img) {
-                img = pictures[src] = new Image();
-                img.src = resolve(src);
-            }
+            var img = preload(src);
             if (img.decode)
                 img.decode().then(one, one);
             else if (img.complete)
@@ -257,11 +325,13 @@ var SabaccScenes = (function () {
         }
 
         function add(layer, start, end, path) {
-            var node = layer.image ? picture(layer.image) : el("div").css("background", layer.fill);
+            var node = layer.image ? picture(layer.image) : el("div").css("background", layer.fill || "none"), frames = null;
+            if (layer.frames)
+                frames = $.map(layer.frames.images, function (src) { return picture(src, "ss-flight-frame").appendTo(node)[0]; });
             node.addClass("ss-flight-layer").css("visibility", "hidden");
             (layer.front ? front : back).append(node);
-            items.push({ layer: layer, node: node[0], start: start, end: end, shown: false,
-                at: curves(path || layer.path || [], { x: 0, y: 0, scale: 1, tilt: 0, opacity: 1 }) });
+            items.push({ layer: layer, node: node[0], start: start, end: end, shown: false, frames: frames, frame: -1,
+                at: curves(path || layer.path || [], { x: 0, y: 0, scale: 1, tilt: 0, opacity: 1, haze: 0 }) });
         }
 
         function addPuffs(layer, start, end) {
@@ -292,7 +362,10 @@ var SabaccScenes = (function () {
         // the craft: its far parts, the glow of its engines, the near wing
         var ship = el("div", "ss-craft"), lift = el("div", "ss-craft-lift"), shadow = el("div", "ss-craft-shadow"), glow = el("div", "ss-craft-glow"), wing = null, gear = null;
         var hinge = craft.hinge || 50, engine = craft.engine || [100, 50];
-        ship.append(shadow).append(lift);
+        if (craft.shadow)
+            shadow.css({ left: craft.shadow[0] + "%", top: craft.shadow[1] + "%", width: craft.shadow[2] + "%", height: craft.shadow[3] + "%" });
+        ship.append(shadow);
+        ship.append(lift);
         if (craft.gear)
             ship.append(gear = picture(craft.gear).css("transform-origin", "50% 60%"));
         ship.append(glow.css({ left: engine[0] + "%", top: engine[1] + "%" }));
@@ -300,7 +373,9 @@ var SabaccScenes = (function () {
             ship.append(picture(craft.image));
         if (craft.wing)
             ship.append(wing = picture(craft.wing).css("transform-origin", "50% " + hinge + "%"));
-        world.append(ship).append(front);
+        if (craft.image)
+            world.append(ship);
+        world.append(front);
         box.append(canvas).append(world);
 
         var frames = [$.extend({ at: 0 }, POSE, craft.start)], sky = [{ at: 0, stars: 0, warp: 0, shake: 0 }];
@@ -329,7 +404,7 @@ var SabaccScenes = (function () {
             pen.setTransform(sharp, 0, 0, sharp, 0, 0);
             $.each(items, function () {
                 var l = this.layer, w = W * 1.04, h = H * 1.04, x = 0;   // a little over, for the shake
-                var ratio = l.ratio || 1, img = l.image && pictures[l.image];
+                var ratio = l.ratio || 1, img = pictures[l.image || (l.frames && l.frames.images[0])];
                 if (img && img.naturalWidth)
                     ratio = img.naturalHeight / img.naturalWidth;
                 if (l.size) {
@@ -370,8 +445,8 @@ var SabaccScenes = (function () {
             pen.globalAlpha = 1;
         }
 
-        function put(node, x, y, scale, tilt) {
-            node.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) rotate(" + tilt.toFixed(3) + "deg) scale(" + scale.toFixed(5) + ")";
+        function put(node, x, y, scale, tilt, more) {
+            node.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) rotate(" + tilt.toFixed(3) + "deg) scale(" + scale.toFixed(5) + ")" + (more || "");
         }
 
         function render(t) {
@@ -386,7 +461,18 @@ var SabaccScenes = (function () {
                 if (!on)
                     continue;
                 it.node.style.opacity = seen.toFixed(3);
-                put(it.node, it.at.x(age) / 100 * W + it.shift, it.at.y(age) / 100 * H, it.at.scale(age), it.at.tilt(age));
+                if (it.frames) {
+                    var frame = Math.floor(age / l.frames.ms) % it.frames.length;
+                    if (frame !== it.frame) {
+                        it.frame = frame;
+                        for (var k = 0; k < it.frames.length; k++)
+                            it.frames[k].style.visibility = k === frame ? "inherit" : "hidden";
+                    }
+                }
+                var haze = it.at.haze(age), waver = "";
+                if (haze > 0.01)
+                    waver = " skewX(" + (haze * 7 * Math.sin(t / 140)).toFixed(2) + "deg) scale(" + (1 + haze * 0.16 * Math.sin(t / 210 + 1)).toFixed(3) + "," + (1 + haze * 0.05 * Math.sin(t / 95)).toFixed(3) + ")";
+                put(it.node, it.at.x(age) / 100 * W + it.shift, it.at.y(age) / 100 * H, it.at.scale(age), it.at.tilt(age), waver);
             }
             var shake = air.shake(t), jx = shake * (Math.sin(t * 0.071) + Math.sin(t * 0.113)) / 2, jy = shake * (Math.sin(t * 0.083 + 1) + Math.sin(t * 0.137)) / 2;
             world[0].style.transform = "translate3d(" + jx.toFixed(2) + "px," + jy.toFixed(2) + "px,0)";
@@ -402,7 +488,7 @@ var SabaccScenes = (function () {
             // on its skids it casts a shadow, gone as it leaves the ground
             shadow[0].style.opacity = Math.pow(clamp(pose.gear(t)), 4).toFixed(3);
             glow[0].style.opacity = (pose.glow(t) * flicker).toFixed(3);
-            glow[0].style.transform = "scale(" + (0.55 + 0.45 * pose.glow(t) * flicker).toFixed(3) + ")";
+            glow[0].style.transform = "scale(" + (craft.flare || 1) * (0.55 + 0.45 * pose.glow(t) * flicker) + ")";
             lift[0].style.opacity = (pose.lift(t) * flicker).toFixed(3);
             drawStars(t);
         }
@@ -423,7 +509,8 @@ var SabaccScenes = (function () {
         var bgA = el("div", "ss-bg ss-bg-on"), bgB = el("div", "ss-bg");
         var flash = el("div", "ss-flash"), lids = el("div", "ss-lids").append(el("div", "ss-lid ss-lid-top")).append(el("div", "ss-lid ss-lid-bottom"));
         var stage = el("div", "ss-stage");
-        var castRow = el("div", "ss-cast");
+        var castRow = el("div", "ss-cast"), cuts = el("div", "ss-cuts"), sand = el("div", "ss-tossed");
+        var purse = el("div", "ss-purse").attr("aria-live", "off").append(el("span", "ss-purse-label").text("Your purse")).append(el("span", "ss-purse-sum"));
         var sky = el("div", "ss-flight"), subtitle = el("div", "ss-subtitle").attr("aria-live", "polite");
         var vars = opts.vars || {};
         var dialog = el("div", "ss-dialog").hide();
@@ -433,7 +520,7 @@ var SabaccScenes = (function () {
         var sound = $("<button type='button' class='ss-sound'></button>");
         var paint = function () { sound.text(Music.level() > 0 ? "Sound on" : "Sound off"); };
         paint();
-        sound.bind("click", function (e) { e.stopPropagation(); Music.toggle(); paint(); });
+        sound.bind("click", function (e) { e.stopPropagation(); Music.toggle(); Sounds.level(); paint(); });
         top.append(sound);
         if (opts.onSkip) {
             var skip = $("<button type='button' class='ss-skip'></button>").text(opts.skipLabel || "Skip prologue");
@@ -443,18 +530,28 @@ var SabaccScenes = (function () {
             });
             top.append(skip);
         }
-        root.append(bgA).append(bgB).append(sky).append(castRow).append(stage).append(flash).append(lids).append(dialog).append(subtitle).append(top);
+        root.append(bgA).append(bgB).append(sky).append(sand).append(castRow).append(stage).append(cuts).append(purse).append(flash).append(lids).append(dialog).append(subtitle).append(top);
         $("body").append(root).addClass("ss-playing");
         // The keyboard is the scene's now: a button of the table beneath that was used last must not take Enter from it
         root.attr("tabindex", "-1").css("outline", "none")[0].focus({ preventScroll: true });
         if (opts.music || scene.music)
             Music.play(scene.music || opts.music);
 
-        var at = -1, waiting = false, timer = null, done = false;
+        var at = -1, waiting = false, holding = 0, timer = null, done = false;
         var front = bgA, back = bgB;
         var flights = scene.flights || {}, air = null, airOf = null, flying = null;
         // the pictures of the scene's journeys load while the first lines are spoken
-        $.each(flights, function (name, flight) { loadFlight(flight); });
+        $.each(flights, function (name, flight) {
+            loadFlight(flight);
+            $.each(flight.stages || [], function () { Sounds.load(this.sound); });
+        });
+        $.each(beats, function () {
+            preload(this.bg);
+            preload(this.cut);
+            preload(this.portrait);
+            Sounds.load(this.sound);
+            $.each((this.toss && this.toss.images) || [], function (i, src) { preload(src); });
+        });
         $(window).bind("resize.ss", function () {
             if (air) {
                 air.measure();
@@ -471,6 +568,7 @@ var SabaccScenes = (function () {
             $(window).unbind("resize.ss");
             if (flying)
                 flying.over = true;
+            Sounds.fade();
             root.addClass("ss-out");
             setTimeout(function () {
                 root.remove();
@@ -482,9 +580,10 @@ var SabaccScenes = (function () {
                 opts.onDone();
         }
 
-        /** Shows a flight's first moment, once its pictures are here. */
+        /** Shows a flight's first moment (or its last, "<name>:end"), once its pictures are here. */
         function park(ref, then) {
-            var flight = typeof ref === "string" ? flights[ref] : ref;
+            var last = typeof ref === "string" && /:end$/.test(ref);
+            var flight = typeof ref === "string" ? flights[ref.replace(/:end$/, "")] : ref;
             if (!flight) {
                 leaveFlight();
                 if (then)
@@ -501,22 +600,33 @@ var SabaccScenes = (function () {
                 if (done || (then && mine !== at))
                     return;
                 if (airOf !== flight) {
-                    sky.empty();
-                    air = buildFlight(flight, sky);
+                    // the flight before stays underneath until this one is on the screen, so nothing blinks between them
+                    var before = sky.children(), box = el("div", "ss-flight-box").appendTo(sky);
+                    air = buildFlight(flight, box);
                     airOf = flight;
-                    air.render(0);
-                    sky.addClass("ss-flight-on");
+                    air.render(last ? air.length : 0);
+                    root.toggleClass("ss-bright", !!flight.bright);
+                    sky.removeClass("ss-flight-off").addClass("ss-flight-on");
+                    setTimeout(function () { before.remove(); }, 120);
                 }
                 if (then)
                     then(air);
             });
         }
 
-        function leaveFlight() {
+        /** Back to the background; softly: the flight's last picture dissolves into it. */
+        function leaveFlight(softly) {
             if (!air)
                 return;
             air = airOf = null;
-            sky.removeClass("ss-flight-on").empty();
+            sky.removeClass("ss-flight-on");
+            root.removeClass("ss-bright");
+            if (softly) {
+                var gone = sky.addClass("ss-flight-off").children();
+                setTimeout(function () { gone.remove(); sky.removeClass("ss-flight-off"); }, 900);
+            } else {
+                sky.empty();
+            }
         }
 
         function subtitleAt(t) {
@@ -535,14 +645,21 @@ var SabaccScenes = (function () {
                     .append(el("div", "ss-text").text(fill(now.text, vars)));
         }
 
+        /** Starts the sounds of the stages that begin by now. */
+        function soundAt(run, t) {
+            while (run.stage + 1 < air.stages.length && t >= air.starts[run.stage + 1])
+                Sounds.play(air.stages[++run.stage].sound);
+        }
+
         /** Flies: calls next() when it lands (or is cut short by a click). */
-        function fly(ref) {
+        function fly(ref, sound) {
             park(ref, function (ready) {
                 if (!ready) {
                     next();
                     return;
                 }
-                var run = flying = { t: 0, begun: new Date().getTime(), over: false, held: false, said: null };
+                var run = flying = { t: 0, begun: new Date().getTime(), over: false, held: false, said: null, stage: -1 };
+                Sounds.play(sound);
                 run.end = function () {
                     if (run.over)
                         return;
@@ -574,6 +691,7 @@ var SabaccScenes = (function () {
                                 return;
                             run.t = ready.starts[at] + (typeof stage.still === "number" ? stage.still : stage.ms / 2);
                             ready.render(run.t);
+                            soundAt(run, run.t);
                             subtitleAt(stage.say ? ready.starts[at] + (stage.say.delay || 0) : run.t);
                             sky.removeClass("ss-flight-fade");
                             setTimeout(still, 2000);
@@ -591,6 +709,7 @@ var SabaccScenes = (function () {
                     if (now)
                         before = now;
                     ready.render(run.t);
+                    soundAt(run, run.t);
                     subtitleAt(run.t);
                     if (run.t >= ready.length)
                         run.end();
@@ -605,6 +724,11 @@ var SabaccScenes = (function () {
             if (!url)
                 return 0;
             var css = "url('" + url + "')";
+            if (transition === "fade" && air) {
+                // out of a flight: the new place is there at once, the flight's picture dissolves over it
+                front.css("background-image", css);
+                return 900;
+            }
             if (transition === "fade") {
                 back.css("background-image", css).addClass("ss-bg-on");
                 front.removeClass("ss-bg-on");
@@ -659,7 +783,7 @@ var SabaccScenes = (function () {
         function peopleFor(beat) {
             if (beat.cast)
                 return beat.cast.slice(0, 3);
-            var here = beat.cast === null || beat.bg || beat.stake || beat.travel || beat.flight ? [] : people;
+            var here = beat.cast === null || beat.bg || beat.stake || beat.travel || beat.flight || beat.cut ? [] : people;
             if (!beat.speaker || !beat.portrait)
                 return here;
             var known = false;
@@ -712,27 +836,172 @@ var SabaccScenes = (function () {
             return 3200;
         }
 
+        /** A picture over everything for a moment, or none any more. */
+        function showCut(src, caption, focus) {
+            var old = cuts.children();
+            if (src) {
+                var picture = el("div", "ss-cut").css({ backgroundImage: "url('" + resolve(src) + "')", backgroundPosition: (typeof focus === "number" ? focus : 50) + "% 30%" });
+                if (caption)
+                    picture = picture.add(el("div", "ss-cut-caption").text(fill(caption, vars)));
+                cuts.append(picture);
+                setTimeout(function () { picture.addClass("ss-in"); }, 20);
+            }
+            // the next picture fades in over the one before; the last one fades out
+            if (!src)
+                old.removeClass("ss-in");
+            setTimeout(function () { old.remove(); }, 750);
+            root.toggleClass("ss-in-cut", !!src);
+        }
+
+        // how thrown credits fall (ms): when each one lands after the first, how long the throw and each bounce take; the
+        // sound (audio/sabacc/prologue/credits-drop.mp3) was made to the same times
+        var TOSS = { lands: [0, 110, 190, 330, 470], throwMs: 620, bounces: [230, 130, 70] };
+
+        function showToss(toss, sound) {
+            var W = root[0].clientWidth, H = root[0].clientHeight, size = Math.max(54, Math.sqrt(W * H) * 0.075);
+            var from = toss.from || [40, 40], to = toss.to || [56, 63], images = toss.images || [], roll = dice(toss.seed || 3), still = reducedMotion();
+            var spots = [[0, 0], [-1.5, 0.42], [1.35, 0.30], [0.55, 0.95], [-0.5, -0.30]], credits = [], begun = null;
+            sand.empty();
+            var sum = el("div", "ss-toss-sum").text("+" + (parseInt(toss.credits, 10) || 0).toLocaleString("en-US") + " credits")
+                .css({ left: to[0] + "%", top: "calc(" + to[1] + "% + " + Math.round(size * 1.35) + "px)" });
+            $.each(TOSS.lands, function (i, late) {
+                var x = to[0] / 100 * W + spots[i][0] * size, y = to[1] / 100 * H + spots[i][1] * size;
+                var shade = el("div", "ss-toss-shade").css({ width: size, height: size * 0.3, left: x - size / 2, top: y - size * 0.02 });
+                var credit = $("<img alt='' class='ss-toss-credit'>").attr("src", images.length ? resolve(images[i % images.length]) : "")
+                    .css({ width: size, left: x - size / 2, top: y - size * 0.325, zIndex: Math.round(y) });
+                sand.append(shade).append(credit);
+                credits.push({ node: credit[0], shade: shade[0], late: late, x: from[0] / 100 * W - x, y: from[1] / 100 * H - y,
+                    slide: (roll() - 0.3) * size * 0.8, turns: 2 + Math.round(roll() * 2), tilt: (roll() - 0.5) * 26 });
+            });
+            sand.append(sum);
+            function draw(t) {
+                $.each(credits, function (i, c) {
+                    var u = t - c.late, x, y, scale = 1, flip = 1, turn = c.tilt, up = 0;
+                    if (u < TOSS.throwMs) {
+                        var s = clamp(u / TOSS.throwMs);
+                        x = (c.x - c.slide) * (1 - s);
+                        up = 4 * s * (1 - s) * size * 1.7;
+                        y = c.y * (1 - s * s);
+                        scale = 0.25 + 0.75 * s;
+                        flip = Math.cos(s * c.turns * 2 * Math.PI);
+                        turn += (1 - s) * 260;
+                        x -= c.slide * s;
+                    } else {
+                        var b = 0, v = u - TOSS.throwMs, whole = 0, past = 0;
+                        $.each(TOSS.bounces, function () { whole += this; });
+                        x = -c.slide * (1 - clamp(v / whole));
+                        while (b < TOSS.bounces.length && v >= TOSS.bounces[b])
+                            v -= TOSS.bounces[b++];
+                        y = 0;
+                        if (b < TOSS.bounces.length) {
+                            past = v / TOSS.bounces[b];
+                            up = 4 * past * (1 - past) * size * [0.62, 0.22, 0.07][b];
+                            if (b === 0)
+                                flip = Math.cos(past * 2 * Math.PI);
+                            turn += Math.sin(past * Math.PI) * 14;
+                        }
+                    }
+                    if (Math.abs(flip) < 0.12)
+                        flip = flip < 0 ? -0.12 : 0.12;
+                    c.node.style.opacity = u < 0 ? 0 : Math.min(1, u / 90);
+                    c.node.style.transform = "translate3d(" + x.toFixed(1) + "px," + (y - up).toFixed(1) + "px,0) rotate(" + turn.toFixed(1) + "deg) scale(" + scale.toFixed(3) + "," + (scale * flip).toFixed(3) + ")";
+                    c.shade.style.opacity = u < TOSS.throwMs * 0.6 ? 0 : (0.75 - Math.min(0.5, up / size)).toFixed(2);
+                    c.shade.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+                });
+            }
+            var length = TOSS.lands[TOSS.lands.length - 1] + TOSS.throwMs + 500, rung = false, mine = sum[0];
+            function ring() {
+                if (rung)
+                    return;
+                rung = true;
+                Sounds.play(sound);
+                sum.addClass("ss-in");
+            }
+            if (still) {
+                draw(length);
+                setTimeout(ring, 50);
+                return 2000;
+            }
+            draw(0);
+            (function frame(now) {
+                if (done || !sand[0].contains(mine))
+                    return;
+                if (now) {
+                    if (begun === null)
+                        begun = now;
+                    draw(now - begun);
+                    if (now - begun >= TOSS.throwMs - 25)
+                        ring();
+                    if (now - begun > length)
+                        return;
+                }
+                window.requestAnimationFrame(frame);
+            })();
+            return length + 900;
+        }
+
+        var purseRun = 0;
+
+        /** The small counter at the top runs from one sum to the other. */
+        function showPurse(sums) {
+            var mine = ++purseRun, begun = null, from = parseInt(sums && sums.from, 10) || 0, to = parseInt(sums && sums.to, 10) || 0;
+            purse.toggleClass("ss-in", !!sums);
+            if (!sums)
+                return 0;
+            function write(value) { purse.find(".ss-purse-sum").text(Math.round(value).toLocaleString("en-US") + " credits"); }
+            write(reducedMotion() ? to : from);
+            if (from === to || reducedMotion())
+                return 0;
+            purse.removeClass("ss-purse-up");
+            setTimeout(function () { if (mine === purseRun) purse.toggleClass("ss-purse-up", to > from); }, 20);
+            (function tick(now) {
+                if (done || mine !== purseRun)
+                    return;
+                if (now) {
+                    if (begun === null)
+                        begun = now;
+                    var share = clamp((now - begun) / 900);
+                    write(from + (to - from) * (1 - Math.pow(1 - share, 3)));
+                    if (share >= 1)
+                        return;
+                }
+                window.requestAnimationFrame(tick);
+            })();
+            return 1100;
+        }
+
         function next() {
             if (done)
                 return;
             clearTimeout(timer);
             waiting = false;
+            holding = 0;
             at++;
             if (at >= beats.length) {
                 finish(false);
                 return;
             }
-            var beat = beats[at] || {};
+            var beat = beats[at] || {}, wait = 0;
             if (opts.onBeat)
                 opts.onBeat(at, beats.length);
             stage.empty();
+            if (at > 0)
+                Sounds.fade();
+            sand.find(".ss-toss-sum").removeClass("ss-in");
+            if (beat.bg || beat.cut)
+                sand.empty();
+            wait = showPurse(beat.purse);
+            showCut(beat.cut, beat.caption, beat.focus);
             root.removeClass("ss-in-flight").toggleClass("ss-aside", !!beat.aside);
             if (beat.music)
                 Music.play(beat.music);
-            var wait = 0;
+            if (beat.sound && !beat.flight && !beat.toss)
+                Sounds.play(beat.sound);
             if (beat.bg) {
                 wait = Math.max(wait, setBg(beat.bg, beat.transition || "cut"));
-                leaveFlight();
+                // parked where the flight just ended: its picture stays, over the background
+                if (!air || !beat.parked || airOf !== flights[String(beat.parked).replace(/:end$/, "")])
+                    leaveFlight(beat.transition === "fade");
             }
             if (beat.parked)
                 park(beat.parked);
@@ -748,9 +1017,12 @@ var SabaccScenes = (function () {
                 wait = Math.max(wait, showStake(beat.stake));
             if (beat.travel)
                 wait = Math.max(wait, showTravel(beat.travel));
+            if (beat.toss)
+                wait = Math.max(wait, showToss(beat.toss, beat.sound));
             showPeople(peopleFor(beat), beat.speaker);
             if (beat.text) {
-                who.toggle(!!beat.speaker).text(beat.speaker || "");
+                who.toggle(!!beat.speaker).text(fill(beat.speaker || "", vars));
+                dialog.toggleClass("ss-holding", !!beat.hold);
                 text.text(fill(beat.text, vars));
                 dialog.toggleClass("ss-narration", !beat.speaker).show()
                     .removeClass("ss-in");
@@ -758,19 +1030,19 @@ var SabaccScenes = (function () {
             } else {
                 dialog.hide();
             }
-            if (beat.flight)
-                fly(beat.flight);
-            else if (beat.hold)
-                timer = setTimeout(next, Math.max(wait, parseInt(beat.hold, 10)));
-            else if (!beat.text)
-                timer = setTimeout(next, wait || 1200);
-            else
+            if (beat.flight) {
+                fly(beat.flight, beat.sound);
+            } else if (beat.hold || !beat.text) {
+                if (beat.hold || beat.cut || beat.toss)
+                    holding = new Date().getTime();
+                timer = setTimeout(next, beat.hold ? Math.max(beat.bg || beat.stake || beat.travel ? wait : 0, parseInt(beat.hold, 10)) : wait || (beat.cut ? 2600 : 1200));
+            } else
                 waiting = true;
         }
 
         // a click or key goes on: past a line, or to the end of a flight (not one meant for the line before it)
         function goOn() {
-            if (waiting)
+            if (waiting || (holding && new Date().getTime() - holding > 350))
                 next();
             else if (flying && new Date().getTime() - flying.begun > 700)
                 flying.end();
@@ -792,6 +1064,7 @@ var SabaccScenes = (function () {
                     return -1;
                 flying.held = true;
                 flying.t = t;
+                Sounds.fade();
                 air.render(t);
                 subtitleAt(t);
                 return air.length;
