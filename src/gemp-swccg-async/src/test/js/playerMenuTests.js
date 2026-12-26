@@ -1,5 +1,5 @@
 // Run by PlayerMenuWebClientTests (node). Exits non-zero on the first failure.
-// argv: playerMenu.js, hallUi.js, muted-user.functions.js
+// argv: playerMenu.js, hallUi.js, muted-user.functions.js, hallLinks.js, achievementsUi.js
 var assert = require("assert");
 var fs = require("fs");
 var M = require(process.argv[2]);
@@ -84,5 +84,55 @@ var nameFrom = new Function("document", muted + "; return getUserNameFromMessage
 assert.strictEqual(nameFrom("<b>Luke Sky:</b> hi"), "Luke Sky");
 assert.strictEqual(nameFrom("<div class='timestamp'>[Nov 11 20:00:00]</div> <b>Rey:</b> hi"), "Rey");
 assert.strictEqual(nameFrom("no name"), "");
+
+//test7: Achievements (#1449): a real player's board; in the hall its own tab, from another page a new browser tab
+assert.strictEqual(M.achievementsAction({name: "guest-AbCdEf123456", kind: "guest"}), null);
+assert.strictEqual(M.achievementsAction({name: "~OzzelBot", kind: "bot"}), null);
+assert.strictEqual(M.achievementsAction(null), null);
+var link = M.achievementsAction({name: "Luke & Leia", kind: "player"});
+assert.strictEqual(link.label, "Achievements");
+assert.strictEqual(link.href, "hall.html#account/achievements?player=Luke%20%26%20Leia");
+assert.strictEqual(link.newTab, true, "a game stays open");
+global.GempLinks = {started: true};
+link = M.achievementsAction({name: "Luke & Leia", kind: "player"});
+assert.strictEqual(link.href, "#account/achievements?player=Luke%20%26%20Leia");
+assert.ok(!link.newTab);
+
+//test8: the hall link names the board, and the board page asks the server for that player
+global.$ = function () { return {}; };
+new Function("window", fs.readFileSync(process.argv[5], "utf8") + "; window.links = GempLinks;")(global);
+var links = global.links, shown = [];
+global.GempAchievementsPage = {applyLink: function (p) { shown.push(p.player || ""); }};
+global.GempLinks = links;
+[link.href, "#account/achievements"].forEach(function (hash) {
+    var route = links.parse(hash);
+    assert.strictEqual(route.tab + "/" + route.sub, "account/achievements", hash);
+    route.run(route.match, route.hash);
+});
+assert.deepStrictEqual(shown, ["Luke & Leia", ""]);
+
+var Board = {extend: function (body) { var c = function () {}; c.prototype = body; return c; }};
+var asked = [];
+global.$ = {ajax: function (r) { asked.push(r); }};
+var AchievementsUI = new Function("Class", "getUrlParam", fs.readFileSync(process.argv[6], "utf8") + "; return AchievementsUI;")(Board, function () { return null; });
+var ui = new AchievementsUI(), drawn = [];
+ui.url = "/server";
+ui.container = {html: function () {}};
+ui.show = function (board) { drawn.push(board.player); };
+ui.refresh();
+ui.applyLink({player: "Rey"});
+ui.applyLink({player: "Rey"});
+assert.strictEqual(asked.length, 2, "the same link again loads nothing");
+assert.strictEqual(asked[0].data.player, undefined);
+assert.strictEqual(asked[1].data.player, "Rey");
+asked[1].success({player: "Rey"});
+asked[0].success({player: "Me"});
+assert.deepStrictEqual(drawn, ["Rey"], "a late answer for the first board is dropped");
+ui.applyLink({});
+assert.strictEqual(asked[2].data.player, undefined, "back to the own board");
+// opened in a new tab: the page finds the name in the link by itself
+assert.strictEqual(AchievementsUI.linkedPlayer(link.href), "Luke & Leia");
+assert.strictEqual(AchievementsUI.linkedPlayer("#account/achievements"), "");
+assert.strictEqual(AchievementsUI.linkedPlayer("#account/history?player=Rey"), "");
 
 steps.then(function () { console.log("OK"); }, function (e) { console.error(e); process.exit(1); });

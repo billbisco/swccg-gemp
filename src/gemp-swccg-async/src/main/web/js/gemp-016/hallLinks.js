@@ -99,6 +99,11 @@ var GempLinks = {
             if (window.GempHistoryPage)
                 GempHistoryPage.applyLink(GempLinks.parseQuery(m[1]));
         }},
+        // the player's own board, or ?player=Name for another player's (PlayerMenu.achievementsAction)
+        {pattern: /^#account\/achievements\/?(?:\?(.*))?$/, tab: "account", sub: "achievements", run: function (m) {
+            if (window.GempAchievementsPage)
+                GempAchievementsPage.applyLink(GempLinks.parseQuery(m[1]));
+        }},
         // a league schedule in League Admin (the calendar's "Scheduled (not yet created)" bars send admins here)
         {pattern: /^#admin\/league\/schedule-(\d+)$/, tab: "admin", sub: "league", run: function (m) {
             window.leagueAdminPendingSchedule = parseInt(m[1], 10);
