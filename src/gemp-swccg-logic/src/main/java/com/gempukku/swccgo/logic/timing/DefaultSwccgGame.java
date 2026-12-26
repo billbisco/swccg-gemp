@@ -78,6 +78,8 @@ public class DefaultSwccgGame implements SwccgGame {
     private Set<GameResultListener> _gameResultListeners = new HashSet<GameResultListener>();
     private Set<InGameStatisticsListener> _inGameStatisticsListeners = new HashSet<InGameStatisticsListener>();
 
+    // How often each player took the game back. Kept here and not in the game state, which a revert puts back.
+    private Map<String, Integer> _revertsMade;
     private int _nextShapshotId;
     private GameSnapshot _snapshotToRestore;
     private List<GameSnapshot> _snapshots = new LinkedList<GameSnapshot>();
@@ -729,12 +731,32 @@ public class DefaultSwccgGame implements SwccgGame {
     }
 
     @Override
+    public boolean mayRevert(String playerId) {
+        Integer most = getGameState().getMostReverts();
+        return most == null || getRevertsMade(playerId) < most;
+    }
+
+    private int getRevertsMade(String playerId) {
+        return _revertsMade == null ? 0 : _revertsMade.getOrDefault(playerId, 0);
+    }
+
+    private void countRevert(String playerId) {
+        if (_revertsMade == null)
+            _revertsMade = new HashMap<>();
+        _revertsMade.put(playerId, getRevertsMade(playerId) + 1);
+    }
+
+    @Override
     public void requestRevert(final String playerId, Runnable onAbort) {
         this.requestRevert(playerId, onAbort, onAbort);
     }
 
     @Override
     public void requestRevert(final String playerId, Runnable onInvalid, Runnable onRejected) {
+        if (!mayRevert(playerId)) {
+            onInvalid.run();
+            return;
+        }
         final List<Integer> snapshotIds = new ArrayList<Integer>();
         final List<String> snapshotDescriptions = new ArrayList<String>();
         for (GameSnapshot gameSnapshot : getSnapshots()) {
@@ -776,13 +798,13 @@ public class DefaultSwccgGame implements SwccgGame {
                         }
                         snapshotDescMsg.append("</br>");
 
-                        askToAllowRevert(others, snapshotDescMsg.toString(), snapshotIdChosen, onRejected);
+                        askToAllowRevert(playerId, others, snapshotDescMsg.toString(), snapshotIdChosen, onRejected);
                     }
                 });
     }
 
     /** Asks one player after the other; the game is reverted when everyone allows it. */
-    private void askToAllowRevert(final List<String> players, final String snapshotDescMsg, final int snapshotId, final Runnable onRejected) {
+    private void askToAllowRevert(final String playerId, final List<String> players, final String snapshotDescMsg, final int snapshotId, final Runnable onRejected) {
         final String player = players.get(0);
         getUserFeedback().sendAwaitingDecision(player,
                 new YesNoDecision("Do you want to allow game to be reverted to the following game state?" + snapshotDescMsg) {
@@ -795,9 +817,11 @@ public class DefaultSwccgGame implements SwccgGame {
                                 getGameState().sendMessage("That game state is no longer kept, so the game goes on from here");
                                 onRejected.run();
                             }
+                            else
+                                countRevert(playerId);
                         }
                         else
-                            askToAllowRevert(players.subList(1, players.size()), snapshotDescMsg, snapshotId, onRejected);
+                            askToAllowRevert(playerId, players.subList(1, players.size()), snapshotDescMsg, snapshotId, onRejected);
                     }
                     @Override
                     protected void no() {
@@ -856,7 +880,7 @@ public class DefaultSwccgGame implements SwccgGame {
             _modifiersLogic = _snapshotToRestore.getModifiersLogic();
             _actionsEnvironment = _snapshotToRestore.getActionsEnvironment();
             _turnProcedure = _snapshotToRestore.getTurnProcedure();
-            _gameState.sendMessage("Reverted to previous game state");
+            _gameState.sendMessage("Reverted to previous game state" + tellRevertsMade());
             _snapshotToRestore = null;
             for (Map.Entry<String, GameEndReason> gaveUp : _gaveUp.entrySet())
                 playerIsOut(gaveUp.getKey(), gaveUp.getValue());
@@ -866,6 +890,17 @@ public class DefaultSwccgGame implements SwccgGame {
                 _gameState.sendStateToPlayer(gameStateListener.getPlayerId(), gameStateListener, getGameStats(), true);
             }
         }
+    }
+
+    /** With a limit: ", 1 of 3 reverts by Ann" for everybody who took the game back. */
+    private String tellRevertsMade() {
+        Integer most = _gameState.getMostReverts();
+        if (most == null || _revertsMade == null)
+            return "";
+        StringBuilder text = new StringBuilder();
+        for (Map.Entry<String, Integer> made : new TreeMap<>(_revertsMade).entrySet())
+            text.append(", ").append(made.getValue()).append(" of ").append(most).append(" reverts by ").append(made.getKey());
+        return text.toString();
     }
 
     /**

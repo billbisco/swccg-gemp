@@ -17,7 +17,6 @@ import com.gempukku.swccgo.game.save.GameSaveHeader;
 import com.gempukku.swccgo.game.save.SaveBuild;
 import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.game.save.SavedGameManager;
-import com.gempukku.swccgo.game.setup.GameOptions;
 import com.gempukku.swccgo.game.setup.GameSetup;
 import com.gempukku.swccgo.guest.GuestDecks;
 import com.gempukku.swccgo.guest.GuestIdentity;
@@ -231,7 +230,7 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
         feedback.setGame(game);
         game.getGameState().setRandomSeed(header.seed);
         game.getGameState().setStartingCredits(header.startingCredits);
-        game.getGameState().setOperativeRuleEnabled(!"false".equals(setup.get(GameOptions.OPERATIVE_RULE, format)));
+        HallServer.applySetup(game.getGameState(), setup, format, HallServer.optionFormat(_formats, format));
         game.startGame();
         return new SaveRoot(game, feedback, bots);
     }

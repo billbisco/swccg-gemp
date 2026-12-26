@@ -348,6 +348,12 @@ public interface SwccgGame {
     Collection<GameStateListener> getAllGameStateListeners();
 
     /**
+     * Whether the player may still ask to take the game back (game option "Reverts: limit"). Only reverts that were made
+     * count; asking in vain does not.
+     */
+    boolean mayRevert(String playerId);
+
+    /**
      * A player has requested a revert, which will then go through the snapshot selection process and offer the
      * revert to their opponent, who may reject it.
      * @param playerId The player requesting a revert.
