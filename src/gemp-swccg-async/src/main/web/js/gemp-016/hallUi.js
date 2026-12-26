@@ -454,6 +454,7 @@ var GempSwccgHallUI = Class.extend({
         this.showGuestCarryOverNotice();
         this.readyChecks = {};
         this.readyModals = {};
+        this.invites = TableInvites.onPage(this);
         this.offeredGames = {};
         this.signedUpEvents = {};
         this.inTournament = false;
@@ -5099,7 +5100,7 @@ var GempSwccgHallUI = Class.extend({
     appendSeatsButtons: function(field, tableId, table, row) {
         var that = this;
         var mayJoin = !table.removedBy && table.taken < table.total && TableAccess.mayJoin(row);
-        $("<button type='button' class='seats-button'></button>").text(!table.yourSeat && mayJoin ? "Choose a seat" : "Seats")
+        $("<button type='button' class='seats-button table-join'></button>").text(!table.yourSeat && mayJoin ? "Choose a seat" : "Seats")
             .button().click(function () { that.seatsPanel.open(tableId); }).appendTo(field);
         if (table.yourSeat)
             $("<button type='button'>Leave table</button>").button().click(function () { that.comm.leaveTable(tableId); }).appendTo(field);
@@ -5925,7 +5926,7 @@ var GempSwccgHallUI = Class.extend({
 
                             var formatCode = table.getAttribute("formatCode");
                             var collectionCode = table.getAttribute("collectionCode");
-                            var but = $("<button>Join table</button>");
+                            var but = $("<button class='table-join'>Join table</button>");
                             $(but).button().click((
                                 function(tableId, fmt, owners, fmtCode, collCode, opts, offered) {
                                     return function() {
@@ -6044,16 +6045,19 @@ var GempSwccgHallUI = Class.extend({
                         row.addClass("played");
                     if (table.getAttribute("invitedYou") === "true")
                         row.addClass("invitedYou");
+                    var seatOpen = status == "WAITING" && (tableSeats != null ? tableSeats.taken < tableSeats.total : players.length < 2);
+                    this.invites.update(id, seatOpen && playing != "true" && table.getAttribute("invitedYou") === "true"
+                        ? {host: tableSeats != null ? tableSeats.host : players.length ? tablePlayerName(players[0]) : "", format: formatName, words: tableOptions} : null);
                     if (this.lists != null) {
                         this.lists.describe(row, {status: status, format: formatName, formatCode: table.getAttribute("formatCode"),
                             players: $.map(players, function (p) { return playerNameText(p); }), since: ageAt || 0,
                             mine: playing == "true" && status != "FINISHED", invited: table.getAttribute("invitedYou") === "true",
-                            open: status == "WAITING" && (tableSeats != null ? tableSeats.taken < tableSeats.total : players.length < 2)
-                                && TableAccess.mayJoin(table),
+                            open: seatOpen && TableAccess.mayJoin(table),
                             watchable: status == "PLAYING" && watchable == "true"});
                     }
                 } else if (action == "remove") {
                     $(".table" + id, this.tablesDiv).remove();
+                    this.invites.update(id, null);
                     if (this.seatsPanel != null)
                         this.seatsPanel.removed(id);
                 }
@@ -6068,6 +6072,7 @@ var GempSwccgHallUI = Class.extend({
                 this.lists.apply();
             this.syncSectionVisibility();
             this.refreshTableAges();
+            this.invites.ready();
 
             var games = root.getElementsByTagName("newGame");
             var started = false;
