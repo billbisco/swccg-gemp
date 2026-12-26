@@ -124,18 +124,23 @@ body.ss-playing { overflow: hidden; }
 }
 
 /* the prologue at the table: the coach and the one control to use */
-.sb-coach { position: absolute; left: 50%; top: 384px; transform: translateX(-50%); z-index: 40; max-width: 640px;
+.sb-coach { position: absolute; right: 28px; bottom: 180px; z-index: 5; box-sizing: border-box; width: max-content; max-width: 330px; /* placeCoach */
     padding: 10px 18px 10px 46px; border-radius: 12px; font-size: 17px; line-height: 1.35; color: #fff4d6;
     background: linear-gradient(180deg, rgba(40,28,6,.92), rgba(24,16,4,.95)); border: 1px solid #f5c75a;
     box-shadow: 0 0 24px rgba(245,199,90,.35); }
 .sb-coach::before { content: "\2605"; position: absolute; left: 16px; top: 9px; color: #f5c75a; font-size: 18px; }
+.sb-debt { font: 600 13px Inter, sans-serif; color: #ff9b85; text-shadow: 0 1px 6px #000; text-align: right; }
+/* it points at what to use: down at the controls, or left at the hand or the value picker */
+.sb-coach::after { content: ""; position: absolute; right: 70px; bottom: -8px; width: 14px; height: 14px; transform: rotate(45deg);
+    background: #181004; border: solid #f5c75a; border-width: 0 1px 1px 0; }
+.sb-coach-beside::after { right: auto; bottom: auto; left: -8px; top: calc(50% - 7px); border-width: 0 0 1px 1px; }
 .sb-coach-refused { animation: ss-shake .4s linear 1; border-color: #ff6b6b; }
 .sb-coach-hand { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #f5c75a; margin-bottom: 2px; }
-.sb-coached { position: relative; z-index: 41; box-shadow: 0 0 0 3px #f5c75a, 0 0 22px 6px rgba(245,199,90,.7) !important;
+.sb-coached { position: relative; z-index: 4; box-shadow: 0 0 0 3px #f5c75a, 0 0 22px 6px rgba(245,199,90,.7) !important;
     animation: sb-coach-pulse 1.4s ease-in-out infinite; }
 @keyframes sb-coach-pulse { 50% { box-shadow: 0 0 0 3px #f5c75a, 0 0 6px 2px rgba(245,199,90,.4) !important; } }
 .sb-uncoached { opacity: .35; pointer-events: none; }
+.sb-card-box.sb-uncoached { opacity: 1; pointer-events: auto; filter: brightness(.6); }
 .sb-prologue-skip { position: absolute; right: 28px; top: 76px; z-index: 60; font-size: 13px; color: #f2ead8; background: rgba(0,0,0,.55);
     border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .sb-prologue-skip:hover { border-color: #f5c75a; color: #f5c75a; }
-.sb-debt { font: 600 13px Inter, sans-serif; color: #ff9b85; text-shadow: 0 1px 6px #000; text-align: right; }
