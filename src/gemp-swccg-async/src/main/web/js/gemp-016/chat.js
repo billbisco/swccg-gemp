@@ -72,6 +72,7 @@ var ChatBoxUI = Class.extend({
             this.div.append(this.chatMessagesDiv);
         }
 
+        this.followMessages();
         this.allPlayerIds = allPlayerIds || [];
 
         if (this.name != null) {
@@ -146,9 +147,9 @@ var ChatBoxUI = Class.extend({
                 if (code == 13 && !e.shiftKey) {
                     e.preventDefault();
                     var value = $(this).val();
+                    $(this).val("");
                     if (value != "")
                         that.sendMessage(value);
-                    $(this).val("");
                     if (that.staticLayout)
                         $(this).css("height", "");
                 }
@@ -241,8 +242,24 @@ var ChatBoxUI = Class.extend({
         if ($("div.message", this.chatMessagesDiv).length > this.maxMessageCount) {
             $("div.message", this.chatMessagesDiv).first().remove();
         }
-        if (!this.lockChat)
+        this.toLastMessage();
+    },
+
+    /** The newest line is in sight, unless the player locked the chat or went back to read. */
+    toLastMessage:function () {
+        if (!this.lockChat && !this.readsBack)
             this.chatMessagesDiv.prop({ scrollTop:this.chatMessagesDiv.prop("scrollHeight") });
+    },
+
+    followMessages:function () {
+        var that = this, box = this.chatMessagesDiv[0];
+        this.chatMessagesDiv.scroll(function () {
+            if (box.clientHeight > 0)
+                that.readsBack = box.scrollHeight - box.scrollTop - box.clientHeight > 40;
+        });
+        // While the chat is closed nothing scrolls, and it would open at its oldest line
+        if (typeof ResizeObserver !== "undefined")
+            new ResizeObserver(function () { that.toLastMessage(); }).observe(box);
     },
 
     monthNames:["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -374,7 +391,14 @@ var ChatBoxUI = Class.extend({
 
     sendMessage:function (message) {
         var that = this;
-        this.communication.sendChatMessage(this.name, message, this.chatErrorMap());
+        var errors = this.chatErrorMap();
+        // A phone loses its connection now and then: the words come back, and the chat goes on
+        errors["0"] = function () {
+            if (that.chatTalkDiv.val() == "")
+                that.chatTalkDiv.val(message);
+            that.appendMessage("No connection: your message was not sent. Send it again in a moment.", "warningMessage");
+        };
+        this.communication.sendChatMessage(this.name, message, errors);
     },
 
     showReconnecting: function() {
