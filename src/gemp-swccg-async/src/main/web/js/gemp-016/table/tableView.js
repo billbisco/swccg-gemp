@@ -403,9 +403,13 @@ class TableView {
             + this.half(place, "far") + "<div class='nt-site'>" + again + this.site(place) + "</div>" + this.half(place, "near") + "</div>";
     }
 
-    /** A battle here is asked about: the cards have to be seen, and tapped. */
+    /** A battle here is asked about, or somebody here may be chosen: the cards have to be seen, and tapped. With many such places they stay folded and marked. */
     askedAbout(place) {
-        return this.model.battleChoice != null && this.model.battleChoice.locationIndex === place.index;
+        if (this.model.battleChoice != null && this.model.battleChoice.locationIndex === place.index)
+            return true;
+        const can = (c) => c.state === "can" || c.state === "picked" || (c.attached || []).some(can);
+        const here = (p) => p.groups.some((g) => g.cards.some(can));
+        return here(place) && this.model.locations.filter(here).length <= TableView.UNFOLD;
     }
 
     fought(place) {
@@ -1063,6 +1067,7 @@ class TableView {
     }
 
     /** The width below which the pictures of those who fight should not go while others at the location are shown large. */
+    static UNFOLD = 3;
     static FIGHTER = {phone: 72, desktop: 110};
 
     fitFight() {
