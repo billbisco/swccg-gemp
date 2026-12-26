@@ -516,6 +516,27 @@ public class SwccgGameMediator {
         _senateInfo = senateInfo;
     }
 
+    /** Makes this game a Senate battle. Call before {@link #startGame()}. */
+    public void setSenateBattleTable(com.gempukku.swccgo.logic.senatebattle.SenateBattleTable senateBattleTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setSenateBattleTable(senateBattleTable);
+    }
+
+    /** The Senate battle this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.senatebattle.SenateBattleTable getSenateBattleTable() {
+        return _swccgoGame != null ? _swccgoGame.getSenateBattleTable() : null;
+    }
+
+    private String _senateBattleInfo;
+
+    /** What the page of a Senate battle needs besides the battle itself (leaders, target), as JSON; null for a normal game. */
+    public String getSenateBattleInfo() {
+        return _senateBattleInfo;
+    }
+
+    public void setSenateBattleInfo(String senateBattleInfo) {
+        _senateBattleInfo = senateBattleInfo;
+    }
+
     /** Where this game is kept when something goes wrong in it. Call before {@link #startGame()} or {@link #resumeGame()}. */
     public void setCaptures(GameCaptures captures) {
         _captures = captures;
@@ -960,8 +981,8 @@ public class SwccgGameMediator {
         // A lightsaber match gives only what winning or losing a duel or lightsaber combat gives, and only to the person
         if (!com.gempukku.swccgo.achievements.LightsaberAwards.atLightsaberTable(getLightsaberTable(), playerId, achievementId))
             return;
-        // A Senate debate gives none yet
-        if (getSenateTable() != null)
+        // Senate Politics gives none yet
+        if (getSenateTable() != null || getSenateBattleTable() != null)
             return;
         boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));

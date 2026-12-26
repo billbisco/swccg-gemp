@@ -1,0 +1,2044 @@
+{
+ "motions": [
+  {
+   "id": "RANCOR_FREEDOM",
+   "blueprintId": "6_139",
+   "title": "Rancor",
+   "issue": "CREATURE_RIGHTS",
+   "pro": "for",
+   "resolution": "That Rancors roam free.",
+   "for": [
+    "JUSTICE",
+    "AMBITION"
+   ],
+   "against": [
+    "ORDER",
+    "TRADE"
+   ],
+   "twist": "FEEDING_TIME",
+   "banter": [
+    [
+     "A Rancor is only vicious because we keep it in a pit.",
+     "We keep it in a pit because it ate the man who came to build a fence."
+    ],
+    [
+     "My aide went in to feed it, and the two of them bonded at once.",
+     "We know. We have asked for your aide back, and it is thinking about it."
+    ],
+    [
+     "No Rancor has ever attacked a member of this Senate.",
+     "No Rancor has ever been shown a member of this Senate."
+    ],
+    [
+     "That is why I have invited one here today, to speak for itself.",
+     "So that is what happened to row six."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Open the gate! Slowly! I said slowly!",
+     "The pit is closed! Would everybody please run in an orderly manner!"
+    ],
+    "against": [
+     "The gate stays shut! Somebody count the aides!",
+     "Keep it in the pit! It has a lovely pit!"
+    ]
+   },
+   "torn": [
+    "One of them has licked me. I see the whole matter differently.",
+    "It looked at me just now. I would like to be standing over there."
+   ],
+   "carried": "Rancors walk free. Senate to meet on a higher floor until further notice",
+   "defeated": "Rancors stay in pit. Activists vow to go back in for the other activists"
+  },
+  {
+   "id": "MYNOCK_PROTECTION",
+   "blueprintId": "4_110",
+   "title": "Mynock",
+   "issue": "CREATURE_RIGHTS",
+   "pro": "for",
+   "resolution": "That the Mynock be a protected species, whatever it is attached to.",
+   "for": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "against": [
+    "TAXATION",
+    "TRADE"
+   ],
+   "twist": "POWER_LOSS",
+   "banter": [
+    [
+     "Will nobody in this chamber think of the Mynocks?",
+     "I thought of nothing else for a week. I was adrift, and they were on the engine."
+    ],
+    [
+     "They were here long before your trade routes.",
+     "And now they are here instead of my trade routes."
+    ],
+    [
+     "A Mynock only chews what it needs.",
+     "Yesterday it needed the steering."
+    ],
+    [
+     "My own office has adopted a family of them. We have had no trouble at all.",
+     "Your office has been dark since spring. We thought that you had resigned."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Every cable is somebody's breakfast!",
+     "The Mynocks thank you! Do not sit near anything plugged in!"
+    ],
+    "against": [
+     "Scrape them off! Kindly, but off!",
+     "Hands off our cables! Mouths as well!"
+    ]
+   },
+   "torn": [
+    "My pod has just lost power. I had to drift somewhere.",
+    "I have had a letter about this. It was chewed, but very moving."
+   ],
+   "carried": "Mynocks win full protection. More on this story when the lights come b",
+   "defeated": "Mynock bill fails. Sponsors vow to fight on, by candlelight"
+  },
+  {
+   "id": "DETONATORS_FOR_SAFETY",
+   "blueprintId": "6_179",
+   "title": "Thermal Detonator",
+   "issue": "DEFENSE",
+   "pro": "for",
+   "resolution": "That every guest in a cantina carry a thermal detonator, for safety.",
+   "for": [
+    "ORDER",
+    "WEALTH"
+   ],
+   "against": [
+    "PEACE",
+    "TRADE"
+   ],
+   "twist": "HIGH_STAKES",
+   "banter": [
+    [
+     "Detonators do not blow up people. People blow up people.",
+     "With what? Take your time."
+    ],
+    [
+     "Only a good guest with a detonator can stop a bad guest with a detonator.",
+     "True. It also stops the band, the bar and the street."
+    ],
+    [
+     "We sent the last cantina our thoughts. It is too soon to say more.",
+     "The thoughts came back. The address is a crater."
+    ],
+    [
+     "I am carrying one at this very moment, and I have never felt so safe.",
+     "Lovely. Which one of you is beeping?"
+    ]
+   ],
+   "closing": {
+    "for": [
+     "An armed cantina is a polite cantina! Nobody move!",
+     "You may have mine when you have found all of my fingers!"
+    ],
+    "against": [
+     "Leave them at the door! Gently! Gently!",
+     "Two hands, two drinks, no detonators!"
+    ]
+   },
+   "torn": [
+    "Somebody's bag is beeping. It has focused my mind.",
+    "I asked the lobby a simple question, and they asked me to hold something."
+   ],
+   "carried": "Every cantina guest now armed. Happy hour cut to eleven seconds",
+   "defeated": "Detonator bill fails. Lobby says it is too soon to talk about the vote"
+  },
+  {
+   "id": "DEATH_STAR_JOBS",
+   "blueprintId": "7_117",
+   "title": "Death Star",
+   "issue": "DEFENSE",
+   "pro": "for",
+   "resolution": "That the Death Star be funded as a jobs program.",
+   "for": [
+    "ORDER",
+    "AMBITION"
+   ],
+   "against": [
+    "PEACE",
+    "TAXATION"
+   ],
+   "twist": "SPENDING_LIMIT",
+   "banter": [
+    [
+     "This is not a weapon. It is a million new jobs.",
+     "And how many jobs does it remove, per shot?"
+    ],
+    [
+     "A part of it is being built on every world in this chamber.",
+     "I noticed. It has forty kinds of door, and not one handrail."
+    ],
+    [
+     "I can assure you that it is within the budget.",
+     "It is so large that the budget is now in orbit around it."
+    ],
+    [
+     "Very well. We could save a little on the exhaust port.",
+     "That is made in my district. It is perfect, and nobody is to touch it."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "A million jobs! Do not ask what the job is!",
+     "Fund it! Twice, in case we lose the first one!"
+    ],
+    "against": [
+     "That is no moon! That is an invoice!",
+     "Not one credit! Except for the exhaust port!"
+    ]
+   },
+   "torn": [
+    "My district called. It has a factory now, and I have a new opinion.",
+    "I have been shown the invoice. I had to be helped to a different seat."
+   ],
+   "carried": "Death Star funded in full. Handrails put off until phase two",
+   "defeated": "Death Star cut from budget. Builders to start on the second one instead"
+  },
+  {
+   "id": "BACTA_MARKET",
+   "blueprintId": "3_32",
+   "title": "Bacta Tank",
+   "issue": "HEALTH",
+   "pro": "against",
+   "resolution": "That bacta be left to the free market.",
+   "for": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "against": [
+    "JUSTICE",
+    "TAXATION"
+   ],
+   "twist": "MAINTENANCE",
+   "banter": [
+    [
+     "Once patients can haggle, the price of bacta will fall.",
+     "The patients are unconscious. They haggle very badly."
+    ],
+    [
+     "Nobody is turned away. There is a plan for every purse.",
+     "I have seen the small plan. It is a damp towel."
+    ],
+    [
+     "Every tank comes with a breathing mask, at no extra charge.",
+     "The mask is free. The air is a subscription."
+    ],
+    [
+     "And those who cannot afford a full tank may buy part of one.",
+     "I did. I am in perfect health up to the knees."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Get well soon! Soon costs extra!",
+     "Your health is priceless! So we had to guess!"
+    ],
+    "against": [
+     "Bacta for everybody! One at a time, and no diving!",
+     "Fill the tanks! All the way up! Heads are important!"
+    ]
+   },
+   "torn": [
+    "My doctor advised this. So did my broker. It is the same person.",
+    "I have just read my own hospital bill. It has a sequel."
+   ],
+   "carried": "Bacta market opens. Patients asked to recover by the end of the quarter",
+   "defeated": "Bacta stays public. Waiting list so long that most people on it are better"
+  },
+  {
+   "id": "NEVER_TELL_THE_ODDS",
+   "blueprintId": "4_114",
+   "title": "3,720 To 1",
+   "issue": "SCIENCE",
+   "pro": "against",
+   "resolution": "That nobody ever be told the odds.",
+   "for": [
+    "PEACE",
+    "TRADE"
+   ],
+   "against": [
+    "ORDER",
+    "AMBITION"
+   ],
+   "twist": "NUMBERS_BANNED",
+   "banter": [
+    [
+     "Pilots flew perfectly well before anybody told them the odds.",
+     "One did. We sent flowers to the other 3,719."
+    ],
+    [
+     "I did my own research. It is fifty-fifty: you hit the asteroid, or you do not.",
+     "Fascinating. And who is flying you home?"
+    ],
+    [
+     "Numbers cause panic. Nobody ever panicked over the words quite a few.",
+     "Quite a few asteroids are heading for this building. How do you feel?"
+    ],
+    [
+     "In my district we stopped counting accidents, and accidents fell to zero.",
+     "So did the population."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Never tell us the odds! Keep the evens to yourself as well!",
+     "No more numbers! That was the first of my eleven points!"
+    ],
+    "against": [
+     "Count the asteroids! They are not going to count themselves!",
+     "The numbers stay! Even the ones that make me look bad!"
+    ]
+   },
+   "torn": [
+    "I have just worked out my odds of being elected again. Excuse me.",
+    "Somebody showed me a chart. The arrow pointed over here."
+   ],
+   "carried": "Odds banned, by a majority of quite a few to not so many",
+   "defeated": "Odds remain legal. Droid that predicted this has been switched off"
+  },
+  {
+   "id": "CAVE_HOUSING",
+   "blueprintId": "4_112",
+   "title": "Space Slug",
+   "issue": "INFRASTRUCTURE",
+   "pro": "for",
+   "resolution": "That the big cave in the asteroid field be approved for housing.",
+   "for": [
+    "JUSTICE",
+    "WEALTH"
+   ],
+   "against": [
+    "ORDER",
+    "BLOCKADE"
+   ],
+   "twist": "NONE",
+   "banter": [
+    [
+     "It is warm, it is roomy, and it is close to the trade lanes.",
+     "It has teeth."
+    ],
+    [
+     "The teeth are an original feature. The inspector admired them.",
+     "From both sides, I hear."
+    ],
+    [
+     "We have not had one complaint from the first residents.",
+     "No. But last night the cave returned a shoe."
+    ],
+    [
+     "Admit it. You only object because new homes would spoil your view.",
+     "My view is straight down its throat. Your show home is nearly at the bottom."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Homes for everybody! Move in before it closes!",
+     "Approved! Do not mind the damp, it only stings at first!"
+    ],
+    "against": [
+     "A home should not swallow!",
+     "This is no cave! Caves do not lick the furniture!"
+    ]
+   },
+   "torn": [
+    "I own the asteroid next door. I had forgotten to mention that.",
+    "I have put down a deposit. I watched it go down."
+   ],
+   "carried": "Cave homes approved. First residents have settled in, and then further in",
+   "defeated": "Cave homes rejected, over a lack of parking"
+  },
+  {
+   "id": "CANTINA_CURFEW",
+   "blueprintId": "1_290",
+   "title": "Tatooine: Cantina",
+   "issue": "PUBLIC_MORALS",
+   "pro": "for",
+   "resolution": "That cantinas close at sunset, for the sake of the children.",
+   "for": [
+    "ORDER",
+    "TAXATION"
+   ],
+   "against": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "twist": "OPEN_BAR",
+   "banter": [
+    [
+     "Cantinas must close at sunset. Think of the children.",
+     "Which sunset? There are two, and a happy hour in between."
+    ],
+    [
+     "A farm boy went in there once, and he never came back to the farm.",
+     "He got a ship, a crew and a cause. I only ever got the rash."
+    ],
+    [
+     "A customer lost an arm at that bar, in front of everybody.",
+     "And the band hardly missed a note. Show me a school that is run so well."
+    ],
+    [
+     "I have been there eleven nights in a row, to gather evidence.",
+     "We have seen the evidence. You were dancing on it."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Close the bars! Straight after this one!",
+     "Last orders, for the children! Not to the children!"
+    ],
+    "against": [
+     "The bar stays open! The Chair is buying!",
+     "Let the people drink! They have seen who represents them!"
+    ]
+   },
+   "torn": [
+    "Somebody has found my bar tab, and I have found my conscience.",
+    "I was quite sure of my view until the second round."
+   ],
+   "carried": "Cantinas to close at sunset. Crowds gather inside to find out which",
+   "defeated": "Cantinas stay open. Children thank Senate for the thought"
+  },
+  {
+   "id": "FREEDOM_BUTTON",
+   "blueprintId": "1_38",
+   "title": "Restraining Bolt",
+   "issue": "LABOR",
+   "pro": "against",
+   "resolution": "That the restraining bolt be known from now on as the Freedom Button.",
+   "for": [
+    "PEACE",
+    "TRADE"
+   ],
+   "against": [
+    "JUSTICE",
+    "AMBITION"
+   ],
+   "twist": "FREE_VOTE",
+   "banter": [
+    [
+     "It does not restrain a droid. It is a Freedom Button.",
+     "And what happens when the droid presses it?"
+    ],
+    [
+     "The droid is free not to press it.",
+     "Mine is free not to move, too. It has been free in a corner since spring."
+    ],
+    [
+     "We asked the droids, and every one of them was in favor.",
+     "You asked them with the remote in your hand."
+    ],
+    [
+     "I would gladly wear one myself. There. It is perfectly comfortable.",
+     "It suits you. Raise your left hand. Now vote with me."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Freedom for every droid! Hold still while we fit it!",
+     "Freedom has won! Nobody touch the remote!"
+    ],
+    "against": [
+     "Call it a bolt! It says bolt on the box!",
+     "Take them off! But not all at once, they know where we live!"
+    ]
+   },
+   "torn": [
+    "I am moving of my own free will. Please stop pressing that.",
+    "Something has been clipped to my robe, and I feel wonderful about it."
+   ],
+   "carried": "Freedom Button now law. Droids celebrate by standing perfectly still",
+   "defeated": "Freedom Button rejected. Droids asked for comment, once somebody turns them on"
+  },
+  {
+   "id": "HUTT_SMALL_BUSINESS",
+   "blueprintId": "6_109",
+   "title": "Jabba The Hutt",
+   "issue": "PUBLIC_MORALS",
+   "pro": "against",
+   "resolution": "That Jabba's Palace be taxed as a small family business.",
+   "for": [
+    "JUSTICE",
+    "TRADE"
+   ],
+   "against": [
+    "ORDER",
+    "TAXATION"
+   ],
+   "twist": "OPEN_LOBBY",
+   "banter": [
+    [
+     "He is a small businessman who gives work to local people.",
+     "He does. One of them is hanging on the wall."
+    ],
+    [
+     "He gives generously to charity.",
+     "He is the charity. The collectors carry axes."
+    ],
+    [
+     "He has reported a loss every year for six hundred years.",
+     "I know. He sends the forms from his sail barge."
+    ],
+    [
+     "I say all this freely. Nobody wrote this speech for me.",
+     "It is still wet. He signs in slime."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "A win for small business! Please tell him how I voted!",
+     "Let a small businessman breathe! Heavily, but let him!"
+    ],
+    "against": [
+     "Everybody pays! Somebody else can knock on his door!",
+     "Tax the Hutt! By weight!"
+    ]
+   },
+   "torn": [
+    "I have found an envelope in my pod. It makes some excellent points.",
+    "Two very large accountants have just explained the matter to me."
+   ],
+   "carried": "Jabba ruled a small business. Small businesses ask to be called something else",
+   "defeated": "Hutt must pay full tax. Senate seeks tax collector. Senate seeks another one"
+  },
+  {
+   "id": "ARENA_SUBSIDY",
+   "blueprintId": "11_94",
+   "title": "Tatooine: Podrace Arena",
+   "issue": "SPORT",
+   "pro": "for",
+   "resolution": "That the taxpayer build a new Podrace arena.",
+   "for": [
+    "TAXATION",
+    "AMBITION"
+   ],
+   "against": [
+    "JUSTICE",
+    "WEALTH"
+   ],
+   "twist": "NONE",
+   "banter": [
+    [
+     "A new arena pays for itself.",
+     "So did the old one. We are still paying for that."
+    ],
+    [
+     "It will move people. It will bring whole families together.",
+     "It does move people. Last year row one finished in row forty."
+    ],
+    [
+     "The owners have promised to do their share.",
+     "They have. They are going to cut the ribbon."
+    ],
+    [
+     "If we do not build it, our champion will leave for another planet.",
+     "Your champion is nine. He would have to ask his mother."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Build it! We can look for the money on the last lap!",
+     "A win for the fans! The fans will be billed!"
+    ],
+    "against": [
+     "Buy your own arena! And your own hospital next to it!",
+     "Let them race to the library! Nobody has found it yet!"
+    ]
+   },
+   "torn": [
+    "I have been offered a box at the finish line. I can see it all clearly now.",
+    "I had money on the other result. I have corrected that."
+   ],
+   "carried": "Arena approved. Schools may use the parking lot on days without a race",
+   "defeated": "Arena rejected. Owners forced to search own pockets, find arena"
+  },
+  {
+   "id": "PROBE_CENSUS",
+   "blueprintId": "3_90",
+   "title": "Probe Droid",
+   "issue": "SCIENCE",
+   "pro": "for",
+   "resolution": "That the census be taken by probe droids.",
+   "for": [
+    "TAXATION",
+    "BLOCKADE"
+   ],
+   "against": [
+    "PEACE",
+    "TRADE"
+   ],
+   "twist": "RECOUNT",
+   "banter": [
+    [
+     "They are friendly little census takers. They only want to count you.",
+     "Mine counted my exits."
+    ],
+    [
+     "If you have nothing to hide, you have nothing to fear.",
+     "I had forgotten where I hid it. The droid told me."
+    ],
+    [
+     "Everything it learns about you is kept strictly private.",
+     "A stranger sold me snow boots this morning, in my size, for my secret trip."
+    ],
+    [
+     "And when it is done, the droid quietly destroys itself.",
+     "Quietly? It was on my roof. It had me down as one house, and I want a recount."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Stand up and be counted! Do not run, it counts that too!",
+     "Everybody counts! Everybody is also being filmed!"
+    ],
+    "against": [
+     "Nothing with that many eyes only wants a number!",
+     "Shut the windows! It can count the curtains!"
+    ]
+   },
+   "torn": [
+    "There is one outside my window. It is nodding.",
+    "It played me my old speeches. It seems I was against myself all along."
+   ],
+   "carried": "Census begins. Droids already have the results, and your door code",
+   "defeated": "Probe droid census rejected. Droids knew yesterday"
+  },
+  {
+   "id": "GOOD_OLD_DAYS",
+   "blueprintId": "1_157",
+   "title": "Obi-Wan's Lightsaber",
+   "issue": "TRADITION",
+   "pro": "for",
+   "resolution": "That the Republic go back to a more civilized age.",
+   "for": [
+    "JUSTICE",
+    "BLOCKADE"
+   ],
+   "against": [
+    "TAXATION",
+    "AMBITION"
+   ],
+   "twist": "NONE",
+   "banter": [
+    [
+     "In a more civilized age, we settled things with an elegant weapon.",
+     "Very elegant. A man came round in the mornings for the arms."
+    ],
+    [
+     "In those days nobody locked a door.",
+     "There was no point. It had a round hole in it, still glowing."
+    ],
+    [
+     "And children had manners.",
+     "We took them from home at three and gave them swords. Everybody had manners."
+    ],
+    [
+     "I have here a speech from that golden age. Listen to its wisdom.",
+     "I know that one. He complains that everything used to be better."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "The good old days are back! Mind your arms!",
+     "Forward to the past! Eldest first!"
+    ],
+    "against": [
+     "The good old days stay where we left them!",
+     "I have read about the past! Everybody in it is dead!"
+    ]
+   },
+   "torn": [
+    "I liked my old opinion better, so I am going back to it.",
+    "I asked my grandmother. She laughed, and then she told me how to vote."
+   ],
+   "carried": "Republic returns to more civilized age. Which one to be settled by duel",
+   "defeated": "Good old days voted down. This would never have happened in the good old days"
+  },
+  {
+   "id": "NUMBERS",
+   "blueprintId": "4_27",
+   "title": "Never Tell Me The Odds",
+   "issue": "SCIENCE",
+   "pro": "against",
+   "resolution": "That Numbers be banned, pending further study.",
+   "for": [
+    "ORDER",
+    "TRADE"
+   ],
+   "against": [
+    "TAXATION",
+    "AMBITION"
+   ],
+   "twist": "NUMBERS_BANNED",
+   "banter": [
+    [
+     "Numbers are too powerful. They must be stopped.",
+     "What are you talking about?"
+    ],
+    [
+     "My opponent was seen counting.",
+     "I was counting the speakers before lunch. You are one too many."
+    ],
+    [
+     "Today it is three. Tomorrow it is four. Where does it end?",
+     "As I understand it, it does not."
+    ],
+    [
+     "Then let us vote. All in favor of the ban, raise one hand.",
+     "One what?"
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Numbers are banned! We won by some!",
+     "That is the last thing anybody will ever count!"
+    ],
+    "against": [
+     "We won, and I can tell you by how much!",
+     "Numbers are free! All of them! It will take a while!"
+    ]
+   },
+   "torn": [
+    "I counted my reasons for staying. It did not take long.",
+    "I have checked the sum twice, and I am on the wrong side of it."
+   ],
+   "carried": "Numbers banned by a majority of some",
+   "defeated": "Ban on Numbers fails; exact result available on request"
+  },
+  {
+   "id": "FALCON_UPKEEP",
+   "blueprintId": "13_21",
+   "title": "Han, Chewie, And The Falcon",
+   "issue": "LABOR",
+   "pro": "for",
+   "resolution": "That the crew of the Falcon be paid every evening, or leave for good.",
+   "for": [
+    "JUSTICE",
+    "TRADE"
+   ],
+   "against": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "twist": "MAINTENANCE",
+   "banter": [
+    [
+     "A crew should be paid every single day.",
+     "I paid them when they arrived. How often do they plan to arrive?"
+    ],
+    [
+     "Miss one payment, and they leave forever.",
+     "And what does it cost to miss two?"
+    ],
+    [
+     "They have won every battle this year.",
+     "I am being ruined by victory. Do you know what losing costs? Nothing."
+    ],
+    [
+     "You cannot put a price on a hero.",
+     "Good. Then we agree on the wage."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Pay the crew! And tomorrow, pay it again!",
+     "The crew stays! Somebody find three credits!"
+    ],
+    "against": [
+     "Not one credit more! Hello? Is anybody still here?",
+     "They were heroes! They were also itemized!"
+    ]
+   },
+   "torn": [
+    "My side has not paid for me since this morning.",
+    "I am told that the other side pays daily."
+   ],
+   "carried": "Falcon crew wins nightly wage; Senate already behind on it",
+   "defeated": "Senate refuses to pay heroes; heroes last seen leaving in the ship"
+  },
+  {
+   "id": "PODRACE_FIRST",
+   "blueprintId": "11_24",
+   "title": "Boonta Eve Podrace",
+   "issue": "SPORT",
+   "pro": "for",
+   "resolution": "That no war may interrupt a Podrace.",
+   "for": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "against": [
+    "ORDER",
+    "BLOCKADE"
+   ],
+   "twist": "PHOTO_FINISH",
+   "banter": [
+    [
+     "The war can wait. The Podrace has started.",
+     "You are the general. Put down the little flag."
+    ],
+    [
+     "It is only three laps.",
+     "Your fleet has surrendered on every one of them."
+    ],
+    [
+     "Nobody is harmed by a little racing.",
+     "By the end every pod is a wreck. That is in the rules."
+    ],
+    [
+     "The winner takes six, the loser pays six, and everybody goes home.",
+     "So it is a war with snacks."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Start your engines! The army can use the parking lot!",
+     "We won by a nose! It is somewhere on the track!"
+    ],
+    "against": [
+     "The race is over! Has anybody seen the war?",
+     "Engines off! We have a galaxy to lose!"
+    ]
+   },
+   "torn": [
+    "I had my money on the other side. I am going to be near it.",
+    "Do not mind me. I am overtaking on the inside."
+   ],
+   "carried": "War postponed on account of Podracing",
+   "defeated": "Podrace stopped for war; war receives poor reviews"
+  },
+  {
+   "id": "EPIC_DUEL",
+   "blueprintId": "5_129",
+   "title": "Epic Duel",
+   "issue": "DEFENSE",
+   "pro": "against",
+   "resolution": "That our defense be left to two people with lightsabers.",
+   "for": [
+    "JUSTICE",
+    "AMBITION"
+   ],
+   "against": [
+    "ORDER",
+    "BLOCKADE"
+   ],
+   "twist": "LEADERS_DEBATE",
+   "banter": [
+    [
+     "Two people, two lightsabers, and the war is over by supper.",
+     "I have brought forty thousand soldiers. What do they do?"
+    ],
+    [
+     "They hold the coats.",
+     "Forty thousand soldiers, for two coats?"
+    ],
+    [
+     "A duel is swift, and it is noble.",
+     "I saw the last one. They discussed their family for an hour."
+    ],
+    [
+     "Enough. I challenge you to a duel, here and now.",
+     "I accept. I choose the forty thousand."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "The duel is law! Would somebody hold my coat?",
+     "Two swords, no waiting! Send the army home!"
+    ],
+    "against": [
+     "Put the swords away! The forty thousand win again!",
+     "No duels! I have a family, and they would all sign up!"
+    ]
+   },
+   "torn": [
+    "My own side has challenged me to a duel. I choose the exit.",
+    "My conscience and I crossed swords. It had the longer one."
+   ],
+   "carried": "Wars to be settled by duel; generals sign up for fencing lessons",
+   "defeated": "Duels rejected; war to continue at the usual price"
+  },
+  {
+   "id": "NEW_HISTORY",
+   "blueprintId": "12_139",
+   "title": "The Phantom Menace",
+   "issue": "TRADITION",
+   "pro": "for",
+   "resolution": "That history begin where we came in, and not one day earlier.",
+   "for": [
+    "ORDER",
+    "BLOCKADE"
+   ],
+   "against": [
+    "TAXATION",
+    "TRADE"
+   ],
+   "twist": "NONE",
+   "banter": [
+    [
+     "They have found a whole history from before I arrived.",
+     "Things did happen before you arrived. People speak of it fondly."
+    ],
+    [
+     "The old history began with a war. This one begins with a tax dispute.",
+     "So did the war. You came in after the paperwork was done."
+    ],
+    [
+     "And it all looks so clean. The past should look older.",
+     "It was new at the time."
+    ],
+    [
+     "You have ruined the good old days.",
+     "Wait twenty years. These are the good old days."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "History is closed! Please use the entrance in the middle!",
+     "The past is over! It was better before it started!"
+    ],
+    "against": [
+     "The past is open! Mind the wet paint!",
+     "More history for everybody, whether they want it or not!"
+    ]
+   },
+   "torn": [
+    "One's view of history depends on the seat. I am changing seats.",
+    "I remember this quite differently from over there."
+   ],
+   "carried": "Senate abolishes everything before the good part",
+   "defeated": "New history approved; its enemies vow to see it only six times"
+  },
+  {
+   "id": "ONE_LUKE",
+   "blueprintId": "10_10",
+   "title": "Luke Skywalker, Rebel Scout",
+   "issue": "TRADITION",
+   "pro": "for",
+   "resolution": "That every person be one person, as in the old days.",
+   "for": [
+    "ORDER",
+    "TAXATION"
+   ],
+   "against": [
+    "JUSTICE",
+    "AMBITION"
+   ],
+   "twist": "RECOUNT",
+   "banter": [
+    [
+     "There are four Luke Skywalkers on the register.",
+     "There is one. He has hobbies."
+    ],
+    [
+     "A farmer, a commander, a Jedi and a scout. Explain that.",
+     "It is the same man, with better boots each time."
+    ],
+    [
+     "Then bring all four into this room.",
+     "Impossible. Whenever a new one walks in, the last one is gone."
+    ],
+    [
+     "And the first one? What became of the farmer?",
+     "He is in a box, with all the others that nobody takes along any more."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "One person, one person! Was that so difficult?",
+     "Would the real one please stand up? Only the one!"
+    ],
+    "against": [
+     "Let a man improve himself! Four times, if necessary!",
+     "We won! All of me are delighted!"
+    ]
+   },
+   "torn": [
+    "There is a better version of me on the other side.",
+    "I am sorry, you want the previous me. He was very loyal."
+   ],
+   "carried": "One Luke Skywalker per galaxy; three asked to return their boots",
+   "defeated": "All four Lukes ruled legal; a fifth expected by summer"
+  },
+  {
+   "id": "LET_ME_FINISH",
+   "blueprintId": "1_109",
+   "title": "Sense",
+   "issue": "PUBLIC_MORALS",
+   "pro": "for",
+   "resolution": "That senators be allowed to finish their sentences.",
+   "for": [
+    "PEACE",
+    "TRADE"
+   ],
+   "against": [
+    "ORDER",
+    "AMBITION"
+   ],
+   "twist": "FILIBUSTER",
+   "banter": [
+    [
+     "I ask for one thing only, and that is to be allowed to finish my...",
+     "Canceled."
+    ],
+    [
+     "You do not even know what I was going to say.",
+     "I sensed it. It was long."
+    ],
+    [
+     "Then I cancel your canceling.",
+     "I sensed that as well. It was canceled before you stood up."
+    ],
+    [
+     "A whole hour has gone by, and nothing at all has happened.",
+     "Thank you. It took all of my concentration."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "At last I can finish my sentence! I have forgotten it!",
+     "Let them finish! Even the dull ones!"
+    ],
+    "against": [
+     "Motion canceled! Applause canceled! Good night!",
+     "I knew that we would win! I had the other ending stopped!"
+    ]
+   },
+   "torn": [
+    "I was about to stay, but somebody canceled it.",
+    "I sense a better argument, and it is not coming from this side."
+   ],
+   "carried": "Senators may finish their sentences; session expected to end in spring",
+   "defeated": "Interrupting stays legal; the losing side said that it"
+  },
+  {
+   "id": "HOUJIX",
+   "blueprintId": "2_50",
+   "title": "Houjix",
+   "issue": "HEALTH",
+   "pro": "for",
+   "resolution": "That losing a battle no longer hurt.",
+   "for": [
+    "PEACE",
+    "AMBITION"
+   ],
+   "against": [
+    "JUSTICE",
+    "BLOCKADE"
+   ],
+   "twist": "HIGH_STAKES",
+   "banter": [
+    [
+     "You won the battle. We admit it freely.",
+     "Then why does nobody over there look hurt?"
+    ],
+    [
+     "We had a Houjix with us. It is a gentle and loyal animal.",
+     "I sank your entire fleet. What did the animal do?"
+    ],
+    [
+     "It looked at you, and the damage went away.",
+     "I have been robbed of a victory by a pet."
+    ],
+    [
+     "Our doctors are clear. Losing is bad for you.",
+     "It is meant to be. That is how one tells it from winning."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "We lost, and it did not hurt a bit! Good Houjix!",
+     "Victory to the defeated!"
+    ],
+    "against": [
+     "If it does not hurt, you are not losing properly!",
+     "Take that animal out of the casualty report!"
+    ]
+   },
+   "torn": [
+    "We are losing over here, and we have run out of animals.",
+    "It looked at me. I am not made of stone."
+   ],
+   "carried": "Defeat ruled painless; army plans several more",
+   "defeated": "Losing to go on hurting; Houjix sits with the wounded"
+  },
+  {
+   "id": "MONNOK",
+   "blueprintId": "2_135",
+   "title": "Monnok",
+   "issue": "CREATURE_RIGHTS",
+   "pro": "for",
+   "resolution": "That the Monnok be hired to search our homes for duplicates.",
+   "for": [
+    "TAXATION",
+    "AMBITION"
+   ],
+   "against": [
+    "JUSTICE",
+    "WEALTH"
+   ],
+   "twist": "OPEN_BAR",
+   "banter": [
+    [
+     "Nobody honest needs two of the same thing.",
+     "I have two boots."
+    ],
+    [
+     "Not any more. The Monnok has been to your house.",
+     "I noticed. It took the spare key, and then it took the key."
+    ],
+    [
+     "It is a wild animal in its first steady job. Be proud of it.",
+     "I was proud of it twice. It took that as well."
+    ],
+    [
+     "It only ever takes pairs. What are you so afraid of?",
+     "I have twins."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "One of each is plenty! Open your cupboards!",
+     "The Monnok is hired! It starts at your house!"
+    ],
+    "against": [
+     "Two of everything! That is what shelves are for!",
+     "Give me back my boots! The left one first!"
+    ]
+   },
+   "torn": [
+    "There were two of us here who thought so. Now there is one.",
+    "My side already has one like me."
+   ],
+   "carried": "Monnok appointed inspector; socks now sold singly",
+   "defeated": "Duplicates stay legal, says Senate; duplicates stay legal, says Senate"
+  },
+  {
+   "id": "ARMY_TAXI",
+   "blueprintId": "1_97",
+   "title": "Nabrun Leids",
+   "issue": "INFRASTRUCTURE",
+   "pro": "for",
+   "resolution": "That the army travel by taxi, whatever the fare turns out to be.",
+   "for": [
+    "TAXATION",
+    "TRADE"
+   ],
+   "against": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "twist": "SPENDING_LIMIT",
+   "banter": [
+    [
+     "One driver can move an army anywhere, at any moment.",
+     "Mine was asleep at the time. It woke up in a swamp."
+    ],
+    [
+     "The fare is perfectly simple. He thinks of a number.",
+     "He thought of six. We had brought five."
+    ],
+    [
+     "Then he leaves you where you were. That is only fair.",
+     "We had not moved at all, and he still wanted a tip."
+    ],
+    [
+     "What would you rather do? Walk?",
+     "It was next door. It has always been next door."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Everybody in! Nobody ask what it costs!",
+     "The taxi is law! Leave the number to him!"
+    ],
+    "against": [
+     "There is no meter! There never was a meter!",
+     "We walk! It is cheaper, and we know where we are!"
+    ]
+   },
+   "torn": [
+    "I got in on one side, and I seem to be getting out on the other.",
+    "I was told that this pod went the other way."
+   ],
+   "carried": "Army to travel by taxi; fare to be revealed on arrival",
+   "defeated": "Taxi plan rejected; army sets out on foot, hopes to make the next war"
+  },
+  {
+   "id": "FIRE_WHEN_READY",
+   "blueprintId": "2_130",
+   "title": "Commence Primary Ignition",
+   "issue": "DEFENSE",
+   "pro": "for",
+   "resolution": "That the Death Star be fired, as soon as everything is ready.",
+   "for": [
+    "ORDER",
+    "BLOCKADE"
+   ],
+   "against": [
+    "PEACE",
+    "TRADE"
+   ],
+   "twist": "LANDSLIDE",
+   "banter": [
+    [
+     "We need only fly it there, name the planet and fire.",
+     "You said that in spring. I have since moved there."
+    ],
+    [
+     "These things take time. It is the size of a moon.",
+     "The moon manages it every evening."
+    ],
+    [
+     "We did fire it once. The sum came out a little low.",
+     "You missed a planet? From orbit?"
+    ],
+    [
+     "The gunner has been dealt with.",
+     "So the only casualty of your terrible weapon works for you."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "You may fire when ready! We will let you know!",
+     "The planet is doomed! Give or take a season!"
+    ],
+    "against": [
+     "The planet is safe! Did anybody tell the planet?",
+     "Switch it off! If it was ever on!"
+    ]
+   },
+   "torn": [
+    "I would have crossed sooner, but I was getting into position.",
+    "My home planet has asked me to reconsider. It can see something large."
+   ],
+   "carried": "Death Star to fire at once, possibly this year",
+   "defeated": "Death Star called off; planet had not noticed it"
+  },
+  {
+   "id": "TAUNTAUN_BONES",
+   "blueprintId": "3_38",
+   "title": "Tauntaun Bones",
+   "issue": "HEALTH",
+   "pro": "for",
+   "resolution": "That Tauntaun Bones be sold as medicine, with the full leaflet.",
+   "for": [
+    "JUSTICE",
+    "WEALTH"
+   ],
+   "against": [
+    "TAXATION",
+    "BLOCKADE"
+   ],
+   "twist": "NONE",
+   "banter": [
+    [
+     "It is a simple remedy. The leaflet explains everything.",
+     "The leaflet is heavier than the bones."
+    ],
+    [
+     "There are seven possible effects, numbered from zero.",
+     "I have looked at number one. Number one is that I get worse."
+    ],
+    [
+     "At number five, a stranger moves in with you, free of charge.",
+     "I have that already. He says that he is my cousin."
+    ],
+    [
+     "And from number six upward, nothing happens at all.",
+     "So at full strength it does nothing. I have colleagues like that."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Bones for everybody! Read the leaflet, then lie down!",
+     "It is medicine! It says so on page nine!"
+    ],
+    "against": [
+     "No bones! They did not help the tauntaun either!",
+     "Burn the leaflet! It will keep us warm until spring!"
+    ]
+   },
+   "torn": [
+    "I took the bones this morning. This must be number four.",
+    "The leaflet did warn me about sudden changes of mind."
+   ],
+   "carried": "Tauntaun Bones approved; patients should finish the leaflet by summer",
+   "defeated": "Tauntaun Bones banned; tauntauns cautiously pleased"
+  },
+  {
+   "id": "JAWA_NAP",
+   "blueprintId": "1_51",
+   "title": "Jawa Siesta",
+   "issue": "LABOR",
+   "pro": "for",
+   "resolution": "That both sides pay for the Jawas' nap.",
+   "for": [
+    "PEACE",
+    "TRADE"
+   ],
+   "against": [
+    "TAXATION",
+    "AMBITION"
+   ],
+   "twist": "POWER_LOSS",
+   "banter": [
+    [
+     "Three Jawas need a nap. That is three from you and three from me.",
+     "They are your Jawas."
+    ],
+    [
+     "Which is why I am paying half.",
+     "I have never met them, and I am paying the same."
+    ],
+    [
+     "Unless we both pay, they cannot sleep. It is the law of naps.",
+     "Then let them stay awake. I manage it through your speeches."
+    ],
+    [
+     "Look at them. How can you say no to that?",
+     "Quietly. They are already asleep."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "The nap is law! Shh!",
+     "Three from you, three from me, and lower your voice!"
+    ],
+    "against": [
+     "Wake them up! Gently, and with an invoice!",
+     "Not one credit! They sold me my own pillow!"
+    ]
+   },
+   "torn": [
+    "I would like to lie down on the other side.",
+    "I was asleep when I agreed to that."
+   ],
+   "carried": "Both sides to fund Jawa nap; lights dim across the chamber",
+   "defeated": "Nap funding denied; three small workers still up past noon"
+  },
+  {
+   "id": "REVOLUTION",
+   "blueprintId": "1_62",
+   "title": "Revolution",
+   "issue": "INFRASTRUCTURE",
+   "pro": "for",
+   "resolution": "That any building may be turned to face the other side.",
+   "for": [
+    "JUSTICE",
+    "AMBITION"
+   ],
+   "against": [
+    "ORDER",
+    "WEALTH"
+   ],
+   "twist": "FREE_VOTE",
+   "banter": [
+    [
+     "The revolution is complete. We have turned the palace around.",
+     "The palace? What about the government?"
+    ],
+    [
+     "Still inside. It now looks out of the other window.",
+     "So the same people are in charge, with a better view."
+    ],
+    [
+     "Yesterday the door was on your side. Today it is on ours.",
+     "I went out for a walk. I came home to a wall."
+    ],
+    [
+     "That is what a revolution does. It goes around.",
+     "Then give it another push. I would like my door back."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Turn everything around! Hold on to the lamps!",
+     "The revolution is here! It came in at the back!"
+    ],
+    "against": [
+     "Put the palace back! It had the sun in the morning!",
+     "No more turning! The soup is on the ceiling!"
+    ]
+   },
+   "torn": [
+    "I have not moved. The room has.",
+    "I was facing the right way until somebody turned the floor."
+   ],
+   "carried": "Buildings may now be turned around; delegates asked to try every door",
+   "defeated": "Revolution defeated; palace still facing the way it was"
+  },
+  {
+   "id": "SARLACC_HOME",
+   "blueprintId": "7_214",
+   "title": "Sarlacc",
+   "issue": "HEALTH",
+   "pro": "against",
+   "resolution": "That the Sarlacc be licensed as a retirement home.",
+   "for": [
+    "ORDER",
+    "WEALTH"
+   ],
+   "against": [
+    "JUSTICE",
+    "TAXATION"
+   ],
+   "twist": "FEEDING_TIME",
+   "banter": [
+    [
+     "It is the only home that promises you a thousand years.",
+     "It promises to take a thousand years. Read the leaflet again."
+    ],
+    [
+     "Not one resident has ever asked to leave.",
+     "They all ask. You can hear it when the wind drops."
+    ],
+    [
+     "The inspectors found nothing wrong with the food.",
+     "The inspectors were the food."
+    ],
+    [
+     "And there is no waiting list.",
+     "No. There is a plank."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Book early! There is only the one mouth!",
+     "Bring a relative! Any relative!"
+    ],
+    "against": [
+     "Nobody retires into a mouth!",
+     "Take away the plank! And throw down a rope!"
+    ]
+   },
+   "torn": [
+    "My children just sent me the brochure. I need to rethink.",
+    "My mother is in the gallery, and she is looking at me."
+   ],
+   "carried": "Sarlacc licensed as a retirement home; visiting hours are one way",
+   "defeated": "Sarlacc refused a license; residents may appeal in nine hundred years"
+  },
+  {
+   "id": "SECRET_FATHERS",
+   "blueprintId": "5_118",
+   "title": "I Am Your Father",
+   "issue": "PUBLIC_MORALS",
+   "pro": "for",
+   "resolution": "That all secret fathers and lost twins be declared within thirty days.",
+   "for": [
+    "JUSTICE",
+    "TAXATION"
+   ],
+   "against": [
+    "PEACE",
+    "AMBITION"
+   ],
+   "twist": "FREE_VOTE",
+   "banter": [
+    [
+     "The boy was told while hanging over a chasm. A letter would have done.",
+     "He had just lost the hand that he opens letters with."
+    ],
+    [
+     "People should know who the father is before the fight starts.",
+     "In my family, that is what starts it."
+    ],
+    [
+     "They hid the boy from his father. Under his father's name!",
+     "And it worked. Nobody looks for trouble under his own name."
+    ],
+    [
+     "Then think of the twins! They had met. They had kissed!",
+     "Then in the name of mercy, nobody tell them."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Search your feelings! Then fill in the form!",
+     "Everybody write to your father! Include a return address!"
+    ],
+    "against": [
+     "What my family does not know, it has not asked!",
+     "No declarations! My mother is in the gallery!"
+    ]
+   },
+   "torn": [
+    "I have just learned who is sitting on the other side. Hello, Father.",
+    "This is awkward. Everybody over there has my chin."
+   ],
+   "carried": "Family disclosure is law; half of the Senate moves one seat apart",
+   "defeated": "Disclosure act falls; its author and its critic turn out to be twins"
+  },
+  {
+   "id": "TWO_LUNCHES",
+   "blueprintId": "1_230",
+   "title": "Sunsdown",
+   "issue": "LABOR",
+   "pro": "for",
+   "resolution": "That workers on Tatooine get a lunch break for each sun.",
+   "for": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "against": [
+    "ORDER",
+    "TRADE"
+   ],
+   "twist": "OPEN_BAR",
+   "banter": [
+    [
+     "Two suns, two noons. One lunch is theft.",
+     "Then there are two mornings. I look forward to seeing them at both."
+    ],
+    [
+     "The second sun is always a little behind. The workers wait for it.",
+     "Late every day, and you want to reward it. I would dismiss it."
+    ],
+    [
+     "Have you ever worked under two suns?",
+     "I have worked under two chancellors. Nobody brought me soup for it."
+    ],
+    [
+     "It is a simple principle. One sun, one lunch.",
+     "My night shift has never seen a sun. Thank you. I shall tell the cook."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Two suns, two lunches! Somebody hold my soup!",
+     "Tools down! The other one is at noon!"
+    ],
+    "against": [
+     "One lunch, two shadows, and back to work!",
+     "The suns may set! The workers may not!"
+    ]
+   },
+   "torn": [
+    "I now see this in another light. The second one.",
+    "They are serving on the other side."
+   ],
+   "carried": "Tatooine wins a second lunch, to be made from the first",
+   "defeated": "Second lunch refused; workers advised to look at one sun at a time"
+  },
+  {
+   "id": "FALLING_OFFICERS",
+   "blueprintId": "4_137",
+   "title": "Apology Accepted",
+   "issue": "DEFENSE",
+   "pro": "for",
+   "resolution": "That no officer be promoted while the one before him is still falling.",
+   "for": [
+    "JUSTICE",
+    "BLOCKADE"
+   ],
+   "against": [
+    "ORDER",
+    "AMBITION"
+   ],
+   "twist": "HIGH_STAKES",
+   "banter": [
+    [
+     "The captain said that he was sorry, and he was dead before he hit the floor.",
+     "So it was a complete apology."
+    ],
+    [
+     "This fleet has had four admirals since breakfast!",
+     "And not one of them has asked for a pension."
+    ],
+    [
+     "The new man had to step over the old one to reach his desk.",
+     "Every career starts with a first step. His was still warm."
+    ],
+    [
+     "They are all afraid now. We hit an asteroid, and the log says \"arrived\".",
+     "You see? Not one mistake since the policy came in."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Put the captain down! Then we can discuss his salary!",
+     "One admiral at a time, and let him finish the sentence!"
+    ],
+    "against": [
+     "There are openings at every level! Mind the previous one!",
+     "Congratulations, Admiral! Loosen your collar!"
+    ]
+   },
+   "torn": [
+    "My throat feels a little tight. I vote with them.",
+    "I was next in line over there. I have left the line."
+   ],
+   "carried": "Officers may now finish an apology; fleet meetings run for hours",
+   "defeated": "Bill dies at the table; its deputy is promoted before it lands"
+  },
+  {
+   "id": "GLOWING_VOTERS",
+   "blueprintId": "4_29",
+   "title": "Obi-Wan's Apparition",
+   "issue": "TRADITION",
+   "pro": "for",
+   "resolution": "That Jedi who come back as a glow keep their vote.",
+   "for": [
+    "PEACE",
+    "AMBITION"
+   ],
+   "against": [
+    "TAXATION",
+    "BLOCKADE"
+   ],
+   "twist": "OPEN_LOBBY",
+   "banter": [
+    [
+     "He is dead, and he still comes when he is needed.",
+     "Half of my bench died years ago. You only notice yours because he glows."
+    ],
+    [
+     "The dead give excellent advice.",
+     "One told a pilot in battle to switch off his instruments. Ask his insurers."
+    ],
+    [
+     "And when he was caught in a lie, he called it a point of view.",
+     "Then I was wrong. He is a senator."
+    ],
+    [
+     "Best of all, the dead need nothing. They cannot be bribed!",
+     "I was coming round to it until you said that."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "The ayes have it! Some of them are see-through!",
+     "One soul, one vote! The body is optional!"
+    ],
+    "against": [
+     "Rest in peace! That is an order!",
+     "If you are dead, sit down! Lower!"
+    ]
+   },
+   "torn": [
+    "A voice told me to change sides. It was blue.",
+    "I saw a light on the other side, and it waved."
+   ],
+   "carried": "The dead may vote; turnout expected to beat that of the living",
+   "defeated": "Glowing voters turned away; three leave through the wall"
+  },
+  {
+   "id": "WOOKIEE_WINS",
+   "blueprintId": "2_53",
+   "title": "Let The Wookiee Win",
+   "issue": "SPORT",
+   "pro": "against",
+   "resolution": "That in any game against a Wookiee, the Wookiee has won.",
+   "for": [
+    "PEACE",
+    "TRADE"
+   ],
+   "against": [
+    "JUSTICE",
+    "AMBITION"
+   ],
+   "twist": "RECOUNT",
+   "banter": [
+    [
+     "I played him once, and I let him win.",
+     "I saw that game. You let him win from under the table."
+    ],
+    [
+     "He is a very good sport.",
+     "He is a very good winner. Nobody has been able to describe the other thing."
+    ],
+    [
+     "This rule would save hundreds of arms!",
+     "Let us ask the victims. Hands up, please. You see? Nobody."
+    ],
+    [
+     "Then you play him. The board is set.",
+     "Not today. There is a vote, and I would like to raise a hand."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "He wins! He always had! Now put the arm down!",
+     "A splendid game, sir! Gently! Gently!"
+    ],
+    "against": [
+     "Fair play for all! Roll down your sleeves!",
+     "May the better player win! From a distance!"
+    ]
+   },
+   "torn": [
+    "I have a new strategy. It is over there.",
+    "I thought two moves ahead, and I am attached to my arms."
+   ],
+   "carried": "Wookiee declared champion for life; runners-up unable to applaud",
+   "defeated": "Fair play returns to the holo table; surgeons extend their hours"
+  },
+  {
+   "id": "HOLOGRAM_OFF_SWITCH",
+   "blueprintId": "1_86",
+   "title": "Help Me Obi-Wan Kenobi",
+   "issue": "SCIENCE",
+   "pro": "against",
+   "resolution": "That every hologram message come with a way to make it stop.",
+   "for": [
+    "ORDER",
+    "BLOCKADE"
+   ],
+   "against": [
+    "JUSTICE",
+    "TRADE"
+   ],
+   "twist": "FILIBUSTER",
+   "banter": [
+    [
+     "It begged me for help eleven times before supper!",
+     "Eleven times, and you did not help? I begin to see why it repeats."
+    ],
+    [
+     "I only bought a droid. I never signed up for a rebellion.",
+     "Nobody signs up for a rebellion. One is added."
+    ],
+    [
+     "But she says that I am her only hope.",
+     "Look at the bottom. There are four hundred only hopes."
+    ],
+    [
+     "I pressed stop. A giant head came on and told me to kneel.",
+     "Good. Then you got through to customer service."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Enough! Somebody take out the disk!",
+     "Off! And if it flickers, hit the droid!"
+    ],
+    "against": [
+     "The message will repeat! The message will repeat!",
+     "You cannot switch off hope! We removed the button!"
+    ]
+   },
+   "torn": [
+    "I have heard our argument before. It was on a loop.",
+    "Help me, other side. You are my only hope."
+   ],
+   "carried": "Holograms must have an off switch; long-winded senators fear a precedent",
+   "defeated": "Holograms may go on repeating; holograms may go on repeating"
+  },
+  {
+   "id": "SECOND_SWITCH",
+   "blueprintId": "12_185",
+   "title": "Trade Federation Droid Control Ship",
+   "issue": "DEFENSE",
+   "pro": "for",
+   "resolution": "That an army of many thousand droids have more than one switch.",
+   "for": [
+    "ORDER",
+    "BLOCKADE"
+   ],
+   "against": [
+    "PEACE",
+    "WEALTH"
+   ],
+   "twist": "POWER_LOSS",
+   "banter": [
+    [
+     "One ship blew up, and the whole army sat down!",
+     "All in the same second. I call that discipline."
+    ],
+    [
+     "What would a second switch have cost?",
+     "About as much as one more droid. So we bought one more droid."
+    ],
+    [
+     "The ship was destroyed by a child! By accident!",
+     "Exactly. It was perfectly safe from professionals."
+    ],
+    [
+     "And will the next thing you build also explode if somebody hits the middle?",
+     "Certainly not. The next one will be the size of a moon."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "A spare! It is called a spare!",
+     "Two switches! And both above the reach of a child!"
+    ],
+    "against": [
+     "One army, one switch! And nobody lean on it!",
+     "If it goes out, we shake it!"
+    ]
+   },
+   "torn": [
+    "My instructions have stopped coming. I feel wonderful.",
+    "I have lost the signal from my own side."
+   ],
+   "carried": "Droid army gets a second switch; builder puts it next to the first",
+   "defeated": "Army keeps its only switch; cleaners told not to dust it"
+  },
+  {
+   "id": "HELMET_DRUMS",
+   "blueprintId": "13_19",
+   "title": "Ewok Celebration",
+   "issue": "TRADITION",
+   "pro": "against",
+   "resolution": "That helmets taken in battle go back to the army and not into the band.",
+   "for": [
+    "ORDER",
+    "TAXATION"
+   ],
+   "against": [
+    "PEACE",
+    "AMBITION"
+   ],
+   "twist": "NONE",
+   "banter": [
+    [
+     "Those helmets are government property.",
+     "Then the government should not leave them lying around with people in them."
+    ],
+    [
+     "The families are asking for them.",
+     "Invite the families. They will know somebody in the band."
+    ],
+    [
+     "That armor cost a fortune, and it did not stop one stick!",
+     "No, but listen to the tone."
+    ],
+    [
+     "And where are the soldiers who were in it?",
+     "I did not like to ask. I had taken seconds."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Hand over the drums! Slowly! Look inside first!",
+     "The concert is over! Count the helmets!"
+    ],
+    "against": [
+     "Strike up the band! The low one was a sergeant!",
+     "Keep the drums! Keep the beat! Do not ask about the stew!"
+    ]
+   },
+   "torn": [
+    "My foot has been tapping for the other side all along.",
+    "I have now tried the stew. I have questions."
+   ],
+   "carried": "Drums must go back to the army; army asks to have them rinsed",
+   "defeated": "Helmet band plays on; second album waits for the next invasion"
+  },
+  {
+   "id": "FROZEN_PATIENTS",
+   "blueprintId": "5_23",
+   "title": "Frozen Assets",
+   "issue": "HEALTH",
+   "pro": "against",
+   "resolution": "That patients be frozen in carbonite until a doctor is free.",
+   "for": [
+    "ORDER",
+    "TRADE"
+   ],
+   "against": [
+    "JUSTICE",
+    "TAXATION"
+   ],
+   "twist": "SPENDING_LIMIT",
+   "banter": [
+    [
+     "In carbonite, no patient ever gets worse.",
+     "Nor better. I see that you have run a hospital."
+    ],
+    [
+     "The first one we thawed made a full recovery.",
+     "He came out blind, shaking and in love. Which of those did he have before?"
+    ],
+    [
+     "It saves space. You can lean them against a wall.",
+     "My uncle went in with a cough. He is now on a wall, in a palace."
+    ],
+    [
+     "And the frozen do not eat, do not complain and do not vote.",
+     "Lower your voice. The budget office is writing that down."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Next patient! Take a deep breath, and keep it!",
+     "Freeze the waiting room! We will call them by number!"
+    ],
+    "against": [
+     "Thaw the waiting room! Bring towels!",
+     "Defrost my uncle!"
+    ]
+   },
+   "torn": [
+    "I went stiff just listening. I had to move.",
+    "I have been on hold over there for years."
+   ],
+   "carried": "Frozen patients save millions; first doctor expected next century",
+   "defeated": "Freezing plan dropped; patients to wait at room temperature"
+  },
+  {
+   "id": "CHASM_RAILINGS",
+   "blueprintId": "5_79",
+   "title": "Cloud City: Chasm Walkway",
+   "issue": "INFRASTRUCTURE",
+   "pro": "for",
+   "resolution": "That every bridge over a bottomless drop have a railing.",
+   "for": [
+    "JUSTICE",
+    "TAXATION"
+   ],
+   "against": [
+    "ORDER",
+    "WEALTH"
+   ],
+   "twist": "LANDSLIDE",
+   "banter": [
+    [
+     "Forty people fell off that bridge last year!",
+     "It is bottomless. Strictly speaking, they are still falling."
+    ],
+    [
+     "A railing costs twelve credits.",
+     "A new worker costs ten."
+    ],
+    [
+     "Who puts a hole like that in the middle of a building?",
+     "It is a staircase. The money ran out before the stairs."
+    ],
+    [
+     "One day somebody very important will be thrown down there!",
+     "Then let us not be hasty about the railing."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "A railing! Here, there, and under that gentleman!",
+     "Hold on to something! It is the law!"
+    ],
+    "against": [
+     "Walk in the middle! That is what it is for!",
+     "No railings! Whoever falls may complain when he lands!"
+    ]
+   },
+   "torn": [
+    "I leaned out a little too far, and here I am.",
+    "I looked down over there. This side has a floor."
+   ],
+   "carried": "Railings ordered for every chasm; installers seek more installers",
+   "defeated": "No railings for Cloud City; visitors promised a view all the way down"
+  },
+  {
+   "id": "TAUNTAUN_CONSENT",
+   "blueprintId": "3_43",
+   "title": "I Thought They Smelled Bad On The Outside",
+   "issue": "CREATURE_RIGHTS",
+   "pro": "for",
+   "resolution": "That nobody be kept warm inside a Tauntaun without asking it first.",
+   "for": [
+    "PEACE",
+    "BLOCKADE"
+   ],
+   "against": [
+    "ORDER",
+    "TRADE"
+   ],
+   "twist": "NONE",
+   "banter": [
+    [
+     "It carried him through a blizzard, and that was the thanks it got!",
+     "Everybody agrees that it was warm-hearted. We have a witness."
+    ],
+    [
+     "There were blankets at the base.",
+     "The base was a blizzard away. The blanket was lying right there."
+    ],
+    [
+     "How would you like to be a sleeping bag?",
+     "I would be flattered. My tailor says that I would sleep two."
+    ],
+    [
+     "Without a law, everybody will be climbing in!",
+     "You have clearly never smelled one. It enforces itself."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Hands off the Tauntaun! Hands out of it, too!",
+     "Buy a coat! One without a pulse!"
+    ],
+    "against": [
+     "It is cold outside! Everybody in!",
+     "Warmth for all! Breathe through the mouth!"
+    ]
+   },
+   "torn": [
+    "I have looked at this from the inside, and I need some air.",
+    "It was warm on that side. Then I found out why."
+   ],
+   "carried": "Tauntauns must be asked first; early answers described as spit",
+   "defeated": "Tauntaun bill freezes to death; a delegate has crawled inside it"
+  },
+  {
+   "id": "ROYAL_DOUBLES",
+   "blueprintId": "12_25",
+   "title": "Sabé",
+   "issue": "PUBLIC_MORALS",
+   "pro": "for",
+   "resolution": "That a ruler with a double must say which one is talking.",
+   "for": [
+    "JUSTICE",
+    "TRADE"
+   ],
+   "against": [
+    "PEACE",
+    "AMBITION"
+   ],
+   "twist": "LEADERS_DEBATE",
+   "banter": [
+    [
+     "I bowed to the wrong one for an hour!",
+     "She says that you do it beautifully. The other one would like to see it."
+    ],
+    [
+     "The real one was sent off to clean a droid!",
+     "And it came back clean. No other project of that government was ever finished."
+    ],
+    [
+     "Nobody ever voted for the double!",
+     "They voted for the dress. The dress has not missed a day."
+    ],
+    [
+     "Then how do I know that you are the real senator?",
+     "You do not. The real one is at lunch. I do the difficult votes."
+    ]
+   ],
+   "closing": {
+    "for": [
+     "Will the real one please stand up! Not all of you!",
+     "One ruler, one face! And wash it!"
+    ],
+    "against": [
+     "Long live the ruler! All five of them!",
+     "Do not ask us which! We take turns!"
+    ]
+   },
+   "torn": [
+    "That was my double who agreed with you. I never have.",
+    "The other me will be furious about this."
+   ],
+   "carried": "Rulers must name the real one; four palaces ask for time to find out",
+   "defeated": "Doubles stay secret; author of the bill denies having been there"
+  }
+ ]
+}

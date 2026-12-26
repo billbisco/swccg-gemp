@@ -167,6 +167,23 @@ public interface SwccgGame {
     }
 
     /**
+     * The Senate Battle this game is played as, or null for a normal game of the card game.
+     * @return the battle, or null
+     */
+    default com.gempukku.swccgo.logic.senatebattle.SenateBattleTable getSenateBattleTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is a Senate Battle.
+     * @param winner the player who won
+     * @param reason how it ended, shown to the players
+     */
+    default void endSenateBattleTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a Senate Battle");
+    }
+
+    /**
      * Ends the game, by specifying the losing player and reason for losing.
      * @param playerId the player
      * @param reason the reason

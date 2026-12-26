@@ -21,6 +21,7 @@ import com.gempukku.swccgo.logic.timing.processes.pregame.PlayStartingEffectsGam
 import com.gempukku.swccgo.logic.timing.processes.pregame.StartSeatsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.lightsaber.LightsaberGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.senate.SenateGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.senatebattle.SenateBattleProcess;
 import com.gempukku.swccgo.logic.timing.processes.podrace.PodraceGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.turn.EndOfTurnGameProcess;
@@ -102,6 +103,8 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                     ? new LightsaberGameProcess(_game.getLightsaberTable())
                     : _game.getSenateTable() != null
                     ? new SenateGameProcess(_game.getSenateTable())
+                    : _game.getSenateBattleTable() != null
+                    ? new SenateBattleProcess(_game.getSenateBattleTable())
                     : _game.getSabaccTable() != null
                     ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
                     : _game.getGameState().getSeatsInPlay() != null
