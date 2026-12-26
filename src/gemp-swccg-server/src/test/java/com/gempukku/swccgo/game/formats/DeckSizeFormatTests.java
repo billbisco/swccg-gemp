@@ -108,9 +108,9 @@ public class DeckSizeFormatTests {
         assertEquals("open", LIBRARY.codeWithDeckSize("open", null));
         assertEquals("open@45", LIBRARY.codeWithDeckSize("open", 45));
         assertEquals("open@45", LIBRARY.codeWithDeckSize("open@100", 45));
-        // A range format (Anything Goes, 40-60) at a chosen size becomes exactly that size
+        // A range format (Anything Goes, 10-60) at a chosen size becomes exactly that size
         SwccgFormat anythingGoes = LIBRARY.getFormat("anything_goes");
-        assertEquals(40, anythingGoes.getMinimumDeckSize());
+        assertEquals(10, anythingGoes.getMinimumDeckSize());
         assertEquals(60, anythingGoes.getMaximumDeckSize());
         assertTrue(LIBRARY.getFormat("anything_goes@60").isDeckSizeChosen());
         assertEquals(60, LIBRARY.getFormat("anything_goes@60").getMinimumDeckSize());
@@ -219,7 +219,7 @@ public class DeckSizeFormatTests {
         assertNull("the format's own size is not another size", LIBRARY.otherSizeCode(open, 60));
         assertNull("too big for Open", LIBRARY.otherSizeCode(open, 150));
         assertNull("too small for any format", LIBRARY.otherSizeCode(open, 30));
-        assertNull("inside Anything Goes' own 40–60", LIBRARY.otherSizeCode(anythingGoes, 50));
+        assertNull("inside Anything Goes' own 10–60", LIBRARY.otherSizeCode(anythingGoes, 50));
         assertEquals("anything_goes@150", LIBRARY.otherSizeCode(anythingGoes, 150));
         assertNull("a size is already chosen", LIBRARY.otherSizeCode(LIBRARY.getFormat("open@45"), 100));
     }

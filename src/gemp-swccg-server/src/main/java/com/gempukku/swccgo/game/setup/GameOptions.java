@@ -182,7 +182,7 @@ public final class GameOptions {
                 .defaultLabel(f -> f.getMinimumDeckSize() == f.getMaximumDeckSize()
                         ? String.valueOf(f.getRequiredDeckSize())
                         : f.getMinimumDeckSize() + "–" + f.getMaximumDeckSize())
-                .range(f -> DeckSize.MIN_SUPPORTED, DeckSize::maxFor)
+                .range(DeckSize::minFor, DeckSize::maxFor)
                 .shortLabel(v -> "Deck: " + v + " cards")
                 .build());
         // #176 (Bill 2026-11-05): offered everywhere, on by default in Anything Goes

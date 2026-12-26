@@ -102,12 +102,12 @@ public final class GameOption {
         return _available.test(format);
     }
 
-    /** The format's default value, or {@code null} when the format has no single default (a 40–60 deck size range). */
+    /** The format's default value, or {@code null} when the format has no single default (a 10–60 deck size range). */
     public String getDefault(SwccgFormat format) {
         return _default.apply(format);
     }
 
-    /** How the default reads in the form, for example "60" or "40–60". */
+    /** How the default reads in the form, for example "60" or "10–60". */
     public String getDefaultLabel(SwccgFormat format) {
         String label = _defaultLabel != null ? _defaultLabel.apply(format) : null;
         if (label != null)

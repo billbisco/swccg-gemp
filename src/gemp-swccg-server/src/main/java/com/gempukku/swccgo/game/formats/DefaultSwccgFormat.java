@@ -25,6 +25,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     private int _requiredDeckSize = 60;
     private int _minDeckSize = 60;
     private int _maxDeckSize = 60;
+    private int _minDeckSizeOption = com.gempukku.swccgo.game.DeckSize.MIN_SUPPORTED;
     private int _maxDeckSizeOption = com.gempukku.swccgo.game.DeckSize.MAX_SUPPORTED;
     private boolean _skipFormatPool;
     // Older text states of printings (2_45o, 2_45d; docs/legacy-versions.md "Text states") are legal here
@@ -168,6 +169,16 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
         _requiredDeckSize = requiredDeckSize;
         _minDeckSize = requiredDeckSize;
         _maxDeckSize = requiredDeckSize;
+    }
+
+    /** The smallest deck size that may be chosen at setup (#80); swccgFormats.json {@code minDeckSizeOption}. */
+    protected void setMinDeckSizeOption(int minDeckSizeOption) {
+        _minDeckSizeOption = minDeckSizeOption;
+    }
+
+    @Override
+    public int getMinDeckSizeOption() {
+        return _minDeckSizeOption;
     }
 
     /** The largest deck size that may be chosen at setup (#120); swccgFormats.json {@code maxDeckSizeOption}. */

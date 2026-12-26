@@ -130,7 +130,9 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
                 openingHandSize = Math.max(0, openingHandSize - gameState.getHand(player).size());
             _mayStillDraw.put(player, modifiersQuerying.getMaxCardsToDrawInStartingHand(gameState, player)
                     - modifiersQuerying.getNumCardsToDrawInStartingHand(gameState, player));
-            gameState.sendMessage(player + " draws "  + openingHandSize + " cards into hand");
+            // As many as the deck has: the last card stays in the Reserve Deck, as Life Force (swccg-guild/work#80)
+            int drawn = Math.max(0, Math.min(openingHandSize, gameState.getReserveDeckSize(player) - 1));
+            gameState.sendMessage(player + " draws "  + drawn + (drawn == 1 ? " card" : " cards") + " into hand");
             gameState.playerDrawsCardsIntoStartingHandFromReserveDeck(player, openingHandSize);
         }
     }

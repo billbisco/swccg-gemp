@@ -3333,7 +3333,7 @@ var GempSwccgHallUI = Class.extend({
         return {row: row, input: input, note: note};
     },
 
-    /** The format's own size as text: "60", or "40–60" for a range. */
+    /** The format's own size as text: "60", or "10–60" for a range. */
     formatDeckSizeLabel:function(option) {
         var min = option != null ? option.attr("data-min-deck-size") : null;
         var max = option != null ? option.attr("data-max-deck-size") : null;

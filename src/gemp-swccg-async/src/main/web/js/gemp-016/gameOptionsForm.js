@@ -570,7 +570,7 @@ var GameOptionsForm = Class.extend({
             if (r.option.type === "INTEGER") {
                 r.input.attr("min", attr("min")).attr("max", attr("max"));
                 r.input.attr("placeholder", defLabel || "default");
-                // #120: the box starts at the format's own value (60 for Open); a range (40–60) stays as the hint
+                // #120: the box starts at the format's own value (60 for Open); a range (10–60) stays as the hint
                 r.input.val(def);
                 r.note.text((r.option.help ? r.option.help + " " : "")
                     + (attr("min") != null ? attr("min") + "\u2013" + attr("max") + "." : ""));

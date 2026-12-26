@@ -63,7 +63,7 @@ public class GameSetupTests {
         assertEquals("60 (default)", full.get("Deck: size"));
         assertEquals("Default (45m/6m) (default)", full.get("Timer: game"));
         assertFalse("Open has no starting credits", full.containsKey("Starting: credits"));
-        assertEquals("40–60 (default)", GameSetup.defaults("anything_goes").describe(LIBRARY.getFormat("anything_goes")).get("Deck: size"));
+        assertEquals("10–60 (default)", GameSetup.defaults("anything_goes").describe(LIBRARY.getFormat("anything_goes")).get("Deck: size"));
     }
 
     @Test
