@@ -2491,6 +2491,7 @@ var GempSwccgHallUI = Class.extend({
         } catch (e) {
             gameWin = null;
         }
+        this.pendingBotWin = gameWin;
         this.sabaccSitButton.button("disable");
         this.sabaccShowResult("Opening the table...", false);
         this.sabaccOpening = true;
@@ -4487,6 +4488,21 @@ var GempSwccgHallUI = Class.extend({
         look();
     },
 
+    /**
+     * The server names a player's running games to every new Hall page. One that has its tab already is left alone; one that
+     * a panel of this page is starting right now goes to the window which that panel holds ready.
+     */
+    openUnlessShown:function(gameId) {
+        var that = this;
+        if (this.pendingBotWin && !this.pendingBotWin.closed) {
+            this.openStartedGame(gameId, null);
+            return;
+        }
+        GameTab.openUnlessShown(gameId, getUrlParam("participantId"), function () {
+            that.openUnlessRematch(gameId);
+        });
+    },
+
     openStartedGame:function(gameId, existingWin) {
         if (gameId == null || gameId === "") {
             if (existingWin && !existingWin.closed)
@@ -4496,26 +4512,30 @@ var GempSwccgHallUI = Class.extend({
         if (this.openedGameIds == null)
             this.openedGameIds = {};
         if (this.openedGameIds[gameId]) {
-            if (existingWin && !existingWin.closed && existingWin !== this.pendingBotWin)
+            if (existingWin && !existingWin.closed && existingWin !== this.openedGameIds[gameId])
                 existingWin.close();
             return true;
         }
-        this.openedGameIds[gameId] = true;
         var win = existingWin;
         if ((!win || win.closed) && this.pendingBotWin && !this.pendingBotWin.closed)
             win = this.pendingBotWin;
         this.pendingBotWin = null;
+        this.openedGameIds[gameId] = win || true;
         var participantId = getUrlParam("participantId");
         var url = GEMP_UI_ROOT + this.gamePage(gameId) + "?gameId=" + encodeURIComponent(gameId);
         if (participantId != null)
             url += "&participantId=" + encodeURIComponent(participantId);
         if (win && !win.closed) {
+            GameTab.opening(gameId, participantId);
             win.location.href = url;
             win.focus();
             return true;
         }
-        return this.openOrOffer("game:" + gameId, url, "Your game is ready",
+        var opened = this.openOrOffer("game:" + gameId, url, "Your game is ready",
             "Your game has started, but your browser blocked the new window.", "Open game");
+        if (opened)
+            GameTab.opening(gameId, participantId);
+        return opened;
     },
 
     openOrOffer:function(key, url, title, text, label) {
@@ -5984,7 +6004,7 @@ var GempSwccgHallUI = Class.extend({
                     continue;
                 this.offeredGames[gameId] = true;
                 started = true;
-                that.openUnlessRematch(gameId);
+                that.openUnlessShown(gameId);
             }
             if (started) {
                 this.playSound("gamestart");
