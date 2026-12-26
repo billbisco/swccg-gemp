@@ -70,7 +70,6 @@ public class Card_216_001_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.INTERRUPT);
-            add(Icon.EPISODE_I);
             add(Icon.VIRTUAL_SET_16);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());

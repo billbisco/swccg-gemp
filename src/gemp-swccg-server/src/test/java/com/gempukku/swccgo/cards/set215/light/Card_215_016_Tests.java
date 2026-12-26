@@ -65,6 +65,7 @@ public class Card_215_016_Tests {
             add(Icon.INTERRUPT);
             add(Icon.VIRTUAL_SET_15);
             add(Icon.A_NEW_HOPE);
+            add(Icon.EPISODE_I);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }

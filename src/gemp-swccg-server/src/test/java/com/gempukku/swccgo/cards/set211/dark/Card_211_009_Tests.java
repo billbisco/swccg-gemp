@@ -71,7 +71,6 @@ public class Card_211_009_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.EFFECT);
-            add(Icon.SPECIAL_EDITION);
             add(Icon.VIRTUAL_SET_11);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{

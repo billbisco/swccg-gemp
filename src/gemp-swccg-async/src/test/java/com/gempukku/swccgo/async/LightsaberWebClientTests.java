@@ -29,6 +29,14 @@ public class LightsaberWebClientTests {
         runNodeTests("lightsaberTableTests.js", "lightsaberLogic.js");
     }
 
+    /** The Hall opened a match a second time whenever it was refreshed or opened again. */
+    @Test
+    public void aRunningGameHasOneTab() throws Exception {
+        runNodeTests("gameTabTests.js", "gameTab.js");
+        for (String page : new String[]{"hall.html", "game.html", "sabacc.html", "podrace.html", "lightsaber.html"})
+            assertTrue(Files.readString(WEB.resolve(page), StandardCharsets.UTF_8).contains("js/gemp-016/gameTab.js"), page);
+    }
+
     private static void runNodeTests(String tests, String script) throws Exception {
         Assumptions.assumeTrue(nodeAvailable(), "node not installed");
         Process process = new ProcessBuilder("node", "src/test/js/" + tests,

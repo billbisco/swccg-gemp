@@ -280,4 +280,56 @@ public class DeckFinderTests {
         for (String[] one : new String[][]{{"Darth Vader (Premiere)", "Darth Vader"}, {"Sense (V) (Virtual Set 9 (PC Errata))", "Sense"}, {"Tatooine", "Tatooine"}, {"(Premiere)", "(Premiere)"}, {"Dr. Evazan & \u2022Ponda Baba", "Dr. Evazan & Ponda Baba"}})
             assertEquals(one[1], WikiDecks.printedTitle(one[0]));
     }
+
+    private DeckFinder.Similar like(String contents, int place) {
+        return _finder.similar(_finder.own(List.of(saved("Mine", contents)), DeckFinder.MINE).get(0), 10).get(place);
+    }
+
+    @Test
+    public void SimilarDecksAreOfTheSameSideAndRareCardsCountMore() {
+        // Everybody has Vader and a trooper; few have the Objective or the Tie
+        String tie = "1_304";
+        List<PublicDeck> decks = new ArrayList<>();
+        for (int i = 0; i < 12; i++)
+            decks.add(tournament("t" + (20 + i), "P" + i, "c", "open", "2025-01-01", VADER + "," + TROOPER, 0));
+        decks.add(tournament("t50", "Leia", "c", "open", "2025-01-01", VADER + "," + TROOPER + "," + tie + "," + tie + "," + tie, 0));
+        decks.add(tournament("t51", "Han", "c", "open", "2025-01-01", HUNT_DOWN + "," + tie, 0));
+        decks.add(tournament("t52", "Luke", "c", "open", "2025-01-01", LUKE, 0));
+        when(_public.tournamentDecks(anyInt())).thenReturn(decks);
+        when(_public.leagueDecks(anyInt())).thenReturn(List.of());
+
+        DeckFinder.Similar first = like(VADER + "," + TROOPER + "," + tie, 0);
+        assertEquals("t50", first.deck().id());
+        assertEquals("copy by copy", 3, first.shared());
+        assertEquals(1, first.more().size());
+        assertEquals("the copies beyond mine", 2, first.more().get(0).count());
+        //test2: the Objective is worth more than the cards that everybody plays
+        assertEquals("t51", like(HUNT_DOWN + "," + VADER + "," + TROOPER, 0).deck().id());
+        //test3: nothing of the other side, never the deck itself, and nothing without cards
+        Found vader = _finder.byId("t50");
+        List<String> close = _finder.similar(vader, 50).stream().map(one -> one.deck().id()).toList();
+        assertFalse(close.contains("t52"));
+        assertFalse(close.contains("t50"));
+        assertTrue(close.contains("t51"));
+        assertEquals(List.of(), _finder.similar(_finder.own(List.of(saved("Empty", "|")), DeckFinder.MINE).get(0), 10));
+        //test4: my own deck is only looked at
+        assertTrue(_finder.all().stream().noneMatch(deck -> deck.kind().equals(DeckFinder.MINE)));
+    }
+
+    @Test
+    public void TheSameCardsByTheSamePlayerAreThereOnce() {
+        when(_public.tournamentDecks(anyInt())).thenReturn(List.of(tournament("t1", "Bill", "a", "open", "2024-12-31", VADER, 0), tournament("t2", "Bill", "b", "open", "2025-12-31", VADER, 0),
+                tournament("t3", "Leia", "b", "open", "2025-12-31", VADER, 0), tournament("t4", "Han", "b", "open", "2025-12-31", TROOPER, 0)));
+        when(_public.leagueDecks(anyInt())).thenReturn(List.of());
+        assertEquals("the latest of them", List.of("t2", "t3"), _finder.similar(_finder.own(List.of(saved("Mine", VADER)), DeckFinder.MINE).get(0), 10).stream().map(one -> one.deck().id()).filter(id -> id.startsWith("t")).toList());
+    }
+
+    @Test
+    public void ALinkToAListThatWasPlayedAgainStillLeadsToIt() {
+        assertEquals("g7d", _finder.byId("g7d").link());
+        assertEquals("the game before", "g7d", _finder.byId("g5d").link());
+        assertNull(_finder.byId("g6d"));
+        assertEquals("sample:Zebra", _finder.byId("sample:Zebra").link());
+        assertNull(_finder.own(List.of(saved("Mine", VADER)), DeckFinder.MINE).get(0).link());
+    }
 }

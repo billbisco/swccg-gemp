@@ -45,7 +45,7 @@ public class Card222_016 extends AbstractNormalEffect {
                 "Once per turn, may [download] a Mustafar location or a lightsaber. " +
                 "At start of opponent's control phase, " +
                 "Vader may relocate between [Cloud City] Chasm Walkway and opponent's battleground site as a regular move (for free). [Immune to Alter.]");
-        addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_22);
+        addIcons(Icon.VIRTUAL_SET_22);
         addImmuneToCardTitle(Title.Alter);
     }
 

@@ -23,6 +23,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
@@ -206,5 +208,92 @@ public class DeckFinderRequestTests {
         //test3: what the catalogue lacks comes from the wiki
         assertEquals(404, get("/wiki", "file=Other.txt", _cookie).status);
         verify(wiki).fetch("Other.txt");
+    }
+
+    private RecordingResponseWriter post(String uri, String form, String cookie) throws Exception {
+        var writer = new RecordingResponseWriter();
+        _handler.handleRequest(uri, Requests.post("/gemp-swccg-server/deck" + uri, form, cookie), _f.context, writer, null);
+        return writer;
+    }
+
+    @Test
+    public void SimilarDecksOfAPublicOneAndOfMyOwn() throws Exception {
+        when(_f.swccgoServer.createDeckWithValidate(any(), any())).thenAnswer(call -> DeckSerialization.buildDeckFromContents("", call.getArgument(1), LIBRARY));
+        JSONObject answer = JSON.parseObject(get("/similar", "id=t12", null).body);
+        JSONObject deck = answer.getJSONArray("decks").getJSONObject(0);
+        assertEquals("wiki:12345", deck.getString("id"));
+        assertEquals(1, deck.getIntValue("shared"));
+        assertEquals("Darth Vader", deck.getJSONArray("more").getJSONObject(0).getString("title"));
+        //test2: my own, which is not sent back and needs a sign-in
+        answer = JSON.parseObject(post("/similar", "deckContents=1_168%7C", _cookie).body);
+        assertEquals("DARK", answer.getString("side"));
+        assertEquals(2, answer.getJSONArray("decks").size());
+        assertEquals(401, assertThrows(HttpProcessingException.class, () -> post("/similar", "deckContents=1_168%7C", null)).getStatus());
+        assertEquals(400, assertThrows(HttpProcessingException.class, () -> post("/similar", "x=1", _cookie)).getStatus());
+        assertEquals(0, JSON.parseObject(post("/similar", "deckContents=%7C", _cookie).body).getJSONArray("decks").size());
+        //test3: nobody finds it afterwards
+        assertEquals(2, find("", null).getIntValue("count"));
+        for (String id : List.of("id=t99", "id=mine:", ""))
+            assertEquals(404, refused("/similar", id, null), id);
+        verify(_decks, never()).saveDeckForPlayer(any(), any(), any());
+    }
+
+    @Test
+    public void ADeckThatCannotBePlayedIsNotStarted() throws Exception {
+        assertEquals(401, refused("/play", "id=t12", null));
+        assertEquals(404, refused("/play", "id=t99", _cookie));
+        // Two cards are no deck; and the wiki's list has only names here
+        for (String id : List.of("t12", "wiki:12345")) {
+            JSONObject answer = JSON.parseObject(get("/play", "id=" + id, _cookie).body);
+            assertTrue(answer.getString("problem").contains("can't be played"), answer.toString());
+            assertEquals(0, answer.getJSONArray("others").size());
+        }
+        assertTrue(JSON.parseObject(post("/play", "id=t12&other=wiki:12345&against=bot", _cookie).body).getString("problem").contains("can't be played"));
+        assertEquals(401, assertThrows(HttpProcessingException.class, () -> post("/play", "id=t12&other=t12&against=bot", null)).getStatus());
+        assertEquals(400, assertThrows(HttpProcessingException.class, () -> post("/play", "id=t12&other=t12&against=me", _cookie)).getStatus());
+        verify(_f.hall, never()).createTableWithDecks(any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    public void AGameOrATableWithTwoFoundDecks() throws Exception {
+        String light = DeckSerialization.buildContentsFromDeck(com.gempukku.swccgo.guest.GuestDecks.deck(com.gempukku.swccgo.guest.PlayNowSide.LIGHT)),
+                dark = DeckSerialization.buildContentsFromDeck(com.gempukku.swccgo.guest.GuestDecks.deck(com.gempukku.swccgo.guest.PlayNowSide.DARK));
+        PublicDeckDAO publicDecks = mock(PublicDeckDAO.class);
+        when(publicDecks.tournamentDecks(anyInt())).thenReturn(List.of(new PublicDeckDAO.PublicDeck("t1", false, "Dark", "leia", "e1", "Cup", "open", 1_700_000_000_000L, dark, 2),
+                new PublicDeckDAO.PublicDeck("t2", false, "Light", "han", "e1", "Cup", "open", 1_700_000_000_000L, light, 2)));
+        _f.context.put(PublicDeckDAO.class, publicDecks);
+        _handler = new DeckRequestHandler(_f.context, mock(WikiDeckFetcher.class));
+        when(_f.hall.aiTablesEnabled()).thenReturn(true);
+        var table = mock(com.gempukku.swccgo.hall.AwaitingTable.class);
+        when(table.getSwccgoFormat()).thenReturn(FORMATS.getFormat("open"));
+        when(table.getStartedGameId()).thenReturn("g5");
+        when(_f.hall.createTableWithDecks(any(), any(), any(), any(), any(), any())).thenReturn(table);
+
+        JSONObject look = JSON.parseObject(get("/play", "id=t1", _cookie).body);
+        assertNull(look.getString("problem"));
+        assertEquals("t2 event", look.getJSONArray("others").getJSONObject(0).getString("id") + " " + look.getJSONArray("others").getJSONObject(0).getString("same"));
+        assertEquals("{\"gameId\":\"g5\",\"format\":\"Open\"}", post("/play", "id=t1&other=t2&against=bot&aiSkill=RANDO", _cookie).body);
+        verify(_f.hall).createTableWithDecks(eq("open"), argThat(player -> player.getName().equals("bill")), argThat(deck -> deck.getDeckName().equals("Dark")), argThat(deck -> deck.getDeckName().equals("Light")), eq("RANDO"), any());
+        //test2: a table that one friend may join
+        assertEquals("{\"format\":\"Open\"}", post("/play", "id=t1&other=t2&against=person&friend=han", _cookie).body);
+        verify(_f.hall).createTableWithDecks(any(), any(), any(), any(), isNull(), argThat(access -> access.inviteOnly() && access.invited().equals("han")));
+        //test3: one side twice, no games against the computer, and what the hall says
+        assertTrue(JSON.parseObject(post("/play", "id=t1&other=t1&against=bot", _cookie).body).getString("problem").contains("other side"));
+        when(_f.hall.aiTablesEnabled()).thenReturn(false);
+        assertTrue(JSON.parseObject(post("/play", "id=t1&other=t2&against=bot", _cookie).body).getString("problem").contains("switched off"));
+        when(_f.hall.createTableWithDecks(any(), any(), any(), any(), any(), any())).thenThrow(new com.gempukku.swccgo.hall.HallException("Too many tables"));
+        assertEquals("Too many tables", JSON.parseObject(post("/play", "id=t1&other=t2&against=person", _cookie).body).getString("problem"));
+        verify(_decks, never()).saveDeckForPlayer(any(), any(), any());
+    }
+
+    @Test
+    public void ADeckByItsAddressNeedsNoSignIn() throws Exception {
+        JSONObject answer = JSON.parseObject(get("/about", "id=t12", null).body);
+        assertFalse(answer.getBooleanValue("member"));
+        assertEquals("t12 <b>Hunt</b>", answer.getJSONObject("deck").getString("link") + " " + answer.getJSONObject("deck").getString("name"));
+        assertTrue(JSON.parseObject(get("/about", "id=wiki:12345", _cookie).body).getBooleanValue("member"));
+        for (String id : List.of("id=t99", "id=c12", "id=mine:My+secret", ""))
+            assertEquals(404, refused("/about", id, _cookie), id);
+        assertNull(find("mine=true&kind=mine", _cookie).getJSONArray("decks").getJSONObject(0).getString("link"));
     }
 }

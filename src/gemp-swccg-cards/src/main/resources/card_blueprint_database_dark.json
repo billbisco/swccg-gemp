@@ -12549,7 +12549,7 @@
     ],
     "cardSubtype": "UTINNI",
     "lore": "'All right. I'll be right there, Aunt Beru.'",
-    "gameText": "Deploy on your non-droid character present at a battleground site; character may not be carried from here or move. Target a Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.",
+    "gameText": "Deploy on your non-droid character present at a battleground site; character may not leave here or move. Target a Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -66886,10 +66886,6 @@
     "passengerCapacity": 3,
     "icons": [
       {
-        "icon": "REFLECTIONS_II",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_0",
         "count": 1
       },
@@ -76688,10 +76684,6 @@
     "politics": 0.0,
     "icons": [
       {
-        "icon": "REFLECTIONS_II",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_11",
         "count": 1
       },
@@ -78116,10 +78108,6 @@
     "destiny": 3.0,
     "credits": 0,
     "icons": [
-      {
-        "icon": "SPECIAL_EDITION",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_11",
         "count": 1
@@ -79737,10 +79725,6 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "SPECIAL_EDITION",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_13",
         "count": 1
       },
@@ -81034,10 +81018,6 @@
       },
       {
         "icon": "INTERRUPT",
-        "count": 1
-      },
-      {
-        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -92706,10 +92686,6 @@
     "destiny": 4.0,
     "credits": 0,
     "icons": [
-      {
-        "icon": "CLOUD_CITY",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_22",
         "count": 1

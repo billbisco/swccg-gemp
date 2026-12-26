@@ -6,15 +6,15 @@ var LightsaberScene = (function () {
     var TAU = Math.PI * 2;
     // The cut-outs, in the pixels of their files (all 800 high): how tall one stands against the others, where the head is
     // across, where the hilt is and where its blade points. "own" is the blade in the picture itself, from-to and how
-    // wide: it is taken out, so that the only blade is the one that is lit, swung and crossed here. "top": his blade is
-    // before his face and stays, but fades out at the top of the picture. "whole": has feet.
+    // wide: it is taken out, so that the only blade is the one that is lit, swung and crossed here. "bare": no
+    // hilt in the picture. "whole": has feet.
     var CUTOUT = {
         luke: { tall: 0.98, head: 0.42, hilt: [497, 128], tip: [446, 0], own: [499, 134, 451, -40, 88] },
-        ben: { tall: 0.95, head: 0.46, hilt: [545, 316], tip: [601, 0], top: 150 },
-        quigon: { tall: 1.14, head: 0.33, hilt: [556, 428], tip: [743, 0], own: [553, 452, 738, -40, 100] },
+        ben: { tall: 0.86, head: 0.58, hilt: [720, 760], tip: [780, 420], bare: true },
+        quigon: { tall: 0.8, head: 0.52, hilt: [900, 760], tip: [960, 420], bare: true },
         mace: { tall: 0.78, head: 0.6, hilt: [900, 760], tip: [960, 420], bare: true },
         vader: { tall: 0.9, head: 0.6, hilt: [236, 640], tip: [120, 230], own: [500, 766, -40, 730, 120], bare: true },
-        maul: { tall: 0.98, head: 0.4, hilt: [348, 450], tip: [0, 450], own: [352, 444, -40, 444, 82] },
+        maul: { tall: 0.98, head: 0.35, hilt: [259, 450], tip: [0, 450] },
         emperor: { tall: 1.04, head: 0.5, hilt: [580, 725], tip: [640, 400], turn: true },
         yoda: { tall: 0.74, head: 0.48, hilt: [850, 480], tip: [930, 240], bare: true },
         sidious: { tall: 1.14, head: 0.5, hilt: [60, 680], tip: [10, 400], bare: true },
@@ -181,13 +181,6 @@ var LightsaberScene = (function () {
                 g.stroke();
             });
             g.globalAlpha = 1;
-        }
-        if (cut.top) {
-            var up = g.createLinearGradient(0, 0, 0, cut.top);
-            up.addColorStop(0, "rgba(0,0,0,1)");
-            up.addColorStop(1, "rgba(0,0,0,0)");
-            g.fillStyle = up;
-            g.fillRect(cut.hilt[0] - 20, 0, 180, cut.top);
         }
         if (!cut.whole) {
             var fade = g.createLinearGradient(0, h * 0.78, 0, h);

@@ -25,6 +25,10 @@ public interface HallInfoVisitor {
     default void visitTableAccess(String tableId, List<String> invited, TableAccess.Watch watch, boolean host) {
     }
 
+    /** A waiting table has a deck for whoever joins; called after {@link #visitTable}. */
+    default void visitOfferedDeck(String tableId, String deckName) {
+    }
+
     void visitTable(String tableId, String gameId, boolean watchable, TableStatus status, String statusDescription, String formatName, String formatCode, String collectionCode, String tournamentName, String tableDesc, List<SwccgGameParticipant> playerIds, Map<String, String> deckArchetypeMap, boolean playing, String winner, boolean hidePlayer, SwccgCardBlueprintLibrary library, boolean hideDesc, boolean hideDecks, boolean hideWinner, long ageAt, String setupChips, boolean isInviteOnly, boolean invitedYou);
 
     /**

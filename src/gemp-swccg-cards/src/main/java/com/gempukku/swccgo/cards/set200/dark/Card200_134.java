@@ -38,7 +38,7 @@ public class Card200_134 extends AbstractStarfighter {
     public Card200_134() {
         super(Side.DARK, 2, 4, 4, null, 5, 4, 5, "Elis In Hinthra", Uniqueness.UNIQUE, ExpansionSet.SET_0, Rarity.V);
         setGameText("May add 1 pilot and 3 passengers. Permanent pilot is •Elis, who provides ability of 2. Once per game, may use 1 Force to [download] a smuggler aboard. Immune to attrition < 5.");
-        addIcons(Icon.REFLECTIONS_II, Icon.INDEPENDENT, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_0);
+        addIcons(Icon.INDEPENDENT, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_0);
         addModelType(ModelType.HEAVILY_MODIFIED_FREIGHTER);
         setPilotCapacity(1);
         setPassengerCapacity(3);

@@ -447,7 +447,9 @@ var LightsaberPanel = Class.extend({
         } catch (e) {
             gameWin = null;
         }
+        this.hall.pendingBotWin = gameWin; // the Hall may hear of the game before this panel gets its answer
         var failed = function (message) {
+            that.hall.pendingBotWin = null;
             if (gameWin && !gameWin.closed)
                 gameWin.close();
             that.say(message || "The match could not be started.", true);

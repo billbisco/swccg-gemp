@@ -141,3 +141,6 @@ button.game-option-chips:hover .game-option-chip, button.game-option-chips:focus
 .gh-rules { margin-left: 6px; padding: 0; color: inherit; font: inherit; font-size: 85%; text-decoration: underline dotted; background: none; border: 0; cursor: pointer; }
 .game-option-from { flex: 1 0 100%; font-size: 85%; color: #e8c468; } .game-option-from[data-from=default] { display: none; }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { .deck-help { font-size: 14px; } .deck-help button, .join-all-rules { min-height: 40px; font-size: 14px; } .gh-rules { min-height: 32px; padding: 0 8px; } }
+.join-offered-deck { margin: 10px 0 0; padding: 8px 10px; border: 1px solid #ffcc66; border-radius: 4px; overflow-wrap: anywhere; }
+.join-offered-deck span { display: block; }
+.join-offered-deck button { min-height: 40px; margin: 6px 0; padding: 4px 14px; font-size: 15px; }

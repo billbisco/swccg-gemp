@@ -32,6 +32,7 @@ public class Card200_134o extends Card200_134 {
     public Card200_134o() {
         super();
         setGameText("May add 1 pilot and 3 passengers. Permanent pilot is •Elis, who provides ability of 2. Once per game, may [download] a smuggler aboard. While at opponent's system, adds one [Light Side] icon. Immune to attrition < 5.");
+        addIcons(Icon.REFLECTIONS_II); // on this picture; the current one has no expansion icon
         setTextState(new TextState("200_134", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b)",
                 LocalDate.of(2018, 7, 8), LocalDate.of(2021, 6, 22)));
