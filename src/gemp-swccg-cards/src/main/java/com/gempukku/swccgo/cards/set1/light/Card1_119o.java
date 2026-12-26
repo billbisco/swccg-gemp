@@ -22,6 +22,6 @@ public class Card1_119o extends Card1_119 {
         super();
         setGameText("If any warrior is defending a battle alone at a site, add one battle destiny. OR If Leia is defending a battle alone at a site, add two battle destiny.");
         setTextState(new TextState("1_119", "Printed", "Premiere (December 1995)",
-                LocalDate.of(1995, 12, 1), LocalDate.of(2023, 7, 30)));
+                LocalDate.of(1995, 12, 1), LocalDate.of(2022, 1, 11)));
     }
 }

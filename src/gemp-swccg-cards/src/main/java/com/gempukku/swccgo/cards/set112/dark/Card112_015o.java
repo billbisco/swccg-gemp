@@ -22,7 +22,7 @@ public class Card112_015o extends Card112_015 {
         setGameText("Deploy Desert Heart and a Jabba's Palace site. May deploy Well Guarded. Reveal one unique (•) alien from your deck whose lore specifies its species. This card is your Rep. For remainder of game, your Rep is a leader. Well Guarded is immune to Alter. You may not deploy 'insert' cards or operatives. While frozen Han on table, Rebels are immune to No Bargain and Bad Feeling Have I. Flip this card if you occupy two battleground sites (must occupy a third with a non-unique alien of your Rep's species if a non-Tatooine location is on table).");
         setTextState(new TextState("112_15", "Printed",
                 "Jabba's Palace Sealed Deck printing (Decipher, October 2000)",
-                LocalDate.of(2000, 10, 25), LocalDate.of(2024, 10, 15)));
+                LocalDate.of(2000, 10, 25), LocalDate.of(2021, 4, 11)));
     }
 
     @Override

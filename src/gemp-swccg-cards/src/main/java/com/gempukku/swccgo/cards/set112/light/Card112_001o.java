@@ -22,7 +22,7 @@ public class Card112_001o extends Card112_001 {
         setGameText("Deploy Hutt Trade Route and a Jabba's Palace site. May deploy Yarna d'al' Gargan. Reveal one unique (•) alien from your deck whose lore specifies its species. This card is your Rep. For remainder of game, your Rep is a leader. Yarna d'al' Gargan is immune to Alter. You may not deploy 'insert' cards or operatives. While a rancor is at Rancor Pit, Trap Door is immune to Bo Shuda. Flip this card if you occupy two battleground sites (must occupy a third with a non-unique alien of your Rep's species if a non-Tatooine location is on table).");
         setTextState(new TextState("112_1", "Printed",
                 "Jabba's Palace Sealed Deck printing (Decipher, October 2000)",
-                LocalDate.of(2000, 10, 25), LocalDate.of(2022, 11, 12)));
+                LocalDate.of(2000, 10, 25), LocalDate.of(2021, 4, 11)));
     }
 
     @Override
