@@ -1523,6 +1523,7 @@ class TableView {
             case "data-mark": this.ui.passing.wants(value); break;
             case "data-view": this.menuOpen = false; return this.actions.use(value);
             default:
+                this.stackOpen = null; // it would lie over what is opened now
                 if (value === "menu") {
                     this.menuOpen = !this.menuOpen;
                     this.helpOpen = this.askingOpen = false;

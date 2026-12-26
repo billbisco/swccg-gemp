@@ -189,6 +189,11 @@ var GempSwccgGameUI = Class.extend({
         this.animations = new GameAnimations(this);
 
         this.serverBack = this.newServerBack();
+        this.ignoreDoubleTaps();
+        if (this.serverBack.wake) {
+            document.addEventListener("visibilitychange", function () { if (!document.hidden) that.serverBack.wake(); });
+            window.addEventListener("online", function () { that.serverBack.wake(); });
+        }
 
         this.communication = new GempSwccgCommunication(url,
             function (xhr, ajaxOptions, thrownError) {
@@ -1461,7 +1466,7 @@ var GempSwccgGameUI = Class.extend({
         }, {"0": failed, "400": failed, "401": failed, "403": failed, "404": failed, "500": failed, "502": failed, "503": failed});
     },
 
-    /** With more than two seats partners and opponents play on, so a misclick is asked about first. */
+    /** A finger slips, so it is asked about first. */
     concedeGame: function () {
         var that = this;
         var concede = function () {
@@ -1469,11 +1474,7 @@ var GempSwccgGameUI = Class.extend({
                 that.leaveQuestion(that.allPlayerIds.length > 2);
             });
         };
-        if (this.allPlayerIds.length <= 2) {
-            concede();
-            return;
-        }
-        $("<div></div>").text("Concede this game? You are out, and the others play on.").dialog({
+        $("<div></div>").text("Concede this game? " + (this.allPlayerIds.length > 2 ? "You are out, and the others play on." : "Your opponent wins.")).dialog({
             title: "Concede",
             modal: true,
             resizable: false,
@@ -2516,7 +2517,10 @@ var GempSwccgGameUI = Class.extend({
             saved: function () { return that.playNowMode || that.allPlayerIds != null && that.allPlayerIds.length > 2; },
             say: function (text) { that.chatBox.appendMessage(text, "warningMessage"); },
             ask: function (done) { that.communication.askIfGameIsThere(done); },
-            reload: function () { window.location.reload(); },
+            reload: function () {
+                try { store.setItem("gempTalk", getUrlParam("gameId") + " " + that.chatBox.chatTalkDiv.val()); } catch (e) { /* what was being written is lost */ }
+                window.location.reload();
+            },
             giveUp: function (status) {
                 if (status == 404)
                     that.sayGameGone();
@@ -2526,12 +2530,23 @@ var GempSwccgGameUI = Class.extend({
         }, null, null, store);
     },
 
+    /** What was being written in the chat when the page loaded itself again. */
+    takeUpTalk: function () {
+        try {
+            var kept = window.sessionStorage.getItem("gempTalk") || "", game = getUrlParam("gameId") + " ";
+            window.sessionStorage.removeItem("gempTalk");
+            if (kept.indexOf(game) === 0 && this.chatBox.chatTalkDiv)
+                this.chatBox.chatTalkDiv.val(kept.substring(game.length));
+        } catch (e) { /* no storage */ }
+    },
+
     startGameSession: function () {
         var that = this;
         this.communication.startGameSession(
             function (xml) {
                 that.processXml(xml, false);
                 that.chatBox.beginGameChat();
+                that.takeUpTalk();
                 setInterval(function () { that.checkQuestion(); }, 10000);
             }, this.gameErrorMap());
     },
@@ -2543,6 +2558,19 @@ var GempSwccgGameUI = Class.extend({
             function (xml) {
                 that.processXml(xml, true);
             }, this.gameErrorMap());
+    },
+
+    /** The next question can have its Pass where the last one had it: a double tap must not answer both. */
+    ignoreDoubleTaps: function () {
+        var that = this, last = 0;
+        document.addEventListener("click", function (e) {
+            var now = Date.now(), again = now - last < 400;
+            last = now;
+            if (again && e.isTrusted && e.detail > 0 && now - that.pendingDecisionAt < 400 && $(e.target).closest(".alertButtons, .ui-dialog").length) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
     },
 
     decisionFunction: function (decisionId, result) {

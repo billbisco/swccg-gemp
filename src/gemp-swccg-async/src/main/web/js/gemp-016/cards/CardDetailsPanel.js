@@ -128,14 +128,22 @@ class CardDetailsPanel {
 		return best.width < 260 || best.height < 200 ? whole : { left: best.left, top: best.top, width: best.width, height: best.height };
 	}
 
+	/** The width of the screen as it is held: an iPhone tells the upright one sideways too. */
+	static heldWidth(win) {
+		const sides = [win.screen.width, win.screen.height || win.screen.width];
+		return Math[win.innerWidth > win.innerHeight ? "max" : "min"](...sides);
+	}
+
 	/** A phone lays the page out wider than its screen and shrinks it: there the card and the words are made larger again. */
 	arrange() {
 		const dialog = this.dialog;
 		const pageWidth = document.documentElement.clientWidth;
-		const screenWidth = Math.min(pageWidth, onTouchDevice() ? window.screen.width : pageWidth);
-		const area = this.page.keepClear ? CardDetailsPanel.freeArea(pageWidth, window.innerHeight,
+		const screenWidth = Math.min(pageWidth, onTouchDevice() ? CardDetailsPanel.heldWidth(window) : pageWidth);
+		// A phone held sideways has no height to share: the card and its words take the whole window
+		const low = window.innerHeight < 440;
+		const area = this.page.keepClear && !low ? CardDetailsPanel.freeArea(pageWidth, window.innerHeight,
 			this.page.keepClear().map((element) => element.getBoundingClientRect())) : null;
-		const narrow = Math.min(screenWidth, area ? area.width : screenWidth) < CardDetailsPanel.StackWidth;
+		const narrow = Math.min(screenWidth, area ? area.width : screenWidth) < (low ? 560 : CardDetailsPanel.StackWidth);
 		const shrunk = screenWidth < CardDetailsPanel.StackWidth ? pageWidth / screenWidth : 1;
 		dialog.area = area;
 		dialog.infoDialog.toggleClass("card-info-placed", area !== null);
