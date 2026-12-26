@@ -49,6 +49,23 @@ public final class DeckMatch {
         return deck == null ? null : look(deck);
     }
 
+    /** This deck with more cards outside of it, for this one game. When no format allows them it can't be played that way, and says why. */
+    public Playable with(Playable deck, List<String> outside) {
+        if (deck.problem() != null || outside.isEmpty())
+            return deck;
+        SwccgDeck cards = new SwccgDeck(deck.cards().getDeckName());
+        deck.cards().getCards().forEach(cards::addCard);
+        deck.cards().getCardsOutsideDeck().forEach(cards::addCardOutsideDeck);
+        outside.forEach(cards::addCardOutsideDeck);
+        String wrong = null;
+        for (String code : codes(deck.deck().format())) {
+            wrong = wrong(cards, code);
+            if (wrong == null)
+                return new Playable(deck.deck(), cards, null, deck.standIns());
+        }
+        return not(deck.deck(), "The deck can't be played with the added Defensive Shields. " + wrong);
+    }
+
     private static Playable not(Found deck, String problem) {
         return new Playable(deck, null, problem, Set.of());
     }

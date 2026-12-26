@@ -124,6 +124,8 @@ final class CatalogDeck implements DeckFinder.Source {
         if (!ready())
             return null;
         WikiDeckFile deck = read(_row.cards(), id -> WikiDeckFile.knownId(id, _isCard));
+        deck.date = _row.date() != null && _row.date().length() >= 7 ? _row.date() : null;
+        deck.format = _row.format();
         notes((kind, count, words, more) -> {
             switch (kind) {
                 case "name" -> deck.name = words;

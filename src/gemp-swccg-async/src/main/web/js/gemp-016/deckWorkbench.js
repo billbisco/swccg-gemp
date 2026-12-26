@@ -216,7 +216,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (this.touch) {
             // The buttons say what they do: a finger gets no tooltip
             var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Find in this deck": "Find", "Maybe pile: cards you may want, beside the deck": "Maybe", "Notes, earlier versions and compare": "Notes", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
-                "Import Deck": "Import", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields"};
+                "Import Deck": "Import", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields", "Defensive Shields of a day": "Shields by day"};
             this.ui.manageDecksDiv.children("button").each(function () {
                 $(this).attr("data-word", words[$(this).attr("title")] || null);
             });
