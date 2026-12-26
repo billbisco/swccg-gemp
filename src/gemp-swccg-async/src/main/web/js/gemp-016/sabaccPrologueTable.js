@@ -137,7 +137,39 @@
         this.lastRefused = pr.refused || null;
         if (step)
             this.coachControls(v, step, decision);
+        this.placeCoach(box);
     };
+
+    /**
+     * The coach stands beside what the player should use, never on the cards: right of the value picker, right of the
+     * hand when a card in it is to be picked, else above the bet, Draw and Stand controls.
+     */
+    P.placeCoach = function (box) {
+        var GAP = 20, RIGHT = 28, STAGE_W = 1440, STAGE_H = 900;
+        var centre = this.$(".sb-centre"), hand = this.$(".sb-my-cards");
+        var beside = null, parent = centre[0];
+        if (centre.find(".sb-panel .sb-coached").length)
+            beside = centre.find(".sb-panel")[0];
+        else if (hand.find(".sb-coached").length) {
+            beside = hand.find(".sb-fan")[0];
+            parent = hand[0];
+        }
+        box.toggleClass("sb-coach-beside", !!beside);
+        if (beside) {
+            var left = parent.offsetLeft + beside.offsetLeft + beside.offsetWidth + GAP;
+            var middle = parent.offsetTop + beside.offsetTop + beside.offsetHeight / 2;
+            box.css({ left: Math.min(left, STAGE_W - RIGHT - box.outerWidth()) + "px", right: "auto", bottom: "auto",
+                top: Math.min(middle - box.outerHeight() / 2, STAGE_H - 20 - box.outerHeight()) + "px" });
+            return;
+        }
+        var controls = this.$(".sb-controls")[0];
+        box.css({ left: "auto", right: RIGHT + "px", top: "auto", bottom: (STAGE_H - controls.offsetTop + GAP) + "px" });
+    };
+
+    /** Not the card the coach asks for: it can't be chosen, but it can still be opened large. */
+    function notThisCard(box) {
+        box.unbind("click").unbind("keydown").removeClass("sb-selectable sb-ring-pick").removeAttr("tabindex").removeAttr("role");
+    }
 
     /** Glows the control for the coached move and dims the rest. */
     P.coachControls = function (v, step, decision) {
@@ -145,14 +177,7 @@
         var controls = this.$(".sb-controls");
         controls.find(".sb-coached").removeClass("sb-coached");
         if (kind === "bet") {
-            var p = decision.params || {};
-            var amount = step.answer === "all" ? (p.max || ["0"])[0] : step.answer;
-            var input = controls.find(".sb-bet-box");
-            if (amount != null && input.length && String(input.val()) !== String(amount)) {
-                this.betDraft = parseInt(amount, 10);
-                input.val(amount);
-                this.drawCentre(v, decision);
-            }
+            // The bet itself is locked by the table (exactBet in sabaccTable.js)
             controls.find(".sb-quick").addClass("sb-uncoached");
             controls.find(".sb-btn-primary").addClass("sb-coached");
             return;
@@ -194,6 +219,8 @@
             for (var k = 0; k < choices.length && k < options.length; k++) {
                 var hit = String(choices[k].blueprintId || "").replace("*", "") === String(step.answer).replace("*", "");
                 $(options[k]).toggleClass("sb-coached", hit).toggleClass("sb-uncoached", !hit);
+                if (!hit)
+                    notThisCard($(options[k]));
             }
             return;
         }
@@ -203,6 +230,8 @@
             for (var i = 0; i < cards.length && i < boxes.length; i++) {
                 var on = String(cards[i].blueprintId).replace("*", "") === String(step.answer).replace("*", "");
                 $(boxes[i]).toggleClass("sb-coached", on).toggleClass("sb-uncoached", !on && $(boxes[i]).hasClass("sb-selectable"));
+                if (!on)
+                    notThisCard($(boxes[i]));
             }
         }
     };
@@ -255,6 +284,10 @@
         this.debtShown = debt;
         if (debt > 0)
             balance.after($("<div class='sb-debt'></div>").text("You owe Lando " + this.money(debt, v.currency)));
+        // The controls are a line higher now
+        var coach = this.$(".sb-coach");
+        if (coach.length)
+            this.placeCoach(coach);
     };
 
     var showClosed = P.showClosed;
