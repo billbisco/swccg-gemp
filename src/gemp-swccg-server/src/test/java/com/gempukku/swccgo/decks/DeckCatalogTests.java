@@ -139,7 +139,7 @@ public class DeckCatalogTests {
     }
 
     private DeckCatalogImport.Result load(String... decks) throws IOException {
-        return new DeckCatalogImport(_dao, LIBRARY, CARDS, CODE).run(file(decks), true, false);
+        return new DeckCatalogImport(_dao, LIBRARY, CARDS, CODE, code -> "open".equals(code)).run(file(decks), true, false);
     }
 
     private static final String HUNTER = """
@@ -229,6 +229,30 @@ public class DeckCatalogTests {
     }
 
     @Test
+    public void AnOlderTextIsReadAsTheOneOfTheDay() throws Exception {
+        String worlds = """
+                {"id":78887,"page":"2026 Worlds ISB","players":[{"name":"P","page":null}],"event":{"name":"2026 World Championship","page":null},"date":"2026-10-25","year":2026,"format":{"name":"Open","page":"open"},
+                "side":"Dark","stage":null,"finish":"1","starting":null,"strategy":null,"title":null,"cards":[["Darth Vader",1,"Character",null]],"outside":[],"complete":true,"gemp":null,"deck_file":"%s"}""".replace("\n", " ").formatted(TextInForceTests.file(TextInForceTests.ISB));
+        String step = worlds.replace("78887", "78894").replace("\"Dark\"", "\"Light\"").replace(TextInForceTests.file(TextInForceTests.ISB), TextInForceTests.file(TextInForceTests.WATCH_YOUR_STEP));
+        String diplo = step.replace("78894", "78896").replace(TextInForceTests.file(TextInForceTests.WATCH_YOUR_STEP), TextInForceTests.file(TextInForceTests.DIPLOMATIC_MISSION));
+        assertEquals(3, load(worlds, step, diplo).newerTexts());
+        assertEquals("again: nothing to write", 0, load(worlds, step, diplo).changed());
+        DeckFinder finder = finder(_dao, null);
+        assertEquals("{200_99=Vote Of No Confidence [Printed]}", finder.byId("wiki:78887").source().opened().newerTexts.toString());
+        assertEquals("the button on the wiki page", "{200_99=Vote Of No Confidence [Printed]}", finder.wikiFile("deck-78887.txt").newerTexts.toString());
+        DeckMatch match = new DeckMatch(finder, VirtualTableScenario._formatLibrary);
+        for (String light : List.of("wiki:78894", "wiki:78896"))
+            assertEquals("open", match.format(match.look("wiki:78887"), match.look(light)));
+        // An older day, and a format of a certain time: as the file has it
+        load(worlds.replace("2026-10-25", "2023-10-25"), step.replace("\"page\":\"open\"", "\"page\":\"old\""));
+        _now += DeckFinder.KEEP_MILLIS + 1;
+        finder.all();
+        for (String id : List.of("wiki:78887", "wiki:78894"))
+            assertEquals(id, "{}", finder.byId(id).source().opened().newerTexts.toString());
+        assertTrue(finder.byId("wiki:78887").deck().getCardsOutsideDeck().contains("200_99o"));
+    }
+
+    @Test
     public void TheLinkOfADeckStays() throws Exception {
         List<String> links = List.of("t1", "g7d", "sample:Zebra", "wiki:71");
         DeckFinder before = finder(null, file(HUNTER, PART));
@@ -281,14 +305,14 @@ public class DeckCatalogTests {
         String[] decks = new String[100];
         for (int i = 0; i < 100; i++)
             decks[i] = HUNTER.replace("71", String.valueOf(1000 + i));
-        assertEquals(new DeckCatalogImport.Result(100, 100, 0, 0, 0, 0, 0), load(decks));
-        assertEquals(new DeckCatalogImport.Result(100, 0, 0, 0, 0, 0, 0), load(decks));
+        assertEquals(new DeckCatalogImport.Result(100, 100, 0, 0, 0, 0, 0, 0), load(decks));
+        assertEquals(new DeckCatalogImport.Result(100, 0, 0, 0, 0, 0, 0, 0), load(decks));
         String id = one("SELECT id FROM deck_catalog WHERE source_key = '1000'");
         //test1: a revision of the page that changes nothing of the deck; another finish; one gone; one new
         decks[1] = decks[1].replace("\"revid\":5", "\"revid\":6");
         decks[0] = decks[0].replace("\"1st\"", "\"2nd\"").replace("<card blueprintId='7_297'/>", "<card blueprintId='1_19'/>");
         decks[99] = HUNTER.replace("71", "2000");
-        assertEquals(new DeckCatalogImport.Result(100, 1, 1, 1, 1, 0, 0), load(decks));
+        assertEquals(new DeckCatalogImport.Result(100, 1, 1, 1, 1, 0, 0, 0), load(decks));
         assertEquals("the same id", id, one("SELECT id FROM deck_catalog WHERE source_key = '1000' AND finish = '2nd'"));
         assertEquals("1", one("SELECT COUNT(*) FROM deck_catalog_card c JOIN deck_catalog_title t ON t.id = c.title_id WHERE t.title = 'Luke Skywalker'"));
         assertEquals("no cards of a deck that is gone", "0", one("SELECT COUNT(*) FROM deck_catalog_card WHERE deck_id NOT IN (SELECT id FROM deck_catalog)"));
@@ -301,10 +325,10 @@ public class DeckCatalogTests {
         byte[] whole = Files.readAllBytes(file(decks));
         Path cut = _folder.newFile().toPath();
         Files.write(cut, Arrays.copyOf(whole, whole.length - 20));
-        assertThrows(IOException.class, () -> new DeckCatalogImport(_dao, LIBRARY, CARDS, CODE).run(cut, true, false));
+        assertThrows(IOException.class, () -> new DeckCatalogImport(_dao, LIBRARY, CARDS, CODE, code -> "open".equals(code)).run(cut, true, false));
         assertEquals(before, one("SELECT GROUP_CONCAT(revision ORDER BY id) FROM deck_catalog"));
         //test3: only looking; and meant
-        DeckCatalogImport again = new DeckCatalogImport(_dao, LIBRARY, CARDS, CODE);
+        DeckCatalogImport again = new DeckCatalogImport(_dao, LIBRARY, CARDS, CODE, code -> "open".equals(code));
         assertEquals(50, again.run(file(Arrays.copyOf(decks, 50)), false, true).removed());
         assertEquals("100", one("SELECT COUNT(*) FROM deck_catalog"));
         assertEquals(50, again.run(file(Arrays.copyOf(decks, 50)), true, true).removed());
