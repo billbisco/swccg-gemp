@@ -103,7 +103,6 @@ body.ss-playing { overflow: hidden; }
     background: linear-gradient(180deg, rgba(40,28,6,.92), rgba(24,16,4,.95)); border: 1px solid #f5c75a;
     box-shadow: 0 0 24px rgba(245,199,90,.35); }
 .sb-coach::before { content: "\2605"; position: absolute; left: 16px; top: 9px; color: #f5c75a; font-size: 18px; }
-.sb-debt { font: 600 13px Inter, sans-serif; color: #ff9b85; text-shadow: 0 1px 6px #000; text-align: right; }
 .sb-coach-refused { animation: ss-shake .4s linear 1; border-color: #ff6b6b; }
 .sb-coach-hand { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #f5c75a; margin-bottom: 2px; }
 .sb-coached { position: relative; z-index: 41; box-shadow: 0 0 0 3px #f5c75a, 0 0 22px 6px rgba(245,199,90,.7) !important;
@@ -113,3 +112,4 @@ body.ss-playing { overflow: hidden; }
 .sb-prologue-skip { position: absolute; right: 28px; top: 76px; z-index: 60; font-size: 13px; color: #f2ead8; background: rgba(0,0,0,.55);
     border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .sb-prologue-skip:hover { border-color: #f5c75a; color: #f5c75a; }
+.sb-debt { font: 600 13px Inter, sans-serif; color: #ff9b85; text-shadow: 0 1px 6px #000; text-align: right; }

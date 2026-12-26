@@ -764,7 +764,7 @@
               },
               {
                 "speaker": "You",
-                "text": "My ship. {ship}."
+                "text": "My ship, {ship}."
               },
               {
                 "text": "Your YT-1300 goes onto the table.",
@@ -816,14 +816,9 @@
           "sceneAfter": {
             "beats": [
               {
-                "speaker": "Lando Calrissian",
-                "portrait": "images/sabacc/people/lando-dark.jpg",
-                "text": "Eleven. Sabacc.",
-                "bg": "images/sabacc/prologue/casino-dark.jpg"
-              },
-              {
                 "speaker": "You",
-                "text": "That's cheating! That card was a 5!"
+                "text": "That's cheating! That card was a 5!",
+                "bg": "images/sabacc/prologue/casino-dark.jpg"
               },
               {
                 "speaker": "Lando Calrissian",

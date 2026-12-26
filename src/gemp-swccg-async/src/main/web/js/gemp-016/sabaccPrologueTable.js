@@ -250,7 +250,9 @@
             var change = balance.find(".sb-change").detach();
             balance.text(this.money(v.balance - pr.putDown, v.currency)).prepend(change);
         }
-        var debt = (pr.debt || 0) - (waiting ? pr.lent || 0 : 0);
+        // While a showdown is being staged (sabaccShowdown.js), what is owed stays as it was before the hand
+        var debt = this.showdownBusy ? this.debtShown : (pr.debt || 0) - (waiting ? pr.lent || 0 : 0);
+        this.debtShown = debt;
         if (debt > 0)
             balance.after($("<div class='sb-debt'></div>").text("You owe Lando " + this.money(debt, v.currency)));
     };
