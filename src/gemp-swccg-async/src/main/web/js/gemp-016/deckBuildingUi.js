@@ -1110,7 +1110,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
     },
 
     parseDeckBuildQueryParams:function () {
-        // jQuery 1.6-safe query parse (no URLSearchParams)
         var params = {};
         var search = window.location.search;
         if (!search || search.length < 2) {

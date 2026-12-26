@@ -1,7 +1,7 @@
 /**
  * GameRules: all the rules of one game in a window, the same in the hall, in a game, in a replay and in the game history.
  * They are what the server wrote down when the game was made: {format, options: {label: value}, pool: [lines]}, where a
- * value that is the format's own ends with "(default)". Works with the hall's jQuery 3 and the game page's jQuery 1.6.
+ * value that is the format's own ends with "(default)".
  */
 class GameRules {
     /** What was chosen first, then what the format has anyway. */
