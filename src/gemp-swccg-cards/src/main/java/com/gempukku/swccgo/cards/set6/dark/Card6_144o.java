@@ -45,8 +45,8 @@ public class Card6_144o extends Card6_144 {
         super();
         setGameText("Deploy on a smuggler, gambler or thief. If subsequently captured by a bounty hunter and then transferred to Jabba's Palace: Dungeon, retrieve Force equal to character's forfeit (+6 if Han) and lose Effect. (Immune to Alter.)");
         setTextState(new TextState("6_144", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2023, 1, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
     }
 
     @Override

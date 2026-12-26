@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Set: Death Star II
  * Title: Luminous
- * Text state: o (as printed, July 2000; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 19 July 2000; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Luminous]] (Decipher archive scan); the current text is [[Luminous (PC
  * Errata)]]. The PC errata removed "Has ship-docking capability" and added "(even while landed)" to Covert Landing;
@@ -29,8 +29,8 @@ public class Card9_077o extends Card9_077 {
         super();
         setGameText("Deploys and moves like a starfighter. May add 1 pilot and 6 passengers. Has ship-docking capability. Permanent pilot provides ability of 2. May use Covert Landing like a shuttle or starfighter.");
         setTextState(new TextState("9_77", "Printed",
-                "Death Star II printing (Decipher, July 2000)",
-                LocalDate.of(2000, 7, 1), LocalDate.of(2015, 2, 2)));
+                "Death Star II printing (Decipher, 19 July 2000)",
+                LocalDate.of(2000, 7, 19), LocalDate.of(2015, 2, 2)));
         addKeyword(Keyword.SHIP_DOCKING_CAPABILITY);
     }
 

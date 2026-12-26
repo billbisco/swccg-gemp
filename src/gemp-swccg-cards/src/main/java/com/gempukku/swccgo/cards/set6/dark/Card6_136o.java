@@ -39,8 +39,8 @@ public class Card6_136o extends Card6_136 {
         super();
         setGameText("Deploys only at Tatooine. Power +2 when defending a battle at a Jabba's Palace site. Adds 2 to power of any starship he pilots (3 if piloting an [Independent] starship or if Jabba is aboard).");
         setTextState(new TextState("6_136", "Printed",
-                "Jabba's Palace printing (Decipher, May 1998)",
-                LocalDate.of(1998, 5, 1), LocalDate.of(2023, 1, 1)));
+                "Jabba's Palace printing (Decipher, 29 April 1998)",
+                LocalDate.of(1998, 4, 29), LocalDate.of(2023, 1, 1)));
     }
 
     @Override

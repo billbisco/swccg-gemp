@@ -634,5 +634,7 @@ Decipher cards: a printed text ends on the day of the first source with the erra
 and Supplement (29 January 2002), the Players Committee's Rules Supplement (27 January 2003), its Advanced Rulebooks 1.7.1 (6 July 2007), 2.0
 (27 August 2012), 3.0 (released 18 January 2016) and 2022 (19 February 2022), its Decipher Errata sheets and its rules posts since 2014. A date from
 a rulebook is the latest possible day; the errata can be older. Where the first rewording plays as the printed card, the text ends with the later errata
-(`2_32o`, `14_115o`). Dated by their own source: `12_79o` `12_170o` (Decipher Errata sheet, 16 April 2013), `9_143o` `9_144o` (the same, 31 May 2017), `112_1o`
+(`2_32o`, `14_115o`). A printed text starts on the release day of its set, where the wiki's set or card pages have a source for the day (Jabba's Palace
+29 April 1998, Endor 30 June 1999, Enhanced Jabba's Palace 12 January 2000, Death Star II 19 July 2000, Tatooine 30 May 2001, Coruscant 8 August 2001,
+Theed Palace 12 December 2001), else on the first day of its month. Dated by their own source: `12_79o` `12_170o` (Decipher Errata sheet, 16 April 2013), `9_143o` `9_144o` (the same, 31 May 2017), `112_1o`
 `112_15o` (rules post, 11 April 2021), `1_119o` (rules post, 11 January 2022). Also `702_210042o` Ralltiir Operations (V): December 2019 Errata sheet.

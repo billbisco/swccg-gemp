@@ -119,7 +119,7 @@ public class FollowUpTextStatesTests {
     @Test
     public void DfsSquadronStarfighterPrintedHasArmorAndNoManeuver() {
         var printed = assertState("14_115o", "Deploys -1 to Naboo or same system as your battleship. While at same system as your battleship, may deploy Droid Starfighter Laser Cannons here from Reserve Deck; reshuffle.",
-                "Printed", LocalDate.of(2001, 12, 1), AR_2007);
+                "Printed", LocalDate.of(2001, 12, 12), AR_2007);
         var bare = library.getSwccgoCardBlueprint("14_115");
         assertEquals(2f, printed.getArmor(), 0.01f);
         assertNull(printed.getManeuver());
@@ -178,13 +178,13 @@ public class FollowUpTextStatesTests {
 
     @Test
     public void HyperdriveGeneratorsGonePrintedFlipsToItsOwnSevenSide() {
-        var front = assertState("12_89o", null, "Printed", LocalDate.of(2001, 8, 1), AR_2007);
+        var front = assertState("12_89o", null, "Printed", LocalDate.of(2001, 8, 8), AR_2007);
         assertEquals("Card12_089o", front.getClass().getSimpleName());
         var back = library.getSwccgoCardBlueprintBack("12_89o");
         assertEquals("Card12_089o_BACK", back.getClass().getSimpleName());
         assertState(back, library.getSwccgoCardBlueprintBack("12_89"), "12_89_BACK",
                 "While this side up, your unique (•) Republic characters are power +1 and forfeit +2. Aliens may not have their deploy cost modified and Imperials deploy +1 to Tatooine sites. Whenever you draw battle destiny, may retrieve 1 Force (Force retrieved in this way may be taken into hand.) While Queen's Royal Starship at a planet system, once during each of opponent's control phases may activate up to 2 Force. Once during each of your control phases, opponent loses 1 Force for each battleground site you occupy with a senator.",
-                "Printed", LocalDate.of(2001, 8, 1), AR_2007);
+                "Printed", LocalDate.of(2001, 8, 8), AR_2007);
         assertNull(library.getSwccgoCardBlueprintBack("12_89").getTextState());
     }
 

@@ -66,18 +66,18 @@ public class RuledTextStatesTests {
     @Test
     public void ForLuckPrinted() {
         var state = check("102_1o", "Deploy on your side of table. When Counter Assault is played, may use 1 Force to add one destiny to your total. Also, when Sense or Alter is played, may use X Force to exclude X Jedi from being the \"highest-ability character\".",
-                LocalDate.of(1996, 4, 1), LocalDate.of(2002, 1, 29));
+                LocalDate.of(1996, 10, 1), LocalDate.of(2002, 1, 29));
         assertNotEquals(library.getSwccgoCardBlueprint("102_1").getGameText(), state.getGameText());
     }
 
     @Test
     public void NabooBattlePlainsPrintedSaysTanks() {
-        var light = check("12_79o", null, LocalDate.of(2001, 8, 1), LocalDate.of(2013, 4, 16));
+        var light = check("12_79o", null, LocalDate.of(2001, 8, 8), LocalDate.of(2013, 4, 16));
         assertEquals("Your tanks deploy +1 here.", light.getLocationDarkSideGameText());
         assertEquals("Your AATs deploy +1 here.", library.getSwccgoCardBlueprint("12_79").getLocationDarkSideGameText());
         assertEquals(library.getSwccgoCardBlueprint("12_79").getLocationLightSideGameText(), light.getLocationLightSideGameText());
 
-        var dark = check("12_170o", null, LocalDate.of(2001, 8, 1), LocalDate.of(2013, 4, 16));
+        var dark = check("12_170o", null, LocalDate.of(2001, 8, 8), LocalDate.of(2013, 4, 16));
         assertEquals("Unless Gungan Energy Shield on table, your tanks are each power +2 here.", dark.getLocationDarkSideGameText());
         assertEquals(library.getSwccgoCardBlueprint("12_170").getLocationLightSideGameText(), dark.getLocationLightSideGameText());
         // Wording only (Bill 2026-11-12): every AAT is a tank, so the printed classes add no behaviour
@@ -88,7 +88,7 @@ public class RuledTextStatesTests {
     @Test
     public void GreatShotKidPrinted() {
         var state = check("11_18o", "Deploy on table. If Death Star \"blown away\": once during each of your turns you may deploy (for free) a starship from hand or Reserve Deck and reshuffle; if you just deployed a unique (•) starship to a system location, retrieve 3 Force. (Immune to Alter.)",
-                LocalDate.of(2001, 5, 1), LocalDate.of(2004, 2, 9));
+                LocalDate.of(2001, 5, 30), LocalDate.of(2004, 2, 9));
         assertEquals(0, state.getClass().getDeclaredMethods().length); // wording only: plays as the bare card
     }
 

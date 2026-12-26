@@ -26,8 +26,8 @@ public class Card12_136o extends Card12_136 {
         super();
         setGameText("Use 3 Force to deploy on table. If you just forfeited all your cards that participated in a battle opponent initiated, you may place this Effect out of play to cancel all remaining battle damage. (Immune to Alter.)");
         setTextState(new TextState("12_136", "Printed",
-                "Coruscant printing (Decipher, August 2001)",
-                LocalDate.of(2001, 8, 1), LocalDate.of(2013, 4, 16)));
+                "Coruscant printing (Decipher, 8 August 2001)",
+                LocalDate.of(2001, 8, 8), LocalDate.of(2013, 4, 16)));
     }
 
     @Override

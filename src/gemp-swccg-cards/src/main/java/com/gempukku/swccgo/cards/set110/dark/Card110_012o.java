@@ -7,7 +7,7 @@ import java.time.LocalDate;
 /**
  * Set: Premium (Enhanced Jabba's Palace)
  * Title: Zuckuss In Mist Hunter
- * Text state: o (as printed, January 2000; docs/legacy-versions.md "Text states")
+ * Text state: o (as printed, 12 January 2000; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Zuckuss In Mist Hunter]] (Decipher archive scan); the current text is [[Zuckuss
  * In Mist Hunter (PC Errata)]] (Players Committee errata, Advanced Rulebook 2023 Appendix A). The PC errata reworded
@@ -20,7 +20,7 @@ public class Card110_012o extends Card110_012 {
         super();
         setGameText("May add 1 pilot and 3 passengers. Permanent pilot is •Zuckuss, who provides ability of 4 and adds 2 to power. Unless opponent has total ability > 6 piloting here, opponent's total battle destiny here = zero.");
         setTextState(new TextState("110_12", "Printed",
-                "Enhanced Jabba's Palace printing (Decipher, January 2000)",
-                LocalDate.of(2000, 1, 1), LocalDate.of(2012, 8, 27)));
+                "Enhanced Jabba's Palace printing (Decipher, 12 January 2000)",
+                LocalDate.of(2000, 1, 12), LocalDate.of(2012, 8, 27)));
     }
 }

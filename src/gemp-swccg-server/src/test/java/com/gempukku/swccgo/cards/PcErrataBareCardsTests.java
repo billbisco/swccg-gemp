@@ -175,8 +175,8 @@ public class PcErrataBareCardsTests {
         {"1_163o", "1_163", LocalDate.of(1995, 12, 1), LocalDate.of(2015, 3, 28)},
         {"1_217o", "1_217", LocalDate.of(1995, 12, 1), LocalDate.of(2012, 8, 27)},
         {"1_221o", "1_221", LocalDate.of(1995, 12, 1), LocalDate.of(2016, 5, 31)},
-        {"2_124o", "2_124", LocalDate.of(1997, 7, 1), LocalDate.of(2007, 7, 6)},
-        {"2_151o", "2_151", LocalDate.of(1997, 7, 1), LocalDate.of(2015, 3, 28)},
+        {"2_124o", "2_124", LocalDate.of(1996, 7, 1), LocalDate.of(2007, 7, 6)},
+        {"2_151o", "2_151", LocalDate.of(1996, 7, 1), LocalDate.of(2015, 3, 28)},
         {"3_1o", "3_1", LocalDate.of(1996, 11, 1), LocalDate.of(2020, 11, 25)},
         {"3_9o", "3_9", LocalDate.of(1996, 11, 1), LocalDate.of(2020, 11, 25)},
         {"3_32o", "3_32", LocalDate.of(1996, 11, 1), LocalDate.of(2020, 11, 25)},
@@ -210,9 +210,9 @@ public class PcErrataBareCardsTests {
         {"13_74o", "13_74", LocalDate.of(2001, 10, 31), LocalDate.of(2017, 6, 1)},
         {"13_75o", "13_75", LocalDate.of(2001, 10, 31), LocalDate.of(2017, 6, 1)},
         {"13_77o", "13_77", LocalDate.of(2001, 10, 31), LocalDate.of(2017, 6, 1)},
-        {"14_63o", "14_63", LocalDate.of(2001, 12, 1), LocalDate.of(2020, 2, 26)},
-        {"14_115o", "14_115", LocalDate.of(2001, 12, 1), LocalDate.of(2007, 7, 6)},
-        {"110_12o", "110_12", LocalDate.of(2000, 1, 1), LocalDate.of(2012, 8, 27)},
+        {"14_63o", "14_63", LocalDate.of(2001, 12, 12), LocalDate.of(2020, 2, 26)},
+        {"14_115o", "14_115", LocalDate.of(2001, 12, 12), LocalDate.of(2007, 7, 6)},
+        {"110_12o", "110_12", LocalDate.of(2000, 1, 12), LocalDate.of(2012, 8, 27)},
     };
 
     private static SwccgCardBlueprint blueprint(String id) {
