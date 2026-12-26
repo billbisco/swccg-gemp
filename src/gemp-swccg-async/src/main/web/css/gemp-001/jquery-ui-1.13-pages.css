@@ -1,0 +1,33 @@
+/*
+ * What else keeps the jQuery UI 1.8 look on the pages beside the hall.  Loaded right after jquery-ui-1.13-compat.css,
+ * which explains --button-text and --button-room.
+ */
+html {
+    --button-text: 1;
+    --button-room: .2em .3em;
+}
+
+.ui-widget.ui-widget-content {
+    border-color: #555555;
+}
+
+.ui-dialog {
+    overflow: hidden;
+}
+
+/* 1.8 broke a long title into lines; 1.13 cuts it off. */
+.ui-dialog .ui-dialog-title {
+    width: auto;
+    margin: .1em 16px .1em 0;
+    white-space: normal;
+    overflow: visible;
+}
+
+.ui-dialog .ui-dialog-titlebar-close {
+    width: 21px;
+    height: 20px;
+}
+
+.ui-dialog .ui-dialog-titlebar-close .ui-icon {
+    background-image: url("../../js/jquery/jquery-ui-1.13.2.custom/images/ui-icons_ffffff_256x240.png");
+}
