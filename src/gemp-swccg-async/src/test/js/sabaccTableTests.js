@@ -128,4 +128,20 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.ok(!played[0][1] && played[0][2] >= ended);
 }
 
+//test: a bet over the dealer's last credits gets the dealer's own answer, a new one each time; any other limit is told plainly
+{
+    const said = [], told = [];
+    const lines = [{say: 'a', mood: 'angry'}, {say: 'b', means: 'bb', mood: 'smug'}];
+    const at = (view) => Object.assign(Object.create(T), {view, showSay: (...l) => said.push(l), toast: (t) => told.push(t)});
+    const page = at({balance: 60, currency: 'credits', campaign: {bankLeft: 4, overBank: lines}});
+    page.tooMuch(4);
+    page.tooMuch(4);
+    same(said.map((l) => l[0]).sort(), ['a', 'b']);
+    same(told, []);
+    at({balance: 60, currency: 'credits', campaign: {bankLeft: 90, overBank: lines}}).tooMuch(20);
+    at({balance: 12, currency: 'credits', campaign: {bankLeft: 90, overBank: lines}}).tooMuch(12);
+    same(told, ['The most you can bet here is 20 credits.', "That's all you have: 12 credits."]);
+    assert.strictEqual(said.length, 2);
+}
+
 console.log('sabacc table: ok');

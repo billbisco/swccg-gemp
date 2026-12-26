@@ -33,7 +33,7 @@ public class SabaccCampaignContentTests {
     static final List<String> EVENTS = List.of("open", "bet", "bigBet", "dealerWins", "dealerPerfect", "punterWins",
             "punterPerfect", "punterStreak", "dealerBust", "draw", "close", "leaveUp", "leaveDown");
     /** The campaign's own events, for every dealer who sits in the campaign. */
-    static final List<String> CAMPAIGN_EVENTS = List.of("campaignIntro", "bankLow", "bankBroken");
+    static final List<String> CAMPAIGN_EVENTS = List.of("campaignIntro", "bankLow", "overBank", "bankBroken");
 
     static JSONObject resource(String name) throws Exception {
         try (InputStream in = SabaccCampaignContentTests.class.getResourceAsStream("/sabacc/" + name)) {

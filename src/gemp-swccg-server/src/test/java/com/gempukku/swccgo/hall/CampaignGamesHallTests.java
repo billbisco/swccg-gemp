@@ -52,7 +52,8 @@ public class CampaignGamesHallTests {
                 _server.hallServer.createSabaccCampaignTable(_player, dealer, playersDeck, minBet, maxBet, money, info));
         campaign.setPrologueOpener((player, dealer, house, table) ->
                 _server.hallServer.createSabaccPrologueTable(_player, dealer, house, table));
-        campaign.setGameRunning(gameId -> _server.swccgoServer.getGameById(gameId) != null);
+        campaign.setGameRunning(gameId -> _server.swccgoServer.getGameById(gameId) != null
+                && !_server.swccgoServer.getGameById(gameId).isFinished());
         campaign.start(NAME, false);
         return campaign;
     }
@@ -83,6 +84,17 @@ public class CampaignGamesHallTests {
         SabaccCampaign campaign = campaign();
         campaign.prologueSkip(NAME);
         theHallKeepsQuietAbout(campaign.sit(NAME, "kitwik"));
+    }
+
+    /** A table that ends without its own "close" (conceded, or the idle clock ran out) lets the player go at once. */
+    @Test
+    public void aConcededTableLetsThePlayerGo() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueSkip(NAME);
+        String gameId = campaign.sit(NAME, "kitwik");
+        _server.swccgoServer.getGameById(gameId).concede(_player);
+        assertNotNull(_server.swccgoServer.getGameById(gameId), "still on the server for a while");
+        assertNotNull(campaign.sit(NAME, "kitwik"));
     }
 
     /** The Hall page that was open before the game started hears nothing either. */

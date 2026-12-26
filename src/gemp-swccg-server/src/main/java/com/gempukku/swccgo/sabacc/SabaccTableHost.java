@@ -13,6 +13,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -190,6 +191,14 @@ public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listen
         if (lines == null || lines.isEmpty())
             return null;
         return lines.getJSONObject(_random.nextInt(lines.size()));
+    }
+
+    /** Every line a dealer has for this key (none: an empty list). */
+    public static List<Object> linesOf(String dealerId, String key) {
+        JSONObject dealers = LINES.getJSONObject("dealers");
+        JSONObject dealer = dealers != null ? dealers.getJSONObject(dealerId) : null;
+        JSONArray lines = dealer != null ? dealer.getJSONArray(key) : null;
+        return lines != null ? List.copyOf(lines) : List.of();
     }
 
     private static JSONObject loadLines() {

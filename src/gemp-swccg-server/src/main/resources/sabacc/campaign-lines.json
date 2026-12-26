@@ -1,8 +1,9 @@
 {
- "about": "What the Sabacc Campaign's dealers say (swccg-guild/work#1802), the same shape as dealer-lines.json: per dealer, per event, lines of say (no quote marks), means (the Basic translation, always for an alien, never for one who speaks Basic) and mood. Campaign-only dealers have every table event; every dealer who sits in the campaign also has the campaign events: campaignIntro (you first sit down in the story), bankLow (their bank under 25%), bankBroken (you won the whole bank), bossIntro (a chapter boss, when you sit down against them) and pity (Lando, when he sends you pity credits). Entries for the Hall's dealers add the campaign events to their Hall lines.",
+ "about": "What the Sabacc Campaign's dealers say (swccg-guild/work#1802), the same shape as dealer-lines.json: per dealer, per event, lines of say (no quote marks), means (the Basic translation, always for an alien, never for one who speaks Basic) and mood. Campaign-only dealers have every table event; every dealer who sits in the campaign also has the campaign events: campaignIntro (you first sit down in the story), bankLow (their bank under 25%), bankBroken (you won the whole bank), overBank (you try to bet more than they have left), bossIntro (a chapter boss, when you sit down against them) and pity (Lando, when he sends you pity credits). Entries for the Hall's dealers add the campaign events to their Hall lines.",
  "events": [
   "campaignIntro",
   "bankLow",
+  "overBank",
   "bankBroken",
   "bossIntro",
   "pity"
@@ -257,6 +258,23 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "Eee! Kitwik m'bah! Tee-wa oo-nah!",
+     "means": "You want more than Kitwik has! The pouch is empty!",
+     "mood": "surprised"
+    },
+    {
+     "say": "Oo-tah-tah! Chee utinni? Chee jik-jik?",
+     "means": "What next? You want my robe too?",
+     "mood": "angry"
+    },
+    {
+     "say": "Gah! Tee-wa, bo-toong! Kee-tah!",
+     "means": "Argh! That's my last credit! Don't be greedy!",
+     "mood": "angry"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Noo-tah! Oo-bah tee-wa! Kitwik jik!",
@@ -389,6 +407,23 @@
      "say": "Gah! Oo-bah tee-wa! Ootoo m'bah!",
      "means": "Argh! My pouch is nearly empty! Ootoo needs more!",
      "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "Gah! Ootoo m'bah! Oo-nah, oo-nah!",
+     "means": "Ootoo has no more! None, none!",
+     "mood": "angry"
+    },
+    {
+     "say": "Utinni? Ootoo toong! Grrr-tah!",
+     "means": "You want a droid on top? Ootoo is already ruined!",
+     "mood": "angry"
+    },
+    {
+     "say": "Hee-hee! Sheeka-ti... gah! Oo-nah!",
+     "means": "Ha ha! Good joke... wait! No!",
+     "mood": "surprised"
     }
    ],
    "bankBroken": [
@@ -525,6 +560,23 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "Oomp! Noom-noom? Ploo!",
+     "means": "Hey! You want my lunch as well?",
+     "mood": "angry"
+    },
+    {
+     "say": "Bwob-bwob! Flumph! Tee-noom!",
+     "means": "I play for food! There is no more!",
+     "mood": "surprised"
+    },
+    {
+     "say": "Noo-mah! Oomba! Doo-dee-doo?",
+     "means": "That's all I've got! Will you take a song?",
+     "mood": "angry"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Oomp! Flumph noo-mah! Max noo-mah!",
@@ -637,6 +689,20 @@
    "bankLow": [
     {
      "say": "Odds are shifting. I don't like it.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "You can't win what I don't have. Basic arithmetic.",
+     "mood": "angry"
+    },
+    {
+     "say": "I'm losing it all already. I won't owe you on top.",
+     "mood": "angry"
+    },
+    {
+     "say": "Greedy. I respect that. Still no.",
      "mood": "angry"
     }
    ],
@@ -785,6 +851,23 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "Hoho! Jabba na moulee-rah? Sleemo!",
+     "means": "Ho ho! You dare count what's left in Jabba's purse? Slime!",
+     "mood": "angry"
+    },
+    {
+     "say": "Na! Jabba na bargon, stoopa!",
+     "means": "No! Jabba owes no one, fool!",
+     "mood": "angry"
+    },
+    {
+     "say": "Wermo! Moulee-rah, bata! Coona!",
+     "means": "Angry! Take the last of it, or meet my guards!",
+     "mood": "angry"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Na! Na! Na! Boska! Keepuna... chuba keepuna!",
@@ -900,6 +983,20 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "Payday's not till next week. That's all of it.",
+     "mood": "angry"
+    },
+    {
+     "say": "What do you want, my boots? They're Imperial property.",
+     "mood": "angry"
+    },
+    {
+     "say": "I'm not signing a debt form. I've seen those forms.",
+     "mood": "angry"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Cleaned out. On a Death Star salary. Unbelievable.",
@@ -1011,6 +1108,20 @@
    "bankLow": [
     {
      "say": "You're getting on my nerves, guest.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "That is more than I have left. Kindly stop pointing it out.",
+     "mood": "angry"
+    },
+    {
+     "say": "I won't owe a guest. Think of the paperwork.",
+     "mood": "angry"
+    },
+    {
+     "say": "The Empire does not do credit. Neither do I.",
      "mood": "angry"
     }
    ],
@@ -1134,6 +1245,20 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "You will bet what is on this table. That is an order.",
+     "mood": "angry"
+    },
+    {
+     "say": "An officer does not run up debts. Not twice.",
+     "mood": "angry"
+    },
+    {
+     "say": "More? There is no more. Must I turn out my pockets?",
+     "mood": "angry"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Gantry control, open the magnetic field. Get this freighter out of my bay.",
@@ -1245,6 +1370,20 @@
    "bankLow": [
     {
      "say": "All right, you're ready for him. Almost.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "I can't cover that. Lando counts the till, you know.",
+     "mood": "angry"
+    },
+    {
+     "say": "Save some of that greed for Lando.",
+     "mood": "smug"
+    },
+    {
+     "say": "That's more than I've got. Leave me the uniform.",
      "mood": "angry"
     }
    ],
@@ -1381,6 +1520,23 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "Ossa! Thal-thal! Brangus oru-oru!",
+     "means": "More than I have! Would you take the road from under Brangus?",
+     "mood": "angry"
+    },
+    {
+     "say": "Keshan nimeth! Voren, voren!",
+     "means": "The fortune is gone! Look, look!",
+     "mood": "surprised"
+    },
+    {
+     "say": "Dor Nameth! Kesh-tha oru-vel!",
+     "means": "By Dor Nameth! I won't owe you as well!",
+     "mood": "angry"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Thal-thal. Saleeth thal-thal. Lando vethoo.",
@@ -1411,6 +1567,23 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "Eee! R'kik m'bah! Tee-wa oo-nah!",
+     "means": "You want more than my last credits!",
+     "mood": "angry"
+    },
+    {
+     "say": "Gah! R'kik toong! Ka-tee? Oo-nah!",
+     "means": "I'm losing everything already! Now I should owe you too? No!",
+     "mood": "angry"
+    },
+    {
+     "say": "Oo-tah! Jik-jik, tee-wa! Jik-jik!",
+     "means": "Look! Count them! That's all there is!",
+     "mood": "surprised"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Noo-tah! Ma-chee... jik, jik! Jabba m'nee-ka!",
@@ -1429,6 +1602,20 @@
    "bankLow": [
     {
      "say": "Running low. Like my Hydron 3 cartridges.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "I hunt krayt dragons. Even they leave the bones.",
+     "mood": "angry"
+    },
+    {
+     "say": "That's more than I have. I'd rather face the dragon.",
+     "mood": "angry"
+    },
+    {
+     "say": "Look in the pouch. Sand. That's what's left.",
      "mood": "angry"
     }
    ],
@@ -1454,6 +1641,23 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "Na! Mee bargon, na wanga!",
+     "means": "No! I bet what I have, not what you wish!",
+     "mood": "angry"
+    },
+    {
+     "say": "Stoopa! Moulee-rah na!",
+     "means": "Fool! There is no more money!",
+     "mood": "angry"
+    },
+    {
+     "say": "Hoho! Peedunkee, mee na bargon! Boska!",
+     "means": "Ho ho! Little one, I am no bank! Go!",
+     "mood": "surprised"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Boska! Chuta, chuta. Jabba yanee.",
@@ -1472,6 +1676,20 @@
    "bankLow": [
     {
      "say": "Easy. That's my leave pay.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "I'm a trooper. Do I look like I've got more?",
+     "mood": "angry"
+    },
+    {
+     "say": "You're already taking my leave pay. Now you want my leave?",
+     "mood": "surprised"
+    },
+    {
+     "say": "I'm losing it all. I'm not owing you on top.",
      "mood": "angry"
     }
    ],
@@ -1527,6 +1745,20 @@
     {
      "say": "You've been practicing. I can tell.",
      "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "You want more than my last credits? That's my line.",
+     "mood": "surprised"
+    },
+    {
+     "say": "Easy, friend. I've already lost one city's worth. I won't owe you another.",
+     "mood": "angry"
+    },
+    {
+     "say": "There isn't any more. Unless you'd like a cape.",
+     "mood": "smug"
     }
    ],
    "bankBroken": [
@@ -1591,6 +1823,20 @@
     {
      "say": "You've been practicing. I can tell.",
      "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "You want more than I have left? That's usually my trick.",
+     "mood": "surprised"
+    },
+    {
+     "say": "Easy, friend. I've already lost one city's worth. I won't owe you another.",
+     "mood": "angry"
+    },
+    {
+     "say": "There isn't any more. Unless you'd like a cape.",
+     "mood": "smug"
     }
    ],
    "bankBroken": [
@@ -1957,6 +2203,20 @@
      "mood": "angry"
     }
    ],
+   "overBank": [
+    {
+     "say": "That's my last credit. We're a rebellion, not a bank.",
+     "mood": "angry"
+    },
+    {
+     "say": "You want more than I've got? Join the quartermaster's queue.",
+     "mood": "angry"
+    },
+    {
+     "say": "What's next, my helmet?",
+     "mood": "surprised"
+    }
+   ],
    "bankBroken": [
     {
      "say": "Cleaned out. Go see the Guard. He's got more than I do.",
@@ -2068,6 +2328,20 @@
    "bankLow": [
     {
      "say": "That's my whole leave fund.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "I'm broke. That's as far as it goes.",
+     "mood": "angry"
+    },
+    {
+     "say": "I guard a frozen door for a living. This is all of it.",
+     "mood": "angry"
+    },
+    {
+     "say": "I'm not owing you too. It's a small base.",
      "mood": "angry"
     }
    ],
@@ -2183,6 +2457,20 @@
     {
      "say": "Careful. That's my whole flight pay.",
      "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "That's all of it. The Y-wing isn't mine to bet.",
+     "mood": "angry"
+    },
+    {
+     "say": "You're over my limit. I'm nearly out of fuel here.",
+     "mood": "angry"
+    },
+    {
+     "say": "Bet that much and I'd be flying for you.",
+     "mood": "surprised"
     }
    ],
    "bankBroken": [
@@ -2306,6 +2594,20 @@
    "bankLow": [
     {
      "say": "Careful. That's the base's discretionary fund.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "The Alliance has no more to give. Not to you, anyway.",
+     "mood": "angry"
+    },
+    {
+     "say": "I'd have to ask Mon Mothma. I am not asking Mon Mothma.",
+     "mood": "surprised"
+    },
+    {
+     "say": "I'm explaining enough missing credits as it is.",
      "mood": "angry"
     }
    ],
