@@ -58,7 +58,7 @@ jobs:
             status=0
             tools/selfplay.sh "$first" 1000 "selfplay/$kind" "$MINUTES" "$kind" | tee "$RUNNER_TEMP/$kind.log" || status=$?
             echo "::endgroup::"
-            grep -E '^(END|Endings)' "$RUNNER_TEMP/$kind.log" | sed "s/^/$kind: /" | tee -a "$GITHUB_STEP_SUMMARY" || true
+            grep -E '^(END|Endings|CUT OFF)' "$RUNNER_TEMP/$kind.log" | sed "s/^/$kind: /" | tee -a "$GITHUB_STEP_SUMMARY" || true
             [ "$status" = 0 ] && continue
             found=1
             {
