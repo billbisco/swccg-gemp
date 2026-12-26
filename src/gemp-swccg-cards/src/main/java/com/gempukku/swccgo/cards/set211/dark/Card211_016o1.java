@@ -29,7 +29,7 @@ import java.util.List;
  * Type: Interrupt
  * Subtype: Used
  * Title: Vader's Anger (V)
- * Text state: o1 (PC-E1, 12 May 2020; docs/legacy-versions.md "Text states")
+ * Text state: o1 (PC-E1, 22 March 2020; docs/legacy-versions.md "Text states")
  * <p>
  * PC-E1: keeps opponent from canceling your lightsaber weapon (or 'choke') destiny draws, and cancels It's A Trap!
  * at any time (the current card: Vader follows, and only if Vader in battle cancels Dodge, It's A Trap!, or
@@ -40,8 +40,8 @@ public class Card211_016o1 extends Card211_016 {
         super();
         setGameText("For remainder of turn, opponent may not cancel your lightsaber weapon (or 'choke') destiny draws. OR If Vader in battle alone, your total battle destiny is +1 for each character in battle. OR Cancel It's A Trap!");
         setTextState(new TextState("211_16", "PC-E1",
-                "PC card image, 12 May 2020",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2021, 12, 20)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2021, 12, 20)));
     }
 
     @Override

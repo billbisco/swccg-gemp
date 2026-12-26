@@ -27,7 +27,7 @@ import java.util.List;
  * Text state: o (Printed, 6 July 2018; docs/legacy-versions.md "Text states")
  * <p>
  * As first printed Saw may cancel an Interrupt that is not immune to Sense once per game while in battle with an
- * Imperial or Rebel, for the top card of Reserve Deck; PC-E1 (14 October 2020) replaced that with canceling
+ * Imperial or Rebel, for the top card of Reserve Deck; PC-E1 (15 October 2020) replaced that with canceling
  * Trooper Assault here.
  */
 public class Card209_012o extends Card209_012 {
@@ -36,7 +36,7 @@ public class Card209_012o extends Card209_012 {
         setGameText("Attrition against opponent is +1 here for each of their characters present. Opponent may not reduce your Force drains here. Once per game, if in battle with an Imperial or Rebel, may lose top card of Reserve Deck to cancel a non-[Immune to Sense] Interrupt.");
         setTextState(new TextState("209_12", "Printed",
                 "PC card image by 8 July 2018 (Virtual Set 9, 6 July 2018)",
-                LocalDate.of(2018, 7, 6), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2018, 7, 6), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

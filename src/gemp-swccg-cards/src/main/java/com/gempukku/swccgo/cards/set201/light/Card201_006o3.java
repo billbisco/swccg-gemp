@@ -22,8 +22,8 @@ public class Card201_006o3 extends Card201_006 {
         super();
         setGameText("While aboard a starfighter, adds 2 to power, maneuver, and hyperspeed. While present with a Scomp link, adds one [Light Side] icon here. Immune to Fire Extinguisher and Restraining Bolt.");
         setTextState(new TextState("201_6", "PC-E4",
-                "PC card image, 27 November 2021",
-                LocalDate.of(2021, 11, 27), LocalDate.of(2024, 12, 30)));
+                "Players Committee \"Current Rulings and Errata\", 21 September 2021; the card image is of 27 November 2021",
+                LocalDate.of(2021, 9, 21), LocalDate.of(2024, 12, 30)));
     }
 
     @Override

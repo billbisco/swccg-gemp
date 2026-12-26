@@ -27,7 +27,7 @@ public class Card_215_025_TextStates_Tests {
     public void EmperorsOrdersFirstErrataTextStateInfoAndStats() {
         var scn = unstarted(cards(), cards("card", "215_25o1"));
         var card = scn.GetDSCard("card").getBlueprint();
-        assertTextState(card, "215_25", "PC-E2", LocalDate.of(2026, 3, 7),
+        assertTextState(card, "215_25", "PC-E2", LocalDate.of(2026, 3, 9),
                 "If you did not deploy an Objective, deploy on table. We're Not Going To Attack?: Once per turn, may [download] a battleground system. You may not deploy non-Imperial starships. Unless you occupy a battleground site, Dreaded Imperial Starfleet is suspended. The Alliance Will Die...: Flagship Operations does not require any Executor sites on table to deploy, and does not target squadrons. ...As Will Your Friends: At battleground systems where you have a piloted capital starship/TIE pair, Force drains = 2. During battle at a site related to a system you occupy, may add one destiny to total power and/or re-circulate.");
         assertEquals(0, card.getDestiny(), 0.01);
         scn.BlueprintIconCheck(card, List.of(Icon.EPIC_EVENT, Icon.VIRTUAL_SET_15));

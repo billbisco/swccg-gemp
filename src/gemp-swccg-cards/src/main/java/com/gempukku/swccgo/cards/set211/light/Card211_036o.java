@@ -41,7 +41,7 @@ public class Card211_036o extends Card211_036 {
         setGameText("Deploy Ahch-To system and any [Episode VII] battleground. For remainder of game, you may not Force drain on Ahch-To. You may not deploy [Episode I] locations or non-[Episode VII] Luke. Once per game, may take any one card into hand from Force Pile; reshuffle. Luke deploys only to Ahch-To. While this side up, once per turn, may use 1 Force to [download] an Ahch-To location or [Episode VII] battleground. May flip this card if Luke on Ahch-To and a battle was just initiated involving a Resistance character.");
         setTextState(new TextState("211_36", "Printed",
                 "PC card image, 2 August 2019 (Virtual Set 11 release); same words on the playtest image of 1 August 2019",
-                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2019, 8, 2), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

@@ -51,7 +51,7 @@ public class Card200_087o1 extends AbstractAlien {
         setSpecies(Species.AQUALISH);
         setTextState(new TextState("200_87", "PC-E1",
                 "PC card image, 22 June 2021 (Holotable 30816d1)",
-                LocalDate.of(2021, 6, 22), LocalDate.of(2022, 8, 13)));
+                LocalDate.of(2021, 6, 22), LocalDate.of(2022, 4, 21)));
     }
 
     @Override

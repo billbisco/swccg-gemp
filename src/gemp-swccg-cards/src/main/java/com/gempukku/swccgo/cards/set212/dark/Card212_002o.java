@@ -26,7 +26,7 @@ public class Card212_002o extends Card212_002 {
         setGameText("[Pilot] 2. Rebels here (and at adjacent sites if your E-web blaster here) are power -1. When deployed, may [download] an E-web blaster or an Imperial stormtrooper for -3 Force.");
         setTextState(new TextState("212_2", "Printed",
                 "PC card image, 12 May 2020",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2020, 5, 12), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

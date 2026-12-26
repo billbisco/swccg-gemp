@@ -57,6 +57,11 @@ var line = W.lines({title: "x", missing: many, standIns: [], outside: 0})[1];
 assert.ok(line.indexOf("Card11, 18 more.") > 0, line);
 assert.ok(line.indexOf("Card12") < 0);
 
+//test8: an older text that was read as the one of the day is said
+var newer = W.lines({title: "x", missing: [], standIns: [], newerTexts: ["Vote Of No Confidence"], outside: 0});
+assert.strictEqual(newer.length, 2);
+assert.ok(newer[1].indexOf("in force on the day of the deck: Vote Of No Confidence.") > 0, newer[1]);
+
 //test7: every failure has its own words, and an unknown one still says something
 ["0", "400", "404", "422", "502"].forEach(function (status) {
     assert.ok(W.problem(status).length > 10);

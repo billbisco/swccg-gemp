@@ -42,7 +42,7 @@ public class Card209_029o_BACK extends Card209_029_BACK {
         addIcons(Icon.PREMIUM);
         setTextState(new TextState("209_29_BACK", "Printed",
                 "PC card image by 8 July 2018 (Virtual Set 9, 6 July 2018)",
-                LocalDate.of(2018, 7, 6), LocalDate.of(2019, 9, 26)));
+                LocalDate.of(2018, 7, 6), LocalDate.of(2019, 9, 9)));
     }
 
     /** The Rebels whose destiny draws may be canceled: any of yours as first printed. */

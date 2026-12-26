@@ -55,7 +55,7 @@ public class Card200_089o extends AbstractAlien {
         setSpecies(Species.JAWA);
         setTextState(new TextState("200_89", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b), the earliest found",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 12, 6)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

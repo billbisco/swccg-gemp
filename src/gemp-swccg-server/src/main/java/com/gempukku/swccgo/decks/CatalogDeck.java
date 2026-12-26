@@ -20,7 +20,8 @@ import java.util.function.UnaryOperator;
  * <p>
  * cards: "1_168:2,7_297|13_54": each card of GEMP once, with its number when there are more, then those outside the deck.
  * notes: a list of [kind, number, words, more]: "name" (what the deck file calls the deck), "missing", "unread" and "other" (cards that are not
- * in it, as {@link WikiDeckFile} has them), "standin" (words: the card that was played; more: the id of the one in its place), and for
+ * in it, as {@link WikiDeckFile} has them), "standin" (words: the card that was played; more: the id of the one in its place), "text" (words: the card with the older
+ * text that the file has; more: the id it is read as, with the text of the deck's day), and for
  * a deck without cards of GEMP "listed" and "outside": the lines of the wiki page (more: the wiki page of the card).
  */
 final class CatalogDeck implements DeckFinder.Source {
@@ -68,6 +69,7 @@ final class CatalogDeck implements DeckFinder.Source {
         file.notIdentified.forEach((title, count) -> note(notes, "unread", count, title, null));
         file.otherSide.forEach((title, count) -> note(notes, "other", count, title, null));
         file.standIns.forEach((id, played) -> played.forEach(title -> note(notes, "standin", 1, title, id)));
+        file.newerTexts.forEach((id, listed) -> note(notes, "text", 1, listed, id));
         return notes.isEmpty() ? null : notes.toString();
     }
 
@@ -129,6 +131,7 @@ final class CatalogDeck implements DeckFinder.Source {
                 case "unread" -> deck.notIdentified.merge(words, count, Integer::sum);
                 case "other" -> deck.otherSide.merge(words, count, Integer::sum);
                 case "standin" -> deck.standIns.computeIfAbsent(more, id -> new LinkedHashSet<>()).add(words);
+                case "text" -> deck.newerTexts.put(more, words);
                 default -> {
                 }
             }

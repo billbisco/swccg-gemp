@@ -24,7 +24,7 @@ public class Card209_018o extends Card209_018 {
         setGameText("Deploy on Data Vault. At any time, may relocate Stardust to your spy present. During your control phase, if on your spy at a battleground you occupy, opponent loses 2 Force. If about to leave table, relocate to Data Vault (if possible). [Immune to Alter.]");
         setTextState(new TextState("209_18", "Printed",
                 "PC card image by 8 July 2018 (Virtual Set 9, 6 July 2018)",
-                LocalDate.of(2018, 7, 6), LocalDate.of(2020, 10, 14)));
+                LocalDate.of(2018, 7, 6), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

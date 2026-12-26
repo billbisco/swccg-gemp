@@ -3,9 +3,8 @@ const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const dir = process.argv[2];
 const div = () => ({css() {}, append() {}, remove() {}});
 const $ = (what) => what === '<div/>' ? {text: (t) => ({html: () => String(t)})} : {text: () => '', 0: {style: {}}};
-const context = vm.createContext({console, window: {}, playerNameText: (n) => n, $,
-    ClassicSeats: {esc: String, nothing: () => ({}), cardWidth: (count, w, h) => Math.min(w, h / (1 + (count - 1) / 2) / 1.4)}});
-['tableModel', 'classicFights'].forEach((n) => vm.runInContext(fs.readFileSync(dir + '/' + n + '.js', 'utf8'), context, {filename: n}));
+const context = vm.createContext({console, window: {}, playerNameText: (n) => n, $});
+['tableModel', 'classicSeats'].forEach((n) => vm.runInContext(fs.readFileSync(dir + '/' + n + '.js', 'utf8'), context, {filename: n}));
 const get = (name) => vm.runInContext(name, context);
 const ClassicFights = get('ClassicFights');
 

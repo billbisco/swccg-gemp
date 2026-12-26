@@ -45,8 +45,8 @@ public class Card201_006o1 extends AbstractDroid {
         addIcons(Icon.A_NEW_HOPE, Icon.NAV_COMPUTER, Icon.VIRTUAL_SET_1);
         addKeywords(Keyword.SPY);
         setTextState(new TextState("201_6", "PC-E1",
-                "PC card image, 12 May 2020",
-                LocalDate.of(2020, 5, 12), LocalDate.of(2020, 10, 14)));
+                "Players Committee \"Current Rulings and Errata\", 22 March 2020 (Tweak Set); the card image is of 12 May 2020",
+                LocalDate.of(2020, 3, 22), LocalDate.of(2020, 10, 15)));
     }
 
     @Override

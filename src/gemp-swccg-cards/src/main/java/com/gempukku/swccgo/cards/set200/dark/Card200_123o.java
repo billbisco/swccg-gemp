@@ -38,7 +38,7 @@ public class Card200_123o extends Card200_123 {
         setGameText("USED: If you just drew a character for destiny, take that card into hand to cancel and redraw that destiny. LOST: Once per game, use 4 Force to [download] a Dark Jedi.");
         setTextState(new TextState("200_123", "Printed",
                 "PC card image, 8 July 2018 (Holotable 022435b)",
-                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 5, 12)));
+                LocalDate.of(2018, 7, 8), LocalDate.of(2020, 3, 22)));
     }
 
     @Override
