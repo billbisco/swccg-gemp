@@ -836,9 +836,7 @@ class TableView {
         if (!this.phone() || key === null || key === this.handAsked)
             return;
         this.handAsked = key;
-        if (!all.length)
-            return;
-        if (!inHand.length)
+        if (!inHand.length) // other cards, or answers to press: with the phone on its side the hand would cover them
             this.handOpen = false;
         else if (inHand.length === all.length && !$("button", this.ui.alertButtons || document.createElement("div")).length) {
             this.handOpen = true;
@@ -1074,12 +1072,14 @@ class TableView {
             return;
         }
         const body = $(".nt-fbody", panel)[0], middle = panel.parentNode;
-        const fightFor = JSON.stringify(this.model.fight, (name, value) => name === "player" ? value && value.id : value) + middle.clientWidth + "x" + middle.clientHeight;
+        // A destiny card that is just being shown takes room too
+        const drawn = this.model.fight.sides.map((s) => [s.player].concat((s.parties || []).map((p) => p.player)).map((p) => p && p.piles.destiny ? 1 : 0));
+        const fightFor = JSON.stringify(drawn) + JSON.stringify(this.model.fight, (name, value) => name === "player" ? value && value.id : value) + middle.clientWidth + "x" + middle.clientHeight;
         if (fightFor === this.fightFor)
             return;
         const over = () => Math.max(body.scrollHeight / Math.max(1, body.clientHeight), body.scrollWidth / Math.max(1, body.clientWidth));
         // Only a number or a word is another one: mostly the size stays, one look tells
-        const shape = JSON.stringify([this.model.fight.kind, this.model.fight.sides.map((s) => [s.cards.length, (s.aside || []).length, (s.parties || []).map((p) => p.cards.length)]), middle.clientWidth, middle.clientHeight]);
+        const shape = JSON.stringify([this.model.fight.kind, drawn, this.model.fight.sides.map((s) => [s.cards.length, (s.aside || []).length, (s.parties || []).map((p) => p.cards.length)]), middle.clientWidth, middle.clientHeight]);
         if (shape === this.fightShape && this.fightFor !== null && over() <= 1) {
             this.fightFor = fightFor;
             return;

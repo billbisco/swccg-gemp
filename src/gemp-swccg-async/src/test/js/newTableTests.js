@@ -223,6 +223,14 @@ const two2 = [[unit(), unit()], [unit(), unit()]], widest = TableLayout.half(two
 assert.deepStrictEqual(plain([widest.lines, TableLayout.half(two2, 4, 60, true).lines, TableLayout.half([], 2, 60, true).lines]), [[1, 1], [2], []]);
 const TableView = load(['tableLayout', 'tableModel', 'displaySettings', 'tableView'], {$: () => ({appendTo() { return this; }, delegate() {}, click() {}, 0: {addEventListener() {}}})})('TableView');
 assert.strictEqual(TableView.esc('<b>"x"'), '&lt;b&gt;&quot;x&quot;');
+// The open hand on a phone: any question that it cannot answer closes it, one with buttons as well (#1806)
+const handAfter = (hand, other) => {
+    const view = {handOpen: true, phone: () => true, ui: {pendingDecisionId: 7}, settings: {get: () => false, toggle() {}}};
+    TableView.prototype.handForQuestion.call(view, {hand: hand, extra: [], sabacc: [], other: other || [], players: [], locations: [], fight: null});
+    return view.handOpen;
+};
+assert.strictEqual(handAfter([{state: ''}]), false, 'answers to press');
+assert.strictEqual(handAfter([{state: ''}], [{state: 'can'}]), false, 'cards elsewhere');
 assert.deepStrictEqual([...TableView.systems([{system: 'B'}, {system: 'A'}, {system: 'B'}])].map((g) => g.name + g.places.length), ['B2', 'A1']);
 const size = (card, known) => { const f = TableView.frame(card, known); return ((f[2] - f[0]) / (f[3] - f[1])).toFixed(2); };
 [[{zone: 'SIDE_OF_TABLE'}, {category: 'OBJECTIVE', title: 'x'}], [{zone: 'AT_LOCATION'}, {category: 'CHARACTER', title: 'a & b'}], [{zone: 'LOCATIONS'}, {category: 'LOCATION', subtype: 'SYSTEM', title: 'x'}], [{zone: 'LOCATIONS', horizontal: true}, {category: 'LOCATION', title: 'x'}]]
