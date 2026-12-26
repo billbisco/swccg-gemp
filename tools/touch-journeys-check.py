@@ -17,7 +17,8 @@ question, and a second answer to the same question is noted. Parts:
 
 Rules: tap, hold, swipe and pinch only, never a mouse. A finger presses only what it can see: before each touch the target
 has to be on the screen (or come there by scrolling with a finger), with nothing on it, and large enough. Every fault is one
-sentence that says what a player could not do.
+sentence that says what a player could not do. The views on the way are looked at with the shared rules (docs/devices.md), and
+the faults of tools/device-known.json are left out; one of a journey itself has the rule "journey" and its sentence as element.
 """
 import argparse, json, os, re, sys, urllib.parse
 from playwright.sync_api import sync_playwright
@@ -212,6 +213,8 @@ class Site(shields.Server):
         self.log.append((method, path, query, form))
         if path == "/guest/status":
             return "application/json", json.dumps({"enabled": True, "games": [], "loggedIn": False})
+        if path == "/deck" and method == "GET" and query["deckName"] not in self.kept:
+            return "text/xml", "<deck/>"
         if path == "/guest/start":
             self.game = Game(ME, BOT, first_game)
             return "application/json", json.dumps({"gameId": "g1", "participantId": ME, "guest": True})
@@ -263,7 +266,7 @@ REACH = """(e) => {
   const label = e.closest('label') || e.id && document.querySelector('label[for="' + CSS.escape(e.id) + '"]'), l = label && label.getBoundingClientRect();
   let w = along(-1, 0) + along(1, 0) + 1, t = along(0, -1) + along(0, 1) + 1;
   if (l && /checkbox|radio/.test(e.type)) { w = Math.max(w, l.width); t = Math.max(t, l.height); }
-  return {x: at[0], y: at[1], w: Math.round(w * scale), h: Math.round(t * scale), card: !!e.closest('.card, [data-card], .cardInDeck, .nt-table, .nt-seat, .nt-fight-panel'), font: parseFloat(getComputedStyle(e).fontSize) * scale};
+  return {x: at[0], y: at[1], w: Math.round(w * scale), h: Math.round(t * scale), card: !!e.closest('.card, [data-card], .cardInDeck, .nt-table, .nt-seat, .nt-fight-panel'), font: parseFloat(getComputedStyle(e).fontSize) * scale, shrunk: scale < .6 ? Math.round(scale * 100) : 0};
 }"""
 
 # WebKit has no way in for a finger that moves: the page gets the same events, and what it leaves alone scrolls
@@ -397,7 +400,9 @@ class Player:
         if "why" in at:
             self.fault("cannot %s: %s" % (words, at["why"]), str(what)[:120], stop=True)
         least = CARD if at["card"] else FINGER - .5
-        if small and (at["w"] < least or at["h"] < least):
+        if at["shrunk"]:
+            self.report(self, "gets a page made for a computer, drawn at %d%%: nothing can be read or hit without zooming" % at["shrunk"], "", "not-fitted", "")
+        elif small and (at["w"] < least or at["h"] < least):
             self.report(self, "has to aim to %s: %d x %d for a finger" % (words, at["w"], at["h"]), str(what)[:120])
         return e, at
 
@@ -447,7 +452,7 @@ class Player:
         e, at = self.reach(what, words)
         self.press(at["x"], at["y"])
         self.wait(200)
-        if at["font"] < 15.9 and self.webkit:
+        if at["font"] < 15.9 and self.webkit and not at["shrunk"]:
             self.report(self, "the page jumps larger when a player wants to %s: the letters are %.0f px, an iPhone zooms in below 16" % (words, at["font"]), str(what)[:100])
         if not self.ok("cannot %s: the field does not take the keyboard" % words, e.evaluate("(e) => document.activeElement === e")):
             e.focus()
@@ -518,10 +523,11 @@ class Player:
         self.look(name)
         about = {"touch": True, "ios": self.webkit, "width": self.sizes[self.sideways][0], "insets": {}, "tall": 0 if self.sideways else self.device.get("tall", 0), "main": main}
         for f in self.page.evaluate(RULES, about):
-            self.report(self, "%s: %s: %s" % (where, f["rule"], f["element"]), ('"%s" ' % f["text"] if f["text"] else "") + f["more"])
+            self.report(self, "%s: %s: %s" % (where, f["rule"], f["element"]), ('"%s" ' % f["text"] if f["text"] else "") + f["more"], f["rule"], f["element"])
 
     def end(self):
-        self.ok("a script failed on the way", not self.page.errors, self.page.errors[:3])
+        errors = [e for e in self.page.errors if "access control checks" not in e]    # WebKit: a question was still open when the page was left
+        self.ok("a script failed on the way", not errors, errors[:3])
 
 
 def hash_of(text):
@@ -1047,6 +1053,19 @@ def builder(p):
             p.tap("#manageDecks > button[title^='Save deck']", "save " + name, twice=True)
             p.wait(400)
             p.ok("cannot save " + name, len(s.sent) > before and s.sent[-1]["deckContents"] == "1_3,1_3,1_4,1_5,1_6|200_1", s.sent[-1:])
+            press("Validate Deck")
+            p.wait(400)
+            p.look(layout + "-checked")
+            p.ok("cannot check a deck " + name, any(w in ("/deck/stats", "/deck/legality") for m, w, q, f in s.log), [w for m, w, q, f in s.log][-4:])
+            while p.find(".ui-dialog-titlebar-close"):
+                p.tap(".ui-dialog-titlebar-close", "close the answer about the deck")
+            tab("deck")
+            before = len(s.sent)
+            with p.page.expect_file_chooser(timeout=5000) as picker:
+                p.tap("#manageDecks > button[title^='Import Deck']", "import a deck " + name)
+            picker.value.set_files({"name": "From my phone.xml", "mimeType": "text/xml", "buffer": ("<deck>" + shields.undo.card("card", "1_3") + shields.undo.card("card", "1_8") + "</deck>").encode()})
+            p.wait(2000)
+            p.ok("cannot import a deck " + name, len(s.sent) > before and s.sent[-1]["deckContents"].startswith("1_3,1_8") and s.sent[-1]["deckName"] == "From my phone", s.sent[-1:])
         except Trouble:
             pass
         p.end()
@@ -1154,10 +1173,23 @@ def replay(p):
 # ----------------------------------------------------------------------------------------------------------------- main
 
 FAULTS = {}
+KNOWN = json.load(open(os.path.join(HERE, "device-known.json"), encoding="utf-8"))["faults"]
 
 
-def report(p, sentence, seen=""):
+PAGES = {"hall": "hall.html", "builder": "deckBuild.html", "deckfinder": "decks.html"}     # the others play in game.html
+
+
+def known(p, rule, element):
+    """Whether tools/device-known.json has this fault, for any state of the page."""
+    names = {p.device["id"], p.name.replace("-sideways", " sideways"), p.device["id"] + " upright" if not p.sideways else "", p.device["group"], "touch", "*"}
+    among = lambda asked: bool(set(asked if isinstance(asked, list) else [asked]) & names)
+    return any(e["page"] == PAGES.get(p.part, "game.html") and e["rule"] == rule and e["element"] == element and among(e["device"]) for e in KNOWN)
+
+
+def report(p, sentence, seen="", rule="journey", element=None):
     """The same fault on many devices is one line."""
+    if known(p, rule, sentence if element is None else element):
+        return
     where = FAULTS.setdefault((p.part, sentence), {})
     if p.name not in where:
         where[p.name] = seen
