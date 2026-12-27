@@ -1447,12 +1447,13 @@
     "description": "Your Sense cancels an Interrupt you played.",
     "points": 1,
     "group": "Interrupts & Effects",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "i-am-altering-the-deal",
     "name": "I Am Altering The Deal",
-    "description": "Your Alter cancels your Effect.",
+    "description": "Your Sense cancels an Interrupt you played, or your Alter cancels your Effect.",
     "points": 1,
     "group": "Interrupts & Effects",
     "side": "Generic"

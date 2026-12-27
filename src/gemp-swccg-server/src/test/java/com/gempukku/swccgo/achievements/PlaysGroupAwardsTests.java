@@ -29,6 +29,16 @@ public class PlaysGroupAwardsTests {
     }
 
     @Test
+    public void senseCancelingYourOwnInterruptIsAlteringTheDeal() {
+        List<EarnedAchievement> awards = PlaysGroupAwards.senseAlter("Luke", "Luke", PlaysGroupAwards.SENSE, PlaysGroupAwards.INTERRUPT, true);
+
+        assertTrue(ids(awards, "Luke").contains(PlaysGroupAwards.I_AM_ALTERING));
+        assertFalse(ids(awards, "Luke").contains(PlaysGroupAwards.A_PRESENCE));
+        assertFalse(ids(awards, "Luke").contains(PlaysGroupAwards.I_SENSE_SOMETHING));
+        assertFalse(ids(awards, "Luke").contains(PlaysGroupAwards.THE_WEAK_MINDED));
+    }
+
+    @Test
     public void houjixCancelingTenEarnsBothSides() {
         List<EarnedAchievement> awards = PlaysGroupAwards.beast("Luke", "Vader", PlaysGroupAwards.HOUJIX, 10);
 
