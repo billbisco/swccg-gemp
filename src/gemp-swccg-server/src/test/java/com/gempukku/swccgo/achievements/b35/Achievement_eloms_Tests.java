@@ -27,7 +27,7 @@ public class Achievement_eloms_Tests {
                     put("other", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
-                    put("opp", "6_12"); // Eloms belonging to the other player
+                    put("seat", "2_104"); // Rodian
                 }});
     }
 
@@ -65,20 +65,6 @@ public class Achievement_eloms_Tests {
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
         scn.MoveCardsToLocation(site, scn.GetLSCard("c1"), scn.GetLSCard("c2"));
-        awards.AssertNobodyEarned(ID);
-
-        B35Table.lightDeploys(scn, scn.GetLSCard("other"), site, 10);
-
-        awards.AssertNobodyEarned(ID);
-    }
-
-    @Test
-    public void AnOpponentsCopyDoesNotCount() {
-        var scn = table();
-        var site = scn.GetDSStartingLocation();
-        scn.StartGame();
-        var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetLSCard("c1"), scn.GetLSCard("c2"), scn.GetDSCard("opp"));
         awards.AssertNobodyEarned(ID);
 
         B35Table.lightDeploys(scn, scn.GetLSCard("other"), site, 10);

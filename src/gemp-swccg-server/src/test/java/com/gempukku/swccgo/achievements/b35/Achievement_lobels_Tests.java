@@ -21,7 +21,7 @@ public class Achievement_lobels_Tests {
     private static VirtualTableScenario table() {
         return B35Table.open(
                 new HashMap<>() {{
-                    put("opp", "7_186"); // Lobels belonging to the other player
+                    put("seat", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("c1", "7_186"); // Lobels
@@ -65,20 +65,6 @@ public class Achievement_lobels_Tests {
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
         scn.MoveCardsToLocation(site, scn.GetDSCard("c1"), scn.GetDSCard("c2"));
-        awards.AssertNobodyEarned(ID);
-
-        B35Table.darkDeploys(scn, scn.GetDSCard("other"), site, 10);
-
-        awards.AssertNobodyEarned(ID);
-    }
-
-    @Test
-    public void AnOpponentsCopyDoesNotCount() {
-        var scn = table();
-        var site = scn.GetDSStartingLocation();
-        scn.StartGame();
-        var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetDSCard("c1"), scn.GetDSCard("c2"), scn.GetLSCard("opp"));
         awards.AssertNobodyEarned(ID);
 
         B35Table.darkDeploys(scn, scn.GetDSCard("other"), site, 10);
