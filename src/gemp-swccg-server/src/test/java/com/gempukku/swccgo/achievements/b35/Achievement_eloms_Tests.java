@@ -21,9 +21,9 @@ public class Achievement_eloms_Tests {
     private static VirtualTableScenario table() {
         return B35Table.open(
                 new HashMap<>() {{
-                    put("c1", "6_12"); // Eloms
-                    put("c2", "6_12"); // Eloms
-                    put("c3", "6_12"); // Eloms
+                    put("c1", "6_12o"); // Elom, printed text
+                    put("c2", "6_12o"); // Elom, printed text
+                    put("c3", "6_12o"); // Elom, printed text
                     put("other", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
