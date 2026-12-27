@@ -227,6 +227,26 @@ public class WompHuntMatchTests {
         assertFalse(WompHuntMatch.fightWins(5, WompHuntMatch.plan(24, 1).boss ? 8 + 2 : 4));
     }
 
+    @Test
+    public void EveryStripHasSomeoneAndTheBlasterLukeIsOnTheTable() {
+        WompHuntMatch match = new WompHuntMatch("EIGHT", "H0", 8, new Random(1));
+        for (int i = 0; i < 8; i++)
+            match.join("H" + i);
+        match.start(1_000);
+        assertEquals(8, match.npcs.size());
+        boolean[] seen = new boolean[8];
+        for (WompHuntMatch.Npc npc : match.npcs)
+            seen[WompHuntMatch.zoneOwner(npc.x, 8)] = true;
+        for (boolean strip : seen)
+            assertTrue(strip);
+        match.jumpToWave(10, 2_000);
+        WompHuntMatch.Npc luke = match.npcNamed("Luke Skywalker");
+        assertNotNull(luke);
+        assertEquals(WompHuntMatch.Weapon.BLASTER, luke.weapon);
+        assertEquals(3, luke.power);
+        assertEquals(4, luke.ability);
+    }
+
     private static WompHuntMatch solo(long now) {
         WompHuntMatch match = new WompHuntMatch("SOLO", "Solo", 1, new Random(2));
         match.join("Solo");

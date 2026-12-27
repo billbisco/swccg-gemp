@@ -263,19 +263,19 @@ public final class WompHuntMatch {
         return seats;
     }
 
-    public int filled() {
+    public synchronized int filled() {
         return hunters.size();
     }
 
-    public boolean started() {
+    public synchronized boolean started() {
         return started;
     }
 
-    public boolean over() {
+    public synchronized boolean over() {
         return over;
     }
 
-    public int join(String name) {
+    public synchronized int join(String name) {
         if (name == null || name.isBlank())
             return -1;
         for (Hunter hunter : hunters)
@@ -288,12 +288,12 @@ public final class WompHuntMatch {
         return hunter.seat;
     }
 
-    public void queueDestiny(int... values) {
+    public synchronized void queueDestiny(int... values) {
         for (int value : values)
             destinyQueue.add(value);
     }
 
-    public void start(long now) {
+    public synchronized void start(long now) {
         if (started || hunters.isEmpty())
             return;
         started = true;
@@ -303,7 +303,7 @@ public final class WompHuntMatch {
     }
 
     /** Opens a later wave directly. Tests and only tests should call this. */
-    public void jumpToWave(int wave, long now) {
+    public synchronized void jumpToWave(int wave, long now) {
         if (hunters.isEmpty())
             throw new IllegalStateException("join first");
         started = true;
@@ -361,7 +361,7 @@ public final class WompHuntMatch {
         pest.nextLunge = until + 5000;
     }
 
-    public void aim(String name, double x, double y, boolean shot, long now) {
+    public synchronized void aim(String name, double x, double y, boolean shot, long now) {
         Hunter hunter = hunter(name);
         if (hunter == null || hunter.fired || over)
             return;
@@ -708,13 +708,25 @@ public final class WompHuntMatch {
             if (plan.wave >= 8)
                 rows.add(new String[]{"Luke Skywalker", "3", "4", plan.wave >= 10 ? "BLASTER" : "NONE"});
         }
-        int count = plan.boss ? 1 : Math.min(rows.size(), Math.max(plan.wave == 1 ? 2 : 1, Math.min(6, zones == 1 ? 2 : zones)));
-        if (!plan.boss && plan.site == Site.BEGGARS)
-            count = Math.max(count, Math.min(2, rows.size()));
+        int count = plan.boss ? 1 : Math.max(zones, plan.wave == 1 ? 2 : 1);
+        count = Math.min(8, count);
+        List<String[]> picked = new ArrayList<>();
+        for (int i = 0; i < count; i++)
+            picked.add(rows.get(i % rows.size()));
+        if (!plan.boss && plan.wave >= 8) {
+            boolean present = false;
+            for (String[] row : picked)
+                if ("Luke Skywalker".equals(row[0]))
+                    present = true;
+            if (!present)
+                picked.set(picked.size() - 1, rows.get(rows.size() - 1));
+        }
         List<Npc> cast = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            String[] row = rows.get(i % rows.size());
-            double x = (i + 0.5) * WIDTH / count;
+        int strips = Math.max(1, zones);
+        for (int i = 0; i < picked.size(); i++) {
+            String[] row = picked.get(i);
+            int strip = plan.boss ? Math.floorMod(plan.wave, strips) : (strips == 1 ? 0 : i % strips);
+            double x = strips == 1 ? (i + 0.5) * WIDTH / picked.size() : (strip + 0.5) * WIDTH / strips;
             double y = HEIGHT * 0.62;
             cast.add(new Npc(nextNpcId++, row[0], Integer.parseInt(row[1]), Integer.parseInt(row[2]),
                     Weapon.valueOf(row[3]), x, y));
@@ -737,7 +749,7 @@ public final class WompHuntMatch {
         return Math.max(min, Math.min(max, value));
     }
 
-    public Map<String, Object> snapshot(String viewer, long now) {
+    public synchronized Map<String, Object> snapshot(String viewer, long now) {
         advanceTo(now);
         dropOldClips(now);
         Map<String, Object> body = new LinkedHashMap<>();
