@@ -19,7 +19,7 @@ Detection: `com.gempukku.swccgo.achievements.modules.Batch30Module`. Tests: `ach
 | republic-credits-are-no-good-out-here | Republic Credits Are No Good Out Here | 3 | Generic | `RetrieveForceResult` whose source is a Tatooine: Marketplace; each retrieval counted once (amount retrieved so far = 1), third one earns | Dark retrieves in 3 control phases (earned once, detail 3); Light retrieves 3 times; Dark twice |
 | he-has-too-much-of-his-father-in-him | He Has Too Much Of His Father In Him | 3 | Light Side | card deployed or moved to Tatooine: Lars' Moisture Farm: the light side player has `Filters.Luke`, `Filters.Owen` and `Filters.Beru` there (the Reflections II combo counts for Owen and Beru) | Beru joins Luke and Owen; Owen Lars & Beru Lars joins Luke; Owen at the Marketplace |
 | beggars-canyon-run | Beggar's Canyon Run | 3 | Light Side | `ForceDrainCompletedResult` at Tatooine: Beggar's Canyon by the light side player, who controls it with a T-16 there (same test as the card's `ControlsWithCondition`) | Incom T-16 Skyhopper holds it, drain 2; Rebel Trooper holds it, drain 1; Dark drains there |
-| crazy-old-wizard | Crazy Old Wizard | 3 | Light Side | new fact `old-ben-revived` (hook below) | Old Ben revives the forfeited Rebel Trooper; Old Ben & Noble Sacrifice does the same; Light lets the forfeit stand |
+| crazy-old-wizard | Crazy Old Wizard | 3 | Light Side | new fact `old-ben-revived` (hook below) | Old Ben revives the forfeited Rebel Trooper; Old Ben & Noble Sacrifice does the same; Light lets the forfeit stand; Ben Kenobi (7_4, printed 7_4o, Decipher errata 7_4d) revives Beru Lars at Cloud City: Chasm Walkway and at the Marketplace; Ben Kenobi declines; Field Dressing returns the trooper |
 | last-minute-adjustments | Last-Minute Adjustments | 3 | Generic | new fact `podracer-bay-exchange` (hook below) remembered per player; at `PodraceFinishedResult` the winner earns it if they exchanged this game | Light exchanges a 7 for a 7 then wins with 25; Dark exchanges then wins with 29; Light wins without exchanging |
 | help-you-i-can-yes | Help You I Can, Yes | 3 | Light Side | new fact `yodas-hut-attrition` (hook below) | Yoda at his hut cuts attrition 3 to 1 in a battle at the Marketplace; Light passes the hut |
 | echo-command | Echo Command | 1 | Light Side | card deployed or moved to Hoth: Echo Command Center (War Room): the light side player controls it with a leader there | Rieekan deployed to the empty site; Rieekan beside a Stormtrooper; a Rebel Trooper alone |
@@ -43,6 +43,10 @@ attached (null-checked); it changes nothing in the game.
   and `Card1_100o` extend it): `onCardFact(game, player, "old-ben-revived", character)` after its
   `PlaceAtLocationFromLostPileEffect`, when the character is back in play. The placement only emits a
   `PlaceCardInPlayResult`, which does not say which card did it.
+- `gemp-swccg-cards/.../set7/light/Card7_004.java` (Ben Kenobi; the printed `Card7_004o` and Decipher errata `Card7_004d`
+  override the trigger and report the same way): the same fact `old-ben-revived`, so Ben Kenobi's revive earns Crazy Old
+  Wizard too, at any site. The action notes Light's Lost Pile just before its `PlaceAtLocationFromLostPileEffect` and,
+  after it, reports each card that was in that pile and is now back in play.
 - `gemp-swccg-cards/.../set4/light/Card4_089.java` (Dagobah: Yoda's Hut): `onCardFact(game, player,
   "yodas-hut-attrition", hut)` after its `ReduceAttritionEffect`. No result is emitted for reduced attrition.
 - `gemp-swccg-cards/.../set11/light/Card11_045.java` (Tatooine: Podracer Bay, both sides' actions):
