@@ -9,6 +9,8 @@ public final class PlaysGroupAwards {
     public static final String I_SENSE_SOMETHING = "i-sense-something";
     public static final String STRONG_INFLUENCE = "strong-influence";
     public static final String THE_WEAK_MINDED = "the-weak-minded";
+    /** A Presence I've Not Felt Since (a-presence-ive-not-felt-since) was combined into I Am Altering The Deal
+     *  (Bill, 27 Dec 2026). The catalog keeps it retired so awards stored before then still show. */
     public static final String A_PRESENCE = "a-presence-ive-not-felt-since";
     public static final String I_AM_ALTERING = "i-am-altering-the-deal";
     public static final String LOYAL_BEAST = "loyal-beast";
@@ -92,9 +94,8 @@ public final class PlaysGroupAwards {
         if (!interrupt && !effect)
             return awards;
         if (sameOwner) {
-            if (sense && interrupt)
-                add(awards, actor, A_PRESENCE);
-            if (alter && effect)
+            // I Am Altering The Deal: your own Sense cancels your own Interrupt, or your own Alter cancels your own Effect.
+            if ((sense && interrupt) || (alter && effect))
                 add(awards, actor, I_AM_ALTERING);
             return awards;
         }
