@@ -1,0 +1,19 @@
+html, body { margin: 0; height: 100%; background: #1a120c; color: #f3e6d0; font-family: Georgia, serif; }
+#hunt { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+#sky { position: absolute; inset: 0; }
+#hud { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 12px; padding: 8px 12px; background: rgba(0,0,0,.45); z-index: 2; flex-wrap: wrap; }
+.seat { min-width: 120px; }
+.seat b { display: block; }
+.seat.fired { opacity: .45; }
+#site { position: absolute; top: 52px; left: 0; right: 0; text-align: center; z-index: 2; font-size: 22px; text-shadow: 0 2px 0 #000; }
+#note { position: absolute; left: 8px; right: 8px; bottom: 6px; z-index: 2; font-size: 13px; text-align: center; opacity: .9; }
+#lobby, #over { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+.card { background: #2a2118; border: 2px solid #e6c27a; padding: 22px; max-width: 440px; text-align: center; }
+.code { font-size: 40px; letter-spacing: 6px; }
+button.go { font-size: 18px; margin-top: 12px; }
+.clip { position: absolute; z-index: 3; width: 148px; pointer-events: none; }
+.destiny { background: #f7f1e1; color: #1a120c; border-radius: 8px; padding: 6px 8px; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+.destiny .num { font-size: 28px; font-weight: bold; }
+.destiny .eq { font-size: 13px; }
+.chomped { color: #ffb4a2; }
+.safe { color: #c8f7c5; }

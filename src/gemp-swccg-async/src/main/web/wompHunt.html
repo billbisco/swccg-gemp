@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Womp Hunt</title>
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/wompHunt.css?v=20261227-womp">
+    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHunt.js?v=20261227-womp"></script>
+</head>
+<body>
+<div id="hunt">
+    <canvas id="sky"></canvas>
+    <div id="hud"></div>
+    <div id="site"></div>
+    <div id="clips"></div>
+    <div id="note"></div>
+    <div id="lobby" style="display:none"></div>
+    <div id="over" style="display:none"></div>
+</div>
+<script type="text/javascript">
+    $(function () { window.wompHunt = new WompHuntPage().start(); });
+</script>
+</body>
+</html>

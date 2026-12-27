@@ -778,6 +778,8 @@ var GempSwccgHallUI = Class.extend({
                 that.showPlaySelection();
             } else if (that.senatePanel != null && that.senatePanel.isOpen()) {
                 that.showPlaySelection();
+            } else if (that.wompHuntPanel != null && that.wompHuntPanel.isOpen()) {
+                that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
                     || (that.playBotPanel != null && that.playBotPanel.is(":visible"))
                     || (that.playTournamentSelectionPanel != null && that.playTournamentSelectionPanel.is(":visible"))
@@ -829,6 +831,10 @@ var GempSwccgHallUI = Class.extend({
         if (typeof SenateBattlePanel !== "undefined" && SenateBattlePanel) {
             this.senatePanel = new SenateBattlePanel(this);
             this.playSelectionPanel.append(this.senatePanel.choiceButton());
+        }
+        if (typeof WompHuntPanel !== "undefined" && WompHuntPanel) {
+            this.wompHuntPanel = new WompHuntPanel(this);
+            this.playSelectionPanel.append(this.wompHuntPanel.choiceButton());
         }
         panel.append(this.playSelectionPanel);
 
@@ -927,6 +933,8 @@ var GempSwccgHallUI = Class.extend({
             panel.append(this.lightsaberPanel.panel);
         if (this.senatePanel != null)
             panel.append(this.senatePanel.panel);
+        if (this.wompHuntPanel != null)
+            panel.append(this.wompHuntPanel.panel);
         var thatSabacc = this;
         this.sabaccDealerSelect.bind("change", function () { thatSabacc.fillSabaccDecks(); });
         this.sabaccStakesSelect.bind("change", function () { thatSabacc.sabaccRefreshStakeNote(); });
@@ -2295,6 +2303,20 @@ var GempSwccgHallUI = Class.extend({
             this.lightsaberPanel.hide();
         if (this.senatePanel != null)
             this.senatePanel.hide();
+        if (this.wompHuntPanel != null)
+            this.wompHuntPanel.hide();
+    },
+
+    showWompHuntPanel:function() {
+        if (this.wompHuntPanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "womphunt";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Womp Hunt");
+        this.wompHuntPanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
     },
 
     showSenatePanel:function() {

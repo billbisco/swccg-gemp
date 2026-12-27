@@ -40,6 +40,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final GameHistoryRequestHandler _gameHistoryRequestHandler;
     private final AchievementsRequestHandler _achievementsRequestHandler;
     private final SabaccRequestHandler _sabaccRequestHandler;
+    private final WompHuntRequestHandler _wompHuntRequestHandler;
     private final PodraceRequestHandler _podraceRequestHandler;
     private final LightsaberRequestHandler _lightsaberRequestHandler;
     private final SenateRequestHandler _senateRequestHandler;
@@ -102,6 +103,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _gameHistoryRequestHandler = new GameHistoryRequestHandler(context);
         _achievementsRequestHandler = new AchievementsRequestHandler(context);
         _sabaccRequestHandler = new SabaccRequestHandler(context);
+        _wompHuntRequestHandler = new WompHuntRequestHandler(context);
         _podraceRequestHandler = new PodraceRequestHandler(context);
         _lightsaberRequestHandler = new LightsaberRequestHandler(context);
         _senateRequestHandler = new SenateRequestHandler(context);
@@ -302,6 +304,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "lr-event")) {
                 _lrEventRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lr-event".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "wompHunt")) {
+                _wompHuntRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "wompHunt".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "sabacc")) {
                 // Sabacc (swccg-guild/work#89): a Beta on Test and Play, off with sabacc.enabled=false
