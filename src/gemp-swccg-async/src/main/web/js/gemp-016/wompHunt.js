@@ -47,8 +47,7 @@ WompHuntPage.prototype.start = function () {
         success: function () { that.arm(); },
         error: function (xhr) {
             if (xhr && xhr.status === 401) {
-                var back = location.pathname + location.search;
-                location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" + encodeURIComponent(back);
+                location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" + encodeURIComponent(that.returnPath());
                 return;
             }
             $("#lobby").show().html("<div class='card'><p>That hunt is full or already over.</p></div>");
@@ -71,8 +70,18 @@ WompHuntPage.prototype.fit = function () {
 };
 
 WompHuntPage.prototype.point = function (pageX, pageY) {
-    this.aimX = pageX / this.canvas.width * 1000;
-    this.aimY = pageY / this.canvas.height * 560;
+    var box = this.canvas.getBoundingClientRect();
+    var x = pageX - (window.pageXOffset || 0) - box.left;
+    var y = pageY - (window.pageYOffset || 0) - box.top;
+    this.aimX = box.width ? x / box.width * 1000 : 500;
+    this.aimY = box.height ? y / box.height * 560 : 280;
+};
+
+WompHuntPage.prototype.returnPath = function () {
+    var path = location.pathname + location.search;
+    if (typeof GEMP_UI_ROOT === "string" && path.indexOf(GEMP_UI_ROOT) !== 0)
+        path = GEMP_UI_ROOT + "wompHunt.html" + location.search;
+    return path;
 };
 
 WompHuntPage.prototype.poll = function () {
@@ -96,8 +105,7 @@ WompHuntPage.prototype.poll = function () {
         error: function (xhr) {
             that.busy = false;
             if (xhr && xhr.status === 401) {
-                var back = location.pathname + location.search;
-                location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" + encodeURIComponent(back);
+                location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" + encodeURIComponent(that.returnPath());
             }
         }
     });
@@ -214,30 +222,33 @@ WompHuntPage.prototype.clips = function (clips) {
     var html = "";
     for (var i = 0; i < clips.length; i++) {
         var c = clips[i];
+        var title = "Destiny";
+        var num = c.destiny;
         var eq;
-        if (c.fight === "hit")
-            eq = "No bite.";
-        else if (c.scurrier)
-            eq = "Ferocity " + (c.siteBonus ? "2 + " + c.siteBonus + " here = " : "") + c.ferocity;
-        else if (c.boss)
-            eq = "Destiny " + c.destiny + " + " + c.bossPip + " boss = " + c.ferocity;
-        else
-            eq = "Destiny " + c.destiny + " + " + c.others + " other rats"
-                + (c.superPip ? " + 1 super" : "") + " = " + c.ferocity;
-        var vs = " vs power " + c.power;
-        if (c.addedDestiny != null)
-            vs += " + destiny " + c.addedDestiny + " = " + c.defenderTotal;
-        var fight = "";
-        if (c.fight === "hit")
-            fight = "<div class='safe'>Fights back " + c.fightTotal + " &gt; defense " + c.defense + ". The rat is lost.</div>";
-        else if (c.fight === "miss")
-            fight = "<div>Fights back " + c.fightTotal + " vs defense " + c.defense + ". The rat still bites.</div>";
-        var result = c.eaten ? "<div class='chomped'>Eaten</div>" : "<div class='safe'>Stays standing</div>";
-        if (c.fight === "hit")
-            result = "";
+        if (c.fight === "hit") {
+            title = "Fight back";
+            num = c.fightTotal;
+            eq = "Beats defense " + c.defense + ". The rat is lost.";
+        } else if (c.scurrier) {
+            title = "Ferocity";
+            num = c.ferocity;
+            eq = (c.siteBonus ? "2 + " + c.siteBonus + " here" : "A fixed ferocity, no destiny draw");
+        } else if (c.boss) {
+            eq = "Destiny " + c.destiny + " + " + c.bossPip + " boss";
+        } else {
+            eq = "Destiny " + c.destiny + " + " + c.others + " other rats" + (c.superPip ? " + 1 super" : "");
+        }
+        if (c.fight !== "hit") {
+            eq += " = " + c.ferocity + " vs power " + c.power;
+            if (c.addedDestiny != null)
+                eq += " + destiny " + c.addedDestiny;
+        }
+        var fight = c.fight === "miss"
+            ? "<div>Fights back " + c.fightTotal + " vs defense " + c.defense + ". The rat still bites.</div>" : "";
+        var result = c.fight === "hit" ? "" : (c.eaten ? "<div class='chomped'>Eaten</div>" : "<div class='safe'>Stays standing</div>");
         html += "<div class='clip' style='left:" + this.sx(c.x) + "px;top:" + (this.sy(c.y) - 120) + "px'>"
-            + "<div class='destiny'><div>Destiny</div><div class='num'>" + (c.destiny == null ? "—" : c.destiny) + "</div>"
-            + "<div class='eq'>" + eq + vs + "</div>" + fight + result + "<div>" + this.esc(c.npc) + "</div></div></div>";
+            + "<div class='destiny'><div>" + title + "</div><div class='num'>" + num + "</div>"
+            + "<div class='eq'>" + eq + "</div>" + fight + result + "<div>" + this.esc(c.npc) + "</div></div></div>";
     }
     $("#clips").html(html);
 };
