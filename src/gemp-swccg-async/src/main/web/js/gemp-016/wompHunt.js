@@ -7,6 +7,9 @@ function WompHuntPage() {
     this.shot = false;
     this.view = null;
     this.timer = null;
+    this.lobbyKey = "";
+    this.overKey = "";
+    this.touched = 0;
 }
 
 WompHuntPage.prototype.start = function () {
@@ -15,13 +18,19 @@ WompHuntPage.prototype.start = function () {
     this.ctx = this.canvas.getContext("2d");
     this.fit();
     $(window).bind("resize", function () { that.fit(); });
-    var sky = $("#hunt");
+    var sky = $(this.canvas);
     sky.bind("mousemove", function (event) { that.point(event.pageX, event.pageY); });
-    sky.bind("click", function (event) { that.point(event.pageX, event.pageY); that.shot = true; });
+    sky.bind("click", function (event) {
+        if (that.touched && Date.now() - that.touched < 700)
+            return;
+        that.point(event.pageX, event.pageY);
+        that.shot = true;
+    });
     sky.bind("touchstart touchmove", function (event) {
         var touch = event.originalEvent.touches[0];
         if (!touch)
             return;
+        that.touched = Date.now();
         that.point(touch.pageX, touch.pageY);
         if (event.type === "touchstart")
             that.shot = true;
@@ -35,12 +44,25 @@ WompHuntPage.prototype.start = function () {
         type: "POST",
         url: GEMP_SERVER + "/wompHunt/join",
         data: {matchId: this.matchId},
-        complete: function () {
-            that.poll();
-            that.timer = setInterval(function () { that.poll(); }, 100);
+        success: function () { that.arm(); },
+        error: function (xhr) {
+            if (xhr && xhr.status === 401) {
+                var back = location.pathname + location.search;
+                location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" + encodeURIComponent(back);
+                return;
+            }
+            $("#lobby").show().html("<div class='card'><p>That hunt is full or already over.</p></div>");
         }
     });
     return this;
+};
+
+WompHuntPage.prototype.arm = function () {
+    var that = this;
+    if (this.timer)
+        return;
+    this.poll();
+    this.timer = setInterval(function () { that.poll(); }, 100);
 };
 
 WompHuntPage.prototype.fit = function () {
@@ -114,8 +136,11 @@ WompHuntPage.prototype.draw = function () {
         if (!players[i].fired)
             this.reticle(players[i], players[i].name === view.you);
 
-    $("#site").text((view.site || "") + (view.boss ? "  ·  boss" : "") + (view.enraged ? "  ·  enraged" : "")
-        + "   wave " + (view.wave || "") + "   left " + (view.remaining || 0));
+    var banner = (view.site || "") + (view.boss ? "  ·  boss" : "") + (view.enraged ? "  ·  enraged" : "")
+        + "   wave " + (view.wave || "") + "   left " + (view.remaining || 0);
+    if (view.traveling)
+        banner = "Clear. Next site is coming.   wave " + (view.wave || "");
+    $("#site").text(banner);
     $("#note").text(view.note || "");
     this.hud(players, view.you);
     this.clips(view.clips || []);
@@ -190,8 +215,10 @@ WompHuntPage.prototype.clips = function (clips) {
     for (var i = 0; i < clips.length; i++) {
         var c = clips[i];
         var eq;
-        if (c.scurrier)
-            eq = "Ferocity " + (c.siteBonus ? "2 + " + c.siteBonus + " at a spaceport = " : "") + c.ferocity;
+        if (c.fight === "hit")
+            eq = "No bite.";
+        else if (c.scurrier)
+            eq = "Ferocity " + (c.siteBonus ? "2 + " + c.siteBonus + " here = " : "") + c.ferocity;
         else if (c.boss)
             eq = "Destiny " + c.destiny + " + " + c.bossPip + " boss = " + c.ferocity;
         else
@@ -218,11 +245,17 @@ WompHuntPage.prototype.clips = function (clips) {
 WompHuntPage.prototype.lobby = function (view) {
     if (view.started) {
         $("#lobby").hide();
+        this.lobbyKey = "";
         return;
     }
+    var count = (view.players || []).length;
+    var key = view.matchId + ":" + count + ":" + (view.you === view.host);
+    if (key === this.lobbyKey)
+        return;
+    this.lobbyKey = key;
     var mine = view.you === view.host;
     var html = "<div class='card'><p>Hunt code</p><div class='code'>" + this.esc(view.matchId) + "</div>"
-        + "<p>" + (view.players || []).length + " / " + view.seats + " shooters</p>";
+        + "<p>" + count + " / " + view.seats + " shooters</p>";
     if (mine)
         html += "<button class='go' id='start-hunt' type='button'>Start</button>";
     else
@@ -230,7 +263,8 @@ WompHuntPage.prototype.lobby = function (view) {
     html += "</div>";
     $("#lobby").show().html(html);
     var that = this;
-    $("#start-hunt").bind("click", function () {
+    $("#start-hunt").bind("click", function (event) {
+        event.stopPropagation();
         $.ajax({type: "POST", url: GEMP_SERVER + "/wompHunt/start", data: {matchId: that.matchId}});
     });
 };
@@ -238,16 +272,22 @@ WompHuntPage.prototype.lobby = function (view) {
 WompHuntPage.prototype.over = function (view) {
     if (!view.over) {
         $("#over").hide();
+        this.overKey = "";
         return;
     }
     var players = (view.players || []).slice().sort(function (a, b) { return b.score - a.score; });
+    var key = players.map(function (p) { return p.name + p.score; }).join("|");
+    if (key === this.overKey)
+        return;
+    this.overKey = key;
     var html = "<div class='card'><h2>Fired</h2><ol>";
     for (var i = 0; i < players.length; i++)
         html += "<li>" + this.esc(players[i].name) + " · " + players[i].score + "</li>";
     html += "</ol><button class='go' id='rematch' type='button'>Rematch</button></div>";
     $("#over").show().html(html);
     var seats = view.seats || 1;
-    $("#rematch").bind("click", function () {
+    $("#rematch").bind("click", function (event) {
+        event.stopPropagation();
         $.ajax({
             type: "POST",
             url: GEMP_SERVER + "/wompHunt/open",

@@ -234,6 +234,7 @@ public final class WompHuntMatch {
     final List<Clip> clips = new ArrayList<>();
 
     int wave;
+    int zones = 1;
     Plan current;
     boolean started;
     boolean over;
@@ -548,7 +549,7 @@ public final class WompHuntMatch {
     }
 
     private void charge(Npc npc) {
-        int zone = zoneOwner(npc.x, hunters.size());
+        int zone = zoneOwner(npc.x, zones);
         if (zone < 0 || zone >= hunters.size())
             return;
         Hunter hunter = hunters.get(zone);
@@ -633,7 +634,8 @@ public final class WompHuntMatch {
     }
 
     private void beginWave(long now) {
-        current = plan(wave, hunters.size());
+        zones = Math.max(1, hunters.size());
+        current = plan(wave, zones);
         enraged = false;
         npcs.clear();
         pests.clear();
@@ -706,7 +708,7 @@ public final class WompHuntMatch {
             if (plan.wave >= 8)
                 rows.add(new String[]{"Luke Skywalker", "3", "4", plan.wave >= 10 ? "BLASTER" : "NONE"});
         }
-        int count = plan.boss ? 1 : Math.min(rows.size(), Math.max(plan.wave == 1 ? 2 : 1, Math.min(6, hunters.size() == 1 ? 2 : hunters.size())));
+        int count = plan.boss ? 1 : Math.min(rows.size(), Math.max(plan.wave == 1 ? 2 : 1, Math.min(6, zones == 1 ? 2 : zones)));
         if (!plan.boss && plan.site == Site.BEGGARS)
             count = Math.max(count, Math.min(2, rows.size()));
         List<Npc> cast = new ArrayList<>();
@@ -777,7 +779,7 @@ public final class WompHuntMatch {
             row.put("x", npc.x);
             row.put("y", npc.y);
             row.put("alive", npc.alive);
-            row.put("zone", zoneOwner(npc.x, Math.max(1, hunters.size())));
+            row.put("zone", zoneOwner(npc.x, zones));
             npcRows.add(row);
         }
         body.put("npcs", npcRows);
