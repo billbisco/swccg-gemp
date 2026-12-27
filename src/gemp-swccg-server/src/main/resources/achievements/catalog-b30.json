@@ -58,7 +58,7 @@
   {
     "id": "crazy-old-wizard",
     "name": "Crazy Old Wizard",
-    "description": "Your Old Ben returns a character you just forfeited at a Tatooine site to that site.",
+    "description": "Your Old Ben or Ben Kenobi revives a character you just forfeited.",
     "points": 3,
     "group": "Locations",
     "side": "Light Side"

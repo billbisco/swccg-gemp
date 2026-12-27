@@ -11,9 +11,11 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PlaceAtLocationFromLostPileEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -49,9 +51,20 @@ public class Card7_004d extends Card7_004 {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             // Perform result(s)
+            // Achievements (report only): remember the Lost Pile before the revive, to name the character it brings back.
+            final List<PhysicalCard> lostPileBefore = new LinkedList<>();
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            lostPileBefore.clear();
+                            lostPileBefore.addAll(game.getGameState().getLostPile(playerId));
+                        }
+                    });
             action.appendEffect(
                     new PlaceAtLocationFromLostPileEffect(action, playerId, Filters.and(Filters.your(self), Filters.character,
                             Filters.forfeitedFromLocationThisTurn(Filters.sameSite(self))), Filters.sameSite(self), false, false));
+            action.appendEffect(reportRevive(action, playerId, lostPileBefore));
             return Collections.singletonList(action);
         }
         return null;
