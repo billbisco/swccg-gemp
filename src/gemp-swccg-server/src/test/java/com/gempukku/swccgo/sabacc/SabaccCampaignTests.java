@@ -160,7 +160,9 @@ public class SabaccCampaignTests {
         assertTrue(iasa.brokeBank());
         assertNotNull("the table closes once the bank is broken", iasa.closeReason());
         assertEquals("bankBroken", iasa.cue("punterWins"));
+        String closedId = (String) campaign.view("han").get("activeGameId");
         close(iasa);
+        assertEquals("the closed table still knows the bank was broken", true, campaign.tableView(closedId).get("beaten"));
         Map<String, Object> view = campaign.view("han");
         assertEquals(110, view.get("purse"));
         assertEquals("beaten", opponent(view, 0, 0).get("state"));

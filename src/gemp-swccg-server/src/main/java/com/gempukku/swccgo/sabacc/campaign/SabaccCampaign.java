@@ -830,8 +830,8 @@ public class SabaccCampaign {
             if (!"close".equals(event))
                 return;
             synchronized (SabaccCampaign.this) {
-                if (_gameId != null)
-                    _sittings.remove(_gameId);
+                // Keep the sitting after the table closes: the last view still needs the bank, the purse,
+                // and whether the boss was beaten, so the page can offer Continue instead of the Hall.
                 CampaignState state = CampaignState.fromJson(_dao.load(_player));
                 if (_gameId == null || _gameId.equals(state.activeGameId)) {
                     state.activeGameId = null;
