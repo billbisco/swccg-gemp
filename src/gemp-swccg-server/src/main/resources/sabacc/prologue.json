@@ -580,7 +580,7 @@
         {
           "speaker": "Lando Calrissian",
           "portrait": "images/sabacc/people/lando-light.jpg",
-          "text": "Welcome to Cloud City. Lando Calrissian. You, of course, need no introduction."
+          "text": "Welcome to Cloud City. I'm Lando Calrissian. You, of course, need no introduction."
         },
         {
           "speaker": "Lando Calrissian",
@@ -814,7 +814,7 @@
           "text": "Let's raise the stakes. Now the game gets interesting.",
           "bg": "images/sabacc/prologue/casino-dark.jpg",
           "transition": "transform",
-          "music": "audio/sabacc/prologue/casino-dark.mp3"
+          "music": "audio/sabacc/prologue/casino-battle.mp3"
         },
         {
           "text": "Lando shuffles a fresh deck. You don't remember Lobot bringing one."
@@ -830,7 +830,7 @@
       "housePays": 1.0,
       "portrait": "images/sabacc/lando-dark.png",
       "background": "images/sabacc/prologue/casino-dark.jpg",
-      "music": "audio/sabacc/prologue/casino-dark.mp3",
+      "music": "audio/sabacc/prologue/casino-battle.mp3",
       "hands": [
         {
           "bet": 8000,

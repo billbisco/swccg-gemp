@@ -24,7 +24,7 @@
             return;
         }
         this.closedForGood = true;
-        var v = this.view || {}, c = v.campaign || {};
+        var v = this.view || {}, c = v.campaign || this.campaignFacts || {};
         // What the table came to. Without a finished table the game is only left: the campaign offers it again
         Host.finish(v.finished || skipped ? { gameId: this.gameId, beaten: !!c.beaten, purse: c.purse, skipped: !!skipped } : null);
     };
@@ -111,10 +111,66 @@
     P.draw = function () {
         draw.apply(this, arguments);
         var v = this.view;
-        if (v && v.campaign)
+        if (v && v.campaign) {
+            this.campaignFacts = v.campaign;
             this.drawCampaign(v);
+        }
+        if (v && (v.campaign || v.prologue))
+            this.cueDealerLoss(v);
         if (v && Host.hosted)
             this.readyForHost();
+    };
+
+    /** A campaign dealer who just lost a hand: cards and total stay up, then a red flash, a dud, and an annoyed face. */
+    P.cueDealerLoss = function (v) {
+        var r = v.lastResult;
+        var dealer = ((v.table || {}).dealer) || "";
+        if (!r || v.handInProgress || r.staged || r.callPending || r.winner !== "punter")
+            return;
+        if (/Lando/i.test(dealer))
+            return;
+        if (this.lossCued === r.hand)
+            return;
+        this.lossCued = r.hand;
+        var cards = this.$(".sb-opponent-cards");
+        var face = this.$(".sb-opponent");
+        cards.removeClass("sb-loss-flash");
+        face.removeClass("sb-loss-annoyed");
+        if (cards[0])
+            cards[0].offsetWidth;
+        cards.addClass("sb-loss-flash");
+        this.playDud();
+        var that = this;
+        clearTimeout(this.lossTimer);
+        this.lossTimer = setTimeout(function () {
+            face.addClass("sb-loss-annoyed sb-mood-angry");
+        }, 700);
+    };
+
+    P.playDud = function () {
+        var level = this.musicLevel ? this.musicLevel() : 70;
+        if (!level)
+            return;
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx)
+            return;
+        try {
+            var ctx = this.dudCtx || new Ctx();
+            this.dudCtx = ctx;
+            var now = ctx.currentTime;
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(70, now + 0.28);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.18 * (level / 100), now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.34);
+        } catch (e) { /* sound is optional */ }
     };
 
     P.drawCampaign = function (v) {
@@ -179,7 +235,8 @@
 
     var showClosed = P.showClosed;
     P.showClosed = function (v) {
-        if (!v || !v.campaign) {
+        var c = (v && v.campaign) || this.campaignFacts;
+        if (!c && getUrlParam("campaign") !== "1") {
             showClosed.apply(this, arguments);
             return;
         }
@@ -187,24 +244,31 @@
             return;
         this.closedShown = true;
         this.closedForGood = true;
-        var c = v.campaign;
+        c = c || {};
         var who = this.shortName((v.table || {}).dealer) || "the dealer";
         var net = (v.balance || 0) - (v.startingBalance || 0);
         var overlay = this.$(".sb-overlay").empty().show();
         var card = $("<div class='sb-closed sb-camp-result'></div>");
+        var bossBeaten = !!c.beaten && c.role === "boss";
         if (c.beaten) {
             card.addClass("sb-camp-won");
-            card.append($("<div class='sb-camp-result-kicker'></div>").text(c.role === "boss" ? "Boss beaten" : "Bank broken"));
+            card.append($("<div class='sb-camp-result-kicker'></div>").text(bossBeaten ? "Boss beaten" : "Bank broken"));
             card.append($("<div class='sb-closed-title'></div>").text("You broke " + who + "'s bank!"));
+            if (bossBeaten)
+                card.append($("<div class='sb-closed-line'></div>").text("Continue when you are ready for what happens next."));
         } else {
             card.append($("<div class='sb-closed-title'></div>").text("You leave the table"));
-            card.append($("<div class='sb-closed-line'></div>").text(who + " still has " + this.plain(c.bankLeft, v.currency) + " in the bank."));
+            if (c.bankLeft != null)
+                card.append($("<div class='sb-closed-line'></div>").text(who + " still has " + this.plain(c.bankLeft, v.currency) + " in the bank."));
         }
         if (v.role === "punter")
             card.append($("<div class='sb-closed-line'></div>").text(net > 0 ? "You're up " + this.plain(net, v.currency) + "." : net < 0 ? "You're down " + this.plain(-net, v.currency) + "." : "You broke even."));
-        card.append($("<div class='sb-closed-line sb-camp-purse-line'></div>").text("Purse: " + this.money(c.purse != null ? c.purse : v.balance, v.currency)));
-        card.append($("<a class='sb-btn sb-btn-primary'></a>").attr("href", campaignUrl()).text("Back to the campaign"));
-        card.append($("<a class='sb-btn'></a>").attr("href", "hall.html").text("Back to the Hall"));
+        if (c.purse != null || v.balance != null)
+            card.append($("<div class='sb-closed-line sb-camp-purse-line'></div>").text("Purse: " + this.money(c.purse != null ? c.purse : v.balance, v.currency)));
+        var that = this;
+        var go = $("<button type='button' class='sb-btn sb-btn-primary'></button>").text(bossBeaten ? "Continue" : "Back to the chapter");
+        go.bind("click", function () { that.leaveForCampaign(); });
+        card.append(go);
         overlay.append(card);
     };
 

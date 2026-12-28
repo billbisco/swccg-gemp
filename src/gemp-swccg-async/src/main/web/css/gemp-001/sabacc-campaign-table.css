@@ -13,5 +13,12 @@
 .sb-camp-purse { color: #c9a25c; font-weight: 700; letter-spacing: 0.04em; }
 .sb-camp-result { max-width: 520px; text-align: center; }
 .sb-camp-result-kicker { font: 600 12px Inter, sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: #8bc48a; }
+.sb-loss-flash .sb-card { animation: sb-loss-flash 0.7s ease; }
+.sb-loss-flash .sb-reveal-total { border-color: #ff6b5a; color: #ffd2cb; box-shadow: 0 0 22px rgba(255,80,60,0.85); }
+@keyframes sb-loss-flash { 0%, 100% { filter: none; } 35% { filter: sepia(0.4) saturate(2.2) hue-rotate(-25deg) brightness(1.15); box-shadow: 0 0 18px #ff4d3a; } }
+.sb-opponent.sb-loss-annoyed { animation: sb-loss-wiggle 0.45s ease-in-out 3; }
+.sb-opponent.sb-loss-annoyed .sb-portrait { outline: 3px solid #ff6b5a; box-shadow: 0 0 22px rgba(255,70,50,0.8); filter: saturate(1.35) sepia(0.3) hue-rotate(-18deg); }
+@keyframes sb-loss-wiggle { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-8px) rotate(-2deg); } 75% { transform: translateX(8px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .sb-loss-flash .sb-card, .sb-opponent.sb-loss-annoyed { animation: none; } }
 .sb-camp-won { border-color: #8bc48a; box-shadow: 0 0 60px rgba(139,196,138,0.35); }
 .sb-camp-purse-line { color: #f6dc9e; font-weight: 600; }
