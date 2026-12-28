@@ -907,7 +907,9 @@ public class SabaccCampaign {
                 soFar.add(page.toJson());
         body.put("storySoFar", soFar);
         List<Map<String, Object>> chapters = new ArrayList<>();
-        for (CampaignBook.Chapter chapter : _book.chapters()) {
+        List<CampaignBook.Chapter> bookChapters = _book.chapters();
+        for (int chapterIndex = 0; chapterIndex < bookChapters.size(); chapterIndex++) {
+            CampaignBook.Chapter chapter = bookChapters.get(chapterIndex);
             Map<String, Object> c = new LinkedHashMap<>();
             String chapterState = state.doneChapters.contains(chapter.id()) ? "done"
                     : state.openChapters.contains(chapter.id()) ? "open" : "locked";
@@ -925,6 +927,7 @@ public class SabaccCampaign {
             if (!"locked".equals(chapterState)) {
                 c.put("variant", chapter.variant().getName());
                 c.put("art", CampaignBook.webPath(chapter.art()));
+                c.put("arrival", arrivalPages(chapterIndex, chapter));
                 if ("done".equals(chapterState) && chapter.prizeTitle() != null) {
                     Map<String, Object> prize = new LinkedHashMap<>();
                     prize.put("title", chapter.prizeTitle());
@@ -975,5 +978,17 @@ public class SabaccCampaign {
         }
         body.put("chapters", chapters);
         return body;
+    }
+
+    /** The beat that brought the player to this chapter: its own arrival pages, or the previous chapter's outro. */
+    private List<Map<String, Object>> arrivalPages(int chapterIndex, CampaignBook.Chapter chapter) {
+        List<CampaignBook.Page> pages = chapter.arrival();
+        if ((pages == null || pages.isEmpty()) && chapterIndex > 0)
+            pages = _book.chapters().get(chapterIndex - 1).outro();
+        List<Map<String, Object>> arrival = new ArrayList<>();
+        if (pages != null)
+            for (CampaignBook.Page page : pages)
+                arrival.add(page.toJson());
+        return arrival;
     }
 }

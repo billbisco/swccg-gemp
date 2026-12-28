@@ -119,9 +119,10 @@ public class SabaccCampaignContentTests {
             }
             assertEquals(chapter.getString("id") + " has one boss, last", 1, bosses);
             assertEquals("boss", chapter.getJSONArray("opponents").getJSONObject(chapter.getJSONArray("opponents").size() - 1).getString("role"));
-            for (String part : new String[]{"intro", "outro"})
-                for (Object p : chapter.getJSONArray(part))
-                    checkPage((JSONObject) p, pages);
+            for (String part : new String[]{"intro", "outro", "arrival"})
+                if (chapter.getJSONArray(part) != null)
+                    for (Object p : chapter.getJSONArray(part))
+                        checkPage((JSONObject) p, pages);
             assertNotNull(chapter.getJSONObject("prize").getString("title"));
         }
         for (Object p : campaign.getJSONArray("prologue"))
@@ -180,6 +181,8 @@ public class SabaccCampaignContentTests {
             arts.add(chapter.getString("art"));
             pages.addAll(chapter.getJSONArray("intro"));
             pages.addAll(chapter.getJSONArray("outro"));
+            if (chapter.getJSONArray("arrival") != null)
+                pages.addAll(chapter.getJSONArray("arrival"));
         }
         for (Object p : pages) {
             JSONObject page = (JSONObject) p;

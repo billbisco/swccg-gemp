@@ -240,6 +240,7 @@ public class SabaccCampaignTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     public void breakingTheBossOpensTheNextChapterAndLandoEndsTheCampaign() throws Exception {
         Opener opener = new Opener();
         SabaccCampaign campaign = campaign(new SabaccCampaignDAO.InMemory(), opener, 7);
@@ -255,6 +256,11 @@ public class SabaccCampaignTests {
         assertNotNull("the chapter's prize shows once won", chapter(view, 0).get("prize"));
         assertEquals("open", chapter(view, 1).get("state"));
         assertTrue(pendingIds(view).containsAll(List.of("t-out", "c-in")));
+        assertEquals("palace", view.get("chapter"));
+        List<String> arrival = new ArrayList<>();
+        for (Map<String, Object> page : (List<Map<String, Object>>) chapter(view, 1).get("arrival"))
+            arrival.add((String) page.get("id"));
+        assertEquals(List.of("t-out"), arrival);
         // Lando is this playthrough's Lando
         String lando = (String) opponent(view, 1, 0).get("dealerId");
         assertTrue(lando, lando.equals("lando-light") || lando.equals("lando-dark"));

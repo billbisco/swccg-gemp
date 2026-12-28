@@ -152,6 +152,10 @@ var SabaccCampaignPage = (function () {
         this.drawSound();
         $(".cp-prologue-again").toggle(!!state.prologueAvailable);
         var chapters = state.chapters || [];
+        if (this.advanceAfterBoss) {
+            this.picked = this.currentChapterId();
+            this.advanceAfterBoss = false;
+        }
         if (!this.picked || !this.chapter(this.picked) || this.chapter(this.picked).state === "locked")
             this.picked = this.currentChapterId();
         this.drawRoute();
@@ -304,6 +308,11 @@ var SabaccCampaignPage = (function () {
         head.append($("<div class='cp-chapter-place'></div>").text((ch.location || "") + (ch.variant ? " · " + this.variantName(ch.variant) + " Sabacc" : "")));
         if (ch.state === "done" && ch.prize && ch.prize.title)
             head.append($("<div class='cp-chapter-prize'></div>").text("Won: " + ch.prize.title));
+        if (ch.arrival && ch.arrival.length) {
+            var arrival = $("<button type='button' class='cp-btn cp-chapter-arrival'>How you got here</button>");
+            arrival.click(function () { that.openStory(ch.arrival, false); });
+            head.append(arrival);
+        }
         host.append(head);
         if (this.state.finished && i === (this.state.chapters || []).length - 1)
             host.append($("<div class='cp-finished'></div>").text("You got your revenge. The tables are still open if you want more."));
@@ -471,6 +480,8 @@ var SabaccCampaignPage = (function () {
                 done();
                 return;
             }
+            if (result && result.boss && result.beaten)
+                that.advanceAfterBoss = true;
             var next = state.prologue && state.prologue.item;
             if (state.prologue && (state.prologue.gameId || (next && next.type === "table"))) {
                 // From one table straight to the next: this one stays in sight until that one is there

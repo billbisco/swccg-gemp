@@ -101,6 +101,18 @@ public class SabaccPrologueContentTests {
                 }
             }
         }
+        for (Object o : root.getJSONArray("sequence")) {
+            JSONArray beats = ((JSONObject) o).getJSONArray("beats");
+            if (beats == null)
+                continue;
+            for (Object b : beats) {
+                JSONArray shown = ((JSONObject) b).getJSONArray("hand");
+                if (shown == null)
+                    continue;
+                for (Object c : shown)
+                    ids.add(String.valueOf(c));
+            }
+        }
         assertTrue(ids.size() > 20);
         // Every picture the prologue names is in the web root
         java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web");
@@ -114,6 +126,42 @@ public class SabaccPrologueContentTests {
         assertFalse("no «» marks", json.contains("\u00ab") || json.contains("\u00bb"));
         assertFalse("no placeholder text left", json.contains("(placeholder)"));
         assertEquals("the Lucky Break", PrologueBook.parse(json).ship().get("name"));
+    }
+
+    /** Before each extra dealer speaks, the scene shows the picture, the failed hand, then the red loss and the dud. */
+    @Test
+    public void eachExtraDealerLosesOnScreenBeforeSpeaking() throws Exception {
+        JSONArray beats = null;
+        for (Object o : JSON.parseObject(text()).getJSONArray("sequence")) {
+            JSONObject item = (JSONObject) o;
+            if ("lando-arrives".equals(item.getString("id")))
+                beats = item.getJSONArray("beats");
+        }
+        assertNotNull(beats);
+        String[] dealers = {"Chyler", "Barquin D'an", "Sergeant Edian", "Willrow Hood"};
+        int at = 0;
+        for (String dealer : dealers) {
+            while (at < beats.size() && !dealer.equals(beats.getJSONObject(at).getString("speaker")))
+                at++;
+            assertTrue(dealer + " is shown", at + 3 < beats.size());
+            JSONObject picture = beats.getJSONObject(at);
+            JSONObject hand = beats.getJSONObject(at + 1);
+            JSONObject loss = beats.getJSONObject(at + 2);
+            JSONObject speech = beats.getJSONObject(at + 3);
+            assertEquals(dealer, picture.getString("speaker"));
+            assertNotNull(dealer + " picture", picture.getString("portrait"));
+            assertNull(dealer + " picture comes before the line", picture.getString("text"));
+            assertNotNull(dealer + " hand", hand.getJSONArray("hand"));
+            assertTrue(dealer + " hand failed", hand.getString("total").contains("over"));
+            assertTrue(dealer + " loss flashes", loss.getBooleanValue("loss"));
+            assertTrue(dealer + " dud", loss.getBooleanValue("dud"));
+            assertEquals("shake", loss.getString("effect"));
+            assertEquals("red", loss.getString("wash"));
+            assertEquals(dealer, speech.getString("speaker"));
+            assertNotNull(dealer + " speaks after the loss", speech.getString("text"));
+            assertEquals("red", speech.getString("wash"));
+            at += 4;
+        }
     }
 
     /** You land on Platform 327 and play the technician there (your ship behind them), meet Rystall in the plaza, and only then see the Casino. */
