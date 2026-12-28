@@ -84,6 +84,12 @@ WompHuntPage.prototype.start = function () {
     });
     $("#launch").bind("click", function () { that.launch(); });
     $("#skip-intro").bind("click", function () { that.launch(); });
+    if ((location.search.match(/preview=canyon/))) {
+        $("#intro").hide();
+        $("#lobby").hide();
+        this.scene.setMode("fly");
+        return this;
+    }
     if (!this.matchId) {
         $("#intro").hide();
         $("#lobby").show().html("<div class='card'><p>Open a hunt from the hall.</p></div>");

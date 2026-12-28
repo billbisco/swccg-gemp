@@ -1,6 +1,7 @@
 html, body { margin: 0; height: 100%; background: #120c08; color: #f6ead4; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
 #hunt { position: relative; width: 100vw; height: 100vh; }
-#sky { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+#world, #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sky { cursor: crosshair; touch-action: none; }
 #hud { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; gap: 14px; padding: 10px 16px; pointer-events: none; }
 .seat { text-shadow: 0 2px 6px #000; font-size: 14px; }
 .seat b { display: block; letter-spacing: 0.04em; }

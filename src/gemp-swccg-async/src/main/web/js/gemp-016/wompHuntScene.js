@@ -1,5 +1,5 @@
-// Desert run. The painting is the sky and the far cliffs. Creatures stand on the valley
-// floor. People walk until a pest is close, then run. Each named body has its own cycle.
+// Canyon flight. The WebGL canyon is the world. The 2D canvas is the reticle overlay.
+// This slice flies the canyon only. Rats and people come after the flight feels right.
 var WOMB = {
     desert: "img/womp-desert.jpg",
     ratA: "img/womp-rat-a.png",
@@ -14,7 +14,9 @@ var WOMB = {
 
 function WompHuntScene(canvas) {
     this.canvas = canvas;
-    this.g = canvas.getContext("2d", { alpha: false });
+    this.g = canvas.getContext("2d", { alpha: true });
+    this.world = document.getElementById("world");
+    this.canyon = this.world && typeof WompHuntCanyon === "function" ? new WompHuntCanyon(this.world) : null;
     this.view = null;
     this.mode = "intro";
     this.mouseX = 0;
@@ -225,6 +227,8 @@ WompHuntScene.prototype.resize = function () {
         this.canvas.height = bh;
     }
     this.g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (this.canyon)
+        this.canyon.resize(this.w, this.h);
 };
 
 WompHuntScene.prototype.absorb = function (view) {
@@ -295,6 +299,16 @@ WompHuntScene.prototype.follow = function (key, x, y, dt) {
 
 WompHuntScene.prototype.draw = function (dt) {
     var g = this.g, w = this.w, h = this.h;
+    if (this.canyon && this.canyon.ok) {
+        this.canyon.step(dt, true);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        var ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        g.setTransform(ratio, 0, 0, ratio, 0, 0);
+        this.drawVignette(g, w, h);
+        this.drawReticle(g, w, h);
+        return;
+    }
     g.save();
     if (this.shake > 0.3)
         g.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
@@ -695,7 +709,8 @@ WompHuntScene.prototype.drawReticle = function (g, w, h) {
         g.arc(x, y, r + (1 - this.flash) * 16, 0, Math.PI * 2);
         g.stroke();
     }
-    this.drawRadar(g, w);
+    if (!(this.canyon && this.canyon.ok))
+        this.drawRadar(g, w);
 };
 
 WompHuntScene.prototype.nearPest = function (x, y) {
