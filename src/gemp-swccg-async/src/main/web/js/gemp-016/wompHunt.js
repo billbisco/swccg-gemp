@@ -1,3 +1,46 @@
+// A real Premiere (and a few later) card for each destiny the server can draw.
+// The number on the card is that card's printed destiny. Checked against the Java constructors.
+var WOMB_DECK = {
+    0: [
+        { name: "MSE-6 'Mouse' Droid", url: "https://res.starwarsccg.org/cards/Premiere-Dark/large/mse6mousedroid.gif" }
+    ],
+    1: [
+        { name: "Han Solo", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/hansolo.gif" },
+        { name: "Luke Skywalker", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/lukeskywalker.gif" },
+        { name: "Leia Organa", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/leiaorgana.gif" },
+        { name: "Darth Vader", url: "https://res.starwarsccg.org/cards/Premiere-Dark/large/darthvader.gif" },
+        { name: "Stormtrooper", url: "https://res.starwarsccg.org/cards/Premiere-Dark/large/stormtrooper.gif" }
+    ],
+    2: [
+        { name: "Beru Lars", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/berulars.gif" },
+        { name: "Biggs Darklighter", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/biggsdarklighter.gif" },
+        { name: "Owen Lars", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/owenlars.gif" }
+    ],
+    3: [
+        { name: "C-3PO", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/c3po.gif" },
+        { name: "Jawa", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/jawa.gif" }
+    ],
+    4: [
+        { name: "It Could Be Worse", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/itcouldbeworse.gif" },
+        { name: "Leesub Sirln", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/leesubsirln.gif" },
+        { name: "Garindan", url: "https://res.starwarsccg.org/cards/Premiere-Dark/large/garindan.gif" }
+    ],
+    5: [
+        { name: "Womp Rat", url: "https://res.starwarsccg.org/cards/SpecialEdition-Dark/large/womprat.gif" },
+        { name: "The Force Is Strong With This One", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/theforceisstrongwiththisone.gif" },
+        { name: "Wioslea", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/wioslea.gif" },
+        { name: "Hyperwave Scan", url: "https://res.starwarsccg.org/cards/ANewHope-Dark/large/hyperwavescan.gif" }
+    ],
+    6: [
+        { name: "Caller", url: "https://res.starwarsccg.org/cards/Premiere-Light/large/caller.gif" },
+        { name: "Restraining Bolt", url: "https://res.starwarsccg.org/cards/Premiere-Dark/large/restrainingbolt.gif" }
+    ],
+    7: [
+        { name: "I Thought They Smelled Bad On The Outside", url: "https://res.starwarsccg.org/cards/Hoth-Light/large/ithoughttheysmelledbadontheoutside.gif" },
+        { name: "Mournful Roar", url: "https://res.starwarsccg.org/cards/Hoth-Dark/large/mournfulroar.gif" }
+    ]
+};
+
 function WompHuntPage() {
     this.matchId = (location.search.match(/matchId=([^&]+)/) || [])[1];
     if (this.matchId)
@@ -127,6 +170,7 @@ WompHuntPage.prototype.poll = function () {
                 that.scene.setMode("fly");
             if (that.sound)
                 that.sound.engine(body.started ? 0.75 : 0.2);
+            that.react(body);
             that.hear(body);
             that.hud(body);
             that.clips(body.clips || []);
@@ -150,11 +194,34 @@ WompHuntPage.prototype.hear = function (body) {
         if (this.seenClips[id])
             continue;
         this.seenClips[id] = true;
-        if (clips[i].eaten)
+        if (clips[i].eaten) {
             this.sound.chomp();
-        else if (clips[i].fight === "hit")
+            if (this.sound.doom)
+                this.sound.doom();
+        } else if (clips[i].fight === "hit")
             this.sound.hit();
+        if (clips[i].destiny != null && this.sound.flip)
+            this.sound.flip();
     }
+};
+
+WompHuntPage.prototype.react = function (body) {
+    if (!this.sound)
+        return;
+    var prev = this.prevPests || {};
+    var pests = body.pests || [];
+    var next = {};
+    var i, p, old;
+    for (i = 0; i < pests.length; i++) {
+        p = pests[i];
+        old = prev[p.id];
+        if (old && old.alive && !p.alive && this.sound.kill)
+            this.sound.kill(!!p.boss);
+        else if (old && p.hits > old.hits)
+            this.sound.hit();
+        next[p.id] = { alive: p.alive, hits: p.hits };
+    }
+    this.prevPests = next;
 };
 
 WompHuntPage.prototype.hud = function (view) {
@@ -172,33 +239,93 @@ WompHuntPage.prototype.hud = function (view) {
     $("#site").text(banner);
 };
 
-WompHuntPage.prototype.clips = function (clips) {
-    var html = "";
-    for (var i = 0; i < clips.length; i++) {
-        var c = clips[i];
-        var title, num, eq;
-        if (c.fight === "hit") {
-            title = "Fight back";
-            num = c.fightTotal;
-            eq = "The rat is lost.";
-        } else if (c.scurrier) {
-            title = "Ferocity";
-            num = c.ferocity;
-            eq = c.eaten ? "Eaten" : "Safe";
-        } else {
-            title = "Destiny";
-            num = c.destiny;
-            eq = (c.destiny == null ? "" : c.destiny + " + " + c.others + " rats") + (c.eaten ? "  ·  eaten" : "  ·  safe");
-        }
-        var spot = this.scene.project(c.x || 500, c.y || 280);
-        var face = c.scurrier
-            ? "https://res.starwarsccg.org/cards/SpecialEdition-Light/large/scurrier.gif"
-            : "https://res.starwarsccg.org/cards/SpecialEdition-Dark/large/womprat.gif";
-        html += "<div class='clip' style='left:" + spot.x + "px;top:" + Math.max(12, spot.y - 168) + "px'><div class='destiny'>"
-            + "<img alt='' src='" + face + "'><div class='pip'>" + num + "</div><div>" + title + "</div><div class='eq'>"
-            + eq + "</div><div>" + this.esc(c.npc) + "</div></div></div>";
+WompHuntPage.prototype.destinyCard = function (destiny, salt) {
+    var list = WOMB_DECK[destiny] || WOMB_DECK[1];
+    var n = 0;
+    salt = String(salt || "");
+    var i;
+    for (i = 0; i < salt.length; i++)
+        n = (n * 33 + salt.charCodeAt(i)) >>> 0;
+    return list[n % list.length];
+};
+
+WompHuntPage.prototype.lesson = function (c) {
+    var who = this.esc(c.npc);
+    var tail = c.eaten ? who + " is eaten." : who + " stands.";
+    if (c.fight === "hit")
+        return "Fight back " + c.fightTotal + " beats defense " + c.defense + ". " + who + " shoots it down.";
+    if (c.scurrier || c.destiny == null)
+        return "Ferocity " + c.ferocity + ". No destiny card. " + tail;
+    var salt = (c.npc || "") + ":" + c.until;
+    var card = this.destinyCard(c.destiny, salt);
+    var math;
+    if (c.boss)
+        math = c.destiny + " + " + (c.bossPip || 0) + " = ferocity " + c.ferocity;
+    else {
+        math = c.destiny + " + " + (c.others || 0) + " other rats";
+        if (c.superPip)
+            math += " + 1";
+        math += " = ferocity " + c.ferocity;
     }
-    $("#clips").html(html);
+    var add = "";
+    if (c.addedDestiny != null)
+        add = who + " adds a destiny of " + c.addedDestiny + " and has " + c.defenderTotal + ". ";
+    else if (c.defenderTotal != null)
+        add = who + " has " + c.defenderTotal + ". ";
+    var miss = c.fight === "miss" ? "The fight back missed. " : "";
+    return miss + "Destiny " + c.destiny + ", " + this.esc(card.name) + ". " + math + ". " + add + tail;
+};
+
+WompHuntPage.prototype.drawCard = function (c, id) {
+    var el = document.createElement("div");
+    var slot = document.getElementById("clips").children.length;
+    el.className = "draw" + (c.eaten ? " bad" : " ok") + (slot === 1 ? " side-b" : slot >= 2 ? " side-c" : "");
+    el.setAttribute("data-id", id);
+    var lesson = this.lesson(c);
+    if (c.fight === "hit" || c.scurrier || c.destiny == null) {
+        var num = c.fight === "hit" ? c.fightTotal : c.ferocity;
+        var kicker = c.fight === "hit" ? "Fight back" : "Ferocity";
+        el.innerHTML = "<div class='plaque'><div class='big'>" + num + "</div><div class='kicker'>" + kicker + "</div></div><p>" + lesson + "</p>";
+        return el;
+    }
+    var card = this.destinyCard(c.destiny, (c.npc || "") + ":" + c.until);
+    var extra = "";
+    if (c.addedDestiny != null) {
+        var side = this.destinyCard(c.addedDestiny, (c.npc || "") + ":add:" + c.until);
+        extra = "<div class='side-card'><img alt='' src='" + side.url + "'><span>" + this.esc(c.npc) + " draws " + c.addedDestiny + "</span></div>";
+    }
+    el.innerHTML = "<div class='flip'><div class='back'></div><div class='face'><img alt='" + this.esc(card.name) + "' src='" + card.url + "'></div></div>"
+        + (c.eaten ? "<div class='stamp'>EATEN</div>" : "<div class='stamp safe'>STANDS</div>")
+        + extra
+        + "<p>" + lesson + "</p>";
+    return el;
+};
+
+WompHuntPage.prototype.clips = function (clips) {
+    var box = document.getElementById("clips");
+    var now = Date.now();
+    this.shown = this.shown || {};
+    var i, c, id, nodes, born;
+    for (i = 0; i < clips.length; i++) {
+        c = clips[i];
+        id = (c.npc || "") + ":" + c.until;
+        if (this.shown[id])
+            continue;
+        this.shown[id] = now;
+        box.appendChild(this.drawCard(c, id));
+        if (c.eaten) {
+            var hunt = document.getElementById("hunt");
+            hunt.classList.remove("hurt");
+            void hunt.offsetWidth;
+            hunt.classList.add("hurt");
+        }
+    }
+    nodes = box.querySelectorAll(".draw");
+    for (i = 0; i < nodes.length; i++) {
+        born = this.shown[nodes[i].getAttribute("data-id")] || 0;
+        if (now - born > 2800)
+            nodes[i].parentNode.removeChild(nodes[i]);
+    }
 };
 
 WompHuntPage.prototype.lobby = function (view) {

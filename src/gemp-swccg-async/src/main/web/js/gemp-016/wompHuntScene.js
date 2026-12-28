@@ -1,41 +1,16 @@
-// The cockpit view. Drawn every frame on this machine. The server says where the rats and people are.
-// The crosshair is the mouse, not a position that waits for the server.
-var WOMB_ART = {
-    "Womp Rat": "https://res.starwarsccg.org/cards/SpecialEdition-Dark/large/womprat.gif",
-    "Scurrier": "https://res.starwarsccg.org/cards/SpecialEdition-Light/large/scurrier.gif",
-    "Luke": "https://res.starwarsccg.org/cards/PremiereIntroductoryTwoPlayerGame-Light/large/luke.gif",
-    "Luke Skywalker": "https://res.starwarsccg.org/cards/Premiere-Light/large/lukeskywalker.gif",
-    "Camie": "https://res.starwarsccg.org/cards/SpecialEdition-Light/large/camie.gif",
-    "Biggs Darklighter": "https://res.starwarsccg.org/cards/Premiere-Light/large/biggsdarklighter.gif",
-    "Owen Lars": "https://res.starwarsccg.org/cards/Premiere-Light/large/owenlars.gif",
-    "Beru Lars": "https://res.starwarsccg.org/cards/Premiere-Light/large/berulars.gif",
-    "Owen Lars & Beru Lars": "https://res.starwarsccg.org/cards/ReflectionsII-Light/large/owenlars&berulars.gif",
-    "Jawa": "https://res.starwarsccg.org/cards/Premiere-Light/large/jawa.gif",
-    "Moisture Farmer": "https://res.starwarsccg.org/cards/SpecialEdition-Light/large/moisturefarmer.gif",
-    "Tusken Raider": "https://res.starwarsccg.org/cards/Premiere-Dark/large/tuskenraider.gif",
-    "Corellian": "https://res.starwarsccg.org/cards/ANewHope-Light/large/corellian.gif",
-    "Stormtrooper": "https://res.starwarsccg.org/cards/Premiere-Dark/large/stormtrooper.gif",
-    "Sandtrooper": "https://res.starwarsccg.org/cards/SpecialEdition-Dark/large/sandtrooper.gif",
-    "Greedo": "https://res.starwarsccg.org/cards/ANewHope-Dark/large/greedo.gif",
-    "Wuher": "https://res.starwarsccg.org/cards/Premiere-Dark/large/wuher.gif",
-    "Djas Puhr": "https://res.starwarsccg.org/cards/Premiere-Dark/large/djaspuhr.gif",
-    "Obi-Wan Kenobi": "https://res.starwarsccg.org/cards/Premiere-Light/large/obiwankenobi.gif"
+// Desert run. No ship in front of the glass: the guns sit off the bottom of the screen.
+// The server still owns where everyone is. This machine only draws, and the crosshair is the mouse.
+var WOMB = {
+    desert: "img/womp-desert.jpg",
+    rat: "img/womp-rat.png",
+    ratLunge: "img/womp-rat-lunge.png",
+    ratDead: "img/womp-rat-dead.png",
+    scurrier: "img/womp-scurrier.png",
+    scurrierLunge: "img/womp-scurrier-lunge.png",
+    farmer: "img/womp-farmer.png",
+    farmerDown: "img/womp-farmer-down.png",
+    attack: "img/womp-attack.png"
 };
-var WOMB_SITES = {
-    "Tatooine: Beggar's Canyon": "https://res.starwarsccg.org/cards/SpecialEdition-Light/large/tatooinebeggarscanyon.gif",
-    "Farm": "https://res.starwarsccg.org/cards/SpecialEdition-Light/large/moisturefarmer.gif",
-    "Tatooine: Lars' Moisture Farm": "https://res.starwarsccg.org/cards/Premiere-Light/large/tatooinelarsmoisturefarm.gif",
-    "Tatooine: Dune Sea": "https://res.starwarsccg.org/cards/Premiere-Light/large/tatooinedunesea.gif",
-    "Tatooine: Jawa Camp": "https://res.starwarsccg.org/cards/Premiere-Light/large/tatooinejawacamp.gif",
-    "Tatooine: Tusken Canyon": "https://res.starwarsccg.org/cards/OfficialTournamentSealedDeck-Dark/large/tatooinetuskencanyon.gif",
-    "Spaceport Street": "https://res.starwarsccg.org/cards/Tatooine-Light/large/tatooinemosespa.gif",
-    "Spaceport City": "https://res.starwarsccg.org/cards/Tatooine-Light/large/tatooinemosespa.gif",
-    "Spaceport Docking Bay": "https://res.starwarsccg.org/cards/Coruscant-Light/large/tatooinemosespadockingbay.gif",
-    "Spaceport Prefect's Office": "https://res.starwarsccg.org/cards/Tatooine-Dark/large/tatooinemosespa.gif",
-    "Tatooine: Mos Eisley": "https://res.starwarsccg.org/cards/Premiere-Light/large/tatooinemoseisley.gif"
-};
-var WOMB_SHIP = "img/t16-chase.jpg";
-var WOMB_WING = "https://res.starwarsccg.org/cards/ANewHope-Light/large/incomt16skyhopper.gif";
 
 function WompHuntScene(canvas) {
     this.canvas = canvas;
@@ -45,17 +20,28 @@ function WompHuntScene(canvas) {
     this.mouseX = 0;
     this.mouseY = 0;
     this.flash = 0;
-    this.road = 0;
+    this.hurt = 0;
+    this.shake = 0;
     this.bolts = [];
-    this.images = {};
+    this.sparks = [];
+    this.floats = [];
+    this.motes = [];
+    this.corpses = [];
+    this.dramas = [];
+    this.seenDrama = {};
+    this.deathNoted = {};
+    this.fell = {};
     this.smooth = {};
-    this.bits = [];
+    this.images = {};
     this.running = false;
     this.clock = 0;
-    this.load(WOMB_SHIP);
-    this.shipCanvas = null;
-    this.load(WOMB_ART["Womp Rat"]);
-    this.load(WOMB_ART["Scurrier"]);
+    this.scoreSeen = null;
+    var key;
+    for (key in WOMB)
+        this.load(WOMB[key]);
+    var i;
+    for (i = 0; i < 48; i++)
+        this.motes.push({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, s: 0.6 + Math.random() * 1.6 });
 }
 
 WompHuntScene.prototype.load = function (url) {
@@ -68,17 +54,9 @@ WompHuntScene.prototype.load = function (url) {
     this.images[url] = rec;
 };
 
-WompHuntScene.prototype.art = function (name, kind) {
-    var url = WOMB_ART[name] || (kind === "scurrier" ? WOMB_ART["Scurrier"] : kind === "rat" ? WOMB_ART["Womp Rat"] : "");
-    if (url)
-        this.load(url);
-    return url;
-};
-
 WompHuntScene.prototype.setView = function (view) {
     this.view = view;
-    if (view && view.site && WOMB_SITES[view.site])
-        this.load(WOMB_SITES[view.site]);
+    this.absorb(view);
 };
 
 WompHuntScene.prototype.setMode = function (mode) { this.mode = mode; };
@@ -93,10 +71,10 @@ WompHuntScene.prototype.project = function (x, y) {
     var scale = 0.45 + depth * 1.4;
     return {
         x: this.w * (0.5 + (x - 500) / 1000 * scale),
-        y: this.h * (0.4 + depth * 0.26),
+        y: this.h * (0.42 + depth * 0.4),
         depth: depth,
         scale: scale,
-        size: this.h * (0.028 + depth * 0.07)
+        size: this.h * (0.055 + depth * 0.13)
     };
 };
 
@@ -104,7 +82,7 @@ WompHuntScene.prototype.worldAim = function () {
     var box = this.canvas.getBoundingClientRect();
     var nx = box.width ? this.mouseX / box.width : 0.5;
     var ny = box.height ? this.mouseY / box.height : 0.5;
-    var depth = (ny - 0.4) / 0.26;
+    var depth = (ny - 0.42) / 0.4;
     depth = Math.max(0.04, Math.min(1, depth));
     var scale = 0.45 + depth * 1.4;
     return {
@@ -115,7 +93,7 @@ WompHuntScene.prototype.worldAim = function () {
 
 WompHuntScene.prototype.boom = function () {
     this.flash = 1;
-    this.bolts.push({ x: this.mouseX, y: this.mouseY, age: 0, life: 0.14 });
+    this.bolts.push({ x: this.mouseX, y: this.mouseY, age: 0, life: 0.12 });
 };
 
 WompHuntScene.prototype.start = function () {
@@ -135,9 +113,9 @@ WompHuntScene.prototype.frame = function (now) {
     var dt = this.last == null ? 0.016 : Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.clock += dt;
-    var flying = this.mode === "fly";
-    this.road += (flying ? 420 : 40) * dt;
-    this.flash = Math.max(0, this.flash - dt * 4);
+    this.flash = Math.max(0, this.flash - dt * 6);
+    this.hurt = Math.max(0, this.hurt - dt * 0.7);
+    this.shake = Math.max(0, this.shake - dt * 26);
     this.resize();
     this.draw(dt);
 };
@@ -155,230 +133,491 @@ WompHuntScene.prototype.resize = function () {
     this.g.setTransform(ratio, 0, 0, ratio, 0, 0);
 };
 
-WompHuntScene.prototype.draw = function (dt) {
-    var g = this.g, w = this.w, h = this.h;
-    var siteName = (this.view && this.view.site) || "Tatooine: Beggar's Canyon";
-    this.paintLocation(g, w, h, WOMB_SITES[siteName] || WOMB_SITES["Tatooine: Beggar's Canyon"]);
-    g.fillStyle = "rgba(20,10,4,0.18)";
-    g.fillRect(0, h * 0.62, w, h * 0.38);
-    g.strokeStyle = "rgba(255, 236, 190, 0.28)";
-    g.lineWidth = 2;
-    var shift = this.road % 70;
-    for (var i = 0; i < 16; i++) {
-        var t = (i * 70 - shift) / 70;
-        if (t < 0)
-            continue;
-        var y = h * 0.5 + Math.pow(t / 12, 1.35) * h * 0.55;
-        var half = w * (0.01 + t * 0.05);
-        g.beginPath();
-        g.moveTo(w / 2 - half, y);
-        g.lineTo(w / 2 + half, y);
-        g.stroke();
-    }
-
-    if (this.mode === "intro")
-        this.drawParked(g, w, h);
-    else
-        this.drawActors();
-
-    this.drawCockpit(g, w, h);
-    this.drawReticle(g);
-};
-
-WompHuntScene.prototype.paintLocation = function (g, w, h, url) {
-    this.load(url);
-    var rec = this.images[url];
-    g.fillStyle = "#c9844a";
-    g.fillRect(0, 0, w, h);
-    if (!rec || !rec.ready)
-        return;
-    var img = rec.img;
-    var wide = img.width > img.height;
-    var sx = img.width * (wide ? 0.073 : 0.09);
-    var sy = img.height * (wide ? 0.25 : 0.31);
-    var sw = img.width * (wide ? 0.85 : 0.82);
-    var sh = img.height * (wide ? 0.36 : 0.24);
-    var scale = Math.max(w / sw, h / sh);
-    var dw = sw * scale, dh = sh * scale;
-    g.drawImage(img, sx, sy, sw, sh, (w - dw) / 2, (h - dh) / 2, dw, dh);
-};
-
-WompHuntScene.prototype.drawParked = function (g, w, h) {
-    this.wingman(g, w, h);
-};
-
-WompHuntScene.prototype.drawActors = function () {
-    var view = this.view;
+WompHuntScene.prototype.absorb = function (view) {
     if (!view)
         return;
+    var now = performance.now();
+    var pests = view.pests || [];
+    var i, p, id, old;
+    for (i = 0; i < pests.length; i++) {
+        p = pests[i];
+        id = p.id;
+        if (!p.alive && !this.deathNoted[id]) {
+            this.deathNoted[id] = true;
+            old = this.smooth["p" + id] || { x: p.x, y: p.y };
+            this.corpses.push({ x: old.x, y: old.y, scurrier: p.scurrier, boss: p.boss, age: 0, life: p.boss ? 1.15 : 0.85 });
+            this.burst(old.x, old.y, p.boss ? 22 : 12);
+            this.shake = Math.max(this.shake, p.boss ? 18 : 9);
+        }
+    }
+    var clips = view.clips || [];
+    for (i = 0; i < clips.length; i++) {
+        var c = clips[i];
+        id = (c.npc || "") + ":" + c.until;
+        if (this.seenDrama[id])
+            continue;
+        this.seenDrama[id] = true;
+        if (c.fight === "hit")
+            continue;
+        this.dramas.push({
+            id: id, npc: c.npc, x: c.x, y: c.y, eaten: !!c.eaten, scurrier: !!c.scurrier, t0: now
+        });
+        if (c.eaten)
+            this.hurt = 1;
+    }
+    var sum = 0;
+    var players = view.players || [];
+    for (i = 0; i < players.length; i++)
+        sum += players[i].score || 0;
+    if (this.scoreSeen != null && sum > this.scoreSeen)
+        this.floats.push({ text: "+" + (sum - this.scoreSeen), x: this.mouseX || this.w * 0.5, y: (this.mouseY || this.h * 0.5) - 16, age: 0, life: 0.85 });
+    this.scoreSeen = sum;
+};
+
+WompHuntScene.prototype.burst = function (x, y) {
+    var spot = this.project(x, y);
+    var n = arguments[2] || 12;
+    var i;
+    for (i = 0; i < n; i++)
+        this.sparks.push({
+            x: spot.x, y: spot.y - spot.size * 0.3,
+            vx: (Math.random() - 0.5) * 280,
+            vy: -40 - Math.random() * 180,
+            age: 0,
+            life: 0.28 + Math.random() * 0.28,
+            hot: Math.random() < 0.55
+        });
+};
+
+WompHuntScene.prototype.follow = function (key, x, y, dt) {
+    var s = this.smooth[key];
+    if (!s)
+        return (this.smooth[key] = { x: x, y: y });
+    var k = Math.min(1, dt * 9);
+    s.x += (x - s.x) * k;
+    s.y += (y - s.y) * k;
+    return s;
+};
+
+WompHuntScene.prototype.draw = function (dt) {
+    var g = this.g, w = this.w, h = this.h;
+    g.save();
+    if (this.shake > 0.3)
+        g.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    this.drawDesert(g, w, h);
+    this.drawMotes(g, w, h, dt);
+    this.drawActors(g, dt);
+    this.drawCorpses(g, dt);
+    this.drawDramas(g, dt);
+    this.drawBolts(g, w, h, dt);
+    this.drawSparks(g, dt);
+    this.drawFloats(g, dt);
+    g.restore();
+    this.drawVignette(g, w, h);
+    this.drawReticle(g, w, h);
+};
+
+WompHuntScene.prototype.drawDesert = function (g, w, h) {
+    g.fillStyle = "#c9844a";
+    g.fillRect(0, 0, w, h);
+    var rec = this.images[WOMB.desert];
+    if (rec && rec.ready) {
+        var img = rec.img;
+        var flying = this.mode === "fly" ? 1 : 0.25;
+        var cover = Math.max(w / img.width, h / img.height) * 1.14;
+        var dw = img.width * cover, dh = img.height * cover;
+        var swing = (Math.sin(this.clock * 0.18 * flying + (flying < 1 ? 0.4 : 0)) + 1) / 2;
+        g.drawImage(img, (w - dw) * swing, (h - dh) * (0.35 + 0.08 * Math.sin(this.clock * 0.31)), dw, dh);
+    }
+    var site = (this.view && this.view.site) || "";
+    var wash = null;
+    if (this.view && this.view.boss)
+        wash = "rgba(92, 18, 0, 0.28)";
+    else if (site.indexOf("Farm") >= 0 || site.indexOf("Lars") >= 0)
+        wash = "rgba(255, 214, 130, 0.13)";
+    else if (site.indexOf("Dune") >= 0)
+        wash = "rgba(255, 236, 200, 0.14)";
+    else if (site.indexOf("Jawa") >= 0)
+        wash = "rgba(170, 78, 28, 0.16)";
+    else if (site.indexOf("Mos") >= 0 || site.indexOf("Spaceport") >= 0 || site.indexOf("City") >= 0 || site.indexOf("Dock") >= 0 || site.indexOf("Prefect") >= 0)
+        wash = "rgba(28, 14, 6, 0.34)";
+    else if (site.indexOf("Tusken") >= 0)
+        wash = "rgba(110, 42, 16, 0.12)";
+    if (this.view && this.view.traveling)
+        wash = "rgba(255, 220, 160, 0.22)";
+    if (wash) {
+        g.fillStyle = wash;
+        g.fillRect(0, 0, w, h);
+    }
+};
+
+WompHuntScene.prototype.drawMotes = function (g, w, h, dt) {
+    if (this.mode !== "fly")
+        return;
+    g.fillStyle = "rgba(255, 228, 180, 0.45)";
+    var i, m;
+    for (i = 0; i < this.motes.length; i++) {
+        m = this.motes[i];
+        m.y += dt * (0.18 + m.z * 0.55);
+        m.x += dt * (m.x - 0.5) * m.z * 0.35;
+        if (m.y > 1.05) {
+            m.y = Math.random() * 0.2;
+            m.x = 0.35 + Math.random() * 0.3;
+        }
+        var px = m.x * w, py = h * (0.34 + m.y * 0.7);
+        g.globalAlpha = 0.15 + m.z * 0.35;
+        g.fillRect(px, py, m.s * m.z * 2.2, m.s);
+    }
+    g.globalAlpha = 1;
+};
+
+WompHuntScene.prototype.sprite = function (g, url, x, y, height, opt) {
+    opt = opt || {};
+    var rec = this.images[url];
+    var dw = height, dh = height;
+    if (rec && rec.ready && rec.img.height)
+        dw = height * (rec.img.width / rec.img.height);
+    g.save();
+    g.translate(x, y);
+    if (opt.rot)
+        g.rotate(opt.rot);
+    g.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
+    if (opt.shadow !== false) {
+        g.fillStyle = "rgba(40, 22, 8, 0.38)";
+        g.beginPath();
+        g.ellipse(0, dh * 0.34, Math.max(8, dw * 0.22), Math.max(3, height * 0.045), 0, 0, Math.PI * 2);
+        g.fill();
+    }
+    if (rec && rec.ready)
+        g.drawImage(rec.img, -dw / 2, -dh / 2, dw, dh);
+    else {
+        g.fillStyle = opt.fallback || "#6a3b22";
+        g.beginPath();
+        g.ellipse(0, -height * 0.35, height * 0.38, height * 0.22, 0, 0, Math.PI * 2);
+        g.fill();
+    }
+    g.restore();
+    return dw;
+};
+
+WompHuntScene.prototype.drawActors = function (g, dt) {
+    var view = this.view;
+    if (!view || this.mode !== "fly")
+        return;
+    var coverNpc = {}, coverPest = {};
+    var now = performance.now();
+    var i, d, age;
+    for (i = 0; i < this.dramas.length; i++) {
+        d = this.dramas[i];
+        age = (now - d.t0) / 1000;
+        if (age < 2.4) {
+            var npc = this.closestNpc(d.npc, d.x, d.y);
+            var pest = this.closestPest(d.x, d.y);
+            if (npc)
+                coverNpc[npc.id] = true;
+            if (pest)
+                coverPest[pest.id] = true;
+        }
+    }
     var list = [];
     var npcs = view.npcs || [];
     var pests = view.pests || [];
-    var i;
     for (i = 0; i < npcs.length; i++)
-        if (npcs[i].alive)
-            list.push({ kind: "person", e: npcs[i], y: npcs[i].y });
+        list.push({ kind: "person", e: npcs[i] });
     for (i = 0; i < pests.length; i++)
         if (pests[i].alive)
-            list.push({ kind: pests[i].scurrier ? "scurrier" : "rat", e: pests[i], y: pests[i].y });
-    list.sort(function (a, b) { return a.y - b.y; });
+            list.push({ kind: "pest", e: pests[i] });
+    var that = this;
+    list.sort(function (a, b) { return a.e.y - b.e.y; });
     for (i = 0; i < list.length; i++) {
         var item = list[i];
-        var key = (item.kind === "person" ? "n" : "p") + item.e.id;
-        var sm = this.smooth[key];
-        if (!sm)
-            sm = this.smooth[key] = { x: item.e.x, y: item.e.y };
-        sm.x += (item.e.x - sm.x) * 0.35;
-        sm.y += (item.e.y - sm.y) * 0.35;
-        var p = this.project(sm.x, sm.y);
-        var url = item.kind === "person" ? this.art(item.e.name) : this.art(null, item.kind);
-        var bob = Math.sin(this.clock * 6 + item.e.id) * p.size * 0.03;
-        if (item.e.lunging)
-            bob -= p.size * 0.08;
-        this.picture(this.g, url, p.x, p.y + bob, p.size * (item.kind === "person" ? 1.15 : item.e.boss ? 1.45 : item.e.hitsNeeded > 1 ? 1.2 : 1));
-        if (item.e.hitsNeeded > 1 && item.kind !== "person") {
-            this.g.fillStyle = "#fff6d0";
-            this.g.font = "bold " + Math.max(12, p.size * 0.22) + "px Georgia";
-            this.g.textAlign = "center";
-            this.g.fillText(String(item.e.hitsNeeded - item.e.hits), p.x, p.y - p.size * 0.85);
-        }
-    }
-};
-
-WompHuntScene.prototype.picture = function (g, url, x, y, size) {
-    this.load(url);
-    var rec = url && this.images[url];
-    g.fillStyle = "rgba(40,20,8,0.28)";
-    g.beginPath();
-    g.ellipse(x, y, size * 0.42, size * 0.08, 0, 0, Math.PI * 2);
-    g.fill();
-    if (!rec || !rec.ready)
-        return;
-    var img = rec.img;
-    var wide = img.width > img.height;
-    var sx = img.width * (wide ? 0.08 : 0.1);
-    var sy = img.height * (wide ? 0.22 : 0.305);
-    var sw = img.width * (wide ? 0.84 : 0.8);
-    var sh = img.height * (wide ? 0.4 : 0.25);
-    var ih = size;
-    var iw = ih * (sw / sh);
-    g.drawImage(img, sx, sy, sw, sh, x - iw / 2, y - ih, iw, ih);
-};
-
-WompHuntScene.prototype.shipSprite = function () {
-    if (this.shipCanvas)
-        return this.shipCanvas;
-    var rec = this.images[WOMB_SHIP];
-    if (!rec || !rec.ready)
-        return null;
-    var img = rec.img;
-    var c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
-    var gx = c.getContext("2d");
-    gx.drawImage(img, 0, 0);
-    try {
-        var frame = gx.getImageData(0, 0, c.width, c.height);
-        var d = frame.data;
-        for (var i = 0; i < d.length; i += 4) {
-            if (d[i + 1] > 140 && d[i + 1] > d[i] * 1.35 && d[i + 1] > d[i + 2] * 1.35)
-                d[i + 3] = 0;
-        }
-        gx.putImageData(frame, 0, 0);
-    } catch (e) { }
-    this.shipCanvas = c;
-    return c;
-};
-
-WompHuntScene.prototype.wingman = function (g, w, h) {
-    var ship = this.shipSprite();
-    if (!ship)
-        return;
-    var ww = w * 0.11;
-    g.drawImage(ship, w * 0.04, h * 0.06, ww, ww * ship.height / ship.width);
-};
-
-WompHuntScene.prototype.drawCockpit = function (g, w, h) {
-    if (this.mode === "fly")
-        this.wingman(g, w, h);
-    var ship = this.shipSprite();
-    var sw = w * 1.05;
-    var sh = sw * (ship ? ship.height / ship.width : 0.56);
-    var sx = (w - sw) / 2;
-    var sy = h - sh * 0.62;
-    if (ship)
-        g.drawImage(ship, sx, sy, sw, sh);
-    this.wingLeft = { x: sx + sw * 0.06, y: sy + sh * 0.72 };
-    this.wingRight = { x: sx + sw * 0.94, y: sy + sh * 0.72 };
-    var left = this.wingLeft.x, right = this.wingRight.x;
-    for (var b = this.bolts.length - 1; b >= 0; b--) {
-        var bolt = this.bolts[b];
-        bolt.age += 0.016;
-        if (bolt.age > bolt.life) {
-            this.bolts.splice(b, 1);
+        var e = item.e;
+        if (item.kind === "person" && !e.alive) {
+            if (coverNpc[e.id])
+                continue;
+            if (!this.fell[e.id])
+                this.fell[e.id] = this.clock;
+            age = this.clock - this.fell[e.id];
+            if (age > 1.6)
+                continue;
+            var spot = this.project(e.x, e.y);
+            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, spot.size * 0.85, { alpha: 1 - age / 1.6 });
             continue;
         }
-        g.strokeStyle = "rgba(255, 70, 40, 0.95)";
-        g.lineWidth = 4;
-        g.beginPath();
-        g.moveTo(left, this.wingLeft.y);
-        g.lineTo(bolt.x, bolt.y);
-        g.moveTo(right, this.wingRight.y);
-        g.lineTo(bolt.x, bolt.y);
-        g.stroke();
-        g.strokeStyle = "rgba(255, 220, 160, 0.9)";
-        g.lineWidth = 1.5;
-        g.stroke();
+        if (item.kind === "person" && coverNpc[e.id])
+            continue;
+        if (item.kind === "pest" && coverPest[e.id])
+            continue;
+        var s = this.follow((item.kind === "person" ? "n" : "p") + e.id, e.x, e.y, dt);
+        spot = this.project(s.x, s.y);
+        var bob = Math.sin(this.clock * (e.lunging ? 14 : 8) + e.id) * (e.lunging ? 7 : 4);
+        if (item.kind === "person") {
+            this.sprite(g, WOMB.farmer, spot.x, spot.y + bob, spot.size * 1.15);
+            continue;
+        }
+        var url = e.scurrier ? (e.lunging ? WOMB.scurrierLunge : WOMB.scurrier) : (e.lunging ? WOMB.ratLunge : WOMB.rat);
+        var tall = spot.size * (e.scurrier ? 0.72 : 0.92) * (e.boss ? 1.55 : e.hitsNeeded > 1 ? 1.18 : 1) * (e.lunging ? 1.22 : 1);
+        if (e.lunging) {
+            var pulse = (Math.sin(this.clock * 16) + 1) / 2;
+            g.strokeStyle = "rgba(255, 54, 36, " + (0.35 + pulse * 0.55) + ")";
+            g.lineWidth = e.boss ? 4 : 2.5;
+            g.beginPath();
+            g.ellipse(spot.x, spot.y + tall * 0.28, tall * 0.7, tall * 0.16, 0, 0, Math.PI * 2);
+            g.stroke();
+        }
+        this.sprite(g, url, spot.x, spot.y + bob, tall);
+        if (e.hits > 0 && e.alive) {
+            g.fillStyle = "rgba(255,255,255," + (0.25 + 0.15 * Math.sin(this.clock * 10 + e.id)) + ")";
+            g.fillRect(spot.x - tall * 0.35, spot.y - tall * 0.55, tall * 0.7 * (e.hits / e.hitsNeeded), 3);
+        }
     }
 };
 
-WompHuntScene.prototype.drawReticle = function (g) {
-    var x = this.mouseX, y = this.mouseY;
-    g.strokeStyle = "#7CFF6B";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(x, y, 18, 0, Math.PI * 2);
-    g.arc(x, y, 8, 0, Math.PI * 2);
-    g.stroke();
-    this.radar(g);
+WompHuntScene.prototype.closestNpc = function (name, x, y) {
+    var npcs = (this.view && this.view.npcs) || [];
+    var best = null, bestD = 1e9, i, e, d;
+    for (i = 0; i < npcs.length; i++) {
+        e = npcs[i];
+        if (name && e.name !== name)
+            continue;
+        d = Math.hypot(e.x - x, e.y - y);
+        if (d < bestD) {
+            bestD = d;
+            best = e;
+        }
+    }
+    return best;
 };
 
-WompHuntScene.prototype.radar = function (g) {
-    var view = this.view;
-    var cx = this.w - 78, cy = 78, r = 54;
-    g.fillStyle = "rgba(16, 14, 12, 0.82)";
+WompHuntScene.prototype.closestPest = function (x, y) {
+    var pests = (this.view && this.view.pests) || [];
+    var best = null, bestD = 1e9, i, e, d;
+    for (i = 0; i < pests.length; i++) {
+        e = pests[i];
+        if (!e.alive)
+            continue;
+        d = Math.hypot(e.x - x, e.y - y);
+        if (d < bestD) {
+            bestD = d;
+            best = e;
+        }
+    }
+    return best;
+};
+
+WompHuntScene.prototype.drawCorpses = function (g, dt) {
+    var i, c, k, spot, spin;
+    for (i = this.corpses.length - 1; i >= 0; i--) {
+        c = this.corpses[i];
+        c.age += dt;
+        k = c.age / c.life;
+        if (k >= 1) {
+            this.corpses.splice(i, 1);
+            continue;
+        }
+        spot = this.project(c.x, c.y);
+        spin = k * (c.scurrier ? 2.2 : 1.4);
+        var url = c.scurrier ? WOMB.scurrier : WOMB.ratDead;
+        var tall = spot.size * (c.boss ? 1.5 : 0.95) * (1 - k * 0.35);
+        this.sprite(g, url, spot.x, spot.y - (1 - k) * 10, tall, {
+            rot: spin,
+            alpha: 1 - k,
+            shadow: k < 0.45
+        });
+    }
+};
+
+WompHuntScene.prototype.drawDramas = function (g, dt) {
+    var now = performance.now();
+    var i, d, age, spot, tall;
+    for (i = this.dramas.length - 1; i >= 0; i--) {
+        d = this.dramas[i];
+        age = (now - d.t0) / 1000;
+        if (age > 2.3) {
+            this.dramas.splice(i, 1);
+            continue;
+        }
+        spot = this.project(d.x || 500, d.y || 300);
+        tall = spot.size * 1.7;
+        if (age < 0.95) {
+            var url = d.scurrier ? WOMB.scurrierLunge : WOMB.attack;
+            var hop = Math.sin(age * 18) * 6;
+            this.sprite(g, url, spot.x, spot.y + hop, d.scurrier ? tall * 0.8 : tall, { shadow: true });
+            if (d.scurrier)
+                this.sprite(g, WOMB.farmer, spot.x + tall * 0.15, spot.y, spot.size * 1.05);
+        } else if (d.eaten) {
+            var fade = age < 2 ? 1 : 1 - (age - 2) / 0.3;
+            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, spot.size * 0.95, { alpha: Math.max(0, fade) });
+        } else {
+            var away = (age - 0.95) * 90;
+            this.sprite(g, WOMB.farmer, spot.x, spot.y, spot.size * 1.1);
+            this.sprite(g, d.scurrier ? WOMB.scurrier : WOMB.ratLunge, spot.x - away, spot.y - away * 0.15, spot.size * 0.8, {
+                alpha: Math.max(0, 1 - (age - 0.95) / 0.8),
+                rot: -0.4
+            });
+        }
+    }
+};
+
+WompHuntScene.prototype.drawBolts = function (g, w, h, dt) {
+    var i, b, k, x, y;
+    var left = { x: w * 0.08, y: h * 0.98 };
+    var right = { x: w * 0.92, y: h * 0.98 };
+    for (i = this.bolts.length - 1; i >= 0; i--) {
+        b = this.bolts[i];
+        b.age += dt;
+        k = b.age / b.life;
+        if (k >= 1) {
+            this.bolts.splice(i, 1);
+            continue;
+        }
+        x = b.x;
+        y = b.y;
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(255, 70, 48, 0.45)";
+        g.lineWidth = 8;
+        g.beginPath();
+        g.moveTo(left.x, left.y);
+        g.lineTo(x, y);
+        g.moveTo(right.x, right.y);
+        g.lineTo(x, y);
+        g.stroke();
+        g.strokeStyle = "rgba(255, 246, 230, 0.95)";
+        g.lineWidth = 2;
+        g.stroke();
+        if (k < 0.35) {
+            g.fillStyle = "rgba(255, 220, 180, " + (1 - k / 0.35) + ")";
+            g.beginPath();
+            g.arc(left.x, left.y, 10, 0, Math.PI * 2);
+            g.arc(right.x, right.y, 10, 0, Math.PI * 2);
+            g.fill();
+        }
+        g.fillStyle = "rgba(255, 244, 220, " + (1 - k) + ")";
+        g.beginPath();
+        g.arc(x, y, 8 + k * 16, 0, Math.PI * 2);
+        g.fill();
+    }
+};
+
+WompHuntScene.prototype.drawSparks = function (g, dt) {
+    var i, s, k;
+    for (i = this.sparks.length - 1; i >= 0; i--) {
+        s = this.sparks[i];
+        s.age += dt;
+        if (s.age > s.life) {
+            this.sparks.splice(i, 1);
+            continue;
+        }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += 420 * dt;
+        k = 1 - s.age / s.life;
+        g.globalAlpha = k;
+        g.fillStyle = s.hot ? "#ffe1b0" : "#ff4d32";
+        g.fillRect(s.x, s.y, 3, 3);
+    }
+    g.globalAlpha = 1;
+};
+
+WompHuntScene.prototype.drawFloats = function (g, dt) {
+    g.font = "bold 22px Georgia, serif";
+    g.textAlign = "center";
+    var i, f;
+    for (i = this.floats.length - 1; i >= 0; i--) {
+        f = this.floats[i];
+        f.age += dt;
+        if (f.age > f.life) {
+            this.floats.splice(i, 1);
+            continue;
+        }
+        g.globalAlpha = 1 - f.age / f.life;
+        g.fillStyle = "#ffe7bf";
+        g.fillText(f.text, f.x, f.y - f.age * 36);
+    }
+    g.globalAlpha = 1;
+};
+
+WompHuntScene.prototype.drawVignette = function (g, w, h) {
+    var v = g.createRadialGradient(w * 0.5, h * 0.46, h * 0.2, w * 0.5, h * 0.5, h * 0.78);
+    v.addColorStop(0, "rgba(0,0,0,0)");
+    v.addColorStop(1, "rgba(0,0,0,0.42)");
+    g.fillStyle = v;
+    g.fillRect(0, 0, w, h);
+    if (this.hurt > 0) {
+        g.fillStyle = "rgba(120, 0, 0, " + (this.hurt * 0.28) + ")";
+        g.fillRect(0, 0, w, h);
+    }
+};
+
+WompHuntScene.prototype.drawReticle = function (g, w, h) {
+    var x = this.mouseX || w * 0.5;
+    var y = this.mouseY || h * 0.45;
+    var locked = this.nearPest(x, y);
+    var r = locked ? 14 : 18;
+    g.strokeStyle = locked ? "#f4fff0" : "#7CFF6B";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.arc(x, y, 3, 0, Math.PI * 2);
+    g.stroke();
+    if (this.flash > 0) {
+        g.strokeStyle = "rgba(255, 244, 220, " + this.flash + ")";
+        g.beginPath();
+        g.arc(x, y, r + (1 - this.flash) * 16, 0, Math.PI * 2);
+        g.stroke();
+    }
+    this.drawRadar(g, w);
+};
+
+WompHuntScene.prototype.nearPest = function (x, y) {
+    var pests = (this.view && this.view.pests) || [];
+    var i, e, spot;
+    for (i = 0; i < pests.length; i++) {
+        e = pests[i];
+        if (!e.alive)
+            continue;
+        spot = this.project(e.x, e.y);
+        if (Math.hypot(spot.x - x, spot.y - y) < 42)
+            return true;
+    }
+    return false;
+};
+
+WompHuntScene.prototype.drawRadar = function (g, w) {
+    var cx = w - 70, cy = 78, r = 48;
+    g.fillStyle = "rgba(8, 6, 4, 0.55)";
     g.beginPath();
     g.arc(cx, cy, r, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = "#d24532";
-    g.lineWidth = 5;
+    g.lineWidth = 2;
     g.stroke();
-    g.strokeStyle = "rgba(255,255,255,0.25)";
-    g.lineWidth = 1;
-    g.beginPath();
-    g.arc(cx, cy, r * 0.55, 0, Math.PI * 2);
-    g.stroke();
+    var view = this.view;
     if (!view)
         return;
-    var drawDot = function (wx, wy, color) {
-        var depth = Math.max(0, Math.min(1, (wy - 80) / 420));
-        var px = cx + ((wx - 500) / 500) * r * 0.85;
-        var py = cy + (0.15 - depth) * r * 1.3;
-        g.fillStyle = color;
+    var i, e, px, py;
+    var npcs = view.npcs || [];
+    var pests = view.pests || [];
+    for (i = 0; i < npcs.length; i++) {
+        e = npcs[i];
+        if (!e.alive)
+            continue;
+        px = cx + (e.x - 500) / 500 * (r - 8);
+        py = cy + (e.y - 280) / 280 * (r - 8);
+        g.fillStyle = "#7ec8ff";
+        g.fillRect(px - 2, py - 2, 4, 4);
+    }
+    for (i = 0; i < pests.length; i++) {
+        e = pests[i];
+        if (!e.alive)
+            continue;
+        px = cx + (e.x - 500) / 500 * (r - 8);
+        py = cy + (e.y - 280) / 280 * (r - 8);
+        g.fillStyle = e.scurrier ? "#b6f27a" : (e.boss ? "#ffd15a" : "#ff5a3c");
         g.beginPath();
-        g.arc(px, py, 3, 0, Math.PI * 2);
+        g.arc(px, py, e.boss ? 4 : 2.5, 0, Math.PI * 2);
         g.fill();
-    };
-    var i, list = view.npcs || [];
-    for (i = 0; i < list.length; i++)
-        if (list[i].alive)
-            drawDot(list[i].x, list[i].y, "#7ec8ff");
-    list = view.pests || [];
-    for (i = 0; i < list.length; i++)
-        if (list[i].alive)
-            drawDot(list[i].x, list[i].y, list[i].scurrier ? "#b6f27a" : "#ff5a3c");
-    g.fillStyle = "#fff";
-    g.beginPath();
-    g.arc(cx, cy + r * 0.72, 3, 0, Math.PI * 2);
-    g.fill();
+    }
 };
