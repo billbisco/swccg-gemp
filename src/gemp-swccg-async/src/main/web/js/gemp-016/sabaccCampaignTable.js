@@ -113,8 +113,62 @@
         var v = this.view;
         if (v && v.campaign)
             this.drawCampaign(v);
+        if (v && (v.campaign || v.prologue))
+            this.cueDealerLoss(v);
         if (v && Host.hosted)
             this.readyForHost();
+    };
+
+    /** A campaign dealer who just lost a hand: cards and total stay up, then a red flash, a dud, and an annoyed face. */
+    P.cueDealerLoss = function (v) {
+        var r = v.lastResult;
+        var dealer = ((v.table || {}).dealer) || "";
+        if (!r || v.handInProgress || r.staged || r.callPending || r.winner !== "punter")
+            return;
+        if (/Lando/i.test(dealer))
+            return;
+        if (this.lossCued === r.hand)
+            return;
+        this.lossCued = r.hand;
+        var cards = this.$(".sb-opponent-cards");
+        var face = this.$(".sb-opponent");
+        cards.removeClass("sb-loss-flash");
+        face.removeClass("sb-loss-annoyed");
+        if (cards[0])
+            cards[0].offsetWidth;
+        cards.addClass("sb-loss-flash");
+        this.playDud();
+        var that = this;
+        clearTimeout(this.lossTimer);
+        this.lossTimer = setTimeout(function () {
+            face.addClass("sb-loss-annoyed sb-mood-angry");
+        }, 700);
+    };
+
+    P.playDud = function () {
+        var level = this.musicLevel ? this.musicLevel() : 70;
+        if (!level)
+            return;
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx)
+            return;
+        try {
+            var ctx = this.dudCtx || new Ctx();
+            this.dudCtx = ctx;
+            var now = ctx.currentTime;
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(70, now + 0.28);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.18 * (level / 100), now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.34);
+        } catch (e) { /* sound is optional */ }
     };
 
     P.drawCampaign = function (v) {
