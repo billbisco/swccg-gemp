@@ -126,26 +126,27 @@ var WompHuntSound = (function () {
     /** Flying. */
     WompHuntSound.prototype.roar = function () { glide(this, 0.8, 0.4); };
 
-    /** A short noisy blaster crack. */
+    /** A laser bolt: a bright falling tone, not a noise crack. */
     WompHuntSound.prototype.shot = function () {
-        if (!this.master || !this.on() || !this.noise) return;
+        if (!this.master || !this.on()) return;
         try {
             var c = this.ctx, t = c.currentTime;
-            var source = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-            source.buffer = this.noise;
-            source.loop = true;
-            f.type = "bandpass";
-            f.Q.value = 1.6;
-            f.frequency.setValueAtTime(2400, t);
-            f.frequency.exponentialRampToValueAtTime(480, t + 0.07);
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(0.6, t + 0.006);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-            source.connect(f);
-            f.connect(g);
+            var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+            o.type = "square";
+            o2.type = "sawtooth";
+            o.frequency.setValueAtTime(1480, t);
+            o.frequency.exponentialRampToValueAtTime(320, t + 0.09);
+            o2.frequency.setValueAtTime(740, t);
+            o2.frequency.exponentialRampToValueAtTime(180, t + 0.09);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+            o.connect(g);
+            o2.connect(g);
             g.connect(this.master);
-            source.start(t);
-            source.stop(t + 0.1);
+            o.start(t);
+            o2.start(t);
+            o.stop(t + 0.12);
+            o2.stop(t + 0.12);
         } catch (e) { }
     };
 
