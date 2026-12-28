@@ -256,7 +256,7 @@ public class SabaccCampaignTests {
         assertNotNull("the chapter's prize shows once won", chapter(view, 0).get("prize"));
         assertEquals("open", chapter(view, 1).get("state"));
         assertTrue(pendingIds(view).containsAll(List.of("t-out", "c-in")));
-        assertEquals("palace", view.get("chapter"));
+        assertEquals("cloud", view.get("chapter"));
         List<String> arrival = new ArrayList<>();
         for (Map<String, Object> page : (List<Map<String, Object>>) chapter(view, 1).get("arrival"))
             arrival.add((String) page.get("id"));
