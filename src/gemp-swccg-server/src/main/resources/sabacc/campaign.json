@@ -99,7 +99,7 @@
     {
      "id": "tatooine-outro-1",
      "title": "Hero no more",
-     "text": "R'kik loses his bank, bargains for your silence, and sends the sandcrawler to Jabba's palace.",
+     "text": "R'kik bargains, the sandcrawler crosses the Dune Sea, and the palace gate opens.",
      "beats": [
       {
        "bg": "images/sabacc/bg-dune-ls.png",
@@ -122,23 +122,31 @@
        "flight": "dune-crossing"
       },
       {
-       "bg": "images/sabacc/campaign/palace-entrance.jpg",
+       "bg": "images/sabacc/bg-palace-ds.png",
        "transition": "fade",
-       "hold": 1200
+       "hold": 1800
       },
       {
        "speaker": "Ke Chu Ke Kukuta",
        "portrait": "images/sabacc/people/kukuta.png",
-       "text": "Chuba! Hoohah kneesa? (Hey! Who is there, and what do you want?)"
+       "text": "Chuba! Haku yo kudu? (Hey! Who are you, and what do you want?)",
+       "bg": "images/sabacc/bg-palace-ds.png"
       },
       {
        "speaker": "You",
        "text": "I have come to see Jabba. I have plenty of credits."
       },
       {
+       "bg": "images/sabacc/campaign/palace-entrance.jpg",
+       "transition": "fade",
+       "hold": 900
+      },
+      {
        "speaker": "Bib Fortuna",
        "portrait": "images/sabacc/people/bib.png",
-       "text": "Wait. When Jabba is ready, you will be called."
+       "text": "Koona t'chuta? (A tip, then.) Wait. When Jabba is ready, you will be called.",
+       "bg": "images/sabacc/campaign/palace-entrance.jpg",
+       "transition": "fade"
       }
      ],
      "flights": {
@@ -269,16 +277,22 @@
        "transition": "fade",
        "speaker": "Bib Fortuna",
        "portrait": "images/sabacc/people/bib.png",
-       "text": "Jabba sees no one yet. The tables inside are open. Lose there, and the rancor eats well."
+       "text": "Achuta. (Wait here.) Jabba sees no one yet."
       },
       {
-       "bg": "images/sabacc/campaign/palace-audience.jpg",
+       "bg": "images/sabacc/campaign/palace-antechamber.jpg",
        "transition": "fade",
-       "hold": 1400
+       "hold": 1200
       },
       {
-       "speaker": "You",
-       "text": "Then I will win my way to his table."
+       "bg": "images/sabacc/campaign/palace-workshop.jpg",
+       "transition": "fade",
+       "hold": 1100
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-passages.jpg",
+       "transition": "fade",
+       "text": "Every gambler in these rooms owes Jabba something. Win from any two, and the Hutt may call you."
       }
      ]
     }
@@ -287,7 +301,7 @@
     {
      "id": "palace-outro-1",
      "title": "The Hutt's fury",
-     "text": "Jabba loses, roars, and honors the bet. Bom Vimdin watches from a cell.",
+     "text": "Jabba roars, honors the bet, and the landing craft leaves Docking Bay 94.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/palace-audience.jpg",
@@ -295,37 +309,114 @@
        "speaker": "Jabba the Hutt",
        "portrait": "images/sabacc/campaign/jabba.png",
        "effect": "shake",
-       "text": "Koong! A bet is a bet. Take the ship."
+       "text": "Koong ah Jabba! (Jabba roars.) Kapa tonka! (A bet is a bet!) Take the ship."
       },
       {
        "bg": "images/sabacc/people/bom.jpg",
        "transition": "fade",
        "speaker": "Bom Vimdin, Advosze",
+       "portrait": "images/sabacc/people/bom.jpg",
        "text": "That is my ship. Jabba took it. Now you are taking it."
       },
       {
        "bg": "images/sabacc/campaign/docking-bay-94.jpg",
        "transition": "fade",
-       "text": "The landing craft lifts from Docking Bay 94."
-      }
-     ]
-    },
-    {
-     "id": "palace-outro-2",
-     "title": "Safe passage",
-     "text": "Jabba promises safe passage off Tatooine. The ship climbs away from the palace.",
-     "beats": [
-      {
-       "bg": "images/sabacc/campaign/docking-bay-94.jpg",
-       "speaker": "You",
-       "text": "Safe passage. I will hold him to it."
+       "hold": 1000
       },
       {
-       "bg": "images/sabacc/bg-dune-ds.png",
+       "flight": "bay-liftoff"
+      },
+      {
+       "bg": "images/sabacc/campaign/star-destroyer.jpg",
        "transition": "fade",
-       "hold": 1400
+       "text": "A Star Destroyer waits above Tatooine."
+      },
+      {
+       "flight": "tractor"
       }
-     ]
+     ],
+     "flights": {
+      "bay-liftoff": {
+       "bright": true,
+       "craft": {
+        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "size": 38,
+        "ratio": 0.714,
+        "start": {
+         "x": 0,
+         "y": 18,
+         "scale": 0.7,
+         "tilt": 0
+        }
+       },
+       "stages": [
+        {
+         "name": "bay",
+         "ms": 1800,
+         "still": 900,
+         "craft": {
+          "y": 10,
+          "scale": 0.62
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/docking-bay-94.jpg"
+          }
+         ]
+        },
+        {
+         "name": "climb",
+         "ms": 2800,
+         "still": 1600,
+         "craft": {
+          "y": -16,
+          "scale": 0.28
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/bg-dune-ds.png",
+           "in": 500
+          }
+         ]
+        }
+       ]
+      },
+      "tractor": {
+       "craft": {
+        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "size": 28,
+        "ratio": 0.714,
+        "start": {
+         "x": -18,
+         "y": 10,
+         "scale": 0.55,
+         "tilt": -4
+        }
+       },
+       "stages": [
+        {
+         "name": "caught",
+         "ms": 3600,
+         "still": 1800,
+         "craft": {
+          "x": 8,
+          "y": 2,
+          "scale": 0.32
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/star-destroyer.jpg"
+          },
+          {
+           "image": "images/sabacc/campaign/tractor-beam.jpg",
+           "in": 400,
+           "front": true
+          }
+         ]
+        }
+       ]
+      }
+     }
     }
    ],
    "prize": {
@@ -404,44 +495,99 @@
     {
      "id": "deathstar-intro-1",
      "title": "So much for safe passage",
-     "text": "A Star Destroyer catches the landing craft and carries it to the Death Star.",
+     "text": "The Star Destroyer carries the ship to the Death Star, and Docking Bay 327.",
      "beats": [
       {
-       "bg": "images/sabacc/campaign/star-destroyer.jpg",
-       "transition": "fade",
-       "text": "A Star Destroyer waits above Tatooine."
-      },
-      {
-       "bg": "images/sabacc/campaign/tractor-beam.jpg",
-       "transition": "fade",
-       "text": "The tractor beam takes the ship."
-      },
-      {
-       "bg": "images/sabacc/campaign/death-star.jpg",
-       "transition": "fade",
-       "hold": 1400
+       "flight": "to-death-star"
       },
       {
        "bg": "images/sabacc/campaign/docking-bay-327.jpg",
        "transition": "fade",
+       "hold": 1000
+      },
+      {
        "speaker": "Officer Evax",
        "portrait": "images/sabacc/people/officer-evax.png",
        "text": "Your ship stays here until the release is signed."
       },
       {
        "speaker": "You",
-       "text": "Then I will find the officer who can sign it."
+       "text": "Then show me the officer who can sign it."
       }
-     ]
+     ],
+     "flights": {
+      "to-death-star": {
+       "craft": {
+        "image": "images/sabacc/campaign/star-destroyer-cut.webp",
+        "size": 34,
+        "ratio": 0.558,
+        "start": {
+         "x": -30,
+         "y": 6,
+         "scale": 0.45,
+         "tilt": 0
+        }
+       },
+       "stages": [
+        {
+         "name": "approach",
+         "ms": 4200,
+         "still": 2200,
+         "craft": {
+          "x": -8,
+          "scale": 0.7
+         },
+         "layers": [
+          {
+           "fill": "#02040a"
+          },
+          {
+           "image": "images/sabacc/campaign/death-star-cut.webp",
+           "size": 40,
+           "path": [
+            {
+             "at": 0,
+             "x": 28,
+             "scale": 0.25
+            },
+            {
+             "at": 4200,
+             "x": 16,
+             "scale": 1.35
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "arrival",
+         "ms": 2600,
+         "still": 1500,
+         "craft": {
+          "x": -16,
+          "scale": 0.4
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/death-star.jpg",
+           "in": 400
+          }
+         ]
+        }
+       ]
+      }
+     }
     },
     {
      "id": "deathstar-intro-2",
      "title": "Docking Bay 327",
-     "text": "The hangar troopers are off duty, and they have credits they should not have.",
+     "text": "The hangar troopers will play. The gantry officer holds the release.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/docking-bay-327.jpg",
-       "text": "Troopers play sabacc between shifts. The gantry officer watches the ramp."
+       "speaker": "Officer Evax",
+       "portrait": "images/sabacc/people/officer-evax.png",
+       "text": "The fee is not small. The troopers here will play you for it."
       }
      ]
     }
