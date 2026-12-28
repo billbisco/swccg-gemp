@@ -122,7 +122,7 @@
        "flight": "dune-crossing"
       },
       {
-       "bg": "images/sabacc/bg-palace-ds.png",
+       "bg": "images/sabacc/campaign/palace-exterior.jpg",
        "transition": "fade",
        "hold": 1800
       },
@@ -130,7 +130,7 @@
        "speaker": "Ke Chu Ke Kukuta",
        "portrait": "images/sabacc/people/kukuta.png",
        "text": "Chuba! Haku yo kudu? (Hey! Who are you, and what do you want?)",
-       "bg": "images/sabacc/bg-palace-ds.png"
+       "bg": "images/sabacc/campaign/palace-exterior.jpg"
       },
       {
        "speaker": "You",
@@ -155,7 +155,7 @@
        "craft": {
         "image": "images/sabacc/campaign/sandcrawler-cut.webp",
         "size": 46,
-        "ratio": 0.578,
+        "ratio": 0.493,
         "start": {
          "x": -34,
          "y": 16,
@@ -202,7 +202,7 @@
          },
          "layers": [
           {
-           "image": "images/sabacc/bg-palace-ds.png",
+           "image": "images/sabacc/campaign/palace-exterior.jpg",
            "in": 700,
            "path": [
             {
@@ -211,7 +211,7 @@
             },
             {
              "at": 3200,
-             "scale": 1.15
+             "scale": 1.12
             }
            ]
           }
@@ -265,7 +265,7 @@
    "title": "The Hutt's table",
    "location": "Jabba's Palace: Audience Chamber",
    "variant": "Jabba's Palace",
-   "art": "bg-palace-ds.png",
+   "art": "campaign/palace-exterior.jpg",
    "intro": [
     {
      "id": "palace-intro-1",
@@ -339,9 +339,9 @@
       "bay-liftoff": {
        "bright": true,
        "craft": {
-        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
         "size": 38,
-        "ratio": 0.714,
+        "ratio": 0.965,
         "start": {
          "x": 0,
          "y": 18,
@@ -383,9 +383,9 @@
       },
       "tractor": {
        "craft": {
-        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
         "size": 28,
-        "ratio": 0.714,
+        "ratio": 0.965,
         "start": {
          "x": -18,
          "y": 10,
@@ -542,7 +542,7 @@
            "fill": "#02040a"
           },
           {
-           "image": "images/sabacc/campaign/death-star-cut.webp",
+           "image": "images/sabacc/campaign/death-star.jpg",
            "size": 40,
            "path": [
             {
@@ -616,9 +616,9 @@
      "flights": {
       "leave-bay": {
        "craft": {
-        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
         "size": 32,
-        "ratio": 0.714,
+        "ratio": 0.965,
         "start": {
          "x": 0,
          "y": 16,
@@ -692,17 +692,17 @@
        "flight": "to-yavin"
       },
       {
-       "bg": "images/sabacc/campaign/page-yavin4.png",
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
-       "text": "The escort drops through the jungle, toward a temple in the trees."
+       "text": "The escort forces the ship down at the docking bay."
       }
      ],
      "flights": {
       "to-yavin": {
        "craft": {
-        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
         "size": 32,
-        "ratio": 0.714,
+        "ratio": 0.965,
         "start": {
          "x": -24,
          "y": 8,
@@ -746,7 +746,7 @@
          },
          "layers": [
           {
-           "image": "images/sabacc/campaign/page-yavin4.png",
+           "image": "images/sabacc/campaign/yavin-docking-bay.jpg",
            "in": 500
           }
          ]
@@ -814,15 +814,15 @@
     {
      "id": "yavin-intro-1",
      "title": "Under suspicion",
-     "text": "The Rebels hold the ship until they are sure you are not a spy. The troopers will play while you wait.",
+     "text": "The ship is forced down at the Yavin 4 docking bay. The Rebels hold it until they are sure you are not a spy.",
      "beats": [
       {
-       "bg": "images/sabacc/campaign/page-yavin4.png",
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
        "hold": 1100
       },
       {
-       "bg": "images/sabacc/campaign/page-throne.png",
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
        "speaker": "Commander Willard",
        "portrait": "images/sabacc/campaign/willard.png",
@@ -838,7 +838,7 @@
        "text": "Then I will wait at your tables. Fuel costs credits."
       },
       {
-       "bg": "images/sabacc/campaign/page-dutch.png",
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
        "hold": 1000
       }
@@ -868,7 +868,7 @@
        "text": "Imperial patrols closed the fast lanes. Take the long way. Play where they are not looking."
       },
       {
-       "bg": "images/sabacc/campaign/page-yavin4.png",
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
        "text": "Months pass in quiet ports. Odd jobs, back-room sabacc, and a purse built up one careful hand at a time."
       },
@@ -893,9 +893,9 @@
      "flights": {
       "to-bespin": {
        "craft": {
-        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "image": "images/sabacc/prologue/flight/craft-body.webp",
         "size": 32,
-        "ratio": 0.714,
+        "ratio": 0.965,
         "start": {
          "x": -24,
          "y": 8,
@@ -915,7 +915,7 @@
          },
          "layers": [
           {
-           "image": "images/sabacc/campaign/page-yavin4.png"
+           "image": "images/sabacc/campaign/yavin-docking-bay.jpg"
           }
          ]
         },
@@ -1038,7 +1038,7 @@
      "text": "When Lando's hands move too quickly, he may be cheating. This time you can call it.",
      "beats": [
       {
-       "bg": "images/sabacc/people/lando-light.jpg",
+       "bg": "images/sabacc/bg-cloud-ls.png",
        "transition": "fade",
        "speaker": "You",
        "text": "Watch his hands. A true call wins the hand. A false call costs double."
