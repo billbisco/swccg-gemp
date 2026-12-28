@@ -202,5 +202,71 @@ var WompHuntSound = (function () {
         } catch (e) { }
     };
 
+    /** Card leaving the deck. */
+    WompHuntSound.prototype.flip = function () {
+        if (!this.master || !this.on() || !this.noise) return;
+        try {
+            var c = this.ctx, t = c.currentTime;
+            var source = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+            source.buffer = this.noise;
+            f.type = "bandpass";
+            f.frequency.setValueAtTime(400, t);
+            f.frequency.exponentialRampToValueAtTime(2200, t + 0.16);
+            f.Q.value = 0.7;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+            source.connect(f);
+            f.connect(g);
+            g.connect(this.master);
+            source.start(t);
+            source.stop(t + 0.22);
+        } catch (e) { }
+    };
+
+    /** A shot that drops a creature. Louder for a boss. */
+    WompHuntSound.prototype.kill = function (boss) {
+        if (!this.master || !this.on()) return;
+        try {
+            var c = this.ctx, t = c.currentTime;
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(boss ? 180 : 240, t);
+            o.frequency.exponentialRampToValueAtTime(50, t + 0.22);
+            g.gain.setValueAtTime(boss ? 0.4 : 0.28, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+            o.connect(g);
+            g.connect(this.master);
+            o.start(t);
+            o.stop(t + 0.28);
+            this.hit();
+        } catch (e) { }
+    };
+
+    /** A sour low interval. Being eaten should feel bad. */
+    WompHuntSound.prototype.doom = function () {
+        if (!this.master || !this.on()) return;
+        try {
+            var c = this.ctx, t = c.currentTime;
+            var a = c.createOscillator(), b = c.createOscillator(), g = c.createGain();
+            a.type = "sine";
+            b.type = "sine";
+            a.frequency.setValueAtTime(98, t);
+            b.frequency.setValueAtTime(104, t);
+            a.frequency.exponentialRampToValueAtTime(46, t + 0.55);
+            b.frequency.exponentialRampToValueAtTime(49, t + 0.55);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.32, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+            a.connect(g);
+            b.connect(g);
+            g.connect(this.master);
+            a.start(t);
+            b.start(t);
+            a.stop(t + 0.72);
+            b.stop(t + 0.72);
+        } catch (e) { }
+    };
+
     return WompHuntSound;
 })();
