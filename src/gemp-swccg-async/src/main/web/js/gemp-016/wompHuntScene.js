@@ -1,5 +1,5 @@
 // Desert run. The painting is the sky and the far cliffs. Creatures stand on the valley
-// floor and run toward the camera. Two frames each, feet on the sand.
+// floor and run toward the camera. Farmers and womp rats play a keyed run cycle.
 var WOMB = {
     desert: "img/womp-desert.jpg",
     ratA: "img/womp-rat-a.png",
@@ -39,7 +39,16 @@ function WompHuntScene(canvas) {
     var key;
     for (key in WOMB)
         this.load(WOMB[key]);
+    this.farmerRun = [];
+    this.ratRun = [];
     var i;
+    for (i = 0; i < 12; i++) {
+        var n = (i < 10 ? "0" : "") + i;
+        this.farmerRun.push("img/womp-run/farmer-" + n + ".png");
+        this.ratRun.push("img/womp-run/rat-" + n + ".png");
+        this.load(this.farmerRun[i]);
+        this.load(this.ratRun[i]);
+    }
     for (i = 0; i < 48; i++)
         this.motes.push({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, s: 0.6 + Math.random() * 1.6 });
 }
@@ -96,6 +105,11 @@ WompHuntScene.prototype.worldAim = function () {
 
 WompHuntScene.prototype.stepFrame = function (id) {
     return (Math.floor(this.clock * 5.5 + id) % 2) === 0;
+};
+
+WompHuntScene.prototype.runFrame = function (frames, id) {
+    var i = Math.floor(this.clock * 12 + id * 2) % frames.length;
+    return frames[i];
 };
 
 WompHuntScene.prototype.boom = function () {
@@ -212,6 +226,7 @@ WompHuntScene.prototype.draw = function (dt) {
     if (this.shake > 0.3)
         g.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
     this.drawDesert(g, w, h);
+    this.drawSand(g, w, h, dt);
     this.drawMotes(g, w, h, dt);
     this.drawActors(g, dt);
     this.drawCorpses(g, dt);
@@ -253,6 +268,21 @@ WompHuntScene.prototype.drawDesert = function (g, w, h) {
     if (wash) {
         g.fillStyle = wash;
         g.fillRect(0, 0, w, h);
+    }
+};
+
+WompHuntScene.prototype.drawSand = function (g, w, h, dt) {
+    if (this.mode !== "fly")
+        return;
+    this.sandShift = (this.sandShift || 0) + dt * 36;
+    var i, depth, y, x, s;
+    for (i = 0; i < 56; i++) {
+        depth = (i * 0.173 + this.sandShift * 0.012) % 1;
+        y = h * (0.52 + depth * 0.46);
+        x = w * (0.18 + ((i * 0.41 + this.sandShift * 0.002) % 0.64));
+        s = 1.2 + depth * 3.4;
+        g.fillStyle = "rgba(86, 52, 24, " + (0.16 + depth * 0.22) + ")";
+        g.fillRect(x, y, s * 2.4, s);
     }
 };
 
@@ -358,12 +388,12 @@ WompHuntScene.prototype.drawActors = function (g, dt) {
         var planted = this.stepFrame(e.id);
         var bob = planted ? 0 : -Math.max(2, spot.size * 0.08);
         if (item.kind === "person") {
-            this.sprite(g, planted ? WOMB.farmerA : WOMB.farmerB, spot.x, spot.y + bob, spot.size * 1.05);
+            this.sprite(g, this.runFrame(this.farmerRun, e.id), spot.x, spot.y, spot.size * 1.05);
             continue;
         }
         var url = e.scurrier
             ? ((e.lunging || !planted) ? WOMB.scurrierB : WOMB.scurrierA)
-            : ((e.lunging || !planted) ? WOMB.ratB : WOMB.ratA);
+            : this.runFrame(this.ratRun, e.id);
         var tall = spot.size * (e.scurrier ? 0.82 : 1) * (e.boss ? 1.45 : e.hitsNeeded > 1 ? 1.12 : 1) * (e.lunging ? 1.12 : 1);
         if (e.lunging) {
             var pulse = (Math.sin(this.clock * 16) + 1) / 2;
@@ -373,7 +403,7 @@ WompHuntScene.prototype.drawActors = function (g, dt) {
             g.ellipse(spot.x, spot.y, tall * 0.55, Math.max(4, tall * 0.1), 0, 0, Math.PI * 2);
             g.stroke();
         }
-        this.sprite(g, url, spot.x, spot.y + bob, tall);
+        this.sprite(g, url, spot.x, spot.y + (e.scurrier ? bob : 0), tall);
         if (e.hits > 0 && e.alive) {
             g.fillStyle = "rgba(255,236,200,0.9)";
             g.fillRect(spot.x - tall * 0.22, spot.y - tall - 8, tall * 0.44 * (e.hits / e.hitsNeeded), 3);
@@ -446,16 +476,16 @@ WompHuntScene.prototype.drawDramas = function (g, dt) {
         }
         spot = this.project(d.x || 500, d.y || 300);
         tall = spot.size;
-        var beast = d.scurrier ? WOMB.scurrierB : WOMB.ratB;
+        var beast = d.scurrier ? WOMB.scurrierB : this.runFrame(this.ratRun, 2);
         if (age < 0.75) {
-            this.sprite(g, this.stepFrame(2) ? WOMB.farmerA : WOMB.farmerB, spot.x, spot.y, tall * 1.05);
+            this.sprite(g, this.runFrame(this.farmerRun, 2), spot.x, spot.y, tall * 1.05);
             this.sprite(g, beast, spot.x + tall * 0.05, spot.y + tall * 0.08, tall * (d.scurrier ? 0.9 : 1.12));
         } else if (d.eaten) {
             var fade = age < 2 ? 1 : 1 - (age - 2) / 0.3;
             this.sprite(g, WOMB.farmerDown, spot.x, spot.y, tall * 1.15, { flat: 0.62, alpha: Math.max(0, fade) });
         } else {
             var away = (age - 0.75) * tall * 0.9;
-            this.sprite(g, WOMB.farmerA, spot.x, spot.y, tall * 1.05);
+            this.sprite(g, this.runFrame(this.farmerRun, 2), spot.x, spot.y, tall * 1.05);
             this.sprite(g, beast, spot.x, spot.y + away, tall * 0.9, { alpha: Math.max(0, 1 - (age - 0.75) / 0.9) });
         }
     }
