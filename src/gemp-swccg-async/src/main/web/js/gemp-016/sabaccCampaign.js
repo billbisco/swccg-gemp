@@ -530,9 +530,9 @@ var SabaccCampaignPage = (function () {
         }
         if (page.beats && page.beats.length && window.SabaccScenes) {
             box.hide();
-            SabaccScenes.play({ beats: page.beats }, {
+            SabaccScenes.play({ beats: page.beats, flights: page.flights }, {
                 skipLabel: "Skip",
-                onSkip: function () { that.finishStory(); },
+                onSkip: function () { that.nextPage(); },
                 onDone: function () { that.nextPage(); }
             });
             return;

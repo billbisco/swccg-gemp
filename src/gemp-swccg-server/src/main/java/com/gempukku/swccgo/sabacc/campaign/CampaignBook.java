@@ -22,7 +22,7 @@ import java.util.Map;
  */
 public final class CampaignBook {
     /** A page of the story: a title, a few sentences, an optional picture. */
-    public record Page(String id, String title, String text, String art, JSONArray beats) {
+    public record Page(String id, String title, String text, String art, JSONArray beats, JSONObject flights) {
         Map<String, Object> toJson() {
             Map<String, Object> page = new LinkedHashMap<>();
             page.put("id", id);
@@ -32,6 +32,8 @@ public final class CampaignBook {
                 page.put("art", webPath(art));
             if (beats != null && !beats.isEmpty())
                 page.put("beats", beats);
+            if (flights != null && !flights.isEmpty())
+                page.put("flights", flights);
             return page;
         }
     }
@@ -192,7 +194,7 @@ public final class CampaignBook {
         if (array != null)
             for (int i = 0; i < array.size(); i++) {
                 JSONObject p = array.getJSONObject(i);
-                pages.add(new Page(p.getString("id"), p.getString("title"), p.getString("text"), p.getString("art"), p.getJSONArray("beats")));
+                pages.add(new Page(p.getString("id"), p.getString("title"), p.getString("text"), p.getString("art"), p.getJSONArray("beats"), p.getJSONObject("flights")));
             }
         return Collections.unmodifiableList(pages);
     }
