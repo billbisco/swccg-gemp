@@ -85,20 +85,9 @@ WompHuntPage.prototype.launch = function () {
         this.sound.wake();
         this.sound.roar();
     }
-    this.speak("Beggar's Canyon. Womp rats are running them down. Light them up before they close.");
     $("#intro").hide();
     this.scene.setMode("fly");
     $.ajax({type: "POST", url: GEMP_SERVER + "/wompHunt/start", data: {matchId: this.matchId}});
-};
-
-WompHuntPage.prototype.speak = function (line) {
-    if (!window.speechSynthesis)
-        return;
-    var voice = new SpeechSynthesisUtterance(line);
-    voice.rate = 0.92;
-    voice.pitch = 0.7;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(voice);
 };
 
 WompHuntPage.prototype.arm = function () {
@@ -201,10 +190,13 @@ WompHuntPage.prototype.clips = function (clips) {
             num = c.destiny;
             eq = (c.destiny == null ? "" : c.destiny + " + " + c.others + " rats") + (c.eaten ? "  ·  eaten" : "  ·  safe");
         }
-        var spot = this.scene.project(c.x || 500, c.y || 300);
-        html += "<div class='clip' style='left:" + spot.x + "px;top:" + (spot.y - 110) + "px'><div class='destiny'><div>"
-            + title + "</div><div class='num'>" + num + "</div><div class='eq'>" + eq + "</div><div>"
-            + this.esc(c.npc) + "</div></div></div>";
+        var spot = this.scene.project(c.x || 500, c.y || 280);
+        var face = c.scurrier
+            ? "https://res.starwarsccg.org/cards/SpecialEdition-Light/large/scurrier.gif"
+            : "https://res.starwarsccg.org/cards/SpecialEdition-Dark/large/womprat.gif";
+        html += "<div class='clip' style='left:" + spot.x + "px;top:" + Math.max(12, spot.y - 168) + "px'><div class='destiny'>"
+            + "<img alt='' src='" + face + "'><div class='pip'>" + num + "</div><div>" + title + "</div><div class='eq'>"
+            + eq + "</div><div>" + this.esc(c.npc) + "</div></div></div>";
     }
     $("#clips").html(html);
 };

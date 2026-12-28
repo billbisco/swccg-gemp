@@ -8,11 +8,14 @@ html, body { margin: 0; height: 100%; background: #120c08; color: #f6ead4; font-
 #site { position: absolute; top: 46px; left: 0; right: 0; z-index: 3; text-align: center; font-size: 22px; letter-spacing: 0.08em; text-shadow: 0 2px 8px #000; pointer-events: none; }
 #clips { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .clip { position: absolute; width: 150px; }
-.destiny { background: rgba(248, 240, 220, 0.94); color: #1a120c; border-radius: 10px; padding: 8px 10px; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+.destiny { position: relative; background: rgba(248, 240, 220, 0.94); color: #1a120c; border-radius: 10px; padding: 8px 10px; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+.destiny img { width: 92px; height: auto; display: block; margin: 0 auto 4px; }
+.destiny .pip { position: absolute; top: 14px; right: 18px; background: #111; color: #fff; border-radius: 50%; width: 28px; height: 28px; line-height: 28px; font-weight: bold; }
 .destiny .num { font-size: 32px; font-weight: bold; line-height: 1; }
 .destiny .eq { font-size: 13px; }
-#intro, #lobby, #over { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(8, 5, 3, 0.28); }
-.card { width: min(560px, 92vw); background: rgba(18, 12, 8, 0.82); border: 1px solid #e6c27a; padding: 28px 26px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+#intro, #lobby, #over { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; padding: 0 16px 28px; pointer-events: none; }
+#intro .card, #lobby .card, #over .card { pointer-events: auto; }
+.card { width: min(640px, 94vw); background: rgba(12, 8, 5, 0.72); border: 1px solid #e6c27a; padding: 16px 18px 14px; text-align: center; }
 .card h1 { font-weight: normal; letter-spacing: 0.14em; margin: 0 0 8px; }
 .card p { line-height: 1.45; }
 .ships { display: flex; justify-content: center; gap: 18px; margin: 12px 0; }
