@@ -34,7 +34,7 @@ var WOMB_SITES = {
     "Spaceport Prefect's Office": "https://res.starwarsccg.org/cards/Tatooine-Dark/large/tatooinemosespa.gif",
     "Tatooine: Mos Eisley": "https://res.starwarsccg.org/cards/Premiere-Light/large/tatooinemoseisley.gif"
 };
-var WOMB_SHIP = "https://res.starwarsccg.org/cards/JediPack-Light/large/lukest16skyhopper.gif";
+var WOMB_SHIP = "img/t16-chase.jpg";
 var WOMB_WING = "https://res.starwarsccg.org/cards/ANewHope-Light/large/incomt16skyhopper.gif";
 
 function WompHuntScene(canvas) {
@@ -53,7 +53,7 @@ function WompHuntScene(canvas) {
     this.running = false;
     this.clock = 0;
     this.load(WOMB_SHIP);
-    this.load(WOMB_WING);
+    this.shipCanvas = null;
     this.load(WOMB_ART["Womp Rat"]);
     this.load(WOMB_ART["Scurrier"]);
 }
@@ -93,10 +93,10 @@ WompHuntScene.prototype.project = function (x, y) {
     var scale = 0.45 + depth * 1.4;
     return {
         x: this.w * (0.5 + (x - 500) / 1000 * scale),
-        y: this.h * (0.5 + depth * 0.34),
+        y: this.h * (0.4 + depth * 0.26),
         depth: depth,
         scale: scale,
-        size: this.h * (0.16 + depth * 0.28)
+        size: this.h * (0.028 + depth * 0.07)
     };
 };
 
@@ -104,7 +104,7 @@ WompHuntScene.prototype.worldAim = function () {
     var box = this.canvas.getBoundingClientRect();
     var nx = box.width ? this.mouseX / box.width : 0.5;
     var ny = box.height ? this.mouseY / box.height : 0.5;
-    var depth = (ny - 0.5) / 0.34;
+    var depth = (ny - 0.4) / 0.26;
     depth = Math.max(0.04, Math.min(1, depth));
     var scale = 0.45 + depth * 1.4;
     return {
@@ -204,8 +204,7 @@ WompHuntScene.prototype.paintLocation = function (g, w, h, url) {
 };
 
 WompHuntScene.prototype.drawParked = function (g, w, h) {
-    this.picture(g, WOMB_WING, w * 0.28, h * 0.72, h * 0.22);
-    this.picture(g, WOMB_SHIP, w * 0.68, h * 0.7, h * 0.26);
+    this.wingman(g, w, h);
 };
 
 WompHuntScene.prototype.drawActors = function () {
@@ -266,26 +265,52 @@ WompHuntScene.prototype.picture = function (g, url, x, y, size) {
     g.drawImage(img, sx, sy, sw, sh, x - iw / 2, y - ih, iw, ih);
 };
 
+WompHuntScene.prototype.shipSprite = function () {
+    if (this.shipCanvas)
+        return this.shipCanvas;
+    var rec = this.images[WOMB_SHIP];
+    if (!rec || !rec.ready)
+        return null;
+    var img = rec.img;
+    var c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    var gx = c.getContext("2d");
+    gx.drawImage(img, 0, 0);
+    try {
+        var frame = gx.getImageData(0, 0, c.width, c.height);
+        var d = frame.data;
+        for (var i = 0; i < d.length; i += 4) {
+            if (d[i + 1] > 140 && d[i + 1] > d[i] * 1.35 && d[i + 1] > d[i + 2] * 1.35)
+                d[i + 3] = 0;
+        }
+        gx.putImageData(frame, 0, 0);
+    } catch (e) { }
+    this.shipCanvas = c;
+    return c;
+};
+
+WompHuntScene.prototype.wingman = function (g, w, h) {
+    var ship = this.shipSprite();
+    if (!ship)
+        return;
+    var ww = w * 0.11;
+    g.drawImage(ship, w * 0.04, h * 0.06, ww, ww * ship.height / ship.width);
+};
+
 WompHuntScene.prototype.drawCockpit = function (g, w, h) {
-    g.fillStyle = "#140e0a";
-    g.beginPath();
-    g.moveTo(0, h);
-    g.lineTo(0, h * 0.72);
-    g.quadraticCurveTo(w * 0.5, h * 0.58, w, h * 0.72);
-    g.lineTo(w, h);
-    g.fill();
-    var ship = this.images[WOMB_SHIP];
-    if (ship && ship.ready)
-        g.drawImage(ship.img, w * 0.38, h * 0.78, w * 0.24, h * 0.2);
-    g.strokeStyle = "rgba(230,200,150,0.45)";
-    g.lineWidth = Math.max(8, w * 0.012);
-    g.beginPath();
-    g.moveTo(w * 0.5, h * 0.62);
-    g.lineTo(w * 0.08, h);
-    g.moveTo(w * 0.5, h * 0.62);
-    g.lineTo(w * 0.92, h);
-    g.stroke();
-    var left = w * 0.42, right = w * 0.58, nose = h * 0.9;
+    if (this.mode === "fly")
+        this.wingman(g, w, h);
+    var ship = this.shipSprite();
+    var sw = w * 1.05;
+    var sh = sw * (ship ? ship.height / ship.width : 0.56);
+    var sx = (w - sw) / 2;
+    var sy = h - sh * 0.62;
+    if (ship)
+        g.drawImage(ship, sx, sy, sw, sh);
+    this.wingLeft = { x: sx + sw * 0.06, y: sy + sh * 0.72 };
+    this.wingRight = { x: sx + sw * 0.94, y: sy + sh * 0.72 };
+    var left = this.wingLeft.x, right = this.wingRight.x;
     for (var b = this.bolts.length - 1; b >= 0; b--) {
         var bolt = this.bolts[b];
         bolt.age += 0.016;
@@ -296,9 +321,9 @@ WompHuntScene.prototype.drawCockpit = function (g, w, h) {
         g.strokeStyle = "rgba(255, 70, 40, 0.95)";
         g.lineWidth = 4;
         g.beginPath();
-        g.moveTo(left, nose);
+        g.moveTo(left, this.wingLeft.y);
         g.lineTo(bolt.x, bolt.y);
-        g.moveTo(right, nose);
+        g.moveTo(right, this.wingRight.y);
         g.lineTo(bolt.x, bolt.y);
         g.stroke();
         g.strokeStyle = "rgba(255, 220, 160, 0.9)";
@@ -309,21 +334,51 @@ WompHuntScene.prototype.drawCockpit = function (g, w, h) {
 
 WompHuntScene.prototype.drawReticle = function (g) {
     var x = this.mouseX, y = this.mouseY;
-    g.strokeStyle = "#fff8e0";
+    g.strokeStyle = "#7CFF6B";
     g.lineWidth = 2;
     g.beginPath();
-    g.arc(x, y, 16, 0, Math.PI * 2);
-    g.moveTo(x - 26, y);
-    g.lineTo(x - 8, y);
-    g.moveTo(x + 8, y);
-    g.lineTo(x + 26, y);
-    g.moveTo(x, y - 26);
-    g.lineTo(x, y + -8);
-    g.moveTo(x, y + 8);
-    g.lineTo(x, y + 26);
+    g.arc(x, y, 18, 0, Math.PI * 2);
+    g.arc(x, y, 8, 0, Math.PI * 2);
     g.stroke();
-    g.fillStyle = "#ffb45a";
+    this.radar(g);
+};
+
+WompHuntScene.prototype.radar = function (g) {
+    var view = this.view;
+    var cx = this.w - 78, cy = 78, r = 54;
+    g.fillStyle = "rgba(16, 14, 12, 0.82)";
     g.beginPath();
-    g.arc(x, y, 2.5, 0, Math.PI * 2);
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#d24532";
+    g.lineWidth = 5;
+    g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.25)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(cx, cy, r * 0.55, 0, Math.PI * 2);
+    g.stroke();
+    if (!view)
+        return;
+    var drawDot = function (wx, wy, color) {
+        var depth = Math.max(0, Math.min(1, (wy - 80) / 420));
+        var px = cx + ((wx - 500) / 500) * r * 0.85;
+        var py = cy + (0.15 - depth) * r * 1.3;
+        g.fillStyle = color;
+        g.beginPath();
+        g.arc(px, py, 3, 0, Math.PI * 2);
+        g.fill();
+    };
+    var i, list = view.npcs || [];
+    for (i = 0; i < list.length; i++)
+        if (list[i].alive)
+            drawDot(list[i].x, list[i].y, "#7ec8ff");
+    list = view.pests || [];
+    for (i = 0; i < list.length; i++)
+        if (list[i].alive)
+            drawDot(list[i].x, list[i].y, list[i].scurrier ? "#b6f27a" : "#ff5a3c");
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.arc(cx, cy + r * 0.72, 3, 0, Math.PI * 2);
     g.fill();
 };
