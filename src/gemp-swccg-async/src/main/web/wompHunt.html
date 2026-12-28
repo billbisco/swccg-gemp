@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Womp Hunt</title>
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/wompHunt.css?v=20261227-womp3">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/wompHunt.css?v=20261227-cockpit">
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
-    <script type="text/javascript" src="js/gemp-016/wompHunt.js?v=20261227-womp3"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntSound.js?v=20261227-cockpit"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntScene.js?v=20261227-cockpit"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHunt.js?v=20261227-cockpit"></script>
 </head>
 <body>
 <div id="hunt">
@@ -15,7 +17,18 @@
     <div id="hud"></div>
     <div id="site"></div>
     <div id="clips"></div>
-    <div id="note"></div>
+    <div id="intro">
+        <div class="card">
+            <h1>WOMP HUNT</h1>
+            <div class="ships">
+                <img src="https://res.starwarsccg.org/cards/ANewHope-Light/large/incomt16skyhopper.gif" alt="Incom T-16">
+                <img src="https://res.starwarsccg.org/cards/JediPack-Light/large/lukest16skyhopper.gif" alt="Luke's T-16">
+            </div>
+            <p>Two skyhoppers on the canyon floor. The engines are turning. Out there, womp rats are closing on anyone still in the open.</p>
+            <button class="go" id="launch" type="button">Launch</button>
+            <button class="link" id="skip-intro" type="button">Skip the briefing</button>
+        </div>
+    </div>
     <div id="lobby" style="display:none"></div>
     <div id="over" style="display:none"></div>
 </div>
