@@ -115,10 +115,10 @@ public class SabaccLastStandTests {
                             // Seen before it's called: 10 against 10, then his 5 turning into a 6
                             assertEquals(true, SabaccTableView.lastResult(table).get("callPending"));
                             if (lando.equals("lando-light"))
-                                SabaccPrologueContentTests.assertSwap(lando, table, 0, "2_54", "1_78");
+                                SabaccPrologueContentTests.assertSwap(lando, table, 2, "2_54", "1_78");
                             else
-                                SabaccPrologueContentTests.assertSwap(lando, table, 0, "5_159", "1_274");
-                            assertNotNull("letting Lando get away with it is refused", script.refuse(game, player, decision, "1"));
+                                SabaccPrologueContentTests.assertSwap(lando, table, 2, "1_235", "1_274");
+                            assertNull("a miss is allowed at the last stand", script.refuse(game, player, decision, "1"));
                             refusedLettingGo = true;
                         }
                         else
@@ -250,6 +250,40 @@ public class SabaccLastStandTests {
         // Once he's beaten, sitting with him again is an ordinary table
         assertEquals("table-2", campaign.sit("bill", "lando-light"));
         assertEquals(1, opened.size());
+    }
+
+    @Test
+    public void missingTheLastStandCheatEndsTheRunAndTheLastStandCanBePlayedAgain() throws Exception {
+        SabaccCampaignDAO.InMemory dao = new SabaccCampaignDAO.InMemory();
+        SabaccCampaign campaign = new SabaccCampaign(dao, CampaignBook.parse(BOOK), SabaccDealers.get(), new Random(1), () -> 1000L);
+        List<PrologueTable> opened = new ArrayList<>();
+        campaign.setPrologueOpener((player, dealer, house, table) -> {
+            opened.add(table);
+            return "last-stand-" + opened.size();
+        });
+        campaign.setTableOpener((player, dealer, playersDeck, minBet, maxBet, money, info) -> "table");
+        campaign.start("bill", false);
+        CampaignState state = CampaignState.fromJson(dao.load("bill"));
+        String key = CampaignState.key("cloudcity", "lando-light");
+        state.bankLeft.put(key, 100);
+        dao.save("bill", state.toJson());
+
+        campaign.sit("bill", "lando-light");
+        LastStandTable table = (LastStandTable) opened.get(0);
+        table.settle(1, 500, new SabaccHandResult(true, "dealer", false, false, false, "dealer", 11f, "bill", 10f, List.of(), List.of()), -500);
+        table.onTableEvent(null, "close", null);
+
+        Map<String, Object> view = campaign.view("bill");
+        assertEquals(true, view.get("badEnding"));
+        assertEquals(false, view.get("finished"));
+        state = CampaignState.fromJson(dao.load("bill"));
+        assertFalse(state.beaten.contains(key));
+
+        state.activeGameId = null;
+        state.activeOpponent = null;
+        dao.save("bill", state.toJson());
+        assertEquals("last-stand-2", campaign.sit("bill", "lando-light"));
+        assertEquals(2, opened.size());
     }
 
     /**

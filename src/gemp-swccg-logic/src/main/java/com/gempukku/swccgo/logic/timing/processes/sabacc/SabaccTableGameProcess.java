@@ -54,6 +54,9 @@ public class SabaccTableGameProcess implements GameProcess {
     private int _punterBalance;
     private boolean _callAsked;
     private boolean _called;
+    private long _callAskedAt;
+    /** How long the punter has to tap the switched card (Bill, 28 Dec 2026). */
+    static final long CALL_WINDOW_MS = 5000;
 
     public SabaccTableGameProcess(SwccgGame game, SabaccTable table) {
         _table = table;
@@ -298,6 +301,7 @@ public class SabaccTableGameProcess implements GameProcess {
         if (watch != null && !_callAsked && !result.isDraw() && _dealer.equals(result.winner()) && watch.tellThisHand()) {
             _callAsked = true;
             _called = false;
+            _callAskedAt = System.currentTimeMillis();
             _table.callPending(result);
             String who = _table.getDealerCharacterTitle() != null ? _table.getDealerCharacterTitle() : _dealer;
             game.getUserFeedback().sendAwaitingDecision(_punter,
@@ -305,7 +309,7 @@ public class SabaccTableGameProcess implements GameProcess {
                             CALL_CHOICES, true) {
                         @Override
                         protected void validDecisionMade(int index, String result) {
-                            _called = index == 0;
+                            _called = index == 0 && System.currentTimeMillis() - _callAskedAt <= CALL_WINDOW_MS;
                         }
                     });
             return;
