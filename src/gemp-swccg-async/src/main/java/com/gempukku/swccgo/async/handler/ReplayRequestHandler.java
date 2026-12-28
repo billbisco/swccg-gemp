@@ -65,11 +65,9 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
             // A game link (~game$<game id>) opens the view named in the query; without one, the public view
             final String view = GameRecorder.GAME_LINK.equals(split[0])
                     ? getQueryParameterSafely(new QueryStringDecoder(request.uri()), "view") : null;
-            final String viewer = getLoggedUser(request);
-            final boolean seeAll = seesEveryView(viewer);
 
             if (viewsOnly) {
-                String views = GameRecorder.GAME_LINK.equals(split[0]) ? _gameRecorder.getGameViews(split[1], viewer, seeAll) : null;
+                String views = GameRecorder.GAME_LINK.equals(split[0]) ? _gameRecorder.getGameViews(split[1]) : null;
                 if (views == null)
                     throw new HttpProcessingException(404);
                 responseWriter.writeJsonResponse(views);
@@ -78,7 +76,7 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
 
             if (rulesOnly) {
                 try {
-                    String rules = _gameRecorder.getRecordedRules(split[0], split[1], view, viewer, seeAll);
+                    String rules = _gameRecorder.getRecordedRules(split[0], split[1], view);
                     responseWriter.writeJsonResponse(rules.isEmpty() ? "{}" : rules);
                 } catch (IOException exp) {
                     throw new HttpProcessingException(404);
@@ -95,7 +93,7 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
 
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
-            final InputStream recordedGame = _gameRecorder.getRecordedGame(split[0], split[1], view, viewer, seeAll);
+            final InputStream recordedGame = _gameRecorder.getRecordedGame(split[0], split[1], view);
             try (recordedGame) {
                 if (recordedGame == null)
                     throw new HttpProcessingException(404);
@@ -127,15 +125,6 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
         if (details == null)
             throw new HttpProcessingException(404);
         responseWriter.writeJsonResponse(DeckRequestHandler.cardDetailsJson(details).toString());
-    }
-
-    /** A site admin, or a league admin, may open every view of a tournament game that is still being played. */
-    private boolean seesEveryView(String viewer) {
-        if (viewer == null)
-            return false;
-        com.gempukku.swccgo.game.Player player = _playerDao.getPlayer(viewer);
-        return player != null && (player.hasType(com.gempukku.swccgo.game.Player.Type.ADMIN)
-                || player.hasType(com.gempukku.swccgo.game.Player.Type.LEAGUE_ADMIN));
     }
 
     /** Pages write the "$" of a link as it is or as %24, and the server in front of this one does not always decode it. */

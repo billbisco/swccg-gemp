@@ -54,9 +54,9 @@ public class ReplayCardDetailsRequestTests {
         refused("/cardDetails", "?blueprintId=-1_1");
         refused("/cardDetails", "");
         refused("/17$abc", "");
-        verify(recorder).getRecordedGame("17", "abc", null, null, false);
+        verify(recorder).getRecordedGame("17", "abc", null);
         refused("/../17$abc", "");
-        verify(recorder, times(1)).getRecordedGame(any(), any(), nullable(String.class), nullable(String.class), eq(false));
+        verify(recorder, times(1)).getRecordedGame(any(), any(), nullable(String.class));
     }
 
     @Test

@@ -55,18 +55,21 @@ public class GameLinkReplayTests {
         recorder.setTournaments(tournaments);
         recorder.recordGame(mediator, "Open", "Cup", Map.of()).finishRecording("Light", "Won", "Dark", "Lost");
 
-        String views = recorder.getGameViews("cup-game", null, false);
+        String views = recorder.getGameViews("cup-game");
         assertTrue(views, views.contains(GameRecorder.PUBLIC_VIEW));
         assertFalse(views, views.contains("\"Light\"") || views.contains("\"Dark\"") || views.contains(GameRecorder.ALL_VIEW));
-        assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Dark", null, false));
-        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Light", "Light", false));
-        assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Dark", "Light", false));
-        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", null, null, false));
-        assertNotNull("a director sees every view", recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", GameRecorder.ALL_VIEW, "TD", true));
+        assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Dark"));
+        assertNull("the game id does not open a seat", recorder.getRecordedGame("Light", "cup-game"));
+        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", null));
+        String light = java.nio.file.Files.list(tmp.getRoot().toPath().resolve("Light")).findFirst().orElseThrow().getFileName().toString().split("\\.")[0];
+        String dark = java.nio.file.Files.list(tmp.getRoot().toPath().resolve("Dark")).findFirst().orElseThrow().getFileName().toString().split("\\.")[0];
+        assertFalse(light.equals(dark) || light.equals("cup-game"));
+        assertNotNull(recorder.getRecordedGame("Light", light));
+        assertEquals("Light$" + light, recorder.ownReplayLink("Light", light));
 
         when(tournament.getTournamentStage()).thenReturn(com.gempukku.swccgo.tournament.Tournament.Stage.FINISHED);
-        assertTrue(recorder.getGameViews("cup-game", null, false).contains(GameRecorder.ALL_VIEW));
-        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Dark", null, false));
+        assertTrue(recorder.getGameViews("cup-game").contains(GameRecorder.ALL_VIEW));
+        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Dark"));
     }
 
     private GameRecorder record(String gameId) throws Exception {
