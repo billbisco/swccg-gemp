@@ -603,7 +603,7 @@
        "transition": "fade",
        "speaker": "Lt. Pol Treidum",
        "portrait": "images/sabacc/campaign/treidum.png",
-       "text": "Release signed. Take your ship and go, before I change my mind."
+       "text": "Release signed. Go, before someone asks why my hand is shaking."
       },
       {
        "speaker": "You",
@@ -664,20 +664,29 @@
     {
      "id": "deathstar-outro-2",
      "title": "Gold Squadron",
-     "text": "Y-wings stop the ship and escort it down to Yavin 4.",
+     "text": "Gold Squadron stops the ship. Tiree is sorry about the engines. The escort still takes you to Yavin 4.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/page-gold2.png",
        "transition": "fade",
-       "hold": 1200
+       "hold": 1100
       },
       {
        "speaker": "Gold Leader",
        "text": "Cut your engines. Nobody leaves that battle station without answering a few questions."
       },
       {
+       "speaker": "Tiree",
+       "portrait": "images/sabacc/campaign/tiree.png",
+       "text": "I stopped you. Sorry about the engines. They will forgive me. Eventually."
+      },
+      {
        "speaker": "You",
-       "text": "I am no friend of the Empire. Look at the ship if you want."
+       "text": "Look at the ship. We just left the Death Star. That is not a recommendation."
+      },
+      {
+       "speaker": "Gold Leader",
+       "text": "Then you can explain it on Yavin. Stay with us."
       },
       {
        "flight": "to-yavin"
@@ -685,7 +694,7 @@
       {
        "bg": "images/sabacc/campaign/page-yavin4.png",
        "transition": "fade",
-       "text": "The escort drops toward the moon."
+       "text": "The escort drops through the jungle, toward a temple in the trees."
       }
      ],
      "flights": {
@@ -810,7 +819,7 @@
       {
        "bg": "images/sabacc/campaign/page-yavin4.png",
        "transition": "fade",
-       "hold": 1200
+       "hold": 1100
       },
       {
        "bg": "images/sabacc/campaign/page-throne.png",
@@ -820,13 +829,18 @@
        "text": "Your ship stays on the pad until we know you are not a spy."
       },
       {
+       "speaker": "Rebel Guard",
+       "portrait": "images/sabacc/campaign/rebel-guard.png",
+       "text": "That landing craft still smells like a hangar on the Death Star."
+      },
+      {
        "speaker": "You",
        "text": "Then I will wait at your tables. Fuel costs credits."
       },
       {
        "bg": "images/sabacc/campaign/page-dutch.png",
        "transition": "fade",
-       "hold": 1100
+       "hold": 1000
       }
      ]
     }
@@ -835,21 +849,40 @@
     {
      "id": "yavin-outro-1",
      "title": "The tip",
-     "text": "Willard names Cloud City, the Rebels fuel the ship, and you leave for Bespin.",
+     "text": "Willard names Cloud City. Two years have passed, Imperial patrols slow the way, and you rebuild the purse before Bespin.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/page-throne.png",
        "transition": "fade",
        "speaker": "Commander Willard",
        "portrait": "images/sabacc/campaign/willard.png",
-       "text": "Lando Calrissian is Baron Administrator of Cloud City. Bespin. That is where your revenge is."
+       "text": "Lando Calrissian is Baron Administrator of Cloud City. That news is not new. Two years have gone since the battle here."
       },
       {
        "speaker": "You",
-       "text": "Then fuel the ship. I am going to see him."
+       "text": "Then I need a quiet way there, and credits for the trip."
+      },
+      {
+       "speaker": "Commander Willard",
+       "portrait": "images/sabacc/campaign/willard.png",
+       "text": "Imperial patrols closed the fast lanes. Take the long way. Play where they are not looking."
+      },
+      {
+       "bg": "images/sabacc/campaign/page-yavin4.png",
+       "transition": "fade",
+       "text": "Months pass in quiet ports. Odd jobs, back-room sabacc, and a purse built up one careful hand at a time."
+      },
+      {
+       "speaker": "You",
+       "text": "Enough for fuel. Enough for Bespin."
       },
       {
        "flight": "to-bespin"
+      },
+      {
+       "bg": "images/sabacc/prologue/bespin-system.jpg",
+       "transition": "fade",
+       "hold": 1200
       },
       {
        "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
@@ -894,6 +927,22 @@
           "x": 0,
           "y": 8,
           "scale": 0.55
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/prologue/bespin-system.jpg",
+           "in": 400
+          }
+         ]
+        },
+        {
+         "name": "cloud-city",
+         "ms": 2800,
+         "still": 1500,
+         "craft": {
+          "x": 0,
+          "y": 10,
+          "scale": 0.5
          },
          "layers": [
           {
@@ -976,7 +1025,7 @@
        "bg": "images/sabacc/bg-cloud-ls.png",
        "transition": "fade",
        "speaker": "You",
-       "text": "He took the ship, the credits, and the boots. I am taking them back."
+       "text": "Two years on, he is Baron. I still want the ship back."
       },
       {
        "text": "Lando does not sit with nobodies. The casino tables come first."
