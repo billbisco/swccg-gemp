@@ -62,7 +62,7 @@ const TableModel = {
         const model = {
             players: players,
             locations: ui.locationDivs.map((div, index) => TableModel.location(ui, div, index, players, stats)),
-            hand: [], extra: [], sabacc: [], other: [],
+            hand: [], otherHand: [], extra: [], sabacc: [], other: [],
             // Two choices of the original's Settings: the background, and how foil cards look
             background: TableModel.background(),
             foil: TableModel.foil(),
@@ -101,6 +101,8 @@ const TableModel = {
                 player.piles.frozen = Object.assign(TableModel.card(entry), {count: player.frozen || "0"});
             else if (TableModel.PILES[card.zone] && player && !player.piles[TableModel.PILES[card.zone]])
                 player.piles[TableModel.PILES[card.zone]] = Object.assign(TableModel.card(entry), {count: TableModel.pileCount(entry, player, stats, ui)});
+            else if (card.zone === "HAND" && ui.allHandsMode && card.owner !== ui.bottomPlayerId)
+                model.otherHand.push(TableModel.card(entry));
             else if (card.zone === "HAND")
                 model.hand.push(TableModel.card(entry));
             else if (card.zone === "EXTRA")
@@ -555,7 +557,7 @@ const TableModel = {
         model.locations.forEach((l) => { l.cards.forEach(add); l.groups.forEach((g) => g.cards.forEach(add)); });
         if (model.fight && model.fight.kind === "Sabacc")
             model.fight.sides.forEach((s) => s.cards.forEach(add));
-        [model.hand, model.extra, model.sabacc, model.other].forEach((list) => list.forEach(add));
+        [model.hand, model.otherHand || [], model.extra, model.sabacc, model.other].forEach((list) => list.forEach(add));
         return result;
     },
 

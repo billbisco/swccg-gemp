@@ -336,6 +336,19 @@ class TableView {
         return small ? "<div data-key='slot " + player.index + "' class='nt-slot nt-slot-" + level + "'>" + html + "</div>" : html;
     }
 
+    /** All hands: each other player's hand, face up, under that player's strip. */
+    otherHands(model) {
+        if (!model.otherHand || !model.otherHand.length)
+            return "";
+        const owners = [];
+        model.otherHand.forEach((card) => { if (owners.indexOf(card.owner) < 0) owners.push(card.owner); });
+        return owners.map((owner) => {
+            const player = model.players.find((p) => p.id === owner);
+            const name = player ? player.name : owner;
+            return "<div class='nt-otherhand'><span>" + TableView.esc(name) + "</span>" + model.otherHand.filter((card) => card.owner === owner).map((card) => this.full(card)).join("") + "</div>";
+        }).join("");
+    }
+
     /** Fewer players get more room each; mine is always whole, and always at the bottom. */
     seats(model) {
         const me = model.players.filter((p) => p.mine), team = model.players.filter((p) => p.near && !p.mine), others = TableModel.seated(model.players).filter((p) => !p.near);
@@ -859,8 +872,10 @@ class TableView {
         const loose = other.length ? "<div class='nt-loose'><h3>Other cards</h3><div class='nt-group'>" + other.map((c) => this.unit(c)).join("") + "</div></div>" : "";
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
         const hand = model.spectator ? "" : model.hand.map((c) => this.full(c)).join("");
+        const otherHand = this.otherHands(model);
         const seats = this.seats(model);
-        const html = seats.far + (this.news(model) || this.askingHint(model)) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
+        const far = otherHand ? "<div class='nt-far'>" + seats.far + otherHand + "</div>" : seats.far;
+        const html = far + (this.news(model) || this.askingHint(model)) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot" + (model.hand.concat(model.extra).some((c) => c.large) ? " nt-bighand" : "") + "'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
             + (window.Feedback && !model.spectator && !this.ui.replayMode && !this.ui.lookCheckMode && !model.result ? "<button type='button' class='nt-flag' data-tool='flag' title='Flag this moment: something looks wrong' aria-label='Flag this moment'>&#9873;</button>" : "")
@@ -886,6 +901,7 @@ class TableView {
         }
         this.fitQuestion();
         this.fitHand();
+        this.fitOtherHands();
         const table = (planNow) => {
             if (!this.fit(planNow)) {
                 this.tableLater = setTimeout(() => table(true), 0);
@@ -1002,6 +1018,24 @@ class TableView {
         const plan = TableLayout.hand(cards, hand.clientWidth - edge - label, height, lines);
         this.measureTo("--nt-hand-w", plan.w);
         this.measureTo("--nt-hand-gap", plan.gap);
+    }
+
+    /** The other hands in all-hands view use the same plan, in the row under each strip. */
+    fitOtherHands() {
+        const rows = this.board[0].querySelectorAll(".nt-otherhand");
+        if (!rows.length)
+            return;
+        let row = rows[0], cards = 0;
+        rows.forEach((each) => {
+            const n = each.querySelectorAll(".nt-handcard").length;
+            if (n > cards) { row = each; cards = n; }
+        });
+        if (!cards || !row.getClientRects().length)
+            return;
+        const label = row.querySelector("span"), edge = 8;
+        const plan = TableLayout.hand(cards, row.clientWidth - edge - (label ? label.offsetWidth + 8 : 0), row.clientHeight - edge, false);
+        this.measureTo("--nt-other-w", plan.w);
+        this.measureTo("--nt-other-gap", plan.gap);
     }
 
     /**
