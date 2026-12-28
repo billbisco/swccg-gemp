@@ -352,6 +352,10 @@ public class GameRecorder implements DecisionRecords {
      * @param recordings seat name to recording id, as saved; the public view is added under the game id
      */
     private void keepGameViews(String gameId, Map<String, String> recordings, boolean withPublicView, boolean openHands, League league, String event) {
+        keepGameViews(gameId, recordings, withPublicView, openHands, league, event, gameId);
+    }
+
+    private void keepGameViews(String gameId, Map<String, String> recordings, boolean withPublicView, boolean openHands, League league, String event, String allId) {
         if (gameId == null || gameId.isEmpty())
             return;
         try {
@@ -377,8 +381,7 @@ public class GameRecorder implements DecisionRecords {
                 view.recording = gameId;
                 views.views.add(view);
             }
-            String allId = recordings.get(ALL_VIEW) != null ? recordings.get(ALL_VIEW) : gameId;
-            if (getRecordingFile(ALL_VIEW, allId).isFile()) {
+            if (allId != null && getRecordingFile(ALL_VIEW, allId).isFile()) {
                 View view = new View();
                 view.name = ALL_VIEW;
                 view.folder = ALL_VIEW;
@@ -459,8 +462,8 @@ public class GameRecorder implements DecisionRecords {
                 boolean secret = secretSeats(mediator.getLeague(), tournament);
                 Map<String, String> playerRecordingId = saveRecordedChannels(mediator.getGameId(), byAccount, mediator.getGameRulesSummary(), secret);
                 savePublicReplay(mediator, publicView);
-                playerRecordingId.put(ALL_VIEW, saveView(mediator, ALL_VIEW, allView, secret));
-                keepGameViews(mediator.getGameId(), playerRecordingId, true, casual(mediator.getLeague(), tournament), mediator.getLeague(), tournament);
+                String allId = saveView(mediator, ALL_VIEW, allView, secret);
+                keepGameViews(mediator.getGameId(), playerRecordingId, true, casual(mediator.getLeague(), tournament), mediator.getLeague(), tournament, allId);
                 tellReplays(mediator, playerRecordingId);
                 if (mediator.getGameId() != null)
                     tellReplays(mediator, List.of(GAME_LINK + "$" + mediator.getGameId()));
@@ -619,7 +622,7 @@ public class GameRecorder implements DecisionRecords {
                 _kept = true;
                 try {
                     Map<String, String> recordings = finishReplays(game, replays, secretSeats(game.getLeague(), event));
-                    keepGameViews(game.getGameId(), recordings, recordings.containsKey(PUBLIC_VIEW), casual(game.getLeague(), event), game.getLeague(), event);
+                    keepGameViews(game.getGameId(), recordings, recordings.containsKey(PUBLIC_VIEW), casual(game.getLeague(), event), game.getLeague(), event, recordings.get(ALL_VIEW));
                     tellReplays(game, recordings);
                     tellReplays(game, List.of(GAME_LINK + "$" + game.getGameId()));
                     List<BigGameDAO.Seat> stored = new ArrayList<>();
