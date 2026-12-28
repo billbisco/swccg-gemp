@@ -29,11 +29,13 @@ import java.util.Map;
 
 public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private GameHistoryService _gameHistoryService;
+    private com.gempukku.swccgo.game.GameRecorder _gameRecorder;
 
     public GameHistoryRequestHandler(Map<Type, Object> context) {
         super(context);
 
         _gameHistoryService = extractObject(context, GameHistoryService.class);
+        _gameRecorder = (com.gempukku.swccgo.game.GameRecorder) context.get(com.gempukku.swccgo.game.GameRecorder.class);
     }
 
     @Override
@@ -83,7 +85,7 @@ public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implem
                     found = true;
                     shown.put("place", seat.place());
                     shown.put("deckName", seat.deckName());
-                    shown.put("recordingId", seat.recordingId());
+                    shown.put("recordingId", historyReplay(String.valueOf(owner.getId()), seat.recordingId()));
                 }
                 Map<String, Object> player = new LinkedHashMap<>();
                 player.put("name", seat.player());
@@ -192,7 +194,7 @@ public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implem
             // the replay link stays as before: only the player's own recording of their own game
             String recordingId = won ? gameHistoryEntry.getWinnerRecording() : gameHistoryEntry.getLoserRecording();
             if (recordingId != null)
-                historyEntry.setAttribute("gameRecordingId", recordingId);
+                historyEntry.setAttribute("gameRecordingId", historyReplay(String.valueOf(resourceOwner.getId()), recordingId));
 
             historyEntry.setAttribute("startTime", String.valueOf(gameHistoryEntry.getStartTime().getTime()));
             historyEntry.setAttribute("endTime", String.valueOf(gameHistoryEntry.getEndTime().getTime()));
@@ -228,6 +230,14 @@ public class GameHistoryRequestHandler extends SwccgoServerRequestHandler implem
         } catch (NumberFormatException exp) {
             throw new HttpProcessingException(400);
         }
+    }
+
+    /** A tournament seat recording has its own id. Every other recording is opened through the shared game link. */
+    private String historyReplay(String folder, String recordingId) {
+        if (_gameRecorder == null)
+            return recordingId;
+        String link = _gameRecorder.ownReplayLink(folder, recordingId);
+        return link != null && link.startsWith(com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$") ? recordingId : link;
     }
 
     static LocalDate parseDay(String value) throws HttpProcessingException {

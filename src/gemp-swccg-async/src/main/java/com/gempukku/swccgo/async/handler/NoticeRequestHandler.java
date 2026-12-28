@@ -78,7 +78,10 @@ public class NoticeRequestHandler extends SwccgoServerRequestHandler implements 
         // The game link opens on the player's own view; its View list reaches the other seats once the game is over
         String own = game.getReplayIds().stream().filter(id -> id.startsWith(folder)).findFirst().orElse(null);
         String gameLink = game.getReplayIds().stream().filter(id -> id.startsWith(com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$")).findFirst().orElse(null);
-        answer.put("replay", gameLink != null && own != null ? gameLink : own);
+        // A tournament still being played gives each player their own unguessable recording, not the shared game link
+        String secret = own != null && own.indexOf('$') > 0 ? own : null;
+        boolean shared = gameLink != null && own != null && own.endsWith("$" + gameId);
+        answer.put("replay", shared ? gameLink : secret != null ? secret : own);
         write(responseWriter, answer);
     }
 

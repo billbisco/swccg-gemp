@@ -664,6 +664,8 @@ GameHistoryUI.finishList = function (players) {
  * recording id is the game id. The page's View list switches to the other seats and the spectator view.
  */
 GameHistoryUI.replayLink = function (playerId, recordingId) {
+    if (recordingId.indexOf("$") >= 0)
+        return "game.html?replayId=" + encodeURIComponent(recordingId);
     return "game.html?replayId=" + encodeURIComponent("~game$" + recordingId) + "&view=" + encodeURIComponent(playerId);
 };
 GameHistoryUI.withLabels = function (table) {

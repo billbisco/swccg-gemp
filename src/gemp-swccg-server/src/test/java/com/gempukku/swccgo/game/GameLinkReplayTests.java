@@ -23,7 +23,7 @@ public class GameLinkReplayTests {
     public TemporaryFolder tmp = new TemporaryFolder();
 
     @Test
-    public void ALeagueGameKeepsAllHandsClosed() throws Exception {
+    public void ALeagueGameOpensEveryView() throws Exception {
         var mediator = mock(SwccgGameMediator.class);
         when(mediator.getGameId()).thenReturn("league-1");
         when(mediator.getLeague()).thenReturn(mock(com.gempukku.swccgo.db.vo.League.class));
@@ -32,9 +32,44 @@ public class GameLinkReplayTests {
                 new SwccgGameParticipant("Dark", GuestDecks.deck(PlayNowSide.DARK))));
         var recorder = new GameRecorder(mock(GameHistoryService.class), null, null, tmp.getRoot());
         recorder.recordGame(mediator, "Open", "Test League", Map.of()).finishRecording("Light", "Won", "Dark", "Lost");
-        assertFalse(recorder.getGameViews("league-1").contains(GameRecorder.ALL_VIEW));
-        assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "league-1", GameRecorder.ALL_VIEW));
+        assertTrue(recorder.getGameViews("league-1").contains(GameRecorder.ALL_VIEW));
+        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "league-1", GameRecorder.ALL_VIEW));
         assertNotNull("the seats are still open", recorder.getRecordedGame(GameRecorder.GAME_LINK, "league-1", "Light"));
+    }
+
+    @Test
+    public void ATournamentStillBeingPlayedKeepsTheOtherSeatClosed() throws Exception {
+        var tournament = mock(com.gempukku.swccgo.tournament.Tournament.class);
+        when(tournament.getTournamentName()).thenReturn("Cup");
+        when(tournament.getTournamentId()).thenReturn("cup-1");
+        when(tournament.getTournamentStage()).thenReturn(com.gempukku.swccgo.tournament.Tournament.Stage.PLAYING_GAMES);
+        var tournaments = mock(com.gempukku.swccgo.tournament.TournamentService.class);
+        when(tournaments.getLiveTournaments()).thenReturn(java.util.List.of(tournament));
+        when(tournaments.getTournamentById("cup-1")).thenReturn(tournament);
+        var mediator = mock(SwccgGameMediator.class);
+        when(mediator.getGameId()).thenReturn("cup-game");
+        when(mediator.getPlayersPlaying()).thenReturn(java.util.List.of(
+                new SwccgGameParticipant("Light", GuestDecks.deck(PlayNowSide.LIGHT)),
+                new SwccgGameParticipant("Dark", GuestDecks.deck(PlayNowSide.DARK))));
+        var recorder = new GameRecorder(mock(GameHistoryService.class), null, null, tmp.getRoot());
+        recorder.setTournaments(tournaments);
+        recorder.recordGame(mediator, "Open", "Cup", Map.of()).finishRecording("Light", "Won", "Dark", "Lost");
+
+        String views = recorder.getGameViews("cup-game");
+        assertTrue(views, views.contains(GameRecorder.PUBLIC_VIEW));
+        assertFalse(views, views.contains("\"Light\"") || views.contains("\"Dark\"") || views.contains(GameRecorder.ALL_VIEW));
+        assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Dark"));
+        assertNull("the game id does not open a seat", recorder.getRecordedGame("Light", "cup-game"));
+        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", null));
+        String light = java.nio.file.Files.list(tmp.getRoot().toPath().resolve("Light")).findFirst().orElseThrow().getFileName().toString().split("\\.")[0];
+        String dark = java.nio.file.Files.list(tmp.getRoot().toPath().resolve("Dark")).findFirst().orElseThrow().getFileName().toString().split("\\.")[0];
+        assertFalse(light.equals(dark) || light.equals("cup-game"));
+        assertNotNull(recorder.getRecordedGame("Light", light));
+        assertEquals("Light$" + light, recorder.ownReplayLink("Light", light));
+
+        when(tournament.getTournamentStage()).thenReturn(com.gempukku.swccgo.tournament.Tournament.Stage.FINISHED);
+        assertTrue(recorder.getGameViews("cup-game").contains(GameRecorder.ALL_VIEW));
+        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "cup-game", "Dark"));
     }
 
     private GameRecorder record(String gameId) throws Exception {
