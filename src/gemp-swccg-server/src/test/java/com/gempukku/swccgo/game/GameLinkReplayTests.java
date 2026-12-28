@@ -22,6 +22,21 @@ public class GameLinkReplayTests {
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
 
+    @Test
+    public void ALeagueGameKeepsAllHandsClosed() throws Exception {
+        var mediator = mock(SwccgGameMediator.class);
+        when(mediator.getGameId()).thenReturn("league-1");
+        when(mediator.getLeague()).thenReturn(mock(com.gempukku.swccgo.db.vo.League.class));
+        when(mediator.getPlayersPlaying()).thenReturn(java.util.List.of(
+                new SwccgGameParticipant("Light", GuestDecks.deck(PlayNowSide.LIGHT)),
+                new SwccgGameParticipant("Dark", GuestDecks.deck(PlayNowSide.DARK))));
+        var recorder = new GameRecorder(mock(GameHistoryService.class), null, null, tmp.getRoot());
+        recorder.recordGame(mediator, "Open", "Test League", Map.of()).finishRecording("Light", "Won", "Dark", "Lost");
+        assertFalse(recorder.getGameViews("league-1").contains(GameRecorder.ALL_VIEW));
+        assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "league-1", GameRecorder.ALL_VIEW));
+        assertNotNull("the seats are still open", recorder.getRecordedGame(GameRecorder.GAME_LINK, "league-1", "Light"));
+    }
+
     private GameRecorder record(String gameId) throws Exception {
         var mediator = mock(SwccgGameMediator.class);
         when(mediator.getGameId()).thenReturn(gameId);
@@ -64,10 +79,10 @@ public class GameLinkReplayTests {
         assertTrue(views, views.contains("\"Light\"") && views.contains("\"Dark\"") && views.contains("\"~public\""));
         // A name that is no seat of the game, such as a player renamed since, sees the public view
         assertEquals("Seen by ~public", text(recorder.getRecordedGame(GameRecorder.GAME_LINK, "game-2", "Somebody")));
-        // The all-hands view is recorded with the game, and not offered or served yet
+        // A casual game: the all-hands view is recorded and offered
         assertTrue(new java.io.File(new java.io.File(tmp.getRoot(), GameRecorder.ALL_VIEW), "game-2.xml.gz").isFile());
-        assertFalse(views, views.contains(GameRecorder.ALL_VIEW));
-        assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "game-2", GameRecorder.ALL_VIEW));
+        assertTrue(views, views.contains(GameRecorder.ALL_VIEW));
+        assertNotNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "game-2", GameRecorder.ALL_VIEW));
         assertNull(recorder.getGameViews("no-such-game"));
         assertNull(recorder.getRecordedGame(GameRecorder.GAME_LINK, "no-such-game", null));
     }

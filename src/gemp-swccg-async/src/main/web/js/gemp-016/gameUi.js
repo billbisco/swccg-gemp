@@ -444,7 +444,11 @@ var GempSwccgGameUI = Class.extend({
 
         if (!this.spectatorMode) {
             this.hand = new NormalCardGroup($("#main"), function (card) {
-                return (card.zone == "HAND");
+                return (card.zone == "HAND" && (!that.allHandsMode || card.owner == that.bottomPlayerId));
+            });
+            // All hands: the other player's hand, face up, along the top of the table
+            this.otherHand = !this.allHandsMode ? null : new NormalCardGroup($("#main"), function (card) {
+                return (card.zone == "HAND" && card.owner != that.bottomPlayerId);
             });
             this.sabaccHand = new NormalCardGroup($("#main"), function (card) {
                 return (card.zone == "SABACC_HAND");
@@ -724,6 +728,9 @@ var GempSwccgGameUI = Class.extend({
                 return this.hand;
             }
         }
+        if (this.otherHand != null && this.otherHand.cardBelongs(cardData)) {
+            return this.otherHand;
+        }
         if (this.sabaccHand != null) {
             if (this.sabaccHand.cardBelongs(cardData)) {
                 return this.hand;
@@ -978,6 +985,10 @@ var GempSwccgGameUI = Class.extend({
                 this.hand.layoutCards();
                 return;
             }
+        }
+        if (this.otherHand != null && this.otherHand.cardBelongs(cardData)) {
+            this.otherHand.layoutCards();
+            return;
         }
         if (this.sabaccHand != null) {
             if (this.sabaccHand.cardBelongs(cardData)) {
@@ -2105,6 +2116,10 @@ var GempSwccgGameUI = Class.extend({
             this.extraActionsGroupOpponent.setBounds(CARD_PILE_LEFT_1, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_1, OPPONENT_CARD_PILE_HEIGHT_2);
             this.topOfUsedPileOpponent.setBounds(CARD_PILE_LEFT_2, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_2, OPPONENT_CARD_PILE_HEIGHT_2);
             this.topOfDrawnDestinyOpponent.setBounds(CARD_PILE_LEFT_3, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_3 + OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_CARD_PILE_HEIGHT_2);
+            if (this.otherHand != null) {
+                this.otherHand.setBounds(HAND_LEFT, OPPONENT_AREA_TOP, HAND_WIDTH, OPPONENT_AREA_HEIGHT);
+                this.otherHand.layoutCards();
+            }
 
             if (this.showRevealedSabaccHands) {
                 this.revealedSabaccHandOpponent.setBounds(SABACC_HAND_LEFT + OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_AREA_TOP, SABACC_HAND_WIDTH - OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_AREA_HEIGHT);
@@ -2518,7 +2533,7 @@ var GempSwccgGameUI = Class.extend({
             var current = getUrlParam("view") || answer.public;
             var select = $("<select id='replayView' aria-label='View the game as'></select>");
             views.forEach(function (view) {
-                select.append($("<option></option>").attr("value", view).text(view == answer.public ? "Spectator" : view));
+                select.append($("<option></option>").attr("value", view).text(view == answer.public ? "Spectator" : view == "~all" ? "All hands" : view));
             });
             select.val(current);
             select.change(function () {
@@ -3132,6 +3147,8 @@ var GempSwccgGameUI = Class.extend({
         this.topOfDrawnDestinyOpponent.layoutCards();
         if (!this.spectatorMode) {
             this.hand.layoutCards();
+            if (this.otherHand != null)
+                this.otherHand.layoutCards();
             this.sabaccHand.layoutCards();
         }
         this.revealedSabaccHandPlayer.layoutCards();
@@ -3150,6 +3167,8 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
 
         this.bottomPlayerIndex = this.getPlayerIndex(this.bottomPlayerId);
+        // The all-hands view of a replay (~all) is laid out as a spectator's, with every hand shown face up
+        this.allHandsMode = participantId == "~all";
         if (this.bottomPlayerIndex == -1) {
             this.bottomPlayerId = this.allPlayerIds[1];
             this.bottomPlayerIndex = 1;
@@ -3157,6 +3176,8 @@ var GempSwccgGameUI = Class.extend({
         } else {
             this.spectatorMode = false;
         }
+        if (this.allHandsMode)
+            this.spectatorMode = false;
 
         this.initializeGameUI();
         this.layoutUI(true);
