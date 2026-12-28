@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fresh-from-the-mon-calamari-yards",
+    "name": "Fresh From The Mon Calamari Yards",
+    "description": "You deploy Home One to Mon Calamari.",
+    "points": 3,
+    "group": "Starfighters",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-presence-doubles",
+    "name": "The Presence Doubles",
+    "description": "You use Jedi Presence or Dark Jedi Presence to double the power of your other characters.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "in-charge-of-the-gamorreans",
+    "name": "In Charge Of The Gamorreans",
+    "description": "You have 3 or more Gamorreans on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  }
+]
