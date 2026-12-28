@@ -2501,7 +2501,37 @@ var GempSwccgGameUI = Class.extend({
         this.communication.getReplay(replayId,
             function (xml) {
                 that.processXmlReplay(xml, true);
+                if (replayId.indexOf("~game$") == 0)
+                    that.showReplayViews(replayId);
             });
+    },
+
+    /**
+     * A game link holds every view of the game. This lists them, and choosing one opens the same moment from that view.
+     * The choice is kept in the address, so a copied link opens the same view.
+     */
+    showReplayViews: function (replayId) {
+        this.communication.getReplayViews(replayId, function (answer) {
+            var views = answer && answer.views ? answer.views : [];
+            if (views.length < 2)
+                return;
+            var current = getUrlParam("view") || answer.public;
+            var select = $("<select id='replayView' aria-label='View the game as'></select>");
+            views.forEach(function (view) {
+                select.append($("<option></option>").attr("value", view).text(view == answer.public ? "Spectator" : view));
+            });
+            select.val(current);
+            select.change(function () {
+                var url = new URL(window.location.href);
+                if (select.val() == answer.public)
+                    url.searchParams.delete("view");
+                else
+                    url.searchParams.set("view", select.val());
+                window.location.href = url.toString();
+            });
+            var box = $(".replay");
+            (box.length ? box : $("#main")).prepend($("<label class='replayViewLabel'>View </label>").append(select));
+        }, {});
     },
 
     /** After a restart of the server the page goes on by itself (serverBack.js). A replay has nothing to go on with. */

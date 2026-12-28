@@ -6,6 +6,15 @@
   player (`GameRecorder`). So it can show nothing that this player did not see. The page plays them through the same code
   as a live game (`GempSwccgGameUI.processGameEvent`), on both tables. `replayControls.js` has the controls and the way to a
   moment.
+- **One link per game:** `game.html?replayId=~game$<game id>` opens the public view of the game. `&view=<seat>` opens it
+  from that seat. A "View" list on the page switches between them. Which recording holds each view is kept in
+  `replays/~games/<game id>.json`, written when the game ends, for games of two and for more. A recording is named by its
+  game (`<folder>/<game id>.xml.gz`), so the recording id kept in the history is the game id, and the history, league and
+  achievement pages, and the notice after a game, link to `~game$<recording id>`. A seat's own recording can still be
+  opened as `<folder>$<game id>`.
+- **All hands:** every game also records an all-hands view in `replays/~all/<game id>.xml.gz`, where every card is face up
+  as its owner sees it (face-down piles stay face down). It is not served yet: the page shows one hand, and who may see all
+  hands depends on the event's publication rules.
 - **Address:** `game.html?replayId=<folder>$<recording>`. The folder is the account's number (or a name: bots, guests, and
   links with a player's name, which are found after a rename too). Use the number in links that must last. `&at=<n>` opens at the moment when n
   events have been played ("Link" copies it); `&achievement=<id>` opens before that achievement. No sign-in is needed.
