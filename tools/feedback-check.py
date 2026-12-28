@@ -33,7 +33,7 @@ class Server(hall.Server):
         if path == "/hall/g1/rematch":
             self.asked.append((method, path, query, form))
             return "application/json", json.dumps(self.rematch)
-        reply = {"/notices": {"notices": NOTICES}, "/notices/after": {"replay": "12$mine"}, "/notices/games": {"games": GAMES[:1] if "gameId" in query else GAMES}}.get(path)
+        reply = {"/notices": {"notices": NOTICES}, "/notices/after": {"replay": "~game$mine"}, "/notices/games": {"games": GAMES[:1] if "gameId" in query else GAMES}}.get(path)
         if reply:
             return "application/json", json.dumps(reply)
         if path.startswith("/notices") or path.startswith("/bugReports") or path.startswith("/metrics"):
@@ -260,7 +260,7 @@ def in_game(browser, width, height):
     hall.check(f"{width}: the panel at the end: the result, the question and what one can do", all(w in text() for w in ("me is the winner due to: Life Force depleted", "How did the game run?", "Fine", "Something was off", "Thank Leia Organa", "Watch the replay", "Go to Game Hall", "Stay here")) and "Play again" not in text(), text())
     hall.check(f"{width}: it fits the screen", fits(page, width, height))
     link = page.locator("#afterGame a").get_attribute("href")
-    hall.check(f"{width}: the player's own replay", link == "/gemp-swccg/game.html?replayId=12%24mine", link)
+    hall.check(f"{width}: the game's replay", link == "/gemp-swccg/game.html?replayId=~game%24mine", link)
     hall.picture(page, f"over-{width}")
     say("me is the winner due to: Life Force depleted")
     hall.check(f"{width}: only one panel", page.locator("#afterGame").count() == 1)
@@ -291,7 +291,7 @@ def in_game(browser, width, height):
     choose(page, "Something is broken")
     page.fill("#feedbackNote", "Too late")
     press(page, "Send")
-    hall.check(f"{width}: when the game is closed the words are kept, with the player's replay", asked("/bugReports/feedback")[-1:] == [{"kind": "broken", "note": "Too late\n\nReplay: 12$mine"}] and "helps us" in text(), asked("/bugReports/feedback"))
+    hall.check(f"{width}: when the game is closed the words are kept, with the player's replay", asked("/bugReports/feedback")[-1:] == [{"kind": "broken", "note": "Too late\n\nReplay: ~game$mine"}] and "helps us" in text(), asked("/bugReports/feedback"))
     page.unroute("**/gemp-swccg-server/bugReports")
     press(page, "Close")
     press(page, "Stay here")
