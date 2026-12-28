@@ -1,6 +1,7 @@
 # Replays
 
 - **Decision record:** every game also keeps a header and its answers (`records/<game id>.header.json` and `.log.gz` under the replay folder), including a position hash every 10 answers. It stays after the game is won or called off, with no time limit. A resume that no longer matches does not change or delete it. It holds decks and the seed, so it is not sent to a player and it is not a replay link.
+- **Mini-games:** the header of a Hall sabacc table, a Podrace, a lightsaber match or a game of Senate Politics also has its `table`: the pieces chosen, the target, the credits a bet was chosen from, and at a sabacc table the seeds of Lando's sleight of hand and of payout rounding, plus every answer the house gave the table in order. Made again from the header, the game plays to the same last position, without paying, awarding or the dealer's lines. A sabacc table of the campaign says what it is and can't be made again from its header yet.
 - **What a replay is:** the events that one player's page was sent during the game (`GameCommunicationChannel`), one file per
   player (`GameRecorder`). So it can show nothing that this player did not see. The page plays them through the same code
   as a live game (`GempSwccgGameUI.processGameEvent`), on both tables. `replayControls.js` has the controls and the way to a

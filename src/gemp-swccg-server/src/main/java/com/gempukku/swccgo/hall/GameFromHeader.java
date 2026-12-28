@@ -24,6 +24,8 @@ public final class GameFromHeader {
     /** @param bots makes a seat's bot; null when nobody will ask the bots, because their answers are known */
     public static SaveRoot start(GameSaveHeader header, SwccgoFormatLibrary formats, SwccgCardBlueprintLibrary library,
                                  Function<String, SwccgAiController> bots) {
+        if (header.table != null && !header.table.canBeMadeAgain())
+            throw new IllegalArgumentException("A " + header.table.kind + " table can't be made again from its header");
         GameSetup setup = formats.storedSetup(header.formatCode, header.gameSetup);
         SwccgFormat format = formats.effectiveFormat(setup);
         // Two players' decks come in a HashMap in a live game too (SwccgGameMediator); the engine goes by its order
@@ -40,6 +42,7 @@ public final class GameFromHeader {
         DefaultSwccgGame game = new DefaultSwccgGame(format, header.toSeatPlan(), decks, feedback, library, clocks,
                 Boolean.TRUE.equals(header.bonusAbilities));
         feedback.setGame(game);
+        MiniGameTables.makeAgain(game, header);
         game.getGameState().setRandomSeed(header.seed);
         game.getGameState().setStartingCredits(header.startingCredits);
         HallServer.applySetup(game.getGameState(), setup, format, HallServer.optionFormat(formats, format));

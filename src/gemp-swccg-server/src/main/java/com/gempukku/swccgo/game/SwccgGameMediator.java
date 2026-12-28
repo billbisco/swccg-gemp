@@ -550,6 +550,13 @@ public class SwccgGameMediator {
         _decisions = records;
     }
 
+    private GameSaveHeader.MiniGame _miniGame;
+
+    /** What this mini-game was set up with, for the decision record's header. Call before {@link #startGame()}. */
+    public void setMiniGame(GameSaveHeader.MiniGame miniGame) {
+        _miniGame = miniGame;
+    }
+
     /** A game that goes on from its save: what was played before. */
     public void continueTape(GameSaveHeader header, DecisionLog log) {
         _tape = new GameTape(header, log.getEntries());
@@ -581,12 +588,14 @@ public class SwccgGameMediator {
                             ? null : plan.getSeat(player).getDeckSide().name();
                     header.seats.add(seat);
                 }
-        if (_captures != null && getSabaccTable() == null)
+        header.table = _miniGame;
+        boolean canBeMadeAgain = _miniGame != null ? _miniGame.canBeMadeAgain() : getSabaccTable() == null;
+        if (_captures != null && canBeMadeAgain)
             _tape = new GameTape(header);
         rememberDecisions(header, null);
     }
 
-    /** Opens the decision record and keeps it when the game ends. Sabacc is included; its tape still is not. */
+    /** Opens the decision record and keeps it when the game ends. A campaign's sabacc table has one, but no tape. */
     private void rememberDecisions(GameSaveHeader header, DecisionLog existing) {
         DecisionRecords records = _decisions;
         if (records == null)

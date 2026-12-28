@@ -824,19 +824,21 @@ public class HallServer extends AbstractServer {
             String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName()
                     + (forFun ? " (for fun)" : " (credits)") + (fairDecks ? ", no wild or clone cards" : "");
             final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(bank, dealer);
-            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    dealerSeat, dealer.getVariant(), !fairDecks,
-                    com.gempukku.swccgo.logic.sabacc.SabaccTable.minimumBetFor(dealer.getHousePays(fairDecks)), host, 0)
-                    .withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
-                    .withMaximumBet(com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET)
-                    .withHousePays(dealer.getHousePays(fairDecks));
-            if (dealer.getCheatRate() > 0)
-                sabaccTable.withHandHook(new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host));
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SABACC, null, dealer.getId(), 0, null);
+            record.fairDecks = fairDecks;
+            record.forFun = forFun;
+            record.sleightSeed = dealer.getCheatRate() > 0 ? System.nanoTime() : null;
+            record.chanceSeed = new java.util.Random().nextLong();
+            record.told = new java.util.concurrent.CopyOnWriteArrayList<>();
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = MiniGameTables.sabacc(dealer, fairDecks,
+                    com.gempukku.swccgo.sabacc.SabaccHouseLedger.recording(host, record.told), host,
+                    record.sleightSeed == null ? 0 : record.sleightSeed, record.chanceSeed);
             host.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setMiniGame(record);
                         mediator.setSabaccTableInfo(sabaccTableInfo(dealer, forFun, fairDecks, isPrivate, bestValuesAid));
                         // Game history and replay like a casual game (no bot statistics), so the punter's sabacc
                         // achievements are saved (swccg-guild/work#1670)
@@ -892,6 +894,7 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setMiniGame(MiniGameTables.record("sabacc-encounter", null, dealer.getId(), 0, null));
                         Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, true, false, isPrivate, false));
                         info.put("stakes", "stake");
                         info.put("playersStake", playersStake);
@@ -957,6 +960,7 @@ public class HallServer extends AbstractServer {
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setMiniGame(MiniGameTables.record("sabacc-campaign", null, dealer.getId(), 0, null));
                         mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
                         // The campaign's achievements go to the punter in this game (swccg-guild/work#1660)
                         if (money instanceof com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) {
@@ -1017,6 +1021,7 @@ public class HallServer extends AbstractServer {
                     false, true, true, true, false, 600, 60, true, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
+                        mediator.setMiniGame(MiniGameTables.record("sabacc-prologue", null, dealer.getId(), 0, null));
                         mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
                         mediator.setDecisionGuard(script);
                         // Recorded so the prologue's own award (Fleeced, #1660) is kept; a scripted table gives no other
@@ -1132,12 +1137,9 @@ public class HallServer extends AbstractServer {
                 format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = podracerOf(racer) + " vs " + podracerOf(opponent) + (longRace ? " (long race)" : "");
-            final com.gempukku.swccgo.logic.podrace.PodraceTable podraceTable = new com.gempukku.swccgo.logic.podrace.PodraceTable(
-                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(player.getName(), racer.getId(), racer.getName(), racer.getPodracer(), false),
-                    new com.gempukku.swccgo.logic.podrace.PodraceRacer(opponentSeat, opponent.getId(), opponent.getName(), opponent.getPodracer(), true),
-                    target, new com.gempukku.swccgo.podrace.PodraceTableHost());
-            if (purse != null)
-                podraceTable.setStakes(new com.gempukku.swccgo.logic.stakes.Stakes(player.getName(), racers.pays(target, racer, opponent), purse));
+            final com.gempukku.swccgo.logic.podrace.PodraceTable podraceTable = MiniGameTables.podrace(racer, player.getName(), opponent,
+                    target, new com.gempukku.swccgo.podrace.PodraceTableHost(), purse);
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.PODRACE, racer.getId(), opponent.getId(), target, purse);
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", racer.getId());
             info.put("opponentId", opponent.getId());
@@ -1150,6 +1152,7 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
                     mediator -> {
                         mediator.setPodraceTable(podraceTable);
+                        mediator.setMiniGame(record);
                         mediator.setPodraceInfo(infoJson);
                         if (podraceTable.getStakes() != null)
                             mediator.addGameResultListener(podraceTable.getStakes());
@@ -1214,10 +1217,10 @@ public class HallServer extends AbstractServer {
             String tableDesc = duelist.getShortName() + " vs " + opponent.getShortName() + (quick ? " (quick)" : "");
             final List<Map<String, Object>> sites = duelists.sitesFor(duelist, opponent, java.util.concurrent.ThreadLocalRandom.current());
             final com.gempukku.swccgo.lightsaber.LightsaberTableHost host = new com.gempukku.swccgo.lightsaber.LightsaberTableHost();
-            final com.gempukku.swccgo.logic.lightsaber.LightsaberTable lightsaberTable = new com.gempukku.swccgo.logic.lightsaber.LightsaberTable(
-                    duelist.atTable(player.getName(), false), opponent.atTable(opponentSeat, true), target, sites.size(), host);
-            if (purse != null)
-                lightsaberTable.setStakes(new com.gempukku.swccgo.logic.stakes.Stakes(player.getName(), duelists.pays(target, duelist, opponent), purse));
+            final com.gempukku.swccgo.logic.lightsaber.LightsaberTable lightsaberTable = MiniGameTables.lightsaber(duelist, player.getName(),
+                    opponent, target, sites.size(), host, purse);
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.LIGHTSABER, duelist.getId(), opponent.getId(), target, purse);
+            record.sites = sites.size();
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", duelist.getId());
             info.put("opponentId", opponent.getId());
@@ -1230,6 +1233,7 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
                     mediator -> {
                         mediator.setLightsaberTable(lightsaberTable);
+                        mediator.setMiniGame(record);
                         mediator.setLightsaberInfo(infoJson);
                         host.setAwards(earned -> mediator.earnAchievement(earned.playerId(), earned.achievementId(), earned.detail()));
                         if (lightsaberTable.getStakes() != null)
@@ -1292,10 +1296,8 @@ public class HallServer extends AbstractServer {
                 format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = leader.getName() + " vs " + opponent.getName() + (quick ? " (quick)" : "");
-            final com.gempukku.swccgo.logic.senate.SenateTable senateTable = new com.gempukku.swccgo.logic.senate.SenateTable(
-                    leader.atTable(player.getName(), false), opponent.atTable(opponentSeat, true), target, new com.gempukku.swccgo.senate.SenateDialogue());
-            if (purse != null)
-                senateTable.setStakes(new com.gempukku.swccgo.logic.stakes.Stakes(player.getName(), leaders.pays(target, leader, opponent), purse));
+            final com.gempukku.swccgo.logic.senate.SenateTable senateTable = MiniGameTables.senate(leader, player.getName(), opponent, target, purse);
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SENATE, leader.getId(), opponent.getId(), target, purse);
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", leader.getId());
             info.put("opponentId", opponent.getId());
@@ -1306,6 +1308,7 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
                     mediator -> {
                         mediator.setSenateTable(senateTable);
+                        mediator.setMiniGame(record);
                         mediator.setSenateInfo(infoJson);
                         if (senateTable.getStakes() != null)
                             mediator.addGameResultListener(senateTable.getStakes());
@@ -1367,11 +1370,8 @@ public class HallServer extends AbstractServer {
                 format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = leader.getName() + " vs " + opponent.getName() + (quick ? " (quick)" : "");
-            final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable battle = new com.gempukku.swccgo.logic.senatebattle.SenateBattleTable(
-                    leader.atTable(player.getName(), false), opponent.atTable(opponentSeat, true), target,
-                    com.gempukku.swccgo.senatebattle.SenateBattleMotions.get().all(), new com.gempukku.swccgo.senatebattle.SenateBattleDialogue());
-            if (purse != null)
-                battle.setStakes(new com.gempukku.swccgo.logic.stakes.Stakes(player.getName(), leaders.pays(target, leader, opponent), purse));
+            final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable battle = MiniGameTables.senateBattle(leader, player.getName(), opponent, target, purse);
+            final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SENATE_BATTLE, leader.getId(), opponent.getId(), target, purse);
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", leader.getId());
             info.put("opponentId", opponent.getId());
@@ -1382,6 +1382,7 @@ public class HallServer extends AbstractServer {
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, opponentSeat, null, null, false,
                     mediator -> {
                         mediator.setSenateBattleTable(battle);
+                        mediator.setMiniGame(record);
                         mediator.setSenateBattleInfo(infoJson);
                         if (battle.getStakes() != null)
                             mediator.addGameResultListener(battle.getStakes());

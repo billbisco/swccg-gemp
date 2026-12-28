@@ -45,6 +45,8 @@ public final class GameTape {
         _header.buildCommit = header.buildCommit;
         _header.createdAt = header.createdAt;
         _header.mode = header.mode;
+        // The same table, whose house answers keep coming in; the computer's seats keep their names
+        _header.table = header.table;
         for (GameSaveHeader.Seat seat : header.seats) {
             GameSaveHeader.Seat copy = new GameSaveHeader.Seat();
             copy.playerId = copy.displayName = _names.get(seat.playerId);
