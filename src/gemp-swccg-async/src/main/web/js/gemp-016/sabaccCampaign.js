@@ -312,8 +312,14 @@ var SabaccCampaignPage = (function () {
 
         var row = $("<div class='cp-opponents'></div>");
         var names = {};
-        $.each(ch.opponents || [], function (j, o) { names[o.dealerId] = o.name || o.dealerId; });
-        $.each(ch.opponents || [], function (j, o) { row.append(that.opponentCard(ch, o, names)); });
+        var shown = (ch.opponents || []).slice(0);
+        $.each(shown, function (j, o) { names[o.dealerId] = o.name || o.dealerId; });
+        shown.sort(function (a, b) {
+            var aBoss = a.role === "boss" && a.state !== "locked" ? 0 : 1;
+            var bBoss = b.role === "boss" && b.state !== "locked" ? 0 : 1;
+            return aBoss - bBoss;
+        });
+        $.each(shown, function (j, o) { row.append(that.opponentCard(ch, o, names)); });
         host.append(row);
     };
 
@@ -389,6 +395,8 @@ var SabaccCampaignPage = (function () {
 
     SabaccCampaignPage.prototype.needs = function (o, names) {
         var req = o.requires || {};
+        if (req.any)
+            return $("<div class='cp-opp-need'></div>").text("Beat any " + req.any + " gamblers here first" + (req.purse ? ", and have " + this.money(req.purse) + " in your purse." : "."));
         var parts = [];
         var beat = $.map(req.beaten || [], function (id) { return names[id] || id; });
         if (beat.length)
@@ -405,6 +413,21 @@ var SabaccCampaignPage = (function () {
         var that = this;
         if (this.busy)
             return;
+        if (o.dealerId === "jabba" && o.state === "open" && window.SabaccScenes && !window.localStorage.getItem("sabacc-jabba-audience")) {
+            SabaccScenes.play({ beats: [
+                { bg: "images/sabacc/campaign/palace-entrance.jpg", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Jabba has summoned you to the Audience Chamber." },
+                { bg: "images/sabacc/campaign/palace-audience.jpg", transition: "fade", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "His Eminence, Jabba the Hutt." },
+                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "What do you want?" },
+                { speaker: "You", text: "A ship, and safe passage out of this system." },
+                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Safe passage is not always possible. Imperial starships love to impound ships for inspection." },
+                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "I will consider it. First I want to see how good this legendary sabacc player really is." }
+            ] }, {
+                skipLabel: "Skip",
+                onSkip: function () { window.localStorage.setItem("sabacc-jabba-audience", "1"); that.sit(o, button); },
+                onDone: function () { window.localStorage.setItem("sabacc-jabba-audience", "1"); that.sit(o, button); }
+            });
+            return;
+        }
         this.busy = true;
         button.attr("disabled", "disabled").text("Shuffling…");
         this.post("/sabacc/campaign/sit", { dealerId: o.dealerId }, function (body) {
@@ -492,6 +515,15 @@ var SabaccCampaignPage = (function () {
         var box = $(".cp-story").empty();
         if (!page) {
             box.hide();
+            return;
+        }
+        if (page.beats && page.beats.length && window.SabaccScenes) {
+            box.hide();
+            SabaccScenes.play({ beats: page.beats }, {
+                skipLabel: "Skip",
+                onSkip: function () { that.finishStory(); },
+                onDone: function () { that.nextPage(); }
+            });
             return;
         }
         var ch = this.chapter(this.picked);

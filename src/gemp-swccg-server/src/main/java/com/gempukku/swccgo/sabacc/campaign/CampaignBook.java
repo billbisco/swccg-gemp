@@ -22,7 +22,7 @@ import java.util.Map;
  */
 public final class CampaignBook {
     /** A page of the story: a title, a few sentences, an optional picture. */
-    public record Page(String id, String title, String text, String art) {
+    public record Page(String id, String title, String text, String art, JSONArray beats) {
         Map<String, Object> toJson() {
             Map<String, Object> page = new LinkedHashMap<>();
             page.put("id", id);
@@ -30,6 +30,8 @@ public final class CampaignBook {
             page.put("text", text);
             if (art != null)
                 page.put("art", webPath(art));
+            if (beats != null && !beats.isEmpty())
+                page.put("beats", beats);
             return page;
         }
     }
@@ -46,7 +48,7 @@ public final class CampaignBook {
 
     /** An opponent in a chapter. {@code requires} lists who must be beaten first and the purse needed to sit down. */
     public record Opponent(String dealerId, String role, int bank, int minBet, int maxBet, String blurb,
-                           List<String> requiresBeaten, int requiresPurse, double pays) {
+                           List<String> requiresBeaten, int requiresPurse, double pays, int requiresAny) {
         public boolean isBoss() {
             return "boss".equals(role);
         }
@@ -137,18 +139,20 @@ public final class CampaignBook {
                         JSONObject requires = o.getJSONObject("requires");
                         List<String> beaten = new ArrayList<>();
                         int purse = 0;
+                        int any = 0;
                         if (requires != null) {
                             JSONArray b = requires.getJSONArray("beaten");
                             if (b != null)
                                 for (Object id : b)
                                     beaten.add(String.valueOf(id).toLowerCase());
                             purse = requires.getIntValue("purse");
+                            any = requires.getIntValue("any");
                         }
                         opponents.add(new Opponent(o.getString("dealerId").toLowerCase(),
                                 o.getString("role") != null ? o.getString("role") : "regular",
                                 Math.max(1, o.getIntValue("bank")), Math.max(1, o.containsKey("minBet") ? o.getIntValue("minBet") : 1),
                                 o.containsKey("maxBet") ? o.getIntValue("maxBet") : 0, o.getString("blurb"),
-                                Collections.unmodifiableList(beaten), purse, o.getDoubleValue("pays")));
+                                Collections.unmodifiableList(beaten), purse, o.getDoubleValue("pays"), any));
                     }
                 JSONObject prize = c.getJSONObject("prize");
                 SabaccVariant variant = SabaccVariant.forName(c.getString("variant"));
@@ -187,7 +191,7 @@ public final class CampaignBook {
         if (array != null)
             for (int i = 0; i < array.size(); i++) {
                 JSONObject p = array.getJSONObject(i);
-                pages.add(new Page(p.getString("id"), p.getString("title"), p.getString("text"), p.getString("art")));
+                pages.add(new Page(p.getString("id"), p.getString("title"), p.getString("text"), p.getString("art"), p.getJSONArray("beats")));
             }
         return Collections.unmodifiableList(pages);
     }
