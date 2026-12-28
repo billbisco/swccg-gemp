@@ -596,7 +596,7 @@
     {
      "id": "deathstar-outro-1",
      "title": "Released",
-     "text": "Treidum signs the release. The ship leaves the bay before anyone checks the cargo.",
+     "text": "Treidum signs the release, and the landing craft leaves Docking Bay 327.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/docking-bay-327.jpg",
@@ -606,29 +606,145 @@
        "text": "Release signed. Take your ship and go, before I change my mind."
       },
       {
-       "bg": "images/sabacc/campaign/death-star.jpg",
-       "transition": "fade",
-       "text": "The landing craft slides out of the bay."
+       "speaker": "You",
+       "text": "The hold stays shut. We leave now."
+      },
+      {
+       "flight": "leave-bay"
       }
-     ]
+     ],
+     "flights": {
+      "leave-bay": {
+       "craft": {
+        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "size": 32,
+        "ratio": 0.714,
+        "start": {
+         "x": 0,
+         "y": 16,
+         "scale": 0.62,
+         "tilt": 0
+        }
+       },
+       "stages": [
+        {
+         "name": "bay",
+         "ms": 1600,
+         "still": 800,
+         "craft": {
+          "y": 8,
+          "scale": 0.5
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/docking-bay-327.jpg"
+          }
+         ]
+        },
+        {
+         "name": "clear",
+         "ms": 2600,
+         "still": 1400,
+         "craft": {
+          "x": 20,
+          "y": -8,
+          "scale": 0.28
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/death-star.jpg",
+           "in": 400
+          }
+         ]
+        }
+       ]
+      }
+     }
     },
     {
      "id": "deathstar-outro-2",
      "title": "Gold Squadron",
-     "text": "Y-wings stop the ship. Gold Squadron escorts it down to Yavin 4.",
+     "text": "Y-wings stop the ship and escort it down to Yavin 4.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/page-gold2.png",
        "transition": "fade",
+       "hold": 1200
+      },
+      {
        "speaker": "Gold Leader",
        "text": "Cut your engines. Nobody leaves that battle station without answering a few questions."
       },
       {
+       "speaker": "You",
+       "text": "I am no friend of the Empire. Look at the ship if you want."
+      },
+      {
+       "flight": "to-yavin"
+      },
+      {
        "bg": "images/sabacc/campaign/page-yavin4.png",
        "transition": "fade",
-       "text": "The escort drops through the jungle, toward a temple in the trees."
+       "text": "The escort drops toward the moon."
       }
-     ]
+     ],
+     "flights": {
+      "to-yavin": {
+       "craft": {
+        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "size": 32,
+        "ratio": 0.714,
+        "start": {
+         "x": -24,
+         "y": 8,
+         "scale": 0.5,
+         "tilt": 0
+        }
+       },
+       "stages": [
+        {
+         "name": "escort",
+         "ms": 3600,
+         "still": 1800,
+         "craft": {
+          "x": 16,
+          "scale": 0.62
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/page-gold2.png",
+           "path": [
+            {
+             "at": 0,
+             "x": 6
+            },
+            {
+             "at": 3600,
+             "x": -8
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "name": "yavin",
+         "ms": 2800,
+         "still": 1500,
+         "craft": {
+          "x": 0,
+          "y": 10,
+          "scale": 0.4
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/page-yavin4.png",
+           "in": 500
+          }
+         ]
+        }
+       ]
+      }
+     }
     }
    ],
    "prize": {
@@ -697,10 +813,20 @@
        "hold": 1200
       },
       {
+       "bg": "images/sabacc/campaign/page-throne.png",
+       "transition": "fade",
+       "speaker": "Commander Willard",
+       "portrait": "images/sabacc/campaign/willard.png",
+       "text": "Your ship stays on the pad until we know you are not a spy."
+      },
+      {
+       "speaker": "You",
+       "text": "Then I will wait at your tables. Fuel costs credits."
+      },
+      {
        "bg": "images/sabacc/campaign/page-dutch.png",
        "transition": "fade",
-       "speaker": "You",
-       "text": "Fuel costs credits. Then I will earn them at their tables."
+       "hold": 1100
       }
      ]
     }
@@ -709,7 +835,7 @@
     {
      "id": "yavin-outro-1",
      "title": "The tip",
-     "text": "Willard pays, names Cloud City, and the Rebels fuel the ship.",
+     "text": "Willard names Cloud City, the Rebels fuel the ship, and you leave for Bespin.",
      "beats": [
       {
        "bg": "images/sabacc/campaign/page-throne.png",
@@ -723,11 +849,62 @@
        "text": "Then fuel the ship. I am going to see him."
       },
       {
-       "bg": "images/sabacc/bg-cloud-ls.png",
+       "flight": "to-bespin"
+      },
+      {
+       "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
        "transition": "fade",
-       "hold": 1500
+       "hold": 1400
       }
-     ]
+     ],
+     "flights": {
+      "to-bespin": {
+       "craft": {
+        "image": "images/sabacc/campaign/landing-craft-cut.webp",
+        "size": 32,
+        "ratio": 0.714,
+        "start": {
+         "x": -24,
+         "y": 8,
+         "scale": 0.5,
+         "tilt": 0
+        }
+       },
+       "stages": [
+        {
+         "name": "leave",
+         "ms": 2800,
+         "still": 1400,
+         "craft": {
+          "x": 18,
+          "y": -6,
+          "scale": 0.35
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/campaign/page-yavin4.png"
+          }
+         ]
+        },
+        {
+         "name": "bespin",
+         "ms": 3200,
+         "still": 1700,
+         "craft": {
+          "x": 0,
+          "y": 8,
+          "scale": 0.55
+         },
+         "layers": [
+          {
+           "image": "images/sabacc/prologue/bespin-cloud-city.jpg",
+           "in": 500
+          }
+         ]
+        }
+       ]
+      }
+     }
     }
    ],
    "prize": {
@@ -791,15 +968,18 @@
      "text": "The casino glitters above the clouds. Lando does not sit with nobodies.",
      "beats": [
       {
-       "bg": "images/sabacc/bg-cloud-ls.png",
+       "bg": "images/sabacc/prologue/bespin-cloud-city.jpg",
        "transition": "fade",
        "hold": 1400
       },
       {
-       "bg": "images/sabacc/people/lando-light.jpg",
+       "bg": "images/sabacc/bg-cloud-ls.png",
        "transition": "fade",
        "speaker": "You",
        "text": "He took the ship, the credits, and the boots. I am taking them back."
+      },
+      {
+       "text": "Lando does not sit with nobodies. The casino tables come first."
       }
      ]
     },
@@ -809,6 +989,9 @@
      "text": "When Lando's hands move too quickly, he may be cheating. This time you can call it.",
      "beats": [
       {
+       "bg": "images/sabacc/people/lando-light.jpg",
+       "transition": "fade",
+       "speaker": "You",
        "text": "Watch his hands. A true call wins the hand. A false call costs double."
       }
      ]
