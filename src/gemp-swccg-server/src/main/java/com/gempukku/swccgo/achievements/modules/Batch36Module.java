@@ -41,10 +41,16 @@ public final class Batch36Module implements AchievementListener {
             if (location != null && Filters.Mon_Calamari_system.accepts(game, location))
                 give(owner, HOME_ONE);
         }
-        if (Filters.or(Filters.title(Title.Jedi_Presence), Filters.title(Title.Dark_Jedi_Presence)).accepts(game, card))
-            give(owner, PRESENCE);
         if (played.isDeployed() && Filters.character.accepts(game, card))
             checkGamorreans(game, owner);
+    }
+
+    @Override
+    public void onCardFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
+        if (!"interrupt-played".equals(factId) || playerId == null || card == null)
+            return;
+        if (Filters.or(Filters.title(Title.Jedi_Presence), Filters.title(Title.Dark_Jedi_Presence)).accepts(game, card))
+            give(playerId, PRESENCE);
     }
 
     private void checkGamorreans(SwccgGame game, String player) {
