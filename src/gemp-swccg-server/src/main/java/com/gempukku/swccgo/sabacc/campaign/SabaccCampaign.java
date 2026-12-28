@@ -413,8 +413,15 @@ public class SabaccCampaign {
             state.activeOpponent = null;
         }
         save(player, state);
-        if (!table.punterWon())
+        if (!table.punterWon()) {
+            CampaignState lost = load(player);
+            lost.badEnding = true;
+            save(player, lost);
+            Sitting sitting = new Sitting(player, chapter, opponent, dealer);
+            sitting.setEarner(table.getEarner());
+            sitting.earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.OLD_BUDDY);
             return;
+        }
         Sitting sitting = new Sitting(player, chapter, opponent, dealer);
         sitting._isLastStand = true;
         sitting.setEarner(table.getEarner());
@@ -423,7 +430,6 @@ public class SabaccCampaign {
         CampaignState now = load(player);
         int won = Math.max(table.balance(player) - now.purse, bankLeft(now, chapter, opponent));
         sitting.settle(1, 0, null, won);
-        sitting.onPrologueEvent(com.gempukku.swccgo.achievements.SabaccCampaignAwards.CHEAT_CALLED);
     }
 
     /** The punter plays the house deck of the same variant from the other side of the Force (a Hall dealer's). */
@@ -774,7 +780,7 @@ public class SabaccCampaign {
                 openChapter(state, chapters.get(index + 1));
             else if (!state.finished) {
                 state.finished = true;
-                earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.FINISHED);
+                state.badEnding = false;
                 if (!state.brokeEver)
                     earn(com.gempukku.swccgo.achievements.SabaccCampaignAwards.NEVER_BROKE);
                 for (CampaignBook.Page page : _book.epilogue())
@@ -835,6 +841,7 @@ public class SabaccCampaign {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("started", state.started);
         body.put("finished", state.finished);
+        body.put("badEnding", state.badEnding);
         body.put("purse", state.purse);
         body.put("currency", "credits");
         body.put("chapter", state.chapter);

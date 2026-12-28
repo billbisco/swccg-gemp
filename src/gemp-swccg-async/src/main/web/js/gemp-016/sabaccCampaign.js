@@ -307,6 +307,8 @@ var SabaccCampaignPage = (function () {
         host.append(head);
         if (this.state.finished && i === (this.state.chapters || []).length - 1)
             host.append($("<div class='cp-finished'></div>").text("You got your revenge. The tables are still open if you want more."));
+        else if (this.state.badEnding && i === (this.state.chapters || []).length - 1)
+            host.append($("<div class='cp-finished'></div>").text("Lando got away with it. Sit down with him again if you want another try."));
 
         var row = $("<div class='cp-opponents'></div>");
         var names = {};

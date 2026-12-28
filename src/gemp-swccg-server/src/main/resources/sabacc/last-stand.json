@@ -1,5 +1,5 @@
 {
- "_comment": "Lando's last stand in the Sabacc campaign's finale (swccg-guild/work#1828): once his bank is under a quarter, the next sitting is this scripted hand on the prologue engine (PrologueBook format). It mirrors the prologue: 10 against 10, his 5 becomes a 6, and the coach has the player call the cheat. Calling it breaks his bank. One table per Lando; the purse is set to the player's at sit-down.",
+   "_comment": "Lando's last stand: the player stands at 10 with two cards. Lando draws 1, 4 and 5. Without the switch he has 10 with three cards and loses. He switches the 5 to a 6, making 11. The player has a short window to tap the switched card. A miss loses the hand.",
  "sequence": [
   {
    "type": "table",
@@ -18,15 +18,16 @@
       "1_105"
      ],
      "dealer": [
-      "5_159",
+      "2_132",
+      "1_234",
       "1_235"
      ],
-     "dealerDraws": 0,
+     "dealerDraws": 1,
      "cheat": {
-      "out": "5_159",
+      "out": "1_235",
       "in": "1_274",
       "tell": "Lando's hands move a little too quickly...",
-      "reveal": "Caught! Lando's Trooper Assault was a 5 a moment ago. Now it's Trooper Charge, a 6."
+      "reveal": "Caught! Lando's Boring Conversation Anyway was a 5 a moment ago. Now it's Trooper Charge, a 6."
      },
      "sceneBefore": {
       "beats": [
@@ -79,11 +80,6 @@
       {
        "do": "stand",
        "coach": "You're at 10. Stand."
-      },
-      {
-       "do": "callCheat",
-       "answer": "call the cheat",
-       "coach": "His hands moved a little too quickly, and his 5 turned into a 6. Call the cheat!"
       }
      ]
     }
@@ -106,10 +102,11 @@
       "1_279"
      ],
      "dealer": [
-      "2_54",
-      "2_81"
+      "2_50",
+      "1_105",
+      "2_54"
      ],
-     "dealerDraws": 0,
+     "dealerDraws": 1,
      "cheat": {
       "out": "2_54",
       "in": "1_78",
@@ -167,11 +164,6 @@
       {
        "do": "stand",
        "coach": "You're at 10. Stand."
-      },
-      {
-       "do": "callCheat",
-       "answer": "call the cheat",
-       "coach": "His hands moved a little too quickly, and his 5 turned into a 6. Call the cheat!"
       }
      ]
     }

@@ -321,8 +321,11 @@ var SabaccTablePage = (function () {
         var revealCards = this.dealerFaceUp(v);
         if (revealCards) {
             var shown = [];
-            for (var r = 0; r < revealCards.length; r++)
-                shown.push(this.cardBox(revealCards[r], HAND_CARD, { rotate: this.tilt(r, revealCards.length, 3, 5) }));
+            for (var r = 0; r < revealCards.length; r++) {
+                var boxCard = this.cardBox(revealCards[r], HAND_CARD, { rotate: this.tilt(r, revealCards.length, 3, 5) });
+                boxCard.attr("data-dealer-card", String(r));
+                shown.push(boxCard);
+            }
             var reveal = $("<div class='sb-reveal'></div>").append(this.fan(shown, this.overlapFor(shown.length, HAND_CARD, -8, 580)));
             var dt = showLast ? v.lastResult.dealerTotal : null;
             if (dt != null)
@@ -787,19 +790,41 @@ var SabaccTablePage = (function () {
             return;
         }
         if (text.indexOf("Call the cheat?") === 0) {
-            // Lando won after a tell (swccg-guild/work#1828): call it, or let it go
+            // Tap the card that just switched, in a short window (Bill, 28 Dec 2026)
             var dealerName = (v.table && v.table.dealer) || "The dealer";
+            var swap = v.lastResult && v.lastResult.swap;
             box.append($("<div class='sb-ask sb-call-ask'></div>").text(dealerName + "'s hands moved a little too quickly…"));
-            box.append($("<div class='sb-call-note'></div>").text("Right: the hand is yours. Wrong: you lose your bet again."));
-            box.append($("<div class='sb-row'></div>")
-                .append($("<button type='button' class='sb-btn sb-btn-primary sb-btn-mid sb-call-btn'>Call the cheat!</button>").bind("click", function () { that.decide(decision.id, "0"); }))
-                .append($("<button type='button' class='sb-btn sb-btn-mid'>Let it go</button>").bind("click", function () { that.decide(decision.id, "1"); })));
+            if (swap) {
+                box.append($("<div class='sb-call-note'></div>").text("Tap the card that just changed. You have a few seconds."));
+                that.armCheatTap(decision, swap.index);
+            } else {
+                box.append($("<div class='sb-call-note'></div>").text("Right: the hand is yours. Wrong: you lose your bet again."));
+                box.append($("<div class='sb-row'></div>")
+                    .append($("<button type='button' class='sb-btn sb-btn-primary sb-btn-mid sb-call-btn'>Call the cheat!</button>").bind("click", function () { that.decide(decision.id, "0"); }))
+                    .append($("<button type='button' class='sb-btn sb-btn-mid'>Let it go</button>").bind("click", function () { that.decide(decision.id, "1"); })));
+            }
             return;
         }
         if (this.isValuePrompt(decision))
             return;
         // Anything else the engine asks: a plain prompt with its choices
         box.append(this.genericPrompt(decision));
+    };
+
+    /** The punter taps the switched card, or the window runs out and the hand is lost. */
+    SabaccTablePage.prototype.armCheatTap = function (decision, index) {
+        var that = this;
+        if (this.cheatTapTimer)
+            clearTimeout(this.cheatTapTimer);
+        this.$(".sb-opponent-cards [data-dealer-card]").css("cursor", "pointer").unbind("click.cheat").bind("click.cheat", function () {
+            var tapped = Number($(this).attr("data-dealer-card"));
+            if (that.cheatTapTimer)
+                clearTimeout(that.cheatTapTimer);
+            that.decide(decision.id, tapped === index ? "0" : "1");
+        });
+        this.cheatTapTimer = setTimeout(function () {
+            that.decide(decision.id, "1");
+        }, 5000);
     };
 
     SabaccTablePage.prototype.genericPrompt = function (decision) {

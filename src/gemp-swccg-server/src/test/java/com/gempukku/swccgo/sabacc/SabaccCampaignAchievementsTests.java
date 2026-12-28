@@ -65,6 +65,10 @@ public class SabaccCampaignAchievementsTests {
     @Test
     public void everyCampaignAchievementIsInTheCatalog() {
         for (String id : SabaccCampaignAwards.ALL) {
+            if (AchievementCatalog.retired(id)) {
+                assertTrue(id, AchievementCatalog.allEntries().stream().anyMatch(e -> e.id().equals(id) && e.retired()));
+                continue;
+            }
             assertTrue(id, AchievementCatalog.ids().contains(id));
             var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(id)).findFirst().orElseThrow();
             assertEquals("Podracing & Sabacc", row.group());
@@ -72,7 +76,10 @@ public class SabaccCampaignAchievementsTests {
             assertTrue(row.points() > 0);
         }
         assertEquals("Boska!", AchievementCatalog.name(SabaccCampaignAwards.JABBA));
-        assertEquals("You finish the Sabacc campaign.", AchievementCatalog.description(SabaccCampaignAwards.FINISHED));
+        assertEquals("You got the good ending for the Sabacc campaign.", AchievementCatalog.description(SabaccCampaignAwards.LANDO));
+        assertEquals("You got the bad ending for the Sabacc campaign.", AchievementCatalog.description(SabaccCampaignAwards.OLD_BUDDY));
+        assertTrue(AchievementCatalog.retired(SabaccCampaignAwards.FINISHED));
+        assertTrue(AchievementCatalog.retired(SabaccCampaignAwards.CALLED_IT));
     }
 
     @Test
@@ -111,8 +118,7 @@ public class SabaccCampaignAchievementsTests {
         campaign.sit("han", "lando");
         opener.last().settle(1, 50, null, 50);
         close(opener.last());
-        assertEquals(List.of(SabaccCampaignAwards.RKIK, SabaccCampaignAwards.LANDO, SabaccCampaignAwards.FINISHED,
-                SabaccCampaignAwards.NEVER_BROKE), opener.earned);
+        assertEquals(List.of(SabaccCampaignAwards.RKIK, SabaccCampaignAwards.LANDO, SabaccCampaignAwards.NEVER_BROKE), opener.earned);
         // Breaking a beaten boss again gives nothing new
         campaign.sit("han", "rkik");
         opener.last().settle(1, 40, null, 100);
@@ -138,7 +144,7 @@ public class SabaccCampaignAchievementsTests {
         campaign.sit("han", "lando");
         opener.last().settle(1, 50, null, 50);
         close(opener.last());
-        assertTrue(opener.earned.contains(SabaccCampaignAwards.FINISHED));
+        assertTrue(opener.earned.contains(SabaccCampaignAwards.LANDO));
         assertFalse(opener.earned.contains(SabaccCampaignAwards.NEVER_BROKE));
     }
 
@@ -161,6 +167,6 @@ public class SabaccCampaignAchievementsTests {
         assertTrue(opener.earned.isEmpty());
         opener.last().onPrologueEvent(SabaccCampaignAwards.PROLOGUE_COMPLETED);
         opener.last().onPrologueEvent(SabaccCampaignAwards.CHEAT_CALLED);
-        assertEquals(List.of(SabaccCampaignAwards.FLEECED, SabaccCampaignAwards.CALLED_IT), opener.earned);
+        assertEquals(List.of(SabaccCampaignAwards.FLEECED), opener.earned);
     }
 }
