@@ -22,8 +22,6 @@ public final class WompHuntOffice {
         WompHuntMatch match = new WompHuntMatch(id, host, seats, new Random());
         match.join(host);
         matches.put(id, match);
-        if (match.seats() == 1)
-            match.start(System.currentTimeMillis());
         return match;
     }
 

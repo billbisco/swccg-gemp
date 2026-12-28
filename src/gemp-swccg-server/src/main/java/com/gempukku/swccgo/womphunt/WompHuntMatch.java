@@ -16,7 +16,7 @@ public final class WompHuntMatch {
     public static final int HEIGHT = 560;
     public static final int STRIKES_TO_FIRE = 3;
     static final int BITE_RANGE = 36;
-    static final int SHOT_RANGE = 42;
+    static final int SHOT_RANGE = 120;
     static final long CLIP_MS = 1100;
     static final long TRAVEL_MS = 2200;
     static final long STEP_CAP_MS = 120;
@@ -161,7 +161,7 @@ public final class WompHuntMatch {
         final int ability;
         final Weapon weapon;
         final double x;
-        final double y;
+        double y;
         boolean alive = true;
 
         Npc(int id, String name, int power, int ability, Weapon weapon, double x, double y) {
@@ -417,6 +417,18 @@ public final class WompHuntMatch {
             }
             if (dist <= BITE_RANGE && now >= pest.biteReadyAt)
                 bite(pest, target, now);
+        }
+        double rush = 18 * seconds;
+        for (Npc npc : npcs) {
+            if (!npc.alive)
+                continue;
+            npc.y += rush;
+            if (npc.y > 505)
+                npc.alive = false;
+        }
+        for (Pest pest : pests) {
+            if (pest.alive)
+                pest.y = Math.min(520, pest.y + rush * 0.35);
         }
         dropOldClips(now);
         if (packCleared())
@@ -727,7 +739,7 @@ public final class WompHuntMatch {
             String[] row = picked.get(i);
             int strip = plan.boss ? Math.floorMod(plan.wave, strips) : (strips == 1 ? 0 : i % strips);
             double x = strips == 1 ? (i + 0.5) * WIDTH / picked.size() : (strip + 0.5) * WIDTH / strips;
-            double y = HEIGHT * 0.62;
+            double y = 150 + (i % 4) * 36;
             cast.add(new Npc(nextNpcId++, row[0], Integer.parseInt(row[1]), Integer.parseInt(row[2]),
                     Weapon.valueOf(row[3]), x, y));
         }
