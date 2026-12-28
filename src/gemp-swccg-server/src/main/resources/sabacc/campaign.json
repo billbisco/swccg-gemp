@@ -57,6 +57,28 @@
      "text": "Sand in every direction, and a sandcrawler on the horizon. Jawas don't sell rides, but they love sabacc, and they love credits more."
     }
    ],
+   "arrival": [
+    {
+     "id": "tatooine-arrival-1",
+     "title": "The Jawa camp",
+     "text": "The Jawas will play sabacc with anyone. That is the way off this rock.",
+     "beats": [
+      {
+       "speaker": "Moisture Farmer",
+       "portrait": "images/sabacc/people/farmer.jpg",
+       "text": "The Jawas over at their camp will play sabacc with anyone. Start there.",
+       "bg": "images/sabacc/prologue/lars-moisture-farm.jpg",
+       "transition": "fade"
+      },
+      {
+       "speaker": "You",
+       "text": "I'll play sabacc with the Jawas here and win enough credits to get into Jabba's Palace. That's my way off this wasteland.",
+       "bg": "images/sabacc/prologue/jawa-camp.jpg",
+       "transition": "fade"
+      }
+     ]
+    }
+   ],
    "outro": [
     {
      "id": "tatooine-outro-1",

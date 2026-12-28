@@ -26,6 +26,10 @@
 //               mute of the music; it fades when the beat is over early
 //   aside       true: the people stand small at the sides, so the place between them stays clear and sharp
 //   effect      "shake" or "flash" on top of the rest
+//   hand        blueprint ids of a face-up sabacc hand, shown instead of the people; total is the line under them
+//   loss        true: the hand flashes red
+//   dud         true: the losing-hand dud, at the music's volume
+//   wash        "red": the background stays slightly red until a later beat leaves wash out
 //   music       a track to switch to (path); the volume and mute are the table's (kept in this browser)
 //   hold        milliseconds to wait, then go on without a click (a click still goes on at once)
 // A beat with text waits for a click (or Enter/Space); one without text goes on by itself once its animation ends.
@@ -510,6 +514,7 @@ var SabaccScenes = (function () {
         var flash = el("div", "ss-flash"), lids = el("div", "ss-lids").append(el("div", "ss-lid ss-lid-top")).append(el("div", "ss-lid ss-lid-bottom"));
         var stage = el("div", "ss-stage");
         var castRow = el("div", "ss-cast"), cuts = el("div", "ss-cuts"), sand = el("div", "ss-tossed");
+        var handRow = el("div", "ss-hand").hide();
         var purse = el("div", "ss-purse").attr("aria-live", "off").append(el("span", "ss-purse-label").text("Your purse")).append(el("span", "ss-purse-sum"));
         var sky = el("div", "ss-flight"), subtitle = el("div", "ss-subtitle").attr("aria-live", "polite");
         var vars = opts.vars || {};
@@ -530,7 +535,7 @@ var SabaccScenes = (function () {
             });
             top.append(skip);
         }
-        root.append(bgA).append(bgB).append(sky).append(sand).append(castRow).append(stage).append(cuts).append(purse).append(flash).append(lids).append(dialog).append(subtitle).append(top);
+        root.append(bgA).append(bgB).append(sky).append(sand).append(castRow).append(handRow).append(stage).append(cuts).append(purse).append(flash).append(lids).append(dialog).append(subtitle).append(top);
         $("body").append(root).addClass("ss-playing");
         // The keyboard is the scene's now: a button of the table beneath that was used last must not take Enter from it
         root.attr("tabindex", "-1").css("outline", "none")[0].focus({ preventScroll: true });
@@ -549,6 +554,10 @@ var SabaccScenes = (function () {
             preload(this.bg);
             preload(this.cut);
             preload(this.portrait);
+            $.each(this.hand || [], function (i, id) {
+                if (typeof Card !== "undefined" && Card.getImageUrl)
+                    preload(Card.getImageUrl(id));
+            });
             Sounds.load(this.sound);
             $.each((this.toss && this.toss.images) || [], function (i, src) { preload(src); });
         });
@@ -783,7 +792,7 @@ var SabaccScenes = (function () {
         function peopleFor(beat) {
             if (beat.cast)
                 return beat.cast.slice(0, 3);
-            var here = beat.cast === null || beat.bg || beat.stake || beat.travel || beat.flight || beat.cut ? [] : people;
+            var here = beat.cast === null || beat.bg || beat.stake || beat.travel || beat.flight || beat.cut || beat.hand ? [] : people;
             if (!beat.speaker || !beat.portrait)
                 return here;
             var known = false;
@@ -794,6 +803,45 @@ var SabaccScenes = (function () {
                 return { name: p.name, portrait: beat.portrait };
             });
             return known ? here : [{ name: beat.speaker, portrait: beat.portrait }];
+        }
+
+        function showHand(beat) {
+            handRow.empty().show().removeClass("ss-hand-loss");
+            $.each(beat.hand || [], function (i, id) {
+                var url = (typeof Card !== "undefined" && Card.getImageUrl) ? Card.getImageUrl(id) : null;
+                var card = el("div", "ss-hand-card");
+                if (url)
+                    card.css("background-image", "url('" + url + "')");
+                handRow.append(card);
+            });
+            if (beat.total)
+                handRow.append(el("div", "ss-hand-total").text(beat.total));
+        }
+
+        function playDud() {
+            var level = Music.level();
+            if (!level)
+                return;
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx)
+                return;
+            try {
+                var ctx = playDud.ctx || new Ctx();
+                playDud.ctx = ctx;
+                var now = ctx.currentTime;
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.exponentialRampToValueAtTime(70, now + 0.28);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.18 * (level / 100), now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.34);
+            } catch (e) { /* sound is optional */ }
         }
 
         function showStake(stake) {
@@ -1005,6 +1053,13 @@ var SabaccScenes = (function () {
             }
             if (beat.parked)
                 park(beat.parked);
+            root.toggleClass("ss-wash-red", beat.wash === "red");
+            if (beat.hand)
+                showHand(beat);
+            else
+                handRow.empty().hide().removeClass("ss-hand-loss");
+            if (beat.dud)
+                playDud();
             if (beat.effect === "shake") {
                 root.removeClass("ss-shake");
                 setTimeout(function () { root.addClass("ss-shake"); }, 10);
@@ -1012,6 +1067,17 @@ var SabaccScenes = (function () {
             } else if (beat.effect === "flash") {
                 flash.addClass("ss-flash-white");
                 setTimeout(function () { flash.removeClass("ss-flash-white"); }, 600);
+            }
+            if (beat.loss) {
+                handRow.removeClass("ss-hand-loss");
+                if (handRow[0])
+                    handRow[0].offsetWidth;
+                handRow.addClass("ss-hand-loss");
+                flash.removeClass("ss-flash-red");
+                if (flash[0])
+                    flash[0].offsetWidth;
+                flash.addClass("ss-flash-red");
+                setTimeout(function () { flash.removeClass("ss-flash-red"); }, 1100);
             }
             if (beat.stake)
                 wait = Math.max(wait, showStake(beat.stake));

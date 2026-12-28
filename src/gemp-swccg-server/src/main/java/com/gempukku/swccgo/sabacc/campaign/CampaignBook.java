@@ -56,7 +56,7 @@ public final class CampaignBook {
 
     /** A chapter: one location, one variant of sabacc, its opponents in order (the boss last). */
     public record Chapter(String id, String title, String location, SabaccVariant variant, String art,
-                          List<Page> intro, List<Page> outro, String prizeTitle, String prizeText,
+                          List<Page> intro, List<Page> outro, List<Page> arrival, String prizeTitle, String prizeText,
                           List<Opponent> opponents) {
         public Opponent opponent(String dealerId) {
             for (Opponent opponent : opponents)
@@ -160,6 +160,7 @@ public final class CampaignBook {
                     throw new IllegalArgumentException("Chapter " + c.getString("id") + " has no sabacc variant '" + c.getString("variant") + "'");
                 chapters.add(new Chapter(c.getString("id"), c.getString("title"), c.getString("location"), variant,
                         c.getString("art"), pages(c.getJSONArray("intro")), pages(c.getJSONArray("outro")),
+                        pages(c.getJSONArray("arrival")),
                         prize != null ? prize.getString("title") : null, prize != null ? prize.getString("text") : null,
                         Collections.unmodifiableList(opponents)));
             }
@@ -286,6 +287,7 @@ public final class CampaignBook {
         for (Chapter chapter : _chapters) {
             all.add(chapter.intro());
             all.add(chapter.outro());
+            all.add(chapter.arrival());
         }
         for (List<Page> pages : all)
             for (Page page : pages)
