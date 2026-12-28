@@ -92,6 +92,14 @@ assert.strictEqual(mine.power, '', 'a total the original hides is not shown');
 assert.strictEqual(model.locations[0].fight, 'Battle');
 assert.strictEqual(model.players[1].piles.lost.count, '3');
 
+// All hands: the bottom player's hand stays in the hand, and the other hand is kept apart
+all = table().concat([make('13', 'HAND', 'you')]);
+const openHands = TableModel.read(Object.assign({}, two, {allHandsMode: true}));
+complete(openHands, 'all hands still holds every card once');
+assert.deepStrictEqual(plain(openHands.hand.map((c) => c.id)), ['9'], 'the bottom hand stays at the bottom');
+assert.deepStrictEqual(plain(openHands.otherHand.map((c) => c.id)), ['13'], 'the other hand is not mixed into it');
+all = table();
+
 all.find((e) => e.card.cardId === '8').card.count = '';
 const counted = {tag: 'playerZones', attributes: [{name: 'LOST_PILE', value: '4'}], getAttribute: () => 'me'};
 assert.strictEqual(TableModel.read(Object.assign({}, two, {lastGameStats: {getAttribute: () => null, getElementsByTagName: () => [counted]}})).players[1].piles.lost.count, '4', 'a new top card without its number yet: the last statistics count');
