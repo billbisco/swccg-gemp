@@ -141,14 +141,18 @@ public class WatcherFeedLeakTests {
         table.state().setRandomSeed(seed);
         table.seatBots();
         CheckedChannel player = new CheckedChannel("p1"), watcher = new CheckedChannel("watcher");
+        CheckedChannel publicView = new CheckedChannel("~public");
         table.game.addGameStateListener("p1", player);
         table.game.addGameStateListener("watcher", watcher);
+        table.game.addGameStateListener("~public", publicView);
         table.game.startGame();
         table.playUntil(() -> false, 3000);
         String game = mode.getId() + " " + pack + " " + seed;
         assertTrue(watcher._cards > 200 && watcher._hidden > 20, game + ": cards sent " + watcher._cards + ", hidden " + watcher._hidden);
+        assertTrue(publicView._cards > 200, game + ": public cards sent " + publicView._cards);
         assertEquals(Set.of(), player._leaks, game);
         assertEquals(Set.of(), watcher._leaks, game);
+        assertEquals(Set.of(), publicView._leaks, game);
         // Somebody who comes later gets the table as it is, by the same rule
         CheckedChannel late = new CheckedChannel("late");
         table.game.addGameStateListener("late", late);
