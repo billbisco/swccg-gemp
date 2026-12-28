@@ -111,7 +111,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
 
     @Test
     public void AFinishedGameIsInTheHistoryOfEveryPersonAndNowhereElse() throws Exception {
-        //test1: everybody's place, team, deck and why they went out are kept; only people have a replay
+        //test1: everybody's place, team, deck and why they went out are kept; every seat has a replay, including the bot
         keepGames();
         start("ffa4", "Bill:dark", "Leia:light", "Han:dark", "BEGINNER:light");
         playUntil(() -> turns() >= 4);
@@ -128,24 +128,32 @@ public class BigGameHistoryTests extends SeatsHallGame {
         List<String> kept = new ArrayList<>();
         for (BigGameDAO.Seat seat : game.seats()) {
             kept.add(seat.player() + " " + seat.place() + " " + seat.side() + " " + seat.deckName() + " " + seat.playerId());
-            assertEquals(seat.player(), seat.bot(), seat.recordingId() == null);
+            assertNotNull(seat.player(), seat.recordingId());
             assertEquals(seat.player(), seat.place() == 1, seat.outBecause() == null);
         }
         assertEquals(List.of("Bill 2 Dark dark 1", "Leia 4 Light light 2", "Han 3 Dark dark 3", "~OzzelBot 1 Light light null"), kept);
         for (int account = 1; account <= 3; account++)
             assertEquals(1, _shelf.countOf(account));
         //test2: each replay is that player's own view, from the seats to the order of finish, with nobody else's hidden cards
-        for (String player : List.of("Bill", "Leia", "Han")) {
+        for (String player : List.of("Bill", "Leia", "Han", "~OzzelBot")) {
             List<Element> events = events(replay(player));
             Element first = events.stream().filter(e -> "P".equals(e.getAttribute("type"))).findFirst().orElseThrow();
             assertEquals(player, first.getAttribute("participantId"));
             assertEquals("Bill,Leia,Han,~OzzelBot", first.getAttribute("allParticipantIds"));
             assertTrue(events.stream().anyMatch(e -> e.getAttribute("message").startsWith("Order of finish: 1. ~OzzelBot; 2. Bill")));
+            assertTrue(player, events.stream().anyMatch(e -> "CI".equals(e.getAttribute("type"))));
             List<Element> hands = events.stream().filter(e -> "HAND".equals(e.getAttribute("zone")) && e.hasAttribute("blueprintId")).toList();
             assertFalse(hands.isEmpty());
             for (Element card : hands)
                 assertEquals(player, card.getAttribute("participantId"));
         }
+        List<Element> publicEvents;
+        try (InputStream file = _recorder.getRecordedGame(GameRecorder.PUBLIC_VIEW, _gameId)) {
+            assertNotNull(file);
+            publicEvents = events(DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getDocumentElement());
+        }
+        assertEquals(GameRecorder.PUBLIC_VIEW, publicEvents.stream().filter(e -> "P".equals(e.getAttribute("type"))).findFirst().orElseThrow().getAttribute("participantId"));
+        assertTrue(publicEvents.stream().noneMatch(e -> "HAND".equals(e.getAttribute("zone")) && e.hasAttribute("blueprintId")));
         assertEquals("nothing is left of the files that grew with the game", 0, new java.io.File(_replays.getRoot(), "~unfinished").list().length);
         //test3: nothing that counts heard of the game: not the games for two, the statistics or a league
         verify(_twoPlayerHistory, never()).addGameHistory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
@@ -185,13 +193,14 @@ public class BigGameHistoryTests extends SeatsHallGame {
 
     @Test
     public void AGameThatWentOnAfterARestartIsKeptToo() throws Exception {
-        //test1: the history has when the game first started; the replay starts at the restart, with the whole table
+        //test1: the history has when the game first started; the replay keeps the start and what was played after the restart
         var saves = new InMemoryGameSaveDAO();
         keepGames();
         keepSaves(saves);
         start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
         Date begun = new Date();
         playUntil(() -> turns() >= 6);
+        _recorder.flushOpenSeatReplays();
         _server.hallServer.saveSeatGames();
         AiRegistry.unregisterGame(_gameId);
         openServer();
@@ -199,6 +208,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
             _server.member(person.player.getId(), person.player.getName());
         keepGames();
         keepSaves(saves);
+        _recorder.discardUnfinishedExcept(List.of(_gameId));
         _server.hallServer.resumeSeatGames();
         _game = _server.swccgoServer.getGameById(_gameId);
         assertNotNull(_game);
@@ -212,8 +222,27 @@ public class BigGameHistoryTests extends SeatsHallGame {
         assertEquals(1, _shelf.games.size());
         assertFalse(_shelf.games.get(0).start().after(begun));
         List<Element> events = events(replay("Leia"));
+        assertTrue(events.stream().filter(e -> "P".equals(e.getAttribute("type"))).count() >= 2);
         assertTrue(events.stream().anyMatch(e -> "HAND".equals(e.getAttribute("zone"))));
         assertTrue(events.stream().anyMatch(e -> e.getAttribute("message").startsWith("Order of finish: 1. ")));
+    }
+
+    @Test
+    public void ACancelledGameIsKeptWithItsReplays() throws Exception {
+        //test1: calling the game off keeps every seat's replay and says so on the history row
+        keepGames();
+        start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+        playUntil(() -> turns() >= 2);
+        for (var participant : _game.getPlayersPlaying())
+            _game.getSwccgGame().requestCancel(participant.getPlayerId());
+        assertTrue(_game.getSwccgGame().isCancelled());
+        assertEquals(1, _shelf.games.size());
+        assertTrue(_shelf.games.get(0).event().endsWith("(cancelled)"));
+        for (BigGameDAO.Seat seat : _shelf.games.get(0).seats()) {
+            assertEquals("Cancelled", seat.outBecause());
+            assertNotNull(seat.recordingId());
+            assertFalse(events(replay(seat.player())).isEmpty());
+        }
     }
 
     @Test

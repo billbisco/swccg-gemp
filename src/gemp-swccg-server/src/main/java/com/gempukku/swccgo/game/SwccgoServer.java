@@ -337,6 +337,16 @@ public class SwccgoServer extends AbstractServer {
         }
     }
 
+    /** Writes multiplayer replays that are still growing, so a restart keeps them from the start of the game. */
+    public void flushSeatReplays() {
+        _gameRecorder.flushOpenSeatReplays();
+    }
+
+    /** Drops unfinished replays of games that will not be resumed. Call once at startup, before any game is recorded. */
+    public void discardUnfinishedReplaysExcept(java.util.Collection<String> gameIds) {
+        _gameRecorder.discardUnfinishedExcept(gameIds);
+    }
+
     /**
      * Puts a game loaded from a save back on the server, under its old id. Nothing is recorded; see
      * {@link #recordGame} for games that count on someone's record.

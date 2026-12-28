@@ -11,9 +11,9 @@
   somebody reports a problem in it (`GameRecorder.recordForReports`). Then their names start with `reported-`, only the
   report names them, and they are deleted with the last report that does. A game that was put away and went on later has a
   replay of each part in which it was reported: each starts where that part started.
-- **Card infos:** in games of two players, each time the game waits for an answer, what the inspector says about the
-  cards on table is written into the replays if it changed (event type `CI`, `CardInfoRecording`). It is what somebody
-  watching may know, so the same in every replay of the game. Replays from before, and of games for more players, have none: there the
+- **Card infos:** each time the game waits for an answer, what the inspector says about the cards on table is written
+  into the replays if it changed (event type `CI`, `CardInfoRecording`), for two players and for more. It is what
+  somebody watching may know, so the same in every replay of the game. Replays from before this have none: there the
   inspector shows the owner, the place and the cards with it, as the table does.
 - **Going back:** the events are put on the table again, without animations, from the last event of type `P`, which sends the
   whole table.

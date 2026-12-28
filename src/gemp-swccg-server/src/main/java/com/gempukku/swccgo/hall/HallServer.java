@@ -1451,12 +1451,18 @@ public class HallServer extends AbstractServer {
     /** Turns on saving for games for more than two players, so they go on after a restart. */
     public void enableSeatSaves(GameSaveDAO dao, GameSaveCodec codec, Clock clock, java.time.Duration retention) {
         _seatSaves = new SeatSaves(dao, codec, clock, retention, _swccgoServer, _formatLibrary, _library, skill -> createAiForSkill(skill, false));
+        try {
+            _swccgoServer.discardUnfinishedReplaysExcept(_seatSaves.savedGameIds());
+        } catch (RuntimeException exp) {
+            LOG.error("Unfinished replays of games that are not saved were not cleared", exp);
+        }
     }
 
     /** The server stops: saves every game for more than two players. */
     public void saveSeatGames() {
         SeatSaves saves = _seatSaves;
         if (saves != null) {
+            _swccgoServer.flushSeatReplays();
             _seatSaves = null; // nothing is put back in play in a server that stops
             saves.saveAll();
         }

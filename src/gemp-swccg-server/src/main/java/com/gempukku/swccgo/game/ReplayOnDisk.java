@@ -46,18 +46,27 @@ final class ReplayOnDisk extends GameCommunicationChannel {
 
     /** @param file where the text goes while the game is played */
     ReplayOnDisk(String player, File file) throws Exception {
-        this(player, file, null);
+        this(player, file, null, false);
     }
 
-    /** @param cardInfos what the inspector says about the cards goes into the replay too; null for a game for more than two */
+    /** @param cardInfos what the inspector says about the cards goes into the replay too; null when the inspector is not recorded */
     ReplayOnDisk(String player, File file, CardInfoRecording cardInfos) throws Exception {
+        this(player, file, cardInfos, false);
+    }
+
+    /**
+     * @param cardInfos what the inspector says about the cards goes into the replay too
+     * @param append    true to keep bytes already in the file (a game that goes on after a restart)
+     */
+    ReplayOnDisk(String player, File file, CardInfoRecording cardInfos, boolean append) throws Exception {
         super(player, 0);
         _cardInfos = cardInfos;
         _file = file;
         _document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
         _writer = TransformerFactory.newInstance().newTransformer();
         _writer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-        _file.delete();
+        if (!append)
+            _file.delete();
     }
 
     @Override
@@ -78,6 +87,18 @@ final class ReplayOnDisk extends GameCommunicationChannel {
             _writer.transform(new DOMSource(_serializer.serializeEvent(_document, event)), new StreamResult(_waiting));
             if (_waiting.getBuffer().length() >= MOST_IN_MEMORY)
                 toDisk();
+        } catch (Exception exp) {
+            LOG.error("The replay of " + getPlayerId() + " can't be written; it is given up", exp);
+            giveUp();
+        }
+    }
+
+    /** Writes what is still in memory, so a restart keeps the game up to here. */
+    synchronized void flush() {
+        if (_broken || _waiting.getBuffer().length() == 0)
+            return;
+        try {
+            toDisk();
         } catch (Exception exp) {
             LOG.error("The replay of " + getPlayerId() + " can't be written; it is given up", exp);
             giveUp();
