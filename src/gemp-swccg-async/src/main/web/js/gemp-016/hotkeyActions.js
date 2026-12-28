@@ -465,7 +465,7 @@ class GameHotkeys {
         const tabs = () => free() && !!document.getElementById("bottomLeftTabs");
         const replay = () => free() && !!this.ui.replay;
         return [
-            {id: "game.log", key: "L", label: "Open the game log", help: "On the new table it also closes it", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=log]") : document.querySelector("#bottomLeftTabs a[href='#chatBox']"), enabled: tabs, run: () => this.log()},
+            {id: "game.log", key: "L", label: "Open the game log", help: "On the Art table it also closes it", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=log]") : document.querySelector("#bottomLeftTabs a[href='#chatBox']"), enabled: tabs, run: () => this.log()},
             {id: "game.panel", key: "S", label: "Open or close the display settings", control: () => this.isNew() ? document.querySelector("#newTable [data-tool=menu]") : document.querySelector("#bottomLeftTabs a[href='#settingsBox']"), enabled: tabs, run: () => this.panel()},
             {id: "game.inspect", key: "I", label: "Show or close the details of a card", help: "The card you went to, or the one under the mouse",
                 enabled: () => this.info().isOpen() ? !HotkeyPage.covered(HotkeyPage.dialogOf(this.info().infoDialog), ...this.questions().filter(Boolean)) : free() && !!this.card() && (this.isNew() || !!$(this.card()).data("card")), run: () => this.inspect(this.card())},

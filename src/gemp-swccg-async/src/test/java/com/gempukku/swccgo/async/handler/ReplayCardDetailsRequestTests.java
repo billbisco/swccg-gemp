@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.*;
 
 /** GET /replay/cardDetails: the inspector's game text in a replay, for anybody who has the link. */
@@ -55,7 +55,7 @@ public class ReplayCardDetailsRequestTests {
         refused("/17$abc", "");
         verify(recorder).getRecordedGame("17", "abc", null);
         refused("/../17$abc", "");
-        verify(recorder, times(1)).getRecordedGame(any(), any(), isNull());
+        verify(recorder, times(1)).getRecordedGame(any(), any(), nullable(String.class));
     }
 
     @Test
