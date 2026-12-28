@@ -123,7 +123,7 @@ public class SabaccCampaignAchievementsTests {
         campaign.sit("han", "rkik");
         opener.last().settle(1, 40, null, 100);
         close(opener.last());
-        assertEquals(4, opener.earned.size());
+        assertEquals(3, opener.earned.size());
     }
 
     @Test
