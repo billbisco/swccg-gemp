@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -167,6 +168,19 @@ public class BigGameHistoryTests extends SeatsHallGame {
         }
         assertEquals(GameRecorder.PUBLIC_VIEW, publicEvents.stream().filter(e -> "P".equals(e.getAttribute("type"))).findFirst().orElseThrow().getAttribute("participantId"));
         assertTrue(publicEvents.stream().noneMatch(e -> "HAND".equals(e.getAttribute("zone")) && e.hasAttribute("blueprintId")));
+        // The all-hands view has every seat's hand face up, from the deal on
+        List<Element> allHands;
+        try (InputStream file = _recorder.getRecordedGame(GameRecorder.GAME_LINK, _gameId, GameRecorder.ALL_VIEW)) {
+            assertNotNull("a casual game serves all hands", file);
+            allHands = events(DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getDocumentElement());
+        }
+        Set<String> owners = new java.util.TreeSet<>();
+        for (Element card : allHands)
+            if ("HAND".equals(card.getAttribute("zone")) && card.hasAttribute("blueprintId")) {
+                assertFalse(card.getAttribute("blueprintId"), com.gempukku.swccgo.logic.GameUtils.isGenericCardBack(card.getAttribute("blueprintId")));
+                owners.add(card.getAttribute("participantId"));
+            }
+        assertEquals(Set.of("Bill", "Leia", "Han", "~OzzelBot"), owners);
         DecisionLog decisions = _recorder.read(_gameId);
         assertNotNull(decisions);
         assertTrue(decisions.size() > 10);
