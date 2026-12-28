@@ -121,8 +121,12 @@ public class SabaccCampaignContentTests {
             assertEquals("boss", chapter.getJSONArray("opponents").getJSONObject(chapter.getJSONArray("opponents").size() - 1).getString("role"));
             for (String part : new String[]{"intro", "outro", "arrival"})
                 if (chapter.getJSONArray(part) != null)
-                    for (Object p : chapter.getJSONArray(part))
-                        checkPage((JSONObject) p, pages);
+                    for (Object p : chapter.getJSONArray(part)) {
+                        JSONObject page = (JSONObject) p;
+                        checkPage(page, pages);
+                        if (!"arrival".equals(part))
+                            assertTrue(page.getString("id") + " shows the scene", page.getJSONArray("beats") != null && !page.getJSONArray("beats").isEmpty());
+                    }
             assertNotNull(chapter.getJSONObject("prize").getString("title"));
         }
         for (Object p : campaign.getJSONArray("prologue"))
@@ -193,6 +197,23 @@ public class SabaccCampaignContentTests {
                     JSONObject beat = (JSONObject) b;
                     arts.add(beat.getString("bg"));
                     arts.add(beat.getString("portrait"));
+                }
+            JSONObject flights = page.getJSONObject("flights");
+            if (flights != null)
+                for (String name : flights.keySet()) {
+                    JSONObject flight = flights.getJSONObject(name);
+                    JSONObject craft = flight.getJSONObject("craft");
+                    if (craft != null)
+                        arts.add(craft.getString("image"));
+                    JSONArray stages = flight.getJSONArray("stages");
+                    if (stages != null)
+                        for (Object s : stages) {
+                            JSONArray layers = ((JSONObject) s).getJSONArray("layers");
+                            if (layers == null)
+                                continue;
+                            for (Object layer : layers)
+                                arts.add(((JSONObject) layer).getString("image"));
+                        }
                 }
         }
         for (String art : arts) {

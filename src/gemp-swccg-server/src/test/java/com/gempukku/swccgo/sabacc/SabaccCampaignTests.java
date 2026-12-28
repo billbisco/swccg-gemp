@@ -260,7 +260,7 @@ public class SabaccCampaignTests {
         List<String> arrival = new ArrayList<>();
         for (Map<String, Object> page : (List<Map<String, Object>>) chapter(view, 1).get("arrival"))
             arrival.add((String) page.get("id"));
-        assertEquals(List.of("t-out"), arrival);
+        assertEquals(List.of("t-out", "c-in"), arrival);
         // Lando is this playthrough's Lando
         String lando = (String) opponent(view, 1, 0).get("dealerId");
         assertTrue(lando, lando.equals("lando-light") || lando.equals("lando-dark"));
@@ -272,7 +272,18 @@ public class SabaccCampaignTests {
         view = campaign.view("han");
         assertEquals(true, view.get("finished"));
         assertTrue(pendingIds(view).containsAll(List.of("c-out", "epilogue-1")));
-        // A beaten opponent can be played again, with a full bank, and it changes nothing
+        // Beating that boss again plays the same road and walks on to the next chapter
+        campaign.seen("han", "t-out");
+        campaign.seen("han", "c-in");
+        campaign.seen("han", "c-out");
+        campaign.seen("han", "epilogue-1");
+        campaign.sit("han", "rkik");
+        opener.last().settle(1, 40, null, 100);
+        close(opener.last());
+        view = campaign.view("han");
+        assertEquals("cloud", view.get("chapter"));
+        assertTrue(pendingIds(view).containsAll(List.of("t-out", "c-in")));
+        // A beaten regular can be played again, and it changes nothing
         campaign.sit("han", "iasa");
         assertEquals(60, opener.last().betCap());
         close(opener.last());

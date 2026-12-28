@@ -422,18 +422,18 @@ var SabaccCampaignPage = (function () {
         var that = this;
         if (this.busy)
             return;
-        if (o.dealerId === "jabba" && o.state === "open" && window.SabaccScenes && !window.localStorage.getItem("sabacc-jabba-audience")) {
+        if (o.dealerId === "jabba" && o.state !== "locked" && window.SabaccScenes) {
             SabaccScenes.play({ beats: [
                 { bg: "images/sabacc/campaign/palace-entrance.jpg", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Jabba has summoned you to the Audience Chamber." },
-                { bg: "images/sabacc/campaign/palace-audience.jpg", transition: "fade", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "His Eminence, Jabba the Hutt." },
-                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "What do you want?" },
+                { bg: "images/sabacc/campaign/palace-audience.jpg", transition: "fade", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Cheespa Jabba. (His Eminence, Jabba the Hutt.)" },
+                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Kee chai chai cun kuta? (What do you want?)" },
                 { speaker: "You", text: "A ship, and safe passage out of this system." },
                 { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Safe passage is not always possible. Imperial starships love to impound ships for inspection." },
                 { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "I will consider it. First I want to see how good this legendary sabacc player really is." }
             ] }, {
                 skipLabel: "Skip",
-                onSkip: function () { window.localStorage.setItem("sabacc-jabba-audience", "1"); that.sit(o, button); },
-                onDone: function () { window.localStorage.setItem("sabacc-jabba-audience", "1"); that.sit(o, button); }
+                onSkip: function () { that.sit(o, button); },
+                onDone: function () { that.sit(o, button); }
             });
             return;
         }
@@ -530,9 +530,9 @@ var SabaccCampaignPage = (function () {
         }
         if (page.beats && page.beats.length && window.SabaccScenes) {
             box.hide();
-            SabaccScenes.play({ beats: page.beats }, {
+            SabaccScenes.play({ beats: page.beats, flights: page.flights }, {
                 skipLabel: "Skip",
-                onSkip: function () { that.finishStory(); },
+                onSkip: function () { that.nextPage(); },
                 onDone: function () { that.nextPage(); }
             });
             return;
