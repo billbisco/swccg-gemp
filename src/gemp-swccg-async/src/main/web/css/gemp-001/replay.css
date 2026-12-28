@@ -1,5 +1,7 @@
 /* The controls of a replay (replayControls.js), bottom right on both tables */
 .replay { box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 4px; background: rgba(10, 13, 16, .85); border: 1px solid #555; border-radius: 6px; font: 13px/18px Arial, sans-serif; color: #fff; }
+.replay .replayViewLabel { display: flex; align-items: center; gap: 6px; }
+.replay #replayView { max-width: 100%; font: 13px/18px Arial, sans-serif; color: #fff; background: #333; border: 1px solid #888; border-radius: 4px; }
 .replay.rp-busy { cursor: progress; }
 .replay.rp-busy button, .replay.rp-busy img { opacity: .6; }
 .rp-main, .rp-more { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
