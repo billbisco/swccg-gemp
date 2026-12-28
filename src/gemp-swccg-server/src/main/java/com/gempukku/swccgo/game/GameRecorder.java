@@ -11,6 +11,10 @@ import com.gempukku.swccgo.common.ApplicationConfiguration;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.BigGameDAO;
 import com.gempukku.swccgo.db.PlayerDAO;
+import com.gempukku.swccgo.game.save.DecisionLog;
+import com.gempukku.swccgo.game.save.DecisionRecords;
+import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.game.save.KeptDecisions;
 import com.gempukku.swccgo.lrevent.LongRunningEventService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -42,7 +46,7 @@ import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
-public class GameRecorder {
+public class GameRecorder implements DecisionRecords {
     private static final Logger LOG = LogManager.getLogger(GameRecorder.class);
     private static String _possibleChars = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static int _charsCount = _possibleChars.length();
@@ -64,6 +68,8 @@ public class GameRecorder {
     private BugReports _bugReports;
     /** Replays still growing on disk, so a restart can flush them before the process stops. */
     private final List<ReplayOnDisk> _openSeatReplays = Collections.synchronizedList(new ArrayList<>());
+    /** Decision logs kept after the game ends. No time limit, and a failed resume does not delete them. */
+    private final KeptDecisions _decisions = new KeptDecisions(this::replayRoot);
 
     /** Awards are written after history. Null leaves finished games unchanged. swccg-guild/work#1447. */
     public void setAchievementAwardDAO(AchievementAwardDAO awardDAO) {
@@ -220,6 +226,8 @@ public class GameRecorder {
             swccgoGame.addGameStateListener(playerId, recordChannel);
             recordingChannels.put(playerId, recordChannel);
         }
+        final GameCommunicationChannel publicView = cardInfos.channelFor(PUBLIC_VIEW);
+        swccgoGame.addGameStateListener(PUBLIC_VIEW, publicView);
         final SwccgGameMediator mediator = swccgoGame;
         final String leagueType = mediator.getLeague()==null?"":mediator.getLeague().getType();
         final String sealedLeagueType = ((mediator.getLeague()==null||mediator.getLeague().getLeagueData(_soloDraftDefinitions)==null||!mediator.getLeague().getLeagueData(_soloDraftDefinitions).isSealed()))?"":((NewSealedLeagueData)mediator.getLeague().getLeagueData(_soloDraftDefinitions)).getSealedLeagueType().getHumanReadable();
@@ -231,6 +239,7 @@ public class GameRecorder {
                 for (Map.Entry<String, GameCommunicationChannel> e : recordingChannels.entrySet())
                     byAccount.put(accountName(e.getKey()), e.getValue());
                 Map<String, String> playerRecordingId = saveRecordedChannels(byAccount, mediator.getGameRulesSummary());
+                savePublicReplay(mediator, publicView);
                 tellReplays(mediator, playerRecordingId);
                 String winnerName = accountName(winner);
                 String loserName = accountName(loser);
@@ -646,44 +655,66 @@ public class GameRecorder {
         for (Map.Entry<String, GameCommunicationChannel> playerRecordings : gameProgress.entrySet()) {
             String playerId = playerRecordings.getKey();
             String folder = folderFor(playerId);
-
             String gameRecordingId = getRecordingId(folder);
-            final List<GameEvent> gameEvents = playerRecordings.getValue().consumeGameEvents();
-
             try {
-                OutputStream replayStream = getRecordingWriteStream(folder, gameRecordingId);
-                try {
-                    DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-                    DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
-                    Document doc = documentBuilder.newDocument();
-                    Element gameReplay = doc.createElement("gameReplay");
-                    if (rulesSummary != null)
-                        gameReplay.setAttribute("rules", rulesSummary);
-                    EventSerializer serializer = new EventSerializer();
-                    for (GameEvent gameEvent : gameEvents) {
-                        gameReplay.appendChild(serializer.serializeEvent(doc, gameEvent));
-                    }
-
-                    doc.appendChild(gameReplay);
-
-                    // Prepare the DOM document for writing
-                    Source source = new DOMSource(doc);
-
-                    // Prepare the output file
-                    Result streamResult = new StreamResult(replayStream);
-
-                    // Write the DOM document to the file
-                    Transformer xformer = TransformerFactory.newInstance().newTransformer();
-                    xformer.transform(source, streamResult);
-                } finally {
-                    replayStream.close();
-                }
+                writeReplay(folder, gameRecordingId, playerRecordings.getValue().consumeGameEvents(), rulesSummary);
             } catch (Exception exp) {
-
             }
             result.put(playerId, gameRecordingId);
         }
         return result;
+    }
+
+    /** The public view is filed under the game id and is not part of anyone's history link. */
+    private void savePublicReplay(SwccgGameMediator game, GameCommunicationChannel channel) {
+        try {
+            writeReplay(PUBLIC_VIEW, game.getGameId(), channel.consumeGameEvents(), game.getGameRulesSummary());
+        } catch (Exception exp) {
+            LOG.error("No public replay for game " + game.getGameId(), exp);
+        }
+    }
+
+    private void writeReplay(String folder, String gameRecordingId, List<GameEvent> gameEvents, String rulesSummary) throws Exception {
+        OutputStream replayStream = getRecordingWriteStream(folder, gameRecordingId);
+        try {
+            DocumentBuilder documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = documentBuilder.newDocument();
+            Element gameReplay = doc.createElement("gameReplay");
+            if (rulesSummary != null)
+                gameReplay.setAttribute("rules", rulesSummary);
+            EventSerializer serializer = new EventSerializer();
+            for (GameEvent gameEvent : gameEvents)
+                gameReplay.appendChild(serializer.serializeEvent(doc, gameEvent));
+            doc.appendChild(gameReplay);
+            TransformerFactory.newInstance().newTransformer().transform(new DOMSource(doc), new StreamResult(replayStream));
+        } finally {
+            replayStream.close();
+        }
+    }
+
+    @Override
+    public void begin(GameSaveHeader header) {
+        _decisions.begin(header);
+    }
+
+    @Override
+    public void continueFrom(GameSaveHeader header, DecisionLog log) {
+        _decisions.continueFrom(header, log);
+    }
+
+    @Override
+    public void answered(String gameId, SwccgGame game, String player, String answer) {
+        _decisions.answered(gameId, game, player, answer);
+    }
+
+    @Override
+    public void finish(String gameId, SwccgGame game) {
+        _decisions.finish(gameId, game);
+    }
+
+    @Override
+    public DecisionLog read(String gameId) {
+        return _decisions.read(gameId);
     }
 
     private String getRecordingId(String playerId) {

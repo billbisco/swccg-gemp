@@ -1421,7 +1421,7 @@ public class HallServer extends AbstractServer {
     /** This Play now game is from an older version of the server and can't be continued. */
     public static class PlayNowIncompatibleException extends HallException {
         public PlayNowIncompatibleException() {
-            super("This game can't be continued after the last server update. Please start a new one.");
+            super("This game can't be continued. The cards no longer play the same way as when it was saved, so the record was left as it is. Please start a new one.");
         }
     }
 
@@ -1687,7 +1687,7 @@ public class HallServer extends AbstractServer {
             if (seat.bot == null)
                 people.append(people.length() == 0 ? "" : ", ").append(seat.playerId);
         try {
-            _hallChat.sendMessage("System", "The game of " + people + " can't be continued after the last server update. Please start a new one.", true);
+            _hallChat.sendMessage("System", "The game of " + people + " can't be continued. The cards no longer play the same way as when it was saved, so the record was left as it is. Please start a new one.", true);
         } catch (PrivateInformationException | ChatCommandErrorException exp) {
             // Ignore, sent as admin
         }

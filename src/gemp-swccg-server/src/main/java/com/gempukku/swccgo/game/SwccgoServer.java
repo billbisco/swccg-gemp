@@ -11,6 +11,7 @@ import com.gempukku.swccgo.chat.ChatServer;
 import com.gempukku.swccgo.db.DeckDAO;
 import com.gempukku.swccgo.db.InGameStatisticsDAO;
 import com.gempukku.swccgo.db.vo.League;
+import com.gempukku.swccgo.game.save.DecisionRecords;
 import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
@@ -42,6 +43,8 @@ public class SwccgoServer extends AbstractServer {
     private ChatServer _chatServer;
     private GameRecorder _gameRecorder;
     private volatile GameCaptures _captures;
+    /** When set, games keep a decision record here instead of on {@link #_gameRecorder}. Tests use this. */
+    private volatile DecisionRecords _decisionRecords;
     private volatile long _closeIdleBotGamesMillis;
 
     private ReadWriteLock _lock = new ReentrantReadWriteLock();
@@ -57,6 +60,22 @@ public class SwccgoServer extends AbstractServer {
     /** Where games are kept when something goes wrong in them; null keeps none. */
     public void setCaptures(GameCaptures captures) {
         _captures = captures;
+    }
+
+    /**
+     * Decision records go here. Null uses the server's {@link GameRecorder} when it is a real one.
+     * A stand-in recorder is left alone, so tests that watch it are not called for every answer.
+     */
+    public void useDecisionRecords(DecisionRecords records) {
+        _decisionRecords = records;
+    }
+
+    private void keepDecisions(SwccgGameMediator mediator) {
+        DecisionRecords records = _decisionRecords;
+        if (records == null && _gameRecorder != null && _gameRecorder.getClass() == GameRecorder.class)
+            records = _gameRecorder;
+        if (records != null)
+            mediator.setDecisionRecords(records);
     }
 
     /** After how many minutes without any of its people a game against bots is taken off the server; 0 is never ({@link IdleBotGames}). */
@@ -255,6 +274,7 @@ public class SwccgoServer extends AbstractServer {
             }
 
             swccgGameMediator.setCaptures(_captures);
+            keepDecisions(swccgGameMediator);
             _runningGames.put(gameId, swccgGameMediator);
             return swccgGameMediator;
         } finally {
@@ -316,6 +336,7 @@ public class SwccgoServer extends AbstractServer {
                     }
                 });
         mediator.setCaptures(_captures);
+        keepDecisions(mediator);
         _runningGames.put(gameId, mediator);
     }
 
@@ -381,6 +402,7 @@ public class SwccgoServer extends AbstractServer {
                     });
             swccgGameMediator.sendMessageToPlayers("Welcome back. The game carries on from where it was saved.");
             swccgGameMediator.setCaptures(_captures);
+            keepDecisions(swccgGameMediator);
             _runningGames.put(gameId, swccgGameMediator);
             return swccgGameMediator;
         } finally {

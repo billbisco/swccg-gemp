@@ -7,6 +7,7 @@ import com.gempukku.swccgo.db.GameHistoryDAO;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.GameHistoryService;
 import com.gempukku.swccgo.game.GameRecorder;
+import com.gempukku.swccgo.game.save.DecisionLog;
 import com.gempukku.swccgo.game.ParticipantCommunicationVisitor;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.PrivateInformationException;
@@ -83,6 +84,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
         GameHistoryService history = new GameHistoryService(_twoPlayerHistory);
         history.setBigGameDAO(_shelf);
         _recorder = new GameRecorder(history, null, _server.playerDAO, _replays.getRoot());
+        _server.swccgoServer.useDecisionRecords(_recorder);
         doAnswer(i -> {
             _recorder.recordSeats(i.getArgument(0), i.<SeatPlan>getArgument(1), i.getArgument(2), i.<Date>getArgument(3));
             return null;
@@ -154,6 +156,10 @@ public class BigGameHistoryTests extends SeatsHallGame {
         }
         assertEquals(GameRecorder.PUBLIC_VIEW, publicEvents.stream().filter(e -> "P".equals(e.getAttribute("type"))).findFirst().orElseThrow().getAttribute("participantId"));
         assertTrue(publicEvents.stream().noneMatch(e -> "HAND".equals(e.getAttribute("zone")) && e.hasAttribute("blueprintId")));
+        DecisionLog decisions = _recorder.read(_gameId);
+        assertNotNull(decisions);
+        assertTrue(decisions.size() > 10);
+        assertTrue(decisions.getEntries().stream().anyMatch(e -> e.hash() != null));
         assertEquals("nothing is left of the files that grew with the game", 0, new java.io.File(_replays.getRoot(), "~unfinished").list().length);
         //test3: nothing that counts heard of the game: not the games for two, the statistics or a league
         verify(_twoPlayerHistory, never()).addGameHistory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
@@ -188,7 +194,8 @@ public class BigGameHistoryTests extends SeatsHallGame {
         playUntil(_game::isFinished);
         assertEquals("Finished", _game.getGameStatus());
         assertEquals(List.of(), _shelf.games);
-        assertEquals(0, _replays.getRoot().list().length);
+        assertArrayEquals(new String[]{"records"}, _replays.getRoot().list());
+        assertNotNull(_recorder.read(_gameId));
     }
 
     @Test
@@ -243,6 +250,9 @@ public class BigGameHistoryTests extends SeatsHallGame {
             assertNotNull(seat.recordingId());
             assertFalse(events(replay(seat.player())).isEmpty());
         }
+        DecisionLog decisions = _recorder.read(_gameId);
+        assertNotNull(decisions);
+        assertTrue(decisions.size() > 0);
     }
 
     @Test

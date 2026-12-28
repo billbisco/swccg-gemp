@@ -51,6 +51,7 @@ import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.game.save.DecisionApplier;
 import com.gempukku.swccgo.game.save.DecisionLog;
+import com.gempukku.swccgo.game.save.DecisionRecords;
 import com.gempukku.swccgo.game.capture.GameCapture;
 import com.gempukku.swccgo.game.capture.GameCaptures;
 import com.gempukku.swccgo.game.capture.GameTape;
@@ -146,6 +147,8 @@ public class SwccgGameMediator {
     private static final long WAIT_TOLD_AFTER_MILLIS = 500;
     private Long _randomSeed;
     private GameCaptures _captures;
+    private DecisionRecords _decisions;
+    private boolean _decisionFinishHooked;
     /** How the game came here, for a capture; null for a game that can't be played again from its answers. */
     private volatile GameTape _tape;
     private final Map<String, String> _autoPass = new HashMap<String, String>();
@@ -542,14 +545,20 @@ public class SwccgGameMediator {
         _captures = captures;
     }
 
+    /** Where the decision record is kept. Call before {@link #startGame()} or {@link #continueTape}. */
+    public void setDecisionRecords(DecisionRecords records) {
+        _decisions = records;
+    }
+
     /** A game that goes on from its save: what was played before. */
     public void continueTape(GameSaveHeader header, DecisionLog log) {
         _tape = new GameTape(header, log.getEntries());
+        rememberDecisions(header, log);
     }
 
-    /** From its first answer on, a game is remembered; nothing is written unless something goes wrong. */
+    /** From its first answer on, a game is remembered. The decision record is written as it goes and kept after the end. */
     private void startTape() {
-        if (_captures == null || getSabaccTable() != null)
+        if (_captures == null && _decisions == null)
             return;
         if (_randomSeed == null)
             setRandomSeed(new java.util.Random().nextLong());
@@ -568,10 +577,61 @@ public class SwccgGameMediator {
             for (SwccgGameParticipant participant : _playersPlaying)
                 if (participant.getPlayerId().equals(player)) {
                     GameSaveHeader.Seat seat = GameSaveHeader.seat(player, player, Player.isBot(player) ? player : null, participant.getDeck());
-                    seat.side = plan == null ? null : plan.getSeat(player).getDeckSide().name();
+                    seat.side = plan == null || plan.getSeat(player) == null || plan.getSeat(player).getDeckSide() == null
+                            ? null : plan.getSeat(player).getDeckSide().name();
                     header.seats.add(seat);
                 }
-        _tape = new GameTape(header);
+        if (_captures != null && getSabaccTable() == null)
+            _tape = new GameTape(header);
+        rememberDecisions(header, null);
+    }
+
+    /** Opens the decision record and keeps it when the game ends. Sabacc is included; its tape still is not. */
+    private void rememberDecisions(GameSaveHeader header, DecisionLog existing) {
+        DecisionRecords records = _decisions;
+        if (records == null)
+            return;
+        try {
+            if (existing == null)
+                records.begin(header);
+            else
+                records.continueFrom(header, existing);
+        } catch (RuntimeException e) {
+            LOG.error("Game " + _gameId + " has no decision record", e);
+            return;
+        }
+        if (_decisionFinishHooked)
+            return;
+        _decisionFinishHooked = true;
+        addGameResultListener(new GameResultListener() {
+            private boolean _done;
+
+            @Override
+            public void gameFinished(String winner, String winReason, Map<String, String> losers, String winnerSide, String loserSide) {
+                end();
+            }
+
+            @Override
+            public void gameFinishedForSeats(SeatPlan seats, java.util.List<String> winners, String winReason, Map<String, String> losers) {
+                end();
+            }
+
+            @Override
+            public void gameCancelled() {
+                end();
+            }
+
+            private void end() {
+                if (_done)
+                    return;
+                _done = true;
+                try {
+                    records.finish(_gameId, _swccgoGame);
+                } catch (RuntimeException e) {
+                    LOG.error("Game " + _gameId + " decision record was not closed", e);
+                }
+            }
+        });
     }
 
     private void trying(String playerId, String answer, AwaitingDecision decision) {
@@ -1930,6 +1990,15 @@ public class SwccgGameMediator {
         GameTape tape = _tape;
         if (tape != null)
             tape.answered(playerId, answer);
+        DecisionRecords records = _decisions;
+        if (records != null) {
+            try {
+                records.answered(_gameId, _swccgoGame, playerId, answer);
+            } catch (RuntimeException e) {
+                LOG.error("Game " + _gameId + " decision record missed an answer", e);
+                _decisions = null;
+            }
+        }
         SaveHooks hooks = _saveHooks;
         if (hooks != null)
             hooks.answered(playerId, answer);
