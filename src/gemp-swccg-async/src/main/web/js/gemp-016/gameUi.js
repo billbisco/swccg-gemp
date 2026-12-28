@@ -2009,7 +2009,9 @@ var GempSwccgGameUI = Class.extend({
         var extraFor = function (line) { return largeCards.indexOf(line) >= 0 ? LARGE_CARD_EXTRA : 0; };
 
         // Sets the top and height of the opponent/player/table areas of the UI.
-        var OPPONENT_AREA_TOP = 0;
+        // All hands: the other player's hand has a strip of its own above the opponent's area
+        var OTHER_HAND_HEIGHT = this.allHandsMode ? Math.max(96, Math.min(128, Math.floor(height * 0.14))) : 0;
+        var OPPONENT_AREA_TOP = OTHER_HAND_HEIGHT;
         var OPPONENT_AREA_HEIGHT = Math.min(MAX_OPPONENT_AREA_HEIGHT, Math.max(MIN_OPPONENT_AREA_HEIGHT, Math.floor(height * OPPONENT_AREA_HEIGHT_SCALE))) + extraFor("O");
         if (this.classicSeats)
             OPPONENT_AREA_HEIGHT = this.classicSeats.areaHeight(width, height, OPPONENT_AREA_HEIGHT);
@@ -2026,7 +2028,7 @@ var GempSwccgGameUI = Class.extend({
         var PLAYER_CARD_PILE_HEIGHT_2 = PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT - PLAYER_CARD_PILE_HEIGHT_1 - BORDER_PADDING + 1;
         var PLAYER_ACTION_AREA_AND_HAND_TOP = PLAYER_AREA_TOP + PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT + BORDER_PADDING - 1;
         var PLAYER_ACTION_AREA_AND_HAND_HEIGHT = PLAYER_AREA_HEIGHT - PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT - BORDER_PADDING;
-        var TABLE_AREA_TOP = OPPONENT_AREA_HEIGHT + BORDER_PADDING;
+        var TABLE_AREA_TOP = OPPONENT_AREA_TOP + OPPONENT_AREA_HEIGHT + BORDER_PADDING;
         var TABLE_AREA_HEIGHT = Math.max(0, PLAYER_AREA_TOP - LOCATION_BORDER_PADDING - TABLE_AREA_TOP);
         this.tableAreaTop = TABLE_AREA_TOP;
 
@@ -2117,7 +2119,7 @@ var GempSwccgGameUI = Class.extend({
             this.topOfUsedPileOpponent.setBounds(CARD_PILE_LEFT_2, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_2, OPPONENT_CARD_PILE_HEIGHT_2);
             this.topOfDrawnDestinyOpponent.setBounds(CARD_PILE_LEFT_3, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_3 + OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_CARD_PILE_HEIGHT_2);
             if (this.otherHand != null) {
-                this.otherHand.setBounds(HAND_LEFT, OPPONENT_AREA_TOP, HAND_WIDTH, OPPONENT_AREA_HEIGHT);
+                this.otherHand.setBounds(BORDER_PADDING, 0, width - 2 * BORDER_PADDING, OTHER_HAND_HEIGHT);
                 this.otherHand.layoutCards();
             }
 
@@ -2526,28 +2528,85 @@ var GempSwccgGameUI = Class.extend({
      * The choice is kept in the address, so a copied link opens the same view.
      */
     showReplayViews: function (replayId) {
+        var that = this;
         this.communication.getReplayViews(replayId, function (answer) {
             var views = answer && answer.views ? answer.views : [];
             if (views.length < 2)
                 return;
             var current = getUrlParam("view") || answer.public;
             try { current = decodeURIComponent(current); } catch (e) { }
-            var select = $("<select id='replayView' aria-label='View the game as'></select>");
-            views.forEach(function (view) {
-                select.append($("<option></option>").attr("value", view).text(view == answer.public ? "Spectator" : view == "~all" ? "All hands" : view));
-            });
-            select.val(current);
-            select.change(function () {
-                var url = new URL(window.location.href);
-                if (select.val() == answer.public)
-                    url.searchParams.delete("view");
-                else
-                    url.searchParams.set("view", select.val());
-                window.location.href = url.toString();
-            });
-            var box = $(".replay");
-            (box.length ? box : $("#main")).prepend($("<label class='replayViewLabel'>View </label>").append(select));
+            that.replayViews = {replayId: replayId, views: views, publicView: answer.public, current: current};
+            that.putReplayViewList();
         }, {});
+    },
+
+    /** The View list, put back after the replay bar is drawn again. */
+    putReplayViewList: function () {
+        var kept = this.replayViews;
+        if (!kept)
+            return;
+        var that = this;
+        $(".replayViewLabel").remove();
+        var select = $("<select id='replayView' aria-label='View the game as'></select>");
+        kept.views.forEach(function (view) {
+            select.append($("<option></option>").attr("value", view).text(view == kept.publicView ? "Spectator" : view == "~all" ? "All hands" : view));
+        });
+        select.val(kept.current);
+        select.change(function () {
+            that.switchReplayView(kept.replayId, select.val(), kept.publicView);
+        });
+        var box = $(".replay");
+        (box.length ? box : $("#main")).prepend($("<label class='replayViewLabel'>View </label>").append(select));
+    },
+
+    /**
+     * Another view of the same replay, at the same place in the game log, without reloading the page.
+     * If the replay was playing, it plays on.
+     */
+    switchReplayView: function (replayId, view, publicView) {
+        var that = this;
+        var replay = this.replay;
+        var messages = 0;
+        var playing = false;
+        if (replay) {
+            for (var i = 0; i < replay.at; i++)
+                if (replay.types[i] == "M")
+                    messages++;
+            playing = replay.playing;
+            replay.pause();
+        }
+        this.communication.getReplayView(replayId, view, function (xml) {
+            var box = $(".replay");
+            var slower = $("#slowerButton", box).detach();
+            var faster = $("#fasterButton", box).detach();
+            var play = $("#replayButton", box).detach();
+            box.empty().append(slower, faster, "<br/>", play);
+            that.processXmlReplay(xml, false);
+            var seen = 0, place = 0;
+            for (var j = 0; j < that.replay.types.length; j++) {
+                if (that.replay.types[j] == "M") {
+                    seen++;
+                    if (seen == messages) {
+                        place = j + 1;
+                        break;
+                    }
+                }
+            }
+            if (messages > 0 && seen < messages)
+                place = that.replay.events.length;
+            that.replay.seek(place);
+            if (playing)
+                that.replay.play();
+            if (that.replayViews)
+                that.replayViews.current = view;
+            that.putReplayViewList();
+            var url = new URL(window.location.href);
+            if (view == publicView)
+                url.searchParams.delete("view");
+            else
+                url.searchParams.set("view", view);
+            window.history.replaceState(null, "", url.toString());
+        }, this.gameErrorMap ? this.gameErrorMap() : {});
     },
 
     /** After a restart of the server the page goes on by itself (serverBack.js). A replay has nothing to go on with. */

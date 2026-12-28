@@ -296,6 +296,17 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
+    /** One view of a game link, without reading the address. */
+    getReplayView:function (replayId, view, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/replay/" + replayId + (view && view != "~public" ? "?view=" + encodeURIComponent(view) : ""),
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
     getReplay:function (replayId, callback, errorMap) {
         // A game link (~game$<game id>) opens the view the page names; without one, the public view
         var view = replayId.indexOf("~game$") == 0 ? getUrlParam("view") : null;
