@@ -24,7 +24,8 @@ public final class AchievementBoard {
     public static String replay(String playerName, String recordingId) {
         if (playerName == null || playerName.isEmpty() || recordingId == null || recordingId.isEmpty())
             return null;
-        return playerName + "$" + recordingId;
+        // A recording is named by its game: the game link, opened from the earner's seat
+        return com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$" + recordingId;
     }
 
     public static List<Tile> tiles(List<AchievementCatalog.Entry> entries, List<PlayerEarn> earns, String playerName) {

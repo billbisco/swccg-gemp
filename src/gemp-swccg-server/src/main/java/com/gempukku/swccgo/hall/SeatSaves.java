@@ -134,6 +134,11 @@ final class SeatSaves implements SavedGameManager.LiveGameHooks, GameResumer.Gam
         });
     }
 
+    /** Every saved game, including one already back in memory. */
+    List<String> savedGameIds() {
+        return _dao.getGameIds(OWNER);
+    }
+
     /** The saved games that are not in memory. */
     List<String> getWaiting() {
         List<String> ids = new java.util.ArrayList<>(_dao.getGameIds(OWNER));

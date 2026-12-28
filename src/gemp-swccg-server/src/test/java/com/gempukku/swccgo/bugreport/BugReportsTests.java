@@ -153,8 +153,8 @@ public class BugReportsTests {
         recorder.setBugReports(_reports);
         recorder.recordGame(game, "Open", "Casual", Map.of("Bill", "a", "Leia", "b")).finishRecording("Bill", "Won", "Leia", "Lost");
         List<String> replays = _stored.reports.get(0).replays();
-        assertEquals(2, replays.size());
-        assertEquals(List.of("12", "13"), replays.stream().map(id -> id.split("\\$")[0]).sorted().toList());
+        assertEquals(3, replays.size());
+        assertEquals(List.of("12", "13", GameRecorder.GAME_LINK), replays.stream().map(id -> id.split("\\$")[0]).sorted().toList());
         for (String id : replays)
             try (var file = recorder.getRecordedGame(id.split("\\$")[0], id.split("\\$")[1])) {
                 assertNotNull(id, file);

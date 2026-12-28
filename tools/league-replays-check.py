@@ -17,7 +17,7 @@ def game(id, state, winner="", a="", b=""):
             "closes": (id + 1) * WEEK, "state": state, "winner": winner, "aReplay": a, "bReplay": b, "problems": [], "tokens": [], "earlier": []}
 
 
-GAMES = [game(1, "PLAYED", "Leia", "41$leiasview", "42$lukesview"), game(2, "FORFEIT", "Luke"), game(3, "PUBLISHED")]
+GAMES = [game(1, "PLAYED", "Leia", "~game$leiasview", "~game$lukesview"), game(2, "FORFEIT", "Luke"), game(3, "PUBLISHED")]
 
 
 class Server(hall.Server):
@@ -32,8 +32,8 @@ class Server(hall.Server):
 
 
 LINKS = "(root) => [...document.querySelectorAll(root + ' a')].filter((a) => /replayId|pairing=/.test(a.href)).map((a) => [a.textContent, a.href.replace('http://page.test', '')])"
-EXPECTED = [["Luke", "/gemp-swccg/includes/league-game.html?pairing=1"], ["Replay", "/gemp-swccg/game.html?replayId=42%24lukesview"],
-            ["Leia", "/gemp-swccg/includes/league-game.html?pairing=1"], ["Replay", "/gemp-swccg/game.html?replayId=41%24leiasview"],
+EXPECTED = [["Luke", "/gemp-swccg/includes/league-game.html?pairing=1"], ["Replay", "/gemp-swccg/game.html?replayId=~game%24lukesview"],
+            ["Leia", "/gemp-swccg/includes/league-game.html?pairing=1"], ["Replay", "/gemp-swccg/game.html?replayId=~game%24leiasview"],
             ["Luke", "/gemp-swccg/includes/league-game.html?pairing=2"], ["Leia", "/gemp-swccg/includes/league-game.html?pairing=2"]]
 
 

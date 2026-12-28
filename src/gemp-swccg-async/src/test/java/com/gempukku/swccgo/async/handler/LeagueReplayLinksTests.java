@@ -64,8 +64,8 @@ public class LeagueReplayLinksTests {
         when(games.gamesById(any())).thenReturn(List.of(new EventPageDAO.LeagueGame(new EventPageDAO.Game(9001, "Luke", "Leia", LUKE, LEIA, "Opponent conceded", "Dark", 1000, 2000), "lukesview", "leiasview")));
         events.recordFinishedGame(game, LUKE, LEIA, "9001");
         assertEquals("PLAYED", row().get("state").getAsString());
-        assertEquals("41$leiasview", row().get("aReplay").getAsString());
-        assertEquals("42$lukesview", row().get("bReplay").getAsString());
+        assertEquals("~game$leiasview", row().get("aReplay").getAsString());
+        assertEquals("~game$lukesview", row().get("bReplay").getAsString());
         assertEquals("Leia conceded.", row().get("how").getAsString());
         assertEquals(2000, row().get("playedAt").getAsLong());
         // A director gives it to the other one: how it was won is not true any more, and the reason is there
@@ -76,18 +76,24 @@ public class LeagueReplayLinksTests {
 
     @Test
     public void AnybodyCanOpenTheLinkAlsoWhenTheDollarIsWrittenAsACode() throws Exception {
-        when(recorder.getRecordedGame("41", "leiasview")).thenAnswer(call -> new ByteArrayInputStream("the game".getBytes()));
-        when(recorder.getRecordedGame("Leia Organa", "old")).thenAnswer(call -> new ByteArrayInputStream("an old game".getBytes()));
+        when(recorder.getRecordedGame("41", "leiasview", null)).thenAnswer(call -> new ByteArrayInputStream("the game".getBytes()));
+        when(recorder.getRecordedGame("Leia Organa", "old", null)).thenAnswer(call -> new ByteArrayInputStream("an old game".getBytes()));
+        when(recorder.getRecordedGame("~game", "leiasview", null)).thenAnswer(call -> new ByteArrayInputStream("the public view".getBytes()));
+        when(recorder.getRecordedGame("~game", "leiasview", "Leia")).thenAnswer(call -> new ByteArrayInputStream("Leia's view".getBytes()));
         assertEquals("the game", replay("41$leiasview"));
         assertEquals("the game", replay("41%24leiasview"));
         assertEquals("an old game", replay("Leia%20Organa$old"));
+        assertEquals("the public view", replay("~game$leiasview"));
+        var writer = new RecordingResponseWriter();
+        new ReplayRequestHandler(f.context).handleRequest("/~game$leiasview", Requests.get("/gemp-swccg-server/replay/~game$leiasview?view=Leia", null), f.context, writer, null);
+        assertEquals("Leia's view", writer.body);
     }
 
     @Test
     public void TheRulesOfARecordedGameAndNoneForAnOldOne() throws Exception {
-        when(recorder.getRecordedRules("41", "leiasview")).thenReturn("{\"format\":\"Open\",\"options\":{}}");
-        when(recorder.getRecordedRules("41", "old")).thenReturn("");
-        when(recorder.getRecordedRules("41", "gone")).thenThrow(new java.io.FileNotFoundException());
+        when(recorder.getRecordedRules("41", "leiasview", null)).thenReturn("{\"format\":\"Open\",\"options\":{}}");
+        when(recorder.getRecordedRules("41", "old", null)).thenReturn("");
+        when(recorder.getRecordedRules("41", "gone", null)).thenThrow(new java.io.FileNotFoundException());
         assertEquals("Open", JsonParser.parseString(replay("41%24leiasview/rules")).getAsJsonObject().get("format").getAsString());
         assertEquals("{}", replay("41$old/rules"));
         assertEquals(404, assertThrows(HttpProcessingException.class, () -> replay("41$gone/rules")).getStatus());

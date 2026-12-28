@@ -683,7 +683,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             deck = light ? blank(game.lightDeck()) : blank(game.darkDeck());
             String recording = winner ? game.winnerRecording() : game.loserRecording();
             if (recording != null && !recording.isBlank())
-                replay = participant.playerId() + "$" + recording;
+                replay = gameLink(participant, recording);
         }
         row.put("deckName", deckName);
         row.put("deck", deck);
@@ -851,7 +851,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         String recording = winner ? game.winnerRecording() : game.loserRecording();
         if (recording == null || recording.isBlank())
             return "";
-        return participant.playerId() + "$" + recording;
+        return gameLink(participant, recording);
+    }
+
+    /**
+     * The game link of a league game. A recording is named by its game. It opens on the public view; the page's View
+     * list reaches each seat.
+     */
+    private static String gameLink(EventParticipant participant, String recording) {
+        String link = com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$" + recording;
+        return link;
     }
 
     private StoredLeagueGame stored(String gameId) {

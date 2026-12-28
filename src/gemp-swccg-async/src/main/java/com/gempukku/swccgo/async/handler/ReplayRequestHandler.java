@@ -50,6 +50,9 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
             boolean rulesOnly = replayId.endsWith("/rules");
             if (rulesOnly)
                 replayId = replayId.substring(0, replayId.length() - "/rules".length());
+            boolean viewsOnly = replayId.endsWith("/views");
+            if (viewsOnly)
+                replayId = replayId.substring(0, replayId.length() - "/views".length());
             if (!replayId.contains("$"))
                 throw new HttpProcessingException(404);
             // What names a file must stay in the folder of the replays
@@ -59,10 +62,21 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
             final String[] split = replayId.split("\\$");
             if (split.length != 2)
                 throw new HttpProcessingException(404);
+            // A game link (~game$<game id>) opens the view named in the query; without one, the public view
+            final String view = GameRecorder.GAME_LINK.equals(split[0])
+                    ? getQueryParameterSafely(new QueryStringDecoder(request.uri()), "view") : null;
+
+            if (viewsOnly) {
+                String views = GameRecorder.GAME_LINK.equals(split[0]) ? _gameRecorder.getGameViews(split[1]) : null;
+                if (views == null)
+                    throw new HttpProcessingException(404);
+                responseWriter.writeJsonResponse(views);
+                return;
+            }
 
             if (rulesOnly) {
                 try {
-                    String rules = _gameRecorder.getRecordedRules(split[0], split[1]);
+                    String rules = _gameRecorder.getRecordedRules(split[0], split[1], view);
                     responseWriter.writeJsonResponse(rules.isEmpty() ? "{}" : rules);
                 } catch (IOException exp) {
                     throw new HttpProcessingException(404);
@@ -79,7 +93,7 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
 
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
-            final InputStream recordedGame = _gameRecorder.getRecordedGame(split[0], split[1]);
+            final InputStream recordedGame = _gameRecorder.getRecordedGame(split[0], split[1], view);
             try (recordedGame) {
                 if (recordedGame == null)
                     throw new HttpProcessingException(404);

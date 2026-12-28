@@ -87,7 +87,8 @@ public class GameRulesReplayTests {
                 .finishRecording("Light", "Won", "Dark", "Lost");
         try (var files = Files.walk(tmp.getRoot().toPath())) {
             var recordings = files.filter(Files::isRegularFile).toList();
-            assertEquals(2, recordings.size());
+            assertEquals(4, recordings.size());
+            assertTrue(recordings.stream().anyMatch(path -> GameRecorder.PUBLIC_VIEW.equals(path.getParent().getFileName().toString())));
             for (var file : recordings) {
                 try (var input = new InflaterInputStream(Files.newInputStream(file))) {
                     var doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(input);

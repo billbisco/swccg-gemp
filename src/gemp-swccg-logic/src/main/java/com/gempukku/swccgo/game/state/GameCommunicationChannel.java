@@ -19,10 +19,23 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     private long _lastConsumed = System.currentTimeMillis();
     private int _channelNumber;
     private volatile WaitingRequest _waitingRequest;
+    /** Sees every card face up, whoever owns it: the all-hands view of a replay. */
+    private boolean _allCards;
 
     public GameCommunicationChannel(String self, int channelNumber) {
         _self = self;
         _channelNumber = channelNumber;
+    }
+
+    /** This channel sees every card face up, as its owner would. Only for a recording, never for a player or a watcher. */
+    public GameCommunicationChannel showingAllCards() {
+        _allCards = true;
+        return this;
+    }
+
+    /** Whether this channel is sent a card in this zone: a public zone, or one its owner sees (every such zone, for all cards). */
+    private boolean sees(PhysicalCard card) {
+        return card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && (_allCards || card.getOwner().equals(_self)));
     }
 
     @Override
@@ -94,7 +107,8 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     }
 
     private boolean alwaysShowCardFront(PhysicalCard card, GameState gameState) {
-        return GameUtils.canExamineFaceDownStackedCard(gameState, _self, card);
+        // All cards: a face-down stacked card as its owner may examine it. Face-down piles stay face down for everyone.
+        return GameUtils.canExamineFaceDownStackedCard(gameState, _allCards ? card.getOwner() : _self, card);
     }
 
     private int[] getCardIds(Collection<PhysicalCard> cards) {
@@ -114,13 +128,13 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
 
     @Override
     public void cardCreated(PhysicalCard card, GameState gameState, boolean restoreSnapshot) {
-        if (!card.isNotShownOnUserInterface() && (card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && card.getOwner().equals(_self))))
+        if (!card.isNotShownOnUserInterface() && sees(card))
             appendEvent(new GameEvent(restoreSnapshot ? PCIPAR : PCIP).card(card, gameState, alwaysShowCardFront(card, gameState)));
     }
 
     @Override
     public void cardReplaced(PhysicalCard card, GameState gameState) {
-        if (!card.isNotShownOnUserInterface() && (card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && card.getOwner().equals(_self))))
+        if (!card.isNotShownOnUserInterface() && sees(card))
             appendEvent(new GameEvent(RCIP).card(card, gameState, alwaysShowCardFront(card, gameState)));
     }
 
@@ -153,7 +167,7 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     public void cardsRemoved(String zoneOwner, Collection<PhysicalCard> cards) {
         Set<PhysicalCard> removedCardsVisibleByPlayer = new HashSet<PhysicalCard>();
         for (PhysicalCard card : cards) {
-            if (!card.isNotShownOnUserInterface() && (card.getZone().isPublic() || (card.getZone().isVisibleByOwner() && card.getOwner().equals(_self))))
+            if (!card.isNotShownOnUserInterface() && sees(card))
                 removedCardsVisibleByPlayer.add(card);
         }
         if (!removedCardsVisibleByPlayer.isEmpty())

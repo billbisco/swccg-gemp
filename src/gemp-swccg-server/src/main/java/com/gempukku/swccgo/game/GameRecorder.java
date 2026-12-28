@@ -11,6 +11,11 @@ import com.gempukku.swccgo.common.ApplicationConfiguration;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.BigGameDAO;
 import com.gempukku.swccgo.db.PlayerDAO;
+import com.gempukku.swccgo.db.vo.League;
+import com.gempukku.swccgo.game.save.DecisionLog;
+import com.gempukku.swccgo.game.save.DecisionRecords;
+import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.game.save.KeptDecisions;
 import com.gempukku.swccgo.lrevent.LongRunningEventService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -42,10 +47,41 @@ import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
-public class GameRecorder {
+public class GameRecorder implements DecisionRecords {
     private static final Logger LOG = LogManager.getLogger(GameRecorder.class);
     private static String _possibleChars = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static int _charsCount = _possibleChars.length();
+    /** The folder and player id of the public spectator view. Nobody sits under this name. */
+    public static final String PUBLIC_VIEW = "~public";
+    /**
+     * The folder of the all-hands view: every card face up. It is recorded with every game, and not served yet: who may
+     * see it depends on the event's publication rules, and the page does not show every hand yet.
+     */
+    public static final String ALL_VIEW = "~all";
+    /**
+     * The folder of a game's one replay link, {@code ~game$<game id>}. The link opens any view of the game that was
+     * recorded: each seat, and the public view. Which views there are is kept in {@code ~games/<game id>.json}.
+     */
+    public static final String GAME_LINK = "~game";
+    private static final String GAME_VIEWS = "~games";
+
+    /** One view of a recorded game: the seat it was seen from (or {@link #PUBLIC_VIEW}), and the recording that holds it. */
+    public static final class View {
+        public String name;
+        public String folder;
+        public String recording;
+    }
+
+    /** The views of one recorded game. */
+    public static final class GameViews {
+        public String gameId;
+        /**
+         * A casual game: anyone with the link may see all hands once it is over. A league or tournament game keeps all
+         * hands closed until the event publishes, which the game link does not know yet.
+         */
+        public boolean openHands;
+        public List<View> views = new ArrayList<>();
+    }
     /** How the ids of replays start that are kept only for a report. */
     private static final String REPORTED = "reported-";
     private static final java.util.regex.Pattern REPORTED_ID = java.util.regex.Pattern.compile("([^$/\\\\.]+)\\$(" + REPORTED + "[a-z0-9]{16})");
@@ -55,9 +91,15 @@ public class GameRecorder {
     private final PlayerDAO _playerDAO;
     private final File _replayRoot;
     private boolean _unfinishedCleared;
+    /** True once startup has chosen which unfinished replays a saved game will continue. */
+    private boolean _keepSavedReplays;
     private AchievementAwardDAO _awardDAO;
     private LongRunningEventService _leagueEvents;
     private BugReports _bugReports;
+    /** Replays still growing on disk, so a restart can flush them before the process stops. */
+    private final List<ReplayOnDisk> _openSeatReplays = Collections.synchronizedList(new ArrayList<>());
+    /** Decision logs kept after the game ends. No time limit, and a failed resume does not delete them. */
+    private final KeptDecisions _decisions = new KeptDecisions(this::replayRoot);
 
     /** Awards are written after history. Null leaves finished games unchanged. swccg-guild/work#1447. */
     public void setAchievementAwardDAO(AchievementAwardDAO awardDAO) {
@@ -133,7 +175,15 @@ public class GameRecorder {
      *                 the table with that name in that game, then under the name (bots, guests, not yet moved).
      */
     public InputStream getRecordedGame(String playerId, String gameId) throws IOException {
-        File file = findRecordingFile(playerId, gameId);
+        return getRecordedGame(playerId, gameId, null);
+    }
+
+    /**
+     * As {@link #getRecordedGame(String, String)}. For a game link ({@link #GAME_LINK}), {@code view} names the seat,
+     * or {@link #PUBLIC_VIEW}; null opens the public view.
+     */
+    public InputStream getRecordedGame(String playerId, String gameId, String view) throws IOException {
+        File file = GAME_LINK.equals(playerId) ? gameViewFile(gameId, view) : findRecordingFile(playerId, gameId);
         if (file == null)
             return null;
         // A replay is a bare deflate stream, whatever its name says; one put here by hand may be a real gzip file
@@ -151,9 +201,13 @@ public class GameRecorder {
      * @throws java.io.FileNotFoundException when there is no such recording
      */
     public String getRecordedRules(String playerId, String gameId) throws IOException {
+        return getRecordedRules(playerId, gameId, null);
+    }
+
+    public String getRecordedRules(String playerId, String gameId, String view) throws IOException {
         XMLInputFactory factory = XMLInputFactory.newInstance();
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-        try (InputStream in = getRecordedGame(playerId, gameId)) {
+        try (InputStream in = getRecordedGame(playerId, gameId, view)) {
             if (in == null)
                 throw new java.io.FileNotFoundException(gameId);
             XMLStreamReader reader = factory.createXMLStreamReader(in);
@@ -162,6 +216,107 @@ public class GameRecorder {
             return rules == null ? "" : rules;
         } catch (XMLStreamException exp) {
             throw new IOException("The start of the recording can't be read", exp);
+        }
+    }
+
+    /** A game that is not part of a league or a tournament. */
+    private static boolean casual(League league, String tournament) {
+        return league == null && (tournament == null || tournament.isBlank() || "Casual".equals(tournament));
+    }
+
+    /** The views recorded for a game, as JSON for the replay page, or null when the game has no game link. */
+    public String getGameViews(String gameId) {
+        GameViews views = readGameViews(gameId);
+        if (views == null)
+            return null;
+        List<String> names = new ArrayList<>();
+        for (View view : views.views)
+            if ((views.openHands || !ALL_VIEW.equals(view.name)) && getRecordingFile(view.folder, view.recording).isFile())
+                names.add(view.name);
+        Map<String, Object> answer = new LinkedHashMap<>();
+        answer.put("views", names);
+        answer.put("public", PUBLIC_VIEW);
+        return new com.google.gson.Gson().toJson(answer);
+    }
+
+    private File gameViewsFile(String gameId) {
+        return new File(new File(replayRoot(), GAME_VIEWS), gameId.replaceAll("[^A-Za-z0-9._~-]", "_") + ".json");
+    }
+
+    private GameViews readGameViews(String gameId) {
+        File file = gameViewsFile(gameId);
+        if (gameId == null || !file.isFile())
+            return null;
+        try {
+            return new com.google.gson.Gson().fromJson(java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8), GameViews.class);
+        } catch (IOException | RuntimeException exp) {
+            LOG.error("The views of game " + gameId + " can't be read", exp);
+            return null;
+        }
+    }
+
+    /** The recording of one view of a game link; the public view when none is named. Null when there is none. */
+    private File gameViewFile(String gameId, String view) {
+        GameViews views = readGameViews(gameId);
+        if (views == null)
+            return null;
+        String wanted = view == null || view.isEmpty() ? PUBLIC_VIEW : view;
+        if (ALL_VIEW.equals(wanted) && !views.openHands)
+            return null;
+        File open = viewFile(views, wanted);
+        // A name that is not a seat of this game, such as a player renamed since, gets the public view
+        return open != null || PUBLIC_VIEW.equals(wanted) ? open : viewFile(views, PUBLIC_VIEW);
+    }
+
+    private File viewFile(GameViews views, String name) {
+        for (View each : views.views)
+            if (each.name.equals(name)) {
+                File file = getRecordingFile(each.folder, each.recording);
+                return file.isFile() ? file : null;
+            }
+        return null;
+    }
+
+    /**
+     * Keeps which recording holds each view of a finished game, so one link opens them all. A failure here leaves the
+     * recordings as they are; only the game link is missing.
+     * @param recordings seat name to recording id, as saved; the public view is added under the game id
+     */
+    private void keepGameViews(String gameId, Map<String, String> recordings, boolean withPublicView, boolean openHands) {
+        if (gameId == null || gameId.isEmpty())
+            return;
+        try {
+            GameViews views = new GameViews();
+            views.gameId = gameId;
+            views.openHands = openHands;
+            recordings.forEach((player, recording) -> {
+                if (PUBLIC_VIEW.equals(player) || ALL_VIEW.equals(player) || recording == null)
+                    return;
+                View view = new View();
+                view.name = player;
+                view.folder = folderFor(player);
+                view.recording = recording;
+                views.views.add(view);
+            });
+            if (withPublicView) {
+                View view = new View();
+                view.name = PUBLIC_VIEW;
+                view.folder = PUBLIC_VIEW;
+                view.recording = gameId;
+                views.views.add(view);
+            }
+            if (getRecordingFile(ALL_VIEW, gameId).isFile()) {
+                View view = new View();
+                view.name = ALL_VIEW;
+                view.folder = ALL_VIEW;
+                view.recording = gameId;
+                views.views.add(view);
+            }
+            File file = gameViewsFile(gameId);
+            file.getParentFile().mkdirs();
+            java.nio.file.Files.writeString(file.toPath(), new com.google.gson.Gson().toJson(views), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException exp) {
+            LOG.error("Game " + gameId + " has no game link", exp);
         }
     }
 
@@ -214,6 +369,10 @@ public class GameRecorder {
             swccgoGame.addGameStateListener(playerId, recordChannel);
             recordingChannels.put(playerId, recordChannel);
         }
+        final GameCommunicationChannel publicView = cardInfos.channelFor(PUBLIC_VIEW);
+        swccgoGame.addGameStateListener(PUBLIC_VIEW, publicView);
+        final GameCommunicationChannel allView = cardInfos.channelFor(ALL_VIEW).showingAllCards();
+        swccgoGame.addGameStateListener(ALL_VIEW, allView);
         final SwccgGameMediator mediator = swccgoGame;
         final String leagueType = mediator.getLeague()==null?"":mediator.getLeague().getType();
         final String sealedLeagueType = ((mediator.getLeague()==null||mediator.getLeague().getLeagueData(_soloDraftDefinitions)==null||!mediator.getLeague().getLeagueData(_soloDraftDefinitions).isSealed()))?"":((NewSealedLeagueData)mediator.getLeague().getLeagueData(_soloDraftDefinitions)).getSealedLeagueType().getHumanReadable();
@@ -224,8 +383,13 @@ public class GameRecorder {
                 Map<String, GameCommunicationChannel> byAccount = new HashMap<String, GameCommunicationChannel>();
                 for (Map.Entry<String, GameCommunicationChannel> e : recordingChannels.entrySet())
                     byAccount.put(accountName(e.getKey()), e.getValue());
-                Map<String, String> playerRecordingId = saveRecordedChannels(byAccount, mediator.getGameRulesSummary());
+                Map<String, String> playerRecordingId = saveRecordedChannels(mediator.getGameId(), byAccount, mediator.getGameRulesSummary());
+                savePublicReplay(mediator, publicView);
+                saveView(mediator, ALL_VIEW, allView);
+                keepGameViews(mediator.getGameId(), playerRecordingId, true, casual(mediator.getLeague(), tournament));
                 tellReplays(mediator, playerRecordingId);
+                if (mediator.getGameId() != null)
+                    tellReplays(mediator, List.of(GAME_LINK + "$" + mediator.getGameId()));
                 String winnerName = accountName(winner);
                 String loserName = accountName(loser);
                 int gameId = _gameHistoryService.addGameHistory(winnerName, loserName, winReason, loseReason, playerRecordingId.get(winnerName), playerRecordingId.get(loserName), formatName, tournament, deckNames.get(winner), deckNames.get(loser), mediator.getDeckArchetypeLabel(winner), mediator.getDeckArchetypeLabel(loser), mediator.getWinningSideString(), mediator.getDeckString(Side.DARK), mediator.getDeckString(Side.LIGHT), leagueType, sealedLeagueType, startData, new Date(),
@@ -335,9 +499,11 @@ public class GameRecorder {
     }
 
     /**
-     * Keeps a game for more than two players, once it is won, for the history of everyone with an account, each with
-     * their own replay. It goes to {@link BigGameDAO} and nowhere else: no statistics, achievements or league results.
-     * A replay starts here, so one of a game that goes on after a server restart starts with that restart.
+     * Keeps a game for more than two players, once it is won or called off, for the history of everyone with an
+     * account. Each seat, including a bot, gets its own replay, and so does the public spectator view. Card inspect
+     * details are written as in a game for two. A game that goes on after a restart keeps writing the same file, so
+     * the replay still starts at the beginning. It goes to {@link BigGameDAO} and nowhere else: no statistics,
+     * achievements or league results.
      */
     public void recordSeats(SwccgGameMediator game, SeatPlan plan, String event, Date start) {
         if (_gameHistoryService == null || !_gameHistoryService.keepsBigGames())
@@ -345,57 +511,113 @@ public class GameRecorder {
         Map<String, Integer> accounts = new HashMap<>();
         Map<String, ReplayOnDisk> replays = new LinkedHashMap<>();
         Map<String, String> deckNames = new HashMap<>();
+        CardInfoRecording cardInfos = new CardInfoRecording(game);
         for (SwccgGameParticipant participant : game.getPlayersPlaying()) {
             String player = participant.getPlayerId();
             deckNames.put(player, participant.getDeck().getDeckName());
             Integer account = Player.isBot(player) ? null : accountId(player);
-            if (account == null)
-                continue;
-            accounts.put(player, account);
-            try {
-                ReplayOnDisk replay = new ReplayOnDisk(player, new File(unfinishedReplays(), game.getGameId() + "-" + account + ".xml"));
-                game.addGameStateListener(player, replay);
-                replays.put(player, replay);
-            } catch (Exception exp) {
-                LOG.error("No replay for " + player + " in game " + game.getGameId(), exp);
-            }
+            if (account != null)
+                accounts.put(player, account);
+            openSeatReplay(game, replays, player, unfinishedSeatFile(game.getGameId(), player, account), cardInfos);
         }
+        openSeatReplay(game, replays, PUBLIC_VIEW, new File(unfinishedReplays(), game.getGameId() + "-public.xml"), cardInfos);
+        openSeatReplay(game, replays, ALL_VIEW, new File(unfinishedReplays(), game.getGameId() + "-all.xml"), cardInfos);
         game.addGameResultListener(new GameResultListener() {
+            private boolean _kept;
+
             @Override
             public void gameFinished(String winner, String winReason, Map<String, String> losers, String winnerSide, String loserSide) {
             }
 
             @Override
             public void gameFinishedForSeats(SeatPlan seats, List<String> winners, String winReason, Map<String, String> losers) {
+                keep(false);
+            }
+
+            @Override
+            public void gameCancelled() {
+                keep(true);
+            }
+
+            private void keep(boolean cancelled) {
+                if (_kept)
+                    return;
+                _kept = true;
                 try {
-                    Map<String, String> recordings = new HashMap<>();
-                    replays.forEach((player, replay) -> {
-                        String folder = folderFor(player), id = getRecordingId(folder);
-                        if (replay.finish(getRecordingFile(folder, id), game.getGameRulesSummary()))
-                            recordings.put(player, id);
-                    });
+                    Map<String, String> recordings = finishReplays(game, replays);
+                    keepGameViews(game.getGameId(), recordings, recordings.containsKey(PUBLIC_VIEW), casual(game.getLeague(), event));
                     tellReplays(game, recordings);
+                    tellReplays(game, List.of(GAME_LINK + "$" + game.getGameId()));
                     List<BigGameDAO.Seat> stored = new ArrayList<>();
-                    for (FinishOrder.Place place : game.getFinishOrder())
-                        for (String player : place.players()) {
-                            SeatPlan.Seat seat = plan.getSeat(player);
-                            stored.add(new BigGameDAO.Seat(seat.getIndex(), player, accounts.get(player), seat.getTeam(), place.place(),
-                                    seat.getDeckSide() == null ? null : seat.getDeckSide().getHumanReadable(), deckNames.get(player),
-                                    Player.isBot(player), game.getOutBecause(player), recordings.get(player)));
+                    if (cancelled) {
+                        for (SeatPlan.Seat seat : plan.getSeats()) {
+                            String player = seat.getPlayerId();
+                            stored.add(seatRow(game, seat, player, accounts.get(player), deckNames.get(player), 0, "Cancelled", recordings.get(player)));
                         }
+                    } else {
+                        for (FinishOrder.Place place : game.getFinishOrder())
+                            for (String player : place.players()) {
+                                SeatPlan.Seat seat = plan.getSeat(player);
+                                stored.add(seatRow(game, seat, player, accounts.get(player), deckNames.get(player), place.place(),
+                                        game.getOutBecause(player), recordings.get(player)));
+                            }
+                    }
                     stored.sort(Comparator.comparing(BigGameDAO.Seat::seat));
-                    _gameHistoryService.addBigGame(new BigGameDAO.Game(game.getGameId(), plan.getMode().getId(), game.getFormat().getName(), event,
+                    String shown = cancelled ? (event == null || event.isBlank() ? "Cancelled" : event + " (cancelled)") : event;
+                    _gameHistoryService.addBigGame(new BigGameDAO.Game(game.getGameId(), plan.getMode().getId(), game.getFormat().getName(), shown,
                             start, new Date(), game.getGameSetup() == null ? null : game.getGameSetup().toJson(), stored));
                 } catch (RuntimeException exp) {
                     LOG.error("Game " + game.getGameId() + " for more than two players is missing in the history", exp);
                 }
             }
-
-            @Override
-            public void gameCancelled() {
-                replays.values().forEach(ReplayOnDisk::giveUp);
-            }
         });
+    }
+
+    private void openSeatReplay(SwccgGameMediator game, Map<String, ReplayOnDisk> replays, String player, File file, CardInfoRecording cardInfos) {
+        try {
+            ReplayOnDisk replay = new ReplayOnDisk(player, file, cardInfos, file.isFile());
+            if (ALL_VIEW.equals(player))
+                replay.showingAllCards();
+            game.addGameStateListener(player, replay);
+            replays.put(player, replay);
+            _openSeatReplays.add(replay);
+        } catch (Exception exp) {
+            LOG.error("No replay for " + player + " in game " + game.getGameId(), exp);
+        }
+    }
+
+    private Map<String, String> finishReplays(SwccgGameMediator game, Map<String, ReplayOnDisk> replays) {
+        Map<String, String> recordings = new HashMap<>();
+        String rules = game.getGameRulesSummary();
+        replays.forEach((player, replay) -> {
+            _openSeatReplays.remove(replay);
+            String folder = folderFor(player);
+            String id = PUBLIC_VIEW.equals(player) || ALL_VIEW.equals(player) ? game.getGameId() : recordingIdFor(folder, game.getGameId());
+            if (replay.finish(getRecordingFile(folder, id), rules))
+                recordings.put(player, id);
+        });
+        return recordings;
+    }
+
+    private static BigGameDAO.Seat seatRow(SwccgGameMediator game, SeatPlan.Seat seat, String player, Integer account, String deckName,
+                                           int place, String outBecause, String recordingId) {
+        return new BigGameDAO.Seat(seat.getIndex(), player, account, seat.getTeam(), place,
+                seat.getDeckSide() == null ? null : seat.getDeckSide().getHumanReadable(), deckName,
+                Player.isBot(player), outBecause, recordingId);
+    }
+
+    private File unfinishedSeatFile(String gameId, String player, Integer account) {
+        String who = account != null ? String.valueOf(account) : player.replaceAll("[^A-Za-z0-9._~-]", "_");
+        return new File(unfinishedReplays(), gameId + "-" + who + ".xml");
+    }
+
+    /** Writes growing multiplayer replays to disk. Call when the server stops, before those games are unloaded. */
+    public void flushOpenSeatReplays() {
+        List<ReplayOnDisk> open;
+        synchronized (_openSeatReplays) {
+            open = new ArrayList<>(_openSeatReplays);
+        }
+        open.forEach(ReplayOnDisk::flush);
     }
 
     /**
@@ -515,15 +737,29 @@ public class GameRecorder {
                 AchievementGrants.GOLD, null, System.currentTimeMillis())));
     }
 
-    /** Where replays grow while their games are played. What an earlier run of the server left there is deleted at the first use. */
+    /**
+     * Drops unfinished replays left by a crash, except those of games that are saved and will be resumed.
+     * Call once at startup, before any game is recorded. A later {@link #unfinishedReplays()} must not
+     * delete what this kept: that was wiping the file a restarted game was about to continue.
+     */
+    public synchronized void discardUnfinishedExcept(Collection<String> gameIds) {
+        _keepSavedReplays = true;
+        _unfinishedCleared = true;
+        deleteUnfinishedXml(gameIds == null ? Set.of() : new HashSet<>(gameIds));
+        try {
+            deleteLeftReported();
+        } catch (RuntimeException exp) {
+            LOG.warn("Replays of deleted reports were not looked for", exp);
+        }
+    }
+
+    /** Where replays grow while their games are played. With no saved games to continue, what an earlier run left is deleted at the first use. */
     private synchronized File unfinishedReplays() {
         File folder = new File(replayRoot(), "~unfinished");
         if (!_unfinishedCleared) {
             _unfinishedCleared = true;
-            File[] left = folder.listFiles((dir, name) -> name.endsWith(".xml"));
-            if (left != null)
-                for (File file : left)
-                    file.delete();
+            if (!_keepSavedReplays)
+                deleteUnfinishedXml(Set.of());
             try {
                 deleteLeftReported();
             } catch (RuntimeException exp) {
@@ -531,6 +767,24 @@ public class GameRecorder {
             }
         }
         return folder;
+    }
+
+    private void deleteUnfinishedXml(Set<String> keepGameIds) {
+        File folder = new File(replayRoot(), "~unfinished");
+        File[] left = folder.listFiles((dir, name) -> name.endsWith(".xml"));
+        if (left == null)
+            return;
+        for (File file : left)
+            if (!keptForResume(file.getName(), keepGameIds))
+                file.delete();
+    }
+
+    /** A file is {@code gameId-who.xml}. The game id itself contains hyphens, so match the whole id as a prefix. */
+    private static boolean keptForResume(String name, Set<String> gameIds) {
+        for (String gameId : gameIds)
+            if (gameId != null && !gameId.isEmpty() && name.startsWith(gameId + "-"))
+                return true;
+        return false;
     }
 
     private File replayRoot() {
@@ -550,49 +804,87 @@ public class GameRecorder {
         return new DeflaterOutputStream(new FileOutputStream(recordingFile), deflater);
     }
 
-    private Map<String, String> saveRecordedChannels(Map<String, GameCommunicationChannel> gameProgress, String rulesSummary) {
+    private Map<String, String> saveRecordedChannels(String gameId, Map<String, GameCommunicationChannel> gameProgress, String rulesSummary) {
         Map<String, String> result = new HashMap<String, String>();
         for (Map.Entry<String, GameCommunicationChannel> playerRecordings : gameProgress.entrySet()) {
             String playerId = playerRecordings.getKey();
             String folder = folderFor(playerId);
-
-            String gameRecordingId = getRecordingId(folder);
-            final List<GameEvent> gameEvents = playerRecordings.getValue().consumeGameEvents();
-
+            String gameRecordingId = recordingIdFor(folder, gameId);
             try {
-                OutputStream replayStream = getRecordingWriteStream(folder, gameRecordingId);
-                try {
-                    DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-                    DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
-                    Document doc = documentBuilder.newDocument();
-                    Element gameReplay = doc.createElement("gameReplay");
-                    if (rulesSummary != null)
-                        gameReplay.setAttribute("rules", rulesSummary);
-                    EventSerializer serializer = new EventSerializer();
-                    for (GameEvent gameEvent : gameEvents) {
-                        gameReplay.appendChild(serializer.serializeEvent(doc, gameEvent));
-                    }
-
-                    doc.appendChild(gameReplay);
-
-                    // Prepare the DOM document for writing
-                    Source source = new DOMSource(doc);
-
-                    // Prepare the output file
-                    Result streamResult = new StreamResult(replayStream);
-
-                    // Write the DOM document to the file
-                    Transformer xformer = TransformerFactory.newInstance().newTransformer();
-                    xformer.transform(source, streamResult);
-                } finally {
-                    replayStream.close();
-                }
+                writeReplay(folder, gameRecordingId, playerRecordings.getValue().consumeGameEvents(), rulesSummary);
             } catch (Exception exp) {
-
             }
             result.put(playerId, gameRecordingId);
         }
         return result;
+    }
+
+    /** The public view is filed under the game id and is not part of anyone's history link. */
+    private void savePublicReplay(SwccgGameMediator game, GameCommunicationChannel channel) {
+        saveView(game, PUBLIC_VIEW, channel);
+    }
+
+    /** A view that is no seat's, filed under the game id in its own folder. */
+    private void saveView(SwccgGameMediator game, String view, GameCommunicationChannel channel) {
+        try {
+            writeReplay(view, game.getGameId(), channel.consumeGameEvents(), game.getGameRulesSummary());
+        } catch (Exception exp) {
+            LOG.error("No " + view + " replay for game " + game.getGameId(), exp);
+        }
+    }
+
+    private void writeReplay(String folder, String gameRecordingId, List<GameEvent> gameEvents, String rulesSummary) throws Exception {
+        OutputStream replayStream = getRecordingWriteStream(folder, gameRecordingId);
+        try {
+            DocumentBuilder documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = documentBuilder.newDocument();
+            Element gameReplay = doc.createElement("gameReplay");
+            if (rulesSummary != null)
+                gameReplay.setAttribute("rules", rulesSummary);
+            EventSerializer serializer = new EventSerializer();
+            for (GameEvent gameEvent : gameEvents)
+                gameReplay.appendChild(serializer.serializeEvent(doc, gameEvent));
+            doc.appendChild(gameReplay);
+            TransformerFactory.newInstance().newTransformer().transform(new DOMSource(doc), new StreamResult(replayStream));
+        } finally {
+            replayStream.close();
+        }
+    }
+
+    @Override
+    public void begin(GameSaveHeader header) {
+        _decisions.begin(header);
+    }
+
+    @Override
+    public void continueFrom(GameSaveHeader header, DecisionLog log) {
+        _decisions.continueFrom(header, log);
+    }
+
+    @Override
+    public void answered(String gameId, SwccgGame game, String player, String answer) {
+        _decisions.answered(gameId, game, player, answer);
+    }
+
+    @Override
+    public void finish(String gameId, SwccgGame game) {
+        _decisions.finish(gameId, game);
+    }
+
+    @Override
+    public DecisionLog read(String gameId) {
+        return _decisions.read(gameId);
+    }
+
+    /**
+     * A recording is named by its game, so the history's recording id is also the game's id and its game link is
+     * {@code ~game$<recording id>}. A random id only when there is no game id that fits the history column (45).
+     */
+    private String recordingIdFor(String folder, String gameId) {
+        if (gameId != null && !gameId.isEmpty() && gameId.length() <= 45 && gameId.matches("[A-Za-z0-9._~-]+")
+                && !getRecordingFile(folder, gameId).exists())
+            return gameId;
+        return getRecordingId(folder);
     }
 
     private String getRecordingId(String playerId) {

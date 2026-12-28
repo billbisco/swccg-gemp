@@ -24,13 +24,19 @@ public class WatcherFeedLeakTests {
     /** A channel that looks at every card it sends, at the moment it sends it. */
     private static final class CheckedChannel extends GameCommunicationChannel {
         private final String _viewer;
+        private final boolean _all;
         private final Set<String> _leaks = new TreeSet<>();
         private GameEvent _last;
         private int _cards, _hidden;
 
         private CheckedChannel(String viewer) {
+            this(viewer, false);
+        }
+
+        private CheckedChannel(String viewer, boolean all) {
             super(viewer, 0);
             _viewer = viewer;
+            _all = all;
         }
 
         @Override
@@ -43,8 +49,8 @@ public class WatcherFeedLeakTests {
             if (zone == null)
                 return true;
             if (zone == Zone.STACKED_FACE_DOWN)
-                return GameUtils.canExamineFaceDownStackedCard(null, _viewer, card);
-            return zone.isPublic() || zone.isVisibleByOwner() && _viewer.equals(card.getOwner());
+                return GameUtils.canExamineFaceDownStackedCard(null, _all ? card.getOwner() : _viewer, card);
+            return zone.isPublic() || zone.isVisibleByOwner() && (_all || _viewer.equals(card.getOwner()));
         }
 
         private void check(PhysicalCard card, GameState state) {
@@ -141,14 +147,24 @@ public class WatcherFeedLeakTests {
         table.state().setRandomSeed(seed);
         table.seatBots();
         CheckedChannel player = new CheckedChannel("p1"), watcher = new CheckedChannel("watcher");
+        CheckedChannel publicView = new CheckedChannel("~public");
+        // The all-hands view of a replay sees every card as its owner does, and never a face-down card face up
+        CheckedChannel allHands = new CheckedChannel("~all", true);
+        allHands.showingAllCards();
         table.game.addGameStateListener("p1", player);
         table.game.addGameStateListener("watcher", watcher);
+        table.game.addGameStateListener("~public", publicView);
+        table.game.addGameStateListener("~all", allHands);
         table.game.startGame();
         table.playUntil(() -> false, 3000);
         String game = mode.getId() + " " + pack + " " + seed;
         assertTrue(watcher._cards > 200 && watcher._hidden > 20, game + ": cards sent " + watcher._cards + ", hidden " + watcher._hidden);
+        assertTrue(publicView._cards > 200, game + ": public cards sent " + publicView._cards);
         assertEquals(Set.of(), player._leaks, game);
         assertEquals(Set.of(), watcher._leaks, game);
+        assertEquals(Set.of(), publicView._leaks, game);
+        assertEquals(Set.of(), allHands._leaks, game);
+        assertTrue(allHands._cards - allHands._hidden > publicView._cards - publicView._hidden, game + ": the all-hands view saw the hands face up");
         // Somebody who comes later gets the table as it is, by the same rule
         CheckedChannel late = new CheckedChannel("late");
         table.game.addGameStateListener("late", late);
