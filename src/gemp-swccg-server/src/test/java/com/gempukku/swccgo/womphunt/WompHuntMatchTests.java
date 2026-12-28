@@ -188,6 +188,24 @@ public class WompHuntMatchTests {
     }
 
     @Test
+    public void APersonWalksUntilAPestIsCloseThenRuns() {
+        WompHuntMatch match = solo(15_000);
+        WompHuntMatch.Npc luke = match.npcNamed("Luke");
+        for (int i = 0; i < match.pests.size(); i++)
+            match.movePestTo(i, 10, 10);
+        double y0 = luke.y;
+        match.advanceTo(15_120);
+        assertFalse(luke.running);
+        double walked = luke.y - y0;
+        match.movePestTo(0, luke.x, luke.y - 80);
+        y0 = luke.y;
+        match.advanceTo(15_240);
+        assertTrue(luke.running);
+        assertTrue(luke.y - y0 > walked);
+        assertEquals(Boolean.TRUE, npcRow(match, "Luke").get("running"));
+    }
+
+    @Test
     public void ThePackDoesNotGrowAndClearingItOpensTheNextSite() {
         WompHuntMatch match = solo(80_000);
         assertEquals(4, match.pests.size());
@@ -273,5 +291,15 @@ public class WompHuntMatchTests {
     @SuppressWarnings("unchecked")
     private static java.util.List<Map<String, Object>> clips(WompHuntMatch match) {
         return (java.util.List<Map<String, Object>>) match.snapshot("Solo", match.lastTick).get("clips");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> npcRow(WompHuntMatch match, String name) {
+        java.util.List<Map<String, Object>> rows =
+                (java.util.List<Map<String, Object>>) match.snapshot("Solo", match.lastTick).get("npcs");
+        for (Map<String, Object> row : rows)
+            if (name.equals(row.get("name")))
+                return row;
+        throw new AssertionError(name);
     }
 }
