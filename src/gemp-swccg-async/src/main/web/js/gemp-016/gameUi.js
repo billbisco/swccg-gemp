@@ -2531,6 +2531,7 @@ var GempSwccgGameUI = Class.extend({
             if (views.length < 2)
                 return;
             var current = getUrlParam("view") || answer.public;
+            try { current = decodeURIComponent(current); } catch (e) { }
             var select = $("<select id='replayView' aria-label='View the game as'></select>");
             views.forEach(function (view) {
                 select.append($("<option></option>").attr("value", view).text(view == answer.public ? "Spectator" : view == "~all" ? "All hands" : view));

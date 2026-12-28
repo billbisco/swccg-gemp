@@ -99,6 +99,10 @@
                 // a new question must not press what was used before it
                 dialogManners(false);
                 var replay = getUrlParam("replayId");
+                // The address writes ~ and $ as codes; the page needs the plain id
+                if (replay != null) {
+                    try { replay = decodeURIComponent(replay); } catch (e) { }
+                }
 
                 ui = new GempSwccgGameUI(GEMP_SERVER, replay != null);
 

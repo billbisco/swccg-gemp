@@ -299,6 +299,9 @@ var GempSwccgCommunication = Class.extend({
     getReplay:function (replayId, callback, errorMap) {
         // A game link (~game$<game id>) opens the view the page names; without one, the public view
         var view = replayId.indexOf("~game$") == 0 ? getUrlParam("view") : null;
+        if (view != null) {
+            try { view = decodeURIComponent(view); } catch (e) { }
+        }
         $.ajax({
             type:"GET",
             url:this.url + "/replay/" + replayId + (view ? "?view=" + encodeURIComponent(view) : ""),
@@ -1035,6 +1038,9 @@ var GempSwccgCommunication = Class.extend({
     /** The rules a recorded game was played with; callback(null) when its recording has none (ReplayRequestHandler). */
     getReplayRules:function (replayId, callback, errorMap) {
         var view = replayId.indexOf("~game$") == 0 ? getUrlParam("view") : null;
+        if (view != null) {
+            try { view = decodeURIComponent(view); } catch (e) { }
+        }
         $.ajax({
             type:"GET",
             url:this.url + "/replay/" + encodeURIComponent(replayId) + "/rules" + (view ? "?view=" + encodeURIComponent(view) : ""),
