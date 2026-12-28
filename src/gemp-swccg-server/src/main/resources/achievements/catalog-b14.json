@@ -66,7 +66,7 @@
   {
     "id": "massing-near-sullust",
     "name": "Massing Near Sullust",
-    "description": "You have 3 or more Star Cruisers at the same system.",
+    "description": "You have 3 or more Star Cruisers on table.",
     "points": 3,
     "group": "Capital Ships & Space",
     "side": "Light Side"
