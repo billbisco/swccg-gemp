@@ -1,5 +1,5 @@
 {
- "about": "The Sabacc Campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see /home/claude/work/campaign-contract.md (Epic #1802). Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (25 Dec playthrough on Test): odds, banks and the boss gates are tuned for a plain human-like player (draws below 8, greedy wild and clone values, no Best values), measured per dealer on Test and modelled in a Monte Carlo: odds give that player about +15% a bet at the regulars and +10% at the bosses (Treidum capped at 3x, his bank smaller instead); banks are 20x a regular's smallest bet and 30x a boss's; a boss wants 8x its smallest bet in the purse; pity.bets tops a broke purse up to 10 of the chapter's smallest bets. Median about 360 hands for the whole story (37/81/85/52/42 per chapter), 1 in 10 over 560. Derlin, s'Too Vees, Brangus and Dark Lando were measured in three more full playthroughs; Light Lando keeps his earlier ratio to Dark Lando. A boss's largest bet is its bank over 4x its odds, so a boss takes at least four big wins. Chapters 2-5 reshaped 25 Dec 2026 (swccg-guild/work#1828): Jabba sells you the Sentinel that dumped you on Tatooine; a Star Destroyer impounds it and the Death Star's bribe frees it; Gold Squadron escorts you to Yavin 4 (which replaces Hoth, with the Hoth tables' banks, bets and odds: the Yavin 4 decks are the same Light trooper deck with cards of the same destiny swapped in); Lando can be called on his cheats, so his odds come down by the call's worth.",
+ "about": "The Sabacc Campaign (the Sabacc Campaign epic): stranded on Tatooine by Lando, you play your way from the Dune Sea to Cloud City for revenge. Shape: see the campaign contract. Extra fields on top of the contract: each opponent's pays (the odds at that campaign table, a win paying pays x the bet; tuned with SabaccCampaignContentTests#campaignTablesPlayOut so an AI punter gets about +25% at the Jawas, +20% at the other regulars, +10% against a boss and +6% against Lando, because the purse is story money and the campaign should be beatable), finale.landoPays (Lando's odds for whichever side he plays), bankRefills (false: a bank only drains; what you lose goes to the house, not back into the bank), and art paths are relative to images/sabacc/ like the dealers' art. Pacing (25 Dec playthrough on Test): odds, banks and the boss gates are tuned for a plain human-like player (draws below 8, greedy wild and clone values, no Best values), measured per dealer on Test and modelled in a Monte Carlo: odds give that player about +15% a bet at the regulars and +10% at the bosses (Treidum capped at 3x, his bank smaller instead); banks are 20x a regular's smallest bet and 30x a boss's; a boss wants 8x its smallest bet in the purse; pity.bets tops a broke purse up to 10 of the chapter's smallest bets. Median about 360 hands for the whole story (37/81/85/52/42 per chapter), 1 in 10 over 560. Derlin, s'Too Vees, Brangus and Dark Lando were measured in three more full playthroughs; Light Lando keeps his earlier ratio to Dark Lando. A boss's largest bet is its bank over 4x its odds, so a boss takes at least four big wins. Chapters 2-5 reshaped 25 Dec 2026 (the 25 Dec chapter reshape): Jabba sells you the Sentinel that dumped you on Tatooine; a Star Destroyer impounds it and the Death Star's bribe frees it; Gold Squadron escorts you to Yavin 4 (which replaces Hoth, with the Hoth tables' banks, bets and odds: the Yavin 4 decks are the same Light trooper deck with cards of the same destiny swapped in); Lando can be called on his cheats, so his odds come down by the call's worth.",
  "startPurse": 50,
  "bankRefills": false,
  "pity": {
@@ -155,7 +155,7 @@
        "craft": {
         "image": "images/sabacc/campaign/sandcrawler-cut.webp",
         "size": 46,
-        "ratio": 0.493,
+        "ratio": 0.684,
         "start": {
          "x": -34,
          "y": 16,
@@ -312,7 +312,7 @@
        "text": "Koong ah Jabba! (Jabba roars.) Kapa tonka! (A bet is a bet!) Take the ship."
       },
       {
-       "bg": "images/sabacc/people/bom.jpg",
+       "bg": "images/sabacc/campaign/palace-audience.jpg",
        "transition": "fade",
        "speaker": "Bom Vimdin, Advosze",
        "portrait": "images/sabacc/people/bom.jpg",
@@ -346,8 +346,19 @@
          "x": 0,
          "y": 18,
          "scale": 0.7,
-         "tilt": 0
-        }
+         "tilt": 0,
+         "wing": 0,
+         "gear": 1,
+         "glow": 0,
+         "lift": 0
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
        },
        "stages": [
         {
@@ -356,7 +367,11 @@
          "still": 900,
          "craft": {
           "y": 10,
-          "scale": 0.62
+          "scale": 0.62,
+          "gear": 1,
+          "wing": 0,
+          "lift": 1,
+          "glow": 0.5
          },
          "layers": [
           {
@@ -370,7 +385,11 @@
          "still": 1600,
          "craft": {
           "y": -16,
-          "scale": 0.28
+          "scale": 0.28,
+          "gear": 0,
+          "wing": 1,
+          "lift": 0,
+          "glow": 0.85
          },
          "layers": [
           {
@@ -390,8 +409,18 @@
          "x": -18,
          "y": 10,
          "scale": 0.55,
-         "tilt": -4
-        }
+         "tilt": -4,
+         "wing": 1,
+         "gear": 0,
+         "glow": 0.7
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
        },
        "stages": [
         {
@@ -401,16 +430,14 @@
          "craft": {
           "x": 8,
           "y": 2,
-          "scale": 0.32
+          "scale": 0.32,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.4
          },
          "layers": [
           {
            "image": "images/sabacc/campaign/star-destroyer.jpg"
-          },
-          {
-           "image": "images/sabacc/campaign/tractor-beam.jpg",
-           "in": 400,
-           "front": true
           }
          ]
         }
@@ -520,7 +547,7 @@
        "craft": {
         "image": "images/sabacc/campaign/star-destroyer-cut.webp",
         "size": 34,
-        "ratio": 0.558,
+        "ratio": 0.507,
         "start": {
          "x": -30,
          "y": 6,
@@ -623,8 +650,18 @@
          "x": 0,
          "y": 16,
          "scale": 0.62,
-         "tilt": 0
-        }
+         "tilt": 0,
+         "wing": 0,
+         "gear": 1,
+         "glow": 0.2
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
        },
        "stages": [
         {
@@ -633,7 +670,11 @@
          "still": 800,
          "craft": {
           "y": 8,
-          "scale": 0.5
+          "scale": 0.5,
+          "gear": 1,
+          "wing": 0,
+          "lift": 1,
+          "glow": 0.5
          },
          "layers": [
           {
@@ -648,7 +689,10 @@
          "craft": {
           "x": 20,
           "y": -8,
-          "scale": 0.28
+          "scale": 0.28,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.85
          },
          "layers": [
           {
@@ -707,8 +751,18 @@
          "x": -24,
          "y": 8,
          "scale": 0.5,
-         "tilt": 0
-        }
+         "tilt": 0,
+         "wing": 1,
+         "gear": 0,
+         "glow": 0.7
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
        },
        "stages": [
         {
@@ -717,7 +771,10 @@
          "still": 1800,
          "craft": {
           "x": 16,
-          "scale": 0.62
+          "scale": 0.62,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.7
          },
          "layers": [
           {
@@ -742,7 +799,11 @@
          "craft": {
           "x": 0,
           "y": 10,
-          "scale": 0.4
+          "scale": 0.4,
+          "gear": 1,
+          "wing": 0,
+          "glow": 0.3,
+          "lift": 0.4
          },
          "layers": [
           {
@@ -807,9 +868,9 @@
    "id": "echobase",
    "hidden": true,
    "title": "The Massassi outpost",
-   "location": "Yavin 4: Massassi War Room",
+   "location": "Yavin 4: Docking Bay",
    "variant": "Trooper",
-   "art": "campaign/page-throne.png",
+   "art": "campaign/yavin-docking-bay.jpg",
    "intro": [
     {
      "id": "yavin-intro-1",
@@ -852,7 +913,7 @@
      "text": "Willard names Cloud City. Two years have passed, Imperial patrols slow the way, and you rebuild the purse before Bespin.",
      "beats": [
       {
-       "bg": "images/sabacc/campaign/page-throne.png",
+       "bg": "images/sabacc/campaign/yavin-docking-bay.jpg",
        "transition": "fade",
        "speaker": "Commander Willard",
        "portrait": "images/sabacc/campaign/willard.png",
@@ -900,8 +961,18 @@
          "x": -24,
          "y": 8,
          "scale": 0.5,
-         "tilt": 0
-        }
+         "tilt": 0,
+         "wing": 0,
+         "gear": 1,
+         "glow": 0.2
+        },
+        "wing": "images/sabacc/prologue/flight/craft-wing.webp",
+        "gear": "images/sabacc/prologue/flight/craft-gear.webp",
+        "hinge": 65.8,
+        "engine": [
+         93.5,
+         50.5
+        ]
        },
        "stages": [
         {
@@ -911,7 +982,10 @@
          "craft": {
           "x": 18,
           "y": -6,
-          "scale": 0.35
+          "scale": 0.35,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.85
          },
          "layers": [
           {
@@ -926,7 +1000,10 @@
          "craft": {
           "x": 0,
           "y": 8,
-          "scale": 0.55
+          "scale": 0.55,
+          "gear": 0,
+          "wing": 1,
+          "glow": 0.7
          },
          "layers": [
           {
@@ -942,7 +1019,11 @@
          "craft": {
           "x": 0,
           "y": 10,
-          "scale": 0.5
+          "scale": 0.5,
+          "gear": 1,
+          "wing": 0,
+          "glow": 0.3,
+          "lift": 0.3
          },
          "layers": [
           {
@@ -977,7 +1058,7 @@
      "minBet": 40,
      "maxBet": 400,
      "pays": 1.69,
-     "blurb": "A Rebel Guard posted in the Throne Room. Bored, quiet, and better at sabacc than he looks."
+     "blurb": "A Rebel Guard posted at the docking bay. Bored, quiet, and better at sabacc than he looks."
     },
     {
      "dealerId": "tiree",
@@ -1053,7 +1134,7 @@
      "text": "You catch Lando's wrist. He laughs, tears up the marker, and pays.",
      "beats": [
       {
-       "bg": "images/sabacc/people/lando-light.jpg",
+       "bg": "images/sabacc/bg-cloud-ls.png",
        "transition": "fade",
        "speaker": "Lando Calrissian",
        "portrait": "images/sabacc/people/lando-light.jpg",

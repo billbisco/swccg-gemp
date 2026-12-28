@@ -765,7 +765,7 @@ var SabaccCampaignDemo = (function () {
                     ] },
                 { id: "palace", title: "The Hutt's Table", location: "Jabba's Palace: Audience Chamber", variant: "JABBAS_PALACE", state: "locked", opponents: [] },
                 { id: "deathstar", title: "Tractor Beam", location: "Death Star", variant: "TROOPER", state: "locked", opponents: [] },
-                { id: "hoth", title: "Echo Base", location: "Hoth: Echo Base", variant: "TROOPER", state: "locked", opponents: [] },
+                { id: "echobase", title: "The Massassi outpost", location: "Yavin 4: Docking Bay", variant: "TROOPER", state: "locked", opponents: [] },
                 { id: "cloudcity", title: "Revenge", location: "Cloud City: Casino", variant: "CLOUD_CITY", state: "locked", opponents: [] }
             ]
         };
