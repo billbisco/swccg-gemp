@@ -18,6 +18,8 @@ import java.io.ByteArrayInputStream;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /** A finished league game has the replays of both players in the event's games by itself, and anybody can open them. */
@@ -76,10 +78,10 @@ public class LeagueReplayLinksTests {
 
     @Test
     public void AnybodyCanOpenTheLinkAlsoWhenTheDollarIsWrittenAsACode() throws Exception {
-        when(recorder.getRecordedGame("41", "leiasview", null)).thenAnswer(call -> new ByteArrayInputStream("the game".getBytes()));
-        when(recorder.getRecordedGame("Leia Organa", "old", null)).thenAnswer(call -> new ByteArrayInputStream("an old game".getBytes()));
-        when(recorder.getRecordedGame("~game", "leiasview", null)).thenAnswer(call -> new ByteArrayInputStream("the public view".getBytes()));
-        when(recorder.getRecordedGame("~game", "leiasview", "Leia")).thenAnswer(call -> new ByteArrayInputStream("Leia's view".getBytes()));
+        when(recorder.getRecordedGame(eq("41"), eq("leiasview"), isNull(), isNull(), eq(false))).thenAnswer(call -> new ByteArrayInputStream("the game".getBytes()));
+        when(recorder.getRecordedGame(eq("Leia Organa"), eq("old"), isNull(), isNull(), eq(false))).thenAnswer(call -> new ByteArrayInputStream("an old game".getBytes()));
+        when(recorder.getRecordedGame(eq("~game"), eq("leiasview"), isNull(), isNull(), eq(false))).thenAnswer(call -> new ByteArrayInputStream("the public view".getBytes()));
+        when(recorder.getRecordedGame(eq("~game"), eq("leiasview"), eq("Leia"), isNull(), eq(false))).thenAnswer(call -> new ByteArrayInputStream("Leia's view".getBytes()));
         assertEquals("the game", replay("41$leiasview"));
         assertEquals("the game", replay("41%24leiasview"));
         assertEquals("an old game", replay("Leia%20Organa$old"));
@@ -91,9 +93,9 @@ public class LeagueReplayLinksTests {
 
     @Test
     public void TheRulesOfARecordedGameAndNoneForAnOldOne() throws Exception {
-        when(recorder.getRecordedRules("41", "leiasview", null)).thenReturn("{\"format\":\"Open\",\"options\":{}}");
-        when(recorder.getRecordedRules("41", "old", null)).thenReturn("");
-        when(recorder.getRecordedRules("41", "gone", null)).thenThrow(new java.io.FileNotFoundException());
+        when(recorder.getRecordedRules(eq("41"), eq("leiasview"), isNull(), isNull(), eq(false))).thenReturn("{\"format\":\"Open\",\"options\":{}}");
+        when(recorder.getRecordedRules(eq("41"), eq("old"), isNull(), isNull(), eq(false))).thenReturn("");
+        when(recorder.getRecordedRules(eq("41"), eq("gone"), isNull(), isNull(), eq(false))).thenThrow(new java.io.FileNotFoundException());
         assertEquals("Open", JsonParser.parseString(replay("41%24leiasview/rules")).getAsJsonObject().get("format").getAsString());
         assertEquals("{}", replay("41$old/rules"));
         assertEquals(404, assertThrows(HttpProcessingException.class, () -> replay("41$gone/rules")).getStatus());

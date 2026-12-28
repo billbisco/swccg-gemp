@@ -80,6 +80,13 @@ public class GameRecorder implements DecisionRecords {
          * hands closed until the event publishes, which the game link does not know yet.
          */
         public boolean openHands;
+        /**
+         * {@code tournament} while that regular tournament is the one this game belongs to. Anything else, including a
+         * league, a casual game, and a file written before this field, is decided by {@link #openHands} and the seats.
+         */
+        public String kind;
+        /** The tournament id, when {@link #kind} is {@code tournament}. */
+        public String tournament;
         public List<View> views = new ArrayList<>();
     }
     /** How the ids of replays start that are kept only for a report. */
@@ -95,6 +102,7 @@ public class GameRecorder implements DecisionRecords {
     private boolean _keepSavedReplays;
     private AchievementAwardDAO _awardDAO;
     private LongRunningEventService _leagueEvents;
+    private com.gempukku.swccgo.tournament.TournamentService _tournaments;
     private BugReports _bugReports;
     /** Replays still growing on disk, so a restart can flush them before the process stops. */
     private final List<ReplayOnDisk> _openSeatReplays = Collections.synchronizedList(new ArrayList<>());
@@ -109,6 +117,11 @@ public class GameRecorder implements DecisionRecords {
     /** Null leaves a finished league game off the standings. The game itself still saves. */
     public void setLeagueEvents(LongRunningEventService leagueEvents) {
         _leagueEvents = leagueEvents;
+    }
+
+    /** Null treats a recorded tournament as still being played, so the other seat and all hands stay closed. */
+    public void setTournaments(com.gempukku.swccgo.tournament.TournamentService tournaments) {
+        _tournaments = tournaments;
     }
 
     /** Null leaves the reports about a game without its replays. */
@@ -183,7 +196,12 @@ public class GameRecorder implements DecisionRecords {
      * or {@link #PUBLIC_VIEW}; null opens the public view.
      */
     public InputStream getRecordedGame(String playerId, String gameId, String view) throws IOException {
-        File file = GAME_LINK.equals(playerId) ? gameViewFile(gameId, view) : findRecordingFile(playerId, gameId);
+        return getRecordedGame(playerId, gameId, view, null, false);
+    }
+
+    /** As {@link #getRecordedGame(String, String, String)}, for the viewer the replay page is signed in as. */
+    public InputStream getRecordedGame(String playerId, String gameId, String view, String viewer, boolean seeAll) throws IOException {
+        File file = GAME_LINK.equals(playerId) ? gameViewFile(gameId, view, viewer, seeAll) : seatFile(playerId, gameId, viewer, seeAll);
         if (file == null)
             return null;
         // A replay is a bare deflate stream, whatever its name says; one put here by hand may be a real gzip file
@@ -205,9 +223,13 @@ public class GameRecorder implements DecisionRecords {
     }
 
     public String getRecordedRules(String playerId, String gameId, String view) throws IOException {
+        return getRecordedRules(playerId, gameId, view, null, false);
+    }
+
+    public String getRecordedRules(String playerId, String gameId, String view, String viewer, boolean seeAll) throws IOException {
         XMLInputFactory factory = XMLInputFactory.newInstance();
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-        try (InputStream in = getRecordedGame(playerId, gameId, view)) {
+        try (InputStream in = getRecordedGame(playerId, gameId, view, viewer, seeAll)) {
             if (in == null)
                 throw new java.io.FileNotFoundException(gameId);
             XMLStreamReader reader = factory.createXMLStreamReader(in);
@@ -226,12 +248,20 @@ public class GameRecorder implements DecisionRecords {
 
     /** The views recorded for a game, as JSON for the replay page, or null when the game has no game link. */
     public String getGameViews(String gameId) {
+        return getGameViews(gameId, null, false);
+    }
+
+    /**
+     * The views this viewer may open. {@code seeAll} is a director or an admin. A tournament that is still being
+     * played offers Spectator, and a seat only to the player who sat there.
+     */
+    public String getGameViews(String gameId, String viewer, boolean seeAll) {
         GameViews views = readGameViews(gameId);
         if (views == null)
             return null;
         List<String> names = new ArrayList<>();
         for (View view : views.views)
-            if ((views.openHands || !ALL_VIEW.equals(view.name)) && getRecordingFile(view.folder, view.recording).isFile())
+            if (maySee(views, view.name, viewer, seeAll) && getRecordingFile(view.folder, view.recording).isFile())
                 names.add(view.name);
         Map<String, Object> answer = new LinkedHashMap<>();
         answer.put("views", names);
@@ -256,16 +286,64 @@ public class GameRecorder implements DecisionRecords {
     }
 
     /** The recording of one view of a game link; the public view when none is named. Null when there is none. */
-    private File gameViewFile(String gameId, String view) {
+    private File gameViewFile(String gameId, String view, String viewer, boolean seeAll) {
         GameViews views = readGameViews(gameId);
         if (views == null)
             return null;
         String wanted = view == null || view.isEmpty() ? PUBLIC_VIEW : view;
-        if (ALL_VIEW.equals(wanted) && !views.openHands)
+        File open = maySee(views, wanted, viewer, seeAll) ? viewFile(views, wanted) : null;
+        if (open != null || PUBLIC_VIEW.equals(wanted))
+            return open;
+        // A name that is not a seat of this game, such as a player renamed since, gets the public view.
+        // A seat that is closed to this viewer is not found.
+        if (viewFile(views, wanted) != null)
             return null;
-        File open = viewFile(views, wanted);
-        // A name that is not a seat of this game, such as a player renamed since, gets the public view
-        return open != null || PUBLIC_VIEW.equals(wanted) ? open : viewFile(views, PUBLIC_VIEW);
+        return viewFile(views, PUBLIC_VIEW);
+    }
+
+    /** The old address of one seat's recording, refused when that seat is closed to this viewer. */
+    private File seatFile(String playerId, String gameId, String viewer, boolean seeAll) {
+        GameViews views = readGameViews(gameId);
+        if (views != null) {
+            String seat = null;
+            for (View view : views.views)
+                if (playerId.equals(view.name) || playerId.equals(view.folder))
+                    seat = view.name;
+            if (seat != null && !maySee(views, seat, viewer, seeAll))
+                return null;
+        }
+        return findRecordingFile(playerId, gameId);
+    }
+
+    /**
+     * Whether this viewer may open that view. A regular tournament that is not Finished keeps the other seat and all
+     * hands closed. Every other finished game opens every view.
+     */
+    private boolean maySee(GameViews views, String view, String viewer, boolean seeAll) {
+        if (PUBLIC_VIEW.equals(view) || "~public".equals(view))
+            return true;
+        if (seeAll || !tournamentClosed(views))
+            return true;
+        return viewer != null && viewer.equals(view);
+    }
+
+    private boolean tournamentClosed(GameViews views) {
+        if (views.kind == null || !"tournament".equals(views.kind))
+            return false;
+        if (_tournaments == null || views.tournament == null)
+            return true;
+        com.gempukku.swccgo.tournament.Tournament tournament = _tournaments.getTournamentById(views.tournament);
+        return tournament == null || tournament.getTournamentStage() != com.gempukku.swccgo.tournament.Tournament.Stage.FINISHED;
+    }
+
+    /** The live tournament of that name, or null when the name is not a regular tournament. */
+    private com.gempukku.swccgo.tournament.Tournament tournamentNamed(String name) {
+        if (_tournaments == null || name == null || name.isBlank() || "Casual".equals(name))
+            return null;
+        for (com.gempukku.swccgo.tournament.Tournament tournament : _tournaments.getLiveTournaments())
+            if (name.equals(tournament.getTournamentName()))
+                return tournament;
+        return null;
     }
 
     private File viewFile(GameViews views, String name) {
@@ -282,13 +360,16 @@ public class GameRecorder implements DecisionRecords {
      * recordings as they are; only the game link is missing.
      * @param recordings seat name to recording id, as saved; the public view is added under the game id
      */
-    private void keepGameViews(String gameId, Map<String, String> recordings, boolean withPublicView, boolean openHands) {
+    private void keepGameViews(String gameId, Map<String, String> recordings, boolean withPublicView, boolean openHands, League league, String event) {
         if (gameId == null || gameId.isEmpty())
             return;
         try {
             GameViews views = new GameViews();
             views.gameId = gameId;
-            views.openHands = openHands;
+            com.gempukku.swccgo.tournament.Tournament held = league == null ? tournamentNamed(event) : null;
+            views.kind = held == null ? "open" : "tournament";
+            views.tournament = held == null ? null : held.getTournamentId();
+            views.openHands = held == null;
             recordings.forEach((player, recording) -> {
                 if (PUBLIC_VIEW.equals(player) || ALL_VIEW.equals(player) || recording == null)
                     return;
@@ -386,7 +467,7 @@ public class GameRecorder implements DecisionRecords {
                 Map<String, String> playerRecordingId = saveRecordedChannels(mediator.getGameId(), byAccount, mediator.getGameRulesSummary());
                 savePublicReplay(mediator, publicView);
                 saveView(mediator, ALL_VIEW, allView);
-                keepGameViews(mediator.getGameId(), playerRecordingId, true, casual(mediator.getLeague(), tournament));
+                keepGameViews(mediator.getGameId(), playerRecordingId, true, casual(mediator.getLeague(), tournament), mediator.getLeague(), tournament);
                 tellReplays(mediator, playerRecordingId);
                 if (mediator.getGameId() != null)
                     tellReplays(mediator, List.of(GAME_LINK + "$" + mediator.getGameId()));
@@ -545,7 +626,7 @@ public class GameRecorder implements DecisionRecords {
                 _kept = true;
                 try {
                     Map<String, String> recordings = finishReplays(game, replays);
-                    keepGameViews(game.getGameId(), recordings, recordings.containsKey(PUBLIC_VIEW), casual(game.getLeague(), event));
+                    keepGameViews(game.getGameId(), recordings, recordings.containsKey(PUBLIC_VIEW), casual(game.getLeague(), event), game.getLeague(), event);
                     tellReplays(game, recordings);
                     tellReplays(game, List.of(GAME_LINK + "$" + game.getGameId()));
                     List<BigGameDAO.Seat> stored = new ArrayList<>();
