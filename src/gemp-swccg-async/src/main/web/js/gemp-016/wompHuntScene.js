@@ -1,15 +1,15 @@
-// Desert run. No ship in front of the glass: the guns sit off the bottom of the screen.
-// The server still owns where everyone is. This machine only draws, and the crosshair is the mouse.
+// Desert run. The painting is the sky and the far cliffs. Creatures stand on the valley
+// floor and run toward the camera. Two frames each, feet on the sand.
 var WOMB = {
     desert: "img/womp-desert.jpg",
-    rat: "img/womp-rat.png",
-    ratLunge: "img/womp-rat-lunge.png",
-    ratDead: "img/womp-rat-dead.png",
-    scurrier: "img/womp-scurrier.png",
-    scurrierLunge: "img/womp-scurrier-lunge.png",
-    farmer: "img/womp-farmer.png",
-    farmerDown: "img/womp-farmer-down.png",
-    attack: "img/womp-attack.png"
+    ratA: "img/womp-rat-a.png",
+    ratB: "img/womp-rat-b.png",
+    ratDown: "img/womp-rat-down.png",
+    scurrierA: "img/womp-scurrier-a.png",
+    scurrierB: "img/womp-scurrier-b.png",
+    farmerA: "img/womp-farmer-a.png",
+    farmerB: "img/womp-farmer-b.png",
+    farmerDown: "img/womp-farmer-down.png"
 };
 
 function WompHuntScene(canvas) {
@@ -66,15 +66,17 @@ WompHuntScene.prototype.pointer = function (x, y) {
     this.mouseY = y;
 };
 
+// Valley floor. Depth 0 sits on the far trail. Depth 1 is the near sand.
+// half-width stays inside the painted path, not up on the cliffs.
 WompHuntScene.prototype.project = function (x, y) {
     var depth = Math.max(0, Math.min(1, (y - 80) / 420));
-    var scale = 0.45 + depth * 1.4;
+    var half = this.w * (0.07 + depth * 0.34);
     return {
-        x: this.w * (0.5 + (x - 500) / 1000 * scale),
-        y: this.h * (0.42 + depth * 0.4),
+        x: this.w * 0.5 + (x - 500) / 500 * half,
+        y: this.h * (0.50 + depth * 0.46),
         depth: depth,
-        scale: scale,
-        size: this.h * (0.055 + depth * 0.13)
+        scale: 0.45 + depth * 1.4,
+        size: this.h * (0.048 + depth * depth * 0.18)
     };
 };
 
@@ -82,13 +84,18 @@ WompHuntScene.prototype.worldAim = function () {
     var box = this.canvas.getBoundingClientRect();
     var nx = box.width ? this.mouseX / box.width : 0.5;
     var ny = box.height ? this.mouseY / box.height : 0.5;
-    var depth = (ny - 0.42) / 0.4;
+    var depth = (ny - 0.50) / 0.46;
     depth = Math.max(0.04, Math.min(1, depth));
-    var scale = 0.45 + depth * 1.4;
+    var half = (box.width || this.w) * (0.07 + depth * 0.34);
+    var sx = nx * (box.width || this.w);
     return {
-        x: 500 + (nx - 0.5) * 1000 / scale,
+        x: 500 + (sx - (box.width || this.w) * 0.5) / half * 500,
         y: 80 + depth * 420
     };
+};
+
+WompHuntScene.prototype.stepFrame = function (id) {
+    return (Math.floor(this.clock * 5.5 + id) % 2) === 0;
 };
 
 WompHuntScene.prototype.boom = function () {
@@ -223,11 +230,9 @@ WompHuntScene.prototype.drawDesert = function (g, w, h) {
     var rec = this.images[WOMB.desert];
     if (rec && rec.ready) {
         var img = rec.img;
-        var flying = this.mode === "fly" ? 1 : 0.25;
-        var cover = Math.max(w / img.width, h / img.height) * 1.14;
+        var cover = Math.max(w / img.width, h / img.height);
         var dw = img.width * cover, dh = img.height * cover;
-        var swing = (Math.sin(this.clock * 0.18 * flying + (flying < 1 ? 0.4 : 0)) + 1) / 2;
-        g.drawImage(img, (w - dw) * swing, (h - dh) * (0.35 + 0.08 * Math.sin(this.clock * 0.31)), dw, dh);
+        g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
     }
     var site = (this.view && this.view.site) || "";
     var wash = null;
@@ -275,21 +280,21 @@ WompHuntScene.prototype.sprite = function (g, url, x, y, height, opt) {
     opt = opt || {};
     var rec = this.images[url];
     var dw = height, dh = height;
+    var lift = opt.flat || 1;
+    dh = height * lift;
     if (rec && rec.ready && rec.img.height)
-        dw = height * (rec.img.width / rec.img.height);
+        dw = dh * (rec.img.width / rec.img.height);
     g.save();
     g.translate(x, y);
-    if (opt.rot)
-        g.rotate(opt.rot);
     g.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
     if (opt.shadow !== false) {
-        g.fillStyle = "rgba(40, 22, 8, 0.38)";
+        g.fillStyle = "rgba(40, 22, 8, 0.42)";
         g.beginPath();
-        g.ellipse(0, dh * 0.34, Math.max(8, dw * 0.22), Math.max(3, height * 0.045), 0, 0, Math.PI * 2);
+        g.ellipse(0, 1, Math.max(6, dw * 0.32), Math.max(2, height * 0.055), 0, 0, Math.PI * 2);
         g.fill();
     }
     if (rec && rec.ready)
-        g.drawImage(rec.img, -dw / 2, -dh / 2, dw, dh);
+        g.drawImage(rec.img, -dw / 2, -dh, dw, dh);
     else {
         g.fillStyle = opt.fallback || "#6a3b22";
         g.beginPath();
@@ -341,7 +346,7 @@ WompHuntScene.prototype.drawActors = function (g, dt) {
             if (age > 1.6)
                 continue;
             var spot = this.project(e.x, e.y);
-            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, spot.size * 0.85, { alpha: 1 - age / 1.6 });
+            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, spot.size * 1.15, { flat: 0.62, alpha: 1 - age / 1.6 });
             continue;
         }
         if (item.kind === "person" && coverNpc[e.id])
@@ -350,25 +355,28 @@ WompHuntScene.prototype.drawActors = function (g, dt) {
             continue;
         var s = this.follow((item.kind === "person" ? "n" : "p") + e.id, e.x, e.y, dt);
         spot = this.project(s.x, s.y);
-        var bob = Math.sin(this.clock * (e.lunging ? 14 : 8) + e.id) * (e.lunging ? 7 : 4);
+        var planted = this.stepFrame(e.id);
+        var bob = planted ? 0 : -Math.max(2, spot.size * 0.08);
         if (item.kind === "person") {
-            this.sprite(g, WOMB.farmer, spot.x, spot.y + bob, spot.size * 1.15);
+            this.sprite(g, planted ? WOMB.farmerA : WOMB.farmerB, spot.x, spot.y + bob, spot.size * 1.05);
             continue;
         }
-        var url = e.scurrier ? (e.lunging ? WOMB.scurrierLunge : WOMB.scurrier) : (e.lunging ? WOMB.ratLunge : WOMB.rat);
-        var tall = spot.size * (e.scurrier ? 0.72 : 0.92) * (e.boss ? 1.55 : e.hitsNeeded > 1 ? 1.18 : 1) * (e.lunging ? 1.22 : 1);
+        var url = e.scurrier
+            ? ((e.lunging || !planted) ? WOMB.scurrierB : WOMB.scurrierA)
+            : ((e.lunging || !planted) ? WOMB.ratB : WOMB.ratA);
+        var tall = spot.size * (e.scurrier ? 0.82 : 1) * (e.boss ? 1.45 : e.hitsNeeded > 1 ? 1.12 : 1) * (e.lunging ? 1.12 : 1);
         if (e.lunging) {
             var pulse = (Math.sin(this.clock * 16) + 1) / 2;
-            g.strokeStyle = "rgba(255, 54, 36, " + (0.35 + pulse * 0.55) + ")";
+            g.strokeStyle = "rgba(255, 54, 36, " + (0.4 + pulse * 0.5) + ")";
             g.lineWidth = e.boss ? 4 : 2.5;
             g.beginPath();
-            g.ellipse(spot.x, spot.y + tall * 0.28, tall * 0.7, tall * 0.16, 0, 0, Math.PI * 2);
+            g.ellipse(spot.x, spot.y, tall * 0.55, Math.max(4, tall * 0.1), 0, 0, Math.PI * 2);
             g.stroke();
         }
         this.sprite(g, url, spot.x, spot.y + bob, tall);
         if (e.hits > 0 && e.alive) {
-            g.fillStyle = "rgba(255,255,255," + (0.25 + 0.15 * Math.sin(this.clock * 10 + e.id)) + ")";
-            g.fillRect(spot.x - tall * 0.35, spot.y - tall * 0.55, tall * 0.7 * (e.hits / e.hitsNeeded), 3);
+            g.fillStyle = "rgba(255,236,200,0.9)";
+            g.fillRect(spot.x - tall * 0.22, spot.y - tall - 8, tall * 0.44 * (e.hits / e.hitsNeeded), 3);
         }
     }
 };
@@ -416,13 +424,12 @@ WompHuntScene.prototype.drawCorpses = function (g, dt) {
             continue;
         }
         spot = this.project(c.x, c.y);
-        spin = k * (c.scurrier ? 2.2 : 1.4);
-        var url = c.scurrier ? WOMB.scurrier : WOMB.ratDead;
-        var tall = spot.size * (c.boss ? 1.5 : 0.95) * (1 - k * 0.35);
-        this.sprite(g, url, spot.x, spot.y - (1 - k) * 10, tall, {
-            rot: spin,
+        var url = c.scurrier ? WOMB.scurrierB : WOMB.ratDown;
+        var tall = spot.size * (c.boss ? 1.35 : 1) * (1 - k * 0.2);
+        this.sprite(g, url, spot.x, spot.y + k * 6, tall, {
+            flat: c.scurrier ? 0.72 : 0.5,
             alpha: 1 - k,
-            shadow: k < 0.45
+            shadow: k < 0.55
         });
     }
 };
@@ -438,23 +445,18 @@ WompHuntScene.prototype.drawDramas = function (g, dt) {
             continue;
         }
         spot = this.project(d.x || 500, d.y || 300);
-        tall = spot.size * 1.7;
-        if (age < 0.95) {
-            var url = d.scurrier ? WOMB.scurrierLunge : WOMB.attack;
-            var hop = Math.sin(age * 18) * 6;
-            this.sprite(g, url, spot.x, spot.y + hop, d.scurrier ? tall * 0.8 : tall, { shadow: true });
-            if (d.scurrier)
-                this.sprite(g, WOMB.farmer, spot.x + tall * 0.15, spot.y, spot.size * 1.05);
+        tall = spot.size;
+        var beast = d.scurrier ? WOMB.scurrierB : WOMB.ratB;
+        if (age < 0.75) {
+            this.sprite(g, this.stepFrame(2) ? WOMB.farmerA : WOMB.farmerB, spot.x, spot.y, tall * 1.05);
+            this.sprite(g, beast, spot.x + tall * 0.05, spot.y + tall * 0.08, tall * (d.scurrier ? 0.9 : 1.12));
         } else if (d.eaten) {
             var fade = age < 2 ? 1 : 1 - (age - 2) / 0.3;
-            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, spot.size * 0.95, { alpha: Math.max(0, fade) });
+            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, tall * 1.15, { flat: 0.62, alpha: Math.max(0, fade) });
         } else {
-            var away = (age - 0.95) * 90;
-            this.sprite(g, WOMB.farmer, spot.x, spot.y, spot.size * 1.1);
-            this.sprite(g, d.scurrier ? WOMB.scurrier : WOMB.ratLunge, spot.x - away, spot.y - away * 0.15, spot.size * 0.8, {
-                alpha: Math.max(0, 1 - (age - 0.95) / 0.8),
-                rot: -0.4
-            });
+            var away = (age - 0.75) * tall * 0.9;
+            this.sprite(g, WOMB.farmerA, spot.x, spot.y, tall * 1.05);
+            this.sprite(g, beast, spot.x, spot.y + away, tall * 0.9, { alpha: Math.max(0, 1 - (age - 0.75) / 0.9) });
         }
     }
 };
