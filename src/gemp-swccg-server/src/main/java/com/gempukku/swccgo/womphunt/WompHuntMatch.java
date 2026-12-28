@@ -163,6 +163,7 @@ public final class WompHuntMatch {
         final double x;
         double y;
         boolean alive = true;
+        boolean running;
 
         Npc(int id, String name, int power, int ability, Weapon weapon, double x, double y) {
             this.id = id;
@@ -418,17 +419,19 @@ public final class WompHuntMatch {
             if (dist <= BITE_RANGE && now >= pest.biteReadyAt)
                 bite(pest, target, now);
         }
-        double rush = 18 * seconds;
+        double walk = 16 * seconds;
+        double run = 40 * seconds;
         for (Npc npc : npcs) {
             if (!npc.alive)
                 continue;
-            npc.y += rush;
+            npc.running = chased(npc);
+            npc.y += npc.running ? run : walk;
             if (npc.y > 505)
                 npc.alive = false;
         }
         for (Pest pest : pests) {
             if (pest.alive)
-                pest.y = Math.min(520, pest.y + rush * 0.35);
+                pest.y = Math.min(520, pest.y + 18 * seconds * 0.35);
         }
         dropOldClips(now);
         if (packCleared())
@@ -590,6 +593,14 @@ public final class WompHuntMatch {
             if (pest != self && pest.alive && !pest.scurrier)
                 n++;
         return n;
+    }
+
+    private boolean chased(Npc npc) {
+        for (Pest pest : pests) {
+            if (pest.alive && Math.hypot(pest.x - npc.x, pest.y - npc.y) < 200)
+                return true;
+        }
+        return false;
     }
 
     private Npc nearestLiving(Pest pest) {
@@ -803,6 +814,7 @@ public final class WompHuntMatch {
             row.put("x", npc.x);
             row.put("y", npc.y);
             row.put("alive", npc.alive);
+            row.put("running", npc.running);
             row.put("zone", zoneOwner(npc.x, zones));
             npcRows.add(row);
         }

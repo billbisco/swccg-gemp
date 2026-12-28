@@ -1,5 +1,5 @@
 // Desert run. The painting is the sky and the far cliffs. Creatures stand on the valley
-// floor and run toward the camera. Farmers and womp rats play a keyed run cycle.
+// floor. People walk until a pest is close, then run. Each named body has its own cycle.
 var WOMB = {
     desert: "img/womp-desert.jpg",
     ratA: "img/womp-rat-a.png",
@@ -41,13 +41,26 @@ function WompHuntScene(canvas) {
         this.load(WOMB[key]);
     this.farmerRun = [];
     this.ratRun = [];
-    var i;
+    this.cycles = {};
+    var i, n, prefix, bodies;
     for (i = 0; i < 12; i++) {
-        var n = (i < 10 ? "0" : "") + i;
+        n = (i < 10 ? "0" : "") + i;
         this.farmerRun.push("img/womp-run/farmer-" + n + ".png");
         this.ratRun.push("img/womp-run/rat-" + n + ".png");
         this.load(this.farmerRun[i]);
         this.load(this.ratRun[i]);
+    }
+    bodies = ["farmer-walk", "farmer-hit", "rat-attack", "rat-death", "scurrier",
+        "luke", "owen", "jawa", "tusken", "djas", "obiwan", "camie", "biggs", "beru",
+        "corellian", "stormtrooper", "sandtrooper", "greedo", "wuher"];
+    for (i = 0; i < bodies.length; i++) {
+        prefix = bodies[i];
+        this.cycles[prefix] = [];
+        for (n = 0; n < 12; n++) {
+            var file = "img/womp-run/" + prefix + "-" + (n < 10 ? "0" : "") + n + ".png";
+            this.cycles[prefix].push(file);
+            this.load(file);
+        }
     }
     for (i = 0; i < 48; i++)
         this.motes.push({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, s: 0.6 + Math.random() * 1.6 });
@@ -108,8 +121,68 @@ WompHuntScene.prototype.stepFrame = function (id) {
 };
 
 WompHuntScene.prototype.runFrame = function (frames, id) {
-    var i = Math.floor(this.clock * 12 + id * 2) % frames.length;
+    return this.cycleFrame(frames, id, 12);
+};
+
+WompHuntScene.prototype.cycleFrame = function (frames, id, fps) {
+    var i = Math.floor(this.clock * fps + id * 2) % frames.length;
     return frames[i];
+};
+
+WompHuntScene.prototype.shotFrame = function (frames, age, span) {
+    var i = Math.max(0, Math.min(frames.length - 1, Math.floor(age / span * frames.length)));
+    return frames[i];
+};
+
+WompHuntScene.prototype.bodyOf = function (name) {
+    if (!name)
+        return "farmer";
+    if (name.indexOf("Luke") === 0)
+        return "luke";
+    if (name === "Camie")
+        return "camie";
+    if (name === "Biggs Darklighter")
+        return "biggs";
+    if (name === "Owen Lars" || name === "Owen Lars & Beru Lars")
+        return "owen";
+    if (name === "Beru Lars")
+        return "beru";
+    if (name === "Jawa")
+        return "jawa";
+    if (name === "Tusken Raider")
+        return "tusken";
+    if (name === "Corellian")
+        return "corellian";
+    if (name === "Stormtrooper")
+        return "stormtrooper";
+    if (name === "Sandtrooper")
+        return "sandtrooper";
+    if (name === "Greedo")
+        return "greedo";
+    if (name === "Wuher")
+        return "wuher";
+    if (name === "Djas Puhr")
+        return "djas";
+    if (name.indexOf("Obi-Wan") === 0)
+        return "obiwan";
+    return "farmer";
+};
+
+WompHuntScene.prototype.personUrl = function (npc, running) {
+    var body = this.bodyOf(npc && npc.name);
+    var fps = running ? 12 : 8;
+    if (body === "farmer")
+        return this.cycleFrame(running ? this.farmerRun : this.cycles["farmer-walk"], npc.id, fps);
+    return this.cycleFrame(this.cycles[body], npc.id, fps);
+};
+
+WompHuntScene.prototype.drawPerson = function (g, npc, x, y, tall, running, opt) {
+    if (npc && npc.name === "Owen Lars & Beru Lars") {
+        this.sprite(g, this.cycleFrame(this.cycles.owen, npc.id, running ? 12 : 8), x - tall * 0.28, y, tall * 0.92, opt);
+        this.sprite(g, this.cycleFrame(this.cycles.beru, npc.id + 3, running ? 12 : 8), x + tall * 0.28, y, tall * 0.92, opt);
+        return;
+    }
+    this.sprite(g, this.personUrl(npc, running), x, y, tall, opt);
 };
 
 WompHuntScene.prototype.boom = function () {
@@ -166,7 +239,7 @@ WompHuntScene.prototype.absorb = function (view) {
         if (!p.alive && !this.deathNoted[id]) {
             this.deathNoted[id] = true;
             old = this.smooth["p" + id] || { x: p.x, y: p.y };
-            this.corpses.push({ x: old.x, y: old.y, scurrier: p.scurrier, boss: p.boss, age: 0, life: p.boss ? 1.15 : 0.85 });
+            this.corpses.push({ x: old.x, y: old.y, scurrier: p.scurrier, boss: p.boss, age: 0, life: p.boss ? 1.45 : 1.15 });
             this.burst(old.x, old.y, p.boss ? 22 : 12);
             this.shake = Math.max(this.shake, p.boss ? 18 : 9);
         }
@@ -274,7 +347,13 @@ WompHuntScene.prototype.drawDesert = function (g, w, h) {
 WompHuntScene.prototype.drawSand = function (g, w, h, dt) {
     if (this.mode !== "fly")
         return;
-    this.sandShift = (this.sandShift || 0) + dt * 36;
+    var rushing = false;
+    var npcs = (this.view && this.view.npcs) || [];
+    var n;
+    for (n = 0; n < npcs.length; n++)
+        if (npcs[n].alive && npcs[n].running)
+            rushing = true;
+    this.sandShift = (this.sandShift || 0) + dt * (rushing ? 64 : 28);
     var i, depth, y, x, s;
     for (i = 0; i < 56; i++) {
         depth = (i * 0.173 + this.sandShift * 0.012) % 1;
@@ -376,7 +455,10 @@ WompHuntScene.prototype.drawActors = function (g, dt) {
             if (age > 1.6)
                 continue;
             var spot = this.project(e.x, e.y);
-            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, spot.size * 1.15, { flat: 0.62, alpha: 1 - age / 1.6 });
+            if (this.bodyOf(e.name) === "farmer")
+                this.sprite(g, this.cycles["farmer-hit"][11], spot.x, spot.y, spot.size * 1.15, { alpha: 1 - age / 1.6 });
+            else
+                this.drawPerson(g, e, spot.x, spot.y, spot.size * 1.05, false, { flat: 0.62, alpha: 1 - age / 1.6 });
             continue;
         }
         if (item.kind === "person" && coverNpc[e.id])
@@ -388,11 +470,11 @@ WompHuntScene.prototype.drawActors = function (g, dt) {
         var planted = this.stepFrame(e.id);
         var bob = planted ? 0 : -Math.max(2, spot.size * 0.08);
         if (item.kind === "person") {
-            this.sprite(g, this.runFrame(this.farmerRun, e.id), spot.x, spot.y, spot.size * 1.05);
+            this.drawPerson(g, e, spot.x, spot.y, spot.size * 1.05, !!e.running);
             continue;
         }
         var url = e.scurrier
-            ? ((e.lunging || !planted) ? WOMB.scurrierB : WOMB.scurrierA)
+            ? this.cycleFrame(this.cycles.scurrier, e.id, e.lunging ? 14 : 12)
             : this.runFrame(this.ratRun, e.id);
         var tall = spot.size * (e.scurrier ? 0.82 : 1) * (e.boss ? 1.45 : e.hitsNeeded > 1 ? 1.12 : 1) * (e.lunging ? 1.12 : 1);
         if (e.lunging) {
@@ -454,10 +536,12 @@ WompHuntScene.prototype.drawCorpses = function (g, dt) {
             continue;
         }
         spot = this.project(c.x, c.y);
-        var url = c.scurrier ? WOMB.scurrierB : WOMB.ratDown;
-        var tall = spot.size * (c.boss ? 1.35 : 1) * (1 - k * 0.2);
-        this.sprite(g, url, spot.x, spot.y + k * 6, tall, {
-            flat: c.scurrier ? 0.72 : 0.5,
+        var url = c.scurrier
+            ? this.cycles.scurrier[11]
+            : this.shotFrame(this.cycles["rat-death"], Math.min(c.age, 0.95), 0.95);
+        var tall = spot.size * (c.boss ? 1.35 : 1) * (c.scurrier ? 0.9 : 1);
+        this.sprite(g, url, spot.x, spot.y + k * 4, tall, {
+            flat: c.scurrier ? 0.72 : 1,
             alpha: 1 - k,
             shadow: k < 0.55
         });
@@ -476,17 +560,28 @@ WompHuntScene.prototype.drawDramas = function (g, dt) {
         }
         spot = this.project(d.x || 500, d.y || 300);
         tall = spot.size;
-        var beast = d.scurrier ? WOMB.scurrierB : this.runFrame(this.ratRun, 2);
-        if (age < 0.75) {
-            this.sprite(g, this.runFrame(this.farmerRun, 2), spot.x, spot.y, tall * 1.05);
-            this.sprite(g, beast, spot.x + tall * 0.05, spot.y + tall * 0.08, tall * (d.scurrier ? 0.9 : 1.12));
+        var npc = this.closestNpc(d.npc, d.x, d.y) || { id: 2, name: d.npc, running: true };
+        var farmer = this.bodyOf(npc.name) === "farmer";
+        var beast = d.scurrier
+            ? this.cycleFrame(this.cycles.scurrier, 2, 14)
+            : this.shotFrame(this.cycles["rat-attack"], Math.min(age, 0.85), 0.85);
+        if (age < 0.85) {
+            if (farmer)
+                this.sprite(g, this.shotFrame(this.cycles["farmer-hit"], age, 1.7), spot.x, spot.y, tall * 1.08);
+            else
+                this.drawPerson(g, npc, spot.x - tall * 0.04, spot.y, tall * 1.05, true);
+            this.sprite(g, beast, spot.x + tall * 0.08, spot.y + tall * 0.1, tall * (d.scurrier ? 0.9 : 1.14));
         } else if (d.eaten) {
             var fade = age < 2 ? 1 : 1 - (age - 2) / 0.3;
-            this.sprite(g, WOMB.farmerDown, spot.x, spot.y, tall * 1.15, { flat: 0.62, alpha: Math.max(0, fade) });
+            if (farmer)
+                this.sprite(g, this.shotFrame(this.cycles["farmer-hit"], Math.min(age, 1.7), 1.7), spot.x, spot.y, tall * 1.15, { alpha: Math.max(0, fade) });
+            else
+                this.drawPerson(g, npc, spot.x, spot.y, tall * 1.05, false, { flat: 0.62, alpha: Math.max(0, fade) });
+            this.sprite(g, beast, spot.x + tall * 0.08, spot.y + tall * 0.1, tall * (d.scurrier ? 0.9 : 1.05), { alpha: Math.max(0, fade) });
         } else {
-            var away = (age - 0.75) * tall * 0.9;
-            this.sprite(g, this.runFrame(this.farmerRun, 2), spot.x, spot.y, tall * 1.05);
-            this.sprite(g, beast, spot.x, spot.y + away, tall * 0.9, { alpha: Math.max(0, 1 - (age - 0.75) / 0.9) });
+            var away = (age - 0.85) * tall * 0.9;
+            this.drawPerson(g, npc, spot.x, spot.y, tall * 1.05, true);
+            this.sprite(g, d.scurrier ? beast : this.runFrame(this.ratRun, 2), spot.x, spot.y + away, tall * 0.9, { alpha: Math.max(0, 1 - (age - 0.85) / 0.9) });
         }
     }
 };
