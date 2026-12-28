@@ -608,12 +608,10 @@ public class SwccgGameMediator {
 
             @Override
             public void gameFinished(String winner, String winReason, Map<String, String> losers, String winnerSide, String loserSide) {
-                end();
             }
 
             @Override
             public void gameFinishedForSeats(SeatPlan seats, java.util.List<String> winners, String winReason, Map<String, String> losers) {
-                end();
             }
 
             @Override
@@ -2002,6 +2000,20 @@ public class SwccgGameMediator {
         SaveHooks hooks = _saveHooks;
         if (hooks != null)
             hooks.answered(playerId, answer);
+        if (_swccgoGame != null && _swccgoGame.isFinished())
+            closeDecisions();
+    }
+
+    /** The game is over: the last answer keeps the position hash of the end, and the file stays. */
+    private void closeDecisions() {
+        DecisionRecords records = _decisions;
+        if (records == null)
+            return;
+        try {
+            records.finish(_gameId, _swccgoGame);
+        } catch (RuntimeException e) {
+            LOG.error("Game " + _gameId + " decision record was not closed", e);
+        }
     }
 
     private void touched(String playerId) {
@@ -2677,7 +2689,8 @@ public class SwccgGameMediator {
             _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
             answered(DecisionLog.Mark.OUT.of(playerId), GameEndReason.LOSS__DECISION_TIMEOUT.name());
             startClocks();
-        }
+        } else
+            answered(DecisionLog.Mark.OUT.of(playerId), GameEndReason.LOSS__DECISION_TIMEOUT.name());
     }
 
     /**
@@ -2689,8 +2702,10 @@ public class SwccgGameMediator {
         if (_tape != null)
             _tape.trying(DecisionLog.Mark.OUT.of(playerId), reason.name(), null);
         _swccgoGame.playerLost(playerId, reason);
-        if (!_manySeats || _swccgoGame.isFinished())
+        if (!_manySeats || _swccgoGame.isFinished()) {
+            answered(DecisionLog.Mark.OUT.of(playerId), reason.name());
             return;
+        }
         try {
             _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
             answered(DecisionLog.Mark.OUT.of(playerId), reason.name());

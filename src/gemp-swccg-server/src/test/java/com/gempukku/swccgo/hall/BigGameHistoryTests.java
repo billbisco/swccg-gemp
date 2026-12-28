@@ -8,6 +8,9 @@ import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.GameHistoryService;
 import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.save.DecisionLog;
+import com.gempukku.swccgo.game.save.GameResumer;
+import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.game.ParticipantCommunicationVisitor;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.PrivateInformationException;
@@ -104,6 +107,14 @@ public class BigGameHistoryTests extends SeatsHallGame {
         }
     }
 
+    /** The kept log, played again from its header, matches every logged position hash. */
+    private void replayAgrees(DecisionLog log) throws Exception {
+        String json = java.nio.file.Files.readString(java.nio.file.Path.of(_replays.getRoot().getPath(), "records", _gameId + ".header.json"));
+        GameSaveHeader header = GameSaveHeader.fromJson(json);
+        SaveRoot root = GameFromHeader.start(header, VirtualTableScenario._formatLibrary, VirtualTableScenario._cardLibrary, null);
+        GameResumer.replay(root, log.getEntries(), 0);
+    }
+
     private static List<Element> events(Element replay) {
         List<Element> events = new ArrayList<>();
         for (int i = 0; i < replay.getChildNodes().getLength(); i++)
@@ -160,6 +171,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
         assertNotNull(decisions);
         assertTrue(decisions.size() > 10);
         assertTrue(decisions.getEntries().stream().anyMatch(e -> e.hash() != null));
+        replayAgrees(decisions);
         assertEquals("nothing is left of the files that grew with the game", 0, new java.io.File(_replays.getRoot(), "~unfinished").list().length);
         //test3: nothing that counts heard of the game: not the games for two, the statistics or a league
         verify(_twoPlayerHistory, never()).addGameHistory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
