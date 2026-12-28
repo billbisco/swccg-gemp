@@ -626,6 +626,12 @@ var SabaccTablePage = (function () {
             }
             body.append(row);
         } else if (text.indexOf("Choose card to clone value") === 0) {
+            if (this.pendingClone != null) {
+                var pending = this.pendingClone;
+                this.pendingClone = null;
+                this.decide(decision.id, String(pending));
+                return panel;
+            }
             title.text("Copy the value of which card?");
             var choices = decision.choices || [];
             var boxes = [], size = this.dealerFaceUp(v) ? 60 : 70;
@@ -645,6 +651,24 @@ var SabaccTablePage = (function () {
                 (function (i) {
                     actions.append($("<button type='button' class='sb-btn" + (i === 0 ? " sb-btn-primary" : "") + "'></button>").text(results[i]).bind("click", function () { that.decide(decision.id, String(i)); }));
                 })(i);
+            }
+            if (text.indexOf("as the clone card value") >= 0) {
+                var handCards = ((v.punterHand || {}).cards) || [];
+                var cloneChoices = [], cloneSize = this.dealerFaceUp(v) ? 60 : 70;
+                for (var h = 0; h < handCards.length; h++) {
+                    if (handCards[h].kind === "clone")
+                        continue;
+                    (function (card) {
+                        cloneChoices.push(that.cardBox(card, cloneSize, { selectable: true, onSelect: function () {
+                            that.pendingClone = card.cardId;
+                            that.decide(decision.id, "1");
+                        } }));
+                    })(handCards[h]);
+                }
+                if (cloneChoices.length) {
+                    body.append($("<div class='sb-panel-line sb-panel-hint'></div>").text("Or copy another card."));
+                    body.append(this.fan(cloneChoices, this.overlapFor(cloneChoices.length, cloneSize, -14, 520)).addClass("sb-clone-row"));
+                }
             }
         }
         // "Aid: Best values" is a table option (off by default): the table sets your values only if you chose it

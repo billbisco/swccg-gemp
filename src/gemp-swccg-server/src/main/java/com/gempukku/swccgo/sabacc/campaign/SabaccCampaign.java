@@ -171,6 +171,17 @@ public class SabaccCampaign {
     }
 
     private boolean requirementsMet(CampaignState state, CampaignBook.Chapter chapter, CampaignBook.Opponent opponent) {
+        String key = CampaignState.key(chapter.id(), opponent.dealerId());
+        if (state.beaten.contains(key))
+            return true;
+        if (opponent.requiresAny() > 0) {
+            int beaten = 0;
+            for (CampaignBook.Opponent other : chapter.opponents()) {
+                if (!other.isBoss() && state.beaten.contains(CampaignState.key(chapter.id(), other.dealerId())))
+                    beaten++;
+            }
+            return beaten >= opponent.requiresAny();
+        }
         for (String needed : opponent.requiresBeaten())
             if (!state.beaten.contains(CampaignState.key(chapter.id(), needed)))
                 return false;
@@ -313,12 +324,14 @@ public class SabaccCampaign {
             dealer = dealerFor(opponent, state);
             if (dealer == null)
                 throw new CampaignException("That dealer has no deck yet.");
-            if (state.purse < Math.max(opponent.minBet(), opponent.requiresPurse()))
-                throw new CampaignException("You need " + Math.max(opponent.minBet(), opponent.requiresPurse())
-                        + " credits in your purse to sit with " + dealer.getName() + ".");
             String key = CampaignState.key(chapter.id(), opponent.dealerId());
-            if (state.beaten.contains(key))
+            boolean rematch = state.beaten.contains(key);
+            int need = rematch ? opponent.minBet() : Math.max(opponent.minBet(), opponent.requiresPurse());
+            if (state.purse < need)
+                throw new CampaignException("You need " + need + " credits in your purse to sit with " + dealer.getName() + ".");
+            if (rematch)
                 state.bankLeft.put(key, opponent.bank());
+            save(player, state);
             playersDeck = opposite(dealer);
             sitting = new Sitting(player, chapter, opponent, dealer);
             // Lando's last stand: his bank is under a quarter, so this sitting is the scripted final hand (#1828)
@@ -944,13 +957,15 @@ public class SabaccCampaign {
                         names.add(d != null ? d.getName() : needed);
                     }
                     requires.put("beaten", names);
+                    requires.put("any", opponent.requiresAny());
                     requires.put("purse", opponent.requiresPurse());
                     o.put("requires", requires);
-                    int need = Math.max(opponent.minBet(), opponent.requiresPurse());
+                    int need = beaten ? opponent.minBet() : Math.max(opponent.minBet(), opponent.requiresPurse());
                     boolean canSit = state.started && state.activeGameId == null && state.prologueGameId == null && !state.inPrologue() && met && state.purse >= need && dealer != null;
                     o.put("canSit", canSit);
                     if (!canSit)
-                        o.put("why", !met ? "Beat " + String.join(" and ", names) + " first"
+                        o.put("why", !met ? (opponent.requiresAny() > 0 ? "Beat any " + opponent.requiresAny() + " gamblers here first"
+                                : "Beat " + String.join(" and ", names) + " first")
                                 : state.purse < need ? "You need " + need + " credits" : state.activeGameId != null ? "You're at a table" : "Not yet");
                     opponents.add(o);
                 }

@@ -204,6 +204,7 @@
             card.append($("<div class='sb-closed-line'></div>").text(net > 0 ? "You're up " + this.plain(net, v.currency) + "." : net < 0 ? "You're down " + this.plain(-net, v.currency) + "." : "You broke even."));
         card.append($("<div class='sb-closed-line sb-camp-purse-line'></div>").text("Purse: " + this.money(c.purse != null ? c.purse : v.balance, v.currency)));
         card.append($("<a class='sb-btn sb-btn-primary'></a>").attr("href", campaignUrl()).text("Back to the campaign"));
+        card.append($("<a class='sb-btn'></a>").attr("href", "hall.html").text("Back to the Hall"));
         overlay.append(card);
     };
 

@@ -61,7 +61,35 @@
     {
      "id": "tatooine-outro-1",
      "title": "Hero no more",
-     "text": "R'kik's pouch is empty and his pride is worse. A bet is a bet: the Jawas haul you across the Dune Sea and drop you at the gates of Jabba's palace."
+     "text": "R'kik's pouch is empty and his price is worse. A deal is a deal. The Jawas transport you on their sandcrawler across the Dune Sea and to the gates of Jabba's palace.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/sandcrawler.jpg",
+       "transition": "fade",
+       "text": "The sandcrawler crosses the Dune Sea."
+      },
+      {
+       "bg": "images/sabacc/bg-palace-ds.png",
+       "transition": "fade",
+       "hold": 1400
+      },
+      {
+       "bg": "images/sabacc/campaign/palace-entrance.jpg",
+       "transition": "fade",
+       "speaker": "Ke Chu Ke Kukuta",
+       "portrait": "images/sabacc/people/kukuta.png",
+       "text": "Chuba. Who is there, and what do you want?"
+      },
+      {
+       "speaker": "You",
+       "text": "I have come to see Jabba. I have plenty of credits."
+      },
+      {
+       "speaker": "Bib Fortuna",
+       "portrait": "images/sabacc/people/bib.png",
+       "text": "Wait. When Jabba is ready, you will be called."
+      }
+     ]
     }
    ],
    "prize": {
@@ -96,10 +124,7 @@
      "pays": 1.71,
      "blurb": "R'kik D'nec, Hero of the Dune Sea. Wins double on a perfect sabacc and never lets you forget it. Beat him and the Jawas will take you to Jabba.",
      "requires": {
-      "beaten": [
-       "kitwik",
-       "ootoo"
-      ],
+      "any": 2,
       "purse": 40
      }
     }
@@ -115,14 +140,32 @@
     {
      "id": "palace-intro-1",
      "title": "Jabba's palace",
-     "text": "Bib Fortuna takes a tip at the door and lets you in. Every gambler in the palace owes Jabba something. Win enough from them, and the Hutt himself might deal you in."
+     "text": "Bib Fortuna takes a tip at the door and tells you to wait. Every gambler in the palace owes Jabba something. Beat any two of them, and the Hutt himself might deal you in."
     }
    ],
    "outro": [
     {
      "id": "palace-outro-1",
      "title": "The Hutt's fury",
-     "text": "Jabba roars, the band stops, and Salacious Crumb hides under a cushion. But a bet is a bet in front of the whole court, and you have enough to buy a ship."
+     "text": "Jabba roars in Huttese. A bet is a bet. Take the ship.",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/palace-audience.jpg",
+       "speaker": "Jabba the Hutt",
+       "portrait": "images/sabacc/campaign/jabba.png",
+       "text": "A bet is a bet. Take the ship."
+      },
+      {
+       "bg": "images/sabacc/people/bom.jpg",
+       "transition": "fade",
+       "text": "Bom Vimdin looks up from his cell."
+      },
+      {
+       "bg": "images/sabacc/campaign/docking-bay-94.jpg",
+       "transition": "fade",
+       "text": "The landing craft lifts from Docking Bay 94."
+      }
+     ]
     },
     {
      "id": "palace-outro-2",
@@ -178,6 +221,15 @@
      "blurb": "A smuggler who bets on how long the rancor's victims last. He is taking bets on you."
     },
     {
+     "dealerId": "malakili",
+     "role": "regular",
+     "bank": 200,
+     "minBet": 10,
+     "maxBet": 80,
+     "pays": 1.55,
+     "blurb": "Malakili, the rancor keeper. While he sits with you, the beast stays behind the gate. Beat him and he tells you to run."
+    },
+    {
      "dealerId": "jabba",
      "role": "boss",
      "bank": 600,
@@ -186,13 +238,8 @@
      "pays": 1.39,
      "blurb": "Jabba the Hutt. He plays for his spare freighter, and he hates to lose. Win his whole pot and his court will see him beaten.",
      "requires": {
-      "beaten": [
-       "doallyn",
-       "max-rebo",
-       "vedain",
-       "thul-fain"
-      ],
-      "purse": 160
+      "any": 2,
+      "purse": 100
      }
     }
    ]
@@ -208,13 +255,37 @@
     {
      "id": "deathstar-intro-1",
      "title": "So much for safe passage",
-     "text": "You barely clear the atmosphere before a Star Destroyer fills the viewport. Your ship is seized, and you are taken to the Death Star.",
-     "art": "campaign/page-isd.png"
+     "text": "The landing craft lifts from Docking Bay 94. A Star Destroyer waits above Tatooine, tractor beam already reaching for the ship.",
+     "art": "campaign/page-isd.png",
+     "beats": [
+      {
+       "bg": "images/sabacc/campaign/star-destroyer.jpg",
+       "transition": "fade",
+       "text": "A Star Destroyer waits above Tatooine."
+      },
+      {
+       "bg": "images/sabacc/campaign/tractor-beam.jpg",
+       "transition": "fade",
+       "text": "The tractor beam draws the landing craft in."
+      },
+      {
+       "bg": "images/sabacc/campaign/death-star.jpg",
+       "transition": "fade",
+       "text": "The Death Star fills the sky."
+      },
+      {
+       "bg": "images/sabacc/campaign/docking-bay-327.jpg",
+       "transition": "fade",
+       "speaker": "Officer Evax",
+       "portrait": "images/sabacc/people/officer-evax.png",
+       "text": "Your ship stays here until the release is signed."
+      }
+     ]
     },
     {
      "id": "deathstar-intro-2",
      "title": "The search",
-     "text": "Troopers are taking your ship apart in Docking Bay 327. The officer in charge will sign a release for the right fee. The troopers in the hangar want a game. You need their credits."
+     "text": "The Star Destroyer carries you to the Death Star. In Docking Bay 327 an Imperial officer will sign a release for the right fee. The troopers in the hangar want a game."
     }
    ],
    "outro": [
@@ -260,13 +331,13 @@
      "blurb": "A detention block guard who volunteered for prison detail. Enjoys Imperial justice a little too much."
     },
     {
-     "dealerId": "felth",
+     "dealerId": "ds-trooper",
      "role": "regular",
      "bank": 400,
      "minBet": 20,
      "maxBet": 200,
      "pays": 2.0,
-     "blurb": "A sandtrooper on leave, rumored to have misgivings about Imperial methods. Easy to talk to."
+     "blurb": "A Death Star trooper off duty in Docking Bay 327. He plays for credits he is not supposed to have."
     },
     {
      "dealerId": "treidum",
@@ -277,11 +348,7 @@
      "pays": 3.0,
      "blurb": "Lt. Pol Treidum, gantry officer of Docking Bay 327, paranoid about Rebel spies. Bring his bribe and he plays you double or nothing for your freighter.",
      "requires": {
-      "beaten": [
-       "grenwick",
-       "prescott",
-       "felth"
-      ],
+      "any": 2,
       "purse": 320
      }
     }
@@ -350,11 +417,7 @@
      "pays": 1.73,
      "blurb": "Commander Vanden Willard, who runs the Massassi base. He knows where Lando went, and he'll tell you if you beat him.",
      "requires": {
-      "beaten": [
-       "yavin-trooper",
-       "rebel-guard",
-       "tiree"
-      ],
+      "any": 2,
       "purse": 640
      }
     }
@@ -424,10 +487,7 @@
      "pays": 1.48,
      "blurb": "Lando Calrissian, Baron Administrator of Cloud City. Charming, generous, and he cheats. Call him on it, and win his whole bank.",
      "requires": {
-      "beaten": [
-       "stoo-vees",
-       "brangus"
-      ],
+      "any": 2,
       "purse": 1200
      }
     }

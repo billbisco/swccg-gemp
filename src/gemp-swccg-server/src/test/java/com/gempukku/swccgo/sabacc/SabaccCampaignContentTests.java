@@ -106,8 +106,11 @@ public class SabaccCampaignContentTests {
                     bosses++;
                     JSONObject requires = opponent.getJSONObject("requires");
                     assertNotNull(id + " requires", requires);
-                    for (Object b : requires.getJSONArray("beaten"))
-                        assertTrue(id + " requires " + b + " from its own chapter", inChapter.contains(b));
+                    if (requires.getJSONArray("beaten") != null)
+                        for (Object b : requires.getJSONArray("beaten"))
+                            assertTrue(id + " requires " + b + " from its own chapter", inChapter.contains(b));
+                    if (requires.containsKey("any"))
+                        assertEquals(id + " wants any two underlings", 2, requires.getIntValue("any"));
                     assertTrue(id + ": the boss's required purse is reachable from the regulars' banks", requires.getIntValue("purse") <= campaign.getIntValue("startPurse") + bankOfRegulars(chapter));
                 } else {
                     assertEquals("regular", opponent.getString("role"));
@@ -178,8 +181,17 @@ public class SabaccCampaignContentTests {
             pages.addAll(chapter.getJSONArray("intro"));
             pages.addAll(chapter.getJSONArray("outro"));
         }
-        for (Object p : pages)
-            arts.add(((JSONObject) p).getString("art"));
+        for (Object p : pages) {
+            JSONObject page = (JSONObject) p;
+            arts.add(page.getString("art"));
+            JSONArray beats = page.getJSONArray("beats");
+            if (beats != null)
+                for (Object b : beats) {
+                    JSONObject beat = (JSONObject) b;
+                    arts.add(beat.getString("bg"));
+                    arts.add(beat.getString("portrait"));
+                }
+        }
         for (String art : arts) {
             if (art == null)
                 continue;
