@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.sabacc.campaign;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
@@ -880,7 +883,7 @@ public class SabaccCampaign {
         for (String id : state.pending) {
             CampaignBook.Page page = _book.page(id);
             if (page != null)
-                pending.add(page.toJson());
+                pending.add(storyPage(state, page));
         }
         body.put("pendingStory", pending);
         body.put("prologueAvailable", _prologue.exists());
@@ -919,7 +922,7 @@ public class SabaccCampaign {
         List<Map<String, Object>> soFar = new ArrayList<>();
         for (CampaignBook.Page page : _book.storyPages())
             if (state.seen.contains(page.id()))
-                soFar.add(page.toJson());
+                soFar.add(storyPage(state, page));
         body.put("storySoFar", soFar);
         List<Map<String, Object>> chapters = new ArrayList<>();
         List<CampaignBook.Chapter> bookChapters = _book.chapters();
@@ -993,6 +996,43 @@ public class SabaccCampaign {
         }
         body.put("chapters", chapters);
         return body;
+    }
+
+    /** Dark Lando's finale keeps his own face and casino. Light Side Lobot stays, as the ending asks. */
+    private static Map<String, Object> storyPage(CampaignState state, CampaignBook.Page page) {
+        Map<String, Object> json = page.toJson();
+        if (!"lando-dark".equals(state.landoDealer) || page.id() == null)
+            return json;
+        if (!page.id().startsWith("cloudcity-outro") && !page.id().startsWith("epilogue"))
+            return json;
+        Object beats = json.get("beats");
+        if (beats instanceof JSONArray) {
+            JSONArray copy = JSON.parseArray(JSON.toJSONString(beats));
+            darken(copy);
+            json.put("beats", copy);
+        }
+        return json;
+    }
+
+    private static void darken(Object node) {
+        if (node instanceof JSONArray) {
+            for (Object child : (JSONArray) node)
+                darken(child);
+        } else if (node instanceof JSONObject) {
+            JSONObject object = (JSONObject) node;
+            for (String key : new ArrayList<>(object.keySet())) {
+                Object value = object.get(key);
+                if (value instanceof String) {
+                    String text = (String) value;
+                    if (text.contains("casino-light.jpg"))
+                        object.put(key, text.replace("casino-light.jpg", "casino-dark.jpg"));
+                    else if (text.contains("lando-light.jpg"))
+                        object.put(key, text.replace("lando-light.jpg", "lando-dark.jpg"));
+                } else {
+                    darken(value);
+                }
+            }
+        }
     }
 
     /** The full road into this chapter: the previous outro, or this chapter's own arrival, then this intro. */

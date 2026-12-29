@@ -108,7 +108,7 @@ button[disabled] { cursor: default; }
 .cp-story-art { position: absolute; inset: -4%; background: #120c06 center/cover no-repeat; animation: cp-drift 18s ease-in-out infinite alternate; filter: brightness(0.62) saturate(1.1); }
 @keyframes cp-drift { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
 .cp-story-shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.15) 30%, rgba(0,0,0,0.85) 78%, #000 100%); }
-.cp-story-box { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: min(760px, 88vw); text-align: center; animation: cp-rise 0.7s ease both; }
+.cp-story-box { position: absolute; left: 50%; bottom: calc(9% + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(760px, 88vw); text-align: center; animation: cp-rise 0.7s ease both; }
 @keyframes cp-rise { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .cp-story-kicker { font-size: 12px; letter-spacing: 0.32em; text-transform: uppercase; color: #c9a25c; }
 .cp-story-title { margin: 6px 0 14px; font: 700 34px Cinzel, serif; color: #f6dc9e; text-shadow: 0 3px 20px #000; }
@@ -121,7 +121,9 @@ button[disabled] { cursor: default; }
 
 /* phones: the route turns into a tidy strip, the opponents stack */
 @media (max-width: 760px) {
-    .cp-page { padding: 12px 12px 24px; }
+    .cp-page { padding: 12px 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .cp-head { flex-wrap: wrap; gap: 10px; }
+    .cp-title { order: 3; flex: 1 0 100%; }
     .cp-title h1 { font-size: 21px; }
     .cp-kicker { font-size: 10px; }
     .cp-purse { min-width: 0; padding: 6px 10px; }
