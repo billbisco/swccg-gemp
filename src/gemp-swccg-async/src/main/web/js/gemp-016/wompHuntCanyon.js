@@ -68,6 +68,10 @@
     var RAT_RECYCLE_BEHIND = 18;
     // Measured on b3-12000: camera on +Z sees the face, camera on -Z sees the tail.
     var RAT_FRONT = { x: 0, z: 1 };
+    var SHIP_SCALE = 7.6;
+    // Measured on t16.glb: camera on +Z sees the cockpit and the low cannon tip.
+    // The high fin sits at -Z. Those two cues agree that +Z is the nose.
+    var SHIP_FRONT = { x: 0, z: 1 };
 
     function wrapAngle(a) {
         while (a > Math.PI)
@@ -122,7 +126,7 @@
         return out;
     }
 
-    function textureFromGlb(json, bin, textureIndex) {
+    function textureFromGlb(json, bin, textureIndex, colorSpace) {
         var tex = json.textures[textureIndex];
         var img = json.images[tex.source];
         var view = json.bufferViews[img.bufferView];
@@ -130,7 +134,7 @@
         var blob = new Blob([bytes], { type: img.mimeType || "image/jpeg" });
         var url = URL.createObjectURL(blob);
         var map = new THREE.TextureLoader().load(url);
-        map.colorSpace = THREE.SRGBColorSpace;
+        map.colorSpace = colorSpace || THREE.SRGBColorSpace;
         map.flipY = false;
         return map;
     }
@@ -153,6 +157,46 @@
         mesh.receiveShadow = true;
         addRatGait(mat);
         return mesh;
+    }
+
+    function shipFromGlb(json, bin) {
+        var prim = json.meshes[0].primitives[0];
+        var geo = new THREE.BufferGeometry();
+        var matInfo = json.materials[prim.material].pbrMetallicRoughness;
+        var mat, mesh, box, nose, hold;
+        geo.setAttribute("position", new THREE.BufferAttribute(accessorArray(json, bin, prim.attributes.POSITION), 3));
+        geo.setAttribute("normal", new THREE.BufferAttribute(accessorArray(json, bin, prim.attributes.NORMAL), 3));
+        geo.setAttribute("uv", new THREE.BufferAttribute(accessorArray(json, bin, prim.attributes.TEXCOORD_0), 2));
+        geo.setIndex(new THREE.BufferAttribute(accessorArray(json, bin, prim.indices), 1));
+        mat = new THREE.MeshStandardMaterial({
+            map: textureFromGlb(json, bin, matInfo.baseColorTexture.index),
+            roughness: 1,
+            metalness: 1
+        });
+        if (matInfo.metallicRoughnessTexture) {
+            mat.roughnessMap = textureFromGlb(json, bin, matInfo.metallicRoughnessTexture.index, THREE.NoColorSpace);
+            mat.metalnessMap = mat.roughnessMap;
+        }
+        mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        box = new THREE.Box3().setFromObject(mesh);
+        mesh.position.y -= box.min.y;
+        // Nose marker sits on the measured +Z cannon tip, before the mount turn.
+        nose = new THREE.Object3D();
+        nose.name = "nose";
+        nose.position.set(0, 0.08, box.max.z);
+        mesh.add(nose);
+        // Mount: measured +Z front becomes the hold group's -Z.
+        mesh.quaternion.setFromUnitVectors(
+            new THREE.Vector3(SHIP_FRONT.x, 0, SHIP_FRONT.z),
+            new THREE.Vector3(0, 0, -1)
+        );
+        hold = new THREE.Group();
+        hold.add(mesh);
+        hold.scale.setScalar(SHIP_SCALE);
+        hold.userData.lookY = (box.max.y - box.min.y) * SHIP_SCALE * 0.48;
+        return hold;
     }
 
     function addRatGait(mat) {
@@ -292,10 +336,13 @@
         this.handoffOn = false;
         this.handoffT = 0;
         this.ship = null;
+        this.shipTemplate = null;
+        this.pendingShips = [];
         this.destiny = null;
         this.destinyDeck = [];
         this.raycaster = new THREE.Raycaster();
         this.loadRats();
+        this.loadShip();
         global.__wompCanyon = this;
     }
 
@@ -1328,53 +1375,37 @@
         }
     };
 
+    Canyon.prototype.loadShip = function () {
+        var that = this;
+        fetch("img/womp-canyon/t16.glb").then(function (res) {
+            if (!res.ok)
+                throw new Error("t16 glb " + res.status);
+            return res.arrayBuffer();
+        }).then(function (buffer) {
+            var parsed = readGlb(buffer);
+            var i, hold;
+            that.shipTemplate = shipFromGlb(parsed.json, parsed.bin);
+            for (i = 0; i < that.pendingShips.length; i++) {
+                hold = that.pendingShips[i];
+                hold.add(that.shipTemplate.clone(true));
+                hold.userData.lookY = that.shipTemplate.userData.lookY;
+            }
+            that.pendingShips = [];
+        }).catch(function (err) {
+            that.shipError = String(err);
+        });
+    };
+
     Canyon.prototype.makeShip = function () {
-        // Card T-16: tall tail with a yellow band, two swept wings, rear engine.
-        // Local -Z is the nose, matching heading 0 facing (0, 0, -1).
+        // Local -Z is the nose after the glTF mount, matching heading 0 facing (0, 0, -1).
         var ship = new THREE.Group();
-        var skin = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.48, metalness: 0.18 });
-        var dark = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.4, metalness: 0.3 });
-        var yellow = new THREE.MeshStandardMaterial({ color: 0xe0b000, roughness: 0.45 });
-        var body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 3.4, 3), skin);
-        body.rotation.x = Math.PI / 2;
-        body.rotation.z = Math.PI;
-        body.position.set(0, 1.35, 0.15);
-        ship.add(body);
-        var canopy = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.38, 1.15), dark);
-        canopy.position.set(0, 1.85, -0.35);
-        ship.add(canopy);
-        var nose = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 3), skin);
-        nose.rotation.x = -Math.PI / 2;
-        nose.position.set(0, 1.28, -2.15);
-        ship.add(nose);
-        var tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.4, 1.15), skin);
-        tail.position.set(0, 4.05, 1.25);
-        ship.add(tail);
-        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 1.18), yellow);
-        stripe.position.set(0, 6.15, 1.25);
-        ship.add(stripe);
-        var wingL = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.08, 0.95), skin);
-        wingL.position.set(-3.3, 1.15, 0.7);
-        wingL.rotation.z = 0.28;
-        wingL.rotation.y = 0.48;
-        ship.add(wingL);
-        var wingR = wingL.clone();
-        wingR.position.x = 3.3;
-        wingR.rotation.z = -0.28;
-        wingR.rotation.y = -0.48;
-        ship.add(wingR);
-        var engine = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.1, 10), dark);
-        engine.rotation.x = Math.PI / 2;
-        engine.position.set(0, 1.15, 2.3);
-        ship.add(engine);
-        var gunL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 6), dark);
-        gunL.rotation.x = Math.PI / 2;
-        gunL.position.set(-5.2, 0.7, -0.4);
-        ship.add(gunL);
-        var gunR = gunL.clone();
-        gunR.position.x = 5.2;
-        ship.add(gunR);
-        ship.scale.setScalar(1.15);
+        ship.name = "t16";
+        if (this.shipTemplate) {
+            ship.add(this.shipTemplate.clone(true));
+            ship.userData.lookY = this.shipTemplate.userData.lookY;
+        } else {
+            this.pendingShips.push(ship);
+        }
         return ship;
     };
 
@@ -1447,20 +1478,20 @@
             return;
         if (t < 4.2) {
             ang = t * 0.85;
-            radius = 14;
-            y = 4.2 + Math.sin(t * 0.7) * 0.6;
+            radius = 11;
+            y = 5.6 + Math.sin(t * 0.7) * 0.5;
             this.camera.position.set(
                 ship.position.x + Math.sin(ang) * radius,
                 y,
                 ship.position.z + Math.cos(ang) * radius
             );
-            this.camera.lookAt(ship.position.x, ship.position.y + 0.4, ship.position.z);
+            this.camera.lookAt(ship.position.x, ship.position.y + (ship.userData.lookY || 0.4), ship.position.z);
         } else {
             var u = Math.min(1, (t - 4.2) / 2.2);
             var p = samplePath(this.camS);
             var ahead = samplePath(this.camS + 46);
-            var fromX = ship.position.x + Math.sin(4.2 * 0.85) * 14;
-            var fromZ = ship.position.z + Math.cos(4.2 * 0.85) * 14;
+            var fromX = ship.position.x + Math.sin(4.2 * 0.85) * 11;
+            var fromZ = ship.position.z + Math.cos(4.2 * 0.85) * 11;
             this.camera.position.set(
                 fromX + (p.x - fromX) * u,
                 4.4 + (CAM_Y - 4.4) * u,
