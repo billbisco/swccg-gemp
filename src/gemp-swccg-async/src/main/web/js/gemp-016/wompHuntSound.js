@@ -24,6 +24,8 @@ var WompHuntSound = (function () {
     WompHuntSound.prototype.on = function () { return !this.muted && this.volume > 0; };
 
     WompHuntSound.prototype.level = function () {
+        if (this.track)
+            this.track.volume = this.on() && !this.quiet ? Math.max(0.15, this.volume / 100 * 0.7) : 0;
         if (!this.master || !this.ctx) return;
         try {
             this.master.gain.setTargetAtTime(this.on() && !this.quiet ? this.volume / 100 * 0.5 : 0, this.ctx.currentTime, 0.05);
@@ -103,7 +105,7 @@ var WompHuntSound = (function () {
         sound.lastAmount = amount;
         try {
             var t = sound.ctx.currentTime;
-            sound.motor.gain.setTargetAtTime(0.40 * amount, t, seconds);
+            sound.motor.gain.setTargetAtTime((sound.musicOn ? 0.16 : 0.40) * amount, t, seconds);
             sound.filter.frequency.setTargetAtTime(140 + 1400 * amount, t, seconds);
             if (sound.throb) sound.throb.frequency.setTargetAtTime(3.4 + 4.6 * amount, t, seconds);
             sound.voices.forEach(function (voice) {
@@ -382,6 +384,52 @@ var WompHuntSound = (function () {
             b.start(t);
             a.stop(t + 0.72);
             b.stop(t + 0.72);
+        } catch (e) { }
+    };
+
+    WompHuntSound.prototype.stopMusic = function () {
+        this.musicOn = false;
+        if (this.track) {
+            try { this.track.pause(); } catch (e) { }
+        }
+    };
+
+    /** CC0 loops: Desert Loop by iamoneabe for the start, Chase! by Wolfgang_ for Mission 1. */
+    WompHuntSound.prototype.music = function (kind) {
+        var src = kind === "canyon" ? "audio/womp-canyon.mp3" : "audio/womp-brief.mp3";
+        if (!this.track) {
+            this.track = new Audio();
+            this.track.loop = true;
+        }
+        if (this.track.getAttribute("data-kind") !== kind) {
+            this.track.src = src;
+            this.track.setAttribute("data-kind", kind);
+        }
+        this.musicOn = true;
+        this.musicKind = kind;
+        this.track.volume = this.on() ? Math.max(0.15, this.volume / 100 * 0.7) : 0;
+        try { this.track.play(); } catch (e) { }
+        this.level();
+    };
+
+    /** Comic squeak when a rat goes down. */
+    WompHuntSound.prototype.squeak = function () {
+        if (!this.master || !this.on()) return;
+        try {
+            var c = this.ctx, t = c.currentTime;
+            var o = c.createOscillator(), g = c.createGain();
+            var start = 720 + Math.random() * 480;
+            o.type = "square";
+            o.frequency.setValueAtTime(start, t);
+            o.frequency.exponentialRampToValueAtTime(start * 1.7, t + 0.05);
+            o.frequency.exponentialRampToValueAtTime(180, t + 0.16);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+            o.connect(g);
+            g.connect(this.master);
+            o.start(t);
+            o.stop(t + 0.2);
         } catch (e) { }
     };
 

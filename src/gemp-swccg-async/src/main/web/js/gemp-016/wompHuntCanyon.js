@@ -338,6 +338,9 @@
         this.ship = null;
         this.shipTemplate = null;
         this.pendingShips = [];
+        this.lukeMap = new THREE.TextureLoader().load("img/womp-canyon/t16-luke.jpg");
+        this.lukeMap.flipY = false;
+        this.lukeMap.colorSpace = THREE.SRGBColorSpace;
         this.destiny = null;
         this.destinyDeck = [];
         this.raycaster = new THREE.Raycaster();
@@ -627,6 +630,7 @@
         var mesh = rat.body.children[0];
         rat.body.rotation.x = 0;
         rat.body.rotation.z = 0;
+        rat.body.scale.setScalar(1);
         if (mesh && mesh.material) {
             mesh.material.opacity = 1;
             mesh.material.depthWrite = true;
@@ -639,9 +643,23 @@
         var tip = Math.min(1, age / 0.5);
         var fade = age < 0.8 ? 1 : Math.max(0, 1 - (age - 0.8) / 3.8);
         var mesh = rat.body.children[0];
-        rat.body.rotation.z = tip * 1.4;
-        rat.body.rotation.x = tip * 0.2;
-        rat.body.position.y = (1 - tip) * 0.04;
+        var style = rat.gag || 0;
+        if (style === 1) {
+            rat.body.rotation.y += 0.35;
+            rat.body.rotation.z = tip * 2.4;
+            rat.body.position.y = Math.sin(Math.min(1, age / 0.45) * Math.PI) * 1.6;
+        } else if (style === 2) {
+            rat.body.rotation.x = tip * 1.8;
+            rat.body.rotation.z = Math.sin(age * 14) * 0.4;
+            rat.body.position.y = Math.max(0, 0.8 - age * 1.4);
+        } else if (style === 3) {
+            rat.body.rotation.z = tip * 3.1;
+            rat.body.scale.setScalar(1 + Math.sin(Math.min(1, age / 0.3) * Math.PI) * 0.25);
+        } else {
+            rat.body.rotation.z = tip * 1.4;
+            rat.body.rotation.x = tip * 0.2;
+            rat.body.position.y = (1 - tip) * 0.04;
+        }
         this.setRatGait(rat, 0, 0);
         if (mesh && mesh.material) {
             mesh.material.opacity = fade;
@@ -800,16 +818,8 @@
             rat = this.ratNearScreen(sx, sy, w, h, 58);
         // Visual bolts are drawn from behind the camera. Hits still use the camera ray.
         this.shots += 1;
-        if (rat && !rat.down) {
-            rat.down = true;
-            rat.downAt = this.clock;
-            rat.downUntil = this.clock + 7.2;
-            rat.rockKey = null;
-            rat.mode = "down";
-            this.hits += 1;
-            if (this.destiny && this.destiny.rat === rat && this.destiny.phase !== "show")
-                this.cancelDestiny();
-        }
+        if (rat && !rat.down)
+            this.downRat(rat);
         this.lastShot = {
             hit: !!(rat && rat.down),
             hits: rat && rat.down ? 1 : 0,
@@ -829,9 +839,13 @@
         rat.downUntil = this.clock + 7.2;
         rat.rockKey = null;
         rat.mode = "down";
+        rat.gag = Math.floor(Math.random() * 4);
+        rat.body.scale.setScalar(1);
         this.hits += 1;
         if (this.destiny && this.destiny.rat === rat && this.destiny.phase !== "show")
             this.cancelDestiny();
+        if (this.onKill)
+            this.onKill();
         return true;
     }
 
@@ -1389,11 +1403,28 @@
                 hold = that.pendingShips[i];
                 hold.add(that.shipTemplate.clone(true));
                 hold.userData.lookY = that.shipTemplate.userData.lookY;
+                that.paintShip(hold, that.shipKind || "incom");
             }
             that.pendingShips = [];
+            if (that.ship)
+                that.paintShip(that.ship, that.shipKind || "incom");
         }).catch(function (err) {
             that.shipError = String(err);
         });
+    };
+
+    Canyon.prototype.paintShip = function (hold, kind) {
+        var lukeMap = kind === "luke" ? this.lukeMap : null;
+        hold.traverse(function (obj) {
+            if (!obj.isMesh || !obj.material)
+                return;
+            obj.material = obj.material.clone();
+            obj.material.color.set(0xffffff);
+            // Same hull. Luke's card ship carries a red stripe where the factory ship is yellow.
+            if (lukeMap)
+                obj.material.map = lukeMap;
+        });
+        hold.userData.kind = kind || "incom";
     };
 
     Canyon.prototype.makeShip = function () {
@@ -1403,6 +1434,7 @@
         if (this.shipTemplate) {
             ship.add(this.shipTemplate.clone(true));
             ship.userData.lookY = this.shipTemplate.userData.lookY;
+            this.paintShip(ship, this.shipKind || "incom");
         } else {
             this.pendingShips.push(ship);
         }

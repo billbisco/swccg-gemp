@@ -3,21 +3,30 @@
 // Turn left decreases heading, so the ship and the view both yaw left.
 (function (global) {
     var SPEED = 16;
-    var MIN_Y = 4.2;
-    var MAX_Y = 18;
+    var BOOST = 28;
+    var MIN_Y = 2.6;
+    var MAX_Y = 52;
+    var RAT_COUNT = 88;
+    var RAT_SPEED = 13.4;
+    var FLEE_SPEED = 8.4;
     var FARM = 480;
+    var SPAN = 960;
     var DIRS = ["back", "back-left", "left", "front-left", "front", "front-right", "right", "back-right"];
 
     function Farms(renderer) {
         this.renderer = renderer;
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0xe7c48a);
-        this.scene.fog = new THREE.Fog(0xe7c48a, 140, 520);
-        this.camera = new THREE.PerspectiveCamera(72, 1, 0.15, 720);
+        this.scene.fog = null;
+        this.camera = new THREE.PerspectiveCamera(72, 1, 0.15, 1400);
         this.x = 0;
         this.y = 12;
         this.z = 150;
-        this.grace = 10;
+        this.grace = 4;
+        this.boost = 1;
+        this.boostLock = false;
+        this.thrusting = false;
+        this.props = [];
         this.lives = 4;
         this.heading = 0;
         this.pitch = -0.06;
@@ -39,6 +48,60 @@
         return { x: Math.sin(this.heading), z: -Math.cos(this.heading) };
     };
 
+    Farms.prototype.wrap = function (v) {
+        while (v > FARM)
+            v -= SPAN;
+        while (v < -FARM)
+            v += SPAN;
+        return v;
+    };
+
+    Farms.prototype.wrapDelta = function (d) {
+        if (d > FARM)
+            d -= SPAN;
+        if (d < -FARM)
+            d += SPAN;
+        return d;
+    };
+
+    Farms.prototype.gap = function (ax, az, bx, bz) {
+        return Math.hypot(this.wrapDelta(ax - bx), this.wrapDelta(az - bz));
+    };
+
+    Farms.prototype.mark = function (obj, x, z) {
+        obj.userData.lx = x;
+        obj.userData.lz = z;
+        this.props.push(obj);
+        this.scene.add(obj);
+    };
+
+    Farms.prototype.wrapView = function () {
+        var i, obj, rat, ship;
+        if (this.ground) {
+            this.ground.position.x = this.x;
+            this.ground.position.z = this.z;
+        }
+        for (i = 0; i < this.props.length; i++) {
+            obj = this.props[i];
+            obj.position.x = this.x + this.wrapDelta(obj.userData.lx - this.x);
+            obj.position.z = this.z + this.wrapDelta(obj.userData.lz - this.z);
+        }
+        for (i = 0; i < this.rats.length; i++) {
+            rat = this.rats[i];
+            if (!rat.body)
+                continue;
+            rat.body.position.x = this.x + this.wrapDelta(rat.x - this.x);
+            rat.body.position.z = this.z + this.wrapDelta(rat.z - this.z);
+        }
+        for (i = 0; i < this.ships.length; i++) {
+            ship = this.ships[i];
+            if (!ship.mesh)
+                continue;
+            ship.mesh.position.x = this.x + this.wrapDelta(ship.x - this.x);
+            ship.mesh.position.z = this.z + this.wrapDelta(ship.z - this.z);
+        }
+    };
+
     Farms.prototype.mat = function (color, rough) {
         return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.82 : rough });
     };
@@ -53,7 +116,7 @@
             );
             dune.scale.set(1.8, 0.18 + (i % 3) * 0.05, 1.2);
             dune.position.set(((i * 73) % 700) - 350, 0.2, ((i * 47) % 700) - 350);
-            this.scene.add(dune);
+            this.mark(dune, dune.position.x, dune.position.z);
         }
     };
 
@@ -81,7 +144,7 @@
         ladder.position.set(-1.7, 9.6, 0);
         g.add(ladder);
         g.position.set(x, 0, z);
-        this.scene.add(g);
+        this.mark(g, x, z);
     };
 
     Farms.prototype.addHydroponics = function (x, z) {
@@ -107,7 +170,7 @@
         cap.position.y = 12.4;
         g.add(cap);
         g.position.set(x, 0, z);
-        this.scene.add(g);
+        this.mark(g, x, z);
     };
 
     Farms.prototype.addDome = function (x, z, radius) {
@@ -116,10 +179,10 @@
             this.mat(0xd8c4a4, 0.88)
         );
         dome.position.set(x, 0, z);
-        this.scene.add(dome);
+        this.mark(dome, x, z);
         var door = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.28, radius * 0.32, 0.4, 10), this.mat(0x8a7358, 0.9));
         door.position.set(x, 0.2, z + radius * 0.72);
-        this.scene.add(door);
+        this.mark(door, x, z + radius * 0.72);
     };
 
     Farms.prototype.addHomestead = function (x, z, salt) {
@@ -133,7 +196,7 @@
         this.addHydroponics(x + 36, z - 22);
         var pit = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.8, 0.8, 12), this.mat(0xb08958, 0.95));
         pit.position.set(x - 3, 0.25, z + 18);
-        this.scene.add(pit);
+        this.mark(pit, x - 3, z + 18);
         var i, person;
         for (i = 0; i < 4; i++) {
             person = {
@@ -183,6 +246,7 @@
             new THREE.MeshStandardMaterial({ map: sand, bumpMap: bump, bumpScale: 1.4, color: 0xe0b06a, roughness: 0.92 })
         );
         ground.rotation.x = -Math.PI / 2;
+        this.ground = ground;
         this.scene.add(ground);
         this.addDunes();
         this.scene.add(new THREE.HemisphereLight(0xffe2b0, 0x8a5a32, 0.9));
@@ -215,16 +279,18 @@
         this.ratTemplate = template;
         if (!template)
             return;
-        for (i = 0; i < 40; i++) {
+        for (i = 0; i < RAT_COUNT; i++) {
             body = template.clone(true);
             body.scale.setScalar(6.2);
             person = this.people[i % this.people.length];
             rat = {
                 body: body,
-                x: person.x + ((i * 17) % 28) - 14,
-                z: person.z + 62 + (i % 6) * 6,
+                x: person.x + ((i * 17) % 36) - 18,
+                z: person.z + 22 + (i % 6) * 4,
                 heading: 0,
                 down: false,
+                downAt: 0,
+                gag: 0,
                 target: i % this.people.length
             };
             body.position.set(rat.x, 0, rat.z);
@@ -241,26 +307,24 @@
     Farms.prototype.step = function (dt, aimX, aimY, w, h) {
         var f = this.forward();
         var turn = ((aimX / Math.max(1, w)) - 0.5) * 1.6;
-        var climb = (0.5 - (aimY / Math.max(1, h))) * 0.9;
+        var climb = (0.5 - (aimY / Math.max(1, h))) * 1.15;
         // Mouse right raises heading, which faces toward +X, the screen-right of heading 0.
         this.heading += turn * dt;
         this.pitch += (climb - this.pitch) * Math.min(1, dt * 3);
-        this.pitch = Math.max(-0.35, Math.min(0.28, this.pitch));
-        this.x += f.x * SPEED * dt;
-        this.z += f.z * SPEED * dt;
-        this.y += this.pitch * 10 * dt;
+        this.pitch = Math.max(-0.55, Math.min(0.48, this.pitch));
+        this.stepBoost(dt);
+        var speed = this.thrusting && !this.boostLock ? BOOST : SPEED;
+        this.x = this.wrap(this.x + f.x * speed * dt);
+        this.z = this.wrap(this.z + f.z * speed * dt);
+        this.y += this.pitch * 18 * dt;
         this.y = Math.max(MIN_Y, Math.min(MAX_Y, this.y));
-        if (this.x < -FARM + 16 || this.x > FARM - 16 || this.z < -FARM + 16 || this.z > FARM - 16) {
-            this.heading += Math.PI;
-            this.x = Math.max(-FARM + 18, Math.min(FARM - 18, this.x));
-            this.z = Math.max(-FARM + 18, Math.min(FARM - 18, this.z));
-        }
         this.clock += dt;
         this.stepPeople(dt);
         this.stepRats(dt);
         this.stepShips(dt);
         this.stepDestiny(dt);
         this.checkRam();
+        this.wrapView();
         this.camera.position.set(this.x, this.y, this.z);
         this.camera.lookAt(
             this.x + f.x * 20,
@@ -270,12 +334,57 @@
         this.renderer.render(this.scene, this.camera);
     };
 
+    Farms.prototype.stepBoost = function (dt) {
+        if (this.thrusting && !this.boostLock) {
+            this.boost -= dt / 2.4;
+            if (this.boost <= 0) {
+                this.boost = 0;
+                this.boostLock = true;
+                this.thrusting = false;
+            }
+        } else if (this.boostLock) {
+            this.boost += dt / 3.2;
+            if (this.boost >= 1) {
+                this.boost = 1;
+                this.boostLock = false;
+            }
+        } else if (this.boost < 1) {
+            this.boost = Math.min(1, this.boost + dt / 4.5);
+        }
+    };
+
+    Farms.prototype.nearestRat = function (person) {
+        var i, rat, best = null, bestD = 1e9, d;
+        for (i = 0; i < this.rats.length; i++) {
+            rat = this.rats[i];
+            if (rat.down)
+                continue;
+            d = this.gap(person.x, person.z, rat.x, rat.z);
+            if (d < bestD) {
+                bestD = d;
+                best = rat;
+            }
+        }
+        return bestD < 42 ? best : null;
+    };
+
     Farms.prototype.stepPeople = function (dt) {
-        var i, person, dx, dz, dist;
+        var i, person, dx, dz, dist, threat, speed;
         for (i = 0; i < this.people.length; i++) {
             person = this.people[i];
             if (person.down)
                 continue;
+            threat = this.nearestRat(person);
+            if (threat) {
+                dx = this.wrapDelta(person.x - threat.x);
+                dz = this.wrapDelta(person.z - threat.z);
+                dist = Math.sqrt(dx * dx + dz * dz) || 1;
+                person.heading = Math.atan2(dx, -dz);
+                speed = FLEE_SPEED;
+                person.x = this.wrap(person.x + (dx / dist) * speed * dt);
+                person.z = this.wrap(person.z + (dz / dist) * speed * dt);
+                continue;
+            }
             dx = person.tx - person.x;
             dz = person.tz - person.z;
             dist = Math.sqrt(dx * dx + dz * dz);
@@ -283,13 +392,13 @@
                 person.wait -= dt;
                 if (person.wait <= 0) {
                     this.pickTarget(person, i + Math.floor(this.clock * 3) + 7);
-                    person.wait = 1.2 + (i % 3) * 0.4;
+                    person.wait = 0.4 + (i % 3) * 0.2;
                 }
                 continue;
             }
             person.heading = Math.atan2(dx, -dz);
-            person.x += (dx / dist) * 5.4 * dt;
-            person.z += (dz / dist) * 5.4 * dt;
+            person.x = this.wrap(person.x + (dx / dist) * 6.2 * dt);
+            person.z = this.wrap(person.z + (dz / dist) * 6.2 * dt);
         }
     };
 
@@ -307,7 +416,7 @@
             person = this.people[i];
             if (person.down)
                 continue;
-            d = Math.hypot(person.x - rat.x, person.z - rat.z);
+            d = this.gap(person.x, person.z, rat.x, rat.z);
             if (d < bestD) {
                 bestD = d;
                 best = i;
@@ -316,12 +425,32 @@
         return best;
     };
 
+    Farms.prototype.stepDownRat = function (rat) {
+        var age = this.clock - (rat.downAt || 0);
+        var tip = Math.min(1, age / 0.45);
+        if (!rat.body)
+            return;
+        if (rat.gag === 1) {
+            rat.body.rotation.y += 0.4;
+            rat.body.position.y = Math.sin(Math.min(1, age / 0.4) * Math.PI) * 2.2;
+        } else if (rat.gag === 2) {
+            rat.body.rotation.x = tip * 1.7;
+            rat.body.position.y = Math.max(0, 1.1 - age * 1.6);
+        } else {
+            rat.body.rotation.z = tip * 1.6;
+        }
+        if (age > 2.4)
+            rat.body.visible = false;
+    };
+
     Farms.prototype.stepRats = function (dt) {
         var i, rat, person, dx, dz, dist;
         for (i = 0; i < this.rats.length; i++) {
             rat = this.rats[i];
-            if (rat.down)
+            if (rat.down) {
+                this.stepDownRat(rat);
                 continue;
+            }
             person = this.people[rat.target];
             if (!person || person.down) {
                 rat.target = this.nearestPerson(rat);
@@ -329,16 +458,16 @@
             }
             if (!person)
                 continue;
-            dx = person.x - rat.x;
-            dz = person.z - rat.z;
+            dx = this.wrapDelta(person.x - rat.x);
+            dz = this.wrapDelta(person.z - rat.z);
             dist = Math.sqrt(dx * dx + dz * dz) || 1;
             rat.heading = Math.atan2(dx, -dz);
-            rat.x += (dx / dist) * (this.clock < this.grace ? 3.2 : 6.4) * dt;
-            rat.z += (dz / dist) * (this.clock < this.grace ? 3.2 : 6.4) * dt;
-            rat.body.position.set(rat.x, 0, rat.z);
+            rat.x = this.wrap(rat.x + (dx / dist) * (this.clock < this.grace ? 7.2 : RAT_SPEED) * dt);
+            rat.z = this.wrap(rat.z + (dz / dist) * (this.clock < this.grace ? 7.2 : RAT_SPEED) * dt);
+            rat.body.position.set(rat.x, rat.body.position.y, rat.z);
             // rotation.y = -heading, because +heading faces (sin h, 0, -cos h) and +rotation.y turns the other way.
             rat.body.rotation.y = -rat.heading;
-            if (this.clock >= this.grace && dist < 3.4 && !this.destiny && this.clock >= (person.safeUntil || 0))
+            if (this.clock >= this.grace && dist < 5.4 && !this.destiny && this.clock >= (person.safeUntil || 0))
                 this.beginDestiny(person, rat);
         }
     };
@@ -349,10 +478,8 @@
             ship = this.ships[i];
             ship.heading += dt * 0.12;
             f = { x: Math.sin(ship.heading), z: -Math.cos(ship.heading) };
-            ship.x += f.x * 18 * dt;
-            ship.z += f.z * 18 * dt;
-            if (Math.abs(ship.x) > FARM - 10 || Math.abs(ship.z) > FARM - 10)
-                ship.heading += Math.PI;
+            ship.x = this.wrap(ship.x + f.x * 18 * dt);
+            ship.z = this.wrap(ship.z + f.z * 18 * dt);
             if (ship.mesh) {
                 ship.mesh.position.set(ship.x, ship.y, ship.z);
                 // Same yaw as the rats: +heading faces (sin h, 0, -cos h), so rotation.y = -heading.
@@ -416,7 +543,7 @@
                 rat = this.rats[i];
                 if (rat.down)
                     continue;
-                if (Math.hypot(rat.x - d.person.x, rat.z - d.person.z) < 8)
+                if (this.gap(rat.x, rat.z, d.person.x, d.person.z) < 8)
                     n++;
             }
             d.ferocity = d.destiny + Math.min(2, Math.max(0, n - 1));
@@ -424,7 +551,7 @@
                 d.person.down = true;
                 this.lost++;
             } else if (!d.person.down) {
-                d.person.safeUntil = this.clock + 5;
+                d.person.safeUntil = this.clock + 2.2;
                 this.knockBack(d.rat, d.person);
             }
         }
@@ -436,11 +563,11 @@
         var dx, dz, dist;
         if (!rat || rat.down || !person)
             return;
-        dx = rat.x - person.x;
-        dz = rat.z - person.z;
+        dx = this.wrapDelta(rat.x - person.x);
+        dz = this.wrapDelta(rat.z - person.z);
         dist = Math.sqrt(dx * dx + dz * dz) || 1;
-        rat.x = person.x + (dx / dist) * 16;
-        rat.z = person.z + (dz / dist) * 16;
+        rat.x = this.wrap(person.x + (dx / dist) * 16);
+        rat.z = this.wrap(person.z + (dz / dist) * 16);
         rat.body.position.set(rat.x, 0, rat.z);
     };
 
@@ -450,14 +577,14 @@
             person = this.people[i];
             if (person.down)
                 continue;
-            if (this.clock >= this.grace && Math.hypot(person.x - this.x, person.z - this.z) < 4.5 && this.y < 6.2) {
+            if (this.clock >= this.grace && this.gap(person.x, person.z, this.x, this.z) < 4.5 && this.y < 6.2) {
                 person.down = true;
                 this.lost++;
             }
         }
         for (i = 0; i < this.ships.length; i++) {
             ship = this.ships[i];
-            gap = Math.hypot(ship.x - this.x, ship.z - this.z);
+            gap = this.gap(ship.x, ship.z, this.x, this.z);
             if (gap < 6 && Math.abs(ship.y - this.y) < 4) {
                 if (!ship.struck) {
                     ship.struck = true;
@@ -479,8 +606,11 @@
             hit = this.raycaster.intersectObject(this.rats[i].body, true);
             if (hit.length || this.screenHit(this.rats[i].x, 1.2, this.rats[i].z, nx, ny)) {
                 this.rats[i].down = true;
-                this.rats[i].body.visible = false;
+                this.rats[i].downAt = this.clock;
+                this.rats[i].gag = Math.floor(Math.random() * 4);
                 this.hits++;
+                if (this.onKill)
+                    this.onKill();
                 if (this.destiny && this.destiny.rat === this.rats[i])
                     this.destiny = null;
                 return "rat";
@@ -509,7 +639,7 @@
     };
 
     Farms.prototype.screenHit = function (x, y, z, nx, ny) {
-        var v = new THREE.Vector3(x, y, z).project(this.camera);
+        var v = new THREE.Vector3(this.x + this.wrapDelta(x - this.x), y, this.z + this.wrapDelta(z - this.z)).project(this.camera);
         if (v.z < -1 || v.z > 1)
             return false;
         var sx = v.x * 0.5 + 0.5;
@@ -534,12 +664,14 @@
         var i, person, v, x, y, tall, dir, frame, url, rec;
         for (i = 0; i < this.people.length; i++) {
             person = this.people[i];
-            v = new THREE.Vector3(person.x, 0, person.z).project(this.camera);
+            var vx = this.x + this.wrapDelta(person.x - this.x);
+            var vz = this.z + this.wrapDelta(person.z - this.z);
+            v = new THREE.Vector3(vx, 0, vz).project(this.camera);
             if (v.z < -1 || v.z > 1)
                 continue;
             x = (v.x * 0.5 + 0.5) * w;
             y = (-v.y * 0.5 + 0.5) * h;
-            tall = Math.max(48, 3600 / Math.max(8, this.camera.position.distanceTo(new THREE.Vector3(person.x, 1, person.z))));
+            tall = Math.max(48, 3600 / Math.max(8, this.camera.position.distanceTo(new THREE.Vector3(vx, 1, vz))));
             dir = person.down ? "front" : this.facingDir(person);
             frame = person.down ? "hit-11" : ("walk-" + ("0" + (Math.floor(this.clock * 10 + i) % 12)).slice(-2));
             url = "img/womp-farmer/" + dir + "/" + frame + ".png";
@@ -583,6 +715,18 @@
         for (i = 0; i < this.ships.length; i++)
             plot(this.ships[i].x, this.ships[i].z, "#f6ead4", 2);
         plot(this.x, this.z, "#7CFF6B", 3);
+        var ang = this.heading;
+        g.save();
+        g.translate(cx + (this.x / FARM) * (r - 8), cy + (this.z / FARM) * (r - 8));
+        g.rotate(ang);
+        g.fillStyle = "#7CFF6B";
+        g.beginPath();
+        g.moveTo(0, -9);
+        g.lineTo(5, 6);
+        g.lineTo(-5, 6);
+        g.closePath();
+        g.fill();
+        g.restore();
     };
 
     global.WompHuntFarms = Farms;
