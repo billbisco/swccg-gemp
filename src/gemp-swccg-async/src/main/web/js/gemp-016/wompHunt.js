@@ -65,28 +65,45 @@ WompHuntPage.prototype.start = function () {
     this.scene.start();
     var box = $(this.canvas);
     box.bind("mousemove", function (event) { that.place(event); });
-    box.bind("click", function (event) {
-        if (that.touched && Date.now() - that.touched < 700)
-            return;
-        that.place(event);
-        that.fire();
-    });
-    box.bind("touchstart touchmove", function (event) {
-        var touch = event.originalEvent.touches[0];
-        if (!touch)
-            return;
-        that.touched = Date.now();
-        var rect = that.canvas.getBoundingClientRect();
-        that.scene.pointer(touch.clientX - rect.left, touch.clientY - rect.top);
-        if (event.type === "touchstart")
+    if (this.scene.canyon) {
+        this.bindCanyonGuns(box);
+    } else {
+        box.bind("click", function (event) {
+            if (that.touched && Date.now() - that.touched < 700)
+                return;
+            that.place(event);
             that.fire();
-        event.preventDefault();
-    });
+        });
+        box.bind("touchstart touchmove", function (event) {
+            var touch = event.originalEvent.touches[0];
+            if (!touch)
+                return;
+            that.touched = Date.now();
+            var rect = that.canvas.getBoundingClientRect();
+            that.scene.pointer(touch.clientX - rect.left, touch.clientY - rect.top);
+            if (event.type === "touchstart")
+                that.fire();
+            event.preventDefault();
+        });
+    }
     $("#launch").bind("click", function () { that.launch(); });
     $("#skip-intro").bind("click", function () { that.launch(); });
-    if (!this.matchId) {
+    $("#skip-open").bind("click", function () { that.finishOpening(); });
+    if ((location.search.match(/preview=canyon/))) {
         $("#intro").hide();
-        $("#lobby").show().html("<div class='card'><p>Open a hunt from the hall.</p></div>");
+        $("#lobby").hide();
+        this.scene.setMode("fly");
+        if (this.scene.canyon)
+            this.scene.canyon.releaseRats();
+        return this;
+    }
+    if ((location.search.match(/preview=mission/)) || !this.matchId) {
+        $("#lobby").hide();
+        $("#intro").show();
+        this.scene.setMode("brief");
+        $("#heavy-gun, #heavy-meter, #gun-hint").hide();
+        this.localMission = true;
+        this.watchMission();
         return this;
     }
     $.ajax({
@@ -112,7 +129,7 @@ WompHuntPage.prototype.place = function (event) {
 };
 
 WompHuntPage.prototype.fire = function () {
-    if (this.scene.mode !== "fly")
+    if (this.scene.mode !== "fly" && this.scene.mode !== "farms")
         return;
     this.shot = true;
     this.scene.boom();
@@ -122,6 +139,135 @@ WompHuntPage.prototype.fire = function () {
     }
 };
 
+WompHuntPage.prototype.bindCanyonGuns = function (box) {
+    var that = this;
+    var autoHeld = false;
+    var spaceHeld = false;
+    var heavyButton = document.getElementById("heavy-gun");
+    this.scene.onWeapon = function (event, amount) {
+        if (!that.sound)
+            return;
+        if (event === "shot") {
+            that.sound.wake();
+            that.sound.shot();
+            that.shot = true;
+        } else if (event === "heavy") {
+            that.sound.wake();
+            that.sound.heavy();
+            that.shot = true;
+        } else if (event === "heavyHit" && amount)
+            that.sound.hit();
+        else if (event === "wallHit")
+            that.sound.impact();
+    };
+    function aimFrom(clientX, clientY) {
+        var rect = that.canvas.getBoundingClientRect();
+        that.scene.pointer(clientX - rect.left, clientY - rect.top);
+    }
+    function syncAuto() {
+        that.scene.setAutoFire(autoHeld || spaceHeld);
+    }
+    function fireHeavyNow() {
+        if (that.sound)
+            that.sound.wake();
+        that.scene.fireHeavy();
+        paintGuns();
+    }
+    function paintGuns() {
+        var heavy = that.scene.gunMode === "heavy";
+        var cool = !that.scene.heavyReady();
+        if (!heavyButton)
+            return;
+        heavyButton.classList.toggle("heavy-mode", heavy);
+        heavyButton.classList.toggle("cooling", cool);
+        heavyButton.classList.toggle("cue", !!that.scene.heavyCue);
+        if (cool && heavy)
+            heavyButton.textContent = "RECHARGE";
+        else
+            heavyButton.textContent = heavy ? "HEAVY" : "GUNS";
+        var meter = document.getElementById("heavy-meter");
+        if (meter) {
+            var left = Math.max(0, that.scene.heavyReadyAt - that.scene.clock);
+            var fill = cool ? Math.max(0, 1 - left / 2) : 1;
+            meter.style.setProperty("--ready", String(fill));
+            meter.classList.toggle("ready", !cool);
+            meter.querySelector("b").textContent = cool ? "HEAVY" : "HEAVY READY";
+        }
+    }
+    this.scene.onGunsPaint = paintGuns;
+    if (heavyButton)
+        heavyButton.style.display = "block";
+    var meter = document.getElementById("heavy-meter");
+    if (meter)
+        meter.style.display = "block";
+    var hint = document.getElementById("gun-hint");
+    if (hint) {
+        hint.style.display = "block";
+        hint.textContent = "Hold to fire · right mouse is heavy · tap the gun button to switch";
+    }
+    box.bind("pointerdown", function (event) {
+        var e = event.originalEvent;
+        if (e.button === 2) {
+            aimFrom(e.clientX, e.clientY);
+            fireHeavyNow();
+            event.preventDefault();
+            return;
+        }
+        if (e.button && e.button !== 0)
+            return;
+        aimFrom(e.clientX, e.clientY);
+        autoHeld = true;
+        syncAuto();
+        if (that.sound)
+            that.sound.wake();
+        if (that.canvas.setPointerCapture && e.pointerId != null)
+            that.canvas.setPointerCapture(e.pointerId);
+        event.preventDefault();
+    });
+    box.bind("pointermove", function (event) {
+        var e = event.originalEvent;
+        aimFrom(e.clientX, e.clientY);
+    });
+    $(window).bind("pointerup pointercancel", function (event) {
+        var e = event.originalEvent;
+        if (e.pointerType === "mouse" && (!e.button || e.button === 0))
+            autoHeld = false;
+        if (e.pointerType !== "mouse" && (e.target === that.canvas || event.target === that.canvas))
+            autoHeld = false;
+        syncAuto();
+    });
+    $(document).bind("contextmenu", function (event) { event.preventDefault(); });
+    if (heavyButton) {
+        heavyButton.addEventListener("pointerdown", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            that.scene.setGunMode(that.scene.gunMode === "heavy" ? "pneumatic" : "heavy");
+            paintGuns();
+        });
+    }
+    $(window).bind("keydown", function (event) {
+        if (event.key === " " || event.code === "Space") {
+            if (event.repeat)
+                return;
+            spaceHeld = true;
+            syncAuto();
+            if (that.sound)
+                that.sound.wake();
+            event.preventDefault();
+        } else if ((event.key === "c" || event.key === "C") && !event.repeat) {
+            fireHeavyNow();
+            event.preventDefault();
+        }
+    });
+    $(window).bind("keyup", function (event) {
+        if (event.key === " " || event.code === "Space") {
+            spaceHeld = false;
+            syncAuto();
+        }
+    });
+    setInterval(paintGuns, 80);
+};
+
 WompHuntPage.prototype.launch = function () {
     var that = this;
     if (this.sound) {
@@ -129,8 +275,113 @@ WompHuntPage.prototype.launch = function () {
         this.sound.roar();
     }
     $("#intro").hide();
+    $("#skip-open").show();
+    this.scene.setMode("opening");
+    $("#heavy-gun, #heavy-meter, #gun-hint").hide();
+    if (this.scene.canyon)
+        this.scene.canyon.beginOpening();
+    this.levelScore = 0;
+    this.runClock = 0;
+    this.ratsOut = false;
+    if (!this.localMission)
+        $.ajax({type: "POST", url: GEMP_SERVER + "/wompHunt/start", data: {matchId: this.matchId}});
+    this.watchMission();
+};
+
+WompHuntPage.prototype.finishOpening = function () {
+    if (this.scene.canyon)
+        this.scene.canyon.endOpening();
+    $("#skip-open").hide();
     this.scene.setMode("fly");
-    $.ajax({type: "POST", url: GEMP_SERVER + "/wompHunt/start", data: {matchId: this.matchId}});
+    $("#heavy-gun, #heavy-meter, #gun-hint").show();
+    $("#site").text("Beggar's Canyon");
+};
+
+WompHuntPage.prototype.watchMission = function () {
+    var that = this;
+    if (this.missionTimer)
+        return;
+    this.missionTimer = setInterval(function () { that.tickMission(); }, 200);
+};
+
+WompHuntPage.prototype.tickMission = function () {
+    var canyon = this.scene.canyon;
+    if (!canyon)
+        return;
+    if (this.scene.mode === "opening" && !canyon.openingOn)
+        this.finishOpening();
+    if (this.scene.mode !== "fly" && this.scene.mode !== "farms")
+        return;
+    this.runClock = (this.runClock || 0) + 0.2;
+    if (this.scene.mode === "fly") {
+        if (!this.ratsOut && this.runClock >= 4) {
+            canyon.releaseRats();
+            this.ratsOut = true;
+            this.fightClock = 0;
+        }
+        if (this.ratsOut) {
+            this.fightClock = (this.fightClock || 0) + 0.2;
+            $("#site").text("Beggar's Canyon  ·  " + canyon.hits + "/300  ·  " + Math.max(0, Math.ceil(45 - this.fightClock)));
+            if (canyon.hits >= 300 || this.fightClock >= 45)
+                this.endCanyon();
+        } else {
+            $("#site").text("Beggar's Canyon");
+        }
+    }
+    if (this.scene.mode === "farms" && this.scene.farms) {
+        var farms = this.scene.farms;
+        this.farmClock = (this.farmClock || 0) + 0.2;
+        $("#site").text("Tatooine Farms  ·  " + Math.max(0, Math.ceil(90 - this.farmClock)));
+        if (farms.lost >= 3 || farms.strikes >= 3)
+            this.endFarms("over");
+        else if (farms.rats.length && farms.ratsLeft() === 0)
+            this.endFarms("clear");
+        else if (this.farmClock >= 90)
+            this.endFarms("time");
+    }
+};
+
+WompHuntPage.prototype.endCanyon = function () {
+    var hits = this.scene.canyon ? this.scene.canyon.hits : 0;
+    this.levelScore = hits;
+    this.scene.setMode("tally");
+    $("#site").text("");
+    $("#tally").show().html("<div class='card'><p>Beggar's Canyon</p><div class='big'>" + hits + "</div><p>womp rats</p><p>Tatooine Farms is next.</p></div>");
+    var that = this;
+    setTimeout(function () { that.startFarms(); }, 3200);
+};
+
+WompHuntPage.prototype.startFarms = function () {
+    var canyon = this.scene.canyon;
+    $("#tally").hide();
+    if (!canyon || typeof WompHuntFarms !== "function")
+        return;
+    this.scene.farms = new WompHuntFarms(canyon.renderer);
+    this.scene.farms.setRatTemplate(canyon.ratTemplate);
+    this.scene.farms.attachShips(function () { return canyon.makeShip(); });
+    this.scene.farms.resize(this.scene.w, this.scene.h);
+    this.farmClock = 0;
+    this.scene.farmScore = false;
+    this.scene.setMode("farms");
+    $("#site").text("Tatooine Farms");
+};
+
+WompHuntPage.prototype.endFarms = function (reason) {
+    var farms = this.scene.farms;
+    var total = (this.levelScore || 0) + (farms ? farms.hits : 0);
+    var line = "Time is up.";
+    if (reason === "clear")
+        line = "Every womp rat is down.";
+    if (reason === "over")
+        line = farms && farms.lost >= 3 ? "Game over. Too many farmers died." : "Game over. Too many hits on the other T-16s.";
+    this.scene.farmScore = true;
+    this.scene.setMode("tally");
+    $("#tally").show().html("<div class='card'><p>" + (reason === "over" ? "Game over" : "Tatooine Farms")
+        + "</p><div class='big'>" + total + "</div><p>womp rats</p><p>" + line + "</p></div>");
+    if (this.missionTimer) {
+        clearInterval(this.missionTimer);
+        this.missionTimer = null;
+    }
 };
 
 WompHuntPage.prototype.arm = function () {

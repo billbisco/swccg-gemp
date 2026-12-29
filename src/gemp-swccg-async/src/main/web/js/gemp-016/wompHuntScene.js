@@ -1,5 +1,5 @@
-// Desert run. The painting is the sky and the far cliffs. Creatures stand on the valley
-// floor. People walk until a pest is close, then run. Each named body has its own cycle.
+// Canyon flight. The WebGL canyon is the world. The 2D canvas is the reticle overlay.
+// This slice flies the canyon only. Rats and people come after the flight feels right.
 var WOMB = {
     desert: "img/womp-desert.jpg",
     ratA: "img/womp-rat-a.png",
@@ -14,7 +14,9 @@ var WOMB = {
 
 function WompHuntScene(canvas) {
     this.canvas = canvas;
-    this.g = canvas.getContext("2d", { alpha: false });
+    this.g = canvas.getContext("2d", { alpha: true });
+    this.world = document.getElementById("world");
+    this.canyon = this.world && typeof WompHuntCanyon === "function" ? new WompHuntCanyon(this.world) : null;
     this.view = null;
     this.mode = "intro";
     this.mouseX = 0;
@@ -23,6 +25,13 @@ function WompHuntScene(canvas) {
     this.hurt = 0;
     this.shake = 0;
     this.bolts = [];
+    this.canyonShots = [];
+    this.heavyReadyAt = 0;
+    this.heavyFlash = 0;
+    this.autoFire = false;
+    this.autoCool = 0;
+    this.gunMode = "pneumatic";
+    this.heavyCue = false;
     this.sparks = [];
     this.floats = [];
     this.motes = [];
@@ -187,7 +196,138 @@ WompHuntScene.prototype.drawPerson = function (g, npc, x, y, tall, running, opt)
 
 WompHuntScene.prototype.boom = function () {
     this.flash = 1;
+    if (this.farms && this.mode === "farms") {
+        var fx = (this.mouseX || this.w * 0.5) / Math.max(1, this.w);
+        var fy = (this.mouseY || this.h * 0.45) / Math.max(1, this.h);
+        this.farms.shoot(fx, fy);
+        return;
+    }
+    if (this.canyon && this.canyon.ok) {
+        var ax = this.mouseX || this.w * 0.5;
+        var ay = this.mouseY || this.h * 0.45;
+        // Each volley keeps its own aim and flight, so a second click does not reset the first.
+        this.canyonShots.push({ x: ax, y: ay, age: 0, life: 0.13, heavy: false });
+        this.canyon.shoot(ax, ay, this.w, this.h);
+        return;
+    }
     this.bolts.push({ x: this.mouseX, y: this.mouseY, age: 0, life: 0.12 });
+};
+
+WompHuntScene.prototype.heavyReady = function () {
+    return this.clock >= this.heavyReadyAt;
+};
+
+WompHuntScene.prototype.setAutoFire = function (on) {
+    on = !!on;
+    // A held key repeats. Restarting the cooldown on each repeat would fire faster than a held click.
+    if (on && !this.autoFire)
+        this.autoCool = 0;
+    this.autoFire = on;
+};
+
+WompHuntScene.prototype.setGunMode = function (mode) {
+    this.gunMode = mode === "heavy" ? "heavy" : "pneumatic";
+};
+
+WompHuntScene.prototype.stepCharge = function (dt) {
+    var line;
+    if (this.canyon && this.canyon.ok && this.heavyReady()) {
+        var cueEnd = this.heavyBeamEnd(this.mouseX || this.w * 0.5, this.mouseY || this.h * 0.45, this.w, this.h);
+        line = this.canyon.ratsOnHeavyRay(this.mouseX || this.w * 0.5, this.mouseY || this.h * 0.45, this.w, this.h, cueEnd.x, cueEnd.y);
+        this.heavyCue = line.rats.length >= 3;
+    } else
+        this.heavyCue = false;
+    if (!this.autoFire || (this.mode !== "fly" && this.mode !== "farms") || !(this.canyon && this.canyon.ok))
+        return;
+    this.autoCool -= dt;
+    if (this.autoCool > 0)
+        return;
+    if (this.gunMode === "heavy") {
+        if (this.fireHeavy())
+            this.autoCool = 0.2;
+        else
+            this.autoCool = 0.05;
+        return;
+    }
+    this.boom();
+    // About five shots a second, close to a fast manual click.
+    this.autoCool = 0.2;
+    if (this.onWeapon)
+        this.onWeapon("shot");
+};
+
+WompHuntScene.prototype.heavyBeamEnd = function (ax, ay, w, h) {
+    var mx = w * 0.5, my = h * 1.04;
+    var dx = ax - mx, dy = ay - my;
+    var hit, spot, tMax;
+    // Ground, a wall, or a rock stops the beam where the shot actually lands.
+    hit = this.canyon.traceHeavyHit(ax, ay, w, h);
+    if (hit.barrier) {
+        spot = this.projectWorld(hit.point, w, h);
+        spot.barrier = true;
+        spot.kind = hit.kind;
+        spot.point = hit.point;
+        spot.normal = hit.normal;
+        spot.object = hit.object;
+        return spot;
+    }
+    // A miss flies away along the aim. In perspective that far point is the reticle, not the top of the sky.
+    return { x: ax, y: ay, barrier: false, kind: "sky" };
+};
+
+WompHuntScene.prototype.fireHeavy = function () {
+    if (this.mode !== "fly" || !(this.canyon && this.canyon.ok) || !this.heavyReady())
+        return false;
+    this.heavyBoom();
+    if (this.onWeapon)
+        this.onWeapon("heavy");
+    return true;
+};
+
+WompHuntScene.prototype.heavyBoom = function () {
+    var ax = this.mouseX || this.w * 0.5;
+    var ay = this.mouseY || this.h * 0.45;
+    var end = this.heavyBeamEnd(ax, ay, this.w, this.h);
+    this.flash = 1;
+    this.heavyFlash = 1;
+    this.shake = Math.max(this.shake, 12);
+    this.heavyReadyAt = this.clock + 2;
+    this.canyon.shootHeavy(ax, ay, this.w, this.h, end.x, end.y);
+    if (this.onWeapon)
+        this.onWeapon("heavyHit", this.canyon.lastShot && this.canyon.lastShot.hits);
+    // The beam runs past the reticle to the wall, rock, or sky. The crack lands when the beam arrives.
+    this.canyonShots.push({
+        x: end.x,
+        y: end.y,
+        age: 0,
+        life: 0.72,
+        heavy: true,
+        travel: 0.18,
+        barrier: !!end.barrier,
+        kind: end.kind || "sky",
+        point: end.point || null,
+        normal: end.normal || null,
+        object: end.object || null,
+        impacted: false
+    });
+};
+
+WompHuntScene.prototype.stepHeavyImpacts = function () {
+    var i, shot;
+    if (!this.canyonShots || !(this.canyon && this.canyon.ok))
+        return;
+    for (i = 0; i < this.canyonShots.length; i++) {
+        shot = this.canyonShots[i];
+        if (!shot.heavy || shot.impacted || shot.age < shot.travel)
+            continue;
+        shot.impacted = true;
+        if (!shot.barrier || !shot.point)
+            continue;
+        this.canyon.spawnCrack(shot.point, shot.normal, true, shot.object);
+        this.shake = Math.max(this.shake, 10);
+        if (this.onWeapon)
+            this.onWeapon("wallHit");
+    }
 };
 
 WompHuntScene.prototype.start = function () {
@@ -207,7 +347,18 @@ WompHuntScene.prototype.frame = function (now) {
     var dt = this.last == null ? 0.016 : Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.clock += dt;
-    this.flash = Math.max(0, this.flash - dt * 6);
+    this.stepCharge(dt);
+    this.flash = Math.max(0, this.flash - dt * (this.canyon && this.canyon.ok ? 4.5 : 6));
+    this.heavyFlash = Math.max(0, this.heavyFlash - dt * 3.2);
+    if (this.canyonShots && this.canyonShots.length) {
+        var si;
+        for (si = this.canyonShots.length - 1; si >= 0; si--) {
+            this.canyonShots[si].age += dt;
+            if (this.canyonShots[si].age >= this.canyonShots[si].life)
+                this.canyonShots.splice(si, 1);
+        }
+    }
+    this.stepHeavyImpacts();
     this.hurt = Math.max(0, this.hurt - dt * 0.7);
     this.shake = Math.max(0, this.shake - dt * 26);
     this.resize();
@@ -225,6 +376,8 @@ WompHuntScene.prototype.resize = function () {
         this.canvas.height = bh;
     }
     this.g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (this.canyon)
+        this.canyon.resize(this.w, this.h);
 };
 
 WompHuntScene.prototype.absorb = function (view) {
@@ -295,6 +448,44 @@ WompHuntScene.prototype.follow = function (key, x, y, dt) {
 
 WompHuntScene.prototype.draw = function (dt) {
     var g = this.g, w = this.w, h = this.h;
+    if (this.canyon && this.canyon.ok) {
+        if (this.farms && (this.mode === "farms" || (this.mode === "tally" && this.farmScore))) {
+            this.farms.resize(w, h);
+            if (this.mode === "farms")
+                this.farms.step(dt, this.mouseX || w * 0.5, this.mouseY || h * 0.45, w, h);
+            else
+                this.farms.renderer.render(this.farms.scene, this.farms.camera);
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            var farmRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+            g.setTransform(farmRatio, 0, 0, farmRatio, 0, 0);
+            this.farms.drawPeople(g, w, h, this);
+            this.drawFarmDestiny(g, w, h);
+            this.farms.drawMap(g, w);
+            this.drawFarmHud(g, w, h);
+            if (this.mode === "farms")
+                this.drawReticle(g, w, h);
+            return;
+        }
+        var canyonFlying = this.mode === "fly" && !(this.canyon.openingOn);
+        this.canyon.step(dt, canyonFlying);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        var ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        g.setTransform(ratio, 0, 0, ratio, 0, 0);
+        if (this.shake > 0.3)
+            g.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+        this.drawVignette(g, w, h);
+        this.drawChargeBeam(g, w, h);
+        this.drawCanyonBolts(g, w, h);
+        this.drawCanyonFolk(g, w, h);
+        this.drawDestiny(g, w, h);
+        if (this.mode === "fly")
+            this.drawCanyonScore(g, w, h);
+        if (this.mode === "fly")
+            this.drawReticle(g, w, h);
+        return;
+    }
     g.save();
     if (this.shake > 0.3)
         g.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
@@ -676,13 +867,272 @@ WompHuntScene.prototype.drawVignette = function (g, w, h) {
     }
 };
 
+WompHuntScene.prototype.projectWorld = function (point, w, h) {
+    var v = point.clone().project(this.canyon.camera);
+    return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
+};
+
+WompHuntScene.prototype.drawChargeBeam = function (g, w, h) {
+    var x = this.mouseX || w * 0.5;
+    var y = this.mouseY || h * 0.45;
+    var cool;
+    if (this.heavyCue) {
+        g.strokeStyle = "rgba(140, 255, 170, 0.9)";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(x, y, 28, 0, Math.PI * 2);
+        g.stroke();
+    }
+    if (!this.heavyReady()) {
+        cool = Math.max(0, this.heavyReadyAt - this.clock) / 2;
+        g.strokeStyle = "rgba(180, 220, 190, " + (0.25 + cool * 0.35) + ")";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + (1 - cool) * Math.PI * 2);
+        g.stroke();
+    }
+};
+
+WompHuntScene.prototype.drawHeavyBeam = function (g, x0, y0, x1, y1, head, fade, sky) {
+    var hx = x0 + (x1 - x0) * head;
+    var hy = y0 + (y1 - y0) * head;
+    var dx = hx - x0, dy = hy - y0;
+    var len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    var nearW = 18, farW = sky ? 1.2 : 4;
+    var tipFade = sky ? fade * 0.15 : fade;
+    g.beginPath();
+    g.moveTo(x0 + nx * nearW, y0 + ny * nearW);
+    g.lineTo(hx + nx * farW, hy + ny * farW);
+    g.lineTo(hx - nx * farW, hy - ny * farW);
+    g.lineTo(x0 - nx * nearW, y0 - ny * nearW);
+    g.closePath();
+    g.fillStyle = "rgba(70, 255, 140, " + (0.55 * fade) + ")";
+    g.fill();
+    g.beginPath();
+    g.moveTo(x0 + nx * 5, y0 + ny * 5);
+    g.lineTo(hx + nx * Math.max(0.6, farW * 0.25), hy + ny * Math.max(0.6, farW * 0.25));
+    g.lineTo(hx - nx * Math.max(0.6, farW * 0.25), hy - ny * Math.max(0.6, farW * 0.25));
+    g.lineTo(x0 - nx * 5, y0 - ny * 5);
+    g.closePath();
+    g.fillStyle = "rgba(230, 255, 236, " + (0.9 * tipFade) + ")";
+    g.fill();
+};
+
+WompHuntScene.prototype.drawCanyonBolts = function (g, w, h) {
+    var shots = this.canyonShots || [];
+    var s, shot, aim, travel, tail, head, origins, i, ox, oy, x0, y0, x1, y1, fade, width;
+    if (!shots.length)
+        return;
+    origins = [
+        { x: w * 0.38, y: h * 1.06 },
+        { x: w * 0.62, y: h * 1.06 }
+    ];
+    g.lineCap = "round";
+    for (s = 0; s < shots.length; s++) {
+        shot = shots[s];
+        aim = { x: shot.x, y: shot.y };
+        // Keep the beam tip on the world hit while the ship is still moving.
+        if (shot.heavy && shot.point)
+            aim = this.projectWorld(shot.point, w, h);
+        travel = Math.min(1, shot.age / shot.life);
+        if (shot.heavy) {
+            // One center cannon. The beam is wide at the gun and thins as it flies away.
+            fade = travel < 0.78 ? 1 : Math.max(0, 1 - (travel - 0.78) / 0.22);
+            head = Math.min(1, shot.age / (shot.travel || 0.18));
+            this.drawHeavyBeam(g, w * 0.5, h * 1.04, aim.x, aim.y, head, fade, shot.kind === "sky");
+            continue;
+        }
+        // Guns sit behind the camera. Each volley flies on its own clock.
+        head = Math.max(0.1, travel);
+        tail = Math.max(0, head - 0.28);
+        for (i = 0; i < origins.length; i++) {
+            ox = origins[i].x;
+            oy = origins[i].y;
+            x0 = ox + (aim.x - ox) * tail;
+            y0 = oy + (aim.y - oy) * tail;
+            x1 = ox + (aim.x - ox) * head;
+            y1 = oy + (aim.y - oy) * head;
+            g.strokeStyle = "rgba(255, 64, 42, 0.9)";
+            g.lineWidth = 6;
+            g.beginPath();
+            g.moveTo(x0, y0);
+            g.lineTo(x1, y1);
+            g.stroke();
+            g.strokeStyle = "rgba(255, 244, 220, 0.95)";
+            g.lineWidth = 2;
+            g.stroke();
+        }
+    }
+};
+
+WompHuntScene.prototype.folkFrame = function (person) {
+    var cycle = this.cycles[person.kind === "farmer" ? "farmer-walk" : person.kind] || this.farmerRun;
+    if (person.down || person.hitAt)
+        cycle = person.kind === "farmer" ? this.cycles["farmer-hit"] : cycle;
+    if (!cycle || !cycle.length)
+        return null;
+    var age = person.hitAt ? Math.min(1.6, this.canyon.clock - person.hitAt) : person.frame;
+    var i = Math.floor(age * 8) % cycle.length;
+    if (person.hitAt && person.kind === "farmer")
+        i = Math.min(cycle.length - 1, Math.floor(age / 1.6 * cycle.length));
+    return cycle[i];
+};
+
+WompHuntScene.prototype.drawCanyonFolk = function (g, w, h) {
+    var folk = (this.canyon && this.canyon.folk) || [];
+    var i, person, pos, v, tall, url;
+    for (i = 0; i < folk.length; i++) {
+        person = folk[i];
+        pos = this.canyon.folkPos(person);
+        v = new THREE.Vector3(pos.x, 0, pos.z).project(this.canyon.camera);
+        if (v.z < -1 || v.z > 1)
+            continue;
+        tall = Math.max(42, Math.min(280, 1700 / Math.max(8, this.canyon.camera.position.distanceTo(new THREE.Vector3(pos.x, 1.2, pos.z)))));
+        url = this.folkFrame(person);
+        if (url)
+            this.sprite(g, url, (v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h, tall, { alpha: person.down ? 0.85 : 1 });
+    }
+};
+
+WompHuntScene.prototype.drawDestiny = function (g, w, h) {
+    var d = this.canyon && this.canyon.destiny;
+    var rat, v, dist, cardW, cardH, x, y, grow, flip, rec;
+    if (!d || !d.rat || d.phase === "wait")
+        return;
+    rat = d.rat;
+    v = rat.body.position.clone();
+    v.y += 2.4;
+    v.project(this.canyon.camera);
+    if (v.z < -1 || v.z > 1)
+        return;
+    dist = this.canyon.camera.position.distanceTo(rat.body.position);
+    cardH = Math.max(48, Math.min(260, 1800 / Math.max(10, dist)));
+    cardW = cardH * 0.72;
+    x = (v.x * 0.5 + 0.5) * w;
+    y = (-v.y * 0.5 + 0.5) * h - cardH * 0.55;
+    grow = d.phase === "grow" ? Math.min(1, (d.t - 0.45) / 1.0) : 1;
+    cardW *= 0.35 + 0.65 * grow;
+    cardH *= 0.35 + 0.65 * grow;
+    flip = d.phase === "flip" ? Math.min(1, (d.t - 1.45) / 0.5) : (d.phase === "show" ? 1 : 0);
+    g.save();
+    g.translate(x, y);
+    g.scale(Math.max(0.08, Math.abs(Math.cos(flip * Math.PI))), 1);
+    if (flip < 0.5) {
+        rec = this.images["img/womp-canyon/darkcardback.png"];
+        if (!rec) {
+            this.load("img/womp-canyon/darkcardback.png");
+            rec = this.images["img/womp-canyon/darkcardback.png"];
+        }
+        if (rec && rec.ready)
+            g.drawImage(rec.img, -cardW / 2, -cardH / 2, cardW, cardH);
+        else {
+            g.fillStyle = "#111";
+            g.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+        }
+    } else {
+        rec = this.images[d.card.url];
+        if (!rec) {
+            this.load(d.card.url);
+            rec = this.images[d.card.url];
+        }
+        if (rec && rec.ready)
+            g.drawImage(rec.img, -cardW / 2, -cardH / 2, cardW, cardH);
+        else {
+            g.fillStyle = "#2a1210";
+            g.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+        }
+        g.fillStyle = "rgba(20, 8, 6, 0.72)";
+        g.fillRect(-cardW / 2, cardH * 0.28, cardW, cardH * 0.22);
+        g.fillStyle = "#ffe7bf";
+        g.font = "bold " + Math.max(16, cardH * 0.22) + "px Georgia";
+        g.textAlign = "center";
+        g.fillText(String(d.card.destiny), 0, cardH * 0.40);
+        if (d.phase === "show") {
+            g.font = Math.max(10, cardH * 0.09) + "px Georgia";
+            g.fillText("ferocity " + d.ferocity + " vs " + d.power, 0, cardH * 0.48);
+        }
+    }
+    g.restore();
+};
+
+WompHuntScene.prototype.drawFarmDestiny = function (g, w, h) {
+    var farms = this.farms;
+    var d = farms && farms.destiny;
+    var v, dist, cardW, cardH, x, y, flip, rec;
+    if (!d || !d.rat)
+        return;
+    v = new THREE.Vector3(d.rat.x, 2.6, d.rat.z).project(farms.camera);
+    if (v.z < -1 || v.z > 1)
+        return;
+    dist = farms.camera.position.distanceTo(new THREE.Vector3(d.rat.x, 1, d.rat.z));
+    cardH = Math.max(56, Math.min(240, 1700 / Math.max(10, dist)));
+    cardW = cardH * 0.72;
+    x = (v.x * 0.5 + 0.5) * w;
+    y = (-v.y * 0.5 + 0.5) * h - cardH * 0.55;
+    flip = d.phase === "flip" ? Math.min(1, (d.t - 0.7) / 0.5) : (d.phase === "show" ? 1 : 0);
+    g.save();
+    g.translate(x, y);
+    g.scale(Math.max(0.08, Math.abs(Math.cos(flip * Math.PI))), 1);
+    if (flip < 0.5) {
+        rec = this.images["img/womp-canyon/darkcardback.png"];
+        if (!rec) {
+            this.load("img/womp-canyon/darkcardback.png");
+            rec = this.images["img/womp-canyon/darkcardback.png"];
+        }
+        if (rec && rec.ready)
+            g.drawImage(rec.img, -cardW / 2, -cardH / 2, cardW, cardH);
+    } else if (d.card) {
+        rec = this.images[d.card.url];
+        if (!rec) {
+            this.load(d.card.url);
+            rec = this.images[d.card.url];
+        }
+        if (rec && rec.ready)
+            g.drawImage(rec.img, -cardW / 2, -cardH / 2, cardW, cardH);
+        if (d.phase === "show") {
+            g.fillStyle = "#ffe7bf";
+            g.font = "bold 16px Georgia";
+            g.textAlign = "center";
+            g.fillText("ferocity " + d.ferocity + " vs " + d.power, 0, cardH * 0.62);
+        }
+    }
+    g.restore();
+};
+
+WompHuntScene.prototype.drawFarmHud = function (g, w, h) {
+    var farms = this.farms;
+    if (!farms)
+        return;
+    g.fillStyle = "#7CFF6B";
+    g.font = "bold 42px Georgia";
+    g.textAlign = "left";
+    g.fillText(String((this.canyon ? this.canyon.hits : 0) + farms.hits), 22, 52);
+    g.font = "14px Georgia";
+    g.fillText("WOMP RATS", 22, 72);
+    g.fillStyle = "#f6ead4";
+    g.fillText("Farmers lost " + farms.lost + "/3   Rats left " + farms.ratsLeft() + "   Strikes " + farms.strikes + "/3", 22, 94);
+};
+
+WompHuntScene.prototype.drawCanyonScore = function (g, w, h) {
+    var hits = this.canyon ? this.canyon.hits : 0;
+    g.fillStyle = "#7CFF6B";
+    g.font = "bold 42px Georgia";
+    g.textAlign = "left";
+    g.fillText(String(hits), 22, 52);
+    g.font = "14px Georgia";
+    g.fillText("WOMP RATS", 22, 72);
+};
+
 WompHuntScene.prototype.drawReticle = function (g, w, h) {
     var x = this.mouseX || w * 0.5;
     var y = this.mouseY || h * 0.45;
     var locked = this.nearPest(x, y);
     var r = locked ? 14 : 18;
-    g.strokeStyle = locked ? "#f4fff0" : "#7CFF6B";
-    g.lineWidth = 2;
+    if (this.gunMode === "heavy" || this.heavyCue)
+        r += 4;
+    g.strokeStyle = this.heavyCue ? "#d8ffe4" : (this.gunMode === "heavy" ? "#9dffb0" : (locked ? "#f4fff0" : "#7CFF6B"));
+    g.lineWidth = this.heavyCue ? 3 : 2;
     g.beginPath();
     g.arc(x, y, r, 0, Math.PI * 2);
     g.stroke();
@@ -690,12 +1140,13 @@ WompHuntScene.prototype.drawReticle = function (g, w, h) {
     g.arc(x, y, 3, 0, Math.PI * 2);
     g.stroke();
     if (this.flash > 0) {
-        g.strokeStyle = "rgba(255, 244, 220, " + this.flash + ")";
+        g.strokeStyle = this.heavyFlash > 0 ? "rgba(180, 255, 200, " + this.flash + ")" : "rgba(255, 244, 220, " + this.flash + ")";
         g.beginPath();
         g.arc(x, y, r + (1 - this.flash) * 16, 0, Math.PI * 2);
         g.stroke();
     }
-    this.drawRadar(g, w);
+    if (!(this.canyon && this.canyon.ok))
+        this.drawRadar(g, w);
 };
 
 WompHuntScene.prototype.nearPest = function (x, y) {

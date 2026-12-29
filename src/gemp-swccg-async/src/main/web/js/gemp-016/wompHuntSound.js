@@ -126,6 +126,88 @@ var WompHuntSound = (function () {
     /** Flying. */
     WompHuntSound.prototype.roar = function () { glide(this, 0.8, 0.4); };
 
+    /** Rising hum while the heavy cannon charges. Safe to call every frame. */
+    WompHuntSound.prototype.chargeTo = function (amount) {
+        if (!this.master || !this.on()) return;
+        amount = Math.max(0, Math.min(1, +amount || 0));
+        try {
+            var c = this.ctx, t = c.currentTime;
+            if (!this.chargeOsc) {
+                var osc = c.createOscillator(), osc2 = c.createOscillator(), gain = c.createGain();
+                osc.type = "sawtooth";
+                osc2.type = "sine";
+                osc.frequency.value = 140;
+                osc2.frequency.value = 210;
+                gain.gain.value = 0.0001;
+                osc.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.master);
+                osc.start(t);
+                osc2.start(t);
+                this.chargeOsc = osc;
+                this.chargeOsc2 = osc2;
+                this.chargeGain = gain;
+            }
+            this.chargeOsc.frequency.setTargetAtTime(140 + 420 * amount, t, 0.05);
+            this.chargeOsc2.frequency.setTargetAtTime(210 + 640 * amount, t, 0.05);
+            this.chargeGain.gain.setTargetAtTime(0.04 + 0.10 * amount, t, 0.04);
+        } catch (e) { }
+    };
+
+    WompHuntSound.prototype.chargeStop = function () {
+        if (!this.chargeGain || !this.ctx) return;
+        try {
+            var t = this.ctx.currentTime;
+            this.chargeGain.gain.setTargetAtTime(0.0001, t, 0.03);
+            if (this.chargeOsc) this.chargeOsc.stop(t + 0.08);
+            if (this.chargeOsc2) this.chargeOsc2.stop(t + 0.08);
+        } catch (e) { }
+        this.chargeOsc = null;
+        this.chargeOsc2 = null;
+        this.chargeGain = null;
+    };
+
+    /** Heavy cannon: a lower, longer blast than the pneumatic crack. */
+    WompHuntSound.prototype.heavy = function () {
+        if (!this.master || !this.on()) return;
+        try {
+            var c = this.ctx, t = c.currentTime;
+            var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+            o.type = "sawtooth";
+            o2.type = "square";
+            o.frequency.setValueAtTime(240, t);
+            o.frequency.exponentialRampToValueAtTime(62, t + 0.28);
+            o2.frequency.setValueAtTime(120, t);
+            o2.frequency.exponentialRampToValueAtTime(38, t + 0.32);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.34, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+            o.connect(g);
+            o2.connect(g);
+            g.connect(this.master);
+            o.start(t);
+            o2.start(t);
+            o.stop(t + 0.38);
+            o2.stop(t + 0.38);
+            if (this.noise) {
+                var source = c.createBufferSource(), f = c.createBiquadFilter(), n = c.createGain();
+                source.buffer = this.noise;
+                f.type = "bandpass";
+                f.frequency.setValueAtTime(900, t);
+                f.frequency.exponentialRampToValueAtTime(180, t + 0.22);
+                f.Q.value = 0.8;
+                n.gain.setValueAtTime(0.0001, t);
+                n.gain.exponentialRampToValueAtTime(0.28, t + 0.015);
+                n.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+                source.connect(f);
+                f.connect(n);
+                n.connect(this.master);
+                source.start(t);
+                source.stop(t + 0.28);
+            }
+        } catch (e) { }
+    };
+
     /** A laser bolt: a bright falling tone, not a noise crack. */
     WompHuntSound.prototype.shot = function () {
         if (!this.master || !this.on()) return;
@@ -147,6 +229,41 @@ var WompHuntSound = (function () {
             o2.start(t);
             o.stop(t + 0.12);
             o2.stop(t + 0.12);
+        } catch (e) { }
+    };
+
+    /** Stone crack when the heavy beam hits a wall or a rock. */
+    WompHuntSound.prototype.impact = function () {
+        if (!this.master || !this.on()) return;
+        try {
+            var c = this.ctx, t = c.currentTime;
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(180, t);
+            o.frequency.exponentialRampToValueAtTime(48, t + 0.22);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.38, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+            o.connect(g);
+            g.connect(this.master);
+            o.start(t);
+            o.stop(t + 0.3);
+            if (this.noise) {
+                var source = c.createBufferSource(), f = c.createBiquadFilter(), n = c.createGain();
+                source.buffer = this.noise;
+                f.type = "bandpass";
+                f.frequency.setValueAtTime(1400, t);
+                f.frequency.exponentialRampToValueAtTime(280, t + 0.18);
+                f.Q.value = 0.7;
+                n.gain.setValueAtTime(0.0001, t);
+                n.gain.exponentialRampToValueAtTime(0.32, t + 0.01);
+                n.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+                source.connect(f);
+                f.connect(n);
+                n.connect(this.master);
+                source.start(t);
+                source.stop(t + 0.24);
+            }
         } catch (e) { }
     };
 

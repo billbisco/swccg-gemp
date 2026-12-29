@@ -8,23 +8,36 @@
     <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
     <script type="text/javascript" src="js/gemp-016/wompHuntSound.js"></script>
+    <script type="text/javascript" src="js/three/three.min.js"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntCanyon.js"></script>
+    <script type="text/javascript" src="js/gemp-016/wompHuntFarms.js"></script>
     <script type="text/javascript" src="js/gemp-016/wompHuntScene.js"></script>
     <script type="text/javascript" src="js/gemp-016/wompHunt.js"></script>
 </head>
 <body>
 <div id="hunt">
+    <canvas id="world"></canvas>
     <canvas id="sky"></canvas>
     <div id="hud"></div>
     <div id="site"></div>
+    <button id="heavy-gun" type="button">GUNS</button>
+    <div id="heavy-meter"><b>HEAVY READY</b><i></i></div>
+    <div id="gun-hint">Hold to fire · right mouse is heavy · tap the gun button to switch</div>
     <div id="clips"></div>
     <div id="intro">
-        <div class="card">
+        <div class="brief">
+            <p class="kicker">Tatooine Planetary Defense · Mission Order</p>
             <h1>WOMP HUNT</h1>
-            <p>You are low over the canyon in a T-16. The guns sit under the nose. Shoot the womp rats before they reach the people. A rat that gets there draws destiny. Three eaten people in your strip and you are fired.</p>
-            <button class="go" id="launch" type="button">Launch</button>
+            <div class="ships"><img src="img/womp-canyon/t16-card.png" alt="T-16 Skyhopper"></div>
+            <p class="order">Pilot. A horde of womp rats has multiplied across Tatooine. These are dangerous, ferocious creatures, and the settlements cannot hold them. You are deployed in a T-16 Skyhopper to protect the population.</p>
+            <p class="order">First run: Beggar's Canyon. Shoot the rats. The run ends at 300 womp rats, or sooner if the clock runs out. Second run: Tatooine Farms. The homesteads are spread across the sand. Shoot the rats. Do not shoot the farmers. Do not shoot the other T-16s. Do not fly into the people.</p>
+            <p class="guns">Hold the mouse, a finger, or Space to fire. Right mouse fires the heavy laser. On the farms, turn and the ship turns with you.</p>
+            <button class="go" id="launch" type="button">Accept the mission</button>
             <button class="link" id="skip-intro" type="button">Skip the briefing</button>
         </div>
     </div>
+    <div id="tally" style="display:none"></div>
+    <button id="skip-open" type="button" style="display:none">Skip the opening</button>
     <div id="lobby" style="display:none"></div>
     <div id="over" style="display:none"></div>
 </div>
