@@ -86,8 +86,9 @@ WompHuntPage.prototype.start = function () {
             event.preventDefault();
         });
     }
-    $("#launch").bind("click", function () { that.launch(); });
-    $("#skip-intro").bind("click", function () { that.launch(); });
+    $("#mission-1").bind("click", function () { that.launch(1); });
+    $("#mission-2").bind("click", function () { that.launch(2); });
+    this.paintMissions();
     $("#skip-open").bind("click", function () { that.finishOpening(); });
     if ((location.search.match(/preview=canyon/))) {
         $("#intro").hide();
@@ -268,7 +269,23 @@ WompHuntPage.prototype.bindCanyonGuns = function (box) {
     setInterval(paintGuns, 80);
 };
 
-WompHuntPage.prototype.launch = function () {
+WompHuntPage.prototype.missionOpen = function (n) {
+    if (n === 1)
+        return true;
+    if (location.search.match(/preview=mission/))
+        return true;
+    try {
+        return localStorage.getItem("wompHuntMission1") === "1";
+    } catch (e) {
+        return false;
+    }
+};
+
+WompHuntPage.prototype.paintMissions = function () {
+    $("#mission-2").prop("disabled", !this.missionOpen(2));
+};
+
+WompHuntPage.prototype.launch = function (mission) {
     var that = this;
     if (this.sound) {
         this.sound.wake();
@@ -283,9 +300,28 @@ WompHuntPage.prototype.launch = function () {
     this.levelScore = 0;
     this.runClock = 0;
     this.ratsOut = false;
+    this.startMission = mission === 2 ? 2 : 1;
     if (!this.localMission)
         $.ajax({type: "POST", url: GEMP_SERVER + "/wompHunt/start", data: {matchId: this.matchId}});
     this.watchMission();
+    if (this.startMission === 2 && this.missionOpen(2))
+        this.beginFarmsWhenReady();
+};
+
+WompHuntPage.prototype.beginFarmsWhenReady = function () {
+    var that = this;
+    var tries = 0;
+    function go() {
+        tries++;
+        if (that.scene.canyon && that.scene.canyon.ratTemplate) {
+            that.finishOpening();
+            that.startFarms();
+            return;
+        }
+        if (tries < 40)
+            setTimeout(go, 100);
+    }
+    go();
 };
 
 WompHuntPage.prototype.finishOpening = function () {
@@ -338,7 +374,7 @@ WompHuntPage.prototype.tickMission = function () {
         var farms = this.scene.farms;
         this.farmClock = (this.farmClock || 0) + 0.2;
         $("#site").text("Tatooine Farms  ·  " + Math.max(0, Math.ceil(90 - this.farmClock)));
-        if (farms.lost >= 4 || farms.strikes >= 3)
+        if (farms.strikes >= 3)
             this.endFarms("over");
         else if (farms.rats.length && farms.ratsLeft() === 0)
             this.endFarms("clear");
@@ -350,6 +386,7 @@ WompHuntPage.prototype.tickMission = function () {
 WompHuntPage.prototype.beginHandoff = function () {
     var hits = this.scene.canyon ? this.scene.canyon.hits : 0;
     this.levelScore = hits;
+    try { localStorage.setItem("wompHuntMission1", "1"); } catch (e) {}
     this.handoffClock = 0;
     this.scene.setMode("handoff");
     if (this.scene.canyon)

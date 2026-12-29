@@ -1329,17 +1329,72 @@
     };
 
     Canyon.prototype.makeShip = function () {
+        // Card T-16: tall tail with a yellow band, two swept wings, rear engine.
+        // Local -Z is the nose, matching heading 0 facing (0, 0, -1).
         var ship = new THREE.Group();
-        var tex = new THREE.TextureLoader().load("img/womp-canyon/t16-card.png");
-        tex.encoding = THREE.sRGBEncoding;
-        var card = new THREE.Mesh(
-            new THREE.PlaneGeometry(8.4, 5.5),
-            new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false })
-        );
-        card.position.y = 2.2;
-        ship.add(card);
-        ship.userData.card = card;
+        var skin = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.48, metalness: 0.18 });
+        var dark = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.4, metalness: 0.3 });
+        var yellow = new THREE.MeshStandardMaterial({ color: 0xe0b000, roughness: 0.45 });
+        var body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 3.4, 3), skin);
+        body.rotation.x = Math.PI / 2;
+        body.rotation.z = Math.PI;
+        body.position.set(0, 1.35, 0.15);
+        ship.add(body);
+        var canopy = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.38, 1.15), dark);
+        canopy.position.set(0, 1.85, -0.35);
+        ship.add(canopy);
+        var nose = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 3), skin);
+        nose.rotation.x = -Math.PI / 2;
+        nose.position.set(0, 1.28, -2.15);
+        ship.add(nose);
+        var tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.4, 1.15), skin);
+        tail.position.set(0, 4.05, 1.25);
+        ship.add(tail);
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 1.18), yellow);
+        stripe.position.set(0, 6.15, 1.25);
+        ship.add(stripe);
+        var wingL = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.08, 0.95), skin);
+        wingL.position.set(-3.3, 1.15, 0.7);
+        wingL.rotation.z = 0.28;
+        wingL.rotation.y = 0.48;
+        ship.add(wingL);
+        var wingR = wingL.clone();
+        wingR.position.x = 3.3;
+        wingR.rotation.z = -0.28;
+        wingR.rotation.y = -0.48;
+        ship.add(wingR);
+        var engine = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.1, 10), dark);
+        engine.rotation.x = Math.PI / 2;
+        engine.position.set(0, 1.15, 2.3);
+        ship.add(engine);
+        var gunL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 6), dark);
+        gunL.rotation.x = Math.PI / 2;
+        gunL.position.set(-5.2, 0.7, -0.4);
+        ship.add(gunL);
+        var gunR = gunL.clone();
+        gunR.position.x = 5.2;
+        ship.add(gunR);
+        ship.scale.setScalar(1.15);
         return ship;
+    };
+
+    Canyon.prototype.placeOpeningRocks = function (p) {
+        var i, rock, ang, dist;
+        if (this.openingRocks)
+            return;
+        this.openingRocks = new THREE.Group();
+        for (i = 0; i < 10; i++) {
+            ang = (i / 10) * Math.PI * 2;
+            dist = 16 + (i % 3) * 4;
+            rock = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(2.2 + (i % 4) * 0.6, 0),
+                new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.92 })
+            );
+            rock.position.set(p.x + Math.sin(ang) * dist, 1.2, p.z + Math.cos(ang) * dist);
+            rock.rotation.set(i * 0.4, i * 0.7, 0.2);
+            this.openingRocks.add(rock);
+        }
+        this.scene.add(this.openingRocks);
     };
 
     Canyon.prototype.beginOpening = function () {
@@ -1350,7 +1405,9 @@
         }
         this.ship.visible = true;
         this.ship.position.set(p.x, 2.4, p.z);
-        this.ship.rotation.y = 0;
+        // Nose points along the canyon path. Heading 0 faces (0, 0, -1); path heading uses the same forward.
+        this.ship.rotation.y = -p.h;
+        this.placeOpeningRocks(p);
         this.openingOn = true;
         this.openingT = 0;
         this.ratsHeld = true;
@@ -1361,6 +1418,8 @@
         this.openingOn = false;
         if (this.ship)
             this.ship.visible = false;
+        if (this.openingRocks)
+            this.openingRocks.visible = false;
     };
 
     Canyon.prototype.beginHandoff = function () {
