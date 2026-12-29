@@ -5,6 +5,39 @@
  *
  * DeckCompare holds the sums and knows no page, so node tests run it. The join screen's editor goes without all this.
  */
+/** A deck file: the cards in the deck, outside it, and in the Maybe pile. Notes stay off the file. */
+var DeckFile = {
+    escape: function (text) {
+        return String(text == null ? "" : text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    },
+
+    card: function (tag, card) {
+        var horizontal = card.horizontal === true || card.horizontal === "true";
+        return "<" + tag + " blueprintId=\"" + this.escape(card.blueprintId) + "\" horizontal=\"" + horizontal + "\""
+            + (card.title ? " title=\"" + this.escape(card.title) + "\"" : "") + "/>";
+    },
+
+    xml: function (state) {
+        var that = this, lines = ["<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>", "<deck>"];
+        [["card", state.deck], ["cardOutsideDeck", state.outside], ["maybeCard", state.maybe]].forEach(function (part) {
+            (part[1] || []).forEach(function (card) { lines.push("    " + that.card(part[0], card)); });
+        });
+        lines.push("</deck>", "");
+        return lines.join("\n");
+    },
+
+    /** What a reader that knows only card and cardOutsideDeck takes from a file: the Players Committee import. */
+    committee: function (xml) {
+        var ids = function (tag) {
+            var found = [], re = new RegExp("<" + tag + "\\b[^>]*\\bblueprintId=\"([^\"]+)\"", "g"), match;
+            while ((match = re.exec(xml)))
+                found.push(match[1]);
+            return found;
+        };
+        return {deck: ids("card"), outside: ids("cardOutsideDeck")};
+    }
+};
+
 var DeckCompare = {
     /** "1_2,1_2|200_1", as the server stores a deck: {deck: [ids], outside: [ids]}. */
     read: function (contents) {
@@ -594,5 +627,7 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
     }
 });
 
-if (typeof module !== "undefined")
+if (typeof module !== "undefined") {
     module.exports = DeckCompare;
+    module.exports.DeckFile = DeckFile;
+}

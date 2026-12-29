@@ -657,14 +657,17 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else {
 
             Document serializedDeck = serializeDeck(deck);
-            // Only the deck builder asks for these; a download and the join screen's editor get the deck alone
-            if ("true".equals(getQueryParameterSafely(queryDecoder, "extras")))
-                appendExtras(serializedDeck, resourceOwner, deckName);
             /*
              * "pretty" output is used by deck downloads in the deck builder.
              * /gemp-swccg-server/deck?deckName=X&cacheBreaker=968804&pretty=true
              */
             String pretty = getQueryParameterSafely(queryDecoder, "pretty");
+            // The deck builder asks for the Maybe pile and the notes. A download gets the Maybe pile and not the notes.
+            // The join screen's editor gets the deck alone.
+            if ("true".equals(getQueryParameterSafely(queryDecoder, "extras")))
+                appendExtras(serializedDeck, resourceOwner, deckName);
+            else if (pretty != null)
+                appendMaybe(serializedDeck, resourceOwner, deckName);
             if (pretty != null) {
                 String documentAsString = documentToString(serializedDeck);
                 responseWriter.writeHtmlResponse(documentAsString);
@@ -1058,13 +1061,24 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         if (_extras == null)
             return;
         DeckExtrasDAO.Extras extras = _extras.get(owner, deckName);
-        if (!extras.maybe().isEmpty())
-            appendCards(doc, "maybeCard", _swccgoServer.createDeckWithValidate("maybe", extras.maybe()).getCards());
+        appendMaybeCards(doc, extras);
         if (!extras.notes().isEmpty()) {
             Element notes = doc.createElement("notes");
             notes.setTextContent(extras.notes());
             doc.getDocumentElement().appendChild(notes);
         }
+    }
+
+    /** The Maybe pile of a download. Notes stay off the file. */
+    private void appendMaybe(Document doc, Player owner, String deckName) {
+        if (_extras == null)
+            return;
+        appendMaybeCards(doc, _extras.get(owner, deckName));
+    }
+
+    private void appendMaybeCards(Document doc, DeckExtrasDAO.Extras extras) {
+        if (!extras.maybe().isEmpty())
+            appendCards(doc, "maybeCard", _swccgoServer.createDeckWithValidate("maybe", extras.maybe()).getCards());
     }
 
     private static String asked(QueryStringDecoder query, String name) {
