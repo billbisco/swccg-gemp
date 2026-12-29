@@ -97,6 +97,12 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             draftPick(request, uri.substring(7, uri.length() - 5), responseWriter);
         } else if (uri.startsWith("/draft/") && request.method() == HttpMethod.GET) {
             getDraft(request, uri.substring(7), responseWriter);
+        } else if (uri.equals("/unfinished") && request.method() == HttpMethod.GET) {
+            unfinishedGames(request, responseWriter);
+        } else if (uri.equals("/unfinished/table") && request.method() == HttpMethod.POST) {
+            putUpSavedGame(request, responseWriter);
+        } else if (uri.equals("/unfinished/concede") && request.method() == HttpMethod.POST) {
+            concedeSavedGame(request, responseWriter);
         } else if (uri.equals("/rules") && request.method() == HttpMethod.GET) {
             getRules(request, responseWriter);
         } else if (uri.equals("/formats/html") && request.method() == HttpMethod.GET) {
@@ -597,6 +603,12 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                 tableDesc = "";
 
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
+            try {
+                _hallServer.refuseIfAtCap(resourceOwner);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+                return;
+            }
 
             // Librarian is needed for sample decks AND for AI decks (AI decks come from librarian)
             Player librarian = (sampleDeck || playVsAi) ? getLibrarian() : null;
@@ -1334,6 +1346,42 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                 card.setAttribute("count", String.valueOf(cardInCollection.getCount()));
                 _draft.appendChild(card);
             }
+        }
+    }
+
+    private void unfinishedGames(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        Player player = getResourceOwnerSafely(request, getQueryParameterSafely(new QueryStringDecoder(request.uri()), "participantId"));
+        responseWriter.writeJsonResponse(JSON.toJSONString(_hallServer.unfinishedGames(player)));
+    }
+
+    private void putUpSavedGame(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String gameId = getFormParameterSafely(postDecoder, "gameId");
+            try {
+                responseWriter.writeJsonResponse("{\"tableId\":\"" + _hallServer.putUpSavedGame(player, gameId) + "\"}");
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    private void concedeSavedGame(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            String gameId = getFormParameterSafely(postDecoder, "gameId");
+            try {
+                _hallServer.concedeSavedGame(player, gameId);
+                responseWriter.writeJsonResponse("{}");
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
         }
     }
 

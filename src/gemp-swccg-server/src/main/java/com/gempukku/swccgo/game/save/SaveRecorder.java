@@ -71,9 +71,9 @@ public final class SaveRecorder {
                 passing.put(seat.playerId, text);
         }
         _header.passing = passing.isEmpty() ? null : passing;
+        _header.clocks = new java.util.TreeMap<>(root.game().getPlayerClocks());
         if (seats != null) {
             // the move log can't rebuild these
-            _header.clocks = new java.util.TreeMap<>(root.game().getPlayerClocks());
             _header.extendedMinutes = root.game().getGameTimerExtendedInMinutes();
             _header.actionTimerOff = root.game().isActionTimerDisabled();
             _header.out = new java.util.ArrayList<>(seats.getPlan().getPlayers());

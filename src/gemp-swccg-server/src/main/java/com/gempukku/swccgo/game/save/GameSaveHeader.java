@@ -78,6 +78,11 @@ public final class GameSaveHeader {
     /** Players who are out. */
     public List<String> out;
 
+    /** League pairing this two-player game belongs to; null for a casual or tournament game. */
+    public Integer leaguePairingId;
+    /** False when this save no longer plays the same way on this build. */
+    public Boolean replayable;
+
     /** The mini-game this game is played as (a sabacc table, a Podrace ...); null, and so not written, for a card game. */
     public MiniGame table;
 

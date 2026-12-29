@@ -226,6 +226,32 @@ public class AwaitingTable {
         return _leagueSeries;
     }
 
+    /** The saved game this table continues, or null for a new game. */
+    private String _continueGameId;
+
+    public void setContinueGameId(String gameId) {
+        _continueGameId = gameId;
+    }
+
+    public String getContinueGameId() {
+        return _continueGameId;
+    }
+
+    /** The save cannot be continued, so joining starts the pairing again from the beginning. */
+    private boolean _restartFromBeginning;
+
+    public void setRestartFromBeginning(boolean restartFromBeginning) {
+        _restartFromBeginning = restartFromBeginning;
+    }
+
+    public boolean isRestartFromBeginning() {
+        return _restartFromBeginning;
+    }
+
+    public void setTableDesc(String tableDesc) {
+        _tableDesc = tableDesc;
+    }
+
     public void setLeaguePairing(int pairingId, String eventName) {
         _leaguePairingId = pairingId;
         _leagueEventName = eventName;
