@@ -249,6 +249,7 @@ public class SabaccCampaignContentTests {
         assertTrue(letter.getString("text").contains("Rematch?"));
         assertTrue(letter.getString("text").contains("20% of all gross casino profits"));
         assertTrue(letter.getString("text").contains("Baron Administrator of Cloud City"));
+        assertTrue(cinema.contains("images/sabacc/people/lobot-light.jpg"));
         String lastStand = new String(SabaccCampaignContentTests.class.getResourceAsStream("/sabacc/last-stand.json").readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(lastStand.contains("Lando is caught!"));
         assertTrue(lastStand.contains("audio/sabacc/campaign/caught.mp3"));

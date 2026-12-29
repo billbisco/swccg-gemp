@@ -335,4 +335,24 @@ public class SabaccLastStandTests {
         for (String lando : CampaignBook.get().landoDealers())
             assertNotNull(lando, book.item("last-stand-" + lando));
     }
+
+    /** Dark Lando's ending keeps his face and casino. Light Side Lobot stays. */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void darkLandoEndingKeepsHisFaceAndLightLobot() throws Exception {
+        SabaccCampaignDAO.InMemory dao = new SabaccCampaignDAO.InMemory();
+        SabaccCampaign campaign = new SabaccCampaign(dao, CampaignBook.get(), SabaccDealers.get(), new Random(1), () -> 1000L);
+        campaign.start("bill", false);
+        CampaignState state = CampaignState.fromJson(dao.load("bill"));
+        state.landoDealer = "lando-dark";
+        state.pending.add("cloudcity-outro-1");
+        dao.save("bill", state.toJson());
+        List<Map<String, Object>> pending = (List<Map<String, Object>>) campaign.view("bill").get("pendingStory");
+        String cinema = pending.get(0).get("beats").toString();
+        assertTrue(cinema.contains("lando-dark.jpg"));
+        assertTrue(cinema.contains("casino-dark.jpg"));
+        assertTrue(cinema.contains("lobot-light.jpg"));
+        assertFalse(cinema.contains("lando-light.jpg"));
+        assertFalse(cinema.contains("casino-light.jpg"));
+    }
 }
