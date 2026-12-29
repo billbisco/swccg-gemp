@@ -195,6 +195,8 @@
         this.addHomestead(230, -60, 3);
         this.addHomestead(-80, -280, 4);
         this.addHomestead(190, -300, 5);
+        // Behind the start, so a turnaround still shows a homestead.
+        this.addHomestead(20, 230, 6);
         var i;
         for (i = 0; i < 4; i++) {
             this.ships.push({
@@ -353,8 +355,8 @@
                 ship.heading += Math.PI;
             if (ship.mesh) {
                 ship.mesh.position.set(ship.x, ship.y, ship.z);
-                if (ship.mesh.userData.card)
-                    ship.mesh.userData.card.lookAt(this.camera.position);
+                // Same yaw as the rats: +heading faces (sin h, 0, -cos h), so rotation.y = -heading.
+                ship.mesh.rotation.y = -ship.heading;
             }
         }
     };

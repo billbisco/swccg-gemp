@@ -56,4 +56,6 @@ html, body { margin: 0; height: 100%; background: #120c08; color: #f6ead4; font-
 #tally .big { font-size: 54px; margin: 6px 0; color: #ffe1a8; }
 .code { font-size: 40px; letter-spacing: 0.2em; }
 button.go { font: inherit; font-size: 18px; margin: 8px; padding: 8px 18px; background: #e6c27a; color: #1a120c; border: 0; cursor: pointer; }
+button.mission { display: block; width: 100%; text-align: left; font-size: 16px; margin: 8px 0; }
+button.mission:disabled { opacity: 0.45; cursor: default; }
 button.link { font: inherit; background: none; border: 0; color: #e6c27a; cursor: pointer; }

@@ -1114,15 +1114,10 @@ WompHuntScene.prototype.drawFarmHud = function (g, w, h) {
     g.fillText(String((this.canyon ? this.canyon.hits : 0) + farms.hits), 22, 52);
     g.font = "14px Georgia";
     g.fillText("WOMP RATS", 22, 72);
+    g.fillStyle = "#ff5a4a";
+    g.fillText("Farmers lost " + farms.lost, 22, 94);
     g.fillStyle = "#f6ead4";
-    var left = Math.max(0, (farms.lives || 4) - farms.lost);
-    g.fillText("Farmers left to lose " + left + "   Rats left " + farms.ratsLeft() + "   Strikes " + farms.strikes + "/3", 22, 94);
-    var i, x;
-    for (i = 0; i < (farms.lives || 4); i++) {
-        x = 22 + i * 28;
-        g.fillStyle = i < left ? "#7CFF6B" : "#5a4030";
-        g.fillRect(x, 104, 22, 10);
-    }
+    g.fillText("Rats left " + farms.ratsLeft() + "   Strikes " + farms.strikes + "/3", 22, 114);
 };
 
 WompHuntScene.prototype.canyonHandoffSoon = function () {
