@@ -662,6 +662,41 @@ var GempSwccgHallUI = Class.extend({
         this.updateCreateTableLabel();
 
         this.getHall();
+        this.refreshUnfinishedGames();
+    },
+
+    refreshUnfinishedGames: function () {
+        var that = this;
+        var participantId = getUrlParam("participantId");
+        $.getJSON(GEMP_SERVER + "/hall/unfinished" + (participantId ? "?participantId=" + encodeURIComponent(participantId) : ""), function (games) {
+            var box = $("#unfinishedGames").empty();
+            if (!games || !games.length) {
+                box.hide();
+                return;
+            }
+            box.show().append($("<b></b>").text("Unfinished games"));
+            games.forEach(function (game) {
+                var row = $("<div></div>").css("margin", "4px 0");
+                var label = (game.event || "Casual") + " vs " + game.opponent + ", turn " + game.turn;
+                if (game.canContinue === false)
+                    label += ". This game can't be continued from where it stopped. The cards no longer play the same way. Putting the table up starts the pairing again from the beginning.";
+                row.append($("<span></span>").text(label + " "));
+                row.append($("<button type='button'></button>").text("Put up table").click(function () {
+                    $.post(GEMP_SERVER + "/hall/unfinished/table", {gameId: game.gameId, participantId: participantId})
+                        .fail(function (xhr) { alert(xhr.getResponseHeader("message") || "The table could not be put up."); })
+                        .done(function () { that.refreshUnfinishedGames(); });
+                }));
+                row.append(" ");
+                row.append($("<button type='button'></button>").text("Concede").click(function () {
+                    if (!confirm("Concede this unfinished game? You lose and your opponent wins."))
+                        return;
+                    $.post(GEMP_SERVER + "/hall/unfinished/concede", {gameId: game.gameId, participantId: participantId})
+                        .fail(function (xhr) { alert(xhr.getResponseHeader("message") || "The game could not be conceded."); })
+                        .done(function () { that.refreshUnfinishedGames(); });
+                }));
+                box.append(row);
+            });
+        });
     },
 
 
@@ -5697,6 +5732,7 @@ var GempSwccgHallUI = Class.extend({
 
             Announcement.update(root.getAttribute("announcement"), this.comm);
             Feedback.noticed(root.getAttribute("notices"), this);
+            this.refreshUnfinishedGames();
 
             var serverTimeMs = parseInt(root.getAttribute("serverTimeMs"), 10);
             if (!isNaN(serverTimeMs)) {

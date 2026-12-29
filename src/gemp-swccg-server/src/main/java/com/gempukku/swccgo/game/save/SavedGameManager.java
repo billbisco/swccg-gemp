@@ -212,6 +212,13 @@ public class SavedGameManager {
         }
     }
 
+    /** Writes a live game's save without taking it out of memory. */
+    public synchronized void persistNow(String gameId) {
+        LiveGame game = _live.get(gameId);
+        if (game != null)
+            persist(game);
+    }
+
     /**
      * Gets a game in memory, loading it from storage if it was unloaded.
      * @return the game, or null if there is no such game

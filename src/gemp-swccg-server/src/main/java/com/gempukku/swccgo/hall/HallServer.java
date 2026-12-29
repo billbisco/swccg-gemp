@@ -1444,6 +1444,7 @@ public class HallServer extends AbstractServer {
     // ---- games for more than two players and restarts (docs/multiplayer.md) ----
 
     private volatile SeatSaves _seatSaves;
+    private volatile PairSaves _pairSaves;
     /** The seats of the saved game that is being loaded now: they need their memory already. */
     private int _seatsLoading;
     /** After a restart, how long everyone has to come back before their time runs again. */
@@ -1457,6 +1458,148 @@ public class HallServer extends AbstractServer {
         } catch (RuntimeException exp) {
             LOG.error("Unfinished replays of games that are not saved were not cleared", exp);
         }
+    }
+
+    /** Turns on saving for two-player games between people, so a crash does not throw the game away. */
+    public void enablePairSaves(GameSaveDAO dao, GameSaveCodec codec, Clock clock, java.time.Duration retention) {
+        _pairSaves = new PairSaves(dao, codec, clock, retention, _swccgoServer, _formatLibrary, _library);
+    }
+
+    /** The server stops: saves every two-player game between people. */
+    public void savePairGames() {
+        PairSaves saves = _pairSaves;
+        if (saves != null)
+            saves.saveAll();
+    }
+
+    public void tickPairSaves() {
+        PairSaves saves = _pairSaves;
+        if (saves != null)
+            saves.tick();
+    }
+
+    /** The unfinished two-player games of this player, for the hall. */
+    public List<Map<String, Object>> unfinishedGames(Player player) {
+        List<Map<String, Object>> games = new ArrayList<>();
+        PairSaves saves = _pairSaves;
+        if (saves == null || player == null)
+            return games;
+        for (GameSaveHeader header : saves.savesOf(player.getName())) {
+            if (_swccgoServer.getGameById(header.gameId) != null)
+                continue;
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("gameId", header.gameId);
+            row.put("opponent", PairSaves.opponentOf(header, player.getName()));
+            row.put("event", header.tournamentName == null ? "Casual" : header.tournamentName);
+            row.put("turn", header.turn);
+            row.put("format", header.formatCode);
+            row.put("canContinue", !Boolean.FALSE.equals(header.replayable));
+            games.add(row);
+        }
+        return games;
+    }
+
+    /** Puts an unfinished game's table in the lobby. Only the original opponent can join. */
+    public String putUpSavedGame(Player player, String gameId) throws HallException {
+        PairSaves saves = _pairSaves;
+        if (saves == null)
+            throw new HallException("Saved games are not available.");
+        GameSaveHeader header = saves.header(gameId);
+        if (header == null || PairSaves.seatOf(header, player.getName()) == null)
+            throw new HallException("That saved game is no longer here.");
+        if (_swccgoServer.getGameById(gameId) != null)
+            throw new HallException("That game is already on the table.");
+        String opponent = PairSaves.opponentOf(header, player.getName());
+        boolean canContinue = saves.canContinue(gameId);
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            for (Map.Entry<String, AwaitingTable> entry : _awaitingTables.entrySet()) {
+                if (gameId.equals(entry.getValue().getContinueGameId())) {
+                    String tableId = entry.getKey();
+                    if (!entry.getValue().hasPlayer(player.getName())) {
+                        GameSaveHeader.Seat seat = PairSaves.seatOf(header, player.getName());
+                        joinTableAsPlayer(tableId, player, seat.deckName, false, null);
+                    }
+                    return tableId;
+                }
+            }
+            GameSaveHeader.Seat seat = PairSaves.seatOf(header, player.getName());
+            SwccgFormat format = _formatLibrary.effectiveFormat(_formatLibrary.storedSetup(header.formatCode, header.gameSetup));
+            if (format == null)
+                throw new HallException("This saved game's format is no longer available.");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String event = header.tournamentName == null ? "Casual" : header.tournamentName;
+            AwaitingTable table = new AwaitingTable(format, CollectionType.ALL_CARDS, null, null,
+                    "Continues " + event + " vs " + opponent, true, true, HallGameTimer.DEFAULT);
+            table.setContinueGameId(gameId);
+            table.setOpenedBy(player.getName());
+            table.addPlayer(new SwccgGameParticipant(player.getName(), seat.toDeck()));
+            _awaitingTables.put(tableId, table);
+            table.setRestartFromBeginning(!canContinue);
+            table.invite(java.util.List.of(opponent));
+            if (header.leaguePairingId != null)
+                table.setLeaguePairing(header.leaguePairingId, event);
+            hallChanged();
+            for (Map.Entry<String, AwaitingTable> entry : _awaitingTables.entrySet())
+                if (entry.getValue() == table) {
+                    if (!canContinue)
+                        throw new HallException("This game can't be continued from where it stopped. The cards no longer play the same way. Putting the table up starts the pairing again from the beginning.");
+                    return entry.getKey();
+                }
+            return table.getTableId();
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** Concedes an unfinished saved game. The conceding player loses and the opponent wins. */
+    public void concedeSavedGame(Player player, String gameId) throws HallException {
+        PairSaves saves = _pairSaves;
+        if (saves == null)
+            throw new HallException("Saved games are not available.");
+        GameSaveHeader header = saves.header(gameId);
+        if (header == null || PairSaves.seatOf(header, player.getName()) == null)
+            throw new HallException("That saved game is no longer here.");
+        SwccgGameMediator live = _swccgoServer.getGameById(gameId);
+        if (live == null)
+            live = resumeSavedGame(header, false);
+        live.concede(player);
+    }
+
+    public void refuseIfAtCap(Player player) throws HallException {
+        if (unfinishedFor(player) >= PairSaves.MAX_UNFINISHED)
+            throw new HallException(PairSaves.CAP_MESSAGE);
+    }
+
+    private int unfinishedFor(Player player) {
+        int count = 0;
+        for (RunningTable running : _runningTables.values()) {
+            SwccgGameMediator game = running.getSwccgoGameMediator();
+            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName()))
+                count++;
+        }
+        for (AwaitingTable table : _awaitingTables.values())
+            if (table.getContinueGameId() != null && table.hasPlayer(player.getName()))
+                count++;
+        PairSaves saves = _pairSaves;
+        if (saves != null) {
+            for (GameSaveHeader header : saves.savesOf(player.getName())) {
+                if (_swccgoServer.getGameById(header.gameId) != null)
+                    continue;
+                boolean waiting = false;
+                for (AwaitingTable table : _awaitingTables.values())
+                    if (header.gameId.equals(table.getContinueGameId()))
+                        waiting = true;
+                if (!waiting)
+                    count++;
+            }
+        }
+        return count;
+    }
+
+    private static boolean miniGameEvent(String tournamentName) {
+        return "Sabacc".equals(tournamentName) || "Podrace".equals(tournamentName)
+                || "Lightsaber Combat".equals(tournamentName) || "Senate Politics".equals(tournamentName);
     }
 
     /** The server stops: saves every game for more than two players. */
@@ -2553,9 +2696,26 @@ public class HallServer extends AbstractServer {
             verifyInvited(awaitingTable, player);
 
             verifyNotExceedingMaxTables(player, false);
+            if (awaitingTable.getContinueGameId() != null) {
+                PairSaves saves = _pairSaves;
+                GameSaveHeader header = saves == null ? null : saves.header(awaitingTable.getContinueGameId());
+                if (header == null || PairSaves.seatOf(header, player.getName()) == null)
+                    throw new HallException("Only the other player of this saved game can join it.");
+            } else {
+                refuseIfAtCap(player);
+            }
 
+            SwccgDeck savedDeck = null;
+            if (awaitingTable.getContinueGameId() != null) {
+                PairSaves saves = _pairSaves;
+                GameSaveHeader header = saves == null ? null : saves.header(awaitingTable.getContinueGameId());
+                GameSaveHeader.Seat seat = header == null ? null : PairSaves.seatOf(header, player.getName());
+                if (seat != null)
+                    savedDeck = seat.toDeck();
+            }
             SwccgDeck swccgDeck = validateUserAndDeck(awaitingTable.getSwccgoFormat(), player, deckName,
-                    awaitingTable.getCollectionType(), sampleDeck, librarian, player, offered ? awaitingTable.getOfferedDeck() : null);
+                    awaitingTable.getCollectionType(), sampleDeck, librarian, player,
+                    savedDeck != null ? savedDeck : (offered ? awaitingTable.getOfferedDeck() : null));
 
             // Lock-in league: replace deck with locked version if one exists
             if (awaitingTable.getLeague() != null) {
@@ -3098,13 +3258,14 @@ public class HallServer extends AbstractServer {
 
                 boolean hidePlayerId = table.getLeague() != null && !table.getLeague().getShowPlayerNames();
                 visitor.visitTable(tableInformation.getKey(), null, false, HallInfoVisitor.TableStatus.WAITING,
-                        "Waiting", table.getSwccgoFormat().getName(),
+                        table.getContinueGameId() != null ? "Continues" : "Waiting", table.getSwccgoFormat().getName(),
                         table.getSwccgoFormat().getCode(),
                         table.getCollectionType() != null ? table.getCollectionType().getCode() : "default",
                         getTournamentName(table),
-                        table.getLeague() != null ? null : table.getTableDesc(), players, null,
+                        table.getLeague() != null && table.getContinueGameId() == null ? null : table.getTableDesc(), players, null,
                         table.getPlayerNames().contains(player.getName()), null, hidePlayerId, _library,
-                        table.getSwccgoFormat().isPlaytesting() && !playtestingVisible, true, true,
+                        table.getSwccgoFormat().isPlaytesting() && !playtestingVisible,
+                        table.getContinueGameId() == null, true,
                         table.getCreatedAt(), table.getGameSetup().chipsText(table.getSwccgoFormat()),
                         table.isInviteOnly(), table.isInvitee(player.getName()) && !table.hasPlayer(player.getName()));
                 visitor.visitTableAccess(tableInformation.getKey(), table.getInvitees(),
@@ -3477,6 +3638,14 @@ public class HallServer extends AbstractServer {
             if (mediator != null && !mediator.isDestroyed() && mediator.getLeaguePairingId() != null)
                 live.add(mediator.getLeaguePairingId());
         }
+        PairSaves saves = _pairSaves;
+        if (saves != null) {
+            for (String gameId : saves.savedGameIds()) {
+                GameSaveHeader header = saves.header(gameId);
+                if (header != null && header.leaguePairingId != null)
+                    live.add(header.leaguePairingId);
+            }
+        }
         return live;
     }
 
@@ -3705,6 +3874,14 @@ public class HallServer extends AbstractServer {
         swccgGameMediator.setGameSetup(_formatLibrary.storedSetup(swccgFormat.getCode(), null));
         if (beforeStart != null)
             beforeStart.accept(swccgGameMediator);
+        PairSaves pairSaves = _pairSaves;
+        if (pairSaves != null && seatPlan == null && swccgGameMediator.getPlayersPlaying().size() == 2
+                && swccgGameMediator.getPlayersPlaying().stream().noneMatch(p -> com.gempukku.swccgo.game.Player.isBot(p.getPlayerId()))
+                && !miniGameEvent(tournamentName)) {
+            PairSaves.LeagueBits bits = league == null ? null : new PairSaves.LeagueBits(league.getType(),
+                    leagueSerie == null ? null : leagueSerie.getName(), swccgGameMediator.getLeaguePairingId());
+            pairSaves.saveFrom(swccgGameMediator, tournamentName, tableDesc, bits);
+        }
         GameSetup gameSetup = swccgGameMediator.getGameSetup();
         SwccgFormat optionFormat = optionFormat(_formatLibrary, swccgFormat);
         swccgGameMediator.setGameRulesSummary(rulesSummary(gameSetup, optionFormat));
@@ -3916,8 +4093,89 @@ public class HallServer extends AbstractServer {
             }
         }
 
-        if (tableFull)
+        if (tableFull && awaitingTable.getContinueGameId() != null)
+            resumeContinueTable(tableId, awaitingTable);
+        else if (tableFull)
             createGameFromAwaitingTable(tableId, awaitingTable);
+    }
+
+    private void resumeContinueTable(String tableId, AwaitingTable awaitingTable) throws HallException {
+        PairSaves saves = _pairSaves;
+        GameSaveHeader header = saves == null ? null : saves.header(awaitingTable.getContinueGameId());
+        if (header == null)
+            throw new HallException("This game was not saved, so it can't be continued.");
+        if (awaitingTable.isRestartFromBeginning() || Boolean.FALSE.equals(header.replayable)) {
+            saves.forget(header.gameId);
+            awaitingTable.setContinueGameId(null);
+            createGameFromAwaitingTable(tableId, awaitingTable);
+            return;
+        }
+        SwccgGameMediator mediator = resumeSavedGame(header, true);
+        _awaitingTables.remove(tableId);
+        RunningTable running = new RunningTable(mediator, mediator.getFormat().getName(), header.tournamentName, "Continued game", null, null);
+        _runningTables.put(tableId, running);
+    }
+
+    private SwccgGameMediator resumeSavedGame(GameSaveHeader header, boolean startClocks) throws HallException {
+        PairSaves saves = _pairSaves;
+        try {
+            SavedGameManager.LiveGame loaded = saves.load(header.gameId);
+            if (loaded == null)
+                throw new HallException("This game was not saved, so it can't be continued.");
+            SwccgGameParticipant[] participants = header.seats.stream()
+                    .map(seat -> new SwccgGameParticipant(seat.playerId, seat.toDeck()))
+                    .toArray(SwccgGameParticipant[]::new);
+            SwccgGameMediator mediator = _swccgoServer.resumeGame(header.gameId, loaded.getRoot().game().getFormat(), participants, loaded.getRoot(),
+                    true, true, true, 300, 3600);
+            mediator.setGameSetup(_formatLibrary.storedSetup(header.formatCode, header.gameSetup));
+            mediator.restoreClocks(header.clocks, 0, false, startClocks ? 0 : 365L * 24 * 60 * 60 * 1000);
+            mediator.continueTape(header, loaded.getLog());
+            if (header.leaguePairingId != null)
+                mediator.setLeaguePairingId(header.leaguePairingId);
+            saves.watch(mediator, header);
+            attachContinueResult(mediator, header);
+            _swccgoServer.recordGame(mediator, header.tournamentName == null ? "Casual" : header.tournamentName, java.util.Collections.emptyMap());
+            mediator.resumeGame();
+            return mediator;
+        } catch (GameSaveIncompatibleException exp) {
+            throw new HallException("This game can't be continued from where it stopped. The cards no longer play the same way. Putting the table up starts the pairing again from the beginning.");
+        }
+    }
+
+    private void attachContinueResult(SwccgGameMediator mediator, GameSaveHeader header) {
+        mediator.addGameResultListener(_notifyHallListeners);
+        if (header.tournamentName != null) {
+            for (Tournament tournament : _runningTournaments.values()) {
+                if (header.tournamentName.equals(tournament.getTournamentName())) {
+                    mediator.addGameResultListener(new GameResultListener() {
+                        @Override
+                        public void gameFinished(String winner, String winReason, Map<String, String> losers, String winnerSide, String loserSide) {
+                            tournament.reportGameFinished(winner, losers.keySet().iterator().next(), winnerSide, loserSide);
+                        }
+                        @Override
+                        public void gameCancelled() {
+                        }
+                    });
+                }
+            }
+        }
+        if (header.tableId != null && header.leaguePairingId != null) {
+            mediator.addGameResultListener(new GameResultListener() {
+                @Override
+                public void gameFinished(String winner, String winReason, Map<String, String> losers, String winnerSide, String loserSide) {
+                    com.gempukku.swccgo.db.vo.League league = _leagueService.getLeagueByType(header.tableId);
+                    if (league == null)
+                        return;
+                    com.gempukku.swccgo.league.LeagueSeriesData serie = _leagueService.getCurrentLeagueSeries(league);
+                    if (serie != null)
+                        _leagueService.reportLeagueGameResult(league, serie, winner, losers.keySet().iterator().next(), winnerSide, loserSide);
+                }
+
+                @Override
+                public void gameCancelled() {
+                }
+            });
+        }
     }
 
     private int _tickCounter = 60;
@@ -4074,6 +4332,13 @@ public class HallServer extends AbstractServer {
                             && ((PlayerConstructedTournament) _tournament).isPrivateEvent();
                     final SwccgGameMediator[] captured = new SwccgGameMediator[1];
                     String tableId = new SwccgUuid().generateNewTableId();
+                    PairSaves pairSaves = _pairSaves;
+                    if (pairSaves != null) {
+                        GameSaveHeader saved = pairSaves.saveBetween(participants[0].getPlayerId(), participants[1].getPlayerId());
+                        if (saved != null && (_tournament.getTournamentName() == null
+                                || _tournament.getTournamentName().equals(saved.tournamentName)))
+                            return;
+                    }
                     HallServer.this.createGame(null, null, tableId, participants,
                             new GameResultListener() {
                                 @Override

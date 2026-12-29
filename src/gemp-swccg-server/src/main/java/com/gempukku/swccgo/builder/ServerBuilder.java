@@ -274,6 +274,11 @@ public class ServerBuilder {
         }
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());
+        extract(objectMap, HallServer.class).enablePairSaves(
+                extract(objectMap, GameSaveDAO.class),
+                new GameSaveCodec(extract(objectMap, SwccgCardBlueprintLibrary.class),
+                        extract(objectMap, SwccgoFormatLibrary.class), SaveBuild.current()),
+                Clock.systemUTC(), Duration.ofDays(guestSettings.saveRetentionDays()));
         if (com.gempukku.swccgo.game.seats.Multiplayer.enabled()) {
             // games for more than two players go on after a restart
             extract(objectMap, HallServer.class).enableSeatSaves(
@@ -321,6 +326,20 @@ public class ServerBuilder {
             }, 1, 1, TimeUnit.MINUTES);
             Runtime.getRuntime().addShutdownHook(new Thread(hallServer::savePlayNowGames, "play-now-save-on-shutdown"));
         }
+        {
+            ScheduledExecutorService pairSaves = Executors.newSingleThreadScheduledExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "pair-game-saves");
+                thread.setDaemon(true);
+                return thread;
+            });
+            pairSaves.scheduleWithFixedDelay(() -> {
+                try {
+                    hallServer.tickPairSaves();
+                } catch (RuntimeException exp) {
+                    LogManager.getLogger(ServerBuilder.class).error("Two-player save tick failed", exp);
+                }
+            }, 1, 1, TimeUnit.MINUTES);
+        }
         if (com.gempukku.swccgo.game.seats.Multiplayer.enabled()) {
             ScheduledExecutorService seatGames = Executors.newSingleThreadScheduledExecutor(runnable -> {
                 Thread thread = new Thread(runnable, "seat-game-saves");
@@ -359,6 +378,7 @@ public class ServerBuilder {
     public static void StopServers(Map<Type, Object> objectMap) {
         extract(objectMap, HallServer.class).savePlayNowGames();
         extract(objectMap, HallServer.class).saveSeatGames();
+        extract(objectMap, HallServer.class).savePairGames();
         extract(objectMap, HallServer.class).stopServer();
         extract(objectMap, SwccgoServer.class).stopServer();
         extract(objectMap, ChatServer.class).stopServer();
