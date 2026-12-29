@@ -133,7 +133,7 @@ body.ss-playing { overflow: hidden; }
 .ss-purse-up .ss-purse-sum { animation: ss-purse-up .95s ease-out; }
 @keyframes ss-purse-up { 25% { text-shadow: 0 0 18px rgba(245,199,90,.95); color: #ffe6a3; } }
 
-.ss-dialog { box-sizing: border-box; position: absolute; left: 50%; bottom: 6%; transform: translate(-50%, 12px); width: min(860px, 92vw); z-index: 5;
+.ss-dialog { box-sizing: border-box; position: absolute; left: 50%; bottom: calc(6% + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); width: min(860px, 92vw); z-index: 5;
     display: flex; gap: 16px; align-items: flex-end; padding: 16px 18px; border-radius: 14px; opacity: 0;
     background: linear-gradient(180deg, rgba(14,12,20,.82), rgba(8,6,12,.92)); border: 1px solid rgba(245,199,90,.35);
     box-shadow: 0 12px 40px rgba(0,0,0,.6); transition: opacity .35s, transform .35s; }

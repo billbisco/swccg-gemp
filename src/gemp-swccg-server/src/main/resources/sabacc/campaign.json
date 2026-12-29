@@ -1136,32 +1136,30 @@
       {
        "bg": "images/sabacc/prologue/casino-light.jpg",
        "transition": "fade",
-       "sound": "audio/sabacc/campaign/caught.mp3",
-       "effect": "flash",
-       "text": "Lando is caught!"
-      },
-      {
-       "bg": "images/sabacc/prologue/casino-light.jpg",
        "cut": "images/sabacc/people/rystall.jpg",
        "caption": "Rystall stares.",
+       "focus": 50,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
       {
-       "cut": "images/sabacc/people/bib.png",
-       "caption": "Bib Fortuna stares.",
+       "cut": "images/sabacc/people/chyler.jpg",
+       "caption": "Chyler stares.",
+       "focus": 50,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
       {
        "cut": "images/sabacc/people/barquin.jpg",
        "caption": "Barquin D'an stares.",
+       "focus": 55,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
       {
        "cut": "images/sabacc/people/lobot-light.jpg",
        "caption": "Lobot does not stare.",
+       "focus": 50,
        "sound": "audio/sabacc/campaign/lobot.mp3",
        "hold": 1600
       },
@@ -1183,6 +1181,7 @@
       {
        "cut": "images/sabacc/people/lobot-light.jpg",
        "caption": "Lobot is still not impressed.",
+       "focus": 50,
        "sound": "audio/sabacc/campaign/lobot.mp3",
        "hold": 1600
       },

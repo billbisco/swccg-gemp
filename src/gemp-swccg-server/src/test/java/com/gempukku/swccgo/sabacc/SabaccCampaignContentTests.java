@@ -237,8 +237,8 @@ public class SabaccCampaignContentTests {
         JSONArray chapters = campaign.getJSONArray("chapters");
         JSONObject outro = chapters.getJSONObject(chapters.size() - 1).getJSONArray("outro").getJSONObject(0);
         String cinema = outro.getJSONArray("beats").toJSONString();
-        assertTrue(cinema.contains("Lando is caught!"));
         assertTrue(cinema.contains("audio/sabacc/campaign/boom.mp3"));
+        assertTrue(cinema.contains("images/sabacc/people/chyler.jpg"));
         assertTrue(cinema.contains("images/sabacc/people/lobot-light.jpg"));
         assertTrue(cinema.contains("Ladies and gentlemen"));
         assertTrue(cinema.contains("new casino administrator"));
