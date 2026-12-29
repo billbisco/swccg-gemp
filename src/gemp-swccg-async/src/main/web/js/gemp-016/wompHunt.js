@@ -86,8 +86,40 @@ WompHuntPage.prototype.start = function () {
             event.preventDefault();
         });
     }
-    $("#mission-1").bind("click", function () { that.launch(1); });
-    $("#mission-2").bind("click", function () { that.launch(2); });
+    $("#mission-1").bind("click", function () { that.openPilots(1); });
+    $("#mission-2").bind("click", function () { that.openPilots(2); });
+    $("#pick-rebel").bind("click", function () { that.pickPilot("rebel"); });
+    $("#pick-luke-pilot").bind("click", function () { that.pickPilot("luke"); });
+    $("#pick-biggs").bind("click", function () { that.pickPilot("biggs"); });
+    $("#pilot-next").bind("click", function () { that.openGarage(that.pendingMission || 1); });
+    $("#pick-incom").bind("click", function () { that.pickShip("incom"); });
+    $("#pick-luke").bind("click", function () { that.pickShip("luke"); });
+    $("#ship-prev").bind("click", function () { that.showEngineer("Left of the lot is sand. We already parked the left T-16."); });
+    $("#ship-next").bind("click", function () { that.showEngineer("Keep going right and you hit the Dune Sea. The catalogue still ends at two."); });
+    $("#pick-blank-ship").bind("click", function () { that.showEngineer("That bay is empty because Incom ran out of Skyhoppers, not because we hid a deluxe model."); });
+    $("#gun-prev").bind("click", function () { that.showEngineer("Left of standard is a rumor. There is no rumor kit."); });
+    $("#pick-standard").bind("click", function () { that.showEngineer("Clicking the factory kit again does not install a second cannon."); });
+    $("#pick-empty").bind("click", function () { that.showEngineer("This slot is reserved for weapons that do not exist. Please stop reserving it."); });
+    $("#gun-next").bind("click", function () { that.showEngineer("Right of standard is the same empty desert as left of standard. Launch when you are ready."); });
+    $("#garage-next").bind("click", function () { if (that.shipKind) that.openWeapons(); });
+    $("#weapons-go").bind("click", function () { that.launch(that.pendingMission || 1); });
+    $("#engineer-ok").bind("click", function () { $("#engineer").hide(); });
+    var thrustButton = document.getElementById("thrust-gun");
+    if (thrustButton) {
+        thrustButton.addEventListener("pointerdown", function (event) {
+            event.preventDefault();
+            if (that.scene.farms && !that.scene.farms.boostLock)
+                that.scene.farms.thrusting = true;
+        });
+        thrustButton.addEventListener("pointerup", function () {
+            if (that.scene.farms)
+                that.scene.farms.thrusting = false;
+        });
+        thrustButton.addEventListener("pointerleave", function () {
+            if (that.scene.farms)
+                that.scene.farms.thrusting = false;
+        });
+    }
     this.paintMissions();
     $("#skip-open").bind("click", function () { that.finishOpening(); });
     if ((location.search.match(/preview=canyon/))) {
@@ -204,13 +236,19 @@ WompHuntPage.prototype.bindCanyonGuns = function (box) {
     var hint = document.getElementById("gun-hint");
     if (hint) {
         hint.style.display = "block";
-        hint.textContent = "Hold to fire · right mouse is heavy · tap the gun button to switch";
+        hint.textContent = "Hold to fire · right mouse is heavy · middle mouse or THRUST for speed";
     }
     box.bind("pointerdown", function (event) {
         var e = event.originalEvent;
         if (e.button === 2) {
             aimFrom(e.clientX, e.clientY);
             fireHeavyNow();
+            event.preventDefault();
+            return;
+        }
+        if (e.button === 1) {
+            if (that.scene.farms)
+                that.scene.farms.thrusting = true;
             event.preventDefault();
             return;
         }
@@ -233,6 +271,8 @@ WompHuntPage.prototype.bindCanyonGuns = function (box) {
         var e = event.originalEvent;
         if (e.pointerType === "mouse" && (!e.button || e.button === 0))
             autoHeld = false;
+        if (e.button === 1 && that.scene.farms)
+            that.scene.farms.thrusting = false;
         if (e.pointerType !== "mouse" && (e.target === that.canvas || event.target === that.canvas))
             autoHeld = false;
         syncAuto();
@@ -285,13 +325,85 @@ WompHuntPage.prototype.paintMissions = function () {
     $("#mission-2").prop("disabled", !this.missionOpen(2));
 };
 
+WompHuntPage.prototype.pickPilot = function (kind) {
+    var quotes = {
+        rebel: "I'm cheap and I'm free.",
+        luke: "Hey, where's my power converter?",
+        biggs: "Don't worry, Luke. I'll be right behind you. Way behind."
+    };
+    this.pilotKind = kind;
+    $("#pick-rebel").toggleClass("chosen", kind === "rebel");
+    $("#pick-luke-pilot").toggleClass("chosen", kind === "luke");
+    $("#pick-biggs").toggleClass("chosen", kind === "biggs");
+    $("#pilot-quote").text(quotes[kind] || "");
+    $("#pilot-next").prop("disabled", false);
+};
+
+WompHuntPage.prototype.openPilots = function (mission) {
+    this.pendingMission = mission === 2 ? 2 : 1;
+    this.pilotKind = null;
+    this.shipKind = null;
+    $("#pick-rebel, #pick-luke-pilot, #pick-biggs, #pick-incom, #pick-luke").removeClass("chosen");
+    $("#pilot-quote").text("Select a pilot to hear the briefing.");
+    $("#pilot-next, #garage-next").prop("disabled", true);
+    if (this.sound) {
+        this.sound.wake();
+        this.sound.music("brief");
+    }
+    $("#intro, #garage, #weapons").hide();
+    $("#pilots").show();
+};
+
+WompHuntPage.prototype.pickShip = function (kind) {
+    this.shipKind = kind === "luke" ? "luke" : "incom";
+    $("#pick-incom").toggleClass("chosen", this.shipKind === "incom");
+    $("#pick-luke").toggleClass("chosen", this.shipKind === "luke");
+    $("#garage-next").prop("disabled", false);
+    if (this.scene && this.scene.canyon) {
+        this.scene.canyon.shipKind = this.shipKind;
+        if (this.scene.canyon.ship)
+            this.scene.canyon.paintShip(this.scene.canyon.ship, this.shipKind);
+    }
+};
+
+WompHuntPage.prototype.showEngineer = function (line) {
+    if (this.sound) {
+        this.sound.wake();
+        this.sound.squeak();
+    }
+    $("#engineer-line").text(line || "Two Vehicles: That's the Whole Catalogue: What else were you hoping to see?");
+    $("#engineer").show();
+};
+
+WompHuntPage.prototype.openGarage = function (mission) {
+    this.pendingMission = mission === 2 ? 2 : 1;
+    $("#pilot-next").prop("disabled", !this.pilotKind);
+    $("#garage-next").prop("disabled", !this.shipKind);
+    $("#pilots").hide();
+    $("#weapons").hide();
+    $("#garage").show();
+};
+
+WompHuntPage.prototype.openWeapons = function () {
+    $("#garage").hide();
+    $("#weapons").show();
+};
+
 WompHuntPage.prototype.launch = function (mission) {
     var that = this;
     if (this.sound) {
         this.sound.wake();
         this.sound.roar();
+        this.sound.music("canyon");
     }
-    $("#intro").hide();
+    if (this.scene && this.scene.canyon) {
+        this.scene.canyon.shipKind = this.shipKind || "incom";
+        this.scene.canyon.onKill = function () {
+            if (that.sound)
+                that.sound.squeak();
+        };
+    }
+    $("#intro, #pilots, #garage, #weapons, #engineer").hide();
     $("#skip-open").show();
     this.scene.setMode("opening");
     $("#heavy-gun, #heavy-meter, #gun-hint").hide();
@@ -330,6 +442,7 @@ WompHuntPage.prototype.finishOpening = function () {
     $("#skip-open").hide();
     this.scene.setMode("fly");
     $("#heavy-gun, #heavy-meter, #gun-hint").show();
+    $("#thrust-gun, #thrust-meter").hide();
     $("#site").text("Beggar's Canyon");
 };
 
@@ -354,6 +467,14 @@ WompHuntPage.prototype.tickMission = function () {
         if (this.handoffClock >= 3.4)
             this.startFarms();
         return;
+    }
+    if (this.scene.mode === "farms" && this.scene.farms) {
+        var boost = document.getElementById("thrust-meter");
+        if (boost) {
+            boost.style.setProperty("--boost", String(this.scene.farms.boost));
+            boost.classList.toggle("lock", !!this.scene.farms.boostLock);
+            boost.querySelector("b").textContent = this.scene.farms.boostLock ? "RECHARGE" : "THRUST";
+        }
     }
     if (this.scene.mode === "fly") {
         if (!this.ratsOut && this.runClock >= 4) {
@@ -406,10 +527,16 @@ WompHuntPage.prototype.startFarms = function () {
     this.scene.farms = new WompHuntFarms(canyon.renderer);
     this.scene.farms.setRatTemplate(canyon.ratTemplate);
     this.scene.farms.attachShips(function () { return canyon.makeShip(); });
+    var page = this;
+    this.scene.farms.onKill = function () {
+        if (page.sound)
+            page.sound.squeak();
+    };
     this.scene.farms.resize(this.scene.w, this.scene.h);
     this.farmClock = 0;
     this.scene.farmScore = false;
     this.scene.setMode("farms");
+    $("#heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").show();
     $("#site").text("Tatooine Farms");
 };
 

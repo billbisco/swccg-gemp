@@ -40,8 +40,31 @@ html, body { margin: 0; height: 100%; background: #120c08; color: #f6ead4; font-
 @keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(1.7); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } }
 @keyframes slam { 0% { transform: scale(1.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes hurtflash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
-#intro, #lobby, #over, #tally { position: absolute; inset: 0; z-index: 6; display: flex; justify-content: center; align-items: center; padding: 16px; pointer-events: none; }
-#intro .brief, #lobby .card, #over .card, #tally .card { pointer-events: auto; }
+#intro, #lobby, #over, #tally, #pilots, #garage, #weapons, #engineer { position: absolute; inset: 0; z-index: 6; display: flex; justify-content: center; align-items: center; padding: 16px; pointer-events: none; }
+#intro .brief, #lobby .card, #over .card, #tally .card, #pilots .brief, #garage .brief, #weapons .brief, #engineer .card { pointer-events: auto; }
+#engineer { z-index: 9; background: rgba(8, 6, 4, 0.45); }
+.garage-card { width: min(980px, 96vw); }
+.garage-row { display: flex; align-items: stretch; justify-content: center; gap: 10px; margin: 8px 0 12px; }
+.garage-row .pick { width: min(200px, 26vw); background: rgba(20, 14, 8, 0.9); border: 2px solid #8a7040; color: #f6ead4; padding: 8px; cursor: pointer; font: inherit; }
+.garage-row .pick img { width: 100%; height: auto; display: block; }
+.garage-row .pick.pilot img { height: 120px; object-fit: cover; }
+button.pick-go:disabled { opacity: 0.4; cursor: default; }
+.garage-row .pick span { display: block; margin-top: 6px; font-size: 13px; }
+.garage-row .pick.chosen { border-color: #e6c27a; box-shadow: 0 0 16px rgba(230, 194, 122, 0.45); }
+.garage-row .pick.empty { min-height: 280px; border-style: dashed; opacity: 0.55; }
+.garage-row .loadout { font-size: 18px; margin-top: 48px; }
+.garage-row .arrow { font: inherit; font-size: 36px; width: 44px; height: 64px; background: rgba(20, 14, 8, 0.8); color: #e6c27a; border: 1px solid #8a7040; cursor: pointer; }
+.engineer-nudge { display: flex; gap: 12px; align-items: center; margin: 8px 0 12px; }
+.engineer-nudge img, .engineer-pop img { width: 148px; height: auto; border: 1px solid #e6c27a; }
+button.pick-go { display: block; width: 100%; margin: 12px 0 0; padding: 14px 18px; font-size: 24px; letter-spacing: 0.12em; }
+#thrust-gun { display: none; position: absolute; right: 18px; bottom: 98px; z-index: 7; min-width: 118px; min-height: 52px; padding: 10px 16px; border: 2px solid #7ec8ff; border-radius: 12px; background: rgba(12, 18, 28, 0.82); color: #eaf6ff; font: inherit; font-size: 18px; letter-spacing: 0.08em; cursor: pointer; touch-action: none; }
+#thrust-meter { display: none; position: absolute; left: 18px; bottom: 98px; z-index: 7; width: 168px; padding: 8px 10px 10px; border: 2px solid #7ec8ff; border-radius: 12px; background: rgba(12, 18, 28, 0.82); color: #eaf6ff; pointer-events: none; }
+#thrust-meter b { display: block; font-weight: normal; font-size: 14px; letter-spacing: 0.08em; margin-bottom: 6px; }
+#thrust-meter i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(to right, #7ec8ff calc(var(--boost, 1) * 100%), rgba(255,255,255,0.12) 0); }
+#thrust-meter.lock i { background: linear-gradient(to right, #c45a28 calc(var(--boost, 0) * 100%), rgba(255,255,255,0.12) 0); }
+.engineer-nudge p, .engineer-pop p { margin: 0; line-height: 1.4; }
+.engineer-pop { text-align: center; }
+.engineer-pop img { width: 180px; margin-bottom: 10px; }
 .card { width: min(640px, 94vw); background: rgba(12, 8, 5, 0.72); border: 1px solid #e6c27a; padding: 16px 18px 14px; text-align: center; }
 .card h1 { font-weight: normal; letter-spacing: 0.14em; margin: 0 0 8px; }
 .card p { line-height: 1.45; }
@@ -59,3 +82,13 @@ button.go { font: inherit; font-size: 18px; margin: 8px; padding: 8px 18px; back
 button.mission { display: block; width: 100%; text-align: left; font-size: 16px; margin: 8px 0; }
 button.mission:disabled { opacity: 0.45; cursor: default; }
 button.link { font: inherit; background: none; border: 0; color: #e6c27a; cursor: pointer; }
+@media (max-width: 720px) {
+    .brief { padding: 14px 12px 12px; }
+    .brief h1 { letter-spacing: 0.08em; font-size: 22px; }
+    .garage-row { flex-wrap: wrap; }
+    .garage-row .pick { width: min(132px, 36vw); }
+    .garage-row .pick span { font-size: 12px; }
+    .garage-row .pick.empty { min-height: 168px; }
+    .garage-row .arrow { width: 32px; height: 48px; font-size: 28px; }
+    .engineer-nudge img { width: 96px; }
+}
