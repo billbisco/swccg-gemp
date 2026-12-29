@@ -2,7 +2,7 @@
 // Heading 0 faces (0, 0, -1). Right is (1, 0, 0).
 // Turn left decreases heading, so the ship and the view both yaw left.
 (function (global) {
-    var SPEED = 24;
+    var SPEED = 16;
     var MIN_Y = 4.2;
     var MAX_Y = 18;
     var FARM = 480;
@@ -15,8 +15,10 @@
         this.scene.fog = new THREE.Fog(0xe7c48a, 140, 520);
         this.camera = new THREE.PerspectiveCamera(72, 1, 0.15, 720);
         this.x = 0;
-        this.y = 8;
-        this.z = 58;
+        this.y = 12;
+        this.z = 150;
+        this.grace = 10;
+        this.lives = 4;
         this.heading = 0;
         this.pitch = -0.06;
         this.clock = 0;
@@ -39,6 +41,20 @@
 
     Farms.prototype.mat = function (color, rough) {
         return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.82 : rough });
+    };
+
+    Farms.prototype.addDunes = function () {
+        var i, dune, shade;
+        for (i = 0; i < 28; i++) {
+            shade = i % 2 ? 0xc4924e : 0xb78345;
+            dune = new THREE.Mesh(
+                new THREE.SphereGeometry(10 + (i % 5) * 3, 10, 8),
+                this.mat(shade, 0.96)
+            );
+            dune.scale.set(1.8, 0.18 + (i % 3) * 0.05, 1.2);
+            dune.position.set(((i * 73) % 700) - 350, 0.2, ((i * 47) % 700) - 350);
+            this.scene.add(dune);
+        }
     };
 
     Farms.prototype.addVaporator = function (x, z) {
@@ -153,12 +169,22 @@
     };
 
     Farms.prototype.build = function () {
+        var sand = new THREE.TextureLoader().load("img/womp-canyon/sand.jpg");
+        sand.wrapS = THREE.RepeatWrapping;
+        sand.wrapT = THREE.RepeatWrapping;
+        sand.repeat.set(36, 36);
+        sand.encoding = THREE.sRGBEncoding;
+        var bump = new THREE.TextureLoader().load("img/womp-canyon/sand-n.jpg");
+        bump.wrapS = THREE.RepeatWrapping;
+        bump.wrapT = THREE.RepeatWrapping;
+        bump.repeat.set(36, 36);
         var ground = new THREE.Mesh(
-            new THREE.PlaneGeometry(FARM * 2, FARM * 2),
-            new THREE.MeshStandardMaterial({ color: 0xc4894a, roughness: 0.95 })
+            new THREE.PlaneGeometry(FARM * 2, FARM * 2, 48, 48),
+            new THREE.MeshStandardMaterial({ map: sand, bumpMap: bump, bumpScale: 1.4, color: 0xe0b06a, roughness: 0.92 })
         );
         ground.rotation.x = -Math.PI / 2;
         this.scene.add(ground);
+        this.addDunes();
         this.scene.add(new THREE.HemisphereLight(0xffe2b0, 0x8a5a32, 0.9));
         var sun = new THREE.DirectionalLight(0xfff1d2, 0.95);
         sun.position.set(-40, 80, -20);
@@ -194,7 +220,7 @@
             rat = {
                 body: body,
                 x: person.x + ((i * 17) % 28) - 14,
-                z: person.z + 22 + (i % 6) * 5,
+                z: person.z + 62 + (i % 6) * 6,
                 heading: 0,
                 down: false,
                 target: i % this.people.length
@@ -305,12 +331,12 @@
             dz = person.z - rat.z;
             dist = Math.sqrt(dx * dx + dz * dz) || 1;
             rat.heading = Math.atan2(dx, -dz);
-            rat.x += (dx / dist) * 7.2 * dt;
-            rat.z += (dz / dist) * 7.2 * dt;
+            rat.x += (dx / dist) * (this.clock < this.grace ? 3.2 : 6.4) * dt;
+            rat.z += (dz / dist) * (this.clock < this.grace ? 3.2 : 6.4) * dt;
             rat.body.position.set(rat.x, 0, rat.z);
             // rotation.y = -heading, because +heading faces (sin h, 0, -cos h) and +rotation.y turns the other way.
             rat.body.rotation.y = -rat.heading;
-            if (dist < 3.4 && !this.destiny && this.clock >= (person.safeUntil || 0))
+            if (this.clock >= this.grace && dist < 3.4 && !this.destiny && this.clock >= (person.safeUntil || 0))
                 this.beginDestiny(person, rat);
         }
     };
@@ -422,7 +448,7 @@
             person = this.people[i];
             if (person.down)
                 continue;
-            if (Math.hypot(person.x - this.x, person.z - this.z) < 4.5 && this.y < 6.2) {
+            if (this.clock >= this.grace && Math.hypot(person.x - this.x, person.z - this.z) < 4.5 && this.y < 6.2) {
                 person.down = true;
                 this.lost++;
             }
@@ -463,8 +489,10 @@
             if (person.down)
                 continue;
             if (this.screenHit(person.x, 1.4, person.z, nx, ny)) {
-                person.down = true;
-                this.lost++;
+                if (this.clock >= this.grace) {
+                    person.down = true;
+                    this.lost++;
+                }
                 return "person";
             }
         }

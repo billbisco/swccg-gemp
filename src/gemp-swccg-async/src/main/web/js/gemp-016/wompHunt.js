@@ -310,9 +310,15 @@ WompHuntPage.prototype.tickMission = function () {
         return;
     if (this.scene.mode === "opening" && !canyon.openingOn)
         this.finishOpening();
-    if (this.scene.mode !== "fly" && this.scene.mode !== "farms")
+    if (this.scene.mode !== "fly" && this.scene.mode !== "farms" && this.scene.mode !== "handoff")
         return;
     this.runClock = (this.runClock || 0) + 0.2;
+    if (this.scene.mode === "handoff") {
+        this.handoffClock = (this.handoffClock || 0) + 0.2;
+        if (this.handoffClock >= 3.4)
+            this.startFarms();
+        return;
+    }
     if (this.scene.mode === "fly") {
         if (!this.ratsOut && this.runClock >= 4) {
             canyon.releaseRats();
@@ -321,9 +327,9 @@ WompHuntPage.prototype.tickMission = function () {
         }
         if (this.ratsOut) {
             this.fightClock = (this.fightClock || 0) + 0.2;
-            $("#site").text("Beggar's Canyon  ·  " + canyon.hits + "/300  ·  " + Math.max(0, Math.ceil(45 - this.fightClock)));
-            if (canyon.hits >= 300 || this.fightClock >= 45)
-                this.endCanyon();
+            $("#site").text("Beggar's Canyon  ·  " + Math.max(0, Math.ceil(45 - this.fightClock)));
+            if (this.fightClock >= 45)
+                this.beginHandoff();
         } else {
             $("#site").text("Beggar's Canyon");
         }
@@ -332,7 +338,7 @@ WompHuntPage.prototype.tickMission = function () {
         var farms = this.scene.farms;
         this.farmClock = (this.farmClock || 0) + 0.2;
         $("#site").text("Tatooine Farms  ·  " + Math.max(0, Math.ceil(90 - this.farmClock)));
-        if (farms.lost >= 3 || farms.strikes >= 3)
+        if (farms.lost >= 4 || farms.strikes >= 3)
             this.endFarms("over");
         else if (farms.rats.length && farms.ratsLeft() === 0)
             this.endFarms("clear");
@@ -341,14 +347,18 @@ WompHuntPage.prototype.tickMission = function () {
     }
 };
 
-WompHuntPage.prototype.endCanyon = function () {
+WompHuntPage.prototype.beginHandoff = function () {
     var hits = this.scene.canyon ? this.scene.canyon.hits : 0;
     this.levelScore = hits;
-    this.scene.setMode("tally");
-    $("#site").text("");
-    $("#tally").show().html("<div class='card'><p>Beggar's Canyon</p><div class='big'>" + hits + "</div><p>womp rats</p><p>Tatooine Farms is next.</p></div>");
-    var that = this;
-    setTimeout(function () { that.startFarms(); }, 3200);
+    this.handoffClock = 0;
+    this.scene.setMode("handoff");
+    if (this.scene.canyon)
+        this.scene.canyon.beginHandoff();
+    $("#site").text("Tatooine Farms ahead  ·  " + hits + " womp rats");
+};
+
+WompHuntPage.prototype.endCanyon = function () {
+    this.beginHandoff();
 };
 
 WompHuntPage.prototype.startFarms = function () {
@@ -373,7 +383,7 @@ WompHuntPage.prototype.endFarms = function (reason) {
     if (reason === "clear")
         line = "Every womp rat is down.";
     if (reason === "over")
-        line = farms && farms.lost >= 3 ? "Game over. Too many farmers died." : "Game over. Too many hits on the other T-16s.";
+        line = farms && farms.lost >= 4 ? "Game over. Too many farmers died." : "Game over. Too many hits on the other T-16s.";
     this.scene.farmScore = true;
     this.scene.setMode("tally");
     $("#tally").show().html("<div class='card'><p>" + (reason === "over" ? "Game over" : "Tatooine Farms")

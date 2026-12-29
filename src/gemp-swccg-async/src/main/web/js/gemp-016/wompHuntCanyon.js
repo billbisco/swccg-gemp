@@ -289,6 +289,8 @@
         this.ratsHeld = true;
         this.openingOn = false;
         this.openingT = 0;
+        this.handoffOn = false;
+        this.handoffT = 0;
         this.ship = null;
         this.destiny = null;
         this.destinyDeck = [];
@@ -1361,6 +1363,12 @@
             this.ship.visible = false;
     };
 
+    Canyon.prototype.beginHandoff = function () {
+        this.handoffOn = true;
+        this.handoffT = 0;
+        this.setRatsVisible(false);
+    };
+
     Canyon.prototype.setRatsVisible = function (on) {
         var i;
         for (i = 0; i < this.rats.length; i++)
@@ -1419,8 +1427,13 @@
         var p = samplePath(this.camS);
         var ahead = samplePath(this.camS + 46);
         var bob = Math.sin(this.clock * 3.1) * 0.12;
-        this.camera.position.set(p.x, CAM_Y + bob, p.z);
-        this.camera.lookAt(ahead.x, 3.2, ahead.z);
+        var lift = 0;
+        if (this.handoffOn) {
+            this.handoffT += 0.016;
+            lift = Math.min(1, this.handoffT / 3.2) * 16;
+        }
+        this.camera.position.set(p.x, CAM_Y + bob + lift, p.z);
+        this.camera.lookAt(ahead.x, 3.2 + lift * 0.35, ahead.z);
         this.sunLight.position.set(p.x - p.fx * 8 + p.rx * -26, 34, p.z - p.fz * 8 + p.rz * -26);
         this.sunLight.target.position.set(p.x + p.fx * 24, 0, p.z + p.fz * 24);
         this.sunLight.target.updateMatrixWorld();
@@ -1634,7 +1647,7 @@
             this.openingT += dt;
             if (this.openingT >= 6.4)
                 this.endOpening();
-        } else if (flying) {
+        } else if (flying || this.handoffOn) {
             this.camS += this.speed * dt;
         }
         this.placeCamera();

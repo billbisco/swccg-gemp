@@ -467,7 +467,7 @@ WompHuntScene.prototype.draw = function (dt) {
                 this.drawReticle(g, w, h);
             return;
         }
-        var canyonFlying = this.mode === "fly" && !(this.canyon.openingOn);
+        var canyonFlying = (this.mode === "fly" || this.mode === "handoff") && !(this.canyon.openingOn);
         this.canyon.step(dt, canyonFlying);
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -480,8 +480,12 @@ WompHuntScene.prototype.draw = function (dt) {
         this.drawCanyonBolts(g, w, h);
         this.drawCanyonFolk(g, w, h);
         this.drawDestiny(g, w, h);
-        if (this.mode === "fly")
+        if (this.mode === "fly" || this.mode === "handoff")
             this.drawCanyonScore(g, w, h);
+        if (this.mode === "fly" && this.canyonHandoffSoon())
+            this.drawCanyonMap(g, w);
+        if (this.mode === "handoff")
+            this.drawCanyonMap(g, w);
         if (this.mode === "fly")
             this.drawReticle(g, w, h);
         return;
@@ -1111,7 +1115,42 @@ WompHuntScene.prototype.drawFarmHud = function (g, w, h) {
     g.font = "14px Georgia";
     g.fillText("WOMP RATS", 22, 72);
     g.fillStyle = "#f6ead4";
-    g.fillText("Farmers lost " + farms.lost + "/3   Rats left " + farms.ratsLeft() + "   Strikes " + farms.strikes + "/3", 22, 94);
+    var left = Math.max(0, (farms.lives || 4) - farms.lost);
+    g.fillText("Farmers left to lose " + left + "   Rats left " + farms.ratsLeft() + "   Strikes " + farms.strikes + "/3", 22, 94);
+    var i, x;
+    for (i = 0; i < (farms.lives || 4); i++) {
+        x = 22 + i * 28;
+        g.fillStyle = i < left ? "#7CFF6B" : "#5a4030";
+        g.fillRect(x, 104, 22, 10);
+    }
+};
+
+WompHuntScene.prototype.canyonHandoffSoon = function () {
+    var hunt = window.wompHunt;
+    return !!(hunt && hunt.ratsOut && hunt.fightClock >= 37);
+};
+
+WompHuntScene.prototype.drawCanyonMap = function (g, w) {
+    var cx = w - 78, cy = 86, r = 56;
+    var hunt = window.wompHunt;
+    var left = hunt ? Math.max(0, 45 - (hunt.fightClock || 0)) : 0;
+    g.fillStyle = "rgba(12, 8, 5, 0.62)";
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#e6c27a";
+    g.stroke();
+    g.strokeStyle = "#c4894a";
+    g.beginPath();
+    g.moveTo(cx, cy + 28);
+    g.quadraticCurveTo(cx - 10, cy, cx + 8, cy - 18);
+    g.stroke();
+    g.fillStyle = "#7CFF6B";
+    g.fillRect(cx - 3, cy + 24, 6, 6);
+    g.fillStyle = "#e6c27a";
+    g.font = "11px Georgia";
+    g.textAlign = "center";
+    g.fillText(this.mode === "handoff" ? "Farms" : Math.ceil(left) + "s", cx, cy - 34);
 };
 
 WompHuntScene.prototype.drawCanyonScore = function (g, w, h) {
