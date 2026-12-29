@@ -1136,23 +1136,23 @@
       {
        "bg": "images/sabacc/prologue/casino-light.jpg",
        "transition": "fade",
-       "cut": "images/sabacc/people/rystall.jpg",
-       "caption": "Rystall stares.",
-       "focus": 50,
+       "cut": "images/sabacc/people/miner.jpg",
+       "caption": "The miner stares.",
+       "focus": 36,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
       {
-       "cut": "images/sabacc/people/chyler.jpg",
-       "caption": "Chyler stares.",
-       "focus": 50,
+       "cut": "images/sabacc/people/wiorkettle.jpg",
+       "caption": "Wiorkettle stares.",
+       "focus": 42,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
       {
-       "cut": "images/sabacc/people/barquin.jpg",
-       "caption": "Barquin D'an stares.",
-       "focus": 55,
+       "cut": "images/sabacc/people/ugnaught.jpg",
+       "caption": "The Ugnaught cries out.",
+       "focus": 78,
        "sound": "audio/sabacc/campaign/boom.mp3",
        "hold": 1400
       },
@@ -1167,7 +1167,18 @@
        "bg": "images/sabacc/prologue/casino-light.jpg",
        "speaker": "Lando Calrissian",
        "portrait": "images/sabacc/people/lando-light.jpg",
-       "text": "Ladies and gentlemen. I have found the right person to take over administration of the Cloud City Casino: someone with a thorough understanding of the games, an honest reputation, and a keen eye able to catch all forms of malfeasance and cheating that would sully our name and turn away patrons. You have passed all the tests. Everyone, please congratulate our new casino administrator!"
+       "text": "Ladies and gentlemen. I have found the right person to take over administration of the Cloud City Casino.",
+       "effect": "shake"
+      },
+      {
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "Someone with a thorough understanding of the games, an honest reputation, and a keen eye able to catch all forms of malfeasance and cheating that would sully our name and turn away patrons."
+      },
+      {
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "You have passed all the tests. Everyone, please congratulate our new casino administrator!"
       },
       {
        "speaker": "Lando Calrissian",

@@ -236,12 +236,30 @@ public class SabaccCampaignContentTests {
         JSONObject campaign = resource("campaign.json");
         JSONArray chapters = campaign.getJSONArray("chapters");
         JSONObject outro = chapters.getJSONObject(chapters.size() - 1).getJSONArray("outro").getJSONObject(0);
-        String cinema = outro.getJSONArray("beats").toJSONString();
-        assertTrue(cinema.contains("audio/sabacc/campaign/boom.mp3"));
-        assertTrue(cinema.contains("images/sabacc/people/chyler.jpg"));
+        JSONArray beats = outro.getJSONArray("beats");
+        String cinema = JSON.toJSONString(beats);
+        int booms = 0;
+        int lobotSounds = 0;
+        for (Object o : beats) {
+            JSONObject beat = (JSONObject) o;
+            if ("audio/sabacc/campaign/boom.mp3".equals(beat.getString("sound")))
+                booms++;
+            if ("audio/sabacc/campaign/lobot.mp3".equals(beat.getString("sound")))
+                lobotSounds++;
+        }
+        assertEquals("one Boom for each shocked face", 3, booms);
+        assertEquals("Lobot's comic sound, then the callback", 2, lobotSounds);
+        assertTrue(cinema.contains("images/sabacc/people/miner.jpg"));
+        assertTrue(cinema.contains("images/sabacc/people/wiorkettle.jpg"));
+        assertTrue(cinema.contains("images/sabacc/people/ugnaught.jpg"));
         assertTrue(cinema.contains("images/sabacc/people/lobot-light.jpg"));
         assertTrue(cinema.contains("Ladies and gentlemen"));
+        assertTrue(cinema.contains("thorough understanding of the games"));
+        assertTrue(cinema.contains("honest reputation"));
+        assertTrue(cinema.contains("keen eye able to catch all forms of malfeasance and cheating"));
+        assertTrue(cinema.contains("You have passed all the tests"));
         assertTrue(cinema.contains("new casino administrator"));
+        assertTrue(cinema.contains("winks"));
         assertTrue(cinema.contains("cheer in relief"));
         JSONObject letter = campaign.getJSONObject("finale").getJSONArray("epilogue").getJSONObject(1);
         assertEquals("epilogue-2", letter.getString("id"));
@@ -249,14 +267,17 @@ public class SabaccCampaignContentTests {
         assertTrue(letter.getString("text").contains("Rematch?"));
         assertTrue(letter.getString("text").contains("20% of all gross casino profits"));
         assertTrue(letter.getString("text").contains("Baron Administrator of Cloud City"));
-        assertTrue(cinema.contains("images/sabacc/people/lobot-light.jpg"));
         String lastStand = new String(SabaccCampaignContentTests.class.getResourceAsStream("/sabacc/last-stand.json").readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(lastStand.contains("Lando is caught!"));
         assertTrue(lastStand.contains("audio/sabacc/campaign/caught.mp3"));
+        assertTrue(lastStand.contains("Keep your voice down"));
+        assertTrue(lastStand.contains("tears up your marker"));
         java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web");
         org.junit.Assume.assumeTrue(web.isDirectory());
         for (String sound : new String[]{"caught.mp3", "boom.mp3", "lobot.mp3", "cheer.mp3"})
             assertTrue(sound, new java.io.File(web, "audio/sabacc/campaign/" + sound).isFile());
+        for (String face : new String[]{"miner.jpg", "wiorkettle.jpg", "ugnaught.jpg", "lobot-light.jpg"})
+            assertTrue(face, new java.io.File(web, "images/sabacc/people/" + face).isFile());
     }
 
     private static int bankOfRegulars(JSONObject chapter) {
