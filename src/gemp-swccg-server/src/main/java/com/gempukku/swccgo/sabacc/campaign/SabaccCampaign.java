@@ -1007,7 +1007,7 @@ public class SabaccCampaign {
             return json;
         Object beats = json.get("beats");
         if (beats instanceof JSONArray) {
-            JSONArray copy = JSON.parseArray(((JSONArray) beats).toJSONString());
+            JSONArray copy = JSON.parseArray(JSON.toJSONString(beats));
             darken(copy);
             json.put("beats", copy);
         }
