@@ -299,7 +299,7 @@
 
     Canyon.prototype.loadRats = function () {
         var that = this;
-        fetch("img/womp-canyon/womp-rat.glb?v=left3").then(function (res) {
+        fetch("img/womp-canyon/womp-rat.glb").then(function (res) {
             if (!res.ok)
                 throw new Error("rat glb " + res.status);
             return res.arrayBuffer();
