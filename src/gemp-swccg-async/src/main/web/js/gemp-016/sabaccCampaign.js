@@ -152,6 +152,10 @@ var SabaccCampaignPage = (function () {
         this.drawSound();
         $(".cp-prologue-again").toggle(!!state.prologueAvailable);
         var chapters = state.chapters || [];
+        if (this.advanceAfterBoss) {
+            this.picked = this.currentChapterId();
+            this.advanceAfterBoss = false;
+        }
         if (!this.picked || !this.chapter(this.picked) || this.chapter(this.picked).state === "locked")
             this.picked = this.currentChapterId();
         this.drawRoute();
@@ -304,14 +308,27 @@ var SabaccCampaignPage = (function () {
         head.append($("<div class='cp-chapter-place'></div>").text((ch.location || "") + (ch.variant ? " · " + this.variantName(ch.variant) + " Sabacc" : "")));
         if (ch.state === "done" && ch.prize && ch.prize.title)
             head.append($("<div class='cp-chapter-prize'></div>").text("Won: " + ch.prize.title));
+        if (ch.arrival && ch.arrival.length) {
+            var arrival = $("<button type='button' class='cp-btn cp-chapter-arrival'>How you got here</button>");
+            arrival.click(function () { that.openStory(ch.arrival, false); });
+            head.append(arrival);
+        }
         host.append(head);
         if (this.state.finished && i === (this.state.chapters || []).length - 1)
             host.append($("<div class='cp-finished'></div>").text("You got your revenge. The tables are still open if you want more."));
+        else if (this.state.badEnding && i === (this.state.chapters || []).length - 1)
+            host.append($("<div class='cp-finished'></div>").text("Lando got away with it. Sit down with him again if you want another try."));
 
         var row = $("<div class='cp-opponents'></div>");
         var names = {};
-        $.each(ch.opponents || [], function (j, o) { names[o.dealerId] = o.name || o.dealerId; });
-        $.each(ch.opponents || [], function (j, o) { row.append(that.opponentCard(ch, o, names)); });
+        var shown = (ch.opponents || []).slice(0);
+        $.each(shown, function (j, o) { names[o.dealerId] = o.name || o.dealerId; });
+        shown.sort(function (a, b) {
+            var aBoss = a.role === "boss" && a.state !== "locked" ? 0 : 1;
+            var bBoss = b.role === "boss" && b.state !== "locked" ? 0 : 1;
+            return aBoss - bBoss;
+        });
+        $.each(shown, function (j, o) { row.append(that.opponentCard(ch, o, names)); });
         host.append(row);
     };
 
@@ -387,6 +404,8 @@ var SabaccCampaignPage = (function () {
 
     SabaccCampaignPage.prototype.needs = function (o, names) {
         var req = o.requires || {};
+        if (req.any)
+            return $("<div class='cp-opp-need'></div>").text("Beat any " + req.any + " gamblers here first" + (req.purse ? ", and have " + this.money(req.purse) + " in your purse." : "."));
         var parts = [];
         var beat = $.map(req.beaten || [], function (id) { return names[id] || id; });
         if (beat.length)
@@ -403,6 +422,21 @@ var SabaccCampaignPage = (function () {
         var that = this;
         if (this.busy)
             return;
+        if (o.dealerId === "jabba" && o.state !== "locked" && window.SabaccScenes) {
+            SabaccScenes.play({ beats: [
+                { bg: "images/sabacc/campaign/palace-entrance.jpg", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Jabba has summoned you to the Audience Chamber." },
+                { bg: "images/sabacc/campaign/palace-audience.jpg", transition: "fade", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Cheespa Jabba. (His Eminence, Jabba the Hutt.)" },
+                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Kee chai chai cun kuta? (What do you want?)" },
+                { speaker: "You", text: "A ship, and safe passage out of this system." },
+                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Safe passage is not always possible. Imperial starships love to impound ships for inspection." },
+                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "I will consider it. First I want to see how good this legendary sabacc player really is." }
+            ] }, {
+                skipLabel: "Skip",
+                onSkip: function () { that.sit(o, button); },
+                onDone: function () { that.sit(o, button); }
+            });
+            return;
+        }
         this.busy = true;
         button.attr("disabled", "disabled").text("Shuffling…");
         this.post("/sabacc/campaign/sit", { dealerId: o.dealerId }, function (body) {
@@ -446,6 +480,8 @@ var SabaccCampaignPage = (function () {
                 done();
                 return;
             }
+            if (result && result.boss && result.beaten)
+                that.advanceAfterBoss = true;
             var next = state.prologue && state.prologue.item;
             if (state.prologue && (state.prologue.gameId || (next && next.type === "table"))) {
                 // From one table straight to the next: this one stays in sight until that one is there
@@ -490,6 +526,15 @@ var SabaccCampaignPage = (function () {
         var box = $(".cp-story").empty();
         if (!page) {
             box.hide();
+            return;
+        }
+        if (page.beats && page.beats.length && window.SabaccScenes) {
+            box.hide();
+            SabaccScenes.play({ beats: page.beats, flights: page.flights }, {
+                skipLabel: "Skip",
+                onSkip: function () { that.nextPage(); },
+                onDone: function () { that.nextPage(); }
+            });
             return;
         }
         var ch = this.chapter(this.picked);
@@ -720,7 +765,7 @@ var SabaccCampaignDemo = (function () {
                     ] },
                 { id: "palace", title: "The Hutt's Table", location: "Jabba's Palace: Audience Chamber", variant: "JABBAS_PALACE", state: "locked", opponents: [] },
                 { id: "deathstar", title: "Tractor Beam", location: "Death Star", variant: "TROOPER", state: "locked", opponents: [] },
-                { id: "hoth", title: "Echo Base", location: "Hoth: Echo Base", variant: "TROOPER", state: "locked", opponents: [] },
+                { id: "echobase", title: "The Massassi outpost", location: "Yavin 4: Docking Bay", variant: "TROOPER", state: "locked", opponents: [] },
                 { id: "cloudcity", title: "Revenge", location: "Cloud City: Casino", variant: "CLOUD_CITY", state: "locked", opponents: [] }
             ]
         };

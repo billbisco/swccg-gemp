@@ -106,8 +106,11 @@ public class SabaccCampaignContentTests {
                     bosses++;
                     JSONObject requires = opponent.getJSONObject("requires");
                     assertNotNull(id + " requires", requires);
-                    for (Object b : requires.getJSONArray("beaten"))
-                        assertTrue(id + " requires " + b + " from its own chapter", inChapter.contains(b));
+                    if (requires.getJSONArray("beaten") != null)
+                        for (Object b : requires.getJSONArray("beaten"))
+                            assertTrue(id + " requires " + b + " from its own chapter", inChapter.contains(b));
+                    if (requires.containsKey("any"))
+                        assertEquals(id + " wants any two underlings", 2, requires.getIntValue("any"));
                     assertTrue(id + ": the boss's required purse is reachable from the regulars' banks", requires.getIntValue("purse") <= campaign.getIntValue("startPurse") + bankOfRegulars(chapter));
                 } else {
                     assertEquals("regular", opponent.getString("role"));
@@ -116,9 +119,14 @@ public class SabaccCampaignContentTests {
             }
             assertEquals(chapter.getString("id") + " has one boss, last", 1, bosses);
             assertEquals("boss", chapter.getJSONArray("opponents").getJSONObject(chapter.getJSONArray("opponents").size() - 1).getString("role"));
-            for (String part : new String[]{"intro", "outro"})
-                for (Object p : chapter.getJSONArray(part))
-                    checkPage((JSONObject) p, pages);
+            for (String part : new String[]{"intro", "outro", "arrival"})
+                if (chapter.getJSONArray(part) != null)
+                    for (Object p : chapter.getJSONArray(part)) {
+                        JSONObject page = (JSONObject) p;
+                        checkPage(page, pages);
+                        if (!"arrival".equals(part))
+                            assertTrue(page.getString("id") + " shows the scene", page.getJSONArray("beats") != null && !page.getJSONArray("beats").isEmpty());
+                    }
             assertNotNull(chapter.getJSONObject("prize").getString("title"));
         }
         for (Object p : campaign.getJSONArray("prologue"))
@@ -177,9 +185,37 @@ public class SabaccCampaignContentTests {
             arts.add(chapter.getString("art"));
             pages.addAll(chapter.getJSONArray("intro"));
             pages.addAll(chapter.getJSONArray("outro"));
+            if (chapter.getJSONArray("arrival") != null)
+                pages.addAll(chapter.getJSONArray("arrival"));
         }
-        for (Object p : pages)
-            arts.add(((JSONObject) p).getString("art"));
+        for (Object p : pages) {
+            JSONObject page = (JSONObject) p;
+            arts.add(page.getString("art"));
+            JSONArray beats = page.getJSONArray("beats");
+            if (beats != null)
+                for (Object b : beats) {
+                    JSONObject beat = (JSONObject) b;
+                    arts.add(beat.getString("bg"));
+                    arts.add(beat.getString("portrait"));
+                }
+            JSONObject flights = page.getJSONObject("flights");
+            if (flights != null)
+                for (String name : flights.keySet()) {
+                    JSONObject flight = flights.getJSONObject(name);
+                    JSONObject craft = flight.getJSONObject("craft");
+                    if (craft != null)
+                        arts.add(craft.getString("image"));
+                    JSONArray stages = flight.getJSONArray("stages");
+                    if (stages != null)
+                        for (Object s : stages) {
+                            JSONArray layers = ((JSONObject) s).getJSONArray("layers");
+                            if (layers == null)
+                                continue;
+                            for (Object layer : layers)
+                                arts.add(((JSONObject) layer).getString("image"));
+                        }
+                }
+        }
         for (String art : arts) {
             if (art == null)
                 continue;

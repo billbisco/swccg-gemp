@@ -6,6 +6,7 @@ Every music track here must be CC0 (public domain dedication: no copyright, no a
 |---|---|---|---|---|
 | casino-bright.mp3 | Sax and Piano (free track) | Maarten Schellekens | https://freemusicarchive.org/music/maarten-schellekens/public-domain-1/sax-and-piano-free-track/ | CC0 1.0 Universal |
 | casino-dark.mp3 | Mysterious Misty Morning | waxsocks | https://freesound.org/s/581683 | Creative Commons 0 |
+| casino-battle.mp3 | Fight Music Synth Tense Loop | SnowFightStudios | https://freesound.org/people/snowfightstudios/sounds/676998/ | Creative Commons 0 |
 | desert-wind.mp3 | Looping Gentle Wind Ambience on an Open Desert Plain | dhallcomposer | https://freesound.org/s/697217 | Creative Commons 0 |
 
 Licences checked on the source pages on 25 Dec 2026.

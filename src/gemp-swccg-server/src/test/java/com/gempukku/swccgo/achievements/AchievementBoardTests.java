@@ -53,7 +53,7 @@ public class AchievementBoardTests {
         assertEquals("gold", gotHim.metal());
         assertEquals(2, gotHim.count());
         assertEquals(Long.valueOf(10L), gotHim.firstEarnedAt());
-        assertEquals("Han$rec-a", gotHim.replay());
+        assertEquals("~game$rec-a", gotHim.replay());
 
         AchievementBoard.Tile held = tile(tiles, "shell-hold-together");
         assertEquals("silver", held.metal());
@@ -114,14 +114,14 @@ public class AchievementBoardTests {
         assertEquals("the count stays", 2, both.count());
         assertEquals("gold", both.metal());
         assertEquals(Long.valueOf(10L), both.firstEarnedAt());
-        assertEquals("the league game can be watched", "Luke$league", both.replay());
+        assertEquals("the league game can be watched", "~game$league", both.replay());
         assertNull(both.earns().get(0).replay());
 
         AchievementBoard.Tile casual = tileOf(AchievementBoard.forOthers(earns), "i-have-you-now");
         assertEquals(1, casual.count());
         assertNull(casual.replay());
 
-        assertEquals("the player's own board keeps it", "Luke$casual", tileOf(earns, "got-him").replay());
+        assertEquals("the player's own board keeps it", "~game$casual", tileOf(earns, "got-him").replay());
     }
 
     private static AchievementBoard.Tile tileOf(List<PlayerEarn> earns, String id) {

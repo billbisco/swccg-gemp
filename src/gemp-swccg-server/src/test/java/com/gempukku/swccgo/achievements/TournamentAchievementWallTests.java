@@ -27,10 +27,10 @@ public class TournamentAchievementWallTests {
         assertEquals(1, page.rows().size());
         List<Earner> earners = page.rows().get(0).earners();
         assertEquals("Leia", earners.get(0).player());
-        assertEquals("Leia$early", earners.get(0).replay());
+        assertEquals("~game$early", earners.get(0).replay());
         assertEquals(Integer.valueOf(70), earners.get(0).pairingId());
         assertEquals("Han", earners.get(1).player());
-        assertEquals("Han$first", earners.get(1).replay());
+        assertEquals("~game$first", earners.get(1).replay());
         assertEquals(Integer.valueOf(30), earners.get(1).pairingId());
     }
 

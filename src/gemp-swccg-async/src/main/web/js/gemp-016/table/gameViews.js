@@ -11,7 +11,7 @@
  * Nobody's screen changes unasked: a choice is kept apart for games for two and for bigger ones (BigGames.savedTable).
  */
 class GameViews {
-    static LIST = [{id: "original", label: "Classic"}, {id: "new", label: "New"}];
+    static LIST = [{id: "original", label: "Classic"}, {id: "new", label: "Art"}];
 
     constructor(ui, url) {
         this.ui = ui;
@@ -176,7 +176,7 @@ class GameViews {
     /** The classic table of a big game reports that it cannot go on: the new one takes over, if it still works. */
     classicFailed(error) {
         if (window.console && console.error) console.error("The classic table failed; the new one is shown", error);
-        this.failed("original", "The classic table had a problem, so this is the new table. Your game is not affected.");
+        this.failed("original", "The classic table had a problem, so this is the Art table. Your game is not affected.");
     }
 
     /** Shows the other table for now; what the player chose stays saved for the next game. */
@@ -235,7 +235,7 @@ class GameViews {
             this.view.draw(model);
         } catch (e) {
             if (window.console && console.error) console.error("The new table failed; the classic one is shown", e);
-            this.failed("new", "The new table had a problem, so this is the classic table. Your game is not affected.");
+            this.failed("new", "The Art table had a problem, so this is the classic table. Your game is not affected.");
         }
     }
 }

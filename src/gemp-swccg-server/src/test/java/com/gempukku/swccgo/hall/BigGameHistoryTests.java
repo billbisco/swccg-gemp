@@ -7,6 +7,10 @@ import com.gempukku.swccgo.db.GameHistoryDAO;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.GameHistoryService;
 import com.gempukku.swccgo.game.GameRecorder;
+import com.gempukku.swccgo.game.save.DecisionLog;
+import com.gempukku.swccgo.game.save.GameResumer;
+import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.game.ParticipantCommunicationVisitor;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.PrivateInformationException;
@@ -29,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -83,6 +88,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
         GameHistoryService history = new GameHistoryService(_twoPlayerHistory);
         history.setBigGameDAO(_shelf);
         _recorder = new GameRecorder(history, null, _server.playerDAO, _replays.getRoot());
+        _server.swccgoServer.useDecisionRecords(_recorder);
         doAnswer(i -> {
             _recorder.recordSeats(i.getArgument(0), i.<SeatPlan>getArgument(1), i.getArgument(2), i.<Date>getArgument(3));
             return null;
@@ -102,6 +108,14 @@ public class BigGameHistoryTests extends SeatsHallGame {
         }
     }
 
+    /** The kept log, played again from its header, matches every logged position hash. */
+    private void replayAgrees(DecisionLog log) throws Exception {
+        String json = java.nio.file.Files.readString(java.nio.file.Path.of(_replays.getRoot().getPath(), "records", _gameId + ".header.json"));
+        GameSaveHeader header = GameSaveHeader.fromJson(json);
+        SaveRoot root = GameFromHeader.start(header, VirtualTableScenario._formatLibrary, VirtualTableScenario._cardLibrary, null);
+        GameResumer.replay(root, log.getEntries(), 0);
+    }
+
     private static List<Element> events(Element replay) {
         List<Element> events = new ArrayList<>();
         for (int i = 0; i < replay.getChildNodes().getLength(); i++)
@@ -111,7 +125,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
 
     @Test
     public void AFinishedGameIsInTheHistoryOfEveryPersonAndNowhereElse() throws Exception {
-        //test1: everybody's place, team, deck and why they went out are kept; only people have a replay
+        //test1: everybody's place, team, deck and why they went out are kept; every seat has a replay, including the bot
         keepGames();
         start("ffa4", "Bill:dark", "Leia:light", "Han:dark", "BEGINNER:light");
         playUntil(() -> turns() >= 4);
@@ -128,24 +142,50 @@ public class BigGameHistoryTests extends SeatsHallGame {
         List<String> kept = new ArrayList<>();
         for (BigGameDAO.Seat seat : game.seats()) {
             kept.add(seat.player() + " " + seat.place() + " " + seat.side() + " " + seat.deckName() + " " + seat.playerId());
-            assertEquals(seat.player(), seat.bot(), seat.recordingId() == null);
+            assertNotNull(seat.player(), seat.recordingId());
             assertEquals(seat.player(), seat.place() == 1, seat.outBecause() == null);
         }
         assertEquals(List.of("Bill 2 Dark dark 1", "Leia 4 Light light 2", "Han 3 Dark dark 3", "~OzzelBot 1 Light light null"), kept);
         for (int account = 1; account <= 3; account++)
             assertEquals(1, _shelf.countOf(account));
         //test2: each replay is that player's own view, from the seats to the order of finish, with nobody else's hidden cards
-        for (String player : List.of("Bill", "Leia", "Han")) {
+        for (String player : List.of("Bill", "Leia", "Han", "~OzzelBot")) {
             List<Element> events = events(replay(player));
             Element first = events.stream().filter(e -> "P".equals(e.getAttribute("type"))).findFirst().orElseThrow();
             assertEquals(player, first.getAttribute("participantId"));
             assertEquals("Bill,Leia,Han,~OzzelBot", first.getAttribute("allParticipantIds"));
             assertTrue(events.stream().anyMatch(e -> e.getAttribute("message").startsWith("Order of finish: 1. ~OzzelBot; 2. Bill")));
+            assertTrue(player, events.stream().anyMatch(e -> "CI".equals(e.getAttribute("type"))));
             List<Element> hands = events.stream().filter(e -> "HAND".equals(e.getAttribute("zone")) && e.hasAttribute("blueprintId")).toList();
             assertFalse(hands.isEmpty());
             for (Element card : hands)
                 assertEquals(player, card.getAttribute("participantId"));
         }
+        List<Element> publicEvents;
+        try (InputStream file = _recorder.getRecordedGame(GameRecorder.PUBLIC_VIEW, _gameId)) {
+            assertNotNull(file);
+            publicEvents = events(DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getDocumentElement());
+        }
+        assertEquals(GameRecorder.PUBLIC_VIEW, publicEvents.stream().filter(e -> "P".equals(e.getAttribute("type"))).findFirst().orElseThrow().getAttribute("participantId"));
+        assertTrue(publicEvents.stream().noneMatch(e -> "HAND".equals(e.getAttribute("zone")) && e.hasAttribute("blueprintId")));
+        // The all-hands view has every seat's hand face up, from the deal on
+        List<Element> allHands;
+        try (InputStream file = _recorder.getRecordedGame(GameRecorder.GAME_LINK, _gameId, GameRecorder.ALL_VIEW)) {
+            assertNotNull("a casual game serves all hands", file);
+            allHands = events(DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getDocumentElement());
+        }
+        Set<String> owners = new java.util.TreeSet<>();
+        for (Element card : allHands)
+            if ("HAND".equals(card.getAttribute("zone")) && card.hasAttribute("blueprintId")) {
+                assertFalse(card.getAttribute("blueprintId"), com.gempukku.swccgo.logic.GameUtils.isGenericCardBack(card.getAttribute("blueprintId")));
+                owners.add(card.getAttribute("participantId"));
+            }
+        assertEquals(Set.of("Bill", "Leia", "Han", "~OzzelBot"), owners);
+        DecisionLog decisions = _recorder.read(_gameId);
+        assertNotNull(decisions);
+        assertTrue(decisions.size() > 10);
+        assertTrue(decisions.getEntries().stream().anyMatch(e -> e.hash() != null));
+        replayAgrees(decisions);
         assertEquals("nothing is left of the files that grew with the game", 0, new java.io.File(_replays.getRoot(), "~unfinished").list().length);
         //test3: nothing that counts heard of the game: not the games for two, the statistics or a league
         verify(_twoPlayerHistory, never()).addGameHistory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
@@ -180,18 +220,20 @@ public class BigGameHistoryTests extends SeatsHallGame {
         playUntil(_game::isFinished);
         assertEquals("Finished", _game.getGameStatus());
         assertEquals(List.of(), _shelf.games);
-        assertEquals(0, _replays.getRoot().list().length);
+        assertArrayEquals(new String[]{"records"}, _replays.getRoot().list());
+        assertNotNull(_recorder.read(_gameId));
     }
 
     @Test
     public void AGameThatWentOnAfterARestartIsKeptToo() throws Exception {
-        //test1: the history has when the game first started; the replay starts at the restart, with the whole table
+        //test1: the history has when the game first started; the replay keeps the start and what was played after the restart
         var saves = new InMemoryGameSaveDAO();
         keepGames();
         keepSaves(saves);
         start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
         Date begun = new Date();
         playUntil(() -> turns() >= 6);
+        _recorder.flushOpenSeatReplays();
         _server.hallServer.saveSeatGames();
         AiRegistry.unregisterGame(_gameId);
         openServer();
@@ -199,6 +241,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
             _server.member(person.player.getId(), person.player.getName());
         keepGames();
         keepSaves(saves);
+        _recorder.discardUnfinishedExcept(List.of(_gameId));
         _server.hallServer.resumeSeatGames();
         _game = _server.swccgoServer.getGameById(_gameId);
         assertNotNull(_game);
@@ -212,8 +255,30 @@ public class BigGameHistoryTests extends SeatsHallGame {
         assertEquals(1, _shelf.games.size());
         assertFalse(_shelf.games.get(0).start().after(begun));
         List<Element> events = events(replay("Leia"));
+        assertTrue(events.stream().filter(e -> "P".equals(e.getAttribute("type"))).count() >= 2);
         assertTrue(events.stream().anyMatch(e -> "HAND".equals(e.getAttribute("zone"))));
         assertTrue(events.stream().anyMatch(e -> e.getAttribute("message").startsWith("Order of finish: 1. ")));
+    }
+
+    @Test
+    public void ACancelledGameIsKeptWithItsReplays() throws Exception {
+        //test1: calling the game off keeps every seat's replay and says so on the history row
+        keepGames();
+        start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+        playUntil(() -> turns() >= 2);
+        for (var participant : _game.getPlayersPlaying())
+            _game.getSwccgGame().requestCancel(participant.getPlayerId());
+        assertTrue(_game.getSwccgGame().isCancelled());
+        assertEquals(1, _shelf.games.size());
+        assertTrue(_shelf.games.get(0).event().endsWith("(cancelled)"));
+        for (BigGameDAO.Seat seat : _shelf.games.get(0).seats()) {
+            assertEquals("Cancelled", seat.outBecause());
+            assertNotNull(seat.recordingId());
+            assertFalse(events(replay(seat.player())).isEmpty());
+        }
+        DecisionLog decisions = _recorder.read(_gameId);
+        assertNotNull(decisions);
+        assertTrue(decisions.size() > 0);
     }
 
     @Test

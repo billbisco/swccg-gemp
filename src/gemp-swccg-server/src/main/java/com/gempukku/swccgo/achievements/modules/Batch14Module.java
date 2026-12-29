@@ -272,7 +272,7 @@ public final class Batch14Module implements AchievementListener {
             if (onTable >= 5)
                 give(owner, THE_IMPERIAL_STARFLEET);
         }
-        else if (atASystem && atSystem >= 3)
+        else if (onTable >= 3)
             give(owner, MASSING_NEAR_SULLUST);
     }
 

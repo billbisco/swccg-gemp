@@ -302,7 +302,7 @@ public class PlayNowSaveTests {
 
             HallServer.PlayNowIncompatibleException told = assertThrows(HallServer.PlayNowIncompatibleException.class,
                     () -> _server.hallServer.resumePlayNowGame(GUEST, gameId, IP));
-            assertEquals("This game can't be continued after the last server update. Please start a new one.", told.getMessage());
+            assertEquals("This game can't be continued. The cards no longer play the same way as when it was saved, so the record was left as it is. Please start a new one.", told.getMessage());
             assertNull(_dao.load(gameId));
             assertNull(game(gameId));
             org.mockito.Mockito.verifyNoInteractions(_server.botStatsDAO, _server.gameRecorder, _server.inGameStatisticsDAO, _server.leagueService);

@@ -78,6 +78,52 @@ public final class GameSaveHeader {
     /** Players who are out. */
     public List<String> out;
 
+    /** The mini-game this game is played as (a sabacc table, a Podrace ...); null, and so not written, for a card game. */
+    public MiniGame table;
+
+    /**
+     * What a mini-game was set up with besides the decks and the seed, so it can be made again. The pieces are the ids
+     * the hall chose them by (racer, duelist, leader, dealer).
+     */
+    public static final class MiniGame {
+        public static final String SABACC = "sabacc";
+        public static final String PODRACE = "podrace";
+        public static final String LIGHTSABER = "lightsaber";
+        public static final String SENATE = "senate";
+        public static final String SENATE_BATTLE = "senatebattle";
+
+        /** One of the kinds above, or the kind of a table that can't be made again from this ("sabacc-campaign" ...). */
+        public String kind;
+        /** The person's racer, duelist or leader; null at a sabacc table. */
+        public String piece;
+        /** The computer's racer, duelist, leader or sabacc dealer. */
+        public String opponent;
+        /** Race total, rounds or motions to win; 0 at a sabacc table. */
+        public int target;
+        /** Credits the person had to bet with when the game began; null when nothing is bet. */
+        public Integer balance;
+        /** How many sites a lightsaber match moves through. */
+        public Integer sites;
+        /** A sabacc table without wild or clone cards. */
+        public Boolean fairDecks;
+        /** A sabacc table played for points instead of credits. */
+        public Boolean forFun;
+        /** Seed of Lando's sleight of hand; null for a dealer who does not cheat. */
+        public Long sleightSeed;
+        /** Seed of the chance that rounds a sabacc payout. */
+        public Long chanceSeed;
+        /**
+         * What the sabacc table asked the house as it went (balances, bet caps, reasons to close), in order; a null
+         * entry is a null answer. Grows with the game, so the header is written again with each answer.
+         */
+        public List<String> told;
+
+        public boolean canBeMadeAgain() {
+            return SABACC.equals(kind) || PODRACE.equals(kind) || LIGHTSABER.equals(kind) || SENATE.equals(kind)
+                    || SENATE_BATTLE.equals(kind);
+        }
+    }
+
     /** Who sits where, or null in a game for two. */
     public com.gempukku.swccgo.game.seats.SeatPlan toSeatPlan() {
         com.gempukku.swccgo.game.seats.SeatPlan.Mode seatMode = com.gempukku.swccgo.game.seats.SeatPlan.Mode.of(mode);

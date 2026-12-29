@@ -19,12 +19,14 @@ public final class SabaccCampaignAwards {
     public static final String FLEECED = "sabacc-campaign-fleeced";
     /** A correct "Call the cheat" against Lando: the prologue engine's {@code cheatCalled} event. */
     public static final String CALLED_IT = "sabacc-campaign-called-it";
+    /** Missing Lando's last-stand cheat: the bad ending. */
+    public static final String OLD_BUDDY = "sabacc-campaign-old-buddy";
 
     public static final String PROLOGUE_COMPLETED = "prologueCompleted";
     public static final String CHEAT_CALLED = "cheatCalled";
 
     /** Every campaign achievement: the only other ones (besides the sabacc set) a campaign table may give. */
-    public static final Set<String> ALL = Set.of(RKIK, JABBA, DEATH_STAR, REBEL_BASE, LANDO, FINISHED, NEVER_BROKE, FLEECED, CALLED_IT);
+    public static final Set<String> ALL = Set.of(RKIK, JABBA, DEATH_STAR, REBEL_BASE, LANDO, FINISHED, NEVER_BROKE, FLEECED, CALLED_IT, OLD_BUDDY);
 
     /**
      * The boss achievements in chapter order: the boss of campaign.json's first chapter earns the first, and so on.
@@ -51,8 +53,6 @@ public final class SabaccCampaignAwards {
     public static String forPrologueEvent(String event) {
         if (PROLOGUE_COMPLETED.equals(event))
             return FLEECED;
-        if (CHEAT_CALLED.equals(event))
-            return CALLED_IT;
         return null;
     }
 }

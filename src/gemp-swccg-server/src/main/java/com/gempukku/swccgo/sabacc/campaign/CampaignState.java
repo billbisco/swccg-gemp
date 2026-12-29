@@ -18,6 +18,8 @@ public class CampaignState {
     public int version = 1;
     public boolean started;
     public boolean finished;
+    /** True after a missed last-stand cheat, until the player catches it and finishes. */
+    public boolean badEnding;
     public int purse;
     /** The furthest chapter open (its id). */
     public String chapter;

@@ -24,9 +24,9 @@
             return;
         }
         this.closedForGood = true;
-        var v = this.view || {}, c = v.campaign || {};
+        var v = this.view || {}, c = v.campaign || this.campaignFacts || {};
         // What the table came to. Without a finished table the game is only left: the campaign offers it again
-        Host.finish(v.finished || skipped ? { gameId: this.gameId, beaten: !!c.beaten, purse: c.purse, skipped: !!skipped } : null);
+        Host.finish(v.finished || skipped ? { gameId: this.gameId, beaten: !!c.beaten, boss: c.role === "boss", purse: c.purse, skipped: !!skipped } : null);
     };
 
     if (Host.hosted) {
@@ -111,8 +111,10 @@
     P.draw = function () {
         draw.apply(this, arguments);
         var v = this.view;
-        if (v && v.campaign)
+        if (v && v.campaign) {
+            this.campaignFacts = v.campaign;
             this.drawCampaign(v);
+        }
         if (v && Host.hosted)
             this.readyForHost();
     };
@@ -179,7 +181,8 @@
 
     var showClosed = P.showClosed;
     P.showClosed = function (v) {
-        if (!v || !v.campaign) {
+        var c = (v && v.campaign) || this.campaignFacts;
+        if (!c && getUrlParam("campaign") !== "1") {
             showClosed.apply(this, arguments);
             return;
         }
@@ -187,24 +190,42 @@
             return;
         this.closedShown = true;
         this.closedForGood = true;
-        var c = v.campaign;
+        c = c || {};
         var who = this.shortName((v.table || {}).dealer) || "the dealer";
         var net = (v.balance || 0) - (v.startingBalance || 0);
         var overlay = this.$(".sb-overlay").empty().show();
         var card = $("<div class='sb-closed sb-camp-result'></div>");
+        var bossBeaten = !!c.beaten && c.role === "boss";
         if (c.beaten) {
             card.addClass("sb-camp-won");
-            card.append($("<div class='sb-camp-result-kicker'></div>").text(c.role === "boss" ? "Boss beaten" : "Bank broken"));
+            card.append($("<div class='sb-camp-result-kicker'></div>").text(bossBeaten ? "Boss beaten" : "Bank broken"));
             card.append($("<div class='sb-closed-title'></div>").text("You broke " + who + "'s bank!"));
+            if (bossBeaten)
+                card.append($("<div class='sb-closed-line'></div>").text("What happens next is about to play."));
         } else {
             card.append($("<div class='sb-closed-title'></div>").text("You leave the table"));
-            card.append($("<div class='sb-closed-line'></div>").text(who + " still has " + this.plain(c.bankLeft, v.currency) + " in the bank."));
+            if (c.bankLeft != null)
+                card.append($("<div class='sb-closed-line'></div>").text(who + " still has " + this.plain(c.bankLeft, v.currency) + " in the bank."));
         }
         if (v.role === "punter")
             card.append($("<div class='sb-closed-line'></div>").text(net > 0 ? "You're up " + this.plain(net, v.currency) + "." : net < 0 ? "You're down " + this.plain(-net, v.currency) + "." : "You broke even."));
-        card.append($("<div class='sb-closed-line sb-camp-purse-line'></div>").text("Purse: " + this.money(c.purse != null ? c.purse : v.balance, v.currency)));
-        card.append($("<a class='sb-btn sb-btn-primary'></a>").attr("href", campaignUrl()).text("Back to the campaign"));
+        if (c.purse != null || v.balance != null)
+            card.append($("<div class='sb-closed-line sb-camp-purse-line'></div>").text("Purse: " + this.money(c.purse != null ? c.purse : v.balance, v.currency)));
+        var that = this;
+        var go = $("<button type='button' class='sb-btn sb-btn-primary'></button>").text(bossBeaten ? "Continue" : "Back to the chapter");
+        go.bind("click", function () { that.leaveOnce(); });
+        card.append(go);
         overlay.append(card);
+        // A boss win goes straight into the chapter's outro and the next chapter. The button only skips the short pause.
+        if (bossBeaten)
+            setTimeout(function () { that.leaveOnce(); }, 1400);
+    };
+
+    P.leaveOnce = function () {
+        if (this.leftOnce)
+            return;
+        this.leftOnce = true;
+        this.leaveForCampaign();
     };
 
     P.plain = function (amount, currency) {

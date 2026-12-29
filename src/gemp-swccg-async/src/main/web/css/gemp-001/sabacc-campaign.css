@@ -57,9 +57,14 @@ button[disabled] { cursor: default; }
 .cp-chapter-title { margin: 4px 0 2px; font: 700 30px Cinzel, serif; color: #f3ecdc; text-shadow: 0 3px 16px #000; }
 .cp-chapter-place { color: #d6cbb3; font-size: 14px; }
 .cp-chapter-prize { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(47,107,51,0.35); border: 1px solid rgba(139,196,138,0.5); color: #cfe9cd; font-size: 13px; }
+.cp-chapter-arrival { display: inline-block; margin-top: 12px; }
 .cp-chapter-locked { text-align: center; color: #b9ab8f; margin-top: 18px; font-style: italic; }
 
 .cp-opponents { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 22px; }
+@media (min-width: 1100px) {
+    .cp-opp { width: 210px; }
+    .cp-opp-art { height: 140px; }
+}
 .cp-opp { position: relative; width: 250px; border-radius: 16px; overflow: hidden; background: rgba(16,11,7,0.82); border: 1px solid rgba(226,177,90,0.22); box-shadow: 0 12px 30px rgba(0,0,0,0.55); display: flex; flex-direction: column; }
 .cp-opp-art { height: 170px; background: #20160c center 25%/cover no-repeat; position: relative; }
 .cp-opp-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 50%, rgba(16,11,7,0.95) 100%); }

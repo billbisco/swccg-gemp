@@ -158,7 +158,7 @@ var GameHistoryUI = Class.extend({
             return $();
         return $("<button type='button' class='gh-rules' title='The options this game was played with'>rules</button>").on("click", function () {
             GameRules.open("Rules of this game", function (found, failed) {
-                that.communication.getReplayRules(playerId + "$" + recordingId, found, GameRules.failures(failed));
+                that.communication.getReplayRules("~game$" + recordingId, found, GameRules.failures(failed));
             });
         });
     },
@@ -191,7 +191,7 @@ var GameHistoryUI = Class.extend({
                     if (!game.recordingId)
                         return $("<i></i>").text("not stored");
                     return $("<a target='_blank' rel='noopener'></a>").text("Replay").attr("title", "Opens the replay in a new tab")
-                        .attr("href", "game.html?replayId=" + encodeURIComponent(playerId) + "$" + encodeURIComponent(game.recordingId));
+                        .attr("href", GameHistoryUI.replayLink(playerId, game.recordingId));
                 }}
         ], games, {sortable: false, className: "gameHistory", emptyText: ""}));
     },
@@ -629,7 +629,7 @@ var GameHistoryUI = Class.extend({
                         return $("<i></i>").text("not stored");
                     return $("<a target='_blank' rel='noopener'></a>").text("Replay")
                         .attr("title", "Opens the replay in a new tab")
-                        .attr("href", "game.html?replayId=" + playerId + "$" + row.recordingId);  // same link as before
+                        .attr("href", GameHistoryUI.replayLink(playerId, row.recordingId));
                 }}
         ];
         // Pages come from the server newest first; sorting inside one page would only mislead, so no sort headers.
@@ -659,6 +659,15 @@ GameHistoryUI.finishList = function (players) {
 };
 
 /** Each cell knows its column's title: on a phone a row becomes a card and the cells show it (hall.css). */
+/**
+ * The game link of a history row, opened from the player's own seat. A recording is named by its game, so the
+ * recording id is the game id. The page's View list switches to the other seats and the spectator view.
+ */
+GameHistoryUI.replayLink = function (playerId, recordingId) {
+    if (recordingId.indexOf("$") >= 0)
+        return "game.html?replayId=" + encodeURIComponent(recordingId);
+    return "game.html?replayId=" + encodeURIComponent("~game$" + recordingId) + "&view=" + encodeURIComponent(playerId);
+};
 GameHistoryUI.withLabels = function (table) {
     var titles = table.find("thead th").map(function () { return $(this).text(); }).get();
     table.find("tbody tr").each(function () {

@@ -296,10 +296,26 @@ var GempSwccgCommunication = Class.extend({
             dataType:"html"
         });
     },
-    getReplay:function (replayId, callback, errorMap) {
+    /** One view of a game link, without reading the address. */
+    getReplayView:function (replayId, view, callback, errorMap) {
         $.ajax({
             type:"GET",
-            url:this.url + "/replay/" + replayId,
+            url:this.url + "/replay/" + replayId + (view && view != "~public" ? "?view=" + encodeURIComponent(view) : ""),
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    getReplay:function (replayId, callback, errorMap) {
+        // A game link (~game$<game id>) opens the view the page names; without one, the public view
+        var view = replayId.indexOf("~game$") == 0 ? getUrlParam("view") : null;
+        if (view != null) {
+            try { view = decodeURIComponent(view); } catch (e) { }
+        }
+        $.ajax({
+            type:"GET",
+            url:this.url + "/replay/" + replayId + (view ? "?view=" + encodeURIComponent(view) : ""),
             cache:false,
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
@@ -1019,11 +1035,26 @@ var GempSwccgCommunication = Class.extend({
             dataType:"json"
         });
     },
-    /** The rules a recorded game was played with; callback(null) when its recording has none (ReplayRequestHandler). */
-    getReplayRules:function (replayId, callback, errorMap) {
+    /** The views a game link can open: callback({views: [seat names and ~public], public: "~public"}). */
+    getReplayViews:function (replayId, callback, errorMap) {
         $.ajax({
             type:"GET",
-            url:this.url + "/replay/" + encodeURIComponent(replayId) + "/rules",
+            url:this.url + "/replay/" + encodeURIComponent(replayId) + "/views",
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+    /** The rules a recorded game was played with; callback(null) when its recording has none (ReplayRequestHandler). */
+    getReplayRules:function (replayId, callback, errorMap) {
+        var view = replayId.indexOf("~game$") == 0 ? getUrlParam("view") : null;
+        if (view != null) {
+            try { view = decodeURIComponent(view); } catch (e) { }
+        }
+        $.ajax({
+            type:"GET",
+            url:this.url + "/replay/" + encodeURIComponent(replayId) + "/rules" + (view ? "?view=" + encodeURIComponent(view) : ""),
             cache:false,
             success:this.deliveryCheck(function (json) { callback(json && json.format ? json : null); }),
             error:this.errorCheck(errorMap),

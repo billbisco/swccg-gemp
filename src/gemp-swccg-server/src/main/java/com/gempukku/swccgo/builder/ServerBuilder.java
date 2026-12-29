@@ -156,6 +156,7 @@ public class ServerBuilder {
                         extract(objectMap, TournamentDAO.class),
                         extract(objectMap, TournamentPlayerDAO.class),
                         extract(objectMap, TournamentMatchDAO.class)));
+        gameRecorder.setTournaments(extract(objectMap, TournamentService.class));
 
         // The Events tab: the calendar and the completed-event browser (read-only views over the league and
         // tournament tables; the browser caches a month at a time and is emptied with the other caches)

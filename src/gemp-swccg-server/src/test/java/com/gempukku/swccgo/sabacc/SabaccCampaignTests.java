@@ -160,7 +160,9 @@ public class SabaccCampaignTests {
         assertTrue(iasa.brokeBank());
         assertNotNull("the table closes once the bank is broken", iasa.closeReason());
         assertEquals("bankBroken", iasa.cue("punterWins"));
+        String closedId = (String) campaign.view("han").get("activeGameId");
         close(iasa);
+        assertEquals("the closed table still knows the bank was broken", true, campaign.tableView(closedId).get("beaten"));
         Map<String, Object> view = campaign.view("han");
         assertEquals(110, view.get("purse"));
         assertEquals("beaten", opponent(view, 0, 0).get("state"));
@@ -238,6 +240,7 @@ public class SabaccCampaignTests {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     public void breakingTheBossOpensTheNextChapterAndLandoEndsTheCampaign() throws Exception {
         Opener opener = new Opener();
         SabaccCampaign campaign = campaign(new SabaccCampaignDAO.InMemory(), opener, 7);
@@ -253,6 +256,11 @@ public class SabaccCampaignTests {
         assertNotNull("the chapter's prize shows once won", chapter(view, 0).get("prize"));
         assertEquals("open", chapter(view, 1).get("state"));
         assertTrue(pendingIds(view).containsAll(List.of("t-out", "c-in")));
+        assertEquals("cloud", view.get("chapter"));
+        List<String> arrival = new ArrayList<>();
+        for (Map<String, Object> page : (List<Map<String, Object>>) chapter(view, 1).get("arrival"))
+            arrival.add((String) page.get("id"));
+        assertEquals(List.of("t-out", "c-in"), arrival);
         // Lando is this playthrough's Lando
         String lando = (String) opponent(view, 1, 0).get("dealerId");
         assertTrue(lando, lando.equals("lando-light") || lando.equals("lando-dark"));
@@ -264,7 +272,18 @@ public class SabaccCampaignTests {
         view = campaign.view("han");
         assertEquals(true, view.get("finished"));
         assertTrue(pendingIds(view).containsAll(List.of("c-out", "epilogue-1")));
-        // A beaten opponent can be played again, with a full bank, and it changes nothing
+        // Beating that boss again plays the same road and walks on to the next chapter
+        campaign.seen("han", "t-out");
+        campaign.seen("han", "c-in");
+        campaign.seen("han", "c-out");
+        campaign.seen("han", "epilogue-1");
+        campaign.sit("han", "rkik");
+        opener.last().settle(1, 40, null, 100);
+        close(opener.last());
+        view = campaign.view("han");
+        assertEquals("cloud", view.get("chapter"));
+        assertTrue(pendingIds(view).containsAll(List.of("t-out", "c-in")));
+        // A beaten regular can be played again, and it changes nothing
         campaign.sit("han", "iasa");
         assertEquals(60, opener.last().betCap());
         close(opener.last());

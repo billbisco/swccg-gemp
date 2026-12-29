@@ -1,0 +1,154 @@
+[
+  {
+    "id": "amanin",
+    "name": "Amanin",
+    "description": "You have 3 or more Amanin on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "defel",
+    "name": "Defel",
+    "description": "You have 3 or more Defel on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "ortolans",
+    "name": "Ortolans",
+    "description": "You have 3 or more Ortolans on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "talz",
+    "name": "Talz",
+    "description": "You have 3 or more Talz on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "sullustans",
+    "name": "Sullustans",
+    "description": "You have 3 or more Sullustans on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "lobels",
+    "name": "Lobels",
+    "description": "You have 3 or more Lobels on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "sic-six",
+    "name": "Sic-Six",
+    "description": "You have 3 or more Sic-Six on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "yuzzum",
+    "name": "Yuzzum",
+    "description": "You have 3 or more Yuzzum on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Generic"
+  },
+  {
+    "id": "abyssins",
+    "name": "Abyssins",
+    "description": "You have 3 or more Abyssins on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "aqualish",
+    "name": "Aqualish",
+    "description": "You have 3 or more Aqualish on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "chadra-fans",
+    "name": "Chadra-Fans",
+    "description": "You have 3 or more Chadra-Fans on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "chevin",
+    "name": "Chevin",
+    "description": "You have 3 or more Chevin on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "eloms",
+    "name": "Eloms",
+    "description": "You have 3 or more Eloms on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "florn-lamproids",
+    "name": "Florn Lamproids",
+    "description": "You have 3 or more Florn Lamproids on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "ishi-tibs",
+    "name": "Ishi Tibs",
+    "description": "You have 3 or more Ishi Tibs on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "saurins",
+    "name": "Saurins",
+    "description": "You have 3 or more Saurins on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Light Side"
+  },
+  {
+    "id": "skrillings",
+    "name": "Skrillings",
+    "description": "You have 3 or more Skrillings on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "tusken-raiders",
+    "name": "Tusken Raiders",
+    "description": "You have 3 or more Tusken Raiders on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  },
+  {
+    "id": "whiphids",
+    "name": "Whiphids",
+    "description": "You have 3 or more Whiphids on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Dark Side"
+  }
+]

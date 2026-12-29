@@ -2617,6 +2617,230 @@
      "mood": "surprised"
     }
    ]
+  },
+  "malakili": {
+   "open": [
+    {
+     "say": "The rancor stays behind me. Sit, and keep your hands where I can see them.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Your bet.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "That is a real stake.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Mine.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "You had the cards.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. I did not see that.",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three hands. Enough.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over eleven. Rotten draw.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Go on, then.",
+     "mood": "bored"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "You took my credits. Get out.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Come back when you have more.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Malakili. I keep the rancor. While I am here, it does not hunt. Sit.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "You are taking the beast's supper money.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "I cannot cover that.",
+     "mood": "angry"
+    },
+    {
+     "say": "Bet what I still have.",
+     "mood": "angry"
+    },
+    {
+     "say": "That is more than my bank.",
+     "mood": "surprised"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Scram. If you are still here when I open that gate, the rancor finishes the hand.",
+     "mood": "angry"
+    }
+   ]
+  },
+  "ds-trooper": {
+   "open": [
+    {
+     "say": "Hangar duty. Sit before the officer comes back.",
+     "mood": "neutral"
+    }
+   ],
+   "bet": [
+    {
+     "say": "Your bet.",
+     "mood": "neutral"
+    }
+   ],
+   "bigBet": [
+    {
+     "say": "That is a real stake.",
+     "mood": "surprised"
+    }
+   ],
+   "dealerWins": [
+    {
+     "say": "Mine.",
+     "mood": "smug"
+    }
+   ],
+   "dealerPerfect": [
+    {
+     "say": "Pure sabacc.",
+     "mood": "happy"
+    }
+   ],
+   "punterWins": [
+    {
+     "say": "You had the cards.",
+     "mood": "angry"
+    }
+   ],
+   "punterPerfect": [
+    {
+     "say": "Pure sabacc. I did not see that.",
+     "mood": "angry"
+    }
+   ],
+   "punterStreak": [
+    {
+     "say": "Three hands. Enough.",
+     "mood": "angry"
+    }
+   ],
+   "dealerBust": [
+    {
+     "say": "Over eleven. Rotten draw.",
+     "mood": "angry"
+    }
+   ],
+   "draw": [
+    {
+     "say": "Again.",
+     "mood": "bored"
+    }
+   ],
+   "close": [
+    {
+     "say": "Go on, then.",
+     "mood": "bored"
+    }
+   ],
+   "leaveUp": [
+    {
+     "say": "You took my credits. Get out.",
+     "mood": "angry"
+    }
+   ],
+   "leaveDown": [
+    {
+     "say": "Come back when you have more.",
+     "mood": "smug"
+    }
+   ],
+   "campaignIntro": [
+    {
+     "say": "Hangar duty. Sit before the officer comes back.",
+     "mood": "neutral"
+    }
+   ],
+   "bankLow": [
+    {
+     "say": "That is my whole leave pay.",
+     "mood": "angry"
+    }
+   ],
+   "overBank": [
+    {
+     "say": "I cannot cover that.",
+     "mood": "angry"
+    },
+    {
+     "say": "Bet what I still have.",
+     "mood": "angry"
+    },
+    {
+     "say": "That is more than my bank.",
+     "mood": "surprised"
+    }
+   ],
+   "bankBroken": [
+    {
+     "say": "Cleaned out. The lieutenant still wants his fee.",
+     "mood": "angry"
+    }
+   ]
   }
  }
 }

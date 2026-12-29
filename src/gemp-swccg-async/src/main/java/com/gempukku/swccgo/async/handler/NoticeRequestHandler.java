@@ -24,8 +24,8 @@ import java.util.Map;
  * What a player finds after a game and in the hall, only about themselves.
  * <ul>
  * <li>{@code GET /notices}: thanks and other small notices; {@code POST /notices/read}: they are read.</li>
- * <li>{@code GET /notices/after?gameId=}: the player's own replay of a game that just ended, also for a guest. The other
- * seat's replay shows the opponent's hand and deck, so it is never named here.</li>
+ * <li>{@code GET /notices/after?gameId=}: the replay of a game that just ended, also for a guest: the game link, which
+ * opens on the public view and whose View list reaches every seat, or the player's own replay when there is no game link.</li>
  * <li>{@code GET /notices/games?gameId=}: whom the player can thank, for the game that just ended or for the last games.</li>
  * <li>{@code POST /notices/thanks} (game, player, words): 400 no such words, 404 no finished game with this player, 409 thanked already.</li>
  * </ul>
@@ -75,7 +75,13 @@ public class NoticeRequestHandler extends SwccgoServerRequestHandler implements 
         // Replays are filed by account; a guest's by the seat
         String folder = (player instanceof GuestSeatPlayer ? player.getName() : String.valueOf(player.getId())) + "$";
         Map<String, Object> answer = new LinkedHashMap<>();
-        answer.put("replay", game.getReplayIds().stream().filter(id -> id.startsWith(folder)).findFirst().orElse(null));
+        // The game link opens on the player's own view; its View list reaches the other seats once the game is over
+        String own = game.getReplayIds().stream().filter(id -> id.startsWith(folder)).findFirst().orElse(null);
+        String gameLink = game.getReplayIds().stream().filter(id -> id.startsWith(com.gempukku.swccgo.game.GameRecorder.GAME_LINK + "$")).findFirst().orElse(null);
+        // A tournament still being played gives each player their own unguessable recording, not the shared game link
+        String secret = own != null && own.indexOf('$') > 0 ? own : null;
+        boolean shared = gameLink != null && own != null && own.endsWith("$" + gameId);
+        answer.put("replay", shared ? gameLink : secret != null ? secret : own);
         write(responseWriter, answer);
     }
 
