@@ -197,6 +197,10 @@ public class SabaccCampaignContentTests {
                     JSONObject beat = (JSONObject) b;
                     arts.add(beat.getString("bg"));
                     arts.add(beat.getString("portrait"));
+                    arts.add(beat.getString("cut"));
+                    String sound = beat.getString("sound");
+                    if (sound != null)
+                        assertTrue(sound + " is served", new java.io.File(web, sound).isFile());
                 }
             JSONObject flights = page.getJSONObject("flights");
             if (flights != null)
@@ -224,6 +228,34 @@ public class SabaccCampaignContentTests {
         }
         assertEquals("images/sabacc/bg-dune-ls.png", com.gempukku.swccgo.sabacc.campaign.CampaignBook.webPath("bg-dune-ls.png"));
         assertEquals("images/sabacc/x.png", com.gempukku.swccgo.sabacc.campaign.CampaignBook.webPath("images/sabacc/x.png"));
+    }
+
+    /** The good ending plays the catch, the shocked faces, Lobot, Lando's speech, the cheers, and the letter. */
+    @Test
+    public void theGoodEndingPlaysTheCatchCinemaAndTheLetter() throws Exception {
+        JSONObject campaign = resource("campaign.json");
+        JSONArray chapters = campaign.getJSONArray("chapters");
+        JSONObject outro = chapters.getJSONObject(chapters.size() - 1).getJSONArray("outro").getJSONObject(0);
+        String cinema = outro.getJSONArray("beats").toJSONString();
+        assertTrue(cinema.contains("Lando is caught!"));
+        assertTrue(cinema.contains("audio/sabacc/campaign/boom.mp3"));
+        assertTrue(cinema.contains("images/sabacc/people/lobot-light.jpg"));
+        assertTrue(cinema.contains("Ladies and gentlemen"));
+        assertTrue(cinema.contains("new casino administrator"));
+        assertTrue(cinema.contains("cheer in relief"));
+        JSONObject letter = campaign.getJSONObject("finale").getJSONArray("epilogue").getJSONObject(1);
+        assertEquals("epilogue-2", letter.getString("id"));
+        assertTrue(letter.getString("text").contains("Fifty credits"));
+        assertTrue(letter.getString("text").contains("Rematch?"));
+        assertTrue(letter.getString("text").contains("20% of all gross casino profits"));
+        assertTrue(letter.getString("text").contains("Baron Administrator of Cloud City"));
+        String lastStand = new String(SabaccCampaignContentTests.class.getResourceAsStream("/sabacc/last-stand.json").readAllBytes(), StandardCharsets.UTF_8);
+        assertTrue(lastStand.contains("Lando is caught!"));
+        assertTrue(lastStand.contains("audio/sabacc/campaign/caught.mp3"));
+        java.io.File web = new java.io.File("../gemp-swccg-async/src/main/web");
+        org.junit.Assume.assumeTrue(web.isDirectory());
+        for (String sound : new String[]{"caught.mp3", "boom.mp3", "lobot.mp3", "cheer.mp3"})
+            assertTrue(sound, new java.io.File(web, "audio/sabacc/campaign/" + sound).isFile());
     }
 
     private static int bankOfRegulars(JSONObject chapter) {

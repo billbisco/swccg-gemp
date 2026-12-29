@@ -50,14 +50,17 @@
      "sceneAfter": {
       "beats": [
        {
-        "speaker": "Lando Calrissian",
-        "portrait": "images/sabacc/people/lando-dark.jpg",
-        "text": "All right, all right! Keep your voice down. You caught me.",
-        "effect": "shake",
-        "bg": "images/sabacc/prologue/casino-dark.jpg"
+        "bg": "images/sabacc/prologue/casino-dark.jpg",
+        "sound": "audio/sabacc/campaign/caught.mp3",
+        "effect": "flash",
+        "text": "Lando is caught!"
        },
        {
-        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
+        "speaker": "Lando Calrissian",
+        "portrait": "images/sabacc/people/lando-dark.jpg",
+        "text": "All right, all right. You caught me.",
+        "effect": "shake",
+        "bg": "images/sabacc/prologue/casino-dark.jpg"
        }
       ]
      },
@@ -134,14 +137,17 @@
      "sceneAfter": {
       "beats": [
        {
-        "speaker": "Lando Calrissian",
-        "portrait": "images/sabacc/people/lando-light.jpg",
-        "text": "All right, all right! Keep your voice down. You caught me.",
-        "effect": "shake",
-        "bg": "images/sabacc/prologue/casino-light.jpg"
+        "bg": "images/sabacc/prologue/casino-light.jpg",
+        "sound": "audio/sabacc/campaign/caught.mp3",
+        "effect": "flash",
+        "text": "Lando is caught!"
        },
        {
-        "text": "The room goes silent. Then Lando laughs, tears up your marker, and pushes every credit across the table."
+        "speaker": "Lando Calrissian",
+        "portrait": "images/sabacc/people/lando-light.jpg",
+        "text": "All right, all right. You caught me.",
+        "effect": "shake",
+        "bg": "images/sabacc/prologue/casino-light.jpg"
        }
       ]
      },

@@ -1131,18 +1131,64 @@
     {
      "id": "cloudcity-outro-1",
      "title": "Caught",
-     "text": "You catch Lando's wrist. He laughs, tears up the marker, and pays.",
+     "text": "The casino sees the catch. Shocked faces, then Lobot, then Lando names the new administrator.",
      "beats": [
       {
-       "bg": "images/sabacc/bg-cloud-ls.png",
+       "bg": "images/sabacc/prologue/casino-light.jpg",
        "transition": "fade",
+       "sound": "audio/sabacc/campaign/caught.mp3",
+       "effect": "flash",
+       "text": "Lando is caught!"
+      },
+      {
+       "bg": "images/sabacc/prologue/casino-light.jpg",
+       "cut": "images/sabacc/people/rystall.jpg",
+       "caption": "Rystall stares.",
+       "sound": "audio/sabacc/campaign/boom.mp3",
+       "hold": 1400
+      },
+      {
+       "cut": "images/sabacc/people/bib.png",
+       "caption": "Bib Fortuna stares.",
+       "sound": "audio/sabacc/campaign/boom.mp3",
+       "hold": 1400
+      },
+      {
+       "cut": "images/sabacc/people/barquin.jpg",
+       "caption": "Barquin D'an stares.",
+       "sound": "audio/sabacc/campaign/boom.mp3",
+       "hold": 1400
+      },
+      {
+       "cut": "images/sabacc/people/lobot-light.jpg",
+       "caption": "Lobot does not stare.",
+       "sound": "audio/sabacc/campaign/lobot.mp3",
+       "hold": 1600
+      },
+      {
+       "bg": "images/sabacc/prologue/casino-light.jpg",
        "speaker": "Lando Calrissian",
        "portrait": "images/sabacc/people/lando-light.jpg",
-       "text": "Caught. Fair enough, old buddy. The marker is done, and every credit comes back."
+       "text": "Ladies and gentlemen. I have found the right person to take over administration of the Cloud City Casino: someone with a thorough understanding of the games, an honest reputation, and a keen eye able to catch all forms of malfeasance and cheating that would sully our name and turn away patrons. You have passed all the tests. Everyone, please congratulate our new casino administrator!"
+      },
+      {
+       "speaker": "Lando Calrissian",
+       "portrait": "images/sabacc/people/lando-light.jpg",
+       "text": "He glances at you and winks."
+      },
+      {
+       "sound": "audio/sabacc/campaign/cheer.mp3",
+       "text": "The patrons who were shocked a moment ago cheer in relief."
+      },
+      {
+       "cut": "images/sabacc/people/lobot-light.jpg",
+       "caption": "Lobot is still not impressed.",
+       "sound": "audio/sabacc/campaign/lobot.mp3",
+       "hold": 1600
       },
       {
        "speaker": "You",
-       "text": "The ship too."
+       "text": "The marker is done. The ship too."
       }
      ]
     },
@@ -1214,24 +1260,36 @@
    {
     "id": "epilogue-1",
     "title": "The house",
-    "text": "Your name goes up over the casino tables. Lando buys the first round.",
+    "text": "Your name goes up over the casino tables. The Lucky Break is yours again. Lando buys the first round.",
     "beats": [
      {
-      "bg": "images/sabacc/bg-cloud-ls.png",
+      "bg": "images/sabacc/campaign/page-yt1300.png",
+      "transition": "fade",
+      "text": "The Lucky Break sits ready, yours again."
+     },
+     {
+      "bg": "images/sabacc/prologue/casino-light.jpg",
       "transition": "fade",
       "speaker": "Lando Calrissian",
       "portrait": "images/sabacc/people/lando-light.jpg",
-      "text": "The whole thing was a misunderstanding. First round is mine."
+      "text": "Your name is over the tables. The whole thing was a misunderstanding. First round is mine."
+     },
+     {
+      "bg": "images/sabacc/bg-cloud-ls.png",
+      "transition": "fade",
+      "text": "Cloud City is quiet. You have the ship, a share of the house, and a chair that is finally yours."
      }
     ]
    },
    {
     "id": "epilogue-2",
     "title": "Old buddy",
-    "text": "A week later a credit chit arrives. Rematch? L.",
+    "text": "A week later a credit chit arrives, with a note. Rematch? L. Fifty credits. 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend. You frame it.",
     "beats": [
      {
-      "text": "A week later a credit chit arrives, with a note. Rematch? L. You frame it."
+      "bg": "images/sabacc/prologue/casino-light.jpg",
+      "transition": "fade",
+      "text": "A week later a credit chit arrives, with a note. Rematch? L. Fifty credits. 20% of all gross casino profits go to me, the Baron Administrator of Cloud City. I am rooting for you to make as much as possible, old friend. You frame it."
      }
     ]
    }
