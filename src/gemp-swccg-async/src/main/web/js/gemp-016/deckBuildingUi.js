@@ -190,6 +190,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         var importDeckBut = $("<button title='Import Deck'><span class='ui-icon ui-icon-script'></span></button>").button();
         this.manageDecksDiv.append(importDeckBut);
 
+        var exportDeckBut = $("<button title='Export deck'><span class='ui-icon ui-icon-arrowthickstop-1-s'></span></button>").button();
+        this.manageDecksDiv.append(exportDeckBut);
+        this.exportDeckBut = exportDeckBut;
+
         var validateDeckBut = $("<button title='Validate Deck'><span class='ui-icon ui-icon-check'></span></button>").button();
         this.manageDecksDiv.append(validateDeckBut);
         
@@ -295,6 +299,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 function () {
                     if (that.okToReplaceDeck())
                         that.importDeck();
+                });
+
+        exportDeckBut.click(
+                function () {
+                    that.exportOpenDeck();
                 });
 
         validateDeckBut.click(
@@ -2227,7 +2236,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
     showImportedDeck:function (xml, deckName) {
         var xmlDocument = jQuery.parseXML(xml);
         // The overlay text of a playtest card is HTML that only the server may supply, never a file.
-        $("card, cardOutsideDeck", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText").each(function () {
+        $("card, cardOutsideDeck, maybeCard", xmlDocument).removeAttr("testingText").removeAttr("backSideTestingText").each(function () {
             this.setAttribute("blueprintId", Card.CurrentBlueprintId(this.getAttribute("blueprintId") || ""));
         });
         this.setupDeck(xmlDocument, deckName, false);
@@ -2244,12 +2253,16 @@ var GempSwccgDeckBuildingUI = Class.extend({
             $('#browseInputDeckInput').unbind('change', onInputChangeHandler);
         }
 
-        // existing: the deck of this name that is replaced; its Maybe pile and notes stay
+        // existing: the deck of this name that is replaced. The file's Maybe pile is kept; notes stay unless the file has them.
         function saveImportedNewDeck(xml, deckName, existing) {
             that.showImportedDeck(xml, deckName);
             if (existing != null && that.extras != null) {
-                that.extras.clear();
-                that.extras.read(existing.documentElement, deckName);
+                var fileNotes = jQuery.parseXML(xml).documentElement.getElementsByTagName("notes")[0];
+                var savedNotes = existing.documentElement.getElementsByTagName("notes")[0];
+                if (fileNotes == null && savedNotes != null) {
+                    that.extras.notes = that.extras.savedNotes = $(savedNotes).text();
+                    that.extras.stored = $.extend({name: deckName}, that.extras.now());
+                }
                 that.layoutUI(true);
                 that.startHistory();
                 that.deckModified(false);
@@ -2332,5 +2345,20 @@ var GempSwccgDeckBuildingUI = Class.extend({
         // After we have registered, click on the hidden file-input element
         $('#browseInputDeckInput').get(0).click();
 
+    },
+
+    /** The open deck as a file, including unsaved cards and the Maybe pile. */
+    exportOpenDeck:function () {
+        var xml = DeckFile.xml(this.snapshotDeck());
+        var name = (this.deckName || "deck") + ".txt";
+        var blob = new Blob([xml], {type: "text/plain;charset=UTF-8"});
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
     }
 });

@@ -6,7 +6,7 @@ Needs Python Playwright; no server.
 
 In every layout, on a desktop and on a phone, against a stand-in server that keeps versions as the real one does.
 """
-import importlib.util, json, os, sys
+import importlib.util, json, os, sys, tempfile
 from collections import Counter
 from playwright.sync_api import sync_playwright
 
@@ -35,8 +35,13 @@ class Server(undo.Server):
     def answer(self, method, path, query, form):
         self.asked.append((method, path, query, form))
         if path == "/deck" and method == "GET":
+            if query["deckName"] not in self.kept:
+                return "text/xml", "<deck/>"
             deck, outside = self.kept[query["deckName"]]
-            return "text/xml", self.xml(deck, outside, *(self.beside.get(query["deckName"], ([], "")) if query.get("extras") else ()))
+            maybe, notes = self.beside.get(query["deckName"], ([], ""))
+            if query.get("pretty"):
+                return "text/plain", self.xml(deck, outside, maybe, "")
+            return "text/xml", self.xml(deck, outside, *( (maybe, notes) if query.get("extras") else () ))
         if path == "/deck/library":
             return "text/xml", self.xml(["1_3", "1_5", "1_5"], ["200_1"])
         if path == "/deck" and method == "POST":
@@ -222,6 +227,20 @@ def one(browser, layout, phone):
     b.press("New deck")
     b.beside("versions")
     check(f"{name}: a new deck has to be saved first", "Save this deck first" in b.body() and b.maybe() == "", b.body())
+    b.close()
+    check(f"{name}: Export is on the builder while a deck is open", b.button("Export deck").is_visible())
+    b.add("1_4")
+    b.tab("deck")
+    if layout == "list":
+        page.click("[data-zone=maybe]")
+    else:
+        b.press("Maybe pile")
+    b.add("1_8")
+    with page.expect_download() as pending:
+        b.press("Export deck")
+    exported = pending.value.path().read_text(encoding="utf-8")
+    check(f"{name}: builder Export writes the open deck and its Maybe pile", "blueprintId=\"1_4\"" in exported and "<maybeCard" in exported and "blueprintId=\"1_8\"" in exported and "<notes" not in exported, exported)
+    check(f"{name}: a Committee-style read still gets the deck cards", "blueprintId=\"1_4\"" in exported.split("<maybeCard")[0] and "1_8" not in exported.split("<maybeCard")[0], exported)
     check(f"{name}: no script error", not page.errors, page.errors)
     page.close()
 
@@ -229,6 +248,30 @@ def one(browser, layout, phone):
 def the_rest(browser):
     b = Builder(browser, "classic")
     page = b.page
+    b.open("My dark deck")
+    b.press("Deck list")
+    row = page.locator(".deckItem", has_text="My dark deck")
+    check("list Export is still on the deck list", row.locator("button[title='Export deck']").count() == 1)
+    href = row.locator("a[download]").get_attribute("href")
+    listed = page.evaluate("async (href) => (await fetch(href)).text()", href)
+    check("list Export includes the saved Maybe pile and not the notes", "pretty=true" in href and "<maybeCard" in listed and "blueprintId=\"1_7\"" in listed and "<notes" not in listed and "Old notes" not in listed, listed)
+    page.evaluate("$('.ui-dialog-content').dialog('close')")
+    page.wait_for_timeout(200)
+    folder = tempfile.mkdtemp()
+    exported_path = os.path.join(folder, "Maybe export.txt")
+    open(exported_path, "w", encoding="utf-8").write(listed)
+    with page.expect_file_chooser() as chooser:
+        b.press("Import Deck")
+    chooser.value.set_files(exported_path)
+    page.wait_for_timeout(1500)
+    check("import of that file restores the Maybe pile", b.maybe() == "1_7" and "1_3" in b.deck(), [b.maybe(), b.deck()])
+    classic = os.path.join(folder, "Classic deck.txt")
+    open(classic, "w", encoding="utf-8").write('<deck><card blueprintId="1_3" horizontal="false"/><cardOutsideDeck blueprintId="200_1" horizontal="false"/></deck>')
+    with page.expect_file_chooser() as chooser:
+        b.press("Import Deck")
+    chooser.value.set_files(classic)
+    page.wait_for_timeout(1500)
+    check("a classic file imports with an empty Maybe pile", b.maybe() == "" and b.deck() == "1_3|200_1", [b.maybe(), b.deck()])
     b.open("My dark deck")
     # the button in the card's details
     def details(number, inside):

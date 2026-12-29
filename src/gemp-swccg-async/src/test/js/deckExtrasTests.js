@@ -29,4 +29,15 @@ assert.deepStrictEqual(C.toSend(stored, 'Copy', {maybe: '1_1', notes: ''}), {may
 assert.deepStrictEqual(C.toSend({name: null, maybe: '', notes: ''}, 'New', {maybe: '', notes: ''}), {});
 assert.deepStrictEqual(C.toSend(stored, 'Mine', {maybe: '1_1', notes: 'x'}, true), {maybe: '1_1', notes: 'x'});
 assert.deepStrictEqual(C.toSend(null, 'Mine', {maybe: '', notes: ''}), {maybe: '', notes: ''});
+
+// A deck file keeps the Maybe pile, and a reader of card and cardOutsideDeck still gets the playable deck
+const file = C.DeckFile.xml({
+    deck: [{blueprintId: '1_2', horizontal: false, title: 'Luke'}, {blueprintId: '1_3', horizontal: 'true', title: 'Site "A"'}],
+    outside: [{blueprintId: '13_16', horizontal: false, title: 'Shield'}],
+    maybe: [{blueprintId: '1_5', horizontal: false, title: 'Maybe <card>'}]
+});
+assert(file.includes('<maybeCard blueprintId="1_5" horizontal="false" title="Maybe &lt;card&gt;"/>'), file);
+assert(!file.includes('notes'), file);
+assert.deepStrictEqual(C.DeckFile.committee(file), {deck: ['1_2', '1_3'], outside: ['13_16']});
+assert.deepStrictEqual(C.DeckFile.committee('<deck><card blueprintId="1_2"/></deck>'), {deck: ['1_2'], outside: []});
 console.log('deck extras ok');

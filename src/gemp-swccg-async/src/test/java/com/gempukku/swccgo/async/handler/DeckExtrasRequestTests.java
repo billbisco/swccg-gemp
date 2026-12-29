@@ -129,6 +129,21 @@ public class DeckExtrasRequestTests {
     }
 
     @Test
+    public void ADownloadHasTheMaybePileAndNotTheNotes() throws Exception {
+        when(_extras.get(bill(), eq("Mine"))).thenReturn(new DeckExtrasDAO.Extras("1_5,1_5", "secret notes"));
+        String file = get("", "deckName=Mine&pretty=true", _cookie).body;
+        assertTrue(file.contains("maybeCard"), file);
+        assertTrue(file.contains("blueprintId=\"1_5\""), file);
+        assertFalse(file.contains("<notes"), file);
+        assertFalse(file.contains("secret notes"), file);
+        Document committee = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new java.io.ByteArrayInputStream(file.getBytes(StandardCharsets.UTF_8)));
+        assertEquals(2, committee.getElementsByTagName("card").getLength());
+        assertEquals(0, committee.getElementsByTagName("cardOutsideDeck").getLength());
+        assertEquals(2, committee.getElementsByTagName("maybeCard").getLength());
+    }
+
+    @Test
     public void ThePlayerSeesTheVersionsOfTheirOwnDeck() throws Exception {
         when(_extras.versions(bill(), eq("Mine"))).thenReturn(List.of(new DeckExtrasDAO.Version(8, 5L, 9, "1_2,1_3|1_4"), new DeckExtrasDAO.Version(7, null, 5, "1_2|")));
         JSONObject answer = JSON.parseObject(get("/versions", "deckName=Mine", _cookie).body);
