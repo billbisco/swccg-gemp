@@ -7,6 +7,15 @@ html, body { margin: 0; height: 100%; background: #120c08; color: #f6ead4; font-
 .seat b { display: block; letter-spacing: 0.04em; }
 .seat.fired { opacity: 0.4; }
 #site { position: absolute; top: 46px; left: 0; right: 0; z-index: 3; text-align: center; font-size: 22px; letter-spacing: 0.08em; text-shadow: 0 2px 8px #000; pointer-events: none; }
+#heavy-gun { display: none; position: absolute; right: 18px; bottom: 22px; z-index: 7; min-width: 118px; min-height: 64px; padding: 12px 16px; border: 2px solid #7CFF6B; border-radius: 12px; background: linear-gradient(to top, rgba(40, 180, 80, 0.85) calc(var(--charge, 0) * 100%), rgba(12, 18, 10, 0.78) 0); color: #eaffef; font: inherit; font-size: 18px; letter-spacing: 0.08em; cursor: pointer; touch-action: none; }
+#heavy-gun.heavy-mode { border-color: #eaffef; background: rgba(18, 48, 24, 0.86); }
+#heavy-gun.cue { box-shadow: 0 0 16px rgba(124, 255, 107, 0.85); }
+#heavy-gun.cooling { opacity: 0.55; }
+#heavy-meter { display: none; position: absolute; left: 18px; bottom: 22px; z-index: 7; width: 168px; padding: 8px 10px 10px; border: 2px solid #7CFF6B; border-radius: 12px; background: rgba(12, 18, 10, 0.78); color: #eaffef; pointer-events: none; }
+#heavy-meter b { display: block; font-weight: normal; font-size: 14px; letter-spacing: 0.08em; margin-bottom: 6px; }
+#heavy-meter i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(to right, #7CFF6B calc(var(--ready, 1) * 100%), rgba(255,255,255,0.12) 0); }
+#heavy-meter.ready { box-shadow: 0 0 14px rgba(124, 255, 107, 0.7); }
+#gun-hint { display: none; position: absolute; left: 200px; right: 150px; bottom: 36px; z-index: 6; text-align: center; font-size: 15px; letter-spacing: 0.04em; text-shadow: 0 2px 8px #000; pointer-events: none; }
 #clips { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .draw { position: absolute; top: 72px; left: 50%; width: min(220px, 26vw); transform: translateX(-50%); color: #f6ead4; text-shadow: 0 2px 6px #000; }
 .draw.side-b { left: 74%; }
@@ -31,13 +40,20 @@ html, body { margin: 0; height: 100%; background: #120c08; color: #f6ead4; font-
 @keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(1.7); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } }
 @keyframes slam { 0% { transform: scale(1.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes hurtflash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
-#intro, #lobby, #over { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; padding: 0 16px 28px; pointer-events: none; }
-#intro .card, #lobby .card, #over .card { pointer-events: auto; }
+#intro, #lobby, #over, #tally { position: absolute; inset: 0; z-index: 6; display: flex; justify-content: center; align-items: center; padding: 16px; pointer-events: none; }
+#intro .brief, #lobby .card, #over .card, #tally .card { pointer-events: auto; }
 .card { width: min(640px, 94vw); background: rgba(12, 8, 5, 0.72); border: 1px solid #e6c27a; padding: 16px 18px 14px; text-align: center; }
 .card h1 { font-weight: normal; letter-spacing: 0.14em; margin: 0 0 8px; }
 .card p { line-height: 1.45; }
-.ships { display: flex; justify-content: center; gap: 18px; margin: 12px 0; }
-.ships img { width: 42%; max-height: 180px; object-fit: contain; filter: drop-shadow(0 12px 12px rgba(0,0,0,.6)); }
+.brief { width: min(760px, 94vw); background: rgba(10, 8, 6, 0.88); border: 1px solid #e6c27a; padding: 18px 22px 16px; text-align: left; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.brief .kicker { margin: 0 0 6px; letter-spacing: 0.16em; font-size: 12px; color: #e6c27a; }
+.brief h1 { font-weight: normal; letter-spacing: 0.18em; margin: 0 0 8px; text-align: center; }
+.brief .order, .brief .guns { line-height: 1.45; margin: 0 0 10px; }
+.brief .guns { color: #e6c27a; font-size: 14px; }
+.ships { display: flex; justify-content: center; margin: 4px 0 12px; }
+.ships img { width: min(520px, 86%); height: auto; filter: drop-shadow(0 12px 16px rgba(0,0,0,.55)); }
+#skip-open { position: absolute; right: 18px; top: 16px; z-index: 8; font: inherit; color: #f6ead4; background: rgba(12, 8, 5, 0.7); border: 1px solid #e6c27a; padding: 6px 10px; cursor: pointer; }
+#tally .big { font-size: 54px; margin: 6px 0; color: #ffe1a8; }
 .code { font-size: 40px; letter-spacing: 0.2em; }
 button.go { font: inherit; font-size: 18px; margin: 8px; padding: 8px 18px; background: #e6c27a; color: #1a120c; border: 0; cursor: pointer; }
 button.link { font: inherit; background: none; border: 0; color: #e6c27a; cursor: pointer; }
