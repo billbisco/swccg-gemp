@@ -8,6 +8,8 @@ var SabaccTablePage = (function () {
     var HAND_CARD = 118;
     // Your cards stand in the middle of the table, but never left of this (your hand's total) or wider than this (the controls)
     var HAND_LEFT = 518, HAND_WIDTH = 544;
+    // The table drawn large and scaled to the window, as on a computer
+    var WIDE = { hand: HAND_CARD, dealer: HAND_CARD, back: 80, handWidth: HAND_WIDTH, dealerWidth: 580, pickWidth: 520, shoe: 60 };
 
     function SabaccTablePage() {
         this.gameId = getUrlParam("gameId");
@@ -22,6 +24,10 @@ var SabaccTablePage = (function () {
         this.refreshAgain = false;
         this.betDraft = null;
         this.chatHidden = false;
+        this.phone = null;            // in Mobile view: "upright" or "side"; in Desktop view: null
+        this.sizes = WIDE;
+        this.sheetOpen = null;        // "rules", "chat", "menu", or null
+        this.viewState = { choice: "auto", active: "desktop", orientation: null, autoDefault: "desktop" };
         this.$ = function (sel) { return $(sel, "#sabacc-stage"); };
     }
 
@@ -39,96 +45,194 @@ var SabaccTablePage = (function () {
         }, this.gameErrorMap());
     };
 
-    // ---- layout: the 1440x900 stage, scaled to the window
+    // ---- layout: the 1440x900 desktop stage, or the native mobile layout (swccg-guild/work#1961, #1962)
+    /** Resolve Mobile ("upright" / "side") vs Desktop (null) for Sabacc on this device. */
+    SabaccTablePage.prototype.phoneLayout = function (w, h, opts) {
+        if (typeof ViewMode !== "undefined" && ViewMode.resolve) {
+            var state = ViewMode.resolve("sabacc", w, h, opts || { win: typeof window !== "undefined" ? window : null });
+            this.viewState = state;
+            return state.orientation;
+        }
+        var orient = (w > h && w >= 500) ? (h <= 520 && w <= 960 ? "side" : null) : (w <= 640 ? "upright" : null);
+        this.viewState = { choice: "auto", active: orient ? "mobile" : "desktop", orientation: orient, autoDefault: orient ? "mobile" : "desktop" };
+        return orient;
+    };
+
+    /** Card widths and row widths in Mobile view, upright or sideways. */
+    SabaccTablePage.prototype.phoneSizes = function (phone, w, h) {
+        var side = phone === "side";
+        var hand = Math.round(side
+            ? Math.max(64, Math.min(92, h * 0.225))
+            : Math.max(72, Math.min(114, w * 0.23, h * 0.145)));
+        var dealer = Math.round(hand * (side ? 0.65 : 0.62));
+        var middle = side ? Math.max(200, w - Math.round(w * 0.34) - 256 - 24) : w;
+        return {
+            hand: hand,
+            dealer: dealer,
+            back: dealer,
+            shoe: side ? 34 : 40,
+            handWidth: Math.max(140, Math.floor(side ? middle - 82 : Math.min(w - 104, 560))),
+            dealerWidth: Math.max(120, Math.floor(side ? middle - 16 : Math.min(w * 0.48, 320))),
+            pickWidth: side ? 228 : Math.floor(Math.min(w - 44, 460))
+        };
+    };
+
+    /** Switch between Automatic, Mobile, and Desktop in place without reloading the table. */
+    SabaccTablePage.prototype.setViewMode = function (mode) {
+        if (typeof ViewMode !== "undefined" && ViewMode.set)
+            ViewMode.set("sabacc", mode);
+        this.sheet(null);
+        this.fit();
+        if (this.view && !this.showdownBusy)
+            this.draw();
+    };
+
+    /** Clear inline positions that the desktop campaign layout sets so Mobile view starts clean. */
+    SabaccTablePage.prototype.clearCampaignDesktopLayout = function () {
+        this.$(".sb-opponent").css({ width: "", height: "", marginLeft: "", left: "" });
+        this.$(".sb-portrait").css({ width: "", height: "", objectFit: "" });
+        this.$(".sb-opponent-name").css({ top: "", width: "", marginLeft: "", left: "" });
+        this.$(".sb-camp-bank").css({ top: "", left: "", marginLeft: "", width: "" });
+        this.$(".sb-bubble").css({ left: "", top: "", marginLeft: "", maxWidth: "" });
+        this.$(".sb-table, .sb-opponent-cards, .sb-centre, .sb-my-cards, .sb-medallion, .sb-medallion-note, .sb-chat").css("top", "");
+        this.$(".sb-controls").css("bottom", "");
+        $("#sabacc-stage").css({ height: "", position: "" });
+        $("#sabacc-viewport").css({ overflow: "", overflowX: "" });
+        $("html, body").css({ overflow: "" });
+        this.campaignStageH = STAGE_H;
+    };
+
     SabaccTablePage.prototype.fit = function () {
         var w = $(window).width(), h = $(window).height();
         if (typeof w !== "number" || typeof h !== "number")
             return;
-        var campaign = $("body").hasClass("sb-campaign") || $("body").hasClass("sb-prologue");
-        if (campaign)
-            this.layoutCampaignPortrait();
-        var scale = Math.min(w / STAGE_W, h / STAGE_H);
-        // Campaign tables: on a phone held upright the stage is limited by the width, which leaves the
-        // opponent's picture small. Scale by width and let the page scroll, so the picture can be large.
-        if (campaign && w < 700 && h >= w)
-            scale = w / STAGE_W;
-        if (campaign && h < 520 && w > h)
-            scale = w / STAGE_W;
-        $("#sabacc-stage").css({
-            transform: "scale(" + scale + ")",
-            left: Math.max(0, (w - STAGE_W * scale) / 2) + "px",
-            top: (campaign && (w < 700 || h < 520)) ? "0px" : Math.max(0, (h - STAGE_H * scale) / 2) + "px"
-        });
-        if (campaign) {
-            var stageH = this.campaignStageH || STAGE_H;
-            var view = $("#sabacc-viewport");
-            if (scale * stageH > h + 2) {
-                view.css({ overflow: "auto", overflowX: "hidden" });
-                $("html, body").css({ overflow: "auto" });
-                $("#sabacc-stage").css({ position: "absolute", top: "0px" });
-            } else {
-                view.css({ overflow: "hidden" });
-            }
+        var phone = this.phoneLayout(w, h), was = this.phone;
+        // An opening on-screen keyboard must not flip Automatic mode out of Mobile
+        if (was && !phone && this.viewState && this.viewState.choice === "auto"
+                && typeof document !== "undefined" && document.activeElement && $(document.activeElement).is("input")) {
+            phone = was;
+            this.viewState.active = "mobile";
+            this.viewState.orientation = was;
         }
+        this.phone = phone;
+        var campaign = $("body").hasClass("sb-campaign") || $("body").hasClass("sb-prologue");
+        $("body").toggleClass("sb-phone", !!phone).toggleClass("sb-side", phone === "side").toggleClass("sb-view-desktop", !phone);
+
+        // Persistent full-size Mobile return button outside the scaled stage when a phone/tablet uses Desktop view
+        var showReturn = !phone && this.viewState && (this.viewState.autoDefault === "mobile" || this.viewState.choice === "desktop");
+        $(".sb-mobile-return").toggle(!!showReturn);
+        this.$(".sb-open-chat").text(campaign ? "Log" : "Chat");
+
+        var sizes = phone ? this.phoneSizes(phone, w, h) : WIDE;
+        var changed = phone !== was || JSON.stringify(sizes) !== JSON.stringify(this.sizes);
+        var stage = $("#sabacc-stage");
+        if (phone) {
+            this.clearCampaignDesktopLayout();
+            stage.css({ transform: "", left: "", top: "" });
+        } else {
+            if (campaign)
+                this.layoutCampaignPortrait();
+            else
+                this.clearCampaignDesktopLayout();
+            var stageH = this.campaignStageH || STAGE_H;
+            var scale = Math.min(w / STAGE_W, h / stageH);
+            stage.css({
+                transform: "scale(" + scale + ")",
+                left: Math.max(0, (w - STAGE_W * scale) / 2) + "px",
+                top: Math.max(0, (h - stageH * scale) / 2) + "px"
+            });
+            $("#sabacc-viewport").css({ overflow: "hidden" });
+        }
+        this.syncViewControls();
+        if (!changed || (phone === was && typeof document !== "undefined" && document.activeElement && $(document.activeElement).is("input")))
+            return;
+        this.sizes = sizes;
+        if (phone !== was)
+            this.sheet(null);
+        if (this.view && !this.showdownBusy)
+            this.draw();
     };
 
-    /** Size the campaign opponent picture to its natural aspect ratio and push the table down under it. */
-    SabaccTablePage.prototype.layoutCampaignPortrait = function (scale) {
+    /** Desktop campaign portrait: keep the image's natural aspect ratio (swccg-guild/work#1957) while keeping the
+     *  whole 1440x900 table and its controls visible without vertical scrolling (swccg-guild/work#1961). */
+    SabaccTablePage.prototype.layoutCampaignPortrait = function () {
         var img = this.$(".sb-portrait")[0];
         if (!img)
             return;
         var nw = typeof img.naturalWidth === "number" && img.naturalWidth > 0 ? img.naturalWidth : 3;
         var nh = typeof img.naturalHeight === "number" && img.naturalHeight > 0 ? img.naturalHeight : 2;
         var ratio = nw / nh;
-        var w = $(window).width(), h = $(window).height();
-        if (typeof w !== "number" || typeof h !== "number")
-            return;
-        var portraitW;
-        if (w < 700 && h >= w)
-            portraitW = 1280;          // phone upright: nearly the full stage width
-        else if (h < 520 && w > h)
-            portraitW = 760;           // phone on its side
-        else
-            portraitW = 680;           // desktop
-        var portraitH = portraitW / ratio;
-        // On a short landscape screen, don't let a tall picture push everything off; keep the natural ratio
-        // and let the page scroll instead of cropping.
+        var maxH = 264, maxW = 580;
+        var portraitH = maxH;
+        var portraitW = portraitH * ratio;
+        if (portraitW > maxW) {
+            portraitW = maxW;
+            portraitH = portraitW / ratio;
+        }
+        portraitW = Math.round(portraitW);
+        portraitH = Math.round(portraitH);
         var box = this.$(".sb-opponent");
         box.css({ width: portraitW + "px", height: portraitH + "px", marginLeft: (-portraitW / 2) + "px", left: "50%" });
         this.$(".sb-portrait").css({ width: "100%", height: "100%", objectFit: "contain" });
-        var nameTop = 16 + portraitH + 8;
-        this.$(".sb-opponent-name").css({ top: nameTop + "px", width: portraitW + "px", marginLeft: (-portraitW / 2) + "px", left: "50%" });
+        var nameTop = 12 + portraitH + 4;
+        this.$(".sb-opponent-name").css({ top: nameTop + "px", width: Math.max(portraitW, 440) + "px", marginLeft: (-Math.max(portraitW, 440) / 2) + "px", left: "50%" });
         var bank = this.$(".sb-camp-bank");
         if (bank.length)
-            bank.css({ top: (nameTop + 62) + "px", left: "50%", marginLeft: "-220px" });
-        // The speech bubble sits to the right of the old portrait. Keep it off the larger picture:
-        // beside it when there is room, otherwise under the name.
+            bank.css({ top: (nameTop + 44) + "px", left: "50%", marginLeft: "-220px", width: "440px" });
         var bubble = this.$(".sb-bubble");
         var portraitRight = STAGE_W / 2 + portraitW / 2;
-        var bubbleBelow = 0;
         if (bubble.length) {
-            if (STAGE_W - portraitRight >= 350) {
-                bubble.css({ left: (portraitRight + 18) + "px", top: "78px", maxWidth: Math.min(320, STAGE_W - portraitRight - 36) + "px" });
-            } else {
-                bubble.css({ left: "50%", top: (nameTop + 56) + "px", marginLeft: "-160px", maxWidth: "320px" });
-                bubbleBelow = 110;
-            }
+            bubble.css({ left: (portraitRight + 18) + "px", top: "78px", marginLeft: "", maxWidth: Math.min(320, STAGE_W - portraitRight - 36) + "px" });
         }
-        var below = nameTop + 58 + bubbleBelow + (bank.length && bank.is(":visible") ? 54 : 0);
-        if (bank.length && bubbleBelow)
-            bank.css({ top: (nameTop + 62 + bubbleBelow) + "px" });
-        var shift = Math.max(0, below - 356);
-        this.$(".sb-table").css("top", (376 + shift) + "px");
-        this.$(".sb-opponent-cards").css("top", (356 + shift) + "px");
-        this.$(".sb-centre").css("top", (530 + shift) + "px");
-        this.$(".sb-my-cards").css("top", (706 + shift) + "px");
-        this.$(".sb-medallion").css("top", (742 + shift) + "px");
-        this.$(".sb-medallion-note").css("top", (874 + shift) + "px");
-        this.$(".sb-chat").css("top", (600 + shift) + "px");
-        this.$(".sb-controls").css("bottom", Math.max(8, 26 - shift) + "px");
-        var stageH = Math.max(STAGE_H, 900 + shift);
-        $("#sabacc-stage").css("height", stageH + "px");
-        this.campaignStageH = stageH;
+        this.$(".sb-table").css("top", "384px");
+        this.$(".sb-opponent-cards").css("top", "364px");
+        this.$(".sb-centre").css("top", "530px");
+        this.$(".sb-my-cards").css("top", "706px");
+        this.$(".sb-medallion").css("top", "742px");
+        this.$(".sb-medallion-note").css("top", "874px");
+        this.$(".sb-chat").css("top", "600px");
+        this.$(".sb-controls").css("bottom", "26px");
+        $("#sabacc-stage").css("height", STAGE_H + "px");
+        this.campaignStageH = STAGE_H;
+    };
+
+    /** On a phone/tablet, Rules, Chat/Log, and Menu open as sheets over the table without changing game state. */
+    SabaccTablePage.prototype.sheet = function (name) {
+        var that = this, was = this.sheetOpen;
+        this.sheetOpen = name || null;
+        this.$(".sb-chat").toggleClass("sb-sheet-open", name === "chat");
+        this.$(".sb-rules-panel").toggleClass("sb-sheet-open", name === "rules");
+        var menu = this.$(".sb-menu-sheet");
+        menu.toggleClass("sb-sheet-open", name === "menu").toggle(name === "menu");
+        $.each(["rules", "chat", "menu"], function (i, one) {
+            that.$(".sb-open-" + one).attr("aria-expanded", name === one ? "true" : "false");
+        });
+        if (name === "chat") {
+            this.$(".sb-open-chat").removeClass("sb-unread");
+            this.$(".sb-chat .chatMessages").each(function () { this.scrollTop = this.scrollHeight; });
+        }
+        if (name === "rules") {
+            this.$(".sb-rules-place").text(this.$(".sb-place").text());
+            this.updateRulesDeck();
+        }
+        if (name === "menu")
+            this.drawMenuSheet();
+        if (!name && was && this.phone)
+            this.$(".sb-open-" + was).trigger("focus");
+    };
+
+    SabaccTablePage.prototype.updateRulesDeck = function () {
+        var v = this.view;
+        var left = v && v.shoe ? (v.role === "punter" ? v.shoe.punter : v.shoe.dealer) : null;
+        this.$(".sb-rules-deck").text(left != null && v && v.role === "punter" ? "Your deck: " + left + " cards left" : "");
+    };
+
+    SabaccTablePage.prototype.syncViewControls = function () {
+        var choice = (this.viewState && this.viewState.choice) || "auto";
+        this.$(".sb-view-opt").each(function () {
+            var val = $(this).attr("data-view-mode");
+            $(this).toggleClass("sb-view-opt-on", val === choice).attr("aria-pressed", val === choice ? "true" : "false");
+        });
     };
 
     // ---- the game connection
@@ -384,7 +488,7 @@ var SabaccTablePage = (function () {
     SabaccTablePage.prototype.drawOpponent = function (v, decision) {
         var t = v.table || {};
         var hand = v.dealerHand || {};
-        var area = this.$(".sb-opponent-cards").empty();
+        var area = this.$(".sb-opponent-cards").empty(), size = this.sizes || WIDE;
         var status;
         if (v.finished)
             status = "The table is closed";
@@ -403,11 +507,11 @@ var SabaccTablePage = (function () {
         if (revealCards) {
             var shown = [];
             for (var r = 0; r < revealCards.length; r++) {
-                var boxCard = this.cardBox(revealCards[r], HAND_CARD, { rotate: this.tilt(r, revealCards.length, 3, 5) });
+                var boxCard = this.cardBox(revealCards[r], size.dealer, { rotate: this.tilt(r, revealCards.length, 3, 5) });
                 boxCard.attr("data-dealer-card", String(r));
                 shown.push(boxCard);
             }
-            var reveal = $("<div class='sb-reveal'></div>").append(this.fan(shown, this.overlapFor(shown.length, HAND_CARD, -8, 580)));
+            var reveal = $("<div class='sb-reveal'></div>").append(this.fan(shown, this.overlapFor(shown.length, size.dealer, -8, size.dealerWidth)));
             var dt = showLast ? v.lastResult.dealerTotal : null;
             if (dt != null)
                 reveal.append($("<div class='sb-reveal-total'></div>").text(this.totalText(Math.round(dt))));
@@ -418,8 +522,8 @@ var SabaccTablePage = (function () {
             return;
         var boxes = [];
         for (var i = 0; i < hand.count; i++)
-            boxes.push(this.cardBox(null, 80, { back: this.backId(t.dealerSide), rotate: this.tilt(i, hand.count, 6, 9) }));
-        area.append(this.fan(boxes, this.overlapFor(boxes.length, 80, 16, 580)));
+            boxes.push(this.cardBox(null, size.back, { back: this.backId(t.dealerSide), rotate: this.tilt(i, hand.count, 6, 9) }));
+        area.append(this.fan(boxes, this.overlapFor(boxes.length, size.back, 16, size.dealerWidth)));
     };
 
     SabaccTablePage.prototype.drawCentre = function (v, decision) {
@@ -496,7 +600,7 @@ var SabaccTablePage = (function () {
 
     /** The house rules stay on the table, in a panel the player may fold away (remembered in this browser). */
     SabaccTablePage.prototype.drawRules = function (v) {
-        var panel = this.$(".sb-rules-panel");
+        var that = this, panel = this.$(".sb-rules-panel");
         if (!panel.length || panel.data("drawn"))
             return;
         panel.data("drawn", true);
@@ -512,6 +616,10 @@ var SabaccTablePage = (function () {
                 .attr("aria-expanded", folded ? "false" : "true");
         };
         head.bind("click", function () {
+            if (that.phone) {
+                that.sheet(null);
+                return;
+            }
             folded = !folded;
             try { window.localStorage.setItem("sabaccRules", folded ? "min" : "open"); } catch (e) { }
             show();
@@ -525,6 +633,7 @@ var SabaccTablePage = (function () {
     SabaccTablePage.prototype.rulesCard = function (v) {
         var t = v.table || {};
         var box = $("<div class='sb-rules'></div>");
+        box.append($("<div class='sb-rules-text sb-rules-place'></div>"));
         if (t.card) {
             var card = this.cardImg(t.card, 150, "sb-rules-card");
             card.css("height", "auto").attr({ alt: (t.variant || "") + " Sabacc", "data-big-card": t.card, "data-big-title": (t.variant || "") + " Sabacc" });
@@ -550,6 +659,7 @@ var SabaccTablePage = (function () {
             limits.push(t.minBet > 1 ? "Bets " + t.minBet + " to " + t.maxBet : "Bets up to " + t.maxBet);
         line(limits.join(" \u00b7 "), "sb-rules-odds");
         line("Best values: " + (t.bestValuesAid ? "on" : "off"), "sb-rules-aid");
+        box.append($("<div class='sb-rules-text sb-rules-deck'></div>"));
         return box;
     };
 
@@ -583,8 +693,9 @@ var SabaccTablePage = (function () {
         var t = v.table || {};
         var shoe = $("<div class='sb-shoe'><div class='sb-shoe-stack'></div></div>");
         var stack = shoe.find(".sb-shoe-stack");
+        var shoeW = (this.sizes || WIDE).shoe;
         for (var i = 0; i < 4; i++)
-            stack.append(this.cardImg(this.backId(t.dealerSide), 60).css({ position: "absolute", left: (i * 2) + "px", top: (12 - i * 4) + "px" }));
+            stack.append(this.cardImg(this.backId(t.dealerSide), shoeW).css({ position: "absolute", left: (i * 2) + "px", top: (12 - i * 4) + "px" }));
         var left = v.shoe ? (v.role === "punter" ? v.shoe.punter : v.shoe.dealer) : null;
         shoe.append($("<div class='sb-shoe-label'></div>").text(left != null ? "Your deck: " + left + " cards" : ""));
         if (v.role !== "punter")
@@ -620,7 +731,7 @@ var SabaccTablePage = (function () {
             if (v.role === "spectator" && hand.count) {
                 var backs = [];
                 for (var b = 0; b < hand.count; b++)
-                    backs.push(this.cardBox(null, HAND_CARD, { back: "-1_1", rotate: this.tilt(b, hand.count, 6, 9) }));
+                    backs.push(this.cardBox(null, (this.sizes || WIDE).hand, { back: "-1_1", rotate: this.tilt(b, hand.count, 6, 9) }));
                 this.placeHand(area, backs);
             } else if (!v.finished && v.role === "punter" && !v.handInProgress)
                 area.append($("<div class='sb-hint'></div>").text("Place your bet. Your cards are dealt when you bet."));
@@ -640,7 +751,7 @@ var SabaccTablePage = (function () {
                 var ring = null;
                 if (that.valuing === card.cardId && decision && that.isValuePrompt(decision))
                     ring = "on";
-                boxes.push(that.cardBox(card, HAND_CARD, {
+                boxes.push(that.cardBox(card, (that.sizes || WIDE).hand, {
                     rotate: that.tilt(i, cards.length, 6, 9),
                     lift: Math.abs(i - (cards.length - 1) / 2) < 1 ? 8 : 0,
                     range: range,
@@ -655,7 +766,12 @@ var SabaccTablePage = (function () {
 
     /** Your cards: in the middle of the table; a hand of many cards grows to the right, away from its total. */
     SabaccTablePage.prototype.placeHand = function (area, boxes) {
-        var overlap = this.overlapFor(boxes.length, HAND_CARD, 22, HAND_WIDTH);
+        var size = this.sizes || WIDE;
+        var overlap = this.overlapFor(boxes.length, size.hand, this.phone ? 14 : 22, size.handWidth);
+        if (this.phone) {
+            area.append(this.fan(boxes, overlap));
+            return;
+        }
         var width = HAND_CARD + (boxes.length - 1) * (HAND_CARD - overlap);
         area.append(this.fan(boxes, overlap).css({ position: "absolute", left: Math.max(HAND_LEFT, (STAGE_W - width) / 2) + "px" }));
     };
@@ -688,12 +804,12 @@ var SabaccTablePage = (function () {
         var title = $("<div class='sb-panel-title'></div>");
         var body = $("<div class='sb-panel-body'></div>");
         panel.append(title).append(body);
-        var actions = $("<div class='sb-panel-actions'></div>");
+        var actions = $("<div class='sb-panel-actions'></div>"), tap = this.phone ? "Tap" : "Click";
         if (text.indexOf("Choose card to set sabacc value") === 0) {
             title.text("Set your wild and clone cards");
             body.append($("<div class='sb-panel-line'></div>").text(((v.table || {}).bestValuesAid)
-                ? "Click a glowing card in your hand to set its value, or let the table pick the best values."
-                : "Click a glowing card in your hand to set its value."));
+                ? tap + " a glowing card in your hand to set its value, or let the table pick the best values."
+                : tap + " a glowing card in your hand to set its value."));
             // Wild cards are valued before clone cards, so a clone can copy a wild card's value
             body.append($("<div class='sb-panel-line sb-panel-hint'></div>").text("Wild cards come first. Then each clone card copies the value of a card you choose."));
         } else if (text.indexOf("Choose wild card value") === 0) {
@@ -715,7 +831,7 @@ var SabaccTablePage = (function () {
             }
             title.text("Copy the value of which card?");
             var choices = decision.choices || [];
-            var boxes = [], size = this.dealerFaceUp(v) ? 60 : 70;
+            var boxes = [], size = this.dealerFaceUp(v) || this.phone ? 60 : 70;
             panel.addClass("sb-panel-clone");
             for (var c = 0; c < choices.length; c++) {
                 (function (card) {
@@ -723,7 +839,7 @@ var SabaccTablePage = (function () {
                     boxes.push(box);
                 })(choices[c]);
             }
-            body.append(this.fan(boxes, this.overlapFor(boxes.length, size, -14, 520)).addClass("sb-clone-row"));
+            body.append(this.fan(boxes, this.overlapFor(boxes.length, size, -14, (this.sizes || WIDE).pickWidth)).addClass("sb-clone-row"));
         } else {
             // "Do you want use X as a wild card?" / "Do you want use N as the clone card value?"
             title.text(text.replace("Do you want use", "Use").replace(/<[^>]*>/g, ""));
@@ -895,6 +1011,9 @@ var SabaccTablePage = (function () {
             return;
         }
         if (text.indexOf("Call the cheat?") === 0) {
+            // Close any open sheet so the dealer's cards are immediately visible and tappable (#1961)
+            if (this.sheetOpen)
+                this.sheet(null);
             // Tap the card that just switched, in a short window (Bill, 28 Dec 2026)
             var dealerName = (v.table && v.table.dealer) || "The dealer";
             var swap = v.lastResult && v.lastResult.swap;
@@ -919,9 +1038,11 @@ var SabaccTablePage = (function () {
     /** The punter taps the switched card, or the window runs out and the hand is lost. */
     SabaccTablePage.prototype.armCheatTap = function (decision, index) {
         var that = this;
+        if (this.sheetOpen)
+            this.sheet(null);
         if (this.cheatTapTimer)
             clearTimeout(this.cheatTapTimer);
-        this.$(".sb-opponent-cards [data-dealer-card]").css("cursor", "pointer").unbind("click.cheat").bind("click.cheat", function () {
+        this.$(".sb-opponent-cards [data-dealer-card]").addClass("sb-cheat-target").css("cursor", "pointer").unbind("click.cheat").bind("click.cheat", function () {
             var tapped = Number($(this).attr("data-dealer-card"));
             if (that.cheatTapTimer)
                 clearTimeout(that.cheatTapTimer);
@@ -1130,13 +1251,91 @@ var SabaccTablePage = (function () {
         this.chatBox = new ChatBoxUI("Game" + this.gameId, $("#chatBox"), GEMP_SERVER, false, playerListener, false, false, [], false);
         this.chatBox.chatUpdateInterval = 3000;
         this.chatBox.beginGameChat();
+        var append = this.chatBox.appendMessage;
+        this.chatBox.appendMessage = function (message, kind) {
+            if (that.phone && that.sheetOpen !== "chat" && /^chatMessage/.test(kind))
+                that.$(".sb-open-chat").addClass("sb-unread");
+            return append.apply(this, arguments);
+        };
         this.flushLines();
+    };
+
+    SabaccTablePage.prototype.viewModeGroup = function () {
+        var that = this;
+        var wrap = $("<div class='sb-view-group' role='group' aria-label='Table view'></div>");
+        var choices = [["auto", "Automatic"], ["mobile", "Mobile"], ["desktop", "Desktop"]];
+        for (var i = 0; i < choices.length; i++) {
+            (function (id, label) {
+                wrap.append($("<button type='button' class='sb-view-opt'></button>")
+                    .attr("data-view-mode", id).text(label)
+                    .bind("click", function () { that.setViewMode(id); }));
+            })(choices[i][0], choices[i][1]);
+        }
+        return wrap;
     };
 
     SabaccTablePage.prototype.drawOptions = function () {
         var pane = this.$(".sb-pane-options").empty();
-        pane.append($("<div class='sb-option-note'></div>").text("Music: use the speaker and the slider at the top right. Slide to 0 for no music. Your volume is remembered for every table in this browser."));
+        pane.append($("<div class='sb-option-label'></div>").text("View (saved for Sabacc on this device)"));
+        pane.append(this.viewModeGroup());
+        pane.append($("<div class='sb-option-note sb-not-phone'></div>").text("Music: use the speaker and the slider at the top right. Slide to 0 for no music. Your volume is remembered for every table in this browser."));
+        pane.append($("<div class='sb-option-note sb-only-phone'></div>").text("Music and table controls are in Menu at the top right."));
         pane.append($("<a class='sb-option-link' href='hall.html'>Back to the Hall</a>"));
+        this.syncViewControls();
+    };
+
+    SabaccTablePage.prototype.drawMenuSheet = function () {
+        var that = this;
+        var menu = this.$(".sb-menu-sheet").empty();
+        var head = $("<div class='sb-menu-head'></div>")
+            .append($("<span class='sb-menu-title'>Table menu</span>"))
+            .append($("<button type='button' class='sb-menu-close' aria-label='Close menu'>Close</button>").bind("click", function () { that.sheet(null); }));
+        menu.append(head);
+
+        var body = $("<div class='sb-menu-body'></div>");
+        body.append($("<div class='sb-menu-sec-title'>View (Sabacc on this device)</div>"));
+        body.append(this.viewModeGroup());
+
+        body.append($("<div class='sb-menu-sec-title'>Music</div>"));
+        var musicRow = $("<div class='sb-menu-music'></div>");
+        var isMuted = this.audio ? (this.audio.muted || this.audio.volume === 0 || this.audio.paused) : false;
+        var muteBtn = $("<button type='button' class='sb-btn sb-menu-btn'></button>")
+            .text(isMuted ? "Play music" : "Mute music")
+            .bind("click", function () {
+                that.$(".sb-music-btn").trigger("click");
+                that.drawMenuSheet();
+            });
+        var volVal = this.$(".sb-volume").val() || "100";
+        var volSlider = $("<input type='range' class='sb-menu-volume' min='0' max='100' step='5' aria-label='Music volume'>").val(volVal)
+            .bind("input change", function () {
+                that.$(".sb-volume").val($(this).val()).trigger("input");
+            });
+        musicRow.append(muteBtn).append(volSlider);
+        body.append(musicRow);
+
+        var actions = $("<div class='sb-menu-actions'></div>");
+        var v = this.view || {};
+        var isPrologue = !!(v.prologue && !v.prologue.lastStand);
+        if (isPrologue && typeof this.skipPrologue === "function") {
+            actions.append($("<button type='button' class='sb-btn sb-menu-btn'>Skip prologue</button>").bind("click", function () {
+                that.sheet(null);
+                that.skipPrologue();
+            }));
+        } else {
+            var leaveText = this.$(".sb-leave").text() || "Leave table";
+            var leaveBtn = $("<button type='button' class='sb-btn sb-menu-btn'></button>").text(leaveText)
+                .attr("disabled", v.handInProgress && v.role === "punter" && !v.finished ? "disabled" : null)
+                .bind("click", function () {
+                    that.sheet(null);
+                    that.$(".sb-leave").trigger("click");
+                });
+            actions.append(leaveBtn);
+            if (v.handInProgress && v.role === "punter" && !v.finished)
+                actions.append($("<div class='sb-menu-note'>You can leave after this hand.</div>"));
+        }
+        body.append(actions);
+        menu.append(body);
+        this.syncViewControls();
     };
 
     SabaccTablePage.prototype.bindChrome = function () {
@@ -1147,9 +1346,26 @@ var SabaccTablePage = (function () {
             $(this).addClass("sb-tab-on");
             that.$(".sb-pane").hide();
             that.$(".sb-pane-" + tab).show();
-            if (that.chatHidden) that.toggleChat();
+            if (that.chatHidden && !that.phone) that.toggleChat();
         });
         this.$(".sb-chat-min").bind("click", function () { that.toggleChat(); });
+        this.$(".sb-open-rules").bind("click", function () { that.sheet(that.sheetOpen === "rules" ? null : "rules"); });
+        this.$(".sb-open-chat").bind("click", function () { that.sheet(that.sheetOpen === "chat" ? null : "chat"); });
+        this.$(".sb-open-menu").bind("click", function () { that.sheet(that.sheetOpen === "menu" ? null : "menu"); });
+        this.$(".sb-view-switch").bind("click", function () { that.setViewMode("desktop"); });
+        $(".sb-mobile-return").unbind("click.viewmode").bind("click.viewmode", function () { that.setViewMode("mobile"); });
+        this.$(".sb-opponent").bind("click", function () { that.openPortraitZoom(); })
+            .bind("keydown", function (e) { if (e.keyCode === 13 || e.keyCode === 32) { e.preventDefault(); that.openPortraitZoom(); } });
+        $(".sb-portrait-zoom").unbind("click.zoom").bind("click.zoom", function () { that.closePortraitZoom(); });
+        $(".sb-portrait-zoom-close").unbind("click.zoom").bind("click.zoom", function (e) { e.stopPropagation(); that.closePortraitZoom(); });
+        document.addEventListener("keydown", function (e) {
+            if (e.keyCode === 27) {
+                if ($(".sb-portrait-zoom").is(":visible"))
+                    that.closePortraitZoom();
+                else if (that.phone && that.sheetOpen)
+                    that.sheet(null);
+            }
+        });
         this.$(".sb-leave").bind("click", function () {
             var v = that.view || {};
             if (v.role !== "punter" || v.finished) {
@@ -1252,7 +1468,25 @@ var SabaccTablePage = (function () {
         this.bigCard.stack(window.innerWidth < 700);
     };
 
+    SabaccTablePage.prototype.openPortraitZoom = function () {
+        var src = this.$(".sb-portrait").attr("src");
+        if (!src)
+            return;
+        var name = this.$(".sb-name").text() || "";
+        $(".sb-portrait-zoom-img").attr({ src: src, alt: name });
+        $(".sb-portrait-zoom-name").text(name);
+        $(".sb-portrait-zoom").fadeIn(140);
+    };
+
+    SabaccTablePage.prototype.closePortraitZoom = function () {
+        $(".sb-portrait-zoom").fadeOut(120);
+    };
+
     SabaccTablePage.prototype.toggleChat = function () {
+        if (this.phone) {
+            this.sheet(null);
+            return;
+        }
         this.chatHidden = !this.chatHidden;
         this.$(".sb-chat").toggleClass("sb-chat-hidden", this.chatHidden);
         this.$(".sb-chat-min").text(this.chatHidden ? "+" : "–").attr("aria-label", this.chatHidden ? "Show chat" : "Hide chat");

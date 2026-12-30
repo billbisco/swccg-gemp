@@ -245,3 +245,502 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; ove
 }
 .sb-centre { transition: filter 0.4s, opacity 0.4s; }
 .sb-showdown-swap.sb-showdown-changed .sb-centre { opacity: 0.15; }
+
+/* ---- dynamic viewport, view switcher, portrait zoom, and native mobile layout (swccg-guild/work#1961, #1962) ---- */
+@supports (height: 100dvh) { html, body, #sabacc-viewport { height: 100dvh; } }
+.sb-only-phone, .sb-rules-place { display: none; }
+.sb-opponent { cursor: pointer; }
+.sb-cheat-target .sb-card { box-shadow: 0 0 0 3px #f5c75a, 0 0 22px rgba(245,199,90,0.75); }
+
+/* Persistent full-size return button outside the scaled desktop stage when a phone/tablet uses Desktop view */
+.sb-mobile-return {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    z-index: 30;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    border: 1px solid #f3d28f;
+    background: rgba(20, 14, 8, 0.92);
+    color: #f6dc9e;
+    font: 700 14px Inter, system-ui, sans-serif;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+}
+.sb-mobile-return:hover, .sb-mobile-return:focus { background: #e2b15a; color: #1a1208; }
+
+/* View selector group (shared by Options tab and Mobile Menu sheet) */
+.sb-option-label { font: 600 12px Inter, sans-serif; color: #f6dc9e; margin: 4px 0 6px; }
+.sb-view-group { display: flex; gap: 6px; margin-bottom: 10px; }
+.sb-view-opt {
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid #6b5a3c;
+    background: rgba(12, 9, 6, 0.8);
+    color: #f3ecdc;
+    font: 600 13px Inter, sans-serif;
+    cursor: pointer;
+}
+.sb-view-opt-on { background: #e2b15a; color: #1a1208; border-color: #f3d28f; }
+
+/* Tap-to-enlarge opponent portrait lightbox */
+.sb-portrait-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    box-sizing: border-box;
+}
+.sb-portrait-zoom-card {
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.sb-portrait-zoom-img {
+    max-width: min(92vw, 900px);
+    max-height: 76dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.85);
+}
+.sb-portrait-zoom-foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.sb-portrait-zoom-name { font: 700 20px Cinzel, serif; color: #e2b15a; }
+.sb-portrait-zoom-close {
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0 18px;
+    border-radius: 22px;
+    border: 1px solid #f3d28f;
+    background: #e2b15a;
+    color: #1a1208;
+    font: 700 15px Inter, sans-serif;
+    cursor: pointer;
+}
+
+@media (pointer: coarse) { #chatBox .chatTalk { font-size: 16px; } }
+
+/* ---- Native Mobile Layout (body.sb-phone): phones and tablets upright ---- */
+body.sb-phone #sabacc-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    display: grid;
+    grid-template:
+        "hud tools" 48px
+        "dealer dealer" minmax(110px, 1fr)
+        "say say" auto
+        "opp-name shown" auto
+        "bank shown" auto
+        "centre centre" auto
+        "hand hand" auto
+        "coach coach" max-content
+        "controls controls" max-content
+        / minmax(0, 1fr) auto;
+    row-gap: 4px;
+    column-gap: 8px;
+}
+body.sb-phone #sabacc-stage > * { position: relative; left: auto; right: auto; top: auto; bottom: auto; min-width: 0; box-sizing: border-box; }
+body.sb-phone #sabacc-stage > :is(.sb-scene, .sb-vignette) { position: absolute; inset: 0; }
+body.sb-phone .sb-only-phone { display: inline-flex; align-items: center; justify-content: center; }
+body.sb-phone .sb-not-phone { display: none !important; }
+body.sb-phone #sabacc-stage > .sb-prologue-skip { display: none !important; } /* moved into Menu sheet */
+
+/* Top bar */
+body.sb-phone .sb-hud { grid-area: hud; align-self: center; padding-right: 4px; }
+body.sb-phone .sb-game { font-size: 16px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+body.sb-phone .sb-place { display: none; }
+body.sb-phone .sb-beta { display: none; }
+body.sb-phone .sb-camp-boss { margin-left: 6px; padding: 1px 6px; font-size: 11px; vertical-align: 1px; }
+body.sb-phone .sb-top-buttons { grid-area: tools; align-self: center; justify-self: end; display: flex; gap: 5px; z-index: 6; }
+body.sb-phone .sb-top-buttons > .sb-pill {
+    min-height: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+body.sb-phone .sb-open-chat { position: relative; }
+.sb-unread::after { content: ""; position: absolute; right: 4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ff5a46; }
+
+/* Opponent portrait: medium-large, full natural aspect ratio, never covered by bank or speech */
+body.sb-phone .sb-opponent {
+    grid-area: dealer;
+    width: 100%;
+    height: 100%;
+    max-height: 310px;
+    z-index: 2;
+    margin: 0 auto;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+body.sb-phone .sb-portrait {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+}
+body.sb-phone .sb-portrait-fade { display: none; }
+
+/* Speech bubble: sits cleanly beneath the portrait, never over the face */
+body.sb-phone #sabacc-stage > .sb-bubble {
+    grid-area: say;
+    justify-self: center;
+    width: fit-content;
+    max-width: min(96%, 520px);
+    padding: 6px 12px;
+    border-radius: 12px;
+    z-index: 5;
+}
+body.sb-phone .sb-bubble-text { font-size: 14px; line-height: 1.25; }
+body.sb-phone .sb-bubble-means { font-size: 13px; margin-top: 3px; padding-top: 3px; }
+body.sb-phone .sb-bubble-tail { display: none; }
+
+/* Opponent name + bank on left, dealer cards on right */
+body.sb-phone #sabacc-stage > .sb-opponent-name {
+    grid-area: opp-name;
+    align-self: end;
+    width: auto;
+    text-align: left;
+    padding: 4px 2px 0;
+    z-index: 3;
+}
+body.sb-phone .sb-name { font-size: 18px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.sb-phone .sb-status { font-size: 14px; line-height: 1.2; }
+body.sb-phone #sabacc-stage > .sb-camp-bank {
+    grid-area: bank;
+    align-self: start;
+    width: 100%;
+    margin: 0;
+    padding: 5px 8px 6px;
+    border-radius: 10px;
+}
+body.sb-phone .sb-camp-bank-label { font-size: 14px; gap: 6px; margin-bottom: 3px; }
+body.sb-phone .sb-camp-bank-bar { height: 7px; }
+body.sb-phone #sabacc-stage > .sb-opponent-cards {
+    grid-area: shown;
+    align-self: center;
+    justify-self: end;
+    width: auto;
+    min-height: 76px;
+    padding: 2px 0;
+    z-index: 3;
+}
+body.sb-phone .sb-reveal { display: flex; align-items: center; gap: 6px; }
+body.sb-phone .sb-reveal-total { position: static; flex: none; margin: 0; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 16px; }
+
+/* Table surface */
+body.sb-phone #sabacc-stage > .sb-table {
+    grid-row: opp-name / controls;
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+    margin: -6px -40px -8px;
+    border-radius: 50% 50% 0 0 / 48px 48px 0 0;
+    z-index: 0;
+}
+
+/* Centre: compact bet pill, result banner, or wild/clone value panel (shoe hidden on phone; deck count in Rules) */
+body.sb-phone #sabacc-stage > .sb-centre {
+    grid-area: centre;
+    width: 100%;
+    height: auto;
+    min-height: 36px;
+    padding: 2px 0;
+    gap: 12px;
+    z-index: 3;
+}
+body.sb-phone .sb-shoe { display: none; }
+body.sb-phone .sb-pot { flex-direction: row; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(8, 6, 4, 0.72); border: 1px solid rgba(226, 177, 90, 0.35); }
+body.sb-phone .sb-chips { transform: scale(0.52); transform-origin: center; margin: -12px -14px; }
+body.sb-phone .sb-pot-label { font-size: 15px; }
+body.sb-phone .sb-result { max-width: 100%; width: 100%; box-sizing: border-box; padding: 8px 12px; gap: 2px; text-align: center; }
+body.sb-phone .sb-result .sb-result-title { font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+body.sb-phone .sb-result .sb-result-line { font-size: 14px; }
+
+/* Wild / clone panel */
+body.sb-phone .sb-panel { width: 100%; max-width: 480px; gap: 6px; padding: 8px 10px; }
+body.sb-phone .sb-panel-title { font-size: 16px; }
+body.sb-phone .sb-panel-line { font-size: 14px; }
+body.sb-phone .sb-panel-hint { font-size: 13px; }
+body.sb-phone .sb-picker { flex-wrap: wrap; justify-content: center; gap: 8px; }
+body.sb-phone .sb-pick { min-width: 46px; min-height: 46px; width: 46px; height: 46px; font-size: 18px; }
+body.sb-phone .sb-panel-actions { flex-wrap: wrap; justify-content: center; }
+body.sb-phone .sb-panel-actions .sb-btn { min-height: 46px; height: 46px; font-size: 15px; }
+
+/* Player hand + total medallion */
+body.sb-phone #sabacc-stage > .sb-my-cards {
+    grid-area: hand;
+    width: 100%;
+    min-height: 122px;
+    padding: 10px 0 8px 86px;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+}
+body.sb-phone #sabacc-stage > .sb-medallion {
+    grid-area: hand;
+    align-self: center;
+    justify-self: start;
+    width: 76px;
+    height: 76px;
+    margin-left: 2px;
+    z-index: 4;
+}
+body.sb-phone .sb-medallion-label { max-width: 64px; font-size: 10px; letter-spacing: 0.02em; }
+body.sb-phone .sb-medallion-total { font-size: 24px; }
+body.sb-phone #sabacc-stage > .sb-medallion-note {
+    grid-area: hand;
+    align-self: end;
+    justify-self: start;
+    width: 82px;
+    font-size: 12px;
+    line-height: 1.15;
+    z-index: 4;
+}
+body.sb-phone .sb-medallion:has(+ .sb-medallion-note:not(:empty)) { margin-bottom: 24px; }
+body.sb-phone .sb-badge { top: -9px; left: -9px; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; font-size: 15px; }
+body.sb-phone .sb-hint { padding: 0 8px 0 0; font-size: 15px; text-align: center; }
+
+/* Prologue coaching */
+body.sb-phone #sabacc-stage > .sb-coach {
+    grid-area: coach;
+    justify-self: center;
+    width: 100%;
+    max-width: 520px;
+    margin: 2px 0;
+    padding: 8px 12px 8px 38px;
+    font-size: 14px;
+    line-height: 1.3;
+    z-index: 4;
+}
+body.sb-phone .sb-coach::before { left: 12px; top: 8px; }
+body.sb-phone .sb-coach::after { display: none; }
+
+/* Bottom controls: thumb-reachable, >= 44px targets, 16px bet input */
+body.sb-phone #sabacc-stage > .sb-controls {
+    grid-area: controls;
+    width: 100%;
+    max-width: 560px;
+    justify-self: center;
+    padding-top: 2px;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 6px;
+    z-index: 4;
+}
+body.sb-phone :is(.sb-balance, .sb-ask, .sb-wait, .sb-debt, .sb-call-note) { text-align: center; font-size: 15px; }
+body.sb-phone .sb-call-note { font-size: 14px; margin: -2px 0 0; }
+body.sb-phone .sb-quick { flex-wrap: nowrap; justify-content: center; gap: 6px; }
+body.sb-phone .sb-quick.sb-uncoached { display: none; }
+body.sb-phone .sb-chip-btn { flex: 1 1 0; min-width: 44px; min-height: 44px; height: 44px; padding: 0 6px; border-radius: 22px; font-size: 14px; }
+body.sb-phone .sb-controls .sb-row { gap: 8px; }
+body.sb-phone .sb-controls .sb-btn { flex: 1; min-width: 0; min-height: 50px; height: 50px; padding: 0 12px; font-size: 16px; }
+body.sb-phone .sb-bet-box { min-height: 50px; height: 50px; width: 108px; font-size: 16px; }
+body.sb-phone .sb-generic { align-items: stretch; }
+body.sb-phone .sb-generic .sb-bet-box { width: 100%; }
+body.sb-phone #sabacc-stage > .sb-toast { position: absolute; left: 16px; right: 16px; bottom: 140px; text-align: center; font-size: 14px; }
+
+/* Sheets: Rules, Chat/Log, Menu */
+body.sb-phone #sabacc-stage > :is(.sb-chat, .sb-rules-panel, .sb-menu-sheet) {
+    display: none;
+    position: absolute;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    top: calc(52px + env(safe-area-inset-top));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    height: auto;
+    z-index: 15;
+    border-radius: 14px;
+    background: #120d08;
+    border: 1px solid rgba(226, 177, 90, 0.55);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85);
+}
+body.sb-phone #sabacc-stage > .sb-sheet-open { display: flex !important; flex-direction: column; }
+body.sb-phone .sb-chat .sb-chat-body { display: flex; }
+body.sb-phone .sb-chat-tabs { padding: 6px 8px 0; }
+body.sb-phone .sb-tab { min-height: 44px; height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+body.sb-phone #sabacc-stage .sb-chat-min { min-width: 44px; width: 44px; font-size: 0; }
+body.sb-phone .sb-chat-min::before { content: "\00d7"; font-size: 24px; }
+body.sb-phone .sb-pane, body.sb-phone #chatBox .chatMessages { font-size: 14px; }
+body.sb-phone .sb-pane { overflow-y: auto; }
+body.sb-phone #chatBox .chatTalk { flex: none; min-height: 44px; height: 44px; font-size: 16px; }
+body.sb-phone .sb-option-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+body.sb-phone #sabacc-stage > .sb-rules-panel.sb-sheet-open { bottom: auto; max-height: calc(100% - 64px); overflow: hidden; }
+body.sb-phone .sb-rules-head { flex: none; min-height: 46px; border-radius: 12px 12px 0 0; border-bottom: 1px solid rgba(226, 177, 90, 0.25); background: #120d08; font-size: 15px; }
+body.sb-phone .sb-rules-fold { font-size: 0; }
+body.sb-phone .sb-rules-fold::before { content: "Close"; font-size: 14px; }
+body.sb-phone .sb-rules-panel .sb-rules { display: block !important; max-height: none; overflow-y: auto; background: #120d08; padding: 10px 14px 14px; }
+body.sb-phone .sb-rules-text { font-size: 14px; line-height: 1.4; }
+body.sb-phone .sb-rules-place { display: block; margin-bottom: 6px; color: #f6dc9e; font-weight: 600; }
+
+/* Menu sheet */
+.sb-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid rgba(226, 177, 90, 0.25); }
+.sb-menu-title { font: 700 17px Cinzel, serif; color: #e2b15a; }
+.sb-menu-close { min-height: 44px; min-width: 68px; padding: 0 14px; border-radius: 10px; border: 1px solid #8a7550; background: rgba(0, 0, 0, 0.55); color: #f3ecdc; font: 600 14px Inter, sans-serif; }
+.sb-menu-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.sb-menu-sec-title { font: 600 14px Inter, sans-serif; color: #f6dc9e; }
+body.sb-phone .sb-view-opt { min-height: 44px; font-size: 14px; }
+.sb-menu-music { display: flex; align-items: center; gap: 12px; }
+.sb-menu-volume { flex: 1; min-height: 44px; accent-color: #e2b15a; }
+.sb-menu-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.sb-menu-btn { min-height: 46px; height: 46px; font-size: 15px; }
+.sb-menu-note { font-size: 13px; color: #d6cbb3; text-align: center; }
+
+body.sb-phone #sabacc-stage > .sb-overlay { position: absolute; inset: 0; padding: 12px; z-index: 25; }
+body.sb-phone .sb-closed { box-sizing: border-box; max-width: 100%; padding: 22px 16px; text-align: center; }
+body.sb-phone .sb-closed-title { font-size: 24px; }
+body.sb-phone .sb-closed-line { font-size: 15px; }
+body.sb-phone .sb-closed .sb-btn { min-height: 48px; font-size: 16px; }
+
+/* Narrow portrait phones (<= 380px): keep top bar buttons crisp on one row */
+@media (max-width: 380px) {
+    body.sb-phone:not(.sb-side) .sb-top-buttons > .sb-pill { padding: 0 7px; font-size: 13px; }
+    body.sb-phone:not(.sb-side) .sb-game { font-size: 14px; }
+}
+
+/* Tablet upright (>= 700px wide): more generous portrait & hand room */
+@media (min-width: 700px) {
+    body.sb-phone:not(.sb-side) .sb-opponent { max-height: 440px; }
+    body.sb-phone:not(.sb-side) .sb-name { font-size: 22px; }
+    body.sb-phone:not(.sb-side) .sb-bubble-text { font-size: 16px; }
+    body.sb-phone:not(.sb-side) #sabacc-stage > .sb-my-cards { min-height: 164px; }
+}
+
+/* Open keyboard on upright phone */
+@media (max-height: 470px) {
+    body.sb-phone:not(.sb-side) #sabacc-stage > :is(.sb-opponent, .sb-opponent-name, .sb-opponent-cards, .sb-centre, .sb-camp-bank, .sb-bubble) { display: none !important; }
+}
+
+/* Short upright phone (<= 700px tall) */
+@media (max-height: 700px) {
+    body.sb-phone:not(.sb-side) .sb-opponent { max-height: 160px; }
+    body.sb-phone:not(.sb-side) #sabacc-stage > .sb-my-cards { min-height: 102px; padding-top: 6px; padding-bottom: 4px; }
+    body.sb-phone:not(.sb-side) .sb-controls .sb-btn, body.sb-phone:not(.sb-side) .sb-bet-box { min-height: 46px; height: 46px; }
+}
+
+/* ---- Native Mobile Landscape (body.sb-phone.sb-side): three columns ---- */
+body.sb-phone.sb-side #sabacc-stage {
+    grid-template:
+        "hud hud tools" 46px
+        "dealer shown coach" minmax(0, auto)
+        "dealer centre controls" minmax(0, 1fr)
+        "opp-name hand controls" auto
+        "bank hand controls" auto
+        "say hand controls" auto
+        / 34% minmax(0, 1fr) 252px;
+    row-gap: 3px;
+    column-gap: 10px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-table {
+    grid-row: 2 / -1;
+    grid-column: 2 / -1;
+    margin: 6px -24px -8px 0;
+    border-radius: 50% 50% 0 0 / 70px 70px 0 0;
+}
+body.sb-phone.sb-side .sb-opponent {
+    grid-area: dealer;
+    max-height: 205px;
+    align-self: center;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-opponent-name {
+    grid-area: opp-name;
+    align-self: end;
+    text-align: center;
+}
+body.sb-phone.sb-side .sb-name { font-size: 16px; }
+body.sb-phone.sb-side .sb-status { font-size: 14px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-camp-bank {
+    grid-area: bank;
+    padding: 4px 8px 5px;
+}
+body.sb-phone.sb-side .sb-camp-bank-label { font-size: 13px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-bubble {
+    grid-area: say;
+    width: 100%;
+    max-width: 100%;
+    padding: 5px 10px;
+}
+body.sb-phone.sb-side .sb-bubble-text { font-size: 14px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-opponent-cards {
+    grid-area: shown;
+    justify-self: center;
+    min-height: 68px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-centre {
+    grid-area: centre;
+    align-self: center;
+    min-height: 30px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-my-cards {
+    grid-area: hand;
+    min-height: 112px;
+    padding: 6px 0 4px 86px;
+}
+body.sb-phone.sb-side #sabacc-stage > .sb-medallion {
+    width: 68px;
+    height: 68px;
+    margin-left: 8px;
+}
+body.sb-phone.sb-side .sb-medallion-total { font-size: 22px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-medallion-note { width: 72px; font-size: 11px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-coach {
+    grid-area: coach;
+    align-self: start;
+    padding: 6px 10px 6px 32px;
+    font-size: 13px;
+}
+body.sb-phone.sb-side .sb-coach::before { left: 10px; top: 6px; font-size: 14px; }
+body.sb-phone.sb-side #sabacc-stage > .sb-controls {
+    grid-area: controls;
+    max-width: none;
+    gap: 6px;
+    padding-top: 0;
+}
+body.sb-phone.sb-side .sb-quick { flex-wrap: wrap; gap: 5px; }
+body.sb-phone.sb-side .sb-chip-btn { flex: 1 1 30%; min-height: 44px; height: 44px; }
+body.sb-phone.sb-side .sb-bet-box { width: 88px; min-height: 48px; height: 48px; }
+body.sb-phone.sb-side .sb-controls .sb-btn { min-height: 48px; height: 48px; font-size: 15px; }
+/* Wild / clone panel in landscape sits in the right column above controls */
+body.sb-phone.sb-side #sabacc-stage > .sb-centre:has(.sb-panel) {
+    grid-row: 2 / 5;
+    grid-column: 3;
+    align-self: start;
+}
+body.sb-phone.sb-side .sb-panel { padding: 6px 8px; gap: 5px; }
+body.sb-phone.sb-side .sb-panel-title { font-size: 14px; }
+body.sb-phone.sb-side .sb-panel-hint { display: none; }
+body.sb-phone.sb-side #sabacc-stage > :is(.sb-chat, .sb-rules-panel, .sb-menu-sheet) {
+    left: auto;
+    width: min(460px, calc(100% - 16px));
+}

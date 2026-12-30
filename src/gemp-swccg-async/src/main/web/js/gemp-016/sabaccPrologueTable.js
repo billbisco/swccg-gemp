@@ -178,6 +178,10 @@
      * hand when a card in it is to be picked, else above the bet, Draw and Stand controls.
      */
     P.placeCoach = function (box) {
+        if (this.phone) {
+            box.removeClass("sb-coach-beside").css({ left: "", right: "", top: "", bottom: "" });
+            return;
+        }
         var GAP = 20, RIGHT = 28, STAGE_W = 1440, STAGE_H = 900;
         var centre = this.$(".sb-centre"), hand = this.$(".sb-my-cards");
         var beside = null, parent = centre[0];

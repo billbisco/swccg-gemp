@@ -1,10 +1,10 @@
 /* The Sabacc Campaign at the table (swccg-guild/work#1802, #1803): the opponent's bank, the boss badge, the result card. */
 .sb-camp-boss { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 999px; background: #e2b15a; color: #1a1208;
     font: 700 12px Inter, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; vertical-align: 5px; box-shadow: 0 0 14px rgba(226,177,90,0.6); }
-.sb-camp-bank { position: absolute; left: 500px; top: 60px; width: 440px; z-index: 3; padding: 8px 12px 10px; border-radius: 12px; background: rgba(10,7,5,0.62); }
+.sb-camp-bank { position: absolute; left: 500px; top: 60px; width: 440px; z-index: 3; padding: 6px 12px 8px; border-radius: 12px; background: rgba(10,7,5,0.62); }
 .sb-camp-bank-label { display: flex; justify-content: space-between; font: 600 13px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 5px #000; margin-bottom: 4px; }
 .sb-camp-bank-amount { color: #f6dc9e; }
-.sb-camp-bank-bar { height: 10px; border-radius: 6px; background: rgba(0,0,0,0.55); border: 1px solid rgba(226,177,90,0.45); overflow: hidden; }
+.sb-camp-bank-bar { height: 9px; border-radius: 6px; background: rgba(0,0,0,0.55); border: 1px solid rgba(226,177,90,0.45); overflow: hidden; }
 .sb-camp-bank-fill { height: 100%; background: linear-gradient(90deg, #b8862f, #f6dc9e); transition: width 0.9s ease; }
 .sb-camp-bank-low .sb-camp-bank-fill { background: linear-gradient(90deg, #b03a2e, #ff8c6b); }
 .sb-camp-bank-low .sb-camp-bank-amount { color: #ff9b85; }
@@ -16,35 +16,35 @@
 .sb-camp-won { border-color: #8bc48a; box-shadow: 0 0 60px rgba(139,196,138,0.35); }
 .sb-camp-purse-line { color: #f6dc9e; font-weight: 600; }
 
-/* Campaign and prologue tables: the opponent's picture keeps its natural shape, like the campaign scenes
-   (swccg-guild/work#1957). The old 580x312 frame with object-fit: cover cropped the picture into a short banner,
-   and on a phone the whole 1440x900 stage is scaled down, which shrank that banner further. */
-body.sb-campaign .sb-opponent,
-body.sb-prologue .sb-opponent {
+/* Desktop campaign and prologue tables: the opponent's picture keeps its natural aspect ratio (swccg-guild/work#1957)
+   and fits within the 1440x900 desktop stage without pushing controls below the fold (#1961).
+   Mobile view (body.sb-phone) lays out the portrait in its own CSS Grid in sabacc.css. */
+body.sb-campaign:not(.sb-phone) .sb-opponent,
+body.sb-prologue:not(.sb-phone) .sb-opponent {
     left: 50%;
-    top: 16px;
-    width: 640px;
+    top: 12px;
+    width: 440px;
     height: auto;
-    margin-left: -320px;
+    margin-left: -220px;
     overflow: hidden;
 }
-body.sb-campaign .sb-portrait,
-body.sb-prologue .sb-portrait {
+body.sb-campaign:not(.sb-phone) .sb-portrait,
+body.sb-prologue:not(.sb-phone) .sb-portrait {
     width: 100%;
     height: auto;
     object-fit: contain;
     object-position: center center;
 }
-body.sb-campaign .sb-opponent-name,
-body.sb-prologue .sb-opponent-name {
+body.sb-campaign:not(.sb-phone) .sb-opponent-name,
+body.sb-prologue:not(.sb-phone) .sb-opponent-name {
     position: absolute;
     left: 50%;
-    width: 640px;
-    margin-left: -320px;
+    width: 440px;
+    margin-left: -220px;
     top: auto;
     bottom: auto;
 }
-body.sb-campaign .sb-camp-bank {
+body.sb-campaign:not(.sb-phone) .sb-camp-bank {
     left: 50%;
     margin-left: -220px;
     top: auto;
