@@ -1492,7 +1492,9 @@
     };
 
     Farms.prototype.drawMap = function (g, w) {
-        var cx = w - 78, cy = 86, r = 56, i, px, py;
+        var narrow = w < 540;
+        var r = narrow ? 42 : 52;
+        var cx = w - r - 14, cy = narrow ? 102 : 108, i, px, py;
         g.fillStyle = "rgba(12, 8, 5, 0.62)";
         g.beginPath();
         g.arc(cx, cy, r, 0, Math.PI * 2);

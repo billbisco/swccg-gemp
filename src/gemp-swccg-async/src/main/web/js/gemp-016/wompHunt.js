@@ -55,7 +55,68 @@ function WompHuntPage() {
     this.seenClips = {};
     this.sound = typeof WompHuntSound === "function" ? new WompHuntSound() : null;
     this.scene = null;
+    this.missionState = { selected: 0, active: 0, phase: "intro", runId: 0 };
+    this.pendingTimers = [];
 }
+
+WompHuntPage.prototype.is3DMissionMode = function () {
+    return !!(this.scene && this.scene.canyon && this.scene.canyon.ok);
+};
+
+WompHuntPage.prototype.isTouchDevice = function () {
+    if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches)
+        return true;
+    if (typeof window !== "undefined" && "ontouchstart" in window)
+        return true;
+    if (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0)
+        return true;
+    return false;
+};
+
+WompHuntPage.prototype.setMissionState = function (patch) {
+    if (patch.runId !== undefined)
+        this.missionState.runId = patch.runId;
+    if (patch.selected !== undefined)
+        this.missionState.selected = patch.selected;
+    if (patch.active !== undefined)
+        this.missionState.active = patch.active;
+    if (patch.phase !== undefined)
+        this.missionState.phase = patch.phase;
+    this.pendingMission = this.missionState.selected;
+    this.startMission = this.missionState.selected;
+    this.playingMission = this.missionState.active;
+};
+
+WompHuntPage.prototype.clearPendingTimers = function () {
+    for (var i = 0; i < this.pendingTimers.length; i++)
+        clearTimeout(this.pendingTimers[i]);
+    this.pendingTimers = [];
+};
+
+WompHuntPage.prototype.scheduleRunTimer = function (runId, fn, ms) {
+    var that = this;
+    var id = setTimeout(function () {
+        if (that.missionState.runId !== runId)
+            return;
+        fn();
+    }, ms);
+    this.pendingTimers.push(id);
+    return id;
+};
+
+WompHuntPage.prototype.updateGunHint = function (isFarms) {
+    var hint = document.getElementById("gun-hint");
+    if (!hint)
+        return;
+    if (this.isTouchDevice())
+        hint.textContent = isFarms
+            ? "Hold to fire · tap GUNS or THRUST"
+            : "Hold to fire · tap GUNS for heavy";
+    else
+        hint.textContent = isFarms
+            ? "Hold to fire · right mouse is heavy · middle mouse or THRUST for speed"
+            : "Hold to fire · right mouse is heavy · Space also fires";
+};
 
 WompHuntPage.prototype.start = function () {
     var that = this;
@@ -134,11 +195,15 @@ WompHuntPage.prototype.start = function () {
             this.scene.canyon.releaseRats();
         return this;
     }
+    if (this.is3DMissionMode()) {
+        $("#hud, #site, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").hide();
+        this.scene.setMode("brief");
+    }
     if ((location.search.match(/preview=mission/)) || !this.matchId) {
         $("#lobby").hide();
         $("#intro").show();
         this.scene.setMode("brief");
-        $("#heavy-gun, #heavy-meter, #gun-hint").hide();
+        $("#hud, #site, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").hide();
         this.localMission = true;
         this.watchMission();
         return this;
@@ -233,15 +298,14 @@ WompHuntPage.prototype.bindCanyonGuns = function (box) {
     }
     this.scene.onGunsPaint = paintGuns;
     if (heavyButton)
-        heavyButton.style.display = "block";
+        heavyButton.style.display = "none";
     var meter = document.getElementById("heavy-meter");
     if (meter)
-        meter.style.display = "block";
+        meter.style.display = "none";
     var hint = document.getElementById("gun-hint");
-    if (hint) {
-        hint.style.display = "block";
-        hint.textContent = "Hold to fire · right mouse is heavy · middle mouse or THRUST for speed";
-    }
+    if (hint)
+        hint.style.display = "none";
+    this.updateGunHint(false);
     box.bind("pointerdown", function (event) {
         var e = event.originalEvent;
         if (e.button === 2) {
@@ -420,20 +484,29 @@ WompHuntPage.prototype.pickPilot = function (kind) {
 };
 
 WompHuntPage.prototype.showSetup = function (id) {
-    $("#intro, #pilots, #garage, #weapons, #lobby, #tally").addClass("gone").hide();
-    $("#hud, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").hide();
+    $("#intro, #pilots, #garage, #weapons, #lobby, #tally, #over").addClass("gone").hide();
+    $("#hud, #site, #skip-open, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").hide();
     $("#scene-fade").removeClass("on");
     if (id)
         $(id).removeClass("gone").show();
 };
 
 WompHuntPage.prototype.openIntro = function () {
+    this.clearPendingTimers();
+    if (this.missionTimer) {
+        clearInterval(this.missionTimer);
+        this.missionTimer = null;
+    }
     this.setupOpen = false;
-    this.pendingMission = 0;
+    this.setMissionState({ selected: 0, active: 0, phase: "intro", runId: this.missionState.runId + 1 });
     this.pilotKind = null;
     this.shipKind = null;
+    this.paintMissions();
     this.showSetup("#intro");
     if (this.scene) {
+        if (this.scene.canyon && this.scene.canyon.openingOn)
+            this.scene.canyon.endOpening();
+        this.scene.farms = null;
         this.scene.farmScore = false;
         this.scene.setMode("brief");
     }
@@ -445,7 +518,7 @@ WompHuntPage.prototype.openIntro = function () {
 
 WompHuntPage.prototype.openPilots = function (mission) {
     this.setupOpen = true;
-    this.pendingMission = mission === 2 ? 2 : 1;
+    this.setMissionState({ selected: mission === 2 ? 2 : 1, active: 0, phase: "pilots" });
     this.pilotKind = null;
     this.shipKind = null;
     $("#pick-rebel, #pick-luke-pilot, #pick-biggs, #pick-incom, #pick-luke").removeClass("chosen");
@@ -480,18 +553,22 @@ WompHuntPage.prototype.showEngineer = function (line) {
 };
 
 WompHuntPage.prototype.openGarage = function (mission) {
-    this.pendingMission = mission === 2 ? 2 : 1;
+    this.setMissionState({ selected: mission === 2 ? 2 : 1, active: 0, phase: "garage" });
     $("#pilot-next").prop("disabled", !this.pilotKind);
     $("#garage-next").prop("disabled", !this.shipKind);
     this.showSetup("#garage");
 };
 
 WompHuntPage.prototype.openWeapons = function () {
+    this.setMissionState({ phase: "weapons" });
     this.showSetup("#weapons");
 };
 
 WompHuntPage.prototype.launch = function (mission) {
     var that = this;
+    var chosen = mission === 2 ? 2 : 1;
+    var runId = this.missionState.runId + 1;
+    this.clearPendingTimers();
     if (this.sound) {
         this.sound.wake();
         this.sound.roar();
@@ -505,29 +582,36 @@ WompHuntPage.prototype.launch = function (mission) {
         };
     }
     this.setupOpen = false;
-    $("#intro, #pilots, #garage, #weapons, #engineer").addClass("gone").hide();
+    $("#intro, #pilots, #garage, #weapons, #engineer, #lobby, #over, #tally").addClass("gone").hide();
+    $("#clips").empty();
     this.levelScore = 0;
     this.runClock = 0;
+    this.fightClock = 0;
     this.ratsOut = false;
-    this.startMission = mission === 2 ? 2 : 1;
-    this.playingMission = this.startMission;
     this.handoffClock = 0;
     this.farmClock = 0;
-    if (!this.localMission)
+    this.setMissionState({
+        selected: chosen,
+        active: chosen,
+        phase: chosen === 2 ? "farms" : "opening",
+        runId: runId
+    });
+    if (!this.localMission && !this.is3DMissionMode())
         $.ajax({type: "POST", url: GEMP_SERVER + "/wompHunt/start", data: {matchId: this.matchId}});
     this.watchMission();
-    if (this.startMission === 2) {
-        $("#skip-open").hide();
-        $("#heavy-gun, #heavy-meter, #gun-hint").hide();
+    if (chosen === 2) {
+        $("#skip-open, #hud, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").hide();
         this.scene.farmScore = false;
-        this.beginFarmsWhenReady();
+        if (this.scene.canyon && this.scene.canyon.openingOn)
+            this.scene.canyon.endOpening();
+        this.beginFarmsWhenReady(runId);
         return;
     }
     $("#skip-open").show();
+    $("#hud, #site, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").hide();
     this.scene.farmScore = false;
     this.scene.farms = null;
     this.scene.setMode("opening");
-    $("#heavy-gun, #heavy-meter, #gun-hint").hide();
     if (this.scene.canyon) {
         if (this.scene.canyon.resetForMission)
             this.scene.canyon.resetForMission();
@@ -535,30 +619,36 @@ WompHuntPage.prototype.launch = function (mission) {
     }
 };
 
-WompHuntPage.prototype.beginFarmsWhenReady = function () {
+WompHuntPage.prototype.beginFarmsWhenReady = function (runId) {
     var that = this;
     var tries = 0;
     function go() {
+        if (that.missionState.runId !== runId || that.missionState.selected !== 2)
+            return;
         tries++;
         if (that.scene.canyon && that.scene.canyon.ratTemplate) {
             if (that.scene.canyon.openingOn)
                 that.scene.canyon.endOpening();
-            that.startFarms();
+            that.startFarms(runId);
             return;
         }
         if (tries < 80)
-            setTimeout(go, 100);
+            that.scheduleRunTimer(runId, go, 100);
     }
     go();
 };
 
 WompHuntPage.prototype.finishOpening = function () {
+    if (this.missionState.selected === 2)
+        return;
     if (this.scene.canyon)
         this.scene.canyon.endOpening();
     $("#skip-open").hide();
+    this.setMissionState({ active: 1, phase: "canyon" });
     this.scene.setMode("fly");
-    $("#hud, #heavy-gun, #heavy-meter, #gun-hint").show();
-    $("#thrust-gun, #thrust-meter").hide();
+    this.updateGunHint(false);
+    $("#heavy-gun, #heavy-meter, #gun-hint, #site").show();
+    $("#hud, #thrust-gun, #thrust-meter").hide();
     $("#site").text("Beggar's Canyon");
 };
 
@@ -628,11 +718,13 @@ WompHuntPage.prototype.beginHandoff = function () {
     var hits = this.scene.canyon ? this.scene.canyon.hits : 0;
     this.levelScore = hits;
     try { localStorage.setItem("wompHuntMission1", "1"); } catch (e) {}
+    this.paintMissions();
     this.handoffClock = 0;
+    this.setMissionState({ active: 1, phase: "handoff" });
     this.scene.setMode("handoff");
     if (this.scene.canyon)
         this.scene.canyon.beginHandoff();
-    $("#site").text("Leaving Beggar's Canyon  ·  " + hits + " womp rats");
+    $("#site").show().text("Leaving Beggar's Canyon  ·  " + hits + " womp rats");
     $("#scene-fade").removeClass("on");
 };
 
@@ -640,7 +732,10 @@ WompHuntPage.prototype.endCanyon = function () {
     this.beginHandoff();
 };
 
-WompHuntPage.prototype.startFarms = function () {
+WompHuntPage.prototype.startFarms = function (runId) {
+    if (runId !== undefined && this.missionState.runId !== runId)
+        return;
+    var activeRunId = this.missionState.runId;
     var canyon = this.scene.canyon;
     var fromCanyon = this.scene.mode === "handoff" || (this.handoffClock || 0) > 0;
     $("#tally").hide();
@@ -676,13 +771,15 @@ WompHuntPage.prototype.startFarms = function () {
     };
     this.scene.farms.resize(this.scene.w, this.scene.h);
     this.farmClock = 0;
-    this.playingMission = 2;
+    this.setMissionState({ active: 2, phase: "farms" });
     this.scene.farmScore = false;
     this.scene.setMode("farms");
-    $("#hud, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter").show();
+    this.updateGunHint(true);
+    $("#hud").hide();
+    $("#heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter, #site").show();
     $("#site").text("Tatooine Farms");
     $("#scene-fade").addClass("on");
-    setTimeout(function () { $("#scene-fade").removeClass("on"); }, 420);
+    this.scheduleRunTimer(activeRunId, function () { $("#scene-fade").removeClass("on"); }, 420);
 };
 
 WompHuntPage.prototype.formatTime = function (seconds) {
@@ -919,6 +1016,7 @@ WompHuntPage.prototype.endFarms = function (reason) {
     var farms = this.scene.farms;
     var failed = reason === "over" || (reason === "time" && farms && farms.ratsLeft() > 0);
     var stats, medal, store;
+    this.setMissionState({ phase: "tally" });
     this.scene.farmScore = true;
     this.scene.setMode("tally");
     $("#hud, #heavy-gun, #heavy-meter, #gun-hint, #thrust-gun, #thrust-meter, #site").hide();
@@ -968,8 +1066,21 @@ WompHuntPage.prototype.poll = function () {
         success: function (body) {
             that.busy = false;
             that.view = body;
+            if (that.is3DMissionMode()) {
+                var active3D = that.scene.mode === "fly" || that.scene.mode === "farms" || that.scene.mode === "handoff";
+                if (that.sound)
+                    that.sound.engine(active3D ? 0.75 : 0.2);
+                if (!body.started && body.you !== body.host && that.missionState.phase === "intro")
+                    that.lobby(body);
+                else
+                    $("#lobby").hide();
+                return;
+            }
             that.scene.setView(body);
-            if (body.started && that.startMission !== 2 && that.scene.mode !== "farms" && that.scene.mode !== "opening")
+            if (body.started && that.missionState.selected !== 2
+                    && that.scene.mode !== "farms" && that.scene.mode !== "opening"
+                    && that.scene.mode !== "handoff" && that.scene.mode !== "tally"
+                    && that.scene.mode !== "brief")
                 that.scene.setMode("fly");
             if (that.sound)
                 that.sound.engine(body.started ? 0.75 : 0.2);
@@ -1084,6 +1195,14 @@ WompHuntPage.prototype.drawCard = function (c, id) {
     var slot = document.getElementById("clips").children.length;
     el.className = "draw" + (c.eaten ? " bad" : " ok") + (slot === 1 ? " side-b" : slot >= 2 ? " side-c" : "");
     el.setAttribute("data-id", id);
+    el.setAttribute("role", "button");
+    el.setAttribute("title", "Tap to dismiss");
+    el.addEventListener("click", function (event) {
+        if (event && event.stopPropagation)
+            event.stopPropagation();
+        if (el.parentNode)
+            el.parentNode.removeChild(el);
+    });
     var lesson = this.lesson(c);
     if (c.fight === "hit" || c.scurrier || c.destiny == null) {
         var num = c.fight === "hit" ? c.fightTotal : c.ferocity;

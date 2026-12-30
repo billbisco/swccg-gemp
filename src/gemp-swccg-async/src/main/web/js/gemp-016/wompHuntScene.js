@@ -1074,16 +1074,18 @@ WompHuntScene.prototype.drawFarmHud = function (g, w, h) {
     var farms = this.farms;
     if (!farms)
         return;
+    var narrow = w < 540;
+    var x = narrow ? 12 : 22;
     g.fillStyle = "#7CFF6B";
-    g.font = "bold 42px Georgia";
+    g.font = narrow ? "bold 28px Georgia" : "bold 42px Georgia";
     g.textAlign = "left";
-    g.fillText(String((this.canyon ? this.canyon.hits : 0) + farms.hits), 22, 52);
-    g.font = "14px Georgia";
-    g.fillText("WOMP RATS", 22, 72);
+    g.fillText(String((this.canyon ? this.canyon.hits : 0) + farms.hits), x, narrow ? 36 : 52);
+    g.font = narrow ? "11px Georgia" : "14px Georgia";
+    g.fillText("WOMP RATS", x, narrow ? 50 : 72);
     g.fillStyle = "#ff5a4a";
-    g.fillText("Farmers lost " + farms.lost, 22, 94);
+    g.fillText("Farmers lost " + farms.lost, x, narrow ? 66 : 94);
     g.fillStyle = "#f6ead4";
-    g.fillText("Rats left " + farms.ratsLeft() + "   Hull " + farms.strikes + "/3", 22, 114);
+    g.fillText("Rats " + farms.ratsLeft() + "  Hull " + farms.strikes + "/3", x, narrow ? 82 : 114);
 };
 
 WompHuntScene.prototype.canyonHandoffSoon = function () {
@@ -1092,7 +1094,9 @@ WompHuntScene.prototype.canyonHandoffSoon = function () {
 };
 
 WompHuntScene.prototype.drawCanyonMap = function (g, w) {
-    var cx = w - 78, cy = 86, r = 56;
+    var narrow = w < 540;
+    var r = narrow ? 42 : 52;
+    var cx = w - r - 14, cy = narrow ? 102 : 108;
     var hunt = window.wompHunt;
     var left = hunt ? Math.max(0, 45 - (hunt.fightClock || 0)) : 0;
     g.fillStyle = "rgba(12, 8, 5, 0.62)";
@@ -1116,12 +1120,14 @@ WompHuntScene.prototype.drawCanyonMap = function (g, w) {
 
 WompHuntScene.prototype.drawCanyonScore = function (g, w, h) {
     var hits = this.canyon ? this.canyon.hits : 0;
+    var narrow = w < 540;
+    var x = narrow ? 12 : 22;
     g.fillStyle = "#7CFF6B";
-    g.font = "bold 42px Georgia";
+    g.font = narrow ? "bold 28px Georgia" : "bold 42px Georgia";
     g.textAlign = "left";
-    g.fillText(String(hits), 22, 52);
-    g.font = "14px Georgia";
-    g.fillText("WOMP RATS", 22, 72);
+    g.fillText(String(hits), x, narrow ? 36 : 52);
+    g.font = narrow ? "11px Georgia" : "14px Georgia";
+    g.fillText("WOMP RATS", x, narrow ? 50 : 72);
 };
 
 WompHuntScene.prototype.drawReticle = function (g, w, h) {
