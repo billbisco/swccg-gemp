@@ -128,7 +128,7 @@ function eventPageUrl(id, player, game) {
 }
 
 /* The Play pause banner: new games are stopped, and the restart time is shown. */
-(function (root) {
+if (typeof window !== "undefined") (function (root) {
     function apply(notice) {
         var paused = notice && notice.paused;
         var text = paused ? (notice.message || "") : "";
