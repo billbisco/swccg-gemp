@@ -314,7 +314,6 @@ var AchievementsUI = Class.extend({
         var plaque = $("<span class='ach-plaque'></span>");
         plaque.append("<span class='ach-fallback'></span>");
         var img = AchievementsUI.fileImg(tile.name, view.metal);
-        img.on("error", function () { $(this).hide(); });
         plaque.append(img);
         button.append(plaque);
         button.append($("<span class='ach-name'></span>").text(tile.name));
@@ -375,31 +374,19 @@ var AchievementsUI = Class.extend({
     }
 });
 
-// Wiki picture URLs for an achievement, best first: "Achievement <name> <metal>.png", then the same with "?"
-// dropped and ": " turned into " - " (the wiki names a few files that way, e.g. "Achievement Vul Tazaene -
-// Superstar silver.png").
+// Direct wiki picture URLs (achievementImages.js). Same builder as in-game unlocks.
 AchievementsUI.fileUrls = function (name, metal) {
-    var names = [String(name)];
-    var plain = String(name).replace(/\?/g, "").replace(/: /g, " - ").replace(/:/g, " - ");
-    if (plain != names[0])
-        names.push(plain);
-    return names.map(function (n) {
-        var file = ("Achievement " + n + " " + metal + ".png").replace(/ /g, "_");
-        return "https://swccg.com/wiki/Special:FilePath/" + encodeURI(file).replace(/'/g, "%27");
-    });
+    return AchievementImages.urls(name, metal);
 };
 
 AchievementsUI.fileUrl = function (name, metal) {
-    return AchievementsUI.fileUrls(name, metal)[0];
+    var urls = AchievementsUI.fileUrls(name, metal);
+    return urls.length ? urls[0] : "";
 };
 
 /** An <img> for the achievement's picture that falls back to the other wiki name if the first is missing. */
 AchievementsUI.fileImg = function (name, metal) {
-    var urls = AchievementsUI.fileUrls(name, metal);
-    var img = $("<img alt=''>").attr("src", urls[0]);
-    if (urls.length > 1)
-        img.one("error", function () { $(this).attr("src", urls[1]); });
-    return img;
+    return AchievementImages.fileImg(name, metal);
 };
 
 /** The player named by a link to somebody's board (#account/achievements?player=Name), else "". */
