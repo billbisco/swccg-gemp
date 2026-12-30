@@ -42,6 +42,8 @@ var SabaccTablePage = (function () {
     // ---- layout: the 1440x900 stage, scaled to the window
     SabaccTablePage.prototype.fit = function () {
         var w = $(window).width(), h = $(window).height();
+        if (typeof w !== "number" || typeof h !== "number")
+            return;
         var campaign = $("body").hasClass("sb-campaign") || $("body").hasClass("sb-prologue");
         if (campaign)
             this.layoutCampaignPortrait();
@@ -75,9 +77,12 @@ var SabaccTablePage = (function () {
         var img = this.$(".sb-portrait")[0];
         if (!img)
             return;
-        var nw = img.naturalWidth || 3, nh = img.naturalHeight || 2;
+        var nw = typeof img.naturalWidth === "number" && img.naturalWidth > 0 ? img.naturalWidth : 3;
+        var nh = typeof img.naturalHeight === "number" && img.naturalHeight > 0 ? img.naturalHeight : 2;
         var ratio = nw / nh;
         var w = $(window).width(), h = $(window).height();
+        if (typeof w !== "number" || typeof h !== "number")
+            return;
         var portraitW;
         if (w < 700 && h >= w)
             portraitW = 1280;          // phone upright: nearly the full stage width
@@ -96,7 +101,22 @@ var SabaccTablePage = (function () {
         var bank = this.$(".sb-camp-bank");
         if (bank.length)
             bank.css({ top: (nameTop + 62) + "px", left: "50%", marginLeft: "-220px" });
-        var below = nameTop + 58 + (bank.length && bank.is(":visible") ? 54 : 0);
+        // The speech bubble sits to the right of the old portrait. Keep it off the larger picture:
+        // beside it when there is room, otherwise under the name.
+        var bubble = this.$(".sb-bubble");
+        var portraitRight = STAGE_W / 2 + portraitW / 2;
+        var bubbleBelow = 0;
+        if (bubble.length) {
+            if (STAGE_W - portraitRight >= 350) {
+                bubble.css({ left: (portraitRight + 18) + "px", top: "78px", maxWidth: Math.min(320, STAGE_W - portraitRight - 36) + "px" });
+            } else {
+                bubble.css({ left: "50%", top: (nameTop + 56) + "px", marginLeft: "-160px", maxWidth: "320px" });
+                bubbleBelow = 110;
+            }
+        }
+        var below = nameTop + 58 + bubbleBelow + (bank.length && bank.is(":visible") ? 54 : 0);
+        if (bank.length && bubbleBelow)
+            bank.css({ top: (nameTop + 62 + bubbleBelow) + "px" });
         var shift = Math.max(0, below - 356);
         this.$(".sb-table").css("top", (376 + shift) + "px");
         this.$(".sb-opponent-cards").css("top", (356 + shift) + "px");
