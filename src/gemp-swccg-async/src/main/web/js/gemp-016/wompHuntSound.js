@@ -3,13 +3,19 @@
 var WompHuntSound = (function () {
     function WompHuntSound() {
         this.volume = 45;
+        this.musicVolume = 45;
         this.muted = false;
+        this.musicMuted = false;
         this.ctx = null;
         this.master = null;
         try {
             var saved = parseInt(window.localStorage.getItem("wompVolume"), 10);
+            var musicSaved = parseInt(window.localStorage.getItem("wompMusicVolume"), 10);
             if (!isNaN(saved)) this.volume = Math.max(0, Math.min(100, saved));
+            if (!isNaN(musicSaved)) this.musicVolume = Math.max(0, Math.min(100, musicSaved));
+            else if (!isNaN(saved)) this.musicVolume = this.volume;
             this.muted = window.localStorage.getItem("wompMuted") === "1";
+            this.musicMuted = window.localStorage.getItem("wompMusicMuted") === "1";
         } catch (e) { }
     }
 
@@ -17,15 +23,23 @@ var WompHuntSound = (function () {
         try {
             window.localStorage.setItem("wompVolume", String(this.volume));
             window.localStorage.setItem("wompMuted", this.muted ? "1" : "0");
+            window.localStorage.setItem("wompMusicVolume", String(this.musicVolume));
+            window.localStorage.setItem("wompMusicMuted", this.musicMuted ? "1" : "0");
         } catch (e) { }
         this.level();
     };
 
-    WompHuntSound.prototype.on = function () { return !this.muted && this.volume > 0; };
+    WompHuntSound.prototype.sfxLevel = function () { return this.muted ? 0 : this.volume; };
+
+    WompHuntSound.prototype.musicLevel = function () { return this.musicMuted ? 0 : this.musicVolume; };
+
+    WompHuntSound.prototype.on = function () { return this.sfxLevel() > 0; };
+
+    WompHuntSound.prototype.musicOn = function () { return this.musicLevel() > 0; };
 
     WompHuntSound.prototype.level = function () {
         if (this.track)
-            this.track.volume = this.on() && !this.quiet ? Math.max(0.15, this.volume / 100 * 0.7) : 0;
+            this.track.volume = this.musicOn() && !this.quiet ? this.musicVolume / 100 * 0.7 : 0;
         if (!this.master || !this.ctx) return;
         try {
             this.master.gain.setTargetAtTime(this.on() && !this.quiet ? this.volume / 100 * 0.5 : 0, this.ctx.currentTime, 0.05);
@@ -35,7 +49,7 @@ var WompHuntSound = (function () {
     /** Quiet while the page is hidden. */
     WompHuntSound.prototype.hush = function (quiet) { this.quiet = quiet; this.level(); };
 
-    /** Called on a click or key. Builds the engine once; later calls only resume a suspended context. */
+    /** Called on a click or key. Builds the sound context once; later calls only resume it. */
     WompHuntSound.prototype.wake = function () {
         var Context = window.AudioContext || window.webkitAudioContext;
         if (this.ctx) {
@@ -55,78 +69,22 @@ var WompHuntSound = (function () {
             limit.connect(c.destination);
             var buffer = c.createBuffer(1, c.sampleRate, c.sampleRate), data = buffer.getChannelData(0), i;
             for (i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-            // Two saws around 55 Hz and 82 Hz, with a slow throb, behind a low-pass that opens with the throttle.
-            var filter = c.createBiquadFilter();
-            filter.type = "lowpass";
-            filter.frequency.value = 140;
-            var motor = c.createGain();
-            motor.gain.value = 0;
-            var voices = [55, 82].map(function (hz) {
-                var o = c.createOscillator();
-                o.type = "sawtooth";
-                o.frequency.value = hz;
-                o.connect(filter);
-                return { osc: o, hz: hz };
-            });
-            var throb = c.createOscillator(), depth = c.createGain(), pulse = c.createGain();
-            throb.frequency.value = 3.4;
-            depth.gain.value = 0.35;
-            pulse.gain.value = 0.65;
-            throb.connect(depth);
-            depth.connect(pulse.gain);
-            filter.connect(pulse);
-            pulse.connect(motor);
-            motor.connect(master);
-            voices.forEach(function (voice) { voice.osc.start(); });
-            throb.start();
             this.ctx = c;
             this.master = master;
             this.noise = buffer;
-            this.filter = filter;
-            this.motor = motor;
-            this.voices = voices;
-            this.throb = throb;
             this.level();
         } catch (e) {
             this.master = null;
-            this.motor = null;
-            this.filter = null;
-            this.voices = null;
             this.noise = null;
-            this.throb = null;
             this.ctx = null;
             try { if (c && c.close) c.close(); } catch (ignore) { }
         }
     };
 
-    function glide(sound, amount, seconds) {
-        if (!sound.master || !sound.motor) return;
-        amount = Math.max(0, Math.min(1, amount));
-        sound.lastAmount = amount;
-        try {
-            var t = sound.ctx.currentTime;
-            sound.motor.gain.setTargetAtTime((sound.musicOn ? 0.16 : 0.40) * amount, t, seconds);
-            sound.filter.frequency.setTargetAtTime(140 + 1400 * amount, t, seconds);
-            if (sound.throb) sound.throb.frequency.setTargetAtTime(3.4 + 4.6 * amount, t, seconds);
-            sound.voices.forEach(function (voice) {
-                voice.osc.frequency.setTargetAtTime(voice.hz * (1 + 0.9 * amount), t, seconds);
-            });
-        } catch (e) { }
-    }
-
-    /** Throttle from 0 to 1. Safe to call often; tiny changes are ignored. */
-    WompHuntSound.prototype.engine = function (amount) {
-        if (!this.master) return;
-        amount = Math.max(0, Math.min(1, +amount || 0));
-        if (this.lastAmount != null && Math.abs(amount - this.lastAmount) < 0.02) return;
-        glide(this, amount, 0.1);
-    };
-
-    /** Parked ships spinning up. */
-    WompHuntSound.prototype.spool = function () { glide(this, 0.35, 0.7); };
-
-    /** Flying. */
-    WompHuntSound.prototype.roar = function () { glide(this, 0.8, 0.4); };
+    /** The old engine loop is gone. These stay so callers do not need to change. */
+    WompHuntSound.prototype.engine = function () {};
+    WompHuntSound.prototype.spool = function () {};
+    WompHuntSound.prototype.roar = function () {};
 
     /** Rising hum while the heavy cannon charges. Safe to call every frame. */
     WompHuntSound.prototype.chargeTo = function (amount) {
@@ -210,27 +168,42 @@ var WompHuntSound = (function () {
         } catch (e) { }
     };
 
-    /** A laser bolt: a bright falling tone, not a noise crack. */
+    /** A dry blaster: a short noise crack and a falling mid tone, not a toy beep. */
     WompHuntSound.prototype.shot = function () {
         if (!this.master || !this.on()) return;
         try {
             var c = this.ctx, t = c.currentTime;
-            var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
-            o.type = "square";
-            o2.type = "sawtooth";
-            o.frequency.setValueAtTime(1480, t);
-            o.frequency.exponentialRampToValueAtTime(320, t + 0.09);
-            o2.frequency.setValueAtTime(740, t);
-            o2.frequency.exponentialRampToValueAtTime(180, t + 0.09);
-            g.gain.setValueAtTime(0.22, t);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
-            o.connect(g);
-            o2.connect(g);
+            var o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(920, t);
+            o.frequency.exponentialRampToValueAtTime(180, t + 0.09);
+            f.type = "bandpass";
+            f.frequency.setValueAtTime(1400, t);
+            f.frequency.exponentialRampToValueAtTime(420, t + 0.1);
+            f.Q.value = 1.4;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.22, t + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+            o.connect(f);
+            f.connect(g);
             g.connect(this.master);
             o.start(t);
-            o2.start(t);
-            o.stop(t + 0.12);
-            o2.stop(t + 0.12);
+            o.stop(t + 0.13);
+            if (this.noise) {
+                var source = c.createBufferSource(), nf = c.createBiquadFilter(), n = c.createGain();
+                source.buffer = this.noise;
+                nf.type = "bandpass";
+                nf.frequency.setValueAtTime(2200, t);
+                nf.frequency.exponentialRampToValueAtTime(500, t + 0.07);
+                n.gain.setValueAtTime(0.0001, t);
+                n.gain.exponentialRampToValueAtTime(0.32, t + 0.003);
+                n.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+                source.connect(nf);
+                nf.connect(n);
+                n.connect(this.master);
+                source.start(t);
+                source.stop(t + 0.09);
+            }
         } catch (e) { }
     };
 
@@ -388,28 +361,130 @@ var WompHuntSound = (function () {
     };
 
     WompHuntSound.prototype.stopMusic = function () {
-        this.musicOn = false;
+        this.musicPlaying = false;
         if (this.track) {
             try { this.track.pause(); } catch (e) { }
         }
     };
 
-    /** CC0 loops: Desert Loop by iamoneabe for the start, Chase! by Wolfgang_ for Mission 1. */
+    WompHuntSound.prototype.toggleMusic = function () {
+        if (this.musicOn())
+            this.musicMuted = true;
+        else {
+            this.musicMuted = false;
+            if (this.musicVolume === 0)
+                this.musicVolume = 45;
+        }
+        this.save();
+        if (!this.musicOn())
+            this.stopMusic();
+        else if (this.musicKind)
+            this.music(this.musicKind);
+        return this.musicOn();
+    };
+
+    WompHuntSound.prototype.setMusicVolume = function (volume) {
+        this.musicVolume = Math.max(0, Math.min(100, volume || 0));
+        this.musicMuted = false;
+        this.save();
+        if (!this.musicOn())
+            this.stopMusic();
+        else if (this.musicKind)
+            this.music(this.musicKind);
+        return this.musicLevel();
+    };
+
+    WompHuntSound.prototype.toggleSfx = function () {
+        if (this.on())
+            this.muted = true;
+        else {
+            this.muted = false;
+            if (this.volume === 0)
+                this.volume = 45;
+        }
+        this.save();
+        return this.on();
+    };
+
+    WompHuntSound.prototype.setSfxVolume = function (volume) {
+        this.volume = Math.max(0, Math.min(100, volume || 0));
+        this.muted = false;
+        this.save();
+        return this.sfxLevel();
+    };
+
+    /** CC0 loops: Desert Loop by iamoneabe for the start, Chase! by Wolfgang_ for the missions.
+        Win and lose screens use their own CC0 themes. */
     WompHuntSound.prototype.music = function (kind) {
-        var src = kind === "canyon" ? "audio/womp-canyon.mp3" : "audio/womp-brief.mp3";
+        var src = kind === "canyon" ? "audio/womp-canyon.mp3"
+            : kind === "win" ? "audio/womp-win.mp3"
+            : kind === "lose" ? "audio/womp-lose.mp3"
+            : "audio/womp-brief.mp3";
         if (!this.track) {
             this.track = new Audio();
             this.track.loop = true;
         }
         if (this.track.getAttribute("data-kind") !== kind) {
+            try { this.track.pause(); } catch (e) { }
             this.track.src = src;
             this.track.setAttribute("data-kind", kind);
         }
-        this.musicOn = true;
+        this.musicPlaying = true;
         this.musicKind = kind;
-        this.track.volume = this.on() ? Math.max(0.15, this.volume / 100 * 0.7) : 0;
-        try { this.track.play(); } catch (e) { }
         this.level();
+        if (!this.musicOn() || this.quiet) {
+            try { this.track.pause(); } catch (e) { }
+            return;
+        }
+        try { this.track.play(); } catch (e) { }
+    };
+
+    /** Boost used to start a looping buzz. The loop is gone. */
+    WompHuntSound.prototype.thrust = function () {};
+
+    WompHuntSound.prototype.tone = function (freq, dur, type, gain, slide) {
+        if (!this.master || !this.on()) return;
+        try {
+            var c = this.ctx, t = c.currentTime;
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = type || "sine";
+            o.frequency.setValueAtTime(freq, t);
+            if (slide)
+                o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t + dur);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(gain || 0.12, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g);
+            g.connect(this.master);
+            o.start(t);
+            o.stop(t + dur + 0.02);
+        } catch (e) { }
+    };
+
+    WompHuntSound.prototype.fanfare = function () {
+        var that = this;
+        this.tone(392, 0.18, "triangle", 0.14);
+        setTimeout(function () { that.tone(523, 0.18, "triangle", 0.14); }, 140);
+        setTimeout(function () { that.tone(659, 0.28, "triangle", 0.16); }, 280);
+        setTimeout(function () { that.tone(784, 0.42, "triangle", 0.18); }, 460);
+    };
+
+    WompHuntSound.prototype.stamp = function () {
+        this.tone(140, 0.16, "square", 0.1, 70);
+    };
+
+    WompHuntSound.prototype.tallyTick = function () {
+        this.tone(880, 0.06, "square", 0.05);
+    };
+
+    WompHuntSound.prototype.medalChime = function () {
+        var that = this;
+        this.tone(659, 0.2, "triangle", 0.14);
+        setTimeout(function () { that.tone(988, 0.36, "triangle", 0.16); }, 160);
+    };
+
+    WompHuntSound.prototype.failTone = function () {
+        this.tone(220, 0.55, "sawtooth", 0.1, 70);
     };
 
     /** Comic squeak when a rat goes down. */
