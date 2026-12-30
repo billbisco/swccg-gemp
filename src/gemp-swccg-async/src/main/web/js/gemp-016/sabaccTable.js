@@ -298,7 +298,7 @@ var SabaccTablePage = (function () {
             "401": function () { that.fatal("Your sign-in has ended. Sign in again, then reopen the table from the Hall."); },
             "403": function () { that.fatal("This table is private."); },
             "404": function () { that.fatal("This table has closed."); },
-            // 409: this player's table was opened again (another tab, the campaign opening it again, a second
+            // 409: this player's table was opened again (another tab, the campaign's "Back to your table", a second
             // device), and the server now talks to that window. Offer to take it back here rather than a dead end.
             "409": function () { that.openElsewhere(); },
             "410": function () { that.fatal("You were away too long and the table let you go. Reopen it from the Hall."); }

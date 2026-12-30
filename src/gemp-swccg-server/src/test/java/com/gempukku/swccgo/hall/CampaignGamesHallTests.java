@@ -14,7 +14,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -68,9 +67,10 @@ public class CampaignGamesHallTests {
         for (int visit = 0; visit < 2; visit++) {
             HallPage mine = openHall(_player);
             assertEquals(List.of(), mine.newGames, "no sound, no tab");
-            assertNull(mine.tables.get(gameId), "a campaign's game is not listed in the Hall");
+            assertEquals("true", mine.tables.get(gameId).get("playing"), "still listed as the player's game");
+            assertEquals("campaign.html", mine.tables.get(gameId).get("campaignPage"), "its link opens the campaign");
         }
-        assertNull(openHall(_server.member(22, "Onlooker")).tables.get(gameId), "nobody else's Hall lists it either");
+        assertNull(openHall(_server.member(22, "Onlooker")).tables.get(gameId).get("campaignPage"), "nobody else's campaign");
     }
 
     @Test
@@ -118,7 +118,7 @@ public class CampaignGamesHallTests {
         String gameId = campaign.prologueSit(NAME);
         _server.hallServer.getCommunicationChannel(_player, channelNumber.getValue())
                 .processCommunicationChannel(_server.hallServer, _player, page.visitor);
-        assertNull(page.tables.get(gameId));
+        assertNotNull(page.tables.get(gameId));
         assertEquals(List.of(), page.newGames);
     }
 
@@ -127,7 +127,7 @@ public class CampaignGamesHallTests {
         String race = _server.hallServer.createPodrace(_player, "anakin", "sebulba", true, true, false);
         HallPage page = openHall(_player);
         assertEquals(List.of(race), page.newGames);
-
+        assertNull(page.tables.get(race).get("campaignPage"));
         assertFalse(page.tables.isEmpty());
     }
 
@@ -155,9 +155,12 @@ public class CampaignGamesHallTests {
         String gameId = campaign.sit(NAME, "kitwik");
         assertNotNull(gameId);
         int purse = (Integer) campaign.view(NAME).get("purse");
+        assertNotNull(openHall(_player).tables.get(gameId));
         Map<String, Object> after = campaign.leave(NAME);
         //test1: the match is gone from the server
         assertNull(_server.swccgoServer.getGameById(gameId)); //test1
+        //test5: and gone from the Hall, because it no longer exists
+        assertNull(openHall(_player).tables.get(gameId)); //test5
         //test2: the campaign no longer holds the player at a table
         assertNull(after.get("activeGameId")); //test2
         //test3: the purse is what it was, and nothing was won
@@ -196,5 +199,10 @@ public class CampaignGamesHallTests {
         //test2: and still running on the server
         assertNotNull(_server.swccgoServer.getGameById(gameId)); //test2
         assertFalse(_server.swccgoServer.getGameById(gameId).isFinished()); //test2
+        //test3: and the Hall still lists it as the player's playing game, with its link to the campaign
+        Map<String, String> row = openHall(_player).tables.get(gameId);
+        assertNotNull(row); //test3
+        assertEquals("true", row.get("playing")); //test3
+        assertEquals("campaign.html", row.get("campaignPage")); //test3
     }
 }
