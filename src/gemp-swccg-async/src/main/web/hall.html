@@ -87,6 +87,7 @@
     <script type="text/javascript" src="js/gemp-016/senateBattleSetup.js"></script>
     <script type="text/javascript" src="js/gemp-016/wompHuntSetup.js"></script>
     <script type="text/javascript" src="js/gemp-016/announcement.js"></script>
+    <script type="text/javascript" src="js/gemp-016/pauseNotice.js"></script>
     <script type="text/javascript" src="js/gemp-016/hallUi.js"></script>
     <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510" defer></script>
     <!-- The Events tab (LOTR hall): the drawer rows, the calendar, the completed-event browser -->
@@ -173,6 +174,7 @@
                     <button type="button" id="hall-more-toggle" class="hall-phone-only" aria-expanded="false" aria-controls="infoButtons">Account, sign out, more</button>
                 </div>
                 <div class="flex-horiz" id="messageArea">
+                    <div id="pauseBanner" class="pause-banner" style="display:none" role="status"></div>
                     <div id="motd" class="motd"></div>
                 </div>
             </div>

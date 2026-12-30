@@ -1422,6 +1422,11 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
 
         @Override
+        public void pauseChanged(String notice) {
+            _hall.setAttribute("pause", notice == null ? "" : notice);
+        }
+
+        @Override
         public void addTournamentQueue(String queueId, Map<String, String> props) {
             Element queue = _doc.createElement("queue");
             queue.setAttribute("action", "add");

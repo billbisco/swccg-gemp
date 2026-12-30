@@ -103,6 +103,7 @@ public class HallServer extends AbstractServer {
     // the Admin "Enter Startup Mode" button. Shutdown still works until next restart.
     private boolean _operational = true;
     private boolean _shutdown;
+    private long _restartAt;
     private boolean _inGameStatisticsEnabled;
     private boolean _bonusAbilitiesEnabled;
     private boolean _aiTablesEnabled;
@@ -319,6 +320,7 @@ public class HallServer extends AbstractServer {
                 _shutdown = false;
                 _gempSettingDAO.setOperationalModeEnabled(true);
                 _gempSettingDAO.setShutdownModeEnabled(false);
+                _restartAt = 0;
                 cancelWaitingTables();
                 cancelTournamentQueues();
                 _chatServer.sendSystemMessageToAllChatRooms(
@@ -331,20 +333,80 @@ public class HallServer extends AbstractServer {
     }
 
     public void setShutdown() {
+        pause(0);
+    }
+
+    /** Pause new games and set the one-hour restart deadline used by a Play deploy. */
+    public void pauseForDeploy() {
+        pause(System.currentTimeMillis() + PlayDeploy.WAIT_MS);
+    }
+
+    private void pause(long restartAt) {
         _hallDataAccessLock.writeLock().lock();
         try {
-            if (!_shutdown) {
-                _shutdown = true;
-                _gempSettingDAO.setShutdownModeEnabled(true);
+            boolean changed = !_shutdown || (restartAt > 0 && _restartAt != restartAt);
+            _shutdown = true;
+            if (restartAt > 0)
+                _restartAt = restartAt;
+            _gempSettingDAO.setShutdownModeEnabled(true);
+            if (changed) {
                 cancelWaitingTables();
                 cancelTournamentQueues();
-                _chatServer.sendSystemMessageToAllChatRooms(
-                        "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished");
+                _chatServer.sendSystemMessageToAllChatRooms(PlayDeploy.notice(_restartAt));
                 hallChanged();
             }
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
+    }
+
+    public Map<String, Object> deployNotice() {
+        Map<String, Object> notice = new LinkedHashMap<String, Object>();
+        _hallDataAccessLock.readLock().lock();
+        try {
+            notice.put("paused", _shutdown);
+            notice.put("restartAt", _restartAt);
+            notice.put("message", _shutdown ? PlayDeploy.notice(_restartAt) : "");
+            return notice;
+        } finally {
+            _hallDataAccessLock.readLock().unlock();
+        }
+    }
+
+    public Map<String, Object> deployStatus() {
+        Map<String, Object> status = deployNotice();
+        long now = System.currentTimeMillis();
+        int live = 0;
+        int stuck = 0;
+        List<String> warnings = new ArrayList<String>();
+        _hallDataAccessLock.readLock().lock();
+        try {
+            for (RunningTable table : _runningTables.values()) {
+                SwccgGameMediator mediator = table.getSwccgoGameMediator();
+                if (PlayDeploy.tableLive(mediator, now))
+                    live++;
+                else if (PlayDeploy.tableStuck(mediator, now))
+                    stuck++;
+                if (table.getLeague() != null && mediator != null && !mediator.isFinished())
+                    warnings.add("a league game is running");
+            }
+            for (Tournament tournament : _runningTournaments.values()) {
+                if (tournament.getTournamentStage() != Tournament.Stage.FINISHED)
+                    warnings.add("tournament " + tournament.getTournamentName() + " is "
+                            + tournament.getTournamentStage().getHumanReadable());
+            }
+            for (TournamentQueue queue : _tournamentQueues.values()) {
+                if (queue.getPlayerCount() > 0)
+                    warnings.add("a tournament queue has signed-up players");
+            }
+        } finally {
+            _hallDataAccessLock.readLock().unlock();
+        }
+        status.put("liveTables", live);
+        status.put("stuckTables", stuck);
+        status.put("warnings", warnings);
+        status.put("waitUntil", _restartAt);
+        return status;
     }
 
     public String getMOTD() {
@@ -3236,17 +3298,16 @@ public class HallServer extends AbstractServer {
         try {
             visitor.serverTime(DateUtils.getStringDateWithHour());
             visitor.serverTimeMs(System.currentTimeMillis());
-            if (_shutdown) {
-                visitor.motd(
-                        "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
-            } else if (!_operational) {
-                visitor.motd("Server is not yet in operational mode. Games may not be started yet.");
-            } else if (_motd != null) {
+            if (_motd != null) {
                 visitor.motd(_motd);
             } else {
                 _motd = "Welcome to GEMP for Star Wars Customizeable Card Game! Start or Join games and have fun!";
                 visitor.motd(_motd);
             }
+            if (_shutdown)
+                visitor.pauseNotice(PlayDeploy.notice(_restartAt));
+            else if (!_operational)
+                visitor.pauseNotice("Server is not yet in operational mode. Games may not be started yet.");
 
             // Only show playtesting table details if player is a playtester or admin
             boolean playtestingVisible = player.hasType(Player.Type.ADMIN) || player.hasType(Player.Type.PLAYTESTER);

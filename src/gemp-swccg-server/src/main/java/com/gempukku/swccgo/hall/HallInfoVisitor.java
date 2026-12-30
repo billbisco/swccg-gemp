@@ -17,6 +17,10 @@ public interface HallInfoVisitor {
 
     void motd(String motd);
 
+    /** The pause banner, or empty when games may start. */
+    default void pauseNotice(String notice) {
+    }
+
     /**
      * Who may join and watch a waiting table; called after {@link #visitTable}.
      * @param invited those who may join when it is invite-only

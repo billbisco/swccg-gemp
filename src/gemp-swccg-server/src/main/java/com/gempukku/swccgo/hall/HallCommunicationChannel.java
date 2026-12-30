@@ -14,6 +14,7 @@ public class HallCommunicationChannel implements LongPollableResource {
     private int _channelNumber;
     private long _lastConsumed;
     private String _lastMotd;
+    private String _lastPause;
     private Map<String, Map<String, String>> _tournamentQueuePropsOnClient = new LinkedHashMap<String, Map<String, String>>();
     private Map<String, Map<String, String>> _tournamentPropsOnClient = new LinkedHashMap<String, Map<String, String>>();
     private Map<String, Map<String, String>> _tablePropsOnClient = new LinkedHashMap<String, Map<String, String>>();
@@ -64,6 +65,8 @@ public class HallCommunicationChannel implements LongPollableResource {
 
         hallChannelVisitor.channelNumber(_channelNumber);
         final MutableObject newMotd = new MutableObject();
+        final MutableObject newPause = new MutableObject();
+        newPause.setValue("");
 
         final Map<String, Map<String, String>> tournamentQueuesOnServer = new LinkedHashMap<String, Map<String, String>>();
         final Map<String, Map<String, String>> tablesOnServer = new LinkedHashMap<String, Map<String, String>>();
@@ -85,6 +88,11 @@ public class HallCommunicationChannel implements LongPollableResource {
                     @Override
                     public void motd(String motd) {
                         newMotd.setValue(motd);
+                    }
+
+                    @Override
+                    public void pauseNotice(String notice) {
+                        newPause.setValue(notice == null ? "" : notice);
                     }
 
                     @Override
@@ -274,6 +282,12 @@ public class HallCommunicationChannel implements LongPollableResource {
             String newMotdStr = (String) newMotd.getValue();
             hallChannelVisitor.motdChanged(newMotdStr);
             _lastMotd = newMotdStr;
+        }
+
+        String pause = newPause.getValue() == null ? "" : (String) newPause.getValue();
+        if (!pause.equals(_lastPause == null ? "" : _lastPause)) {
+            hallChannelVisitor.pauseChanged(pause);
+            _lastPause = pause;
         }
 
         for (String gameId : playedGamesOnServer) {

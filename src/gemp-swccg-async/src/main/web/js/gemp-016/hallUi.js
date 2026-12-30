@@ -5730,6 +5730,10 @@ var GempSwccgHallUI = Class.extend({
             if (motd != null)
                 $("#motd").html("<b>MOTD:</b> " + motd);
 
+            var pause = root.getAttribute("pause");
+            if (window.PauseNotice)
+                PauseNotice.apply({paused: !!(pause && pause.length), message: pause || ""});
+
             Announcement.update(root.getAttribute("announcement"), this.comm);
             Feedback.noticed(root.getAttribute("notices"), this);
             this.refreshUnfinishedGames();

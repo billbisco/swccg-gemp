@@ -4,7 +4,10 @@ GitHub builds the server's jar for every commit on `master` (`.github/workflows/
 
 ```
 /root/vps-deploy.sh test                # the newest commit on master
-/root/vps-deploy.sh play                # waits for 10 minutes without a game request, then restarts
+/root/vps-deploy.sh play                # pauses new games, waits up to one hour, then restarts Play open
+/root/vps-deploy.sh status play         # paused state, live tables, stuck tables, warnings, restart time
+/root/vps-deploy.sh pause play          # stop new games and show the restart time
+/root/vps-deploy.sh resume play         # let games start again
 /root/vps-deploy.sh play <commit>       # exactly this commit, for example the one that Test has
 /root/vps-deploy.sh back play           # the jar and the pages from before the last deploy
 ```

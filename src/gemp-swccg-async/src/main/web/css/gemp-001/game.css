@@ -2,6 +2,15 @@ body {
     font-size: 12px;
 }
 
+.pause-banner {
+    position: relative;
+    z-index: 20;
+    background: #5a1a1a;
+    color: #fff;
+    padding: 8px 12px;
+    font-weight: bold;
+}
+
 .lightHandsize {
     display: table-cell;
     text-align: center;
