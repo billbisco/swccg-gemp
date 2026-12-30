@@ -107,6 +107,33 @@
         setTimeout(function () { left = 0; one(); }, 2500);
     };
 
+
+    /** The campaign scenes show these people from the taller scene portraits. The table used a wider crop of the same art. */
+    var SCENE_PORTRAIT = {
+        "images/sabacc/campaign/rystall.png": "images/sabacc/people/rystall.jpg",
+        "images/sabacc/campaign/cc-technician.png": "images/sabacc/people/technician.jpg",
+        "images/sabacc/lando-light.png": "images/sabacc/people/lando-light.jpg",
+        "images/sabacc/lando-dark.png": "images/sabacc/people/lando-dark.jpg"
+    };
+
+    P.scenePortrait = function (src) {
+        if (!src)
+            return src;
+        var key = String(src).replace(/^\.?\//, "");
+        var q = key.indexOf("?");
+        if (q >= 0)
+            key = key.substring(0, q);
+        return SCENE_PORTRAIT[key] || src;
+    };
+
+    P.useScenePortrait = function () {
+        var img = this.$(".sb-portrait");
+        var src = img.attr("src");
+        var next = this.scenePortrait(src);
+        if (next && next !== src)
+            img.attr("src", next);
+    };
+
     var draw = P.draw;
     P.draw = function () {
         draw.apply(this, arguments);
@@ -114,6 +141,16 @@
         if (v && v.campaign) {
             this.campaignFacts = v.campaign;
             this.drawCampaign(v);
+        }
+        if (v && (v.campaign || v.prologue)) {
+            this.useScenePortrait();
+            var img = this.$(".sb-portrait")[0];
+            var that = this;
+            if (img && !img.getAttribute("data-face-fit")) {
+                img.setAttribute("data-face-fit", "1");
+                $(img).bind("load", function () { that.fit(); });
+            }
+            this.fit();
         }
         if (v && Host.hosted)
             this.readyForHost();

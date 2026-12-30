@@ -51,8 +51,11 @@
             return;
         }
         draw.apply(this, arguments);
-        if (v && v.prologue)
+        if (v && v.prologue) {
             this.drawPrologue(v);
+            // The prologue class is added while drawing, after the campaign layout ran
+            this.fit();
+        }
     };
 
     P.drawPrologue = function (v) {
@@ -80,7 +83,7 @@
         }
         if (pr.portrait && pr.portrait !== this.prologuePortrait) {
             this.prologuePortrait = pr.portrait;
-            this.$(".sb-portrait").attr("src", pr.portrait);
+            this.$(".sb-portrait").attr("src", this.scenePortrait ? this.scenePortrait(pr.portrait) : pr.portrait);
         }
         if (pr.music && this.audio && this.audio.src.indexOf(pr.music) < 0) {
             var wasPlaying = !this.audio.paused;

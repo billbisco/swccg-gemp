@@ -42,12 +42,73 @@ var SabaccTablePage = (function () {
     // ---- layout: the 1440x900 stage, scaled to the window
     SabaccTablePage.prototype.fit = function () {
         var w = $(window).width(), h = $(window).height();
+        var campaign = $("body").hasClass("sb-campaign") || $("body").hasClass("sb-prologue");
+        if (campaign)
+            this.layoutCampaignPortrait();
         var scale = Math.min(w / STAGE_W, h / STAGE_H);
+        // Campaign tables: on a phone held upright the stage is limited by the width, which leaves the
+        // opponent's picture small. Scale by width and let the page scroll, so the picture can be large.
+        if (campaign && w < 700 && h >= w)
+            scale = w / STAGE_W;
+        if (campaign && h < 520 && w > h)
+            scale = w / STAGE_W;
         $("#sabacc-stage").css({
             transform: "scale(" + scale + ")",
             left: Math.max(0, (w - STAGE_W * scale) / 2) + "px",
-            top: Math.max(0, (h - STAGE_H * scale) / 2) + "px"
+            top: (campaign && (w < 700 || h < 520)) ? "0px" : Math.max(0, (h - STAGE_H * scale) / 2) + "px"
         });
+        if (campaign) {
+            var stageH = this.campaignStageH || STAGE_H;
+            var view = $("#sabacc-viewport");
+            if (scale * stageH > h + 2) {
+                view.css({ overflow: "auto", overflowX: "hidden" });
+                $("html, body").css({ overflow: "auto" });
+                $("#sabacc-stage").css({ position: "absolute", top: "0px" });
+            } else {
+                view.css({ overflow: "hidden" });
+            }
+        }
+    };
+
+    /** Size the campaign opponent picture to its natural aspect ratio and push the table down under it. */
+    SabaccTablePage.prototype.layoutCampaignPortrait = function (scale) {
+        var img = this.$(".sb-portrait")[0];
+        if (!img)
+            return;
+        var nw = img.naturalWidth || 3, nh = img.naturalHeight || 2;
+        var ratio = nw / nh;
+        var w = $(window).width(), h = $(window).height();
+        var portraitW;
+        if (w < 700 && h >= w)
+            portraitW = 1280;          // phone upright: nearly the full stage width
+        else if (h < 520 && w > h)
+            portraitW = 760;           // phone on its side
+        else
+            portraitW = 680;           // desktop
+        var portraitH = portraitW / ratio;
+        // On a short landscape screen, don't let a tall picture push everything off; keep the natural ratio
+        // and let the page scroll instead of cropping.
+        var box = this.$(".sb-opponent");
+        box.css({ width: portraitW + "px", height: portraitH + "px", marginLeft: (-portraitW / 2) + "px", left: "50%" });
+        this.$(".sb-portrait").css({ width: "100%", height: "100%", objectFit: "contain" });
+        var nameTop = 16 + portraitH + 8;
+        this.$(".sb-opponent-name").css({ top: nameTop + "px", width: portraitW + "px", marginLeft: (-portraitW / 2) + "px", left: "50%" });
+        var bank = this.$(".sb-camp-bank");
+        if (bank.length)
+            bank.css({ top: (nameTop + 62) + "px", left: "50%", marginLeft: "-220px" });
+        var below = nameTop + 58 + (bank.length && bank.is(":visible") ? 54 : 0);
+        var shift = Math.max(0, below - 356);
+        this.$(".sb-table").css("top", (376 + shift) + "px");
+        this.$(".sb-opponent-cards").css("top", (356 + shift) + "px");
+        this.$(".sb-centre").css("top", (530 + shift) + "px");
+        this.$(".sb-my-cards").css("top", (706 + shift) + "px");
+        this.$(".sb-medallion").css("top", (742 + shift) + "px");
+        this.$(".sb-medallion-note").css("top", (874 + shift) + "px");
+        this.$(".sb-chat").css("top", (600 + shift) + "px");
+        this.$(".sb-controls").css("bottom", Math.max(8, 26 - shift) + "px");
+        var stageH = Math.max(STAGE_H, 900 + shift);
+        $("#sabacc-stage").css("height", stageH + "px");
+        this.campaignStageH = stageH;
     };
 
     // ---- the game connection

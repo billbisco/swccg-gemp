@@ -15,3 +15,38 @@
 .sb-camp-result-kicker { font: 600 12px Inter, sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: #8bc48a; }
 .sb-camp-won { border-color: #8bc48a; box-shadow: 0 0 60px rgba(139,196,138,0.35); }
 .sb-camp-purse-line { color: #f6dc9e; font-weight: 600; }
+
+/* Campaign and prologue tables: the opponent's picture keeps its natural shape, like the campaign scenes
+   (swccg-guild/work#1957). The old 580x312 frame with object-fit: cover cropped the picture into a short banner,
+   and on a phone the whole 1440x900 stage is scaled down, which shrank that banner further. */
+body.sb-campaign .sb-opponent,
+body.sb-prologue .sb-opponent {
+    left: 50%;
+    top: 16px;
+    width: 640px;
+    height: auto;
+    margin-left: -320px;
+    overflow: hidden;
+}
+body.sb-campaign .sb-portrait,
+body.sb-prologue .sb-portrait {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: center center;
+}
+body.sb-campaign .sb-opponent-name,
+body.sb-prologue .sb-opponent-name {
+    position: absolute;
+    left: 50%;
+    width: 640px;
+    margin-left: -320px;
+    top: auto;
+    bottom: auto;
+}
+body.sb-campaign .sb-camp-bank {
+    left: 50%;
+    margin-left: -220px;
+    top: auto;
+    width: 440px;
+}
