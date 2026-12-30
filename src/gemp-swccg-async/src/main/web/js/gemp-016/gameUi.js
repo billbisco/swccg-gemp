@@ -4990,9 +4990,9 @@ var GempSwccgGameUI = Class.extend({
                     finish(img.naturalWidth !== 0);
             });
         };
-        // Each name in turn (the wiki's file names differ for a few achievements), then the first once more.
+        // Each name in turn (the wiki's file names differ for a few achievements). No second pass.
         var chain = loadOnce(urls[0]);
-        urls.slice(1).concat([urls[0]]).forEach(function (next) {
+        urls.slice(1).forEach(function (next) {
             chain = chain.then(function (img) {
                 return img != null ? img : loadOnce(next);
             });
@@ -5000,19 +5000,13 @@ var GempSwccgGameUI = Class.extend({
         this.achievementImageLoads[url] = chain;
     },
 
-    // Every achievement's picture is on the wiki as "Achievement <name> <metal>.png"; a few files drop the "?" or
-    // turn ": " into " - ", so those names are tried next (the same rule as the Achievements page, AchievementsUI.fileUrls).
+    // Same direct wiki addresses as the Achievements page (achievementImages.js).
     achievementImageUrls: function (name, metal) {
         if ((metal != "silver" && metal != "gold") || name == null || name == "")
             return [];
-        var names = [String(name)];
-        var plain = String(name).replace(/\?/g, "").replace(/: /g, " - ").replace(/:/g, " - ");
-        if (plain != names[0])
-            names.push(plain);
-        return names.map(function (n) {
-            var file = ("Achievement " + n + " " + metal + ".png").replace(/ /g, "_");
-            return "https://swccg.com/wiki/Special:FilePath/" + encodeURI(file).replace(/'/g, "%27");
-        });
+        if (typeof AchievementImages === "undefined" || AchievementImages == null)
+            return [];
+        return AchievementImages.urls(name, metal);
     },
 
     ensureAchievementSlot: function () {
