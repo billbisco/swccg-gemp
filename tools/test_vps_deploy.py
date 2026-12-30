@@ -122,7 +122,7 @@ class Deploy(unittest.TestCase):
         waiting = subprocess.Popen(["bash", str(SCRIPT), "play"], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={
             **os.environ, "PATH": f"{self.fake}/bin:{os.environ['PATH']}", "FAKE": str(self.fake), "ROOT": str(self.root),
             "LOCK": str(self.fake / "lock"), "BUILDS": "https://example.invalid/b", "QUIET_LOG": str(self.fake / "access.log"),
-            "JAR_WAIT": "0", "TMPDIR": str(self.fake), "PAUSE_WAIT": "3600", "QUIET_STEP": "30"})
+            "JAR_WAIT": "0", "TMPDIR": str(self.fake), "QUIET_STEP": "30"})
         try:
             waiting.wait(timeout=2)
             self.fail("Play deployed while a table was still live")
@@ -143,6 +143,41 @@ class Deploy(unittest.TestCase):
         (self.fake / "hall").write_text("502")
         self.assertIn("Way back:", self.deploy("test", status=1))
 
+
+    def assert_no_pause(self):
+        log = (self.fake / "log").read_text() if (self.fake / "log").exists() else ""
+        self.assertNotIn("deploy/pause", log)
+        self.assertNotIn("deploy/resume", log)
+
+    def test_play_deploy_back_and_quiet_check_never_pause(self):
+        self.build(self.commit("two"), "jar two")
+        self.assertIn("Play is quiet", self.deploy("play"))
+        self.assertIn("Play is quiet", self.deploy("quiet-check"))
+
+        self.last_game(minutes=1)
+        self.deploy("back", "play", status=75, QUIET_MAX="0")
+        self.assertEqual(("jar two", "two"), self.now()[:2])
+        self.deploy("quiet-check", status=75, QUIET_MAX="0")
+        self.deploy("play", status=75, QUIET_MAX="0")
+
+        self.last_game(minutes=60)
+        self.assertIn("Play is quiet", self.deploy("back", "play"))
+        self.assert_no_pause()
+
+        self.last_game(minutes=1)
+        self.assertNotIn("Play is quiet", self.deploy("play", PLAY_NOW="1"))
+        self.assertEqual(("jar two", "two"), self.now()[:2])
+        self.assertNotIn("Play is quiet", self.deploy("back", "play", PLAY_NOW="1"))
+        self.assert_no_pause()
+
+    def test_manual_pause_status_and_resume_remain(self):
+        self.deploy("pause", "play")
+        self.deploy("status", "play")
+        self.deploy("resume", "play")
+        log = (self.fake / "log").read_text()
+        for action in ("POST pause", "GET status", "POST resume"):
+            method, name = action.split()
+            self.assertIn(f"-X {method} http://127.0.0.1/gemp-swccg-server/deploy/{name}", log)
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,7 @@
 #   vps-deploy.sh test|play [commit]    fetch the jar that GitHub built for the commit (default: newest), restart
 #   vps-deploy.sh back test|play        the jar and the web pages from before the last deploy, restart
 #   vps-deploy.sh pause|status|resume play
-#   vps-deploy.sh quiet-check           wait until Play has no live tables, or the pause hour is up
+#   vps-deploy.sh quiet-check           wait until Play has had no game requests for 10 minutes
 # Status 75: another deploy is going; try again later.
 #
 # The jar comes from the release "server-builds" (.github/workflows/server-jar.yml). When there is none after JAR_WAIT
@@ -25,7 +25,7 @@ last_game() {  # time of the last game request; the older log is read when today
   if [ -n "$l" ]; then date -d "$l" +%s; else echo 0; fi
 }
 # Play: 10 minutes without any game request before the restart. A deploy without this wait cut off a running game
-# on 25 December 2026. Gives up after 2 hours. Used only until Play has the pause control.
+# on 25 December 2026. Gives up after 2 hours. Deploys never pause Play.
 wait_quiet() {
   local end=$(( $(date +%s) + ${QUIET_MAX:-7200} )) t
   while :; do
@@ -38,45 +38,21 @@ wait_quiet() {
 play_api() {  # method path; talks to Play from inside its container
   docker exec "${APP:-gemp_swccg_app_1}" curl -fsS -X "$1" "http://127.0.0.1/gemp-swccg-server/deploy/$2"
 }
-json_field() {
-  python3 -c "import json,sys; d=json.load(sys.stdin); v=d.get(sys.argv[1]);
-print('' if v is None else (', '.join(v) if isinstance(v, list) else v))" "$1"
-}
 pause_play() {
   local out
   out=$(play_api POST pause) || return 1
   echo "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); raise SystemExit(0 if d.get('paused') else 1)" || return 1
   echo "$out"
 }
-wait_paused() {
-  local status live until now
-  status=$(play_api GET status) || return 1
-  echo "$status" | json_field warnings | sed '/^$/d; s/^/warning: /'
-  until=$(echo "$status" | json_field waitUntil)
-  [ -n "$until" ] && [ "$until" != 0 ] || until=$(( ($(date +%s) + ${PAUSE_WAIT:-3600}) * 1000 ))
-  while :; do
-    status=$(play_api GET status) || return 1
-    live=$(echo "$status" | json_field liveTables)
-    echo "waiting: live tables ${live:-?}; restart at $(echo "$status" | json_field restartAt)"
-    [ "${live:-1}" = 0 ] && return 0
-    now=$(( $(date +%s) * 1000 ))
-    [ "$now" -ge "$until" ] && { echo "the pause hour is up; restarting Play"; return 0; }
-    sleep "${QUIET_STEP:-30}"
-  done
-}
-PAUSED=0
 quiet() {
   if [ "$TARGET" = play ] && [ "${PLAY_NOW:-0}" != 1 ]; then
-    if pause_play >/dev/null 2>&1; then PAUSED=1; wait_paused; else wait_quiet; fi
+    wait_quiet
   fi
-}
-resume_if_paused() {
-  if [ "${PAUSED:-0}" = 1 ]; then play_api POST resume >/dev/null || true; PAUSED=0; fi
 }
 
 usage() { sed -n 3,7p "$0" >&2; exit 1; }
 BACK=0
-[ "${1:-}" = quiet-check ] && { TARGET=play; APP=gemp_swccg_app_1; if play_api GET status >/dev/null 2>&1; then wait_paused; else wait_quiet; fi; exit 0; }
+[ "${1:-}" = quiet-check ] && { TARGET=play; APP=gemp_swccg_app_1; wait_quiet; exit 0; }
 [ "${1:-}" = back ] && { BACK=1; shift; }
 if [ "${1:-}" = pause ] || [ "${1:-}" = status ] || [ "${1:-}" = resume ]; then
   [ "${2:-}" = play ] || usage
@@ -170,7 +146,7 @@ if [ "$BACK" = 1 ]; then
   now=$(git rev-parse HEAD)
   move_files reset -q --keep "$to"
   mv "$JAR" "$JAR.swap"; mv "$JAR.before" "$JAR"; mv "$JAR.swap" "$JAR.before"; echo "$now" > "$JAR.before.commit"
-  restart; resume_if_paused; exit 0
+  restart; exit 0
 fi
 
 # another deploy may fetch in the same second: then once more
@@ -182,7 +158,7 @@ not_older
 echo "==> $TARGET $ROOT $APP ${TO:0:9}"
 # First the slow part, without the lock and before the wait: from the quiet moment to the restart it is a few seconds.
 NEW="$JAR.new.$$"
-trap 'rm -f "$NEW"; resume_if_paused' EXIT
+trap 'rm -f "$NEW"' EXIT
 if fetch_jar "$TO"; then ready=1; else ready=0; echo "it will be compiled here"; fi
 quiet
 one_deploy
@@ -193,4 +169,3 @@ move_files merge -q --ff-only "$TO"
 # a rename: the running server keeps its open jar until the restart
 if [ $ready = 1 ]; then mv "$NEW" "$JAR"; else compile_here; fi
 restart
-resume_if_paused
