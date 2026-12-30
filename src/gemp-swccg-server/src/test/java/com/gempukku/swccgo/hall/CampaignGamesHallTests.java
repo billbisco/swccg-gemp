@@ -14,6 +14,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,6 +53,7 @@ public class CampaignGamesHallTests {
                 _server.hallServer.createSabaccCampaignTable(_player, dealer, playersDeck, minBet, maxBet, money, info));
         campaign.setPrologueOpener((player, dealer, house, table) ->
                 _server.hallServer.createSabaccPrologueTable(_player, dealer, house, table));
+        campaign.setTableCloser(_server.hallServer::closeSabaccCampaignTable);
         campaign.setGameRunning(gameId -> _server.swccgoServer.getGameById(gameId) != null
                 && !_server.swccgoServer.getGameById(gameId).isFinished());
         campaign.start(NAME, false);
@@ -128,5 +130,21 @@ public class CampaignGamesHallTests {
         assertEquals(List.of(race), page.newGames);
         assertNull(page.tables.get(race).get("campaignPage"));
         assertFalse(page.tables.isEmpty());
+    }
+
+    /** Skipping the prologue in the middle of its table ends that table: the Hall has no ongoing Sabacc game afterwards. */
+    @Test
+    public void aPrologueTableSkippedMidMatchIsGoneFromTheHall() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueNext(NAME, 0);
+        String gameId = campaign.prologueSit(NAME);
+        assertNotNull(gameId);
+        campaign.prologueSkip(NAME);
+        SwccgGameMediator game = _server.swccgoServer.getGameById(gameId);
+        HallPage mine = openHall(_player);
+        //test1: the skipped table is gone from the server
+        assertNull(game); //test1
+        //test2: the Hall lists no ongoing game for it
+        assertNull(mine.tables.get(gameId)); //test2
     }
 }

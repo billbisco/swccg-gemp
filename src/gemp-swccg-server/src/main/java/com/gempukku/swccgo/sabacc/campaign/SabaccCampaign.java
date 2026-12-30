@@ -64,6 +64,11 @@ public class SabaccCampaign {
         String open(String player, SabaccDealers.Dealer dealer, SabaccDealers.Dealer house, PrologueTable table) throws Exception;
     }
 
+    /** Takes a table's game off the server when the campaign lets go of it while it is still running. */
+    public interface TableCloser {
+        void close(String gameId);
+    }
+
     /** A request the campaign refuses, with a reason for the player. */
     public static class CampaignException extends Exception {
         public CampaignException(String message) {
@@ -83,6 +88,7 @@ public class SabaccCampaign {
     private final Map<String, PrologueTable> _prologueTables = new ConcurrentHashMap<>();
     private volatile PrologueBook _prologue = PrologueBook.parse("{}");
     private volatile PrologueOpener _prologueOpener;
+    private volatile TableCloser _tableCloser = gameId -> { };
     /** Lando's last stand in the finale: scripted tables, one per Lando (resources/sabacc/last-stand.json, #1828). */
     private volatile PrologueBook _lastStand = PrologueBook.load("/sabacc/last-stand.json");
     /** Told of campaign moments the achievements hook into: "prologueCompleted" (played through, never on a skip). */
@@ -109,6 +115,10 @@ public class SabaccCampaign {
     /** Who hears of campaign moments (player, event): "prologueCompleted" when the prologue is played to its end. */
     public void setEventListener(java.util.function.BiConsumer<String, String> events) {
         _events = events != null ? events : (player, event) -> { };
+    }
+
+    public void setTableCloser(TableCloser closer) {
+        _tableCloser = closer != null ? closer : gameId -> { };
     }
 
     public void setPrologueOpener(PrologueOpener opener) {
@@ -537,10 +547,14 @@ public class SabaccCampaign {
             state.prologueDone = true;
             state.prologueStep = 0;
             // A prologue table left open is let go: the campaign's own tables open at once
-            if (state.prologueGameId != null)
-                _prologueTables.remove(state.prologueGameId);
+            String left = state.prologueGameId;
+            if (left != null)
+                _prologueTables.remove(left);
             state.prologueGameId = null;
             save(player, state);
+            // The table the player walked away from is over: nothing of it stays on the server or in the Hall
+            if (left != null)
+                _tableCloser.close(left);
         }
         return toJson(state);
     }
