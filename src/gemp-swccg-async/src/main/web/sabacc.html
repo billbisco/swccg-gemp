@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Sabacc</title>
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-pages.css">
@@ -35,6 +35,7 @@
     <script type="text/javascript" src="js/gemp-016/cards/CardDisplay.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js"></script>
     <script type="text/javascript" src="js/gemp-016/lastBet.js"></script>
+    <script type="text/javascript" src="js/gemp-016/viewMode.js"></script>
     <script type="text/javascript" src="js/gemp-016/campaignHost.js"></script>
     <script type="text/javascript" src="js/gemp-016/sabaccTable.js"></script>
     <script type="text/javascript" src="js/gemp-016/sabaccShowdown.js"></script>
@@ -44,26 +45,33 @@
 </head>
 <body>
 <div id="sabacc-viewport">
+    <button type="button" class="sb-mobile-return" style="display:none" aria-label="Switch back to Mobile view">Mobile view</button>
     <div id="sabacc-stage">
         <div class="sb-scene"></div>
         <div class="sb-vignette"></div>
 
-        <div class="sb-opponent">
+        <div class="sb-opponent" role="button" tabindex="0" aria-label="Enlarge opponent portrait">
             <img class="sb-portrait" alt="">
             <div class="sb-portrait-fade"></div>
         </div>
         <div class="sb-opponent-name"><div class="sb-name"></div><div class="sb-status"></div></div>
         <div class="sb-bubble" role="status" aria-live="polite"><div class="sb-bubble-text"></div><div class="sb-bubble-means"></div><div class="sb-bubble-tail"></div></div>
 
-        <div class="sb-hud">
-            <h1 class="sb-game"></h1>
-            <div class="sb-place"></div>
+        <div class="sb-topbar">
+            <div class="sb-hud">
+                <h1 class="sb-game"></h1>
+                <div class="sb-place"></div>
+            </div>
+            <div class="sb-top-buttons">
+                <button type="button" class="sb-pill sb-open-rules sb-only-phone" aria-expanded="false">Rules</button>
+                <button type="button" class="sb-pill sb-open-chat sb-only-phone" aria-expanded="false">Chat</button>
+                <button type="button" class="sb-pill sb-view-switch sb-only-phone" aria-label="Switch to Desktop view">Desktop</button>
+                <button type="button" class="sb-pill sb-open-menu sb-only-phone" aria-expanded="false">Menu</button>
+                <div class="sb-pill sb-music sb-not-phone"><button type="button" class="sb-music-btn" aria-label="Mute the music"></button><input type="range" class="sb-volume" min="0" max="100" step="5" value="100" aria-label="Music volume"></div>
+                <button type="button" class="sb-pill sb-leave sb-not-phone">Leave table</button>
+            </div>
         </div>
         <div class="sb-rules-panel"></div>
-        <div class="sb-top-buttons">
-            <div class="sb-pill sb-music"><button type="button" class="sb-music-btn" aria-label="Mute the music"></button><input type="range" class="sb-volume" min="0" max="100" step="5" value="100" aria-label="Music volume"></div>
-            <button type="button" class="sb-pill sb-leave">Leave table</button>
-        </div>
 
         <div class="sb-table"></div>
         <div class="sb-opponent-cards"></div>
@@ -88,7 +96,17 @@
                 <div class="sb-pane sb-pane-options" style="display:none"></div>
             </div>
         </div>
+        <div class="sb-menu-sheet" style="display:none" role="dialog" aria-label="Table menu"></div>
         <div class="sb-overlay" style="display:none"></div>
+    </div>
+    <div class="sb-portrait-zoom" style="display:none" role="dialog" aria-label="Opponent portrait">
+        <div class="sb-portrait-zoom-card">
+            <img class="sb-portrait-zoom-img" alt="">
+            <div class="sb-portrait-zoom-foot">
+                <span class="sb-portrait-zoom-name"></span>
+                <button type="button" class="sb-portrait-zoom-close">Close</button>
+            </div>
+        </div>
     </div>
 </div>
 </body>

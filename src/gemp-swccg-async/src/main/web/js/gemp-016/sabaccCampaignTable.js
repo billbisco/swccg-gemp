@@ -107,6 +107,33 @@
         setTimeout(function () { left = 0; one(); }, 2500);
     };
 
+
+    /** The campaign scenes show these people from the taller scene portraits. The table used a wider crop of the same art. */
+    var SCENE_PORTRAIT = {
+        "images/sabacc/campaign/rystall.png": "images/sabacc/people/rystall.jpg",
+        "images/sabacc/campaign/cc-technician.png": "images/sabacc/people/technician.jpg",
+        "images/sabacc/lando-light.png": "images/sabacc/people/lando-light.jpg",
+        "images/sabacc/lando-dark.png": "images/sabacc/people/lando-dark.jpg"
+    };
+
+    P.scenePortrait = function (src) {
+        if (!src)
+            return src;
+        var key = String(src).replace(/^\.?\//, "");
+        var q = key.indexOf("?");
+        if (q >= 0)
+            key = key.substring(0, q);
+        return SCENE_PORTRAIT[key] || src;
+    };
+
+    P.useScenePortrait = function () {
+        var img = this.$(".sb-portrait");
+        var src = img.attr("src");
+        var next = this.scenePortrait(src);
+        if (next && next !== src)
+            img.attr("src", next);
+    };
+
     var draw = P.draw;
     P.draw = function () {
         draw.apply(this, arguments);
@@ -114,6 +141,16 @@
         if (v && v.campaign) {
             this.campaignFacts = v.campaign;
             this.drawCampaign(v);
+        }
+        if (v && (v.campaign || v.prologue)) {
+            this.useScenePortrait();
+            var img = this.$(".sb-portrait")[0];
+            var that = this;
+            if (img && !img.getAttribute("data-face-fit")) {
+                img.setAttribute("data-face-fit", "1");
+                $(img).bind("load", function () { that.fit(); });
+            }
+            this.fit();
         }
         if (v && Host.hosted)
             this.readyForHost();
@@ -126,7 +163,7 @@
         if (!this.campaignDressed) {
             this.campaignDressed = true;
             $("body").addClass("sb-campaign");
-            var title = this.$(".sb-game").empty().text(c.chapterTitle || "Sabacc Campaign");
+            var title = this.titleText(c.chapterTitle || "Sabacc Campaign");
             if (c.role === "boss")
                 title.append($("<span class='sb-camp-boss'>Boss</span>"));
             this.$(".sb-place").text((t.lair || "") + (t.variant ? " · " + t.variant + " Sabacc" : "") + " · Campaign");
@@ -153,7 +190,15 @@
         var meter = this.$(".sb-camp-bank");
         var who = t.dealer ? this.shortName(t.dealer) + "'s" : "Their";
         meter.find(".sb-camp-bank-who").text(who.charAt(0).toUpperCase() + who.slice(1) + " bank");
-        meter.find(".sb-camp-bank-amount").text(c.beaten ? "broken!" : this.money(left, v.currency) + " / " + this.money(bank, v.currency));
+        var amount = meter.find(".sb-camp-bank-amount").empty();
+        if (c.beaten) {
+            amount.text("broken!").removeAttr("title");
+        } else {
+            var fullAmount = this.money(left, v.currency) + " / " + this.money(bank, v.currency);
+            amount.attr("title", fullAmount)
+                .append($("<span class='sb-camp-bank-full'></span>").text(fullAmount))
+                .append($("<span class='sb-camp-bank-short'></span>").text(Number(left || 0).toLocaleString() + " / " + Number(bank || 0).toLocaleString()));
+        }
         meter.find(".sb-camp-bank-fill").css("width", (c.beaten ? 0 : share * 100) + "%");
         meter.toggleClass("sb-camp-bank-low", share < 0.25 && !c.beaten);
         if (this.lastBankLeft != null && left < this.lastBankLeft) {

@@ -32,11 +32,19 @@ public class SabaccTableWebClientTests {
         String html = Files.readString(WEB.resolve("sabacc.html"), StandardCharsets.UTF_8);
         int last = 0;
         for (String script : new String[]{"jquery/jquery.touchSwipe.js", "cards/Card.js", "cards/CardAccess.js", "cards/CardDisplay.js",
-                "cards/CardInfoDialog.js", "sabaccTable.js", "sabaccShowdown.js", "sabaccCampaignTable.js", "sabaccPrologueTable.js"}) {
+                "cards/CardInfoDialog.js", "viewMode.js", "sabaccTable.js", "sabaccShowdown.js", "sabaccCampaignTable.js", "sabaccPrologueTable.js"}) {
             int at = html.indexOf("/" + script + "\"");
             assertTrue(at > last, script);
             last = at;
         }
+    }
+
+    @Test
+    public void viewportUsesSafeAreaAndNeverBlocksPinchZoom() throws IOException {
+        String html = Files.readString(WEB.resolve("sabacc.html"), StandardCharsets.UTF_8);
+        assertTrue(html.contains("viewport-fit=cover"), "sabacc.html should set viewport-fit=cover");
+        assertTrue(!html.contains("user-scalable=no") && !html.contains("maximum-scale=1"),
+                "sabacc.html must never block pinch-zoom");
     }
 
     private static boolean nodeAvailable() {

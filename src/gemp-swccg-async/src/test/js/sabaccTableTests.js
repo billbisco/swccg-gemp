@@ -144,4 +144,105 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.strictEqual(said.length, 2);
 }
 
+//test: ViewMode per-game storage, tablet-defaults-mobile, query override, and orientation with open keyboard (swccg-guild/work#1961, #1962)
+{
+    const storeMap = {};
+    const store = {
+        getItem: (k) => (k in storeMap ? storeMap[k] : null),
+        setItem: (k, v) => { storeMap[k] = String(v); },
+        removeItem: (k) => { delete storeMap[k]; }
+    };
+    const ctx = vm.createContext({window: {localStorage: store, location: {search: ''}}});
+    vm.runInContext(fs.readFileSync(path.join(dir, 'viewMode.js'), 'utf8'), ctx, {filename: 'viewMode.js'});
+    const VM = ctx.ViewMode;
+
+    // Per-game isolation: Sabacc and Hall store separate choices
+    assert.strictEqual(VM.key('sabacc'), 'gempViewMode.sabacc');
+    assert.strictEqual(VM.key('hall'), 'gempViewMode.hall');
+    assert.strictEqual(VM.resolve('sabacc', 412, 915, {touch: true, store}).active, 'mobile');
+    assert.strictEqual(VM.resolve('sabacc', 412, 915, {touch: true, store}).orientation, 'upright');
+    VM.set('sabacc', 'desktop', store);
+    assert.strictEqual(VM.resolve('sabacc', 412, 915, {touch: true, store}).active, 'desktop');
+    assert.strictEqual(VM.resolve('hall', 412, 915, {touch: true, store}).active, 'mobile'); // independent!
+    VM.set('sabacc', 'auto', store);
+    assert.strictEqual(VM.get('sabacc', store), 'auto');
+
+    // Tablet (820x1180 touch) defaults to mobile under Automatic
+    assert.strictEqual(VM.autoDefault(820, 1180, {touch: true}), 'mobile');
+    assert.strictEqual(VM.resolve('sabacc', 820, 1180, {touch: true, store}).active, 'mobile');
+    assert.strictEqual(VM.resolve('sabacc', 820, 1180, {touch: true, store}).orientation, 'upright');
+
+    // Desktop (1440x900 non-touch) defaults to desktop under Automatic
+    assert.strictEqual(VM.autoDefault(1440, 900, {touch: false}), 'desktop');
+    assert.strictEqual(VM.resolve('sabacc', 1440, 900, {touch: false, store}).active, 'desktop');
+
+    // Landscape phone (915x412) picks side; portrait phone with soft keyboard (412x360) stays upright
+    assert.strictEqual(VM.resolve('sabacc', 915, 412, {touch: true, store}).orientation, 'side');
+    assert.strictEqual(VM.resolve('sabacc', 412, 360, {touch: true, store}).orientation, 'upright');
+
+    // URL query override (?viewMode=desktop)
+    assert.strictEqual(VM.resolve('sabacc', 412, 915, {touch: true, store, search: '?gameId=1&viewMode=desktop'}).active, 'desktop');
+}
+
+//test: phoneSizes computes sane card dimensions for upright phone, sideways phone, and tablet (swccg-guild/work#1961)
+{
+    const p = Object.create(T);
+    const up = p.phoneSizes(412, 915, false);
+    assert.ok(up.hand >= 60 && up.hand <= 120 && up.dealer >= 40 && up.dealer <= 80, JSON.stringify(up));
+    const side = p.phoneSizes(915, 412, true);
+    assert.ok(side.hand >= 56 && side.hand <= 110 && side.dealer >= 40 && side.dealer <= 80, JSON.stringify(side));
+    const tab = p.phoneSizes(820, 1180, false);
+    assert.ok(tab.hand >= up.hand && tab.handWidth >= up.handWidth, JSON.stringify(tab));
+}
+
+//test: Call the cheat? auto-closes any open mobile sheet so dealer cards are immediately tappable (swccg-guild/work#1961)
+{
+    const closed = [];
+    const fakeEl = () => {
+        const el = {ready: () => el, empty: () => el, append: () => el, prepend: () => el, text: () => el, addClass: () => el, bind: () => el};
+        return el;
+    };
+    const ctx = vm.createContext({document: {}, $: () => fakeEl()});
+    vm.runInContext(fs.readFileSync(path.join(dir, 'sabaccTable.js'), 'utf8'), ctx, {filename: 'sabaccTable.js'});
+    const page = Object.assign(Object.create(ctx.SabaccTablePage.prototype), {
+        sheetOpen: 'rules',
+        sheet: (name) => { closed.push(name); page.sheetOpen = name; },
+        $: () => fakeEl(),
+        moneyIcon: () => fakeEl(),
+        decide: () => {}
+    });
+    page.drawControls({role: 'punter', balance: 500, currency: 'credits', hand: 1, handInProgress: true, table: {dealer: 'Lando'}},
+        {id: 7, type: 'MULTIPLE_CHOICE', text: 'Call the cheat?', params: {results: ['Call the cheat', 'Let it go']}});
+    same(closed, [null]);
+    assert.strictEqual(page.sheetOpen, null);
+}
+
+//test: upright titles can drop the repeated "Sabacc" while other views keep the full title (#1961)
+{
+    const fake = () => {
+        const el = {parts: [], cls: '', textContent: ''};
+        el.empty = () => { el.parts = []; el.textContent = ''; return el; };
+        el.attr = (k, v) => { el[k] = v; return el; };
+        el.text = (v) => { el.textContent = v; return el; };
+        el.append = (child) => { el.parts.push(child); return el; };
+        return el;
+    };
+    const root = fake();
+    const ctx = vm.createContext({document: {}, $: (html) => {
+        const el = fake();
+        el.cls = String(html).indexOf('sb-game-suffix') >= 0 ? 'suffix' : '';
+        el.ready = () => el;
+        return el;
+    }});
+    vm.runInContext(fs.readFileSync(path.join(dir, 'sabaccTable.js'), 'utf8'), ctx, {filename: 'sabaccTable.js'});
+    const page = Object.assign(Object.create(ctx.SabaccTablePage.prototype), {$: () => root});
+    page.titleText('Cloud City Sabacc');
+    same(root.parts.map(x => [x.cls, x.textContent]), [['', 'Cloud City'], ['suffix', ' Sabacc']]);
+    assert.strictEqual(root.title, 'Cloud City Sabacc');
+    page.titleText('The Massassi outpost');
+    assert.strictEqual(root.textContent, 'The Massassi outpost');
+    page.titleText(' Sabacc');
+    assert.strictEqual(root.textContent, 'Sabacc');
+}
+
 console.log('sabacc table: ok');
