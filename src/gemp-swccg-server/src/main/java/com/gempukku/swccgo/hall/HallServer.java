@@ -1048,6 +1048,28 @@ public class HallServer extends AbstractServer {
     }
 
     /**
+     * Takes a Sabacc campaign table off the server and out of the Hall at once, when the campaign lets go of it while
+     * it is still running (the prologue skipped in the middle of its table). Used as the campaign's
+     * {@link com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.TableCloser}.
+     */
+    public void closeSabaccCampaignTable(String gameId) {
+        if (gameId == null)
+            return;
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            for (Map.Entry<String, RunningTable> entry : new HashMap<String, RunningTable>(_runningTables).entrySet()) {
+                SwccgGameMediator mediator = entry.getValue().getSwccgoGameMediator();
+                if (mediator != null && gameId.equals(mediator.getGameId()))
+                    _runningTables.remove(entry.getKey());
+            }
+            _swccgoServer.removeGame(gameId);
+            hallChanged();
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /**
      * A scripted table of the Sabacc campaign's prologue (swccg-guild/work#1802): rigged hands of real sabacc with a
      * coach. The dealer follows the script ({@link com.gempukku.swccgo.ai.sabacc.ScriptedSabaccAi}), the shoe and the
      * dealer's cheat are the script's ({@link com.gempukku.swccgo.sabacc.campaign.PrologueTable} as the hand hook), and

@@ -52,6 +52,7 @@ public class CampaignGamesHallTests {
                 _server.hallServer.createSabaccCampaignTable(_player, dealer, playersDeck, minBet, maxBet, money, info));
         campaign.setPrologueOpener((player, dealer, house, table) ->
                 _server.hallServer.createSabaccPrologueTable(_player, dealer, house, table));
+        campaign.setTableCloser(_server.hallServer::closeSabaccCampaignTable);
         campaign.setGameRunning(gameId -> _server.swccgoServer.getGameById(gameId) != null
                 && !_server.swccgoServer.getGameById(gameId).isFinished());
         campaign.start(NAME, false);
@@ -128,5 +129,80 @@ public class CampaignGamesHallTests {
         assertEquals(List.of(race), page.newGames);
         assertNull(page.tables.get(race).get("campaignPage"));
         assertFalse(page.tables.isEmpty());
+    }
+
+    /** Skipping the prologue in the middle of its table ends that table: the Hall has no ongoing Sabacc game afterwards. */
+    @Test
+    public void aPrologueTableSkippedMidMatchIsGoneFromTheHall() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueNext(NAME, 0);
+        String gameId = campaign.prologueSit(NAME);
+        assertNotNull(gameId);
+        campaign.prologueSkip(NAME);
+        SwccgGameMediator game = _server.swccgoServer.getGameById(gameId);
+        HallPage mine = openHall(_player);
+        //test1: the skipped table is gone from the server
+        assertNull(game); //test1
+        //test2: the Hall lists no ongoing game for it
+        assertNull(mine.tables.get(gameId)); //test2
+    }
+
+    /** Leaving for the Hall in the middle of a campaign match ends it: the game is gone, and the opponent can be faced again. */
+    @Test
+    public void aCampaignMatchLeftForTheHallIsEnded() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueSkip(NAME);
+        String gameId = campaign.sit(NAME, "kitwik");
+        assertNotNull(gameId);
+        int purse = (Integer) campaign.view(NAME).get("purse");
+        assertNotNull(openHall(_player).tables.get(gameId));
+        Map<String, Object> after = campaign.leave(NAME);
+        //test1: the match is gone from the server
+        assertNull(_server.swccgoServer.getGameById(gameId)); //test1
+        //test5: and gone from the Hall, because it no longer exists
+        assertNull(openHall(_player).tables.get(gameId)); //test5
+        //test2: the campaign no longer holds the player at a table
+        assertNull(after.get("activeGameId")); //test2
+        //test3: the purse is what it was, and nothing was won
+        assertEquals(purse, after.get("purse")); //test3
+        //test4: the player can sit down with that opponent again
+        String again = campaign.sit(NAME, "kitwik");
+        assertNotNull(again); //test4
+        assertFalse(gameId.equals(again)); //test4
+    }
+
+    /** Leaving for the Hall in the middle of a prologue table ends that table; the prologue itself goes on. */
+    @Test
+    public void aPrologueTableLeftForTheHallIsEnded() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueNext(NAME, 0);
+        String gameId = campaign.prologueSit(NAME);
+        assertNotNull(gameId);
+        Map<String, Object> after = campaign.leave(NAME);
+        //test1: the table is gone from the server
+        assertNull(_server.swccgoServer.getGameById(gameId)); //test1
+        //test2: the prologue is still there, without that table
+        Map<String, Object> prologue = (Map<String, Object>) after.get("prologue");
+        assertNotNull(prologue); //test2
+        assertNull(prologue.get("gameId")); //test2
+    }
+
+    /** A refresh or a closed tab sends no leave: the campaign page, loaded again, finds the same match still running. */
+    @Test
+    public void aRefreshedCampaignMatchKeepsRunning() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueSkip(NAME);
+        String gameId = campaign.sit(NAME, "kitwik");
+        Map<String, Object> again = campaign.view(NAME);
+        //test1: the same match is still the campaign's
+        assertEquals(gameId, again.get("activeGameId")); //test1
+        //test2: and still running on the server
+        assertNotNull(_server.swccgoServer.getGameById(gameId)); //test2
+        assertFalse(_server.swccgoServer.getGameById(gameId).isFinished()); //test2
+        //test3: and the Hall still lists it as the player's playing game, with its link to the campaign
+        Map<String, String> row = openHall(_player).tables.get(gameId);
+        assertNotNull(row); //test3
+        assertEquals("true", row.get("playing")); //test3
+        assertEquals("campaign.html", row.get("campaignPage")); //test3
     }
 }

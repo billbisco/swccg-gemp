@@ -266,6 +266,7 @@ public class ServerBuilder {
                     hall.createSabaccPrologueTable(players.getPlayer(player), dealer, house, table));
             // A finished game stays on the server for a while: a table that ended by conceding or by the idle clock
             // must not keep the player from the next one
+            campaign.setTableCloser(hall::closeSabaccCampaignTable);
             campaign.setGameRunning(gameId -> {
                 com.gempukku.swccgo.game.SwccgGameMediator game = games.getGameById(gameId);
                 return game != null && !game.isFinished();

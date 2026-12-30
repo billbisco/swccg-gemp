@@ -67,6 +67,15 @@ var SabaccCampaignPage = (function () {
             that.drawSound();
         });
         CampaignHost.setMusic(SabaccScenes.music);
+        // The Hall link, while a match of this campaign is running: leaving for the Hall ends the match
+        $("a.cp-back").click(function (e) {
+            var state = that.state || {};
+            if (!(state.activeGameId || (state.prologue && state.prologue.gameId)))
+                return;
+            e.preventDefault();
+            var href = $(this).attr("href");
+            that.post("/sabacc/campaign/leave", {}, function () { window.location.href = href; });
+        });
         $(document).keydown(function (e) {
             if ($(".cp-story").is(":visible") && (e.which === 13 || e.which === 32 || e.which === 39)) {
                 e.preventDefault();
