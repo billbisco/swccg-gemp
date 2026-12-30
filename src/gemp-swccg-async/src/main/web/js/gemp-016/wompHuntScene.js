@@ -199,7 +199,7 @@ WompHuntScene.prototype.boom = function () {
     if (this.farms && this.mode === "farms") {
         var fx = (this.mouseX || this.w * 0.5) / Math.max(1, this.w);
         var fy = (this.mouseY || this.h * 0.45) / Math.max(1, this.h);
-        this.farms.shoot(fx, fy);
+        this.farms.shoot(fx, fy, false);
         return;
     }
     if (this.canyon && this.canyon.ok) {
@@ -276,7 +276,20 @@ WompHuntScene.prototype.heavyBeamEnd = function (ax, ay, w, h) {
 };
 
 WompHuntScene.prototype.fireHeavy = function () {
-    if (this.mode !== "fly" || !(this.canyon && this.canyon.ok) || !this.heavyReady())
+    if (!this.heavyReady())
+        return false;
+    if (this.mode === "farms" && this.farms) {
+        var fx = (this.mouseX || this.w * 0.5) / Math.max(1, this.w);
+        var fy = (this.mouseY || this.h * 0.45) / Math.max(1, this.h);
+        this.flash = 1;
+        this.heavyFlash = 1;
+        this.heavyReadyAt = this.clock + 2;
+        this.farms.shootHeavy(fx, fy);
+        if (this.onWeapon)
+            this.onWeapon("heavy");
+        return true;
+    }
+    if (this.mode !== "fly" || !(this.canyon && this.canyon.ok))
         return false;
     this.heavyBoom();
     if (this.onWeapon)
@@ -409,8 +422,6 @@ WompHuntScene.prototype.absorb = function (view) {
         this.dramas.push({
             id: id, npc: c.npc, x: c.x, y: c.y, eaten: !!c.eaten, scurrier: !!c.scurrier, t0: now
         });
-        if (c.eaten)
-            this.hurt = 1;
     }
     var sum = 0;
     var players = view.players || [];
@@ -460,11 +471,13 @@ WompHuntScene.prototype.draw = function (dt) {
             var farmRatio = Math.min(window.devicePixelRatio || 1, 1.5);
             g.setTransform(farmRatio, 0, 0, farmRatio, 0, 0);
             this.farms.drawPeople(g, w, h, this);
-            this.drawFarmDestiny(g, w, h);
-            this.farms.drawMap(g, w);
-            this.drawFarmHud(g, w, h);
-            if (this.mode === "farms")
+            this.farms.drawBolts(g, w, h);
+            if (this.mode === "farms") {
+                this.drawFarmDestiny(g, w, h);
+                this.farms.drawMap(g, w);
+                this.drawFarmHud(g, w, h);
                 this.drawReticle(g, w, h);
+            }
             return;
         }
         var canyonFlying = (this.mode === "fly" || this.mode === "handoff") && !(this.canyon.openingOn);
@@ -865,10 +878,6 @@ WompHuntScene.prototype.drawVignette = function (g, w, h) {
     v.addColorStop(1, "rgba(0,0,0,0.42)");
     g.fillStyle = v;
     g.fillRect(0, 0, w, h);
-    if (this.hurt > 0) {
-        g.fillStyle = "rgba(120, 0, 0, " + (this.hurt * 0.28) + ")";
-        g.fillRect(0, 0, w, h);
-    }
 };
 
 WompHuntScene.prototype.projectWorld = function (point, w, h) {
@@ -923,51 +932,8 @@ WompHuntScene.prototype.drawHeavyBeam = function (g, x0, y0, x1, y1, head, fade,
     g.fill();
 };
 
-WompHuntScene.prototype.drawCanyonBolts = function (g, w, h) {
-    var shots = this.canyonShots || [];
-    var s, shot, aim, travel, tail, head, origins, i, ox, oy, x0, y0, x1, y1, fade, width;
-    if (!shots.length)
-        return;
-    origins = [
-        { x: w * 0.38, y: h * 1.06 },
-        { x: w * 0.62, y: h * 1.06 }
-    ];
-    g.lineCap = "round";
-    for (s = 0; s < shots.length; s++) {
-        shot = shots[s];
-        aim = { x: shot.x, y: shot.y };
-        // Keep the beam tip on the world hit while the ship is still moving.
-        if (shot.heavy && shot.point)
-            aim = this.projectWorld(shot.point, w, h);
-        travel = Math.min(1, shot.age / shot.life);
-        if (shot.heavy) {
-            // One center cannon. The beam is wide at the gun and thins as it flies away.
-            fade = travel < 0.78 ? 1 : Math.max(0, 1 - (travel - 0.78) / 0.22);
-            head = Math.min(1, shot.age / (shot.travel || 0.18));
-            this.drawHeavyBeam(g, w * 0.5, h * 1.04, aim.x, aim.y, head, fade, shot.kind === "sky");
-            continue;
-        }
-        // Guns sit behind the camera. Each volley flies on its own clock.
-        head = Math.max(0.1, travel);
-        tail = Math.max(0, head - 0.28);
-        for (i = 0; i < origins.length; i++) {
-            ox = origins[i].x;
-            oy = origins[i].y;
-            x0 = ox + (aim.x - ox) * tail;
-            y0 = oy + (aim.y - oy) * tail;
-            x1 = ox + (aim.x - ox) * head;
-            y1 = oy + (aim.y - oy) * head;
-            g.strokeStyle = "rgba(255, 64, 42, 0.9)";
-            g.lineWidth = 6;
-            g.beginPath();
-            g.moveTo(x0, y0);
-            g.lineTo(x1, y1);
-            g.stroke();
-            g.strokeStyle = "rgba(255, 244, 220, 0.95)";
-            g.lineWidth = 2;
-            g.stroke();
-        }
-    }
+WompHuntScene.prototype.drawCanyonBolts = function () {
+    // Canyon bolts now live in the Three.js scene and leave the T-16 guns.
 };
 
 WompHuntScene.prototype.folkFrame = function (person) {
@@ -1098,7 +1064,7 @@ WompHuntScene.prototype.drawFarmDestiny = function (g, w, h) {
             g.fillStyle = "#ffe7bf";
             g.font = "bold 16px Georgia";
             g.textAlign = "center";
-            g.fillText("ferocity " + d.ferocity + " vs " + d.power, 0, cardH * 0.62);
+            g.fillText("ferocity " + d.ferocity + " vs defense " + d.power, 0, cardH * 0.62);
         }
     }
     g.restore();
@@ -1117,7 +1083,7 @@ WompHuntScene.prototype.drawFarmHud = function (g, w, h) {
     g.fillStyle = "#ff5a4a";
     g.fillText("Farmers lost " + farms.lost, 22, 94);
     g.fillStyle = "#f6ead4";
-    g.fillText("Rats left " + farms.ratsLeft() + "   Strikes " + farms.strikes + "/3", 22, 114);
+    g.fillText("Rats left " + farms.ratsLeft() + "   Hull " + farms.strikes + "/3", 22, 114);
 };
 
 WompHuntScene.prototype.canyonHandoffSoon = function () {

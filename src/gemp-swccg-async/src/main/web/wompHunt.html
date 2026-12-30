@@ -25,7 +25,13 @@
     <button id="thrust-gun" type="button">THRUST</button>
     <div id="thrust-meter"><b>THRUST</b><i></i></div>
     <div id="gun-hint">Hold to fire · right mouse is heavy · tap the gun button to switch</div>
+    <button id="hunt-options" type="button" aria-expanded="false" aria-controls="hunt-audio">OPTIONS</button>
+    <div id="hunt-audio" hidden>
+        <div id="hunt-music" class="hunt-audio"><button id="music-btn" type="button" aria-label="Mute the music"></button><span>MUSIC</span><input id="music-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Music volume"></div>
+        <div id="hunt-sfx" class="hunt-audio"><button id="sfx-btn" type="button" aria-label="Mute sound effects"></button><span>SFX</span><input id="sfx-volume" type="range" min="0" max="100" step="5" value="45" aria-label="Sound effects volume"></div>
+    </div>
     <div id="clips"></div>
+    <div id="scene-fade"></div>
     <div id="intro">
         <div class="brief">
             <p class="kicker">Tatooine Planetary Defense · Mission Order</p>
@@ -38,72 +44,88 @@
         </div>
     </div>
     <div id="pilots" style="display:none">
-        <div class="brief garage-card">
+        <div class="brief garage-card setup-card">
             <p class="kicker">Tatooine Planetary Defense · Flight roster</p>
             <h1>CHOOSE YOUR PILOT</h1>
-            <div class="garage-row">
-                <button class="pick pilot" id="pick-rebel" type="button">
-                    <img src="img/womp-canyon/pilot-rebel.png" alt="Rebel Pilot">
-                    <span>Permanent pilot</span>
-                </button>
-                <button class="pick pilot" id="pick-luke-pilot" type="button">
-                    <img src="img/womp-canyon/pilot-luke.png" alt="Luke">
-                    <span>Luke Skywalker</span>
-                </button>
-                <button class="pick pilot" id="pick-biggs" type="button">
-                    <img src="img/womp-canyon/pilot-biggs.png" alt="Biggs Darklighter">
-                    <span>Biggs Darklighter</span>
-                </button>
+            <div class="setup-stage">
+                <div class="garage-row">
+                    <button class="pick pilot" id="pick-rebel" type="button">
+                        <img src="https://res.starwarsccg.org/cards/Premiere-Light/large/rebelpilot.gif" alt="Rebel Pilot">
+                        <span>Permanent pilot</span>
+                    </button>
+                    <button class="pick pilot" id="pick-luke-pilot" type="button">
+                        <img src="https://res.starwarsccg.org/cards/Premiere-Light/large/lukeskywalker.gif" alt="Luke Skywalker">
+                        <span>Luke Skywalker</span>
+                    </button>
+                    <button class="pick pilot" id="pick-biggs" type="button">
+                        <img src="https://res.starwarsccg.org/cards/Premiere-Light/large/biggsdarklighter.gif" alt="Biggs Darklighter">
+                        <span>Biggs Darklighter</span>
+                    </button>
+                </div>
             </div>
-            <p class="order" id="pilot-quote">Select a pilot to hear the briefing.</p>
-            <button class="go pick-go" id="pilot-next" type="button" disabled>Select</button>
+            <p class="order setup-quote" id="pilot-quote">Select a pilot to hear the briefing.</p>
+            <div class="setup-actions">
+                <button class="go pick-go" id="pilot-next" type="button" disabled>Select</button>
+                <button class="back" id="pilot-back" type="button">Back</button>
+            </div>
         </div>
     </div>
     <div id="garage" style="display:none">
-        <div class="brief garage-card">
+        <div class="brief garage-card setup-card">
             <p class="kicker">Incom Motors · Tatooine lot</p>
             <h1>CHOOSE YOUR T-16</h1>
-            <p class="order">Finest vehicles ever designed.</p>
-            <div class="garage-row">
-                <button class="arrow" id="ship-prev" type="button" aria-label="Previous ship">‹</button>
-                <button class="pick" id="pick-incom" type="button">
-                    <img src="img/womp-canyon/incom-t16.gif" alt="Incom T-16 Skyhopper">
-                    <span>Incom T-16 Skyhopper</span>
-                </button>
-                <button class="pick" id="pick-luke" type="button">
-                    <img src="img/womp-canyon/lukes-t16.gif" alt="Luke's T-16 Skyhopper">
-                    <span>Luke's T-16 Skyhopper</span>
-                </button>
-                <button class="pick empty" id="pick-blank-ship" type="button" aria-label="No other vehicle">
-                    <span class="loadout"> </span>
-                    <span> </span>
-                </button>
-                <button class="arrow" id="ship-next" type="button" aria-label="Next ship">›</button>
+            <div class="setup-stage">
+                <div class="garage-row">
+                    <button class="arrow" id="ship-prev" type="button" aria-label="Previous ship">‹</button>
+                    <button class="pick" id="pick-incom" type="button">
+                        <img src="img/womp-canyon/incom-t16.gif" alt="Incom T-16 Skyhopper">
+                        <span>Incom T-16 Skyhopper</span>
+                    </button>
+                    <button class="pick" id="pick-luke" type="button">
+                        <img src="img/womp-canyon/lukes-t16.gif" alt="Luke's T-16 Skyhopper">
+                        <span>Luke's T-16 Skyhopper</span>
+                    </button>
+                    <button class="pick empty" id="pick-blank-ship" type="button" aria-label="No other vehicle">
+                        <span class="loadout"> </span>
+                        <span> </span>
+                    </button>
+                    <button class="arrow" id="ship-next" type="button" aria-label="Next ship">›</button>
+                </div>
+                <div class="engineer-nudge">
+                    <img src="img/womp-canyon/incom-engineer-photo.png" alt="Incom Engineer">
+                    <p id="garage-line">Two ships. That's the catalogue.</p>
+                </div>
             </div>
-            <div class="engineer-nudge">
-                <img src="img/womp-canyon/incom-engineer-photo.png" alt="Incom Engineer">
-                <p id="garage-line">Finest vehicles ever designed.</p>
+            <p class="order setup-quote">Finest vehicles ever designed.</p>
+            <div class="setup-actions">
+                <button class="go pick-go" id="garage-next" type="button" disabled>Select</button>
+                <button class="back" id="garage-back" type="button">Back</button>
             </div>
-            <button class="go pick-go" id="garage-next" type="button" disabled>Select</button>
         </div>
     </div>
     <div id="weapons" style="display:none">
-        <div class="brief garage-card">
+        <div class="brief garage-card setup-card">
             <p class="kicker">Incom Motors · Armory</p>
             <h1>CHOOSE YOUR WEAPONS</h1>
-            <div class="garage-row">
-                <button class="arrow" id="gun-prev" type="button" aria-label="Previous weapon">‹</button>
-                <button class="pick chosen" id="pick-standard" type="button">
-                    <span class="loadout">Standard T-16 weapons</span>
-                    <span>The factory kit. Already fitted.</span>
-                </button>
-                <button class="pick empty" id="pick-empty" type="button">
-                    <span class="loadout"> </span>
-                    <span> </span>
-                </button>
-                <button class="arrow" id="gun-next" type="button" aria-label="Next weapon">›</button>
+            <div class="setup-stage">
+                <div class="garage-row">
+                    <button class="arrow" id="gun-prev" type="button" aria-label="Previous weapon">‹</button>
+                    <button class="pick chosen" id="pick-standard" type="button">
+                        <span class="loadout">Standard T-16 weapons</span>
+                        <span>The factory kit. Already fitted.</span>
+                    </button>
+                    <button class="pick empty" id="pick-empty" type="button" aria-label="No other weapon">
+                        <span class="loadout"> </span>
+                        <span> </span>
+                    </button>
+                    <button class="arrow" id="gun-next" type="button" aria-label="Next weapon">›</button>
+                </div>
             </div>
-            <button class="go pick-go" id="weapons-go" type="button">Launch</button>
+            <p class="order setup-quote">Factory kit. Already fitted.</p>
+            <div class="setup-actions">
+                <button class="go pick-go" id="weapons-go" type="button">Launch</button>
+                <button class="back" id="weapons-back" type="button">Back</button>
+            </div>
         </div>
     </div>
     <div id="engineer" style="display:none">

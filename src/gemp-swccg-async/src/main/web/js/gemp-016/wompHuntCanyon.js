@@ -317,6 +317,7 @@
         this.rockMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.02 });
         this.loadMaps();
         this.addSky();
+        this.addDesertFloor();
         ensurePath(COUNT * CHUNK + 80);
         var i;
         for (i = 0; i < COUNT; i++)
@@ -338,6 +339,10 @@
         this.ship = null;
         this.shipTemplate = null;
         this.pendingShips = [];
+        // Same muzzle frame as the farms T-16. Nose is local -Z, aft is +Z.
+        this.gunL = new THREE.Vector3(-0.32, 1.90, -0.78);
+        this.gunR = new THREE.Vector3(0.32, 1.90, -0.78);
+        this.heavyGun = new THREE.Vector3(0, 0.82, -2.42);
         this.lukeMap = new THREE.TextureLoader().load("img/womp-canyon/t16-luke.jpg");
         this.lukeMap.flipY = false;
         this.lukeMap.colorSpace = THREE.SRGBColorSpace;
@@ -503,7 +508,7 @@
         rat.rockKey = null;
         rat.mode = "roam";
         rat.down = false;
-        rat.body.visible = true;
+        rat.body.visible = !this.ratsHeld;
         this.resetRatPose(rat);
         // Most rats wait behind a large rock and walk out as the camera gets close.
         if (side !== 0) {
@@ -679,6 +684,7 @@
                 this.stepDownRat(rat, i);
                 continue;
             }
+            rat.body.visible = this.clock >= (this.ratsRevealAt || 0) + i * 0.03 && rat.s > this.camS + 24;
             if (rat.mode === "wait") {
                 if (rat.rockS - this.camS < RAT_EMERGE_AHEAD)
                     this.beginEmerge(rat);
@@ -797,17 +803,42 @@
         return best;
     }
 
+    Canyon.prototype.skipWorldHit = function (obj) {
+        var node = obj;
+        if (!obj)
+            return true;
+        if (obj === this.sky || obj.type === "Sprite")
+            return true;
+        if (obj.userData && obj.userData.bolt)
+            return true;
+        while (node) {
+            if (node === this.ship)
+                return true;
+            node = node.parent;
+        }
+        return false;
+    };
+
+    Canyon.prototype.muzzleWorld = function (local) {
+        var point = local.clone();
+        if (this.ship) {
+            this.ship.updateMatrixWorld(true);
+            this.ship.localToWorld(point);
+        }
+        return point;
+    };
+
     Canyon.prototype.shoot = function (sx, sy, w, h) {
         var ndc, hits, i, hit, rat, aim;
         if (!this.ok || !this.rats.length)
             return null;
         ndc = new THREE.Vector2((sx / Math.max(1, w)) * 2 - 1, -(sy / Math.max(1, h)) * 2 + 1);
-        // Camera ray finds the aim point. The bolts then leave the nose and fly to that point.
+        // Camera ray finds the aim point. The bolts then leave the T-16 guns and fly to that point.
         this.raycaster.setFromCamera(ndc, this.camera);
         hits = this.raycaster.intersectObjects(this.scene.children, true);
         hit = null;
         for (i = 0; i < hits.length; i++) {
-            if (hits[i].object === this.sky || hits[i].object.type === "Sprite")
+            if (this.skipWorldHit(hits[i].object))
                 continue;
             hit = hits[i];
             break;
@@ -816,7 +847,7 @@
         rat = hit ? this.ratFromHit(hit.object) : null;
         if (!rat || rat.down)
             rat = this.ratNearScreen(sx, sy, w, h, 58);
-        // Visual bolts are drawn from behind the camera. Hits still use the camera ray.
+        this.fireGuns(aim, false);
         this.shots += 1;
         if (rat && !rat.down)
             this.downRat(rat);
@@ -863,7 +894,7 @@
         var i, obj, point = null;
         for (i = 0; i < hits.length; i++) {
             obj = hits[i].object;
-            if (obj === this.sky || obj.type === "Sprite")
+            if (this.skipWorldHit(obj))
                 continue;
             if (this.ratFromHit(obj))
                 continue;
@@ -883,7 +914,7 @@
         var i, obj;
         for (i = 0; i < hits.length; i++) {
             obj = hits[i].object;
-            if (obj === this.sky || obj.type === "Sprite")
+            if (this.skipWorldHit(obj))
                 continue;
             if (this.ratFromHit(obj))
                 continue;
@@ -912,7 +943,7 @@
         hits = this.raycaster.intersectObjects(this.scene.children, true);
         for (i = 0; i < hits.length; i++) {
             obj = hits[i].object;
-            if (obj === this.sky || obj.type === "Sprite")
+            if (this.skipWorldHit(obj))
                 continue;
             if (this.ratFromHit(obj))
                 continue;
@@ -1015,7 +1046,7 @@
         var i, obj;
         for (i = 0; i < hits.length; i++) {
             obj = hits[i].object;
-            if (obj === this.sky || obj.type === "Sprite")
+            if (this.skipWorldHit(obj))
                 continue;
             if (this.ratFromHit(obj))
                 continue;
@@ -1026,9 +1057,15 @@
         return false;
     }
 
-    // Hits follow the drawn beam: nose at the bottom center, out to the far end.
+    Canyon.prototype.projectMuzzle = function (local, w, h) {
+        var v = this.muzzleWorld(local).project(this.camera);
+        return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
+    };
+
+    // Hits follow the drawn beam from the belly cannon out to the far end.
     Canyon.prototype.ratsOnHeavyRay = function (sx, sy, w, h, endX, endY) {
-        var muzzleX = w * 0.5, muzzleY = h * 1.04;
+        var muzzle = this.ship ? this.projectMuzzle(this.heavyGun, w, h) : { x: w * 0.5, y: h * 0.72 };
+        var muzzleX = muzzle.x, muzzleY = muzzle.y;
         var dx = (endX == null ? sx : endX) - muzzleX;
         var dy = (endY == null ? sy : endY) - muzzleY;
         var len2 = dx * dx + dy * dy || 1;
@@ -1059,9 +1096,10 @@
     }
 
     Canyon.prototype.shootHeavy = function (sx, sy, w, h, endX, endY) {
-        var trace, i, hits = 0, rat, v, px, py;
+        var trace, i, hits = 0, rat, v, px, py, tracePoint;
         if (!this.ok || !this.rats.length)
             return null;
+        tracePoint = this.traceHeavy(sx, sy, w, h);
         trace = this.ratsOnHeavyRay(sx, sy, w, h, endX, endY);
         for (i = 0; i < trace.rats.length; i++) {
             if (this.downRat(trace.rats[i]))
@@ -1084,29 +1122,78 @@
                     hits += 1;
             }
         }
+        this.fireGuns(tracePoint, true);
         this.shots += 1;
         this.lastShot = { hit: hits > 0, hits: hits, heavy: true };
         return this.lastShot;
     }
 
-    Canyon.prototype.spawnBolt = function (from, to) {
-        var geo = new THREE.BufferGeometry().setFromPoints([from.clone(), to.clone()]);
-        var mat = new THREE.LineBasicMaterial({ color: 0xff5533, transparent: true, opacity: 1 });
-        var line = new THREE.Line(geo, mat);
-        this.scene.add(line);
-        this.bolts.push({ line: line, age: 0, life: 0.22 });
-    }
+    Canyon.prototype.fireGuns = function (aim, heavy) {
+        if (!aim)
+            return;
+        if (heavy)
+            this.spawnBolt(this.heavyGun, aim, true);
+        else {
+            this.spawnBolt(this.gunL, aim, false);
+            this.spawnBolt(this.gunR, aim, false);
+        }
+    };
+
+    Canyon.prototype.spawnBolt = function (fromLocal, aim, heavy) {
+        var from = this.muzzleWorld(fromLocal);
+        var mesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(heavy ? 0.62 : 0.3, heavy ? 0.28 : 0.16, 1, 8),
+            new THREE.MeshBasicMaterial({
+                color: heavy ? 0xb8ffd0 : 0xff4a2a,
+                transparent: true,
+                opacity: 0.95,
+                blending: THREE.AdditiveBlending,
+                depthTest: true,
+                depthWrite: false,
+                fog: false
+            })
+        );
+        mesh.userData.bolt = true;
+        this.scene.add(mesh);
+        this.bolts.push({
+            mesh: mesh,
+            from: from,
+            to: aim.clone(),
+            age: 0,
+            life: heavy ? 0.42 : 0.32,
+            heavy: !!heavy
+        });
+        this.placeBolt(this.bolts[this.bolts.length - 1], 0.18, 0);
+    };
+
+    Canyon.prototype.placeBolt = function (bolt, head, tail) {
+        var dir = bolt.to.clone().sub(bolt.from);
+        var a = bolt.from.clone().addScaledVector(dir, tail);
+        var b = bolt.from.clone().addScaledVector(dir, Math.max(tail + 0.04, head));
+        var mid = a.clone().add(b).multiplyScalar(0.5);
+        var len = Math.max(0.2, a.distanceTo(b));
+        bolt.mesh.position.copy(mid);
+        bolt.mesh.scale.set(1, len, 1);
+        bolt.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+        bolt.mesh.material.opacity = Math.max(0, 1 - bolt.age / bolt.life);
+    };
 
     Canyon.prototype.stepBolts = function (dt) {
-        var i, bolt;
+        var i, bolt, head, tail;
         for (i = this.bolts.length - 1; i >= 0; i--) {
             bolt = this.bolts[i];
             bolt.age += dt;
-            bolt.line.material.opacity = Math.max(0, 1 - bolt.age / bolt.life);
+            if (!bolt.mesh) {
+                this.bolts.splice(i, 1);
+                continue;
+            }
+            head = Math.min(1, bolt.age / (bolt.life * 0.72));
+            tail = Math.max(0, head - (bolt.heavy ? 0.55 : 0.38));
+            this.placeBolt(bolt, head, tail);
             if (bolt.age >= bolt.life) {
-                this.scene.remove(bolt.line);
-                bolt.line.geometry.dispose();
-                bolt.line.material.dispose();
+                this.scene.remove(bolt.mesh);
+                bolt.mesh.geometry.dispose();
+                bolt.mesh.material.dispose();
                 this.bolts.splice(i, 1);
             }
         }
@@ -1182,6 +1269,33 @@
         this.scene.add(this.sun2);
     };
 
+    Canyon.prototype.addDesertFloor = function () {
+        var geo = new THREE.PlaneGeometry(980, 980, 1, 1);
+        this.desert = new THREE.Mesh(geo, this.groundMat);
+        this.desert.rotation.x = -Math.PI / 2;
+        this.desert.position.y = -0.06;
+        this.desert.receiveShadow = true;
+        this.scene.add(this.desert);
+        this.placeDesert();
+    };
+
+    Canyon.prototype.placeDesert = function () {
+        var geo, pos, uv, i, x, z;
+        if (!this.desert)
+            return;
+        this.desert.position.x = this.camera.position.x;
+        this.desert.position.z = this.camera.position.z;
+        geo = this.desert.geometry;
+        pos = geo.attributes.position;
+        uv = geo.attributes.uv;
+        for (i = 0; i < pos.count; i++) {
+            x = this.desert.position.x + pos.getX(i);
+            z = this.desert.position.z - pos.getY(i);
+            uv.setXY(i, x * 0.085, z * 0.085);
+        }
+        uv.needsUpdate = true;
+    };
+
     function makeSunSprite(size, core, halo, warmth) {
         var c = document.createElement("canvas");
         c.width = size;
@@ -1234,6 +1348,8 @@
         group.add(this.wallMesh(-1, sFront, sBack));
         group.add(this.wallMesh(1, sFront, sBack));
         this.addRocks(group, sFront, sBack, seed);
+        if (this.handoffOn)
+            this.sinkChunk(group, Math.min(1, this.handoffT / 3.4));
     };
 
     Canyon.prototype.groundMesh = function (sFront, sBack) {
@@ -1441,36 +1557,49 @@
         return ship;
     };
 
-    Canyon.prototype.placeOpeningRocks = function (p) {
-        var i, rock, ang, dist;
-        if (this.openingRocks)
-            return;
-        this.openingRocks = new THREE.Group();
-        for (i = 0; i < 10; i++) {
-            ang = (i / 10) * Math.PI * 2;
-            dist = 16 + (i % 3) * 4;
-            rock = new THREE.Mesh(
-                new THREE.DodecahedronGeometry(2.2 + (i % 4) * 0.6, 0),
-                new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.92 })
-            );
-            rock.position.set(p.x + Math.sin(ang) * dist, 1.2, p.z + Math.cos(ang) * dist);
-            rock.rotation.set(i * 0.4, i * 0.7, 0.2);
-            this.openingRocks.add(rock);
+    Canyon.prototype.resetForMission = function () {
+        var i, rat, rebuild = this.camS > 1 || this.handoffOn;
+        this.camS = 0;
+        this.clock = 0;
+        this.handoffOn = false;
+        this.handoffT = 0;
+        this.openingOn = false;
+        this.openingT = 0;
+        this.hits = 0;
+        this.shots = 0;
+        this.ratsHeld = true;
+        this.destiny = null;
+        this.folkOn = false;
+        if (rebuild) {
+            for (i = 0; i < this.chunks.length; i++)
+                this.fillChunk(this.chunks[i], i, i * CHUNK);
         }
-        this.scene.add(this.openingRocks);
+        this.sinkCanyonWalls(0);
+        for (i = 0; i < this.bolts.length; i++)
+            this.scene.remove(this.bolts[i].mesh);
+        this.bolts = [];
+        for (i = 0; i < this.rats.length; i++) {
+            rat = this.rats[i];
+            rat.down = false;
+            rat.emerging = false;
+            this.spawnFarRat(rat, i + 1, i % 3 === 2 ? 0 : (i % 2 === 0 ? -1 : 1));
+            rat.body.visible = false;
+        }
+        this.placeCamera();
     };
 
     Canyon.prototype.beginOpening = function () {
-        var p = samplePath(this.camS + 16);
+        var p = samplePath(this.camS);
         if (!this.ship) {
             this.ship = this.makeShip();
             this.scene.add(this.ship);
         }
         this.ship.visible = true;
-        this.ship.position.set(p.x, 2.4, p.z);
+        this.ship.position.set(p.x, 2.6, p.z);
         // Nose points along the canyon path. Heading 0 faces (0, 0, -1); path heading uses the same forward.
         this.ship.rotation.y = -p.h;
-        this.placeOpeningRocks(p);
+        if (this.openingRocks)
+            this.openingRocks.visible = false;
         this.openingOn = true;
         this.openingT = 0;
         this.ratsHeld = true;
@@ -1480,7 +1609,7 @@
     Canyon.prototype.endOpening = function () {
         this.openingOn = false;
         if (this.ship)
-            this.ship.visible = false;
+            this.ship.visible = true;
         if (this.openingRocks)
             this.openingRocks.visible = false;
     };
@@ -1488,7 +1617,25 @@
     Canyon.prototype.beginHandoff = function () {
         this.handoffOn = true;
         this.handoffT = 0;
+        this.ratsHeld = true;
         this.setRatsVisible(false);
+    };
+
+    Canyon.prototype.sinkChunk = function (chunk, u) {
+        var j, child, drop;
+        drop = Math.max(0, Math.min(1, u)) * 34;
+        for (j = 0; j < chunk.children.length; j++) {
+            child = chunk.children[j];
+            if (child.receiveShadow && !child.castShadow)
+                continue;
+            child.position.y = -drop;
+        }
+    };
+
+    Canyon.prototype.sinkCanyonWalls = function (u) {
+        var i;
+        for (i = 0; i < this.chunks.length; i++)
+            this.sinkChunk(this.chunks[i], u);
     };
 
     Canyon.prototype.setRatsVisible = function (on) {
@@ -1498,16 +1645,27 @@
     };
 
     Canyon.prototype.releaseRats = function () {
+        var i, rat;
         this.ratsHeld = false;
-        this.setRatsVisible(true);
+        this.ratsRevealAt = this.clock;
+        for (i = 0; i < this.rats.length; i++) {
+            rat = this.rats[i];
+            rat.down = false;
+            this.spawnFarRat(rat, i + 3, i % 3 === 2 ? 0 : (i % 2 === 0 ? -1 : 1));
+            rat.body.visible = false;
+        }
     };
 
     Canyon.prototype.placeOpeningCamera = function () {
         var ship = this.ship;
         var t = this.openingT;
-        var ang, radius, y;
+        var ang, radius, y, u, ease, p, back, ahead, chaseX, chaseY, chaseZ, lookX, lookY, lookZ;
+        var fromX, fromY, fromZ, fromLookX, fromLookY, fromLookZ;
         if (!ship)
             return;
+        p = samplePath(this.camS);
+        ship.position.set(p.x, 2.6, p.z);
+        ship.rotation.y = -p.h;
         if (t < 4.2) {
             ang = t * 0.85;
             radius = 11;
@@ -1519,43 +1677,67 @@
             );
             this.camera.lookAt(ship.position.x, ship.position.y + (ship.userData.lookY || 0.4), ship.position.z);
         } else {
-            var u = Math.min(1, (t - 4.2) / 2.2);
-            var p = samplePath(this.camS);
-            var ahead = samplePath(this.camS + 46);
-            var fromX = ship.position.x + Math.sin(4.2 * 0.85) * 11;
-            var fromZ = ship.position.z + Math.cos(4.2 * 0.85) * 11;
+            u = Math.min(1, (t - 4.2) / 2.2);
+            ease = u * u * (3 - 2 * u);
+            ang = 4.2 * 0.85;
+            fromX = ship.position.x + Math.sin(ang) * 11;
+            fromY = 5.6 + Math.sin(4.2 * 0.7) * 0.5;
+            fromZ = ship.position.z + Math.cos(ang) * 11;
+            fromLookX = ship.position.x;
+            fromLookY = ship.position.y + (ship.userData.lookY || 0.4);
+            fromLookZ = ship.position.z;
+            back = samplePath(Math.max(0, this.camS - 16));
+            ahead = samplePath(this.camS + 46);
+            chaseX = back.x;
+            chaseY = CAM_Y + 3.4;
+            chaseZ = back.z;
+            lookX = ahead.x;
+            lookY = 3.6;
+            lookZ = ahead.z;
             this.camera.position.set(
-                fromX + (p.x - fromX) * u,
-                4.4 + (CAM_Y - 4.4) * u,
-                fromZ + (p.z - fromZ) * u
+                fromX + (chaseX - fromX) * ease,
+                fromY + (chaseY - fromY) * ease,
+                fromZ + (chaseZ - fromZ) * ease
             );
             this.camera.lookAt(
-                ship.position.x + (ahead.x - ship.position.x) * u,
-                3.2,
-                ship.position.z + (ahead.z - ship.position.z) * u
+                fromLookX + (lookX - fromLookX) * ease,
+                fromLookY + (lookY - fromLookY) * ease,
+                fromLookZ + (lookZ - fromLookZ) * ease
             );
         }
         if (this.sky)
             this.sky.position.copy(this.camera.position);
         if (ship.userData.card)
             ship.userData.card.lookAt(this.camera.position);
+        this.placeDesert();
     };
 
-    Canyon.prototype.placeCamera = function () {
+    Canyon.prototype.placeCamera = function (dt) {
         if (this.openingOn) {
             this.placeOpeningCamera();
             return;
         }
         var p = samplePath(this.camS);
+        var back = samplePath(Math.max(0, this.camS - 16));
         var ahead = samplePath(this.camS + 46);
         var bob = Math.sin(this.clock * 3.1) * 0.12;
         var lift = 0;
         if (this.handoffOn) {
-            this.handoffT += 0.016;
-            lift = Math.min(1, this.handoffT / 3.2) * 16;
+            this.handoffT += dt || 0.016;
+            lift = Math.min(1, this.handoffT / 4.2) * 7;
+            this.sinkCanyonWalls(Math.min(1, this.handoffT / 3.4));
         }
-        this.camera.position.set(p.x, CAM_Y + bob + lift, p.z);
-        this.camera.lookAt(ahead.x, 3.2 + lift * 0.35, ahead.z);
+        if (!this.ship && this.pendingShips) {
+            this.ship = this.makeShip();
+            this.scene.add(this.ship);
+        }
+        if (this.ship) {
+            this.ship.visible = true;
+            this.ship.position.set(p.x, 2.6 + lift, p.z);
+            this.ship.rotation.y = -p.h;
+        }
+        this.camera.position.set(back.x, CAM_Y + 3.4 + bob + lift, back.z);
+        this.camera.lookAt(ahead.x, 3.6 + lift, ahead.z);
         this.sunLight.position.set(p.x - p.fx * 8 + p.rx * -26, 34, p.z - p.fz * 8 + p.rz * -26);
         this.sunLight.target.position.set(p.x + p.fx * 24, 0, p.z + p.fz * 24);
         this.sunLight.target.updateMatrixWorld();
@@ -1574,6 +1756,7 @@
                 this.camera.position.y + 86,
                 this.camera.position.z - 268
             );
+        this.placeDesert();
     };
 
     Canyon.prototype.spawnFolk = function () {
@@ -1767,13 +1950,19 @@
         this.clock += dt;
         if (this.openingOn) {
             this.openingT += dt;
+            if (this.openingT > 4.2) {
+                var roll = Math.min(1, (this.openingT - 4.2) / 2.2);
+                this.camS += this.speed * dt * (roll * roll * (3 - 2 * roll));
+            }
             if (this.openingT >= 6.4)
                 this.endOpening();
         } else if (flying || this.handoffOn) {
             this.camS += this.speed * dt;
         }
-        this.placeCamera();
+        this.placeCamera(dt);
         this.recycle();
+        if (this.handoffOn)
+            this.sinkCanyonWalls(Math.min(1, this.handoffT / 3.4));
         this.stepRats(dt);
         this.stepFolk(dt);
         this.stepBolts(dt);
@@ -1848,4 +2037,32 @@
     };
 
     global.WompHuntCanyon = Canyon;
+    global.WompHuntRatGait = {
+        bind: function (hold, index) {
+            var mesh = hold && hold.children[0];
+            if (!mesh || !mesh.material)
+                return;
+            mesh.material = mesh.material.clone();
+            mesh.material.transparent = true;
+            mesh.material.opacity = 1;
+            mesh.material.depthWrite = true;
+            addRatGait(mesh.material);
+            mesh.userData.phase = (index || 0) * 0.73;
+            mesh.userData.gait = 1;
+            mesh.onBeforeRender = function () {
+                var shader = mesh.material.userData.shader;
+                if (!shader)
+                    return;
+                shader.uniforms.uPhase.value = mesh.userData.phase;
+                shader.uniforms.uGait.value = mesh.userData.gait;
+            };
+        },
+        set: function (hold, gait, phase) {
+            var mesh = hold && hold.children[0];
+            if (!mesh)
+                return;
+            mesh.userData.gait = gait;
+            mesh.userData.phase = phase;
+        }
+    };
 })(window);
