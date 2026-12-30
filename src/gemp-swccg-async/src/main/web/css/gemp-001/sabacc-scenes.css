@@ -16,6 +16,9 @@ body.ss-playing { overflow: hidden; }
     background: rgba(140, 12, 22, 0.32); }
 .ss-hand { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 3;
     display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+.ss-table .ss-cast, .ss-has-hand .ss-cast { top: 28px; bottom: auto; height: auto; align-items: flex-start; }
+.ss-table .ss-person, .ss-has-hand .ss-person { width: min(46vw, 460px); }
+.ss-has-hand .ss-hand { top: auto; bottom: calc(8% + 156px); transform: translate(-50%, 0); }
 .ss-hand-card { width: 108px; height: 150px; border-radius: 6px; background: #1a120c center / cover no-repeat;
     box-shadow: 0 10px 22px rgba(0,0,0,.65); }
 .ss-hand-total { margin-left: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid #ff6b5a;
@@ -174,6 +177,8 @@ body.ss-playing { overflow: hidden; }
 @media (max-width: 700px) {
     .ss-hand-card { width: 72px; height: 100px; }
     .ss-hand-total { font-size: 14px; padding: 6px 10px; }
+    .ss-table .ss-person, .ss-has-hand .ss-person { width: min(62vw, 280px); }
+    .ss-has-hand .ss-hand { bottom: calc(10% + 132px); }
 }
 
 /* the prologue at the table: the coach and the one control to use */

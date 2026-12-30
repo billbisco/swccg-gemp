@@ -545,14 +545,21 @@
           "speaker": "Chyler",
           "portrait": "images/sabacc/people/chyler.jpg",
           "bg": "images/sabacc/prologue/casino-light.jpg",
+          "table": true,
           "hold": 1400
         },
         {
+          "speaker": "Chyler",
+          "portrait": "images/sabacc/people/chyler.jpg",
+          "table": true,
           "hand": ["1_203", "1_199", "1_312", "1_201"],
           "total": "14, over!",
           "hold": 1600
         },
         {
+          "speaker": "Chyler",
+          "portrait": "images/sabacc/people/chyler.jpg",
+          "table": true,
           "hand": ["1_203", "1_199", "1_312", "1_201"],
           "total": "14, over!",
           "loss": true,
@@ -564,6 +571,9 @@
         {
           "speaker": "Chyler",
           "portrait": "images/sabacc/people/chyler.jpg",
+          "table": true,
+          "hand": ["1_203", "1_199", "1_312", "1_201"],
+          "total": "14, over!",
           "text": "Lando's going to kill me.",
           "wash": "red",
           "purse": {
@@ -574,15 +584,22 @@
         {
           "speaker": "Barquin D'an",
           "portrait": "images/sabacc/people/barquin.jpg",
+          "table": true,
           "hold": 1400
         },
         {
-          "hand": ["1_114", "1_105", "1_317", "1_312"],
+          "speaker": "Barquin D'an",
+          "portrait": "images/sabacc/people/barquin.jpg",
+          "table": true,
+          "hand": ["1_312", "1_317", "1_201", "1_250"],
           "total": "13, over!",
           "hold": 1600
         },
         {
-          "hand": ["1_114", "1_105", "1_317", "1_312"],
+          "speaker": "Barquin D'an",
+          "portrait": "images/sabacc/people/barquin.jpg",
+          "table": true,
+          "hand": ["1_312", "1_317", "1_201", "1_250"],
           "total": "13, over!",
           "loss": true,
           "dud": true,
@@ -593,6 +610,9 @@
         {
           "speaker": "Barquin D'an",
           "portrait": "images/sabacc/people/barquin.jpg",
+          "table": true,
+          "hand": ["1_312", "1_317", "1_201", "1_250"],
+          "total": "13, over!",
           "text": "Bidd'ak. Dooz nar vee. (Fine. Back to the band.)",
           "wash": "red",
           "purse": {
@@ -603,15 +623,22 @@
         {
           "speaker": "Sergeant Edian",
           "portrait": "images/sabacc/people/edian.jpg",
+          "table": true,
           "hold": 1400
         },
         {
-          "hand": ["1_199", "1_203", "1_317", "1_259"],
+          "speaker": "Sergeant Edian",
+          "portrait": "images/sabacc/people/edian.jpg",
+          "table": true,
+          "hand": ["1_105", "1_114", "1_40", "1_152"],
           "total": "14, over!",
           "hold": 1600
         },
         {
-          "hand": ["1_199", "1_203", "1_317", "1_259"],
+          "speaker": "Sergeant Edian",
+          "portrait": "images/sabacc/people/edian.jpg",
+          "table": true,
+          "hand": ["1_105", "1_114", "1_40", "1_152"],
           "total": "14, over!",
           "loss": true,
           "dud": true,
@@ -622,6 +649,9 @@
         {
           "speaker": "Sergeant Edian",
           "portrait": "images/sabacc/people/edian.jpg",
+          "table": true,
+          "hand": ["1_105", "1_114", "1_40", "1_152"],
+          "total": "14, over!",
           "text": "We're supposed to make money for the Casino, not lose it.",
           "wash": "red",
           "purse": {
@@ -632,15 +662,22 @@
         {
           "speaker": "Willrow Hood",
           "portrait": "images/sabacc/people/hood.jpg",
+          "table": true,
           "hold": 1400
         },
         {
-          "hand": ["1_105", "1_114", "1_201", "1_312"],
+          "speaker": "Willrow Hood",
+          "portrait": "images/sabacc/people/hood.jpg",
+          "table": true,
+          "hand": ["1_114", "1_152", "1_108", "1_40"],
           "total": "13, over!",
           "hold": 1600
         },
         {
-          "hand": ["1_105", "1_114", "1_201", "1_312"],
+          "speaker": "Willrow Hood",
+          "portrait": "images/sabacc/people/hood.jpg",
+          "table": true,
+          "hand": ["1_114", "1_152", "1_108", "1_40"],
           "total": "13, over!",
           "loss": true,
           "dud": true,
@@ -651,6 +688,9 @@
         {
           "speaker": "Willrow Hood",
           "portrait": "images/sabacc/people/hood.jpg",
+          "table": true,
+          "hand": ["1_114", "1_152", "1_108", "1_40"],
+          "total": "13, over!",
           "text": "Take the credits. You're not getting this.",
           "wash": "red",
           "purse": {
