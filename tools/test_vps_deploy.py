@@ -16,6 +16,11 @@ case "$*" in
   *XshowSettings*) echo "    java.version = 21.0.13.1" >&2;;
   *"mvn install"*) mkdir -p "$ROOT/src/gemp-swccg-async/target"; echo compiled > "$ROOT/src/gemp-swccg-async/target/web.jar";;
   *inspect*) echo 123;;
+  *deploy/pause*|*deploy/status*|*deploy/resume*)
+    live=$(cat "$FAKE/live" 2>/dev/null || echo 0)
+    paused=true; [ "${*##* }" = resume ] && paused=false
+    printf '{"paused":%s,"restartAt":0,"waitUntil":0,"liveTables":%s,"stuckTables":0,"warnings":[]}\\n' "$paused" "$live"
+    ;;
 esac
 """
 CURL = """#!/bin/bash
@@ -64,6 +69,7 @@ class Deploy(unittest.TestCase):
     def last_game(self, minutes):
         at = datetime.now(timezone.utc) - timedelta(minutes=minutes)
         (self.fake / "access.log").write_text(f'1.1.1.1 - - [{at:%d/%b/%Y:%H:%M:%S +0000}] "POST /play/gemp-swccg-server/game/1 HTTP/2.0" 200 1\n')
+        (self.fake / "live").write_text("0" if minutes >= 15 else "1")
 
     def deploy(self, *arguments, status=0, **settings):
         done = subprocess.run(["bash", str(SCRIPT), *arguments], text=True, capture_output=True, env={
@@ -113,7 +119,19 @@ class Deploy(unittest.TestCase):
     def test_nothing_changes_while_somebody_plays_or_another_deploy_runs(self):
         self.build(self.commit("two"), "jar two")
         self.last_game(minutes=1)
-        self.assertIn("still playing", self.deploy("play", status=75, QUIET_MAX="0"))
+        waiting = subprocess.Popen(["bash", str(SCRIPT), "play"], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={
+            **os.environ, "PATH": f"{self.fake}/bin:{os.environ['PATH']}", "FAKE": str(self.fake), "ROOT": str(self.root),
+            "LOCK": str(self.fake / "lock"), "BUILDS": "https://example.invalid/b", "QUIET_LOG": str(self.fake / "access.log"),
+            "JAR_WAIT": "0", "TMPDIR": str(self.fake), "PAUSE_WAIT": "3600", "QUIET_STEP": "30"})
+        try:
+            waiting.wait(timeout=2)
+            self.fail("Play deployed while a table was still live")
+        except subprocess.TimeoutExpired:
+            waiting.terminate()
+            waiting.communicate()
+        for leftover in (self.root / JAR).parent.glob("*.new*"):
+            leftover.unlink()
+        self.assertEqual(("jar one", "one", False, False), self.now())
         self.last_game(minutes=60)
         with open(self.fake / "lock", "w") as lock:
             subprocess.run(["flock", "-n", str(lock.fileno())], pass_fds=[lock.fileno()], check=True)

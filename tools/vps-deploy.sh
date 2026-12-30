@@ -36,14 +36,17 @@ wait_quiet() {
   done
 }
 play_api() {  # method path; talks to Play from inside its container
-  docker exec gemp_swccg_app_1 curl -fsS -X "$1" "http://127.0.0.1/gemp-swccg-server/deploy/$2"
+  docker exec "${APP:-gemp_swccg_app_1}" curl -fsS -X "$1" "http://127.0.0.1/gemp-swccg-server/deploy/$2"
 }
 json_field() {
   python3 -c "import json,sys; d=json.load(sys.stdin); v=d.get(sys.argv[1]);
 print('' if v is None else (', '.join(v) if isinstance(v, list) else v))" "$1"
 }
 pause_play() {
-  play_api POST pause
+  local out
+  out=$(play_api POST pause) || return 1
+  echo "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); raise SystemExit(0 if d.get('paused') else 1)" || return 1
+  echo "$out"
 }
 wait_paused() {
   local status live until now
