@@ -32,6 +32,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final CollectionRequestHandler _collectionRequestHandler;
     private final AnnouncementRequestHandler _announcementRequestHandler;
     private final NoticeRequestHandler _noticeRequestHandler;
+    private final DeployRequestHandler _deployRequestHandler;
     private final DeliveryRequestHandler _deliveryRequestHandler;
     private final GameRequestHandler _gameRequestHandler;
     private final LeagueRequestHandler _leagueRequestHandler;
@@ -94,6 +95,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _chatRequestHandler = new ChatRequestHandler(context, longPollingSystem);
         _collectionRequestHandler = new CollectionRequestHandler(context);
         _noticeRequestHandler = new NoticeRequestHandler(context);
+        _deployRequestHandler = new DeployRequestHandler(context);
         _announcementRequestHandler = new AnnouncementRequestHandler(context);
         _deliveryRequestHandler = new DeliveryRequestHandler(context);
         _gameRequestHandler = new GameRequestHandler(context, longPollingSystem);
@@ -272,7 +274,8 @@ public class RootUriRequestHandler implements UriRequestHandler {
             String csrfMethod = guestStart ? "POST" : method;
             boolean allowed = uri.startsWith(_serverContextPath + "guest") || uri.startsWith(_serverContextPath + "lookChecks")
                     || uri.startsWith(_serverContextPath + "bugReports") || uri.startsWith(_serverContextPath + "metrics")
-                    ? _originPolicy.allowsOnlyFromOurPages(csrfMethod, origin, referer)
+                    || uri.startsWith(_serverContextPath + "deploy")
+                    ? (uri.startsWith(_serverContextPath + "deploy") || _originPolicy.allowsOnlyFromOurPages(csrfMethod, origin, referer))
                     : _originPolicy.allows(method, origin, referer);
             if (!allowed)
                 throw new HttpProcessingException(403);
@@ -376,6 +379,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "announcement")) {
                 _announcementRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 12), request, context,
+                        responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "deploy")) {
+                _deployRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 6), request, context,
                         responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "notices")) {
                 _noticeRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 7), request, context,

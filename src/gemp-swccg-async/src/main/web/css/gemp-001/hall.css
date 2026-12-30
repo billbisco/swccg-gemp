@@ -11,6 +11,20 @@ body {
     margin: 8px;
 }
 
+.pause-banner {
+    background: #5a1a1a;
+    color: #fff;
+    padding: 8px 12px;
+    margin: 0 0 8px;
+    font-weight: bold;
+}
+
+body.play-paused .play-submit-button,
+body.play-paused .play-choice-button {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
 #main {
     height: 100%;
     min-height: 100%;
