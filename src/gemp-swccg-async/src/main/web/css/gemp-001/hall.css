@@ -256,7 +256,8 @@ body.foil-none .foilOverlay {
 
 #disclaimer {
     color: #ffffff;
-    font-size: 70%;
+    font-size: 12px;
+    padding: 2px 0;
     text-align: center;
     flex: 0 0 auto;
 }
