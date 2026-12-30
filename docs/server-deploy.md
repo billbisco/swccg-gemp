@@ -4,7 +4,7 @@ GitHub builds the server's jar for every commit on `master` (`.github/workflows/
 
 ```
 /root/vps-deploy.sh test                # the newest commit on master
-/root/vps-deploy.sh play                # pauses new games, waits up to one hour, then restarts Play open
+/root/vps-deploy.sh play                # waits for 10 minutes without game requests, then restarts Play; never pauses games
 /root/vps-deploy.sh status play         # paused state, live tables, stuck tables, warnings, restart time
 /root/vps-deploy.sh pause play          # stop new games and show the restart time
 /root/vps-deploy.sh resume play         # let games start again
@@ -12,6 +12,8 @@ GitHub builds the server's jar for every commit on `master` (`.github/workflows/
 /root/vps-deploy.sh back play           # the jar and the pages from before the last deploy
 ```
 
+- **Play deploys never pause new games** (Bill, 2026-12-30). This includes rollback (`back play`). `pause play` is only a manual command.
+- **No quiet moment:** Play deploys, `back play` and `quiet-check` stop with exit status 75 after 2 hours and do not touch Play. `PLAY_NOW=1` skips the wait, only for an emergency (Play is down).
 - **Right after a merge** the jar is not there yet. The script waits for it, 15 minutes at most.
 - **No jar, or one for another Java:** it compiles on the server as before. `BUILD_HERE=1` does so at once, for example when GitHub is down.
 - **Java:** the workflow uses the newest Amazon Corretto 21. When the container has an older one, the script says so and compiles. Then make the container's image new.
