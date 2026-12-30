@@ -26,7 +26,7 @@
 //               mute of the music; it fades when the beat is over early
 //   aside       true: the people stand small at the sides, so the place between them stays clear and sharp
 //   effect      "shake" or "flash" on top of the rest
-//   hand        blueprint ids of a face-up sabacc hand, shown instead of the people; total is the line under them
+//   hand        blueprint ids of a face-up sabacc hand, shown beneath the people; total is the line under them
 //   loss        true: the hand flashes red
 //   dud         true: the losing-hand dud, at the music's volume
 //   wash        "red": the background stays slightly red until a later beat leaves wash out
@@ -792,7 +792,7 @@ var SabaccScenes = (function () {
         function peopleFor(beat) {
             if (beat.cast)
                 return beat.cast.slice(0, 3);
-            var here = beat.cast === null || beat.bg || beat.stake || beat.travel || beat.flight || beat.cut || beat.hand ? [] : people;
+            var here = beat.cast === null || beat.bg || beat.stake || beat.travel || beat.flight || beat.cut ? [] : people;
             if (!beat.speaker || !beat.portrait)
                 return here;
             var known = false;
@@ -1058,6 +1058,8 @@ var SabaccScenes = (function () {
                 showHand(beat);
             else
                 handRow.empty().hide().removeClass("ss-hand-loss");
+            root.toggleClass("ss-has-hand", !!beat.hand);
+            root.toggleClass("ss-table", !!beat.table);
             if (beat.dud)
                 playDud();
             if (beat.effect === "shake") {

@@ -128,7 +128,7 @@ public class SabaccPrologueContentTests {
         assertEquals("the Lucky Break", PrologueBook.parse(json).ship().get("name"));
     }
 
-    /** Before each extra dealer speaks, the scene shows the picture, the failed hand, then the red loss and the dud. */
+    /** Each extra dealer stays pictured while the failed hand, the red loss, the dud, and the losing line play. */
     @Test
     public void eachExtraDealerLosesOnScreenBeforeSpeaking() throws Exception {
         JSONArray beats = null;
@@ -139,8 +139,10 @@ public class SabaccPrologueContentTests {
         }
         assertNotNull(beats);
         String[] dealers = {"Chyler", "Barquin D'an", "Sergeant Edian", "Willrow Hood"};
+        boolean[] light = {false, false, true, true};
         int at = 0;
-        for (String dealer : dealers) {
+        for (int d = 0; d < dealers.length; d++) {
+            String dealer = dealers[d];
             while (at < beats.size() && !dealer.equals(beats.getJSONObject(at).getString("speaker")))
                 at++;
             assertTrue(dealer + " is shown", at + 3 < beats.size());
@@ -150,17 +152,37 @@ public class SabaccPrologueContentTests {
             JSONObject speech = beats.getJSONObject(at + 3);
             assertEquals(dealer, picture.getString("speaker"));
             assertNotNull(dealer + " picture", picture.getString("portrait"));
+            assertTrue(dealer + " picture stays in the table position", picture.getBooleanValue("table"));
             assertNull(dealer + " picture comes before the line", picture.getString("text"));
+            assertEquals(dealer, hand.getString("speaker"));
+            assertEquals(picture.getString("portrait"), hand.getString("portrait"));
+            assertTrue(dealer + " hand keeps the table position", hand.getBooleanValue("table"));
             assertNotNull(dealer + " hand", hand.getJSONArray("hand"));
             assertTrue(dealer + " hand failed", hand.getString("total").contains("over"));
+            assertOneSide(dealer, hand.getJSONArray("hand"), light[d]);
+            assertEquals(dealer, loss.getString("speaker"));
+            assertEquals(picture.getString("portrait"), loss.getString("portrait"));
+            assertTrue(dealer + " loss keeps the table position", loss.getBooleanValue("table"));
+            assertEquals(JSON.toJSONString(hand.getJSONArray("hand")), JSON.toJSONString(loss.getJSONArray("hand")));
             assertTrue(dealer + " loss flashes", loss.getBooleanValue("loss"));
             assertTrue(dealer + " dud", loss.getBooleanValue("dud"));
             assertEquals("shake", loss.getString("effect"));
             assertEquals("red", loss.getString("wash"));
             assertEquals(dealer, speech.getString("speaker"));
+            assertEquals(picture.getString("portrait"), speech.getString("portrait"));
+            assertTrue(dealer + " line keeps the table position", speech.getBooleanValue("table"));
+            assertEquals(JSON.toJSONString(hand.getJSONArray("hand")), JSON.toJSONString(speech.getJSONArray("hand")));
             assertNotNull(dealer + " speaks after the loss", speech.getString("text"));
             assertEquals("red", speech.getString("wash"));
             at += 4;
+        }
+    }
+
+    private static void assertOneSide(String dealer, JSONArray hand, boolean light) {
+        for (Object id : hand) {
+            var card = LIBRARY.getSwccgoCardBlueprint(id.toString());
+            assertNotNull(dealer + " card " + id, card);
+            assertEquals(dealer + " card " + id + " side", light ? com.gempukku.swccgo.common.Side.LIGHT : com.gempukku.swccgo.common.Side.DARK, card.getSide());
         }
     }
 
