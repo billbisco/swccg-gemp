@@ -209,7 +209,7 @@ vm.runInContext("var GempSwccgGameUI = Class.extend({achievementImageUrls: null}
 var gameSrc = fs.readFileSync(gameUiPath, "utf8");
 var method = /achievementImageUrls: function \(name, metal\) \{[\s\S]*?\n    \},/.exec(gameSrc);
 assert.ok(method, "achievementImageUrls is in gameUi.js");
-assert.ok(gameSrc.indexOf("Special:FilePath") < 0);
+assert.ok(gameSrc.indexOf("/wiki/Special:FilePath/") < 0);
 assert.ok(gameSrc.indexOf("urls.slice(1).concat([urls[0]])") < 0, "preload does not retry the first URL");
 var Game = {achievementImageUrls: null};
 vm.runInNewContext("Game.achievementImageUrls = " + method[0].replace("achievementImageUrls: ", "").replace(/,$/, ""), {
@@ -224,16 +224,15 @@ vm.runInNewContext("Game.achievementImageUrls = " + method[0].replace("achieveme
 });
 assert.strictEqual(Game.achievementImageUrls("Got Him!", "black").length, 0);
 
-// Pages load the shared builder, and no script still builds Special:FilePath achievement addresses.
+// game.html keeps the builder inside gameUi.js so the first visit stays inside the file budget.
 ["hall.html", "game.html", "index.html", "deckBuild.html", "merchant.html", "soloDraft.html"].forEach(function (page) {
     var html = fs.readFileSync(path.join(jsDir, "../..", page), "utf8");
-    var files = html.indexOf("js/gemp-016/achievementWikiFiles.js");
-    var images = html.indexOf("js/gemp-016/achievementImages.js");
-    var gameUi = html.indexOf("js/gemp-016/gameUi.js");
-    assert.ok(files >= 0 && images > files && gameUi > images, page);
+    assert.ok(html.indexOf("js/gemp-016/gameUi.js") >= 0, page);
+    assert.ok(html.indexOf("achievementWikiFiles.js") < 0 && html.indexOf("achievementImages.js") < 0, page);
 });
-var hall = fs.readFileSync(path.join(jsDir, "../..", "hall.html"), "utf8");
-assert.ok(hall.indexOf("js/gemp-016/achievementImages.js") < hall.indexOf("js/gemp-016/achievementsUi.js"));
+assert.ok(gameSrc.indexOf("/* achievement-images:begin */") >= 0);
+assert.ok(gameSrc.indexOf("var AchievementWikiFiles") >= 0);
+assert.ok(gameSrc.indexOf("AchievementImages.urls") >= 0);
 assert.ok(fs.readFileSync(path.join(jsDir, "achievementsUi.js"), "utf8").indexOf("Special:FilePath") < 0);
 
 console.log("catalog achievements: " + catalog.length);

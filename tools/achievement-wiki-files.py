@@ -27,8 +27,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LIST = ROOT / "src/gemp-swccg-async/src/test/resources/achievement-files.txt"
 OUT = ROOT / "src/gemp-swccg-async/src/main/web/js/gemp-016/achievementWikiFiles.js"
+BUILDER = ROOT / "src/gemp-swccg-async/src/main/web/js/gemp-016/achievementImages.js"
+GAME_UI = ROOT / "src/gemp-swccg-async/src/main/web/js/gemp-016/gameUi.js"
 CATALOG_DIR = ROOT / "src/gemp-swccg-server/src/main/resources/achievements"
 METALS = ("black", "silver", "gold")
+BEGIN = "/* achievement-images:begin */\n"
+END = "/* achievement-images:end */\n"
 
 
 def wiki_url(filename: str) -> str:
@@ -130,8 +134,23 @@ def main() -> None:
         lines.append(f"    {js_string(name)}: 1{comma}")
     lines.append("};")
     lines.append("")
-    OUT.write_text("\n".join(lines), encoding="utf-8")
+    snapshot = "\n".join(lines)
+    OUT.write_text(snapshot, encoding="utf-8")
+    splice_game_ui(snapshot, BUILDER.read_text(encoding="utf-8"))
     print(f"wrote {OUT} ({len(pictures)} files, {len(missing)} names with no picture)")
+
+
+def splice_game_ui(snapshot: str, builder: str) -> None:
+    """game.html already loads gameUi.js. Keep the picture builder there so the first visit stays inside the file budget."""
+    block = BEGIN + snapshot + "\n" + builder.rstrip() + "\n" + END
+    text = GAME_UI.read_text(encoding="utf-8")
+    if BEGIN in text and END in text:
+        pre, rest = text.split(BEGIN, 1)
+        _, post = rest.split(END, 1)
+        text = pre + block + post.lstrip("\n")
+    else:
+        text = block + text
+    GAME_UI.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

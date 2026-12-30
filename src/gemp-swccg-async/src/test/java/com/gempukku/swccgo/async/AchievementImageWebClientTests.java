@@ -26,15 +26,14 @@ public class AchievementImageWebClientTests {
     public void PagesLoadTheSharedPictureBuilder() throws IOException {
         for (String page : new String[]{"hall.html", "game.html", "index.html", "deckBuild.html", "merchant.html", "soloDraft.html"}) {
             String html = read(page);
-            int files = html.indexOf("js/gemp-016/achievementWikiFiles.js");
-            int images = html.indexOf("js/gemp-016/achievementImages.js");
-            int gameUi = html.indexOf("js/gemp-016/gameUi.js");
-            assertTrue(files > 0 && files < images && images < gameUi, page);
+            assertTrue(html.contains("js/gemp-016/gameUi.js"), page);
+            assertFalse(html.contains("achievementWikiFiles.js") || html.contains("achievementImages.js"), page);
         }
         String hall = read("hall.html");
-        assertTrue(hall.indexOf("js/gemp-016/achievementImages.js") < hall.indexOf("js/gemp-016/achievementsUi.js"));
+        assertTrue(hall.contains("js/gemp-016/achievementsUi.js") && hall.contains("js/gemp-016/gameUi.js"));
         assertFalse(read("js/gemp-016/achievementsUi.js").contains("Special:FilePath"));
-        assertFalse(read("js/gemp-016/gameUi.js").contains("Special:FilePath"));
+        assertFalse(read("js/gemp-016/gameUi.js").contains("/wiki/Special:FilePath/"));
+        assertTrue(read("js/gemp-016/gameUi.js").contains("AchievementImages.urls"));
         assertTrue(read("js/gemp-016/achievementImages.js").contains("/wiki/images/"));
     }
 
