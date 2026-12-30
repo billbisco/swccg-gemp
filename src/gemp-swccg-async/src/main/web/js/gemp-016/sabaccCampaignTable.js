@@ -163,7 +163,7 @@
         if (!this.campaignDressed) {
             this.campaignDressed = true;
             $("body").addClass("sb-campaign");
-            var title = this.$(".sb-game").empty().text(c.chapterTitle || "Sabacc Campaign");
+            var title = this.titleText(c.chapterTitle || "Sabacc Campaign");
             if (c.role === "boss")
                 title.append($("<span class='sb-camp-boss'>Boss</span>"));
             this.$(".sb-place").text((t.lair || "") + (t.variant ? " · " + t.variant + " Sabacc" : "") + " · Campaign");
@@ -190,7 +190,15 @@
         var meter = this.$(".sb-camp-bank");
         var who = t.dealer ? this.shortName(t.dealer) + "'s" : "Their";
         meter.find(".sb-camp-bank-who").text(who.charAt(0).toUpperCase() + who.slice(1) + " bank");
-        meter.find(".sb-camp-bank-amount").text(c.beaten ? "broken!" : this.money(left, v.currency) + " / " + this.money(bank, v.currency));
+        var amount = meter.find(".sb-camp-bank-amount").empty();
+        if (c.beaten) {
+            amount.text("broken!").removeAttr("title");
+        } else {
+            var fullAmount = this.money(left, v.currency) + " / " + this.money(bank, v.currency);
+            amount.attr("title", fullAmount)
+                .append($("<span class='sb-camp-bank-full'></span>").text(fullAmount))
+                .append($("<span class='sb-camp-bank-short'></span>").text(Number(left || 0).toLocaleString() + " / " + Number(bank || 0).toLocaleString()));
+        }
         meter.find(".sb-camp-bank-fill").css("width", (c.beaten ? 0 : share * 100) + "%");
         meter.toggleClass("sb-camp-bank-low", share < 0.25 && !c.beaten);
         if (this.lastBankLeft != null && left < this.lastBankLeft) {

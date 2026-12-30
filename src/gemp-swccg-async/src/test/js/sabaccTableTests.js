@@ -217,4 +217,32 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.strictEqual(page.sheetOpen, null);
 }
 
+//test: upright titles can drop the repeated "Sabacc" while other views keep the full title (#1961)
+{
+    const fake = () => {
+        const el = {parts: [], cls: '', textContent: ''};
+        el.empty = () => { el.parts = []; el.textContent = ''; return el; };
+        el.attr = (k, v) => { el[k] = v; return el; };
+        el.text = (v) => { el.textContent = v; return el; };
+        el.append = (child) => { el.parts.push(child); return el; };
+        return el;
+    };
+    const root = fake();
+    const ctx = vm.createContext({document: {}, $: (html) => {
+        const el = fake();
+        el.cls = String(html).indexOf('sb-game-suffix') >= 0 ? 'suffix' : '';
+        el.ready = () => el;
+        return el;
+    }});
+    vm.runInContext(fs.readFileSync(path.join(dir, 'sabaccTable.js'), 'utf8'), ctx, {filename: 'sabaccTable.js'});
+    const page = Object.assign(Object.create(ctx.SabaccTablePage.prototype), {$: () => root});
+    page.titleText('Cloud City Sabacc');
+    same(root.parts.map(x => [x.cls, x.textContent]), [['', 'Cloud City'], ['suffix', ' Sabacc']]);
+    assert.strictEqual(root.title, 'Cloud City Sabacc');
+    page.titleText('The Massassi outpost');
+    assert.strictEqual(root.textContent, 'The Massassi outpost');
+    page.titleText(' Sabacc');
+    assert.strictEqual(root.textContent, 'Sabacc');
+}
+
 console.log('sabacc table: ok');

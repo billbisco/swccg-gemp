@@ -57,19 +57,21 @@
         <div class="sb-opponent-name"><div class="sb-name"></div><div class="sb-status"></div></div>
         <div class="sb-bubble" role="status" aria-live="polite"><div class="sb-bubble-text"></div><div class="sb-bubble-means"></div><div class="sb-bubble-tail"></div></div>
 
-        <div class="sb-hud">
-            <h1 class="sb-game"></h1>
-            <div class="sb-place"></div>
+        <div class="sb-topbar">
+            <div class="sb-hud">
+                <h1 class="sb-game"></h1>
+                <div class="sb-place"></div>
+            </div>
+            <div class="sb-top-buttons">
+                <button type="button" class="sb-pill sb-open-rules sb-only-phone" aria-expanded="false">Rules</button>
+                <button type="button" class="sb-pill sb-open-chat sb-only-phone" aria-expanded="false">Chat</button>
+                <button type="button" class="sb-pill sb-view-switch sb-only-phone" aria-label="Switch to Desktop view">Desktop</button>
+                <button type="button" class="sb-pill sb-open-menu sb-only-phone" aria-expanded="false">Menu</button>
+                <div class="sb-pill sb-music sb-not-phone"><button type="button" class="sb-music-btn" aria-label="Mute the music"></button><input type="range" class="sb-volume" min="0" max="100" step="5" value="100" aria-label="Music volume"></div>
+                <button type="button" class="sb-pill sb-leave sb-not-phone">Leave table</button>
+            </div>
         </div>
         <div class="sb-rules-panel"></div>
-        <div class="sb-top-buttons">
-            <button type="button" class="sb-pill sb-open-rules sb-only-phone" aria-expanded="false">Rules</button>
-            <button type="button" class="sb-pill sb-open-chat sb-only-phone" aria-expanded="false">Chat</button>
-            <button type="button" class="sb-pill sb-view-switch sb-only-phone" aria-label="Switch to Desktop view">Desktop</button>
-            <button type="button" class="sb-pill sb-open-menu sb-only-phone" aria-expanded="false">Menu</button>
-            <div class="sb-pill sb-music sb-not-phone"><button type="button" class="sb-music-btn" aria-label="Mute the music"></button><input type="range" class="sb-volume" min="0" max="100" step="5" value="100" aria-label="Music volume"></div>
-            <button type="button" class="sb-pill sb-leave sb-not-phone">Leave table</button>
-        </div>
 
         <div class="sb-table"></div>
         <div class="sb-opponent-cards"></div>

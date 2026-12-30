@@ -387,6 +387,18 @@ var SabaccTablePage = (function () {
             this.showClosed(v);
     };
 
+    /** Upright phones show a shorter title ("Cloud City"); the full title stays available in the other views. */
+    SabaccTablePage.prototype.titleText = function (text) {
+        var el = this.$(".sb-game").empty(), full = String(text || "").trim();
+        var m = /^(.+?)\s+Sabacc$/i.exec(full);
+        el.attr("title", full);
+        if (m)
+            el.append($("<span></span>").text(m[1])).append($("<span class='sb-game-suffix'></span>").text(" Sabacc"));
+        else
+            el.text(full);
+        return el;
+    };
+
     SabaccTablePage.prototype.dress = function (t) {
         this.dressed = true;
         document.title = (t.variant ? t.variant + " Sabacc" : "Sabacc") + (t.dealer ? " with " + t.dealer : "");
@@ -395,7 +407,7 @@ var SabaccTablePage = (function () {
         if (t.portrait)
             this.$(".sb-portrait").attr("src", t.portrait).attr("alt", t.dealer || "");
         this.$(".sb-name").text(t.dealer || "The dealer");
-        this.$(".sb-game").text((t.variant || "") + " Sabacc").append($("<span class='sb-beta'></span>").text("Beta"));
+        this.titleText((t.variant || "") + " Sabacc").append($("<span class='sb-beta'></span>").text("Beta"));
         var place = t.lair || "";
         if (t.stakes === "credits")
             place += (place ? " · " : "") + "Stakes: credits";
