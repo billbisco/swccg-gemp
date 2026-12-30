@@ -34,7 +34,7 @@ import java.util.*;
  *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
  *   <li>The campaign (swccg-guild/work#1802): GET /sabacc/campaign; POST /sabacc/campaign/start (restart=true to start
  *   over), /sabacc/campaign/seen (pageId), /sabacc/campaign/sit (dealerId, answers {gameId}); the playable prologue:
- *   /sabacc/campaign/prologue/next (step), /prologue/sit (answers {gameId}), /prologue/skip, /prologue/replay</li>
+ *   /sabacc/campaign/prologue/next (step), /prologue/sit (answers {gameId}), /prologue/skip, /prologue/replay; /sabacc/campaign/leave ends a match when the player clicks Return to Hall</li>
  * </ul>
  */
 public class SabaccRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
@@ -163,6 +163,9 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
                         break;
                     case "/prologue/skip":
                         answer = _campaign.prologueSkip(player.getName());
+                        break;
+                    case "/leave":
+                        answer = _campaign.leave(player.getName());
                         break;
                     case "/prologue/replay":
                         answer = _campaign.prologueReplay(player.getName());

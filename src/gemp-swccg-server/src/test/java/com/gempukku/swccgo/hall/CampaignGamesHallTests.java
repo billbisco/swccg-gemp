@@ -68,10 +68,9 @@ public class CampaignGamesHallTests {
         for (int visit = 0; visit < 2; visit++) {
             HallPage mine = openHall(_player);
             assertEquals(List.of(), mine.newGames, "no sound, no tab");
-            assertEquals("true", mine.tables.get(gameId).get("playing"), "still listed as the player's game");
-            assertEquals("campaign.html", mine.tables.get(gameId).get("campaignPage"), "its link opens the campaign");
+            assertNull(mine.tables.get(gameId), "a campaign's game is not listed in the Hall");
         }
-        assertNull(openHall(_server.member(22, "Onlooker")).tables.get(gameId).get("campaignPage"), "nobody else's campaign");
+        assertNull(openHall(_server.member(22, "Onlooker")).tables.get(gameId), "nobody else's Hall lists it either");
     }
 
     @Test
@@ -119,7 +118,7 @@ public class CampaignGamesHallTests {
         String gameId = campaign.prologueSit(NAME);
         _server.hallServer.getCommunicationChannel(_player, channelNumber.getValue())
                 .processCommunicationChannel(_server.hallServer, _player, page.visitor);
-        assertNotNull(page.tables.get(gameId));
+        assertNull(page.tables.get(gameId));
         assertEquals(List.of(), page.newGames);
     }
 
@@ -128,7 +127,7 @@ public class CampaignGamesHallTests {
         String race = _server.hallServer.createPodrace(_player, "anakin", "sebulba", true, true, false);
         HallPage page = openHall(_player);
         assertEquals(List.of(race), page.newGames);
-        assertNull(page.tables.get(race).get("campaignPage"));
+
         assertFalse(page.tables.isEmpty());
     }
 
@@ -146,5 +145,56 @@ public class CampaignGamesHallTests {
         assertNull(game); //test1
         //test2: the Hall lists no ongoing game for it
         assertNull(mine.tables.get(gameId)); //test2
+    }
+
+    /** Leaving for the Hall in the middle of a campaign match ends it: the game is gone, and the opponent can be faced again. */
+    @Test
+    public void aCampaignMatchLeftForTheHallIsEnded() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueSkip(NAME);
+        String gameId = campaign.sit(NAME, "kitwik");
+        assertNotNull(gameId);
+        int purse = (Integer) campaign.view(NAME).get("purse");
+        Map<String, Object> after = campaign.leave(NAME);
+        //test1: the match is gone from the server
+        assertNull(_server.swccgoServer.getGameById(gameId)); //test1
+        //test2: the campaign no longer holds the player at a table
+        assertNull(after.get("activeGameId")); //test2
+        //test3: the purse is what it was, and nothing was won
+        assertEquals(purse, after.get("purse")); //test3
+        //test4: the player can sit down with that opponent again
+        String again = campaign.sit(NAME, "kitwik");
+        assertNotNull(again); //test4
+        assertFalse(gameId.equals(again)); //test4
+    }
+
+    /** Leaving for the Hall in the middle of a prologue table ends that table; the prologue itself goes on. */
+    @Test
+    public void aPrologueTableLeftForTheHallIsEnded() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueNext(NAME, 0);
+        String gameId = campaign.prologueSit(NAME);
+        assertNotNull(gameId);
+        Map<String, Object> after = campaign.leave(NAME);
+        //test1: the table is gone from the server
+        assertNull(_server.swccgoServer.getGameById(gameId)); //test1
+        //test2: the prologue is still there, without that table
+        Map<String, Object> prologue = (Map<String, Object>) after.get("prologue");
+        assertNotNull(prologue); //test2
+        assertNull(prologue.get("gameId")); //test2
+    }
+
+    /** A refresh or a closed tab sends no leave: the campaign page, loaded again, finds the same match still running. */
+    @Test
+    public void aRefreshedCampaignMatchKeepsRunning() throws Exception {
+        SabaccCampaign campaign = campaign();
+        campaign.prologueSkip(NAME);
+        String gameId = campaign.sit(NAME, "kitwik");
+        Map<String, Object> again = campaign.view(NAME);
+        //test1: the same match is still the campaign's
+        assertEquals(gameId, again.get("activeGameId")); //test1
+        //test2: and still running on the server
+        assertNotNull(_server.swccgoServer.getGameById(gameId)); //test2
+        assertFalse(_server.swccgoServer.getGameById(gameId).isFinished()); //test2
     }
 }

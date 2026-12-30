@@ -6028,14 +6028,7 @@ var GempSwccgHallUI = Class.extend({
                             gamePage = "senate.html";
                             this.markSenateGame(gameId);
                         }
-                        if (playing == "true" && table.getAttribute("campaignPage")) {
-                            // a campaign's game: its own page shows it (swccg-guild/work#1849)
-                            (function (page, hall) {
-                                lastField.append($("<a class='hall-row-link'></a>").attr("href", hall.campaignUrl(page))
-                                    .text("Back to the campaign").button()
-                                    .click(function (e) { e.preventDefault(); hall.openCampaign(page); }));
-                            })(table.getAttribute("campaignPage"), this);
-                        } else if (playing == "true") {
+                        if (playing == "true") {
                             var participantId = getUrlParam("participantId");
                             var participantIdAppend = "";
                             if (participantId != null)

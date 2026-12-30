@@ -3377,30 +3377,33 @@ public class HallServer extends AbstractServer {
                         // out of a game for more than two: they may watch it, but the hall doesn't call them back to it
                         boolean stillIn = swccgGameMediator.isPlayerStillIn(player.getName());
                         boolean out = !stillIn && swccgGameMediator.isPlayerPlaying(player.getName());
-                        visitor.visitTable(runningGame.getKey(), swccgGameMediator.getGameId(), out || swccgGameMediator.maySpectate(player),
-                                HallInfoVisitor.TableStatus.PLAYING, swccgGameMediator.getGameStatus(),
-                                runningTable.getFormatName(),
-                                swccgGameMediator.getFormat() != null ? swccgGameMediator.getFormat().getCode() : null,
-                                null,
-                                runningTable.getTournamentName(),
-                                runningTable.getTableDesc(), playersInOrder(runningTable), deckArchetypeMap,
-                                stillIn, swccgGameMediator.getWinner(),
-                                false, _library, swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible,
+                        // A campaign's game is shown by the campaign's own page: the Hall doesn't list it
+                        if (swccgGameMediator.getCampaignPage() == null) {
+                            visitor.visitTable(runningGame.getKey(), swccgGameMediator.getGameId(), out || swccgGameMediator.maySpectate(player),
+                                    HallInfoVisitor.TableStatus.PLAYING, swccgGameMediator.getGameStatus(),
+                                    runningTable.getFormatName(),
+                                    swccgGameMediator.getFormat() != null ? swccgGameMediator.getFormat().getCode() : null,
+                                    null,
+                                    runningTable.getTournamentName(),
+                                    runningTable.getTableDesc(), playersInOrder(runningTable), deckArchetypeMap,
+                                    stillIn, swccgGameMediator.getWinner(),
+                                    false, _library, swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible,
 
-                                //conditions that cause Deck Archetypes to be hidden ("hideDecks"): Private, Playtesting, or No Spectators
-                                swccgGameMediator.isPrivate()
-                                        || (swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible)
-                                        || !swccgGameMediator.isAllowSpectators(),
+                                    //conditions that cause Deck Archetypes to be hidden ("hideDecks"): Private, Playtesting, or No Spectators
+                                    swccgGameMediator.isPrivate()
+                                            || (swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible)
+                                            || !swccgGameMediator.isAllowSpectators(),
 
-                                swccgGameMediator.isPrivate(), runningTable.getStartedAt(), setupChips(swccgGameMediator),
-                                false, false);
-                        if (runningTable.getSeatPlan() != null)
-                            visitor.visitTableSeats(runningGame.getKey(), seatsJson(runningTable.getSeatPlan()));
-                        Map<String, Long> away = swccgGameMediator.getPeopleAway(AWAY_AFTER_MILLIS);
-                        if (!away.isEmpty())
-                            visitor.visitPlayersAway(runningGame.getKey(), away);
-                        if (stillIn && swccgGameMediator.getCampaignPage() != null)
-                            visitor.visitCampaignTable(runningGame.getKey(), swccgGameMediator.getCampaignPage());
+                                    swccgGameMediator.isPrivate(), runningTable.getStartedAt(), setupChips(swccgGameMediator),
+                                    false, false);
+                        }
+                        if (swccgGameMediator.getCampaignPage() == null) {
+                            if (runningTable.getSeatPlan() != null)
+                                visitor.visitTableSeats(runningGame.getKey(), seatsJson(runningTable.getSeatPlan()));
+                            Map<String, Long> away = swccgGameMediator.getPeopleAway(AWAY_AFTER_MILLIS);
+                            if (!away.isEmpty())
+                                visitor.visitPlayersAway(runningGame.getKey(), away);
+                        }
                     } else {
                         finishedTables.put(runningGame.getKey(), runningTable);
                     }
@@ -3421,23 +3424,25 @@ public class HallServer extends AbstractServer {
                         deckArchetypeMap.put(participant.getPlayerId(),
                                 swccgGameMediator.getDeckArchetypeLabel(participant.getPlayerId()));
                     }
-                    visitor.visitTable(nonPlayingGame.getKey(), swccgGameMediator.getGameId(), false,
-                            HallInfoVisitor.TableStatus.FINISHED, swccgGameMediator.getGameStatus(),
-                            runningTable.getFormatName(),
-                            swccgGameMediator.getFormat() != null ? swccgGameMediator.getFormat().getCode() : null,
-                            null,
-                            runningTable.getTournamentName(), runningTable.getTableDesc(),
-                            playersInOrder(runningTable), deckArchetypeMap,
-                            swccgGameMediator.isPlayerPlaying(player.getName()), swccgGameMediator.getWinnerNames(), false,
-                            _library, swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible,
+                    if (swccgGameMediator.getCampaignPage() == null) {
+                        visitor.visitTable(nonPlayingGame.getKey(), swccgGameMediator.getGameId(), false,
+                                HallInfoVisitor.TableStatus.FINISHED, swccgGameMediator.getGameStatus(),
+                                runningTable.getFormatName(),
+                                swccgGameMediator.getFormat() != null ? swccgGameMediator.getFormat().getCode() : null,
+                                null,
+                                runningTable.getTournamentName(), runningTable.getTableDesc(),
+                                playersInOrder(runningTable), deckArchetypeMap,
+                                swccgGameMediator.isPlayerPlaying(player.getName()), swccgGameMediator.getWinnerNames(), false,
+                                _library, swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible,
 
-                            //conditions that cause Deck Archetypes to be hidden ("hideDecks"): Private, Playtesting, or No Spectators
-                            swccgGameMediator.isPrivate()
-                                    || (swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible)
-                                    || !swccgGameMediator.isAllowSpectators(),
+                                //conditions that cause Deck Archetypes to be hidden ("hideDecks"): Private, Playtesting, or No Spectators
+                                swccgGameMediator.isPrivate()
+                                        || (swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible)
+                                        || !swccgGameMediator.isAllowSpectators(),
 
-                            swccgGameMediator.isPrivate(), 0L, setupChips(swccgGameMediator), false, false);
-                    if (runningTable.getSeatPlan() != null)
+                                swccgGameMediator.isPrivate(), 0L, setupChips(swccgGameMediator), false, false);
+                    }
+                    if (runningTable.getSeatPlan() != null && swccgGameMediator.getCampaignPage() == null)
                         visitor.visitTableSeats(nonPlayingGame.getKey(), seatsJson(runningTable.getSeatPlan()));
                 }
             }

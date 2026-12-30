@@ -559,6 +559,37 @@ public class SabaccCampaign {
         return toJson(state);
     }
 
+    /**
+     * The player clicked Return to Hall in the middle of a
+     * match: the match is over. The table's game is taken off the server, and the campaign lets go of it, so the player
+     * can sit down again, with that opponent too. Hands already settled stay settled: the purse and the opponent's bank
+     * keep what those hands made them, and a hand still being played counts for nothing. Nothing is awarded.
+     * The browser Back button, a refresh or a closed tab does not come here: the match goes on, and the campaign offers it again.
+     */
+    public Map<String, Object> leave(String player) {
+        List<String> left = new ArrayList<>();
+        synchronized (this) {
+            CampaignState state = load(player);
+            for (String gameId : new String[]{state.activeGameId, state.prologueGameId})
+                if (gameId != null && !left.contains(gameId))
+                    left.add(gameId);
+            for (String gameId : left) {
+                _sittings.remove(gameId);
+                _prologueTables.remove(gameId);
+            }
+            state.activeGameId = null;
+            state.activeOpponent = null;
+            state.prologueGameId = null;
+            pity(state);
+            save(player, state);
+        }
+        for (String gameId : left)
+            _tableCloser.close(gameId);
+        synchronized (this) {
+            return toJson(load(player));
+        }
+    }
+
     /** Plays the prologue again from the start (the campaign itself is left as it is). */
     public synchronized Map<String, Object> prologueReplay(String player) throws CampaignException {
         CampaignState state = load(player);

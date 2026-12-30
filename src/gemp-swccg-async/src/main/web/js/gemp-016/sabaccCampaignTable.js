@@ -17,6 +17,32 @@
 
     var Host = CampaignHost.game;
 
+    function postLeave(done) {
+        var data = {};
+        var participantId = getUrlParam("participantId");
+        if (participantId != null)
+            data.participantId = participantId;
+        $.ajax({
+            type: "POST", url: GEMP_SERVER + "/sabacc/campaign/leave", data: data, dataType: "json",
+            complete: done
+        });
+    }
+
+    /**
+     * Ends a match the player deliberately walks away from before it is over (swccg-guild/work#1963): the server takes
+     * the table off, so nothing of it is left. A table that is over, or skipped (the skip ended it), needs nothing.
+     * Then runs next.
+     */
+    P.endIfLeftUnfinished = function (skipped, next) {
+        var v = this.view || {};
+        if (skipped || v.finished || this.closedForGood || !(v.campaign || v.prologue || getUrlParam("campaign") === "1")) {
+            next();
+            return;
+        }
+        this.closedForGood = true;
+        postLeave(next);
+    };
+
     /** Back to the campaign: the page around this one, or its address when the table was opened by itself. */
     P.leaveForCampaign = function (skipped) {
         if (!Host.hosted) {
@@ -39,6 +65,11 @@
                 page.leaveForCampaign();
             } else if (!$(this).attr("target") && href.charAt(0) !== "#") {
                 $(this).attr("target", "_top");
+                if (href.indexOf("hall.html") === 0 && page) {
+                    // Back to the Hall in the middle of a match ends the match
+                    e.preventDefault();
+                    page.endIfLeftUnfinished(false, function () { window.top.location.href = href; });
+                }
             }
         });
 

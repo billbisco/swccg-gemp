@@ -51,8 +51,6 @@ public interface HallInfoVisitor {
     }
 
     /** The viewer plays this game in a campaign, on the campaign's page; right after {@link #visitTable} for it. */
-    default void visitCampaignTable(String tableId, String campaignPage) {
-    }
 
     void visitTournamentQueue(String tournamentQueueKey, int cost, String collectionName, String formatName, String tournamentQueueName, String tournamentPrizes,
                                      String pairingDescription, String startCondition, int playerCount, boolean playerSignedUp, boolean joinable,
