@@ -26,6 +26,7 @@ import org.junit.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
@@ -112,8 +113,16 @@ public class EventPageServiceTests {
     public void NothingIsToldThatIsNotPublic() {
         tournament(Tournament.Stage.FINISHED, LONG_AGO);
         String all = JSON.toJSONString(_service.page("cup")).toLowerCase();
-        for (String secret : List.of("recording", "replay", "playerid", "winnerid", "loserid", "\"ip", "901"))
+        for (String secret : List.of("recording", "replay", "playerid", "winnerid", "loserid", "\"ip"))
             assertFalse(secret + " in " + all, all.contains(secret));
+        assertFalse("901 in " + all, publishedNumber(all, "901"));
+        assertFalse("a timestamp may contain those digits", publishedNumber("{\"start\":1789970799016,\"at\":1789970804016}", "901"));
+        assertTrue("the private game id as its own value", publishedNumber("{\"game\":901}", "901"));
+    }
+
+    /** True when the digits stand as their own number, not as part of a longer timestamp. */
+    private static boolean publishedNumber(String json, String number) {
+        return Pattern.compile("(^|[^0-9])" + Pattern.quote(number) + "([^0-9]|$)").matcher(json).find();
     }
 
     @Test
