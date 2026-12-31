@@ -54,6 +54,7 @@ var SenateBattlePage = (function () {
         this.names = {};            // card id: name
         this.faces = {};            // card id: a senator seen on the floor
         this.texts = {};            // blueprint id: what the card does here
+        this.tips = {};             // the tips of the tutorial that have been shown
         this.fast = stored("senatePace") === "fast";
         this.sound = new SenateSound();
     }
@@ -105,7 +106,7 @@ var SenateBattlePage = (function () {
             "0": function () { if (retry) retry(); },
             "401": function () { that.fatal("Your sign-in has ended. Sign in again, then reopen the game from the Hall."); },
             "403": function () { that.fatal("This game is private."); },
-            "404": function () { that.fatal("This game is over."); },
+            "404": function () { that.fatal("This game is over. A game ends when you are away for 15 minutes."); },
             "409": function () { that.fatal("This game is open in another window."); },
             "410": function () { that.fatal("You were away too long and the game let you go. Reopen it from the Hall."); }
         };
@@ -145,6 +146,7 @@ var SenateBattlePage = (function () {
         var that = this, decision = this.view.decision;
         if (!decision || this.answered === decision.id) return;
         this.answered = decision.id;
+        if (this.tip) this.tips[this.tip.id] = true;
         this.sound.play("tick");
         this.closeDialog();
         this.zoom(null);
@@ -204,6 +206,8 @@ var SenateBattlePage = (function () {
         try { this.show(e); } catch (x) { if (window.console) console.warn(x); }
         this.drawAll();
         clearTimeout(this.timer);
+        // a tip about what has just happened stays until the player goes on
+        if (this.coachEvent(e)) return;
         this.timer = setTimeout(function () { that.playing = null; that.next(); }, L.time(e, this.fast));
     };
     T.applyEvent = function (e) {
@@ -572,10 +576,65 @@ var SenateBattlePage = (function () {
         this.buildSum();
         this.q(".sb-help-goal").innerHTML = "<b></b> Damage you do not satisfy is your score.";
         this.q(".sb-help-goal b").textContent = "Least damage after " + v.target + " motions wins. If it is equal, the side that won more motions.";
-        this.helpDue = this.playingSeat && stored("senateBattleHelp") !== "seen";
+        this.coaching = this.playingSeat && !!v.tutorial && stored("senateTutorialSkipped") !== this.gameId;
+        this.helpDue = this.playingSeat && !v.tutorial && stored("senateBattleHelp") !== "seen";
         if (this.helpDue && !((v.decision || {}).ask === "bet" && window.innerWidth < 1000)) this.showHelp();
     };
     T.showHelp = function () { this.helpDue = false; this.q(".sb-help").hidden = false; };
+
+    // ---- the tutorial: one tip at a time, between the chamber and the hand
+    T.coachNow = function () {
+        var that = this, v = this.view;
+        function side(s) {
+            var now = that.shown.seats[s.seat];
+            return { seat: s.seat, name: s.name, politics: now.politics, force: now.force, damage: now.damage, attrition: now.attrition, battleDamage: now.battleDamage, seats: now.floor.length };
+        }
+        return { me: side(v.sides[0]), them: side(v.sides[1]), number: this.shown.number, target: v.target };
+    };
+    T.coachEvent = function (e) {
+        var tip = this.coaching && !document.hidden ? SenateBattleCoach.forEvent(e, this.coachNow(), this.tips) : null;
+        if (tip) { this.tips[tip.id] = true; this.showTip(tip); }
+        return !!tip;
+    };
+    T.coachAsk = function (d, places) {
+        if (!this.coaching) return;
+        if (!d) { if (!this.playing || !this.tip || !this.tip.next) this.showTip(this.tip && this.playing ? null : SenateBattleCoach.IDLE); return; }
+        var tip = SenateBattleCoach.forAsk(d, places, this.coachNow(), this.tips);
+        // it counts as seen with the answer; what needs no choice, with "Next"
+        this.showTip(tip || this.lastTip(d));
+    };
+    /** The tip that still fits a question whose tips have all been shown. */
+    T.lastTip = function (d) {
+        return this.tip && this.tip.ask === d.ask && !this.tip.next ? this.tip : SenateBattleCoach.forAsk(d, L.places(d), this.coachNow(), { goal: true }) || SenateBattleCoach.IDLE;
+    };
+    T.showTip = function (tip) {
+        var box = this.q(".sb-coach"), d = this.view.decision;
+        box.hidden = !this.coaching || !!this.view.finished;
+        if (box.hidden || !tip) return;
+        if (!this.tip || this.tip.id !== tip.id || this.tip.text !== tip.text) {
+            box.querySelector("h2").textContent = tip.title;
+            box.querySelector("p").textContent = tip.text;
+            if (tip.id !== "idle") this.replay(box, "sb-coach-new");
+        }
+        tip.ask = d && d.ask;
+        this.tip = tip;
+        box.classList.toggle("sb-coach-waits", tip.next);
+        box.querySelector(".sb-coach-next").hidden = !tip.next;
+    };
+    T.coachNext = function () {
+        if (!this.tip || !this.tip.next) return;
+        this.tips[this.tip.id] = true;
+        this.sound.play("tick");
+        if (this.playing) this.hurry();
+        else { this.deskKey = null; this.drawDesk(); }
+    };
+    T.coachSkip = function () {
+        this.coaching = false;
+        stored("senateTutorialSkipped", this.gameId);
+        this.q(".sb-coach").hidden = true;
+        if (this.playing) this.hurry();
+        this.call("Tutorial skipped. You can start it again in the Hall, under Senate Politics.");
+    };
 
     T.drawAll = function () {
         if (!this.view || !this.shown) return;
@@ -904,6 +963,7 @@ var SenateBattlePage = (function () {
         this.drawTray(d, places);
         this.drawBet(d);
         this.drawActions(d, places);
+        this.coachAsk(d, places);
     };
     T.handLines = function (c) {
         var p = c.politician, m = this.shown.motion, position = this.shown.seats[this.view.sides[0].seat].position, where = p && position ? L.stance(p, m, position) : "plain";
@@ -1005,7 +1065,7 @@ var SenateBattlePage = (function () {
             b.addEventListener("click", function (e) { e.stopPropagation(); that.openCard(card, card.title, [card["short"]], options); });
         });
         places.texts.forEach(function (o) { row.appendChild(that.button(o, "sb-btn-main", null, true)); });
-        places.forfeits.forEach(function (o) { row.appendChild(that.button(o, "sb-do-forfeit")).appendChild(el("span", "sb-btn-detail", "satisfies " + number(o.value))); });
+        places.forfeits.forEach(function (o) { row.appendChild(that.button(o, "sb-do-forfeit")).appendChild(el("span", "sb-btn-detail", "satisfies " + number(o.value) + (/another copy/.test(o.detail) ? ", and you have another copy" : ""))); });
         if (places.take) row.appendChild(this.button(places.take, "sb-do-take", null, true));
         if (places.pass && d.ask !== "battle") row.appendChild(this.button(places.pass, "", null, true));
     };
@@ -1146,6 +1206,11 @@ var SenateBattlePage = (function () {
         var words = box.appendChild(el("div"));
         words.appendChild(el("h2", null, !won ? "The game is over" : won.you ? "You win the Senate" : won.name + " wins the Senate"));
         words.appendChild(el("p", "sb-finish-score", "Damage taken: " + v.sides.map(function (s) { return s.name + " " + number(s.damage); }).join(", ") + (v.summary && v.sides[0].damage === v.sides[1].damage ? ". " + plain(v.summary) : "")));
+        if (this.coaching) {
+            this.showTip(null);
+            stored("senateBattleHelp", "seen");
+            words.appendChild(el("p", "sb-finish-lesson", SenateBattleCoach.LAST));
+        }
         var results = this.shown.results, laws = words.appendChild(el("ol", "sb-finish-motions"));
         Object.keys(results).forEach(function (k) { if (results[k].headline) laws.appendChild(el("li", null, results[k].headline)); });
         var table = words.appendChild(el("table")), head = table.appendChild(el("tr"));
@@ -1159,7 +1224,7 @@ var SenateBattlePage = (function () {
         });
         if (!stakes.forFun && stakes.change && this.playingSeat)
             words.appendChild(el("p", "sb-money", (stakes.change > 0 ? "You win " : "You lose ") + credits(Math.abs(stakes.change)) + "." + (stakes.balance != null ? " You have " + credits(stakes.balance) + "." : "")));
-        var links = words.appendChild(el("div", "sb-finish-links")), again = links.appendChild(el("a", "sb-btn sb-btn-main", this.playingSeat ? "Play again" : "Start a game")), hall = links.appendChild(el("a", "sb-btn", "Back to the Hall"));
+        var links = words.appendChild(el("div", "sb-finish-links")), again = links.appendChild(el("a", "sb-btn sb-btn-main", v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game")), hall = links.appendChild(el("a", "sb-btn", "Back to the Hall"));
         again.href = "hall.html?senate=1";
         hall.href = "hall.html";
         box.hidden = false;
@@ -1273,6 +1338,8 @@ var SenateBattlePage = (function () {
         function helpSeen() { that.q(".sb-help").hidden = true; stored("senateBattleHelp", "seen"); }
         this.q(".sb-tool-help").addEventListener("click", function () { var h = that.q(".sb-help"); if (h.hidden) h.hidden = false; else helpSeen(); });
         this.q(".sb-help-ok").addEventListener("click", helpSeen);
+        this.q(".sb-coach-next").addEventListener("click", function (e) { e.stopPropagation(); that.coachNext(); });
+        this.q(".sb-coach-skip").addEventListener("click", function (e) { e.stopPropagation(); that.coachSkip(); });
         this.q(".sb-leave").addEventListener("click", function () { that.leave(); });
         document.addEventListener("pointerdown", function (e) {
             var help = that.q(".sb-help");
@@ -1303,7 +1370,8 @@ var SenateBattlePage = (function () {
         if ((e.key !== " " && e.key !== "Enter") || (on && on !== document.body && document.contains(on) && /^(BUTTON|A)$/.test(on.tagName) && !on.classList.contains("sb-onward"))) return;
         d = this.open();
         e.preventDefault();
-        if (this.playing) this.hurry();
+        if (this.coaching && this.tip && this.tip.next) this.coachNext();
+        else if (this.playing) this.hurry();
         else if (d && d.ask === "bet" && this.submitBet) this.submitBet();
     };
     T.leave = function () {

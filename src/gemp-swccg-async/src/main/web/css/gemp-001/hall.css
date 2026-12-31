@@ -2770,6 +2770,16 @@ td.gemp-table-empty {
 .lightsaber-plain .lightsaber-option-body span { font-size: 12px; color: #cfcfcf; }
 .lightsaber-setup .lightsaber-start.ui-button { min-width: 260px; min-height: 48px; font-size: 18px !important; font-weight: bold; color: #101418; background: var(--saber); border-color: #fff; }
 .lightsaber-setup .lightsaber-start.ui-button:hover { filter: brightness(1.15); }
+.senate-setup .senate-actions { flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.senate-setup .senate-first-note { flex-basis: 100%; margin: 0; font-size: 15px; text-align: right; }
+.senate-setup .senate-other-start { min-height: 48px; padding: 8px 14px; border: 1px solid currentColor; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+.senate-setup .senate-other-start:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+    .senate-setup .senate-first-note { text-align: left; font-size: 14px; }
+    .senate-setup .senate-actions .lightsaber-start.ui-button { flex: 1 1 50%; min-width: 0; }
+    .senate-setup .senate-other-start { flex: 0 1 auto; padding: 8px 10px; font-size: 14px; }
+}
+.senate-setup .senate-other-start:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .lightsaber-setup .play-form-result:empty { display: none; }
 
 /* Senate Politics (senateBattleSetup.js) shares these styles */

@@ -136,6 +136,7 @@ final class MiniGameTables {
                 SenateBattleLeaders.Entry opponent = leaders.byId(record.opponent);
                 game.setSenateBattleTable(senateBattle(leaders.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent,
                         record.target, purse));
+                game.getSenateBattleTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
             }
             default -> throw new IllegalArgumentException("No table of kind " + record.kind);
         }

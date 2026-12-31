@@ -17,6 +17,7 @@ import com.gempukku.swccgo.logic.senatebattle.Position;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleEvent;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleOption;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
+import com.gempukku.swccgo.logic.senatebattle.SenateBattleTutorial;
 import com.gempukku.swccgo.logic.senatebattle.Senator;
 import com.gempukku.swccgo.logic.senatebattle.ShownCard;
 import com.gempukku.swccgo.logic.senatebattle.Standing;
@@ -114,6 +115,8 @@ public class SenateBattleProcess implements GameProcess {
             gameState.shuffleReserveDeck(seat);
         }
         _table.setAgenda(drawAgenda(random(game)));
+        if (_table.isTutorial())
+            prepareTutorial(game);
         Delegation first = _table.getDelegations().get(0), second = _table.getDelegations().get(1);
         gameState.sendMessage(GameUtils.getCardLink(first.getLeaderOnFloor().getCard()) + " against " + GameUtils.getCardLink(second.getLeaderOnFloor().getCard())
                 + ". " + _table.getTarget() + " motions; whoever has taken less damage wins.");
@@ -124,6 +127,45 @@ public class SenateBattleProcess implements GameProcess {
         }
         _todo.add(this::askForBet);
         _todo.add(this::open);
+    }
+
+    /** A first game: plain motions, and the first cards of both sides are chosen. */
+    private void prepareTutorial(SwccgGame game) {
+        Delegation learner = _table.getDelegations().get(0);
+        Set<Politician> senators = new HashSet<>();
+        for (PhysicalCard card : game.getGameState().getReserveDeck(learner.getSeat()))
+            if (politician(card) != null)
+                senators.add(politician(card));
+        List<Motion> plain = SenateBattleTutorial.motions(_table.getPool(), senators, random(game)), agenda = new ArrayList<>();
+        if (plain.isEmpty())
+            return;
+        while (agenda.size() < SenateBattleTable.MOST_MOTIONS)
+            agenda.add(plain.get(agenda.size() % plain.size()));
+        _table.setAgenda(agenda);
+        int size = SenateBattleTable.STARTING_CARDS + SenateBattleTable.CARDS_EACH_MOTION;
+        for (Delegation side : _table.getDelegations()) {
+            List<PhysicalCard> reserve = new ArrayList<>(game.getGameState().getReserveDeck(side.getSeat())), hand = new ArrayList<>();
+            List<String> deck = new ArrayList<>();
+            for (PhysicalCard card : reserve)
+                deck.add(card.getBlueprintId(true));
+            for (String id : side == learner ? SenateBattleTutorial.hand(deck, agenda.get(0), senators, size) : SenateBattleTutorial.theirHand(deck, size))
+                for (PhysicalCard card : reserve)
+                    if (card.getBlueprintId(true).equals(id) && !hand.contains(card)) {
+                        hand.add(card);
+                        break;
+                    }
+            reserve.removeAll(hand);
+            // what is activated lies above what is drawn, twice: at the start, and when the first motion begins
+            List<PhysicalCard> order = new ArrayList<>(reserve.subList(0, SenateBattleTable.STARTING_FORCE));
+            order.addAll(hand.subList(0, SenateBattleTable.STARTING_CARDS));
+            int activated = SenateBattleTable.STARTING_FORCE + _table.activation(side);
+            order.addAll(reserve.subList(SenateBattleTable.STARTING_FORCE, activated));
+            order.addAll(hand.subList(SenateBattleTable.STARTING_CARDS, size));
+            order.addAll(reserve.subList(activated, reserve.size()));
+            game.getGameState().removeCardsFromZone(order);
+            for (int i = order.size() - 1; i >= 0; i--)
+                put(game, order.get(i), Zone.RESERVE_DECK);
+        }
     }
 
     /** The motions in their order: no issue twice in a row and no twist twice, as far as there are enough. */
@@ -175,7 +217,7 @@ public class SenateBattleProcess implements GameProcess {
         _table.event(game, "opening", null).with("line", line).text(line == null ? "The Senate is in session." : "The Chair: \u201c" + line + "\u201d");
         for (Delegation side : _table.getDelegations())
             leaderSays(game, side, "start");
-        Delegation proposer = drawForIt(game, " proposes the first motion.");
+        Delegation proposer = _table.isTutorial() ? _table.getDelegations().get(0) : drawForIt(game, " proposes the first motion.");
         _todo.add(g -> startMotion(g, proposer));
     }
 
@@ -1054,7 +1096,7 @@ public class SenateBattleProcess implements GameProcess {
         Choices choices = new Choices();
         for (Senator senator : senators) {
             int forfeit = _table.forfeit(senator);
-            choices.add(new SenateBattleOption("forfeit", "forfeit", "Forfeit " + senator.getName(), "Satisfies up to " + forfeit + (attrition > 0 && damage > 0 ? " attrition and battle damage." : attrition > 0 ? " attrition." : " battle damage."),
+            choices.add(new SenateBattleOption("forfeit", "forfeit", "Forfeit " + senator.getName(), "Satisfies up to " + forfeit + (attrition > 0 && damage > 0 ? " attrition and battle damage." : attrition > 0 ? " attrition." : " battle damage.") + (hasCopy(game, side, senator) ? " You have another copy in hand." : ""),
                     null, shown(senator.getCard()), 0, senator.getCardId(), forfeit), g -> forfeit(g, side, senator, lost));
         }
         if (senators.isEmpty())
@@ -1072,6 +1114,13 @@ public class SenateBattleProcess implements GameProcess {
                 note(g, "taken", side, side.getName() + " takes " + damage + " damage.").with("amount", damage);
             });
         ask(game, side, "forfeit", attrition > 0 ? "Attrition " + attrition + (damage > 0 ? " and battle damage " + damage : "") + ": forfeit a senator" : "Battle damage " + damage + ": forfeit a senator, or take it", choices);
+    }
+
+    private boolean hasCopy(SwccgGame game, Delegation side, Senator senator) {
+        for (PhysicalCard card : hand(game, side))
+            if (politician(card) == senator.getPolitician())
+                return true;
+        return false;
     }
 
     private void forfeit(SwccgGame game, Delegation side, Senator senator, boolean lost) {

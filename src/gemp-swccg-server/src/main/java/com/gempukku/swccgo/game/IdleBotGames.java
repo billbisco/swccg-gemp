@@ -11,6 +11,7 @@ import java.util.function.Function;
  */
 public final class IdleBotGames {
     static final int TEST_SERVER_MINUTES = 10;
+    static final int MINI_GAME_MINUTES = 15;
 
     private IdleBotGames() {
     }
@@ -28,5 +29,26 @@ public final class IdleBotGames {
             String testAccounts = properties.apply("testAccounts.enabled");
             return testAccounts != null && "true".equalsIgnoreCase(testAccounts.trim()) ? TEST_SERVER_MINUTES : 0;
         }
+    }
+
+    /**
+     * After how many minutes a mini-game against the computer whose player has gone is lost
+     * ({@code miniGames.closeIdleMinutes}): {@link #MINI_GAME_MINUTES}, but never later than other games against bots are
+     * called off, so that it ends as a loss everywhere. 0 is never.
+     */
+    public static int closeMiniGamesAfterMinutes() {
+        return closeMiniGamesAfterMinutes(ApplicationConfiguration::getProperty);
+    }
+
+    static int closeMiniGamesAfterMinutes(Function<String, String> properties) {
+        int minutes = MINI_GAME_MINUTES;
+        try {
+            String value = properties.apply("miniGames.closeIdleMinutes");
+            minutes = Math.max(0, Integer.parseInt(value == null ? "" : value.trim()));
+        } catch (NumberFormatException exp) {
+            // as shipped
+        }
+        int others = closeAfterMinutes(properties);
+        return minutes > 0 && others > 0 ? Math.min(minutes, others) : minutes;
     }
 }

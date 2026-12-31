@@ -8,6 +8,7 @@
 var SenateBattleSetup = {
     KEY: "gempSenateBattleSetup",
     RANDOM: "random",
+    TUTORIAL_KEY: "gempSenateTutorial",
 
     /** The choices kept in this browser, or the defaults when there are none or storage is blocked. */
     load: function (storage) {
@@ -27,6 +28,24 @@ var SenateBattleSetup = {
             storage.setItem(SenateBattleSetup.KEY, JSON.stringify(choices));
         } catch (e) {
             // storage is blocked: the choices last until the page is left
+        }
+    },
+
+    /** Whether the next game is the first one here, which is the tutorial. Without storage it is never forced on anybody. */
+    isFirstGame: function (storage) {
+        try {
+            return storage.getItem(SenateBattleSetup.TUTORIAL_KEY) !== "done";
+        } catch (e) {
+            return false;
+        }
+    },
+
+    /** The tutorial has been started or skipped. */
+    tutorialDone: function (storage) {
+        try {
+            storage.setItem(SenateBattleSetup.TUTORIAL_KEY, "done");
+        } catch (e) {
+            // storage is blocked: see above
         }
     },
 
@@ -66,9 +85,11 @@ var SenateBattleSetup = {
     },
 
     /** What POST /senatebattle/start wants. */
-    request: function (choices, credits, participantId) {
+    request: function (choices, credits, participantId, tutorial) {
         var data = {leader: choices.leader, opponent: choices.opponent, quick: choices.quick ? "true" : "false",
             stakes: SenateBattleSetup.stakesFor(choices, credits), isPrivate: choices.isPrivate ? "true" : "false"};
+        if (tutorial)
+            data.tutorial = "true";
         if (participantId != null)
             data.participantId = participantId;
         return data;
@@ -111,11 +132,25 @@ var SenateBattlePanel = Class.extend({
         this.result = $("<div class='play-form-result' role='status'></div>");
         this.panel.append(this.result);
         this.startButton = $("<button type='button' class='play-submit-button lightsaber-start'>Open the session</button>");
-        this.startButton.button().click(function () { that.start(); });
+        this.startButton.button().click(function () { that.start(that.isFirst); });
         this.startButton.button("disable");
-        this.panel.append($("<div class='play-form-row play-form-actions lightsaber-actions'></div>").append(this.startButton));
+        this.otherButton = $("<button type='button' class='senate-other-start'></button>");
+        this.otherButton.click(function () { that.start(!that.isFirst); });
+        this.firstNote = $("<p class='senate-first-note'>Your first game is a short tutorial: 2 motions with tips at each step, and nothing to bet.</p>");
+        this.panel.append($("<div class='play-form-row play-form-actions lightsaber-actions senate-actions'></div>")
+            .append(this.firstNote).append(this.startButton).append(this.otherButton));
+        this.markTutorial();
         this.panel.bind("change", function () { that.read(); });
         this.mark();
+    },
+
+    /** The first game is the tutorial, and the other button skips it; later it is the other way round. */
+    markTutorial: function () {
+        this.isFirst = SenateBattleSetup.isFirstGame(this.storage);
+        this.firstNote.toggle(this.isFirst);
+        this.startButton.button("option", "label", this.isFirst ? "Start the tutorial" : "Open the session");
+        this.otherButton.text(this.isFirst ? "Skip the tutorial" : "Play the tutorial");
+        this.otherButton.prop("disabled", !this.leaders.length);
     },
 
     part: function (label, content) {
@@ -141,6 +176,7 @@ var SenateBattlePanel = Class.extend({
     show: function () {
         this.hall.playOverlay.addClass("play-flow-lightsaber");
         this.say("");
+        this.markTutorial();
         this.panel.show();
         // each time: the credits may have changed since
         this.loadLeaders();
@@ -199,6 +235,7 @@ var SenateBattlePanel = Class.extend({
         }
         this.drawnSide = null;
         this.mark();
+        this.markTutorial();
         if (this.leaders.length)
             this.startButton.button("enable");
         else
@@ -357,7 +394,7 @@ var SenateBattlePanel = Class.extend({
             this.result.addClass(isError ? "result-error" : "result-success");
     },
 
-    start: function () {
+    start: function (tutorial) {
         var that = this;
         if (this.starting || !this.choices.leader)
             return;
@@ -381,7 +418,7 @@ var SenateBattlePanel = Class.extend({
         $.ajax({
             type: "POST",
             url: GEMP_SERVER + "/senatebattle/start",
-            data: SenateBattleSetup.request(this.choices, this.credits, getUrlParam("participantId")),
+            data: SenateBattleSetup.request(this.choices, this.credits, getUrlParam("participantId"), tutorial),
             dataType: "json",
             timeout: 30000,
             success: function (body) {
@@ -392,6 +429,8 @@ var SenateBattlePanel = Class.extend({
                     return;
                 }
                 that.say("");
+                SenateBattleSetup.tutorialDone(that.storage);
+                that.markTutorial();
                 that.hall.markSenateBattleGame(body.gameId);
                 that.hall.openStartedGame(body.gameId, gameWin);
                 that.hall.closePlayOverlay();

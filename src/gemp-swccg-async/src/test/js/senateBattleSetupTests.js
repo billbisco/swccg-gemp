@@ -42,3 +42,14 @@ assert.deepStrictEqual(plain(Setup.request(credits, 410, null)),
     {leader: 'orn', opponent: 'yarua', quick: 'true', stakes: 'credits', isPrivate: 'true'});
 assert.strictEqual(Setup.request(credits, 0, null).stakes, 'fun');
 assert.strictEqual(Setup.request(chosen, 410, "O'Neil").participantId, "O'Neil");
+
+// the first game is the tutorial until it is started or skipped; without storage nobody is held up by it
+delete store.data[Setup.TUTORIAL_KEY];
+assert.strictEqual(Setup.isFirstGame(store), true);
+Setup.tutorialDone(store);
+assert.strictEqual(Setup.isFirstGame(store), false);
+assert.strictEqual(Setup.isFirstGame(blocked), false);
+assert.strictEqual(Setup.isFirstGame(null), false);
+Setup.tutorialDone(null);
+assert.strictEqual(Setup.request(chosen, 410, null, true).tutorial, 'true');
+assert.strictEqual('tutorial' in Setup.request(chosen, 410, null, false), false);

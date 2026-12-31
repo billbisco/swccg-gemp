@@ -73,6 +73,7 @@ public class SenateBattleTable {
     private volatile String _winner;
     private volatile String _summary;
     private volatile Stakes _stakes;
+    private volatile boolean _tutorial;
 
     /**
      * @param first   a delegation (the human's, at a table against the computer)
@@ -127,6 +128,15 @@ public class SenateBattleTable {
 
     public void setStakes(Stakes stakes) {
         _stakes = stakes;
+    }
+
+    /** A first game: plain motions, a hand of senators to begin with, and the first side proposes the first motion. The page explains the rest. */
+    public boolean isTutorial() {
+        return _tutorial;
+    }
+
+    public void setTutorial(boolean tutorial) {
+        _tutorial = tutorial;
     }
 
     /** "start", "position", "turn", "rollcall", "battle", "destiny", "damage" or "finished". */

@@ -991,6 +991,30 @@ public class SwccgGameMediator {
         }
     }
 
+    /**
+     * A mini-game against the computer is short: when its one person has been away for so long, that counts as leaving it, as
+     * in the page's menu, and a bet on it is lost (docs/idle-tables.md).
+     * @return whether it was ended now; the result stands in the hall like any other
+     */
+    boolean loseIfLeft(long millis) {
+        if (_miniGame == null || !isLeft(millis) || !_writeLock.tryLock())
+            return false;
+        try {
+            if (!isLeft(millis))
+                return false;
+            for (SwccgGameParticipant participant : _playersPlaying) {
+                String player = participant.getPlayerId();
+                if (!AiRegistry.isAi(_gameId, player) && isPlayerStillIn(player)) {
+                    _swccgoGame.getGameState().sendMessage(player + " has been away for " + millis / 60_000 + " minutes. That counts as leaving the game.");
+                    playerDropsOut(player, GameEndReason.LOSS__GAME_TIMEOUT);
+                }
+            }
+            return true;
+        } finally {
+            _writeLock.unlock();
+        }
+    }
+
     private boolean isLeft(long millis) {
         if (_swccgoGame.isFinished() || _swccgoGame.getGameState() == null || !isUntimed() || _saveHooks != null && !_manySeats)
             return false;
