@@ -57,6 +57,14 @@ def main():
         hall.check("AC2: opened on classic, changed to Jawa and left at once: opens on Jawa", page.evaluate(FORMAT) == "jawa", [page.evaluate(FORMAT), server.saved])
         hall.picture(page, "ac2-last-1280")
 
+        page.click(".formatClear")
+        page.wait_for_timeout(500)
+        hall.check("one press clears the format: all cards are asked for, and the cross is gone", page.evaluate(FORMAT) == "anything_goes" and "format:anything_goes" in cards(server)[-1] and page.locator(".formatClear").is_hidden(), [page.evaluate(FORMAT), cards(server)[-1:]])
+        choose(page, "jawa")
+        page.wait_for_timeout(300)
+        hall.check("the cross is back with a format", page.locator(".formatClear").is_visible())
+        hall.picture(page, "clear-1280")
+
         page.click(".startFormat summary")
         page.check(".startFormat input[value=chosen]")
         choose(page, "legacy", "startFormatSelect")
