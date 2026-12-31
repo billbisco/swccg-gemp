@@ -121,7 +121,6 @@ body.merchantTouch { margin: 0; font: 14px Arial, sans-serif; }
 .merchantTouch #cardList .card .ui-button { font-size: 13px; }
 .merchantTouch #cardList .card .ui-button > span { padding: 0; }
 .merchantTouch .ui-dialog { max-width: 100%; box-sizing: border-box; }
-.merchantTouch .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 40px; margin: -20px 0 0; }
 .merchantTouch .merchantAsk { display: flex; align-items: flex-start; }
 .merchantTouch .merchantAsk > div:not(#cardEffects) { zoom: 0.4; margin-right: 24px; }
 .merchantTouch .merchantAsk button { min-width: 80px; min-height: 44px; margin: 12px 8px 0 0; }

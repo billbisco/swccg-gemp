@@ -128,9 +128,10 @@ class Server:
         return "text/xml", "<ok/>"
 
 
-def open_page(browser, server, url, width=1280, height=900, missing=None, phone=False, zoomed=False):
+def open_page(browser, server, url, width=1280, height=900, missing=None, phone=False, zoomed=False, folded=False):
     """phone: a real phone or tablet, which draws a page 980 wide unless the page says that it fits the screen.
-    zoomed: a computer whose page is made larger: a small window with a mouse, on a large screen."""
+    zoomed: a computer whose page is made larger: a small window with a mouse, on a large screen.
+    folded: the deck builder of a phone keeps its buttons behind "More"; else they all stay in sight, for checks that press them."""
     more = {"is_mobile": True, "device_scale_factor": 2, "screen": {"width": width, "height": height}} if phone else {"screen": {"width": 1280, "height": 900}} if zoomed else {}
     page = browser.new_page(viewport={"width": width, "height": height}, has_touch=phone or width < 700 and not zoomed, **more)
     page.errors, page.held = [], []
@@ -161,6 +162,8 @@ def open_page(browser, server, url, width=1280, height=900, missing=None, phone=
     page.goto("http://page.test/gemp-swccg/" + url)
     page.wait_for_function("() => window.hall ? hall.supportedFormatsInitialized : window.jQuery && ($('#formatSelect').length || /(guest|index|formats|game|raft|event|card|includes\\/.*).html/.test(location.pathname))", timeout=60000)
     page.wait_for_timeout(800)
+    if not folded:
+        page.evaluate("() => { const more = window.jQuery && $('#deckMore'); if (more && more.length) { more.click(); if ($('#manageDecks').hasClass('deckFolded')) more.click(); } }")
     return page
 
 

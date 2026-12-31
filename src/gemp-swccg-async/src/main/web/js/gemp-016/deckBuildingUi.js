@@ -244,8 +244,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.deckModified(false);
                 });
 
+        this.saveDeckBut = saveDeckBut;
         saveDeckBut.click(
                 function () {
+                    if (that._saving)
+                        return;
                     if (that.deckName == null || that.sampleDeck) {
                         var newDeckName = prompt("Enter the name of the deck", that._wikiDeck != null ? SwccgWikiDeck.deckName(that._wikiDeck.name, that._wikiDeck.title)
                             : that.sampleDeck && that.deckName != null ? that.deckName.slice(0, 40) : "");
@@ -456,6 +459,20 @@ var GempSwccgDeckBuildingUI = Class.extend({
             add:function (card) {
                 that.addShownCard(card);
             },
+            // With a finger, as a tap on the card in the deck may be a tap too far; a mouse has its click
+            remove:!$("body").hasClass("deckTouch") ? null : function (card) {
+                var where = card.zone === "outsideDeck" ? ".cardOutsideDeck" : card.zone === "maybe" ? null : ".cardInDeck";
+                if (where == null)
+                    return null;
+                var copies = function () {
+                    return $(where).filter(function () { return $(this).data("card").blueprintId === card.blueprintId; });
+                };
+                return {
+                    text: "Take one out",
+                    count: function () { return copies().get().reduce(function (sum, elem) { return sum + 1 + $(elem).data("card").attachedCards.length; }, 0); },
+                    run: function () { that.removeCardFromDeckOrOutsideDeck(copies().last()); }
+                };
+            },
             other:function (card) {
                 return that.extras == null ? null : [that.extras.action(card), {text: "My decks with this card", said: "", run: function () {
                     that.cardInfoDialog.close();
@@ -656,7 +673,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             alert("Deck has no cards");
             return;
         }
-        this.comm.saveDeck(deckName, deckContents, function (xml) {
+        this.saving(this.comm.saveDeck(deckName, deckContents, function (xml) {
             var all = true;
             // Another deck was opened since: its name stays
             if (history === that.history) {
@@ -674,7 +691,24 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 if (confirm("You already have a deck of this name. Do you want to overwrite it?"))
                     that.saveDeckAs(deckName, true);
             }
-        }, this.collectionType, $.extend({createOnly: !overwrite}, this.extras.toSend(deckName, overwrite)));
+        }, this.collectionType, $.extend({createOnly: !overwrite}, this.extras.toSend(deckName, overwrite))));
+    },
+
+    /** The page stays alive while a deck is on its way to the server; the button says so, and nothing is sent twice. */
+    saving:function (request) {
+        if (request == null || !request.always)
+            return;
+        var that = this, button = this.saveDeckBut;
+        this._saving = request;
+        if (button != null)
+            button.addClass("deckSaving").attr({"data-word": "Saving", "aria-busy": "true"});
+        request.always(function () {
+            if (that._saving !== request)
+                return;
+            that._saving = null;
+            if (button != null)
+                button.removeClass("deckSaving").attr({"data-word": "Save"}).removeAttr("aria-busy");
+        });
     },
 
     /**
@@ -1080,8 +1114,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
             // The draft stays on screen untouched, so nothing is lost.
             fix.statusDiv.text("Not saved: " + text + " Your edits are still here.");
         };
+        if (this._saving)
+            return;
         fix.statusDiv.text("Saving...");
-        this.comm.saveDeck(targetName, contents, function (xml) {
+        this.saving(this.comm.saveDeck(targetName, contents, function (xml) {
             var root = xml != null ? xml.documentElement : null;
             if (root != null && root.getAttribute("revision"))
                 fix.revision = root.getAttribute("revision");
@@ -1098,7 +1134,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             "401": function () { failed("you are not logged in."); },
             "409": function (xhr) { failed(xhr.getResponseHeader("message") || "the deck changed on the server."); },
             "500": function () { failed("server error."); }
-        }, this.collectionType, options);
+        }, this.collectionType, options));
     },
 
     joinFixNotify:function (action, deckName) {
@@ -1446,11 +1482,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 autoOpen:false,
                 closeOnEscape:true,
                 resizable:true,
-                width:800,
-                height:600,
                 modal:true
             });
         } // if
+        that.validateDeckDialog.dialog("option", {width:Math.min(800, $(window).width() - 20), height:Math.min(600, $(window).height() - 20)});
         that.validateDeckDialog.html("");
         that.validateDeckDialog.dialog("open");
 
@@ -1852,13 +1887,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
         else if(this.deckName.length > 45)
             alert("Deck name cannot be longer than 45 characters.");
         else 
-            this.comm.saveDeck(this.deckName, deckContents, function (xml) {
+            this.saving(this.comm.saveDeck(this.deckName, deckContents, function (xml) {
                 that.sayDeckSaved(history !== that.history || that.deckSaved(draft, deckName, now, xml));
             }, {
                 "400":function () {
                     alert("Invalid deck format.");
                 }
-            }, this.collectionType, this.extras.toSend(deckName, false));
+            }, this.collectionType, this.extras.toSend(deckName, false)));
     },
 
     addCardToContainer:function (blueprintId, testingText, backSideTestingText, horizontal, zone, container, tokens, title) {
@@ -2205,25 +2240,27 @@ var GempSwccgDeckBuildingUI = Class.extend({
             }
 
             if (this.workbench != null)
-                deckWidth -= this.workbench.sideWidth(deckWidth);
+                deckWidth -= this.workbench.sideWidth(deckWidth) + this.workbench.edge();
+            // The line under the deck has the choice of the layout; on a touch screen that is in the toolbar
+            var bottomLine = this.workbench != null && this.workbench.touch ? 4 : 50;
 
-            var deckHeight = this.deckDiv.height() - (manageHeight + padding);
+            var deckHeight = Math.max(this.deckDiv.height(), this.workbench != null ? this.workbench.leastHeight() : 0) - (manageHeight + padding);
             var rowHeight = Math.floor((deckHeight - 6 * padding) / 10);
 
             this.drawDeckLabelDiv.css({ position:"absolute", left:padding * 2 + 10, top:manageHeight + 2 * padding + 10, width:deckWidth - 2 * padding - 10, height:10 });
-            this.drawDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding, height:(5 * (deckHeight - 2 * padding - 50) / 6) - padding });
-            this.deckGroup.setBounds(0, 0, deckWidth - padding, (5 * (deckHeight - 2 * padding - 50) / 6) - padding);
+            this.drawDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding, width:deckWidth - 2 * padding, height:(5 * (deckHeight - 2 * padding - bottomLine) / 6) - padding });
+            this.deckGroup.setBounds(0, 0, deckWidth - padding, (5 * (deckHeight - 2 * padding - bottomLine) / 6) - padding);
 
             // The Maybe pile shares the row with the cards outside the deck, while there is one
             var outsideWidth = deckWidth - 2 * padding;
             if (this.extras != null && this.workbench != null)
-                outsideWidth = this.extras.layout(padding * 2, manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding, outsideWidth, ((deckHeight - 2 * padding - 50) / 6) - padding);
+                outsideWidth = this.extras.layout(padding * 2, manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - bottomLine) / 6) + padding, outsideWidth, ((deckHeight - 2 * padding - bottomLine) / 6) - padding);
 
-            this.outsideDeckLabelDiv.css({ position:"absolute", left:padding * 2 + 10, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding + 10, width:outsideWidth - 10, height:10 });
-            this.outsideDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - 50) / 6) + padding, width:outsideWidth, height:((deckHeight - 2 * padding - 50) / 6) - padding });
-            this.outsideDeckGroup.setBounds(0, 0, outsideWidth + padding, ((deckHeight - 2 * padding - 50) / 6) - padding);
+            this.outsideDeckLabelDiv.css({ position:"absolute", left:padding * 2 + 10, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - bottomLine) / 6) + padding + 10, width:outsideWidth - 10, height:10 });
+            this.outsideDeckDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + 2 * padding + (5 * (deckHeight - 2 * padding - bottomLine) / 6) + padding, width:outsideWidth, height:((deckHeight - 2 * padding - bottomLine) / 6) - padding });
+            this.outsideDeckGroup.setBounds(0, 0, outsideWidth + padding, ((deckHeight - 2 * padding - bottomLine) / 6) - padding);
 
-            this.bottomBarDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + padding + deckHeight - 50, width:deckWidth - 2 * padding, height:50 });
+            this.bottomBarDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + padding + deckHeight - bottomLine, width:deckWidth - 2 * padding, height:bottomLine });
 
             // On a low window the filters scroll, so there is always room for a row of cards
             var filtersHeight = Math.max(200, Math.min(this.cardFilter.getFiltersHeight() + this.cardsScope.outerHeight(), collectionHeight - 40 - 180));
@@ -2236,7 +2273,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.normalCollectionGroup.setBounds(padding, 0, collectionWidth, collectionHeight - cardsTop);
 
             if (this.workbench != null)
-                this.workbench.place(padding * 2, manageHeight + 2 * padding, deckWidth - 2 * padding, deckHeight - 50 - 2 * padding);
+                this.workbench.place(padding * 2, manageHeight + 2 * padding, deckWidth - 2 * padding, deckHeight - bottomLine - 2 * padding);
 
         } else {
             this.layoutDeck();

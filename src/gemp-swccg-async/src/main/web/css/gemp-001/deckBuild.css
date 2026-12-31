@@ -414,7 +414,7 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
 }
 
 /* The format the deck builder opens on (deckStartFormat.js) */
-.startFormat details { color: #ffffff; font-size: 80%; }
+.startFormat details { color: #ffffff; font-size: 12px; }
 .startFormat summary { cursor: pointer; padding: 2px 0; color: #cccccc; }
 .startFormat summary:focus-visible { outline: 2px solid #E88104; }
 .startFormat label { display: block; padding: 3px 0; cursor: pointer; }
@@ -463,7 +463,7 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
 #deckExtras h3 { margin: 12px 0 6px; font-size: 15px; color: #ffcc66; overflow-wrap: anywhere; }
 #deckExtras .deckButtons button { min-height: 32px; padding: 2px 12px; }
 #deckExtrasTabs { margin-bottom: 10px; }
-#deckNotes { box-sizing: border-box; width: 100%; height: 380px; max-height: calc(100vh - 230px); padding: 8px; resize: vertical; color: #fff; background: #111; border: 1px solid #888; font: 15px/1.45 Arial, Helvetica, sans-serif; }
+#deckNotes { box-sizing: border-box; width: 100%; height: 380px; max-height: calc(100vh - 230px); max-height: calc(100dvh - 230px); padding: 8px; resize: vertical; color: #fff; background: #111; border: 1px solid #888; font: 15px/1.45 Arial, Helvetica, sans-serif; }
 .deckVersion { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #555; }
 .deckVersion button { flex: none; min-height: 32px; padding: 2px 12px; color: #fff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; font: inherit; }
 .deckVersion button:hover { border-color: #d4af37; }
@@ -511,22 +511,22 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckTouch .page-hall-links { display: none; }
 .deckTouch #deckNumbers input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
 #deckCardView { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 10px; background: #000; border: 0; }
-#deckCardView img { max-width: 100%; max-height: calc(100vh - 20px); width: 420px; }
+#deckCardView img { max-width: 100%; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); width: 420px; }
 
 /* The dialogs fill the phone; the card's own dialog lays itself out */
-.deckPhone .ui-dialog:not(:has(#card-info-outer)) { position: fixed; left: 0 !important; top: 0 !important; width: 100% !important; box-sizing: border-box; max-height: 100%; }
-.deckPhone .ui-dialog:not(:has(#card-info-outer)) .ui-dialog-content { width: auto !important; height: auto !important; max-height: calc(100vh - 70px); overflow: auto; font-size: 16px; box-sizing: border-box; }
-.deckTouch .ui-dialog .ui-dialog-titlebar { min-height: 30px; font-size: 16px; }
-.deckTouch .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 36px; margin: -18px 0 0 0; display: grid; place-items: center; }
+.deckPhone .ui-dialog:not(:has(#card-info-outer)) { position: fixed; left: 0 !important; top: 0 !important; width: 100% !important; box-sizing: border-box; max-height: 100vh; max-height: 100dvh; display: flex; flex-direction: column; }
+.deckPhone .ui-dialog:not(:has(#card-info-outer)) .ui-dialog-content { width: auto !important; height: auto !important; max-height: none !important; min-height: 0 !important; flex: 0 1 auto; overflow: auto; font-size: 16px; box-sizing: border-box; }
+.deckTouch .ui-dialog .ui-dialog-titlebar { font-size: 16px; }
+/* the cross of a touch screen is in jquery-ui-1.13-pages.css; this is for the narrow window of a computer */
+.deckNarrow .ui-dialog .ui-dialog-titlebar { min-height: 40px; }
+.deckNarrow .ui-dialog .ui-dialog-titlebar-close { width: 40px; height: 40px; margin: -20px 0 0 0; display: grid; place-items: center; }
 .deckTouch .deckItem { padding: 6px 0; border-bottom: 1px solid #555; }
 .deckTouch .deckItem .ui-button { width: 42px; height: 40px; margin: 0 6px 4px 0; }
 .deckTouch .deckItem .ui-button .ui-icon { margin: 0 auto; }
 
 /* a touch screen: 40px for a finger, and 16px in a field, or the phone zooms in on it */
 .deckTouch #collectionSelect, .deckTouch #deckLayout { height: 40px; font-size: 16px; }
-.deckTouch .deckRow button, .deckTouch .ui-dialog .ui-dialog-titlebar-close { height: 40px; min-width: 40px; }
-.deckTouch .ui-dialog .ui-dialog-titlebar { min-height: 40px; }
-.deckTouch .ui-dialog .ui-dialog-titlebar-close { margin-top: -20px; }
+.deckTouch .deckRow button { height: 40px; min-width: 40px; }
 .deckTouch .deckSearch { min-height: 40px; font-size: 16px; }
 .deckTouch .ui-slider-handle::after { content: ""; position: absolute; inset: -11px; }
 
@@ -555,11 +555,18 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckNarrow #manageDecks:has(#joinFixBar) > .page-hall-links { display: none; }
 #deckOffer { position: fixed; top: 0; left: 0; right: 0; z-index: 1500; padding: 4px; text-align: center; background: #000; }
 #deckOffer button { min-height: 32px; padding: 4px 12px; font: bold 14px Arial, sans-serif; color: #1b1405; background: #ffcc66; border: 1px solid #fff; border-radius: 4px; cursor: pointer; }
-/* Hardly any height: the deck, the cards and the numbers keep theirs, and the page scrolls */
+/* Hardly any height: the deck, the cards and the numbers keep theirs, and the page scrolls. A phone on its side has folded its buttons
+   and filters, so there this begins only under its keyboard */
 @media (max-height: 340px) {
+    body.deckPhone:is(.deckNarrow, :has(#joinFixBar)) { height: 602px; overflow: hidden auto; }
+    .deckPhone:is(.deckNarrow, :has(#joinFixBar)) :is(#deckDiv, #collectionDiv), .deckPhone:is(.deckNarrow, :has(#joinFixBar)) > #deckNumbers { position: absolute; bottom: auto; height: 560px !important; isolation: isolate; }
+    .deckPhone:is(.deckNarrow, :has(#joinFixBar)) :is(#deckDiv, #collectionDiv) { overflow: hidden; }
+    .deckPhone:is(.deckNarrow, :has(#joinFixBar)) #deckTabs { height: 42px; }
+}
+@media (max-height: 240px) {
     body.deckPhone { height: 602px; overflow: hidden auto; }
-    .deckPhone #deckDiv, .deckPhone #collectionDiv, .deckPhone #deckNumbers { position: absolute; bottom: auto; height: 560px !important; isolation: isolate; }
-    .deckPhone #deckDiv, .deckPhone #collectionDiv { overflow: hidden; }
+    .deckPhone :is(#deckDiv, #collectionDiv), .deckPhone > #deckNumbers { position: absolute; bottom: auto; height: 560px !important; isolation: isolate; }
+    .deckPhone :is(#deckDiv, #collectionDiv) { overflow: hidden; }
     .deckPhone #deckTabs { height: 42px; }
 }
 /* the handle of a slider is seen on its bar */
@@ -591,3 +598,28 @@ body .ui-slider .ui-slider-handle { border-color: #dddddd; }
 .deckTouch #deckFind label { flex-basis: 100%; }
 .deckTouch .myDeckSearch label, .deckTouch label[for=sampleDeckWords], .deckTouch .deckHas, .deckTouch .deckSaid { font-size: 15px; }
 .deckTouch .myDeckSearch .deckSearch { height: 40px; font-size: 16px; }
+
+/* A phone: the buttons needed most in one line, the others behind "More"; the title and the format of the search, the rest behind "Filters" */
+.deckFolded > .deckFolds, .filtersFolded tr:not(.filterStays) { display: none !important; }
+.deckTouch #manageDecks.deckFolded { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#deckMore { order: 55; }
+.deckFolded > #deckMore { order: 0; }
+.deckTouch #cardsScope { align-items: center; padding-right: 6px; }
+#deckFilters { box-sizing: border-box; min-height: 40px; max-width: 100%; margin: 2px 0 2px auto; padding: 4px 8px; font: 14px Arial, Helvetica, sans-serif; color: #fff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; }
+#deckFilters::after { content: " \25BE"; }
+#deckFilters[aria-expanded=true] { background: #554400; border-color: #d4af37; }
+#deckMore:focus-visible, #deckFilters:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+.deckTouch #previousPage, .deckTouch #nextPage { width: 44px; height: 40px; margin: 0; }
+.deckTouch #deckNotes { font-size: 16px; }
+#manageDecks > .deckSaving { opacity: .5; }
+@media (orientation: landscape) and (max-height: 500px) {
+    /* the title beside the filters' button */
+    .deckPhone #collectionDiv div:has(> .filtersFolded) { display: flex; align-items: center; }
+    .deckPhone #collectionDiv div:has(> .filtersFolded) > #cardsScope { flex: none; padding: 0 10px 0 0; }
+    .deckPhone #collectionDiv .filtersFolded { flex: 1 1 0; min-width: 0; }
+    /* the name of the deck beside its buttons */
+    .deckPhone #manageDecks.deckFolded { grid-template-columns: minmax(0, 1fr) repeat(6, 62px); align-items: center; }
+    .deckPhone .deckFolded > #editingDeck { grid-column: auto; }
+}
+
+.deckPhone #deckDiv { overflow: hidden auto; }

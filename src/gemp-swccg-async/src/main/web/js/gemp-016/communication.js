@@ -770,11 +770,10 @@ var GempSwccgCommunication = Class.extend({
             data.maybe = options.maybe;
         if (options != null && options.notes != null)
             data.notes = options.notes;
-        $.ajax({
+        return $.ajax({
             type:"POST",
             url:this.url + "/deck",
             cache:false,
-            async:false,
             data:data,
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
