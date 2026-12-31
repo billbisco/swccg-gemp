@@ -9,6 +9,7 @@ class DeckHelp {
     /**
      * place, besides the DeckPicker's: rules: function (): the format with the chosen options, for the text,
      * bot: function (): the deck is for a bot, retry: function (), options: function (): opens the game options,
+     * prefer: function (), if any: the side of the deck to offer where both are allowed,
      * edit: function (deck, saved): opens the deck builder over the form, without a deck for a new one; saved(name)
      */
     constructor(picker) {
@@ -75,7 +76,7 @@ class DeckHelp {
         else
             lines.push(sideName ? "You have no saved " + sideName + "deck." : "You have no saved decks yet.");
 
-        const starter = DeckHelp.starter(this.picker.library), chosen = this.picker.library.value;
+        const starter = DeckHelp.starter(this.picker.library, this.place.prefer && this.place.prefer()), chosen = this.picker.library.value;
         if (list.library === "failed") {
             lines.push(noLibrary);
             buttons.push(again);

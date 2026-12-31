@@ -787,7 +787,8 @@ class TableView {
         this.result = model.result || this.result; // the log grows on; the result stays
         const me = model.spectator ? null : model.players.find((p) => p.mine), many = model.players.length > 2;
         const name = (id) => TableView.esc((model.players.find((p) => p.id === id) || {name: id}).name);
-        const hall = this.ui.replayMode ? "" : "<button type='button' data-tool='hall'>Back to the hall</button>";
+        // A guest has no hall: it would only say that they are not signed in
+        const hall = this.ui.replayMode ? "" : "<button type='button' data-tool='hall'>" + (this.ui.guestMode ? "New game" : "Back to the hall") + "</button>";
         let title, more, order = "", buttons = hall;
         if (this.result) {
             const winners = this.result.winners, won = me != null && winners.indexOf(me.id) >= 0;
@@ -797,7 +798,7 @@ class TableView {
                 "<b>" + name(p.id) + "</b>" + (p.out ? " <i>" + TableView.esc(p.out) + "</i>" : "")).join(" and ") + "</li>").join("") + "</ol>";
             if (many && me && !this.ui.replayMode)
                 buttons = "<button type='button' data-tool='again'>Play again</button>" + hall;
-            more = (won && !this.ui.replayMode && winners.length > 1 ? who + ": " : "") + TableView.esc(this.result.reason.charAt(0).toLowerCase() + this.result.reason.slice(1));
+            more = (won && !this.ui.replayMode && winners.length > 1 ? who + ": " : "") + TableView.esc(me && !many && !this.ui.replayMode ? TableModel.why(this.result.reason, won) : this.result.reason.charAt(0).toLowerCase() + this.result.reason.slice(1));
         } else if (many && me && me.gone && !this.watchesOn && !this.ui.replayMode) {
             title = "You are out of the game";
             more = model.players.some((p) => p.near && !p.mine && !p.gone) ? "Your team plays on; if it wins, you win too." : "The others play on.";

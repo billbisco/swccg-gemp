@@ -27,6 +27,20 @@ assert.strictEqual(settings.get('owner'), false);
 store.data.gempTableDisplay = '{broken';
 assert.strictEqual(new DisplaySettings(store, false).get('owner'), true, 'unreadable saved values fall back to the defaults');
 
+// Tips for beginners (#1885): on for a guest, off for others until they press it; on another's turn the phases say something else
+{
+    const shown = (search) => new (load(['displaySettings'], {location: {search}})('DisplaySettings'))({getItem: () => null, setItem() {}}, true).get('tips');
+    assert.deepStrictEqual([shown('?gameId=a&playNow=1&guest=1'), shown('?gameId=a&playNow=1'), shown('')], [true, false, false]);
+    const Tips = load(['displaySettings'])('QuestionTips');
+    ['Activate', 'Control', 'Deploy', 'Battle', 'Move', 'Draw'].forEach((phase) => {
+        const mine = Tips.of('Choose ' + phase + ' action or Pass', true);
+        assert.ok(mine && mine !== Tips.OTHERS_TURN, phase);
+        assert.strictEqual(Tips.of('Choose ' + phase + ' action or Pass', false), Tips.OTHERS_TURN);
+    });
+    assert.strictEqual(Tips.html('Choose a character to target', true), '');
+    assert.ok(Tips.html('Choose Force to lose', false).startsWith("<span class='nt-tip'>"));
+}
+
 // Simple graphics: on by itself only when the browser asks for less movement; what the player chooses counts more
 {
     const asks = (matches) => load(['simpleGraphics', 'displaySettings'], {window: {matchMedia: () => ({matches})}})('DisplaySettings');
@@ -231,6 +245,12 @@ const two2 = [[unit(), unit()], [unit(), unit()]], widest = TableLayout.half(two
 assert.deepStrictEqual(plain([widest.lines, TableLayout.half(two2, 4, 60, true).lines, TableLayout.half([], 2, 60, true).lines]), [[1, 1], [2], []]);
 const TableView = load(['tableLayout', 'tableModel', 'displaySettings', 'tableView'], {$: () => ({appendTo() { return this; }, delegate() {}, click() {}, 0: {addEventListener() {}}})})('TableView');
 assert.strictEqual(TableView.esc('<b>"x"'), '&lt;b&gt;&quot;x&quot;');
+// The end of a game: a guest has no hall to go back to, so the way on is a new game (#1885)
+const ended = (ui) => { const view = Object.assign(Object.create(TableView.prototype), {ui}); return view.news({players: [{id: 'a', name: 'a', mine: true}, {id: 'b', name: 'b'}], result: {winners: ['b'], reason: 'Opponent conceded'}}); };
+assert.ok(ended({}).includes('>Back to the hall<'));
+assert.ok(ended({guestMode: true}).includes("data-tool='hall'>New game<"));
+// Why a game for two ended, said to the one who reads it: "Opponent conceded" stood there also for the one who conceded (#1885)
+assert.deepStrictEqual([['Opponent conceded', false], ['Opponent conceded', true], ["Depleted opponent's Life Force", false], ['Unknown', true]].map(([reason, won]) => TableModel.why(reason, won)), ['you conceded', 'your opponent conceded', 'you have no Life Force left', 'unknown']);
 // A place with somebody who may be chosen does not stay folded, unless there are many of them (#1806)
 const foldedPlace = (n, state) => {
     const places = Array.from({length: n}, (x, i) => ({index: i, system: 'S', cards: [{id: 'L' + i}], groups: [{near: false, cards: [{id: i, state: state}]}]}));

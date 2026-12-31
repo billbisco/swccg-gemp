@@ -748,6 +748,31 @@ def deck_help(browser):
     close(page)
 
 
+def first_game(browser):
+    """What a new player meets on the way to a game against a bot (swccg-guild/work#1885)."""
+    server = Server()
+    server.options, server.mine = True, []
+    server.OPTIONS = (("sameSide", "BOOLEAN", "Deck: same side allowed", "true", {}, ()),)
+    server.library = [xml("darkDeck", {}, "Beginner Dark"), xml("darkDeck", {}, "Beginner Jabba"), xml("lightDeck", {}, "Beginner Light")]
+    page = open_page(browser, server, "hall.html")
+    play_form(page, "playAiChoice")
+    page.wait_for_timeout(700)
+    offered = lambda: [b for b in (page.evaluate(HELP) or [["", [""]]])[0][1] if "library" in b]
+    check("against a Dark Side bot a Light Side deck is offered", (page.evaluate("() => hall.botLibraryDeckSelect.val()"), offered()) == ("Beginner Dark", ["Use “Beginner Light” from the library"]), offered())
+    page.evaluate("() => hall.botLibraryDeckSelect.val('Beginner Light').trigger('change')")
+    page.wait_for_timeout(300)
+    check("and the other way round, when the bot gets another deck", offered() == ["Use “Beginner Dark” from the library"], offered())
+    page.evaluate("() => deliveryService($.parseXML(\"<delivery><collectionType name='My cards'><pack blueprintId='(S)x' count='1'/></collectionType></delivery>\"))")
+    page.wait_for_timeout(1300)
+    news = page.locator(".ui-dialog:visible", has_text="New items")
+    check("new cards do not cover the form", news.count() == 0)
+    page.evaluate("() => hall.playOverlay.hide()")
+    page.wait_for_timeout(1300)
+    check("they come when it is closed", news.count() == 1)
+    check("no script errors on the way to the first game", not page.errors, page.errors)
+    close(page)
+
+
 def rules(browser):
     """The rules of a game: where each setting comes from, and the same view in the hall and the history."""
     server = Server()
@@ -1096,7 +1121,7 @@ def format_definitions(browser):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("rules", rules), ("options", options), ("definitions", format_definitions), ("beside", beside_the_hall)):
+        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("first", first_game), ("rules", rules), ("options", options), ("definitions", format_definitions), ("beside", beside_the_hall)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

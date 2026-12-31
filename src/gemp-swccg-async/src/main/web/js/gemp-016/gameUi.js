@@ -4427,7 +4427,7 @@ var GempSwccgGameUI = Class.extend({
             // Guests read the chat (spectators can coach them) but can't write in it.
             this.chatBox.chatTalkDiv.hide();
             if (!this.lookCheckMode)
-                this.chatBox.appendMessage("Spectators can give you tips here. <a href='index.html' target='_blank'>Create an account</a> to chat back.", "systemMessage");
+                this.chatBox.appendMessage("Spectators can give you tips here. <a href='" + PlayNow.accountUrl() + "' target='_blank'>Create an account</a> to chat back.", "systemMessage");
         }
 
         if (this.playNowMode && !this.spectatorMode) {
@@ -4486,7 +4486,7 @@ var GempSwccgGameUI = Class.extend({
         }, {"0": failed, "400": failed, "401": failed, "403": failed, "404": failed, "500": failed, "502": failed, "503": failed});
     },
 
-    /** With more than two seats partners and opponents play on, so a misclick is asked about first. */
+    /** Conceding cannot be taken back, and the button stands among others, so a misclick is asked about first. */
     concedeGame: function () {
         var that = this;
         var concede = function () {
@@ -4494,15 +4494,12 @@ var GempSwccgGameUI = Class.extend({
                 that.leaveQuestion(that.allPlayerIds.length > 2);
             });
         };
-        if (this.allPlayerIds.length <= 2) {
-            concede();
-            return;
-        }
-        $("<div></div>").text("Concede this game? You are out, and the others play on.").dialog({
+        $("<div></div>").text(this.allPlayerIds.length > 2 ? "Concede this game? You are out, and the others play on."
+            : "Concede this game? It ends now, and your opponent wins.").dialog({
             title: "Concede",
             modal: true,
             resizable: false,
-            width: 340,
+            width: Math.min(340, $(window).width() - 16),
             buttons: {
                 "Concede": function () {
                     $(this).dialog("close");
@@ -4511,6 +4508,9 @@ var GempSwccgGameUI = Class.extend({
                 "Keep playing": function () {
                     $(this).dialog("close");
                 }
+            },
+            open: function () {
+                $(this).closest(".ui-dialog").find(".ui-dialog-buttonpane button").last().focus(); // Enter must not concede
             },
             close: function () {
                 $(this).remove();
@@ -5707,6 +5707,14 @@ var GempSwccgGameUI = Class.extend({
         };
     },
 
+    /** The way off the table: the hall, or for a guest, who cannot enter it, the page that starts a game. */
+    leaveTable: function () {
+        if (this.guestMode)
+            location.href = GEMP_UI_ROOT + this.guestStartPage;
+        else
+            goToHall();
+    },
+
     /** The sign-in page, which leads back to this game. */
     signInHref: function () {
         return GEMP_UI_ROOT + "index.html?return=" + encodeURIComponent(location.pathname + location.search);
@@ -6320,6 +6328,11 @@ var GempSwccgGameUI = Class.extend({
         setTimeout(function () { that.decisionFunction(id, 0) }, timeout);
     },
 
+    /** One line in plain words for who is new to the game (QuestionTips in displaySettings.js); the new table shows it when it is asked to. */
+    questionTip: function (text) {
+        return typeof QuestionTips === "undefined" || this.replayMode ? "" : QuestionTips.html(text, this.currentPlayerId === this.bottomPlayerId);
+    },
+
     integerDecision: function (decision) {
         var id = decision.getAttribute("id");
         var text = decision.getAttribute("text");
@@ -6343,7 +6356,7 @@ var GempSwccgGameUI = Class.extend({
             return;
         }
         this.smallDialog
-            .html(text + "<br /><input id='integerDecision' type='text' value='0'>");
+            .html(text + this.questionTip(text) + "<br /><input id='integerDecision' type='text' value='0'>");
 
         if (!this.replayMode) {
             this.smallDialog.dialog("option", "buttons",
@@ -6597,6 +6610,9 @@ var GempSwccgGameUI = Class.extend({
         this.cardActionDialog
             .html("<div id='arbitraryChoice'></div>")
             .dialog("option", "title", startingCredits != null ? "Choose opening-hand cards (or choose none)" : text);
+        var tip = this.questionTip(text);
+        if (tip)
+            this.cardActionDialog.append(tip);
         if (startingCredits != null)
             $("#arbitraryChoice").append("<div class='startingCreditBudget'>Budget: " + this.creditCostHtml(startingCredits) + "</div><div id='creditSelectionError' role='alert'></div>");
 
@@ -6830,7 +6846,7 @@ var GempSwccgGameUI = Class.extend({
         var selectedCardIds = new Array();
 
         if (this.alertText != null) {
-            this.alertTextMsg = text;
+            this.alertTextMsg = text + this.questionTip(text);
             this.alertText.html(this.alertTextMsg);
         }
         if (this.alertBox != null)
@@ -7277,7 +7293,7 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
 
         if (this.alertText != null) {
-            this.alertTextMsg = text;
+            this.alertTextMsg = text + this.questionTip(text);
             this.alertText.html(this.alertTextMsg);
         }
         if (this.alertBox != null)

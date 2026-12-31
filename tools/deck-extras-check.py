@@ -334,11 +334,38 @@ def the_rest(browser):
     b.page.close()
 
 
+def samples(browser, layout, phone):
+    """An empty deck leads to the sample decks: beginners' first, a press on the name opens one, and nothing stays in front of it (swccg-guild/work#1885)."""
+    b = Builder(browser, layout, phone)
+    b.server.library = [hall.xml("darkDeck", {}, "Old champion"), hall.xml("lightDeck", {}, "Beginner Light")]
+    page, name = b.page, b.name
+    b.press("New deck")
+    page.wait_for_timeout(300)
+    start = page.locator(".deckStart button:visible")
+    check(f"{name}: an empty deck offers a sample deck", start.count() == 1, start.count())
+    start.first.click()
+    page.wait_for_timeout(500)
+    rows = lambda: page.locator(".deckOpen:visible, .deckKind:visible").all_inner_texts()
+    check(f"{name}: those for a first game come first", rows() == ["For a first game", "[LIGHT] Beginner Light", "All other decks", "[DARK] Old champion"], rows())
+    page.fill("#sampleDeckWords", "old")
+    check(f"{name}: a search shows only what it finds", rows() == ["[DARK] Old champion"], rows())
+    page.fill("#sampleDeckWords", "")
+    page.locator(".deckOpen", has_text="Beginner Light").click()
+    page.wait_for_timeout(500)
+    check(f"{name}: a press on the name opens it, and the list is gone", b.deck() == "1_3,1_5,1_5|200_1" and page.locator(".ui-dialog:visible").count() == 0 and start.count() == 0, [b.deck(), page.locator(".ui-dialog:visible").count(), start.count()])
+    page.evaluate("window.prompt = (text, name) => { window.offered = name; return null; }")
+    b.press("Save deck")
+    check(f"{name}: saving offers its name", page.evaluate("window.offered") == "Beginner Light", page.evaluate("window.offered"))
+    check(f"{name}: no script error with sample decks", not page.errors, page.errors)
+    page.close()
+
+
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for layout, phone in (("classic", False), ("pictures", False), ("list", False), ("list", True), ("pictures", True), ("classic", True)):
             one(browser, layout, phone)
+            samples(browser, layout, phone)
         the_rest(browser)
         browser.close()
     sys.exit(1 if check.failed else 0)

@@ -185,7 +185,7 @@ def in_game(browser, width, height):
         page.wait_for_timeout(1000)
         say(*LOG)
 
-    over = lambda: (say("me is the winner due to: Life Force depleted"), page.wait_for_timeout(900))
+    over = lambda: (say("me is the winner due to: Depleted opponent's Life Force"), page.wait_for_timeout(900))
     game("me", "me,Leia Organa")
     hall.check(f"{width}: the form is not loaded before it is opened", page.evaluate("() => typeof FeedbackForm") == "undefined")
     page.evaluate("() => $('#gameOptionsBox #feedbackButton').click()")
@@ -257,7 +257,7 @@ def in_game(browser, width, height):
     say(*LOG)
     over()
     hall.check(f"{width}: without a rematch there is no button", page.locator("#afterGame button", has_text="Rematch").locator("visible=true").count() == 0)
-    hall.check(f"{width}: the panel at the end: the result, the question and what one can do", all(w in text() for w in ("me is the winner due to: Life Force depleted", "How did the game run?", "Fine", "Something was off", "Thank Leia Organa", "Watch the replay", "Go to Game Hall", "Stay here")) and "Play again" not in text(), text())
+    hall.check(f"{width}: the panel at the end: the result, the question and what one can do", all(w in text() for w in ("You won: your opponent has no Life Force left.", "How did the game run?", "Fine", "Something was off", "Thank Leia Organa", "Watch the replay", "Go to Game Hall", "Stay here")) and "Play again" not in text(), text())
     hall.check(f"{width}: it fits the screen", fits(page, width, height))
     link = page.locator("#afterGame a").get_attribute("href")
     hall.check(f"{width}: the game's replay", link == "/gemp-swccg/game.html?replayId=~game%24mine", link)
