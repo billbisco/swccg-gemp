@@ -1,15 +1,20 @@
-// The Senate page's sounds, made in the browser (no sound files): the murmur of the chamber, which grows with the rancor,
+// The Senate page's sounds, made in the browser (no sound files but the music): the murmur of the chamber, which grows with the rancor,
 // the gavel, applause, boos, and a roar. Nothing sounds before the player has clicked or pressed a key.
 var SenateSound = (function () {
+    /** How loud the music is beside the other sounds, and the rest between two times, in milliseconds. */
+    var MUSIC_LEVEL = 0.3, MUSIC_REST = 20000;
+
     function SenateSound() {
         this.volume = 35;
         this.muted = false;
+        this.musicOff = false;
         this.ctx = null;
         this.loud = 0;
         try {
             var saved = parseInt(window.localStorage.getItem("senateVolume"), 10);
             if (!isNaN(saved)) this.volume = Math.max(0, Math.min(100, saved));
             this.muted = window.localStorage.getItem("senateMuted") === "1";
+            this.musicOff = window.localStorage.getItem("senateMusic") === "0";
         } catch (e) { }
     }
     var S = SenateSound.prototype;
@@ -18,6 +23,7 @@ var SenateSound = (function () {
         try {
             window.localStorage.setItem("senateVolume", String(this.volume));
             window.localStorage.setItem("senateMuted", this.muted ? "1" : "0");
+            window.localStorage.setItem("senateMusic", this.musicOff ? "0" : "1");
         } catch (e) { }
         this.level();
     };
@@ -25,6 +31,30 @@ var SenateSound = (function () {
     S.level = function () {
         if (this.master)
             this.master.gain.setTargetAtTime(this.on() && !this.quiet ? this.volume / 100 * 0.6 : 0, this.ctx.currentTime, 0.05);
+        this.playMusic();
+    };
+
+    /** The music of the page: softly under the murmur, with a rest before it starts again. It begins with the first click. */
+    S.music = function (src) { this.musicSrc = src; };
+    S.playMusic = function () {
+        var that = this;
+        if (!this.master || !this.musicSrc) return;
+        if (!this.track) {
+            this.track = new Audio(this.musicSrc);
+            // through the mixer: a phone may ignore the volume of an audio element
+            var gain = this.ctx.createGain();
+            gain.gain.value = MUSIC_LEVEL;
+            this.ctx.createMediaElementSource(this.track).connect(gain);
+            gain.connect(this.master);
+            this.track.addEventListener("ended", function () {
+                that.resting = setTimeout(function () { that.resting = null; that.playMusic(); }, MUSIC_REST);
+            });
+        }
+        if (this.musicOff || !this.on() || this.quiet) this.track.pause();
+        else if (this.track.paused && !this.resting) {
+            var playing = this.track.play();
+            if (playing && playing.catch) playing.catch(function () { });
+        }
     };
     /** Quiet while the page is hidden. */
     S.hush = function (quiet) { this.quiet = quiet; this.level(); };

@@ -57,6 +57,7 @@ var SenateBattlePage = (function () {
         this.tips = {};             // the tips of the tutorial that have been shown
         this.fast = stored("senatePace") === "fast";
         this.sound = new SenateSound();
+        this.sound.music("audio/senate/intrigue.mp3");
     }
     var T = SenateBattlePage.prototype;
 
@@ -1318,6 +1319,9 @@ var SenateBattlePage = (function () {
         });
         volume.addEventListener("input", function () { sound.volume = Number(volume.value) || 0; sound.muted = false; sound.save(); showSound(); });
         showSound();
+        var music = this.q(".sb-music");
+        music.checked = !sound.musicOff;
+        music.addEventListener("change", function () { sound.musicOff = !music.checked; sound.save(); });
         this.q(".sb-tool-chat").addEventListener("click", function () { that.panel("chat", that.q(".sb-chat").hidden); });
         this.q(".sb-tool-menu").addEventListener("click", function () { that.panel("menu", that.q(".sb-menu").hidden); });
         this.q(".sb-close").addEventListener("click", function () { that.panel("chat", false); that.q(".sb-tool-chat").focus(); });
