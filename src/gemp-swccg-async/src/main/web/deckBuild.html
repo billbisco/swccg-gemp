@@ -10,6 +10,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/filtersTouch.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/cardDetails.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/searchPicker.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/deckArt.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/deckFinder.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/delivery.css">
     <link rel="stylesheet" type="text/css" href="css/jquery.contextMenu.css">
@@ -92,6 +93,7 @@
     <script type="text/javascript" src="js/gemp-016/deckFinder.js"></script>
     <script type="text/javascript" src="js/gemp-016/deckSearch.js"></script>
     <script type="text/javascript" src="js/gemp-016/deckShields.js"></script>
+    <script type="text/javascript" src="js/gemp-016/deckArt.js"></script>
     <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/gameUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/gameAnimations.js"></script>
@@ -121,6 +123,8 @@
                         applyDefaultStyles:true,
                         onresize:function () {
                             ui.layoutUI(true);
+                            if (ui.workbench && ui.workbench.art && ui.panes)
+                                ui.workbench.art.resized();
                         },
                         east__minSize:window.deckTablet ? 340 : "400px",
                         // and a line between the halves that a finger can drag
@@ -145,6 +149,9 @@
                         ui.layoutUI(true);
                     });
 
+                    ui.panes = panes;
+                    if (ui.workbench && ui.workbench.art)
+                        ui.workbench.art.show(ui.workbench.view === "art");
                     ui.layoutUI(true);
                 });
     </script>
