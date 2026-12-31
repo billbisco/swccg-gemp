@@ -144,3 +144,5 @@ button[disabled] { cursor: default; }
 
 /* the prologue plays over the page: nothing of the map shows between a scene and a table */
 body.cp-in-prologue .cp-page, body.cp-in-prologue .cp-scene { visibility: hidden; }
+
+@media (pointer: coarse) { .cp-link, .cp-back, .cp-btn { min-height: 42px; box-sizing: border-box; } .cp-link { padding: 4px 10px; } .cp-back { display: inline-flex; align-items: center; white-space: nowrap; } }

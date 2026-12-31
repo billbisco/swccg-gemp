@@ -301,7 +301,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .se-ticker { display: none; }
 }
 /* ---- phones: the monitors side by side, everything else below */
-@media (max-width: 700px) {
+@media (max-width: 700px) and (max-aspect-ratio: 3/2) {
     .se-head { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 5px 8px; }
     .se-live { display: none; }
     .se-motion { max-width: none; min-height: 44px; gap: 8px; }
@@ -375,3 +375,27 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     .se-shows { animation: se-show 2.6s !important; }
     .se-ticker p { animation: none !important; }
 }
+
+/* the notch and the home bar: everything to read and to press stays clear of them, the chamber goes on under them */
+#senate { padding: env(safe-area-inset-top) env(safe-area-inset-right) max(0px, env(safe-area-inset-bottom) - 8px) env(safe-area-inset-left); }
+.se-panel { margin: env(safe-area-inset-top) env(safe-area-inset-right) 0 0; }
+@media (max-width: 700px) and (max-aspect-ratio: 3/2) { #senate { padding-bottom: 0; } } /* the desk has it there */
+@media (pointer: coarse) {
+    #senate .se-third, #senate .se-btn-small { min-height: 40px; }
+    #senate .se-tabs button, #senate .se-pace button { min-height: 44px; }
+    #senate #chatBox .chatTalk { flex: none; height: 44px !important; font-size: 16px !important; }
+}
+/* a phone on its side: the count is two numbers, without the seats */
+@media (max-height: 500px) and (min-aspect-ratio: 3/2) {
+    .se-head { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 0 10px; } .se-motion { min-height: 46px; max-width: none; } .se-resolution { font-size: 15px; } .se-live, .se-ticker { display: none; }
+    .se-stage { grid-template-columns: minmax(0, 1fr) minmax(170px, 28vw) minmax(0, 1fr); gap: 10px; padding: 5px 10px 4px; }
+    .se-side { gap: 3px; } .se-screen { min-height: 26px; } .se-third { padding: 2px 8px; } .se-third b { font-size: 14px; } .se-state { flex-wrap: nowrap; min-height: 20px; overflow: hidden; white-space: nowrap; }
+    .se-pod { flex: none; height: 40px; border-radius: 5px 5px 10px 10px; } .se-pod span { display: none; }
+    .se-middle { gap: 5px; } .se-chart { flex: none; } .se-chart svg { display: none; } .se-count { position: static; } .se-count span { display: none; } .se-count b { font-size: 22px; }
+    .se-rancor { grid-template-columns: minmax(0, 1fr); padding: 3px 8px; gap: 1px; } .se-beast { display: none; } .se-bar { height: 10px; } .se-rancor span { font-size: 12px; }
+    .se-call { flex: 0 1 auto; min-height: 0; overflow: hidden; font-size: 13px; line-height: 1.25; } .se-call b { font-size: 12px; }
+    .se-desk { grid-template-columns: minmax(0, 1fr) minmax(280px, 50vw); height: 132px; padding: 4px 10px; }
+    .se-card { flex: 0 0 84px; min-width: 84px; } .se-prompt { font-size: 15px; }
+}
+@media (max-height: 300px) and (min-aspect-ratio: 3/2) { .se-pod { height: 32px; } .se-desk { height: 122px; } .se-stage { padding-top: 3px; } }
+#senate:has(:is(.se-chat, .se-menu):not([hidden])) .se-help { display: none; } /* they open in the same corner */

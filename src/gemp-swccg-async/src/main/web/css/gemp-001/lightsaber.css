@@ -465,3 +465,35 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f15; }
     #lightsaber *, #lightsaber *::before, #lightsaber *::after { transition-duration: 0.01s !important; animation-duration: 0.01s !important; animation-delay: 0s !important; }
     #lightsaber .ls-call-on { animation-duration: 2.4s !important; } #lightsaber .ls-gain, #lightsaber .ls-spent { animation: none !important; }
 }
+
+/* the notch and the home bar: everything to read and to press stays clear of them, the scene goes on under them */
+#lightsaber { overflow: visible; inset: env(safe-area-inset-top) env(safe-area-inset-right) max(0px, env(safe-area-inset-bottom) - 8px) env(safe-area-inset-left); }
+.ls-world, .ls-dialog { width: auto; height: auto; inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * max(0px, env(safe-area-inset-bottom) - 8px)) calc(-1 * env(safe-area-inset-left)); }
+/* these are placed in the window, not in what is left of it */
+.ls-num, .ls-verdict { left: calc(-1 * env(safe-area-inset-left)); top: calc(-1 * env(safe-area-inset-top)); }
+.ls-ghost { margin: calc(-1 * env(safe-area-inset-top)) 0 0 calc(-1 * env(safe-area-inset-left)) !important; }
+@media (max-width: 1360px), (max-height: 560px) {
+    #lightsaber:has(:is(.ls-chat, .ls-menu):not([hidden])) .ls-help { display: none; }
+}
+@media (max-width: 900px) and (min-width: 641px) { .ls-help { right: var(--gap); } } /* the table of the fights needs the width */
+@media (max-height: 520px) and (orientation: landscape) { #lightsaber .ls-help-ok { position: static; align-self: flex-start; margin: 4px 14px 8px; } }
+@media (max-width: 640px), (max-height: 520px) {
+    .ls-chat { z-index: 12; }
+    .ls-menu { max-height: calc(100% - 16px); overflow-y: auto; }
+}
+/* the opponent's cards would lie on the price of the next destiny */
+@media (max-width: 900px) and (min-height: 521px) { .ls-row-label { display: none; } }
+/* narrow upright phones: your six next cards and the count of the rest side by side */
+@media (max-width: 400px) and (orientation: portrait) { #lightsaber { --tc: 36px; } .ls-tracker { column-gap: 8px; } }
+@media (max-width: 340px) { #lightsaber { --tc: 40px; } .ls-tracking .ls-bars:not(.ls-bars-large) { display: none; } }
+/* little height: the totals stay, their parts (a tap on the name lists them) make room */
+@media (max-width: 640px) and (orientation: portrait) and (max-height: 600px) {
+    #lightsaber { --card: 78px; --row: 300px; } #lightsaber.ls-tracking { --row: 384px; }
+    .ls-hand { height: 162px; } .ls-tracker { bottom: 284px; } .ls-extras, .ls-site, .ls-stake { display: none; }
+    .ls-num b { font-size: 46px; } .ls-behind b { font-size: 40px; } .ls-place { top: 82px; }
+}
+@media (max-height: 400px) and (orientation: landscape) { .ls-extras, .ls-bid-words b, .ls-plate .ls-peek { display: none; } }
+@media (pointer: coarse) {
+    #lightsaber .ls-name { position: relative; } #lightsaber .ls-name::after { content: ""; position: absolute; inset: -8px 0 -6px; }
+    .ls-peek::after { inset: -8px 0 -12px; }
+}
