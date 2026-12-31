@@ -130,6 +130,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 deferInitialCollection);
         if (window.FormatPicker)
             FormatPicker.attach($("#formatSelect"), this.comm);
+        this.setPicker = window.SetPicker ? new SetPicker(this.comm, function () { return that.collectionType === "default"; }, function () { that.layoutUI(true); }) : null;
         // The format it opens on. A table's join screen has a format of its own, so nothing is chosen or kept there.
         this.startFormat = window.DeckStartFormat && this._joinFix == null ? new DeckStartFormat(this.comm, function () { that.layoutUI(true); }) : null;
         if (this.startFormat == null && window.PickerSettings)

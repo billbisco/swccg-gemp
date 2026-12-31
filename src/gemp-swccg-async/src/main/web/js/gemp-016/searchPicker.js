@@ -6,13 +6,16 @@
  * Settings, all optional:
  *   title        the name of the list, for its heading and for screen readers
  *   sections     function (items, searching): [{heading, items}], default one section with everything
- *   describe     function (item): adds to an item {value, label, option}: note (a line under the name), words (what else
+ *   describe     function (item): adds to an item {value, label, option}: note (a line under the name), side (at the end of the row), words (what else
  *                the search finds it by), starred (true/false: shows a star), links ([{text, href}], pages
- *                about it), disabled
+ *                about it), disabled, spoken (its name for screen readers), hidden (not in the list at all), uncounted, whole (stands for a whole section: bold, and before its rows in a search)
  *   onStar       function (item), onOpen function (), onPick function (value)
  *   also         a second <select> whose choices are in the same list; one of the two has the value (decks and library decks)
  *   extra        function (): items to show that can't be chosen, with disabled: true
  *   keepOrder    a search keeps the order of the sections
+ *   nothing      function (typed): what to say when the search finds nothing, or null for the usual words
+ *   about        function (): more to say in the line that counts the choices
+ *   browse       true: on a touch screen the list opens without the keyboard, until the search field is touched
  *   empty        what to say when there is nothing to choose, or a function that says it
  *   groups       function (items): [names]: buttons that show one group only; an item says its own with "group"
  *   tools        function (): [{text, run}], buttons below the list
@@ -72,8 +75,23 @@ class SearchPicker {
         this.button.disabled = this.select.disabled;
         this.button.style.display = this.select.style.display === "none" ? "none" : "";
         this.button.setAttribute("aria-label", [this.name(), text].filter(Boolean).join(": "));
+        if (this.clear)
+            this.clear.hidden = this.select.disabled || select.value === this.clearTo;
         if (this.settings.onShow && this.shown !== select.value)
             this.settings.onShow(this.shown = select.value);
+    }
+
+    /** A cross in the field that goes back to this value; it shows while another one is chosen. */
+    addClear(value, title) {
+        const clear = this.clear = SearchPicker.element("button", "sp-clear", {type: "button", title: title, "aria-label": title});
+        clear.textContent = "\u00d7";
+        this.button.after(clear);
+        clear.addEventListener("click", () => {
+            $(this.select).val(value).trigger("change");
+            this.button.focus();   // the cross that had the focus is gone
+        });
+        this.clearTo = value;
+        this.sync();
     }
 
     name() {
@@ -87,7 +105,7 @@ class SearchPicker {
         return usable.flatMap((select) => [...select.options].filter((option) => option.value !== "" && !option.disabled).map((option) => {
             const item = {value: option.value, label: option.textContent, option: option, select: select};
             return Object.assign(item, this.settings.describe ? this.settings.describe(item) : null);
-        })).concat(this.settings.extra ? this.settings.extra() : []);
+        })).filter((item) => !item.hidden).concat(this.settings.extra ? this.settings.extra() : []);
     }
 
     open(typed) {
@@ -138,7 +156,7 @@ class SearchPicker {
         document.addEventListener("scroll", this.moved, true);
         window.addEventListener("resize", this.moved);
         this.draw(true);
-        this.input.focus();
+        (this.settings.browse && !typed && matchMedia("(pointer: coarse)").matches ? this.list : this.input).focus();
         if (this.settings.onOpen)
             this.settings.onOpen();
     }
@@ -179,7 +197,7 @@ class SearchPicker {
         this.drawGroups(items);
         if (this.group)
             items = items.filter((item) => item.group === this.group);
-        const all = items.length;
+        const all = items.length, counted = (list) => list.filter((item) => !item.uncounted).length, total = counted(items);
         if (searching)
             items = SearchPicker.search(items, query);
         let sections = this.settings.sections ? this.settings.sections(items, searching) : [{items: items}];
@@ -197,8 +215,9 @@ class SearchPicker {
         });
         if (this.rows.length === 0)
             this.drawNothing(all, searching);
-        const found = items.length;
-        this.count.textContent = (searching ? found + " of " + all + " found" : all + " to choose from") + (this.group ? " in " + this.group : "");
+        const found = counted(items);
+        this.count.textContent = (searching ? found + " of " + total + " found" : total + " to choose from") + (this.group ? " in " + this.group : "")
+            + (this.settings.about && this.settings.about() ? ". " + this.settings.about() : "");
         const at = searching ? 0 : this.rows.findIndex((row) => kept ? row.item.value === kept.value && row.item.select === kept.select : this.isChosen(row.item));
         this.mark(at >= 0 ? at : 0);
         this.place();
@@ -236,7 +255,8 @@ class SearchPicker {
     /** Says that nothing was found, and offers the way back to the whole list. */
     drawNothing(all, searching) {
         const nothing = this.list.appendChild(SearchPicker.element("div", "sp-nothing"));
-        nothing.textContent = all === 0 && !this.group ? (typeof this.settings.empty === "function" ? this.settings.empty() : this.settings.empty) : "Nothing found" + (this.group ? " in " + this.group : "") + ". Try fewer letters, or see the whole list.";
+        const own = searching && this.settings.nothing ? this.settings.nothing(this.input.value) : null;
+        nothing.textContent = own || (all === 0 && !this.group ? (typeof this.settings.empty === "function" ? this.settings.empty() : this.settings.empty) : "Nothing found" + (this.group ? " in " + this.group : "") + ". Try fewer letters, or see the whole list.");
         if (!searching && !this.group)
             return;
         const button = nothing.appendChild(SearchPicker.element("button", "sp-all", {type: "button"}));
@@ -248,11 +268,15 @@ class SearchPicker {
     }
 
     row(item) {
-        const make = SearchPicker.element, row = make("div", "sp-row", {role: "none"}), index = this.rows.length;
+        const make = SearchPicker.element, row = make("div", "sp-row" + (item.whole ? " sp-whole" : ""), {role: "none"}), index = this.rows.length;
         const option = row.appendChild(make("div", "sp-option", {role: "option", id: this.id + "-" + index, "aria-selected": String(this.isChosen(item))}));
         if (item.disabled)
             option.setAttribute("aria-disabled", "true");
+        if (item.spoken)
+            option.setAttribute("aria-label", [item.spoken, item.side].filter(Boolean).join(", "));
         option.appendChild(make("span", "sp-label")).textContent = item.label;
+        if (item.side)
+            option.appendChild(make("span", "sp-side")).textContent = item.side;
         if (item.note)
             option.appendChild(make("span", "sp-note")).textContent = item.note;
         option.addEventListener("click", () => this.pick(item));
@@ -382,7 +406,7 @@ class SearchPicker {
         const asked = SearchPicker.words(query);
         return items.map((item) => {
             const words = SearchPicker.indexWords(item.label + " " + (item.words || ""));
-            const score = asked.reduce((sum, word) => sum + (words.includes(word) ? 0 : words.some((w) => w.startsWith(word)) ? 1 : words.some((w) => w.includes(word)) ? 2 : Infinity), 0);
+            const score = asked.reduce((sum, word) => sum + (words.includes(word) ? 0 : words.some((w) => w.startsWith(word)) ? 1 : words.some((w) => w.includes(word)) ? 2 : Infinity), item.whole ? -0.5 : 0);
             return Object.assign({}, item, {score: score});
         }).filter((item) => item.score < Infinity).sort((a, b) => a.score - b.score);
     }

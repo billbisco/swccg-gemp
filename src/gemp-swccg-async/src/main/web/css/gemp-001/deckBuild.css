@@ -419,14 +419,6 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
 .startFormat summary:focus-visible { outline: 2px solid #E88104; }
 .startFormat label { display: block; padding: 3px 0; cursor: pointer; }
 .startFormat input { vertical-align: middle; }
-#filterTable td:has(> .formatClear:not([hidden])) { position: relative; }
-#filterTable td:has(> .formatClear:not([hidden])) > .sp-button { padding-right: 34px; }
-.formatClear { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 28px; height: 100%; padding: 0; border: 0; border-left: 1px solid #555; background: #222; color: #ffffff; font: 18px/1 Arial, sans-serif; cursor: pointer; }
-.formatClear:hover { background: #E88104; color: #000; }
-.formatClear:focus-visible { outline: 2px solid #E88104; }
-.formatClear[hidden] { display: none; }
-.touchFilters .formatClear { width: 40px; }
-.touchFilters #filterTable td:has(> .formatClear:not([hidden])) > .sp-button { padding-right: 46px; }
 
 /* The list view, the numbers and the test hand (deckWorkbench.js) */
 #deckLayout { float: right; margin: 2px 0 0 8px; font-size: 13px; }

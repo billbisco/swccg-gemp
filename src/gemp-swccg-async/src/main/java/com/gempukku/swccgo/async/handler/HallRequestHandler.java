@@ -60,6 +60,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
     private SwccgoFormatLibrary _formatLibrary;
     /** Card names for Help: Format Definitions, with and without the playtesting cards; made when first asked for. */
     private final Map<Boolean, Map<String, List<String>>> _cardNames = new HashMap<>();
+    private final Map<Boolean, com.gempukku.swccgo.game.SetCatalog> _setCatalogs = new HashMap<>();
     private Announcements _announcements;
     private com.gempukku.swccgo.bugreport.PlayerNotices _notices;
     private HallServer _hallServer;
@@ -109,6 +110,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             getFormats(request, responseWriter);
         } else if (uri.equals("/formats/json") && request.method() == HttpMethod.GET) {
             getFormatCatalog(request, responseWriter);
+        } else if (uri.equals("/sets/json") && request.method() == HttpMethod.GET) {
+            getSetCatalog(request, responseWriter);
         } else if (uri.equals("/formats/cards") && request.method() == HttpMethod.GET) {
             getFormatsOfCard(request, responseWriter);
         } else if (uri.startsWith("/format/") && request.method() == HttpMethod.GET) {
@@ -1070,6 +1073,22 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             result.add(item);
         }
         responseWriter.writeJsonResponse(result.toString());
+    }
+
+    /** ?format=code: the choices of the Set filter, with the number of cards each finds in that format. */
+    private void getSetCatalog(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder queryDecoder = new QueryStringDecoder(request.uri());
+        Player resourceOwner = getResourceOwnerSafely(request, getQueryParameterSafely(queryDecoder, "participantId"));
+        boolean playtester = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
+        String code = getQueryParameterSafely(queryDecoder, "format");
+        SwccgFormat format = code == null ? null : _formatLibrary.getAllFormats().get(code);
+        if (!"all".equals(code) && (format == null || (format.isPlaytesting() && !playtester)))
+            throw new HttpProcessingException(404);
+        com.gempukku.swccgo.game.SetCatalog catalog;
+        synchronized (_setCatalogs) {
+            catalog = _setCatalogs.computeIfAbsent(playtester, may -> new com.gempukku.swccgo.game.SetCatalog(_library, _formatLibrary, _collectionManager.getDefaultCollection(may).getAll().values()));
+        }
+        responseWriter.writeJsonResponse(catalog.json(code).toString());
     }
 
     /** ?q=typed: the card names that match. ?name=a whole name: what every format says about that card. */

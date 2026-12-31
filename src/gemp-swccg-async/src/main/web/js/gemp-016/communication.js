@@ -2015,6 +2015,19 @@ var GempSwccgCommunication = Class.extend({
         });
     },
 
+    /** The choices of the Set filter: {all: cards in the format, sets: [{era, value, label, name, words, wiki, whole, count}, ...]}. */
+    getSetCatalog:function (format, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/hall/sets/json",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), format:format},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
     /** The whole definitions: {formats: [...], cards: {id: {name, side, set, ...}}}. */
     getFormatDefinitions:function (callback, errorMap) {
         $.ajax({

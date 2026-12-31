@@ -14,6 +14,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/")
 WEB = os.environ.get("HALL_WEB") or ROOT + "gemp-swccg-async/src/main/web"
 FORMATS = json.load(open(ROOT + "gemp-swccg-server/src/main/resources/swccgFormats.json", encoding="utf-8"))
 OUT, ONLY = sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:]
+SETS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "set-catalog-sample.json"), encoding="utf-8"))
 CATALOG = [{**{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f}, "notes": ["%d cards are banned." % len(f["banned"])] if f.get("banned") else [],
             "formerCodes": sorted([*f.get("aliases", {}), *f.get("optionAliases", {})])} for f in FORMATS]
 if os.environ.get("FORMAT_DATA"):
@@ -100,6 +101,9 @@ class Server:
             return "text/plain", "this is no JSON"
         if path == "/hall/formats/json":
             return "application/json", json.dumps(CATALOG)
+        if path == "/hall/sets/json":  # as the server answered on 31 December 2026, for some formats
+            i = SETS["formats"].index(query["format"]) if query["format"] in SETS["formats"] else 0
+            return "application/json", json.dumps({"all": SETS["all"][i], "sets": [{**s, "count": s["count"][i]} for s in SETS["sets"]]})
         if path == "/playerStats/playerInfo":
             return "application/json", json.dumps({"name": "me", "type": "al"})
         if path == "/hall" and method == "GET":
