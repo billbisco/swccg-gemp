@@ -1420,6 +1420,12 @@ public class HallServer extends AbstractServer {
      * @return the game id
      */
     public String createSenateBattle(Player player, String leaderId, String opponentId, boolean quick, boolean forFun, boolean isPrivate) throws HallException {
+        return createSenateBattle(player, leaderId, opponentId, quick, forFun, isPrivate, false);
+    }
+
+    /** As above. With {@code tutorial} it is a first game: 2 motions for fun, with a prepared hand, and the page explains each step. */
+    public String createSenateBattle(Player player, String leaderId, String opponentId, boolean isQuick, boolean isForFun, boolean isPrivate, boolean tutorial) throws HallException {
+        final boolean quick = isQuick || tutorial, forFun = isForFun || tutorial;
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -1453,9 +1459,12 @@ public class HallServer extends AbstractServer {
             if (format == null)
                 format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
-            String tableDesc = leader.getName() + " vs " + opponent.getName() + (quick ? " (quick)" : "");
+            String tableDesc = leader.getName() + " vs " + opponent.getName() + (tutorial ? " (tutorial)" : quick ? " (quick)" : "");
             final com.gempukku.swccgo.logic.senatebattle.SenateBattleTable battle = MiniGameTables.senateBattle(leader, player.getName(), opponent, target, purse);
             final GameSaveHeader.MiniGame record = MiniGameTables.record(GameSaveHeader.MiniGame.SENATE_BATTLE, leader.getId(), opponent.getId(), target, purse);
+            battle.setTutorial(tutorial);
+            if (tutorial)
+                record.tutorial = true;
             Map<String, Object> info = new LinkedHashMap<String, Object>();
             info.put("youId", leader.getId());
             info.put("opponentId", opponent.getId());

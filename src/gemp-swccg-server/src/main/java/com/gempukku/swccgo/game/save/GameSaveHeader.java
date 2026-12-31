@@ -109,6 +109,8 @@ public final class GameSaveHeader {
         public Integer balance;
         /** How many sites a lightsaber match moves through. */
         public Integer sites;
+        /** A first game of Senate Politics, with a prepared hand; null in any other. */
+        public Boolean tutorial;
         /** A sabacc table without wild or clone cards. */
         public Boolean fairDecks;
         /** A sabacc table played for points instead of credits. */

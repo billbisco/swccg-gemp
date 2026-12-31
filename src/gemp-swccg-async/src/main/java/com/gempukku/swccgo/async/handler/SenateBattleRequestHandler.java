@@ -30,7 +30,7 @@ import java.util.Map;
  *
  * <ul>
  *   <li>GET /senatebattle/setup: the leaders and the player's credits</li>
- *   <li>POST /senatebattle/start: leader, opponent (a leader of the other side or "random"), quick (2 motions, not 4), stakes ("credits" or "fun"), isPrivate; answers {gameId} or {error}</li>
+ *   <li>POST /senatebattle/start: leader, opponent (a leader of the other side or "random"), quick (2 motions, not 4), stakes ("credits" or "fun"), isPrivate, tutorial (a first game: 2 motions for fun, with a prepared hand); answers {gameId} or {error}</li>
  *   <li>GET /senatebattle/view/{gameId}: the game as this viewer sees it</li>
  * </ul>
  */
@@ -103,9 +103,10 @@ public class SenateBattleRequestHandler extends SwccgoServerRequestHandler imple
             boolean quick = Boolean.parseBoolean(getFormParameterSafely(post, "quick"));
             boolean forFun = !"credits".equalsIgnoreCase(getFormParameterSafely(post, "stakes"));
             boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
+            boolean tutorial = Boolean.parseBoolean(getFormParameterSafely(post, "tutorial"));
             Map<String, Object> body = new LinkedHashMap<>();
             try {
-                body.put("gameId", _hallServer.createSenateBattle(player, leader, opponent, quick, forFun, isPrivate));
+                body.put("gameId", _hallServer.createSenateBattle(player, leader, opponent, quick, forFun, isPrivate, tutorial));
             } catch (HallException e) {
                 body.put("error", e.getMessage());
             }

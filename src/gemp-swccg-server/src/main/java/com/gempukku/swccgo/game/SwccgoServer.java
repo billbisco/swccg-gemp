@@ -46,6 +46,7 @@ public class SwccgoServer extends AbstractServer {
     /** When set, games keep a decision record here instead of on {@link #_gameRecorder}. Tests use this. */
     private volatile DecisionRecords _decisionRecords;
     private volatile long _closeIdleBotGamesMillis;
+    private volatile long _closeIdleMiniGamesMillis;
 
     private ReadWriteLock _lock = new ReentrantReadWriteLock();
 
@@ -81,6 +82,11 @@ public class SwccgoServer extends AbstractServer {
     /** After how many minutes without any of its people a game against bots is taken off the server; 0 is never ({@link IdleBotGames}). */
     public void setCloseIdleBotGamesAfter(int minutes) {
         _closeIdleBotGamesMillis = minutes * 60_000L;
+    }
+
+    /** After how many minutes without its player a mini-game against the computer is lost; 0 is never ({@link IdleBotGames}). */
+    public void setCloseIdleMiniGamesAfter(int minutes) {
+        _closeIdleMiniGamesMillis = minutes * 60_000L;
     }
 
     public GameCaptures getCaptures() {
@@ -129,8 +135,22 @@ public class SwccgoServer extends AbstractServer {
         for (SwccgGameMediator swccgGameMediator : new ArrayList<SwccgGameMediator>(_runningGames.values()))
             swccgGameMediator.cleanup();
 
+        // first, so that a mini-game ends the same way on every server
+        if (_closeIdleMiniGamesMillis > 0)
+            closeIdleMiniGames();
         if (_closeIdleBotGamesMillis > 0)
             closeIdleBotGames();
+    }
+
+    private void closeIdleMiniGames() {
+        for (SwccgGameMediator game : new ArrayList<SwccgGameMediator>(_runningGames.values())) {
+            try {
+                if (game.loseIfLeft(_closeIdleMiniGamesMillis))
+                    log.info("Mini-game " + game.getGameId() + " ended: its player was away for " + _closeIdleMiniGamesMillis / 60_000 + " minutes");
+            } catch (RuntimeException exp) {
+                log.error("The idle mini-game " + game.getGameId() + " could not be ended", exp);
+            }
+        }
     }
 
     private void closeIdleBotGames() {

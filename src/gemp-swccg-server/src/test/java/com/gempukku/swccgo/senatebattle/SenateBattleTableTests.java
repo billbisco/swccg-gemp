@@ -67,8 +67,12 @@ public class SenateBattleTableTests {
         final Map<String, SenateBattleAi> players = new HashMap<>();
         int decisions;
 
-        /** @param everyCard true for a deck of one of each card of the side, instead of the leader's own */
         Battle(String light, String dark, int target, List<Motion> motions, boolean everyCard, long seed) {
+            this(light, dark, target, motions, everyCard, seed, false);
+        }
+
+        /** @param everyCard true for a deck of one of each card of the side, instead of the leader's own */
+        Battle(String light, String dark, int target, List<Motion> motions, boolean everyCard, long seed, boolean tutorial) {
             Map<String, SwccgDeck> decks = new HashMap<>();
             SenateBattleLeaders.Entry one = SenateBattleLeaders.get().byId(light), other = SenateBattleLeaders.get().byId(dark);
             decks.put(LIGHT, one.deck(LIGHT));
@@ -110,6 +114,7 @@ public class SenateBattleTableTests {
                     return motion.getId().equals("TEST") ? null : super.headline(motion, carried);
                 }
             });
+            table.setTutorial(tutorial);
             game.setSenateBattleTable(table);
             for (String seat : List.of(LIGHT, DARK)) {
                 SenateBattleAi ai = new SenateBattleAi(new Random(seed));
@@ -363,6 +368,64 @@ public class SenateBattleTableTests {
                         assertTrue(winner.getDamage() < loser.getDamage() || (winner.getDamage() == loser.getDamage() && winner.getBattlesWon() > loser.getBattlesWon()) || number == SenateBattleTable.MOST_MOTIONS);
                         assertEquals(1, battle.count("finish", null));
                     }
+    }
+
+    @Test
+    public void aFirstGameBringsWhatThereIsToLearn() {
+        long seed = 1;
+        for (SenateBattleLeaders.Entry leader : SenateBattleLeaders.get().all())
+            for (SenateBattleLeaders.Entry other : SenateBattleLeaders.get().opponentsOf(leader)) {
+                if (leader.getSide() == Side.DARK)
+                    continue; // LIGHT sits first in these tests; both sides are prepared by the same rules
+                Battle battle = new Battle(leader.getId(), other.getId(), SenateBattleTable.QUICK_GAME, SenateBattleMotions.get().all(), false, seed++, true);
+                assertEquals("the learner proposes", LIGHT, battle.asked());
+                assertEquals("position", battle.table.getAsk(LIGHT));
+                assertEquals(0, battle.count("initiative", null));
+                for (Motion motion : battle.table.getAgenda())
+                    assertEquals(Twist.NONE, motion.getTwist());
+                int senators = 0, theirs = 0;
+                for (PhysicalCard card : battle.game.getGameState().getHand(LIGHT))
+                    senators += Politician.forBlueprint(card.getBlueprintId(true)) != null ? 1 : 0;
+                for (PhysicalCard card : battle.game.getGameState().getHand(DARK))
+                    theirs += Politician.forBlueprint(card.getBlueprintId(true)) != null ? 1 : 0;
+                assertEquals(8, battle.game.getGameState().getHand(LIGHT).size());
+                assertEquals(5, senators);
+                assertEquals(2, theirs);
+                assertEquals(8, battle.force(LIGHT));
+                int most = 0;
+                for (Position position : Position.values()) {
+                    int message = 0;
+                    for (PhysicalCard card : battle.game.getGameState().getHand(LIGHT)) {
+                        Politician politician = Politician.forBlueprint(card.getBlueprintId(true));
+                        message += politician != null && battle.table.getMotion().standing(politician, position) == Standing.MESSAGE ? 1 : 0;
+                    }
+                    most = Math.max(most, message);
+                }
+                assertTrue(leader.getId() + ": somebody is on message", most >= 2);
+                battle.playToTheEnd(Set.of(LIGHT, DARK), new Random(seed));
+            }
+    }
+
+    @Test
+    public void aCopyInHandIsMentionedWhenForfeiting() {
+        Battle battle = null;
+        String found = null;
+        for (int seed = 0; seed < 40 && found == null; seed++) {
+            battle = new Battle("palpatine", "orn", SenateBattleTable.FULL_GAME, SenateBattleMotions.get().all(), false, seed);
+            while (battle.game.getWinner() == null && found == null) {
+                String seat = battle.asked();
+                for (SenateBattleOption option : battle.table.getOptions(seat))
+                    if (option.kind().equals("forfeit")) {
+                        Politician politician = Politician.forBlueprint(option.card().blueprintId());
+                        boolean copy = battle.game.getGameState().getHand(seat).stream().anyMatch(c -> Politician.forBlueprint(c.getBlueprintId(true)) == politician);
+                        assertEquals(copy, option.detail().endsWith("You have another copy in hand."));
+                        if (copy)
+                            found = option.detail();
+                    }
+                battle.answer(seat, Integer.parseInt(battle.players.get(seat).decide(seat, battle.feedback.getAwaitingDecision(seat), battle.game.getGameState())));
+            }
+        }
+        assertNotNull(found);
     }
 
     @Test

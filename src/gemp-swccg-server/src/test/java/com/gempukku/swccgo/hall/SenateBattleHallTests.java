@@ -101,6 +101,49 @@ public class SenateBattleHallTests {
         verify(collections, never()).addCurrencyToPlayerCollection(anyBoolean(), any(), any(Player.class), any(), anyInt());
     }
 
+    /** So many minutes pass, and the page of nobody has asked for news; then the cleaner comes. */
+    private void nobodyThereFor(SwccgGameMediator game, int minutes) throws Exception {
+        java.lang.reflect.Field since = SwccgGameMediator.class.getDeclaredField("_onServerSince");
+        since.setAccessible(true);
+        since.setLong(game, System.currentTimeMillis() - minutes * 60_000L - 1_000);
+        java.lang.reflect.Method cleaner = com.gempukku.swccgo.game.SwccgoServer.class.getDeclaredMethod("cleanup");
+        cleaner.setAccessible(true);
+        cleaner.invoke(_server.swccgoServer);
+    }
+
+    @Test
+    public void whoeverIsAwayForFifteenMinutesLosesTheBet() throws Exception {
+        Player player = _server.member(10, "Delegate");
+        holds(player, 60);
+        when(_server.gameRecorder.recordGame(any(), any(), any(), any(), any())).thenReturn(mock(GameRecorder.GameRecordingInProgress.class));
+        // as on Play: only mini-games close
+        _server.swccgoServer.setCloseIdleBotGamesAfter(0);
+        _server.swccgoServer.setCloseIdleMiniGamesAfter(15);
+        SwccgGameMediator game = _server.swccgoServer.getGameById(_server.hallServer.createSenateBattle(player, "amidala", "lottdod", false, false, false));
+        game.getSenateBattleTable().getStakes().setBet(25);
+        nobodyThereFor(game, 14);
+        assertFalse(game.getSwccgGame().isFinished());
+        nobodyThereFor(game, 15);
+        assertTrue(game.getSwccgGame().isFinished());
+        assertEquals("~Lott_Dod", game.getSwccgGame().getWinner());
+        verify(_server.collections).removeCurrencyFromPlayerCollection("Senate Politics loss", player, CollectionType.MY_CARDS, 25);
+        // and only once
+        nobodyThereFor(game, 16);
+        verify(_server.collections).removeCurrencyFromPlayerCollection("Senate Politics loss", player, CollectionType.MY_CARDS, 25);
+    }
+
+    @Test
+    public void aTutorialIsForFunAndShort() throws Exception {
+        Player player = _server.member(11, "Delegate");
+        SwccgGameMediator game = _server.swccgoServer.getGameById(_server.hallServer.createSenateBattle(player, "orn", "random", false, false, false, true));
+        assertTrue(game.getSenateBattleTable().isTutorial());
+        assertNull(game.getSenateBattleTable().getStakes());
+        assertEquals(SenateBattleTable.QUICK_GAME, game.getSenateBattleTable().getTarget());
+        Map<String, Object> view = SenateBattleView.build(game, "Delegate");
+        assertEquals(true, view.get("tutorial"));
+        assertEquals("position", ((Map<?, ?>) view.get("decision")).get("ask"));
+    }
+
     private void holds(Player player, int credits) {
         CardCollection collection = mock(CardCollection.class);
         when(collection.getCurrency()).thenReturn(credits);

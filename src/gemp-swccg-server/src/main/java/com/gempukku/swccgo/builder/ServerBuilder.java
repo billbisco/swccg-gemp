@@ -219,6 +219,7 @@ public class ServerBuilder {
         extract(objectMap, SwccgoServer.class).setCaptures(captures);
         final int closeIdleBotGames = com.gempukku.swccgo.game.IdleBotGames.closeAfterMinutes();
         extract(objectMap, SwccgoServer.class).setCloseIdleBotGamesAfter(closeIdleBotGames);
+        extract(objectMap, SwccgoServer.class).setCloseIdleMiniGamesAfter(com.gempukku.swccgo.game.IdleBotGames.closeMiniGamesAfterMinutes());
 
         objectMap.put(HallServer.class,
                 new HallServer(

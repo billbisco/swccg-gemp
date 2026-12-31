@@ -62,6 +62,7 @@ public final class SenateBattleView {
         view.put("proposer", table.getProposer() != null ? table.getProposer().getSeat() : null);
         view.put("motion", motion(table.getMotion()));
         view.put("next", motion(table.getNext()));
+        view.put("tutorial", table.isTutorial());
         view.put("finished", game.isFinished());
         view.put("winner", table.getWinner() != null ? table.getWinner() : game.isFinished() ? game.getWinner() : null);
         view.put("summary", table.getSummary());

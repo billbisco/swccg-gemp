@@ -74,6 +74,8 @@ public class SenateBattleAi implements SwccgAiController {
             return "0";
         _other = _table.getOther(_me);
         String ask = _table.getAsk(playerId);
+        if (_table.isTutorial() && "turn".equals(ask) && isEnoughForABeginner(options))
+            return String.valueOf(options.size() - 1);
         _lead = lead();
         _spread = "turn".equals(_table.getPhase()) ? _table.getProposer() == _me ? EARLY : LATE : 3;
         int best = 0;
@@ -86,6 +88,16 @@ public class SenateBattleAi implements SwccgAiController {
             }
         }
         return String.valueOf(best);
+    }
+
+    /** Against somebody who plays for the first time: one senator beside the leader on the first motion, two later, and nothing else. */
+    private boolean isEnoughForABeginner(List<SenateBattleOption> options) {
+        if (!options.get(options.size() - 1).kind().equals("end"))
+            return false;
+        boolean canDeploy = false;
+        for (SenateBattleOption option : options)
+            canDeploy |= option.kind().equals("deploy");
+        return !canDeploy || _me.getFloor().size() > _table.getNumber();
     }
 
     private double worth(SenateBattleOption option, String ask) {

@@ -50,12 +50,12 @@ public class SenateBattleLeadersTests {
                 int copies = Collections.frequency(leader.getCards(), card);
                 Politician politician = Politician.forBlueprint(card);
                 assertTrue(id + " " + card, politician != null || Tactic.forBlueprint(card) != null);
-                assertTrue(id + " has " + copies + " of " + card, copies <= (politician != null ? 1 : 3));
+                assertTrue(id + " has " + copies + " of " + card, copies <= (politician != null ? 2 : 3));
                 assertEquals(id + " " + card, leader.getSide(), LIBRARY.getSwccgoCardBlueprint(card).getSide());
                 if (politician != null)
                     politicians++;
             }
-            assertTrue(id + " has " + politicians + " politicians", politicians >= 7 && politicians <= 11);
+            assertTrue(id + " has " + politicians + " politicians", politicians >= 9 && politicians <= 11);
             assertEquals(id + ": the leader and the cards", 27, leader.deck("deck").getCards().size());
         }
         assertEquals(5, SenateBattleLeaders.get().opponentsOf(SenateBattleLeaders.get().byId("amidala")).size());
@@ -141,6 +141,20 @@ public class SenateBattleLeadersTests {
         assertTrue(what + " has " + lines.size() + " lines", lines.size() >= least);
         for (int i = 0; i < lines.size(); i++)
             assertFalse(what, lines.getString(i) == null || lines.getString(i).isBlank());
+    }
+
+    @Test
+    public void halfOfEachDeckAreSenators() {
+        for (SenateBattleLeaders.Entry leader : SenateBattleLeaders.get().all()) {
+            int senators = 0;
+            for (String card : leader.getCards()) {
+                Politician politician = Politician.forBlueprint(card);
+                assertTrue(leader.getId() + " has its own leader again", politician != leader.getPolitician());
+                senators += politician != null ? 1 : 0;
+            }
+            assertEquals(leader.getId(), 13, senators);
+            assertEquals(leader.getId(), 26, leader.getCards().size());
+        }
     }
 
     @Test
