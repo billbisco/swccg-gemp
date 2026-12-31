@@ -147,6 +147,7 @@ def this_deck(browser, layout, phone):
     page.wait_for_timeout(400)
     check(f"{name}: an empty deck", said() == "This deck has no cards yet.", said())
     if touch:
+        page.click("#deckTabs [data-tab=deck]")   # an empty deck begins with finding cards
         page.click("#manageDecks button[title='Find in this deck']")
         check(f"{name}: closed again", not page.locator("#deckFind").is_visible() and said() == "")
     check(f"{name}: nothing was saved, no script error", len(b.server.sent) == asked and not page.errors, page.errors)
