@@ -116,7 +116,8 @@
             $(".interaction").html("");
             var go = $("<a id='signInButton'>Sign in</a>").attr("href", signInHref()).button();
             $(".interaction").append(go);
-            $(".interaction").append("<p>Sign in or create an account on the swccg.com sign-in page. One account for Play, the wiki and the forum.</p>");
+            $(".interaction").append("<p>New here? Press Sign in, then &ldquo;Create a swccg.com account&rdquo;. One account for Play, the wiki and the forum.</p>");
+            $(".interaction").append("<p>Or <a id='guestGame' href='guest.html'>play a first game without an account</a>, against the computer.</p>");
             $(".interaction").append("<p>Play the LOTR-TCG on GEMP at <a href='https://play.lotrtcgpc.net'>play.lotrtcgpc.net</a></p>");
             testAccountForm();
         }

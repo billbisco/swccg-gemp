@@ -37,6 +37,11 @@ var PlayNow = {
             + "&playNow=1" + (guest ? "&guest=1" : "");
     },
 
+    /** Where a guest makes an account: on swccg.com its sign-in page, which leads back to the hall; the Test server has only its start page. */
+    accountUrl: function () {
+        return PlayNow.SERVER.indexOf("/play/") === 0 ? PlayNow.SERVER + "/oidc/start" : "index.html";
+    },
+
     /** What to tell the player when a Play now request failed. */
     errorText: function (status, code, message) {
         if (message)
