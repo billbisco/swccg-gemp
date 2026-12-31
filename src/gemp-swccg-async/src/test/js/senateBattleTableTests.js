@@ -14,9 +14,8 @@ function view(more) { return Object.assign({ number: 1, target: 4, phase: "turn"
 assert.deepStrictEqual(L.pending([{ id: 3 }, { id: 1 }, { id: 2 }], 1).map(function (e) { return e.id; }), [2, 3]);
 assert.strictEqual(L.newestId([{ id: 3 }, { id: 9 }]), 9);
 
-//test2: a long line stays longer than a short one, and everything is shorter at the fast pace
+//test2: a long line stays longer than a short one
 assert.ok(L.time({ type: "banter", line: "A long line about the trade routes" }) > L.time({ type: "banter", line: "No." }));
-assert.ok(L.time({ type: "totals" }, true) < L.time({ type: "totals" }));
 
 //test3: on message by agenda or by conscience; torn beats on message; a leader is never torn
 assert.strictEqual(L.stance(yarua, MOTION, "for"), "message");
@@ -25,6 +24,11 @@ assert.strictEqual(L.stance(Object.assign({}, yarua, { agendas: ["order"] }), MO
 assert.strictEqual(L.stance(Object.assign({}, yarua, { agendas: ["order"], conscience: [] }), MOTION, "for"), "plain");
 assert.strictEqual(L.stance(side("me").floor[0], MOTION, "for"), "plain");
 assert.strictEqual(L.stance(yarua, null, "for"), "plain");
+
+assert.strictEqual(L.brings(yarua, "message"), 4, "2 of its own, and 2 for agreeing");
+assert.strictEqual(L.brings(yarua, "torn"), 2);
+assert.strictEqual(L.price(3), "3 Force");
+assert.strictEqual(L.price(0), "Free");
 
 //test4: where the motion works against its issue, a friend of the issue is against the motion
 var turned = Object.assign({}, MOTION, { pro: "against" });

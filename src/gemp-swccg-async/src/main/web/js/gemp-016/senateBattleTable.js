@@ -12,7 +12,6 @@ var SenateBattlePage = (function () {
     };
     /** What a player can do at each question, in a line. */
     var HINT = {
-        turn: "Deploy, whip or lobby, then end your turn.",
         battle: "Play a card or pass. When both sides pass, battle destiny is drawn.",
         forfeit: "Click a senator to forfeit, or choose below."
     };
@@ -55,9 +54,7 @@ var SenateBattlePage = (function () {
         this.faces = {};            // card id: a senator seen on the floor
         this.texts = {};            // blueprint id: what the card does here
         this.tips = {};             // the tips of the tutorial that have been shown
-        this.fast = stored("senatePace") === "fast";
-        this.sound = new SenateSound();
-        this.sound.music("audio/senate/intrigue.mp3");
+        this.sound = new SenateMusic("audio/senate/intrigue.mp3");
     }
     var T = SenateBattlePage.prototype;
 
@@ -148,7 +145,6 @@ var SenateBattlePage = (function () {
         if (!decision || this.answered === decision.id) return;
         this.answered = decision.id;
         if (this.tip) this.tips[this.tip.id] = true;
-        this.sound.play("tick");
         this.closeDialog();
         this.zoom(null);
         this.lobbying = false;
@@ -209,7 +205,7 @@ var SenateBattlePage = (function () {
         clearTimeout(this.timer);
         // a tip about what has just happened stays until the player goes on
         if (this.coachEvent(e)) return;
-        this.timer = setTimeout(function () { that.playing = null; that.next(); }, L.time(e, this.fast));
+        this.timer = setTimeout(function () { that.playing = null; that.next(); }, L.time(e));
     };
     T.applyEvent = function (e) {
         var said = this.words(e), at = L.find(this.shown, e.actor);
@@ -265,25 +261,22 @@ var SenateBattlePage = (function () {
         } });
     };
     T.quiet = function () { this.caption(0, null); this.caption(1, null); };
-    T.on_opening = function (e) { this.on_chair(e); this.sound.play("gavel"); };
-    T.on_say = function (e, i) { this.caption(1 - i, null); this.caption(i, e.line); this.call(""); this.sound.play("step"); };
+    T.on_opening = function (e) { this.on_chair(e); };
+    T.on_say = function (e, i) { this.caption(1 - i, null); this.caption(i, e.line); this.call(""); };
     T.on_bet = function () { };
-    T.on_initiative = function (e, i) { this.quiet(); this.big(e.cards, { over: "Both sides draw destiny", text: e.text, side: i }); this.sound.play("card"); };
+    T.on_initiative = function (e, i) { this.quiet(); this.big(e.cards, { over: "Both sides draw destiny", text: e.text, side: i }); };
     T.on_session = function (e) {
         this.quiet();
         this.call("Motion " + this.shown.number + (this.shown.number <= this.view.target ? " of " + this.view.target : ", because of the tie"));
-        this.sound.play("gavel");
     };
     T.on_motion = function (e) {
         this.quiet();
         this.call("");
         this.big([e.card], { title: this.shown.motion.title, text: "\u201c" + (e.resolution || this.shown.motion.resolution) + "\u201d", large: true, over: "Motion " + this.shown.number });
-        this.sound.play("gavel");
     };
     T.on_position = function (e, i) {
         this.big([], { title: this.nameOf(e.seat) + (e.position === "for" ? " is for it" : " is against it"), side: i });
         this.call(this.view.sides[1 - i].name + (e.position === "for" ? " is against it." : " is for it."));
-        this.sound.play("gavel");
     };
     T.on_activate = T.on_draw = function (e) { this.call(this.words(e)); };
     T.on_turn = function (e, i) { this.quiet(); this.call(this.view.sides[i].you ? "Your turn" : this.words(e)); };
@@ -291,35 +284,29 @@ var SenateBattlePage = (function () {
         this.caption(1 - i, null);
         this.caption(i, e.line, "good", "Joins the Senate");
         this.call(this.words(e));
-        this.sound.play("step");
     };
     T.on_card = function (e, i) {
         this.big([e.card], { over: this.nameOf(e.seat) + " plays", title: e.card.title, text: this.texts[e.card.blueprintId], side: i, target: this.names[L.cardId(e.target)] });
         this.call(this.words(e));
-        this.sound.play("card");
     };
     T.on_effect = function (e, i) {
         this.big([e.card], { over: this.nameOf(e.seat) + " deploys", title: e.card.title, text: this.texts[e.card.blueprintId], side: i });
         this.call("");
-        this.sound.play("card");
     };
     T.on_sense = function (e, i) {
         this.big([e.card], { over: this.nameOf(e.seat) + " draws destiny", pop: number(e.value != null ? e.value : e.card && e.card.destiny), text: this.words(e), side: i });
         this.call("");
-        this.sound.play(e.success ? "gasp" : "boo");
     };
-    T.on_look = function (e, i) { if (e.cards) this.big(e.cards, { over: "The top card of their Reserve Deck", side: i }); this.call(this.words(e)); this.sound.play("card"); };
+    T.on_look = function (e, i) { if (e.cards) this.big(e.cards, { over: "The top card of their Reserve Deck", side: i }); this.call(this.words(e)); };
     T.on_text = function (e, i) {
         if (e.card) this.big([e.card], { pop: number(e.card.destiny), text: this.words(e), side: i });
         this.caption(i, null);
         this.call(this.words(e));
-        this.sound.play("card");
     };
     T.on_whip = function (e, i) {
         this.caption(1 - i, null);
         this.caption(i, e.line, "whip", "Whipped");
         this.call(this.words(e));
-        this.sound.play("gasp");
     };
     T.on_lobby = function (e, i) {
         var whom = L.find(this.shown, L.cardId(e.target));
@@ -328,56 +315,49 @@ var SenateBattlePage = (function () {
         this.caption(1 - i, e.line || null, e.success ? "bad" : "good", e.success ? "Lobbied" : "Not for sale");
         this.big(e.card ? [e.card] : [], { pop: number(e.destiny), over: "Lobbying " + (whom ? whom.senator.name : ""), text: "Needs a destiny above " + number(e.need), stamp: e.success ? "It works" : "It fails", side: e.success ? i : 1 - i });
         this.call(this.words(e));
-        this.sound.play(e.success ? "gasp" : "boo");
     };
-    T.on_bribe = function (e) { this.call(this.words(e)); this.sound.play("gasp"); };
+    T.on_bribe = function (e) { this.call(this.words(e)); };
     T.on_cross = function (e) {
         this.quiet();
         this.call(this.words(e));
         this.walk(e, true);
-        this.sound.play("step");
     };
-    T.on_home = function (e) { this.walk(e, false); this.call(this.words(e)); this.sound.play("step"); };
-    T.on_leave = function (e) { this.call(this.words(e)); this.sound.play("gasp"); };
+    T.on_home = function (e) { this.walk(e, false); this.call(this.words(e)); };
+    T.on_leave = function (e) { this.call(this.words(e)); };
     T.on_rollcall = function (e) {
         this.quiet();
         if (e.line) this.call(e.line, "The Chair"); else this.call(this.words(e));
         this.countAgain = true;
-        this.sound.play("gavel");
     };
     T.on_banter = function (e, i) {
         if (!e.reply) this.caption(1 - i, null);
         this.caption(i, e.line, e.reply ? "reply" : null, e.reply ? "Replies" : null);
         this.call("");
-        this.sound.play(e.reply && Math.random() < 0.4 ? "applause" : "step");
     };
     T.on_destiny = function (e, i) {
         var parts = (e.parts || []).filter(function (p) { return p.value; });
         this.big(e.card ? [e.card] : [], { over: this.nameOf(e.seat) + " draws battle destiny", pop: number(e.value), side: i, text: parts.length > 1 ? parts.map(function (p) { return p.label + " " + L.signed(p.value); }).join(", ") : "" });
         this.call(this.words(e));
-        this.sound.play("card");
         this.toTable = i;
     };
-    T.on_change = function (e) { this.call(this.words(e)); this.sound.play("tick"); };
-    T.on_cancelled = function (e) { this.big([e.card], { text: e.label, stamp: "Canceled" }); this.call(this.words(e)); this.sound.play("gasp"); };
+    T.on_change = function (e) { this.call(this.words(e)); };
+    T.on_cancelled = function (e) { this.big([e.card], { text: e.label, stamp: "Canceled" }); this.call(this.words(e)); };
     T.on_totals = function (e) {
         var v = this.view, w = e.winner ? this.indexOf(e.winner) : -1, bonus = Object.keys(e.bonus || {}).map(function (k) { return k + " " + L.signed(e.bonus[k]); }), sums = v.sides.map(function (s) { return e[s.seat]; });
         this.quiet();
         this.big([], w < 0 ? { title: number(sums[0]) + " to " + number(sums[1]), text: "Nobody wins the battle. A tie defeats the motion." }
             : { title: number(sums[w]) + " to " + number(sums[1 - w]) + " for " + v.sides[w].name, text: "The difference is battle damage: " + number(sums[w] - sums[1 - w]) + (bonus.length ? ", " + bonus.join(", ") + ", makes " + number(e.damage) : "") + ".", side: w });
         this.call("");
-        this.sound.play("applause");
     };
-    T.on_tie = function (e) { this.call(e.line || this.words(e), e.line ? "The Chair" : null); this.sound.play("gavel"); };
+    T.on_tie = function (e) { this.call(e.line || this.words(e), e.line ? "The Chair" : null); };
     T.on_forfeit = function (e, i) {
         this.caption(1 - i, null);
         this.caption(i, e.line, "bad", "Forfeited" + (e.value != null ? " for " + number(e.value) : ""));
         this.call(this.words(e));
-        this.sound.play("boo");
     };
-    T.on_taken = function (e, i) { this.call(this.words(e)); this.replay(this.sideOf(i).querySelector(".sb-screen"), "sb-quakes"); this.sound.play("thunder"); };
-    T.on_damage = function (e, i) { this.call(this.words(e)); this.sound.play("thunder"); };
-    T.on_retrieve = function (e) { this.call(this.words(e)); this.sound.play("applause"); };
+    T.on_taken = function (e, i) { this.call(this.words(e)); this.replay(this.sideOf(i).querySelector(".sb-screen"), "sb-quakes"); };
+    T.on_damage = function (e, i) { this.call(this.words(e)); };
+    T.on_retrieve = function (e) { this.call(this.words(e)); };
     T.on_eaten = function (e) {
         var box = this.q(".sb-feeding");
         box.hidden = false;
@@ -385,7 +365,6 @@ var SenateBattlePage = (function () {
         box.querySelector("b").appendChild(el("small", null, this.words(e)));
         this.replay(box, "sb-roars");
         this.call(this.words(e));
-        this.sound.play("roar");
     };
     T.on_result = function (e, i) {
         var m = this.shown.motion || {}, w = e.winner ? this.indexOf(e.winner) : -1;
@@ -396,11 +375,10 @@ var SenateBattlePage = (function () {
         }
         this.big([{ blueprintId: m.blueprintId }], { over: "HoloNet news", news: true, title: e.headline, large: true, stamp: e.carried ? "Carried" : "Defeated", side: w >= 0 ? w : null });
         this.call("");
-        this.sound.play("gavel");
     };
     T.on_note = function (e) { this.call(e.text); };
-    T.on_chair = function (e) { this.call(e.line, "The Chair"); if (/order/i.test(e.line)) this.sound.play("gavel"); };
-    T.on_finish = function (e, i) { this.sound.play(this.view.sides[0].you && e.winner !== this.view.sides[0].seat ? "lose" : "win"); };
+    T.on_chair = function (e) { this.call(e.line, "The Chair"); };
+    T.on_finish = function () { };
 
     /** Words on a monitor; null takes them off. */
     T.caption = function (i, line, tone, how) {
@@ -453,7 +431,7 @@ var SenateBattlePage = (function () {
         var to = this.root.querySelector(".sb-floor [data-card='" + id + "']"), box = clear(this.q(".sb-walk"));
         if (!to) return;
         to.classList.add("sb-away");
-        var goal = to.getBoundingClientRect(), stage = this.q(".sb-stage").getBoundingClientRect(), total = L.time(e, this.fast);
+        var goal = to.getBoundingClientRect(), stage = this.q(".sb-stage").getBoundingClientRect(), total = L.time(e);
         var man = box.appendChild(el("div", "sb-walker")), body = man.appendChild(el("div", "sb-walker-body")), img = body.appendChild(el("img"));
         img.src = at.senator.portrait || L.portraitOf(at.senator.blueprintId);
         img.alt = "";
@@ -487,7 +465,6 @@ var SenateBattlePage = (function () {
         if (!this.walker) return;
         if (this.walker.to) this.walker.to.classList.remove("sb-away");
         this.walker = null;
-        this.sound.play("gasp");
     };
 
     // ---- cards
@@ -506,7 +483,7 @@ var SenateBattlePage = (function () {
         node.addEventListener("pointerenter", function (e) {
             if (e.pointerType === "touch") return;
             clearTimeout(that.zoomTimer);
-            that.zoomTimer = setTimeout(function () { that.zoom(card, node, lines); }, 320);
+            that.zoomTimer = setTimeout(function () { if (!that.tip) that.zoom(card, node, lines); }, 320);
         });
         node.addEventListener("pointerleave", function () { clearTimeout(that.zoomTimer); that.zoom(null); });
     };
@@ -578,61 +555,99 @@ var SenateBattlePage = (function () {
         this.q(".sb-help-goal").innerHTML = "<b></b> Damage you do not satisfy is your score.";
         this.q(".sb-help-goal b").textContent = "Least damage after " + v.target + " motions wins. If it is equal, the side that won more motions.";
         this.coaching = this.playingSeat && !!v.tutorial && stored("senateTutorialSkipped") !== this.gameId;
+        this.q(".sb-skip").hidden = !this.coaching;
+        this.root.classList.toggle("sb-tutored", this.coaching);
         this.helpDue = this.playingSeat && !v.tutorial && stored("senateBattleHelp") !== "seen";
         if (this.helpDue && !((v.decision || {}).ask === "bet" && window.innerWidth < 1000)) this.showHelp();
     };
     T.showHelp = function () { this.helpDue = false; this.q(".sb-help").hidden = false; };
 
-    // ---- the tutorial: one tip at a time, between the chamber and the hand
+    // ---- the tutorial: one tip at a time, beside what it speaks about; the rest is dimmed, but can still be clicked
     T.coachNow = function () {
-        var that = this, v = this.view;
+        var that = this, v = this.view, m = this.shown.motion;
         function side(s) {
             var now = that.shown.seats[s.seat];
             return { seat: s.seat, name: s.name, politics: now.politics, force: now.force, damage: now.damage, attrition: now.attrition, battleDamage: now.battleDamage, seats: now.floor.length };
         }
-        return { me: side(v.sides[0]), them: side(v.sides[1]), number: this.shown.number, target: v.target };
+        function agree(p) { return m ? L.outlook(v.sides[0], m, p).message.length : 0; }
+        return { me: side(v.sides[0]), them: side(v.sides[1]), number: this.shown.number, target: v.target, agree: { "for": agree("for"), against: agree("against") } };
     };
     T.coachEvent = function (e) {
         var tip = this.coaching && !document.hidden ? SenateBattleCoach.forEvent(e, this.coachNow(), this.tips) : null;
-        if (tip) { this.tips[tip.id] = true; this.showTip(tip); }
+        if (tip) this.tips[tip.id] = true;
+        this.showTip(tip);
         return !!tip;
     };
     T.coachAsk = function (d, places) {
         if (!this.coaching) return;
-        if (!d) { if (!this.playing || !this.tip || !this.tip.next) this.showTip(this.tip && this.playing ? null : SenateBattleCoach.IDLE); return; }
-        var tip = SenateBattleCoach.forAsk(d, places, this.coachNow(), this.tips);
-        // it counts as seen with the answer; what needs no choice, with "Next"
-        this.showTip(tip || this.lastTip(d));
-    };
-    /** The tip that still fits a question whose tips have all been shown. */
-    T.lastTip = function (d) {
-        return this.tip && this.tip.ask === d.ask && !this.tip.next ? this.tip : SenateBattleCoach.forAsk(d, L.places(d), this.coachNow(), { goal: true }) || SenateBattleCoach.IDLE;
+        if (d) this.showTip(SenateBattleCoach.forAsk(d, places, this.coachNow(), this.tips));
+        else if (!this.playing) this.showTip(null);
     };
     T.showTip = function (tip) {
-        var box = this.q(".sb-coach"), d = this.view.decision;
-        box.hidden = !this.coaching || !!this.view.finished;
-        if (box.hidden || !tip) return;
-        if (!this.tip || this.tip.id !== tip.id || this.tip.text !== tip.text) {
-            box.querySelector("h2").textContent = tip.title;
-            box.querySelector("p").textContent = tip.text;
-            if (tip.id !== "idle") this.replay(box, "sb-coach-new");
-        }
-        tip.ask = d && d.ask;
+        var box = this.q(".sb-coach"), that = this;
+        if (!this.coaching || this.view.finished) tip = null;
+        clearInterval(this.pointing);
+        this.root.classList.toggle("sb-coached", !!tip);
+        box.hidden = !tip;
+        this.q(".sb-dim").toggleAttribute("hidden", !tip); // an svg has no property for it
+        this.q(".sb-arrow").hidden = true;
         this.tip = tip;
-        box.classList.toggle("sb-coach-waits", tip.next);
+        if (!tip) return;
+        box.querySelector("h2").textContent = tip.title;
+        box.querySelector("p").textContent = tip.text;
         box.querySelector(".sb-coach-next").hidden = !tip.next;
+        this.replay(box, "sb-coach-new");
+        this.pointed = null;
+        var lit = tip.at && this.root.querySelector(tip.at[0]);
+        if (lit && lit.closest(".sb-hand, .sb-actions")) lit.scrollIntoView({ block: "nearest", inline: "nearest" });
+        this.point();
+        // what it points at may move: pictures load, a card is held up, the window changes
+        this.pointing = setInterval(function () { that.point(); }, 200);
+    };
+    /** Lights what the tip is about, and puts the bubble and its arrow beside it. */
+    T.point = function () {
+        var that = this, tip = this.tip, box = this.q(".sb-coach"), arrow = this.q(".sb-arrow"), all = [];
+        if (!tip) return;
+        (tip.at || []).forEach(function (sel) {
+            that.root.querySelectorAll(sel).forEach(function (n) {
+                var r = n.getBoundingClientRect(), pop = n.querySelector(".sb-pop"), p = pop && pop.getBoundingClientRect();
+                if (p) r = { left: r.left, top: Math.min(r.top, p.top), right: Math.max(r.right, p.right), bottom: r.bottom, width: r.width, height: r.height };
+                if (r.width && r.height && r.right > 0 && r.left < window.innerWidth) all.push({ left: Math.max(4, r.left - 5), top: Math.max(4, r.top - 5), right: Math.min(window.innerWidth - 4, r.right + 5), bottom: Math.min(window.innerHeight - 4, r.bottom + 5) });
+            });
+        });
+        var key = JSON.stringify([all, window.innerWidth, window.innerHeight, box.offsetWidth, box.offsetHeight]);
+        if (key === this.pointed) return;
+        this.pointed = key;
+        var ns = "http://www.w3.org/2000/svg", svg = this.q(".sb-dim"), mask;
+        clear(svg);
+        function shape(to, name, at) { var n = to.appendChild(document.createElementNS(ns, name)); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); return n; }
+        function hole(r, more) { return Object.assign({ x: r.left, y: r.top, width: r.right - r.left, height: r.bottom - r.top, rx: 6 }, more); }
+        // a mask, not a path with holes: two holes may overlap
+        mask = shape(svg, "mask", { id: "sb-holes" });
+        shape(mask, "rect", { width: "100%", height: "100%", fill: "#fff" });
+        all.forEach(function (r) { shape(mask, "rect", hole(r, { fill: "#000" })); });
+        shape(svg, "rect", { "class": "sb-dark", width: "100%", height: "100%", mask: "url(#sb-holes)" });
+        all.forEach(function (r) { shape(svg, "rect", hole(r, { "class": "sb-lit" })); });
+        if (!all.length) { box.style.left = (window.innerWidth - box.offsetWidth) / 2 + "px"; box.style.top = "80px"; arrow.hidden = true; return; }
+        var whole = all.reduce(function (a, r) { return { left: Math.min(a.left, r.left), top: Math.min(a.top, r.top), right: Math.max(a.right, r.right), bottom: Math.max(a.bottom, r.bottom) }; });
+        var at = SenateBattleCoach.place(whole, all[0], box.offsetWidth, box.offsetHeight, window.innerWidth, window.innerHeight);
+        box.style.left = at.left + "px";
+        box.style.top = at.top + "px";
+        arrow.hidden = !at.arrow;
+        if (at.arrow) { arrow.dataset.way = at.arrow; arrow.style.left = at.x + "px"; arrow.style.top = at.y + "px"; }
     };
     T.coachNext = function () {
         if (!this.tip || !this.tip.next) return;
         this.tips[this.tip.id] = true;
-        this.sound.play("tick");
         if (this.playing) this.hurry();
         else { this.deskKey = null; this.drawDesk(); }
     };
     T.coachSkip = function () {
         this.coaching = false;
         stored("senateTutorialSkipped", this.gameId);
-        this.q(".sb-coach").hidden = true;
+        this.showTip(null);
+        this.q(".sb-skip").hidden = true;
+        this.root.classList.remove("sb-tutored", "sb-simple");
         if (this.playing) this.hurry();
         this.call("Tutorial skipped. You can start it again in the Hall, under Senate Politics.");
     };
@@ -640,11 +655,14 @@ var SenateBattlePage = (function () {
     T.drawAll = function () {
         if (!this.view || !this.shown) return;
         this.root.dataset.phase = this.shown.phase || "";
+        // in the first motion of a first game, only the numbers that matter then
+        this.root.classList.toggle("sb-simple", !!this.coaching && this.shown.number <= 1);
         this.drawScore();
         this.drawMotion();
         this.drawSides();
         this.drawChart();
         this.drawSum();
+        this.drawPurse();
         this.drawDesk();
     };
 
@@ -778,9 +796,9 @@ var SenateBattlePage = (function () {
         if (d.crossed) return ["crossed", "Crossed", "Over", "Has crossed the floor: its politics count for the other side."];
         if (d.discredited || d.silenced && d.politics === 0) return ["silent", "Discredited", "0", "Politics 0 and no game text this motion."];
         if (d.standing === "torn" && d.leader) return null;
-        if (d.standing === "torn" && d.whipped) return ["whipped", "Whipped", "Whip", "Torn, but whipped: stays this motion."];
-        if (d.standing === "torn") return ["torn", "Torn", "Torn", "Torn: crosses the floor at the roll call unless whipped."];
-        if (d.standing === "message") return ["message", "On message", "+2", "On message: politics +2."];
+        if (d.standing === "torn" && d.whipped) return ["whipped", "Whipped", "Whip", "Disagrees, but was whipped: stays for this motion."];
+        if (d.standing === "torn") return ["torn", "Will leave", "Leaves", "Disagrees: goes over to the other side when the battle begins, unless you whip this senator."];
+        if (d.standing === "message") return ["message", "Agrees", "+2", "Agrees with your side: politics +2."];
         return null;
     };
     T.drawFloor = function (box, s, i, places) {
@@ -870,7 +888,14 @@ var SenateBattlePage = (function () {
         });
         var ahead = left > right ? 0 : right > left ? 1 : -1;
         this.q(".sb-chart").setAttribute("aria-label", v.sides[0].name + " " + number(left) + " politics, " + v.sides[1].name + " " + number(right) + ". " + (ahead < 0 ? "No majority" : v.sides[ahead].name + " has the senate majority") + ".");
-        this.sound.murmur(Math.min(1, 0.12 + 0.03 * (left + right) + (this.shown.phase === "turn" || this.shown.phase === "position" ? 0 : 0.2)));
+    };
+
+    /** The Force to spend, large: it decides what you can bring. */
+    T.drawPurse = function () {
+        var box = this.q(".sb-purse"), force = number(this.shown.seats[this.view.sides[0].seat].force), value = box.querySelector("b");
+        if (value.textContent === force) return;
+        value.textContent = force;
+        this.replay(value, "sb-bump");
     };
 
     // ---- the sum: politics and battle destiny, and what the loser has to pay for
@@ -925,7 +950,7 @@ var SenateBattlePage = (function () {
     };
     /** The card held up in the middle goes to its place in the sum. */
     T.fly = function (node) {
-        var from = this.q(".sb-big .sb-face"), total = this.playing ? L.time(this.playing, this.fast) : 0;
+        var from = this.q(".sb-big .sb-face"), total = this.playing ? L.time(this.playing) : 0;
         if (!from || !node.animate || still()) return;
         node.animate([{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], { duration: total });
         setTimeout(function () {
@@ -969,32 +994,39 @@ var SenateBattlePage = (function () {
     T.handLines = function (c) {
         var p = c.politician, m = this.shown.motion, position = this.shown.seats[this.view.sides[0].seat].position, where = p && position ? L.stance(p, m, position) : "plain";
         return [c["short"], p ? "Politics " + number(p.printedPolitics != null ? p.printedPolitics : p.politics) + ", ability " + number(p.ability) + ", forfeit " + number(p.forfeit) + "." : null,
-            where === "message" ? "On message on this motion: politics +2." : where === "torn" ? "Torn on this motion: whip this senator, or it crosses the floor." : null,
+            where === "message" ? "Agrees with your side of this motion: politics +2." : where === "torn" ? "Disagrees with your side of this motion: will leave you, unless you whip this senator." : null,
             p && p.agendas && p.agendas.length ? "Agenda: " + low(p.agendas) + "." : null, p ? this.beliefs(p) : null,
             p ? (c.cost != null ? "Deploy: " + c.cost + " Force." : null) : c.when ? sentence(c.when) + (c.cost ? ", " + c.cost + " Force" : "") + "." : null, c.destiny != null ? "Destiny " + number(c.destiny) + "." : null];
     };
     T.drawHand = function (places) {
         var that = this, me = this.view.sides[0], box = clear(this.q(".sb-hand")), hand = me.hand || [], position = this.shown.seats[me.seat].position;
-        box.hidden = !this.playingSeat;
+        var asked = this.open();
+        this.q(".sb-hold").hidden = !this.playingSeat;
         hand.forEach(function (c) {
             var options = places.hand[c.cardId], card = el("div", "sb-card" + (options ? " sb-can" : "")), look = card.appendChild(el("button", "sb-card-face")), lines = that.handLines(c);
             look.appendChild(that.face(c.blueprintId, false));
             look.setAttribute("aria-label", c.title + ". " + lines.filter(Boolean).join(" "));
             that.inspectable(look, c, lines);
             look.addEventListener("click", function (e) { e.stopPropagation(); that.openCard(c, c.title, lines, options); });
-            var where = c.politician && position ? L.stance(c.politician, that.shown.motion, position) : "plain";
-            if (where !== "plain") card.appendChild(el("span", "sb-card-mark sb-is-" + where, where === "torn" ? "Torn" : "On message"));
-            var foot = card.appendChild(el("div", "sb-card-foot"));
+            card.dataset.hand = c.cardId;
+            // always in sight: what a senator brings, and what each card costs
+            var p = c.politician, where = p && position ? L.stance(p, that.shown.motion, position) : "plain", brings = p ? L.brings(p, where) : null;
+            if (p) card.appendChild(el("span", "sb-card-mark sb-is-" + where, where === "torn" ? "Will leave" : "+" + number(brings) + " politics"));
+            card.appendChild(el("span", "sb-card-title", p ? L.shortName(p.name) : c.title));
+            var foot = card.appendChild(el("div", "sb-card-foot")), price = L.price(c.cost);
             if (options) {
-                var o = options[0], deploys = o.kind === "deploy", cost = o.cost ? that.cost(o) : c.cost ? c.cost + " Force" : "", b = el("button", "sb-card-play", (deploys ? "Deploy" : "Play"));
-                b.setAttribute("aria-label", (deploys ? "Deploy " : "Play ") + c.title + (cost ? ", " + cost : ""));
-                if (cost) b.appendChild(el("small", null, cost));
+                var o = options[0], deploys = o.kind === "deploy", cost = o.cost ? that.cost(o) : price, b = el("button", "sb-card-play", deploys ? "Deploy" : "Play");
+                b.setAttribute("aria-label", (deploys ? "Deploy " : "Play ") + c.title + ", " + cost);
+                b.appendChild(el("b", null, cost));
                 b.addEventListener("click", function (e) {
                     e.stopPropagation();
                     if (options.length > 1) that.openCard(c, c.title, [c["short"]], options); else that.decide(o);
                 });
                 foot.appendChild(b);
-            } else foot.appendChild(el("span", "sb-card-title", c.title));
+            } else {
+                var dear = asked && asked.ask === "turn" && c.cost > that.shown.seats[me.seat].force;
+                foot.appendChild(el("span", "sb-card-price" + (dear ? " sb-dear" : ""), dear ? "Needs " + price : price));
+            }
             box.appendChild(card);
         });
         if (!hand.length) box.appendChild(el("p", "sb-none", "Your hand is empty."));
@@ -1015,17 +1047,23 @@ var SenateBattlePage = (function () {
             return;
         }
         if (!this.q(".sb-tray").hidden || d.ask === "bet") return;
-        box.appendChild(el("p", "sb-prompt", d.ask === "position" ? "Are you for or against this motion?" : plain(d.text)));
+        var prompt = box.appendChild(el("p", "sb-prompt"));
+        prompt.appendChild(el("b", "sb-your-move", "Your move"));
+        var says = d.ask === "position" ? "Are you for or against this motion?" : plain(d.text).replace(/^Your turn\. /, "");
+        if (this.root.classList.contains("sb-simple")) says = says.replace(/: [a-z ]*majority$/, "");
+        prompt.appendChild(document.createTextNode(says));
         if (d.ask === "position") { this.drawPositions(box, places); return; }
         if (places.end || (places.pass && d.ask === "battle")) {
             // always in sight, however many choices there are
             var top = el("div", "sb-top");
             top.appendChild(box.lastChild);
-            top.appendChild(this.button(places.end || places.pass, "sb-end"));
+            top.appendChild(this.button(places.end || places.pass, "sb-end" + (d.options.length === 1 ? " sb-only" : "")));
             box.appendChild(top);
         }
         if (d.ask === "forfeit") this.drawPaying(box);
-        if (HINT[d.ask]) box.appendChild(el("p", "sb-hint", HINT[d.ask]));
+        var hint = HINT[d.ask];
+        if (d.ask === "turn") hint = d.options.length === 1 ? "Nothing more to do: end your turn." : "Click a card in a gold frame" + (places.whips.length ? ", whip" : "") + (places.lobby.length ? ", lobby" : "") + ", or end your turn.";
+        if (hint) box.appendChild(el("p", "sb-hint", hint));
         var row = box.appendChild(el("div", "sb-row-of"));
         if (d.ask === "turn") {
             places.whips.forEach(function (o) { row.appendChild(that.button(o, "sb-do-whip")); });
@@ -1034,7 +1072,7 @@ var SenateBattlePage = (function () {
                 if (places.lobby[0].cost) lobby.appendChild(el("span", "sb-btn-cost", this.cost(places.lobby[0])));
                 lobby.setAttribute("aria-expanded", this.lobbying ? "true" : "false");
                 lobby.title = "Draw destiny to make one of theirs cross the floor";
-                lobby.addEventListener("click", function (e) { e.stopPropagation(); that.lobbying = !that.lobbying; that.sound.play("tick"); that.drawSides(); that.drawDesk(); });
+                lobby.addEventListener("click", function (e) { e.stopPropagation(); that.lobbying = !that.lobbying; that.drawSides(); that.drawDesk(); });
             }
             this.drawTexts(row, places.texts);
             // an Effect on the table
@@ -1106,9 +1144,9 @@ var SenateBattlePage = (function () {
             var b = row.appendChild(el("button", "sb-position sb-position-" + p)), look = L.outlook(me, m, p), head = b.appendChild(el("span", "sb-position-head"));
             head.appendChild(el("b", null, p === "for" ? "For" : "Against"));
             head.appendChild(el("span", null, sentence(low(m[p]))));
-            [["message", "On message, politics +2"], ["torn", "Torn, would cross"]].forEach(function (g) {
+            [["message", "Agree: politics +2"], ["torn", "Disagree: would leave"]].forEach(function (g) {
                 var group = b.appendChild(el("span", "sb-group sb-group-" + g[0])), faces;
-                group.appendChild(el("span", "sb-group-word", look[g[0]].length ? g[1] : g[0] === "torn" ? "Nobody torn" : "Nobody on message"));
+                group.appendChild(el("span", "sb-group-word", look[g[0]].length ? g[1] : g[0] === "torn" ? "Nobody would leave" : "Nobody agrees"));
                 faces = group.appendChild(el("span", "sb-group-faces"));
                 look[g[0]].forEach(function (x) {
                     var f = faces.appendChild(el("span", "sb-mini" + (x.hand ? " sb-mini-hand" : ""))), img = f.appendChild(el("img"));
@@ -1209,6 +1247,7 @@ var SenateBattlePage = (function () {
         words.appendChild(el("p", "sb-finish-score", "Damage taken: " + v.sides.map(function (s) { return s.name + " " + number(s.damage); }).join(", ") + (v.summary && v.sides[0].damage === v.sides[1].damage ? ". " + plain(v.summary) : "")));
         if (this.coaching) {
             this.showTip(null);
+            this.q(".sb-skip").hidden = true;
             stored("senateBattleHelp", "seen");
             words.appendChild(el("p", "sb-finish-lesson", SenateBattleCoach.LAST));
         }
@@ -1305,7 +1344,7 @@ var SenateBattlePage = (function () {
         this.q(".sb-tool-menu").innerHTML = ICON.menu;
         function showSound() {
             soundButton.innerHTML = sound.on() ? ICON.on : ICON.off;
-            soundButton.setAttribute("aria-label", sound.on() ? "Mute the sound" : "Turn the sound on");
+            soundButton.setAttribute("aria-label", sound.on() ? "Turn the music off" : "Turn the music on");
             volume.value = sound.muted ? 0 : sound.volume;
         }
         function wake() { sound.wake(); }
@@ -1319,9 +1358,6 @@ var SenateBattlePage = (function () {
         });
         volume.addEventListener("input", function () { sound.volume = Number(volume.value) || 0; sound.muted = false; sound.save(); showSound(); });
         showSound();
-        var music = this.q(".sb-music");
-        music.checked = !sound.musicOff;
-        music.addEventListener("change", function () { sound.musicOff = !music.checked; sound.save(); });
         this.q(".sb-tool-chat").addEventListener("click", function () { that.panel("chat", that.q(".sb-chat").hidden); });
         this.q(".sb-tool-menu").addEventListener("click", function () { that.panel("menu", that.q(".sb-menu").hidden); });
         this.q(".sb-close").addEventListener("click", function () { that.panel("chat", false); that.q(".sb-tool-chat").focus(); });
@@ -1335,15 +1371,11 @@ var SenateBattlePage = (function () {
                 that.panel("chat", true);
             });
         });
-        var paces = this.root.querySelectorAll(".sb-pace button");
-        function showPace() { paces.forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.pace === "fast") === that.fast ? "true" : "false"); }); }
-        paces.forEach(function (b) { b.addEventListener("click", function () { that.fast = b.dataset.pace === "fast"; stored("senatePace", b.dataset.pace); showPace(); }); });
-        showPace();
         function helpSeen() { that.q(".sb-help").hidden = true; stored("senateBattleHelp", "seen"); }
         this.q(".sb-tool-help").addEventListener("click", function () { var h = that.q(".sb-help"); if (h.hidden) h.hidden = false; else helpSeen(); });
         this.q(".sb-help-ok").addEventListener("click", helpSeen);
         this.q(".sb-coach-next").addEventListener("click", function (e) { e.stopPropagation(); that.coachNext(); });
-        this.q(".sb-coach-skip").addEventListener("click", function (e) { e.stopPropagation(); that.coachSkip(); });
+        this.q(".sb-skip").addEventListener("click", function (e) { e.stopPropagation(); that.coachSkip(); });
         this.q(".sb-leave").addEventListener("click", function () { that.leave(); });
         document.addEventListener("pointerdown", function (e) {
             var help = that.q(".sb-help");
