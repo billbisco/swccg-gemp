@@ -81,7 +81,7 @@ var SenateBattleLogic = (function () {
     function shortName(name) { return String(name || "").replace(/^(Queen|Senator|Chancellor|Supreme Chancellor) /, ""); }
 
     /** How long an event is on, in milliseconds: long enough to read what is said. */
-    function time(e, fast) {
+    function time(e) {
         var read = e.line ? 900 + 44 * e.line.length : 0, ms;
         switch (e.type) {
             case "banter": ms = Math.min(6200, read); break;
@@ -105,7 +105,7 @@ var SenateBattleLogic = (function () {
             case "bet": ms = 200; break;
             default: ms = 1300;
         }
-        return fast ? Math.round(ms * 0.5) : ms;
+        return ms;
     }
 
     // ---- what is on screen
@@ -178,7 +178,12 @@ var SenateBattleLogic = (function () {
         var wanted = (motion[position] || []).map(function (a) { return a.toLowerCase(); });
         return agrees || (senator.agendas || []).some(function (a) { return wanted.indexOf(a.toLowerCase()) >= 0; }) ? "message" : "plain";
     }
-    /** What each position would mean for a side: who is on message and who is torn, at the Senate and in hand. */
+    /** The politics a senator in hand would bring now. */
+    function brings(p, standing) { return (known(p.printedPolitics) ? p.printedPolitics : p.politics) + (standing === "message" ? 2 : 0); }
+    /** What a card costs, in words. */
+    function price(cost) { return cost ? number(cost) + " Force" : "Free"; }
+
+    /** What each position would mean for a side: who agrees and who would leave, at the Senate and in hand. */
     function outlook(side, motion, position) {
         var out = { message: [], torn: [], plain: [] };
         (side.floor || []).forEach(function (d) { out[stance(d, motion, position)].push({ senator: d, hand: false }); });
@@ -355,7 +360,7 @@ var SenateBattleLogic = (function () {
 
     var api = { NEWS: NEWS, SEATS: SEATS, number: number, signed: signed, count: count, pending: pending, newestId: newestId, shortName: shortName, shared: shared, destinyOf: destinyOf, portraitOf: portraitOf, time: time, shownFrom: shownFrom, shownAtStart: shownAtStart,
         find: find, other: other, standing: standing, stance: stance, outlook: outlook, apply: apply, words: words, seats: seats, held: held, places: places, cardId: cardId,
-        startBet: startBet, validBet: validBet, quickBets: quickBets, wins: wins, summary: summary };
+        brings: brings, price: price, startBet: startBet, validBet: validBet, quickBets: quickBets, wins: wins, summary: summary };
     if (typeof module !== "undefined" && module.exports)
         module.exports = api;
     return api;

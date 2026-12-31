@@ -1,51 +1,61 @@
-// What the tutorial of Senate Politics says, and when: a tip for a question or for something that has just happened, each
-// one once. senateBattleTable.js shows it between the chamber and the hand. Tested by node (senateBattleCoachTests.js).
+// What the tutorial of Senate Politics says, when, and what it points at: a tip for a question or for something that has just
+// happened, each one once. senateBattleTable.js shows it beside the thing and dims the rest. Tested by node (senateBattleCoachTests.js).
 var SenateBattleCoach = (function () {
     function count(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
+    function after(label, word) { return String(label || "").replace(new RegExp("^" + word + " "), ""); }
+    function idOf(card) { return card && typeof card === "object" ? card.cardId : card; }
 
     /**
-     * @param now  {me, them: {name, politics, force, damage, ability, seats, attrition, battleDamage}, number, target}
+     * @param now  {me, them: {name, politics, force, damage, seats, attrition, battleDamage}, number, target, agree: {for, against}}
      * @param seen the ids of the tips shown so far
-     * @return {id, title, text, next} or null. With next the player goes on by a button, not by a choice in the game.
+     * @return {id, title, text, at, next} or null. "at" are selectors, the first is what the arrow points at; all are lit.
+     *         With next the player goes on by a button, not by a choice in the game.
      */
     function forAsk(decision, places, now, seen) {
         var me = now.me, them = now.them, options = (decision || {}).options || [], tips = [];
-        function tip(id, title, text, next) { tips.push({ id: id, title: title, text: text, next: !!next }); }
+        function tip(id, title, text, at, next) { tips.push({ id: id, title: title, text: text, at: at, next: !!next }); }
         switch ((decision || {}).ask) {
-            case "position":
-                tip("goal", "How you win", "There are " + count(now.target, "motion") + ", and each one is a battle. The higher total wins it, and the loser takes damage. Whoever has less damage at the end wins.", true);
-                tip("position", "Choose a side", "Politics is your power here. Senators who are on message get politics +2. Torn ones walk over to " + them.name + ". Take the side with more of yours on message.");
+            case "position": {
+                tip("goal", "How you win", "There are " + count(now.target, "motion") + ". Each one is a battle, and the loser takes damage. The least damage at the end wins.", [".sb-score"], true);
+                var a = now.agree || { "for": 0, against: 0 }, best = a.against > a["for"] ? "against" : "for", worse = best === "for" ? "against" : "for";
+                function named(p) { return p === "for" ? "For" : "Against"; }
+                if (a["for"] === a.against)
+                    tip("position", "Click For or Against", "As many of your senators agree with one as with the other. Each one who agrees gives you +2 politics.", [".sb-position-for", ".sb-position-against"]);
+                else
+                    tip("position", "Click " + named(best), a[best] + " of your senators agree with " + named(best) + ", and " + (a[worse] || "none") + " with " + named(worse) + ". Each one who agrees gives you +2 politics.", [".sb-position-" + best]);
                 break;
+            }
             case "turn": {
                 var deploys = options.filter(function (o) { return o.kind === "deploy"; }), cards = options.filter(function (o) { return o.kind === "card"; });
-                var best = deploys.reduce(function (a, o) { return !a || (o.value || 0) > (a.value || 0) ? o : a; }, null);
-                if (best && me.seats <= 1)
-                    tip("deploy", "Bring in your senators", "You have " + me.force + " Force to spend. Press Deploy under a card. " + best.label.replace(/^Deploy /, "") + " brings the most politics: " + best.value + ".");
+                var top = deploys.reduce(function (x, o) { return !x || (o.value || 0) > (x.value || 0) ? o : x; }, null), it = top && ".sb-hand [data-hand='" + idOf(top.card) + "']";
+                if (top && me.seats <= 1)
+                    tip("deploy", "Bring in a senator", "You have " + me.force + " Force. Each card shows its price and the politics it gives you. " + after(top.label, "Deploy") + " gives the most: " + top.value + ".", [it, ".sb-purse"]);
                 if (places.whips.length)
-                    tip("whip", "Someone is about to leave you", places.whips[0].label.replace(/^Whip /, "") + " is torn and will count for " + them.name + " in the battle. A whip costs a little Force and stops that.");
-                if (best)
-                    tip("more", "Add more politics", "It is " + me.politics + " to " + them.politics + " now. You have " + me.force + " Force left and room for " + count(4 - me.seats, "more senator") + ".");
-                if (cards.length)
-                    tip("cards", "Your other cards", "The outlined cards that are not senators can be played too. Click one to read what it does. An Interrupt works once, an Effect stays on the table.");
-                if (places.lobby.length)
-                    tip("lobby", "Win over one of theirs", "Lobby draws a card. If its destiny number is higher than the senator's politics, that senator crosses the floor to you.");
-                tip("end", "Finished?", "End your turn when you like. Force you do not spend can pay for cards during the battle.");
+                    tip("whip", "Keep " + after(places.whips[0].label, "Whip"), "This senator disagrees and will leave you for " + them.name + ". Whip the senator, and nobody leaves.", [".sb-do-whip"]);
+                if (top)
+                    tip("more", "Bring in another", "It is " + me.politics + " to " + them.politics + ". You have " + me.force + " Force left, and room for " + count(4 - me.seats, "more senator") + ".", [it, ".sb-purse"]);
+                // one new thing at a time: the rest comes with the second motion
+                if (now.number > 1 && cards.length)
+                    tip("cards", "Not only senators", "This card can be played too. Click the picture to read what it does.", [".sb-hand [data-hand='" + idOf(cards[0].card) + "']"]);
+                if (now.number > 1 && places.lobby.length)
+                    tip("lobby", "Win over one of theirs", "You draw a card. If its number is higher than the politics of a senator, that one joins you.", [".sb-do-lobby"]);
+                tip("end", "Finished? Click here", "Force that you keep can still pay for cards in the battle.", [".sb-end"]);
                 break;
             }
             case "battle":
-                tip("battle", "Last chance before the draw", "Outlined cards can still change this battle. If you have nothing to play, press Pass. When both sides pass, battle destiny is drawn.");
+                tip("battle", "Anything to add?", "Cards in a gold frame can still change this battle. If you want none of them, click Pass.", [".sb-end"].concat(options.some(function (o) { return o.kind === "card"; }) ? [".sb-hand .sb-can"] : []));
                 break;
             case "drawn":
-                tip("drawn", "React to a battle destiny", "Some cards change a number that has just been drawn. You can always leave it as it is.");
+                tip("drawn", "Change this number?", "You have a card that changes the number just drawn. Use it, or leave the number as it is.", [".sb-row-answers"]);
                 break;
             case "response":
-                tip("response", "You can answer", "They have done something that one of your cards can stop. Use it, or let it happen.");
+                tip("response", "Your answer", "One of your cards can stop what they have just done. Use it, or let it happen.", [".sb-row-answers"]);
                 break;
             case "forfeit":
                 if (me.attrition > 0)
-                    tip("attrition", "Pay with senators", "Attrition has to be paid with senators, up to the forfeit number of each. It is easiest to lose one you have another copy of.");
+                    tip("attrition", "Give up a senator", "You have to pay " + me.attrition + " attrition. Each senator pays as much as is shown here. One you have twice is the easiest to lose.", [".sb-row-answers"]);
                 else
-                    tip("forfeit", "Senators or damage?", "Forfeit a senator to pay battle damage, or keep your senators and take it on your score. You will need politics for the next motion too.");
+                    tip("forfeit", "A senator, or damage?", "Give up a senator to pay the battle damage, or keep them all and take it on your score.", [".sb-row-answers"]);
                 break;
         }
         return tips.filter(function (t) { return !seen[t.id]; })[0] || null;
@@ -56,27 +66,30 @@ var SenateBattleCoach = (function () {
         var me = now.me, them = now.them, tip = null;
         switch (e.type) {
             case "rollcall":
-                tip = { id: "rollcall", title: "The battle begins", text: "The politics of both sides are counted. Now torn senators cross the floor, unless they were whipped." };
+                tip = { id: "rollcall", title: "The battle begins", text: "Your politics against theirs: " + me.politics + " to " + them.politics + ". Senators who disagree change sides now.", at: [".sb-chart"] };
                 break;
             case "destiny":
                 if (e.seat === me.seat)
-                    tip = { id: "destiny", title: "Your battle destiny", text: "Every card has a destiny number. With a total ability of 4 or more you draw your top card and add its number to your politics: " + e.value + "." };
+                    tip = { id: "destiny", title: "You draw a card", text: "Its number is added to your politics: +" + e.value + ". This is your battle destiny.", at: [".sb-big-cards"] };
                 break;
             case "totals": {
                 var mine = e[me.seat], theirs = e[them.seat];
                 if (!e.winner)
-                    tip = { id: "totals", title: "A tie", text: "Nobody wins this battle, so there is no battle damage. Each side still pays attrition: the battle destiny that the other side drew." };
+                    tip = { id: "totals", title: "A tie", text: "No battle damage. But each side pays attrition: the number that the other side drew." };
+                else if (e.winner === me.seat)
+                    tip = { id: "totals", title: "You win this battle", text: mine + " to " + theirs + ". " + them.name + " has to pay the difference. Each side also pays attrition: the number that the other side drew." };
                 else
-                    tip = { id: "totals", title: e.winner === me.seat ? "You win the battle" : them.name + " wins the battle", text: (e.winner === me.seat ? mine + " to " + theirs + ". " + them.name + " has to" : theirs + " to " + mine + ". You have to") + " pay " + e.damage + " battle damage. Each side also pays attrition: the battle destiny that the other side drew." };
+                    tip = { id: "totals", title: them.name + " wins this battle", text: theirs + " to " + mine + ". You have to pay the difference. Each side also pays attrition: the number that the other side drew." };
+                tip.at = [".sb-big-words"];
                 break;
             }
             case "result":
                 if (now.number < now.target)
-                    tip = { id: "result", title: "On to the next motion", text: "Damage so far: you " + me.damage + ", " + them.name + " " + them.damage + ". Forfeited senators are gone. All others stay with you." };
+                    tip = { id: "result", title: "On to motion " + (now.number + 1), text: "Damage so far: you " + me.damage + ", " + them.name + " " + them.damage + ". The senators you still have stay with you.", at: [".sb-score"] };
                 break;
             case "position":
                 if (now.number > 1 && e.seat === them.seat)
-                    tip = { id: "theirs", title: "This time they choose", text: "The sides take turns to propose. " + them.name + " picks a position and plays first, and you get the other position." };
+                    tip = { id: "theirs", title: "Now they choose", text: "The sides take turns. " + them.name + " has picked a side, so you get the other one.", at: [".sb-stands"] };
                 break;
         }
         if (!tip || seen[tip.id]) return null;
@@ -84,10 +97,25 @@ var SenateBattleCoach = (function () {
         return tip;
     }
 
+    /**
+     * Where the bubble goes: above what it points at if there is room, else below, else beside it, else in the middle.
+     * @param target {left, top, right, bottom} of everything that is lit, @param point the same of what the arrow points at
+     * @return {left, top, arrow: "down", "up", "left", "right" or null, x, y}: the bubble's corner, and the tip of the arrow
+     */
+    function place(target, point, wide, tall, width, height) {
+        var GAP = 34, EDGE = 8, x = (point.left + point.right) / 2, y = (point.top + point.bottom) / 2;
+        function fit(at, size, room) { return Math.max(EDGE, Math.min(room - size - EDGE, at)); }
+        var left = fit(x - wide / 2, wide, width), top = fit(y - tall / 2, tall, height);
+        if (target.top - GAP - tall >= EDGE) return { left: left, top: target.top - GAP - tall, arrow: "down", x: x, y: target.top - 6 };
+        if (target.bottom + GAP + tall <= height - EDGE) return { left: left, top: target.bottom + GAP, arrow: "up", x: x, y: target.bottom + 6 };
+        if (target.left - GAP - wide >= EDGE) return { left: target.left - GAP - wide, top: top, arrow: "right", x: target.left - 6, y: y };
+        if (target.right + GAP + wide <= width - EDGE) return { left: target.right + GAP, top: top, arrow: "left", x: target.right + 6, y: y };
+        return { left: fit((width - wide) / 2, wide, width), top: EDGE, arrow: null };
+    }
+
     return {
-        forAsk: forAsk, forEvent: forEvent,
-        IDLE: { id: "idle", title: "Tutorial", text: "Click anywhere to go on faster. A tip appears here whenever there is something new." },
-        LAST: "You know now how a Star Wars CCG battle works. At a location, power takes the place of politics; destiny, attrition and forfeiting are the same."
+        forAsk: forAsk, forEvent: forEvent, place: place,
+        LAST: "This is how a Star Wars CCG battle works. At a location, power takes the place of politics. Destiny, attrition and forfeiting are the same."
     };
 })();
 if (typeof module !== "undefined") module.exports = SenateBattleCoach;

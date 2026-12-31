@@ -280,7 +280,7 @@ public class SenateBattleProcess implements GameProcess {
                 torn += standing == Standing.TORN && !senator.isLeader() ? 1 : 0;
             }
             choices.add(SenateBattleOption.of("position", position.getId(), position == Position.FOR ? "For the motion" : "Against the motion",
-                    "Agendas: " + String.join(", ", agendas) + ". Of yours at the Senate: " + message + " on message, " + torn + " torn."), g -> takePositions(g, proposer, position));
+                    "Agendas: " + String.join(", ", agendas) + ". Of yours at the Senate: " + message + (message == 1 ? " agrees, " : " agree, ") + torn + " would leave."), g -> takePositions(g, proposer, position));
         }
         ask(game, proposer, "position", motion.getResolution() + " Are you for or against it?", choices);
     }
@@ -369,7 +369,7 @@ public class SenateBattleProcess implements GameProcess {
                 continue;
             Standing standing = _table.standing(side, politician);
             choices.add(new SenateBattleOption("deploy", "deploy", "Deploy " + politician.getName(), "Politics " + politician.getPolitics()
-                    + (standing == Standing.MESSAGE ? " and " + SenateBattleTable.MESSAGE_BONUS + " more: on message." : standing == Standing.TORN ? ". Torn: crosses the floor unless whipped." : "."),
+                    + (standing == Standing.MESSAGE ? " and " + SenateBattleTable.MESSAGE_BONUS + " more: agrees with your side." : standing == Standing.TORN ? ". Disagrees: will leave you unless whipped." : "."),
                     use(politician.getDeploy()), shown(card), 0, 0, politician.getPolitics() + (standing == Standing.MESSAGE ? SenateBattleTable.MESSAGE_BONUS : 0)), g -> {
                 payForce(g, side, politician.getDeploy());
                 g.getGameState().removeCardsFromZone(List.of(card));
@@ -612,7 +612,7 @@ public class SenateBattleProcess implements GameProcess {
 
     private String about(Delegation side, Politician politician) {
         Standing standing = _table.standing(side, politician);
-        return "Politics " + politician.getPolitics() + ", deploy " + politician.getDeploy() + (standing == Standing.MESSAGE ? ". On message." : standing == Standing.TORN ? ". Torn." : ".");
+        return "Politics " + politician.getPolitics() + ", deploy " + politician.getDeploy() + (standing == Standing.MESSAGE ? ". Agrees with your side." : standing == Standing.TORN ? ". Disagrees." : ".");
     }
 
     private void reshuffle(SwccgGame game, Delegation side) {

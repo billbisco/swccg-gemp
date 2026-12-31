@@ -27,7 +27,7 @@
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/senateBattleLogic.js"></script>
     <script type="text/javascript" src="js/gemp-016/senateBattleCoach.js"></script>
-    <script type="text/javascript" src="js/gemp-016/senateSound.js"></script>
+    <script type="text/javascript" src="js/gemp-016/senateMusic.js"></script>
     <script type="text/javascript" src="js/gemp-016/senateBattleTable.js"></script>
 </head>
 <body>
@@ -41,7 +41,7 @@
         <nav class="sb-tools" aria-label="Game menu">
             <button type="button" class="sb-tool sb-tool-help" aria-label="How a Senate battle works" title="How a Senate battle works">?</button>
             <button type="button" class="sb-tool sb-tool-chat" aria-label="Chat and minutes" title="Chat and minutes" aria-expanded="false"></button>
-            <button type="button" class="sb-tool sb-tool-sound" aria-label="Mute the sound" title="Sound"></button>
+            <button type="button" class="sb-tool sb-tool-sound" aria-label="Turn the music off" title="Music"></button>
             <button type="button" class="sb-tool sb-tool-menu" aria-label="Game menu" title="Menu" aria-expanded="false"></button>
         </nav>
     </header>
@@ -60,13 +60,11 @@
         <div class="sb-big" aria-hidden="true"></div>
     </main>
 
-    <section class="sb-coach" aria-label="Tutorial" hidden>
-        <div class="sb-coach-words" role="status" aria-live="polite"><h2></h2><p></p></div>
-        <button type="button" class="sb-btn sb-btn-main sb-coach-next">Next</button>
-        <button type="button" class="sb-coach-skip">Skip tutorial</button>
-    </section>
     <section class="sb-desk">
-        <div class="sb-hand" aria-label="Your hand"></div>
+        <div class="sb-hold">
+            <p class="sb-purse"><b></b> Force to spend</p>
+            <div class="sb-hand" aria-label="Your hand"></div>
+        </div>
         <div class="sb-actions" aria-label="Your choices"></div>
     </section>
     <div class="sb-ticker" aria-hidden="true"><b>Coming up</b><p></p></div>
@@ -88,24 +86,30 @@
         <div class="sb-pane sb-pane-players" hidden></div>
     </aside>
     <aside class="sb-panel sb-menu" hidden>
-        <label class="sb-menu-row">Sound volume <input type="range" class="sb-volume" min="0" max="100" step="5"></label>
-        <label class="sb-menu-row">Music <input type="checkbox" class="sb-music"></label>
+        <label class="sb-menu-row">Music volume <input type="range" class="sb-volume" min="0" max="100" step="5"></label>
         <p class="sb-music-credit">&#8220;<a href="https://opengameart.org/content/intrigue" target="_blank" rel="noopener">Intrigue</a>&#8221; by Alexandr Zhelanov, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
-        <div class="sb-menu-row"><span id="sb-pace-label">Pace</span>
-            <div class="sb-pace" role="group" aria-labelledby="sb-pace-label"><button type="button" data-pace="normal">Normal</button><button type="button" data-pace="fast">Fast</button></div></div>
         <button type="button" class="sb-menu-link sb-leave">Leave the game</button>
     </aside>
     <aside class="sb-panel sb-help" hidden>
         <h2>How a Senate battle works</h2>
         <ol>
             <li><b>Politics is power here.</b> Deploy politicians and add up their politics.</li>
-            <li><b>On message: politics +2.</b> A torn senator crosses the floor unless you whip it.</li>
+            <li><b>A senator who agrees with your side: politics +2.</b> One who disagrees goes over to them, unless you whip this senator.</li>
             <li><b>Battle destiny:</b> with ability 4 or more in all, you draw one and add it.</li>
             <li><b>The lower total loses.</b> The difference is battle damage, and their destiny is attrition: forfeit senators to satisfy both.</li>
             <li class="sb-help-goal"></li>
         </ol>
         <button type="button" class="sb-btn sb-btn-main sb-help-ok">Got it</button>
     </aside>
+
+    <svg class="sb-dim" aria-hidden="true" hidden></svg>
+    <i class="sb-arrow" aria-hidden="true" hidden></i>
+    <section class="sb-coach" role="status" aria-live="polite" hidden>
+        <h2></h2>
+        <p></p>
+        <button type="button" class="sb-btn sb-btn-main sb-coach-next">Next</button>
+    </section>
+    <button type="button" class="sb-skip" hidden>Skip tutorial</button>
 
     <div class="sb-zoom" aria-hidden="true" hidden></div>
     <div class="sb-dialog" role="dialog" aria-modal="true" hidden></div>

@@ -64,7 +64,7 @@ public class SenateBattleWebClientTests {
     /** The licence of the music asks for the credit. */
     @Test
     public void theMusicIsThereWithItsCredit() throws IOException {
-        java.util.regex.Matcher music = java.util.regex.Pattern.compile("sound\\.music\\(\"([^\"]+)\"\\)")
+        java.util.regex.Matcher music = java.util.regex.Pattern.compile("new SenateMusic\\(\"([^\"]+)\"\\)")
                 .matcher(Files.readString(WEB.resolve("js/gemp-016/senateBattleTable.js"), StandardCharsets.UTF_8));
         assertTrue(music.find());
         assertTrue(Files.exists(WEB.resolve(music.group(1))), music.group(1));
