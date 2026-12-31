@@ -45,6 +45,8 @@ var GempSwccgMerchantUI = Class.extend({
                 });
         if (window.FormatPicker)
             FormatPicker.attach($("#formatSelect"), this.comm);
+        if (window.SetPicker)
+            new SetPicker(this.comm, function () { return false; });
         if (window.PickerSettings)
             PickerSettings.of(this.comm).refresh();
 

@@ -599,7 +599,8 @@ public class SortAndFilterCards {
     /** Set-filter value that selects every older text state of a printing (2_45o, 2_45d). */
     public static final String TEXT_STATES_SET_FILTER = "text_states";
 
-    private boolean isInSets(String blueprintId, String[] sets, SwccgCardBlueprintLibrary library, SwccgoFormatLibrary formatLibrary) {
+    /** Whether the set filter with these values finds the card; also for the counts of {@link SetCatalog}. */
+    boolean isInSets(String blueprintId, String[] sets, SwccgCardBlueprintLibrary library, SwccgoFormatLibrary formatLibrary) {
         for (String set : sets) {
             if ("601".equals(set) && LegacyIds.isLegacyBlueprint(blueprintId))
                 return true;
