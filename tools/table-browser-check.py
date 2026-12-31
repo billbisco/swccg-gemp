@@ -479,9 +479,8 @@ def questions(p, report):
                 page.wait_for_timeout(200)
                 asked = page.locator(".ui-dialog:visible", has_text="Concede this game?").count() == 1
                 silent = "/concede" not in log
-                if many:
-                    page.locator(".ui-dialog-buttonpane:visible button", has_text="Concede").click()
-                good = asked == many and silent == many
+                page.locator(".ui-dialog-buttonpane:visible button", has_text="Concede").click()
+                good = asked and silent
             else:
                 good = True
                 if how != "open":
