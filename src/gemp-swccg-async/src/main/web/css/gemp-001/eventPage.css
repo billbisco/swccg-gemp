@@ -9,8 +9,9 @@ body { margin: 0; background: var(--ep-back); color: var(--ep-text); font: 16px/
 .event-page p { margin: 6px 0; }
 .event-page a { color: var(--ep-link); }
 .event-page a:focus-visible { outline: 2px solid var(--ep-focus); outline-offset: 2px; }
-.ep-facts, .ep-how, .ep-note { color: var(--ep-soft); }
+.ep-facts, .ep-how, .ep-note, .ep-short { color: var(--ep-soft); }
 .event-page .ep-note { margin-top: 20px; font-size: 14px; }
+.event-page .ep-short { font-size: 13px; }
 .ep-ways a, .event-page nav a { display: inline-flex; align-items: center; min-height: 40px; }
 .event-page nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .event-page .standings { width: 100%; border-collapse: collapse; }

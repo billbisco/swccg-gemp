@@ -1118,10 +1118,42 @@ def format_definitions(browser):
     close(page)
 
 
+def lost_connection(browser):
+    """A phone loses its connection whenever another app is opened."""
+    server = Server()
+    server.tables = [table("one", "WAITING", "open", "Leia", 1), table("two", "WAITING", "open", "Luke", 2)]
+    page = open_page(browser, server, "hall.html", 390, 780)
+    rows = "() => [...document.querySelectorAll('table.waitingTables tr[class^=table]')].map((r) => r.className)"
+    before = page.evaluate(rows)
+    play_form(page)
+    page.locator("#tableDescInput, #create-table-popup input[type=text]").first.fill("For friends")
+    server.failing = {"/hall": None}
+    page.held.pop().abort()
+    page.wait_for_timeout(1200)
+    check("while there is no connection the form stays, and no window lies over it", page.locator("#create-table-popup").is_visible() and not page.locator(".ui-dialog:visible", has_text="Server connection error").count())
+    server.failing = {}
+    server.tables = server.tables[1:]
+    page.wait_for_timeout(3600)
+    after = page.evaluate(rows)
+    check("the hall comes back by itself, each table once and without the one that is gone", len(before) == 2 and after == [r for r in before if "two" in r], [before, after])
+    check("what was typed is still there", page.locator("#tableDescInput, #create-table-popup input[type=text]").first.input_value() == "For friends")
+    check("and it waits for news again, once", len(page.held) == 1, len(page.held))
+    server.failing = {"/chat/Game Hall": None}
+    page.evaluate("() => { hall.chat.chatTalkDiv.val(''); hall.chat.sendMessage('Hello <b>all</b>'); }")
+    page.wait_for_timeout(300)
+    check("words that could not be sent come back", page.evaluate("() => hall.chat.chatTalkDiv.val()") == "Hello <b>all</b>")
+    page.evaluate("() => { hall.chat.chatTalkDiv.val('next'); hall.chat.sendMessage('Hello <b>all</b>'); }")
+    page.wait_for_timeout(300)
+    said = page.evaluate("() => $('.message.warningMessage').last().text()")
+    check("or stand in the chat when something else is typed", "It was: Hello <b>all</b>" in said and page.evaluate("() => hall.chat.chatTalkDiv.val()") == "next", said)
+    check("no script errors without a connection", not page.errors, page.errors)
+    close(page)
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("first", first_game), ("rules", rules), ("options", options), ("definitions", format_definitions), ("beside", beside_the_hall)):
+        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("help", deck_help), ("first", first_game), ("rules", rules), ("options", options), ("definitions", format_definitions), ("beside", beside_the_hall), ("lost", lost_connection)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

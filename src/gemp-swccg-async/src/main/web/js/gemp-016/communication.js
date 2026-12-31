@@ -864,10 +864,10 @@ var GempSwccgCommunication = Class.extend({
         return function (xhr, status, request) {
             var errorStatus = "" + xhr.status;
             if (errorStatus == "0") {
-                // Try again
+                // Try again, but not a hundred times a second while a phone has no connection
                 setTimeout(function() {
                     that.updateChat(room, latestMsgId, callback, errorMap, tryNum + 1, maxTries);
-                });
+                }, 2000);
                 return;
             }
             if (errorMap != null && errorMap[errorStatus] != null)
@@ -896,7 +896,6 @@ var GempSwccgCommunication = Class.extend({
             type:"POST",
             url:this.url + "/chat/" + room,
             cache:false,
-            async:false,
             data:{
                 participantId:getUrlParam("participantId"),
                 message:messages},
@@ -2109,19 +2108,6 @@ var GempSwccgCommunication = Class.extend({
             type:"GET",
             url:this.url + "/",
             cache:false,
-            data:{
-                participantId:getUrlParam("participantId")},
-            success:this.deliveryCheck(callback),
-            error:this.errorCheck(errorMap),
-            dataType:"html"
-        });
-    },
-    getRegistrationForm:function (callback, errorMap) {
-        $.ajax({
-            type:"POST",
-            url:GEMP_UI_ROOT + "includes/registrationForm.html",
-            cache:false,
-            async:false,
             data:{
                 participantId:getUrlParam("participantId")},
             success:this.deliveryCheck(callback),
