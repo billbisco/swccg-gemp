@@ -331,6 +331,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
 .sb-pane-log .sb-log-motion { margin-top: 8px; color: #ffd98a; font-weight: 600; }
 .sb-pane-log .sb-log-result { color: #fff; font-weight: 600; }
 .sb-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.sb-music { width: 22px; height: 22px; accent-color: var(--amber); }
+.sb-music-credit { padding-bottom: 8px; font-size: 13px; color: var(--soft); }
+.sb-music-credit a { color: inherit; }
 .sb-pace { display: flex; }
 .sb-pace button { padding: 7px 14px; border: 1px solid #55637c; background: none; }
 .sb-pace button[aria-pressed="true"] { background: var(--amber); color: #1c1200 !important; }

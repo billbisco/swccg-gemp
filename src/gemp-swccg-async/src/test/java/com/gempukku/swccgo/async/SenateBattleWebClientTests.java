@@ -61,6 +61,17 @@ public class SenateBattleWebClientTests {
             assertTrue(Files.exists(WEB.resolve("images/senate/" + picture + ".webp")), picture);
     }
 
+    /** The licence of the music asks for the credit. */
+    @Test
+    public void theMusicIsThereWithItsCredit() throws IOException {
+        java.util.regex.Matcher music = java.util.regex.Pattern.compile("sound\\.music\\(\"([^\"]+)\"\\)")
+                .matcher(Files.readString(WEB.resolve("js/gemp-016/senateBattleTable.js"), StandardCharsets.UTF_8));
+        assertTrue(music.find());
+        assertTrue(Files.exists(WEB.resolve(music.group(1))), music.group(1));
+        String page = Files.readString(WEB.resolve("senate-battle.html"), StandardCharsets.UTF_8);
+        assertTrue(page.contains("Alexandr Zhelanov") && page.contains("https://creativecommons.org/licenses/by/4.0/"));
+    }
+
     @Test
     public void theHallLoadsThePanelBeforeItself() throws IOException {
         String html = Files.readString(WEB.resolve("hall.html"), StandardCharsets.UTF_8);
