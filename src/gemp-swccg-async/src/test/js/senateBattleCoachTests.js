@@ -26,10 +26,13 @@ assert.strictEqual(C.forAsk({ ask: "position" }, NOTHING, now({}, {}, { agree: {
 var turn = { ask: "turn", options: [deploy("Yarua", 4), deploy("Sei Taria", 5), { kind: "card", card: { cardId: 9 } }, { kind: "end" }] };
 assert.ok(C.forAsk(turn, NOTHING, now(), {}).text.indexOf("Sei Taria gives the most: 5.") > 0);
 assert.strictEqual(C.forAsk(turn, NOTHING, now(), {}).at[0], ".sb-hand [data-hand='5']", "points at that very card");
-assert.deepStrictEqual(ids(turn, { whips: [{ label: "Whip Leia Organa" }], lobby: [{}] }, now()), ["deploy", "whip", "more", "end"], "no cards and no lobbying in the first motion");
-assert.deepStrictEqual(ids(turn, { whips: [{ label: "Whip Leia Organa" }], lobby: [{}] }, now({}, {}, { number: 2 })), ["deploy", "whip", "more", "cards", "lobby", "end"]);
+assert.deepStrictEqual(ids(turn, { whips: [{ label: "Whip Leia Organa" }], lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now()), ["deploy", "whip", "more", "end"], "no cards and no lobbying in the first motion");
+assert.deepStrictEqual(ids(turn, { whips: [{ label: "Whip Leia Organa" }], lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now({}, {}, { number: 2 })), ["deploy", "whip", "more", "cards", "lobby", "end"]);
 assert.deepStrictEqual(ids({ ask: "turn", options: [{ kind: "end" }] }, NOTHING, now()), ["end"]);
 assert.ok(C.forAsk(turn, NOTHING, now({ seats: 3 }), {}).text.indexOf("1 more senator.") > 0);
+
+var lobby = C.forAsk({ ask: "turn", options: [{ kind: "lobby" }] }, { whips: [], lobby: [{ label: "Lobby Orn Free Taa", value: 2 }] }, now({}, {}, { number: 2 }), {});
+assert.ok(lobby.text.indexOf("Lobby Orn Free Taa") === 0 && lobby.text.indexOf("higher than 2") > 0, "with the name and the number of this game");
 
 //test3: attrition must be paid, battle damage may be taken
 assert.strictEqual(C.forAsk({ ask: "forfeit" }, NOTHING, now({ attrition: 3, battleDamage: 2 }), {}).id, "attrition");

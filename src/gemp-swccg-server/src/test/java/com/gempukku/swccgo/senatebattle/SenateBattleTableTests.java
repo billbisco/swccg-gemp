@@ -581,6 +581,7 @@ public class SenateBattleTableTests {
         again(battle, LIGHT);
         assertFalse("not a leader", battle.can(LIGHT, "lobby", leader));
         assertEquals("Passel is one more for each of theirs", 3, (int) battle.option(LIGHT, "lobby", passel.getCardId()).value());
+        assertTrue("says how likely it is", battle.option(LIGHT, "lobby", passel.getCardId()).detail().matches("Draw a card\\. If its number is higher than 3, .*(Chance: \\d+ in \\d+|You know your next card: it is( not)?)\\."));
         battle.next(LIGHT, 3);
         battle.choose(LIGHT, "lobby", tikkes);
         assertEquals(8, battle.force(LIGHT));

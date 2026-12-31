@@ -38,7 +38,7 @@ var SenateBattleCoach = (function () {
                 if (now.number > 1 && cards.length)
                     tip("cards", "Not only senators", "This card can be played too. Click the picture to read what it does.", [".sb-hand [data-hand='" + idOf(cards[0].card) + "']"]);
                 if (now.number > 1 && places.lobby.length)
-                    tip("lobby", "Win over one of theirs", "You draw a card. If its number is higher than the politics of a senator, that one joins you.", [".sb-do-lobby"]);
+                    tip("lobby", "Win over one of theirs", "Lobby " + after(places.lobby[0].label, "Lobby") + ": pay the Force and draw a card. If its number is higher than " + places.lobby[0].value + ", this senator joins you. If not, the Force is spent for nothing.", [".sb-do-lobby"]);
                 tip("end", "Finished? Click here", "Force that you keep can still pay for cards in the battle.", [".sb-end"]);
                 break;
             }
@@ -53,7 +53,7 @@ var SenateBattleCoach = (function () {
                 break;
             case "forfeit":
                 if (me.attrition > 0)
-                    tip("attrition", "Give up a senator", "You have to pay " + me.attrition + " attrition. Each senator pays as much as is shown here. One you have twice is the easiest to lose.", [".sb-row-answers"]);
+                    tip("attrition", "Give up a senator", "You have to pay " + me.attrition + " attrition. Each button shows how much that senator pays. Click the one you can best do without.", [".sb-row-answers"]);
                 else
                     tip("forfeit", "A senator, or damage?", "Give up a senator to pay the battle damage, or keep them all and take it on your score.", [".sb-row-answers"]);
                 break;
