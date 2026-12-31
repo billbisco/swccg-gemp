@@ -87,7 +87,23 @@ class DeckStartFormat {
         if (window.FormatPicker)
             FormatPicker.attach(this.chosen, this.comm);
         box.addEventListener("toggle", relayout);
+        this.addClear();
         this.show();
+    }
+
+    /** One press back to every card: a format was easy to choose and hard to leave ("Anything Goes" in a list of 57). */
+    addClear() {
+        this.clear = SearchPicker.element("button", "formatClear", {type: "button", title: "Show the cards of every format", "aria-label": "Clear the format: show the cards of every format"});
+        this.clear.textContent = "\u00d7";
+        const last = this.select.closest("td").lastElementChild;
+        last.after(this.clear);
+        this.clear.addEventListener("click", () => {
+            $(this.select).val(DeckStartFormat.EVERY).trigger("change");
+            (this.select.searchPicker ? this.select.searchPicker.button : this.select).focus();   // the button that had the focus is gone
+        });
+        const shown = () => { this.clear.hidden = this.select.value === DeckStartFormat.EVERY; };
+        $(this.select).change(shown);
+        shown();
     }
 
     show() {
@@ -100,5 +116,6 @@ class DeckStartFormat {
     }
 }
 DeckStartFormat.STORE = "deckbuilder";
+DeckStartFormat.EVERY = "anything_goes";
 DeckStartFormat.WAIT = 1500;
 window.DeckStartFormat = DeckStartFormat;
