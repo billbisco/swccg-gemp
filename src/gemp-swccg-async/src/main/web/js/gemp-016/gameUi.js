@@ -6328,7 +6328,7 @@ var GempSwccgGameUI = Class.extend({
         setTimeout(function () { that.decisionFunction(id, 0) }, timeout);
     },
 
-    /** One line in plain words for who is new to the game (questionTips.js); the new table shows it when it is asked to. */
+    /** One line in plain words for who is new to the game (QuestionTips in displaySettings.js); the new table shows it when it is asked to. */
     questionTip: function (text) {
         return typeof QuestionTips === "undefined" || this.replayMode ? "" : QuestionTips.html(text, this.currentPlayerId === this.bottomPlayerId);
     },

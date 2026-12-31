@@ -31,7 +31,7 @@ assert.strictEqual(new DisplaySettings(store, false).get('owner'), true, 'unread
 {
     const shown = (search) => new (load(['displaySettings'], {location: {search}})('DisplaySettings'))({getItem: () => null, setItem() {}}, true).get('tips');
     assert.deepStrictEqual([shown('?gameId=a&playNow=1&guest=1'), shown('?gameId=a&playNow=1'), shown('')], [true, false, false]);
-    const Tips = require(dir + '/../questionTips.js');
+    const Tips = load(['displaySettings'])('QuestionTips');
     ['Activate', 'Control', 'Deploy', 'Battle', 'Move', 'Draw'].forEach((phase) => {
         const mine = Tips.of('Choose ' + phase + ' action or Pass', true);
         assert.ok(mine && mine !== Tips.OTHERS_TURN, phase);
