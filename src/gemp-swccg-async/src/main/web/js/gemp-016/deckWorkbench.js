@@ -128,7 +128,8 @@ var DeckLayouts = {
     LIST: [
         {id: "classic", name: "Classic"},
         {id: "pictures", name: "Pictures and numbers"},
-        {id: "list", name: "List and numbers"}
+        {id: "list", name: "List and numbers"},
+        {id: "art", name: "Art"}
     ],
 
     /** ?layout= in the address, then what the player chose last; on a phone the list, elsewhere Classic. */
@@ -213,16 +214,19 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             });
             $("body").append(this.tabs);
         }
-        if (this.touch) {
-            // The buttons say what they do: a finger gets no tooltip
-            var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Find in this deck": "Find", "Maybe pile: cards you may want, beside the deck": "Maybe", "Notes, earlier versions and compare": "Notes", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
-                "Import Deck": "Import", "Export deck": "Export", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields", "Defensive Shields of a day": "Shields by day"};
-            this.ui.manageDecksDiv.children("button").each(function () {
-                $(this).attr("data-word", words[$(this).attr("title")] || null);
-            });
+        // The buttons say what they do: a finger gets no tooltip, and Art shows the words too
+        var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Find in this deck": "Find", "Maybe pile: cards you may want, beside the deck": "Maybe", "Notes, earlier versions and compare": "Notes", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
+            "Import Deck": "Import", "Export deck": "Export", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields", "Defensive Shields of a day": "Shields by day"};
+        this.ui.manageDecksDiv.children("button").each(function () {
+            $(this).attr("data-word", words[$(this).attr("title")] || null);
+        });
+        if (this.touch)
             // The links below the page have no place of their own in a narrow window
             this.ui.manageDecksDiv.append(window.deckNarrow ? $(".page-hall-links") : $("<a id='deckHall' href='hall.html#game-hall'>Game Hall</a>"));
-        }
+        if (window.DeckArt && this.ui._joinFix == null)
+            this.art = new DeckArt(this);
+        else
+            this.menu.children("[value=art]").remove();
         // The page closes a card on any click, also on the one that opened it: these clicks end here
         this.list.click(function (event) {
             if ($(event.target).hasClass("deckName")) {
@@ -281,6 +285,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             return;
         }
         this.view = view;
+        if (this.art != null)
+            this.art.show(view === "art");
         this.ui.layoutUI(true);
     },
 
@@ -343,7 +349,11 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     /** The room the numbers take beside the deck; none when the player made the deck too narrow for both. */
     sideWidth: function (deckWidth) {
         var seen = this.seenWidth(deckWidth);
-        return !this.phone && this.view !== "classic" && seen >= 440 ? Math.min(this.SIDE, Math.floor(seen * 0.45)) : 0;
+        return !this.phone && this.view !== "classic" && !(this.inArt() && !this.art.numbers) && seen >= 440 ? Math.min(this.SIDE, Math.floor(seen * 0.45)) : 0;
+    },
+
+    inArt: function () {
+        return this.view === "art" && this.art != null;
     },
 
     /** On a touch screen the cards found get at least half of the page; the filters scroll. */
@@ -363,17 +373,23 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             });
             this.watch.observe(bar[0]);
         }
-        return this.touch ? this.ui.manageDecksDiv.css({height: "auto"}).outerHeight() : height;
+        return this.touch || this.inArt() ? this.ui.manageDecksDiv.css({height: "auto"}).outerHeight() : height;
     },
 
     /** Called at the end of the page's layout with the place of the deck and of the cards outside it. */
     place: function (left, top, width, height) {
         this.offerOther();
-        var list = this.view === "list";
+        var list = this.view === "list" || this.view === "art";
         this.menu.toggleClass("classic", this.view === "classic");
         var hidden = Math.max(0, this.ui.deckDiv.width() - this.seenWidth(this.ui.deckDiv.width()));
         this.menu.css({marginRight: this.touch ? 0 : hidden});
         this.ui.drawDeckDiv.add(this.ui.outsideDeckDiv).add(this.ui.drawDeckLabelDiv).add(this.ui.outsideDeckLabelDiv).css({display: list ? "none" : ""});
+        if (this.inArt()) {
+            $(this.art.bar).css({left: left, top: top, width: this.seenWidth(this.ui.deckDiv.width()) - left - 8});
+            var bar = this.art.bar.offsetHeight + 6;
+            top += bar;
+            height += 30 - bar;
+        }
         this.list.css({display: list ? "" : "none", left: left, top: top, width: Math.min(width, Math.max(150, this.seenWidth(this.ui.deckDiv.width()) - left)), height: height});
 
         var deck = this.ui.deckDiv.offset(), side = this.sideWidth(this.ui.deckDiv.width()), shown = side > 0;
@@ -444,6 +460,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             this.tellTabs();
         if (this.view === "list")
             this.drawList();
+        if (this.inArt())
+            this.art.draw();
         if (this.shown)
             this.drawSums();
         if (this.pile == null)
