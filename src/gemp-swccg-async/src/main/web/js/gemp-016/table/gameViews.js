@@ -19,12 +19,18 @@ class GameViews {
         this.pending = null;
         this.big = false;       // more than two players
         this.broken = {};       // views that failed in this game
-        const phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : {matches: false};
-        // A phone held sideways is wider, and still a phone
-        const small = () => phone.matches || typeof PhoneScreen !== "undefined" && PhoneScreen.is();
-        this.settings = new DisplaySettings(GameViews.storage(), small());
-        if (phone.addEventListener)
-            phone.addEventListener("change", () => { this.settings.phone = small(); this.lookChanged(); });
+        const media = (query) => window.matchMedia ? window.matchMedia(query) : {matches: false};
+        const phone = media("(max-width: 700px)");
+        // A tablet held upright: no room for the chat beside the table, but height for the hand below the question
+        const tall = media("(pointer: coarse) and (min-width: 701px) and (max-width: 1099px) and (min-height: 480px)");
+        this.settings = new DisplaySettings(GameViews.storage(), false);
+        const shape = () => {
+            // A phone held sideways is wider, and still a phone
+            this.settings.phone = phone.matches || typeof PhoneScreen !== "undefined" && PhoneScreen.is();
+            this.settings.tall = tall.matches;
+        };
+        shape();
+        [phone, tall].forEach((m) => { if (m.addEventListener) m.addEventListener("change", () => { shape(); this.lookChanged(); }); });
         const still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {};
         if (still.addEventListener)
             still.addEventListener("change", () => this.lookChanged());
@@ -34,7 +40,7 @@ class GameViews {
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
-        window.addEventListener("resize", () => this.changed());
+        window.addEventListener("resize", () => { this.changed(); this.askLarger(); this.keepField(); });
         this.addSwitch();
         this.lookChanged();
         this.show(this.wanted(), true);
@@ -86,6 +92,26 @@ class GameViews {
         this.select.val(this.current).closest(".tableViewSwitch").toggle(both);
         this.button.text(other.label + " table").attr("title", "Show the game on the " + other.label.toLowerCase() + " table. You can change back at any time.")
             .parent().toggle(both);
+    }
+
+    /** Some browsers make the page lower for the keyboard: the field one writes in stays in sight. */
+    keepField() {
+        setTimeout(() => {
+            const field = document.activeElement;
+            if (field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName) && $(field).closest("#bottomLeftTabs").length)
+                field.scrollIntoView({block: "nearest", inline: "nearest"});
+        }, 80);
+    }
+
+    /** A phone held sideways leaves the Classic table no room for the locations: a line says so and leads to the New one. */
+    askLarger() {
+        const small = this.current === "original" && !this.classicAnyway && this.works("new") && PhoneScreen.is() && window.innerHeight < 500;
+        if (!small)
+            return $("#classicTooSmall").remove();
+        if ($("#classicTooSmall").length)
+            return;
+        $("<div id='classicTooSmall' role='status'><span>Classic needs a larger screen</span><button type='button'>New table</button><button type='button' aria-label='Close'>\u00d7</button></div>").appendTo("body")
+            .find("button").first().click(() => this.use("new")).end().last().click(() => { this.classicAnyway = true; this.askLarger(); });
     }
 
     /** Answers "which player" through the original's own dialog, as if the player had chosen there. */
@@ -171,6 +197,7 @@ class GameViews {
             this.view.html = null;
             if (!starting || unplaced) this.ui.layoutUI(true);
         }
+        this.askLarger();
     }
 
     /** The classic table of a big game reports that it cannot go on: the new one takes over, if it still works. */

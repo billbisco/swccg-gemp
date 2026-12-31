@@ -69,6 +69,11 @@ class TableView {
         return this.phone() && window.innerWidth >= 440 && window.innerWidth > 1.2 * window.innerHeight;
     }
 
+    /** A tablet held upright: the hand has a line of its own below the question, and the chat opens over the table. */
+    tall() {
+        return !this.phone() && this.settings.tall;
+    }
+
     /** Hardly any height, as a page made four times as large on a computer: the table keeps its least height, and the page scrolls. */
     low() {
         return this.phone() && !this.flat() && window.innerHeight < TableView.LOW;
@@ -518,7 +523,7 @@ class TableView {
             return "<div data-key='" + TableView.esc("system " + group.name) + "' class='nt-block'><h3>" + name + "</h3>" + places + "</div>";
         const pick = folded && / nt-(can|picked)['"]/.test(places);
         const chips = folded ? this.chips(group.places) : "";
-        return "<div data-key='" + TableView.esc("system " + group.name) + "' class='nt-block" + (folded ? " nt-folded" : "") + (pick ? " nt-pick" : "") + "'" + (folded ? " data-system='" + TableView.esc(group.name) + "' aria-expanded='false'" : "") + "><h3><button type='button' class='nt-fold' data-system='" + TableView.esc(group.name) + "' aria-expanded='" + !folded + "'>"
+        return "<div data-key='" + TableView.esc("system " + group.name) + "' class='nt-block" + (folded ? " nt-folded" : "") + (pick ? " nt-pick" : "") + "'" + (folded ? " data-system='" + TableView.esc(group.name) + "' aria-expanded='false'" : "") + "><h3><button type='button' class='nt-fold'" + (folded ? " data-any-size='1'" : "") + " data-system='" + TableView.esc(group.name) + "' aria-expanded='" + !folded + "'>"
             + name + "</button></h3>" + (chips ? "<div class='nt-tilechips'>" + chips + "</div>" : "") + places + "</div>";
     }
 
@@ -886,7 +891,7 @@ class TableView {
         const line = this.askingControl(model) !== "";
         body.toggleClass("nt-large", this.large).toggleClass("nt-askline", line).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
-        body.toggleClass("nt-flat", this.flat()).toggleClass("nt-low", this.low()).toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
+        body.toggleClass("nt-tall", this.tall()).toggleClass("nt-flat", this.flat()).toggleClass("nt-low", this.low()).toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
             .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
         // A window with cards that is open while a phone is turned gets its cards placed again
         const shape = [this.phone(), window.innerWidth, window.innerHeight].join();
@@ -976,13 +981,13 @@ class TableView {
         return Array.from(this.board[0].querySelectorAll("[" + name + "]")).find((e) => e.getAttribute(name) === value) || null;
     }
 
-    /** On a phone the question needs as much height as its words and buttons take; the table gives it. */
+    /** On a phone or a tablet held upright the question needs as much height as its words and buttons take; the table gives it. */
     fitQuestion() {
         const box = this.ui.alertBox, foot = $(".nt-foot", this.board)[0];
         if (!foot)
             return;
         const small = this.model.boxed ? this.ui.smallDialog.closest(".ui-dialog")[0] : null;
-        const height = !this.phone() ? 0 : small ? small.offsetHeight : box && box[0] ? box[0].offsetHeight : 0;
+        const height = !this.phone() && !this.tall() ? 0 : small ? small.offsetHeight : box && box[0] ? box[0].offsetHeight : 0;
         // The line about passing stands on top of the question: everything above them leaves room for both
         const pass = this.phone() && this.askingControl(this.model) !== "" ? 38 : 0;
         if (this.askHeight !== height + pass || this.boxHeight !== height) {
@@ -1558,6 +1563,7 @@ class TableView {
             case "data-mark": this.ui.passing.wants(value); break;
             case "data-view": this.menuOpen = false; return this.actions.use(value);
             default:
+                this.stackOpen = null; // it would lie over what is opened now
                 if (value === "menu") {
                     this.menuOpen = !this.menuOpen;
                     this.helpOpen = this.askingOpen = false;

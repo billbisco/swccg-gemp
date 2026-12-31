@@ -3012,6 +3012,9 @@ AchievementImages.hex = function (n) {
     return out;
 };
 /* achievement-images:end */
+/** A card to choose with a finger is at least so high (60 wide): with more of them than fit, their window scrolls. */
+var TOUCH_CARD_HEIGHT = 84;
+
 var GempSwccgGameUI = Class.extend({
     padding: 1,
 
@@ -3203,6 +3206,11 @@ var GempSwccgGameUI = Class.extend({
         this.animations = new GameAnimations(this);
 
         this.serverBack = this.newServerBack();
+        this.ignoreDoubleTaps();
+        if (this.serverBack.wake) {
+            document.addEventListener("visibilitychange", function () { if (!document.hidden) that.serverBack.wake(); });
+            window.addEventListener("online", function () { that.serverBack.wake(); });
+        }
 
         this.communication = new GempSwccgCommunication(url,
             function (xhr, ajaxOptions, thrownError) {
@@ -5067,7 +5075,7 @@ var GempSwccgGameUI = Class.extend({
         var LARGE_STAT_BOX_SIZE = 25;
         var SMALL_STAT_BOX_SIZE = 20;
         var STAT_BOX_PADDING = 2;
-        var TAB_PANE_HEIGHT = 25;
+        var TAB_PANE_HEIGHT = PhoneScreen.finger() ? 42 : 25; // the tabs in game.css
         var TAB_PANE_WIDTH_PADDING = 4;
         var CHAT_HEIGHT = PLAYER_AREA_HEIGHT - BORDER_PADDING + 1;
         var CHAT_TOP = PLAYER_AREA_TOP;
@@ -5635,7 +5643,10 @@ var GempSwccgGameUI = Class.extend({
             saved: function () { return that.playNowMode || that.allPlayerIds != null && that.allPlayerIds.length > 2; },
             say: function (text) { that.chatBox.appendMessage(text, "warningMessage"); },
             ask: function (done) { that.communication.askIfGameIsThere(done); },
-            reload: function () { window.location.reload(); },
+            reload: function () {
+                try { store.setItem("gempTalk", getUrlParam("gameId") + " " + that.chatBox.chatTalkDiv.val()); } catch (e) { /* what was being written is lost */ }
+                window.location.reload();
+            },
             giveUp: function (status) {
                 if (status == 404)
                     that.sayGameGone();
@@ -5645,12 +5656,23 @@ var GempSwccgGameUI = Class.extend({
         }, null, null, store);
     },
 
+    /** What was being written in the chat when the page loaded itself again. */
+    takeUpTalk: function () {
+        try {
+            var kept = window.sessionStorage.getItem("gempTalk") || "", game = getUrlParam("gameId") + " ";
+            window.sessionStorage.removeItem("gempTalk");
+            if (kept.indexOf(game) === 0 && this.chatBox.chatTalkDiv)
+                this.chatBox.chatTalkDiv.val(kept.substring(game.length));
+        } catch (e) { /* no storage */ }
+    },
+
     startGameSession: function () {
         var that = this;
         this.communication.startGameSession(
             function (xml) {
                 that.processXml(xml, false);
                 that.chatBox.beginGameChat();
+                that.takeUpTalk();
                 setInterval(function () { that.checkQuestion(); }, 10000);
             }, this.gameErrorMap());
     },
@@ -5662,6 +5684,21 @@ var GempSwccgGameUI = Class.extend({
             function (xml) {
                 that.processXml(xml, true);
             }, this.gameErrorMap());
+    },
+
+    /** The next question can have its Pass where the last one had it: a double tap must not answer both. */
+    ignoreDoubleTaps: function () {
+        var that = this, last = 0;
+        if (!PhoneScreen.finger())
+            return;
+        document.addEventListener("click", function (e) {
+            var now = Date.now(), again = now - last < 400;
+            last = now;
+            if (again && e.isTrusted && e.detail > 0 && now - that.pendingDecisionAt < 400 && $(e.target).closest(".alertButtons, .ui-dialog").length) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
     },
 
     decisionFunction: function (decisionId, result) {
@@ -6732,7 +6769,7 @@ var GempSwccgGameUI = Class.extend({
             this.playSound(this.awaitActionSound);
         }
 
-        openSizeDialog(this.cardActionDialog);
+        this.openCardChoice();
         this.arbitraryDialogResize(false);
         $('.ui-dialog :button').blur();
     },
@@ -7274,7 +7311,7 @@ var GempSwccgGameUI = Class.extend({
             this.playSound(this.awaitActionSound);
         }
 
-        openSizeDialog(this.cardActionDialog);
+        this.openCardChoice();
         this.arbitraryDialogResize(false);
         $('.ui-dialog :button').blur();
     },
@@ -7935,10 +7972,20 @@ var GempSwccgGameUI = Class.extend({
             this.classicSeats.choicesChanged();
     },
 
+    /** The window of cards to choose from. A tablet held upright has no width to give away; turned, it gets its size again. */
+    openCardChoice: function () {
+        openSizeDialog(this.cardActionDialog);
+        var shape = window.innerWidth + "x" + window.innerHeight;
+        if ($("body").hasClass("nt-tall") && this.cardChoiceShape !== shape)
+            this.cardActionDialog.dialog("option", {width: window.innerWidth - 16, height: Math.round(window.innerHeight * .8), position: {my: "center", at: "center", of: window}});
+        this.cardChoiceShape = shape;
+    },
+
     dialogResize: function (dialog, group) {
-        var width = dialog.width() + 10;
-        var height = dialog.height() + 10;
-        group.setBounds(this.padding, this.padding, width - 2 * this.padding, height - 2 * this.padding);
+        var width = dialog.width() + 10 - 2 * this.padding;
+        var height = dialog.height() + 10 - 2 * this.padding;
+        var needed = PhoneScreen.finger() ? group.heightFor(TOUCH_CARD_HEIGHT, width) : 0;
+        group.setBounds(this.padding, this.padding, width, Math.max(height, needed));
     },
 
     arbitraryDialogResize: function (texts) {

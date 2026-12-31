@@ -195,6 +195,20 @@ var NormalCardGroup = CardGroup.extend({
         } while (!result);
     },
 
+    /** The height this group needs when no card in it may be lower than cardHeight. */
+    heightFor:function (cardHeight, width) {
+        var cards = this.getCardElems(), rows = 1, used = 0, padding = this.padding;
+        this.getCardsWithAttachmentWidthProportion(cards).forEach(function (proportion) {
+            var wide = proportion * cardHeight;
+            if (used > 0 && used + wide > width) {
+                rows++;
+                used = 0;
+            }
+            used += wide + padding;
+        });
+        return cards.length ? rows * (cardHeight + padding) - padding : 0;
+    },
+
     /**
      * A window too narrow for this group, as the hand beside the chat on a phone. Its cards get no size: left alone they
      * would lie behind the table as wide as the window, and move the page whenever one comes or goes.

@@ -215,9 +215,11 @@ class CardInfoDialog {
 		// on-screen, and who knows how to replicate it.  We'll just
 		// toggle the dialog closed/open to invoke that magic if our edges
 		// are out of bounds.
-		if(rect.top + height + 10 > this.maxHeight ||
+		// A closed one stays closed: turning a phone or its keyboard changes
+		// the size of the page, and that must not bring the last card back.
+		if(this.isOpen() && (rect.top + height + 10 > this.maxHeight ||
 			rect.left + width + 10 > this.maxWidth
-		) {
+		)) {
 			this.infoDialog.dialog("close");
 			this.open();
 		}

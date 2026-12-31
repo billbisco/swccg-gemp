@@ -234,13 +234,19 @@ class Card {
     // Stays at the bottom of the popup while longer content scrolls under it; the shadow covers the popup's own padding
     static WikiFooterCss = { position: "sticky", bottom: 0, "z-index": 10, clear: "both", background: "#000", "box-shadow": "0 10px 0 #000" };
 
+    /** For a finger the link takes more room than its words, and the popup stays as it is. */
+    static WikiLinkCss() {
+        const finger = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        return finger ? { display: "inline-block", padding: "13px 12px", margin: "-13px -12px", "outline-offset": -8 } : {};
+    }
+
     /** The "Go to Wiki Page" line for a popup that shows this card large, or null when the card has no link. */
     createWikiFooter() {
         if (!this.hasWikiInfo())
             return null;
         // Set the address as an attribute. Pasted into HTML, an apostrophe in it would cut the link short.
         return $("<div>").addClass("card-wiki-link").css(Card.WikiFooterCss).css({ padding: 5, "text-align": "center" }).append(
-            $("<a>").attr({ href: this.getWikiLink(), target: "_blank", rel: "noopener" }).text("Go to Wiki Page"));
+            $("<a>").attr({ href: this.getWikiLink(), target: "_blank", rel: "noopener" }).css(Card.WikiLinkCss()).text("Go to Wiki Page"));
     }
 
     flipOverCard() {

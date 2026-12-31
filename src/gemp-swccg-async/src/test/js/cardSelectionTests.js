@@ -21,7 +21,7 @@ const methods=ctx.GempSwccgGameUI;
 function decision(params={}){return {getAttribute:k=>k==='id'?'choice':'Choose cards',getElementsByTagName:()=>Object.entries(params).flatMap(([k,v])=>(Array.isArray(v)?v:[v]).map(x=>({getAttribute:a=>a==='name'?k:String(x)})))};}
 function setup(auto=false){nodes=[];byId={};const sent=[];const ui=Object.assign({},methods,{settingsAutoAccept:auto,replayMode:false,successfulDrag:false,cardInfoDialog:{isOpen:()=>false},
  cardActionDialog:$(node('dialog')),alertButtons:$(node('buttons')),alertText:null,alertBox:null,extraActionsGroup:{layoutCards(){}},
- playSound(){},arbitraryDialogResize(){},suspendDecisionCountdown(){},stopDecisionCountdown(){},startDecisionCountdown(){},decisionFunction:(id,value)=>sent.push(value),
+ playSound(){},arbitraryDialogResize(){},openCardChoice(){},suspendDecisionCountdown(){},stopDecisionCountdown(){},startDecisionCountdown(){},decisionFunction:(id,value)=>sent.push(value),
  createCardDiv(card,text){const n=node(null,['card']);n.data.card=card;n.text=text;return n;},
  createActionChoiceContextMenu(actions,event,select){select(actions[0].actionId);},displayCardInfo(){this.examined=true;}});return {ui,sent};}
 function card(id,zone='TABLE'){const n=node(null,['card']);n.data.card={cardId:id,zone};return n;}

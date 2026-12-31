@@ -267,7 +267,11 @@ class ReplayControls {
         this.select.change(() => this.seek(this.select.val() === "" ? 0 : this.turns[Number(this.select.val())].at));
         this.speed = $("<span class='rp-speed' role='status'></span>");
         const link = button("replayLink", "Copy a link to this moment", "Copy link", () => this.copyLink());
-        const more = $("<div class='rp-more'></div>").append(this.select, $("#slowerButton", box), this.speed, $("#fasterButton", box), link);
+        // Where there is no room for the two buttons of the turns (a phone), they stand here
+        const turns = $("<div class='rp-turns'></div>").append(
+            $("<button type='button' class='rp-turnback'></button>").text("Turn back").click(() => this.turnBack()),
+            $("<button type='button' class='rp-turn'></button>").text("Next turn").click(() => this.turnForward()));
+        const more = $("<div class='rp-more'></div>").append(turns, this.select, $("#slowerButton", box), this.speed, $("#fasterButton", box), link);
         const opener = button("replayMore", "Turns and speed", "\u22EF", () => { box.toggleClass("rp-open"); opener.attr("aria-expanded", String(box.hasClass("rp-open"))); }).attr("aria-expanded", "false");
         main.append(opener);
         $("#slowerButton, #fasterButton", more).click(() => this.show());
@@ -297,8 +301,8 @@ class ReplayControls {
         const turn = this.turnIndex();
         this.select.val(turn < 0 ? "" : String(turn));
         this.box.attr("data-at", this.at);
-        $("#replayStep, #replayTurn", this.box).prop("disabled", this.at >= this.events.length);
-        $("#replayStepBack, #replayTurnBack", this.box).prop("disabled", this.at === 0);
+        $("#replayStep, #replayTurn, .rp-turn", this.box).prop("disabled", this.at >= this.events.length);
+        $("#replayStepBack, #replayTurnBack, .rp-turnback", this.box).prop("disabled", this.at === 0);
     }
 
     /** The address of the replay at this moment. The same number is the same moment for ever: a replay does not change. */

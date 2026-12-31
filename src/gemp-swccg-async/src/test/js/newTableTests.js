@@ -20,6 +20,21 @@ assert.strictEqual(new DisplaySettings(store, true).get('virtual'), true, 'a pho
 assert.strictEqual(new DisplaySettings(store, true).get('log'), false, 'chat starts closed on a phone');
 const blocked = {getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }};
 settings = new DisplaySettings(blocked, false);
+{
+    // A tablet held upright: the chat opens over the table, so it starts closed, and has a value of its own; the rest is shared
+    const kept = {data: {}, getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; }}, tablet = new DisplaySettings(kept, false);
+    assert.strictEqual(tablet.get('log'), true);
+    tablet.tall = true;
+    assert.strictEqual(tablet.get('log'), false);
+    tablet.toggle('log');
+    tablet.toggle('icons');
+    assert.deepStrictEqual(JSON.parse(kept.data.gempTableDisplay), {'tall.log': true, icons: false});
+    tablet.tall = false;
+    tablet.toggle('log');
+    assert.strictEqual(tablet.get('log'), false);
+    tablet.tall = true;
+    assert.strictEqual(tablet.get('log'), true, 'turned back, it is as it was left');
+}
 assert.strictEqual(settings.get('type'), false, 'the card color starts off');
 assert.strictEqual(settings.get('owner'), true, 'whose card starts on');
 settings.toggle('owner');
@@ -345,9 +360,9 @@ const AutoZoom = load(['../autoZoomHandler'], {})('AutoZoom');
 }))));
 assert.deepStrictEqual(plain(AutoZoom.placeBeside({left: 100, right: 200, top: 300, bottom: 400}, 300, 400, 1040, 992)), {left: 185, top: 150, width: 300}, 'beside the card when there is room');
 // Classic or new: which table a game opens in, what is remembered, and what happens when one fails (swccg-guild/work#1806)
-const viewsWith = (saved, asked, classicSeats, screen) => {
+const viewsWith = (saved, asked, classicSeats, screen, finger) => {
     const kept = {data: Object.assign({}, saved), getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; }};
-    const GameViews = load(['phoneScreen', '../bigGames', 'gameViews'], {screen: screen || {width: 1440, height: 900}, window: {localStorage: kept}, getUrlParam: () => asked || null})('GameViews');
+    const GameViews = load(['phoneScreen', '../bigGames', 'gameViews'], {screen: screen || {width: 1440, height: 900}, window: {localStorage: kept, matchMedia: (query) => ({matches: !!finger && query === '(pointer: coarse)'})}, getUrlParam: () => asked || null})('GameViews');
     const views = Object.create(GameViews.prototype), said = [];
     Object.assign(views, {ui: {classicSeats, chatBox: {appendMessage: (text) => said.push(text)}}, big: false, broken: {}, current: null});
     views.show = function (id) { this.current = id; };
@@ -361,7 +376,9 @@ assert.strictEqual(viewsWith({}, null, {}).opens(4), 'new', 'the usual table of 
     assert.strictEqual(viewsWith({}, null, {}, {width, height}).opens(2), 'new', 'a phone opens the table that has a layout for it');
     assert.strictEqual(viewsWith({gempTableView: 'original'}, null, {}, {width, height}).opens(2), 'original', 'unless the player chose the other one');
 });
-assert.strictEqual(viewsWith({}, null, {}, {width: 768, height: 1024}).opens(2), 'original', 'a tablet is no phone');
+assert.strictEqual(viewsWith({}, null, {}, {width: 768, height: 1024}, true).opens(2), 'new', 'a tablet opens the table that is made for fingers');
+assert.strictEqual(viewsWith({gempTableView: 'original'}, null, {}, {width: 768, height: 1024}, true).opens(2), 'original', 'unless the player chose the other one');
+assert.strictEqual(viewsWith({}, null, {}, {width: 768, height: 1024}).opens(2), 'original', 'a small screen with a mouse is a computer');
 assert.strictEqual(viewsWith({gempTableView: 'new'}).opens(2), 'new', 'a choice from before counts for two players');
 assert.strictEqual(viewsWith({gempTableView: 'original'}, null, {}).opens(4), 'new', 'and only for two');
 assert.strictEqual(viewsWith({gempTableViewBig: 'original'}, null, {}).opens(8), 'original');
