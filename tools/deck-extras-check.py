@@ -341,6 +341,9 @@ def samples(browser, layout, phone):
     page, name = b.page, b.name
     b.press("New deck")
     page.wait_for_timeout(300)
+    if page.locator("#deckTabs").count():
+        check(f"{name}: an empty deck begins with finding cards", page.locator("#nameInput").is_visible())
+        page.click("#deckTabs [data-tab=deck]")
     start = page.locator(".deckStart button:visible")
     check(f"{name}: an empty deck offers a sample deck", start.count() == 1, start.count())
     start.first.click()

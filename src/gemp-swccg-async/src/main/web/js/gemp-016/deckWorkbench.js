@@ -168,7 +168,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         // The editor over a form of the hall has no Maybe pile
         this.extras = ui.extras || {chosen: function () { return false; }, cards: function () { return $(); }, tell: function () { }};
         this.view = window.deckLayout || "classic";
-        this.tab = "deck";
+        this.tab = "cards";   // an empty deck begins with finding cards; a deck that is opened shows itself
         this.build();
     },
 
@@ -208,8 +208,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             this.tabs = $("<div id='deckTabs'></div>");
             $.each([["deck", "Deck"], ["cards", "Cards"], ["numbers", "Test hand"]], function (i, tab) {
                 that.tabs.append($("<button type='button'></button>").attr("data-tab", tab[0]).text(tab[1]).click(function () {
-                    that.tab = tab[0];
-                    that.ui.layoutUI(true);
+                    that.open(tab[0]);
                 }));
             });
             $("body").append(this.tabs);
@@ -257,6 +256,12 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             if (id != null)
                 that.setStart(id, event.target.checked);
         });
+    },
+
+    /** On a phone: the part of the page that is shown. */
+    open: function (tab) {
+        this.tab = tab;
+        this.ui.layoutUI(true);
     },
 
     handButtons: function () {
@@ -362,6 +367,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     },
 
     toolbarHeight: function (height) {
+        if (this.phone && this.inArt())
+            return 0;   // its buttons are behind "Menu"
         // the bar of the editor over a form gets lines while the page is open: the deck below it moves down
         if (this.touch && !this.watch && window.ResizeObserver) {
             var ui = this.ui, bar = ui.manageDecksDiv, seen = null;
@@ -388,7 +395,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             $(this.art.bar).css({left: left, top: top, width: this.seenWidth(this.ui.deckDiv.width()) - left - 8});
             var bar = this.art.bar.offsetHeight + 6;
             top += bar;
-            height += 30 - bar;
+            // the counts of Light and Dark cards stand below the list; a phone has no room for them
+            height = this.phone ? this.ui.deckDiv.height() - top - 4 : height - bar;
         }
         this.list.css({display: list ? "" : "none", left: left, top: top, width: Math.min(width, Math.max(150, this.seenWidth(this.ui.deckDiv.width()) - left)), height: height});
 
@@ -396,8 +404,15 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         if (this.phone) {
             shown = this.tab === "numbers";
             this.side.css({left: 0, top: 0, width: "auto", right: 0, height: "auto"});
-            this.ui.deckDiv.css({visibility: this.tab === "deck" ? "" : "hidden"});
-            this.ui.collectionDiv.css({visibility: this.tab === "cards" ? "" : "hidden"});
+            var both = this.inArt() && window.matchMedia("(orientation: landscape) and (min-width: 600px)").matches && !shown;
+            var before = $("body").hasClass("artBoth");
+            $("body").toggleClass("artBoth", both).attr("data-part", this.tab);
+            if (before !== both) {   // the halves have another width now
+                this.ui.layoutUI(true);
+                return;
+            }
+            this.ui.deckDiv.css({visibility: both || this.tab === "deck" ? "" : "hidden"});
+            this.ui.collectionDiv.css({visibility: both || this.tab === "cards" ? "" : "hidden"});
             var tab = this.tab;
             this.tabs.children().each(function () { $(this).attr("aria-pressed", $(this).attr("data-tab") === tab); });
         } else {
@@ -405,6 +420,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         }
         this.side.css({display: shown ? "" : "none"});
         this.shown = shown;
+        if (this.inArt())
+            this.art.find.place(this.ui.collectionDiv.width(), this.ui.collectionDiv.height());
         this.layoutHand();
         this.refresh();
     },
@@ -420,6 +437,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         this.start = {};
         this.startChosen = false;
         this.cards = null;
+        this.another = true;
         // Another deck: its cards go into the deck again. Classic keeps the choice, as it always did.
         if (this.view !== "classic")
             this.ui.selectionFunc = this.ui.addCardToDeckAndLayout;
@@ -458,6 +476,11 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             this.start = DeckNumbers.startOf(this.rows, function (card) { return that.factsOf(card); });
         if (this.phone)
             this.tellTabs();
+        if (this.phone && this.another) {
+            this.another = false;
+            this.open(this.rows.length + this.outside.length + this.maybe.length ? "deck" : "cards");
+            return;
+        }
         if (this.view === "list")
             this.drawList();
         if (this.inArt())

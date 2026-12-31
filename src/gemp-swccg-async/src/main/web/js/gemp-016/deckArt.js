@@ -22,13 +22,13 @@ class DeckArt {
     }
 
     build() {
-        const make = (tag, className, attributes, text) => {
-            const element = SearchPicker.element(tag, className, attributes || {});
-            if (text)
-                element.textContent = text;
-            return element;
-        };
+        const make = DeckArt.make;
         this.bar = make("div", "artBar");
+        if (this.bench.phone) {   // the name of the deck stands in the menu too, which is closed
+            const name = this.bar.appendChild(make("h2", "artName")), shown = document.getElementById("editingDeck") || this.ui.manageDecksDiv.find("#editingDeck")[0], tell = () => name.textContent = shown.textContent;
+            new MutationObserver(tell).observe(shown, {childList: true, characterData: true, subtree: true});
+            tell();
+        }
         const adding = this.bar.appendChild(make("div", "artAdd"));
         this.input = adding.appendChild(make("input", "", {type: "text", id: "artAddName", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: "60", enterkeyhint: "done", role: "combobox",
             "aria-expanded": "false", "aria-controls": "artFound", "aria-label": "Add a card by name: type some letters, then Enter. A number first adds that many", placeholder: "Add by name: 2 luke, then Enter"}));
@@ -42,16 +42,20 @@ class DeckArt {
             if (id !== "maybe" || this.ui.extras)
                 this.zones.appendChild(make("button", "", {type: "button", "data-zone": id}, text));
         });
-        if (!this.bench.phone)
-            this.numbersBut = this.bar.appendChild(make("button", "artNumbers", {type: "button", "aria-pressed": "false"}, "Numbers and test hand"));
+        this.numbersBut = this.bar.appendChild(make("button", "artNumbers", this.bench.phone ? {type: "button"} : {type: "button", "aria-pressed": "false"}, "Numbers and test hand"));
         this.ui.deckDiv.append(this.bar);
+        if (this.bench.phone)
+            this.buildPhone();
+        this.find = new DeckArtFind(this);
 
         this.bar.addEventListener("click", (event) => {
             const button = event.target.closest("button");
             event.stopPropagation();   // the page closes a card's details, and more, on any click
             if (!button)
                 return;
-            if (button === this.numbersBut) {
+            if (button === this.numbersBut && this.bench.phone)
+                this.bench.open("numbers");
+            else if (button === this.numbersBut) {
                 this.numbers = !this.numbers;
                 button.setAttribute("aria-pressed", String(this.numbers));
                 this.ui.layoutUI(true);
@@ -66,12 +70,6 @@ class DeckArt {
         });
         this.buildAdding();
         this.buildCards();
-        // a title typed in the filters is looked for while it is typed
-        $("#nameInput").on("input", (event) => {
-            clearTimeout(this.typing);
-            if (this.on)
-                this.typing = setTimeout(() => $(event.target).trigger("change"), 350);
-        });
         // the tournament decks have a button of their own
         const finder = $("<button type='button' title='Tournament decks and other public decks' data-word='Find decks' class='artOnly'><span class='ui-icon ui-icon-search'></span></button>").button();
         finder.click(() => this.ui.openDeckFinder(false));
@@ -88,6 +86,83 @@ class DeckArt {
         this.tellAll = all;
     }
 
+    static make(tag, className, attributes, text) {
+        const element = SearchPicker.element(tag, className, attributes || {});
+        if (text)
+            element.textContent = text;
+        return element;
+    }
+
+    /** On a phone: Save and all the other buttons at the bottom, and the deck as a strip while cards are looked for. */
+    buildPhone() {
+        const tabs = this.bench.tabs[0], button = (text, run) => {
+            const made = tabs.appendChild(DeckArt.make("button", "artOnly", {type: "button"}, text));
+            made.addEventListener("click", (event) => { event.stopPropagation(); run(); });
+            return made;
+        };
+        button("Save", () => this.ui.manageDecksDiv.children("[title='Save deck']").click());
+        this.menuBut = button("Menu", () => this.menu(!document.body.classList.contains("artMenu")));
+        this.menuBut.setAttribute("aria-expanded", "false");
+        document.addEventListener("click", (event) => {
+            if (document.body.classList.contains("artMenu") && !(event.target.closest("#manageDecks") && event.target.closest("select, #editingDeck, [title=Undo], [title=Redo]")))
+                this.menu(false);
+        }, true);
+        const find = this.ui.findInDeck;
+        if (find && find.button)
+            find.button.click(() => this.on && this.bench.open("deck"));
+        this.strip = DeckArt.make("button", "artStrip artOnly", {type: "button", "aria-label": "Show the deck"});
+        this.strip.addEventListener("click", () => this.bench.open("deck"));
+        document.body.append(this.strip);
+    }
+
+    menu(on) {
+        // the click that closes it comes first; its own button must not open it again
+        if (!on)
+            this.menuClosed = Date.now();
+        else if (Date.now() - (this.menuClosed || 0) < 50)
+            return;
+        document.body.classList.toggle("artMenu", on);
+        this.menuBut.setAttribute("aria-expanded", String(on));
+    }
+
+    drawStrip() {
+        const rows = this.bench.groups(this.bench.rows).flatMap((g) => g.rows).concat(this.bench.outside), left = this.strip.scrollLeft;
+        this.strip.textContent = "";
+        rows.forEach((row) => {
+            const card = this.bench.titles[row.id], part = this.strip.appendChild(DeckArt.make("span"));
+            part.appendChild(DeckArt.make("img", "", {alt: "", draggable: "false", src: card ? card.imageUrl : ""}));
+            if (row.count > 1)
+                part.appendChild(DeckArt.make("b", "", {}, String(row.count)));
+        });
+        this.strip.scrollLeft = left;
+        const had = document.body.classList.contains("artHasStrip"), has = rows.length > 0;
+        document.body.classList.toggle("artHasStrip", has);
+        if (had !== has)
+            setTimeout(() => this.ui.layoutUI(true));
+    }
+
+    /** How many of each card there are, in the deck and outside it, and in the Maybe pile while cards go there. */
+    counts() {
+        const deck = this.ui.snapshotDeck(), all = {};
+        deck.deck.concat(deck.outside, this.bench.extras.chosen() ? deck.maybe : []).forEach((card) => {
+            const id = Card.NormalizeBlueprintId(card.blueprintId);
+            all[id] = (all[id] || 0) + 1;
+        });
+        return all;
+    }
+
+    /** Takes one of a card back, first from where new cards go. */
+    takeOne(id) {
+        const same = (i, element) => Card.NormalizeBlueprintId($(element).data("card").blueprintId) === Card.NormalizeBlueprintId(id);
+        const maybe = this.bench.extras.chosen() ? $(".cardInMaybe").filter(same) : $();
+        if (maybe.length)
+            return this.ui.extras.remove(maybe.last());
+        const outside = $(".cardOutsideDeck").filter(same), deck = $(".cardInDeck").filter(same);
+        const from = outside.length && (!deck.length || this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout) ? outside : deck;
+        if (from.length)
+            this.ui.removeCardFromDeckOrOutsideDeck(from.last());
+    }
+
     /** Called when the player goes to Art or leaves it. */
     show(on) {
         if (this.on === on)
@@ -96,6 +171,7 @@ class DeckArt {
         document.body.classList.toggle("deckArt", on);
         this.bar.hidden = !on;
         this.tellAll();
+        this.find.show(on);
         if (this.findHere) {
             this.findHere.shown = !on || this.findHere.field.val() !== "";
             this.findHere.button.attr("aria-expanded", String(this.findHere.shown)).toggleClass("deckChosen", this.findHere.shown);
@@ -105,6 +181,8 @@ class DeckArt {
             const kept = parseFloat(DeckArt.saved("width"));
             this.ui.panes.sizePane("east", Math.round(innerWidth * (kept > 0.2 && kept < 0.8 ? kept : innerWidth < 1500 ? 0.5 : 0.46)));
         }
+        if (on && !this.bench.touch)
+            this.find.title.focus({preventScroll: true});   // finding a card is what comes first
     }
 
     /** The line between the halves was moved. */
@@ -122,6 +200,9 @@ class DeckArt {
         this.zones.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.zone === zone)));
         this.modes.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === this.mode)));
         box.toggleClass("artList", this.mode === "list");
+        this.find.counted();
+        if (this.strip)
+            this.drawStrip();
         if (this.mode === "list")
             return bench.drawList();
         const all = $("<div></div>").addClass(this.mode === "stacks" ? "artStacks" : "artPictures");
@@ -156,7 +237,8 @@ class DeckArt {
 
     /** An empty deck: the ways to begin. */
     start() {
-        const box = $("<div class='artStart'><h3>Start a deck</h3><p>Add cards by name above, or pick them from the cards at the side.</p></div>");
+        const box = $("<div class='artStart'><h3>Start a deck</h3><p></p></div>");
+        box.children("p").text(this.bench.phone ? "Find a card and tap it. Or begin with a deck there is:" : "Find a card at the side and click it, or add cards by name above. Or begin with a deck there is:");
         [["Open a sample deck", () => this.ui.loadLibraryDeckList()], ["Find a tournament deck", () => this.ui.openDeckFinder(false)], ["Open one of my decks", () => this.ui.loadDeckList()]].forEach(([text, run]) =>
             box.append($("<button type='button'></button>").text(text).click((event) => { event.stopPropagation(); run(); })));
         return box;
@@ -164,15 +246,19 @@ class DeckArt {
 
     /** A right click, or a finger that stays on a card, shows its details; a click takes one out, as in Classic. */
     buildCards() {
-        const box = this.bench.list[0], open = (row) => {
-            const card = this.bench.titles[row.dataset.id];
+        this.reading(this.bench.list[0], ".artCard", (row) => this.bench.titles[row.dataset.id]);
+    }
+
+    reading(box, selector, cardOf) {
+        const open = (row) => {
+            const card = cardOf(row);
             if (card)
                 this.bench.showCard(card);
         };
         let held = null, done = false;
         const stop = () => clearTimeout(held);
         box.addEventListener("contextmenu", (event) => {
-            const row = event.target.closest(".artCard");
+            const row = event.target.closest(selector);
             if (!row)
                 return;
             event.preventDefault();
@@ -183,7 +269,7 @@ class DeckArt {
             done = event.pointerType === "touch";
         });
         box.addEventListener("pointerdown", (event) => {
-            const row = event.target.closest(".artCard");
+            const row = event.target.closest(selector);
             done = false;
             stop();
             if (row && event.pointerType !== "mouse")
@@ -319,10 +405,16 @@ class DeckArt {
     }
 
     take(at) {
-        const card = this.cards[at], count = DeckArt.asked(this.input.value).count, chosen = this.ui.selectionFunc;
+        const card = this.cards[at], count = DeckArt.asked(this.input.value).count;
         if (!card)
             return;
         this.close();
+        this.put(card, count);
+    }
+
+    /** Adds a card to where new cards go. */
+    put(card, count) {
+        const chosen = this.ui.selectionFunc;
         this.whenKnown(card.id, (facts) => {
             // Defensive Shields start outside the deck, whatever new cards do at the moment
             const shield = !!facts && facts.category === "DEFENSIVE_SHIELD" && chosen === this.ui.addCardToDeckAndLayout, add = shield ? this.ui.addCardToOutsideDeckAndLayout : chosen;
