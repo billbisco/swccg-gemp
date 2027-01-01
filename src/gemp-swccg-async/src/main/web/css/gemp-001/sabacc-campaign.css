@@ -61,10 +61,6 @@ button[disabled] { cursor: default; }
 .cp-chapter-locked { text-align: center; color: #b9ab8f; margin-top: 18px; font-style: italic; }
 
 .cp-opponents { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 22px; }
-@media (min-width: 1100px) {
-    .cp-opp { width: 210px; }
-    .cp-opp-art { height: 140px; }
-}
 .cp-opp { position: relative; width: 250px; border-radius: 16px; overflow: hidden; background: rgba(16,11,7,0.82); border: 1px solid rgba(226,177,90,0.22); box-shadow: 0 12px 30px rgba(0,0,0,0.55); display: flex; flex-direction: column; }
 .cp-opp-art { height: 170px; background: #20160c center 25%/cover no-repeat; position: relative; }
 .cp-opp-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 50%, rgba(16,11,7,0.95) 100%); }
@@ -119,6 +115,13 @@ button[disabled] { cursor: default; }
 
 .cp-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 30; padding: 10px 18px; border-radius: 999px; background: rgba(0,0,0,0.85); color: #f3ecdc; font-size: 14px; display: none; border: 1px solid rgba(226,177,90,0.4); }
 
+/* a computer: everybody in one row, so the boss at its end is in sight too */
+@media (min-width: 1100px) {
+    .cp-opponents { flex-wrap: nowrap; gap: 14px; }
+    .cp-opp { flex: 0 1 210px; width: auto; min-width: 0; }
+    .cp-opp-art { height: 140px; }
+}
+
 /* phones: the route turns into a tidy strip, the opponents stack */
 @media (max-width: 760px) {
     .cp-page { padding: 12px 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
@@ -129,15 +132,29 @@ button[disabled] { cursor: default; }
     .cp-purse { min-width: 0; padding: 6px 10px; }
     .cp-purse-amount { font-size: 17px; }
     .cp-route { margin: 18px 0 4px; }
-    .cp-route::before, .cp-route-done { top: 28px; }
-    .cp-stop-disc { width: 56px; height: 56px; border-width: 2px; }
-    .cp-stop-name { font-size: 11px; }
+    .cp-route::before, .cp-route-done { top: 23px; }
+    .cp-stop-disc { width: 46px; height: 46px; border-width: 2px; }
+    .cp-stop-name { font-size: 10px; letter-spacing: 0; overflow-wrap: anywhere; }
     .cp-stop-place { display: none; }
     .cp-stop-locked .cp-stop-disc::before { font-size: 24px; }
     .cp-stop-done .cp-stop-disc::after { width: 18px; height: 18px; font-size: 11px; line-height: 18px; right: 1px; bottom: 0; }
     .cp-chapter-title { font-size: 24px; }
-    .cp-opp { width: 100%; max-width: 420px; }
-    .cp-opp-art { height: 140px; }
+    /* the picture beside the words: four opponents, the boss among them, fit on about one screen */
+    .cp-opponents { gap: 10px; margin-top: 12px; }
+    .cp-opp { width: 100%; max-width: 460px; flex-direction: row; }
+    .cp-opp-art { flex: 0 0 104px; height: auto; min-height: 120px; }
+    .cp-opp-art::after { background: linear-gradient(90deg, rgba(0,0,0,0) 55%, rgba(16,11,7,0.95) 100%); }
+    .cp-opp-side { left: 6px; top: 6px; }
+    .cp-opp-boss { right: auto; left: 6px; top: auto; bottom: 6px; }
+    .cp-opp-body { min-width: 0; padding: 9px 12px 10px 10px; gap: 5px; }
+    .cp-opp-name { margin-top: 0; font-size: 17px; }
+    .cp-opp-blurb { min-height: 0; }
+    .cp-opp-stakes { display: none; }
+    .cp-opp .cp-btn { min-height: 44px; }
+    .cp-opp-beaten .cp-opp-art::before { font-size: 11px; padding: 3px 6px; border-width: 2px; }
+    .cp-opp-beaten :is(.cp-opp-blurb, .cp-bank) { display: none; }
+    .cp-opp-beaten .cp-opp-art { min-height: 84px; }
+    .cp-stop { min-width: 0; flex: 1 1 0; }
     .cp-story-title { font-size: 26px; }
     .cp-story-text { font-size: 16px; }
 }

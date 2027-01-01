@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="images/app/apple-touch-icon-180.png">
+    <title>Welcome - SWCCG Play</title>
+    <!-- Where a new account lands (swccg-login's after_signup_url): one click from here to a game, no lobby to work out. -->
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #07080c radial-gradient(ellipse at 50% -10%, #26324d 0%, #0d1018 55%, #07080c 100%) no-repeat; color: #ece7dc; font: 16px/1.45 Inter, system-ui, Arial, sans-serif; }
+        main { max-width: 1080px; margin: 0 auto; padding: 34px 18px 40px; }
+        h1 { margin: 0; text-align: center; font-size: 34px; line-height: 1.15; color: #f3d28f; }
+        .lead { margin: 8px 0 26px; text-align: center; color: #c9c3b6; font-size: 18px; }
+        .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .way { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #54452b; border-radius: 16px; background: #12141c; }
+        .way-art { height: 190px; background: #1b1e29 center 30%/cover no-repeat; }
+        .way-body { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 14px 16px 16px; }
+        .way h2 { margin: 0; font-size: 21px; color: #f3d28f; }
+        .way p { margin: 0; color: #cfc9bc; font-size: 15px; }
+        .go { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+        .go a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 8px; border-radius: 10px; background: #e2b15a; color: #1a1208; font-weight: 700; text-align: center; text-decoration: none; }
+        .go a:hover, .go a:focus { background: #f6dc9e; }
+        .go .light { background: #dfe8f5; color: #14233d; }
+        .go .dark { background: #8f2424; color: #fff; }
+        .go .dark:hover, .go .dark:focus { background: #b33131; }
+        .more { margin: 28px 0 0; text-align: center; font-size: 17px; }
+        .more a { display: inline-block; margin: 0 4px; padding: 11px 12px; color: #a9c8ff; }
+        @media (max-width: 760px) {
+            main { padding: 18px 12px 28px; }
+            h1 { font-size: 26px; }
+            .lead { margin: 4px 0 14px; font-size: 16px; }
+            .ways { grid-template-columns: 1fr; gap: 12px; }
+            .way { flex-direction: row; }
+            .way-art { flex: 0 0 104px; height: auto; }
+            .way-body { padding: 11px 12px 12px; gap: 5px; }
+            .way h2 { font-size: 18px; }
+            .way p { font-size: 14px; }
+            .more { margin-top: 16px; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>You're in. What do you want to play?</h1>
+    <p class="lead">You need no deck and no rulebook for any of these.</p>
+    <div class="ways">
+        <section class="way">
+            <div class="way-art" style="background-image: url('images/lightsaber/duelist-vader.webp')"></div>
+            <div class="way-body">
+                <h2>Star Wars CCG</h2>
+                <p>The card game itself, against a beginner computer player. Your deck is ready. Pick your side.</p>
+                <div class="go"><a class="light" href="guest.html?side=light&amp;bot=ozzel">Light Side</a><a class="dark" href="guest.html?side=dark&amp;bot=ozzel">Dark Side</a></div>
+            </div>
+        </section>
+        <section class="way">
+            <div class="way-art" style="background-image: url('images/sabacc/people/lando-light.jpg')"></div>
+            <div class="way-body">
+                <h2>Sabacc story</h2>
+                <p>Lando took everything you own. Win your way back to Cloud City, one table at a time. It teaches you as you go.</p>
+                <div class="go"><a href="campaign.html">Start the story</a></div>
+            </div>
+        </section>
+        <section class="way">
+            <div class="way-art" style="background-image: url('images/podrace/race-anakin.webp')"></div>
+            <div class="way-body">
+                <h2>Quick games</h2>
+                <p>Race Podracers or cross lightsabers with real cards. A few minutes each.</p>
+                <div class="go"><a href="hall.html?podrace=1">Podrace</a><a href="hall.html?lightsaber=1">Lightsabers</a></div>
+            </div>
+        </section>
+    </div>
+    <p class="more"><a href="hall.html">Play against people: the Game Hall</a> <a href="https://swccg.com/wiki/How_to_play">How to play</a></p>
+</main>
+</body>
+</html>

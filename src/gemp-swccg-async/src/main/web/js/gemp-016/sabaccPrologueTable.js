@@ -73,6 +73,9 @@
                 var skip = $("<button type='button' class='sb-prologue-skip'>Skip prologue</button>");
                 skip.bind("click", function () { that.skipPrologue(); });
                 $("#sabacc-stage").append(skip);
+                // On a phone it stands in the top bar, in sight at any moment; the view switch is in the Menu too
+                this.$(".sb-view-switch").hide().after($("<button type='button' class='sb-pill sb-only-phone sb-skip-pill'>Skip</button>")
+                    .attr("aria-label", "Skip the prologue").bind("click", function () { that.skipPrologue(); }));
                 this.$(".sb-place").text(((v.table || {}).lair || "") + " · Prologue");
             }
         }
@@ -243,6 +246,9 @@
             return;
         }
         if (kind === "useWild" || kind === "cloneValue") {
+            var yes = /^y/i.test(String(step.answer || "yes"));
+            centre.find(".sb-clone-as").toggleClass("sb-coached", yes).toggleClass("sb-uncoached", !yes);
+            centre.find(".sb-panel-clone-as .sb-card-box").toggleClass("sb-coached", !yes).toggleClass("sb-uncoached", yes);
             var want = /^y/i.test(String(step.answer || "yes")) ? "yes" : "no";
             centre.find(".sb-panel-actions .sb-btn").each(function () {
                 var on = String($(this).text()).toLowerCase() === want;
@@ -284,6 +290,10 @@
 
     P.skipPrologue = function () {
         var that = this;
+        if (this.skipping)
+            return;
+        this.skipping = true;
+        this.$(".sb-prologue-skip, .sb-skip-pill").attr("disabled", "disabled");
         var data = {};
         var participantId = getUrlParam("participantId");
         if (participantId != null)
