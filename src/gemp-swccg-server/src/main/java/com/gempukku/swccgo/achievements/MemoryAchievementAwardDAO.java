@@ -73,4 +73,24 @@ public final class MemoryAchievementAwardDAO implements AchievementAwardDAO {
     private static String key(AchievementAward award) {
         return award.playerId() + "\0" + award.achievementId() + "\0" + award.gameId();
     }
+
+    private final Map<String, Map<String, Long>> _guests = new LinkedHashMap<>();
+
+    @Override
+    public void keepForGuest(String guestId, Collection<String> achievementIds, long now) {
+        for (String id : achievementIds)
+            _guests.computeIfAbsent(guestId, k -> new LinkedHashMap<>()).putIfAbsent(id, now);
+    }
+
+    @Override
+    public List<String> waitingForGuest(String guestId) {
+        return new ArrayList<>(_guests.getOrDefault(guestId, Map.of()).keySet());
+    }
+
+    @Override
+    public void adoptGuest(String guestId, int playerId) {
+        Map<String, Long> waiting = _guests.remove(guestId);
+        if (waiting != null)
+            waiting.forEach((id, at) -> insertIgnore(List.of(new AchievementAward(playerId, id, 0, null, AchievementGrants.metal(null, null), null, at))));
+    }
 }

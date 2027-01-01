@@ -172,6 +172,22 @@ public class SabaccTable {
         return this;
     }
 
+    private boolean _betweenPlayers;
+
+    /**
+     * True for a table of two people (swccg-guild/work#1989). The one in the dealer's seat is a player like the other:
+     * nobody seats a character, they take turns betting (whoever bets draws first), both hold points, and a hand
+     * moves points from one to the other.
+     */
+    public boolean isBetweenPlayers() {
+        return _betweenPlayers;
+    }
+
+    public SabaccTable withBetweenPlayers(boolean betweenPlayers) {
+        _betweenPlayers = betweenPlayers;
+        return this;
+    }
+
     public SabaccHandHook getHandHook() {
         return _handHook;
     }

@@ -94,4 +94,42 @@ public class VisitorMinigameHandlerTests {
         assertEquals(GUEST, handler.resolveGameParticipant(Requests.post("/x", "", f.member("luke") + "; " + COOKIE), null, "mine").getName());
         assertEquals("luke", handler.resolveGameParticipant(Requests.post("/x", "", f.member("luke") + "; " + COOKIE), null, "other").getName());
     }
+
+    @Test
+    public void whatAVisitorEarnedIsNamedAndGoesToTheirAccount() throws Exception {
+        GuestHandlerFixture f = fixture(GuestHandlerFixture.enabled());
+        com.gempukku.swccgo.achievements.MemoryAchievementAwardDAO awards = new com.gempukku.swccgo.achievements.MemoryAchievementAwardDAO();
+        f.context.put(com.gempukku.swccgo.achievements.AchievementAwardDAO.class, awards);
+        awards.keepForGuest(GUEST, java.util.List.of("lucky"), 5000);
+        awards.keepForGuest(GUEST, java.util.List.of("lucky", "wild-card"), 6000);
+        assertTrue(visit(f, COOKIE).body.contains("\"earned\":[\"" + com.gempukku.swccgo.achievements.AchievementCatalog.name("lucky") + "\","));
+        f.member("luke");
+        new GuestRequestHandler(f.context).adoptGuestGamesSafely(f.hall, Requests.post("/x", "", COOKIE), "luke", new java.util.HashMap<>(), "no");
+        assertEquals(java.util.Set.of("lucky", "wild-card"), awards.ownedAchievementIds(7));
+        assertTrue(visit(f, COOKIE).body.contains("\"earned\":[]"));
+    }
+
+    @Test
+    public void aFriendSitsDownThroughTheLink() throws Exception {
+        GuestHandlerFixture f = fixture(GuestHandlerFixture.enabled());
+        when(f.hall.createSabaccTableForTwo(any(), any(), any(), anyBoolean())).thenReturn("table1");
+        FriendRequestHandler friends = new FriendRequestHandler(f.context);
+        String host = f.member("luke"), guest = f.member("leia");
+        String code = com.alibaba.fastjson.JSON.parseObject(friend(f, friends, "/open", "table=rkik&open=false", host).body).getString("code");
+        assertTrue(friend(f, friends, "/" + code, null, COOKIE).body.contains("\"host\":\"luke\""), "a visitor sees who waits");
+        assertEquals(401, assertThrows(HttpProcessingException.class, () -> friend(f, friends, "/" + code + "/join", "", COOKIE)).getStatus());
+        assertEquals(401, assertThrows(HttpProcessingException.class, () -> friend(f, friends, "/open", "table=rkik", COOKIE)).getStatus());
+        assertEquals("{\"seats\":[]}", friend(f, friends, "", null, null).body, "a friend's seat is on no list");
+        assertTrue(friend(f, friends, "/" + code + "/join", "", guest).body.contains("table1"));
+        verify(f.hall).createSabaccTableForTwo(argThat(p -> "luke".equals(p.getName())), argThat(p -> "leia".equals(p.getName())), eq("rkik"), eq(true));
+        assertTrue(friend(f, friends, "/" + code, null, host).body.contains("\"gameId\":\"table1\""));
+        String stranger = friend(f, friends, "/" + code, null, f.member("han")).body;
+        assertTrue(stranger.contains("\"taken\":true") && !stranger.contains("table1"), stranger);
+    }
+
+    private static RecordingResponseWriter friend(GuestHandlerFixture f, FriendRequestHandler friends, String uri, String form, String cookie) throws Exception {
+        RecordingResponseWriter rw = new RecordingResponseWriter();
+        friends.handleRequest(uri, form == null ? Requests.get("/gemp-swccg-server/friend" + uri, cookie) : Requests.post("/gemp-swccg-server/friend" + uri, form, cookie), f.context, rw, "1.2.3.4");
+        return rw;
+    }
 }
