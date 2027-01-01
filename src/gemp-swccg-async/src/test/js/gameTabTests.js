@@ -7,7 +7,7 @@ function browser(options) {
     b.context = vm.createContext({
         window: {location: {pathname: options.page || '/play/hall.html'}}, getUrlParam: (p) => p in params ? params[p] : null,
         Date: {now: () => b.now}, setTimeout: (f) => b.timers.push(f),
-        localStorage: {getItem: (k) => k in store ? store[k] : null, setItem: (k, v) => { store[k] = v; }},
+        localStorage: {getItem: (k) => k in store ? store[k] : null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; }},
         navigator: options.noLocks ? {} : {locks: {query: () => Promise.resolve({held: held.map((name) => ({name}))}),
             request: (name, how) => { b.requested.push([name, how.mode]); return Promise.resolve(); }}}
     });
@@ -38,6 +38,20 @@ function browser(options) {
     b.now += 20000;
     b.timers.shift()(); await new Promise(setImmediate);
     assert.strictEqual(opened(), 1, 'the page never came, so the game is opened');
+
+    // "Play again" on a game's page: the Hall hears of the game before the page does
+    b = browser({});
+    b.tab.starting(true);
+    opened = await b.asks('a');
+    b.held.push('gemp.game.a');
+    b.timers.shift()(); await new Promise(setImmediate);
+    assert.strictEqual(opened(), 0, 'the page that started the game shows it');
+    b = browser({});
+    b.tab.starting(true);
+    opened = await b.asks('a');
+    b.now += 7000;
+    b.timers.shift()(); await new Promise(setImmediate);
+    assert.strictEqual(opened(), 1, 'a start that came to nothing does not keep a game closed');
 
     assert.deepStrictEqual(browser({page: '/play/lightsaber.html', params: {gameId: 'g'}}).requested, [['gemp.game.g', 'shared']]);
     assert.deepStrictEqual(browser({page: '/play/game.html', params: {gameId: 'g', participantId: '7'}}).requested, [['gemp.game.g.7', 'shared']]);

@@ -76,6 +76,9 @@ public class AsteroidAi implements SwccgAiController {
     private double worth(AsteroidOption option, String ask) {
         if ("pass".equals(option.kind()) || "end".equals(option.kind()))
             return 0;
+        if ("phase".equals(option.kind()))
+            // the next phase, never past one
+            return -0.01 * option.value();
         return switch (ask) {
             case "activate" -> activating(option.value());
             case "before" -> _table.getActive() == _me ? beforeTheirDraw(option) : beforeMyDraw(option);
@@ -95,9 +98,8 @@ public class AsteroidAi implements SwccgAiController {
     // ---- what a destiny does
 
     /** The share of the hull a total costs. */
-    private static double harm(Dogfighter target, double total) {
-        double over = Math.ceil(total - target.getManeuver());
-        return over <= 0 ? 0 : Math.min(1, over / target.getHull());
+    private double harm(Dogfighter target, double total) {
+        return Math.min(1, (double) _table.getHullLost(target, total) / target.getHull());
     }
 
     private double asteroid(Dogfighter target, double number, double extra) {
@@ -216,6 +218,9 @@ public class AsteroidAi implements SwccgAiController {
             case "concentrate":
                 return now - asteroidUnknown(_me, 0, -1) - 0.12;
             default:
+                if (isManeuver(option))
+                    // it can wait for the draw
+                    return -1;
                 // Take Evasive Action
                 return now - asteroidAt(_other, 0, -3) - 0.13;
         }
@@ -227,8 +232,11 @@ public class AsteroidAi implements SwccgAiController {
             case "self":
                 return asteroidAt(_me, 1, 0) - now - 0.2;
             case "other":
+            case "concentrate":
                 return -1;
             default:
+                if (isManeuver(option))
+                    return -1;
                 double with = DogfightCard.forBlueprint(option.card().blueprintId()) == DogfightCard.THEYD_BE_CRAZY ? 2 : 1;
                 return asteroidAt(_me, 0, with) - now - 0.05 * with;
         }
@@ -269,7 +277,8 @@ public class AsteroidAi implements SwccgAiController {
     private double afterShot(AsteroidOption option) {
         double total = _table.getAgainst(), now = harm(_other, total);
         if ("redraw".equals(option.action()))
-            return shotAt(0, 0) + asteroidAt(_me, 1, 0) - asteroidAt(_me, 0, 0) - now - 0.03;
+            // a destiny that hits stays
+            return now > 0 ? -1 : shotAt(0, 0) + asteroidAt(_me, 1, 0) - asteroidAt(_me, 0, 0) - now - 0.03;
         return harm(_other, total + 1) - now - 0.03;
     }
 
@@ -305,6 +314,9 @@ public class AsteroidAi implements SwccgAiController {
 
     private double playing(DogfightCard what) {
         switch (what) {
+            case DARK_MANEUVERS:
+                // before a Tallon Roll it counts twice: for the roll, and against a shot later
+                return holds(DogfightCard.TALLON_ROLL) && _me.has(Dogfighter.Trait.TIE_LN) && "battle".equals(_table.getPhase()) && worthRolling(2) ? 12.5 : -1;
             case STAY_SHARP: {
                 double gain = shotAt(0, _me.has(Dogfighter.Trait.HAN_ABOARD) ? 2 : 0) + asteroidAt(_me, 1, 0) - asteroidAt(_me, 0, 0) - 0.05;
                 return gain > 0 ? 22 + gain : -1;
@@ -315,12 +327,21 @@ public class AsteroidAi implements SwccgAiController {
             case THEYD_BE_CRAZY:
                 return gainForShot(2) > 0.12 ? 13 : -1;
             case TALLON_ROLL:
-                return _me.getPower() + _me.getManeuver() > _other.getPower() + (_table.getOther(_me).getHull() < 3 ? 1 : 2) ? 11 : -1;
+                return worthRolling(0) ? 12 : -1;
             case DEFENSIVE_FIRE:
                 return 9;
             default:
                 return -1;
         }
+    }
+
+    private boolean worthRolling(int more) {
+        return _me.getPower() + _me.getManeuver() + more > _other.getPower() + 1;
+    }
+
+    private static boolean isManeuver(AsteroidOption option) {
+        DogfightCard what = option.card() != null ? DogfightCard.forBlueprint(option.card().blueprintId()) : null;
+        return what == DogfightCard.DARK_MANEUVERS || what == DogfightCard.A_FEW_MANEUVERS;
     }
 
     /** What this much more would add to the next shot, if there is one worth taking. */

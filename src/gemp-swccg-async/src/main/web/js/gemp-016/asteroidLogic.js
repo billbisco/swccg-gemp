@@ -12,7 +12,7 @@ var AsteroidLogic = (function () {
 
     /** The numbers that events change, as a view has them; "opening" is before the first event. */
     function standing(view, opening) {
-        var now = { hull: {}, force: {}, maneuver: {}, arrived: {}, base: {}, sectors: (view.sectors || []).length, active: view.active, gone: null };
+        var now = { hull: {}, force: {}, maneuver: {}, arrived: {}, base: {}, sectors: (view.sectors || []).length, active: view.active, phase: view.phase, gone: null };
         view.sides.forEach(function (s) {
             now.hull[s.seat] = s.hull;
             now.force[s.seat] = opening ? 0 : s.force;
@@ -28,6 +28,7 @@ var AsteroidLogic = (function () {
         Object.keys(e.hull || {}).forEach(function (seat) { now.hull[seat] = e.hull[seat]; });
         Object.keys(e.force || {}).forEach(function (seat) { now.force[seat] = e.force[seat]; });
         if (e.sectorCount) now.sectors = e.sectorCount;
+        if (e.phase) now.phase = e.phase;
         if (e.type === "turn") now.active = e.seat;
         if (e.type === "arrive") now.arrived[e.seat] = true;
         if (e.type === "maneuver" && e.value != null) now.maneuver[e.seat] = e.value;
@@ -48,7 +49,7 @@ var AsteroidLogic = (function () {
             case "fire": return 800;
             case "nearMiss": case "missed": return 1000;
             case "turn": return 900;
-            case "arrive": return 1200;
+            case "arrive": return 700;
             case "activate": case "drawCard": case "returned": case "swapped": case "taken": case "concentrate": case "maneuver": case "evasive": case "targeted": case "aim": case "redraw": return 800;
             default: return 0;
         }
@@ -59,20 +60,31 @@ var AsteroidLogic = (function () {
         if (!e || e.sector || e.value == null) return null;
         var extra = e.total - e.value;
         return { drawn: number(e.value), extra: extra ? (extra > 0 ? "+" : "\u2212") + number(Math.abs(extra)) : "", total: number(e.total), maneuver: number(e.maneuver),
-            damage: Math.max(0, Math.ceil(e.total - e.maneuver)) };
+            over: number(Math.max(0, e.total - e.maneuver)) };
     }
 
     /** The choices of a question by where the page shows them. */
     function sort(decision) {
-        var found = { cards: {}, fire: [], ability: [], activate: [], draw: null, end: null, pass: null, prompt: false };
+        var found = { cards: {}, fire: [], ability: [], activate: [], phase: [], draw: null, end: null, pass: null, prompt: false };
         ((decision || {}).options || []).forEach(function (o) {
             if (o.kind === "card" && o.card) (found.cards[o.card.cardId] = found.cards[o.card.cardId] || []).push(o);
-            else if (o.kind === "fire" || o.kind === "ability" || o.kind === "activate") found[o.kind].push(o);
+            else if (o.kind === "fire" || o.kind === "ability" || o.kind === "activate" || o.kind === "phase") found[o.kind].push(o);
             else if (o.kind === "draw" || o.kind === "end" || o.kind === "pass") found[o.kind] = o;
         });
         // a question in the middle of something, not the player's own turn
         found.prompt = !!decision && !/^(turn|activate|bet)$/.test(decision.ask);
         return found;
+    }
+
+    /** The phases of a turn for the bar: [{id, name, state}], where the turn is "now" in one, and "open" are later ones that can be gone to. */
+    var PHASES = ["activate", "control", "deploy", "battle", "move", "draw"];
+    function phases(phase, options) {
+        var at = PHASES.indexOf(phase);
+        return PHASES.map(function (id, i) {
+            // the server counts from the control phase
+            var go = (options || []).filter(function (o) { return o.value === i - 1; })[0] || null;
+            return { id: id, name: id.charAt(0).toUpperCase() + id.slice(1), state: i === at ? "now" : go ? "open" : i < at ? "done" : "later", option: go };
+        });
     }
 
     /** Whether a card in hand does something useful now, other than going back to the Used Pile. */
@@ -83,7 +95,7 @@ var AsteroidLogic = (function () {
     /** The cards of a deck to come, as the tracker shows them: numbers, a rock for an asteroid sector, a hand for one put back unseen. */
     function track(next, most) {
         return (next || []).slice(0, most).map(function (c, i) {
-            return { place: i + 1, kind: c.sector ? "sector" : c.destiny != null ? "known" : c.returned ? "returned" : "unknown", text: c.sector ? "" : c.destiny != null ? number(c.destiny) : "?", title: c.title, used: c.used };
+            return { place: i + 1, kind: c.sector ? "sector" : c.destiny != null ? "known" : c.returned ? "returned" : "unknown", text: c.sector ? "" : c.destiny != null ? number(c.destiny) : "?", title: c.title, blueprintId: c.blueprintId, used: c.used };
         });
     }
 
@@ -142,7 +154,7 @@ var AsteroidLogic = (function () {
     /** How many rocks drift over the page for this many asteroid sectors. */
     function rocks(sectors, width) { return Math.round((6 + 9 * sectors) * Math.max(0.55, Math.min(1.2, width / 1200))); }
 
-    return { number: number, standing: standing, apply: apply, quickBets: quickBets, pending: pending, newestId: newestId, time: time, sum: sum, sort: sort, canPlay: canPlay, track: track, sectorAhead: sectorAhead, returnedAhead: returnedAhead,
+    return { number: number, phases: phases, standing: standing, apply: apply, quickBets: quickBets, pending: pending, newestId: newestId, time: time, sum: sum, sort: sort, canPlay: canPlay, track: track, sectorAhead: sectorAhead, returnedAhead: returnedAhead,
         why: why, validBet: validBet, startBet: startBet, wins: wins, summary: summary, rocks: rocks };
 })();
 if (typeof module !== "undefined") module.exports = AsteroidLogic;

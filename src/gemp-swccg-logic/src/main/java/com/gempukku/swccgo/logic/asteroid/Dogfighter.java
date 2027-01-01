@@ -53,8 +53,6 @@ public final class Dogfighter {
         HAN_ABOARD(null),
         /** Gold Squadron 1. */
         NO_TALLON_ROLL("Immune to Tallon Roll."),
-        /** Special Modifications also add 2 to the forfeit. */
-        FALCON(null),
         /** Mirax Terrik. */
         SWAP("Once per turn, use 1 Force to put a card from hand on the bottom of your Used Pile and draw the top card of your Reserve Deck."),
         /** Luke Skywalker away from Tatooine. */
@@ -62,7 +60,7 @@ public final class Dogfighter {
         /** Saber 1: 1 Force makes X = 3. */
         CHEAP_X("When firing, use only 1 Force to add 3."),
         /** Scythe 1. */
-        FIRES_IN_MOVE_PHASE("During your move phase, may fire the weapon once more."),
+        FIRES_IN_MOVE_PHASE("In each of your move phases, this ship may fire once more."),
         /** A TIE/ln may do a Tallon Roll. */
         TIE_LN(null);
 

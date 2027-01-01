@@ -42,16 +42,16 @@ public class AsteroidWebClientTests {
     @Test
     public void thePageSaysWhatIsDifferent() throws IOException {
         String page = read("asteroids.html");
-        for (String said : new String[]{"printed forfeit", "Nobody leaves the asteroids", "One shot a turn", "Concussion Missiles"})
+        for (String said : new String[]{"Every ship has 3 hull", "Nobody leaves the asteroids", "One shot a turn", "Concussion Missiles"})
             assertTrue(page.contains(said), said);
     }
 
     @Test
     public void theMusicIsThereWithItsCredit() throws IOException {
-        Matcher music = Pattern.compile("new SenateMusic\\(\"([^\"]+)\"\\)").matcher(read("js/gemp-016/asteroidTable.js"));
+        Matcher music = Pattern.compile("new SenateMusic\\(\"([^\"]+)\"").matcher(read("js/gemp-016/asteroidTable.js"));
         assertTrue(music.find());
         assertTrue(Files.exists(WEB.resolve(music.group(1))), music.group(1));
-        assertTrue(read("asteroids.html").contains("Wolfgang_"));
+        assertTrue(read("asteroids.html").contains("Emma_MA"));
     }
 
     @Test
@@ -62,6 +62,14 @@ public class AsteroidWebClientTests {
         assertTrue(read("js/gemp-016/gameUi.js").contains("asteroids.html"));
         assertTrue(read("js/gemp-016/minigames.js").contains("asteroids.html"));
         assertTrue(read("asteroids.html").contains("js/gemp-016/gameTab.js"));
+    }
+
+    /** A Hall in a tab nobody looks at gives way to a newer one without an error, and no sound calls a player to a game they just started. */
+    @Test
+    public void aSecondHallIsNoError() throws IOException {
+        String hall = read("js/gemp-016/hallUi.js");
+        assertTrue(hall.contains("if (document.hidden) {\n                    $(document).one(\"visibilitychange\""));
+        assertTrue(hall.contains("started = started || that.gamePage(gameId) === \"game.html\";"));
     }
 
     @Test

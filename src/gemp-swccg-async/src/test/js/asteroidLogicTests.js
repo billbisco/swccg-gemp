@@ -9,9 +9,9 @@ assert.ok(L.time({type: 'asteroidDestiny'}) >= 1500, 'time to read a draw');
 assert.strictEqual(L.time({type: 'endTurn'}), 0);
 
 // the sum is spelled out as it was made
-assert.deepStrictEqual(L.sum({value: 4, total: 6, maneuver: 5}), {drawn: '4', extra: '+2', total: '6', maneuver: '5', damage: 1});
+assert.deepStrictEqual(L.sum({value: 4, total: 6, maneuver: 5}), {drawn: '4', extra: '+2', total: '6', maneuver: '5', over: '1'});
 assert.strictEqual(L.sum({value: 4, total: 1, maneuver: 5}).extra, '\u22123');
-assert.strictEqual(L.sum({value: 4, total: 4, maneuver: 4}).damage, 0, 'a tie does nothing');
+assert.strictEqual(L.sum({value: 4, total: 4, maneuver: 4}).over, '0', 'a tie does nothing');
 assert.strictEqual(L.sum({value: 4, total: 4, maneuver: 4}).extra, '');
 assert.strictEqual(L.sum({sector: true, value: 0, total: 0, maneuver: 4}), null, 'a sector has no sum');
 
@@ -30,6 +30,12 @@ assert.strictEqual(L.standing({...view, finished: true, winner: 'a', cause: 'sec
 const sorted = L.sort({ask: 'turn', options: [{kind: 'card', action: 'return', card: {cardId: 7}}, {kind: 'card', action: 'deploy', card: {cardId: 7}}, {kind: 'fire'}, {kind: 'draw'}, {kind: 'end'}]});
 assert.strictEqual(sorted.cards[7].length, 2);
 assert.ok(sorted.draw && sorted.end && sorted.fire.length === 1 && !sorted.prompt);
+// the phase bar: where the turn is, and the later phases worth a stop
+const bar = L.phases('deploy', [{kind: 'phase', value: 2}, {kind: 'phase', value: 4}]);
+assert.deepStrictEqual(bar.map((p) => p.state), ['done', 'done', 'now', 'open', 'later', 'open']);
+assert.strictEqual(bar[5].option.value, 4);
+assert.deepStrictEqual(L.phases('activate', []).map((p) => p.state), ['now', 'later', 'later', 'later', 'later', 'later']);
+assert.strictEqual(L.sort({ask: 'turn', options: [{kind: 'phase', action: 'next', value: 1}]}).phase.length, 1);
 assert.ok(L.sort({ask: 'dodge', options: []}).prompt);
 assert.ok(!L.sort(null).prompt);
 assert.ok(L.canPlay(sorted.cards[7]) && !L.canPlay([{action: 'return'}]) && !L.canPlay(undefined));

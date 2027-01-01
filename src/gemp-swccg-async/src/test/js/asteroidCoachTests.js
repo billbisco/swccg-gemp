@@ -5,13 +5,16 @@ const them = {seat: 'it', pilot: 'Boba Fett', shipName: 'Slave I', maneuver: 5, 
 const now = {me, them, sectors: 1}, seen = {};
 const ask = (ask, options) => C.forAsk({ask, options: options || []}, now, seen);
 
-let tip = ask('activate');
+let tip = C.forEvent({type: 'turn', seat: 'it'}, now, seen);
 assert.strictEqual(tip.id, 'goal');
 assert.ok(tip.next && tip.text.includes('Slave I'));
 seen.goal = true;
 assert.strictEqual(ask('activate').id, 'activate');
 seen.activate = true;
 assert.strictEqual(ask('activate'), null);
+assert.strictEqual(ask('turn', [{kind: 'phase', action: 'next', value: 1}]).id, 'phases');
+seen.phases = true;
+assert.strictEqual(ask('turn', [{kind: 'phase', action: 'next', value: 1}]), null, 'the end of the turn is explained in the draw phase');
 
 const field = {kind: 'card', action: 'return', card: {cardId: 9, title: 'Asteroid Field'}}, fire = {kind: 'fire', action: 'fire'}, draw = {kind: 'draw', action: 'draw'};
 tip = ask('turn', [field, fire, draw]);
@@ -30,7 +33,7 @@ assert.strictEqual(ask('turn', [draw]).id, 'track');
 seen.track = true;
 assert.strictEqual(ask('turn', [draw]).id, 'draw');
 seen.draw = true;
-assert.strictEqual(ask('turn', []).id, 'end');
+assert.strictEqual(ask('turn', [{kind: 'end', action: 'end'}]).id, 'end');
 for (const about of ['before', 'dodge', 'aim', 'shot']) assert.strictEqual(ask(about).id, about);
 assert.strictEqual(ask('swap'), null);
 

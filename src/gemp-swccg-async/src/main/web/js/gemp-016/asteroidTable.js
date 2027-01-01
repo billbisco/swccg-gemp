@@ -41,7 +41,7 @@ var AsteroidPage = (function () {
         this.playing = null;
         this.answered = null;
         this.tips = {};             // the tips of the tutorial that have been shown
-        this.sound = new SenateMusic("audio/womp-canyon.mp3");
+        this.sound = new SenateMusic("audio/asteroids/determined-pursuit.mp3", 2500);
     }
     var T = AsteroidPage.prototype;
 
@@ -177,7 +177,14 @@ var AsteroidPage = (function () {
         clearTimeout(this.timer);
         // a tip about what has just happened stays until the player goes on
         if (this.coachEvent(e)) return;
-        this.timer = setTimeout(function () { that.playing = null; that.next(); }, time);
+        (function wait(ms) {
+            that.timer = setTimeout(function () {
+                // whoever is looking at a card is left to it
+                if (that.zoomed || !that.q(".as-dialog").hidden) { wait(300); return; }
+                that.playing = null;
+                that.next();
+            }, ms);
+        })(time);
     };
     T.applyEvent = function (e) { L.apply(this.now, e); };
     T.settle = function () {
@@ -214,7 +221,11 @@ var AsteroidPage = (function () {
         if (!card) return;
         if (more.side != null) box.dataset.side = this.view.sides[more.side].side;
         if (more.over) box.appendChild(el("h2", null, more.over));
-        box.appendChild(this.face(card.blueprintId, true));
+        var held = box.appendChild(el("button", "as-held")), that = this, lines = ["Destiny " + number(card.destiny) + "."];
+        held.appendChild(this.face(card.blueprintId, true));
+        held.setAttribute("aria-label", "Look at " + card.title);
+        this.inspectable(held, card, lines);
+        held.addEventListener("click", function (e) { e.stopPropagation(); that.openCard(card, card.title, lines); });
         words = box.appendChild(el("div", "as-sum"));
         s = more.sum;
         if (more.stamp) words.appendChild(el("b", "as-stamp", more.stamp));
@@ -224,7 +235,7 @@ var AsteroidPage = (function () {
             if (s.extra) { line.appendChild(el("span", "as-extra", s.extra)); line.appendChild(el("b", null, "= " + s.total)); }
             line.appendChild(el("i", null, "against"));
             line.appendChild(el("span", "as-maneuver-mark", "Maneuver " + s.maneuver));
-            words.appendChild(el("b", "as-verdict" + (s.damage ? " as-over" : ""), s.damage ? s.damage + " over" : "Not over"));
+            words.appendChild(el("b", "as-verdict" + (s.over !== "0" ? " as-over" : ""), s.over !== "0" ? "Over by " + s.over + ": a hit" : "Not over: a miss"));
         } else if (more.text) words.appendChild(el("p", null, more.text));
         if (!still()) this.replay(box, "as-pops");
     };
@@ -316,6 +327,10 @@ var AsteroidPage = (function () {
             that.zoomTimer = setTimeout(function () { that.zoom(card, node, lines); }, 320);
         });
         node.addEventListener("pointerleave", function () { that.zoom(null); });
+        node.addEventListener("contextmenu", function (e) {
+            e.preventDefault();
+            that.openCard(card, card.title, typeof lines === "function" ? lines() : lines || []);
+        });
     };
     T.zoomSize = function () { var n = parseInt(stored("asteroidCardSize"), 10); return isNaN(n) ? 100 : Math.max(0, Math.min(100, n)); };
     T.zoom = function (card, node, lines) {
@@ -534,7 +549,7 @@ var AsteroidPage = (function () {
                 var pips = bar.appendChild(el("span", "as-pips"));
                 for (k = 1; k <= full; k++) pips.appendChild(el("i", k <= hull ? "as-on" : null));
                 bar.appendChild(el("b", null, hull + "/" + full));
-                bar.classList.toggle("as-low", hull <= 2);
+                bar.classList.toggle("as-low", hull <= 1);
             }
             that.drawNumbers(box.querySelector(".as-numbers"), s, maneuver, now.force[s.seat]);
             that.drawTrack(box.querySelector(".as-track"), s);
@@ -546,20 +561,20 @@ var AsteroidPage = (function () {
         box.dataset.key = key;
         clear(box);
         function stat(name, value, cls, title) { var p = box.appendChild(el("p", cls)); p.appendChild(el("b", null, String(value))); p.appendChild(el("span", null, name)); if (title) p.title = title; }
-        stat("Maneuver", number(maneuver), "as-maneuver" + (maneuver > s.baseManeuver ? " as-up" : maneuver < s.baseManeuver ? " as-down" : ""), "A total has to be over this to do damage.");
+        stat("Maneuver", number(maneuver), "as-maneuver" + (maneuver > s.baseManeuver ? " as-up" : maneuver < s.baseManeuver ? " as-down" : ""), "A destiny total over this is a hit.");
         stat("Force", force, "as-force");
         if (!s.you) stat("In hand", s.handCount, "as-hand-count");
         if (s.evasive) box.appendChild(el("p", "as-tag", "Asteroids \u22123"));
         if (s.targeted) box.appendChild(el("p", "as-tag as-tag-bad", "Destiny against +2"));
         cards = box.appendChild(el("div", "as-cards"));
-        cards.appendChild(this.small({ blueprintId: s.ship, title: s.name }, ["Maneuver " + s.maneuver + ", hull " + s.fullHull + "."].concat(s.abilities)));
+        cards.appendChild(this.small({ blueprintId: s.ship, title: s.name }, ["Maneuver " + s.maneuver + "."].concat(s.abilities)));
         (s.pilots || []).forEach(function (p) { cards.appendChild(that.small({ blueprintId: p, title: s.pilot }, s.abilities)); });
         cards.appendChild(this.small({ blueprintId: w.blueprintId, title: w.title }, [w.text.charAt(0).toUpperCase() + w.text.slice(1) + ".", s.note]));
         (s.onTable || []).forEach(function (c) { cards.appendChild(that.small(c, [])); });
     };
     /** The deck as somebody who pays attention knows it: the next card first. */
     T.drawTrack = function (box, s) {
-        var next = L.track(s.next, 10), ahead = L.sectorAhead(s.next) || (s.you ? null : L.returnedAhead(s.next)), key = JSON.stringify([next, ahead]), row, used = false;
+        var next = L.track(s.next, 10), that = this, ahead = L.sectorAhead(s.next) || (s.you ? null : L.returnedAhead(s.next)), key = JSON.stringify([next, ahead]), row, used = false;
         if (box.dataset.key === key) return;
         box.dataset.key = key;
         clear(box);
@@ -568,7 +583,8 @@ var AsteroidPage = (function () {
         next.forEach(function (c) {
             if (c.used && !used) { used = true; row.appendChild(el("u", null, "")).title = "From here on the Used Pile: under the deck when the turn ends."; }
             var chip = row.appendChild(el("i", "as-chip as-chip-" + c.kind, c.kind === "returned" ? "" : c.text));
-            chip.title = c.kind === "unknown" ? "Nobody has seen this card yet." : c.kind === "returned" ? "Put back from hand, face down." : c.title;
+            if (c.blueprintId) { that.inspectable(chip, { blueprintId: c.blueprintId, title: c.title }, []); chip.addEventListener("click", function (e) { e.stopPropagation(); that.openCard({ blueprintId: c.blueprintId }, c.title, []); }); }
+            else chip.title = c.kind === "unknown" ? "Nobody has seen this card yet." : c.kind === "returned" ? "Put back from hand, face down." : c.title;
         });
     };
 
@@ -596,17 +612,39 @@ var AsteroidPage = (function () {
         this.root.dataset.ask = d ? d.ask || "" : "";
         // the rules, once, when the bet is made
         if (this.helpDue && d && d.ask !== "bet") { this.helpDue = false; this.q(".as-help").hidden = false; }
+        this.drawPhases(d, places);
         this.drawHand(places);
         this.drawBet(d);
         this.drawPrompt(d, places);
         this.drawActions(d, places);
         this.coachAsk(d);
     };
+    /** The six phases, and where the turn is; a later one worth a stop can be gone to at once. */
+    T.drawPhases = function (d, places) {
+        var that = this, box = clear(this.q(".as-phases")), active = this.stood.sides.filter(function (s) { return s.seat === that.now.active; })[0];
+        box.hidden = !active || this.view.finished;
+        if (box.hidden) return;
+        box.dataset.side = active.side;
+        box.setAttribute("aria-label", (active.you ? "Your" : active.pilot + "'s") + " turn");
+        L.phases(this.now.phase, places.phase).forEach(function (p) {
+            var item = box.appendChild(el("li", "as-phase as-phase-" + p.state)), inner = item.appendChild(el(p.option ? "button" : "span", null, p.name));
+            if (p.state === "now") item.setAttribute("aria-current", "step");
+            if (p.option) { inner.title = p.option.label; inner.addEventListener("click", function (e) { e.stopPropagation(); that.decide(p.option); }); }
+        });
+    };
+    /** What a phase is for, in a line. */
+    T.PHASE = {
+        control: "Control phase. {terminal}: you may return cards from your hand to your Used Pile.",
+        deploy: "Deploy phase. Deploy cards, or go on.",
+        battle: "Battle phase. Fire your weapon once.",
+        move: "Move phase. {ship} may fire once more.",
+        draw: "Draw phase. Force you have left can become cards in hand."
+    };
     T.status = function (d) {
         var v = this.view, me = v.sides[0];
         if (v.finished) return "";
         if (!this.playingSeat) return "You are watching.";
-        if (d) return d.ask === "turn" ? "Your turn: fire, play cards, draw. Then end it." : d.ask === "activate" ? "Your turn. How much Force do you activate?" : d.ask === "bet" ? "" : "Your choice";
+        if (d) return d.ask === "turn" ? (this.PHASE[v.phase] || "Your turn").replace("{terminal}", me.onTable.length ? me.onTable[0].title : "").replace("{ship}", me.shipName.replace(/^the /, "")) : d.ask === "activate" ? "Activate phase. How much Force do you activate?" : d.ask === "bet" ? "" : "Your choice";
         if (this.playing) return "";
         return v.sides[1].pilot + " is thinking\u2026";
     };
@@ -622,6 +660,7 @@ var AsteroidPage = (function () {
         });
         places.fire.forEach(function (o, i) { box.appendChild(that.button(o, "as-fire" + (i === places.fire.length - 1 ? " as-btn-fire" : ""))); });
         places.ability.forEach(function (o) { box.appendChild(that.button(o, "as-ability")); });
+        places.phase.slice(0, 1).forEach(function (o) { box.appendChild(that.button(o, "as-next" + (places.fire.length ? "" : " as-btn-main"))); });
         if (places.draw) box.appendChild(this.button(places.draw, "as-draw"));
         if (places.end) box.appendChild(this.button(places.end, "as-end as-btn-main"));
     };
@@ -652,12 +691,12 @@ var AsteroidPage = (function () {
             var lines = [c.text || "Here it is only a destiny number.", "Destiny " + number(c.destiny) + "."];
             node.dataset.card = c.cardId;
             face.appendChild(that.face(c.blueprintId));
-            face.appendChild(el("i", "as-destiny", number(c.destiny))).title = "Destiny " + number(c.destiny);
             face.setAttribute("aria-label", c.title);
             that.inspectable(face, c, lines);
             face.addEventListener("click", function (e) { e.stopPropagation(); that.openCard(c, c.title, lines, options); });
+            if (c.whyNot && !L.canPlay(options)) foot.appendChild(el("span", "as-card-why", c.whyNot));
             options.forEach(function (o) {
-                var label = o.action === "return" ? "Put back" : o.action === "self" ? "On yourself" : o.action === "other" ? "On them" : o.label;
+                var label = o.action === "return" ? "To Used Pile" : o.action === "self" ? "On yourself" : o.action === "other" ? "On them" : o.label;
                 var b = foot.appendChild(el("button", "as-card-do" + (o.action === "return" ? " as-card-back" : ""), label + (o.cost ? " (" + o.cost + ")" : "")));
                 b.title = o.detail || "";
                 b.addEventListener("click", function (e) { e.stopPropagation(); that.decide(o); });
@@ -741,7 +780,12 @@ var AsteroidPage = (function () {
         if (!stakes.forFun && stakes.change && this.playingSeat)
             words.appendChild(el("p", "as-money", (stakes.change > 0 ? "You win " : "You lose ") + credits(Math.abs(stakes.change)) + "." + (stakes.balance != null ? " You have " + credits(stakes.balance) + "." : "")));
         links = words.appendChild(el("div", "as-finish-links"));
-        again = links.appendChild(el("a", "as-btn as-btn-main", v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game"));
+        var rematch = this.playingSeat && !v.tutorial && !(window.Visitor && Visitor.guest());
+        if (rematch) {
+            var once = links.appendChild(el("button", "as-btn as-btn-main", "Play again")), that = this;
+            once.addEventListener("click", function () { that.again(once); });
+        }
+        again = links.appendChild(el("a", "as-btn" + (rematch ? "" : " as-btn-main"), rematch ? "Change ships" : v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game"));
         hall = links.appendChild(el("a", "as-btn", "Back to the Hall"));
         again.href = "hall.html?asteroids=1";
         hall.href = "hall.html";
@@ -750,6 +794,20 @@ var AsteroidPage = (function () {
         this.q(".as-help").hidden = true;
         box.tabIndex = -1;
         box.focus({ preventScroll: true });
+    };
+    /** The same two ships once more, in this tab. */
+    T.again = function (button) {
+        var v = this.view, seat = getUrlParam("participantId"), request = { ship: v.sides[0].id, opponent: v.sides[1].id, stakes: v.stakes && !v.stakes.forFun ? "credits" : "fun", isPrivate: v.private ? "true" : "false", tutorial: "false" };
+        function hall() { GameTab.starting(false); window.location.href = "hall.html?asteroids=1"; }
+        if (seat != null) request.participantId = seat;
+        button.disabled = true;
+        GameTab.starting(true);
+        $.ajax({ type: "POST", url: GEMP_SERVER + "/asteroids/start", data: request, dataType: "json", timeout: 30000, error: hall, success: function (body) {
+            if (!body || !body.gameId) { hall(); return; }
+            GameTab.opening(body.gameId, seat);
+            GameTab.starting(false);
+            window.location.href = "asteroids.html?gameId=" + encodeURIComponent(body.gameId) + (seat != null ? "&participantId=" + encodeURIComponent(seat) : "");
+        } });
     };
     T.fatal = function (text) {
         // The server closes a finished game while its end is still being played: the result is coming

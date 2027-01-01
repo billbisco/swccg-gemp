@@ -4816,6 +4816,12 @@ var GempSwccgHallUI = Class.extend({
                 that.showErrorDialog("Authentication error", "You are not logged in", false, true);
             },
             "409":function() {
+                // The Hall was opened in another tab, for instance by "Back to the Hall" after a game. A tab nobody
+                // looks at says nothing, and takes the Hall back when it is looked at again
+                if (document.hidden) {
+                    $(document).one("visibilitychange", function () { window.location.reload(); });
+                    return;
+                }
                 if (that.connection)
                     that.connection.set("disconnected", {message: "Game Hall opened in another window.", action: "reload"});
                 that.showErrorDialog("Concurrent access error", "You are accessing Game Hall from another browser or window. Close this window or if you wish to access Game Hall from here, click \"Refresh page\".", true, false);
@@ -6218,7 +6224,8 @@ var GempSwccgHallUI = Class.extend({
                 if (gameId == null || this.offeredGames[gameId])
                     continue;
                 this.offeredGames[gameId] = true;
-                started = true;
+                // a minigame against the computer begins because this player has just clicked: nothing to call them for
+                started = started || that.gamePage(gameId) === "game.html";
                 that.openUnlessShown(gameId);
             }
             if (started) {

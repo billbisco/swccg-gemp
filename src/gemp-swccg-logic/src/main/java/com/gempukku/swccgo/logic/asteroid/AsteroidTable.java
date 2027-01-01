@@ -18,19 +18,20 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * control phases your opponent draws asteroid destiny against your ship, 1 higher for each further asteroid sector at the
  * system; an asteroid sector drawn for it destroys the ship. What is different from the card game:</p>
  * <ul>
- *   <li>A ship has hull, its printed forfeit. What a destiny total is over its maneuver comes off the hull; the ship is
- *       lost at 0. An asteroid sector drawn ignores the hull.</li>
+ *   <li>Every ship has 3 hull. A destiny total over its maneuver takes 1, by however much it is over; the ship is lost at
+ *       0. An asteroid sector drawn ignores the hull.</li>
  *   <li>Nobody leaves the asteroid field.</li>
  *   <li>Instead of a battle, a ship may fire its weapon once in each of its battle phases.</li>
  *   <li>Weapons and Traffic Control or Reactor Terminal start on table, and hands and decks are smaller.</li>
  * </ul>
- * <p>A ship arrives in its first turn after the control phase, as a card deployed would, so the asteroids come from the
- * second turn on. The Dark Side goes first.</p>
+ * <p>Both ships are in the asteroid field from the start, and the Dark Side goes first. A turn has the phases of the card
+ * game; one in which its player has nothing to do that belongs there goes by.</p>
  */
 public class AsteroidTable {
     /** There is one length of game; the odds are listed under it. */
     public static final int GAME = 1;
     public static final int STARTING_HAND = 5;
+    public static final int HULL = 3;
     public static final int MOST_SECTORS = 4;
     /** Asteroid Field is limited to this many at a system. */
     public static final int MOST_FIELDS = 3;
@@ -48,6 +49,7 @@ public class AsteroidTable {
     private final List<AsteroidEvent> _events = new CopyOnWriteArrayList<>();
     private final Map<String, List<AsteroidOption>> _options = new ConcurrentHashMap<>();
     private final Map<String, String> _asks = new ConcurrentHashMap<>();
+    private final Map<String, Map<Integer, String>> _whyNot = new ConcurrentHashMap<>();
     private final List<PhysicalCard> _sectors = new CopyOnWriteArrayList<>();
     private volatile PhysicalCard _system;
     private volatile String _phase = "start";
@@ -162,6 +164,11 @@ public class AsteroidTable {
         return Math.max(0, number + getSectorBonus() + (target.isTargeted() ? 2 : 0) - (target.isEvasive() ? 3 : 0));
     }
 
+    /** What a destiny total against this ship takes off its hull: 1 when it is over the maneuver, by however much. */
+    public int getHullLost(Dogfighter target, double total) {
+        return total > target.getManeuver() ? 1 : 0;
+    }
+
     /** What is added to a weapon destiny of this fighter, besides cards played for the one shot. */
     public int getWeaponBonus(Dogfighter shooter) {
         return shooter.getWeapon().bonus() + (shooter.isOnTheLeader() ? 1 : 0) + (getOther(shooter).isTargeted() ? 2 : 0);
@@ -215,6 +222,7 @@ public class AsteroidTable {
             force.put(each.getSeat(), game.getGameState().getForcePile(each.getSeat()).size());
         }
         AsteroidEvent event = new AsteroidEvent(_events.size() + 1, _turn, type, fighter != null ? fighter.getSeat() : null, _sectors.size(), hull, force);
+        event.with("phase", _phase);
         _events.add(event);
         return event;
     }
@@ -237,10 +245,20 @@ public class AsteroidTable {
         return _asks.get(seat);
     }
 
+    /** Why cards in hand can't be played now, by card id, while this player is asked about their turn. */
+    public Map<Integer, String> getWhyNot(String seat) {
+        return _whyNot.getOrDefault(seat, Map.of());
+    }
+
+    public void setWhyNot(String seat, Map<Integer, String> reasons) {
+        _whyNot.put(seat, Map.copyOf(reasons));
+    }
+
     public void setOptions(String seat, String ask, List<AsteroidOption> options) {
         if (options == null) {
             _options.remove(seat);
             _asks.remove(seat);
+            _whyNot.remove(seat);
         } else {
             _asks.put(seat, ask);
             _options.put(seat, List.copyOf(options));

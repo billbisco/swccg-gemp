@@ -39,7 +39,11 @@ public final class AsteroidView {
         AsteroidTable table = mediator.getAsteroidTable();
         if (table == null)
             return null;
-        return mediator.readSabaccTable(() -> build(mediator.getSwccgGame(), table, mediator.getAsteroidInfo(), viewer, mediator.getAwaitingDecision(viewer), library));
+        return mediator.readSabaccTable(() -> {
+            Map<String, Object> view = build(mediator.getSwccgGame(), table, mediator.getAsteroidInfo(), viewer, mediator.getAwaitingDecision(viewer), library);
+            view.put("private", mediator.isPrivate());
+            return view;
+        });
     }
 
     /** As above, from the parts: call it while the game stands still. */
@@ -185,6 +189,7 @@ public final class AsteroidView {
             DogfightCard what = DogfightCard.forBlueprint(card.getBlueprintId(true));
             c.put("text", what != null ? what.getText() : null);
             c.put("cost", what != null ? what.getForce() : 0);
+            c.put("whyNot", table.getWhyNot(seat).get(card.getCardId()));
             cards.add(c);
         }
         s.put("hand", cards);
@@ -198,6 +203,7 @@ public final class AsteroidView {
         t.put("destiny", known ? AsteroidGameProcess.destiny(card) : null);
         t.put("sector", known && AsteroidGameProcess.isSector(card));
         t.put("title", known ? card.getBlueprint().getTitle() : null);
+        t.put("blueprintId", known ? card.getBlueprintId(true) : null);
         t.put("returned", fighter.isReturned(card));
         // still on the Used Pile: it goes under the Reserve Deck at the end of the turn
         t.put("used", used);

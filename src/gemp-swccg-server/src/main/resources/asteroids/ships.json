@@ -16,13 +16,11 @@
     "x": false
    },
    "maneuver": 6,
-   "hull": 7,
    "power": 5,
    "ability": 3,
    "traits": [
     "REDRAW",
-    "HAN_ABOARD",
-    "FALCON"
+    "HAN_ABOARD"
    ],
    "blurb": "Hard to hit, and he gets a second chance when destiny lets him down.",
    "cards": [
@@ -69,11 +67,9 @@
     "x": false
    },
    "maneuver": 6,
-   "hull": 7,
    "power": 8,
    "ability": 3,
    "traits": [
-    "FALCON",
     "NO_TALLON_ROLL"
    ],
    "blurb": "The Falcon with its best crew since Han.",
@@ -121,7 +117,6 @@
     "x": false
    },
    "maneuver": 4,
-   "hull": 5,
    "power": 6,
    "ability": 3,
    "traits": [],
@@ -134,13 +129,13 @@
     "1_70",
     "7_87",
     "1_65",
-    "7_105",
+    "1_85",
     "7_105",
     "7_88",
     "1_85",
     "1_85",
     "7_104",
-    "2_47",
+    "1_70",
     "2_47",
     "4_61",
     "4_61",
@@ -170,7 +165,6 @@
     "x": false
    },
    "maneuver": 4,
-   "hull": 5,
    "power": 7,
    "ability": 2,
    "traits": [
@@ -185,14 +179,14 @@
     "1_70",
     "7_87",
     "1_65",
-    "7_105",
+    "1_85",
     "7_105",
     "7_88",
     "1_85",
     "1_85",
     "1_85",
     "7_104",
-    "2_47",
+    "1_70",
     "2_47",
     "4_61",
     "4_61",
@@ -221,7 +215,6 @@
     "x": true
    },
    "maneuver": 6,
-   "hull": 6,
    "power": 6,
    "ability": 4,
    "traits": [
@@ -271,7 +264,6 @@
     "x": true
    },
    "maneuver": 6,
-   "hull": 5,
    "power": 6,
    "ability": 2,
    "traits": [],
@@ -319,7 +311,6 @@
     "x": true
    },
    "maneuver": 6,
-   "hull": 4,
    "power": 6,
    "ability": 3,
    "traits": [
@@ -334,15 +325,15 @@
     "1_241",
     "7_265",
     "7_250",
+    "9_99",
     "7_263",
-    "7_263",
-    "2_133",
+    "9_99",
     "4_149",
     "4_149",
     "13_88",
     "4_118",
     "4_118",
-    "4_138",
+    "9_162",
     "4_138",
     "4_140",
     "9_99",
@@ -369,7 +360,6 @@
     "x": false
    },
    "maneuver": 6,
-   "hull": 4,
    "power": 7,
    "ability": 3,
    "traits": [],
@@ -390,7 +380,7 @@
     "13_88",
     "4_118",
     "4_118",
-    "4_138",
+    "5_177",
     "4_138",
     "4_140",
     "5_91",
@@ -418,7 +408,6 @@
     "x": false
    },
    "maneuver": 6,
-   "hull": 4,
    "power": 6,
    "ability": 6,
    "traits": [],
@@ -440,7 +429,7 @@
     "13_88",
     "4_118",
     "4_118",
-    "4_138",
+    "1_306",
     "4_138",
     "4_138",
     "4_140",
@@ -466,7 +455,6 @@
     "x": false
    },
    "maneuver": 6,
-   "hull": 3,
    "power": 5,
    "ability": 0,
    "traits": [],
@@ -488,7 +476,7 @@
     "13_88",
     "4_118",
     "4_118",
-    "4_138",
+    "4_169",
     "4_138",
     "4_138",
     "4_140",
@@ -515,14 +503,13 @@
     "x": false
    },
    "maneuver": 4,
-   "hull": 3,
    "power": 4,
    "ability": 2,
    "traits": [
     "TIE_LN",
     "FIRES_IN_MOVE_PHASE"
    ],
-   "blurb": "An underdog who fires twice a turn, and does the Tallon Roll.",
+   "blurb": "He is easy to hit, but fires twice a turn and does the Tallon Roll.",
    "cards": [
     "4_155",
     "4_155",
@@ -548,8 +535,7 @@
     "1_270",
     "1_270",
     "9_114"
-   ],
-   "underdog": true
+   ]
   },
   {
    "id": "rhymer",
@@ -567,7 +553,6 @@
     "x": false
    },
    "maneuver": 2,
-   "hull": 4,
    "power": 3,
    "ability": 2,
    "traits": [],
