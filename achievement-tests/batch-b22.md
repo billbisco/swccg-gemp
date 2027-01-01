@@ -1,6 +1,6 @@
 # Batch b22: objectives' second rows and Jedi Tests #1 to #4
 
-swccg-guild/work#1699 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
+ticket 1699 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 sections 9 (Objectives: second, harder rows) and 13 (Jedi Tests #1 to #4). Catalog rows:
 `src/gemp-swccg-server/src/main/resources/achievements/catalog-b22.json` (15 rows: 13 achiever rows and 2 inverse
 rows), all in the Objectives group (where the existing objective-flip and Jedi Test #5 / #6 rows are). Detection:

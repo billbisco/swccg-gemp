@@ -41,7 +41,7 @@ public class Card_5_148_Tests {
     public void PrepareTheChamberStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("prepareTheChamber").getBlueprint();
-        
+
         assertEquals("Prepare The Chamber", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

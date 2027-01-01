@@ -70,7 +70,7 @@ public interface Decisions extends GameProperties, TestBase  {
     /**
      * Asserts that the Dark Side player is currently presented with a decision containing the given text. Use this
      * instead of {@code if (scn.DSDecisionAvailable(text)) ...}: a test that only acts when the prompt happens to
-     * appear passes whether or not the card works (swccg-guild/work#1438 rule 12).
+     * appear passes whether or not the card works (ticket 1438 rule 12).
      * @param text The text snippet the pending decision must contain.
      */
     default void DSExpectDecision(String text) { ExpectDecision(DS, text); }

@@ -53,7 +53,7 @@ public class Card_1_091_Tests {
     public void IveGotABadFeelingAboutThisStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("badFeeling").getBlueprint();
-        
+
         assertEquals("I've Got A Bad Feeling About This", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

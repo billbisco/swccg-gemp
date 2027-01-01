@@ -50,7 +50,7 @@ public class Card_601_211_Tests {
     public void StingerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("stinger").getBlueprint();
-        
+
         assertEquals("Stinger", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

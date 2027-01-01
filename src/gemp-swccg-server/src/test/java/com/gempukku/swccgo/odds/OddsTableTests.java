@@ -27,13 +27,21 @@ public class OddsTableTests {
     private static final String HAN = "1_11", LEIA = "1_17", JANSE = "8_6", SCOUT = "8_10", R4_E1 = "1_25", R5_D4 = "2_15", EIGHT_D8 = "6_1", C_3PO = "1_5";
     private static final String ODDS = "4_27", PLAN = "8_35", A280 = "8_84", MESS = "2_57", WILDERNESS = "8_57", NABRUN = "1_97", GRENADE = "3_73";
     private static final String VADER = "1_168", TARKIN = "1_179", NAVY = "8_107", R4_M9 = "1_193", R5_A2 = "2_101";
+    private static final String LUKE = "9_24", ARTOO = "6_3", R2_D2 = "2_14", LIN = "1_18", MINE = "1_162", EMPEROR = "9_109", TECH = "2_105", LIN_DARK = "1_186", MINE_DARK = "1_322";
     private static final String TO_1 = "4_114", ORDER = "8_118", RIFLE = "1_311", SNIPER = "2_139", STOMACH = "8_135", ELIS = "1_243", TRAP = "2_124";
 
-    /** A game without an insert in either deck and with empty hands: the Dark player is asked how much to activate. */
+    /**
+     * A game laid out for a test: Han Solo with R4-E1 and Grand Moff Tarkin with R4-M9 at the middle site, no Battle Plan
+     * or Battle Order (a test that wants the cost of a Force drain puts one back), and empty hands. The Dark player is
+     * asked how much to activate.
+     */
     private static OddsGame fresh() {
         OddsGame game = new OddsGame(5);
-        game.noInsert(LIGHT);
-        game.noInsert(DARK);
+        game.piece(LIGHT, HAN, OddsTable.MIDDLE);
+        game.piece(LIGHT, R4_E1, OddsTable.MIDDLE);
+        game.piece(DARK, TARKIN, OddsTable.MIDDLE);
+        game.piece(DARK, R4_M9, OddsTable.MIDDLE);
+        game.noPlan();
         game.hand(LIGHT);
         game.hand(DARK);
         assertEquals("activate", game.table.getAsk(DARK));
@@ -75,17 +83,19 @@ public class OddsTableTests {
     // ---- the decks and the table
 
     @Test
-    public void theDecksAreThirtyCardsWithThreeInserts() {
+    public void theDecksAreOfOneSizeWithSixInsertsAndThePlanThatStartsOnTable() {
         for (OddsDecks.Entry deck : OddsDecks.get().all()) {
-            assertEquals(30, deck.getCards().size());
-            int inserts = 0;
+            assertEquals(35, deck.getCards().size());
+            int inserts = 0, plans = 0;
             for (String card : deck.getCards()) {
                 SwccgCardBlueprint blueprint = OddsGame.LIBRARY.getSwccgoCardBlueprint(card);
                 assertNotNull(card, blueprint);
                 assertEquals(card, deck.getSide(), blueprint.getSide());
                 inserts += card.equals(ODDS) || card.equals(TO_1) ? 1 : 0;
+                plans += card.equals(PLAN) || card.equals(ORDER) ? 1 : 0;
             }
-            assertEquals(3, inserts);
+            assertEquals(6, inserts);
+            assertEquals(1, plans);
         }
     }
 
@@ -100,34 +110,28 @@ public class OddsTableTests {
     }
 
     @Test
-    public void theGameBeginsWithTwoCharactersEachAtTheMiddleAndAnInsertInEachDeck() {
+    public void theGameBeginsWithNobodyOnTableAndBattlePlanAndBattleOrderThere() {
         OddsGame game = new OddsGame(9);
         for (String seat : List.of(LIGHT, DARK)) {
-            assertEquals(2, game.side(seat).getPieces().size());
-            for (OddsPiece piece : game.side(seat).getPieces())
-                assertEquals(OddsTable.MIDDLE, piece.getSite());
-            assertEquals(5, game.side(seat).getTotal());
+            assertTrue(game.side(seat).getPieces().isEmpty());
+            assertEquals(0, game.side(seat).getTotal());
             assertEquals(OddsTable.STARTING_HAND, game.state().getHand(seat).size());
-            assertTrue(OddsTable.depth(game.state(), seat) >= 1);
-            assertNotNull(game.side(seat).getTicking());
-            // nobody can Force drain while both are at the middle site
-            for (int site = 0; site < OddsTable.SITES; site++)
-                assertFalse(game.table.controls(game.side(seat), site));
+            assertEquals("no insert is in a deck yet", -1, OddsTable.depth(game.state(), seat));
+            assertNull(game.side(seat).getTicking());
+            assertNotNull(game.side(seat).getPlan());
             assertEquals(6, game.table.getForceGeneration(game.side(seat)));
+            // 35 cards, less the plan on table and the eight in hand
+            assertEquals(26, game.life(seat));
         }
-        // 30 cards, less the two on table and the six in hand, less the insert that is in the other deck
-        assertEquals(21, game.life(LIGHT));
-        assertEquals(21, game.life(DARK));
+        assertEquals(OddsTable.DRAIN_TAX, game.table.getDrainCost());
         assertEquals("the Dark Side goes first", DARK, game.asked());
     }
 
     @Test
-    public void aFirstGameBeginsWithCardsToLearnFromAndTheInsertNotTooNear() {
+    public void aFirstGameBeginsWithCardsToLearnFrom() {
         OddsGame game = new OddsGame(3, true, true, true);
         List<String> hand = game.state().getHand(LIGHT).stream().map(card -> card.getBlueprintId(true)).sorted().toList();
-        assertEquals(List.of(R5_D4, MESS, ODDS, SCOUT, WILDERNESS, A280).stream().sorted().toList(), hand);
-        assertEquals(7, OddsTable.depth(game.state(), LIGHT));
-        assertEquals("far", OddsTable.warning(game.state(), LIGHT));
+        assertEquals(List.of(EIGHT_D8, R5_D4, R4_E1, SCOUT, ODDS, LIN, MINE, WILDERNESS).stream().sorted().toList(), hand);
     }
 
     // ---- the insert
@@ -252,21 +256,20 @@ public class OddsTableTests {
     }
 
     @Test
-    public void theWarningIsRoughAndOnlyAboutTheOwnDeck() {
+    public void everybodyKnowsTheOddsAndNobodyThePlace() {
         OddsGame game = fresh();
-        assertEquals("none", OddsTable.warning(game.state(), DARK));
+        assertEquals(0, OddsTable.places(game.state(), DARK));
+        assertEquals(0, OddsTable.chance(game.state(), DARK, 3));
         game.insertAt(DARK, 12);
-        assertEquals("far", OddsTable.warning(game.state(), DARK));
-        game.insertAt(DARK, 6);
-        assertEquals("close", OddsTable.warning(game.state(), DARK));
-        game.insertAt(DARK, 4);
-        assertEquals("close", OddsTable.warning(game.state(), DARK));
-        game.insertAt(DARK, 3);
-        assertEquals("now", OddsTable.warning(game.state(), DARK));
-        assertEquals("none", OddsTable.warning(game.state(), LIGHT));
+        int cards = game.state().getReserveDeck(DARK, false).size();
+        // the insert is never the top card: it may be in any of the places under it
+        assertEquals(cards - 1, OddsTable.places(game.state(), DARK));
+        assertEquals(Math.round(100f * 3 / (cards - 1)), OddsTable.chance(game.state(), DARK, 3));
+        game.insertAt(DARK, 2);
+        assertEquals("where it is changes nothing", cards - 1, OddsTable.places(game.state(), DARK));
+        assertEquals(100, OddsTable.chance(game.state(), DARK, cards));
+        assertEquals(0, OddsTable.places(game.state(), LIGHT));
     }
-
-    // ---- Force drains
 
     @Test
     public void aDroidAloneGivesNoForceDrainAndStopsNone() {
@@ -301,21 +304,16 @@ public class OddsTableTests {
     }
 
     @Test
-    public void battleOrderMakesEveryForceDrainCostThreeForce() {
-        OddsGame game = before(DARK);
-        game.piece(LIGHT, SCOUT, 0);
-        game.piece(DARK, NAVY, 2);
-        game.hand(DARK, ORDER);
-        go(game, DARK);
-        assertEquals("nothing yet", 0, game.table.getOptions(DARK).get(game.find(DARK, "drain", null, 2)).cost());
-        game.choose(DARK, "deploy", ORDER);
+    public void battlePlanAndBattleOrderMakeEveryForceDrainCostThreeForce() {
+        OddsGame game = new OddsGame(5);
         assertTrue(game.table.isPlanOnTable());
-        assertEquals("after deploying, the control phase is over", -1, game.find(DARK, "drain", null, 2));
-        // for either player: the Light player without 3 Force can't drain
+        game.hand(LIGHT);
+        game.hand(DARK);
         game.until(LIGHT, "activate");
+        game.piece(LIGHT, SCOUT, 0);
         game.force(LIGHT, 2);
         go(game, LIGHT);
-        assertEquals(-1, game.find(LIGHT, "drain", null, 0));
+        assertEquals("not with 2 Force", -1, game.find(LIGHT, "drain", null, 0));
         game.until(LIGHT, "activate");
         game.force(LIGHT, 4);
         go(game, LIGHT);
@@ -379,48 +377,47 @@ public class OddsTableTests {
     // ---- weapons
 
     @Test
-    public void aWeaponFiresOnlyWithSorryAboutTheMessAndADroidIsAlwaysHit() {
+    public void aWeaponFiresOnceATurnAndADroidIsAlwaysHit() {
         OddsGame game = before(LIGHT);
         OddsPiece scout = game.piece(LIGHT, SCOUT, 0);
         game.attach(LIGHT, A280, scout, false);
         OddsPiece droid = game.piece(DARK, R5_A2, 1);
-        go(game, LIGHT);
-        assertFalse("not without the Interrupt", game.can(LIGHT, "fire", null));
-        game.choose(LIGHT, "end", null);
-        game.until(LIGHT, "activate");
-        game.hand(LIGHT, MESS);
+        OddsPiece other = game.piece(DARK, R5_A2, 1);
         go(game, LIGHT);
         game.top(LIGHT, 1);
-        OddsOption shot = option(game, LIGHT, "fire", MESS, droid.getCard().getCardId());
+        OddsOption shot = option(game, LIGHT, "fire", A280, droid.getCard().getCardId());
         assertEquals("the A280 is free to fire", 0, shot.cost());
         assertEquals("alone, at an adjacent site: +2", 2, shot.value());
         answer(game, LIGHT, shot);
         assertNull("destiny 1 + 2 is over 0", game.side(DARK).getPiece(droid.getCard().getCardId()));
-        assertEquals("Sorry About The Mess is a Lost Interrupt", MESS, game.state().getLostPile(LIGHT).get(0).getBlueprintId(true));
         assertEquals("the droid is in the Lost Pile", R5_A2, game.state().getLostPile(DARK).get(0).getBlueprintId(true));
-        assertFalse("and no second shot without another", game.can(LIGHT, "fire", null));
+        assertFalse("once a turn", game.can(LIGHT, "fire", null));
+        game.choose(LIGHT, "end", null);
+        game.until(LIGHT, "activate");
+        go(game, LIGHT);
+        assertNotNull("and again in the next", option(game, LIGHT, "fire", A280, other.getCard().getCardId()));
     }
 
     @Test
     public void aShotHitsOnlyOverTheTargetsAbility() {
         OddsGame game = before(DARK);
-        OddsPiece trooper = game.piece(DARK, NAVY, 2);
+        OddsPiece trooper = game.piece(DARK, NAVY, 2), second = game.piece(DARK, NAVY, 2);
         game.attach(DARK, RIFLE, trooper, false);
+        game.attach(DARK, RIFLE, second, false);
         OddsPiece leia = game.piece(LIGHT, LEIA, 2);
-        game.hand(DARK, SNIPER, SNIPER);
         game.force(DARK, 4);
         go(game, DARK);
         game.top(DARK, 2, 3);
         int target = leia.getCard().getCardId();
-        OddsOption shot = option(game, DARK, "fire", SNIPER, target);
+        OddsOption shot = option(game, DARK, "fire", RIFLE, target);
         assertEquals("the Assault Rifle costs 2 Force to fire", 2, shot.cost());
         assertEquals("and adds 1", 1, shot.value());
         answer(game, DARK, shot);
         assertNotNull("2 + 1 is not over ability 3", game.side(LIGHT).getPiece(target));
         assertNotNull(game.last("missed"));
         assertEquals(2, game.state().getForcePile(DARK).size());
-        answer(game, DARK, option(game, DARK, "fire", SNIPER, target));
-        assertNull("3 + 1 is over ability 3", game.side(LIGHT).getPiece(target));
+        answer(game, DARK, option(game, DARK, "fire", RIFLE, target));
+        assertNull("the other trooper: 3 + 1 is over ability 3", game.side(LIGHT).getPiece(target));
     }
 
     @Test
@@ -430,15 +427,15 @@ public class OddsTableTests {
         game.piece(LIGHT, R5_D4, 0);
         game.attach(LIGHT, A280, janse, false);
         OddsPiece far = game.piece(DARK, R5_A2, 2);
-        game.hand(LIGHT, MESS, A280);
+        game.hand(LIGHT, A280);
         game.force(LIGHT, 4);
         go(game, LIGHT);
         List<OddsOption> options = game.table.getOptions(LIGHT);
         assertTrue("nobody at Ancient Forest can be hit from Dense Forest", options.stream().noneMatch(o -> o.action().equals("fire") && o.target() == far.getCard().getCardId()));
-        assertEquals("Janse adds 1; not alone, so no 2 more", 1, option(game, LIGHT, "fire", MESS, 0).value());
+        assertEquals("Janse adds 1; not alone, so no 2 more", 1, option(game, LIGHT, "fire", A280, 0).value());
         // Han is a warrior but no scout, and Janse has a rifle already
         assertTrue(options.stream().noneMatch(o -> o.action().equals("deploy") && o.card() != null && o.card().blueprintId().equals(A280)));
-        assertEquals("Needs one of your scouts without a weapon.", OddsGameProcess.whyNot(game.table, game.state(), game.side(LIGHT), game.state().getHand(LIGHT).get(1)));
+        assertEquals("Needs one of your scouts without a weapon.", OddsGameProcess.whyNot(game.table, game.state(), game.side(LIGHT), game.state().getHand(LIGHT).get(0)));
         game.choose(LIGHT, "end", null);
         game.until(LIGHT, "activate");
         OddsPiece scout = game.piece(LIGHT, SCOUT, 1);
@@ -460,36 +457,169 @@ public class OddsTableTests {
     }
 
     @Test
-    public void aConcussionGrenadeTakesEveryCharacterWithTheNumberDrawn() {
-        OddsGame game = before(LIGHT);
-        OddsPiece thrower = game.piece(LIGHT, SCOUT, 0);
-        game.attach(LIGHT, GRENADE, thrower, false);
-        OddsPiece mine = game.piece(LIGHT, R5_D4, 1);
-        OddsPiece theirs = game.piece(DARK, R5_A2, 1);
-        game.hand(LIGHT, MESS);
-        go(game, LIGHT);
-        game.top(LIGHT, 4);
-        game.choose(LIGHT, "throw", MESS, 1);
-        assertNull("their 4", game.side(DARK).getPiece(theirs.getCard().getCardId()));
-        assertNull("and the own 4 that stood there", game.side(LIGHT).getPiece(mine.getCard().getCardId()));
-        assertEquals("R4-E1 and R4-M9, the other 4s there, as well; Han and Tarkin, the 1s, stay", 1, game.side(LIGHT).getAt(1).size());
-        assertEquals(1, game.side(DARK).getAt(1).size());
-        assertNull("the grenade is gone", thrower.getWeapon());
-        assertNotNull(game.side(LIGHT).getPiece(thrower.getCard().getCardId()));
+    public void nobodyInsertsInTheFirstTurnOfTheGame() {
+        OddsGame game = new OddsGame(5);
+        game.hand(DARK, TO_1);
+        game.answer(DARK, 0);
+        game.until(DARK, "turn");
+        assertEquals(1, game.table.getTurn());
+        assertFalse(game.can(DARK, "insert", TO_1));
+        assertEquals("Not in the first turn of the game: they have had no chance to deploy.", OddsGameProcess.whyNot(game.table, game.state(), game.side(DARK), game.state().getHand(DARK).get(0)));
+        game.choose(DARK, "end", null);
+        game.hand(LIGHT, ODDS);
+        game.until(LIGHT, "turn");
+        assertTrue("the second player may, in the second turn", game.can(LIGHT, "insert", ODDS));
+    }
+
+    // ---- who is who: numbers, ability, both
+
+    @Test
+    public void theFirstThreeCharactersAddToATotalAndAfterThatALowNumberPullsItDown() {
+        OddsGame game = new OddsGame(5);
+        assertEquals(0, game.side(LIGHT).getTotal());
+        game.piece(LIGHT, EIGHT_D8, 0);
+        assertEquals(5, game.side(LIGHT).getTotal());
+        game.piece(LIGHT, R5_D4, 0);
+        game.piece(LIGHT, R4_E1, 0);
+        assertEquals(13, game.side(LIGHT).getTotal());
+        game.piece(LIGHT, HAN, 0);
+        assertEquals("Han Solo is a 1: 1 + 4 + 4", 9, game.side(LIGHT).getTotal());
     }
 
     @Test
-    public void aGrenadeOnAZeroTakesOnlyItsThrower() {
+    public void lukeAndTheEmperorAndTechMorHaveAHighNumberAndAbility() {
+        OddsGame game = new OddsGame(5);
+        OddsPiece luke = game.piece(LIGHT, LUKE, 0), emperor = game.piece(DARK, EMPEROR, 2), tech = game.piece(DARK, TECH, 2);
+        for (OddsPiece star : List.of(luke, emperor, tech)) {
+            assertEquals(star.getTitle(), 6, star.getDestiny());
+            assertTrue(star.getTitle(), star.getAbility() >= 1);
+        }
+        assertTrue(game.table.controls(game.side(LIGHT), 0));
+        assertEquals("deploys -3 to Endor", 5, OddsPiece.deployCost(luke.getCard()));
+    }
+
+    @Test
+    public void artooAndR2D2UseTheirHigherNumberAndAreOneDroid() {
         OddsGame game = before(LIGHT);
-        OddsPiece thrower = game.piece(LIGHT, SCOUT, 0);
-        game.attach(LIGHT, GRENADE, thrower, false);
-        game.hand(LIGHT, MESS);
+        OddsPiece artoo = game.piece(LIGHT, ARTOO, 0);
+        assertEquals("1 or 6", 6, artoo.getDestiny());
+        assertEquals("2 or 5", 5, OddsPiece.destiny(game.create(LIGHT, R2_D2)));
+        assertFalse("not on R2-D2", artoo.canBeTrapped());
+        game.hand(LIGHT, R2_D2);
+        game.force(LIGHT, 6);
         go(game, LIGHT);
-        game.state().addCardToTopOfZone(game.create(LIGHT, OddsTable.SITE_CARDS[0]), Zone.RESERVE_DECK, LIGHT);
-        game.choose(LIGHT, "throw", MESS, 1);
-        assertNull(game.side(LIGHT).getPiece(thrower.getCard().getCardId()));
-        assertEquals(2, game.side(DARK).getAt(1).size());
-        assertEquals(2, game.side(LIGHT).getAt(1).size());
+        assertFalse(game.can(LIGHT, "deploy", R2_D2));
+        assertEquals("R2-D2 is on table already: Artoo and R2-D2 are the same droid.", OddsGameProcess.whyNot(game.table, game.state(), game.side(LIGHT), game.state().getHand(LIGHT).get(0)));
+    }
+
+    @Test
+    public void theEmperorNeverDeploysOrMovesToASiteTheyOccupy() {
+        OddsGame game = before(DARK);
+        game.piece(LIGHT, SCOUT, 0);
+        game.piece(LIGHT, R5_D4, 2);
+        game.hand(DARK, EMPEROR);
+        game.force(DARK, 6);
+        go(game, DARK);
+        assertEquals("not where a scout is", -1, game.find(DARK, "deploy", EMPEROR, 0));
+        assertEquals("nor at the middle, where Han Solo is", -1, game.find(DARK, "deploy", EMPEROR, 1));
+        assertTrue("a droid alone occupies nothing", game.find(DARK, "deploy", EMPEROR, 2) >= 0);
+        game.choose(DARK, "deploy", EMPEROR, 2);
+        assertTrue(game.table.getOptions(DARK).stream().noneMatch(o -> o.action().equals("move") && o.card() != null && o.card().blueprintId().equals(EMPEROR)));
+    }
+
+    // ---- Timer Mine
+
+    @Test
+    public void aTimerMineGoesWhereAMiningDroidIsAndExplodesAtTheBeginningOfTheNextTurn() {
+        OddsGame game = before(LIGHT);
+        game.hand(LIGHT, MINE);
+        go(game, LIGHT);
+        assertFalse("no mining droid", game.can(LIGHT, "deploy", MINE));
+        assertEquals("Needs one of your mining droids (LIN) on table: it goes at that site.", OddsGameProcess.whyNot(game.table, game.state(), game.side(LIGHT), game.state().getHand(LIGHT).get(0)));
+        game.choose(LIGHT, "end", null);
+        game.until(LIGHT, "activate");
+        game.piece(LIGHT, LIN, 1);
+        go(game, LIGHT);
+        assertEquals("only at the site of the droid", -1, game.find(LIGHT, "deploy", MINE, 0));
+        game.choose(LIGHT, "deploy", MINE, 1);
+        assertEquals(1, game.table.getMines().size());
+        game.choose(LIGHT, "end", null);
+        assertEquals("nothing in their turn", 2, game.side(DARK).getAt(1).size());
+        game.until(DARK, "turn");
+        // Light's next turn begins: destiny 1, so one of the two is lost, and its owner chooses which
+        game.top(LIGHT, 1);
+        game.choose(DARK, "end", null);
+        assertEquals("mine", game.table.getAsk(DARK));
+        assertEquals(2, game.table.getOptions(DARK).size());
+        game.choose(DARK, "mine", TARKIN);
+        assertEquals(1, game.side(DARK).getAt(1).size());
+        assertEquals(R4_M9, game.side(DARK).getAt(1).get(0).getCard().getBlueprintId(true));
+        assertTrue("the mine is lost too", game.table.getMines().isEmpty());
+        assertEquals("their own there are not touched", 3, game.side(LIGHT).getAt(1).size());
+    }
+
+    @Test
+    public void aMineWithAHighDestinyTakesEverybodyThere() {
+        OddsGame game = before(DARK);
+        game.piece(DARK, LIN_DARK, 1);
+        game.hand(DARK, MINE_DARK);
+        go(game, DARK);
+        game.choose(DARK, "deploy", MINE_DARK, 1);
+        game.choose(DARK, "end", null);
+        game.until(LIGHT, "turn");
+        game.choose(LIGHT, "end", null);
+        game.top(DARK, 5);
+        game.until(DARK, "activate");
+        assertTrue("Han Solo and R4-E1: both, and nobody is asked", game.side(LIGHT).getAt(1).isEmpty());
+    }
+
+    @Test
+    public void aMiningDroidDefusesAMineAtItsSiteForOneForce() {
+        OddsGame game = before(DARK);
+        game.piece(DARK, LIN_DARK, 1);
+        game.hand(DARK, MINE_DARK);
+        go(game, DARK);
+        game.choose(DARK, "deploy", MINE_DARK, 1);
+        game.choose(DARK, "end", null);
+        game.until(LIGHT, "activate");
+        game.force(LIGHT, 1);
+        go(game, LIGHT);
+        assertFalse("no mining droid of their own there", game.can(LIGHT, "defuse", null));
+        game.choose(LIGHT, "end", null);
+        game.until(LIGHT, "activate");
+        assertTrue("it went off meanwhile", game.table.getMines().isEmpty());
+        // again, with a LIN droid there
+        game.piece(DARK, LIN_DARK, 0);
+        game.piece(LIGHT, LIN, 0);
+        game.until(DARK, "activate");
+        game.hand(DARK, MINE_DARK);
+        go(game, DARK);
+        game.choose(DARK, "deploy", MINE_DARK, 0);
+        game.choose(DARK, "end", null);
+        game.until(LIGHT, "activate");
+        game.force(LIGHT, 1);
+        go(game, LIGHT);
+        game.choose(LIGHT, "defuse", null);
+        assertTrue(game.table.getMines().isEmpty());
+        assertEquals(0, game.state().getForcePile(LIGHT).size());
+        assertEquals(1, game.side(LIGHT).getAt(0).size());
+    }
+
+    // ---- the odds
+
+    @Test
+    public void activatingShowsTheChanceThatTheInsertComesUp() {
+        OddsGame game = fresh();
+        game.insertAt(DARK, 9);
+        int places = OddsTable.places(game.state(), DARK);
+        List<OddsOption> options = game.table.getOptions(DARK);
+        // the ask was made before the insert went in: ask again
+        game.answer(DARK, 0);
+        game.until(DARK, "activate");
+        options = game.table.getOptions(DARK);
+        assertEquals(0, options.get(0).by());
+        assertEquals(Math.round(100f * 4 / places), options.get(4).by());
+        assertTrue(options.get(4).detail(), options.get(4).detail().endsWith("% that the insert comes up"));
     }
 
     // ---- Program Trap
@@ -695,7 +825,7 @@ public class OddsTableTests {
     }
 
     @Test
-    public void theViewShowsAHandAndTheWarningOnlyToTheirPlayer() {
+    public void theViewShowsAHandOnlyToItsPlayerAndTheOddsToAll() {
         OddsGame game = new OddsGame(11);
         Map<String, Object> mine = OddsView.build(game.game, game.table, null, DARK, game.feedback.getAwaitingDecision(DARK));
         Map<String, Object> theirs = OddsView.build(game.game, game.table, null, LIGHT, game.feedback.getAwaitingDecision(LIGHT));
@@ -705,15 +835,15 @@ public class OddsTableTests {
         assertEquals("the viewer's own side comes first", DARK, me.get("seat"));
         assertEquals(DARK, asSeenByLight.get("seat"));
         assertNotNull(me.get("hand"));
-        assertNotNull(me.get("warning"));
+        assertEquals(0, me.get("places"));
         assertNull(asSeenByLight.get("hand"));
-        assertNull(asSeenByLight.get("warning"));
-        assertEquals(6, asSeenByLight.get("handCount"));
+        assertEquals("the odds are no secret", 0, asSeenByLight.get("places"));
+        assertEquals(OddsTable.STARTING_HAND, asSeenByLight.get("handCount"));
         assertNotNull(mine.get("decision"));
         assertNull(theirs.get("decision"));
         assertEquals("spectator", watching.get("role"));
         String json = com.alibaba.fastjson.JSON.toJSONString(mine);
         assertFalse("nobody is told where an insert is", json.contains("depth"));
-        assertTrue(json.contains("\"mostTurns\":20"));
+        assertTrue(json.contains("\"mostTurns\":" + OddsTable.MOST_TURNS));
     }
 }

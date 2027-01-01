@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Every action behind /play/admin.html refuses callers without the right role, before it does anything
- * (swccg-guild/work#1262). Signed out: 401. Signed-in member, or a role that does not cover the action: 403.
+ * (ticket 1262). Signed out: 401. Signed-in member, or a role that does not cover the action: 403.
  */
 class AdminAuthorizationTests {
     /** Every route in AdminRequestHandler.handleRequest, with the roles allowed past its check. */

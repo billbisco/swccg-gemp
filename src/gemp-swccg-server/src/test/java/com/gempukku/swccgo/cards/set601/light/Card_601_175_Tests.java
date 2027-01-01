@@ -51,7 +51,7 @@ public class Card_601_175_Tests {
     public void BravoFighterStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("bravo").getBlueprint();
-        
+
         assertEquals("Bravo Fighter", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

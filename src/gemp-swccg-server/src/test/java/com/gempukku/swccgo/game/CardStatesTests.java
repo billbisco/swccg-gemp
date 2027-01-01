@@ -34,7 +34,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
 /**
- * The words the new table shows on cards (CardStates, swccg-guild/work#1458): each state is caused by the effect cards
+ * The words the new table shows on cards (CardStates, ticket 1458): each state is caused by the effect cards
  * cause it with, and read from what the page is sent. With -Dstates.out=folder the events are written as a replay, to
  * look at them on the page (tools/table-browser-check.py takes the file).
  */

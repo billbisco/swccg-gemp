@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Checks game settings a player saves for a setup form and format before they are stored (swccg-guild/work#135).
+ * Checks game settings a player saves for a setup form and format before they are stored (ticket 135).
  * Only real options, valid for the format, are kept; values equal to the format's defaults are dropped.
  */
 public final class SavedGameSettings {

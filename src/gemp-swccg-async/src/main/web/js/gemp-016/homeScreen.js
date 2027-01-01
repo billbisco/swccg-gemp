@@ -1,5 +1,5 @@
 /**
- * "Play on your home screen" (swccg-guild/work#239): Play as an icon on a phone or tablet, without an app store. The
+ * "Play on your home screen" (ticket 239): Play as an icon on a phone or tablet, without an app store. The
  * browser does it, from manifest.webmanifest and the icons. Here is only the button in the hall: where the browser offers
  * to install, it does so; elsewhere it shows the steps. There is no service worker: browsers do not ask for one any more,
  * and so nothing of Play is kept on the phone beyond what the browser keeps for every page.

@@ -35,7 +35,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * swccg-guild/work#1485: every decision has its own id, an answer for an earlier decision is ignored, and a poll and
+ * ticket 1485: every decision has its own id, an answer for an earlier decision is ignored, and a poll and
  * an answer cannot consume one channel's events at the same time.
  */
 public class DecisionIdTests {

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Sabacc for up to eight - Star Wars CCG</title>
+    <meta name="description" content="A seat is free at a sabacc table. Free in your browser.">
+    <meta name="robots" content="noindex">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/visitor.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/minigames.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/friend.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/sabacc-full.css">
+    <script type="text/javascript" src="js/jquery/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/visitor.js"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chatReconnect.js"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/lastBet.js"></script>
+    <script type="text/javascript" src="js/gemp-016/forTwo.js"></script>
+    <script type="text/javascript" src="js/gemp-016/sabaccFull.js"></script>
+</head>
+<body>
+<header class="mg-head sf-door-only">
+    <a class="mg-logo" href="https://swccg.com/"><img src="https://swccg.com/swccg_gold64.png" alt="Star Wars CCG: swccg.com" width="94" height="64"></a>
+    <a href="minigames.html">Minigames</a>
+</header>
+<main class="fr sf-door sf-door-only" aria-live="polite"></main>
+<div id="sabaccFull" hidden>
+    <div class="sf-room" aria-hidden="true"></div>
+    <header class="sf-top">
+        <div class="sf-title"><h1></h1><span class="sf-hand-no"></span></div>
+        <nav aria-label="Table menu">
+            <button type="button" class="sf-tool sf-tool-invite">Invite</button>
+            <button type="button" class="sf-tool sf-tool-chat" aria-expanded="false">Chat</button>
+            <button type="button" class="sf-tool sf-tool-rules" aria-expanded="false">Rules</button>
+            <button type="button" class="sf-tool sf-tool-leave">Leave</button>
+        </nav>
+    </header>
+    <section class="sf-others" aria-label="The others at the table"></section>
+    <section class="sf-middle" aria-live="polite"><div class="sf-pot"></div><p class="sf-status"></p><p class="sf-clock" aria-live="off"></p></section>
+    <section class="sf-me" aria-label="Your hand"><div class="sf-mine"></div><div class="sf-cards"></div><div class="sf-actions"></div></section>
+    <aside class="sf-panel sf-chat" hidden><div class="sf-panel-head"><b>Chat</b><button type="button" class="sf-close" aria-label="Close the chat">&#215;</button></div><div id="chatBox"></div></aside>
+    <aside class="sf-panel sf-rules" hidden><div class="sf-panel-head"><b>The rules</b><button type="button" class="sf-close" aria-label="Close the rules">&#215;</button></div>
+        <ul>
+            <li>Closest to 11 wins. If everybody is over, the lowest.</li>
+            <li>A tie goes to fewer cards.</li>
+            <li>11 with your first two cards is a perfect sabacc: it pays double.</li>
+            <li class="sf-wild"></li><li class="sf-clone"></li><li class="sf-perk"></li>
+            <li>Your wild and clone cards always count at their best.</li>
+            <li>You take turns naming the bet. Everybody is in.</li>
+        </ul></aside>
+    <div class="sf-sheet" role="dialog" aria-modal="true" hidden></div>
+</div>
+</body>
+</html>

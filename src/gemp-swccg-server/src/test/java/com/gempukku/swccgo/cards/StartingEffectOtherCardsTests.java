@@ -20,7 +20,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * swccg-guild/work#1223: which cards from outside the deck go under a Starting Effect, and how many. The printed text of
+ * ticket 1223: which cards from outside the deck go under a Starting Effect, and how many. The printed text of
  * the Reflections III effects (10), their Legacy versions (15) and the 2009 ones (12) says "cards", not only shields.
  */
 public class StartingEffectOtherCardsTests {

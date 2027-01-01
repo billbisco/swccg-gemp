@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The seats of a hall table for more than two players (swccg-guild/work#18, #25, #36; docs/multiplayer.md). */
+/** The seats of a hall table for more than two players (ticket 18, #25, #36; docs/multiplayer.md). */
 public class TableSeatsWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

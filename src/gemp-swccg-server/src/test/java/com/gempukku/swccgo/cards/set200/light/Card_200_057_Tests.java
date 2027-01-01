@@ -51,7 +51,7 @@ public class Card_200_057_Tests {
     public void CoruscantNightClubStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("starting-location").getBlueprint();
-        
+
         assertEquals("Coruscant: Night Club", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

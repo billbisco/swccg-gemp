@@ -41,7 +41,7 @@ public class Card_7_046_Tests {
     public void TheronNettStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("theronNett").getBlueprint();
-        
+
         assertEquals("Theron Nett", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

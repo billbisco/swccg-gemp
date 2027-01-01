@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 23 (swccg-guild/work#1700): creatures and devices, from
+ * Batch 23 (ticket 1700): creatures and devices, from
  * achievement-tests/proposals/strategy-and-card-types.md sections 10 and 11. Rows are in catalog-b23.json.
  * Every row is earned at most once per player per game. Each check starts with an instanceof test on the result
  * type and looks only at the cards that result names (no table scans, except one small count when an anti-droid

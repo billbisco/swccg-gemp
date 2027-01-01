@@ -18,7 +18,7 @@ import static org.junit.Assert.fail;
 
 /**
  * Batch 1 of the league rebuild: the faults in section A of the 12 Dec 2026 review
- * (swccg-guild/work#1426, #1428, #1430, #1434).
+ * (ticket 1426, #1428, #1430, #1434).
  */
 public class LeagueCorrectnessTests {
 

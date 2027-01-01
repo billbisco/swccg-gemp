@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch b28 (pass 3, factions and classes): troopers, guards and courts; professions; droid types. swccg-guild/work#1717.
+ * Batch b28 (pass 3, factions and classes): troopers, guards and courts; professions; droid types. ticket 1717.
  * <p>
  * Board rows (Lando with Cloud City troopers, 3 guards, the Imperial Ruling Council, 2 accountants, Coruscant Guards in
  * a senate majority) are checked only when a card is deployed or a move completes, and only for the players whose cards

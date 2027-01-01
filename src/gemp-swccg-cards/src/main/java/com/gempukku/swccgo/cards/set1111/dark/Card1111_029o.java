@@ -32,7 +32,7 @@ public class Card1111_029o extends AbstractImperial {
     public Card1111_029o() {
         super(Side.DARK, 1, 4, 3, 4, 6, "Sim Aloo", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
         setVirtualSuffix(true);
-        
+
         setLore("Imperial council member. Senior political advisor to Emperor Palpatine. Never speaks. Like his master, shows remarkable patience and wisdom.");
         setGameText("While present at a battleground site, opponent must first use 2 Force to [upload] or [download]. The Used portion of your Interrupts play for free (any additional costs from other cards must still be paid). Immune to attrition < 4.");
         addIcons(Icon.DEATH_STAR_II);

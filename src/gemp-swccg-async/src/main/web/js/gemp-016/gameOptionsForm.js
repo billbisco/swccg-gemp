@@ -1,5 +1,5 @@
 /*
- * Game options form (swccg-guild/work#114/#116).
+ * Game options form (ticket 114/116).
  *
  * The hall sends the option registry as <gameOption> elements (id, kind, type, label, help, scopes, <choice>s) and, on
  * each <format>, the format's availability, default and range per option (opt-<id>-available, -default, -defaultLabel,

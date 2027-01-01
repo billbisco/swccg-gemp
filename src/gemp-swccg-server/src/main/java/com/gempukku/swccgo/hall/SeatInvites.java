@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.function.LongSupplier;
 
 /**
- * Empty seats at minigame tables that wait for a person (swccg-guild/work#1989). Whoever has the code may sit down; an
+ * Empty seats at minigame tables that wait for a person (ticket 1989). Whoever has the code may sit down; an
  * open one is also listed for everybody. A seat waits as long as its host's page keeps asking about it, and a while
  * longer. Kept in memory only: a restart forgets them.
  */

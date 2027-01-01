@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * The eight sabacc dealers (swccg-guild/work#89): each a character with a 60-card deck built for their variant of
+ * The eight sabacc dealers (ticket 89): each a character with a 60-card deck built for their variant of
  * sabacc, from Bill's dealer lists (resources/sabacc/dealer-decks.json). A dealer's deck is the house's deck at a
  * table, and players without a deck of their own may borrow one ("Library deck").
  */
@@ -100,7 +100,7 @@ public final class SabaccDealers {
             return _cheatRate;
         }
 
-        /** True when the dealer has a table of their own in the Hall; campaign-only dealers don't (swccg-guild/work#1802). */
+        /** True when the dealer has a table of their own in the Hall; campaign-only dealers don't (ticket 1802). */
         public boolean isHall() {
             return _hall;
         }
@@ -169,7 +169,7 @@ public final class SabaccDealers {
     private static SabaccDealers load() {
         Map<String, Dealer> dealers = new LinkedHashMap<>();
         read("/sabacc/dealer-decks.json", false, dealers);
-        // The campaign's cast (swccg-guild/work#1802): same entries, campaign-only unless "hall": true
+        // The campaign's cast (ticket 1802): same entries, campaign-only unless "hall": true
         read("/sabacc/campaign-dealers.json", true, dealers);
         return new SabaccDealers(dealers);
     }

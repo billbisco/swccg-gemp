@@ -1,4 +1,4 @@
-// swccg-guild/work#1485: the classic client sends at most one answer per decision, and never an answer for a decision
+// ticket 1485: the classic client sends at most one answer per decision, and never an answer for a decision
 // that is no longer on screen. Runs the real gameUi.js decisionFunction and gameAnimations.js processDecision.
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const timers = [];

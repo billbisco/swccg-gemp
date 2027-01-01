@@ -54,7 +54,7 @@ public class Card_601_051_Tests {
     public void LetTheWookieeWinStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("wookiee").getBlueprint();
-        
+
         assertEquals("Let The Wookiee Win", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

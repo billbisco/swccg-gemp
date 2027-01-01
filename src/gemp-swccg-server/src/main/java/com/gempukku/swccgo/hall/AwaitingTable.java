@@ -261,7 +261,7 @@ public class AwaitingTable {
         return _leaguePairingId;
     }
 
-    /** The league format's own clock (swccg-guild/work#1429 R1); null for every other table. */
+    /** The league format's own clock (ticket 1429 R1); null for every other table. */
     private Integer _leagueBankSeconds;
     private Integer _leagueDecisionSeconds;
 

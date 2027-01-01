@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * The four kinds of sabacc in the card game, each played by a Light Side and a Dark Side Interrupt with the same
- * rules. The Interrupt cards and the sabacc table mode (swccg-guild/work#89) both build their sabacc game here, so
+ * rules. The Interrupt cards and the sabacc table mode (ticket 89) both build their sabacc game here, so
  * the wild cards, clone cards and their perks are written once, as the card text says.
  */
 public enum SabaccVariant {
@@ -215,7 +215,7 @@ public enum SabaccVariant {
     }
 
     /**
-     * At a sabacc table (swccg-guild/work#89) the player and the dealer both count as gamblers (and, at Trooper
+     * At a sabacc table (ticket 89) the player and the dealer both count as gamblers (and, at Trooper
      * Sabacc, as troopers), so each card's "a gambler may ..." perk is theirs. This says so in plain words, with the
      * perk it gives in this variant; {@code wildAndCloneCards} false (no wild or clone cards) has no perks.
      */

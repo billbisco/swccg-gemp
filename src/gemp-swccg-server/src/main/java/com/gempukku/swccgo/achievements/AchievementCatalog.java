@@ -118,7 +118,7 @@ public final class AchievementCatalog {
 
     /**
      * The main catalog, then the batch files {@code /achievements/catalog-bNN.json} (NN = 01..99) that exist,
-     * in that order (swccg-guild/work#1673: each build batch adds its rows in its own file). An id seen twice
+     * in that order (ticket 1673: each build batch adds its rows in its own file). An id seen twice
      * keeps its first row.
      */
     static List<CatalogRow> load() {

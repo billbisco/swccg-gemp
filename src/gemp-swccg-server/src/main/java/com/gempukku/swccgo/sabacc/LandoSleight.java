@@ -13,7 +13,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import java.util.*;
 
 /**
- * Lando cheats (swccg-guild/work#89; Bill, 13 Dec 2026: "eventually we want lando to cheat").
+ * Lando cheats (ticket 89; Bill, 13 Dec 2026: "eventually we want lando to cheat").
  *
  * <p>Once both players have finished drawing, a Lando dealer holding a poor hand sometimes palms a better card. He
  * swaps one card of his sabacc hand for one from his own shoe (his Reserve Deck), whichever pair brings his total
@@ -67,7 +67,7 @@ public class LandoSleight implements SabaccHandHook, com.gempukku.swccgo.logic.s
     }
 
     /**
-     * At a table where the punter can call the cheat (swccg-guild/work#1828), Lando also shows his tell on some honest
+     * At a table where the punter can call the cheat (ticket 1828), Lando also shows his tell on some honest
      * hands, so a tell is a good reason to call but not a sure one.
      * @param rate the chance of a false tell on a hand he plays straight
      */

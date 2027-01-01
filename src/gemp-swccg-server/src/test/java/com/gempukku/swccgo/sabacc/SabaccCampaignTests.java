@@ -15,7 +15,7 @@ import java.util.Random;
 
 import static org.junit.Assert.*;
 
-/** The Sabacc campaign's server side (swccg-guild/work#1802): unlocks, purse and banks, pity, Lando, saving. */
+/** The Sabacc campaign's server side (ticket 1802): unlocks, purse and banks, pity, Lando, saving. */
 public class SabaccCampaignTests {
     private static final String BOOK = "{"
             + "\"startPurse\":50,"

@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Original version of 1271_18: the text of the Virtual Block 7.1 release sheet (2010-06-18); the PC card image and the
  * Master List of 2013-04-27 print it (the Master List copy is a stale reprint). It has "If destiny + Y - Z > 8". The
  * PC website card list (by 2012-07-21, PC-E1, the current card) adds parentheses: "If (destiny + Y - Z) > 8"
- * (swccg-guild/work#236: spelling, capitals and punctuation are versions; batch C1). Same play. Anything Goes only
+ * (ticket 236: spelling, capitals and punctuation are versions; batch C1). Same play. Anything Goes only
  * (docs/legacy-versions.md).
  */
 public class Card2271_018 extends Card1271_018 {

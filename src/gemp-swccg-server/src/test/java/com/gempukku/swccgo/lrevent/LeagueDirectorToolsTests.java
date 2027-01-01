@@ -12,7 +12,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Batch 2b of the league rebuild (swccg-guild/work#1426 review B13–B16): replays, stuck and overdue games,
+ * Batch 2b of the league rebuild (ticket 1426 review B13–B16): replays, stuck and overdue games,
  * reasons in the audit, and the per-format clock (#1429, #1431, #1432, #1433).
  */
 public class LeagueDirectorToolsTests {

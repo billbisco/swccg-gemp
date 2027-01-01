@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * A tournament's custom card pool (swccg-guild/work#222), chosen on the Create Tournament form on top of a named
+ * A tournament's custom card pool (ticket 222), chosen on the Create Tournament form on top of a named
  * format: the sets the event plays (or the format's own sets), plus card-by-card exceptions. An allow admits a card
  * from a set the event leaves out; a ban removes a card from a set it plays. Cards are named by GEMP's blueprint id
  * ({@code 7_150}); a ban or allow covers every printing of that card GEMP maps to it (foils, reprints with the same

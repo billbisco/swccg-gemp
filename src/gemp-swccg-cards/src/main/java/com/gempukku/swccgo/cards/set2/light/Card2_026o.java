@@ -20,7 +20,7 @@ import java.time.LocalDate;
  * Hope rules limited it; the limit came only with the Glossary 2.0 errata), so this state may use the action any
  * number of times in each of your control phases, each use paying its costs. It overrides only that limit; all other
  * behaviour is the bare card's (Card2_026).
- * 
+ *
  */
 public class Card2_026o extends Card2_026 {
     public Card2_026o() {

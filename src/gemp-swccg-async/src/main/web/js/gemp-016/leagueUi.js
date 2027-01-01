@@ -265,7 +265,7 @@ var LeaguePages = {
         return line.append(who).append(" ").append(mode).append(" ").append(reason).append(" ").append(drop);
     },
 
-    /** Director changes that need a reason (swccg-guild/work#1431 R2). Matches NEEDS_REASON on the server. */
+    /** Director changes that need a reason (ticket 1431 R2). Matches NEEDS_REASON on the server. */
     needsReason: {"void": 1, "swap": 1, "release": 1, "extend": 1, "result": 1, "forfeit": 1, "withdraw": 1,
         "seat": 1, "assign": 1, "replay": 1, "leg-settings": 1, "change-seat": 1, "claim-seat": 1,
         "reinstate": 1, "season-dates": 1, "close-problem": 1, "reviewed": 1, "align-dates": 1, "playoffs": 1, "directors": 1},
@@ -1411,7 +1411,7 @@ LeagueDirectorUI.prototype.direct = function (fields, note) {
 };
 
 /**
- * The director's roster (swccg-guild/work#1431, Bill 12 Dec 2026): every seat, who is in it, and a Change
+ * The director's roster (ticket 1431, Bill 12 Dec 2026): every seat, who is in it, and a Change
  * button. A seat is a place in the schedule; its games and record stay with it whoever sits there. A name
  * with no GEMP account is a placeholder, whose games wait until the director links an account.
  * Used by the Events tab director view (championshipUi.js) and league-director.html.

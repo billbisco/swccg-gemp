@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * Set: Virtual Block 6.1
- * Type: 
+ * Type:
  * Title: Dash In Rogue 10
  * Original version of 1261_109: the Virtual Block 6.1 release sheet (2009-09-04) text.
  * Superseded by the PC website card list text (PC-E1, by 2012-07-21: "about to draw battle destiny" for "about to draw a battle destiny"), the current card.

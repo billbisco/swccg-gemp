@@ -3,7 +3,7 @@ package com.gempukku.swccgo.achievements;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Force drains, drain locations, and leaving a battle. swccg-guild/work remaining groups. */
+/** Force drains, drain locations, and leaving a battle. the ticket board remaining groups. */
 public final class ForceGroupAwards {
     public static final String WEAK = "your-powers-are-weak-old-man";
     public static final String DONT_UNDERESTIMATE = "dont-underestimate-the-force";

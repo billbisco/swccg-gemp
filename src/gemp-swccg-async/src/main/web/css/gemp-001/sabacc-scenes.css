@@ -1,4 +1,4 @@
-/* The Sabacc campaign's prologue scenes (swccg-guild/work#1802): sabaccScenes.js */
+/* The Sabacc campaign's prologue scenes (ticket 1802): sabaccScenes.js */
 .ss-overlay { position: fixed; inset: 0; z-index: 9000; background: #000; overflow: hidden; overflow: clip; color: #f2ead8;
     font-family: Inter, "Segoe UI", Arial, sans-serif; cursor: pointer; opacity: 1; transition: opacity .45s; }
 .ss-overlay.ss-out { opacity: 0; }

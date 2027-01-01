@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * swccg-guild/work#142 R3, game option "Objectives: deploy from hand" (Bill 2026-11-05, design A1). An Objective in
+ * ticket 142 R3, game option "Objectives: deploy from hand" (Bill 2026-11-05, design A1). An Objective in
  * hand may be deployed for free during its owner's deploy phase when each card its setup requires is in that player's
  * hand or already on the table. Its setup then deploys those cards from hand instead of Reserve Deck, and a required
  * card already on the table counts as deployed.

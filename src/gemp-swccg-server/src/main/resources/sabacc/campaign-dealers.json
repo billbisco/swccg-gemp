@@ -1,5 +1,5 @@
 {
- "source": "Campaign-only sabacc dealers for the Sabacc Campaign (swccg-guild/work#1802). Same entry shape as dealer-decks.json, plus: card (the dealer's own card, the source of the portrait), species (how they speak; null for Basic), hall (false: not offered at Hall tables), campaign (true). Each deck is the same-variant, same-side house deck from dealer-decks.json with the dealer's own card (and a few cards of their crowd) swapped in for cards of the same kind, so the wild and clone counts stay put. housePays here are the house odds outside the campaign; campaign tables use the odds in campaign.json.",
+ "source": "Campaign-only sabacc dealers for the Sabacc Campaign (ticket 1802). Same entry shape as dealer-decks.json, plus: card (the dealer's own card, the source of the portrait), species (how they speak; null for Basic), hall (false: not offered at Hall tables), campaign (true). Each deck is the same-variant, same-side house deck from dealer-decks.json with the dealer's own card (and a few cards of their crowd) swapped in for cards of the same kind, so the wild and clone counts stay put. housePays here are the house odds outside the campaign; campaign tables use the odds in campaign.json.",
  "decks": [
   {
    "id": "kitwik",

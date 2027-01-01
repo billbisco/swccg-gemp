@@ -222,7 +222,7 @@ public class ChatRequestHandler extends SwccgoServerRequestHandler implements Ur
     }
 
     /**
-     * The player menu's facts for a chat-list entry (swccg-guild/work#264, AC6): the name as stored, what it is
+     * The player menu's facts for a chat-list entry (ticket 264, AC6): the name as stored, what it is
      * (player, guest or bot) and, for an account, its player id. Nothing private.
      */
     private void setPlayerCard(Element user, String name) {
@@ -238,7 +238,7 @@ public class ChatRequestHandler extends SwccgoServerRequestHandler implements Ur
         @Override
         public int compare(String o1, String o2) {
             //put users with specific roles at the top of the list.  A role is a marker in front of the name; a
-            //space alone is not one, because names may contain spaces (swccg-guild/work#249, t122u).
+            //space alone is not one, because names may contain spaces (ticket 249, t122u).
             boolean role1 = hasRoleMarker(o1);
             boolean role2 = hasRoleMarker(o2);
             if(role1&&!role2) {

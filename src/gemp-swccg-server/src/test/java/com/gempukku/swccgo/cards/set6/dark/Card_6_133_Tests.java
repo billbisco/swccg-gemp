@@ -39,7 +39,7 @@ public class Card_6_133_Tests {
     public void WeequaySkiffMasterStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("weequaySkiffMaster").getBlueprint();
-        
+
         assertEquals("Weequay Skiff Master", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.RESTRICTED_3, card.getUniqueness());

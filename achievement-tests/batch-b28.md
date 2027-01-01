@@ -1,6 +1,6 @@
 # Batch b28: troopers, guards and courts; professions; droid types
 
-swccg-guild/work#1717 (part of #1707). Source: [proposals/pass3-factions-and-classes.md](proposals/pass3-factions-and-classes.md)
+ticket 1717 (part of #1707). Source: [proposals/pass3-factions-and-classes.md](proposals/pass3-factions-and-classes.md)
 sections A (Troopers, guards and courts, gap fills), B (Professions: accountants, tax collectors, gas miners, gunners,
 bounty hunters) and D (Droid types), with Bill's review of 19 Dec 2026 applied: 16 achiever rows, none with an inverse
 row (each is about your own board or deck theme, §3). Catalog rows:

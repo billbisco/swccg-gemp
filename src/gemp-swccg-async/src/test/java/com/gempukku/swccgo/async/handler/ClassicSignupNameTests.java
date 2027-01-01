@@ -13,7 +13,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Play's classic signup honours the guest seat names and the sign-in service's holds (swccg-guild/work#261). */
+/** Play's classic signup honours the guest seat names and the sign-in service's holds (ticket 261). */
 public class ClassicSignupNameTests {
     private static final String SECRET = "test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
     private static final URI URL = URI.create("http://login.test/internal/v1/name-check");

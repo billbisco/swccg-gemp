@@ -2783,12 +2783,19 @@ var AchievementWikiMissing = {
     "Boska!": 1,
     "Called It": 1,
     "Cloud City Revenge": 1,
+    "Could Use A Friend": 1,
+    "Didn't See A Thing": 1,
+    "Every Door In Mos Eisley": 1,
     "Fleeced": 1,
     "From Tatooine To Cloud City": 1,
+    "Imperial Colors": 1,
     "Inspection Passed": 1,
     "Never Broke": 1,
+    "Not Without A Fight": 1,
     "Old Buddy": 1,
     "Out Of The Dune Sea": 1,
+    "Read Only": 1,
+    "Repossessed": 1,
     "Supply Lines": 1,
     "The Modal Nodes": 1,
     "The Tip": 1
@@ -2801,9 +2808,13 @@ var AchievementWikiMissing = {
  * A few files drop "?" or write ": " as " - ". AchievementWikiFiles names the files that
  * exist, so the first request is the file that is there. A name missing from that snapshot
  * is still tried, so a picture uploaded later can show. Refresh: tools/achievement-wiki-files.py.
+ * The originals are 1024x1024. Play shows a plaque at 80 px or less, so it asks for the wiki's
+ * 160 px thumbnail (sharp on a phone too) and for the original only when that is missing (#1965).
+ * gameUi.js carries a copy of this file; after a change run tools/achievement-wiki-files.py.
  */
 var AchievementImages = {
-    METALS: {black: 1, silver: 1, gold: 1}
+    METALS: {black: 1, silver: 1, gold: 1},
+    THUMB: 160
 };
 
 AchievementImages.fileName = function (name, metal) {
@@ -2831,8 +2842,13 @@ AchievementImages.urlOf = function (file) {
     return "https://swccg.com/wiki/images/" + hash.charAt(0) + "/" + hash.substring(0, 2) + "/" + AchievementImages.encodeFile(file);
 };
 
+AchievementImages.thumbOf = function (file) {
+    return AchievementImages.urlOf(file).replace("/wiki/images/", "/wiki/images/thumb/")
+        + "/" + AchievementImages.THUMB + "px-" + AchievementImages.encodeFile(file);
+};
+
 /**
- * Picture addresses for one metal, best first. Empty when this snapshot knows the
+ * Picture addresses for one metal, best first: each file's thumbnail, then its original. Empty when this snapshot knows the
  * achievement has no picture, so the blank plaque stays and nothing is requested.
  */
 AchievementImages.urls = function (name, metal) {
@@ -2849,14 +2865,16 @@ AchievementImages.urls = function (name, metal) {
         else
             rest.push(candidates[i]);
     }
-    if (present.length)
-        return present.concat(rest).map(AchievementImages.urlOf);
-    if (missing && missing[String(name)])
+    if (!present.length && missing && missing[String(name)])
         return [];
-    return candidates.map(AchievementImages.urlOf);
+    var urls = [];
+    present.concat(rest).forEach(function (file) {
+        urls.push(AchievementImages.thumbOf(file), AchievementImages.urlOf(file));
+    });
+    return urls;
 };
 
-/** An <img> that tries the next wiki name if the first is missing, then hides. */
+/** An <img> that loads when it comes near the screen, tries the next address if one is missing, then hides. */
 AchievementImages.fileImg = function (name, metal) {
     var urls = AchievementImages.urls(name, metal);
     var img = $("<img alt=''>");
@@ -2864,6 +2882,7 @@ AchievementImages.fileImg = function (name, metal) {
         img.hide();
         return img;
     }
+    img.attr("loading", "lazy");        // before src, or the browser has already asked for it
     img.attr("src", urls[0]);
     var attempt = 0;
     img.on("error", function () {
@@ -5668,7 +5687,7 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
         // Send at most one answer per decision, and never one for a decision that is no longer on screen: a timer
         // (empty decision, "no actions" pass, auto-pass countdown) or a double click can fire after the answer was
-        // sent or after the next decision arrived (swccg-guild/work#1485).
+        // sent or after the next decision arrived (ticket 1485).
         if (this.pendingDecisionId == null || String(decisionId) !== String(this.pendingDecisionId))
             return;
         this.pendingDecisionId = null;
@@ -5892,7 +5911,7 @@ var GempSwccgGameUI = Class.extend({
             + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
     },
 
-    // swccg-guild/work#89: a sabacc table is dressed as the dealer's lair, with the dealer at the table and the
+    // ticket 89: a sabacc table is dressed as the dealer's lair, with the dealer at the table and the
     // table's song (off until the player turns it on; browsers do not let pages start sound by themselves).
     readSabaccTable: function (root) {
         var value = root.getAttribute("sabacc");
@@ -6262,7 +6281,7 @@ var GempSwccgGameUI = Class.extend({
     participant: function (element) {
         var participantId = element.getAttribute("participantId");
         this.allPlayerIds = element.getAttribute("allParticipantIds").split(",");
-        this.playerTeams = element.getAttribute("teams"); // one per player, with more than two (swccg-guild/work#25)
+        this.playerTeams = element.getAttribute("teams"); // one per player, with more than two (ticket 25)
         this.playerSides = element.getAttribute("sides");
         this.lastGameStats = null;
         this.bottomPlayerId = participantId;
@@ -6371,7 +6390,7 @@ var GempSwccgGameUI = Class.extend({
             val = parseInt(defaultValue);
 
         var that = this;
-        // swccg-guild/work#89: a sabacc bet gets a box to type in and quick bets
+        // ticket 89: a sabacc bet gets a box to type in and quick bets
         if (this.sabaccTable && !this.replayMode && text && text.indexOf("choose your bet") >= 0) {
             this.sabaccBetDecision(id, text, parseInt(min), parseInt(max), val);
             return;
@@ -8019,8 +8038,9 @@ var GempSwccgGameUI = Class.extend({
             return new Promise(function (resolve) {
                 var img = new Image();
                 var settled = false;
-                var timer = setTimeout(function () { finish(false); }, 8000);
-                var finish = function (ok) {
+                // A wiki that does not answer is not asked again for the next address: the popup waits for this
+                var timer = setTimeout(function () { finish(false, true); }, 8000);
+                var finish = function (ok, tooLate) {
                     if (settled)
                         return;
                     settled = true;
@@ -8028,7 +8048,7 @@ var GempSwccgGameUI = Class.extend({
                     img.onload = null;
                     img.onerror = null;
                     if (!ok) {
-                        resolve(null);
+                        resolve(tooLate ? false : null);
                         return;
                     }
                     var decoded = (img.decode ? img.decode() : Promise.resolve());
@@ -8041,11 +8061,11 @@ var GempSwccgGameUI = Class.extend({
                     finish(img.naturalWidth !== 0);
             });
         };
-        // Each name in turn (the wiki's file names differ for a few achievements). No second pass.
+        // Each address in turn: the thumbnail, the original, the other file name of a few achievements. No second pass.
         var chain = loadOnce(urls[0]);
         urls.slice(1).forEach(function (next) {
             chain = chain.then(function (img) {
-                return img != null ? img : loadOnce(next);
+                return img !== null ? img : loadOnce(next);
             });
         });
         this.achievementImageLoads[url] = chain;
@@ -8107,7 +8127,7 @@ var GempSwccgGameUI = Class.extend({
         var that = this;
         var plaque = $("<div class='achievement-plaque'></div>");
         var art = $("<div class='achievement-plaque-art'></div>");
-        if (preloaded != null) {
+        if (preloaded) {
             var img = $(preloaded);
             img.addClass("achievement-plaque-img-ready");
             art.append(img);

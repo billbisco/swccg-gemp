@@ -52,7 +52,7 @@ public final class AchievementBoard {
     }
 
     /**
-     * The earns as another player sees them (swccg-guild/work#1449): a casual game stays private, so its replay is left
+     * The earns as another player sees them (ticket 1449): a casual game stays private, so its replay is left
      * out, because anybody with a replay's link can watch it. A league or tournament game keeps its replay.
      */
     public static List<PlayerEarn> forOthers(List<PlayerEarn> earns) {

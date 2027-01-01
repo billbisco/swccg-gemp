@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#143, game option "Starting: Decipher location rules": when both players choose the same unique
+ * ticket 143, game option "Starting: Decipher location rules": when both players choose the same unique
  * starting location, both set it aside and choose again, with no conversion offered (Decipher Glossary Supplement,
  * 2002, p.19). Without it the PC rule applies: the Dark Side player is asked whether to allow conversion.
  */

@@ -139,7 +139,7 @@ public interface TestBase {
 
     /**
      * Picks the destiny card that {@link ZoneManipulation#PrepareDSDestiny(int)} /
-     * {@link ZoneManipulation#PrepareLSDestiny(int)} stacks (swccg-guild/work#1669). Normally that is the destiny pack
+     * {@link ZoneManipulation#PrepareLSDestiny(int)} stacks (ticket 1669). Normally that is the destiny pack
      * card ({@link #GetDSDestiny(int)} / {@link #GetLSDestiny(int)}), wherever it is (out of play, or back in a pile
      * after being drawn). Only when it is still waiting in the player's Reserve Deck, because the same value was
      * prepared earlier and not drawn yet, is another copy used: an earlier extra copy that has left the Reserve Deck,

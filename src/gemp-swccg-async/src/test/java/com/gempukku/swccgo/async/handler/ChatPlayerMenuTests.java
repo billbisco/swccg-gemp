@@ -16,7 +16,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-/** The chat user list carries what the player menu shows (swccg-guild/work#264, AC6), and nothing private. */
+/** The chat user list carries what the player menu shows (ticket 264, AC6), and nothing private. */
 public class ChatPlayerMenuTests {
     @Test
     public void UsersCarryKindAndPlayerId() throws Exception {

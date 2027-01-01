@@ -49,7 +49,7 @@ public class Card_2_073_Tests {
     public void TantiveIVStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("tantive").getBlueprint();
-        
+
         assertEquals("Tantive IV", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

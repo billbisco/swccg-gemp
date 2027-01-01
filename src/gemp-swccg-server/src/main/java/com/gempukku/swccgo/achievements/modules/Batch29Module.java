@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 29 (swccg-guild/work#1718): pass 3 starship and vehicle classes (factions file, sections F and G) and the
+ * Batch 29 (ticket 1718): pass 3 starship and vehicle classes (factions file, sections F and G) and the
  * Reflections combo-card and starting-credit rows (locations file, sections B2 and B3).
  * Each row is earned at most once per player per game.
  */

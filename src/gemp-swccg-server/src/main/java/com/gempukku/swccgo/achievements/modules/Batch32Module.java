@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 32 (swccg-guild/work#1721): hidden weapons and capturing, and devices not yet featured (sections 2 and 5 of
+ * Batch 32 (ticket 1721): hidden weapons and capturing, and devices not yet featured (sections 2 and 5 of
  * achievement-tests/proposals/pass3-weapons-devices-pilots.md). Rows are in catalog-b32.json. Every row is earned at
  * most once per player per game.
  */

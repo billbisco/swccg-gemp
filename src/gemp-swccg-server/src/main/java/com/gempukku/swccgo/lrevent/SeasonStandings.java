@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The one win-loss table of a league (swccg-guild/work#1434). Every seat is listed, withdrawn
+ * The one win-loss table of a league (ticket 1434). Every seat is listed, withdrawn
  * seats included, and every week counts, the final week included. Seats with the same record
  * are ordered by the event's stored random seed, as the rules call for a randomizer.
  */

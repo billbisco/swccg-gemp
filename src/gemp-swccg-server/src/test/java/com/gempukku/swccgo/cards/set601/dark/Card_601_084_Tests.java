@@ -55,7 +55,7 @@ public class Card_601_084_Tests {
     public void GeneralNevarStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("nevar").getBlueprint();
-        
+
         assertEquals("General Nevar", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

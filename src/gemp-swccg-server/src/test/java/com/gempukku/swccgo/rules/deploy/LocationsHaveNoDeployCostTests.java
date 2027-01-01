@@ -12,7 +12,7 @@ import java.util.HashMap;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#178 (Bill 2026-11-05): locations have no deploy cost. They are free, not "deploy 0", so a deploy
+ * ticket 178 (Bill 2026-11-05): locations have no deploy cost. They are free, not "deploy 0", so a deploy
  * cost comparison never matches a location, and a location still deploys for free.
  */
 public class LocationsHaveNoDeployCostTests {

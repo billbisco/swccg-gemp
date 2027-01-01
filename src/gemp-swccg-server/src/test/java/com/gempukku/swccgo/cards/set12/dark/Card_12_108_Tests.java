@@ -39,7 +39,7 @@ public class Card_12_108_Tests {
     public void JawaCoruscantDarkStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("jawa").getBlueprint();
-        
+
         assertEquals("Jawa", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

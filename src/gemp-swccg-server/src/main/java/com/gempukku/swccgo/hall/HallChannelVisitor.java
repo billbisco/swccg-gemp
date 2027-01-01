@@ -7,7 +7,7 @@ public interface HallChannelVisitor {
     public void motdChanged(String motd);
     default void pauseChanged(String notice) {
     }
-    
+
     public void serverTime(String serverTime);
     public void serverTimeMs(long serverTimeMs);
     public void newPlayerGame(String gameId);

@@ -46,7 +46,7 @@ public class Card_6_039_Tests {
     public void ShasaTielStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("shasa").getBlueprint();
-        
+
         assertEquals("Shasa Tiel", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

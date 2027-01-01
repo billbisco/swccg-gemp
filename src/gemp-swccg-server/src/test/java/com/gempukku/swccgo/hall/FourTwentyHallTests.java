@@ -13,7 +13,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-/** swccg-guild/work#224: a table with "Deck: 420" holds the host's deck to it, naming the card. */
+/** ticket 224: a table with "Deck: 420" holds the host's deck to it, naming the card. */
 public class FourTwentyHallTests {
     private static SwccgDeck deck(String name, String extra) {
         SwccgDeck deck = new SwccgDeck(name);

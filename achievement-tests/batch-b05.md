@@ -1,6 +1,6 @@
 # Batch b05: little-loved species, many groups, excluding characters from battle
 
-Ticket swccg-guild/work#1682 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
+Ticket 1682 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
 sections "Little-loved species (Bill's list)", "Many groups (rainbow decks)" and "Excluding characters from battle".
 Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b05.json`. Detection:
 `com.gempukku.swccgo.achievements.modules.Batch05Module`. Tests:
@@ -90,7 +90,7 @@ GEMP's `Filters.Bothawui_site` is any site that is part of the Bothawui system, 
 Spaceport sites deploy to [Bothawui](https://wiki.swccg.com/wiki/Bothawui). [Bothawui Operative](https://wiki.swccg.com/wiki/Bothawui_Operative)
 itself, while at a Bothawui site, "may deploy one site to Bothawui from Reserve Deck" once in each of your deploy phases,
 and [Local Uprising](https://wiki.swccg.com/wiki/Local_Uprising_/_Liberation) deploys a planet system with one ◇ site.
-Built 18 Dec 2026 as originally approved (swccg-guild/work#1702): "You have your Bothawui Operative and 2 or more Bothans
+Built 18 Dec 2026 as originally approved (ticket 1702): "You have your Bothawui Operative and 2 or more Bothans
 at Bothawui sites." The test plays the Operative's Reserve Deck action for real, so that path works in GEMP. Reading
 of the wording: the Operative counts anywhere on table; only the Bothans must be at Bothawui sites. In practice the
 Operative's own bonuses (and its site action) need it at a Bothawui site too, so most players will have it there.

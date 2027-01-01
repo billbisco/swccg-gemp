@@ -53,7 +53,7 @@ public class Card_219_026_Tests {
          * Ability: 6
          * Forfeit: 8
          * Icons: Imperial, Pilot, Warrior, Virtual Set 19
-         * Keywords: 
+         * Keywords:
          * Persona: Vader
          * Set: Virtual Set 19
          * Lore: Sought to extinguish all Jedi. Former student of Obi-Wan Kenobi. Seduced by the dark side of the Force.

@@ -41,7 +41,7 @@ public class Card_14_129_Tests {
     public void STAPBlasterCannonsStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("cannons").getBlueprint();
-        
+
         assertEquals("STAP Blaster Cannons", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

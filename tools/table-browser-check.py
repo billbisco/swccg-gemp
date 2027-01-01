@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser checks of the game page (swccg-guild/work#1458, #25). Needs Python Playwright with Chromium; no server.
+"""Browser checks of the game page (ticket 1458, #25). Needs Python Playwright with Chromium; no server.
 
     tools/table-browser-check.py game.xml.gz [more.xml.gz ...]
 

@@ -1,4 +1,4 @@
-// The new table (swccg-guild/work#1458): its model holds every card once, and its settings and views behave.
+// The new table (ticket 1458): its model holds every card once, and its settings and views behave.
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const dir = process.argv[2];
 const load = (names, globals) => {
@@ -363,7 +363,7 @@ const AutoZoom = load(['../autoZoomHandler'], {})('AutoZoom');
     assert.ok(at.left >= 0 && at.top >= 0 && at.left + at.width <= width && at.top + h * at.width / w <= height, JSON.stringify([width, left, top, at]));
 }))));
 assert.deepStrictEqual(plain(AutoZoom.placeBeside({left: 100, right: 200, top: 300, bottom: 400}, 300, 400, 1040, 992)), {left: 185, top: 150, width: 300}, 'beside the card when there is room');
-// Classic or new: which table a game opens in, what is remembered, and what happens when one fails (swccg-guild/work#1806)
+// Classic or new: which table a game opens in, what is remembered, and what happens when one fails (ticket 1806)
 const viewsWith = (saved, asked, classicSeats, screen) => {
     const kept = {data: Object.assign({}, saved), getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; }};
     const GameViews = load(['phoneScreen', '../bigGames', 'gameViews'], {screen: screen || {width: 1440, height: 900}, window: {localStorage: kept}, getUrlParam: () => asked || null})('GameViews');

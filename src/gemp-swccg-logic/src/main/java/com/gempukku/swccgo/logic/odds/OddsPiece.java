@@ -15,6 +15,7 @@ public final class OddsPiece {
     private volatile PhysicalCard _weapon;
     private volatile PhysicalCard _trap;
     private volatile int _movedInTurn;
+    private volatile int _firedInTurn = -1;
 
     public OddsPiece(PhysicalCard card, OddsSide owner, int site) {
         _card = card;
@@ -76,6 +77,15 @@ public final class OddsPiece {
     }
 
     /** The turn in which it last moved; a character moves once a turn. */
+    /** The turn this character last fired its weapon in: once a turn. */
+    public int getFiredInTurn() {
+        return _firedInTurn;
+    }
+
+    public void setFiredInTurn(int turn) {
+        _firedInTurn = turn;
+    }
+
     public int getMovedInTurn() {
         return _movedInTurn;
     }
@@ -113,7 +123,7 @@ public final class OddsPiece {
     /** Program Trap may not be deployed on R2-D2 or C-3PO. */
     public boolean canBeTrapped() {
         String title = getTitle();
-        return isDroid() && _trap == null && !title.startsWith("C-3PO") && !title.startsWith("R2-D2");
+        return isDroid() && _trap == null && !title.startsWith("C-3PO") && !isArtoo(_card);
     }
 
     /** What its printed text adds when it fires a character weapon (Janse, Greeve). */
@@ -126,9 +136,30 @@ public final class OddsPiece {
         return OddsCard.HAN_SOLO.equals(_card.getBlueprintId(true));
     }
 
+    /**
+     * The destiny number of a card. R2-D2 (2 or 5) and Artoo (1 or 6) print two, and their owner chooses; here it is
+     * always the higher one.
+     */
     public static int destiny(PhysicalCard card) {
-        Float destiny = card == null ? null : card.getBlueprint().getDestiny();
-        return destiny != null ? Math.round(destiny) : 0;
+        if (card == null)
+            return 0;
+        Float destiny = card.getBlueprint().getDestiny(), other = card.getBlueprint().getAlternateDestiny();
+        return Math.max(destiny != null ? Math.round(destiny) : 0, other != null ? Math.round(other) : 0);
+    }
+
+    /** R2-D2 under either of his names. */
+    public static boolean isArtoo(PhysicalCard card) {
+        String id = card.getBlueprintId(true);
+        return OddsCard.ARTOO.equals(id) || OddsCard.R2_D2.equals(id);
+    }
+
+    public boolean isMiningDroid() {
+        String id = _card.getBlueprintId(true);
+        return OddsCard.LIN_V8K.equals(id) || OddsCard.LIN_V8M.equals(id);
+    }
+
+    public boolean isEmperor() {
+        return OddsCard.EMPEROR_PALPATINE.equals(_card.getBlueprintId(true));
     }
 
     public static int ability(PhysicalCard card) {
@@ -144,7 +175,9 @@ public final class OddsPiece {
 
     public static int deployCost(PhysicalCard card) {
         Float cost = card.getBlueprint().getDeployCost();
-        return cost != null ? Math.round(cost) : 0;
+        int printed = cost != null ? Math.round(cost) : 0;
+        // Luke Skywalker, Jedi Knight: "Deploys -3 to Home One or Endor", and every site here is on Endor
+        return OddsCard.LUKE_SKYWALKER_JEDI_KNIGHT.equals(card.getBlueprintId(true)) ? printed - 3 : printed;
     }
 
     public static boolean isUnique(PhysicalCard card) {

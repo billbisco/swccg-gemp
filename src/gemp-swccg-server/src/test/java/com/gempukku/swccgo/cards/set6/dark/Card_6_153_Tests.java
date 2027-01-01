@@ -52,7 +52,7 @@ public class Card_6_153_Tests {
     public void DuneSeaSabaccStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("duneSeaSabacc").getBlueprint();
-        
+
         assertEquals("Dune Sea Sabacc", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

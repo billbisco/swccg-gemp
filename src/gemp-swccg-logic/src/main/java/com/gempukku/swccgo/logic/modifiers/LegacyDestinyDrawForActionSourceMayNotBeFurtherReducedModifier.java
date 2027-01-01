@@ -12,7 +12,7 @@ import com.gempukku.swccgo.logic.timing.GuiUtils;
  * further reduced." While a player draws destiny for an action whose source card is accepted by the affect filter, each
  * of those destiny draws may not end up lower than the drawn value minus the maximum reduction held by this modifier
  * (the -1 itself is a separate {@link DestinyDrawForActionSourceModifier}). Increases still apply. Applied by
- * {@link #applyLimit} from the destiny draw calculation (swccg-guild/work#346).
+ * {@link #applyLimit} from the destiny draw calculation (ticket 346).
  */
 public class LegacyDestinyDrawForActionSourceMayNotBeFurtherReducedModifier extends AbstractModifier {
     private final float _maxReduction;

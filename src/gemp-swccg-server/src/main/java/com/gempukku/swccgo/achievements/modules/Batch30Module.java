@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 30 (swccg-guild/work#1719): the location rows of achievement-tests/proposals/pass3-locations-and-combos.md,
+ * Batch 30 (ticket 1719): the location rows of achievement-tests/proposals/pass3-locations-and-combos.md,
  * sections A2 Tatooine; Dagobah, Hoth and the war rooms; Cloud City, Jabba's Palace and Coruscant; Naboo, Yavin 4 and
  * the Death Star. Rows are in catalog-b30.json. Every row is earned at most once per player per game.
  */

@@ -1,6 +1,6 @@
 # Batch b27: one-card species rows and Powerless
 
-swccg-guild/work#1716 (part of #1707). Source: [proposals/pass3-species.md](proposals/pass3-species.md), sections
+ticket 1716 (part of #1707). Source: [proposals/pass3-species.md](proposals/pass3-species.md), sections
 "Rows for the one-card species Bill named (added 19 Dec)" (14 rows) and "Any group: an opponent's total power reduced
 to 0 (added 19 Dec)" (Powerless): 15 achiever rows, no inverse rows (every row's Inverse column is "none"). Catalog
 rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b27.json`. Detection:

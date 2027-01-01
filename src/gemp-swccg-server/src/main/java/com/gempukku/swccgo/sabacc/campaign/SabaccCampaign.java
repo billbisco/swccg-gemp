@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 /**
- * The Sabacc campaign (swccg-guild/work#1802): stranded on Tatooine by Lando, you play your way across the galaxy to
+ * The Sabacc campaign (ticket 1802): stranded on Tatooine by Lando, you play your way across the galaxy to
  * Cloud City for your revenge.
  *
  * <ul>
@@ -381,7 +381,7 @@ public class SabaccCampaign {
         return gameId;
     }
 
-    // ---- Lando's last stand (swccg-guild/work#1828) ----
+    // ---- Lando's last stand (ticket 1828) ----
 
     /**
      * The last-stand table for this sitting, or null: only the last chapter's boss (Lando), not yet beaten, with his bank
@@ -457,7 +457,7 @@ public class SabaccCampaign {
         sitting._isLastStand = true;
         sitting.setEarner(table.getEarner());
         // The purse gets what the table showed: the all-in hand won (the player's money back), and at least the bank
-        // he had left (swccg-guild/work#1802 playthrough: it paid only his last credit while the table showed the win)
+        // he had left (ticket 1802 playthrough: it paid only his last credit while the table showed the win)
         CampaignState now = load(player);
         int won = Math.max(table.balance(player) - now.purse, bankLeft(now, chapter, opponent));
         sitting.settle(1, 0, null, won);
@@ -800,7 +800,7 @@ public class SabaccCampaign {
         }
 
         /**
-         * True if this opponent ends the campaign with a last stand (swccg-guild/work#1828): the last chapter's boss,
+         * True if this opponent ends the campaign with a last stand (ticket 1828): the last chapter's boss,
          * with a last-stand table for this dealer. His bank is never broken at an ordinary table, so the finale can't be
          * skipped by a big win: once it's under a quarter the sitting ends, and the next sitting is the last stand.
          */
@@ -823,7 +823,7 @@ public class SabaccCampaign {
                 if (delta > left && !_isLastStand)
                     delta = left;
                 boolean finale = !_isLastStand && hasLastStand() && !state.beaten.contains(key);
-                // The finale's boss keeps at least one credit until his last stand (swccg-guild/work#1828)
+                // The finale's boss keeps at least one credit until his last stand (ticket 1828)
                 if (finale && delta >= left)
                     delta = left - 1;
                 if (delta < -state.purse)

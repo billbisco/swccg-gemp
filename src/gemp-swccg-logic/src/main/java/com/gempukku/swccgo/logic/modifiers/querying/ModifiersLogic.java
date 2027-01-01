@@ -2886,7 +2886,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     public void performedSpecialBattlegroundDownload(String playerId) {
         _specialDownloadBattlegroundMap.put(playerId, 1);
     }
-    
+
     //endregion
 
     @Override

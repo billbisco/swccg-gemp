@@ -58,7 +58,7 @@ public class Card_1_064_Tests {
     public void SaitorrKalFasStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("skf1").getBlueprint();
-        
+
         assertEquals("Sai'torr Kal Fas", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

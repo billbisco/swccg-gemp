@@ -57,7 +57,7 @@ public class Card_5_141_Tests {
     public void FocusedAttackStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("focused").getBlueprint();
-        
+
         assertEquals("Focused Attack", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

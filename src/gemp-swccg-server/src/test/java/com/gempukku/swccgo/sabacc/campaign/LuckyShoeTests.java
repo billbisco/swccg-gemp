@@ -8,7 +8,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-/** The Test-only lucky shoe (swccg-guild/work#1802) is never on for Play or for accounts that aren't listed. */
+/** The Test-only lucky shoe (ticket 1802) is never on for Play or for accounts that aren't listed. */
 public class LuckyShoeTests {
     @Test
     public void offWithoutTestAccounts() {

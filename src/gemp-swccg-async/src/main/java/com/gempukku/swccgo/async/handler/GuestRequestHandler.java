@@ -38,7 +38,7 @@ import java.util.Map;
  * and 302s to game.html. {@code difficulty=beginner} is OzzelBot; {@code harder} (or {@code advanced}) is YodaBot.
  * {@code bot=ozzel|yoda} is also accepted. Chat is on.</li>
  * <li>{@code POST /start} (side, bot): starts a game for a guest or the logged-in player and returns its id as JSON.</li>
- * <li>{@code POST /visit}: who plays the minigames in this browser; gives a visitor a guest id (swccg-guild/work#1988).</li>
+ * <li>{@code POST /visit}: who plays the minigames in this browser; gives a visitor a guest id (ticket 1988).</li>
  * <li>{@code GET /status}: whether Play now is on, and the caller's unfinished games (in memory or saved).</li>
  * <li>{@code POST /resume} (gameId): puts one of the caller's games back in play.</li>
  * <li>{@code POST /mute} (gameId, muted): the player mutes or unmutes spectator chat in their game.</li>

@@ -1,6 +1,6 @@
 # Proposal: the space war and Admiral's Orders
 
-Ticket: swccg-guild/work#1673. Standard: [DESIGN.md](../DESIGN.md) (pool §1, points §2, inverse rows §3, wording §4,
+Ticket: 1673. Standard: [DESIGN.md](../DESIGN.md) (pool §1, points §2, inverse rows §3, wording §4,
 format §5). Research only: nothing here is in `catalog.json` or in code yet; Bill strikes or keeps rows.
 
 ## Changes from Bill's review (16 Dec 2026)

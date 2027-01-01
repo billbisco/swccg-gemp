@@ -1,4 +1,4 @@
-// The campaign host's protocol, with a stand-in for both pages, and the Hall's one tab for a campaign (swccg-guild/work#1849).
+// The campaign host's protocol, with a stand-in for both pages, and the Hall's one tab for a campaign (ticket 1849).
 // The same in a real browser, with the Sabacc campaign: tools/campaign-host-check.py
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const source = fs.readFileSync(process.argv[2], 'utf8'), hall = fs.readFileSync(process.argv[3], 'utf8');

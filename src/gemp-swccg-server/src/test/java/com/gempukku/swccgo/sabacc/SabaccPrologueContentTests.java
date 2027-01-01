@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 import static org.junit.Assert.*;
 
 /**
- * The Sabacc campaign's real prologue (swccg-guild/work#1829, prologue.json): every card it names exists, every
+ * The Sabacc campaign's real prologue (ticket 1829, prologue.json): every card it names exists, every
  * scripted table deals and ends exactly as the script says on the real engine, the coach's every step can be done,
  * and the money adds up from table to table (the beaten dealers in between included) to 30,000, down to nothing, and
  * on to a debt of 40,000 to Lando.
@@ -40,8 +40,7 @@ public class SabaccPrologueContentTests {
     private static final String PUNTER = "punter";
     private static final boolean DEBUG = false;
 
-    /** A hand as the story needs it: who wins with which totals (-1 for the loser of a perfect sabacc, which reveals at
-     *  once), the bet, and the purse and the debt to Lando after it. */
+    /** A hand as the story needs it: who wins with which totals, the bet, and the purse and the debt to Lando after it. */
     private record Played(String winner, float punter, float dealer, int bet, int purse, int debt) {
     }
 
@@ -57,9 +56,9 @@ public class SabaccPrologueContentTests {
         EXPECTED.put("lando-light-table", new Played[]{
                 new Played(PUNTER, 11, 10, 1000, 8000, 0),
                 new Played(PUNTER, 8, 14, 2000, 10000, 0),
-                new Played(PUNTER, 11, -1, 3000, 16000, 0),       // perfect sabacc: double
+                new Played(PUNTER, 11, 7, 3000, 16000, 0),        // perfect sabacc: double
                 new Played(PUNTER, 12, 13, 4000, 20000, 0),       // both bust, the player by less
-                new Played(PUNTER, 11, -1, 5000, 30000, 0)});     // perfect sabacc again: the peak
+                new Played(PUNTER, 11, 7, 5000, 30000, 0)});      // perfect sabacc again: the peak
         EXPECTED.put("lando-dark-table", new Played[]{
                 new Played(DEALER, 12, 10, 8000, 22000, 0),
                 new Played(DEALER, 10, 10, 10000, 12000, 0),      // a tie lost on more cards

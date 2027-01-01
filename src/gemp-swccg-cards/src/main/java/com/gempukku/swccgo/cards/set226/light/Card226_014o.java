@@ -62,7 +62,7 @@ public class Card226_014o extends Card226_014 {
 
         // Check condition(s)
         if (TriggerConditions.justLost(game, effectResult, Filters.and(Filters.your(self), Filters.Jedi_Survivor))){
-            
+
             PhysicalCard cardLost = ((LostFromTableResult) effectResult).getCard();
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Stack " + GameUtils.getFullName(cardLost) + " here");

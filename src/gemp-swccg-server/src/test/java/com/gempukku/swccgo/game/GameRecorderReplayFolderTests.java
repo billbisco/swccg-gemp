@@ -15,7 +15,7 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
-/** swccg-guild/work#264: replays are filed and found under the account id, so a rename never loses them. */
+/** ticket 264: replays are filed and found under the account id, so a rename never loses them. */
 public class GameRecorderReplayFolderTests {
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();

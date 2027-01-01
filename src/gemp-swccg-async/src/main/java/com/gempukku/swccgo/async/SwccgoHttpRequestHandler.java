@@ -189,7 +189,7 @@ public class SwccgoHttpRequestHandler extends SimpleChannelInboundHandler<FullHt
             cache = true;
             contentType = "audio/wav";
         } else if (fileName.endsWith(".m4a")) {
-            // the sabacc table's song (swccg-guild/work#89); with nosniff a browser won't play octet-stream audio
+            // the sabacc table's song (ticket 89); with nosniff a browser won't play octet-stream audio
             cache = true;
             contentType = "audio/mp4";
         } else if (fileName.endsWith(".mp3")) {

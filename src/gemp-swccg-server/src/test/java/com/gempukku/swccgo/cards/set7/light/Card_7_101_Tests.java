@@ -43,7 +43,7 @@ public class Card_7_101_Tests {
     public void RebelAmbushStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("rebelAmbush").getBlueprint();
-        
+
         assertEquals("Rebel Ambush", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

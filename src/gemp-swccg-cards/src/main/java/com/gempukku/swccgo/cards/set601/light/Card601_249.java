@@ -29,7 +29,7 @@ import java.util.List;
  * Title: Obi-Wan In Radiant VII
  * Current text: the PC website card list (2012-07-21 to 2013-01-11, PC-E1), which drops the quote marks around 'cloak'
  * and prints the title "Obi-Wan in Radiant VII" (small i). The release-sheet original is 2250_83 (batch C1,
- * swccg-guild/work#236).
+ * ticket 236).
  * Every publication is a version (Bill, 2026-11-11): the Virtual Cards Master List (2013-04-27, PC-E2) repeats the
  * release-sheet wording word for word (2250_83) and is the current text; the PC website card-list text
  * (PC-E1) is 2250_1083. Same play.

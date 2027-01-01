@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The player menu (swccg-guild/work#264, AC6): Player ID and Copy behind a click on a name, never beside it. */
+/** The player menu (ticket 264, AC6): Player ID and Copy behind a click on a name, never beside it. */
 public class PlayerMenuWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

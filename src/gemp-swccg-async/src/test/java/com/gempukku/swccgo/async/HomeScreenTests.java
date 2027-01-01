@@ -15,7 +15,7 @@ import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Play as an icon on a phone's home screen (swccg-guild/work#239). */
+/** Play as an icon on a phone's home screen (ticket 239). */
 public class HomeScreenTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

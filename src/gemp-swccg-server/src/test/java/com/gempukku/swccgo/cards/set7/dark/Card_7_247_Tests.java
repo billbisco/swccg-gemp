@@ -44,7 +44,7 @@ public class Card_7_247_Tests {
     public void BlastPointsStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("blastPoints").getBlueprint();
-        
+
         assertEquals("Blast Points", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

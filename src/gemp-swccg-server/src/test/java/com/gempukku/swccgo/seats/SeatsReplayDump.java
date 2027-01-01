@@ -19,7 +19,7 @@ import java.util.Map;
 
 /**
  * Plays one game with bots and writes what the server sends, exactly as the game page receives it, as replay files:
- * one for every player and one for somebody watching (swccg-guild/work#25). Not a test: run main.
+ * one for every player and one for somebody watching (ticket 25). Not a test: run main.
  * <pre>SeatsReplayDump outDir mode [pack=wc96|open40] [seed=1] [maxDecisions=6000]</pre>
  * Files: outDir/mode-pack-seed-p1.xml.gz ... and -watcher.xml.gz. The same arguments give the same files.
  */

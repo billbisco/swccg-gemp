@@ -1,7 +1,7 @@
-// The Sabacc Campaign at the table (swccg-guild/work#1802, #1803). Loaded after sabaccTable.js: when the view
+// The Sabacc Campaign at the table (ticket 1802, #1803). Loaded after sabaccTable.js: when the view
 // carries `campaign` (a campaign table), the table shows the chapter, the opponent's bank meter and your purse,
 // and every way out leads back to campaign.html instead of the Hall. Inside the campaign's page (campaignHost.js,
-// swccg-guild/work#1849) a way out tells that page the table is over, and the music plays there.
+// ticket 1849) a way out tells that page the table is over, and the music plays there.
 (function () {
     if (typeof SabaccTablePage === "undefined")
         return;
@@ -29,7 +29,7 @@
     }
 
     /**
-     * Ends a match the player deliberately walks away from before it is over (swccg-guild/work#1963): the server takes
+     * Ends a match the player deliberately walks away from before it is over (ticket 1963): the server takes
      * the table off, so nothing of it is left. A table that is over, or skipped (the skip ended it), needs nothing.
      * Then runs next.
      */

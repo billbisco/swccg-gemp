@@ -1303,7 +1303,7 @@ var GameAnimations = Class.extend({
         var that = this;
         $("#main").queue(
             function (next) {
-                // This page has places for two players' numbers; the new table reads every seat's from here (swccg-guild/work#25)
+                // This page has places for two players' numbers; the new table reads every seat's from here (ticket 25)
                 that.game.lastGameStats = element;
                 if (window.gameViews && that.game.allPlayerIds.length > 2)
                     window.gameViews.changed();
@@ -1737,7 +1737,7 @@ var GameAnimations = Class.extend({
             function (next) {
                 if (!that.game.replayMode && that.game.startTimerTick)
                     that.game.startTimerTick();
-                // The decision now on screen: only an answer for this id is sent (swccg-guild/work#1485).
+                // The decision now on screen: only an answer for this id is sent (ticket 1485).
                 that.game.pendingDecisionId = decision.getAttribute("id");
                 that.game.pendingDecisionAt = Date.now(); // hotkeyActions.js: a key pressed for the question before does not answer this one
                 var decisionType = decision.getAttribute("decisionType");

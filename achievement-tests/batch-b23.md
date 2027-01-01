@@ -1,6 +1,6 @@
 # Batch b23: creatures and devices
 
-swccg-guild/work#1700 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
+ticket 1700 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 sections 10 (Creatures) and 11 (Devices). Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b23.json`
 (20 rows: 18 achiever rows and 2 inverse rows). Detection: `com.gempukku.swccgo.achievements.modules.Batch23Module`.
 Tests: `achievements/b23/` (79 tests, all real-card games; harnesses `CreatureTable`, `DeviceTable`, `SpaceTable`;

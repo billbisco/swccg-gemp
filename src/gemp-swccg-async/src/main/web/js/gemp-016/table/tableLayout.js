@@ -1,5 +1,5 @@
 /**
- * Where the systems go (swccg-guild/work#1458): plain numbers in, a plan out, no page needed.
+ * Where the systems go (ticket 1458): plain numbers in, a plan out, no page needed.
  *
  * A plan says how wide a card picture is, which systems share a row, how many cards stand side by side in a group and
  * how many locations stand side by side in a system. plan() tries the few sensible combinations, works out the largest

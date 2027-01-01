@@ -1,5 +1,5 @@
 /*
- * What a minigame's page does when two people play (swccg-guild/work#1989): the chat is part of it, and at the end the
+ * What a minigame's page does when two people play (ticket 1989): the chat is part of it, and at the end the
  * same two can play again. Used by Podracing, Lightsaber Combat and Senate Politics, whose pages are built alike.
  */
 var ForTwo = {
@@ -15,9 +15,10 @@ var ForTwo = {
 
     /**
      * The chat: what the other one says stands in a bubble beside its button for a while, and the button keeps a mark.
-     * A click on either opens the chat. It begins with a word about whom you play.
+     * A click on either opens the chat. It begins with a word about whom you play. them: the other one's name, or at a
+     * table of more a function (line) that answers the line to show, or null; hello: the word to begin with, else as said.
      */
-    chat: function (root, prefix, them, open) {
+    chat: function (root, prefix, them, open, hello) {
         var panel = root.querySelector("." + prefix + "-chat"), button = root.querySelector("." + prefix + "-tool-chat"), timer, watch;
         var mark = document.createElement("i"), bubble = document.createElement("button");
         mark.className = "for-two-news";
@@ -59,7 +60,7 @@ var ForTwo = {
             new MutationObserver(function (changes) {
                 changes.forEach(function (c) {
                     [].forEach.call(c.addedNodes, function (n) {
-                        var text = ForTwo.said(n.textContent, them);
+                        var text = typeof them === "function" ? them(String(n.textContent || "").replace(/\s+/g, " ").trim()) : ForTwo.said(n.textContent, them);
                         if (!text || !panel.hidden)
                             return;
                         mark.hidden = false;
@@ -70,7 +71,8 @@ var ForTwo = {
         };
         if (window.MutationObserver)
             watch();
-        say("You play " + them + ". Say hello!", 7000);
+        if (hello !== "")
+            say(hello || "You play " + them + ". Say hello!", 7000);
     },
 
     /** The line, if the other one said it; else null (the game's own messages, and one's own). */

@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Batch 27 (swccg-guild/work#1716): rows for the one-card species Bill named, and Powerless (an opponent's total
+ * Batch 27 (ticket 1716): rows for the one-card species Bill named, and Powerless (an opponent's total
  * power at a location reduced to 0), from achievement-tests/proposals/pass3-species.md (added 19 Dec 2026). Rows are
  * in catalog-b27.json. Every row is earned at most once per player per game.
  */

@@ -144,7 +144,7 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.strictEqual(said.length, 2);
 }
 
-//test: ViewMode per-game storage, tablet-defaults-mobile, query override, and orientation with open keyboard (swccg-guild/work#1961, #1962)
+//test: ViewMode per-game storage, tablet-defaults-mobile, query override, and orientation with open keyboard (ticket 1961, #1962)
 {
     const storeMap = {};
     const store = {
@@ -184,7 +184,7 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.strictEqual(VM.resolve('sabacc', 412, 915, {touch: true, store, search: '?gameId=1&viewMode=desktop'}).active, 'desktop');
 }
 
-//test: phoneSizes computes sane card dimensions for upright phone, sideways phone, and tablet (swccg-guild/work#1961)
+//test: phoneSizes computes sane card dimensions for upright phone, sideways phone, and tablet (ticket 1961)
 {
     const p = Object.create(T);
     const up = p.phoneSizes(412, 915, false);
@@ -195,7 +195,7 @@ same(SabaccShowdown.settled(over()).lastResult.dealerCards, [other, six]);
     assert.ok(tab.hand >= up.hand && tab.handWidth >= up.handWidth, JSON.stringify(tab));
 }
 
-//test: Call the cheat? auto-closes any open mobile sheet so dealer cards are immediately tappable (swccg-guild/work#1961)
+//test: Call the cheat? auto-closes any open mobile sheet so dealer cards are immediately tappable (ticket 1961)
 {
     const closed = [];
     const fakeEl = () => {
@@ -253,3 +253,13 @@ same(ends('Me', 30), {title: 'You win the table', line: null});
 same(ends('Me', 0), {title: 'You win the table', line: 'Rey left the table.'});
 same(ends('Rey', 20), {title: 'Rey wins the table', line: 'You left the table.'});
 same(ends('Rey', -100), {title: 'Rey wins the table', line: null});
+
+//test: somebody watching an empty table is told what it waits for, and a visitor is not called by their id
+{
+    const at = (more) => ({role: 'spectator', punter: 'Lisa', phase: 'bet', table: {}, ...more});
+    assert.strictEqual(T.playerName(at()), 'Lisa');
+    assert.strictEqual(T.playerName(at({punter: 'guest-z6RPSHwNGcEv'})), 'a visitor');
+    assert.strictEqual(T.watchingHint(at()), 'Waiting for Lisa to bet. The cards are dealt after the bet.');
+    assert.strictEqual(T.watchingHint(at({punter: 'guest-z6RPSHwNGcEv'})), 'Waiting for the visitor to bet. The cards are dealt after the bet.');
+    assert.strictEqual(T.watchingHint(at({phase: 'hand'})), 'The cards are being shuffled.');
+}
