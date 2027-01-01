@@ -136,6 +136,7 @@ public class SabaccForTwoTests {
         bet(game, _guest, 0);
         assertTrue(game.isFinished());
         assertEquals(List.of("Host"), winners);
+        assertEquals("Host", view(game, _host).get("won"));
     }
 
     @Test

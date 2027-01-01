@@ -11,6 +11,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
     position: relative; display: flex; flex-direction: column; box-sizing: border-box; height: 100vh; height: 100dvh; overflow: hidden;
     color: var(--ink); font: 400 14px/1.4 Inter, Verdana, Arial, sans-serif; user-select: none; -webkit-user-select: none;
 }
+/* as an app on the home screen dvh can be too high: hallPhone.css */
+@media (display-mode: standalone) { #senate { height: 100%; } }
 #senate *, #senate *::before { box-sizing: border-box; }
 #senate [hidden] { display: none !important; }
 #senate button { font: inherit; color: inherit; cursor: pointer; }

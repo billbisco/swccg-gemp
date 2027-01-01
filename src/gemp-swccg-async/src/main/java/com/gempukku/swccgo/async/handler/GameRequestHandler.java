@@ -358,7 +358,8 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         boolean mayPlaytest = resourceOwner.hasType(Player.Type.ADMIN) || resourceOwner.hasType(Player.Type.PLAYTESTER);
         CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
                 getQueryParameterSafely(queryDecoder, "blueprintId"), mayPlaytest);
-        if (details == null)
+        if (details == null || CardDetails.isCampaignCard(details.id())
+                && !CardDetails.allows(_swccgoServer.getGameById(gameId).getFormat(), details.id()))
             throw new HttpProcessingException(404);
         responseWriter.writeJsonResponse(DeckRequestHandler.cardDetailsJson(details).toString());
     }

@@ -116,7 +116,7 @@ var Visitor = {
                 var text = Visitor.waiting(who.earned);
                 if (text) {
                     why.text(text);
-                    button.text("Keep it");
+                    button.text(who.earned.length > 1 ? "Keep them" : "Keep it");
                 }
             } });
         }, 1200);

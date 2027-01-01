@@ -71,7 +71,7 @@ public class InMemoryGameSaveDAO implements GameSaveDAO {
     @Override
     public int deleteLastPlayedAtOrBefore(long cutoffMillis) {
         int before = _rows.size();
-        _rows.values().removeIf(r -> r.updatedAt() <= cutoffMillis);
+        _rows.values().removeIf(r -> r.updatedAt() <= cutoffMillis && !r.owner().startsWith(KEPT_OWNER));
         return before - _rows.size();
     }
 

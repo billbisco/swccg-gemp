@@ -6,6 +6,9 @@ import java.util.List;
  * Server-side storage of saved games. Saves never come from the client.
  */
 public interface GameSaveDAO {
+    /** Owners that start with this keep their saves however long they stay away: games of a story campaign. */
+    String KEPT_OWNER = "story:";
+
     /** Inserts or replaces the save of a game. */
     void save(String gameId, String owner, GameSave save);
 

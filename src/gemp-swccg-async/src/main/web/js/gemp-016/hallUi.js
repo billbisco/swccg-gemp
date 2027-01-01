@@ -860,6 +860,14 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.append(this.playTournamentChoice);
         // Sabacc is a Beta on Test and Play (swccg-guild/work#1641)
         this.playSelectionPanel.append(this.playSabaccChoice);
+        // The Light Side Campaign has a page of its own; shown once the server has it
+        this.playStoryChoice = $("<button type='button' id='story-campaign-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><circle cx='15' cy='16' r='7' fill='#ffd27a'/><circle cx='28' cy='12' r='4' fill='#ff9c5a'/><path d='M2 34 Q14 25 24 31 T40 28 V38 H2 Z' fill='#d99a33'/></svg><span>Light Side Campaign: Biggs's Recruit</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>A story on Tatooine, played with SWCCG games against the computer.</span></button>");
+        this.playStoryChoice.button().click(function () { that.openCampaign("story-campaign.html"); }).hide();
+        this.playSelectionPanel.append(this.playStoryChoice);
+        $.ajax({ type: "GET", url: GEMP_SERVER + "/story", cache: false, dataType: "json",
+            data: getUrlParam("participantId") != null ? { participantId: getUrlParam("participantId") } : {},
+            // the server answers only those who may see it (docs/story-campaign.md)
+            success: function () { that.playStoryChoice.show(); } });
         // Podracing: its panel is in podraceSetup.js
         if (typeof PodracePanel !== "undefined" && PodracePanel) {
             this.podracePanel = new PodracePanel(this);

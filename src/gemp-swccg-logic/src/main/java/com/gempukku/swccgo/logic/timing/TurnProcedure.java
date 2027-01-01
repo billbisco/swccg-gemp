@@ -16,10 +16,12 @@ import com.gempukku.swccgo.logic.decisions.ActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
+import com.gempukku.swccgo.logic.story.StoryRules;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 import com.gempukku.swccgo.logic.timing.processes.asteroid.AsteroidGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.PlayStartingEffectsGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.StartSeatsGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.pregame.StartStoryGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.lightsaber.LightsaberGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.senate.SenateGameProcess;
 import com.gempukku.swccgo.logic.timing.processes.senatebattle.SenateBattleProcess;
@@ -110,6 +112,8 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
                     ? new AsteroidGameProcess(_game.getAsteroidTable())
                     : _game.getSabaccTable() != null
                     ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
+                    : _game.getGameState().getStory() != null
+                    ? new StartStoryGameProcess()
                     : _game.getGameState().getSeatsInPlay() != null
                     ? new StartSeatsGameProcess()
                     : new PlayStartingEffectsGameProcess(_game);
@@ -162,6 +166,8 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
 
             // Check if a winner of the game can be declared.
             _game.checkLifeForceDepleted();
+            if (_game.getGameState().getStory() != null && _actionStack.isEmpty())
+                StoryRules.afterStep(_game);
 
             // Check if an unusually large number loops since user decision, which means game is probably in a loop
             if (numSinceDecision >= 5000) {

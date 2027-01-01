@@ -258433,6 +258433,89 @@
     ]
   },
   {
+    "cardId": "502_1",
+    "title": "Fixer",
+    "slug": "fixer",
+    "slugWithSetName": "fixer-campaign",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Fixer",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "CAMPAIGN",
+    "rarity": "PM",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "ALIEN"
+    ],
+    "lore": "Runs Tosche Station in Anchorhead. Camie's boyfriend. Complains about strangers, then lies to stormtroopers for them.",
+    "gameText": "Adds 2 to power of anything he pilots. Deploys -1 to same site as Camie. Once per game, when opponent initiates a battle at same site, may use 2 Force to cancel that battle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 2.0,
+    "ability": 2.0,
+    "forfeit": 3.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "ALIEN",
+        "count": 1
+      },
+      {
+        "icon": "PILOT",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "cardId": "502_2",
+    "title": "Captain Kosh",
+    "slug": "captain-kosh",
+    "slugWithSetName": "captain-kosh-campaign",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Captain Kosh",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "CAMPAIGN",
+    "rarity": "PM",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "IMPERIAL"
+    ],
+    "lore": "Leader of the sandtroopers at the Mos Eisley docks. Writes his reports before he asks his questions.",
+    "gameText": "Once per turn, during your deploy phase, may deploy one Sandtrooper from Reserve Deck to same site; reshuffle.",
+    "deployCost": 3.0,
+    "destiny": 2.0,
+    "credits": 0,
+    "power": 2.0,
+    "ability": 3.0,
+    "forfeit": 4.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "IMPERIAL",
+        "count": 1
+      },
+      {
+        "icon": "WARRIOR",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER"
+    ]
+  },
+  {
     "cardId": "51_142",
     "title": "Gold 5",
     "slug": "gold-5",

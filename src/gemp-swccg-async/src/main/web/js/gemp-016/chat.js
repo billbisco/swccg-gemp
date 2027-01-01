@@ -230,6 +230,8 @@ var ChatBoxUI = Class.extend({
         }
         if (msgClass == undefined)
             msgClass = "chatMessage";
+        // Somebody without an account has only an id ("guest-" and 12 characters), which says nothing
+        message = String(message).replace(/\bguest-[A-Za-z0-9]{12}\b/g, "Visitor");
         var messageDiv = $("<div class='message " + msgClass + "'>" + message + "</div>");
 
         this.chatMessagesDiv.append(messageDiv);

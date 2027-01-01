@@ -190,8 +190,8 @@ catalog.forEach(function (row) {
     else
         noPicture.push(name);
 });
-assert.strictEqual(noPicture.length, 13);
-assert.strictEqual(withPicture, catalog.length - 13);
+assert.strictEqual(noPicture.length, 20);
+assert.strictEqual(withPicture, catalog.length - 20);
 assert.strictEqual(firstHits, withPicture * 3);
 
 // AC4: in-game silver and gold unlocks use the same addresses.

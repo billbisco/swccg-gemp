@@ -122,7 +122,7 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
     private void getCardDetails(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         CardDetails details = CardDetails.of(_library, _formatLibrary.getAllFormats().values(),
                 getQueryParameterSafely(new QueryStringDecoder(request.uri()), "blueprintId"), false);
-        if (details == null)
+        if (details == null || CardDetails.isCampaignCard(details.id()))
             throw new HttpProcessingException(404);
         responseWriter.writeJsonResponse(DeckRequestHandler.cardDetailsJson(details).toString());
     }

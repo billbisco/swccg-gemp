@@ -261,7 +261,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         String id = getQueryParameterSafely(queryDecoder, "blueprintId");
         CardDetails details = resourceOwner == null ? CardDetails.forVisitor(_library, _formatLibrary.getAllFormats().values(), id)
                 : CardDetails.of(_library, _formatLibrary.getAllFormats().values(), id, mayPlaytest);
-        if (details == null)
+        if (details == null || !mayPlaytest && CardDetails.isCampaignCard(details.id()))
             throw new HttpProcessingException(404);
         JSONObject json = cardDetailsJson(details);
         SwccgFormat chosen = _formatLibrary.getFormat(getQueryParameterSafely(queryDecoder, "format"));

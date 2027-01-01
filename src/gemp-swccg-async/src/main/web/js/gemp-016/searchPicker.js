@@ -20,6 +20,7 @@
  *   empty        what to say when there is nothing to choose, or a function that says it
  *   groups       function (items): [names]: buttons that show one group only; an item says its own with "group"
  *   tools        function (): [{text, run}], buttons below the list
+ *   hint         {about: {text, href}, text, link: {text, href}}: a line for who is new, below the list
  *   onShow       function (value): the field shows this value now, whoever set it
  * Player text is only ever set as text.
  */
@@ -129,6 +130,13 @@ class SearchPicker {
         this.list = popup.appendChild(make("div", "sp-list", {role: "listbox", tabindex: "-1", id: this.id + "-list", "aria-label": this.settings.title}));
         this.foot = popup.appendChild(make("div", "sp-foot"));
         this.count = popup.appendChild(make("div", "sp-count", {role: "status"}));
+        if (this.settings.hint) {
+            const hint = popup.appendChild(make("div", "sp-hint")), given = this.settings.hint;
+            const link = (to) => hint.appendChild(make("a", "sp-link", {href: to.href, target: "_blank", rel: "noopener noreferrer"})).textContent = to.text;
+            link(given.about);
+            hint.append(" " + given.text + " ");
+            link(given.link);
+        }
 
         this.input.value = typed || "";
         this.input.addEventListener("input", () => this.draw());

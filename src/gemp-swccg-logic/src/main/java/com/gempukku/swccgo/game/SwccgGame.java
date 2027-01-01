@@ -166,6 +166,10 @@ public interface SwccgGame {
         throw new UnsupportedOperationException("Not a Senate debate");
     }
 
+    /** Ends a story campaign's game by one of the story's own rules. */
+    default void endStoryGame(String winner, String reason) {
+    }
+
     /**
      * The Senate Battle this game is played as, or null for a normal game of the card game.
      * @return the battle, or null

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "story-could-use-a-friend",
+    "name": "Could Use A Friend",
+    "description": "You finish the arrest at Docking Bay 94 in the Light Side campaign after Biggs arrives.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "story-not-without-a-fight",
+    "name": "Not Without A Fight",
+    "description": "You deplete Captain Kosh's Force in the arrest in the Light Side campaign.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "story-didnt-see-a-thing",
+    "name": "Didn't See A Thing",
+    "description": "You run from the prefect's office in the Light Side campaign.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "story-read-only",
+    "name": "Read Only",
+    "description": "You break into the prefect's office in the Light Side campaign.",
+    "points": 2,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "story-every-door-in-mos-eisley",
+    "name": "Every Door In Mos Eisley",
+    "description": "You finish the jobs for Debnoli, the Jawas, the moisture farmers, the ronto and Beggar's Canyon in the Light Side campaign before you light the signal.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "story-repossessed",
+    "name": "Repossessed",
+    "description": "You take back your freighter and leave Tatooine in the Light Side campaign.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "story-imperial-colors",
+    "name": "Imperial Colors",
+    "description": "You take the Sentinel-class landing craft and leave Tatooine in the Light Side campaign.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  }
+]

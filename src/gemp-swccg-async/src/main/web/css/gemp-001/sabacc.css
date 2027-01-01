@@ -248,6 +248,8 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; ove
 
 /* ---- dynamic viewport, view switcher, portrait zoom, and native mobile layout (swccg-guild/work#1961, #1962) ---- */
 @supports (height: 100dvh) { html, body, #sabacc-viewport { height: 100dvh; } }
+/* as an app on the home screen dvh can be too high: hallPhone.css */
+@media (display-mode: standalone) { html, body, #sabacc-viewport { height: 100%; } }
 .sb-only-phone, .sb-rules-place { display: none; }
 .sb-opponent { cursor: pointer; }
 .sb-cheat-target .sb-card { box-shadow: 0 0 0 3px #f5c75a, 0 0 22px rgba(245,199,90,0.75); }
@@ -809,3 +811,4 @@ body.sb-phone:not(.sb-side) #sabacc-stage > .sb-medallion-note {
 
 /* a table of two people (swccg-guild/work#1989): the other one's points */
 .sb-their-points { margin-top: 2px; font: 600 15px Inter, sans-serif; color: #f0d9a8; text-shadow: 0 1px 6px #000; }
+body:not(.sb-phone) .sb-people > .sb-opponent-name { top: 254px; }
