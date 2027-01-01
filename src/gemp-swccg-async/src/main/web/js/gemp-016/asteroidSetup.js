@@ -119,7 +119,7 @@ var AsteroidPanel = Class.extend({
 
         this.panel = $("<div id='create-asteroids' class='table-form inner-table-form lightsaber-setup senate-setup' style='display:none'></div>");
         this.panel.append("<h1 class='play-form-heading'>Asteroid Dogfight <span class='sabacc-beta-tag senate-beta-tag'>Beta</span></h1>");
-        this.panel.append("<p class='play-subtitle'>Two ships in an asteroid field. Dodge the rocks, shoot straight, and keep track of your Asteroid Field cards: drawn at the right moment, one wins the game.</p>");
+        this.panel.append("<p class='play-subtitle'>Two ships in an asteroid field. Three hits destroy a ship, and an Asteroid Field drawn at the right moment does it at once. Keep track of yours.</p>");
         this.shipCards = $("<div class='lightsaber-duelists' role='radiogroup' aria-label='Your ship'></div>");
         this.about = $("<div class='lightsaber-about' aria-live='polite'></div>");
         this.panel.append(this.part("Your ship", this.shipCards).append(this.about));
@@ -269,7 +269,7 @@ var AsteroidPanel = Class.extend({
             return;
         this.about.append($("<img class='asteroid-ship' alt=''>").attr("src", "images/asteroids/ship-" + ship.id + ".webp"));
         this.about.append($("<div class='lightsaber-about-name'></div>").append($("<b></b>").text(ship.name)).append($("<span></span>").text(ship.shipName)));
-        this.about.append($("<div class='lightsaber-perk'></div>").text("Maneuver " + ship.maneuver + " \u00b7 Hull " + ship.hull + " \u00b7 " + ship.weapon.title + ": " + ship.weapon.text));
+        this.about.append($("<div class='lightsaber-perk'></div>").text("Maneuver " + ship.maneuver + " \u00b7 " + ship.weapon.title + ": " + ship.weapon.text));
         for (var i = 0; i < ship.abilities.length; i++)
             this.about.append($("<div class='lightsaber-perk'></div>").text(ship.abilities[i]));
         this.about.append($("<div class='lightsaber-blurb'></div>").text(ship.blurb + (ship.underdog ? " An underdog: seldom wins, and pays more." : "")));

@@ -3,8 +3,10 @@ var SenateMusic = (function () {
     /** The gain at full volume (the track is a loud one), and the rest between two times, in milliseconds. */
     var LEVEL = 0.3, REST = 20000;
 
-    function SenateMusic(src) {
+    /** @param rest the silence before it plays again, in milliseconds, if not 20 seconds */
+    function SenateMusic(src, rest) {
         this.src = src;
+        this.rest = rest != null ? rest : REST;
         this.volume = 35;
         this.muted = false;
         try {
@@ -44,7 +46,7 @@ var SenateMusic = (function () {
             this.track = new Audio(this.src);
             this.ctx.createMediaElementSource(this.track).connect(this.gain);
             this.track.addEventListener("ended", function () {
-                that.resting = setTimeout(function () { that.resting = null; that.level(); }, REST);
+                that.resting = setTimeout(function () { that.resting = null; that.level(); }, that.rest);
             });
             this.level();
         } catch (e) { this.track = null; }

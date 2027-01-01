@@ -58,7 +58,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
 .as-pips .as-on { border-color: var(--hull); background: var(--hull); }
 .as-low .as-pips .as-on { border-color: var(--low); background: var(--low); }
 .as-air { position: relative; flex: 1; min-height: 60px; display: flex; align-items: center; justify-content: center; }
-.as-ship { max-width: min(92%, 560px); max-height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8)); animation: as-float 6s ease-in-out infinite alternate; }
+.as-ship { max-width: min(92%, 560px); max-height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 0 1.5px rgba(205, 220, 245, 0.55)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8)); animation: as-float 6s ease-in-out infinite alternate; }
 .as-side-1 .as-ship { animation-delay: -3s; }
 .as-ship.as-away { visibility: hidden; }
 .as-ship.as-gone { opacity: 0; transition: opacity 0.25s; }
@@ -100,6 +100,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
 .as-middle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 0; }
 .as-draw-card { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; max-width: 100%; }
 .as-draw-card h2 { font-size: 19px; font-weight: 600; text-align: center; text-shadow: 0 1px 5px #000; }
+.as-held { display: flex; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: none; }
 .as-draw-card .as-face { flex: 0 1 auto; width: auto; height: min(34vh, 380px); min-height: 90px; box-shadow: 0 0 0 3px var(--mine, #fff), 0 14px 50px #000; }
 .as-sum { padding: 6px 14px 8px; border-radius: 10px; background: rgba(7, 8, 12, 0.9); font-size: 17px; text-align: center; }
 .as-adds { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; font-size: 24px; font-weight: 700; }
@@ -130,11 +131,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
 .as-card { flex: 0 1 var(--card); min-width: 78px; display: flex; flex-direction: column; gap: 4px; }
 .as-card-face { position: relative; width: 100%; padding: 0; border: 3px solid transparent; border-radius: 9px; background: none; }
 #asteroids .as-can .as-card-face { border-color: var(--amber); }
-.as-destiny { position: absolute; right: 4px; bottom: 4px; min-width: 28px; height: 28px; border-radius: 50%; background: #07080c; border: 2px solid #fff; font-size: 16px; font-weight: 700; line-height: 24px; text-align: center; }
 .as-card-foot { display: flex; gap: 3px; min-height: 36px; }
 #asteroids .as-card-do { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 2px 3px; border: 0; border-radius: 6px; background: var(--amber); color: #1c1200; font-size: 15px; font-weight: 700; line-height: 1.1; }
 #asteroids .as-card-back { border: 1px solid #6a7180; background: #1c202b; color: #fff; font-weight: 500; }
 .as-card-do:hover { filter: brightness(1.15); }
+
+.as-card-why { flex: 1; align-self: center; padding: 2px 3px; color: var(--soft); font-size: 14px; line-height: 1.15; text-align: center; }
+.as-phases { display: flex; justify-content: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.as-phase { flex: 0 1 118px; }
+#asteroids .as-phase > * { display: block; width: 100%; padding: 3px 6px 2px; border: 0; border-bottom: 3px solid var(--line); background: none; color: #98a1b3; font-size: 15px; line-height: 1.35; text-align: center; white-space: nowrap; }
+#asteroids .as-phase-done > * { border-color: var(--mine); }
+#asteroids .as-phase-now > * { border-color: var(--mine); border-radius: 6px 6px 0 0; background: var(--mine); color: #0a0c12; font-weight: 700; }
+#asteroids .as-phase-open > * { color: #fff; }
+#asteroids .as-phase-open > *:hover { border-color: #fff; }
 
 /* ---- a question in the middle of things */
 #asteroids > .as-prompt { position: absolute; z-index: 10; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); padding: 12px 16px 14px; border: 3px solid var(--amber); border-radius: 14px; background: #07080c; box-shadow: 0 10px 40px #000; animation: as-fade 0.2s; }
@@ -251,7 +260,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     #asteroids .as-tool { width: 32px; height: 32px; padding: 6px; }
     .as-stage { padding: 2px 8px; gap: 6px; grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr); }
     .as-side { gap: 2px; }
-    .as-side-1 { padding-top: 34px; }
+    .as-side-1 { padding-top: 38px; }
     .as-who img { width: 30px; height: 30px; border-radius: 6px; }
     .as-who b { font-size: 14px; }
     .as-who span { display: none; }
@@ -274,12 +283,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     .as-adds i { font-size: 12px; }
     .as-verdict, .as-stamp { font-size: 16px; }
     .as-call { min-height: 18px; font-size: 13px; }
+    .as-phases { grid-column: 1; }
+    #asteroids .as-phase > * { padding: 1px 2px; font-size: 11px; }
+    .as-card-why { font-size: 11px; }
     .as-desk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2px 8px; padding: 4px 8px 5px; }
     .as-status { min-height: 18px; font-size: 13px; }
-    .as-actions { grid-column: 1; grid-row: 2; align-content: flex-start; gap: 4px; min-height: 0; }
-    .as-hand { grid-column: 2; grid-row: 1 / 3; justify-content: safe flex-end; gap: 4px; min-height: 118px; }
+    .as-status { grid-column: 1; }
+    .as-actions { grid-column: 1; grid-row: 3; align-content: flex-start; gap: 4px; min-height: 0; }
+    .as-hand { grid-column: 2; grid-row: 1 / 4; justify-content: safe flex-end; gap: 4px; min-height: 118px; }
     .as-card { min-width: 58px; flex-shrink: 0; gap: 2px; }
-    .as-destiny { min-width: 20px; height: 20px; font-size: 12px; line-height: 17px; }
     .as-card-foot { flex-direction: column; min-height: 0; }
     #asteroids .as-card-do { min-height: 26px; font-size: 12px; }
     .as-can .as-card-back { display: none; }
@@ -340,7 +352,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     .as-chip:nth-of-type(n+8) { display: none; }
     .as-draw-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 12px; }
     .as-draw-card h2 { grid-column: 2; align-self: end; font-size: 16px; }
-    .as-draw-card .as-face { grid-column: 1; grid-row: 1 / 3; height: min(100cqh - 26px, 190px); min-height: 0; }
+    .as-held { grid-column: 1; grid-row: 1 / 3; }
+    .as-draw-card .as-face { height: min(100cqh - 26px, 190px); min-height: 0; }
     .as-sum { grid-column: 2; align-self: start; }
     .as-adds { font-size: 18px; }
     .as-adds i { font-size: 14px; }
@@ -349,6 +362,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     .as-middle { gap: 2px; }
     .as-call { min-height: 22px; font-size: 15px; }
     .as-desk { padding: 4px 8px 8px; gap: 4px; }
+    .as-phases { gap: 2px; }
+    .as-phase { flex: 1 1 0; }
+    #asteroids .as-phase > * { padding: 2px 0 1px; font-size: 13px; }
+    .as-card-why { font-size: 13px; }
     .as-status { min-height: 22px; font-size: 16px; }
     .as-actions { gap: 6px; }
     #asteroids .as-btn { font-size: 16px; padding: 4px 12px; }

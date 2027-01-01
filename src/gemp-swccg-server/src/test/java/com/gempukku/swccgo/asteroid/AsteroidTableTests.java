@@ -28,10 +28,6 @@ public class AsteroidTableTests {
         Dogfight game = new Dogfight(light, dark, 5);
         game.hand(LIGHT);
         game.hand(DARK);
-        game.until(DARK, "turn");
-        game.choose(DARK, "end", null);
-        game.until(LIGHT, "turn");
-        game.choose(LIGHT, "end", null);
         if (LIGHT.equals(active)) {
             game.top(LIGHT, 1);
             game.until(DARK, "turn");
@@ -88,7 +84,7 @@ public class AsteroidTableTests {
         for (AsteroidShips.Entry ship : AsteroidShips.get().all()) {
             SwccgCardBlueprint blueprint = Dogfight.LIBRARY.getSwccgoCardBlueprint(ship.getShip());
             assertEquals(ship.getId(), ship.getSide(), blueprint.getSide());
-            assertEquals(ship.getId() + " hull is the forfeit", blueprint.getForfeit(), ship.getHull(), 0);
+            assertEquals("every ship has the same hull", 3, ship.getHull());
             assertTrue(ship.getId() + " maneuver", ship.getManeuver() >= blueprint.getManeuver());
             assertEquals(ship.getId(), 24, ship.getCards().size());
             assertTrue(seats.add(ship.getSeatId()));
@@ -102,19 +98,15 @@ public class AsteroidTableTests {
     // ---- turns
 
     @Test
-    public void darkGoesFirstAndNobodyMeetsAsteroidsInTheFirstTurn() {
+    public void darkGoesFirstAndTheAsteroidsComeAtOnce() {
         Dogfight game = new Dogfight("han", "fel", 3);
         assertEquals(DARK, game.asked());
+        assertTrue(game.fighter(LIGHT).hasArrived() && game.fighter(DARK).hasArrived());
+        game.hand(DARK);
+        game.hand(LIGHT);
+        game.top(LIGHT, 1);
         game.until(DARK, "turn");
-        assertNull(last(game, "asteroidDestiny"));
-        assertFalse("nobody to fire at yet", game.can(DARK, "fire", null));
-        game.choose(DARK, "end", null);
-        game.until(LIGHT, "turn");
-        assertNull(last(game, "asteroidDestiny"));
-        assertTrue(game.can(LIGHT, "fire", null) || game.state().getForcePile(LIGHT).isEmpty());
-        game.choose(LIGHT, "end", null);
-        game.until(DARK, "turn");
-        assertNotNull(last(game, "asteroidDestiny"));
+        assertEquals(DARK, last(game, "asteroidDestiny").getExtra().get("target"));
     }
 
     @Test
@@ -127,16 +119,75 @@ public class AsteroidTableTests {
     }
 
     @Test
-    public void phasesDoNotComeBack() {
+    public void everythingHasItsPhase() {
         Dogfight game = at("han", "fel", LIGHT);
-        game.hand(LIGHT, DogfightCard.ASTEROID_FIELD_LIGHT, DogfightCard.SPECIAL_MODIFICATIONS, DogfightCard.STEADY_AIM);
+        game.hand(LIGHT, DogfightCard.ASTEROID_FIELD_LIGHT, DogfightCard.STEADY_AIM);
+        game.force(LIGHT, 2);
         game.top(DARK, 1);
         game.until(LIGHT, "turn");
-        game.force(LIGHT, 3);
-        game.hand(LIGHT, DogfightCard.ASTEROID_FIELD_LIGHT, DogfightCard.SPECIAL_MODIFICATIONS);
-        game.choose(LIGHT, "deploy", DogfightCard.ASTEROID_FIELD_LIGHT);
+        assertEquals("control", game.table.getPhase());
+        assertTrue(game.can(LIGHT, "return", null));
+        for (String later : new String[]{"deploy", "fire", "draw", "end"})
+            assertFalse(later, game.can(LIGHT, later, null));
+        game.phase(LIGHT, "deploy");
+        assertTrue(game.can(LIGHT, "deploy", DogfightCard.ASTEROID_FIELD_LIGHT));
         assertFalse("the control phase is over", game.can(LIGHT, "return", null));
-        assertEquals(2, game.table.getSectors().size());
+        game.choose(LIGHT, "deploy", DogfightCard.ASTEROID_FIELD_LIGHT);
+        assertEquals("nothing else to deploy", "battle", game.table.getPhase());
+        assertTrue(game.can(LIGHT, "fire", null));
+        game.choose(LIGHT, "next", null);
+        assertEquals("the Falcon does nothing in its move phase", "draw", game.table.getPhase());
+        assertFalse(game.can(LIGHT, "fire", null));
+        assertTrue(game.can(LIGHT, "draw", null) && game.can(LIGHT, "end", null));
+    }
+
+    @Test
+    public void aCardThatCannotBePlayedSaysWhy() {
+        Dogfight game = at("han", "fel", LIGHT);
+        game.hand(LIGHT, DogfightCard.ASTEROID_FIELD_LIGHT, DogfightCard.STEADY_AIM, DogfightCard.A_FEW_MANEUVERS);
+        game.top(DARK, 1);
+        game.until(LIGHT, "turn");
+        assertEquals(Set.of("Deploy phase", "When you fire"), new HashSet<>(game.table.getWhyNot(LIGHT).values()));
+    }
+
+    @Test
+    public void maneuversMayBePlayedAtAnyTime() {
+        Dogfight game = at("dash", "mianda", DARK);
+        game.hand(DARK, DogfightCard.DARK_MANEUVERS, DogfightCard.DARK_MANEUVERS, DogfightCard.TALLON_ROLL);
+        game.top(LIGHT, 1);
+        game.until(DARK, "turn");
+        game.top(DARK, 1);
+        game.top(LIGHT, 2);
+        game.phase(DARK, "battle");
+        game.choose(DARK, "play", DogfightCard.DARK_MANEUVERS);
+        assertEquals(6, game.fighter(DARK).getManeuver());
+        assertFalse("not cumulative", game.can(DARK, "play", DogfightCard.DARK_MANEUVERS));
+        // 1 + power 4 + maneuver 6 against 2 + power 6
+        game.choose(DARK, "play", DogfightCard.TALLON_ROLL);
+        assertEquals(2, game.fighter(LIGHT).getHull());
+    }
+
+    @Test
+    public void aUniqueInterruptIsPlayedOnceATurn() {
+        Dogfight game = at("han", "fel", DARK);
+        game.hand(DARK, DogfightCard.CLOSE_CALL, DogfightCard.CLOSE_CALL);
+        game.top(LIGHT, 0, 0);
+        game.answer(DARK, 0);
+        game.choose(DARK, "play", DogfightCard.CLOSE_CALL);
+        assertEquals("the second copy does not help in the same turn", LIGHT, game.table.getWinner());
+    }
+
+    @Test
+    public void theComputerKeepsADestinyThatHits() {
+        Dogfight game = at("han", "mianda", LIGHT);
+        game.top(DARK, 1);
+        game.force(LIGHT, 2);
+        game.until(LIGHT, "turn");
+        game.top(LIGHT, 5, 6);
+        game.choose(LIGHT, "fire", null);
+        assertTrue(game.can(LIGHT, "redraw", null));
+        int answer = Integer.parseInt(game.players.get(LIGHT).decide(LIGHT, game.feedback.getAwaitingDecision(LIGHT), game.state()));
+        assertEquals("pass", game.table.getOptions(LIGHT).get(answer).action());
     }
 
     // ---- asteroid destiny
@@ -148,9 +199,9 @@ public class AsteroidTableTests {
             game.sectors(sectors);
             game.top(DARK, 4);
             game.until(LIGHT, "turn");
-            // maneuver 4: destiny 4 is a near miss alone, and costs 1 hull for each further sector
+            // maneuver 4: destiny 4 is a near miss alone, and a hit with any further sector
             assertEquals(4f + sectors - 1, (Float) last(game, "asteroidDestiny").getExtra().get("total"), 0);
-            assertEquals(5 - (sectors - 1), game.fighter(LIGHT).getHull());
+            assertEquals(sectors == 1 ? 3 : 2, game.fighter(LIGHT).getHull());
         }
     }
 
@@ -175,7 +226,7 @@ public class AsteroidTableTests {
         game.choose(LIGHT, "other", DogfightCard.BLUE_MILK);
         game.until(LIGHT, "turn");
         assertNull(game.table.getWinner());
-        assertEquals(7, game.fighter(LIGHT).getHull());
+        assertEquals(3, game.fighter(LIGHT).getHull());
     }
 
     @Test
@@ -226,7 +277,7 @@ public class AsteroidTableTests {
         game.top(DARK, 1, 6);
         game.answer(LIGHT, 0);
         game.choose(DARK, "play", DogfightCard.CLOSE_CALL);
-        assertEquals(3, game.fighter(LIGHT).getHull());
+        assertEquals(2, game.fighter(LIGHT).getHull());
     }
 
     @Test
@@ -238,7 +289,7 @@ public class AsteroidTableTests {
         game.answer(DARK, 0);
         game.choose(DARK, "play", DogfightCard.TAKE_EVASIVE_ACTION);
         game.until(DARK, "turn");
-        assertEquals("5 - 3 against maneuver 2", 4, game.fighter(DARK).getHull());
+        assertEquals("5 - 3 against maneuver 2", 3, game.fighter(DARK).getHull());
         assertEquals(1, game.state().getLostPile(DARK).size());
     }
 
@@ -262,7 +313,7 @@ public class AsteroidTableTests {
         game.answer(DARK, 0);
         game.choose(LIGHT, "play", DogfightCard.CORELLIAN_SLIP);
         game.until(DARK, "turn");
-        assertEquals(3, game.fighter(DARK).getHull());
+        assertEquals("6 against maneuver 6 - 1", 2, game.fighter(DARK).getHull());
         game.choose(DARK, "end", null);
         assertEquals(6, game.fighter(DARK).getManeuver());
     }
@@ -274,7 +325,7 @@ public class AsteroidTableTests {
         game.top(DARK, 6);
         game.answer(LIGHT, 0);
         game.choose(LIGHT, "play", DogfightCard.A_FEW_MANEUVERS);
-        assertEquals("6 against maneuver 4 + 2", 5, game.fighter(LIGHT).getHull());
+        assertEquals("6 against maneuver 4 + 2", 3, game.fighter(LIGHT).getHull());
         assertEquals(6, game.fighter(LIGHT).getManeuver());
     }
 
@@ -287,7 +338,7 @@ public class AsteroidTableTests {
         game.answer(LIGHT, 0);
         game.choose(LIGHT, "play", DogfightCard.A_FEW_MANEUVERS);
         game.choose(DARK, "play", DogfightCard.TOO_FAST);
-        assertEquals(3, game.fighter(LIGHT).getHull());
+        assertEquals(2, game.fighter(LIGHT).getHull());
         assertEquals("a canceled card is lost", 1, game.state().getLostPile(LIGHT).size());
 
         game = at("dash", "rhymer", DARK);
@@ -312,12 +363,12 @@ public class AsteroidTableTests {
     }
 
     @Test
-    public void aWeaponTakesWhatIsOverManeuverOffTheHull() {
+    public void aTotalOverTheManeuverTakesOneHull() {
         Dogfight game = toFire("han", "mianda", 1);
         game.top(LIGHT, 5);
         game.choose(LIGHT, "fire", null);
         game.until(LIGHT, "turn");
-        assertEquals("5 + 1 against maneuver 4", 1, game.fighter(DARK).getHull());
+        assertEquals("5 + 1 against maneuver 4: 1 hull, by however much it is over", 2, game.fighter(DARK).getHull());
         assertFalse("one shot each turn", game.can(LIGHT, "fire", null));
     }
 
@@ -372,11 +423,11 @@ public class AsteroidTableTests {
         game.hand(LIGHT, DogfightCard.HOLD_TOGETHER);
         game.top(LIGHT, 1);
         game.until(DARK, "turn");
-        game.top(DARK, 6);
+        game.top(DARK, 5);
         game.choose(DARK, "fire", null);
         game.choose(LIGHT, "play", DogfightCard.HOLD_TOGETHER);
         game.until(DARK, "turn");
-        assertEquals("6 - 2 + 1 against maneuver 4", 4, game.fighter(LIGHT).getHull());
+        assertEquals("5 - 2 + 1 against maneuver 4", 3, game.fighter(LIGHT).getHull());
     }
 
     @Test
@@ -386,7 +437,7 @@ public class AsteroidTableTests {
         game.choose(LIGHT, "fire", null);
         game.choose(LIGHT, "redraw", null);
         game.until(LIGHT, "turn");
-        assertEquals(1, game.fighter(DARK).getHull());
+        assertEquals(2, game.fighter(DARK).getHull());
     }
 
     @Test
@@ -399,8 +450,6 @@ public class AsteroidTableTests {
         game.choose(LIGHT, "play", DogfightCard.STAY_SHARP);
         game.until(LIGHT, "turn");
         assertEquals("2 + 1 + 2 for Han against maneuver 4", 2, game.fighter(DARK).getHull());
-        game.force(LIGHT, 1);
-        assertEquals("control", game.table.getPhase());
     }
 
     @Test
@@ -432,7 +481,7 @@ public class AsteroidTableTests {
     }
 
     @Test
-    public void tallonRollComparesAndTheLoserTakesTheDifference() {
+    public void tallonRollComparesAndTheLoserTakesAHit() {
         Dogfight game = at("dash", "mianda", DARK);
         game.hand(DARK, DogfightCard.TALLON_ROLL);
         game.top(LIGHT, 1);
@@ -453,8 +502,8 @@ public class AsteroidTableTests {
         game.choose(DARK, "play", DogfightCard.TALLON_ROLL);
         game.choose(LIGHT, "play", DogfightCard.CORELLIAN_SLIP);
         // and maneuver 4 and ability 3 for the Light Side
-        assertEquals(0, game.fighter(DARK).getHull());
-        assertEquals(LIGHT, game.table.getWinner());
+        assertEquals(2, game.fighter(DARK).getHull());
+        assertEquals(3, game.fighter(LIGHT).getHull());
 
         game = at("lando", "mianda", DARK);
         game.hand(DARK, DogfightCard.TALLON_ROLL);
@@ -466,7 +515,7 @@ public class AsteroidTableTests {
     // ---- cards on table and in the piles
 
     @Test
-    public void specialModificationsStayAndStrengthenTheFalcon() {
+    public void specialModificationsStay() {
         Dogfight game = at("han", "fel", LIGHT);
         game.hand(LIGHT, DogfightCard.SPECIAL_MODIFICATIONS);
         game.top(DARK, 1);
@@ -474,7 +523,6 @@ public class AsteroidTableTests {
         game.until(LIGHT, "turn");
         game.choose(LIGHT, "deploy", DogfightCard.SPECIAL_MODIFICATIONS);
         assertEquals(8, game.fighter(LIGHT).getManeuver());
-        assertEquals(9, game.fighter(LIGHT).getHull());
         game.choose(LIGHT, "end", null);
         assertEquals(8, game.fighter(LIGHT).getManeuver());
     }

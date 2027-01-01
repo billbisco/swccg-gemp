@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.timing.processes.asteroid;
 
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -67,8 +68,8 @@ public class AsteroidGameProcess implements GameProcess {
 
     private final AsteroidTable _table;
     private final Deque<Step> _todo = new ArrayDeque<>();
-    /** How far the turn has come: what belongs to an earlier phase can't be done any more. */
-    private int _reached;
+    /** The phase the turn is in, from the control phase on. */
+    private int _phase;
     private int _passes;
     /** Who was asked about the destiny drawn last whether to dodge it. */
     private Dogfighter _dodgeAsked;
@@ -122,6 +123,13 @@ public class AsteroidGameProcess implements GameProcess {
         Dogfighter first = _table.getFighters().get(0), second = _table.getFighters().get(1);
         gameState.sendMessage(GameUtils.getCardLink(first.getShipCard()) + " against " + GameUtils.getCardLink(second.getShipCard()) + " in the asteroid field at "
                 + GameUtils.getCardLink(_table.getSystem()) + ".");
+        // Both ships are among the asteroids from the start
+        _todo.add(g -> {
+            for (Dogfighter fighter : _table.getFighters()) {
+                fighter.arrive();
+                log(g, "arrive", fighter, fighter.getName() + " flies into the asteroid field.");
+            }
+        });
         _todo.add(this::askForBet);
         _todo.add(g -> {
             for (Dogfighter fighter : _table.getFighters())
@@ -186,7 +194,7 @@ public class AsteroidGameProcess implements GameProcess {
     private void startTurn(SwccgGame game, Dogfighter active) {
         _table.nextTurn(active);
         _table.setPhase("activate");
-        _reached = CONTROL;
+        _phase = CONTROL;
         log(game, "turn", active, possessive(active.getName()) + " turn.");
         _todo.add(g -> askToActivate(g, active));
     }
@@ -208,18 +216,11 @@ public class AsteroidGameProcess implements GameProcess {
             log(game, "activate", active, active.getName() + " activates " + (index == 0 ? "no" : String.valueOf(index)) + " Force" + (index < most ? ", of " + most : "") + ".")
                     .with("amount", option.value()).with("most", most);
             _passes = 0;
-            _todo.add(active.hasArrived() ? g -> askBefore(g, active, active) : g -> arrive(g, active));
+            _todo.add(g -> askBefore(g, active, active));
         });
     }
 
-    /** Ships deploy after the control phase, so nobody meets the asteroids in the first turn. */
-    private void arrive(SwccgGame game, Dogfighter active) {
-        active.arrive();
-        log(game, "arrive", active, active.getName() + " flies into the asteroid field. The asteroids come from the next turn on.");
-        startActing(game, active);
-    }
-
-    /** Before the asteroids come, both may act, in turns, until both have passed. */
+    /** Still in the activate phase, before the asteroids come: both may act, in turns, until both have passed. */
     private void askBefore(SwccgGame game, Dogfighter active, Dogfighter asked) {
         if (_passes >= 2) {
             _table.setPhase("control");
@@ -234,18 +235,19 @@ public class AsteroidGameProcess implements GameProcess {
             PhysicalCard evasive = inHand(game, asked, DogfightCard.TAKE_EVASIVE_ACTION);
             if (evasive != null && !asked.isEvasive() && force(game, asked) >= 1)
                 addCard(options, steps, "play", evasive, null, 1, 0, g -> playEvasive(g, asked, evasive));
-            if (canConcentrate(game, asked))
-                add(options, steps, "ability", "concentrate", "Use Broken Concentration", "The top card of their Force Pile goes on top of their Reserve Deck.", AsteroidTable.CONCENTRATION_PRICE,
-                        ShownCard.of(asked.getConcentration()), 0, g -> concentrate(g, asked));
         } else
             addAgainstShip(game, asked, options, steps);
+        addConcentration(game, asked, options, steps);
+        // a maneuver works after the draw as well, so nobody is asked only because of one
+        if (!options.isEmpty())
+            addManeuver(game, asked, options, steps);
         _passes = options.isEmpty() ? _passes + 1 : _passes;
         if (options.isEmpty()) {
             _todo.addFirst(g -> askBefore(g, active, other));
             return;
         }
-        options.add(new AsteroidOption("pass", "pass", asked == active ? "Face the asteroids" : "Draw asteroid destiny", null, 0, null, 0));
-        ask(game, asked, "before", asked == active ? "Asteroids ahead. Do something first?" : "You are about to draw asteroid destiny. Do something first?", options, index -> {
+        options.add(new AsteroidOption("pass", "pass", asked == active ? "Go to your control phase" : "Draw asteroid destiny", null, 0, null, 0));
+        ask(game, asked, "before", asked == active ? "Your activate phase. Do something before the asteroids come?" : "You are about to draw asteroid destiny. Do something first?", options, index -> {
             _todo.addFirst(g -> askBefore(g, active, other));
             if (index >= steps.size())
                 _passes++;
@@ -307,6 +309,12 @@ public class AsteroidGameProcess implements GameProcess {
     private boolean canConcentrate(SwccgGame game, Dogfighter fighter) {
         return fighter.getConcentration() != null && !fighter.hasUsed("concentrate") && force(game, fighter) >= AsteroidTable.CONCENTRATION_PRICE
                 && force(game, _table.getOther(fighter)) > 0;
+    }
+
+    private void addConcentration(SwccgGame game, Dogfighter fighter, List<AsteroidOption> options, List<Step> steps) {
+        if (canConcentrate(game, fighter))
+            add(options, steps, "ability", "concentrate", "Use Broken Concentration", "The top card of their Force Pile goes on top of their Reserve Deck.", AsteroidTable.CONCENTRATION_PRICE,
+                    ShownCard.of(fighter.getConcentration()), 0, g -> concentrate(g, fighter));
     }
 
     private void concentrate(SwccgGame game, Dogfighter fighter) {
@@ -393,7 +401,7 @@ public class AsteroidGameProcess implements GameProcess {
             return;
         }
         float total = _table.getAgainst();
-        int over = over(total, target);
+        int over = _table.getHullLost(target, total);
         if (over > 0 && canDodge(game, target)) {
             _todo.addFirst(g -> resolveAsteroid(g, target, drawn));
             askToDodge(game, target, total, "asteroid");
@@ -418,7 +426,7 @@ public class AsteroidGameProcess implements GameProcess {
         String text = what + ": " + amount + " damage, hull " + target.getHull() + " of " + target.getFullHull() + ".";
         log(game, "damage", target, text).with("amount", Math.min(before, amount)).with("cause", cause);
         if (target.getHull() > 0) {
-            if (target.getHull() <= 2)
+            if (target.getHull() == 1)
                 tell(game, "low", target);
             return false;
         }
@@ -440,10 +448,10 @@ public class AsteroidGameProcess implements GameProcess {
 
     private void askToDodge(SwccgGame game, Dogfighter fighter, float total, String by) {
         PhysicalCard card = inHand(game, fighter, maneuverCard(fighter));
-        int now = over(total, fighter), then = Math.max(0, now - 2);
+        int now = _table.getHullLost(fighter, total), then = _table.getHullLost(fighter, total - 2);
         List<AsteroidOption> options = new ArrayList<>();
-        options.add(new AsteroidOption("card", "play", title(card), "Maneuver +2 this turn: " + (then == 0 ? "no damage" : then + " damage instead of " + now) + ".", 0, ShownCard.of(card), 2));
-        options.add(new AsteroidOption("pass", "pass", "Take " + now + " damage", "Hull " + Math.max(0, fighter.getHull() - now) + " of " + fighter.getFullHull() + ".", 0, null, now));
+        options.add(new AsteroidOption("card", "play", title(card), "Maneuver +2 this turn: " + (then == 0 ? "it misses" : then < now ? then + " damage instead of " + now : "still a hit") + ".", 0, ShownCard.of(card), 2));
+        options.add(new AsteroidOption("pass", "pass", "Take the hit", "Hull " + Math.max(0, fighter.getHull() - now) + " of " + fighter.getFullHull() + ".", 0, null, now));
         // asked once for each draw
         _dodgeAsked = fighter;
         ask(game, fighter, "dodge", ("asteroid".equals(by) ? "An asteroid" : "A shot") + " is about to hit: " + number(total) + " against maneuver " + fighter.getManeuver(), options, index -> {
@@ -452,11 +460,24 @@ public class AsteroidGameProcess implements GameProcess {
             _todo.addFirst(g -> {
                 play(g, fighter, card, Zone.USED_PILE);
                 DogfightCard answer = fighter.getSide() == Side.LIGHT ? DogfightCard.TOO_FAST : DogfightCard.DIRECT_ASSAULT;
-                _todo.addFirst(h -> askToCancel(h, fighter, card, answer, i -> {
-                    fighter.changeManeuver(title(card), 2);
-                    log(i, "maneuver", fighter, "The maneuver of " + fighter.getShipName() + " is " + fighter.getManeuver() + " this turn.").with("change", 2).with("value", fighter.getManeuver());
-                }));
+                _todo.addFirst(h -> askToCancel(h, fighter, card, answer, i -> maneuver(i, fighter, card)));
             });
+        });
+    }
+
+    private void maneuver(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
+        fighter.changeManeuver(title(card), 2);
+        log(game, "maneuver", fighter, "The maneuver of " + fighter.getShipName() + " is " + fighter.getManeuver() + " this turn.").with("change", 2).with("value", fighter.getManeuver());
+    }
+
+    /** A Few Maneuvers and Dark Maneuvers may be played at any time, not only to dodge. */
+    private void addManeuver(SwccgGame game, Dogfighter fighter, List<AsteroidOption> options, List<Step> steps) {
+        PhysicalCard card = inHand(game, fighter, maneuverCard(fighter));
+        if (card == null || fighter.getManeuverThisTurn().containsKey(title(card)))
+            return;
+        addCard(options, steps, "play", card, "Your maneuver is +2 this turn.", 0, 2, g -> {
+            play(g, fighter, card, Zone.USED_PILE);
+            _todo.addFirst(h -> askToCancel(h, fighter, card, fighter.getSide() == Side.LIGHT ? DogfightCard.TOO_FAST : DogfightCard.DIRECT_ASSAULT, i -> maneuver(i, fighter, card)));
         });
     }
 
@@ -490,47 +511,115 @@ public class AsteroidGameProcess implements GameProcess {
 
     private void startActing(SwccgGame game, Dogfighter active) {
         _table.setAgainst(null, null);
-        _reached = CONTROL;
+        _phase = CONTROL;
         _todo.addFirst(g -> askToAct(g, active));
     }
 
-    private void reach(int phase) {
-        _reached = Math.max(_reached, phase);
-        _table.setPhase(PHASES[_reached]);
+    /** Whether there is something to do in a phase that can't be done in another one. The turn stops in the draw phase in any case. */
+    private boolean isWorthAStop(SwccgGame game, Dogfighter active, int phase) {
+        int force = force(game, active);
+        switch (phase) {
+            case CONTROL:
+                return !hand(game, active).isEmpty();
+            case DEPLOY:
+                return hand(game, active).stream().anyMatch(card -> canDeploy(game, active, card));
+            case BATTLE:
+                return !active.hasUsed("fire") && price(active, 0) <= force || inHand(game, active, DogfightCard.TALLON_ROLL) != null && canRoll(active);
+            case MOVE:
+                return active.has(Trait.FIRES_IN_MOVE_PHASE) && !active.hasUsed("moveFire") && price(active, 0) <= force;
+            default:
+                return true;
+        }
+    }
+
+    private boolean canDeploy(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
+        DogfightCard what = what(card);
+        if (what == null || what.getForce() > force(game, fighter))
+            return false;
+        return switch (what) {
+            case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> _table.getSectors().size() < AsteroidTable.MOST_FIELDS;
+            case SPECIAL_MODIFICATIONS -> fighter.getModifications() == null;
+            case BROKEN_CONCENTRATION -> fighter.getConcentration() == null;
+            default -> false;
+        };
+    }
+
+    private boolean canRoll(Dogfighter fighter) {
+        return fighter.has(Trait.TIE_LN) && !_table.getOther(fighter).has(Trait.NO_TALLON_ROLL);
+    }
+
+    /** What a shot adding x costs. */
+    private static int price(Dogfighter shooter, int x) {
+        AsteroidWeapon weapon = shooter.getWeapon();
+        return !weapon.x() ? weapon.force() : x == AsteroidWeapon.MOST_X && shooter.has(Trait.CHEAP_X) ? 1 : x;
+    }
+
+    /** Why a card in hand can't be played now, in a few words; null when it is only a destiny number. */
+    private String whyNot(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
+        DogfightCard what = what(card);
+        Dogfighter other = _table.getOther(fighter);
+        if (what == null)
+            return null;
+        if (isSpent(fighter, card))
+            return "Unique: once a turn";
+        String when = switch (what) {
+            case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> _table.getSectors().size() >= AsteroidTable.MOST_FIELDS ? "No more than 3 here" : "Deploy phase";
+            case SPECIAL_MODIFICATIONS -> fighter.getModifications() != null ? "Unique: on table" : "Deploy phase";
+            case BROKEN_CONCENTRATION -> fighter.getConcentration() != null ? "Unique: on table" : "Deploy phase";
+            case STAY_SHARP -> "Control phase";
+            case TALLON_ROLL -> !fighter.has(Trait.TIE_LN) ? "Needs a TIE/ln" : other.has(Trait.NO_TALLON_ROLL) ? "They are immune" : "Battle phase";
+            case STEADY_AIM, FLAWLESS_MARKSMANSHIP -> "When you fire";
+            case DONT_TREAD_ON_ME, SURFACE_DEFENSE -> "After you fire";
+            case HOLD_TOGETHER -> "When they fire";
+            case CLOSE_CALL -> "On asteroid destiny";
+            case CLOSER -> "On Close Call";
+            case DIRECT_ASSAULT -> "On Dark Maneuvers";
+            case TOO_FAST -> "On A Few Maneuvers";
+            case TAKE_EVASIVE_ACTION -> "Before the asteroids";
+            case A_FEW_MANEUVERS, DARK_MANEUVERS -> "Not cumulative";
+            case ON_THE_LEADER, THEYD_BE_CRAZY, CORELLIAN_SLIP -> "Before you fire";
+            case DEFENSIVE_FIRE -> "Their hand is empty";
+            case BLUE_MILK, EBB_OF_BATTLE -> "No card to activate";
+        };
+        int phase = "Control phase".equals(when) ? CONTROL : "Deploy phase".equals(when) ? DEPLOY : "Battle phase".equals(when) ? BATTLE : DRAW;
+        return what.getForce() > force(game, fighter) && phase >= _phase ? "Needs " + what.getForce() + " Force" : when;
     }
 
     private void askToAct(SwccgGame game, Dogfighter active) {
-        _table.setPhase(PHASES[_reached]);
+        // a phase with nothing to do in it goes by
+        while (_phase < DRAW && !isWorthAStop(game, active, _phase))
+            _phase++;
+        _table.setPhase(PHASES[_phase]);
         Dogfighter other = _table.getOther(active);
         List<AsteroidOption> options = new ArrayList<>();
         List<Step> steps = new ArrayList<>();
         int force = force(game, active);
         for (PhysicalCard card : hand(game, active)) {
             DogfightCard what = what(card);
-            if (_reached <= CONTROL)
+            if (_phase == CONTROL)
                 add(options, steps, "card", "return", "Return to Used Pile", title(active.getTerminal()) + ": it goes face down on your Used Pile, which goes under your Reserve Deck at the end of the turn.", 0,
                         ShownCard.of(card), 0, g -> returnToUsedPile(g, active, card));
-            if (what == null || what.getForce() > force)
+            if (what == null || what.getForce() > force || isSpent(active, card))
                 continue;
+            boolean deploys = _phase == DEPLOY && canDeploy(game, active, card);
             switch (what) {
                 case ASTEROID_FIELD_LIGHT, ASTEROID_FIELD_DARK -> {
-                    if (_reached <= DEPLOY && _table.getSectors().size() < AsteroidTable.MOST_FIELDS)
+                    if (deploys)
                         addCard(options, steps, "deploy", card, "Every asteroid destiny is +" + (_table.getSectorBonus() + 1) + " from now on, for both ships. Both may activate 1 more Force.", 0, 0, g -> deploySector(g, active, card));
                 }
                 case SPECIAL_MODIFICATIONS -> {
-                    if (_reached <= DEPLOY && active.getModifications() == null)
+                    if (deploys)
                         addCard(options, steps, "deploy", card, null, 1, 0, g -> modify(g, active, card));
                 }
                 case BROKEN_CONCENTRATION -> {
-                    if (_reached <= DEPLOY && active.getConcentration() == null)
+                    if (deploys)
                         addCard(options, steps, "deploy", card, null, 0, 0, g -> {
-                            reach(DEPLOY);
                             deploy(g, active, card);
                             active.setConcentration(card);
                         });
                 }
                 case STAY_SHARP -> {
-                    if (_reached <= CONTROL && other.hasArrived())
+                    if (_phase == CONTROL)
                         addCard(options, steps, "play", card, null, 0, 0, g -> {
                             play(g, active, card, Zone.USED_PILE);
                             Shot shot = new Shot(active, other, active.getWeapon().x() && active.has(Trait.CHEAP_X) ? AsteroidWeapon.MOST_X : 0);
@@ -539,7 +628,7 @@ public class AsteroidGameProcess implements GameProcess {
                         });
                 }
                 case ON_THE_LEADER -> {
-                    if (_reached <= MOVE && !active.isOnTheLeader() && canStillFire(active))
+                    if (!active.isOnTheLeader() && canStillFire(active))
                         addCard(options, steps, "play", card, null, 0, 0, g -> {
                             play(g, active, card, Zone.LOST_PILE);
                             active.setOnTheLeader();
@@ -547,7 +636,7 @@ public class AsteroidGameProcess implements GameProcess {
                         });
                 }
                 case TALLON_ROLL -> {
-                    if (_reached <= BATTLE && active.has(Trait.TIE_LN) && other.hasArrived() && !other.has(Trait.NO_TALLON_ROLL))
+                    if (_phase == BATTLE && canRoll(active))
                         addCard(options, steps, "play", card, null, 0, 0, g -> tallonRoll(g, active, card));
                 }
                 case DEFENSIVE_FIRE -> {
@@ -558,30 +647,42 @@ public class AsteroidGameProcess implements GameProcess {
                 }
             }
         }
+        addManeuver(game, active, options, steps);
         addDeckCards(game, active, options, steps);
-        if (_reached <= MOVE && canStillFire(active))
+        if (canStillFire(active))
             addAgainstShip(game, active, options, steps);
-        if (canConcentrate(game, active))
-            add(options, steps, "ability", "concentrate", "Use Broken Concentration", "The top card of their Force Pile goes on top of their Reserve Deck.", AsteroidTable.CONCENTRATION_PRICE,
-                    ShownCard.of(active.getConcentration()), 0, g -> concentrate(g, active));
+        addConcentration(game, active, options, steps);
         if (active.has(Trait.SWAP) && !active.hasUsed("swap") && force >= AsteroidTable.SWAP_PRICE && !hand(game, active).isEmpty() && reserve(game, active) > 0)
             add(options, steps, "ability", "swap", "Use " + possessive(active.getName()) + " ability", "Put a card from hand on the bottom of your Used Pile and draw the top card of your Reserve Deck.", AsteroidTable.SWAP_PRICE,
                     null, 0, g -> askToSwap(g, active));
-        if (canFire(active))
-            addShots(game, active, "Fire", "fire", BATTLE, options, steps);
-        if (_reached <= MOVE && active.has(Trait.FIRES_IN_MOVE_PHASE) && !active.hasUsed("moveFire") && active.hasUsed("fire"))
-            addShots(game, active, "Fire again", "moveFire", MOVE, options, steps);
-        if (force > 0)
-            add(options, steps, "draw", "draw", "Draw a card", "From the top of your Force Pile into your hand. Ends everything else but cards you can play at any time.", 0, null, 0, g -> {
-                reach(DRAW);
+        if (_phase == BATTLE && !active.hasUsed("fire"))
+            addShots(game, active, "Fire", "fire", options, steps);
+        if (_phase == MOVE && active.has(Trait.FIRES_IN_MOVE_PHASE) && !active.hasUsed("moveFire"))
+            addShots(game, active, "Fire with " + active.getShipName(), "moveFire", options, steps);
+        if (_phase == DRAW && force > 0)
+            add(options, steps, "draw", "draw", "Draw a card", "From the top of your Force Pile into your hand.", 0, null, 0, g -> {
                 PhysicalCard card = g.getGameState().getTopOfForcePile(active.getSeat());
                 g.getGameState().removeCardsFromZone(List.of(card));
                 put(g, card, Zone.HAND);
                 active.sees(card);
                 log(g, "drawCard", active, active.getName() + " draws a card.").card(ShownCard.of(card)).onlyForSeat().ownText("You draw " + title(card) + ".");
             });
-        options.add(new AsteroidOption("end", "end", "End your turn", null, 0, null, 0));
-        ask(game, active, "turn", "Your turn", options, index -> {
+        // every later phase that is worth a stop, the next one first
+        for (int phase = _phase + 1; phase <= DRAW; phase++)
+            if (isWorthAStop(game, active, phase)) {
+                int to = phase;
+                add(options, steps, "phase", "next", "Go to your " + PHASES[phase] + " phase", null, 0, null, phase, g -> _phase = to);
+            }
+        if (_phase == DRAW)
+            options.add(new AsteroidOption("end", "end", "End your turn", null, 0, null, 0));
+        java.util.Map<Integer, String> why = new java.util.HashMap<>();
+        for (PhysicalCard card : hand(game, active)) {
+            boolean usable = options.stream().anyMatch(option -> option.card() != null && option.card().cardId() == card.getCardId() && !"return".equals(option.action()));
+            String reason = usable ? null : whyNot(game, active, card);
+            if (reason != null)
+                why.put(card.getCardId(), reason);
+        }
+        ask(game, active, "turn", "Your " + PHASES[_phase] + " phase", options, index -> {
             if (index >= steps.size()) {
                 _todo.addFirst(g -> endTurn(g, active));
                 return;
@@ -589,29 +690,24 @@ public class AsteroidGameProcess implements GameProcess {
             _todo.addFirst(g -> askToAct(g, active));
             _todo.addFirst(steps.get(index));
         });
+        _table.setWhyNot(active.getSeat(), why);
     }
 
     private boolean canStillFire(Dogfighter fighter) {
-        return canFire(fighter) || fighter.has(Trait.FIRES_IN_MOVE_PHASE) && !fighter.hasUsed("moveFire");
+        return _phase <= BATTLE && !fighter.hasUsed("fire") || _phase <= MOVE && fighter.has(Trait.FIRES_IN_MOVE_PHASE) && !fighter.hasUsed("moveFire");
     }
 
-    /** The one shot of the battle phase; there is nobody to fire at before the other ship has come. */
-    private boolean canFire(Dogfighter fighter) {
-        return _reached <= BATTLE && !fighter.hasUsed("fire") && _table.getOther(fighter).hasArrived();
-    }
-
-    private void addShots(SwccgGame game, Dogfighter shooter, String label, String use, int phase, List<AsteroidOption> options, List<Step> steps) {
+    private void addShots(SwccgGame game, Dogfighter shooter, String label, String use, List<AsteroidOption> options, List<Step> steps) {
         AsteroidWeapon weapon = shooter.getWeapon();
         Dogfighter target = _table.getOther(shooter);
         int force = force(game, shooter), bonus = _table.getWeaponBonus(shooter);
         for (int x = 0; x <= (weapon.x() ? AsteroidWeapon.MOST_X : 0); x++) {
-            int price = weapon.x() ? x == AsteroidWeapon.MOST_X && shooter.has(Trait.CHEAP_X) ? 1 : x : weapon.force();
+            int price = price(shooter, x);
             if (price > force || shooter.has(Trait.CHEAP_X) && (x == 1 || x == 2))
                 continue;
             int add = bonus + x, added = x;
-            String detail = "Draw destiny" + (add > 0 ? " and add " + add : "") + ". What is over maneuver " + target.getManeuver() + " is damage.";
+            String detail = "Draw destiny" + (add > 0 ? " and add " + add : "") + ". More than maneuver " + target.getManeuver() + " hits.";
             add(options, steps, "fire", use, label + (weapon.x() && x > 0 ? ", adding " + x : ""), detail, price, null, x, g -> {
-                reach(phase);
                 shooter.use(use);
                 fire(g, new Shot(shooter, target, added), price);
             });
@@ -627,23 +723,18 @@ public class AsteroidGameProcess implements GameProcess {
     }
 
     private void deploySector(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
-        reach(DEPLOY);
         deploy(game, fighter, card);
         _table.addSector(card);
         log(game, "sector", fighter, "The field gets thicker: " + _table.getSectors().size() + " asteroid sectors. Each asteroid destiny is +" + _table.getSectorBonus() + ".").card(ShownCard.of(card));
     }
 
     private void modify(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
-        reach(DEPLOY);
         payForce(game, fighter, 1);
         game.getGameState().removeCardsFromZone(List.of(card));
         game.getGameState().attachCard(card, fighter.getShipCard());
         fighter.shows(card);
         fighter.setModifications(card);
-        boolean falcon = fighter.has(Trait.FALCON);
-        if (falcon)
-            fighter.strengthen(2);
-        log(game, "modified", fighter, title(card) + ": the maneuver of " + fighter.getShipName() + " is now " + fighter.getManeuver() + (falcon ? ", its hull " + fighter.getHull() : "") + ".").card(ShownCard.of(card));
+        log(game, "modified", fighter, title(card) + ": the maneuver of " + fighter.getShipName() + " is now " + fighter.getManeuver() + ".").card(ShownCard.of(card));
     }
 
     private void deploy(SwccgGame game, Dogfighter fighter, PhysicalCard card) {
@@ -799,7 +890,7 @@ public class AsteroidGameProcess implements GameProcess {
     private void resolveShot(SwccgGame game, Shot shot) {
         Dogfighter target = shot._target;
         float total = total(shot);
-        int over = over(total, target);
+        int over = _table.getHullLost(target, total);
         if (over > 0 && canDodge(game, target)) {
             _todo.addFirst(g -> resolveShot(g, shot));
             askToDodge(game, target, total, "weapon");
@@ -819,7 +910,6 @@ public class AsteroidGameProcess implements GameProcess {
 
     private void tallonRoll(SwccgGame game, Dogfighter active, PhysicalCard card) {
         Dogfighter other = _table.getOther(active);
-        reach(BATTLE);
         play(game, active, card, Zone.USED_PILE);
         PhysicalCard slip = inHand(game, other, DogfightCard.CORELLIAN_SLIP);
         if (slip == null) {
@@ -847,7 +937,7 @@ public class AsteroidGameProcess implements GameProcess {
         if (one == two)
             return;
         Dogfighter loser = one < two ? active : other;
-        damage(game, loser, (int) Math.ceil(Math.abs(one - two)), "weapon", loser.getShipName() + " loses the Tallon Roll");
+        damage(game, loser, 1, "weapon", loser.getShipName() + " loses the Tallon Roll");
     }
 
     // ---- the end
@@ -870,10 +960,6 @@ public class AsteroidGameProcess implements GameProcess {
     }
 
     // ---- pieces
-
-    private static int over(float total, Dogfighter target) {
-        return (int) Math.ceil(total - target.getManeuver());
-    }
 
     private com.gempukku.swccgo.logic.asteroid.AsteroidEvent log(SwccgGame game, String type, Dogfighter fighter, String text) {
         game.getGameState().sendMessage(text);
@@ -921,6 +1007,8 @@ public class AsteroidGameProcess implements GameProcess {
         game.getGameState().removeCardsFromZone(List.of(card));
         put(game, card, to);
         fighter.shows(card);
+        if (isUnique(card))
+            fighter.use(title(card));
         game.getGameState().sendMessage(fighter.getSeat() + " plays " + GameUtils.getCardLink(card));
         _table.event(game, "play", fighter).card(ShownCard.of(card)).with("lost", to == Zone.LOST_PILE).text(fighter.getName() + " plays " + title(card) + ".");
     }
@@ -974,9 +1062,18 @@ public class AsteroidGameProcess implements GameProcess {
 
     private static PhysicalCard inHand(SwccgGame game, Dogfighter fighter, DogfightCard wanted) {
         for (PhysicalCard card : game.getGameState().getHand(fighter.getSeat()))
-            if (what(card) == wanted)
+            if (what(card) == wanted && !isSpent(fighter, card))
                 return card;
         return null;
+    }
+
+    private static boolean isUnique(PhysicalCard card) {
+        return card.getBlueprint().getUniqueness() == Uniqueness.UNIQUE;
+    }
+
+    /** A unique Interrupt may be played once each turn by a player, whatever copies they hold. */
+    private static boolean isSpent(Dogfighter fighter, PhysicalCard card) {
+        return isUnique(card) && fighter.hasUsed(title(card));
     }
 
     private static List<PhysicalCard> hand(SwccgGame game, Dogfighter fighter) {

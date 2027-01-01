@@ -7,6 +7,8 @@ var GameTab = {
     /** How long a page that the Hall just opened has to load before another Hall may open the game. */
     LOADING: 15000,
     LOOK_AGAIN: 500,
+    /** How long the answer may take when a game's page starts the next game itself. */
+    STARTING: 6000,
 
     /** An admin who plays both seats (participantId) has one tab a seat. */
     key: function (gameId, participantId) {
@@ -31,6 +33,26 @@ var GameTab = {
         try {
             localStorage.setItem("gemp.gameOpening", JSON.stringify({key: GameTab.key(gameId, participantId), at: Date.now()}));
         } catch (e) {
+        }
+    },
+
+    /** Called by a game's page that starts another game in its own tab: the Hall may hear of that game first. */
+    starting: function (yes) {
+        try {
+            if (yes)
+                localStorage.setItem("gemp.gameStarting", String(Date.now()));
+            else
+                localStorage.removeItem("gemp.gameStarting");
+        } catch (e) {
+        }
+    },
+
+    isStarting: function () {
+        try {
+            var age = Date.now() - Number(localStorage.getItem("gemp.gameStarting") || NaN);
+            return age >= 0 && age < GameTab.STARTING;
+        } catch (e) {
+            return false;
         }
     },
 
@@ -59,7 +81,7 @@ var GameTab = {
                 for (var i = 0; i < locks.held.length; i++)
                     if (locks.held[i].name === key)
                         return;
-                if (GameTab.isLoading(key))
+                if (GameTab.isStarting() || GameTab.isLoading(key))
                     setTimeout(look, GameTab.LOOK_AGAIN);
                 else
                     open();

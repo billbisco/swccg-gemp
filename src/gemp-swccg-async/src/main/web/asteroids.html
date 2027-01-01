@@ -60,6 +60,7 @@
 
     <section class="as-prompt" hidden></section>
     <section class="as-desk">
+        <ol class="as-phases" hidden></ol>
         <div class="as-status" role="status"></div>
         <div class="as-actions" aria-label="Your choices"></div>
         <div class="as-hand" aria-label="Your hand"></div>
@@ -80,21 +81,22 @@
     <aside class="as-panel as-menu" hidden>
         <label>Music volume <input type="range" class="as-volume" min="0" max="100" step="5"></label>
         <label>Card size when you point at one <input type="range" class="as-size" min="0" max="100" step="10"></label>
-        <p class="as-credit">Music: &#8220;<a href="https://opengameart.org/content/chase" target="_blank" rel="noopener">Chase!</a>&#8221; by Wolfgang_ (CC0)</p>
+        <p class="as-credit">Music: &#8220;<a href="https://opengameart.org/content/determined-pursuit-epic-orchestra-loop" target="_blank" rel="noopener">Determined Pursuit</a>&#8221; by Emma_MA (CC0)</p>
         <button type="button" class="as-btn as-leave">Leave the game</button>
     </aside>
     <aside class="as-panel as-help" hidden>
         <h2>How a dogfight works</h2>
         <ol>
-            <li><b>Asteroid destiny.</b> In each of your turns the other player draws a card. Each further asteroid sector adds 1. What is over your maneuver comes off your hull.</li>
+            <li><b>Asteroid destiny.</b> In each of your control phases the other player draws a card. Each further asteroid sector adds 1. More than your maneuver is a hit.</li>
             <li><b>Asteroid Field drawn for it: your ship is destroyed at once.</b></li>
-            <li><b>Fire once a turn.</b> Draw a card and add what your weapon adds. What is over their maneuver is damage.</li>
-            <li><b>Keep count.</b> Cards you put back come round again. Your deck is never shuffled, and the page shows every card you know.</li>
+            <li><b>Fire in your battle phase.</b> Draw a card and add what your weapon adds. More than their maneuver is a hit.</li>
+            <li><b>Three hits destroy a ship.</b></li>
+            <li><b>Keep count.</b> In your control phase, Traffic Control or Reactor Terminal lets you return cards to your Used Pile. They come round again. Your deck is never shuffled, and the page shows every card you know.</li>
             <li><b>Activating Force takes cards off the top of your deck.</b> So you choose what you draw next.</li>
         </ol>
         <h3>Different from the full game</h3>
         <ul>
-            <li>A ship has hull: its printed forfeit. In the full game, any total over its maneuver destroys it.</li>
+            <li>Every ship has 3 hull. In the full game, one total over its maneuver destroys it.</li>
             <li>Nobody leaves the asteroids.</li>
             <li>One shot a turn takes the place of a battle.</li>
             <li>Weapons, and Traffic Control or Reactor Terminal, start on table.</li>

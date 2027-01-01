@@ -87,7 +87,7 @@ public final class AsteroidShips {
 
         /** The ship's forfeit. */
         public int getHull() {
-            return _data.getIntValue("hull");
+            return AsteroidTable.HULL;
         }
 
         public int getPower() {

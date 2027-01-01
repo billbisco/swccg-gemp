@@ -12,7 +12,7 @@ public enum DogfightCard {
     DARK_MANEUVERS("1_241", 0, "Your maneuver is +2 this turn, even just after a destiny was drawn against you."),
     DIRECT_ASSAULT("7_87", 0, "Cancel Dark Maneuvers."),
     TOO_FAST("7_265", 0, "Cancel A Few Maneuvers."),
-    SPECIAL_MODIFICATIONS("1_65", 1, "Deploy on your starship: maneuver +2 for the rest of the game. On the Falcon with Han or Lando also hull +2."),
+    SPECIAL_MODIFICATIONS("1_65", 1, "Deploy on your starship: maneuver +2 for the rest of the game."),
 
     STEADY_AIM("7_105", 0, "Before your weapon destiny is drawn: add 2, or add 4 and lose this card."),
     FLAWLESS_MARKSMANSHIP("7_250", 0, "Before your weapon destiny is drawn: add 2, or add 4 and lose this card."),
@@ -21,7 +21,7 @@ public enum DogfightCard {
     HOLD_TOGETHER("1_85", 0, "When a weapon targets your ship: subtract 2 from its destiny."),
     STAY_SHARP("7_104", 0, "During your control phase, fire your weapon for free. Add 2 if Han is aboard."),
     ON_THE_LEADER("2_133", 0, "Add 1 to your weapon destiny this turn. Lose this card."),
-    TALLON_ROLL("1_270", 0, "Each draws destiny. You add your power and maneuver, they add their power. The lower total takes the difference as damage."),
+    TALLON_ROLL("1_270", 0, "Each draws destiny. You add your power and maneuver, they add their power. The lower total loses 1 hull."),
     CORELLIAN_SLIP("2_47", 0, "The other ship's maneuver is -1 this turn. Or, against a Tallon Roll: add your maneuver and a pilot's ability to your total."),
 
     THEYD_BE_CRAZY("4_61", 1, "Add 2 to each destiny total against the other ship this turn."),

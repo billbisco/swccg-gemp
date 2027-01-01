@@ -103,6 +103,9 @@ class Dogfight {
 
     /** Answers with the option of this action, on this card if one is given. */
     void choose(String seat, String action, DogfightCard card) {
+        // on to the phase in which it can be done
+        while (!can(seat, action, card) && can(seat, "next", null))
+            choose(seat, "next", null);
         List<AsteroidOption> options = table.getOptions(seat);
         for (int i = 0; options != null && i < options.size(); i++)
             if (options.get(i).action().equals(action) && (card == null || options.get(i).card() != null && options.get(i).card().blueprintId().equals(card.getBlueprintId()))) {
@@ -119,6 +122,12 @@ class Dogfight {
                 if (option.action().equals(action) && (card == null || option.card() != null && option.card().blueprintId().equals(card.getBlueprintId())))
                     return true;
         return false;
+    }
+
+    /** Goes on to this phase of the turn, if it is worth a stop. */
+    void phase(String seat, String phase) {
+        while (!phase.equals(table.getPhase()) && can(seat, "next", null))
+            choose(seat, "next", null);
     }
 
     /** Passes on what is asked until this player is asked about this. */
