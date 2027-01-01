@@ -66,7 +66,7 @@
             $("body").addClass("sb-prologue");
             this.$(".sb-leave").hide();
             if (pr.lastStand) {
-                // Lando's last stand in the finale (swccg-guild/work#1828): no Skip, this is the story's end
+                // Lando's last stand in the finale (swccg-guild/work#1828): no way round the hand, this is the story's end
                 $("body").addClass("sb-last-stand");
                 this.$(".sb-place").text(((v.table || {}).lair || "") + " · Last stand");
             } else {
@@ -122,23 +122,26 @@
         setTimeout(function () { Host.whenShown(function () {
             if (that.audio && !Host.hosted)
                 that.audio.pause();
+            var goOn = function () {
+                that.prologueBusy = false;
+                if (Host.hosted && that.view && that.view.finished) {
+                    // Over: the scene fades out over its own last place, not over the table once more
+                    that.coverTable(scene);
+                    that.backToCampaign(0);
+                    return;
+                }
+                if (that.audio && that.musicLevel && that.musicLevel() > 0)
+                    that.playQuietly(that.audio);
+                SabaccScenes.music.stop();
+                that.draw();
+            };
+            var lastStand = that.view && that.view.prologue && that.view.prologue.lastStand;
             SabaccScenes.play(scene, {
                 vars: { ship: ((that.view && that.view.prologue && that.view.prologue.ship) || {}).name },
-                onDone: function () {
-                    that.prologueBusy = false;
-                    if (Host.hosted && that.view && that.view.finished) {
-                        // Over: the scene fades out over its own last place, not over the table once more
-                        that.coverTable(scene);
-                        that.backToCampaign(0);
-                        return;
-                    }
-                    if (that.audio && that.musicLevel && that.musicLevel() > 0)
-                        that.playQuietly(that.audio);
-                    SabaccScenes.music.stop();
-                    that.draw();
-                },
-                // The finale's last stand can't be skipped (#1828); the prologue's scenes can
-                onSkip: that.view && that.view.prologue && that.view.prologue.lastStand ? null : function () { that.skipPrologue(); }
+                onDone: goOn,
+                // The finale's last stand has no way round its hand (#1828), but its talk can be skipped: Skip goes to the hand
+                skipLabel: lastStand ? "Skip" : null,
+                onSkip: lastStand ? goOn : function () { that.skipPrologue(); }
             });
         }); }, delay || 0);
     };

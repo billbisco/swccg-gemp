@@ -1,0 +1,44 @@
+name: campaign-scenes
+on:
+  pull_request:
+    paths: &paths
+      - "src/gemp-swccg-async/src/main/web/**"
+      - "src/gemp-swccg-server/src/main/resources/sabacc/**"
+      - "src/gemp-swccg-server/src/main/resources/story/**"
+      - "tools/campaign-*"
+      - ".github/workflows/campaign-scenes.yml"
+  push:
+    branches:
+      - master
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scenes:
+    name: Every campaign scene leads on
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright with Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+
+      # Each gambler, each chapter's story and each Light Side scene: with Skip, and read to its last line
+      - name: Scenes lead to the match, the map or the next step
+        run: python3 tools/campaign-skip-check.py
+
+      - name: Scenes, tables and the map in one page
+        run: python3 tools/campaign-host-check.py
