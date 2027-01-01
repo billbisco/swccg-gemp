@@ -336,13 +336,24 @@ var FeedbackForm = {
 
     // ---- the end of a game
 
-    /** The log's line about the winner, said to the player: "You won: your opponent conceded." others: the others at the table; with several the line stays. */
+    /** The log's line about the winner, said to the player: "You won: your opponent conceded." others: the others at the table; with several it names the winner. */
     ending: function (line, others) {
-        var said = /^(.*?) is the winner due to: (.*)$/.exec(line);
-        if (!said || others.length !== 1)
+        var said = /^(.*?) (?:is the winner|are the winners) due to: (.*)$/.exec(line);
+        if (!said)
             return line;
+        if (others.length !== 1)
+            return said[1].split(" and ").map(function (name) { return playerNameText(name); }).join(" and ") + " won: " + TableModel.why(said[2], false) + ".";
         var won = said[1] !== others[0];
         return (won ? "You won: " : playerNameText(others[0]) + " won: ") + TableModel.why(said[2], won) + ".";
+    },
+
+    /** The places in a game with more than two players: "2. Rey (out in round 3: Life Force depleted)". */
+    places: function (ui) {
+        var result = ui.allPlayerIds.length > 2 ? TableModel.result(ui) : null, list = $("<ol class='fb-places'></ol>");
+        $.each(result ? result.order : [], function (i, place) {
+            list.append($("<li></li>").attr("value", i + 1).text($.map(place, function (p) { return playerNameText(p.id) + (p.out ? " (" + p.out + ")" : ""); }).join(" and ")));
+        });
+        return list;
     },
 
     /** The panel: how it ended, how it ran, and what one can do now. It stands beside the table and can be closed. */
@@ -373,7 +384,9 @@ var FeedbackForm = {
         if (!ui.guestMode && others.length > 0)
             more.append(button(others.length === 1 ? "Thank " + playerNameText(others[0]) : "Thank a player", function () { that.open({ui: ui}, "thank"); }), " ");
         var flags = $("<div class='fb-flags'></div>");
-        box.append($("<p class='fb-result'></p>").text(FeedbackForm.ending(ReplayControls.lineText(where.result), $.grep(ui.allPlayerIds, function (id) { return id !== ui.bottomPlayerId; }))), ask, flags, more);
+        box.append($("<p class='fb-result'></p>").text(FeedbackForm.ending(ReplayControls.lineText(where.result), $.grep(ui.allPlayerIds, function (id) { return id !== ui.bottomPlayerId; }))), FeedbackForm.places(ui), ask, flags, more);
+        // The log tells the places in a line of its own, which can come after the winner's
+        setTimeout(function () { $(".fb-places", box).replaceWith(FeedbackForm.places(ui)); }, 1500);
         this.drawFlags(ui, flags);
 
         var buttons = {}, go = function (page) { return function () { location.href = GEMP_UI_ROOT + page; }; };

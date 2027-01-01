@@ -349,14 +349,29 @@ class ClassicSeats {
 
     /** One height for the upper half everywhere, so that the locations stay in one line. */
     split() {
-        let above = 0, below = 0;
-        this.ui.locationDivs.forEach((div, i) => {
-            const owners = this.ownersAt(i);
-            above = Math.max(above, owners.above.length);
-            below = Math.max(below, owners.below.length);
-        });
-        const share = above + below === 0 ? 0.5 : Math.min(0.6, Math.max(0.4, above / (above + below)));
+        const fight = this.fights && this.fights.at(), places = this.ui.locationDivs.map((div, i) => i === fight ? null : this.ownersAt(i)).filter(Boolean);
+        const width = (div) => div && div.width ? div.width() : 0, height = this.bounds && this.bounds[0] ? this.bounds[0][4] : 350;
+        const wide = Math.max(60, Math.min(...this.ui.locationDivs.map(width).filter((w) => w > 0), 140));
+        const size = (owners, share) => !owners.length ? Infinity : ClassicSeats.sizeOf(owners, wide, 0.8 * share * height);
+        const share = ClassicSeats.fairest([0.5, 0.4, 0.6, 0.3, 0.7], (share) => Math.min(...places.map((o) => Math.min(size(o.above, share), size(o.below, 1 - share)))));
         return {above: 0.8 * share, location: 0.2, below: 0.8 * (1 - share)};
+    }
+
+    /** The share of the height that shows the smallest card largest; an earlier one unless a later one is clearly better. */
+    static fairest(shares, smallest) {
+        let best = shares[0], most = smallest(best);
+        shares.slice(1).forEach((share) => {
+            const size = smallest(share);
+            if (size > most * 1.08) { most = size; best = share; }
+        });
+        return best;
+    }
+
+    /** About how wide the smallest card of these players is in this space. */
+    static sizeOf(owners, width, height) {
+        const rows = ClassicSeats.bestRows(owners, width, height);
+        const cell = {width: width / Math.ceil(owners.length / rows) - 6, height: height / rows - ClassicSeats.TAG - 4};
+        return Math.min(...owners.map((owner) => ClassicSeats.cardWidth(owner.count, cell.width, cell.height)));
     }
 
     /** The line under the locations for sabacc hands or a Podrace; 0 without one. */
@@ -516,6 +531,12 @@ class ClassicFights {
 
     groups() { return this.placed.concat(this.hands); }
 
+    /** The location of a fight, which divides its height itself, or null. */
+    at() {
+        const fight = this.fight();
+        return fight ? fight.index : null;
+    }
+
     // ---- what is going on
 
     players() { return TableModel.players(this.ui, TableModel.seatStats(this.ui)); }
@@ -597,8 +618,8 @@ class ClassicFights {
         const strip = Math.max(38, Math.floor(height * 0.1)), top = fight.strips[0].length ? strip : 0, bottom = fight.strips[1].length ? strip : 0;
         const middle = Math.max(56, Math.floor((inner - top - bottom) * 0.17));
         const room = inner - top - bottom - middle - 2 * HEAD;
-        const counts = fight.sides.map((side) => Math.max(1, side.parties.reduce((sum, p) => sum + Math.max(1, p.cards.length), 0)));
-        const above = Math.floor(room * Math.min(0.62, Math.max(0.38, counts[0] / (counts[0] + counts[1]))));
+        const size = (side, share) => fight.sides[side].parties.length ? ClassicFights.rows(fight.sides[side].parties, width - 10, room * share).size : Infinity;
+        const above = Math.floor(room * ClassicSeats.fairest([0.5, 0.4, 0.6, 0.3, 0.7], (share) => Math.min(size(0, share), size(1, 1 - share))));
 
         this.frame = $("<div class='cf-fight'></div>").css({left: 0, top: 0, width: width - 4, height: height - 4});
         this.box = $("<div class='cf-frame'></div>").css({left: 0, top: top, width: width - 8, height: inner - top - bottom - 4, "border-color": fight.color});
@@ -639,7 +660,7 @@ class ClassicFights {
             const size = Math.min(...[].concat(...placed).map((c) => ClassicSeats.cardWidth(count(c.party), c.width - 8, tall - LABEL - 6)));
             if (size > most) { most = size; best = placed; }
         }
-        return best || [];
+        return Object.assign(best || [], {size: most});
     }
 
     cells(fight, sideIndex, at, top, height) {

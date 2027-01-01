@@ -45,5 +45,6 @@ context.TableModel = {why: (reason, won) => reason + (won ? ' +' : ' -')};
 const ending = (line, others) => context.FeedbackForm.ending(line, others);
 assert.strictEqual(ending('Leia is the winner due to: Opponent conceded', ['Leia']), 'Leia won: Opponent conceded -.');
 assert.strictEqual(ending('Luke is the winner due to: Opponent conceded', ['Leia']), 'You won: Opponent conceded +.');
-assert.strictEqual(ending('Luke is the winner due to: X', ['Leia', 'Han']), 'Luke is the winner due to: X');
+assert.strictEqual(ending('Luke is the winner due to: X', ['Leia', 'Han']), 'Luke won: X -.');
+assert.strictEqual(ending('Luke and Han are the winners due to: X', ['Leia', 'Han', 'Lando']), 'Luke and Han won: X -.');
 console.log('feedback ok');
