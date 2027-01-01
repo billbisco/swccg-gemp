@@ -9,8 +9,12 @@ The software is based on GEMP-SWCCG, originally published
 under the MIT License. Copyright (c) 2018 Troy Biesterfeld
 and subsequent contributors.
 
-GEMP itself grew out of earlier GEMP work for the Lord of
-the Rings TCG. Thanks to everyone who designed, coded,
+GEMP itself was created by MarcinS, who started it in 2011
+for the Lord of the Rings TCG (gemp-lotr). GEMP-SWCCG was
+built from that work:
+https://github.com/ketura/gemp-lotr
+
+Thanks to everyone who designed, coded,
 tested, and operated LOTR GEMP and SWCCG GEMP over the
 years, including Players Committee volunteers who implemented
 cards and kept the public table running.
