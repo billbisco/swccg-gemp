@@ -32,7 +32,7 @@ import java.util.List;
 public class Card6_175 extends AbstractCharacterWeapon {
     public Card6_175() {
         super(Side.DARK, 1, "Dengar's Modified Riot Gun", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Originally at area-effect weapon. Modified by Dengar to concentrate on one target. Induces an extended period of unconsciousness.");
+        setLore("Originally an area-effect weapon. Modified by Dengar to concentrate on one target. Induces an extended period of unconsciousness.");
         setGameText("Use 2 Force to deploy on Dengar, or 5 on your other bounty hunter. May target a non-droid character using 3 Force. Draw destiny. Character immediately captured if destiny +3 > defense value.");
         addIcons(Icon.JABBAS_PALACE);
         setMatchingCharacterFilter(Filters.Dengar);

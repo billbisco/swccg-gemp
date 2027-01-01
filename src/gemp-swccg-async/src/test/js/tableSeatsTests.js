@@ -79,3 +79,17 @@ assert.strictEqual(B.rulesOf(sent).length, 3);
 assert.deepStrictEqual(B.rulesOf(sent, true), [B.RULES.podraces.unlimited]);
 assert.deepStrictEqual(B.rulesOf(""), []);
 console.log("table seats passed");
+
+// Which table a game opens in with nothing chosen: a newcomer's is the new one, everybody else keeps the classic one
+function store(kept) { return {getItem: function (k) { return k in kept ? kept[k] : null; }, setItem: function (k, v) { kept[k] = v; }}; }
+assert.strictEqual(B.savedTable(false, store({})), "original");
+assert.strictEqual(B.savedTable(false, store({gempNewcomer: "0"})), "original");
+assert.strictEqual(B.savedTable(false, store({gempNewcomer: "1"})), "new");
+assert.strictEqual(B.savedTable(false, store({gempNewcomer: "1", gempTableView: "original"})), "original");
+assert.strictEqual(B.savedTable(true, store({})), "new");
+var kept = {}, asked = 0;
+global.window = {localStorage: store(kept)};
+global.$ = {ajax: function (o) { asked++; o.success({documentElement: {getAttribute: function () { return "0"; }}}); }};
+B.meetNewcomer("/server");
+B.meetNewcomer("/server");
+assert.deepStrictEqual([asked, kept], [1, {gempNewcomer: "1"}]);

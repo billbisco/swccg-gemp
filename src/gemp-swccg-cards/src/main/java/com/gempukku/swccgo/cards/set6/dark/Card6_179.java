@@ -30,7 +30,7 @@ import java.util.List;
 public class Card6_179 extends AbstractCharacterWeapon {
     public Card6_179() {
         super(Side.DARK, 3, "Thermal Detonator", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
-        setLore("Strictly regulated. Dangerously unstable. Explosive baradium core. Class-A type has blast radius of 20 meters. Can be programmed with a very sensitive deadman's switch.");
+        setLore("Strictly regulated. Dangerously unstable. Explosive baradium core. Class-A type has a blast radius of 20 meters. Can be programmed with a very sensitive deadman's switch.");
         setGameText("Use 3 Force to deploy on any bounty hunter. When collecting a bounty, adds 3 to Force retrieved. Also, may 'detonate' at same site. Draw three destiny. All cards (except Effects) with any of those destiny numbers at that site are lost. Thermal Detonator also lost.");
         addIcons(Icon.JABBAS_PALACE);
     }

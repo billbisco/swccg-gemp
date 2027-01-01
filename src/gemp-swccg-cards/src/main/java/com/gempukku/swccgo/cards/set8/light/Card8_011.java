@@ -35,8 +35,8 @@ import java.util.List;
 public class Card8_011 extends AbstractAlien {
     public Card8_011() {
         super(Side.LIGHT, 3, 1, 0, 1, 1, "Ewok Sentry", Uniqueness.UNRESTRICTED, ExpansionSet.ENDOR, Rarity.C);
-        setLore("Ewok sentries Scout the perimeter of their domain. Their watchful eyes search for both predatory animals and invading stormtroopers.");
-        setGameText("Deploys only on Endor. Power and forfeit +1 for each Light side icon at same Endor site. May deploy as a 'react'. May move as a 'react' (for free) to a battle where you have a unique (•) Ewok.");
+        setLore("Ewok sentries scout the perimeter of their domain. Their watchful eyes search for both predatory animals and invading stormtroopers.");
+        setGameText("Deploys only on Endor. Power and forfeit +1 for each Light side icon at same Endor site. May deploy as a 'react.' May move as a 'react' (for free) to a battle where you have a unique (•) Ewok.");
         addIcons(Icon.ENDOR);
         addKeywords(Keyword.SCOUT);
         setSpecies(Species.EWOK);

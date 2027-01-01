@@ -37,8 +37,8 @@ import java.util.List;
 public class Card9_031 extends AbstractRebel {
     public Card9_031() {
         super(Side.LIGHT, 2, 3, 3, 3, 6, "Wedge Antilles, Red Squadron Leader", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
-        setLore("Corellian commander and leader of Rogue Squadron. Chose to have Rogue Squadron reclaim the designation 'Red Squadron' at the battle of Endor.");
-        setGameText("Adds 3 to power of anything he pilots.  When piloting, draws one battle destiny if not able to otherwise (if Red 2, also adds 2 to maneuver).  When in battle with another Red or Rogue squadron pilot, once per battle may cancel one battle destiny just drawn.");
+        setLore("Corellian commander and leader of Rogue Squadron. Chose to have Rogue Squadron reclaim the designation 'Red Squadron' at the Battle of Endor.");
+        setGameText("Adds 3 to power of anything he pilots. When piloting, draws one battle destiny if not able to otherwise (if Red 2, also adds 2 to maneuver). When in battle with another Red or Rogue Squadron pilot, once per battle may cancel one battle destiny just drawn.");
         addPersona(Persona.WEDGE);
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.COMMANDER, Keyword.LEADER, Keyword.ROGUE_SQUADRON, Keyword.RED_SQUADRON);

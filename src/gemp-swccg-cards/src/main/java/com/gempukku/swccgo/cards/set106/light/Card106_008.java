@@ -29,7 +29,7 @@ import java.util.List;
 public class Card106_008 extends AbstractSite {
     public Card106_008() {
         super(Side.LIGHT, Title.Jundland_Wastes, Title.Tatooine, Uniqueness.UNIQUE, ExpansionSet.OTSD, Rarity.PM);
-        setLocationDarkSideGameText("If you control with a Tusken Raider present, Force drain +1 here.");
+        setLocationDarkSideGameText("If you control, with a Tusken Raider present, Force drain +1 here.");
         setLocationLightSideGameText("If you control, Force drain +1 here (+2 if a Vaporator present).");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);

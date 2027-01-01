@@ -5,6 +5,8 @@ import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 
 import static org.junit.Assert.assertEquals;
@@ -24,7 +26,7 @@ public class PrintedWordsTests {
             {"1_170", "Elite soldiers trained in combat techniques and weapons skills. Trooper Devin Cant augmented security personnel guarding Princess Leia in Detention Block AA-23."},
             {"1_173", "Pilot DS-61-2. Vader's left wingman. Flies Black 2. Specially trained pilot held in reserve for missions with Vader. Nicknamed 'Mauler Mithel.'"},
             {"1_174", "Pilot DS-61-3. Vader's right wingman. Flies Black 3. Reputation for ferocity in combat. Corellian pilot with excellent skills. Nicknamed 'Backstabber.'"},
-            {"1_187", "Female H'nemthe, a species whose females ritually kill their mates. Stranded on Tatooine due to questionable passage tax. Razor-sharp tongue. M'iiyoom means, 'nightlily'."},
+            {"1_187", "Female H'nemthe, a species whose females ritually kill their mates. Stranded on Tatooine due to questionable passage tax. Razor-sharp tongue. M'iiyoom means, 'nightlily.'"},
             {"1_192", "Typical of old model astromechs still used on capital starships and large freighters. Has armored Mark II reactor drone shell. R1-G4 was abandoned after owner was captured."},
             {"1_206", "Standard-issue Imperial equipment with full survival and encampment gear, storage, plus ammunition and food for an extended deployment. Makes each trooper self-sufficient."},
             {"1_216", "'The regional governors now have direct control over their territories. Fear will keep the local systems in line. Fear of this battle station.'"},
@@ -42,7 +44,7 @@ public class PrintedWordsTests {
             {"2_124", "Imperial slicers embed a secret command in a droid's primary performance banks. A predetermined trigger causes a power overload, destroying the droid and anything nearby."},
             {"2_153", "Imperial strategy relies on quantity over quality. Although many of their pilots have low motivation, this is compensated for by 'wolfpack' group tactics."},
             {"2_159", "Built from scavenged parts, Jawa blasters are not required to adhere to any design standards. An etching on the stock warns 'datinni greb zroom.'"},
-            {"3_2", "An expert Scout originally from Kal'Shebbol in the Kathol sector. Served with Bren Derlin for many years. Patrols the outer perimeter of Echo Base."},
+            {"3_2", "An expert scout originally from Kal'Shebbol in the Kathol sector. Served with Bren Derlin for many years. Patrols the outer perimeter of Echo Base."},
             {"3_69", "Modified Incom T-47 airspeeder. Enclosed. Adapted to the cold by installation of repulsor coil heaters. Rebels typically nickname converted speeders after the intended environment."},
             {"3_80", "BlasTech Ax-108 'Ground Buzzer' blaster cannon. Designed to drop from a concealed gun pod on a starship. Targets using proximity motion sensors. Has 360° firing arc."},
             {"3_122", "Snowspeeders move much faster than AT-AT cannons can track, but, if approaching on a poor attack vector, the snowspeeder is at the mercy of a well-trained AT-AT gunner."},
@@ -106,11 +108,11 @@ public class PrintedWordsTests {
             {"14_75", "Once during your deploy phase, may draw destiny: (0-2) no result; (3-4) for remainder of turn, Askol draws one battle destiny if unable to otherwise; (5+) Askol is power +4 for remainder of turn."},
             {"14_92", "Adds 3 to the power of any AAT he pilots. While piloting an AAT, forfeit +2, draws one battle destiny if unable to otherwise, and your other [Presence] droids at this site are immune to attrition < 4."},
             {"109_3", "Adds 2 to power of anything he pilots. Adds one battle destiny if with your other alien on Cloud City. Permanent weapon is blaster pistol (may target a character for free; draw destiny; target hit, and its forfeit = 0, if destiny +1 > defense value)."},
-            {"109_4", "Deploy Bespin system and one Cloud City battleground site. While this side up, once during each of your deploy phases, may use 1 Force to deploy a site (or cloud sector) to Bespin from your Reserve Deck; reshuffle. Opponent loses no more than 1 Force from each of your Force drains at Bespin locations. Flip this card if opponent controls no Bespin locations and you control Bespin: Cloud City and at least two Cloud City sites (one if Lando or Lobot on Cloud City). Place out of play if Bespin is 'blown away'"},
+            {"109_4", "Deploy Bespin system and one Cloud City battleground site. While this side up, once during each of your deploy phases, may use 1 Force to deploy a site (or cloud sector) to Bespin from your Reserve Deck; reshuffle. Opponent loses no more than 1 Force from each of your Force drains at Bespin locations. Flip this card if opponent controls no Bespin locations and you control Bespin: Cloud City and at least two Cloud City sites (one if Lando or Lobot on Cloud City). Place out of play if Bespin is 'blown away.'"},
             {"110_4", "Deploy Tatooine: Jabba's Palace and Audience Chamber (with Han frozen there; he may not be moved while frozen). Opponent may deploy up to two aliens to Audience Chamber. While this side up, opponent may not Force drain at Audience Chamber and you may not Force drain at Tatooine locations. You may not play Frozen Assets. Luke, R2-D2 and C-3PO are deploy -2 at Jabba's Palace sites (Master Luke deploys for free instead). Flip this card if Han is on Tatooine and not a captive. Place out of play if Tatooine is 'blown away.'"},
             {"110_4_BACK", "Immediately retrieve 5 Force (or 10 if Han has power < 4) once per game. While this side up, cancels game text of Bad Feeling Have I. Your unpiloted starfighters may deploy to exterior Tatooine locations. During your control phase, opponent loses 1 Force for each battleground location occupied by Han, Luke, Leia, Chewie or your Lando. Flip this card if Han is captured or not on table. Place out of play if Tatooine is 'blown away.'"},
             {"110_5", "Adds 2 to power of anything he pilots. Permanent weapon is •Bossk's Mortar Gun (may fire for free; draw destiny; may add or subtract 1 if at same site as a bounty; choose one character with that destiny number present to be captured)."},
-            {"110_6_BACK", "While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by trap door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no characters at same site as Rancor."},
+            {"110_6_BACK", "While this side up, once during each of your deploy phases, may deploy Sarlacc, Rancor or Rancor Pit from Reserve Deck; reshuffle. Captives targeted by Trap Door are immediately relocated to Rancor Pit (do not draw destiny) and Trap Door may not be canceled. Opponent loses Force equal to forfeit value of each opponent's character eaten by a Rancor or Sarlacc (place that character out of play). Flip this card if you have no captives at Tatooine sites and opponent has no characters at same site as Rancor."},
     };
 
     private static final String[][] DARK_SIDE = {
@@ -139,9 +141,151 @@ public class PrintedWordsTests {
     };
 
     /** Older text states that take their lore from the card above. */
-    private static final String[] SAME_LORE = {"1_173o", "1_187o", "1_243o", "1_258o", "1_260o", "2_77o", "2_94o", "2_109o", "2_159o", "5_54o", "6_96o"};
+    private static final String[] SAME_LORE = {"1_79o", "1_173o", "1_187o", "1_243o", "1_258o", "1_260o", "2_77o", "2_94o", "2_109o", "2_159o", "3_73o", "5_54o", "6_18o", "6_89o", "6_96o", "6_175o", "14_66o"};
 
     private static SwccgCardBlueprintLibrary library;
+
+    /** Read on the scan of the card, December 2026 and January 2027: card, field, words that must be in it ("$": the text ends there). */
+    private static final String[][] WORDS = {
+            {"1_7", "text", "target is 'hit.'"}, // Dice Ibegon
+            {"1_24", "text", "to power, maneuver and hyperspeed."}, // R2-X2
+            {"1_30", "text", "as a 'react.'"}, // Shistavanen Wolfman
+            {"1_34", "lore", "'restraining bolt activators.'"}, // Caller
+            {"1_58", "text", "Tatooine. When target reaches Utinni"}, // Our Most Desperate Hour
+            {"1_79", "lore", "and tracking beacon. (R2-D2 deactivated"}, // Escape Pod
+            {"1_99", "text", "play) from table, one of"}, // Noble Sacrifice
+            {"1_106", "text", "Troopers and/or Y-wings may be"}, // Rebel Reinforcements
+            {"1_149", "lore", "SoroSuub. Common open-air transport. Top"}, // Luke's X-34 Landspeeder
+            {"1_172", "lore", "Cornelius and Roofoo."}, // Dr. Evazan
+            {"1_172", "lore", "Smuggler. Twisted 'doctor.' Disfigured by"}, // Dr. Evazan
+            {"1_187", "lore", "M'iiyoom means, 'nightlily.'"}, // M'iiyoom Onith
+            {"1_240", "lore", "Lord's presence 'motivates' Imperial troops."}, // Dark Jedi Presence
+            {"1_245", "lore", "is a danger...'"}, // Evacuate?
+            {"1_249", "lore", "plan, a quick, heroic escape"}, // Imperial Barrier
+            {"1_263", "lore", "turbolasers and blasters, run on"}, // Overload
+            {"1_304", "lore", "and maneuverable. Solar panel wings supplement"}, // TIE Fighter
+            {"1_306", "lore", "the TIE interceptor. At Vader's"}, // Vader's Custom TIE
+            {"2_7", "lore", "musician. Plays Fizzz (Dorenian Beshniquel)"}, // Doikk Na'ts
+            {"2_34", "text", "side of the table. All"}, // Logistical Delay
+            {"3_2", "lore", "An expert scout originally from"}, // Cal Alder
+            {"3_15", "lore", "Programmed to plot sublight tactical"}, // R5-M2
+            {"3_32o", "text", "cost of 'patient.'"}, // Bacta Tank
+            {"3_37", "text", "reversing direction if at innermost"}, // Ice Storm
+            {"3_45", "lore", "odds are familiar to"}, // Lucky Shot
+            {"3_73", "lore", "Mier-Lang V-59 grenade."}, // Concussion Grenade
+            {"3_110", "lore", "'Excuse me sir, might"}, // Silence Is Golden
+            {"3_115", "text", "one of AT-AT's pilots."}, // Target The Main Generator
+            {"3_142", "lore", "'Steady. Hey! Steady"}, // Yaggle Gakkle
+            {"3_142", "lore", "You smell something?'"}, // Yaggle Gakkle
+            {"4_27", "lore", "made a mistake; well, this"}, // Never Tell Me The Odds
+            {"4_27", "text", "Insert in opponent's"}, // Never Tell Me The Odds
+            {"4_27", "text", "it is lost, and up"}, // Never Tell Me The Odds
+            {"4_136", "text", "opponent's Force pile. Reorder however"}, // A Dangerous Time
+            {"4_142o", "text", "number of [Dark Side Force]"}, // Frustration
+            {"4_168", "lore", "Controlled by state-of-the-art voice-activated X10-D computers."}, // Hound's Tooth
+            {"4_168", "text", "(must be a smuggler or"}, // Hound's Tooth
+            {"4_179", "text", "fire in Bombing Run"}, // Proton Bombs
+            {"5_62", "text", "Cancel Rite Of Passage. OR"}, // Path Of Least Resistance
+            {"5_66", "text", "[Cloud City] characters of"}, // Rendezvous Point On Tatooine
+            {"5_66", "text", "[Jabba's Palace] location where"}, // Rendezvous Point On Tatooine
+            {"5_129", "text", "X Force, where X ="}, // Epic Duel
+            {"5_173", "dark", "any Cloud CIty site."}, // Cloud City: Upper Plaza Corridor
+            {"6_6", "lore", "with the Rebellion."}, // Baragwin
+            {"6_13", "lore", "planets. Have a poison stinger"}, // Florn Lamproid
+            {"6_18", "lore", "Starfaring explorers, H'nemthe have"}, // H'nemthe
+            {"6_30", "lore", "floppy-eared food lovers, Ortolans come"}, // Ortolan
+            {"6_36", "lore", "a raging krayt dragon and R'kik."}, // R'kik D'nec, Hero Of The Dune Sea
+            {"6_40", "lore", "Gifted engineers, Sic-Six believe their"}, // Sic-Six
+            {"6_72", "lore", "Shaddaa, the smuggler's moon orbiting"}, // Nar Shaddaa Wind Chimes
+            {"6_72", "lore", "in Hutt society."}, // Nar Shaddaa Wind Chimes
+            {"6_89", "lore", "copies of BlasTech DL-18"}, // Mos Eisley Blaster
+            {"6_112", "lore", "watch the rancor get fed."}, // Klaatu
+            {"6_115", "lore", "different types of Nikto were"}, // Nikto
+            {"6_130", "lore", "'follower of Quay.' Very religious."}, // Weequay Guard
+            {"6_130", "text", "as any Weequay (except Weequay"}, // Weequay Guard
+            {"6_131", "lore", "To maintain their religious practices,"}, // Weequay Hunter
+            {"6_133", "text", "Weequay in a battle. Adds"}, // Weequay Skiff Master
+            {"6_134", "lore", "Whiphids originate from"}, // Whiphid
+            {"6_175", "lore", "Originally an area-effect weapon."}, // Dengar's Modified Riot Gun
+            {"6_179", "lore", "type has a blast radius"}, // Thermal Detonator
+            {"7_73", "text", "may deploy from here as"}, // Rebel Fleet
+            {"7_79", "text", "canceled, Expand The Empire is"}, // Uh-oh!
+            {"7_136_BACK", "text", "system is 'probed;' Dark Side places 'probe'"}, // Hidden Base / Systems Will Slip Through Your Fingers
+            {"7_175", "text", "When in battle, may"}, // Darth Vader, Dark Lord Of The Sith
+            {"7_176", "lore", "Eisley. 'Frocked' Jawas and stole"}, // Dodo Bodonawieedo
+            {"7_176", "lore", "Rodian musician. Plays slitherhorn."}, // Dodo Bodonawieedo
+            {"7_300_BACK", "text", "is 'blown away.'"}, // Ralltiir Operations / In The Hands Of The Empire
+            {"8_4", "lore", "as a scout for Alliance"}, // Corporal Beezer
+            {"8_11", "lore", "Ewok sentries scout the perimeter"}, // Ewok Sentry
+            {"8_11", "text", "as a 'react.' May move"}, // Ewok Sentry
+            {"8_27", "lore", "as a scout for the"}, // Sergeant Brooks Carlson
+            {"8_27", "text", "of all of your scouts"}, // Sergeant Brooks Carlson
+            {"8_28", "lore", "Corellian scout who served"}, // Sergeant Bruckman
+            {"8_31", "text", "related sites, [Cloud City], [Jabba's Palace] and [Endor] characters are"}, // Threepio
+            {"8_68", "dark", "drain -1 here."}, // Endor
+            {"8_68", "light", "your starship to here from"}, // Endor
+            {"8_78_BACK", "text", "by a 'react.' Rebel scouts"}, // Rebel Strike Team / Garrison Destroyed
+            {"8_78_BACK", "text", "if, during opponent's move"}, // Rebel Strike Team / Garrison Destroyed
+            {"8_78_BACK", "text", "is 'blown away.'"}, // Rebel Strike Team / Garrison Destroyed
+            {"8_83", "text", "as a 'react.' When piloted,"}, // Speeder Bike
+            {"8_89", "text", "or ferocity = 0 for remainder of turn if your"}, // Ewok Spear
+            {"8_105", "text", "as a 'react.'"}, // Major Hewex
+            {"8_122", "text", "(Immune to Alter.)"}, // Early Warning Network
+            {"8_122", "text", "free if a starfighter) to"}, // Early Warning Network
+            {"8_146", "text", "as a 'react,' cancel that 'react.' LOST: Select"}, // Hot Pursuit
+            {"8_167", "text", "is 'blown away.'"}, // Endor Operations / Imperial Outpost
+            {"8_167_BACK", "text", "by a 'react.' Opponent draws"}, // Endor Operations / Imperial Outpost
+            {"8_169", "text", "as a 'react.' When piloted,"}, // Speeder Bike
+            {"8_173", "lore", "AT-ST assigned to coordinate"}, // Tempest Scout 2
+            {"8_173", "text", "as a 'react.'"}, // Tempest Scout 2
+            {"8_173", "text", "as a 'react.' Immune to"}, // Tempest Scout 2
+            {"8_174", "lore", "Enclosed. Assigned the task"}, // Tempest Scout 3
+            {"8_176", "text", "as a 'react.' Permanent pilot"}, // Tempest Scout 5
+            {"8_177", "text", "as a 'react.' May move"}, // Tempest Scout 6
+            {"8_179", "text", "as a 'react.' May target"}, // Scout Blaster
+            {"9_11", "lore", "commandos as field technician."}, // Corporal Midge
+            {"9_11", "lore", "marksman and scout from a"}, // Corporal Midge
+            {"9_13", "lore", "rank of general for 'a"}, // General Calrissian
+            {"9_31", "lore", "at the Battle of Endor."}, // Wedge Antilles, Red Squadron Leader
+            {"9_31", "text", "or Rogue Squadron pilot, once"}, // Wedge Antilles, Red Squadron Leader
+            {"9_51", "lore", "Endor, Rebel starfighters fought to"}, // Heading For The Medical Frigate
+            {"9_61", "text", "play Alter, Strangle or Captive"}, // There Is Good In Him / I Can Save Him
+            {"9_93", "text", "+3 for remainder of"}, // Fighter Cover
+            {"9_93", "text", "Once per turn, you may"}, // Fighter Cover
+            {"9_141", "text", "your next turn). OR Cancel"}, // Young Fool
+            {"9_146", "light", "your piloted starfighters here."}, // Death Star II: Reactor Core
+            {"9_152", "text", "as a 'react.' May add"}, // Accuser
+            {"9_161", "text", "as a 'react.' May add"}, // Onyx 2
+            {"9_172", "text", "as a 'react.' Permanent pilots"}, // The Emperor's Shield
+            {"9_173", "text", "as a 'react.' Permanent pilots"}, // The Emperor's Sword
+            {"10_6", "text", "able to otherwise and, once per"}, // Dash Rendar
+            {"10_42", "lore", "his 'favorite decoration.'"}, // Jabba's Prize
+            {"10_50", "text", "= 0, maneuever = 0,"}, // Sunsdown & Too Cold For Speeders
+            {"12_84", "light", "requires -1 Force$"}, // Tatooine
+            {"14_15", "lore", "at the Battle of Naboo."}, // Lieutenant Arven Wendik
+            {"14_52", "text", "vehicles, Republic characters, and [Republic]"}, // We Have A Plan / They Will Be Lost And Confused
+            {"14_53", "lore", "Ric Olié's starfighter at the Battle of Naboo."}, // Bravo 1
+            {"14_54", "lore", "at the Battle of Naboo."}, // Bravo 2
+            {"14_57", "lore", "at the Battle of Naboo"}, // Bravo 5
+            {"14_65", "lore", "to the force pike. Used"}, // Electropole
+            {"14_66", "lore", "Naboo Defense Fighters, Anakin Skywalker"}, // Proton Torpedoes
+            {"14_90", "lore", "battle droid assigned to guard duty"}, // SSA-306
+            {"14_93", "text", "you initiate battle at"}, // Activate The Droids
+            {"101_2", "text", "or adjacent sites, are forfeit"}, // Luke
+            {"104_7", "lore", "easy for Imperial forces to"}, // Walker Garrison
+            {"104_7", "text", "your hand. Shuffle, cut and replace. OR If you have AT-ATs at"}, // Walker Garrison
+            {"106_4", "lore", "the Alliance. Led by Jon"}, // Gold Squadron Y-wing
+            {"106_8", "dark", "If you control, with a"}, // Tatooine: Jundland Wastes
+            {"108_1", "lore", "gambler and risk-taker. 'Everything's going"}, // Han With Heavy Blaster Pistol
+            {"108_1", "text", "destiny; target hit, and its"}, // Han With Heavy Blaster Pistol
+            {"109_3", "lore", "and leader. 'Yeah. I'm responsible"}, // Lando With Blaster Pistol
+            {"109_4", "text", "is 'blown away.'"}, // Quiet Mining Colony / Independent Operation
+            {"109_4_BACK", "text", "is 'blown away.'"}, // Quiet Mining Colony / Independent Operation
+            {"109_12_BACK", "text", "is 'blown away.'"}, // This Deal Is Getting Worse All The Time / Pray I Don't Alter It Any Further
+            {"110_6", "text", "reshuffle. Bounty hunters are forfeit"}, // Court Of The Vile Gangster / I Shall Enjoy Watching You Die
+            {"110_6_BACK", "text", "targeted by Trap Door are immediately"}, // Court Of The Vile Gangster / I Shall Enjoy Watching You Die
+            {"111_6_BACK", "text", "-1 if Victory-class) to Death"}, // Set Your Course For Alderaan / The Ultimate Power In The Universe
+    };
 
     @BeforeClass
     public static void setUpClass() {
@@ -165,5 +309,23 @@ public class PrintedWordsTests {
         check(GAME_TEXT, SwccgCardBlueprint::getGameText);
         check(DARK_SIDE, SwccgCardBlueprint::getLocationDarkSideGameText);
         check(LIGHT_SIDE, SwccgCardBlueprint::getLocationLightSideGameText);
+    }
+
+    @Test
+    public void WordsReadOnTheScan() {
+        List<String> wrong = new ArrayList<>();
+        for (String[] row : WORDS) {
+            SwccgCardBlueprint card = row[0].endsWith("_BACK")
+                    ? library.getSwccgoCardBlueprintBack(row[0].replace("_BACK", "")) : library.getSwccgoCardBlueprint(row[0]);
+            String text = switch (row[1]) {
+                case "lore" -> card.getLore();
+                case "light" -> card.getLocationLightSideGameText();
+                case "dark" -> card.getLocationDarkSideGameText();
+                default -> card.getGameText();
+            };
+            if (text == null || !(text + "$").contains(row[2]))
+                wrong.add(row[0] + " " + row[1] + ": " + row[2]);
+        }
+        assertEquals(new ArrayList<String>(), wrong);
     }
 }

@@ -75,17 +75,18 @@ public class Card4_142 extends AbstractLostInterrupt {
                                     new PeekAtOpponentsHandEffect(action, playerId) {
                                         @Override
                                         protected void cardsPeekedAt(List<PhysicalCard> peekedAtCards) {
-                                            final int lightForceIcons = (int) game.getModifiersQuerying().getTotalForceIconCount(game.getGameState(), opponent);
+                                            final String iconsOf = countsDarkSideForceIcons() ? playerId : opponent;
+                                            final int forceIcons = (int) game.getModifiersQuerying().getTotalForceIconCount(game.getGameState(), iconsOf);
                                             final Filter validTargetFilter = Filters.and(
                                                     Filters.not(Filters.Interrupt),
-                                                    frustrationDeployCostLessThan(lightForceIcons));
+                                                    frustrationDeployCostLessThan(forceIcons));
                                             Collection<PhysicalCard> validTargets = Filters.filter(peekedAtCards, game, validTargetFilter);
                                             if (validTargets.isEmpty()) {
                                                 return;
                                             }
 
                                             action.appendEffect(
-                                                    new ChooseArbitraryCardsEffect(action, playerId, "Target a non-Interrupt card with deploy cost < " + lightForceIcons + " Light Side Force icons",
+                                                    new ChooseArbitraryCardsEffect(action, playerId, "Target a non-Interrupt card with deploy cost < " + forceIcons + (countsDarkSideForceIcons() ? " Dark Side Force icons" : " Light Side Force icons"),
                                                             validTargets, Filters.any, 1, 1, false) {
                                                         @Override
                                                         protected void cardsSelected(SwccgGame game, Collection<PhysicalCard> selectedCards) {
@@ -169,12 +170,12 @@ public class Card4_142 extends AbstractLostInterrupt {
      * Ignore modifiers except global DEPLOY_COST changes (Bad Feeling Have I, Max Rebo).
      * Uses the lowest remaining printed cost. Undefined / no printed cost cannot be targeted.
      */
-    private Filter frustrationDeployCostLessThan(final float lightForceIcons) {
+    private Filter frustrationDeployCostLessThan(final float forceIcons) {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 Float cost = getFrustrationDeployCost(gameState, modifiersQuerying, physicalCard);
-                return cost != null && cost < lightForceIcons;
+                return cost != null && cost < forceIcons;
             }
         };
     }
@@ -259,6 +260,13 @@ public class Card4_142 extends AbstractLostInterrupt {
     private boolean isModifierFromThisCard(GameState gameState, Modifier modifier, PhysicalCard card) {
         PhysicalCard source = modifier.getSource(gameState);
         return source != null && source.getCardId() == card.getCardId();
+    }
+
+    /**
+     * The errata count Light Side Force icons, the printed card counts Dark Side Force icons.
+     */
+    protected boolean countsDarkSideForceIcons() {
+        return false;
     }
 
     /**

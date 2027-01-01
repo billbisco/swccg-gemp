@@ -29,8 +29,8 @@ import java.util.List;
 public class Card4_168 extends AbstractCapitalStarship {
     public Card4_168() {
         super(Side.DARK, 2, 6, 5, 4, null, 4, 4, "Hound's Tooth", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.R);
-        setLore("Controlled by state-of-the-art-voice-activated X10-D computers. Internal sensors and security systems monitor prisoner activity. Modified for Bossk's Trandoshan physiology.");
-        setGameText("May add 1 pilot (must be smuggler or bounty hunter), 6 passengers and 1 vehicle. Immune to attrition < 4 if Bossk piloting. Deploys and moves like a starfighter. Has ship-docking capability.");
+        setLore("Controlled by state-of-the-art voice-activated X10-D computers. Internal sensors and security systems monitor prisoner activity. Modified for Bossk's Trandoshan physiology.");
+        setGameText("May add 1 pilot (must be a smuggler or bounty hunter), 6 passengers and 1 vehicle. Immune to attrition < 4 if Bossk piloting. Deploys and moves like a starfighter. Has ship-docking capability.");
         addIcons(Icon.DAGOBAH, Icon.INDEPENDENT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.MODIFIED_CORELLIAN_FREIGHTER);
         addPersona(Persona.HOUNDS_TOOTH);

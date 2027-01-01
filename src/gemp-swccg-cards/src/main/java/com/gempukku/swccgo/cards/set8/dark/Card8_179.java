@@ -37,7 +37,7 @@ public class Card8_179 extends AbstractCharacterWeapon {
     public Card8_179() {
         super(Side.DARK, 4, Title.Scout_Blaster, Uniqueness.UNRESTRICTED, ExpansionSet.ENDOR, Rarity.C);
         setLore("Hold-out blaster utilized by Imperial scouts. Small size limits range, but concealability is often an asset.");
-        setGameText("Deploy on your biker scout, or use 2 Force to deploy on your other warrior. May deploy as a 'react'. May target a character or creature using 1 Force (for free if fired by your spy or scout). Draw destiny. Target hit if destiny > defense value.");
+        setGameText("Deploy on your biker scout, or use 2 Force to deploy on your other warrior. May deploy as a 'react.' May target a character or creature using 1 Force (for free if fired by your spy or scout). Draw destiny. Target hit if destiny > defense value.");
         addIcons(Icon.ENDOR);
         addKeywords(Keyword.BLASTER);
     }

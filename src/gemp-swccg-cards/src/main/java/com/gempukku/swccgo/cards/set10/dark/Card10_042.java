@@ -56,7 +56,7 @@ import java.util.List;
 public class Card10_042 extends AbstractRebel {
     public Card10_042() {
         super(Side.DARK, 0, 0, 0, 0, 0, Title.Jabbas_Prize, Uniqueness.UNIQUE, ExpansionSet.REFLECTIONS_II, Rarity.PM);
-        setLore("Han Solo was frozen in carbonite to test the process Vader planned to use on Luke. When Boba Fett delivered Han to Jabba, the vile gangster called him his 'favorite decoration'.");
+        setLore("Han Solo was frozen in carbonite to test the process Vader planned to use on Luke. When Boba Fett delivered Han to Jabba, the vile gangster called him his 'favorite decoration.'");
         setGameText("Jabba's Prize is a Dark Side card. Deploys only at start of game if Carbon Chamber Testing is on table to Security Tower, frozen and imprisoned, (instead of a Rebel from opponent's Reserve Deck). If You Can Either Profit By This... is on table, opponent does not deploy Han at start of game (relocate Jabba's Prize to Audience Chamber, flip Carbon Chamber Testing, and you may not move or transfer Jabba's Prize). May not be placed in Reserve Deck. Jabba's Prize is a persona of Han only while on table. If Jabba's Prize leaves table, place it out of play. May not be targeted by We're The Bait or Someone Who Loves You. While Jabba's Prize is at Audience Chamber, Jabba is power +3, defense value +3, and adds 3 to his immunity to attrition. If Jabba's Prize was just released, opponent may replace it with any Han from hand, Used Pile, or Reserve Deck; reshuffle (if not replaced, place Jabba's Prize out of play).");
         addPersona(Persona.HAN);
         setCharacterPersonaOnlyWhileOnTable(true);

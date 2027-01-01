@@ -50,6 +50,7 @@ class TableView {
         this.root = $("<div id='newTable'></div>");
         this.reader = $("<div id='newTableReader'></div>").appendTo(this.root);
         this.board = $("<div class='nt-board'></div>").appendTo(this.root);
+        this.destiny = typeof DestinyReveal === "undefined" ? null : new DestinyReveal(this);
         this.scans = {}; // the cards shown with the whole scan: {address: true}
         // A card without a small picture shows its scan. Errors of pictures do not rise, so this listens on their way down
         this.board[0].addEventListener("error", (e) => { if (e.target.getAttribute("data-full")) this.useScan(e.target.getAttribute("data-full")); }, true);
@@ -557,13 +558,19 @@ class TableView {
         const numbers = number(side.total, main, " nt-fmain") + number(side.damage, "Damage left", " nt-fbad")
             + number(side.attrition, side.immune ? "Attrition left (immune)" : "Attrition left", side.immune ? "" : " nt-fbad")
             + number(side.draws, fight.kind === "Battle" ? plural(side.draws, "Battle destiny", "Battle destinies") : "Destiny to draw")
-            + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition")
+            + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition") + (player ? this.drawnNumbers([player]) : "")
             + (fight.kind === "Sabacc" && !side.cards.length && Number(side.held) > 0 ? number(side.held, plural(side.held, "Card in hand", "Cards in hand")) : "");
         const drawn = player && player.piles.destiny ? "<div class='nt-fdestiny'>" + this.full(player.piles.destiny) + "<span>Destiny</span></div>" : "";
         const head = "<div class='nt-fhead'><div class='nt-fname'>" + (player ? this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + this.teamTag(player) : "<b>" + TableView.esc(side.role) + "</b>")
             + (player && side.role ? "<span>" + side.role + "</span>" : "") + "</div>" + numbers + "</div>";
         const cards = "<div class='nt-fcards'>" + (fight.kind === "Sabacc" ? side.cards.map((c) => this.full(c)).join("") : "<div class='nt-fgroup'>" + side.cards.map((c) => this.unit(c)).join("") + "</div>") + drawn + this.asideCards(aside) + "</div>";
         return "<div class='nt-fside " + (last ? "nt-fnear" : "nt-ffar") + (player ? " nt-s" + this.color(player) : "") + "'>" + (last ? cards + head : head + cards) + "</div>";
+    }
+
+    /** What was drawn in this fight: it stays when the cards are gone. Of several players each has their own, in their color. */
+    drawnNumbers(players) {
+        const drawn = this.destiny ? [].concat(...players.map((p) => this.destiny.of(p.id).map((d) => Object.assign({player: p}, d)))) : [];
+        return drawn.map((d) => "<div class='nt-fnumber nt-fdrawn'><b>" + (players.length > 1 ? this.badge(d.player) : "") + TableView.esc(d.text) + "</b><span>" + TableView.esc(d.type.replace(/^(.)/, (c) => c.toUpperCase())) + " drawn</span></div>").join("");
     }
 
     asideCards(cards) {
@@ -600,7 +607,7 @@ class TableView {
         const one = side.parties.every((p) => p.player.team === side.parties[0].player.team);
         const head = "<div class='nt-fhead" + (side.go ? " nt-go" : "") + (paying ? " nt-paying" : "") + "'><div class='nt-fname'><b>" + side.role + "</b>" + names + (one ? this.teamTag(side.parties[0].player) : "") + "</div>" + number(side.total, "Power", " nt-fmain")
             + number(side.damage, "Damage left", " nt-fbad") + number(side.attrition, side.immune ? "Attrition left (immune)" : "Attrition left", side.immune ? "" : " nt-fbad")
-            + number(side.draws, Number(side.draws) === 1 ? "Battle destiny" : "Battle destinies", " nt-fdraws") + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition") + "</div>";
+            + number(side.draws, Number(side.draws) === 1 ? "Battle destiny" : "Battle destinies", " nt-fdraws") + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition") + this.drawnNumbers(side.parties.map((p) => p.player)) + "</div>";
         const state = {turn: "Now", acted: "Acted", passed: "Passed"};
         const parties = side.parties.map((p) => {
             const drawn = p.player.piles.destiny ? "<div class='nt-fdestiny'>" + this.full(p.player.piles.destiny) + "<span>Destiny</span></div>" : "";
@@ -864,6 +871,7 @@ class TableView {
 
     draw(model) {
         this.model = model;
+        if (this.destiny) this.destiny.see(model);
         this.handForQuestion(model);
         if (this.coversChoice()) this.seatPointed = null; // also when the mouse has been there since before the question
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
@@ -901,6 +909,7 @@ class TableView {
             TablePatch.patch(this.board[0], html);
         }
         this.fitQuestion();
+        this.followLog();
         this.fitHand();
         this.fitOtherHands();
         const table = (planNow) => {
@@ -976,12 +985,17 @@ class TableView {
         return Array.from(this.board[0].querySelectorAll("[" + name + "]")).find((e) => e.getAttribute(name) === value) || null;
     }
 
-    /** On a phone the question needs as much height as its words and buttons take; the table gives it. */
+    /**
+     * The question needs as much height as its words and buttons take; the table gives it. On a phone it is a bar at the
+     * bottom; on a computer it stands in the middle of its line above the hand, and takes the line's place from here.
+     */
     fitQuestion() {
         const box = this.ui.alertBox, foot = $(".nt-foot", this.board)[0];
         if (!foot)
             return;
         const small = this.model.boxed ? this.ui.smallDialog.closest(".ui-dialog")[0] : null;
+        if (!this.phone())
+            this.placeQuestion(small || (this.model.asked && box ? box[0] : null));
         const height = !this.phone() ? 0 : small ? small.offsetHeight : box && box[0] ? box[0].offsetHeight : 0;
         // The line about passing stands on top of the question: everything above them leaves room for both
         const pass = this.phone() && this.askingControl(this.model) !== "" ? 38 : 0;
@@ -989,6 +1003,42 @@ class TableView {
             document.body.style.setProperty("--nt-ask", (this.askHeight = height + pass) + "px");
             document.body.style.setProperty("--nt-box", (this.boxHeight = height) + "px");
         }
+    }
+
+    /** The log opens at its latest line: what was written while it was not on the screen could not move it there. */
+    followLog() {
+        const log = $("#chatBox > .chatMessages")[0], high = log ? log.clientHeight : 0;
+        if (high !== this.logHigh && high > 0 && this.ui.chatBox && !this.ui.chatBox.lockChat)
+            log.scrollTop = log.scrollHeight;
+        this.logHigh = high;
+    }
+
+    /** More than two lines of words lie over my strip rather than make the table smaller. */
+    static ASK_LINE = {least: 44, most: 64};
+
+    placeQuestion(question) {
+        const line = $(".nt-asking", this.board)[0];
+        if (!line || !line.getClientRects().length)
+            return;
+        const set = (name, pixels) => {
+            this.askAt = this.askAt || {};
+            if (this.askAt[name] !== pixels)
+                document.body.style.setProperty(name, (this.askAt[name] = pixels) + "px");
+        };
+        const high = this.root[0].offsetHeight;
+        const at = () => {
+            const r = line.getBoundingClientRect();
+            set("--nt-ask-x", Math.round(r.left + r.width / 2));
+            set("--nt-ask-w", Math.floor(r.width));
+            set("--nt-ask-b", Math.round(high - r.bottom));
+            set("--nt-ask-top", Math.round(high - r.top));
+        };
+        if (!this.model.spectator && !this.ui.replayMode) {
+            at();
+            set("--nt-askrow", question ? Math.max(TableView.ASK_LINE.least, Math.min(TableView.ASK_LINE.most, question.offsetHeight)) : TableView.ASK_LINE.least);
+        } else
+            set("--nt-askrow", 30);
+        at();
     }
 
     /** Measured sizes stand on the table's own element, which is never redrawn. */
@@ -1114,7 +1164,8 @@ class TableView {
         const body = $(".nt-fbody", panel)[0], middle = panel.parentNode;
         // A destiny card that is just being shown takes room too
         const drawn = this.model.fight.sides.map((s) => [s.player].concat((s.parties || []).map((p) => p.player)).map((p) => p && p.piles.destiny ? 1 : 0));
-        const fightFor = JSON.stringify(drawn) + JSON.stringify(this.model.fight, (name, value) => name === "player" ? value && value.id : value) + middle.clientWidth + "x" + middle.clientHeight;
+        const numbers = this.destiny ? JSON.stringify(this.destiny.draws) : "";
+        const fightFor = JSON.stringify(drawn) + numbers + JSON.stringify(this.model.fight, (name, value) => name === "player" ? value && value.id : value) + middle.clientWidth + "x" + middle.clientHeight;
         if (fightFor === this.fightFor)
             return;
         const over = () => Math.max(body.scrollHeight / Math.max(1, body.clientHeight), body.scrollWidth / Math.max(1, body.clientWidth));

@@ -97,4 +97,45 @@ const storage = () => { const kept = {}; return {kept, getItem: (k) => k in kept
     down(press("d", "KeyD")); up("KeyD");
     assert.deepStrictEqual(t.ran, []);
 }
+// 7. First keys that are not for choosing (Enter), a second key, and two actions that may share one
+{
+    const ran = [], can = {yes: false}, actions = [
+        {id: "no", beside: "next", scope: "game", key: "N", enabled: () => can.yes, run: () => ran.push("no")},
+        {id: "next", scope: "game", key: "N", enabled: () => true, run: () => ran.push("next")},
+        {id: "ok", scope: "game", key: "Enter", inField: (field, key) => field.id === "answer" && key === "Enter", enabled: () => true, run: () => ran.push("ok")},
+        {id: "pass", scope: "game", key: "Space", also: "P", enabled: () => true, run: () => ran.push("pass")},
+        {id: "more", scope: "game", key: "ArrowUp", repeats: true, enabled: () => true, run: () => ran.push("more")},
+        {id: "other", scope: "game", key: "", enabled: () => true, run: () => ran.push("other")}];
+    const keys = new Hotkeys(actions, "game", storage()), get = (id) => keys.keyOf(keys.action(id));
+    keys.usePlayer("Luke");
+    const tap = (key, code, more) => { ran.length = 0; const event = press(key, code, more); keys.keyDown(event); keys.keyUp({code}); return ran.join() + event.stopped; };
+    const control = {target: {nodeType: 1, nodeName: "BUTTON", closest: () => ({})}};
+    assert.strictEqual(tap("n", "KeyN"), "next1");
+    can.yes = true;
+    assert.strictEqual(tap("n", "KeyN"), "no1");
+    // What has the focus is pressed by the browser; P still passes
+    assert.deepStrictEqual([tap(" ", "Space"), tap(" ", "Space", control), tap("p", "KeyP", control), tap("Enter", "Enter"), tap("Enter", "Enter", control)], ["pass1", "0", "pass1", "ok1", "0"]);
+    // Typing stays typing, except Enter in the field that is the question
+    const field = (id) => ({target: {nodeType: 1, nodeName: "INPUT", type: "text", id, closest: () => null}});
+    assert.deepStrictEqual([tap("Enter", "Enter", field("chat")), tap("p", "KeyP", field("answer")), tap("Enter", "Enter", field("answer"))], ["0", "0", "ok1"]);
+    // Only what repeats goes on while it is held
+    ran.length = 0;
+    ["ArrowUp", "Enter"].forEach((key) => { keys.keyDown(press(key, key)); for (let i = 0; i < 3; i++) keys.keyDown(press(key, key, {repeat: true})); keys.keyUp({code: key}); });
+    assert.deepStrictEqual(ran, ["more", "more", "more", "more", "ok"]);
+    // Enter is for OK alone; it can be cleared and comes back
+    assert.deepStrictEqual([Hotkeys.refusedFor(keys.action("ok"), "Enter"), !!Hotkeys.refusedFor(keys.action("pass"), "Enter")], [null, true]);
+    keys.setKey(keys.action("ok"), "", false);
+    assert.deepStrictEqual([tap("Enter", "Enter"), get("ok")], ["0", ""]);
+    keys.reload();
+    assert.strictEqual(get("ok"), "");
+    keys.setKey(keys.action("ok"), "Enter", false);
+    assert.strictEqual(tap("Enter", "Enter"), "ok1");
+    // The second key goes with the first, and to whoever is given it
+    assert.strictEqual(keys.alsoOf(keys.action("pass")), "P");
+    keys.setKey(keys.action("pass"), "Q", false);
+    assert.deepStrictEqual([keys.alsoOf(keys.action("pass")), tap("p", "KeyP"), tap("q", "KeyQ")], ["", "0", "pass1"]);
+    keys.setKey(keys.action("pass"), "Space", false);
+    keys.setKey(keys.action("other"), "P", false);
+    assert.deepStrictEqual([tap("p", "KeyP"), tap(" ", "Space")], ["other1", "pass1"]);
+}
 console.log("hotkeys passed");

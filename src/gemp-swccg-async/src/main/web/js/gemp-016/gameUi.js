@@ -3599,6 +3599,8 @@ var GempSwccgGameUI = Class.extend({
             this.alertBox.append(this.alertButtons);
 
             $("#main").append(this.alertBox);
+            if (window.GempHotkeys && GempHotkeys.game)
+                GempHotkeys.game.watch();
         }
 
         var dragFunc = function (event) {
@@ -6137,6 +6139,7 @@ var GempSwccgGameUI = Class.extend({
                     continue;
                 if (i > 0 && i == animateFrom)
                     this.animations.layoutNow();
+                this.animations.hurried = animate && i < animateFrom;
                 this.processGameEvent(gameEvent, animate && i >= animateFrom);
                 if (eventType == "D")
                     hasDecision = true;

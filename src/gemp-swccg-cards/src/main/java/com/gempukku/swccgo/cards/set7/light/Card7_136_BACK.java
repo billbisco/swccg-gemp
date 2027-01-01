@@ -52,7 +52,7 @@ import java.util.List;
 public class Card7_136_BACK extends AbstractObjective {
     public Card7_136_BACK() {
         super(Side.LIGHT, 7, "Systems Will Slip Through Your Fingers", ExpansionSet.SPECIAL_EDITION, Rarity.R);
-        setGameText("While this side up, to draw a card from Force Pile, opponent must first use 1 Force. For each battleground system you control, you may cancel one opponent's Force drain (limit twice per turn). You may not deploy any systems. At each system opponent occupies during any deploy phase, opponent may 'probe' there by placing one card from hand face down beneath that system. Place out of play if 'Hidden Base' system is 'probed.' Dark side places 'probe' cards in Used Pile (and may retrieve 1 Force for each Probe Droid used to 'probe').");
+        setGameText("While this side up, to draw a card from Force Pile, opponent must first use 1 Force. For each battleground system you control, you may cancel one opponent's Force drain (limit twice per turn). You may not deploy any systems. At each system opponent occupies during any deploy phase, opponent may 'probe' there by placing one card from hand face down beneath that system. Place out of play if 'Hidden Base' system is 'probed;' Dark Side places 'probe' cards in Used Pile (and may retrieve 1 Force for each Probe Droid used to 'probe').");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

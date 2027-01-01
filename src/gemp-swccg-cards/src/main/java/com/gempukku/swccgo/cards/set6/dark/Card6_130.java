@@ -31,8 +31,8 @@ import java.util.List;
 public class Card6_130 extends AbstractAlien {
     public Card6_130() {
         super(Side.DARK, 3, 3, 3, 1, 1, Title.Weequay_Guard, Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
-        setLore("Weequay are extremely fierce warriors. Species name means, 'follower of Quay'. Very religious. Communicate through pheromones. Smell really bad.");
-        setGameText("Deploys only on Tatooine. Deploy -1 to same site as any Weequay. When at same site as any Weequay, (except Weequay Guards), may draw one battle destiny if not able to otherwise.");
+        setLore("Weequay are extremely fierce warriors. Species name means, 'follower of Quay.' Very religious. Communicate through pheromones. Smell really bad.");
+        setGameText("Deploys only on Tatooine. Deploy -1 to same site as any Weequay. When at same site as any Weequay (except Weequay Guards), may draw one battle destiny if not able to otherwise.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.WEEQUAY);
         addKeyword(Keyword.GUARD);
