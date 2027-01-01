@@ -58,7 +58,7 @@ var PodraceTablePage = (function () {
     T.both = function (fn) { for (var i = 0; i < 2; i++) if (this.view.racers[i]) fn.call(this, this.view.racers[i], i); };
     T.indexOf = function (seat) { return this.view.racers.findIndex(function (r) { return r.seat === seat; }); };
     /** What to call a racer's player: a person by their own name, the computer by its racer's. */
-    T.who = function (r) { return !r ? "" : r.ai ? r.name : r.seat; };
+    T.who = function (r) { return ForTwo.who(r, r && r.name); };
     T.racer = function (seat) { return this.view.racers[this.indexOf(seat)]; };
 
     T.start = function () {
@@ -610,10 +610,9 @@ var PodraceTablePage = (function () {
     T.dress = function () {
         var that = this, v = this.view;
         this.racing = v.role === "racer";
-        this.people = !v.racers.some(function (r) { return r.ai; });
+        this.people = ForTwo.people(v.racers);
         this.root.classList.toggle("pr-watching", !this.racing);
-        // Two people: the chat is part of it. Open where it covers nothing, else a mark tells of something new.
-        if (this.people && window.innerWidth >= 1100 && window.innerHeight >= 700) this.panel("chat", true);
+        if (this.people) ForTwo.chat(this.root, "pr", function () { that.panel("chat", true); });
         document.title = "Podrace: " + v.racers.map(function (r) { return r.name; }).join(" against ");
         this.scene.setCourse(((v.info && v.info.course) || []).map(function (c) { return c.image; }));
         this.scene.setRacers(v.racers.map(function (r) { return { racerId: r.racerId, sprite: r.sprite, pod: r.pod, colour: that.paint(r).base }; }));
@@ -975,7 +974,7 @@ var PodraceTablePage = (function () {
         if (this.racing && stakes.change != null && stakes.bet)
             box.appendChild(el("p", "pr-finish-stakes", (stakes.change < 0 ? "You lose " : "You win ") + credits(Math.abs(stakes.change)) + ". You have " + credits(stakes.balance) + "."));
         var links = el("div", "pr-finish-links"), again = el("a", "pr-btn pr-btn-draw", "Race again"), hall = el("a", "pr-btn", "Back to the Hall");
-        again.href = this.people ? "friend.html?again=" + encodeURIComponent(this.gameId) + "&game=podrace" : "hall.html?podrace=1";
+        again.href = this.people && this.racing ? ForTwo.again("podrace", this.gameId) : "hall.html?podrace=1";
         hall.href = "hall.html";
         if (!this.racing) again.textContent = "Start a race";
         links.appendChild(again);
@@ -1011,12 +1010,6 @@ var PodraceTablePage = (function () {
         }, false, false, [], false);
         this.chatBox.chatUpdateInterval = 3000;
         this.chatBox.beginGameChat();
-        var lines = this.q(".chatMessages");
-        if (lines && window.MutationObserver)
-            new MutationObserver(function (changes) {
-                var said = changes.some(function (c) { return [].some.call(c.addedNodes, function (n) { return n.nodeType === 1 && !/^\s*System:/.test(n.textContent); }); });
-                if (said && that.people && that.q(".pr-chat").hidden) that.q(".pr-tool-chat").classList.add("pr-news");
-            }).observe(lines, { childList: true });
         var input = this.root.querySelector("#chatBox .chatTalk");
         if (input) { input.setAttribute("aria-label", "Write in the chat"); input.setAttribute("placeholder", "Write in the chat"); }
     };
@@ -1038,7 +1031,6 @@ var PodraceTablePage = (function () {
             that.q(".pr-tool-" + n).setAttribute("aria-expanded", show ? "true" : "false");
         });
         if (name === "chat" && open) {
-            this.q(".pr-tool-chat").classList.remove("pr-news");
             var log = this.q(".pr-pane-log"), lines = this.q(".chatMessages");
             log.scrollTop = log.scrollHeight;
             if (lines) lines.scrollTop = lines.scrollHeight;

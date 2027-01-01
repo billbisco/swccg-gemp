@@ -43,6 +43,52 @@ var Friend = {
             opened: function () { return "Whoever opens it lines up next to you."; },
             meanwhile: "Race the computer while you wait",
             house: function (seat) { return { url: "/podrace/race", data: { racer: seat.choice, opponent: "random", stakes: "fun", isPrivate: "true" } }; }
+        },
+        lightsaber: {
+            title: "Duel a friend", lead: "Pick your duelist. You get a link to send.", legend: "Your duelist",
+            about: "You send a link, your friend takes the other side of the Force, and the two of you duel and talk.",
+            choices: [
+                { id: "luke", name: "Luke", side: "LIGHT", image: "images/lightsaber/duelist-luke.webp", line: "Best when he is behind" },
+                { id: "ben", name: "Ben Kenobi", side: "LIGHT", image: "images/lightsaber/duelist-ben.webp", line: "Waits, then wins the duel" },
+                { id: "quigon", name: "Qui-Gon", side: "LIGHT", image: "images/lightsaber/duelist-quigon.webp", line: "A second chance each round" },
+                { id: "mace", name: "Mace Windu", side: "LIGHT", image: "images/lightsaber/duelist-mace.webp", line: "Strikes back harder" },
+                { id: "yoda", name: "Yoda", side: "LIGHT", image: "images/lightsaber/duelist-yoda.webp", line: "Sees his next destiny" },
+                { id: "vader", name: "Vader", side: "DARK", image: "images/lightsaber/duelist-vader.webp", line: "Strikes first, strikes hard" },
+                { id: "maul", name: "Maul", side: "DARK", image: "images/lightsaber/duelist-maul.webp", line: "Never stops attacking" },
+                { id: "emperor", name: "The Emperor", side: "DARK", image: "images/lightsaber/duelist-emperor.webp", line: "Tricks, then lightning" },
+                { id: "mara", name: "Mara Jade", side: "DARK", image: "images/lightsaber/duelist-mara.webp", line: "More cards than you" },
+                { id: "sidious", name: "Sidious", side: "DARK", image: "images/lightsaber/duelist-sidious.webp", line: "Sees your combat cards" }
+            ],
+            long: "Full match: first to 3 rounds instead of 2", both: true,
+            page: "lightsaber.html", share: "Duel me:", sit: "Duel",
+            invite: function (seat) { return "The first to win " + seat.over + " rounds wins."; },
+            detail: " Pick your duelist. The chat is open.",
+            opened: function () { return "Whoever opens it takes the other side of the Force."; },
+            meanwhile: "Duel the computer while you wait",
+            house: function (seat) { return { url: "/lightsaber/duel", data: { duelist: seat.choice, opponent: "random", quick: "true", stakes: "fun", isPrivate: "true" } }; }
+        },
+        senate: {
+            title: "Debate a friend", lead: "Pick who speaks for you. You get a link to send.", legend: "Your senator",
+            about: "You send a link, your friend takes the other side, and the two of you argue it out.",
+            choices: [
+                { id: "amidala", name: "Amidala", side: "LIGHT", image: "images/senate/amidala.webp", line: "She takes it back" },
+                { id: "palpatine", name: "Palpatine", side: "LIGHT", image: "images/senate/palpatine.webp", line: "Only a humble senator" },
+                { id: "valorum", name: "Valorum", side: "LIGHT", image: "images/senate/valorum.webp", line: "There is a form for that" },
+                { id: "yarua", name: "Yarua", side: "LIGHT", image: "images/senate/yarua.webp", line: "Nobody asks him to repeat it" },
+                { id: "horox", name: "Horox Ryyder", side: "LIGHT", image: "images/senate/horox-ryyder.webp", line: "Bring a chair" },
+                { id: "lottdod", name: "Lott Dod", side: "DARK", image: "images/senate/lott-dod.webp", line: "He objects" },
+                { id: "orn", name: "Orn Free Taa", side: "DARK", image: "images/senate/orn-free-taa.webp", line: "Nothing is wasted" },
+                { id: "aksmoe", name: "Aks Moe", side: "DARK", image: "images/senate/aks-moe.webp", line: "Demands a commission" },
+                { id: "passel", name: "Passel Argente", side: "DARK", image: "images/senate/passel-argente.webp", line: "Bills by the head" },
+                { id: "toonbuck", name: "Toonbuck Toora", side: "DARK", image: "images/senate/toonbuck-toora.webp", line: "Brings ambitious friends" }
+            ],
+            long: "Full session: 4 motions instead of 2", both: true,
+            page: "senate-battle.html", share: "I have the floor. Come and object:", sit: "Take the floor",
+            invite: function (seat) { return seat.over + " motions. Whoever takes the least damage wins."; },
+            detail: " Pick who speaks for you. The chat is open.",
+            opened: function () { return "Whoever opens it speaks for the other side."; },
+            meanwhile: "Debate the computer while you wait",
+            house: function (seat) { return { url: "/senatebattle/start", data: { leader: seat.choice, opponent: "random", quick: "true", stakes: "fun", isPrivate: "true" } }; }
         }
     },
     EVERY: 3000,
@@ -105,8 +151,10 @@ var Friend = {
     /** The pictures to choose from; without: one that is taken. */
     choices: function (game, without) {
         var box = $("<fieldset class='fr-tables'></fieldset>").append($("<legend class='visitor-hidden'></legend>").text(game.legend)), first = true;
+        var taken = $.grep(game.choices, function (one) { return one.id === without; })[0];
         $.each(game.choices, function (i, one) {
-            if (one.id === without)
+            // (with sides, the guest takes the other one)
+            if (taken && (one === taken || (one.side && one.side === taken.side)))
                 return;
             var words = $("<b></b>").text(one.name);
             if (one.line)
@@ -156,7 +204,7 @@ var Friend = {
                 that.seat = seat;
                 that.gameId = seat.game;
                 that.game = that.GAMES[seat.game];
-                document.title = (seat.game === "podrace" ? "Podrace" : "Sabacc") + " for two - Star Wars CCG";
+                document.title = seat.name + " for two - Star Wars CCG";
                 if (that.draw(seat))
                     that.timer = setTimeout(function () { that.look(); }, that.EVERY);
             },

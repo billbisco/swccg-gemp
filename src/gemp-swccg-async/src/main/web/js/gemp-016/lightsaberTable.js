@@ -1151,12 +1151,16 @@ var LightsaberTablePage = (function () {
     };
 
     // ---- drawing what stands
+    /** What to call who plays this duelist: a person by their own name. */
+    T.who = function (d) { return ForTwo.who(d, L.shortName(d)); };
     T.dress = function () {
         var that = this, v = this.view, root = this.root;
         this.playingSeat = v.role === "duelist";
         this.blades = {};
         v.duelists.forEach(function (d) { that.blades[d.seat] = d.blade; });
+        this.people = ForTwo.people(v.duelists);
         root.classList.toggle("ls-watching", !this.playingSeat);
+        if (this.people) ForTwo.chat(root, "ls", function () { that.panel("chat", true); });
         document.title = "Lightsaber Combat: " + v.duelists.map(L.shortName).join(" against ");
         this.scene.setSites(((v.info && v.info.sites) || []).map(function (s) { return { url: s.image, air: L.airOf(s.title) }; }));
         this.scene.setDuelists(v.duelists.map(function (d, i) {
@@ -1176,6 +1180,7 @@ var LightsaberTablePage = (function () {
         plate.setAttribute("aria-label", (d.you ? "Your duelist: " : "") + d.name);
         open.title = "Show the cards";
         open.addEventListener("click", function (e) { e.stopPropagation(); that.openSheet(d.seat); });
+        if (this.people && !d.you) open.appendChild(el("small", "ls-person", d.seat));
         plate.appendChild(open);
         for (var k = 0; k < this.view.target; k++) hilts.appendChild(el("i", "ls-hilt"));
         hilts.setAttribute("role", "img");
@@ -1415,7 +1420,7 @@ var LightsaberTablePage = (function () {
             return;
         }
         if (!d) {
-            if (!this.playing) box.appendChild(el("p", "ls-prompt", waiting ? "…" : L.shortName(v.duelists[1]) + " is choosing…"));
+            if (!this.playing) box.appendChild(el("p", "ls-prompt", waiting ? "…" : this.who(v.duelists[1]) + " is choosing…"));
             return;
         }
         if (ask === "cancel" || ask === "pick") this.holdUp(L.askedAbout(v));
@@ -1605,17 +1610,18 @@ var LightsaberTablePage = (function () {
     T.showFinish = function () {
         if (this.over) return;
         this.over = true;
-        var v = this.view, won = v.duelists.filter(function (d) { return d.seat === v.winner; })[0], box = clear(this.q(".ls-finish")), stakes = v.stakes || {};
+        var that = this, v = this.view, won = v.duelists.filter(function (d) { return d.seat === v.winner; })[0], box = clear(this.q(".ls-finish")), stakes = v.stakes || {};
         this.root.classList.add("ls-ended");
         this.scene.rest();
         this.scene.cross(false);
         if (won) this.scene.fell(1 - this.indexOf(won.seat));
         box.dataset.side = won ? this.indexOf(won.seat) : "";
-        box.appendChild(el("h2", null, !won ? "The duel is over" : won.you ? "You win the duel" : L.shortName(won) + " wins the duel"));
+        box.appendChild(el("h2", null, !won ? "The duel is over" : won.you ? "You win the duel" : this.who(won) + " wins the duel"));
+        if (v.left) box.appendChild(el("p", "ls-left", v.left + " left the duel."));
         var score = box.appendChild(el("div", "ls-score"));
         v.duelists.forEach(function (d, i) {
             var s = L.summary(v, d.seat), col = el("div", "ls-score-" + i);
-            col.appendChild(el("span", "ls-score-name", L.shortName(d)));
+            col.appendChild(el("span", "ls-score-name", L.shortName(d) + (that.people && !d.you ? " (" + d.seat + ")" : "")));
             col.appendChild(el("b", null, String(s.rounds)));
             col.appendChild(el("span", null, s.how.length ? s.how.join(", ") : "No rounds won"));
             [s.best != null ? "Highest total: " + number(s.best) : "", "Extra destiny drawn: " + s.presses + (s.feints ? " (" + s.feints + (s.feints === 1 ? " feint)" : " feints)") : ""), "Cards played: " + s.played].forEach(function (line) { if (line) col.appendChild(el("span", null, line)); });
@@ -1627,7 +1633,7 @@ var LightsaberTablePage = (function () {
             if (stakes.balance != null) money.appendChild(el("span", null, " You have " + credits(stakes.balance) + "."));
         }
         var links = el("div", "ls-finish-links"), again = el("a", "ls-btn ls-btn-main", this.playingSeat ? "Duel again" : "Start a duel"), hall = el("a", "ls-btn", "Back to the Hall");
-        again.href = "hall.html?lightsaber=1";
+        again.href = this.people && this.playingSeat ? ForTwo.again("lightsaber", this.gameId) : "hall.html?lightsaber=1";
         hall.href = "hall.html";
         links.appendChild(again);
         links.appendChild(hall);
@@ -1818,7 +1824,7 @@ var LightsaberTablePage = (function () {
         this.panel("", false);
         this.focusBack = null;
         side.appendChild(el("h2", null, "Leave the duel?"));
-        side.appendChild(el("p", null, L.shortName(v.duelists[1]) + " wins if you leave now" + (bet ? ", and you lose your bet of " + credits(bet) + "." : ".")));
+        side.appendChild(el("p", null, this.who(v.duelists[1]) + " wins if you leave now" + (bet ? ", and you lose your bet of " + credits(bet) + "." : ".")));
         go.addEventListener("click", function () {
             go.disabled = true;
             that.over = true;

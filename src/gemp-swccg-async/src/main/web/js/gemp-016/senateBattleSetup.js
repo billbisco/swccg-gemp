@@ -122,6 +122,7 @@ var SenateBattlePanel = Class.extend({
         this.panel = $("<div id='create-senate' class='table-form inner-table-form lightsaber-setup senate-setup' style='display:none'></div>");
         this.panel.append("<h1 class='play-form-heading'>Senate Politics <span class='sabacc-beta-tag senate-beta-tag'>Beta</span></h1>");
         this.panel.append("<p class='play-subtitle'>A Star Wars CCG battle, fought with politics: win the motions, forfeit your senators, and take the least damage.</p>");
+        this.panel.append("<p class='play-subtitle'><a href='friend.html?game=senate'>Debate a friend instead</a>: you send a link, they take the other side.</p>");
         this.rulesCards = $("<div class='lightsaber-pair' role='radiogroup' aria-label='Rules'></div>");
         this.rulesCards.append(this.option("senateRules", "now", "lightsaber-plain", "<b>Current rules</b><span>Conscience, whips and twists</span>"));
         this.rulesCards.append(this.option("senateRules", "printed", "lightsaber-plain", "<b>Printed rules (trial)</b><span>Cards as printed, and both Objectives</span>"));

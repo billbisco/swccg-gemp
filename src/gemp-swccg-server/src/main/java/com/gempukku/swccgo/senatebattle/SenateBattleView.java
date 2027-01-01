@@ -68,6 +68,9 @@ public final class SenateBattleView {
         view.put("finished", game.isFinished());
         view.put("winner", table.getWinner() != null ? table.getWinner() : game.isFinished() ? game.getWinner() : null);
         view.put("summary", table.getSummary());
+        // A game that ended before its time: who left it
+        if (game.isFinished() && table.getWinner() == null && game.getWinner() != null && table.getDelegation(game.getWinner()) != null)
+            view.put("left", table.getOther(table.getDelegation(game.getWinner())).getSeat());
         view.put("stakes", StakesView.of(table.getStakes(), viewer));
 
         List<Delegation> sides = new ArrayList<>(table.getDelegations());
