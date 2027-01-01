@@ -1482,6 +1482,48 @@ public class HallServer extends AbstractServer {
                 });
     }
 
+    /** As {@link #createPodraceForTwo}, an Asteroid Dogfight: each with a ship, Light against Dark. */
+    public String createAsteroidDogfightForTwo(Player host, String hostsShip, Player guest, String guestsShip, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.asteroid.AsteroidShips ships = com.gempukku.swccgo.asteroid.AsteroidShips.get();
+        final com.gempukku.swccgo.asteroid.AsteroidShips.Entry first = ships.byId(hostsShip), second = ships.byId(guestsShip);
+        if (first == null || second == null)
+            throw new HallException("Choose your ship");
+        if (!ships.opponentsOf(first).contains(second))
+            throw new HallException("Choose a ship from the other side of the Force");
+        final int target = com.gempukku.swccgo.logic.asteroid.AsteroidTable.GAME;
+        // No listener: the pilots speak only for the computer
+        final com.gempukku.swccgo.logic.asteroid.AsteroidTable table = new com.gempukku.swccgo.logic.asteroid.AsteroidTable(
+                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), null);
+        final String info = infoForTwo(target, isPrivate, null, null);
+        return startForTwo(host, first.deck(first.getPilotName() + "'s deck"), guest, second.deck(second.getPilotName() + "'s deck"), "asteroids", "Asteroid Dogfight",
+                first.getPilotName() + " vs " + second.getPilotName(), isPrivate, mediator -> {
+                    mediator.setAsteroidTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("asteroids-two", first.getId(), second.getId(), target, null));
+                    mediator.setAsteroidInfo(info);
+                });
+    }
+
+    /** As {@link #createPodraceForTwo}, a game of Never Tell Me The Odds: the guest has the side that the host left. */
+    public String createOddsGameForTwo(Player host, String hostsSide, Player guest, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.odds.OddsDecks decks = com.gempukku.swccgo.odds.OddsDecks.get();
+        final com.gempukku.swccgo.odds.OddsDecks.Entry first = decks.byId(hostsSide);
+        if (first == null)
+            throw new HallException("Choose your side");
+        final com.gempukku.swccgo.odds.OddsDecks.Entry second = decks.opponentOf(first);
+        final int target = com.gempukku.swccgo.logic.odds.OddsTable.GAME;
+        // The sides go by the people's names: Han Solo and Grand Moff Tarkin are characters on table as well
+        final com.gempukku.swccgo.logic.odds.OddsTable table = new com.gempukku.swccgo.logic.odds.OddsTable(
+                new com.gempukku.swccgo.logic.odds.OddsSide(host.getName(), host.getName(), first.getSide(), false),
+                new com.gempukku.swccgo.logic.odds.OddsSide(guest.getName(), guest.getName(), second.getSide(), false));
+        final String info = infoForTwo(target, isPrivate, null, null);
+        return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "odds", "Never Tell Me The Odds",
+                first.getName() + " vs " + second.getName(), isPrivate, mediator -> {
+                    mediator.setOddsTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("odds-two", first.getId(), second.getId(), target, null));
+                    mediator.setOddsInfo(info);
+                });
+    }
+
     /** How long a person may think about one decision at a minigame for two; the page counts the last minute down. */
     private static final int SECONDS_FOR_TWO = 300;
 

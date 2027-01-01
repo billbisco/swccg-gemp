@@ -120,6 +120,7 @@ var OddsPage = (function () {
                 }
                 box.querySelector(".od-setup-credits").textContent = body.credits ? "You have " + credits(body.credits) + ". A win pays " + B.number(body.pays) + " for each credit you bet." : "For fun needs no credits.";
                 show();
+                box.querySelector(".od-setup-friend").hidden = false;
             },
             error: function () { say("The server could not be reached. Try again in a moment."); } });
         });
@@ -481,8 +482,14 @@ var OddsPage = (function () {
 
     // ---- what stands
     T.dress = function () {
-        var v = this.view;
+        var that = this, v = this.view;
         this.playingSeat = v.role === "player";
+        this.people = ForTwo.people(v.sides);
+        this.root.classList.toggle("od-people", this.people);
+        if (this.people && this.playingSeat) {
+            ForTwo.chat(this.root, "od", v.sides[1].seat, function () { that.panel("chat", true); });
+            ForTwo.clock(function () { return that.view; }, v.sides[1].seat);
+        }
         document.title = "Never Tell Me The Odds: " + v.sides.map(function (s) { return s.name; }).join(" against ");
         this.coaching = v.tutorial && this.playingSeat && !v.finished && stored("oddsTutorialSkipped") !== this.gameId;
         this.q(".od-skip").hidden = !this.coaching;
@@ -516,8 +523,8 @@ var OddsPage = (function () {
             box.dataset.side = s.side;
             box.classList.toggle("od-active", now.active === s.seat);
             var who = box.appendChild(el("div", "od-who"));
-            who.appendChild(el("b", null, s.you ? "You" : s.name));
-            who.appendChild(el("span", null, (s.side === "LIGHT" ? "Light Side" : "Dark Side") + (s.you ? " \u00b7 " + s.name : "")));
+            who.appendChild(el("b", null, s.you ? "You" : s.name)).title = s.you ? "" : s.name;
+            who.appendChild(el("span", null, (s.side === "LIGHT" ? "Light Side" : "Dark Side") + (s.you && !that.people ? " \u00b7 " + s.name : "")));
             function stat(name, value, cls, title) { var p = box.appendChild(el("p", "od-stat " + (cls || ""))); p.appendChild(el("b", null, String(value))); p.appendChild(el("span", null, name)); if (title) p.title = title; }
             stat("Life Force", now.life[s.seat], "od-life", "Reserve Deck, Force Pile and Used Pile together. At 0 the game is lost.");
             stat("Force", now.force[s.seat], "od-force", "The Force Pile: what can be used this turn.");
@@ -557,7 +564,7 @@ var OddsPage = (function () {
             words = head.appendChild(el("div"));
             words.appendChild(el("b", null, site.name));
             words.appendChild(el("span", "od-hold" + (site.controls ? site.controls === me.seat ? " od-hold-you" : " od-hold-them" : ""),
-                !site.controls ? "Nobody can Force drain here" : (site.controls === me.seat && that.playingSeat ? "You drain " : that.sideOf(site.controls).name + " drains ") + site.drain + " here"));
+                !site.controls ? "Nobody can Force drain here" : (site.controls === me.seat && that.playingSeat ? "You drain " : that.people && that.playingSeat ? "They drain " : that.sideOf(site.controls).name + " drains ") + site.drain + " here"));
             places.sites.filter(function (o) { return o.site === i && o.action === "drain"; }).forEach(function (o) { words.appendChild(that.button(o, "od-site-do od-btn-main", "Force drain: " + o.value)); });
             col.appendChild(that.row(me, i, places.pieces));
         });
@@ -619,7 +626,7 @@ var OddsPage = (function () {
         if (d) return d.ask === "turn" ? { control: "Control phase: fire and Force drain first. Then deploy.", deploy: "Deploy phase. Then move, then draw.", move: "Move phase. Then draw.", draw: "Draw phase: draw, or end your turn." }[v.phase] || "Your turn"
             : d.ask === "activate" ? "Your turn. How much Force do you activate? Each is a card off your deck." : d.ask === "bet" ? "" : "Your choice";
         if (this.playing || this.queue.length) return "";
-        return this.them().name + " is thinking\u2026";
+        return this.them().name + (this.people ? " is choosing\u2026" : " is thinking\u2026");
     };
     T.drawActions = function (d, places) {
         var that = this, box = clear(this.q(".od-actions")), status = this.q(".od-status");
@@ -724,6 +731,7 @@ var OddsPage = (function () {
         if (won) box.dataset.side = won.side;
         words = box.appendChild(el("div"));
         words.appendChild(el("h2", null, !won ? "The game is over" : won.you ? "You win!" : won.name + " wins"));
+        if (v.left) words.appendChild(el("p", "od-finish-why", v.left + " left the game."));
         if (v.summary) words.appendChild(el("p", "od-finish-why", L.why(v.summary)));
         if (this.coaching) {
             this.showTip(null);
@@ -746,7 +754,7 @@ var OddsPage = (function () {
         links = words.appendChild(el("div", "od-finish-links"));
         again = links.appendChild(el("a", "od-btn od-btn-main", v.tutorial && this.playingSeat ? "Play a full game" : this.playingSeat ? "Play again" : "Start a game"));
         hall = links.appendChild(el("a", "od-btn", "Back to the Hall"));
-        again.href = "odds.html";
+        again.href = this.people && this.playingSeat ? ForTwo.again("odds", this.gameId) : "odds.html";
         hall.href = "hall.html";
         if (window.Visitor && Visitor.ending) Visitor.ending(box, "odds");
         box.hidden = false;

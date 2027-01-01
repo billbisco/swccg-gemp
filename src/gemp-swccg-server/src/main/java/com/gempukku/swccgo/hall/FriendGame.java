@@ -1,10 +1,15 @@
 package com.gempukku.swccgo.hall;
 
+import com.gempukku.swccgo.asteroid.AsteroidShips;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.lightsaber.Duelists;
+import com.gempukku.swccgo.logic.asteroid.AsteroidTable;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
+import com.gempukku.swccgo.logic.odds.OddsTable;
 import com.gempukku.swccgo.logic.podrace.PodraceTable;
 import com.gempukku.swccgo.logic.senatebattle.SenateBattleTable;
+import com.gempukku.swccgo.odds.OddsDecks;
 import com.gempukku.swccgo.podrace.PodraceRacers;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
 import com.gempukku.swccgo.senatebattle.SenateBattleLeaders;
@@ -99,6 +104,50 @@ public enum FriendGame {
         @Override
         public String start(HallServer hall, Player host, Player guest, SeatInvites.Seat seat, String choice) throws HallException {
             return hall.createSenateBattleForTwo(host, piece(seat.table), guest, choice, !isLong(seat.table), !seat.open);
+        }
+    },
+
+    /** Table: the host's ship. There is one length of game. The guest chooses one from the other side. */
+    ASTEROIDS("asteroids") {
+        @Override
+        public boolean isTable(String table) {
+            return AsteroidShips.get().byId(table) != null;
+        }
+
+        @Override
+        public Map<String, Object> describe(String table) {
+            return describe("Asteroid Dogfight", "waits among the asteroids", "images/asteroids/pilot-" + AsteroidShips.get().byId(table).getId() + ".webp",
+                    table, AsteroidTable.HULL);
+        }
+
+        @Override
+        public String start(HallServer hall, Player host, Player guest, SeatInvites.Seat seat, String choice) throws HallException {
+            return hall.createAsteroidDogfightForTwo(host, seat.table, guest, choice, !seat.open);
+        }
+    },
+
+    /** Table: the host's side, "light" or "dark". The guest has the other one and nothing to choose. */
+    ODDS("odds") {
+        @Override
+        public boolean isTable(String table) {
+            return OddsDecks.get().byId(table) != null;
+        }
+
+        @Override
+        public Map<String, Object> describe(String table) {
+            OddsDecks.Entry side = OddsDecks.get().byId(table);
+            return describe("Never Tell Me The Odds", "has an insert for your deck", side.getSide() == Side.LIGHT ? "images/asteroids/pilot-han.webp" : "images/senate/tarkin.webp",
+                    side.getId(), OddsTable.MOST_TURNS / 2);
+        }
+
+        @Override
+        public String guestsTable(String table, String choice) {
+            return OddsDecks.get().opponentOf(OddsDecks.get().byId(table)).getId();
+        }
+
+        @Override
+        public String start(HallServer hall, Player host, Player guest, SeatInvites.Seat seat, String choice) throws HallException {
+            return hall.createOddsGameForTwo(host, seat.table, guest, !seat.open);
         }
     };
 

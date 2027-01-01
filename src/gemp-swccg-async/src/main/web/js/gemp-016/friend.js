@@ -7,7 +7,8 @@
 var Friend = {
     /**
      * The games, by the server's id. choices: what the host chooses from. long: a second choice, added to the first.
-     * both: the guest chooses too, something else than the host. house: how the host passes the time.
+     * both: the guest chooses too, something else than the host. house: how the host passes the time. open: where the
+     * server answers only while it has the game open.
      */
     GAMES: {
         sabacc: {
@@ -89,6 +90,46 @@ var Friend = {
             opened: function () { return "Whoever opens it speaks for the other side."; },
             meanwhile: "Debate the computer while you wait",
             house: function (seat) { return { url: "/senatebattle/start", data: { leader: seat.choice, opponent: "random", quick: "true", stakes: "fun", isPrivate: "true" } }; }
+        },
+        asteroids: {
+            title: "Dogfight a friend", lead: "Pick your ship. You get a link to send.", legend: "Your ship",
+            about: "You send a link, your friend takes the other side, and the two of you meet among the asteroids.",
+            choices: [
+                { id: "han", name: "Han Solo", side: "LIGHT", image: "images/asteroids/pilot-han.webp", line: "Shoots badly? Shoots again" },
+                { id: "lando", name: "Lando", side: "LIGHT", image: "images/asteroids/pilot-lando.webp", line: "Promises: not a scratch" },
+                { id: "dash", name: "Dash Rendar", side: "LIGHT", image: "images/asteroids/pilot-dash.webp", line: "His missiles are free" },
+                { id: "mirax", name: "Mirax Terrik", side: "LIGHT", image: "images/asteroids/pilot-mirax.webp", line: "Smuggles cards, too" },
+                { id: "luke", name: "Luke", side: "LIGHT", image: "images/asteroids/pilot-luke.webp", line: "More Force than anybody" },
+                { id: "wedge", name: "Wedge", side: "LIGHT", image: "images/asteroids/pilot-wedge.webp", line: "He always comes home" },
+                { id: "fel", name: "Baron Fel", side: "DARK", image: "images/asteroids/pilot-fel.webp", line: "The Empire's best shot" },
+                { id: "fett", name: "Boba Fett", side: "DARK", image: "images/asteroids/pilot-fett.webp", line: "Patient. Free missiles" },
+                { id: "vader", name: "Vader", side: "DARK", image: "images/asteroids/pilot-vader.webp", line: "Asteroids don't concern him" },
+                { id: "ig88", name: "IG-88", side: "DARK", image: "images/asteroids/pilot-ig88.webp", line: "Nerves of steel, really" },
+                { id: "mianda", name: "Major Mianda", side: "DARK", image: "images/asteroids/pilot-mianda.webp", line: "Easy to hit, fires twice" },
+                { id: "rhymer", name: "Major Rhymer", side: "DARK", image: "images/asteroids/pilot-rhymer.webp", line: "Brought a bomber. Brave" }
+            ],
+            both: true,
+            page: "asteroids.html", share: "Meet me in the asteroid field:", sit: "Launch",
+            invite: function (seat) { return seat.over + " hits destroy a ship. So does one Asteroid Field."; },
+            detail: " Pick your ship. The chat is open.",
+            opened: function () { return "Whoever opens it flies for the other side."; },
+            meanwhile: "Fight the computer while you wait",
+            house: function (seat) { return { url: "/asteroids/start", data: { ship: seat.choice, opponent: "random", stakes: "fun", isPrivate: "true" } }; }
+        },
+        odds: {
+            title: "Never tell a friend the odds", lead: "Pick your side. You get a link to send.", legend: "Your side",
+            about: "You send a link, your friend takes the other side, and each of you has an insert ticking in the other's deck.",
+            choices: [
+                { id: "light", name: "Light Side", image: "images/asteroids/pilot-han.webp", line: "Han, scouts and C-3PO" },
+                { id: "dark", name: "Dark Side", image: "images/senate/tarkin.webp", line: "Tarkin, Vader and a trap" }
+            ],
+            open: "/odds/setup",
+            page: "odds.html", share: "I have an insert for your deck:", sit: "Sit down",
+            invite: function (seat) { return "You take the " + (seat.choice === "light" ? "Dark" : "Light") + " Side. " + seat.over + " turns each, and an insert in both decks."; },
+            detail: " The chat is open.",
+            opened: function () { return "Whoever opens it takes the other side."; },
+            meanwhile: "Play the computer while you wait",
+            house: function (seat) { return { url: "/odds/start", data: { side: seat.choice, stakes: "fun", isPrivate: "true" } }; }
         }
     },
     EVERY: 3000,
@@ -110,10 +151,29 @@ var Friend = {
                 that.again(getUrlParam("again"));
             else if (that.code)
                 that.look();
-            else if (that.who.loggedIn)
-                that.choose();
             else
-                that.needAccount(that.game.title, that.game.about + " It takes a free account, so your friend knows who it is.", that.gameId === "sabacc" ? "friend.html" : "friend.html?game=" + that.gameId);
+                that.ifOpen(function () {
+                    if (that.who.loggedIn)
+                        that.choose();
+                    else
+                        that.needAccount(that.game.title, that.game.about + " It takes a free account, so your friend knows who it is.", that.gameId === "sabacc" ? "friend.html" : "friend.html?game=" + that.gameId);
+                });
+        });
+    },
+
+    /** Goes on when this server has the game open; else says so. */
+    ifOpen: function (then) {
+        var that = this;
+        if (!this.game.open) {
+            then();
+            return;
+        }
+        $.ajax({
+            url: GEMP_SERVER + this.game.open, dataType: "json", timeout: 20000, success: then,
+            error: function () {
+                that.head("This game is closed", "Nobody here will tell you the odds just now. Try another one.");
+                that.box.append("<a class='mg-btn fr-big' href='minigames.html'>More minigames</a>");
+            }
         });
     },
 
@@ -138,7 +198,7 @@ var Friend = {
         $.ajax({
             type: "POST", url: GEMP_SERVER + "/friend/again", dataType: "json", timeout: 20000, data: { gameId: played },
             success: function (body) { that.opened(body.code); },
-            error: function () { that.choose(); }
+            error: function () { that.ifOpen(function () { that.choose(); }); }
         });
     },
 
