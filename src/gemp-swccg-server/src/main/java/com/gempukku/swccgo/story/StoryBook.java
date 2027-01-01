@@ -40,6 +40,8 @@ public class StoryBook {
     public JSONObject terminal;
     public JSONObject galaxy;
     public List<Objective> objectives = new ArrayList<>();
+    /** Earned once the campaign has these flags (rows in achievements/catalog-b91.json). */
+    public List<Achievement> achievements = new ArrayList<>();
 
     public static class Species {
         public String id;
@@ -56,6 +58,10 @@ public class StoryBook {
         public boolean applies(StoryProgress progress) {
             return progress.flags.containsAll(with) && unless.stream().noneMatch(progress::has);
         }
+    }
+
+    public static class Achievement extends Conditional {
+        public String id;
     }
 
     public static class Scene {

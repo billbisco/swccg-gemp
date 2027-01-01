@@ -60,11 +60,17 @@
   "intro": {
    "beats": [
     {
-     "text": "Above Tatooine, the Star Destroyer Devastator has caught a Rebel ship.",
      "transition": "fade",
      "bg": "tatooine",
      "cut": "devastator",
-     "caption": "Above Tatooine, the Devastator takes the Tantive IV."
+     "caption": "Above Tatooine, the Devastator takes the Tantive IV.",
+     "hold": 4200
+    },
+    {
+     "transition": "fade",
+     "bg": "farewell",
+     "caption": "Camie and Fixer see you off.",
+     "hold": 3200
     },
     {
      "transition": "fade",
@@ -535,6 +541,12 @@
    "beats": [
     {
      "transition": "fade",
+     "bg": "farewell",
+     "caption": "Camie and Fixer see you off.",
+     "hold": 3200
+    },
+    {
+     "transition": "fade",
      "bg": "docking-bay-94",
      "cut": "yt1300",
      "caption": "Your freighter lifts out of Docking Bay 94.",
@@ -557,6 +569,12 @@
   },
   "ending_b": {
    "beats": [
+    {
+     "transition": "fade",
+     "bg": "farewell",
+     "caption": "Camie and Fixer see you off.",
+     "hold": 3200
+    },
     {
      "transition": "fade",
      "bg": "imperial-landing-site",
@@ -2211,6 +2229,57 @@
  "patrolSite": {
   "default": "1_133"
  },
+ "achievements": [
+  {
+   "id": "story-could-use-a-friend",
+   "if": [
+    "arrest_rescued"
+   ]
+  },
+  {
+   "id": "story-not-without-a-fight",
+   "if": [
+    "arrest_won"
+   ]
+  },
+  {
+   "id": "story-didnt-see-a-thing",
+   "if": [
+    "office_run"
+   ]
+  },
+  {
+   "id": "story-read-only",
+   "if": [
+    "office_done"
+   ]
+  },
+  {
+   "id": "story-every-door-in-mos-eisley",
+   "if": [
+    "job_debnoli",
+    "job_jawas",
+    "job_water",
+    "job_ronto",
+    "job_canyon"
+   ],
+   "unless": [
+    "signal"
+   ]
+  },
+  {
+   "id": "story-repossessed",
+   "if": [
+    "heist_a"
+   ]
+  },
+  {
+   "id": "story-imperial-colors",
+   "if": [
+    "heist_b"
+   ]
+  }
+ ],
  "sneak": {
   "bg": "mos-eisley",
   "guards": [

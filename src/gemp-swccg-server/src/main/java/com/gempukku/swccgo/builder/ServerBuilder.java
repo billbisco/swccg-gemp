@@ -278,6 +278,14 @@ public class ServerBuilder {
         objectMap.put(com.gempukku.swccgo.story.StoryCampaigns.class, com.gempukku.swccgo.hall.StoryCampaignTable.connect(
                 extract(objectMap, HallServer.class), extract(objectMap, SwccgCardBlueprintLibrary.class), extract(objectMap, SwccgoFormatLibrary.class),
                 (com.gempukku.swccgo.story.StoryCampaignDAO) objectMap.get(com.gempukku.swccgo.story.StoryCampaignDAO.class)));
+        com.gempukku.swccgo.achievements.AchievementAwardDAO awards = extract(objectMap, com.gempukku.swccgo.achievements.AchievementAwardDAO.class);
+        com.gempukku.swccgo.db.PlayerDAO accounts = extract(objectMap, com.gempukku.swccgo.db.PlayerDAO.class);
+        ((com.gempukku.swccgo.story.StoryCampaigns) objectMap.get(com.gempukku.swccgo.story.StoryCampaigns.class)).setAchievements((player, achievement) -> {
+            int account = accounts.getPlayer(player).getId();
+            if (!awards.ownedAchievementIds(account).contains(achievement))
+                awards.insertIgnore(java.util.List.of(new com.gempukku.swccgo.achievements.AchievementAward(account, achievement, 0, null,
+                        com.gempukku.swccgo.achievements.AchievementGrants.SILVER, null, System.currentTimeMillis())));
+        });
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());
         extract(objectMap, HallServer.class).enablePairSaves(

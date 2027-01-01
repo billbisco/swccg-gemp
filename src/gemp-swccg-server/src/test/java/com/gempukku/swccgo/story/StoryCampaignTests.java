@@ -72,11 +72,14 @@ public class StoryCampaignTests {
         _campaigns.setTable(_games);
     }
 
+    private final List<String> _earned = new java.util.ArrayList<>();
+
     private JSONObject now() throws Exception {
         // as a page that was opened again, on a server that was started again
         _campaigns = new StoryCampaigns(_dao, StoryBook.lightPrologue(), new Random(3));
         _campaigns.setTable(_games);
-        return JSON.parseObject(JSON.toJSONString(_campaigns.get(ME, _id)));
+        _campaigns.setAchievements((player, achievement) -> _earned.add(player + " " + achievement));
+        return JSON.parseObject(JSON.toJSONString(_campaigns.get(ME, _id), com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
     }
 
     private StoryProgress progress() {
@@ -177,6 +180,8 @@ public class StoryCampaignTests {
         assertTrue(progress().has("joined_willingly") && !progress().has("reluctant"));
         assertNotNull(now().getJSONObject("map").getJSONObject("places").get("hidden_landing_site"));
         finish("a", "8_80", false);
+        assertEquals(List.of(ME + " story-didnt-see-a-thing", ME + " story-read-only", ME + " story-repossessed"), _earned.stream().sorted().toList());
+        assertEquals(List.of("Didn't See A Thing", "Read Only", "Repossessed"), now().getJSONArray("achievements"));
     }
 
     @Test
@@ -190,6 +195,8 @@ public class StoryCampaignTests {
         readOn();
         assertTrue(progress().has("reluctant") && !progress().has("joined_willingly"));
         finish("b", "7_307", true);
+        // going back to Biggs's question gave nothing twice, and nobody ran
+        assertEquals(List.of(ME + " story-imperial-colors", ME + " story-read-only"), _earned.stream().sorted().toList());
     }
 
     private void finish(String branch, String ship, boolean reluctant) throws Exception {
@@ -307,6 +314,49 @@ public class StoryCampaignTests {
     }
 
     @Test
+    public void everyAchievementHasARowAndFlagsTheStoryGives() {
+        StoryBook book = StoryBook.lightPrologue();
+        Set<String> flags = new HashSet<>(Set.of("arrest_rescued"));
+        Set<String> effects = new HashSet<>();
+        book.scenes.values().forEach(scene -> effects.addAll(scene.effects));
+        book.choices.values().forEach(choice -> choice.options.forEach(option -> effects.addAll(option.effects)));
+        book.games.values().forEach(game -> game.results.values().forEach(result -> effects.addAll(result.effects)));
+        effects.stream().filter(effect -> effect.startsWith("flag:")).forEach(effect -> flags.add(effect.substring(5)));
+        assertEquals(7, book.achievements.size());
+        for (StoryBook.Achievement achievement : book.achievements) {
+            assertTrue(com.gempukku.swccgo.achievements.AchievementCatalog.ids().contains(achievement.id), achievement.id);
+            assertTrue(flags.containsAll(achievement.with) && flags.containsAll(achievement.unless), achievement.id);
+        }
+    }
+
+    @Test
+    public void everyDoorInMosEisleyIsForAllFiveJobsBeforeTheSignal() throws Exception {
+        String id = ME + " story-every-door-in-mos-eisley";
+        for (boolean late : new boolean[]{false, true}) {
+            _earned.clear();
+            toTheAnswer(false);
+            _campaigns.choose(ME, _id, "yes");
+            readOn();
+            StoryProgress progress = progress();
+            progress.flags.addAll(List.of("job_jawas", "job_water", "job_ronto", "job_luke"));
+            progress.flags.add(late ? "signal" : "warned_debnoli");
+            _dao.save(ME, _id, progress.toJson());
+            _campaigns.walk(ME, _id, "tosche_station", 1, 1);
+            assertFalse(_earned.contains(id));
+            progress = progress();
+            progress.flags.add("job_debnoli");
+            _dao.save(ME, _id, progress.toJson());
+            _campaigns.walk(ME, _id, "tosche_station", 1, 1);
+            assertFalse(_earned.contains(id), "four of five");
+            progress = progress();
+            progress.flags.add("job_canyon");
+            _dao.save(ME, _id, progress.toJson());
+            _campaigns.walk(ME, _id, "tosche_station", 1, 1);
+            assertEquals(!late, _earned.contains(id));
+        }
+    }
+
+    @Test
     public void theArrestWon() throws Exception {
         begin();
         readOn();
@@ -314,6 +364,25 @@ public class StoryCampaignTests {
         assertEquals("scene:arrest_won", now().getString("step"));
         assertEquals(1, progress().copies("1_153"));
         assertEquals(61, StoryDecks.size(progress().collection));
+        assertEquals(List.of(ME + " story-not-without-a-fight"), _earned, "Biggs never came");
+    }
+
+    @Test
+    public void biggsArrivesAndTheArrestIsLostAnyway() throws Exception {
+        begin();
+        readOn();
+        String gameId = (String) _campaigns.play(ME, _id).get("gameId");
+        StoryState state = new StoryState(_games.last.scenario());
+        var method = StoryState.class.getDeclaredMethod("rescued");
+        method.setAccessible(true);
+        method.invoke(state);
+        _campaigns.finished(ME, _id, gameId, false, state);
+        assertEquals("scene:arrest_fled", now().getString("step"));
+        assertEquals(List.of(ME + " story-could-use-a-friend"), _earned);
+        assertEquals(List.of("Could Use A Friend"), now().getJSONArray("newAchievements"));
+        readOn();
+        assertEquals(List.of(), now().getJSONArray("newAchievements"));
+        assertEquals(List.of("Could Use A Friend"), now().getJSONArray("achievements"));
     }
 
     @Test

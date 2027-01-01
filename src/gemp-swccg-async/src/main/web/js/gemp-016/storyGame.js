@@ -57,6 +57,9 @@
             log.apply(this, arguments);
             hear(message);
         };
+        // These games have no clock, so none is shown and nothing beeps
+        ui.timerAlertsApply = function () { return false; };
+        ui.initializeTimerUI();
         // what was said before this file was here: only the ending matters then
         ui.chatBox.chatMessagesDiv.children().each(function () { hear($(this).html(), true); });
         $("body").append(bar("Save and leave", "story-leave", finish));
@@ -78,7 +81,8 @@
     }
 
     var css = document.createElement("style");
-    css.textContent = ".story-says{position:fixed;left:50%;top:12px;transform:translate(-50%,-12px);z-index:5000;max-width:min(560px,90vw);box-sizing:border-box;padding:10px 16px;border-radius:8px;"
+    css.textContent = ".clock,.timer-control{display:none!important}"
+        + ".story-says{position:fixed;left:50%;top:12px;transform:translate(-50%,-12px);z-index:5000;max-width:min(560px,90vw);box-sizing:border-box;padding:10px 16px;border-radius:8px;"
         + "background:rgba(24,16,9,.95);border:1px solid #d9a95b;color:#f4ead6;font:16px/1.4 Inter,'Segoe UI',Arial,sans-serif;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}"
         + ".story-says b{color:#ffd75e;margin-right:8px}.story-says-on{opacity:1;transform:translate(-50%,0)}"
         + ".story-way{position:fixed;z-index:5001;font:600 15px Inter,'Segoe UI',Arial,sans-serif;border-radius:8px;cursor:pointer}"

@@ -151,6 +151,39 @@ public class StoryCampaigns {
         }
     }
 
+    /** Gives an account an achievement it earned in a campaign; once is enough. */
+    public interface Achievements {
+        void earn(String player, String achievementId);
+    }
+
+    private volatile Achievements _achievements;
+
+    public void setAchievements(Achievements achievements) {
+        _achievements = achievements;
+    }
+
+    private void earn(String player, StoryProgress progress) {
+        for (StoryBook.Achievement achievement : _book.achievements) {
+            if (!achievement.applies(progress) || progress.achievements.contains(achievement.id))
+                continue;
+            progress.achievements.add(achievement.id);
+            progress.newAchievements.add(achievement.id);
+            Achievements achievements = _achievements;
+            if (achievements == null)
+                continue;
+            try {
+                achievements.earn(player, achievement.id);
+            } catch (RuntimeException exp) {
+                // the story goes on without it
+                LOG.error("The achievement " + achievement.id + " of " + player + " was not saved", exp);
+            }
+        }
+    }
+
+    private static List<String> achievementNames(List<String> ids) {
+        return ids.stream().map(com.gempukku.swccgo.achievements.AchievementCatalog::name).toList();
+    }
+
     private StoryProgress load(String player, String id) throws StoryException {
         String json = id == null ? null : _dao.load(player, id);
         if (json == null)
@@ -160,6 +193,7 @@ public class StoryCampaigns {
 
     private Map<String, Object> save(String player, StoryProgress progress) {
         progress.updatedAt = System.currentTimeMillis();
+        earn(player, progress);
         _dao.save(player, progress.id, progress.toJson());
         return view(progress);
     }
@@ -216,6 +250,11 @@ public class StoryCampaigns {
         }
     }
 
+    private static void clearNews(StoryProgress progress) {
+        progress.news.clear();
+        progress.newAchievements.clear();
+    }
+
     private void give(StoryProgress progress, String card, int copies) {
         if (copies <= 0)
             return;
@@ -247,7 +286,7 @@ public class StoryCampaigns {
             expect(("scene:" + sceneId).equals(progress.step));
             StoryBook.Scene scene = _book.scenes.get(sceneId);
             if (done) {
-                progress.news.clear();
+                clearNews(progress);
                 apply(progress, scene.effects);
                 go(progress, scene.next);
             } else {
@@ -269,7 +308,7 @@ public class StoryCampaigns {
     private void take(StoryProgress progress, List<StoryBook.Option> options, String optionId) throws StoryException {
         StoryBook.Option option = options.stream().filter(o -> o.id.equals(optionId) && o.applies(progress)).findFirst().orElse(null);
         expect(option != null);
-        progress.news.clear();
+        clearNews(progress);
         apply(progress, option.effects);
         go(progress, option.next);
     }
@@ -283,6 +322,7 @@ public class StoryCampaigns {
             expect(progress.running == null || progress.running.gameId == null);
             StoryProgress before = StoryProgress.fromJson(progress.checkpoint);
             before.checkpoint = progress.checkpoint;
+            before.achievements = progress.achievements;
             return save(player, before);
         }
     }
@@ -307,7 +347,7 @@ public class StoryCampaigns {
         synchronized (lock(player)) {
             StoryProgress progress = load(player, id);
             expect("map".equals(progress.step) && progress.running == null);
-            progress.news.clear();
+            clearNews(progress);
             if (placeId != null) {
                 // A place without a part in the story is only somewhere to have been
                 if (_book.places.containsKey(placeId)) {
@@ -346,7 +386,7 @@ public class StoryCampaigns {
 
     private void deliver(StoryProgress progress, String placeId, StoryBook.Place place) throws StoryException {
         expect(place.delivery && progress.has("answered"));
-        progress.news.clear();
+        clearNews(progress);
         if (progress.deliveryFrom == null) {
             progress.deliveryFrom = placeId;
         } else {
@@ -365,7 +405,7 @@ public class StoryCampaigns {
             if (progress.running != null)
                 return view(progress);
             expect(!progress.safe);
-            progress.news.clear();
+            clearNews(progress);
             progress.x = x;
             progress.y = y;
             StoryBook.Place place = _book.places.get(near);
@@ -597,8 +637,10 @@ public class StoryCampaigns {
             StoryBook.Result result = game.results.getOrDefault(outcome, game.results.get(StoryState.LOST));
             if (state != null && "arrest".equals(progress.running.game))
                 progress.captured.addAll(state.getCaptured());
+            if (state != null && state.isRescued())
+                progress.flags.add(progress.running.game + "_rescued");
             progress.running = null;
-            progress.news.clear();
+            clearNews(progress);
             apply(progress, result.effects);
             go(progress, result.next);
             save(player, progress);
@@ -681,6 +723,8 @@ public class StoryCampaigns {
         view.put("rank", _book.ranks.get(progress.rank));
         view.put("step", progress.step);
         view.put("news", progress.news);
+        view.put("newAchievements", achievementNames(progress.newAchievements));
+        view.put("achievements", achievementNames(progress.achievements));
         view.put("objective", objective(progress));
         view.put("canGoBack", progress.checkpoint != null);
         view.put("galacticState", galacticState(progress));

@@ -242,8 +242,13 @@ var StoryCampaignPage = (function () {
         }
         if (step !== "scene")
             CampaignHost.uncover();
+        var shown = [];
+        if ((now.newAchievements || []).length)
+            shown.push("Achievement earned: " + now.newAchievements.join(", "));
         if (news.length && step === "map")
-            this.toast("New cards: " + news.join(", "));
+            shown.push("New cards: " + news.join(", "));
+        if (shown.length)
+            this.toast(shown.join(". "));
     };
 
     StoryCampaignPage.prototype.showScene = function (scene) {
@@ -303,13 +308,17 @@ var StoryCampaignPage = (function () {
     };
 
     StoryCampaignPage.prototype.showChoice = function (choice) {
-        var that = this, box = this.stage(choice.bg);
+        var that = this, box = this.stage(choice.bg), since = Date.now();
         if (choice.portrait)
             box.append(el("div", "st-portrait").css("background-image", picture(choice.portrait)));
         box.append(el("h2", "", choice.text));
         var list = el("div", "st-options");
         $.each(choice.options, function (i, option) {
-            list.append(button(option.label, i === 0 ? "st-main" : "", function () { that.send("choose", { option: option.id }); }));
+            list.append(button(option.label, i === 0 ? "st-main" : "", function () {
+                // a press meant for the last line of the scene before is not an answer
+                if (Date.now() - since > 600)
+                    that.send("choose", { option: option.id });
+            }));
         });
         box.append(list);
         list.find("button").first().focus();
@@ -374,7 +383,18 @@ var StoryCampaignPage = (function () {
         box.append(el("h2", "", "Your deck"));
         var sum = el("p", "st-sum").attr("aria-live", "polite");
         box.append(sum);
-        $.each(briefing.deck, function () { count[this.card] = this.copies; });
+        // It opens with the deck in use as far as the cards are owned, filled up to 60 with the other cards owned
+        var used = {}, room = 60;
+        $.each(briefing.deck, function () { used[this.card] = this.copies; });
+        $.each(this.now.collection, function () {
+            count[this.card] = Math.min(used[this.card] || 0, this.copies);
+            room -= count[this.card];
+        });
+        $.each(this.now.collection, function () {
+            var more = Math.min(room, this.copies - count[this.card]);
+            count[this.card] += more;
+            room -= more;
+        });
         var list = el("div", "st-cards"), save;
         function add() {
             total = 0;
@@ -383,7 +403,6 @@ var StoryCampaignPage = (function () {
             save.prop("disabled", total !== 60);
         }
         $.each(this.now.collection.slice().sort(function (a, b) { return a.title < b.title ? -1 : a.title > b.title ? 1 : 0; }), function (i, own) {
-            count[own.card] = Math.min(count[own.card] || 0, own.copies);
             var number = el("span", "st-number", count[own.card] + " / " + own.copies);
             function change(by) {
                 count[own.card] = Math.max(0, Math.min(own.copies, count[own.card] + by));
@@ -394,11 +413,6 @@ var StoryCampaignPage = (function () {
                 .append(button("\u2212", "st-step", function () { change(-1); }).attr("aria-label", "One fewer " + own.title))
                 .append(number)
                 .append(button("+", "st-step", function () { change(1); }).attr("aria-label", "One more " + own.title)));
-        });
-        // what was lent is not owned
-        $.each(Object.keys(count), function (i, card) {
-            if (!that.now.collection.some(function (own) { return own.card === card; }))
-                delete count[card];
         });
         save = button("Use this deck", "st-main", function () {
             var cards = {};
@@ -521,7 +535,7 @@ var StoryCampaignPage = (function () {
         var shown = spot || place || { name: this.map.places[id].name, text: "Nobody here has anything for you today.", bg: "dune-sea", actions: [] };
         this.world.asleep = true;
         var page = el("div", "st-place").css("background-image", picture(shown.town && !spot ? shown.town : shown.bg));
-        var box = el("div", "st-card st-side").append(el("h2", "", shown.name));
+        var box = el("div", "st-card st-side" + (shown.town && !spot ? " st-side-town" : "")).append(el("h2", "", shown.name));
         if (shown.text)
             box.append(el("p", "", shown.text));
         function act(action) {
@@ -596,6 +610,8 @@ var StoryCampaignPage = (function () {
         var list = el("ul", "st-list");
         $.each(now.galacticState, function (i, line) { list.append(el("li", "", line)); });
         box.append(list);
+        if (now.achievements.length)
+            box.append(el("p", "", "Achievements: " + now.achievements.join(", ")));
         var all = 0;
         $.each(now.collection, function () { all += this.copies; });
         var cards = $("<details></details>").append($("<summary></summary>").text("Your cards (" + all + ")")), names = el("ul", "st-list st-columns");
@@ -608,13 +624,32 @@ var StoryCampaignPage = (function () {
         this.close(box);
     };
 
+    /** The part of the planet that the campaign knows, with every place it knows and the player. */
     StoryCampaignPage.prototype.overview = function () {
-        var that = this, box = this.panel("Tatooine"), chart = el("div", "st-overview").css("background-image", "url('" + this.map.art.overview + "')");
-        function mark(x, y, name, cls) {
-            chart.append(el("span", "st-mark " + cls, name).css({ left: x / (that.map.grid.cols * that.map.grid.tileWidth) * 100 + "%", top: y / (that.map.grid.rows * that.map.grid.tileHeight) * 100 + "%" }));
+        var that = this, grid = this.map.grid, world = { x: grid.cols * grid.tileWidth, y: grid.rows * grid.tileHeight };
+        var box = this.panel("Tatooine"), chart = el("div", "st-overview"), marks = [];
+        $.each(this.now.map.places, function (id, place) {
+            marks.push({ x: that.map.places[id].x, y: that.map.places[id].y, name: place.name, cls: that.now.objective.place === id ? "st-target" : "" });
+        });
+        marks.push({ x: this.world.x, y: this.world.y, name: "", cls: "st-me" });
+        // the window: all the marks with room around them, in the shape of the chart
+        var shape = window.innerWidth <= 720 ? 1 : 2, room = 1400;
+        function span(axis) {
+            var all = marks.map(function (m) { return m[axis]; }), low = Math.min.apply(null, all) - room, high = Math.max.apply(null, all) + room;
+            return { middle: (low + high) / 2, size: high - low };
         }
-        $.each(this.now.map.places, function (id, place) { mark(that.map.places[id].x, that.map.places[id].y, place.name, that.now.objective.place === id ? "st-target" : ""); });
-        mark(this.world.x, this.world.y, "", "st-me");
+        var across = span("x"), down = span("y");
+        var tall = Math.min(world.y, Math.max(down.size, across.size / shape)), wide = tall * shape;
+        var left = Math.max(0, Math.min(world.x - wide, across.middle - wide / 2)), top = Math.max(0, Math.min(world.y - tall, down.middle - tall / 2));
+        chart.css({
+            "aspect-ratio": String(shape),
+            "background-image": "url('" + this.map.art.overview + "')",
+            "background-size": world.x / wide * 100 + "% " + world.y / tall * 100 + "%",
+            "background-position": left / (world.x - wide) * 100 + "% " + (world.y > tall ? top / (world.y - tall) * 100 : 0) + "%"
+        });
+        $.each(marks, function () {
+            chart.append(el("span", "st-mark " + this.cls, this.name).css({ left: (this.x - left) / wide * 100 + "%", top: (this.y - top) / tall * 100 + "%" }));
+        });
         this.close(box.append(chart));
     };
 
@@ -622,7 +657,8 @@ var StoryCampaignPage = (function () {
 
     StoryCampaignPage.prototype.showGalaxy = function (galaxy) {
         var that = this, now = this.now, page = el("div", "st-galaxy");
-        page.append(el("div", "st-galaxy-line"));
+        var ends = galaxy.places;
+        page.append("<svg class='st-galaxy-line' aria-hidden='true'><line x1='" + ends[0].x + "%' y1='" + ends[0].y + "%' x2='" + ends[1].x + "%' y2='" + ends[1].y + "%'/></svg>");
         $.each(galaxy.places, function (i, planet) {
             page.append(button(planet.name, "st-planet st-planet-" + planet.id, function () {
                 if (planet.id === "tatooine") {
