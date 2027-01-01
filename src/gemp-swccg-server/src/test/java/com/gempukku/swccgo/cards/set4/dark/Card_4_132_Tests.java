@@ -43,7 +43,7 @@ public class Card_4_132_Tests {
     public void SuddenImpactStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("suddenImpact").getBlueprint();
-        
+
         assertEquals("Sudden Impact", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

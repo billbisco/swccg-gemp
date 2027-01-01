@@ -116,7 +116,7 @@ public class Card_1271_035_Tests {
         assertTrue(scn.LSCardActionAvailable(r2, action)); scn.LSUseCardAction(r2, action);
         scn.PassForceUseResponses(); scn.PassAllResponses(); scn.PassDestinyDrawResponses(); scn.PassResponses("Just drew"); scn.PassAllResponses();
         scn.LSExpectDecision("battle destiny?");
-        scn.LSChooseNo(); scn.PassAllResponses(); 
+        scn.LSChooseNo(); scn.PassAllResponses();
         assertEquals(before - 1, scn.GetLSForcePileCount());
         // Vader adds 1 to the prepared destiny 6 before R2 modifies it.
         assertEquals(add ? 8 : 6, scn.GetDSTotalDestiny());

@@ -322,7 +322,7 @@ public class AttackState implements Snapshotable<AttackState> {
         _defendingCards.addAll(currentDefendingCards);
         _attackingPackLead = newLead(_attackingPackLead, _attackingCards);
         _defendingPackLead = newLead(_defendingPackLead, _defendingCards);
-        
+
         return !Filters.filter(_attackingCards, _game, Filters.or(Filters.character, Filters.creature, Filters.starship, Filters.vehicle)).isEmpty()
                 && !Filters.filter(_defendingCards, _game, Filters.or(Filters.character, Filters.creature, Filters.starship, Filters.vehicle)).isEmpty();
     }

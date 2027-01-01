@@ -40,7 +40,7 @@ public class Card_12_072_Tests {
     public void WeWishToBoardAtOnceStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("weWishToBoardAtOnce").getBlueprint();
-        
+
         assertEquals("We Wish To Board At Once", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

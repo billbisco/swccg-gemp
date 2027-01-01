@@ -70,7 +70,7 @@ public class Card_2_025_Tests {
     public void FireExtinguisherStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("extinguisher").getBlueprint();
-        
+
         assertEquals("Fire Extinguisher", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

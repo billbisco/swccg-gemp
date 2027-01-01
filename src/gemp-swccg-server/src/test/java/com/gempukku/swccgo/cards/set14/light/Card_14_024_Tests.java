@@ -41,7 +41,7 @@ public class Card_14_024_Tests {
     public void PanakaProtectorOfTheQueenStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("panaka").getBlueprint();
-        
+
         assertEquals("Panaka, Protector Of The Queen", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

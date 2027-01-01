@@ -44,7 +44,7 @@ public class Card_7_253_Tests {
     public void ICantShakeHimStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("iCantShakeHim").getBlueprint();
-        
+
         assertEquals("I Can't Shake Him!", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

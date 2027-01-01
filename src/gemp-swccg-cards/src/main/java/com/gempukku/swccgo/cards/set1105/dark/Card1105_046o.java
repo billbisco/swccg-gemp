@@ -39,9 +39,9 @@ public class Card1105_046o extends Card1105_046 {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        
+
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        
+
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, new HasPilotingCondition(self, Filters.Dengar), new BaseEvaluator() {
             @Override
             public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {

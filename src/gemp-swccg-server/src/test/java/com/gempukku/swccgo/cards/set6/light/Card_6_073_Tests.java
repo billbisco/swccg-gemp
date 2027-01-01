@@ -39,7 +39,7 @@ public class Card_6_073_Tests {
     public void RevealedStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("revealed").getBlueprint();
-        
+
         assertEquals("Revealed", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

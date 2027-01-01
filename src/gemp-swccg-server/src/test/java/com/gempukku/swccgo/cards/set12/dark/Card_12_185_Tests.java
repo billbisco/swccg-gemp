@@ -39,7 +39,7 @@ public class Card_12_185_Tests {
     public void TradeFederationDroidControlShipStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("controlShip").getBlueprint();
-        
+
         assertEquals("Trade Federation Droid Control Ship", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.DIAMOND_1, card.getUniqueness());

@@ -78,7 +78,7 @@ public class Card_210_043_Tests {
     public void DeathStarReactorTerminalVStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("terminal").getBlueprint();
-        
+
         assertEquals("Death Star Reactor Terminal", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

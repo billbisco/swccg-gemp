@@ -42,7 +42,7 @@ public class Card_12_125_Tests {
     public void YadeMrakStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("yadeMrak").getBlueprint();
-        
+
         assertEquals("Yade M'rak", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

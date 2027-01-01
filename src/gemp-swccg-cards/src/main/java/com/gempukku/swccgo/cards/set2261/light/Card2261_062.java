@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * Set: Virtual Block 6.1
- * Type: 
+ * Type:
  * Title: Baragwin (V)
  * Original version of 1261_62: the Virtual Block 6.1 release sheet (2009-09-04) text.
  * Superseded by the PC website card list text (PC-E1, by 2012-07-21: "This character is lost" for "Lost", "Your non-alien characters at sites" for "Your non-alien characters" and "whenever" for "when"), the current card.

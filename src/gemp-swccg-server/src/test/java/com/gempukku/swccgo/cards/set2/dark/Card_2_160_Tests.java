@@ -40,7 +40,7 @@ public class Card_2_160_Tests {
     public void LeiaSeekerStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("leiaSeeker").getBlueprint();
-        
+
         assertEquals("Leia Seeker", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

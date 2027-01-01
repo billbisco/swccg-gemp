@@ -75,7 +75,7 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
 
     private void tradeInFoil(HttpRequest request, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
-        try {        
+        try {
             String participantId = getFormParameterSafely(postDecoder, "participantId");
             String blueprintId = getFormParameterSafely(postDecoder, "blueprintId");
 
@@ -218,7 +218,7 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
             if (blueprintId.contains("_") && !BlueprintModifiers.isModified(blueprintId) && collection.getItemCount(blueprintId) >= 4 && currency >= MerchantService.TRADE_FOIL_COST)
                 elem.setAttribute("tradeFoil", "true");
             elem.setAttribute("blueprintId", blueprintId);
-            
+
             // Add horizontal attribute if the card is horizontal
             if (blueprintId.contains("_")) {
                 SwccgCardBlueprint blueprint = _library.getSwccgoCardBlueprint(blueprintId);
@@ -226,7 +226,7 @@ public class MerchantRequestHandler extends SwccgoServerRequestHandler implement
                     elem.setAttribute("horizontal", "true");
                 }
             }
-            
+
             Integer buyPrice = buyPrices.get(blueprintId);
             if (buyPrice != null && collection.getItemCount(blueprintId) > 0)
                 elem.setAttribute("buyPrice", buyPrice.toString());

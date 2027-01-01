@@ -43,7 +43,7 @@ public class Card_3_036_Tests {
     public void FrostbiteStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("frostbite").getBlueprint();
-        
+
         assertEquals("Frostbite", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

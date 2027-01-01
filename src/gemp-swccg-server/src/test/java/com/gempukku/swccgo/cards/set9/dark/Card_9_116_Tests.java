@@ -42,7 +42,7 @@ public class Card_9_116_Tests {
     public void MajorTurrPhennirStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("majorTurrPhennir").getBlueprint();
-        
+
         assertEquals("Major Turr Phennir", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

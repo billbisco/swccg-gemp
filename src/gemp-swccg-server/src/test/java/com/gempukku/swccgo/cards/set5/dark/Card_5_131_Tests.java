@@ -40,7 +40,7 @@ public class Card_5_131_Tests {
     public void AtmosphericAssaultStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("atmosphericAssault").getBlueprint();
-        
+
         assertEquals("Atmospheric Assault", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

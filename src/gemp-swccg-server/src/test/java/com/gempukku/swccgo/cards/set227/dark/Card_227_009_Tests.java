@@ -53,7 +53,7 @@ public class Card_227_009_Tests {
     public void GeonosisSeparatistControlledStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("starting-location").getBlueprint();
-        
+
         assertEquals("Geonosis", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

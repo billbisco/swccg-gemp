@@ -42,7 +42,7 @@ public class Card_9_010_Tests {
     public void CorporalMarmorStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("corporalMarmor").getBlueprint();
-        
+
         assertEquals("Corporal Marmor", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

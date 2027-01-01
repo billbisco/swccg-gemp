@@ -48,7 +48,7 @@ public class Card_3_011_Tests {
     public void JeroenWebbStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("webb").getBlueprint();
-        
+
         assertEquals("Jeroen Webb", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

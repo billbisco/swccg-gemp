@@ -150,6 +150,6 @@ public class Card221_057 extends AbstractUsedInterrupt {
                         }
                     }
                 }
-        );                            
+        );
     }
 }

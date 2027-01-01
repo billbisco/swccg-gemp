@@ -41,7 +41,7 @@ public class Card_4_103_Tests {
     public void LieutenantCommanderArdanStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("lieutenantCommanderArdan").getBlueprint();
-        
+
         assertEquals("Lieutenant Commander Ardan", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

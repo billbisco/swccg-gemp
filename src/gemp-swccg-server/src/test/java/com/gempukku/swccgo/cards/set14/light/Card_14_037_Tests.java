@@ -44,7 +44,7 @@ public class Card_14_037_Tests {
     public void TheyWinThisRoundStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("theyWinThisRound").getBlueprint();
-        
+
         assertEquals("They Win This Round", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

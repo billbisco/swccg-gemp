@@ -49,7 +49,7 @@ public class Card_5_101_Tests {
     public void LieutenantSheckilStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("sheckil").getBlueprint();
-        
+
         assertEquals("Lieutenant Sheckil", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

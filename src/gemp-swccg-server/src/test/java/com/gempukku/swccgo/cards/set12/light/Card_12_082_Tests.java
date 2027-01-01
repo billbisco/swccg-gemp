@@ -39,7 +39,7 @@ public class Card_12_082_Tests {
     public void NabooTheedPalaceDockingBayStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("bay").getBlueprint();
-        
+
         assertEquals("Naboo: Theed Palace Docking Bay", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
