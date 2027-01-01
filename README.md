@@ -14,7 +14,13 @@ GEMP exists because of a long line of volunteer work. Thanks to everyone who bui
 
 This is **not** affiliated with Lucasfilm or Disney. You can visit the official SWCCG Player's Committee including their version of GEMP at [starwarsccg.org](https://www.starwarsccg.org/).
 
-License: [MIT](LICENSE). See [NOTICE](NOTICE).
+## License
+
+Copyright (c) 2026 Bill Bisco and contributors.
+
+This project is free software: you can use, change and share it under the [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version. If you let people use a changed version over a network, you must offer them its source code.
+
+Parts that came from earlier GEMP projects keep their own licenses. See [NOTICE](NOTICE). To contribute, see [CONTRIBUTING](CONTRIBUTING.md).
 
 # gemp-swccg
 GEMP-SWCCG - server/client for playing Star Wars CCG using a web browser. The program takes care of the rules so you don't have to.
