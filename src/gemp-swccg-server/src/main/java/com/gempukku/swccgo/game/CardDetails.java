@@ -104,6 +104,11 @@ public record CardDetails(String id, String title, Version version, String errat
         return details == null || details.formats().isEmpty() && details.version().kind().equals("current") ? null : details;
     }
 
+    /** A card that only the story campaign's own games have. Outside them nobody is told of it. */
+    public static boolean isCampaignCard(String blueprintId) {
+        return blueprintId != null && blueprintId.startsWith(com.gempukku.swccgo.common.ExpansionSet.CAMPAIGN.getSetNumber() + "_");
+    }
+
     /** As validating a deck does: the format may play another text of the card, and that one is checked. */
     public static boolean allows(SwccgFormat format, String id) {
         try {
