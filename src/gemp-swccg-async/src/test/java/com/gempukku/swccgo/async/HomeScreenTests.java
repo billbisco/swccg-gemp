@@ -55,4 +55,17 @@ public class HomeScreenTests {
         assertEquals(180, apple.getWidth());
         assertFalse(apple.getColorModel().hasAlpha(), "an iPhone shows what is transparent as black");
     }
+
+    /** Just opened from the home screen, Chrome on Android can count an address bar into dvh that is not there. */
+    @Test
+    public void AsAnAppNoPageIsAsHighAsDvhSays() throws Exception {
+        String hall = read("css/gemp-001/hallPhone.css");
+        assertTrue(hall.contains("@media not all and (display-mode: standalone) { html, body { height: 100dvh; } }"));
+        assertEquals(1, hall.split("height: 100dvh;", -1).length - 1, "only there");
+        for (String[] page : new String[][]{{"sabacc", "html, body, #sabacc-viewport"}, {"wompHunt", "#hunt"}, {"senate", "#senate"}, {"senateBattle", "#senate"}}) {
+            String css = read("css/gemp-001/" + page[0] + ".css");
+            int app = css.indexOf("@media (display-mode: standalone) { " + page[1] + " { height: 100%; } }");
+            assertTrue(app > css.indexOf("height: 100dvh;"), page[0] + ": after the rule it replaces");
+        }
+    }
 }
