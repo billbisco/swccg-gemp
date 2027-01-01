@@ -319,7 +319,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #070b09; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
     #odds .od-skip { right: 184px; top: 4px; bottom: auto; height: 34px; padding: 0 12px; }
-    #odds:has(> .od-arrow[data-way="down"]:not([hidden])) .od-coach { left: 8px !important; top: 84px !important; }
+    #odds .od-coach { left: 8px !important; } /* over the table, never over the choices on the right */
+    #odds:has(> .od-arrow:is([data-way="down"], [data-way="left"]):not([hidden])) .od-coach { left: 8px !important; top: 84px !important; }
 }
 /* under the browser's address bar there is less: only the phase it is, the odds in one line, and a smaller hand */
 @media (max-width: 700px) and (max-height: 800px) and (orientation: portrait), (max-height: 560px) and (orientation: landscape) {
@@ -483,6 +484,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #070b09; }
     #odds .od-site-do { flex-direction: column; gap: 0; width: 100%; min-height: 40px; padding: 2px 3px; font-size: 12px; line-height: 1.15; white-space: nowrap; }
     .od-site-head div:has(.od-site-do) .od-hold { display: none; }
     .od-stat span { white-space: nowrap; }
+    /* a mine stands under the site's name, not beside it */
+    .od-site-head { flex-wrap: wrap; row-gap: 1px; }
+    .od-site-head > div { flex: 1 1 100%; }
+    .od-mine { overflow: hidden; max-width: 100%; letter-spacing: -0.03em; text-overflow: ellipsis; }
 }
 @media (max-width: 700px) and (max-height: 690px) and (orientation: portrait), (max-height: 560px) and (orientation: landscape) {
     .od-placing .od-actions, .od-placing .od-hold { display: none; } /* the card goes somewhere, or back, first */

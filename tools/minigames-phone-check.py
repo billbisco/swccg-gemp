@@ -37,7 +37,7 @@ GAMES = {
 }
 # on every page: what a panel, a dialog or the end is left by
 LEAVES = '.{0}-help-ok, .{0}-close, .{0}-dialog .{0}-btn, .{0}-finish-links > *, .{0}-coach-next, .{0}-leave, .visitor-go'
-SEEN = {'podraceHelp': 'seen', 'lightsaberHelp': 'seen', 'asteroidHelp': 'seen', 'oddsHelp': 'seen', 'senateBattleHelp': 'seen'}
+SEEN = {'podraceHelp': 'seen', 'lightsaberHelp': 'seen', 'asteroidHelp': 'seen', 'oddsHelp': 'seen', 'senatePrintedHelp': 'seen'}
 
 MEASURE = r"""({must, pre, obj, size}) => {
   // (a page that is too wide makes the window of a phone wider: the size asked for counts)
@@ -246,6 +246,8 @@ class Check:
         self.open(g['page'] + '?gameId=g1', SEEN if seen else {})
         self.page.wait_for_function("o => window[o] && window[o].view && !document.querySelector('[class$=-loading]')", arg=g['obj'])
         self.settle(g)
+        if seen and self.page.evaluate("s => { const h = document.querySelector(s); return h && !h.hidden; }", '.%s-help' % g['pre']):
+            self.errors.append('the help is in the way, though it has been seen: SEEN needs the name it is kept under now')
         if not bubble:
             self.page.evaluate("() => document.querySelectorAll('.for-two-bubble').forEach(b => { b.hidden = true; })")
 
