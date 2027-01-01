@@ -51,6 +51,7 @@ var StoryCampaignPage = (function () {
             type: "GET", url: GEMP_SERVER + path, cache: false, dataType: "json", timeout: 30000,
             data: participantId != null ? { participantId: participantId } : {},
             success: function (body) {
+                document.title = "Light Side Campaign";
                 if (body && body.error && failed)
                     failed();
                 else
@@ -58,7 +59,9 @@ var StoryCampaignPage = (function () {
             },
             error: function (xhr) {
                 if (xhr && xhr.status === 401)
-                    that.fatal("Sign in to play the campaign.", "Go to the Hall");
+                    that.fatal("Sign in first.", "Go to the Hall");
+                else if (xhr && xhr.status === 404)
+                    that.fatal("There is no such page.", "Go to the Hall");
                 else if (failed)
                     failed();
                 else

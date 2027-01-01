@@ -13,6 +13,7 @@ import com.gempukku.swccgo.achievements.TournamentEarn;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.story.StoryBook;
 import com.gempukku.swccgo.lrevent.EventPairing;
 import com.gempukku.swccgo.lrevent.EventParticipant;
 import com.gempukku.swccgo.lrevent.EventStatus;
@@ -74,13 +75,25 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         List<PlayerEarn> earns = _awards.listForPlayer(owner.getId());
         if (!self)
             earns = AchievementBoard.forOthers(earns);
-        List<AchievementBoard.Tile> tiles = AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, owner.getName());
+        List<AchievementBoard.Tile> tiles = withoutClosedCampaign(AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, owner.getName()),
+                StoryRequestHandler.isOpenTo(viewer, STORY.ready, request));
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("player", owner.getName());
         body.put("self", self);
         body.put("groups", groups(tiles));
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+    }
+
+    private static final StoryBook STORY = StoryBook.lightPrologue();
+
+    /** A story campaign that is not open to this viewer does not show in the achievements either. */
+    static List<AchievementBoard.Tile> withoutClosedCampaign(List<AchievementBoard.Tile> tiles, boolean open) {
+        if (open)
+            return tiles;
+        Set<String> campaign = new HashSet<>();
+        STORY.achievements.forEach(achievement -> campaign.add(achievement.id));
+        return tiles.stream().filter(tile -> !campaign.contains(tile.id())).toList();
     }
 
     private void getEvent(HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {

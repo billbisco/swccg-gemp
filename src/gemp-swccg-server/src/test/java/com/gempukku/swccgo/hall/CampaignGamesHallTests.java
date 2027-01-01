@@ -205,4 +205,22 @@ public class CampaignGamesHallTests {
         assertEquals("true", row.get("playing")); //test3
         assertEquals("campaign.html", row.get("campaignPage")); //test3
     }
+
+    /** Until the story campaign is ready, its games are in nobody's Hall but the player's. */
+    @Test
+    public void aStoryGameIsSeenByItsPlayerOnly() throws Exception {
+        StoryCampaignRig rig = new StoryCampaignRig(NAME, new com.gempukku.swccgo.game.save.InMemoryGameSaveDAO());
+        String id = (String) rig.campaigns.create(NAME, "Dann", "human").get("id");
+        com.gempukku.swccgo.story.StoryProgress progress = com.gempukku.swccgo.story.StoryProgress.fromJson(rig.dao.load(NAME, id));
+        progress.step = "game:arrest";
+        progress.running = new com.gempukku.swccgo.story.StoryProgress.Running();
+        progress.running.game = "arrest";
+        rig.dao.save(NAME, id, progress.toJson());
+        String gameId = (String) rig.campaigns.play(NAME, id).get("gameId");
+        HallPage mine = new HallPage(), another = new HallPage();
+        rig.server.hallServer.signupUserForHall(rig.player, mine.visitor);
+        rig.server.hallServer.signupUserForHall(rig.server.member(78, "Onlooker"), another.visitor);
+        assertEquals("story-campaign.html", mine.tables.get(gameId).get("campaignPage"));
+        assertEquals(java.util.Set.of(), another.tables.keySet());
+    }
 }

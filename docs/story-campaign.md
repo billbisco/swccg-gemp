@@ -3,8 +3,12 @@
 The Light Side Campaign's prologue, *Biggs's Recruit*, is the first. A player picks a character, reads scenes, walks Tatooine and plays
 SWCCG games against the bot. The page is `story-campaign.html`; the Hall's "Light Side Campaign: Biggs's Recruit" button opens it.
 
-Until the pictures are painted, Play's Hall does not show the button (Test's does); the page works there by its address. When they are
-done, set `"ready": true` in `light-prologue.json`.
+## Who can see it
+
+Until `"ready": true` is set in `light-prologue.json`, the campaign is open only on the Test server (and on a local one started with
+`GEMP_WATCH_SCENARIOS=true`). On Play the server answers "not found" to everybody but administrators, also by the page's address: no button
+in the Hall, and no campaign achievements on the achievements board. Its formats have `"listed": false`, so they are in no list of formats
+on any server.
 
 ## Where things are
 

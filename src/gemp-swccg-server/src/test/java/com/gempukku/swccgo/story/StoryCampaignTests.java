@@ -447,6 +447,7 @@ public class StoryCampaignTests {
         });
         book.games.forEach((id, game) -> {
             assertNotNull(VirtualTableScenario._formatLibrary.getFormat(game.format), game.format);
+            assertFalse(VirtualTableScenario._formatLibrary.getAllFormats().containsKey(game.format), game.format);
             assertFalse(VirtualTableScenario._formatLibrary.getHallFormats().containsKey(game.format), game.format);
             assertTrue(game.results.containsKey("won") && game.results.containsKey("lost"), id);
         });

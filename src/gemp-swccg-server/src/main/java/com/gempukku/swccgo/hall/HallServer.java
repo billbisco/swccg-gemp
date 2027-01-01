@@ -867,6 +867,13 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    private static final boolean STORY_READY = com.gempukku.swccgo.story.StoryBook.lightPrologue().ready;
+
+    /** Until a story campaign is ready, nobody but its player sees in the hall that a game of it is played. */
+    private static boolean isUnfinishedCampaignOfAnother(SwccgGameMediator mediator, String player) {
+        return !STORY_READY && STORY_CAMPAIGN_PAGE.equals(mediator.getCampaignPage()) && !mediator.isPlayerPlaying(player);
+    }
+
     private void followStoryGame(final SwccgGameMediator mediator, final String player, final String campaignId) {
         mediator.setCampaignPage(STORY_CAMPAIGN_PAGE);
         _swccgoServer.recordGame(mediator, STORY_CAMPAIGN, Collections.<String, String>emptyMap());
@@ -3480,7 +3487,7 @@ public class HallServer extends AbstractServer {
             for (Map.Entry<String, RunningTable> runningGame : _runningTables.entrySet()) {
                 final RunningTable runningTable = runningGame.getValue();
                 SwccgGameMediator swccgGameMediator = runningTable.getSwccgoGameMediator();
-                if (swccgGameMediator != null) {
+                if (swccgGameMediator != null && !isUnfinishedCampaignOfAnother(swccgGameMediator, player.getName())) {
                     if (!swccgGameMediator.isFinished()) {
                         Map<String, String> deckArchetypeMap = new HashMap<String, String>();
                         for (SwccgGameParticipant participant : swccgGameMediator.getPlayersPlaying()) {

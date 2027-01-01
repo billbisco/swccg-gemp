@@ -26,7 +26,7 @@ public class StoryBook {
     public Map<String, String> ranks = new LinkedHashMap<>();
     /** What the player reads about a flag in the Galactic State. */
     public Map<String, String> flags = new LinkedHashMap<>();
-    /** The pictures are painted: the Hall of the Play server shows the campaign too. */
+    /** Finished: open to everybody. Until then only the Test server and administrators have it. */
     public boolean ready;
     public String start;
     public Map<String, Scene> scenes = new LinkedHashMap<>();

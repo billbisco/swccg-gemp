@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SwccgoFormatLibrary {
     private Map<String, SwccgFormat> _allFormats = new LinkedHashMap<String, SwccgFormat>();
+    /** Formats with {@code "listed": false}: found by their code only, and in no list a player sees. */
+    private Map<String, SwccgFormat> _unlistedFormats = new LinkedHashMap<String, SwccgFormat>();
     private Map<String, SwccgFormat> _hallFormats = new LinkedHashMap<String, SwccgFormat>();
     private final Map<String, FormatInfo> _formatInfos = new HashMap<String, FormatInfo>();
     private Map<String, String> _formatStamps = new HashMap<String, String>();
@@ -196,14 +198,15 @@ public class SwccgoFormatLibrary {
                         _deckSizeVariants.put(formatCode, bySize);
                     }
 
-                    _allFormats.put(formatCode, format);
+                    boolean listed = !Boolean.FALSE.equals(formatDef.get("listed"));
+                    (listed ? _allFormats : _unlistedFormats).put(formatCode, format);
                     _formatInfos.put(formatCode, new FormatInfo((String) formatDef.get("family"),
                             (String) formatDef.get("description"), (String) formatDef.get("wiki")));
 
                     Boolean hallFormat = (Boolean) formatDef.get("hall");
                     if (hallFormat == null)
                         hallFormat = true;
-                    if (hallFormat)
+                    if (hallFormat && listed)
                         _hallFormats.put(formatCode, format);
 
                     _formatStamps.put(formatCode, hashRules(format.rulesStampSource()));
@@ -271,6 +274,7 @@ public class SwccgoFormatLibrary {
         return Collections.unmodifiableMap(_hallFormats);
     }
 
+    /** Every format but the unlisted ones, which {@link #getFormat} still finds. */
     public Map<String, SwccgFormat> getAllFormats() {
         return Collections.unmodifiableMap(_allFormats);
     }
@@ -284,6 +288,8 @@ public class SwccgoFormatLibrary {
         if (formatCode == null)
             return null;
         SwccgFormat format = _allFormats.get(formatCode);
+        if (format == null)
+            format = _unlistedFormats.get(formatCode);
         if (format != null)
             return format;
         String alias = _aliases.get(formatCode);

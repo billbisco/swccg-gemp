@@ -36,6 +36,21 @@ public class StoryRequestHandler extends SwccgoServerRequestHandler implements U
         _campaigns = campaigns instanceof StoryCampaigns ? (StoryCampaigns) campaigns : null;
     }
 
+    /**
+     * Until the campaign is {@link StoryBook#ready}, only the Test server has it, and elsewhere only administrators.
+     * Everybody else gets the same answer as for a page that does not exist.
+     */
+    static boolean isOpenTo(Player player, boolean ready, HttpRequest request) {
+        return ready || RootUriRequestHandler.lookChecksOpen(request) || player.hasType(Player.Type.ADMIN);
+    }
+
+    private Player visitor(HttpRequest request, String participantId) throws HttpProcessingException {
+        Player player = getResourceOwnerSafely(request, participantId);
+        if (!isOpenTo(player, _campaigns.getBook().ready, request))
+            throw new HttpProcessingException(404);
+        return player;
+    }
+
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (_campaigns == null)
@@ -43,7 +58,7 @@ public class StoryRequestHandler extends SwccgoServerRequestHandler implements U
         String path = uri.startsWith("/") ? uri.substring(1) : uri;
         try {
             if (request.method() == HttpMethod.GET) {
-                Player player = getResourceOwnerSafely(request, null);
+                Player player = visitor(request, null);
                 if (path.isEmpty())
                     answer(responseWriter, _campaigns.list(player.getName()));
                 else if (path.equals("map"))
@@ -53,7 +68,7 @@ public class StoryRequestHandler extends SwccgoServerRequestHandler implements U
             } else if (request.method() == HttpMethod.POST) {
                 HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
                 try {
-                    answer(responseWriter, act(getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId")).getName(), path, post));
+                    answer(responseWriter, act(visitor(request, getFormParameterSafely(post, "participantId")).getName(), path, post));
                 } finally {
                     post.destroy();
                 }
