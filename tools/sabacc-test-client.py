@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plays a sabacc table on a GEMP server through the real web protocol (swccg-guild/work#89 check).
+"""Plays a sabacc table on a GEMP server through the real web protocol (ticket 89 check).
 
 Usage: sabacc_client.py BASE_URL LOGIN PASSWORD DEALER LIBRARY_DECK STAKES HANDS [private]
 Registers LOGIN if needed (Test only), opens a table, plays HANDS hands (bets 5, draws below 8), then leaves.

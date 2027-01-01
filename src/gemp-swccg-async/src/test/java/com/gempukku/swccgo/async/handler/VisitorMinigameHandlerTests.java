@@ -19,7 +19,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** The minigames over HTTP for somebody without an account (swccg-guild/work#1988). */
+/** The minigames over HTTP for somebody without an account (ticket 1988). */
 public class VisitorMinigameHandlerTests {
     private static final String TOKEN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456";
     private static final String GUEST = GuestIdentity.guestIdFor(TOKEN);

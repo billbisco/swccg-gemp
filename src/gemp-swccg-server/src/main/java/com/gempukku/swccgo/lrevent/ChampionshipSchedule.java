@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Players Championship round robin, one game a week, for any field of 2 to 20 (swccg-guild/work#1430).
+ * Players Championship round robin, one game a week, for any field of 2 to 20 (ticket 1430).
  * <p>
  * Rules doc: with fewer than 21 entrants the season is shortened by 20 - N weeks, so it lasts N weeks,
  * one Series week at a time, starting with Series 5 down to Series 1 and cycling back to Series 5.

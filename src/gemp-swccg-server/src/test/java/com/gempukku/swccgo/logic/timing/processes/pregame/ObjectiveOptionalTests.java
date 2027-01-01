@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#142, game option "Starting: Objective optional": a deck's Objectives are offered at game start in
+ * ticket 142, game option "Starting: Objective optional": a deck's Objectives are offered at game start in
  * the same box as its starting locations; choosing a location plays no Objective, and the Objective stays in the deck.
  */
 public class ObjectiveOptionalTests {

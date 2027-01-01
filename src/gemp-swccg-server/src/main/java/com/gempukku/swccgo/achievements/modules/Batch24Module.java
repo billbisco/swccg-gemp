@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 24 (swccg-guild/work#1701): weapons not yet covered, Podracing and Senate extras, equipment loadouts and
+ * Batch 24 (ticket 1701): weapons not yet covered, Podracing and Senate extras, equipment loadouts and
  * starship devices (sections 12, 15 and 16 of achievement-tests/proposals/strategy-and-card-types.md). Rows are in
  * catalog-b24.json. Every row is earned at most once per player per game.
  */

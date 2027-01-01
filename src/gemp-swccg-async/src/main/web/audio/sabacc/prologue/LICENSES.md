@@ -1,4 +1,4 @@
-# Sabacc campaign prologue music (swccg-guild/work#1829)
+# Sabacc campaign prologue music (ticket 1829)
 
 Every music track here must be CC0 (public domain dedication: no copyright, no attribution required). The page plays silence when a file is missing.
 

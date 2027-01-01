@@ -18,7 +18,7 @@ import static com.gempukku.swccgo.sabacc.SabaccTableTests.*;
 import static org.junit.Assert.*;
 
 /**
- * Calling the dealer's cheat (swccg-guild/work#1828, Bill 25 Dec 2026): when a tell showed and the dealer won the hand,
+ * Calling the dealer's cheat (ticket 1828, Bill 25 Dec 2026): when a tell showed and the dealer won the hand,
  * the punter may call it. A real cheat is exposed and the hand goes to the punter; a false tell costs the bet again.
  */
 public class SabaccCheatCallTests {

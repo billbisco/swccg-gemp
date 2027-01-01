@@ -1,6 +1,6 @@
 # Battles with more than two players
 
-Tickets: [#18](https://github.com/swccg-guild/work/issues/18), [#25](https://github.com/swccg-guild/work/issues/25). Part of [multiplayer.md](multiplayer.md). Games for two players must stay exactly as they are.
+Tickets: ticket 18, ticket 25. Part of [multiplayer.md](multiplayer.md). Games for two players must stay exactly as they are.
 
 ## Decided by Bill (24 December 2026, 06:30)
 **Force drains**

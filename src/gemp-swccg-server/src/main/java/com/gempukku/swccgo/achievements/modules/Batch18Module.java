@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 18 (swccg-guild/work#1695): game results and play styles, from
+ * Batch 18 (ticket 1695): game results and play styles, from
  * achievement-tests/proposals/strategy-and-card-types.md section 2. Rows are in catalog-b18.json.
  * <p>
  * Game-result rows are awarded once, in {@link #onGameFinished}; any win counts, however it came (DESIGN.md,

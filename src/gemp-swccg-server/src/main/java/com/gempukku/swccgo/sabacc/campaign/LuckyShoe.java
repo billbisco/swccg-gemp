@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Test server only: a "lucky player" shoe for campaign playthroughs (swccg-guild/work#1802). Bill, 25 Dec 2026: "Maybe
+ * Test server only: a "lucky player" shoe for campaign playthroughs (ticket 1802). Bill, 25 Dec 2026: "Maybe
  * you should just cheat a little bit so that you win some of these." On most hands it puts two plain cards that make
  * 11 (else 10 or 9) on top of the punter's shoe, so the opponent's bank drains quickly; the dealer's cards stay random,
  * so the punter still loses or ties some hands.

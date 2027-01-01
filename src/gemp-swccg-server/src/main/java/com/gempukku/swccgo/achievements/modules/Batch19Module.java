@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 19 (swccg-guild/work#1696): hand and pile play, Effects, Defensive Shields and deck variety, and locations,
+ * Batch 19 (ticket 1696): hand and pile play, Effects, Defensive Shields and deck variety, and locations,
  * from achievement-tests/proposals/strategy-and-card-types.md sections 4, 7 and 14. Rows are in catalog-b19.json.
  * Every row is earned at most once per player per game.
  */

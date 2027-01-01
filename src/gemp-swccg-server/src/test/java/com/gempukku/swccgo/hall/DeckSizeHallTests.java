@@ -23,7 +23,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-/** swccg-guild/work#90: deck size is chosen when setting up a table, league or tournament. */
+/** ticket 90: deck size is chosen when setting up a table, league or tournament. */
 public class DeckSizeHallTests {
     /** A guest deck cut down, or padded with extra copies of a card it already runs twice. */
     private static SwccgDeck deckOf(PlayNowSide side, int size) {

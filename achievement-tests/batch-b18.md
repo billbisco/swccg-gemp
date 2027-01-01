@@ -1,6 +1,6 @@
 # Batch b18: game results and play styles
 
-swccg-guild/work#1695 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
+ticket 1695 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 section 2. Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b18.json` (21 rows: 17 achiever
 rows and 4 inverse rows). Detection: `com.gempukku.swccgo.achievements.modules.Batch18Module`. Tests: `achievements/b18/`
 (105 tests, all real-card games; `achaudit.py`: every row meets standard). No engine hooks: every row reads results

@@ -5,7 +5,7 @@ description: This skill should be used when you need to create filtered subsets 
 
 # Card Blueprint Database Manager
 
-> **The three committed files are generated (swccg-guild/work#284).** `card_blueprint_database.json`,
+> **The three committed files are generated (ticket 284).** `card_blueprint_database.json`,
 > `_light.json` and `_dark.json` are built from the Java card classes by `bin/regen-blueprint-db`
 > (`CardDataExporter --resources`). The `regen-blueprint-db` GitHub workflow is their only writer: it
 > regenerates and commits them on master after each merge. Never edit, commit or write filtered output over

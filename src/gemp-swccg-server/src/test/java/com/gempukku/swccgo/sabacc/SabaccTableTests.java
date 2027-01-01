@@ -26,7 +26,7 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 /**
- * A sabacc table (swccg-guild/work#89) played headless on the real game engine: the eight dealer decks, many hands,
+ * A sabacc table (ticket 89) played headless on the real game engine: the eight dealer decks, many hands,
  * bets settled, shoes refilled, wild and clone cards valued, and the table closing cleanly.
  */
 public class SabaccTableTests {
@@ -315,7 +315,7 @@ public class SabaccTableTests {
     }
 
     /**
-     * The house-edge simulation (swccg-guild/work#89): the AI dealer against an AI punter playing the house deck (the
+     * The house-edge simulation (ticket 89): the AI dealer against an AI punter playing the house deck (the
      * dealer's opposite number, as at a credits table), at the dealer's house odds and with Lando's sleight of hand,
      * with and without wild and clone cards. {@code -Dsabacc.hands=N} sets the hands per table (default 60, a smoke
      * run); {@code -Dsabacc.punter=standOn8} uses a simple punter instead. {@code -Dsabacc.punterDeck=own} has the
@@ -376,7 +376,7 @@ public class SabaccTableTests {
     }
 
     /** Lando palms a better card when his hand is poor: every card stays in his deck, the punter gets a tell, and the
-     *  game log names the palmed card after the showdown (swccg-guild/work#89). */
+     *  game log names the palmed card after the showdown (ticket 89). */
     @Test
     public void landoCheatsWithATellAndARevealAndKeepsEveryCard() throws Exception {
         JSONArray decks = dealerDecks();
@@ -580,7 +580,7 @@ public class SabaccTableTests {
     }
 
     /**
-     * Wild cards are valued before clone cards (swccg-guild/work#89): a clone copies its card's value as it stands, so
+     * Wild cards are valued before clone cards (ticket 89): a clone copies its card's value as it stands, so
      * every card a clone may copy must already have one. A punter who picks at random, clone cards included, never
      * meets a clone prompt offering a card without a value, and every hand still settles.
      */

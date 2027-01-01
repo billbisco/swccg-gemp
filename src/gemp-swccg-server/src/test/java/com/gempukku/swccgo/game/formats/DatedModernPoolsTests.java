@@ -12,7 +12,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-/** Premiere - Virtual Set 0 to 27: Open as it was at the events of 2014 to 2026. Refs swccg-guild/work 1991. */
+/** Premiere - Virtual Set 0 to 27: Open as it was at the events of 2014 to 2026. Refs the ticket board 1991. */
 public class DatedModernPoolsTests {
     private static final SwccgoFormatLibrary FORMATS = VirtualTableScenario._formatLibrary;
     private static final int NEWEST = 27;

@@ -237,7 +237,7 @@ public class PlayStartingLocationsAndObjectivesGameProcess implements GameProces
         if (!_checkedForObjectives) {
             _checkedForObjectives = true;
 
-            // Check for Objectives. A deck may hold several (Anything Goes allows it, swccg-guild/work#141): the player
+            // Check for Objectives. A deck may hold several (Anything Goes allows it, ticket 141): the player
             // then chooses which one to play, the way a starting location is chosen. The others stay in the deck as
             // ordinary cards (an Objective's front side is its destiny). With the game option "Starting: Objective
             // optional" (#142) the player's starting locations are offered in the same box, and choosing one plays no

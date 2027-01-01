@@ -1,6 +1,6 @@
 # Multiplayer: how it fits together
 
-Tickets: [#18](https://github.com/swccg-guild/work/issues/18) (2 against 2), [#25](https://github.com/swccg-guild/work/issues/25) (free-for-all), [#36](https://github.com/swccg-guild/work/issues/36) (who can join), [#1458](https://github.com/swccg-guild/work/issues/1458) (game page).
+Tickets: ticket 18 (2 against 2), ticket 25 (free-for-all), ticket 36 (who can join), ticket 1458 (game page).
 Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two players must stay exactly as it is.
 
 ## The one shared idea: a seat plan

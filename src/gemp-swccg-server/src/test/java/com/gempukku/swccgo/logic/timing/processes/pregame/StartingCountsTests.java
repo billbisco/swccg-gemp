@@ -18,7 +18,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#142 R2b/R2c, game options "Starting: Interrupts" and "Starting: Effects": more than one of each at
+ * ticket 142 R2b/R2c, game options "Starting: Interrupts" and "Starting: Effects": more than one of each at
  * game start. 1 is the rules.
  */
 public class StartingCountsTests {

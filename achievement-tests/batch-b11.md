@@ -1,4 +1,4 @@
-# Batch b11: the ground war, part 4 (swccg-guild/work#1688, part of #1673)
+# Batch b11: the ground war, part 4 (ticket 1688, part of #1673)
 
 Proposal: [proposals/ground-war.md](proposals/ground-war.md), sections "Matching pilots and named crews" and
 "Vehicle decks in general". 10 achiever rows, no inverse rows (the proposal gives none for these sections), all built.

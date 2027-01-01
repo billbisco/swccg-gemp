@@ -1,4 +1,4 @@
-# Batch b15: starship weapons; space battles, systems and the battles of the films (swccg-guild/work#1692, part of #1673)
+# Batch b15: starship weapons; space battles, systems and the battles of the films (ticket 1692, part of #1673)
 
 Proposal: [proposals/space-and-admirals-orders.md](proposals/space-and-admirals-orders.md), sections "5. Starship weapons"
 and "6. Space battles, systems and the battles of the films". 14 achiever rows and 3 inverse rows (That Blast Came From

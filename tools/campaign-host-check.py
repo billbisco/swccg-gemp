@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The campaign host in a real browser against a made-up server (swccg-guild/work#1849): the Sabacc prologue's scenes and
+"""The campaign host in a real browser against a made-up server (ticket 1849): the Sabacc prologue's scenes and
 tables, a campaign sitting, Back and refresh, a table opened by itself, and a stand-in game that knows nothing of sabacc.
 Checks that the campaign's page never loads again, that one player plays the music throughout, that no moment of it is an
 empty screen, and that the Hall uses one tab.

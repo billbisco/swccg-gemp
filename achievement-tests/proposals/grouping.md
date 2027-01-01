@@ -1,6 +1,6 @@
 # Achievement grouping proposal (GEMP catalog + wiki Achievements page)
 
-**Approved by Bill 19 Dec 2026; implemented in branch `ach/regroup-17` (swccg-guild/work#1707).** The rules now live in [DESIGN.md](../DESIGN.md) §6 and `AchievementCatalog.SECTIONS`.
+**Approved by Bill 19 Dec 2026; implemented in branch `ach/regroup-17` (ticket 1707).** The rules now live in [DESIGN.md](../DESIGN.md) §6 and `AchievementCatalog.SECTIONS`.
 
 Proposal written 19 Dec 2026 against `origin/master` `fe5c227f` of billbisco/swccg-gemp.
 Data: every row in `src/gemp-swccg-server/src/main/resources/achievements/catalog.json` + `catalog-b01..b32.json`, leaving out `test-` ids and `"retired": true` rows = **849 live rows** (413 Generic, 219 Light, 217 Dark, 2501 points).
@@ -1101,7 +1101,7 @@ These are wrong whether or not the regroup happens. If the full regroup is postp
 
 ## 5. Implementation plan
 
-Ticket first, on swccg-guild/work. One PR in billbisco/swccg-gemp, plus one wiki pass.
+Ticket first, on the ticket board. One PR in billbisco/swccg-gemp, plus one wiki pass.
 
 1. **Fix the board's sectioning (required; a server change, not just the catalog).**
    - Add a fixed `SECTION_ORDER` list (the 17 names in §2's order). Put it in `AchievementCatalog`, or in a small `achievements/sections.json` so the wiki script can read the same list.

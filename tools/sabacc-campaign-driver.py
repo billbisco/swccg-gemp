@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plays the whole Sabacc campaign (swccg-guild/work#1802) through the real web protocol, as a careful player would.
+"""Plays the whole Sabacc campaign (ticket 1802) through the real web protocol, as a careful player would.
 
 Usage: sabacc-campaign-driver.py BASE_URL ENV_FILE OUT_JSON [restart|resume] [play|skip|prologue-only|grind [dealerId [tables]]]
   The prologue is played by following the coach (default), or skipped. It resumes from the server's saved campaign,

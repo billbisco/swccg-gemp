@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * Who sits where in a game: the seats in turn order, each with a player, a team and a deck side (docs/multiplayer.md,
- * swccg-guild/work#18 and #25). The hall fills it, the engine plays it and the game page draws it. It never changes
+ * ticket 18 and #25). The hall fills it, the engine plays it and the game page draws it. It never changes
  * during a game; who is still playing is game state.
  */
 public final class SeatPlan implements Serializable {

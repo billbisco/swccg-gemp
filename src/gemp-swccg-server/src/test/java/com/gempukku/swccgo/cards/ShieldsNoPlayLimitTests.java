@@ -13,7 +13,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * swccg-guild/work#145, game option "Shields: no play limit": a Starting Effect's "N times per game, may play a
+ * ticket 145, game option "Shields: no play limit": a Starting Effect's "N times per game, may play a
  * Defensive Shield from here" has no limit, and the Starting Effect may hold any number of shields. Without the
  * option, Fear Is My Ally plays three (Card_1200_004_Tests covers the fourth being refused).
  */

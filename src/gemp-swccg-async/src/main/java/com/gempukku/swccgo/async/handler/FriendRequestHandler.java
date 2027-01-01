@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A minigame with another person (swccg-guild/work#1989): the games of {@link FriendGame}.
+ * A minigame with another person (ticket 1989): the games of {@link FriendGame}.
  * <ul>
  *   <li>GET /friend: the open seats that wait, for everybody</li>
  *   <li>POST /friend/open: game, table (what the host chose), open (true: listed for everybody); answers {code}. Needs an account.</li>

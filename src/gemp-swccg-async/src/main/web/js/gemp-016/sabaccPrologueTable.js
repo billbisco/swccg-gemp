@@ -1,4 +1,4 @@
-// The Sabacc campaign's playable prologue at the table (swccg-guild/work#1802; Bill, 25 Dec 2026). Loaded after
+// The Sabacc campaign's playable prologue at the table (ticket 1802; Bill, 25 Dec 2026). Loaded after
 // sabaccTable.js and sabaccScenes.js. When the view carries `prologue` (a scripted tutorial table), the page:
 //   - shows the coach's line for the move to make, glows that one control and dims the others (the server refuses
 //     any other move anyway, and says what to do);
@@ -66,7 +66,7 @@
             $("body").addClass("sb-prologue");
             this.$(".sb-leave").hide();
             if (pr.lastStand) {
-                // Lando's last stand in the finale (swccg-guild/work#1828): no way round the hand, this is the story's end
+                // Lando's last stand in the finale (ticket 1828): no way round the hand, this is the story's end
                 $("body").addClass("sb-last-stand");
                 this.$(".sb-place").text(((v.table || {}).lair || "") + " · Last stand");
             } else {

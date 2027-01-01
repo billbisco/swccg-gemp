@@ -13,7 +13,7 @@ import java.util.Map;
 
 import static org.junit.Assert.*;
 
-/** The "players" setup option (swccg-guild/work#18, #25; docs/multiplayer.md). */
+/** The "players" setup option (ticket 18, #25; docs/multiplayer.md). */
 public class PlayersOptionTests {
     private static final SwccgFormat OPEN = VirtualTableScenario._formatLibrary.getFormat("open");
 

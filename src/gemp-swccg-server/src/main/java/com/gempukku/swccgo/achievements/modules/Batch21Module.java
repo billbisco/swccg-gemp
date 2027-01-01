@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 21 (swccg-guild/work#1698): Epic Events and signature Effects, second half (rows 13 to 24 of section 8 of
+ * Batch 21 (ticket 1698): Epic Events and signature Effects, second half (rows 13 to 24 of section 8 of
  * achievement-tests/proposals/strategy-and-card-types.md). Rows are in catalog-b21.json. Every row is earned at most
  * once per player per game. Each check starts with one {@code instanceof} and a card title, so nothing scans the
  * table except the rare Jedi Test failure (one look for Broken Concentration) and Failure At The Cave's deploy (one

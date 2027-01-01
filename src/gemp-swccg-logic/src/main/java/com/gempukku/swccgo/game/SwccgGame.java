@@ -79,7 +79,7 @@ public interface SwccgGame {
      */
     ActionsEnvironment getActionsEnvironment();
 
-    /** Award listener. Null on a game that is not recording achievements. swccg-guild/work#1578. */
+    /** Award listener. Null on a game that is not recording achievements. ticket 1578. */
     default AchievementListener getAchievementListener() {
         return null;
     }
@@ -99,7 +99,7 @@ public interface SwccgGame {
     void checkLifeForceDepleted();
 
     /**
-     * The sabacc table this game is played as (swccg-guild/work#89), or null for a normal game of the card game.
+     * The sabacc table this game is played as (ticket 89), or null for a normal game of the card game.
      * @return the sabacc table, or null
      */
     default com.gempukku.swccgo.logic.sabacc.SabaccTable getSabaccTable() {

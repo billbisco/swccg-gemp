@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.sabacc;
 
 /**
- * Which deck the player brings to a sabacc table (swccg-guild/work#89): one of three, never two at once.
+ * Which deck the player brings to a sabacc table (ticket 89): one of three, never two at once.
  * <ul>
  *     <li>{@link #SABACC}: a Sabacc Deck, one of the dealers' house decks, named by its dealer's id; the table's own
  *     dealer's deck when none is named (the default, and recommended);</li>

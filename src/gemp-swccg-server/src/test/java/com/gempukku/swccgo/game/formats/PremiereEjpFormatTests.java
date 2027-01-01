@@ -14,7 +14,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Premiere - Enhanced Jabba's Palace. Refs swccg-guild/work 1517.
+ * Premiere - Enhanced Jabba's Palace. Refs the ticket board 1517.
  */
 public class PremiereEjpFormatTests {
     private static final List<Integer> EJP_SETS = List.of(

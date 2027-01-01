@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Close GEMP names for a name a director typed (swccg-guild/work#1431): "Ben Bigham" finds "Ben Bighams",
+ * Close GEMP names for a name a director typed (ticket 1431): "Ben Bigham" finds "Ben Bighams",
  * "Worm Time" finds "WormTime". Case, spaces and punctuation are ignored; then a few typing differences
  * (letters added, missing or changed) are allowed, more for longer names.
  */

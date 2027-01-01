@@ -1,5 +1,5 @@
 /**
- * Changes only what is different on the page (swccg-guild/work#1458). The clock alone redraws the table every second;
+ * Changes only what is different on the page (ticket 1458). The clock alone redraws the table every second;
  * replacing the elements each time lost clicks that were under way, the keyboard's place and the picture pointed at.
  *
  * patch(live, html) makes the content of `live` equal to the html. An element with a key (a card, by its id, or data-key)

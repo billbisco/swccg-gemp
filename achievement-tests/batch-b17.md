@@ -1,6 +1,6 @@
 # Batch b17: Force retrieval, Force generation, mains decks, Interrupt-heavy play
 
-swccg-guild/work#1694 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
+ticket 1694 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 sections 1, 3, 5 and 6. Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b17.json`.
 Detection: `com.gempukku.swccgo.achievements.modules.Batch17Module`. Tests: `achievements/b17/` (88 tests, all
 real-card games; `achaudit.py`: every row meets standard). Every row is earned at most once per player per game.
@@ -45,7 +45,7 @@ real-card games; `achaudit.py`: every row meets standard). Every row is earned a
 
 None. **Tibanna Gas Mining** was held back because the proposal said "You have 3 Floating Refineries on table at
 once." and [Floating Refinery](https://wiki.swccg.com/wiki/Floating_Refinery) (Special Edition, GEMP `Card7_216`) is
-restricted •• (at most 2 on table). Bill ruled on 18 Dec 2026 (swccg-guild/work#1702): "Let's change it to 2." Built
+restricted •• (at most 2 on table). Bill ruled on 18 Dec 2026 (ticket 1702): "Let's change it to 2." Built
 as "You have 2 Floating Refineries on table at once." Only cards titled Floating Refinery count; the Virtual
 [Tibanna Floating Refinery](https://wiki.swccg.com/wiki/Tibanna_Floating_Refinery) does not.
 

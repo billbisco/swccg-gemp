@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A game's setup (swccg-guild/work#114/#116): the format, the mode, and the options chosen at setup. Only values that
+ * A game's setup (ticket 114/116): the format, the mode, and the options chosen at setup. Only values that
  * differ from the format's defaults are kept, so an empty setup is "the format as it is". Immutable.
  * <p>
  * Stored as versioned JSON: {@code {"v":1,"format":"open","mode":"1v1","options":{"deckSize":"100"}}}, plus

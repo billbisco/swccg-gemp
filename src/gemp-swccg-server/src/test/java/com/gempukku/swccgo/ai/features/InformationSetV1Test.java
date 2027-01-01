@@ -364,7 +364,7 @@ public class InformationSetV1Test {
 
     @Test
     public void everyRevealOfAGameIsRecordedNotOnlyTheFirst() {
-        // swccg-guild/work#1485: decisions used to all be numbered 1, so the tracker skipped every reveal after the
+        // ticket 1485: decisions used to all be numbered 1, so the tracker skipped every reveal after the
         // first as an already-seen decision. Each decision now has its own id.
         InformationSetTracker tracker = new InformationSetTracker(LIGHT);
         InformationSetGameStateListener listener = new InformationSetGameStateListener(tracker);

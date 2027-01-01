@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 12 (swccg-guild/work#1689): snub fighters and the Rebel starfighter mix; matching pilots and named starships.
+ * Batch 12 (ticket 1689): snub fighters and the Rebel starfighter mix; matching pilots and named starships.
  * Each row is earned at most once per player per game.
  */
 public final class Batch12Module implements AchievementListener {

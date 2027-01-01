@@ -1,5 +1,5 @@
 /**
- * Passing in advance (docs/passing.md, swccg-guild/work#1732): when the game asks this player, and what was passed for them.
+ * Passing in advance (docs/passing.md, ticket 1732): when the game asks this player, and what was passed for them.
  * The server decides and passes; this keeps what it says, for both tables, and sends what the player wants. While the
  * server has said nothing (an old one, a replay, somebody who watches) state is null and nothing about it is shown.
  */

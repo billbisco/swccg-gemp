@@ -15,7 +15,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-/** swccg-guild/work#176/#177: "Deck: same side allowed" lets two decks of one side play each other, bots included. */
+/** ticket 176/177: "Deck: same side allowed" lets two decks of one side play each other, bots included. */
 public class SameSideHallTests {
     private PlayNowTestServer server() throws Exception {
         var s = new PlayNowTestServer();

@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.logic.sabacc;
 
 /**
- * Settings for a game played as a sabacc table (swccg-guild/work#89) rather than a normal game of the card game.
+ * Settings for a game played as a sabacc table (ticket 89) rather than a normal game of the card game.
  *
  * <p>Each player brings a deck. The dealer's deck sets the table: its sabacc Interrupt is the rule card (which kind of
  * sabacc is played), its first site is laid on the table, and its dealer character sits there. The punter plays as
@@ -107,7 +107,7 @@ public class SabaccTable {
     }
 
     /** True to let the punter seat a character of their own at the table. Off: the punter plays as themselves,
-     *  facing the dealer (swccg-guild/work#89). */
+     *  facing the dealer (ticket 89). */
     public boolean isPunterSeatsCharacter() {
         return _punterSeatsCharacter;
     }
@@ -128,7 +128,7 @@ public class SabaccTable {
     }
 
     /** What a punter's win pays per unit bet (the house odds): 1.0 is even money, 1.4 pays 7 to 5, 0.9 pays 9 to 10.
-     *  The house sets it per dealer so every table keeps a small edge (swccg-guild/work#89). */
+     *  The house sets it per dealer so every table keeps a small edge (ticket 89). */
     public double getHousePays() {
         return _housePays;
     }
@@ -162,7 +162,7 @@ public class SabaccTable {
     /** Called during each hand (the dealer's sleight of hand, for one), or null. */
     private boolean _scripted;
 
-    /** True for a scripted table (the campaign's prologue, swccg-guild/work#1830): its hands are rigged. */
+    /** True for a scripted table (the campaign's prologue, ticket 1830): its hands are rigged. */
     public boolean isScripted() {
         return _scripted;
     }
@@ -175,7 +175,7 @@ public class SabaccTable {
     private boolean _betweenPlayers;
 
     /**
-     * True for a table of two people (swccg-guild/work#1989). The one in the dealer's seat is a player like the other:
+     * True for a table of two people (ticket 1989). The one in the dealer's seat is a player like the other:
      * nobody seats a character, they take turns betting (whoever bets draws first), both hold points, and a hand
      * moves points from one to the other.
      */
@@ -198,7 +198,7 @@ public class SabaccTable {
     }
 
     /**
-     * Lets the punter call the dealer's cheat when a tell showed and the dealer won the hand (swccg-guild/work#1828),
+     * Lets the punter call the dealer's cheat when a tell showed and the dealer won the hand (ticket 1828),
      * or null for no calls (the Hall's tables).
      */
     public SabaccCheatWatch getCheatWatch() {
@@ -215,7 +215,7 @@ public class SabaccTable {
      * {@code bet * multiple}, a draw nothing. The multiple is 2 when the winner wins double. A win worth a fraction
      * of a credit pays the whole credits, plus one more with the chance of the fraction ({@code chance} gives a number
      * from 0 to 1), so a win pays exactly the odds on average at any bet: rounding can never tip a small bet in the
-     * player's favour (swccg-guild/work#89). It pays at least 1.
+     * player's favour (ticket 89). It pays at least 1.
      */
     public static int payout(int bet, SabaccHandResult result, String punter, double housePays, java.util.function.DoubleSupplier chance) {
         int multiple = result.payoutMultiple(punter);
@@ -319,7 +319,7 @@ public class SabaccTable {
 
     /**
      * The dealer won the hand after a tell and the punter is being asked whether to call the cheat
-     * (swccg-guild/work#1828): the page shows this hand's result, not yet settled.
+     * (ticket 1828): the page shows this hand's result, not yet settled.
      */
     public void callPending(SabaccHandResult result) {
         _lastResult = result;

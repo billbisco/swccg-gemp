@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * swccg-guild/work#136: what a big board costs. Very large decks matter to the engine through the cards that end up
+ * ticket 136: what a big board costs. Very large decks matter to the engine through the cards that end up
  * in play, so this builds boards of N characters (half per side, a quarter of each side at the opponent's site so a
  * battle is possible), attaches the server's client channels, and times the operations #slicers named: activating 18
  * Force, moving through the phases, starting a battle, a revert snapshot and the status-bar stats.

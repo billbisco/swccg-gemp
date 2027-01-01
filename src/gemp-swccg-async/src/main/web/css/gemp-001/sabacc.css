@@ -1,4 +1,4 @@
-/* The sabacc table page (swccg-guild/work#89): you sit across from the dealer in their lair. */
+/* The sabacc table page (ticket 89): you sit across from the dealer in their lair. */
 /* Cinzel and Inter, self-hosted (SIL Open Font License, fonts/sabacc/*-OFL.txt): no Google-hosted assets */
 @font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fonts/sabacc/cinzel-latin-600-normal.woff") format("woff"); }
 @font-face { font-family: "Cinzel"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/sabacc/cinzel-latin-700-normal.woff") format("woff"); }
@@ -200,7 +200,7 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; ove
 .sb-rules-panel .sb-rules .sb-rules-text + .sb-rules-text { margin-top: 3px; }
 .sb-rules-aid { color: #d6cbb3; }
 
-/* Call the cheat (swccg-guild/work#1828) */
+/* Call the cheat (ticket 1828) */
 .sb-call-ask { color: #ffd37a; font-weight: 600; }
 .sb-call-note { font-size: 12px; opacity: .8; margin: 2px 0 6px; }
 .sb-call-btn { background: #c0392b; color: #fff; border-color: #ff8a7a; animation: sb-call-pulse 1s ease-in-out infinite; }
@@ -246,7 +246,7 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; ove
 .sb-centre { transition: filter 0.4s, opacity 0.4s; }
 .sb-showdown-swap.sb-showdown-changed .sb-centre { opacity: 0.15; }
 
-/* ---- dynamic viewport, view switcher, portrait zoom, and native mobile layout (swccg-guild/work#1961, #1962) ---- */
+/* ---- dynamic viewport, view switcher, portrait zoom, and native mobile layout (ticket 1961, #1962) ---- */
 @supports (height: 100dvh) { html, body, #sabacc-viewport { height: 100dvh; } }
 /* as an app on the home screen dvh can be too high: hallPhone.css */
 @media (display-mode: standalone) { html, body, #sabacc-viewport { height: 100%; } }
@@ -809,6 +809,6 @@ body.sb-phone:not(.sb-side) #sabacc-stage > .sb-medallion-note {
     text-wrap: balance;
 }
 
-/* a table of two people (swccg-guild/work#1989): the other one's points */
+/* a table of two people (ticket 1989): the other one's points */
 .sb-their-points { margin-top: 2px; font: 600 15px Inter, sans-serif; color: #f0d9a8; text-shadow: 0 1px 6px #000; }
 body:not(.sb-phone) .sb-people > .sb-opponent-name { top: 254px; }

@@ -157,7 +157,7 @@ public class GameState implements Snapshotable<GameState> {
         _startingCredits = credits;
     }
 
-    // swccg-guild/work#142 (game option "Starting: Objective optional"): at game start a deck's Objectives are a choice
+    // ticket 142 (game option "Starting: Objective optional"): at game start a deck's Objectives are a choice
     // alongside its starting locations instead of having to be played. Set at game setup only.
     private boolean _objectiveOptional;
 
@@ -165,7 +165,7 @@ public class GameState implements Snapshotable<GameState> {
 
     public void setObjectiveOptional(boolean objectiveOptional) { _objectiveOptional = objectiveOptional; }
 
-    // swccg-guild/work#145 (game option "Shields: no play limit"): Starting Effects play Defensive Shields with no
+    // ticket 145 (game option "Shields: no play limit"): Starting Effects play Defensive Shields with no
     // times-per-game limit and hold any number of them. Set at game setup only.
     private boolean _shieldsNoPlayLimit;
 
@@ -204,7 +204,7 @@ public class GameState implements Snapshotable<GameState> {
     /** Fixed from the game's saved setup before play starts. */
     public void setMostReverts(Integer mostReverts) { _mostReverts = mostReverts; }
 
-    // swccg-guild/work#142 R2a (game option "Starting: locations/Objectives"): how many starting locations and
+    // ticket 142 R2a (game option "Starting: locations/Objectives"): how many starting locations and
     // Objectives each player may choose at game start. 1 is the rules. Set at game setup only.
     private int _startingCardsCount = 1;
 
@@ -225,7 +225,7 @@ public class GameState implements Snapshotable<GameState> {
 
     public void setStartingEffectsCount(int count) { _startingEffectsCount = Math.max(1, count); }
 
-    // swccg-guild/work#143 (game option "Starting: Decipher location rules"): when both players choose the same unique
+    // ticket 143 (game option "Starting: Decipher location rules"): when both players choose the same unique
     // starting location, both set it aside and choose again, with no conversion offered (Decipher Glossary
     // Supplement 2002, p.19). Set at game setup only.
     private boolean _decipherLocationRules;
@@ -234,14 +234,14 @@ public class GameState implements Snapshotable<GameState> {
 
     public void setDecipherLocationRules(boolean decipherLocationRules) { _decipherLocationRules = decipherLocationRules; }
 
-    // swccg-guild/work#142 R3 (game option "Objectives: deploy from hand"): an Objective in hand may be deployed for free
+    // ticket 142 R3 (game option "Objectives: deploy from hand"): an Objective in hand may be deployed for free
     // during its owner's deploy phase when its required cards are in hand or on the table; its setup then takes them
     // from hand instead of Reserve Deck. Set at game setup only.
     private boolean _objectivesFromHand;
 
     public boolean isObjectivesFromHand() { return _objectivesFromHand; }
 
-    // swccg-guild/work#176: both decks are the same side of the Force; a coin toss decided the seats
+    // ticket 176: both decks are the same side of the Force; a coin toss decided the seats
     private boolean _sameSideGame;
 
     public boolean isSameSideGame() { return _sameSideGame; }
@@ -286,7 +286,7 @@ public class GameState implements Snapshotable<GameState> {
         return icon;
     }
 
-    // swccg-guild/work#176 (Bill 2026-11-07): in a same-side game whose first-turn claims tie, the winner of the coin
+    // ticket 176 (Bill 2026-11-07): in a same-side game whose first-turn claims tie, the winner of the coin
     // toss that decides who goes first; null until that toss is made (it is made at most once per game)
     private String _firstTurnCoinTossWinner;
 

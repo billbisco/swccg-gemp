@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 import static org.junit.Assert.*;
 
 /**
- * Bill's 24 Dec 2026 sabacc feedback (swccg-guild/work#89): dealer lines are just the words (no quote marks); alien
+ * Bill's 24 Dec 2026 sabacc feedback (ticket 89): dealer lines are just the words (no quote marks); alien
  * dealers speak only their own language, every word from its word list, always with a Basic translation; dealers
  * who speak Basic have no translation; the deck choice is one of three; the rules say the player counts as a gambler.
  */

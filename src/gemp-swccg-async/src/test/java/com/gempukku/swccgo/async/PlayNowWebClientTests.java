@@ -110,7 +110,7 @@ public class PlayNowWebClientTests {
     @Test
     public void SignupShowsTheNoticeWhenAGuestGameCouldNotBeMoved() throws IOException {
         //test9: responses are passed on so callers can read the server's X-Guest-Notice. Play's own signup page
-        // is gone (swccg-guild/work#512); new accounts are made on the one sign-in page at swccg.com/login.
+        // is gone (ticket 512); new accounts are made on the one sign-in page at swccg.com/login.
         assertTrue(read("js/gemp-016/communication.js").contains("callback(xml, request.status, request);"));
         String html = read("index.html");
         assertTrue(!html.contains("register.html") && !html.contains("registrationForm.html"));

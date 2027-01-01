@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 /**
- * The prologue's flights (sabaccScenes.js, "Flights"; swccg-guild/work#1802, point 7): every flight a beat names is
+ * The prologue's flights (sabaccScenes.js, "Flights"; ticket 1802, point 7): every flight a beat names is
  * defined, its pictures exist, it takes a sensible time, and the scene goes on after it. The same for the pictures and
  * sounds of the other beats (cuts, thrown credits, sound effects).
  */

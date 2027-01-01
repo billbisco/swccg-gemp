@@ -1,6 +1,6 @@
 # Batch b04: Jabba's court and the Audience Chamber, second half
 
-Ticket swccg-guild/work#1681 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
+Ticket 1681 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
 section "Jabba's court and the Audience Chamber", achiever rows 21 to 41 in table order: **Monoc** to **Head Hunter**
 (batch b03 built rows 1 to 20, Favor Of The Court to Poison Stinger). None of these 21 rows has an inverse row (each
 says "none" or "covered by" an existing family row). Catalog rows:

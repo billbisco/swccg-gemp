@@ -491,7 +491,7 @@ public class DbPlayerDAO implements PlayerDAO {
      * @throws LoginInvalidException an invalid login exception
      */
     private boolean validateNewUser(String playerName) throws SQLException, LoginInvalidException, RegisterNotAllowedException {
-        // The site's name rule (1-32 characters, spaces allowed; swccg-guild/work#249, t122u).
+        // The site's name rule (1-32 characters, spaces allowed; ticket 249, t122u).
         if (!com.gempukku.swccgo.service.PlayerNames.isWellFormed(playerName)) {
             throw new LoginInvalidException();
         }

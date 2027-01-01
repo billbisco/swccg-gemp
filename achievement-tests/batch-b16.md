@@ -1,4 +1,4 @@
-# Batch b16: Admirals, fleet command and the Admiral's Orders (swccg-guild/work#1693, part of #1673)
+# Batch b16: Admirals, fleet command and the Admiral's Orders (ticket 1693, part of #1673)
 
 Proposal: [proposals/space-and-admirals-orders.md](proposals/space-and-admirals-orders.md), sections "7. Admirals and
 fleet command" and "8. Admiral's Orders (all 16)" (8.1 to 8.10). 26 achiever rows and 1 inverse row (You Have Failed Me

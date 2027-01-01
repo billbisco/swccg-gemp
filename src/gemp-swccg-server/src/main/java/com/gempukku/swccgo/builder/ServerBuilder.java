@@ -252,7 +252,7 @@ public class ServerBuilder {
         objectMap.put(Announcements.class, new Announcements(extract(objectMap, PlayerGameSettingsDAO.class)));
         extract(objectMap, HallServer.class).setLeagueEvents(leagueEvents);
         extract(objectMap, HallServer.class).setPlayerTournamentDAO(extract(objectMap, PlayerTournamentDAO.class));
-        // The Sabacc campaign (swccg-guild/work#1802): its tables are opened by the Hall
+        // The Sabacc campaign (ticket 1802): its tables are opened by the Hall
         {
             Object campaignDao = objectMap.get(com.gempukku.swccgo.sabacc.campaign.SabaccCampaignDAO.class);
             com.gempukku.swccgo.sabacc.campaign.SabaccCampaign campaign = new com.gempukku.swccgo.sabacc.campaign.SabaccCampaign(
@@ -404,7 +404,7 @@ public class ServerBuilder {
         extract(objectMap, MetricsRecorder.class).stop();
     }
 
-    /** The campaign's player: an account, or a visitor without one (swccg-guild/work#1988). */
+    /** The campaign's player: an account, or a visitor without one (ticket 1988). */
     private static com.gempukku.swccgo.game.Player campaignPlayer(PlayerDAO players, String name) {
         return com.gempukku.swccgo.guest.GuestIdentity.isGuestId(name) ? new com.gempukku.swccgo.guest.GuestSeatPlayer(name) : players.getPlayer(name);
     }

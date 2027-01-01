@@ -40,7 +40,7 @@ public class RegisterRequestHandler extends SwccgoServerRequestHandler implement
     }
 
     /**
-     * Why classic signup may not take this name, or null (swccg-guild/work#261): Play's guest seat names, and,
+     * Why classic signup may not take this name, or null (ticket 261): Play's guest seat names, and,
      * when the sign-in service is set up, its reserved names, the 90-day hold after a rename or close, and names it
      * has issued. If the sign-in service can't answer, the signup is refused (fail closed).
      */

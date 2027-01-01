@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * swccg-guild/work#136: how GEMP copes with very large Anything Goes decks.
+ * ticket 136: how GEMP copes with very large Anything Goes decks.
  * <p>
  * Plays bot-vs-bot games headless, with the server's per-player communication channels attached (as SwccgGameMediator
  * does) and the engine run to the next decision after each answer, and records the engine time of every decision,
