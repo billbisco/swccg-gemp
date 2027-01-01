@@ -74,3 +74,22 @@ assert.strictEqual(ForTwo.said('System: Rey joined the room', 'Rey'), null);
 assert.strictEqual(ForTwo.who({seat: '~Sebulba', ai: true}, 'Sebulba'), 'Sebulba');
 assert.strictEqual(ForTwo.who({seat: 'Rey', ai: false}, 'Sebulba'), 'Rey');
 console.log('ok 2');
+
+// A table for up to eight
+Visitor.comeBackTo('sabacc-full.html?code=ABC234');
+assert.strictEqual(Visitor.comingBack(), 'sabacc-full.html?code=ABC234');
+const Full = require(path.join(path.dirname(path.resolve(process.argv[2])), 'sabaccFull.js'));
+const seat = (n, name, more) => Object.assign({seat: n, name: name, points: 100, in: true}, more);
+const view = {me: 2, turn: 5, phase: 'draw', seats: [seat(0, 'Rey'), seat(2, 'Finn'), seat(5, 'Poe'), seat(7, 'Jyn')]};
+assert.deepStrictEqual(Full.others(view).map((s) => s.name), ['Poe', 'Jyn', 'Rey']);
+assert.strictEqual(Full.status(view), 'Poe is thinking\u2026');
+assert.strictEqual(Full.status(Object.assign({}, view, {me: 5})), 'Another card?');
+assert.strictEqual(Full.status(Object.assign({}, view, {phase: 'bet', me: 5, result: 'Rey wins the hand with 11.'})), 'Rey wins the hand with 11. You name the next bet.');
+assert.strictEqual(Full.note(seat(0, 'Rey', {shown: {total: 11, change: 15}}), view), '11: +15');
+assert.strictEqual(Full.note(seat(0, 'Rey', {shown: {total: 14, change: -5}}), view), '14: \u22125');
+assert.strictEqual(Full.note(seat(0, 'Rey', {in: false, points: 0}), view), 'Out of points');
+for (let most = 1; most <= 400; most++)
+    assert.ok(Full.bets(most).every((b) => b > 0 && b <= most) && Full.bets(most).includes(most), 'bets up to ' + most);
+assert.strictEqual(Full.short({house: true, name: 'Sergeant Doallyn'}), 'Doallyn');
+assert.strictEqual(Full.short({house: false, name: 'Trooper Dan'}), 'Trooper Dan');
+console.log('ok 3');

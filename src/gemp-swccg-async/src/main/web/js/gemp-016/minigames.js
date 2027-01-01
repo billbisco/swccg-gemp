@@ -110,6 +110,18 @@ var Minigames = {
     /** People who wait for somebody at a table right now. */
     seats: function () {
         $.ajax({
+            url: GEMP_SERVER + "/fullTable", dataType: "json", timeout: 20000,
+            success: function (body) {
+                var box = $(".mg-tables").empty();
+                $.each((body && body.tables || []).slice(0, 4), function (i, table) {
+                    box.append($("<a class='mg-seat'></a>").attr("href", "sabacc-full.html?code=" + encodeURIComponent(table.code))
+                        .append($("<img alt=''>").attr("src", table.portrait))
+                        .append($("<span></span>").append($("<b></b>").text(table.host)).append(document.createTextNode(" has a seat free at a " + table.name + " table" + (table.people > 1 ? " (" + table.people + " are there)" : ""))))
+                        .append("<em>Sit down</em>"));
+                });
+            }
+        });
+        $.ajax({
             url: GEMP_SERVER + "/friend", dataType: "json", timeout: 20000,
             success: function (body) {
                 var box = $(".mg-seats").empty();
