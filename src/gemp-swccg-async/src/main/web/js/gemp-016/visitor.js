@@ -58,6 +58,7 @@ var Visitor = {
         sabacc: "In the full game, sabacc is a card you play in the middle of a battle for Cloud City, and the winner takes a card.",
         podrace: "In the full game the Podrace runs while your armies fight, and you draw race destiny just like this.",
         lightsaber: "In the full game Luke and Vader meet like this too, with a whole war around them.",
+        asteroids: "In the full game, asteroids are one corner of a war over whole planets, and you draw asteroid destiny just like this.",
         womphunt: "In the full game creatures prowl the table, and destiny decides their ferocity too."
     },
 

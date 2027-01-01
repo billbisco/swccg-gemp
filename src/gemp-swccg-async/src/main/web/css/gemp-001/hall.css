@@ -2782,6 +2782,17 @@ td.gemp-table-empty {
 .senate-setup .senate-other-start:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .lightsaber-setup .play-form-result:empty { display: none; }
 
+/* Asteroid Dogfight (asteroidSetup.js) shares these styles */
+#create-asteroids .lightsaber-about { position: relative; padding-right: 36%; }
+.asteroid-ship { position: absolute; right: 12px; top: 50%; width: 32%; max-height: 92%; object-fit: contain; transform: translateY(-50%); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .7)); }
+#create-asteroids .lightsaber-side-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#create-asteroids .lightsaber-opponents { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+    #create-asteroids .lightsaber-about { padding: 30% 12px 12px; }
+    .asteroid-ship { top: 8px; right: 25%; width: 50%; max-height: none; height: 26vw; transform: none; }
+    #create-asteroids .lightsaber-side-cards, #create-asteroids .lightsaber-opponents { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* Senate Politics (senateBattleSetup.js) shares these styles */
 .senate-beta-tag { background: #ffd98a; }
 

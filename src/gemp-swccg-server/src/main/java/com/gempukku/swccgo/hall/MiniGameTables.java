@@ -2,6 +2,9 @@ package com.gempukku.swccgo.hall;
 
 import com.gempukku.swccgo.game.save.GameSaveHeader;
 import com.gempukku.swccgo.lightsaber.Duelists;
+import com.gempukku.swccgo.asteroid.AsteroidShips;
+import com.gempukku.swccgo.logic.asteroid.AsteroidTable;
+import com.gempukku.swccgo.logic.asteroid.AsteroidTableListener;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTableListener;
 import com.gempukku.swccgo.logic.podrace.PodraceRacer;
@@ -83,6 +86,13 @@ final class MiniGameTables {
         return table;
     }
 
+    static AsteroidTable asteroids(AsteroidShips.Entry ship, String seat, AsteroidShips.Entry opponent, AsteroidTableListener host, Stakes.Purse purse) {
+        AsteroidTable table = new AsteroidTable(ship.atTable(seat, false), opponent.atTable(opponent.getSeatId(), true), host);
+        if (purse != null)
+            table.setStakes(new Stakes(seat, AsteroidShips.get().pays(ship, opponent), purse));
+        return table;
+    }
+
     /** What a new game of this kind is made again from. */
     static GameSaveHeader.MiniGame record(String kind, String piece, String opponent, int target, Stakes.Purse purse) {
         GameSaveHeader.MiniGame record = new GameSaveHeader.MiniGame();
@@ -137,6 +147,12 @@ final class MiniGameTables {
                 game.setSenateBattleTable(senateBattle(leaders.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent,
                         record.target, purse));
                 game.getSenateBattleTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
+            }
+            case GameSaveHeader.MiniGame.ASTEROIDS -> {
+                AsteroidShips ships = AsteroidShips.get();
+                AsteroidShips.Entry opponent = ships.byId(record.opponent);
+                game.setAsteroidTable(asteroids(ships.byId(record.piece), personsSeat(header, opponent.getSeatId()), opponent, null, purse));
+                game.getAsteroidTable().setTutorial(Boolean.TRUE.equals(record.tutorial));
             }
             default -> throw new IllegalArgumentException("No table of kind " + record.kind);
         }

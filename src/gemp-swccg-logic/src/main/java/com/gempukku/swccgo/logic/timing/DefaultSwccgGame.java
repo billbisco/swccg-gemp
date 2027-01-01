@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.logic.asteroid.AsteroidTable;
 import com.gempukku.swccgo.logic.lightsaber.LightsaberTable;
 import com.gempukku.swccgo.logic.podrace.PodraceTable;
 import com.gempukku.swccgo.logic.senate.SenateTable;
@@ -73,6 +74,7 @@ public class DefaultSwccgGame implements SwccgGame {
     private LightsaberTable _lightsaberTable;
     private SenateTable _senateTable;
     private SenateBattleTable _senateBattleTable;
+    private AsteroidTable _asteroidTable;
     private Map<String, Integer> _playerClocks;
 
     private Map<String, Set<Phase>> _autoPassConfiguration = new HashMap<String, Set<Phase>>();
@@ -694,10 +696,35 @@ public class DefaultSwccgGame implements SwccgGame {
         gameWon(winner, reason);
     }
 
+    /**
+     * Makes this game an asteroid dogfight. Call before {@link #startGame()}.
+     * @param table the dogfight's settings
+     */
+    public void setAsteroidTable(AsteroidTable table) {
+        _asteroidTable = table;
+    }
+
+    @Override
+    public AsteroidTable getAsteroidTable() {
+        return _asteroidTable;
+    }
+
+    @Override
+    public void endAsteroidTable(String winner, String reason) {
+        if (_finished)
+            return;
+        if (_gameState != null)
+            _gameState.sendMessage(reason);
+        String loser = getOpponent(winner);
+        if (_losers.get(loser) == null)
+            _losers.put(loser, "Lost the dogfight");
+        gameWon(winner, reason);
+    }
+
     @Override
     public void checkLifeForceDepleted() {
-        // Force is only the fuel in a Podrace, a lightsaber match or a Senate debate; nobody is out for want of it
-        if (_podraceTable != null || _lightsaberTable != null || _senateTable != null || _senateBattleTable != null)
+        // Force is only the fuel in a Podrace, a lightsaber match, a Senate debate or a dogfight; nobody is out for want of it
+        if (_podraceTable != null || _lightsaberTable != null || _senateTable != null || _senateBattleTable != null || _asteroidTable != null)
             return;
         // A sabacc table has no Life Force to lose: cards only move between the Reserve Deck, sabacc hand and Used Pile
         if (_sabaccTable != null)

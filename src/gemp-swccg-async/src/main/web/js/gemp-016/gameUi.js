@@ -5864,6 +5864,15 @@ var GempSwccgGameUI = Class.extend({
             + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
     },
 
+    // And an Asteroid Dogfight
+    readAsteroids: function (root) {
+        if (!root.getAttribute("asteroids") || this.replayMode || !getUrlParam("gameId"))
+            return;
+        var participant = getUrlParam("participantId");
+        window.location.replace("asteroids.html?gameId=" + encodeURIComponent(getUrlParam("gameId"))
+            + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
+    },
+
     // And a Senate battle, and a debate of the first version of Senate Politics
     readSenate: function (root) {
         var battle = root.getAttribute("senatebattle");
@@ -5963,6 +5972,7 @@ var GempSwccgGameUI = Class.extend({
             this.readPodrace(root);
             this.readLightsaber(root);
             this.readSenate(root);
+            this.readAsteroids(root);
             this.processGameEventsXml(root, animate);
         }
     },

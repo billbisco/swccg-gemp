@@ -92,7 +92,7 @@ public enum MetricsEventType {
         switch (this) {
             case VISIT -> requireOneOf(details, "page", "hall", "start");
             case PLAY_CLICK -> requireOneOf(details, "source", "frontpage", "direct", "other");
-            case MINIGAME_START -> requireOneOf(details, "game", "sabacc", "podrace", "lightsaber", "senate", "womphunt");
+            case MINIGAME_START -> requireOneOf(details, "game", "sabacc", "podrace", "lightsaber", "senate", "womphunt", "asteroids");
             case GAME_START -> {
                 requireOneOf(details, "side", "light", "dark", "both");
                 requireOneOf(details, "bot", "ozzel", "yoda", "rando", "none", "several");

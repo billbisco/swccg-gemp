@@ -629,6 +629,9 @@ var GempSwccgHallUI = Class.extend({
         // "Play again" after a Senate battle leads here
         if (this.senatePanel != null && getUrlParam("senate"))
             this.showSenatePanel();
+        // and after an Asteroid Dogfight here
+        if (this.asteroidPanel != null && getUrlParam("asteroids"))
+            this.showAsteroidPanel();
         // "Play again" in a finished game leads here
         if (this.seatsPanel != null && getUrlParam("seats"))
             this.seatsPanel.openNew(getUrlParam("seats"));
@@ -816,6 +819,8 @@ var GempSwccgHallUI = Class.extend({
                 that.showPlaySelection();
             } else if (that.senatePanel != null && that.senatePanel.isOpen()) {
                 that.showPlaySelection();
+            } else if (that.asteroidPanel != null && that.asteroidPanel.isOpen()) {
+                that.showPlaySelection();
             } else if (that.wompHuntPanel != null && that.wompHuntPanel.isOpen()) {
                 that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
@@ -869,6 +874,11 @@ var GempSwccgHallUI = Class.extend({
         if (typeof SenateBattlePanel !== "undefined" && SenateBattlePanel) {
             this.senatePanel = new SenateBattlePanel(this);
             this.playSelectionPanel.append(this.senatePanel.choiceButton());
+        }
+        // Asteroid Dogfight: its panel is in asteroidSetup.js
+        if (typeof AsteroidPanel !== "undefined" && AsteroidPanel) {
+            this.asteroidPanel = new AsteroidPanel(this);
+            this.playSelectionPanel.append(this.asteroidPanel.choiceButton());
         }
         if (typeof WompHuntPanel !== "undefined" && WompHuntPanel) {
             this.wompHuntPanel = new WompHuntPanel(this);
@@ -972,6 +982,8 @@ var GempSwccgHallUI = Class.extend({
             panel.append(this.lightsaberPanel.panel);
         if (this.senatePanel != null)
             panel.append(this.senatePanel.panel);
+        if (this.asteroidPanel != null)
+            panel.append(this.asteroidPanel.panel);
         if (this.wompHuntPanel != null)
             panel.append(this.wompHuntPanel.panel);
         var thatSabacc = this;
@@ -2336,7 +2348,7 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
-    /** Hides the Sabacc, Podracing, Lightsaber Combat Dueling and Senate Politics panels. */
+    /** Hides the panels of the minigames. */
     hideSabaccPanels:function() {
         if (this.playSabaccPanel != null)
             this.playSabaccPanel.hide();
@@ -2346,6 +2358,8 @@ var GempSwccgHallUI = Class.extend({
             this.lightsaberPanel.hide();
         if (this.senatePanel != null)
             this.senatePanel.hide();
+        if (this.asteroidPanel != null)
+            this.asteroidPanel.hide();
         if (this.wompHuntPanel != null)
             this.wompHuntPanel.hide();
     },
@@ -2358,6 +2372,18 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.hide();
         this.setPlayFlowTitle("Womp Hunt");
         this.wompHuntPanel.show();
+        this.playOverlay.css("display", "flex");
+        $("body").addClass("play-flow-open");
+    },
+
+    showAsteroidPanel:function() {
+        if (this.asteroidPanel == null)
+            return;
+        this.showPlaySelection();
+        this.playMode = "asteroids";
+        this.playSelectionPanel.hide();
+        this.setPlayFlowTitle("Asteroid Dogfight");
+        this.asteroidPanel.show();
         this.playOverlay.css("display", "flex");
         $("body").addClass("play-flow-open");
     },
@@ -4551,12 +4577,23 @@ var GempSwccgHallUI = Class.extend({
         this.senateBattleGameIds[gameId] = true;
     },
 
+    /** An Asteroid Dogfight's game: opened on its own page. */
+    markAsteroidGame:function(gameId) {
+        if (gameId == null || gameId === "")
+            return;
+        if (this.asteroidGameIds == null)
+            this.asteroidGameIds = {};
+        this.asteroidGameIds[gameId] = true;
+    },
+
     /** The page a game opens on: "sabacc.html" for a sabacc table, "podrace.html" for a Podrace, "lightsaber.html" for a lightsaber match, "senate-battle.html" for a Senate battle, "senate.html" for a debate of its first version, else "game.html". */
     gamePage:function(gameId) {
         if (this.podraceGameIds != null && this.podraceGameIds[gameId])
             return "podrace.html";
         if (this.lightsaberGameIds != null && this.lightsaberGameIds[gameId])
             return "lightsaber.html";
+        if (this.asteroidGameIds != null && this.asteroidGameIds[gameId])
+            return "asteroids.html";
         if (this.senateBattleGameIds != null && this.senateBattleGameIds[gameId])
             return "senate-battle.html";
         if (this.senateGameIds != null && this.senateGameIds[gameId])
@@ -4570,6 +4607,8 @@ var GempSwccgHallUI = Class.extend({
             return "podrace.html";
         if (this.lightsaberPanel != null && this.lightsaberPanel.starting)
             return "lightsaber.html";
+        if (this.asteroidPanel != null && this.asteroidPanel.starting)
+            return "asteroids.html";
         if (this.senatePanel != null && this.senatePanel.starting)
             return "senate-battle.html";
         return "game.html";
@@ -6029,6 +6068,9 @@ var GempSwccgHallUI = Class.extend({
                         } else if (table.getAttribute("formatCode") === "lightsaber") {
                             gamePage = "lightsaber.html";
                             this.markLightsaberGame(gameId);
+                        } else if (table.getAttribute("formatCode") === "asteroids") {
+                            gamePage = "asteroids.html";
+                            this.markAsteroidGame(gameId);
                         } else if (table.getAttribute("formatCode") === "senatebattle") {
                             gamePage = "senate-battle.html";
                             this.markSenateBattleGame(gameId);

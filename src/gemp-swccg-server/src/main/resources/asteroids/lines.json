@@ -1,0 +1,350 @@
+{
+ "han": {
+  "start": [
+   "Stay close if you dare. These rocks don't pick sides."
+  ],
+  "asteroid": [
+   "That was paint. Only paint."
+  ],
+  "nearMiss": [
+   "See? Plenty of room."
+  ],
+  "hit": [
+   "Right on the nose!"
+  ],
+  "gotHit": [
+   "Hey! I just had that fixed."
+  ],
+  "missed": [
+   "Warning shot. Obviously."
+  ],
+  "low": [
+   "Chewie? Chewie, what was that noise?"
+  ],
+  "win": [
+   "Great flying, kid. Mine, I mean."
+  ],
+  "lose": [
+   "She's been through worse. Probably."
+  ]
+ },
+ "lando": {
+  "start": [
+   "A gentleman always lets the other ship hit the first rock."
+  ],
+  "asteroid": [
+   "I promised I'd bring her back without a scratch..."
+  ],
+  "nearMiss": [
+   "Smooth. Like a good hand of sabacc."
+  ],
+  "hit": [
+   "Nothing personal. Well, a little."
+  ],
+  "gotHit": [
+   "Nien, was that our good side?"
+  ],
+  "missed": [
+   "Nien, a little to the left next time."
+  ],
+  "low": [
+   "Nien says we should worry. I agree with Nien."
+  ],
+  "win": [
+   "A pleasure doing business with you."
+  ],
+  "lose": [
+   "I'd like to renegotiate."
+  ]
+ },
+ "dash": {
+  "start": [
+   "Do I get paid per rock or per TIE?"
+  ],
+  "asteroid": [
+   "That's coming out of somebody's fee."
+  ],
+  "nearMiss": [
+   "Leebo, stop screaming."
+  ],
+  "hit": [
+   "Send the bill to the Empire."
+  ],
+  "gotHit": [
+   "That costs extra."
+  ],
+  "missed": [
+   "Missiles are free. Attitude isn't."
+  ],
+  "low": [
+   "Leebo, how much is a new ship?"
+  ],
+  "win": [
+   "Easy credits."
+  ],
+  "lose": [
+   "I was never here."
+  ]
+ },
+ "mirax": {
+  "start": [
+   "The Skate has run tighter lanes with a full hold."
+  ],
+  "asteroid": [
+   "Mind the cargo!"
+  ],
+  "nearMiss": [
+   "Clean as a customs form."
+  ],
+  "hit": [
+   "Delivery for you."
+  ],
+  "gotHit": [
+   "Wedge, you said you were watching that side."
+  ],
+  "missed": [
+   "I trade. I don't usually shoot."
+  ],
+  "low": [
+   "Dad is going to hear about this."
+  ],
+  "win": [
+   "Signed, sealed, delivered."
+  ],
+  "lose": [
+   "Write it off as breakage."
+  ]
+ },
+ "luke": {
+  "start": [
+   "It's just like Beggar's Canyon. With more canyon."
+  ],
+  "asteroid": [
+   "I'm hit, but not bad."
+  ],
+  "nearMiss": [
+   "I felt that one coming."
+  ],
+  "hit": [
+   "Got him!"
+  ],
+  "gotHit": [
+   "I can't shake him!"
+  ],
+  "missed": [
+   "I was listening to the wrong feeling."
+  ],
+  "low": [
+   "Come on, Red 5, a little longer."
+  ],
+  "win": [
+   "That one was for Biggs."
+  ],
+  "lose": [
+   "I should have let go of the controls."
+  ]
+ },
+ "wedge": {
+  "start": [
+   "Lock S-foils. And mind your head."
+  ],
+  "asteroid": [
+   "Still flying."
+  ],
+  "nearMiss": [
+   "I've had closer shaves in a trench."
+  ],
+  "hit": [
+   "Good shot, if I say so myself."
+  ],
+  "gotHit": [
+   "He's good. I'm better."
+  ],
+  "missed": [
+   "Coming around again."
+  ],
+  "low": [
+   "I always come back. That's my whole thing."
+  ],
+  "win": [
+   "Another one for the side of the ship."
+  ],
+  "lose": [
+   "Sorry. Pulling out."
+  ]
+ },
+ "fel": {
+  "start": [
+   "You are brave. It will be noted in the report."
+  ],
+  "asteroid": [
+   "A scratch on an Interceptor. Unacceptable."
+  ],
+  "nearMiss": [
+   "Precisely as calculated."
+  ],
+  "hit": [
+   "One shot. One should be enough."
+  ],
+  "gotHit": [
+   "Interesting. Do that again."
+  ],
+  "missed": [
+   "I do not miss twice."
+  ],
+  "low": [
+   "Interceptors have no shields. Pilots must have skill."
+  ],
+  "win": [
+   "You flew adequately."
+  ],
+  "lose": [
+   "My compliments to your mechanic."
+  ]
+ },
+ "fett": {
+  "start": [
+   "You're worth a lot. Try not to hit a rock."
+  ],
+  "asteroid": [
+   "Dents don't matter. Bounties do."
+  ],
+  "nearMiss": [
+   "Patience."
+  ],
+  "hit": [
+   "Hold still."
+  ],
+  "gotHit": [
+   "Noted."
+  ],
+  "missed": [
+   "Plenty more where that came from."
+  ],
+  "low": [
+   "This is getting expensive."
+  ],
+  "win": [
+   "He's no good to me scattered over nine asteroids."
+  ],
+  "lose": [
+   "Another day."
+  ]
+ },
+ "vader": {
+  "start": [
+   "The asteroids will not save you."
+  ],
+  "asteroid": [
+   "I find this rock's position disturbing."
+  ],
+  "nearMiss": [
+   "The Force moves it aside."
+  ],
+  "hit": [
+   "Your shields are as weak as your resolve."
+  ],
+  "gotHit": [
+   "Impressive."
+  ],
+  "missed": [
+   "You have delayed your fate by seconds."
+  ],
+  "low": [
+   "No matter. I will finish this on foot if I must."
+  ],
+  "win": [
+   "All too easy to track."
+  ],
+  "lose": [
+   "This is not over."
+  ]
+ },
+ "ig88": {
+  "start": [
+   "TARGET ACQUIRED. ASTEROIDS: IRRELEVANT."
+  ],
+  "asteroid": [
+   "COLLISION LOGGED. BLAME ASSIGNED TO ROCK."
+  ],
+  "nearMiss": [
+   "CLEARANCE: FOUR CENTIMETERS. SUFFICIENT."
+  ],
+  "hit": [
+   "ACCURACY CONFIRMED."
+  ],
+  "gotHit": [
+   "DAMAGE WITHIN INSURANCE LIMITS."
+  ],
+  "missed": [
+   "RECALCULATING."
+  ],
+  "low": [
+   "SELF-PRESERVATION SUBROUTINE: NOT FOUND."
+  ],
+  "win": [
+   "CONTRACT FULFILLED."
+  ],
+  "lose": [
+   "ERROR. ERROR. EXCELLENT SHOT. ERROR."
+  ]
+ },
+ "mianda": {
+  "start": [
+   "Scythe Squadron doesn't slow down for rocks."
+  ],
+  "asteroid": [
+   "Control, define 'light debris'."
+  ],
+  "nearMiss": [
+   "Ha! Under it!"
+  ],
+  "hit": [
+   "Scythe One, hit confirmed."
+  ],
+  "gotHit": [
+   "He's on me!"
+  ],
+  "missed": [
+   "Lining up another pass."
+  ],
+  "low": [
+   "This TIE was new this morning."
+  ],
+  "win": [
+   "Scythe One to base: I told you so."
+  ],
+  "lose": [
+   "Scythe One, ejecting!"
+  ]
+ },
+ "rhymer": {
+  "start": [
+   "Who sends a bomber into an asteroid field? Ah. I signed it myself."
+  ],
+  "asteroid": [
+   "We call that armor testing."
+  ],
+  "nearMiss": [
+   "It turned! The bomber actually turned!"
+  ],
+  "hit": [
+   "Payload delivered."
+  ],
+  "gotHit": [
+   "She flies like a brick. Hits like one too."
+  ],
+  "missed": [
+   "It works better on things that stand still."
+  ],
+  "low": [
+   "More holes than hull now."
+  ],
+  "win": [
+   "Nobody will believe this. Somebody write it down."
+  ],
+  "lose": [
+   "To be fair, I was the favorite of nobody."
+  ]
+ }
+}

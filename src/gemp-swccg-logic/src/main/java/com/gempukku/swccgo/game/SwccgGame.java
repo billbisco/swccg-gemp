@@ -184,6 +184,23 @@ public interface SwccgGame {
     }
 
     /**
+     * The asteroid dogfight this game is played as, or null for a normal game of the card game.
+     * @return the dogfight, or null
+     */
+    default com.gempukku.swccgo.logic.asteroid.AsteroidTable getAsteroidTable() {
+        return null;
+    }
+
+    /**
+     * Ends a game that is an asteroid dogfight.
+     * @param winner the player who won
+     * @param reason how it ended, shown to the players
+     */
+    default void endAsteroidTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not an asteroid dogfight");
+    }
+
+    /**
      * Ends the game, by specifying the losing player and reason for losing.
      * @param playerId the player
      * @param reason the reason
