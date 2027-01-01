@@ -73,7 +73,7 @@ public class DatedModernPoolsTests {
         legal(11, "702_208012");    // Young Skywalker, until 16 December 2019
         illegal(13, "702_208012");
         legal(20, "702_210042");    // Ralltiir Operations (V), until 15 July 2023
-        illegal(21, "702_210042");
+        illegal(22, "702_210042");
         legal(25, "225_4");         // No Bargain (V), until 10 May 2026
         illegal(27, "702_225004");
         legal(11, "701_201030");    // Imperial Domination (V), before Imperial Enforcement took its number
@@ -131,5 +131,19 @@ public class DatedModernPoolsTests {
     public void PremiereToVirtualSet3IsAnotherFormat() {
         assertEquals("Premiere to Virtual Set 3", FORMATS.getFormat("premiere_set3").getName());
         assertEquals("Premiere to Virtual Set 3", FORMATS.getFormatInfo("premiere_set3").wiki());
+    }
+
+    @Test
+    public void ACardThatWasLegalForPartOfAPoolIsInIt() throws DeckInvalidException {
+        legal(11, "701_201030", "201_30", "201_30o");
+        legal(19, "702_203016", "702_203030");
+        legal(20, "702_210037");
+        legal(21, "702_210042");
+        legal(26, "702_225004");
+        //test2: the texts of the events that began shortly before the set
+        legal(17, "204_47o", "211_16o1", "214_20o");
+        legal(24, "213_22o");
+        illegal(22, "702_210042");
+        illegal(27, "702_225004");
     }
 }

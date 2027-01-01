@@ -91,6 +91,24 @@ public class TextInForceTests {
     }
 
     @Test
+    public void TheFirstWordsOfFiveCardsEndInJuly2022() {
+        for (var one : Map.of("601_6", "200_79", "601_195", "200_144", "601_196", "200_115", "601_238", "200_143", "601_239", "200_48").entrySet()) {
+            assertEquals(one.getKey(), on(one.getKey(), "2022-07-31"));
+            assertEquals(one.getValue(), on(one.getKey(), "2022-08-01"));
+            assertEquals(LIBRARY.getSwccgoCardBlueprint(one.getKey()).getTitle(), LIBRARY.getSwccgoCardBlueprint(one.getValue()).getTitle());
+            assertEquals(LIBRARY.getSwccgoCardBlueprint(one.getKey()).getLore(), LIBRARY.getSwccgoCardBlueprint(one.getValue()).getLore());
+        }
+    }
+
+    @Test
+    public void WhereGempLacksTheWordsOfADayTheCardHasItsCurrentText() {
+        // Aayla Secura: the first words until 11 February 2019, the next that GEMP has from 18 February 2021
+        assertEquals("200_1o", on("200_1o", "2019-02-10"));
+        assertEquals("200_1", on("200_1o", "2019-09-20"));
+        assertEquals("200_1o1", on("200_1o", "2021-07-17"));
+    }
+
+    @Test
     public void NothingChangesSilently() throws Exception {
         WikiDeckFile deck = read(ISB, "2020");
         assertEquals("in force in 2020", Map.of(), deck.newerTexts);
