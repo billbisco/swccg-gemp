@@ -23,7 +23,8 @@ class FormatPicker {
                 if (about)
                     FormatAbout.show(about, value, comm);
             },
-            folds: () => true
+            folds: () => true,
+            hint: {about: {text: "Virtual cards", href: FormatPicker.wikiPage("Virtual cards")}, text: "are new cards that players have made since 2002, when Decipher stopped.", link: {text: "Which format should I play?", href: FormatPicker.wikiPage("Formats") + "#Which_format_should_I_play?"}}
         });
         catalog.waiting.push(() => picker.draw());
         saved.listen(() => picker.draw());
@@ -105,13 +106,13 @@ FormatPicker.FAMILIES = ["Current play", "Decipher-era", "Premiere - Decipher se
     "Sealed", "Draft and Cube", "Novelty"];
 // The first kind that names a format, or else its family, has it; the last one takes what is left
 FormatPicker.TREE = [
-    {name: "Decipher", note: "Decipher's own cards, no virtual cards", families: ["Decipher-era", "Premiere - Decipher sets"],
-        sub: (code) => /^premiere|^reflections/.test(code) ? "From Premiere up to one set" : "All sets",
+    {name: "Decipher", note: "Only the cards Decipher printed, 1995 to 2001", families: ["Decipher-era", "Premiere - Decipher sets"],
+        sub: (code) => /^premiere|^reflections/.test(code) ? "Up to one set, as played at the time" : "All sets",
         order: ["open_no_virtual", "open_no_virtual_m", "open_no_shields_no_virtual", "classic_no_virtual", "classic_no_virtual_m"]},
-    {name: "Virtual Modern", note: "With today's Virtual Sets (2014 on)", families: [],
+    {name: "Virtual Modern", note: "Adds the Virtual cards of today, since 2014", families: [],
         codes: ["open", "open_no_shields", "open_no_episodevii", "classic", "premiere_set3", "playtesting"], order: ["open", "open_no_shields", "open_no_episodevii", "classic", "premiere_set3", "playtesting"]},
-    {name: "Virtual Legacy", note: "With the Virtual Blocks, 1 to 9.2 (2009 to 2014)", families: ["Premiere - Virtual Block"], codes: ["legacy"], order: ["legacy"], newestFirst: true},
-    {name: "Virtual Original", note: "With the first Virtual Sets, 1 to 17 (2002 to 2009)", families: ["Premiere - Virtual Original"], newestFirst: true},
+    {name: "Virtual Legacy", note: "Adds the Virtual cards of 2009 to 2014", families: ["Premiere - Virtual Block"], codes: ["legacy"], order: ["legacy"], newestFirst: true},
+    {name: "Virtual Original", note: "Adds the first Virtual cards, 2002 to 2009", families: ["Premiere - Virtual Original"], newestFirst: true},
     {name: "Sealed and draft", note: "Decks built from packs or a cube", families: ["Sealed", "Draft and Cube"]},
     {name: "Novelty", note: "Formats with a twist, for fun", families: ["Novelty"]}
 ];

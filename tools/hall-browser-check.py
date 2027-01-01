@@ -360,10 +360,11 @@ def finding(browser):
         if code == "anything_goes":
             picture(page, "formats-about-1280")
     links = page.evaluate("() => [...document.querySelector('#create-table-popup .format-about').querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])")
-    check("with links that leave the form as it is", links[:3] == [["https://wiki.swccg.com/Anything_Goes", "_blank"], ["formats.html?format=anything_goes", "_blank"], ["formats.html#help/formats?compare=anything_goes", "_blank"]], links)
+    check("with a link to the wiki that leaves the form as it is", links == [["https://wiki.swccg.com/Anything_Goes", "_blank"]], links)
     page.locator("#create-table-popup .play-close-button:visible").first.click()
     name = page.locator(".waitingTables a.format-name-text, .tables a.format-name-text, a.format-name-text").first
-    check("the format of a table is a link", name.get_attribute("href") == "hall.html#format-open", name.get_attribute("href"))
+    name.hover()
+    check("the format of a table is a link to what it is", name.get_attribute("href") == "https://wiki.swccg.com/Open", name.get_attribute("href"))
     page.locator("button", has_text="Join table").first.click()
     page.wait_for_timeout(500)
     text = page.locator("#join-table-popup .format-about").inner_text()
