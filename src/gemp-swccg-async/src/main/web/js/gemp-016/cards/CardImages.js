@@ -1316,7 +1316,7 @@ const fixedImages = {
 "5_174":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/clouds.gif",
 "5_175":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/obsidian7.gif",
 "5_176":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/obsidian8.gif",
-"5_177":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/slaveI.gif",
+"5_177":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/slavei.gif",
 "5_178":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/cloudcar.gif",
 "5_179":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/bobafettsblasterrifle.gif",
 "5_180":"https://res.starwarsccg.org/cards/CloudCity-Dark/large/cloudcityblaster.gif",
