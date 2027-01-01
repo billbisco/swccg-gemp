@@ -62,4 +62,12 @@ jobs:
 
       # Every kind of question of each game, as real games asked it, at eight sizes: what goes on is in sight and free
       - name: Buttons, texts and notes at every size
-        run: python3 tools/minigames-phone-check.py --jobs 4
+        run: python3 tools/minigames-phone-check.py --jobs 4 --shots phone-faults
+
+      - name: Pictures of what is wrong
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-faults
+          path: phone-faults
+          retention-days: 7
