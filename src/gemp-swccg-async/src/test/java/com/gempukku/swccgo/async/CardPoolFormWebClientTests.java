@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** swccg-guild/work#222: the Create Tournament card pool form and the players' rules summary (cardPoolForm.js). */
+/** ticket 222: the Create Tournament card pool form and the players' rules summary (cardPoolForm.js). */
 public class CardPoolFormWebClientTests {
     @Test
     public void CardPoolFormBuildsThePoolAndShowsTheRules() throws Exception {

@@ -109,7 +109,7 @@ public class GameRecorder implements DecisionRecords {
     /** Decision logs kept after the game ends. No time limit, and a failed resume does not delete them. */
     private final KeptDecisions _decisions = new KeptDecisions(this::replayRoot);
 
-    /** Awards are written after history. Null leaves finished games unchanged. swccg-guild/work#1447. */
+    /** Awards are written after history. Null leaves finished games unchanged. ticket 1447. */
     public void setAchievementAwardDAO(AchievementAwardDAO awardDAO) {
         _awardDAO = awardDAO;
     }
@@ -147,7 +147,7 @@ public class GameRecorder implements DecisionRecords {
             _bugReports.replaysKept(game.getGameId(), ids);
     }
 
-    /** A visitor's game is over: nothing of it is recorded, but what they earned waits for the account they may make (swccg-guild/work#1990). */
+    /** A visitor's game is over: nothing of it is recorded, but what they earned waits for the account they may make (ticket 1990). */
     public void keepForGuest(SwccgGameMediator mediator, String guestId) {
         if (_awardDAO == null)
             return;
@@ -176,7 +176,7 @@ public class GameRecorder implements DecisionRecords {
 
     /**
      * @param playerDAO  when set, replays of players with an account are filed under {@code replays/<account id>/}
-     *                   (swccg-guild/work#264), so a rename never loses them; others (bots, guests) stay under the name
+     *                   (ticket 264), so a rename never loses them; others (bots, guests) stay under the name
      * @param replayRoot the replays folder; null means {@code <application.root>/replays}
      */
     public GameRecorder(GameHistoryService gameHistoryService, SoloDraftDefinitions soloDraftDefinitions,

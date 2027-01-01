@@ -4,7 +4,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
 
 /**
- * The points of two people who play sabacc against each other (swccg-guild/work#1989): both start with the same, and a
+ * The points of two people who play sabacc against each other (ticket 1989): both start with the same, and a
  * hand moves points from one to the other, never more than the loser has. No account credits are at stake.
  */
 public class SabaccPlayersPoints implements SabaccTableListener {

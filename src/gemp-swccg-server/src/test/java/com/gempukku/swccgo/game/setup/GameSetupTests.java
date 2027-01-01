@@ -15,7 +15,7 @@ import java.util.Map;
 
 import static org.junit.Assert.*;
 
-/** swccg-guild/work#116: the game setup (format + options) and the option registry. */
+/** ticket 116: the game setup (format + options) and the option registry. */
 public class GameSetupTests {
     private static final SwccgoFormatLibrary LIBRARY = VirtualTableScenario._formatLibrary;
 

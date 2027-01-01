@@ -34,7 +34,7 @@ BANNED = [
      'branches or loops on what the game happens to ask (write the steps out; use PassAllResponsesUntil)'),
     ('try-catch', re.compile(r'\btry\s*\{'), 'try/catch'),
     ('sleep', re.compile(r'Thread\.sleep'), 'Thread.sleep'),
-    ('issue-ref', re.compile(r'(swccg-guild/work)?#\d{3,}|github\.com/'), 'issue number in a comment'),
+    ('issue-ref', re.compile(r'#\d{3,}|\bticket \d{3,}|github\.com/'), 'issue number in a comment'),
 ]
 LADDER = re.compile(r'FormatLadder\.(CLOUD_CITY|ENHANCED_JABBAS_PALACE|DEATH_STAR_II|JPSD|CLASSIC_NO_VIRTUAL|REFLECTIONS_GOLD)')
 
@@ -110,7 +110,7 @@ def check_retired(path, achievement_id):
 
 def main():
     catalog = json.load(open(CATALOG, encoding='utf-8'))
-    for i in range(1, 100):  # batch files catalog-bNN.json (swccg-guild/work#1673), same order as AchievementCatalog
+    for i in range(1, 100):  # batch files catalog-bNN.json (ticket 1673), same order as AchievementCatalog
         part = os.path.join(os.path.dirname(CATALOG), 'catalog-b%02d.json' % i)
         if os.path.exists(part):
             catalog += json.load(open(part, encoding='utf-8'))

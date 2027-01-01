@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Fixes from the end-to-end league test on Test (swccg-guild/work#1426, 19 Dec 2026): director extensions
+ * Fixes from the end-to-end league test on Test (ticket 1426, 19 Dec 2026): director extensions
  * without a token, the account named in the audit, drop forfeits in each game's history, a reason to
  * reinstate, the deadline put back after a replay, and moving the season's dates (#1431 R4).
  */

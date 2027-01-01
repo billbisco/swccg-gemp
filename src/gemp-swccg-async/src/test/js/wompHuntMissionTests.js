@@ -1,4 +1,4 @@
-// Womp Hunt mission state machine & 3D/2D separation tests (swccg-guild/work#1959).
+// Womp Hunt mission state machine & 3D/2D separation tests (ticket 1959).
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');

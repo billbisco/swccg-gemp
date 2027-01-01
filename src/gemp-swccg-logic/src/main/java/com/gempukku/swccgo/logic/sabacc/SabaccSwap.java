@@ -2,7 +2,7 @@ package com.gempukku.swccgo.logic.sabacc;
 
 /**
  * A card the dealer changed after the drawing was over (a cheat), so the table page can show the hand as it stood and
- * then the card turning into another (swccg-guild/work#1802). The dealer's revealed hand holds the card that came in, at
+ * then the card turning into another (ticket 1802). The dealer's revealed hand holds the card that came in, at
  * the place of the one that went out.
  *
  * @param index       the changed card's position in the dealer's hand

@@ -21,7 +21,7 @@ public interface SabaccTableListener {
     int settle(int handNumber, int bet, SabaccHandResult result, int change);
 
     /**
-     * Something happened at the table that the house may react to (the dealer's lines, swccg-guild/work#89).
+     * Something happened at the table that the house may react to (the dealer's lines, ticket 89).
      * @param game   the game
      * @param event  "open", "bet", "dealerWins", "punterWins", "draw", "close", and "cheat" (the dealer's sleight of hand, before the reveal)
      * @param result the hand's result for the win, lose and draw events, otherwise null
@@ -36,7 +36,7 @@ public interface SabaccTableListener {
 
     /**
      * Why the table should close before the next bet, or null to keep dealing (a campaign table closes when the
-     * dealer's bank is broken, swccg-guild/work#1802).
+     * dealer's bank is broken, ticket 1802).
      */
     default String closeReason() {
         return null;
@@ -44,7 +44,7 @@ public interface SabaccTableListener {
 
     /**
      * The next bet is about to be asked for: the house may put more on the punter's side of the table first (a scripted
-     * table's marker or starship, swccg-guild/work#1802). It is not part of the last hand's win or loss.
+     * table's marker or starship, ticket 1802). It is not part of the last hand's win or loss.
      * @param balance the punter's balance after the last hand
      * @return the punter's balance for this bet
      */

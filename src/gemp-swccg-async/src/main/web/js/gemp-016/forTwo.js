@@ -1,5 +1,5 @@
 /*
- * What a minigame's page does when two people play (swccg-guild/work#1989): the chat is part of it, and at the end the
+ * What a minigame's page does when two people play (ticket 1989): the chat is part of it, and at the end the
  * same two can play again. Used by Podracing, Lightsaber Combat and Senate Politics, whose pages are built alike.
  */
 var ForTwo = {

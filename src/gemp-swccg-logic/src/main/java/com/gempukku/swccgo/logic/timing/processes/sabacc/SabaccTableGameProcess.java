@@ -27,7 +27,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * The whole of a sabacc table game (swccg-guild/work#89), in place of the starting effects, starting locations and
+ * The whole of a sabacc table game (ticket 89), in place of the starting effects, starting locations and
  * turns of a normal game. See {@link SabaccTable}.
  *
  * <p>Each call to {@link #process} does one step and returns; the game then plays out any actions the step stacked
@@ -327,7 +327,7 @@ public class SabaccTableGameProcess implements GameProcess {
             endTable(game, "a hand could not be dealt");
             return;
         }
-        // The dealer won after a tell: the punter may call the cheat first (swccg-guild/work#1828)
+        // The dealer won after a tell: the punter may call the cheat first (ticket 1828)
         SabaccCheatWatch watch = _table.getCheatWatch();
         if (watch != null && !_callAsked && !result.isDraw() && _dealer.equals(result.winner()) && watch.tellThisHand()) {
             _callAsked = true;

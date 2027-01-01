@@ -21,7 +21,7 @@ public interface AchievementAwardDAO {
 
     /**
      * Keeps what a visitor without an account earned, under their guest id, for as long as their cookie lasts
-     * (swccg-guild/work#1990). Each achievement once.
+     * (ticket 1990). Each achievement once.
      */
     void keepForGuest(String guestId, Collection<String> achievementIds, long now);
 

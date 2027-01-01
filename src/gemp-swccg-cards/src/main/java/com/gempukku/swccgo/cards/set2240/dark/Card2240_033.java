@@ -11,7 +11,7 @@ import java.time.LocalDate;
  * Title: Kuat Drive Yards (V)
  * Original version of 1240_33: the Virtual Block 4 release sheet text (slip 31E, 2009-12-07; the PC card image and the
  * Master List of 2013-04-27 print it, the Master List copy being a stale reprint), "Imperial-class". The PC website card
- * list (by 2012-07-21, PC-E1, the current card) writes "Imperial-Class" with a capital C (swccg-guild/work#236: capitals
+ * list (by 2012-07-21, PC-E1, the current card) writes "Imperial-Class" with a capital C (ticket 236: capitals
  * are versions). Same play. Anything Goes only (docs/legacy-versions.md).
  */
 public class Card2240_033 extends Card601_193 {

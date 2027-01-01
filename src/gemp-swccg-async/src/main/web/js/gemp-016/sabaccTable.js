@@ -1,4 +1,4 @@
-// The sabacc table page (swccg-guild/work#89). A sabacc table is a GEMP game: this page keeps the normal game
+// The sabacc table page (ticket 89). A sabacc table is a GEMP game: this page keeps the normal game
 // connection (decisions, spectators, chat) and draws the table from /sabacc/view, which says what this viewer
 // may see. You sit across from the dealer in their lair; the centre of the table is where the hand happens.
 var SabaccTablePage = (function () {
@@ -45,7 +45,7 @@ var SabaccTablePage = (function () {
         }, this.gameErrorMap());
     };
 
-    // ---- layout: the 1440x900 desktop stage, or the native mobile layout (swccg-guild/work#1961, #1962)
+    // ---- layout: the 1440x900 desktop stage, or the native mobile layout (ticket 1961, #1962)
     /** Resolve Mobile ("upright" / "side") vs Desktop (null) for Sabacc on this device. */
     SabaccTablePage.prototype.phoneLayout = function (w, h, opts) {
         if (typeof ViewMode !== "undefined" && ViewMode.resolve) {
@@ -153,8 +153,8 @@ var SabaccTablePage = (function () {
             this.draw();
     };
 
-    /** Desktop campaign portrait: keep the image's natural aspect ratio (swccg-guild/work#1957) while keeping the
-     *  whole 1440x900 table and its controls visible without vertical scrolling (swccg-guild/work#1961). */
+    /** Desktop campaign portrait: keep the image's natural aspect ratio (ticket 1957) while keeping the
+     *  whole 1440x900 table and its controls visible without vertical scrolling (ticket 1961). */
     SabaccTablePage.prototype.layoutCampaignPortrait = function () {
         var img = this.$(".sb-portrait")[0];
         if (!img)
@@ -499,7 +499,7 @@ var SabaccTablePage = (function () {
         return cards && cards.length ? cards : null;
     };
 
-    /** Two people (swccg-guild/work#1989): the other one's points under their name, and a way to get up at any time. */
+    /** Two people (ticket 1989): the other one's points under their name, and a way to get up at any time. */
     SabaccTablePage.prototype.dressPeople = function (v, t) {
         var points = this.$(".sb-their-points");
         if (!points.length)

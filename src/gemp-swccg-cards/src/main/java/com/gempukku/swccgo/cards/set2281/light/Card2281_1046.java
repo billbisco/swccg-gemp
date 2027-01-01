@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * PC-E1 version of 1281_46: the PC website card list text from 2012-07-21 (Virtual Block 8 list until it changed by
  * 2012-12-12; Virtual master list to 2013-01-11): "Got a Bad Feeling", "cancelled", "Target hit, forfeit = 0". The
  * Virtual Block 8 list from 2012-12-12 spells "canceled" (PC-E2, the current card); the two lists overlap
- * (swccg-guild/work#236). Same play as the original. Anything Goes only (docs/legacy-versions.md).
+ * (ticket 236). Same play as the original. Anything Goes only (docs/legacy-versions.md).
  */
 public class Card2281_1046 extends Card2281_046 {
     public Card2281_1046() {

@@ -1,6 +1,6 @@
 /**
  * The controls of a replay: play and pause, one event or one turn forward and back, a list of the turns, the speed, and a
- * link to the moment on the screen (swccg-guild/work#1424). Both tables use them.
+ * link to the moment on the screen (ticket 1424). Both tables use them.
  *
  * A replay is the list of events that its player was sent during the game. The page plays them as it plays a live game, so
  * it has nothing to show that the player did not have. To go to a moment, the events up to it are put on the table without

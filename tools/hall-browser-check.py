@@ -756,7 +756,7 @@ def deck_help(browser):
 
 
 def first_game(browser):
-    """What a new player meets on the way to a game against a bot (swccg-guild/work#1885)."""
+    """What a new player meets on the way to a game against a bot (ticket 1885)."""
     server = Server()
     server.options, server.mine = True, []
     server.OPTIONS = (("sameSide", "BOOLEAN", "Deck: same side allowed", "true", {}, ()),)

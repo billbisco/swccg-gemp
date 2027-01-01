@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch b06 (characters-and-factions): droids, troopers and army units, Jedi, Sith and officers. swccg-guild/work#1683.
+ * Batch b06 (characters-and-factions): droids, troopers and army units, Jedi, Sith and officers. ticket 1683.
  * <p>
  * Board rows (4 battle droids, 6 troopers, 3 Royal Guards, ...) are checked only when a card is
  * deployed or a move completes, and only for the owners of the cards involved. Battle rows read the participants when

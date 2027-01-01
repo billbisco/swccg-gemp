@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Who is away from a table that is played (swccg-guild/work#1844; docs/idle-tables.md). */
+/** Who is away from a table that is played (ticket 1844; docs/idle-tables.md). */
 public class PlayersAwayWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

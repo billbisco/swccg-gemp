@@ -18,13 +18,13 @@ import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import java.util.*;
 
 /**
- * What one viewer sees at a sabacc table (swccg-guild/work#89), as plain data for the sabacc table page.
+ * What one viewer sees at a sabacc table (ticket 89), as plain data for the sabacc table page.
  *
  * <p>The punter sees their own hand face up and the dealer's face down until it is revealed. A spectator sees both
  * hands face down until they are revealed. Nobody is shown a card they could not see at a real table.</p>
  */
 public final class SabaccTableView {
-    /** The table option "Aid: Best values" in the table's info (off by default, swccg-guild/work#89). */
+    /** The table option "Aid: Best values" in the table's info (off by default, ticket 89). */
     public static final String BEST_VALUES_AID = "bestValuesAid";
 
     /** Whether a table, by its info JSON, offers the "Best values" aid; off when the info does not say so. */
@@ -135,7 +135,7 @@ public final class SabaccTableView {
     }
 
     /**
-     * A table of two people (swccg-guild/work#1989): each of them sees the other where the dealer would sit, with the
+     * A table of two people (ticket 1989): each of them sees the other where the dealer would sit, with the
      * face the other plays as, and themselves as the one who plays. For the one in the dealer's seat everything turns round.
      */
     @SuppressWarnings("unchecked")

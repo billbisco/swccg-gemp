@@ -1,6 +1,6 @@
 # Batch b20: Epic Events and signature Effects, first half
 
-swccg-guild/work#1697 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
+ticket 1697 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 section 8, rows 1 to 12 in table order (12 achiever rows and their 5 inverse rows, 17 rows in all). Catalog rows:
 `src/gemp-swccg-server/src/main/resources/achievements/catalog-b20.json`. Detection:
 `com.gempukku.swccgo.achievements.modules.Batch20Module`. Tests: `achievements/b20/` (59 tests, all real-card games;

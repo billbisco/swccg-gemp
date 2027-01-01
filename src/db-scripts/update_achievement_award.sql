@@ -1,4 +1,4 @@
--- swccg-guild/work#1447: one award row per account, achievement, and finished game.
+-- ticket 1447: one award row per account, achievement, and finished game.
 -- event_key is null on a hall game (silver). A tournament name or a league type makes the row gold.
 -- Rollback: DROP TABLE achievement_award;
 CREATE TABLE IF NOT EXISTS achievement_award (

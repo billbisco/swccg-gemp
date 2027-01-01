@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Review items B8–B12 on swccg-guild/work#1426: field size, shortening order, player tokens for the year,
+ * Review items B8–B12 on ticket 1426: field size, shortening order, player tokens for the year,
  * and drops (opponents get wins, or the seat is held and claimed).
  */
 public class LeagueBatch2aTests {

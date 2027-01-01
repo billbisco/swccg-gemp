@@ -10,7 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * swccg-guild/work#175: option labels and chips read "Area: setting" (Bill 2026-11-04), and the form lists the options
+ * ticket 175: option labels and chips read "Area: setting" (Bill 2026-11-04), and the form lists the options
  * by area.
  */
 public class OptionWordingTests {

@@ -11,7 +11,7 @@ import java.nio.file.Paths;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Play's own password sign-in and sign-up are closed (swccg-guild/work#264): everyone uses swccg.com/login. */
+/** Play's own password sign-in and sign-up are closed (ticket 264): everyone uses swccg.com/login. */
 public class ClassicSignInClosedTests {
     private static final Path MAIN = Paths.get("src", "main");
 

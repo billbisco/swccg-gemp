@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * Batch b04 (characters-and-factions): Jabba's court and the Audience Chamber, second half (Monoc to Head Hunter).
- * swccg-guild/work#1681.
+ * ticket 1681.
  * <p>
  * Board rows are checked only when a character of the right kind is deployed or finishes a move, and only for that
  * card's owner (and only at that card's site for the same-site rows). Battle rows read the battle that just ended.

@@ -30,7 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Lightsaber Combat and Senate Politics between two people (swccg-guild/work#1989). */
+/** Lightsaber Combat and Senate Politics between two people (ticket 1989). */
 @SuppressWarnings("unchecked")
 public class DuelAndSenateForTwoTests {
     private final PlayNowTestServer _server = new PlayNowTestServer();

@@ -1,4 +1,4 @@
-// The player menu (swccg-guild/work#264, AC6; Bill 2026-11-11, t133u): click a player's name in the hall's user list,
+// The player menu (ticket 264, AC6; Bill 2026-11-11, t133u): click a player's name in the hall's user list,
 // a hall table, the game's Players tab or game history to see the name, the account's Player ID with a Copy button,
 // and the actions that already exist there. The id is never shown next to names; it is only in this menu. Guests
 // show "Guest" and bots "Bot", with no id. Names go through playerNameText (chat.js, #249) and are set as text, so
@@ -37,7 +37,7 @@ var PlayerMenu = (function () {
     }
 
     /**
-     * "Achievements" for a real player (swccg-guild/work#1449): their board, in the hall's own tab; from any other page
+     * "Achievements" for a real player (ticket 1449): their board, in the hall's own tab; from any other page
      * (a game) in a new browser tab, so that nobody leaves a game by it. null for guests and bots, which have no board.
      */
     function achievementsAction(info) {

@@ -1,5 +1,5 @@
 /**
- * The new table (swccg-guild/work#1458, more seats #25): draws what TableModel says, and passes clicks to the original
+ * The new table (ticket 1458, more seats #25): draws what TableModel says, and passes clicks to the original
  * page. TableLayout decides sizes and rows.
  *
  * Questions, dialogs, chat, clocks and settings stay the original's own elements, moved into place by newTable.css, so

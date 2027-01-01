@@ -1,5 +1,5 @@
 /**
- * What the new table shows (swccg-guild/work#1458). One list describes every choice, its default and its label; the
+ * What the new table shows (ticket 1458). One list describes every choice, its default and its label; the
  * menu, the saved values and the drawing all read it, so a new choice is one new line here.
  */
 class DisplaySettings {
@@ -54,7 +54,7 @@ class DisplaySettings {
 }
 
 /**
- * One line in plain words below the questions that every turn brings (swccg-guild/work#1885). The questions name phases and
+ * One line in plain words below the questions that every turn brings (ticket 1885). The questions name phases and
  * piles; who plays for the first time knows neither. Shown in the new table while "Tips for beginners" is on
  * (above): from the start for a guest, for others when they press it.
  */

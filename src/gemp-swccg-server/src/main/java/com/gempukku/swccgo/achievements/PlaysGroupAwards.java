@@ -25,11 +25,11 @@ public final class PlaysGroupAwards {
     public static final String CHEATER = "cheater";
     public static final String BAD_LUCK = "bad-luck";
     public static final String GAMBLERS_FOLLY = "gamblers-folly";
-    /** The sabacc achievements: the only ones a sabacc table (swccg-guild/work#89, #1670) can give. */
+    /** The sabacc achievements: the only ones a sabacc table (ticket 89, #1670) can give. */
     public static final java.util.Set<String> SABACC = java.util.Set.of(LUCKY, GAMBLERS_LUCK, WILD_CARD, CHEATER, BAD_LUCK, GAMBLERS_FOLLY);
 
     /** May this player earn this achievement here? Anywhere but a sabacc table, yes; at a table only the punter, and
-     *  only the sabacc achievements (swccg-guild/work#1670) and the campaign's (#1660). */
+     *  only the sabacc achievements (ticket 1670) and the campaign's (#1660). */
     public static boolean atSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable table, String playerId, String achievementId) {
         if (table == null)
             return true;
@@ -222,7 +222,7 @@ public final class PlaysGroupAwards {
     public static List<EarnedAchievement> vulTazaene(String player, int added, int destinyWas, boolean kiffexOnTable) {
         List<EarnedAchievement> awards = new ArrayList<>();
         // Vul Tazaene: add 2 to a destiny of 2. Superstar: Kiffex doubles him, so he adds 4 to a destiny of 4
-        // while Kiffex is on table (Bill, 13 Dec 2026, swccg-guild/work#1637).
+        // while Kiffex is on table (Bill, 13 Dec 2026, ticket 1637).
         if (added == 2 && destinyWas == 2)
             add(awards, player, VUL_TAZAENE);
         else if (added == 4 && destinyWas == 4 && kiffexOnTable)

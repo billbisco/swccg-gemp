@@ -14,7 +14,7 @@ import static org.junit.Assert.fail;
 
 /**
  * Blanked leftover cards that never had a PC 601/501 id. Appended on 1210/1230/1261
- * (and the Set D JPSD Ounee Ta twin on 702). Refs swccg-guild/work 606.
+ * (and the Set D JPSD Ounee Ta twin on 702). Refs the ticket board 606.
  */
 public class BlankedLegacyCardsTests {
     private static SwccgCardBlueprintLibrary library;

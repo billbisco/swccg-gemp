@@ -9,7 +9,7 @@ import java.util.HashMap;
 import static org.junit.Assert.assertNotNull;
 
 /**
- * swccg-guild/work#136: a pile search shows cards through getBlueprintId(boolean), which passes no game state. With
+ * ticket 136: a pile search shows cards through getBlueprintId(boolean), which passes no game state. With
  * an Objective on top of the Reserve Deck (Anything Goes decks may hold several), that threw a NullPointerException.
  */
 public class TopOfReserveDeckBlueprintTests {

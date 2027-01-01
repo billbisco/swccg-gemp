@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Asks swccg-login whether Play's classic signup may take a name (swccg-guild/work#261): the name must not be
+ * Asks swccg-login whether Play's classic signup may take a name (ticket 261): the name must not be
  * reserved, on its 90-day hold after a rename or close, or already issued by the sign-in service. Signed
  * GEMP-AUTH-V2 with the revoke key (key id "gemp") to {@code /internal/v1/name-check} on the same internal listener
  * as {@link SsoRevoker}, so it needs no new setting. Fails closed: anything but a signed "available" refuses.

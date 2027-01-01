@@ -1,6 +1,6 @@
 # Batch b31: pass-3 systems, bad weapons and pilot boosts
 
-Ticket: swccg-guild/work#1720 (part of #1707). Source rows: [pass3-locations-and-combos.md](proposals/pass3-locations-and-combos.md)
+Ticket: 1720 (part of #1707). Source rows: [pass3-locations-and-combos.md](proposals/pass3-locations-and-combos.md)
 § A2 "Systems" and [pass3-weapons-devices-pilots.md](proposals/pass3-weapons-devices-pilots.md) § 1 "Bad weapons" and
 § 3 "Pilot boosts", as approved in Bill's review of 19 Dec 2026 (the four "new" rows included). No row in these sections
 has an inverse row (every Inverse cell says "none").

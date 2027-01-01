@@ -20,7 +20,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#176, same-side games (Bill 2026-11-05): a coin toss decides who takes the Light Side seat; the "Light
+ * ticket 176, same-side games (Bill 2026-11-05): a coin toss decides who takes the Light Side seat; the "Light
  * Side goes first" cards read seat-neutrally (Death Star: your opponent goes first; Massassi Throne Room: you go first);
  * claims in opposite directions tie and a coin toss decides who goes first (Bill 2026-11-07); a location's icons face the player who deployed it (#1730); uniqueness is per player.
  */
@@ -141,7 +141,7 @@ public class SameSideGameTests {
         assertEquals(log(g), g.state().getDarkPlayer(), g.state().getCurrentPlayerId());
     }
 
-    // swccg-guild/work#1730 (Bill 2026-12-22): a location faces the player who deployed it, whatever their seat
+    // ticket 1730 (Bill 2026-12-22): a location faces the player who deployed it, whatever their seat
 
     static float generation(Game g, String player) {
         return g.game.getModifiersQuerying().getTotalForceGeneration(g.state(), player);

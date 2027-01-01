@@ -1,5 +1,5 @@
 /*
- * The seats of a hall table for more than two players (docs/multiplayer.md; swccg-guild/work#18, #25, #36).
+ * The seats of a hall table for more than two players (docs/multiplayer.md; ticket 18, #25, #36).
  *
  * The hall sends a "seats" attribute (JSON) only for such a table; a table for two never has one and never comes here.
  * TableSeats reads it and says in words what the seats need and what this player may do; TableSeatsPanel shows it.

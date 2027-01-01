@@ -3,7 +3,7 @@ package com.gempukku.swccgo.game;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 
 /**
- * Checks a person's answer before the game takes it (the Sabacc campaign's tutorial prologue, swccg-guild/work#1802:
+ * Checks a person's answer before the game takes it (the Sabacc campaign's tutorial prologue, ticket 1802:
  * only the move the coach asks for is allowed). A refused answer is sent back with the reason, and the same decision
  * is asked again.
  */

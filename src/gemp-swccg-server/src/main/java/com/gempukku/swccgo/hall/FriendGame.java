@@ -18,7 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The minigames that two people can play against each other (swccg-guild/work#1989). The host's choice is the seat's
+ * The minigames that two people can play against each other (ticket 1989). The host's choice is the seat's
  * "table", one word; the guest may choose something of their own.
  */
 public enum FriendGame {

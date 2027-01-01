@@ -8,7 +8,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
 import java.util.function.Consumer;
 
 /**
- * The campaign hook of sabacc (swccg-guild/work#89 R8, for #98 "Sabacc enemies"): an enemy challenges the player to
+ * The campaign hook of sabacc (ticket 89 R8, for #98 "Sabacc enemies"): an enemy challenges the player to
  * sabacc for the Stake instead of a game of SWCCG.
  *
  * <p>An encounter is a sabacc table against one of the house's dealers (the enemy's table, side and deck), played

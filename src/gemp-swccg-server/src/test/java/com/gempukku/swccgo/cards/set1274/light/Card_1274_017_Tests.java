@@ -112,7 +112,7 @@ public class Card_1274_017_Tests {
 
     @Test
     public void MotivatorDroidHasPresenceAndControlsASiteAlone() {
-        // swccg-guild/work#348: the Legacy [Presence Droid] icon Motivator grants is Icon.PRESENCE.
+        // ticket 348: the Legacy [Presence Droid] icon Motivator grants is Icon.PRESENCE.
         var scn = GetScenario();
         var motivator = scn.GetLSCard("motivator");
         var r2x2 = scn.GetLSCard("r2x2");

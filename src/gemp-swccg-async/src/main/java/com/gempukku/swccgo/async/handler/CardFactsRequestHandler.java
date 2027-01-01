@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What a card is, for a page that draws it: GET /cardFacts?ids=1_128,13_54 (swccg-guild/work#1458).
+ * What a card is, for a page that draws it: GET /cardFacts?ids=1_128,13_54 (ticket 1458).
  *
  * The answer comes from the card alone, never from a game: it needs no sign-in, takes no game lock, and says nothing
  * about who is playing what. The page asks only about cards it can already see. Values that change during a game

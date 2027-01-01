@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A format with a tournament's custom card pool (swccg-guild/work#222): the inner format (a library format, at a chosen
+ * A format with a tournament's custom card pool (ticket 222): the inner format (a library format, at a chosen
  * deck size and with a table's deck rules if any) with the event's sets in place of the format's, plus card-by-card
  * allows and bans. Only the pool differs: deck size, copy limits, side, Objective and Starting Effect rules and the
  * table's game options are the inner format's, and an allow never lifts them. Its code is the inner format's, so the

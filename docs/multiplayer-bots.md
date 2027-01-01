@@ -1,6 +1,6 @@
 # Bots in games with more than two seats
 
-Ticket: [#25](https://github.com/swccg-guild/work/issues/25). The whole design is in [multiplayer.md](multiplayer.md).
+Ticket: ticket 25. The whole design is in [multiplayer.md](multiplayer.md).
 A game for two plays exactly as before: none of the choosing code below runs in it.
 
 ## How it works

@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The league pages ask for a reason for exactly the director changes the server refuses without one
- * (swccg-guild/work#1431 R2, AC3).
+ * (ticket 1431 R2, AC3).
  */
 public class LeagueReasonListTests {
     @Test

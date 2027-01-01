@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 22 (swccg-guild/work#1699): objectives' second, harder rows and Jedi Tests #1 to #4, from
+ * Batch 22 (ticket 1699): objectives' second, harder rows and Jedi Tests #1 to #4, from
  * achievement-tests/proposals/strategy-and-card-types.md sections 9 and 13. Rows are in catalog-b22.json.
  * <p>
  * Every row is earned at most once per player per game. Each check is a type test on one result or fact plus a

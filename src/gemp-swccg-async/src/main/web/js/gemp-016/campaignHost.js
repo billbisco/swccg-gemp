@@ -1,7 +1,7 @@
-// The campaign host (swccg-guild/work#1849): a campaign's page stays loaded and runs each single game inside itself, in a
+// The campaign host (ticket 1849): a campaign's page stays loaded and runs each single game inside itself, in a
 // full-screen frame, so there is no page load, no new tab and no break in the music between the story, the map and a
 // game. It knows nothing about any one game or campaign: the Sabacc campaign uses it now, and an overworld map that
-// starts full games (game.html) is meant to use it the same way (swccg-guild/work#92).
+// starts full games (game.html) is meant to use it the same way (ticket 92).
 //
 // The campaign's page:
 //   var game = CampaignHost.play({

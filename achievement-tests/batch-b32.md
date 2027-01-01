@@ -1,6 +1,6 @@
 # Batch b32: hidden weapons and capturing, devices not yet featured
 
-swccg-guild/work#1721 (part of #1707). Source: [proposals/pass3-weapons-devices-pilots.md](proposals/pass3-weapons-devices-pilots.md)
+ticket 1721 (part of #1707). Source: [proposals/pass3-weapons-devices-pilots.md](proposals/pass3-weapons-devices-pilots.md)
 sections 2 (Hidden weapons and capturing) and 5 (Devices not yet featured), as approved in Bill's review of 19 Dec 2026:
 16 achiever rows. Neither section has an inverse row (Blow The Bunker and its inverse Caught In The Blast are in
 section 4, left to the batch that builds section 4). Catalog rows:

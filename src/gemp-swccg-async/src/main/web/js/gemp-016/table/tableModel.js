@@ -1,5 +1,5 @@
 /**
- * What is on the table, as plain data (swccg-guild/work#1458, seats: #25).
+ * What is on the table, as plain data (ticket 1458, seats: #25).
  *
  * The original page keeps the game in its card elements. This is the only file that reads them: the new table draws
  * from what read() returns and nothing else, so when the page gets a proper game state, only this file changes. It

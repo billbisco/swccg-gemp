@@ -8,7 +8,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#177: bots play same-side games (Dark vs Dark, Light vs Light) to the end, from either seat.
+ * ticket 177: bots play same-side games (Dark vs Dark, Light vs Light) to the end, from either seat.
  */
 public class SameSideBotGameTests {
     private static final int MAX_STEPS = 20000;

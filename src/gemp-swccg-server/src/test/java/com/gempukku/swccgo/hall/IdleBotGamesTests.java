@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Tables with bots that their people have left (swccg-guild/work#1844, docs/idle-tables.md). */
+/** Tables with bots that their people have left (ticket 1844, docs/idle-tables.md). */
 public class IdleBotGamesTests extends SeatsHallGame {
     private static final int TEST_SERVER = 10, PLAY = 0;
 

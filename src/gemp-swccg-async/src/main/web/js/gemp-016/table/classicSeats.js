@@ -1,5 +1,5 @@
 /**
- * The classic table for games with 3 to 8 players (swccg-guild/work#1806).
+ * The classic table for games with 3 to 8 players (ticket 1806).
  *
  * The original page has two places: mine below, the opponent's above. With more players this class takes over the upper
  * place and the locations: every other player gets a cell of their own above, and at a location everybody's cards lie
@@ -467,7 +467,7 @@ class ClassicSeats {
 }
 
 /**
- * Fights on the classic table with 3 to 8 players (swccg-guild/work#1806): battles with several players on a side, attacks,
+ * Fights on the classic table with 3 to 8 players (ticket 1806): battles with several players on a side, attacks,
  * duels, lightsaber combat, sabacc and the totals of a Podrace.
  *
  * What is going on is read by TableModel.fight, as on the new table; this class only puts it into the classic location
