@@ -32,7 +32,7 @@ import java.util.List;
 public class Card14_057 extends AbstractStarfighter {
     public Card14_057() {
         super(Side.LIGHT, 2, 1, 2, null, 5, 3, 3, Title.Bravo_5, Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
-        setLore("Ellberger's starfighter at the battle of Naboo has excellent evasion capabilities, and can remain a threat to its target for as long as possible.");
+        setLore("Ellberger's starfighter at the Battle of Naboo has excellent evasion capabilities, and can remain a threat to its target for as long as possible.");
         setGameText("Deploys -1 to Naboo. May add 1 pilot. While Ellberger piloting, immune to attrition < 3. While at Naboo, opponent's battleships present are power -1.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.REPUBLIC, Icon.NAV_COMPUTER);
         addKeywords(Keyword.BRAVO_SQUADRON);

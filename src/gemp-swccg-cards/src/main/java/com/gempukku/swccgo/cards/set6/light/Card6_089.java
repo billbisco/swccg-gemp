@@ -34,7 +34,7 @@ import java.util.List;
 public class Card6_089 extends AbstractCharacterWeapon {
     public Card6_089() {
         super(Side.LIGHT, 5, "Mos Eisley Blaster", Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.C);
-        setLore("Easily obtained by the Rebellion. Many are copies of the BlasTech DL-18 design. Plentiful on Tatooine. Used for suppressive fire.");
+        setLore("Easily obtained by the Rebellion. Many are copies of BlasTech DL-18 design. Plentiful on Tatooine. Used for suppressive fire.");
         setGameText("Use 1 Force to deploy on your alien warrior (free if on Tatooine). May target a character for free. Draw destiny. Target is forfeit -2 for remainder of turn if destiny +2 > defense value.");
         addIcons(Icon.JABBAS_PALACE);
         addKeywords(Keyword.BLASTER);

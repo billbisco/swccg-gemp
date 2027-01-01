@@ -38,7 +38,7 @@ import java.util.List;
 public class Card1_263 extends AbstractLostInterrupt {
     public Card1_263() {
         super(Side.DARK, 4, Title.Overload, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("Weapons like lightsabers, turbolasers and blasters run on powerful energy cells or generators. Occasionally, these cells overheat causing the weapon to unexpectedly explode.");
+        setLore("Weapons like lightsabers, turbolasers and blasters, run on powerful energy cells or generators. Occasionally, these cells overheat causing the weapon to unexpectedly explode.");
         setGameText("Target any weapon (except a Gaderffii Stick or any Ewok weapon). Draw destiny. Weapon lost if destiny < weapon's destiny number. If destiny = 0, the character or starship carrying weapon is also lost.");
     }
 

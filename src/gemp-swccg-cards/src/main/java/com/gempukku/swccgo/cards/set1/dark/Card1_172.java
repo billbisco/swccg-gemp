@@ -43,7 +43,7 @@ import java.util.Set;
 public class Card1_172 extends AbstractAlien {
     public Card1_172() {
         super(Side.DARK, 3, 2, 1, 2, 3, Title.Dr_Evazan, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R2);
-        setLore("Thug. Smuggler. Twisted 'doctor'. Disfigured by blaster. Has death sentence in over 12 systems. Notorious partner of Ponda Baba. Aliases: Dr. Cornelius and Rooboo.");
+        setLore("Thug. Smuggler. Twisted 'doctor.' Disfigured by blaster. Has death sentence in over 12 systems. Notorious partner of Ponda Baba. Aliases: Dr. Cornelius and Roofoo.");
         setGameText("Adds 2 to power of anything he pilots. The not-so-good doctor may 'operate' on any other character present that was just 'hit' or just Disarmed; 'patient' is lost.");
         addIcons(Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.SMUGGLER);

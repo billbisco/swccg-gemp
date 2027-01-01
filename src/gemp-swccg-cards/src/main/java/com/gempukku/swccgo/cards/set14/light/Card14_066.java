@@ -34,7 +34,7 @@ import java.util.List;
 public class Card14_066 extends AbstractStarshipWeapon {
     public Card14_066() {
         super(Side.LIGHT, 4, "Proton Torpedoes", Uniqueness.UNRESTRICTED, ExpansionSet.THEED_PALACE, Rarity.C);
-        setLore("Mainstay weapon of Naboo Defense Fighters. Anakin Skywalker used them to surprising effect, as soon as he found the trigger.");
+        setLore("Mainstay weapon of Naboo Defense Fighters, Anakin Skywalker used them to surprising effect, as soon as he found the trigger.");
         setGameText("Use 1 Force to deploy on your N-1 starfighter. May target a starship using 1 Force. Draw Destiny. Target hit if destiny > defense value. While on Bravo Fighter and you are attempting to 'blow away' Blockade Flagship, adds 2 to your total.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         addKeywords(Keyword.PROTON_TORPEDOES, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS);

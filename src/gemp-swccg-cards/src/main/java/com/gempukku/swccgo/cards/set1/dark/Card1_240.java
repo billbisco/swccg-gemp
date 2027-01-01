@@ -33,7 +33,7 @@ import java.util.List;
 public class Card1_240 extends AbstractLostInterrupt {
     public Card1_240() {
         super(Side.DARK, 3, Title.Dark_Jedi_Presence, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R1);
-        setLore("A Dark Lord's presence motivates Imperial troops. 'See to it personally, Commander.'");
+        setLore("A Dark Lord's presence 'motivates' Imperial troops. 'See to it personally, Commander.'");
         setGameText("If one of your Dark Jedi is present during any battle, use 1 Force to cause all other Imperials there to battle at double power.");
     }
 

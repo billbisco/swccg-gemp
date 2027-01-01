@@ -26,8 +26,8 @@ import java.util.List;
 public class Card8_068 extends AbstractSystem {
     public Card8_068() {
         super(Side.LIGHT, Title.Endor, 8, ExpansionSet.ENDOR, Rarity.U);
-        setLocationDarkSideGameText("If you have no Imperials on Endor, Force drain -1 Here.");
-        setLocationLightSideGameText("Force drain -1 here. To move your starship here from Sullust, Rendezvous Point or Haven requires -1 Force.");
+        setLocationDarkSideGameText("If you have no Imperials on Endor, Force drain -1 here.");
+        setLocationLightSideGameText("Force drain -1 here. To move your starship to here from Sullust, Rendezvous Point or Haven requires -1 Force.");
         addIcon(Icon.LIGHT_FORCE, 2);
         addIcon(Icon.DARK_FORCE, 2);
         addIcons(Icon.ENDOR, Icon.PLANET);

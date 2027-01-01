@@ -32,7 +32,7 @@ import java.util.List;
 public class Card8_174 extends AbstractCombatVehicle {
     public Card8_174() {
         super(Side.DARK, 3, 3, 3, 4, null, 4, 4, Title.Tempest_Scout_3, Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
-        setLore("Enclosed. Assigned to the task of searching for potential Rebel traps. Modified to help cover more territory to accomplish this task.");
+        setLore("Enclosed. Assigned the task of searching for potential Rebel traps. Modified to help cover more territory to accomplish this task.");
         setGameText("May deploy or move as a 'react' to a forest or Endor site. May add 1 pilot or passenger. Permanent pilot provides ability of 2.");
         addModelType(ModelType.AT_ST);
         addIcons(Icon.ENDOR, Icon.PILOT, Icon.SCOMP_LINK);

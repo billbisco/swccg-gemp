@@ -33,7 +33,7 @@ import java.util.List;
 public class Card6_030 extends AbstractAlien {
     public Card6_030() {
         super(Side.LIGHT, 3, 2, 1, 1, 2, "Ortolan", Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
-        setLore("Squat, floppy-eared food lovers. Ortolans come from the frigid planet Orto. Communicate above the auditory range of most species.");
+        setLore("Squat, floppy-eared food lovers, Ortolans come from the frigid planet Orto. Communicate above the auditory range of most species.");
         setGameText("Power and forfeit +2 on Hoth or at Dining Room. While at a marker site, cumulatively adds 1 to number of Hoth sites required for opponent to gain a Force drain bonus from Walker Garrison.");
         addIcons(Icon.JABBAS_PALACE);
         setSpecies(Species.ORTOLAN);

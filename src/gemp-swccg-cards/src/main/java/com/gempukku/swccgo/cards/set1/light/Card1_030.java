@@ -28,7 +28,7 @@ public class Card1_030 extends AbstractAlien {
     public Card1_030() {
         super(Side.LIGHT, 2, 3, 2, 1, 2, "Shistavanen Wolfman", Uniqueness.RESTRICTED_3, ExpansionSet.PREMIERE, Rarity.C2);
         setLore("Lak Sivrak is a typical Shistavanen male. Ferocious, but not aggressive. Often trained as scouts at Imperial academies, but they despise the ambitions of the New Order.");
-        setGameText("May move to an adjacent site as a 'react'.");
+        setGameText("May move to an adjacent site as a 'react.'");
         addIcons(Icon.WARRIOR);
         addKeywords(Keyword.SCOUT);
         setSpecies(Species.SHISTAVANEN);

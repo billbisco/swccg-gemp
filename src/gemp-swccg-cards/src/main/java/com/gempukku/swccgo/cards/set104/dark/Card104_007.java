@@ -33,8 +33,8 @@ import java.util.List;
 public class Card104_007 extends AbstractLostInterrupt {
     public Card104_007() {
         super(Side.DARK, 4, Title.Walker_Garrison, Uniqueness.UNRESTRICTED, ExpansionSet.ESB_INTRO_TWO_PLAYER, Rarity.PM);
-        setLore("When efficiently deployed, a squadron of AT-ATs can quickly take control of a wide area, making it easy for imperial forces to dominate a planet.");
-        setGameText("If Veers is at an exterior Hoth site, use 2 Force to search your Reserve Deck and take one AT-AT into your hand. OR If you have 3 AT-ATs at three different Hoth sites, your Force drains are +2 at Hoth locations this turn.");
+        setLore("When efficiently deployed, a squadron of AT-ATs can quickly take control of a wide area, making it easy for Imperial forces to dominate a planet.");
+        setGameText("If Veers is at an exterior Hoth site, use 2 Force to search your Reserve Deck and take one AT-AT into your hand. Shuffle, cut and replace. OR If you have AT-ATs at three different Hoth sites, your Force drains are +2 at Hoth locations this turn.");
         addIcons(Icon.PREMIUM);
     }
 

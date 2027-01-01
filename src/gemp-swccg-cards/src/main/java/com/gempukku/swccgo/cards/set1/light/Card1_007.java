@@ -44,7 +44,7 @@ public class Card1_007 extends AbstractAlien {
     public Card1_007() {
         super(Side.LIGHT, 2, 4, 2, 3, 3, Title.Dice_Ibegon, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R2);
         setLore("Female companion of Lak Sivrak. A Florn lamproid. Dangerous predator with a poison stinger. Rumored to have mysterious time-shifting attunement to the Force.");
-        setGameText("If present where an opponent's character just fired a weapon, may use 1 Force to utilize Dice's poison stinger (once per turn). Target that character and draw destiny. If destiny = ability, target is 'hit'.");
+        setGameText("If present where an opponent's character just fired a weapon, may use 1 Force to utilize Dice's poison stinger (once per turn). Target that character and draw destiny. If destiny = ability, target is 'hit.'");
         addKeywords(Keyword.FEMALE);
         setSpecies(Species.FLORN_LAMPROID);
     }

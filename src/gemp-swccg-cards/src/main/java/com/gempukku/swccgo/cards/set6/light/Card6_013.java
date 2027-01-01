@@ -31,7 +31,7 @@ import java.util.List;
 public class Card6_013 extends AbstractAlien {
     public Card6_013() {
         super(Side.LIGHT, 3, 3, 1, 2, 2, "Florn Lamproid", Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
-        setLore("Aggressive, serpent-like colonizers. Found on many jungle and forest planets. Have poison stinger that they use when defending themselves.");
+        setLore("Aggressive, serpent-like colonizers. Found on many jungle and forest planets. Have a poison stinger that they use when defending themselves.");
         setGameText("May deploy as a 'react' to any jungle or forest site. Power and forfeit +2 while Dice Ibegon at Audience Chamber. Poison stinger cumulatively adds 1 to attrition against opponent in battles at same site.");
         addIcons(Icon.JABBAS_PALACE);
         setSpecies(Species.FLORN_LAMPROID);

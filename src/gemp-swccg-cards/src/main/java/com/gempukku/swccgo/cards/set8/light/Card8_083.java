@@ -31,7 +31,7 @@ public class Card8_083 extends AbstractCombatVehicle {
     public Card8_083() {
         super(Side.LIGHT, 4, 1, 1, null, 5, 5, 3, "Speeder Bike", Uniqueness.UNRESTRICTED, ExpansionSet.ENDOR, Rarity.C);
         setLore("Aratech speeder bikes often found their way into Rebel hands. Stolen from troops operating far from Imperial maintenance facilities.");
-        setGameText("May add 1 pilot and 1 passenger. May move as a 'react'. When piloted, vehicle and scouts aboard are immune to attrition < 4. Pilot's power = 0. If lost, characters aboard may 'jump off' (disembark).");
+        setGameText("May add 1 pilot and 1 passenger. May move as a 'react.' When piloted, vehicle and scouts aboard are immune to attrition < 4. Pilot's power = 0. If lost, characters aboard may 'jump off' (disembark).");
         addModelType(ModelType.SPEEDER_BIKE);
         addIcons(Icon.ENDOR);
         setPilotCapacity(1);

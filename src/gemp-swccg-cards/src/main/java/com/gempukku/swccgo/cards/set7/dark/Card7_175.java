@@ -44,7 +44,7 @@ public class Card7_175 extends AbstractImperial {
     public Card7_175() {
         super(Side.DARK, 1, 6, 6, 6, 8, Title.Darth_Vader_Dark_Lord_of_the_Sith, Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Formerly Anakin Skywalker, Jedi Knight. Became Darth Vader. Ordered by Emperor Palpatine to deal with Luke Skywalker, but bargained for his son's life instead.");
-        setGameText("Adds 3 to power of anything he pilots. When in a battle, may target one opponent's character present. Draw destiny. Target 'choked' (lost) if destiny > ability. Immune to attrition < 5.");
+        setGameText("Adds 3 to power of anything he pilots. When in battle, may target one opponent's character present. Draw destiny. Target 'choked' (lost) if destiny > ability. Immune to attrition < 5.");
         addPersona(Persona.VADER);
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.WARRIOR);
     }

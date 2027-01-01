@@ -34,8 +34,8 @@ import java.util.List;
 public class Card4_027 extends AbstractNormalEffect {
     public Card4_027() {
         super(Side.LIGHT, 3, PlayCardZoneOption.OPPONENTS_RESERVE_DECK, Title.Never_Tell_Me_The_Odds, Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.C);
-        setLore("'You said you wanted to be around when I made a mistake, well, this could be it, sweetheart.'");
-        setGameText("'Insert' in opponent's Reserve Deck. When Effect reaches top it is lost and up to the three lowest destiny numbers of each player's characters on table are totaled. Player with lower total loses Force equal to the difference. (Immune to Alter.)");
+        setLore("'You said you wanted to be around when I made a mistake; well, this could be it, sweetheart.'");
+        setGameText("Insert in opponent's Reserve Deck. When Effect reaches top it is lost, and up to the three lowest destiny numbers of each player's characters on table are totaled. Player with lower total loses Force equal to the difference. (Immune to Alter.)");
         addIcons(Icon.DAGOBAH);
         addImmuneToCardTitle(Title.Alter);
     }

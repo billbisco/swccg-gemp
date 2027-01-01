@@ -29,7 +29,7 @@ import java.util.List;
 public class Card1_306 extends AbstractStarfighter {
     public Card1_306() {
         super(Side.DARK, 2, 2, 2, null, 3, 2, 4, "Vader's Custom TIE", Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
-        setLore("TIE advanced x1 prototype. First of a limited production run leading to the development of the TIE Interceptor. At Vader's insistence a hyperdrive was installed.");
+        setLore("TIE advanced x1 prototype. First of a limited production run leading to the development of the TIE interceptor. At Vader's insistence a hyperdrive was installed.");
         setGameText("May add 1 pilot. If Vader is pilot, Custom TIE is immune to attrition < 4. Must have pilot aboard to use power, maneuver or hyperspeed.");
         addPersona(Persona.VADERS_CUSTOM_TIE);
         addIcons(Icon.NAV_COMPUTER);

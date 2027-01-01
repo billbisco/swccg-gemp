@@ -31,7 +31,7 @@ import java.util.List;
 public class Card2_007 extends AbstractAlien {
     public Card2_007() {
         super(Side.LIGHT, 3, 2, 1, 1, 3, "Doikk Na'ts", Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.U2);
-        setLore("Male Bith musician. Plays Fizz (Dorenian Beshniquel) in Figrin D'an's band. Frustrated by sentients, especially humans, he prefers to work with droids.");
+        setLore("Male Bith musician. Plays Fizzz (Dorenian Beshniquel) in Figrin D'an's band. Frustrated by sentients, especially humans, he prefers to work with droids.");
         setGameText("For each other musician at same site, the ability required to draw battle destiny here increases by 1 for both players.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.MUSICIAN);

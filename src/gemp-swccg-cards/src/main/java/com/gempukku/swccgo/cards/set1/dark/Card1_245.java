@@ -36,7 +36,7 @@ import java.util.List;
 public class Card1_245 extends AbstractUsedInterrupt {
     public Card1_245() {
         super(Side.DARK, 6, "Evacuate?", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.U2);
-        setLore("Escape pods are on many starships allowing those in peril to flee, an act considered cowardly by Imperial officers. 'We've analyzed their attack, sir, and there is a danger.'");
+        setLore("Escape pods are on many starships allowing those in peril to flee, an act considered cowardly by Imperial officers. 'We've analyzed their attack, sir, and there is a danger...'");
         setGameText("If your capital starship is about to be lost, unless Tarkin aboard, relocate your characters aboard to any one planet site or to one of your capital starships.");
     }
 

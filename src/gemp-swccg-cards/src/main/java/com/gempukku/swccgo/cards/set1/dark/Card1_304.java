@@ -30,7 +30,7 @@ import java.util.List;
 public class Card1_304 extends AbstractStarfighter {
     public Card1_304() {
         super(Side.DARK, 1, 1, 1, null, 3, null, 2, "TIE Fighter", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("TIE or Twin Ion Engine. TIE/ln model is Empire's most common fighter. Quick and maneuverable. Solar-panel wings supplement power generator. Built by Sienar Fleet Systems.");
+        setLore("TIE or Twin Ion Engine. TIE/ln model is Empire's most common fighter. Quick and maneuverable. Solar panel wings supplement power generator. Built by Sienar Fleet Systems.");
         setGameText("Deploy -1 to same system as any Imperial capital starship. Permanent pilot aboard provides ability of 1.");
         addIcons(Icon.PILOT);
         addModelType(ModelType.TIE_LN);
