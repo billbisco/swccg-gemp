@@ -38,6 +38,33 @@ const TableLayout = {
     },
 
     /**
+     * The hand as a fan (ticket 1954): n whole cards that overlap, the ones at the ends turned and a little lower. It never
+     * scrolls; with more cards the overlap gets tighter, and on a screen for fingers there are more lines before less than
+     * FINGER of a card shows. Returns {w, gap, rows, deg, drop}: deg for each step from the middle, drop in pixels for the
+     * square of the steps.
+     */
+    FAN: {overlap: .22, deg: 3.2, most: 12, mostPhone: 6, fall: .11, finger: 32, grown: 132},
+    fan: function (n, width, height, touch) {
+        const o = TableLayout.FAN, ratio = TableLayout.HAND.ratio, room = ratio + o.fall + .12; // a turned card is higher than an upright one
+        const plan = (rows) => {
+            const w = Math.max(20, Math.floor(Math.min(touch ? TableLayout.HAND.phone : o.grown, height / rows / room, width / 1.25))), each = Math.ceil(n / rows);
+            const step = each < 2 ? w : Math.min(w * (1 - o.overlap), (width - w * 1.25) / (each - 1));
+            return {w: w, step: step, rows: rows, each: each};
+        };
+        let best = plan(1);
+        for (let rows = 2; touch && best.step < o.finger && rows <= 4; rows++)
+            best = plan(rows);
+        const half = Math.max(.5, (best.each - 1) / 2), deg = Math.min(o.deg, (touch ? o.mostPhone : o.most) / half);
+        return {w: best.w, gap: Math.floor(best.step - best.w), rows: best.rows, deg: Math.round(deg * 100) / 100, drop: Math.round(Math.min(best.step * deg * Math.PI / 360, best.w * o.fall / (half * half)) * 100) / 100};
+    },
+
+    /** Which place a card has in its line of the fan, counted from the middle: -1, 0, 1 for three cards. */
+    fanPlace: function (i, n, rows) {
+        const each = Math.ceil(n / rows), line = Math.floor(i / each), here = Math.min(each, n - line * each);
+        return {f: i - line * each - (here - 1) / 2, ends: i - line * each === here - 1 && i < n - 1};
+    },
+
+    /**
      * A hand with a large card (~): rows of regular cards, and the large card at twice their size over two rows and two
      * columns. big says for each card whether it is large. Returns {w, gap, columns}.
      */

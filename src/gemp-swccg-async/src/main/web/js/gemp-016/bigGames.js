@@ -16,7 +16,7 @@ var BigGames = {
             saved = store.getItem(big ? "gempTableViewBig" : "gempTableView");
             fresh = store.getItem(BigGames.NEWCOMER) === "1" || typeof location !== "undefined" && /[?&]guest=1(&|$)/.test(location.search);
         } catch (e) { /* the usual one */ }
-        return saved === "new" || saved === "original" ? saved : big || fresh || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
+        return saved === "new" || saved === "original" || saved === "3d" ? saved : big || fresh || typeof PhoneScreen !== "undefined" && PhoneScreen.is() ? "new" : "original";
     },
     NEWCOMER: "gempNewcomer",
     /** Asked once in a browser, in the hall: has this player any game in their history? "1" if not, and it stays so. */
@@ -35,10 +35,10 @@ var BigGames = {
                 try { store.setItem(BigGames.NEWCOMER, total === "0" ? "1" : "0"); } catch (e) { /* asked again next time */ }
         }});
     },
-    /** The table that the address asks for (?view=classic or new), else the saved one. */
+    /** The table that the address asks for (?view=classic, new or 3d), else the saved one. */
     wantedTable: function (big, search, store) {
-        var asked = /[?&]view=(classic|original|new)(&|$)/.exec(search || "");
-        return asked == null ? BigGames.savedTable(big, store) : asked[1] === "new" ? "new" : "original";
+        var asked = /[?&]view=(classic|original|new|3d)(&|$)/.exec(search || "");
+        return asked == null ? BigGames.savedTable(big, store) : asked[1] === "classic" ? "original" : asked[1];
     },
     saveTable: function (big, id, store) {
         try { (store || window.localStorage).setItem(big ? "gempTableViewBig" : "gempTableView", id); } catch (e) { /* this page only */ }

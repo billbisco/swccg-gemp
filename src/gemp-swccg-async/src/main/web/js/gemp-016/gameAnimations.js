@@ -145,7 +145,7 @@ var GameAnimations = Class.extend({
         var that = this;
         // The Art table turns the card over (DestinyReveal); which table is on the screen is asked when it is played
         var onArt = function () {
-            return window.gameViews != null && window.gameViews.current === "new" && window.gameViews.destiny != null;
+            return window.gameViews != null && window.gameViews.current !== "original" && window.gameViews.destiny != null;
         };
         if (window.gameViews && (animate || this.hurried)) {
             DestinyReveal.fetch(element);

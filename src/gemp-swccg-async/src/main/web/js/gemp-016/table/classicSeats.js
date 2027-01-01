@@ -12,6 +12,8 @@ class ClassicSeats {
     static TAG = 15;          // height of the line with number and power over a player's cards at a location
     static HEAD = 22;         // height of a player's line of numbers
     static MIN_CELL = 265;    // narrower than this in one row: two rows
+    static ROOMY = 150;       // locations at least this wide all have the same width
+    static NARROWEST = 30;    // an empty location is no narrower
     static MIN_PLACE = 46;    // so wide is one player's place at a location at least, if there is room for another row
     static SMALL_CARD = 45;   // a card to choose that is narrower than this enlarges its player's cell
     static PILES = {lost: "TOP_OF_LOST_PILE", reserve: "TOP_OF_RESERVE_DECK", force: "TOP_OF_FORCE_PILE", used: "TOP_OF_USED_PILE",
@@ -297,7 +299,7 @@ class ClassicSeats {
 
     layoutSeat(seat, x, y, width, height) {
         const HEAD = ClassicSeats.HEAD, top = y + HEAD, room = height - HEAD, piles = seat.piles;
-        seat.head.css({left: x, top: y, width: width, height: HEAD}).toggleClass("cs-narrow", width < 330).toggleClass("cs-tiny", width < 235);
+        seat.head.css({left: x, top: y, width: width, height: HEAD}).toggleClass("cs-narrow", width < 330).toggleClass("cs-short", width < 430).toggleClass("cs-tiny", width < 235);
         const frozen = piles.frozen.getCardElems().length > 0;
         let pilesWidth;
         if (room < 100 || width < 235) { // one line of piles, so that their cards can still be told apart
@@ -325,7 +327,7 @@ class ClassicSeats {
 
     /** My line of numbers over the chat. Returns its height, which the chat gives up. */
     layoutMe(x, y, width) {
-        this.seats[this.ui.bottomPlayerId].head.css({left: x, top: y, width: width, height: ClassicSeats.HEAD}).removeClass("cs-narrow cs-tiny");
+        this.seats[this.ui.bottomPlayerId].head.css({left: x, top: y, width: width, height: ClassicSeats.HEAD}).removeClass("cs-narrow cs-short cs-tiny");
         return ClassicSeats.HEAD + 1;
     }
 
@@ -347,13 +349,35 @@ class ClassicSeats {
             || card.battlesFromAboard === true && this.ui.battleLocationIndex != null && Number(this.ui.battleLocationIndex) === locationIndex;
     }
 
+    /** How much room the cards at a location ask for, in a few steps, so that not every card moves the whole table. */
+    demand(locationIndex) {
+        const owners = this.ownersAt(locationIndex), most = Math.max(0, ...owners.above.concat(owners.below).map((o) => o.count));
+        return most === 0 ? 0 : most <= 2 ? 1 : most <= 5 ? 1.35 : 1.7;
+    }
+
+    demands() { return this.ui.locationDivs.map((div, i) => this.demand(i)); }
+
+    /**
+     * How wide each location is, 1 being the usual width: with many locations the empty ones are narrow, and the room is for
+     * those with cards. null while there is room for all. isWide says which have a width of their own (a fight, an enlarged one).
+     */
+    shares(isWide, usual) {
+        this.demanded = this.during(() => this.demands());
+        const open = this.demanded.map((d, i) => i).filter((i) => !isWide(i)), busy = open.filter((i) => this.demanded[i] > 0);
+        if (usual >= ClassicSeats.ROOMY || !busy.length || busy.length === open.length)
+            return null;
+        const empty = Math.min(1, Math.max(0.35, ClassicSeats.NARROWEST / usual)), total = busy.reduce((sum, i) => sum + this.demanded[i], 0);
+        const each = (open.length - empty * (open.length - busy.length)) / total;
+        return this.demanded.map((d, i) => isWide(i) ? 1 : d > 0 ? d * each : empty);
+    }
+
     /** One height for the upper half everywhere, so that the locations stay in one line. */
     split() {
-        const fight = this.fights && this.fights.at(), places = this.ui.locationDivs.map((div, i) => i === fight ? null : this.ownersAt(i)).filter(Boolean);
-        const width = (div) => div && div.width ? div.width() : 0, height = this.bounds && this.bounds[0] ? this.bounds[0][4] : 350;
-        const wide = Math.max(60, Math.min(...this.ui.locationDivs.map(width).filter((w) => w > 0), 140));
-        const size = (owners, share) => !owners.length ? Infinity : ClassicSeats.sizeOf(owners, wide, 0.8 * share * height);
-        const share = ClassicSeats.fairest([0.5, 0.4, 0.6, 0.3, 0.7], (share) => Math.min(...places.map((o) => Math.min(size(o.above, share), size(o.below, 1 - share)))));
+        const fight = this.fights && this.fights.at(), width = (div) => div && div.width && div.width() || 100;
+        const places = this.ui.locationDivs.map((div, i) => i === fight ? null : Object.assign(this.ownersAt(i), {width: width(div)})).filter(Boolean);
+        const height = this.bounds && this.bounds[0] ? this.bounds[0][4] : 350;
+        const size = (owners, width, share) => !owners.length ? Infinity : ClassicSeats.sizeOf(owners, width, 0.8 * share * height);
+        const share = ClassicSeats.fairest([0.5, 0.4, 0.6, 0.3, 0.7], (share) => Math.min(...places.map((o) => Math.min(size(o.above, o.width, share), size(o.below, o.width, 1 - share)))));
         return {above: 0.8 * share, location: 0.2, below: 0.8 * (1 - share)};
     }
 
@@ -467,7 +491,7 @@ class ClassicSeats {
             const bounds = (this.bounds || []).find((place) => place[0] === Number(card.locationIndex));
             this.safely(() => this.during(() => {
                 // A player who is new at a location can need more room there, and then all locations move
-                if (bounds && this.split().above === this.heights.above) this.layoutLocation(...bounds);
+                if (bounds && this.split().above === this.heights.above && String(this.demands()) === String(this.demanded)) this.layoutLocation(...bounds);
                 else this.ui.layoutUI(false);
             }));
             return true;
