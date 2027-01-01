@@ -457,7 +457,7 @@ public class SenateBattleTableTests {
         again(battle, LIGHT);
         assertFalse("not a leader", battle.can(LIGHT, "lobby", leader));
         assertEquals("Amidala is no senator, so Passel has 2", 2, (int) battle.option(LIGHT, "lobby", passel.getCardId()).value());
-        assertTrue("says how likely it is", battle.option(LIGHT, "lobby", passel.getCardId()).detail().matches("Needs more than 2\\. (Chance: \\d+ in \\d+|Your next card does (it|not))\\."));
+        assertTrue("says how likely it is", battle.option(LIGHT, "lobby", passel.getCardId()).detail().matches("Needs more than 2: (\\d+ in \\d+|your next card does (it|not))"));
         battle.next(LIGHT, 3);
         battle.choose(LIGHT, "lobby", tikkes);
         assertEquals(8, battle.force(LIGHT));

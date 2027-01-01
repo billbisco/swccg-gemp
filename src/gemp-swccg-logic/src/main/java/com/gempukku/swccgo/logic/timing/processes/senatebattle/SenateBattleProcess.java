@@ -339,12 +339,12 @@ public class SenateBattleProcess implements GameProcess {
         List<PhysicalCard> pile = game.getGameState().getReserveDeck(side.getSeat());
         if (pile.isEmpty())
             pile = game.getGameState().getUsedPile(side.getSeat());
-        String takes = "Needs more than " + need + ". ";
+        String takes = "Needs more than " + need + ": ";
         if (side.knows(pile.get(0)) && !game.getGameState().getReserveDeck(side.getSeat()).isEmpty())
-            return takes + (destinyNumber(pile.get(0)) > need ? "Your next card does it." : "Your next card does not.");
+            return takes + (destinyNumber(pile.get(0)) > need ? "your next card does it" : "your next card does not");
         List<PhysicalCard> unknown = pile.stream().filter(c -> !side.knows(c)).toList();
         List<PhysicalCard> maybe = unknown.isEmpty() ? pile : unknown;
-        return takes + "Chance: " + maybe.stream().filter(c -> destinyNumber(c) > need).count() + " in " + maybe.size() + ".";
+        return takes + maybe.stream().filter(c -> destinyNumber(c) > need).count() + " in " + maybe.size();
     }
 
     private void lobby(SwccgGame game, Delegation side, Senator target, int cost) {
@@ -1306,8 +1306,8 @@ public class SenateBattleProcess implements GameProcess {
         Politician politician = politician(card);
         if (politician == null || politician.getDeploy() > force(game, side) || side.barredAsUnique(card) != null || !offered.add(politician))
             return;
-        String where = from == null ? "" : " From " + title(from.getCard()) + ".";
-        choices.add(new SenateBattleOption("deploy", from == null ? "deploy" : "deploy_back", "Deploy " + politician.getName(), "Politics " + SenateBattleTable.politicsOf(politician) + "." + where,
+        String where = from == null ? null : "From " + title(from.getCard());
+        choices.add(new SenateBattleOption("deploy", from == null ? "deploy" : "deploy_back", "Deploy " + politician.getName(), where,
                 use(politician.getDeploy()), shown(card), 0, 0, SenateBattleTable.politicsOf(politician)), g -> {
             payForce(g, side, politician.getDeploy());
             g.getGameState().removeCardsFromZone(List.of(card));
@@ -1367,7 +1367,7 @@ public class SenateBattleProcess implements GameProcess {
         Choices choices = new Choices();
         for (PhysicalCard card : cards) {
             Politician politician = politician(card);
-            choices.add(new SenateBattleOption("pick", "fetch", politician != null ? politician.getName() : title(card), null, null, shown(card), 0, 0,
+            choices.add(new SenateBattleOption("pick", "fetch", politician != null ? politician.getName() : title(card), politician != null && SenateBattleTable.isLeaderOfWar(politician) ? "Politics 4 from the Objectives" : null, null, shown(card), 0, 0,
                     politician != null ? SenateBattleTable.politicsOf(politician) : 0), g -> {
                 g.getGameState().removeCardsFromZone(List.of(card));
                 put(g, card, Zone.HAND);

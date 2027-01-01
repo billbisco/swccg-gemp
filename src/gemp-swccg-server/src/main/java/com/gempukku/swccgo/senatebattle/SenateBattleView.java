@@ -218,7 +218,6 @@ public final class SenateBattleView {
         d.put("cardId", senator.getCardId());
         d.put("politics", table.politics(senator));
         d.put("printedPolitics", senator.getPolitician().getPolitics());
-        d.put("objectives", SenateBattleTable.politicsOf(senator.getPolitician()) - senator.getPolitician().getPolitics());
         d.put("forfeit", table.forfeit(senator));
         d.put("leader", senator.isLeader());
         d.put("crossed", senator.hasCrossed());
@@ -235,6 +234,7 @@ public final class SenateBattleView {
         p.put("name", politician.getName());
         p.put("portrait", SenateBattleLeaders.portrait(politician));
         p.put("politics", SenateBattleTable.politicsOf(politician));
+        p.put("objectives", SenateBattleTable.politicsOf(politician) - politician.getPolitics());
         p.put("ability", politician.getAbility());
         p.put("forfeit", politician.getForfeit());
         p.put("agendas", SenateBattleLeaders.agendas(politician.getAgendas()));
