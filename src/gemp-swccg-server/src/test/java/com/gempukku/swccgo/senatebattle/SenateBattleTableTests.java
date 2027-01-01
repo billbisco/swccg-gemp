@@ -1106,6 +1106,39 @@ public class SenateBattleTableTests {
         }
     }
 
+    /** As in every game: a unique Interrupt once each turn, and a motion is a turn here. */
+    @Test
+    public void aUniqueInterruptIsPlayedOncePerMotion() {
+        Battle battle = turn(LIGHT, "yarua", "lottdod", plain());
+        PhysicalCard vote = battle.toHand(LIGHT, Tactic.VOTE_NOW);
+        battle.joins(LIGHT, Politician.VALORUM);
+        battle.joins(LIGHT, Politician.PALPATINE);
+        refresh(battle, LIGHT);
+        assertNull(battle.side(LIGHT).barredAsUnique(vote));
+        battle.choose(LIGHT, "vote_now");
+        // this deck has one of each card: the same one again stands for another copy
+        battle.toHand(LIGHT, Tactic.VOTE_NOW);
+        refresh(battle, LIGHT);
+        assertFalse(battle.can(LIGHT, "vote_now"));
+        assertEquals("played", battle.side(LIGHT).barredAsUnique(vote));
+        battle.table.nextMotion(battle.side(LIGHT));
+        assertNull("the next motion is another turn", battle.side(LIGHT).barredAsUnique(vote));
+    }
+
+    @Test
+    public void uniqueEffectsAndSenatorsAreThereOnce() {
+        Battle battle = turn(LIGHT);
+        PhysicalCard add = battle.toHand(LIGHT, Tactic.ADD);
+        refresh(battle, LIGHT);
+        battle.choose(LIGHT, "add");
+        EffectOnTable effect = battle.side(LIGHT).getEffects().get(0);
+        effect.setSenator(battle.toHand(LIGHT, Politician.LEIA));
+        assertEquals("also when it has been used", "table", battle.side(LIGHT).barredAsUnique(add));
+        battle.joins(LIGHT, Politician.YARUA);
+        assertEquals("here", battle.side(LIGHT).barredAsUnique(battle.game.getGameState().getAllPermanentCards().stream()
+                .filter(c -> c.getOwner().equals(LIGHT) && Politician.YARUA.getBlueprintId().equals(c.getBlueprintId(true))).findFirst().orElseThrow()));
+    }
+
     @Test
     public void mightOfTheRepublic() {
         Battle battle = with(LIGHT, Tactic.MIGHT);

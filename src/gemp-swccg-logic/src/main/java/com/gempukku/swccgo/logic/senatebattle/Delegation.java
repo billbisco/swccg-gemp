@@ -1,11 +1,13 @@
 package com.gempukku.swccgo.logic.senatebattle;
 
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.game.PhysicalCard;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
@@ -33,6 +35,8 @@ public final class Delegation {
     private volatile Integer _bannedDestiny;
     private volatile int _attrition;
     private volatile int _battleDamage;
+    /** The titles of the unique Interrupts played on this motion. */
+    private final Set<String> _played = Collections.synchronizedSet(new HashSet<>());
     /** Cards the player has seen and knows the place of; a Reserve Deck is not shuffled after the start unless a card says so. */
     private final Set<PhysicalCard> _seen = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
@@ -265,8 +269,36 @@ public final class Delegation {
         _bannedDestiny = null;
         _attrition = 0;
         _battleDamage = 0;
+        _played.clear();
         for (Senator senator : _floor)
             senator.newMotion();
+    }
+
+    /** Notes that an Interrupt is played; also one that is canceled has been played. */
+    public void plays(PhysicalCard card) {
+        if (isUnique(card))
+            _played.add(card.getBlueprint().getTitle());
+    }
+
+    /**
+     * Why uniqueness forbids this card of the side now, or null: "played", a copy of this unique Interrupt has been played on
+     * this motion, which is a turn here; "table", a copy of this unique Effect is on the table; "here", this politician is at
+     * the Senate.
+     */
+    public String barredAsUnique(PhysicalCard card) {
+        Politician politician = Politician.forBlueprint(card.getBlueprintId(true));
+        if (politician != null)
+            return find(politician) != null ? "here" : null;
+        Tactic tactic = Tactic.forBlueprint(card.getBlueprintId(true));
+        if (tactic == null || !isUnique(card))
+            return null;
+        if (tactic.isInterrupt())
+            return _played.contains(card.getBlueprint().getTitle()) ? "played" : null;
+        return tactic.stays() && count(tactic) > 0 ? "table" : null;
+    }
+
+    private static boolean isUnique(PhysicalCard card) {
+        return card.getBlueprint().getUniqueness() == Uniqueness.UNIQUE;
     }
 
     public void sees(PhysicalCard card) {

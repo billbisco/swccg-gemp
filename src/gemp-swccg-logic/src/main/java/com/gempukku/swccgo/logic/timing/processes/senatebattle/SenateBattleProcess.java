@@ -513,8 +513,7 @@ public class SenateBattleProcess implements GameProcess {
                 case ADD:
                 case OUTRAGE:
                 case DEFER:
-                    if (side.getUnused(tactic) == null)
-                        addCard(choices, side, card, "", tactic.getText(), null, null);
+                    addCard(choices, side, card, "", tactic.getText(), null, null);
                     break;
                 case KEDER:
                     for (Senator target : _table.getForfeitable(other))
@@ -1243,7 +1242,7 @@ public class SenateBattleProcess implements GameProcess {
         Set<String> found = new HashSet<>();
         for (PhysicalCard card : hand(game, side)) {
             Tactic tactic = tactic(card);
-            if (tactic != null && tactic.isFor(when) && _table.cost(tactic.getForce()) <= force(game, side) && !isSilencedByFilibuster(tactic) && found.add(card.getBlueprintId(true)))
+            if (tactic != null && tactic.isFor(when) && _table.cost(tactic.getForce()) <= force(game, side) && !isSilencedByFilibuster(tactic) && side.barredAsUnique(card) == null && found.add(card.getBlueprintId(true)))
                 cards.add(card);
         }
         return cards;
@@ -1290,6 +1289,8 @@ public class SenateBattleProcess implements GameProcess {
         else
             put(game, card, Zone.USED_PILE);
         side.sees(card);
+        if (tactic.isInterrupt())
+            side.plays(card);
         game.getGameState().sendMessage(side.getSeat() + " plays " + GameUtils.getCardLink(card));
         _table.event(game, "card", side).card(played).with("amount", cost).with("target", target == 0 ? null : target).text(side.getName() + " plays " + played.title() + (played.title().endsWith("!") ? "" : "."));
     }

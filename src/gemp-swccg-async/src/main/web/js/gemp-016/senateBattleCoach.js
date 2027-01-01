@@ -30,6 +30,12 @@ var SenateBattleCoach = (function () {
                 var top = deploys.reduce(function (x, o) { return !x || (o.value || 0) > (x.value || 0) ? o : x; }, null), it = top && ".sb-hand [data-hand='" + idOf(top.card) + "']";
                 if (top && me.seats <= 1)
                     tip("deploy", "Bring in a senator", "You have " + me.force + " Force. Each card shows its price and the politics it gives you. " + after(top.label, "Deploy") + " gives the most: " + top.value + ".", [it, ".sb-purse"]);
+                if (now.barred)
+                    tip("unique", "The dot \u2022 means unique", {
+                        played: "You have played " + now.barred.title + " already. In Star Wars CCG, a unique Interrupt can be played only once each turn. Here, a motion is a turn.",
+                        table: "You have " + now.barred.title + " on the table. In Star Wars CCG, you can have only one copy of a unique card there.",
+                        here: now.barred.title + " is at the Senate already. In Star Wars CCG, you can have only one copy of a unique character on the table."
+                    }[now.barred.barred], [".sb-hand [data-hand='" + now.barred.cardId + "']"], true);
                 if (places.whips.length)
                     tip("whip", "Keep " + after(places.whips[0].label, "Whip"), "This senator disagrees and will leave you for " + them.name + ". Whip the senator, and nobody leaves.", [".sb-do-whip"]);
                 if (top)
