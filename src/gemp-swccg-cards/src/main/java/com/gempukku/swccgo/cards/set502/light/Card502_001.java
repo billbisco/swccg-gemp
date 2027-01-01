@@ -35,6 +35,7 @@ public class Card502_001 extends AbstractAlien {
         super(Side.LIGHT, 3, 2, 2, 2, 3, "Fixer", Uniqueness.UNIQUE, ExpansionSet.CAMPAIGN, Rarity.PM);
         setLore("Runs Tosche Station in Anchorhead. Camie's boyfriend. Complains about strangers, then lies to stormtroopers for them.");
         setGameText("Adds 2 to power of anything he pilots. Deploys -1 to same site as Camie. Once per game, when opponent initiates a battle at same site, may use 2 Force to cancel that battle.");
+        hideFromDeckBuilder(); // only the story campaigns have it
         addIcons(Icon.PILOT);
     }
 

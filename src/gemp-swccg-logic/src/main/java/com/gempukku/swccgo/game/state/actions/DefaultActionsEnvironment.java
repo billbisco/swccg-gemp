@@ -114,7 +114,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         }
         stampCause(effectResult);
         _effectResults.add(effectResult);
-        if (_swccgGame.getGameState().getStory() != null)
+        if (_swccgGame.getGameState() != null && _swccgGame.getGameState().getStory() != null)
             StoryRules.happened(_swccgGame, effectResult);
         AchievementListener listener = _swccgGame.getAchievementListener();
         if (listener == null)
@@ -731,7 +731,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         _swccgGame.getGameState().iterateCardsWithCardPileActions(cardPileVisitor, playerId);
         allActions.addAll(cardPileVisitor.getActions());
 
-        if (_swccgGame.getGameState().getStory() != null)
+        if (_swccgGame.getGameState() != null && _swccgGame.getGameState().getStory() != null)
             allActions.addAll(StoryRules.getTopLevelActions(_swccgGame, playerId));
 
         return allActions;

@@ -31,6 +31,7 @@ public class Card502_002 extends AbstractImperial {
         super(Side.DARK, 2, 3, 2, 3, 4, "Captain Kosh", Uniqueness.UNIQUE, ExpansionSet.CAMPAIGN, Rarity.PM);
         setLore("Leader of the sandtroopers at the Mos Eisley docks. Writes his reports before he asks his questions.");
         setGameText("Once per turn, during your deploy phase, may deploy one Sandtrooper from Reserve Deck to same site; reshuffle.");
+        hideFromDeckBuilder(); // only the story campaigns have it
         addIcons(Icon.WARRIOR);
         addKeywords(Keyword.LEADER);
     }
