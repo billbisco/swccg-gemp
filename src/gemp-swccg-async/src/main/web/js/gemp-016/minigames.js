@@ -9,7 +9,7 @@ var Minigames = {
         { id: "sabacc", name: "Sabacc", image: "images/sabacc/people/lando-light.jpg", focus: "50% 30%",
             line: "Lando took everything you own. Win your way back to Cloud City, one table at a time.",
             teaches: "sabacc, wild cards, clone cards and how to win back your credits",
-            url: "/sabacc/table", start: { dealer: "rkik", deckChoice: "sabacc", stakes: "fun" }, page: "sabacc.html", more: "hall.html" },
+            url: "/sabacc/table", start: { dealer: "rkik", deckChoice: "sabacc", stakes: "fun" }, page: "sabacc.html", more: "hall.html", friend: "friend.html" },
         { id: "podrace", name: "Podracing", image: "images/podrace/race-anakin.webp", focus: "50% 50%",
             line: "Win the most race destiny, turn after turn, and cross the line first.",
             teaches: "Podracing, damaged Podracers and not to anger a Dug",
@@ -77,9 +77,32 @@ var Minigames = {
             }
             if (!who.guest && !who.loggedIn)
                 $(".mg-list button, .mg-story").prop("disabled", true);
+            var back = who.loggedIn ? Visitor.comingBack() : null;
+            if (back) {
+                window.location.replace(back);
+                return;
+            }
             if (wanted)
                 $("#mg-" + wanted.id + " .mg-play").trigger("click");
             Minigames.story();
+            Minigames.seats();
+        });
+    },
+
+    /** People who wait for somebody at a table right now. */
+    seats: function () {
+        $.ajax({
+            url: GEMP_SERVER + "/friend", dataType: "json", timeout: 20000,
+            success: function (body) {
+                var box = $(".mg-seats").empty();
+                $.each((body && body.seats || []).slice(0, 6), function (i, seat) {
+                    box.append($("<a class='mg-seat'></a>").attr("href", "friend.html?code=" + encodeURIComponent(seat.code))
+                        .append($("<img alt=''>").attr("src", seat.portrait))
+                        .append($("<span></span>").append($("<b></b>").text(seat.host)).append(document.createTextNode(" waits at a " + seat.name + " table")))
+                        .append("<em>Sit down</em>"));
+                });
+            },
+            complete: function () { setTimeout(Minigames.seats, 15000); }
         });
     },
 
@@ -112,6 +135,8 @@ var Minigames = {
                     Minigames.say(text);
                 });
             }));
+        if (game.friend)
+            words.append($("<a class='mg-friend'></a>").attr("href", game.friend).text("Play a friend"));
         return tile;
     },
 

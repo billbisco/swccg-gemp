@@ -43,6 +43,7 @@ public final class SabaccTableView {
         if (table == null)
             return null;
         return mediator.readSabaccTable(() -> {
+            boolean people = table.isBetweenPlayers();
             SwccgGame game = mediator.getSwccgGame();
             GameState gameState = game.getGameState();
             String dealer = table.getDealerPlayerId();
@@ -125,8 +126,50 @@ public final class SabaccTableView {
                     view.put("decision", d);
                 }
             }
+            if (people)
+                betweenPlayers(view, table, viewer);
             return view;
         });
+    }
+
+    /**
+     * A table of two people (swccg-guild/work#1989): each of them sees the other where the dealer would sit, with the
+     * face the other plays as, and themselves as the one who plays. For the one in the dealer's seat everything turns round.
+     */
+    @SuppressWarnings("unchecked")
+    private static void betweenPlayers(Map<String, Object> view, SabaccTable table, String viewer) {
+        String host = (String) view.get("dealerSeat"), guest = (String) view.get("punter");
+        boolean turned = host.equals(viewer);
+        Map<String, Object> info = new LinkedHashMap<>((Map<String, Object>) view.get("table"));
+        String across = turned ? guest : host;
+        info.put("dealer", across);
+        info.put("portrait", info.get(turned ? "guestPortrait" : "portrait"));
+        info.put("seat", info.get(turned ? "guestSeat" : "hostSeat"));
+        view.put("table", info);
+        view.put("theirBalance", table.getListener().balance(across));
+        if (!turned)
+            return;
+        view.put("role", "punter");
+        view.put("punter", host);
+        view.put("dealerSeat", guest);
+        view.put("balance", table.getListener().balance(host));
+        swap(view, "dealerHand", "punterHand");
+        if (view.get("shoe") instanceof Map)
+            swap((Map<String, Object>) view.get("shoe"), "dealer", "punter");
+        if (view.get("lastResult") instanceof Map) {
+            Map<String, Object> result = (Map<String, Object>) view.get("lastResult");
+            swap(result, "dealerTotal", "punterTotal");
+            swap(result, "dealerCards", "punterCards");
+            result.put("change", -((Number) result.get("change")).intValue());
+            Object winner = result.get("winner");
+            result.put("winner", "dealer".equals(winner) ? "punter" : "punter".equals(winner) ? "dealer" : winner);
+        }
+    }
+
+    private static void swap(Map<String, Object> map, String a, String b) {
+        Object was = map.get(a);
+        map.put(a, map.get(b));
+        map.put(b, was);
     }
 
     /** The last hand's showdown, or null before any: both hands as revealed, and the card the dealer changed, if any. */

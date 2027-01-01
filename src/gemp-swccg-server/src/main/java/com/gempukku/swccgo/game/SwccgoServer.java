@@ -465,10 +465,22 @@ public class SwccgoServer extends AbstractServer {
      * to the account it counts for (a guest who signed up mid-game). Seats not in the map count under their own id.
      */
     public void recordGame(SwccgGameMediator mediator, String tournamentName, Map<String, String> accountNames) {
-        // A visitor has no account to keep a history, a replay or achievements for (swccg-guild/work#1988)
+        // A visitor has no account to keep a history or a replay for (swccg-guild/work#1988)
         for (SwccgGameParticipant participant : mediator.getPlayersPlaying())
-            if (com.gempukku.swccgo.guest.GuestIdentity.isGuestId(participant.getPlayerId()))
+            if (com.gempukku.swccgo.guest.GuestIdentity.isGuestId(participant.getPlayerId())) {
+                final String guestId = participant.getPlayerId();
+                mediator.addGameResultListener(new GameResultListener() {
+                    @Override
+                    public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons, String winnerSide, String loserSide) {
+                        _gameRecorder.keepForGuest(mediator, guestId);
+                    }
+
+                    @Override
+                    public void gameCancelled() {
+                    }
+                });
                 return;
+            }
         Map<String, String> deckNames = new HashMap<String, String>();
         for (SwccgGameParticipant participant : mediator.getPlayersPlaying())
             deckNames.put(participant.getPlayerId(), participant.getDeck().getDeckName());

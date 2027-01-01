@@ -2,7 +2,6 @@ package com.gempukku.swccgo.async.handler;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.gempukku.swccgo.achievements.AchievementAwardDAO;
 import com.gempukku.swccgo.achievements.AchievementBoard;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.EventAchievementPage;
@@ -39,12 +38,10 @@ import java.util.Set;
  * GET /achievements/event?event=KEY lists every achievement earned in that event, and who earned it.
  */
 public class AchievementsRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
-    private final AchievementAwardDAO _awards;
     private final LongRunningEventService _events;
 
     public AchievementsRequestHandler(Map<Type, Object> context) {
         super(context);
-        _awards = extractObject(context, AchievementAwardDAO.class);
         _events = extractObject(context, LongRunningEventService.class);
     }
 

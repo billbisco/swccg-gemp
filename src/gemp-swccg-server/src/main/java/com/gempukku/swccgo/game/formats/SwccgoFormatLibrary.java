@@ -99,6 +99,9 @@ public class SwccgoFormatLibrary {
                     String occupancyDate = (String) formatDef.get("occupancyDate");
                     if (occupancyDate != null)
                         format.setOccupancyDate(java.time.LocalDate.parse(occupancyDate));
+                    String textsFrom = (String) formatDef.get("textsFrom"), textsUntil = (String) formatDef.get("textsUntil");
+                    if (textsFrom != null)
+                        format.setTextsInForce(java.time.LocalDate.parse(textsFrom), textsUntil == null ? null : java.time.LocalDate.parse(textsUntil));
 
                     Long minDeckSize = (Long) formatDef.get("minDeckSize");
                     Long maxDeckSize = (Long) formatDef.get("maxDeckSize");

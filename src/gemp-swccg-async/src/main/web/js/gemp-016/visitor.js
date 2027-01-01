@@ -53,6 +53,43 @@ var Visitor = {
         return $("<a class='visitor-account'></a>").attr("href", Visitor.accountUrl()).text(text || "Create free account");
     },
 
+    /** What each minigame has to do with the card game it comes from (Senate Politics says it on its own page). */
+    NEXT: {
+        sabacc: "In the full game, sabacc is a card you play in the middle of a battle for Cloud City, and the winner takes a card.",
+        podrace: "In the full game the Podrace runs while your armies fight, and you draw race destiny just like this.",
+        lightsaber: "In the full game Luke and Vader meet like this too, with a whole war around them.",
+        womphunt: "In the full game creatures prowl the table, and destiny decides their ferocity too."
+    },
+
+    /** "You earned Lucky. ..." for what waits for a visitor's account, or null. */
+    waiting: function (names) {
+        if (!names || !names.length)
+            return null;
+        var last = names[names.length - 1], more = names.length - 1;
+        return "You earned " + last + (more ? " and " + more + (more === 1 ? " other achievement" : " other achievements") : "")
+            + ". A free account keeps " + (more ? "them" : "it") + ", and your Sabacc story.";
+    },
+
+    /** Somebody has to sign up before they can go on: where to, once they come back to Play with an account. */
+    comeBackTo: function (page) {
+        try {
+            window.localStorage.setItem("gempAfterAccount", JSON.stringify({ page: page, at: Date.now() }));
+        } catch (e) {
+            // storage is blocked: they find the way from the minigames page
+        }
+    },
+
+    /** The page kept by comeBackTo within the last hour, once; else null. */
+    comingBack: function () {
+        try {
+            var kept = JSON.parse(window.localStorage.getItem("gempAfterAccount"));
+            window.localStorage.removeItem("gempAfterAccount");
+            return kept && Date.now() - kept.at < 3600000 && /^friend\.html\?code=[A-Z0-9]+$|^friend\.html$/.test(kept.page) ? kept.page : null;
+        } catch (e) {
+            return null;
+        }
+    },
+
     /** The end of a game: a visitor's links lead to the minigames, and one card says what an account adds. */
     ending: function (box, game) {
         if (!Visitor.guest())
@@ -64,10 +101,24 @@ var Visitor = {
             if (!again)
                 $(this).text("More minigames");
         });
-        if (!box.find(".visitor-card").length)
-            box.append($("<div class='visitor-card'></div>")
-                .append($("<p></p>").text("A free account lets you earn achievements, bet credits and play other people."))
-                .append(Visitor.button()));
+        if (box.find(".visitor-card").length)
+            return;
+        var card = $("<div class='visitor-card'></div>").appendTo(box);
+        var next = Visitor.NEXT[game];
+        if (next)
+            card.append($("<p class='visitor-next'></p>").text(next + " ").append("<a href='guest.html?side=light&amp;bot=ozzel'>Try the full game</a>"));
+        var why = $("<p></p>").text("A free account lets you earn achievements, bet credits and play other people.").appendTo(card);
+        var button = Visitor.button().appendTo(card);
+        // The server has just put away what this game earned
+        setTimeout(function () {
+            $.ajax({ type: "POST", url: GEMP_SERVER + "/guest/visit", dataType: "json", timeout: 20000, success: function (who) {
+                var text = Visitor.waiting(who.earned);
+                if (text) {
+                    why.text(text);
+                    button.text("Keep it");
+                }
+            } });
+        }, 1200);
     },
 
     /** After a boss: go on, or keep the story for good. Going on is the big button. */

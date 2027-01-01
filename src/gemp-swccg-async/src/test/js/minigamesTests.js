@@ -22,3 +22,22 @@ assert.strictEqual(Minigames.gamePage(Minigames.byId('podrace'), {gameId: 'a b'}
 assert.strictEqual(Minigames.gamePage(Minigames.byId('womphunt'), {matchId: 'ABCD'}), 'wompHunt.html?matchId=ABCD');
 assert.strictEqual(Minigames.gamePage(Minigames.byId('podrace'), {error: 'no'}), null);
 console.log('ok');
+
+// What waits for a visitor's account, and where a new account comes back to
+const store = {};
+global.window = {localStorage: {getItem: (k) => k in store ? store[k] : null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; }}};
+const Visitor = require(path.join(path.dirname(path.resolve(process.argv[2])), 'visitor.js'));
+assert.strictEqual(Visitor.waiting([]), null);
+assert.strictEqual(Visitor.waiting(['Lucky']), 'You earned Lucky. A free account keeps it, and your Sabacc story.');
+assert.strictEqual(Visitor.waiting(['Lucky', 'Wild Card', 'Fleeced']), 'You earned Fleeced and 2 other achievements. A free account keeps them, and your Sabacc story.');
+Visitor.comeBackTo('friend.html?code=ABC234');
+assert.strictEqual(Visitor.comingBack(), 'friend.html?code=ABC234');
+assert.strictEqual(Visitor.comingBack(), null);
+Visitor.comeBackTo('https://elsewhere.example/');
+assert.strictEqual(Visitor.comingBack(), null);
+
+const Friend = require(path.join(path.dirname(path.resolve(process.argv[2])), 'friend.js'));
+assert.strictEqual(Friend.link({origin: 'https://swccg.com', pathname: '/play/friend.html'}, 'ABC234'), 'https://swccg.com/play/friend.html?code=ABC234');
+for (const table of Friend.TABLES)
+    assert.ok(fs.existsSync(path.join(web, table.image)), table.image);
+console.log('ok 2');

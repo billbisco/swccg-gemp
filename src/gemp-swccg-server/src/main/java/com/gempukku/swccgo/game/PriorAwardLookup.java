@@ -41,7 +41,9 @@ public final class PriorAwardLookup implements SwccgGameMediator.PriorAwards {
         Set<String> ids = new HashSet<>();
         try {
             Integer accountId = accountId(playerId);
-            if (accountId != null)
+            if (com.gempukku.swccgo.guest.GuestIdentity.isGuestId(playerId))
+                ids.addAll(_awards.waitingForGuest(playerId));
+            else if (accountId != null)
                 ids.addAll(_awards.ownedAchievementIds(accountId));
         } catch (RuntimeException ex) {
             LOG.warn("Could not read prior achievements for {}", playerId, ex);

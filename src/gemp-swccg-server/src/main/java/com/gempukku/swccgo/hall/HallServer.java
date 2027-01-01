@@ -1242,6 +1242,59 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /**
+     * Opens a sabacc table for two people (swccg-guild/work#1989): the host in the dealer's seat and a guest, both with
+     * the same house deck and {@link com.gempukku.swccgo.sabacc.SabaccPlayersPoints} to play for. Each plays as one of
+     * the house's gamblers. The chat is open to both; others may watch unless it is private.
+     *
+     * @param dealerId whose table it is: the kind of sabacc, the deck, and the host's face
+     */
+    public String createSabaccTableForTwo(Player host, Player guest, String dealerId, boolean isPrivate) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        com.gempukku.swccgo.sabacc.SabaccDealers dealers = com.gempukku.swccgo.sabacc.SabaccDealers.get();
+        final com.gempukku.swccgo.sabacc.SabaccDealers.Dealer seat = dealers.byId(dealerId);
+        if (seat == null)
+            throw new HallException("Choose a table");
+        if (host.getName().equals(guest.getName()))
+            throw new HallException("You can't play yourself");
+        final com.gempukku.swccgo.sabacc.SabaccDealers.Dealer across = dealers.acrossFrom(seat);
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(host, true);
+            verifyNotExceedingMaxTables(guest, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(guest.getName(), seat.deck(seat.getName() + "'s sabacc deck")),
+                    new SwccgGameParticipant(host.getName(), seat.deck(seat.getName() + "'s sabacc deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("sabacc");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable table = new com.gempukku.swccgo.logic.sabacc.SabaccTable(host.getName(),
+                    seat.getVariant(), true, 1, new com.gempukku.swccgo.sabacc.SabaccPlayersPoints(host.getName()), 0)
+                    .withBetweenPlayers(true).withLair(seat.getLair());
+            String gameId = createGame(null, null, new SwccgUuid().generateNewTableId(), participants, null, format, "Sabacc",
+                    seat.getVariant().getName() + " Sabacc for two",
+                    !isPrivate, true, true, true, false, 180, 60, isPrivate, null, null, null, true,
+                    mediator -> {
+                        mediator.setSabaccTable(table);
+                        mediator.setMiniGame(MiniGameTables.record("sabacc-two", null, seat.getId(), 0, null));
+                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(seat, true, false, isPrivate, false));
+                        info.put("people", true);
+                        info.put("housePays", 1.0);
+                        info.put("minBet", 1);
+                        info.put("maxBet", 0);
+                        info.put("hostSeat", seat.getName());
+                        info.put("guestSeat", across.getName());
+                        info.put("guestPortrait", "images/sabacc/" + across.getArt());
+                        mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
     /** What the game page shows at a sabacc table: the dealer, the variant, the dealer's lair art. */
     private static String sabaccTableInfo(com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer, boolean forFun,
                                           boolean fairDecks, boolean isPrivate, boolean bestValuesAid) {

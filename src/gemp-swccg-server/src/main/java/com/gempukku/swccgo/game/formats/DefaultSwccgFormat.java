@@ -37,6 +37,9 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     private boolean _startingCredits;
     // Virtual Modern occupancy: former PC ids rewrite to 701/702 when this date is strictly before until
     private LocalDate _occupancyDate;
+    // A dated pool: its first and last day. Older texts that were in force on one of them are legal; no last day = still open
+    private LocalDate _textsFrom;
+    private LocalDate _textsUntil;
     private CardTextSelection _cardTexts;
 
     @Override
@@ -223,6 +226,23 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
         _multipleObjectives = multipleObjectives;
     }
 
+    protected void setTextsInForce(LocalDate from, LocalDate until) {
+        _textsFrom = from;
+        _textsUntil = until;
+    }
+
+    /** Whether this older text was in force on a day of this format's period. Without a period (every format but the dated pools): no. */
+    private boolean isTextOfPeriod(String blueprintId) {
+        if (_textsFrom == null)
+            return false;
+        SwccgCardBlueprint card = _library.getSwccgoCardBlueprint(blueprintId);
+        TextState state = card == null ? null : card.getTextState();
+        if (state == null || state.supersededOn() == null || !state.supersededOn().isAfter(_textsFrom))
+            return false;
+        // The first text of a card was there from its set on; the day GEMP has for it can be that of the oldest picture that was found
+        return TextState.ORIGINAL.equals(TextState.stateOf(blueprintId)) || _textsUntil == null || state.printedOn() != null && !state.printedOn().isAfter(_textsUntil);
+    }
+
     protected void setOccupancyDate(LocalDate occupancyDate) {
         _occupancyDate = occupancyDate;
     }
@@ -378,11 +398,12 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
 
         // An older text state (2_45o, 2_45d) is legal only where the format allows text states (docs/legacy-versions.md)
         // (an aliased state, 15_1o, is checked by the id in the deck: its base id is the bare card)
-        if (TextState.isTextStateBlueprint(listedBlueprintId) && !_textStates
+        if (TextState.isTextStateBlueprint(listedBlueprintId) && !_textStates && !isTextOfPeriod(listedBlueprintId)
                 && (_cardTexts == null || !_cardTexts.selects(listedBlueprintId)))
             throw new DeckInvalidException("Deck contains an older text of a card, <span class=\"validate-invalid-card-set\">" + fullName + "</span>, not permitted in this format.");
 
-        if (_validCards.contains(blueprintId) || _validCards.contains(listedBlueprintId))
+        if (_validCards.contains(blueprintId) || _validCards.contains(listedBlueprintId)
+                || (_textsFrom != null && TextState.isTextStateBlueprint(listedBlueprintId) && _validCards.contains(TextState.currentIdOf(listedBlueprintId))))
             return;
 
         if (!validSets.isEmpty() && !isValidInSets(listedBlueprintId, validSets) && !isValidInSets(blueprintId, validSets))
@@ -450,6 +471,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
                 .append(_packRule ? "packRule|" : "")
                 .append(_multipleObjectives ? "multipleObjectives|" : "")
                 .append(_occupancyDate != null ? _occupancyDate.toString() + "|" : "")
+                .append(_textsFrom != null ? _textsFrom + "/" + _textsUntil + "|" : "")
                 .append(_downloadBattlegroundRule).append('|')
                 .append(_loreHeroicRule).append('|')
                 .append(_jpSealedRule).append('|')

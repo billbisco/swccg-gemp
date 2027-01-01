@@ -135,6 +135,14 @@ public final class SabaccDealers {
         _dealers = dealers;
     }
 
+    /** The dealer of the other side of the Force who plays the same kind of sabacc, or the same one when there is none. */
+    public Dealer acrossFrom(Dealer dealer) {
+        for (Dealer other : all())
+            if (other.getVariant() == dealer.getVariant() && !other.getSide().equals(dealer.getSide()))
+                return other;
+        return dealer;
+    }
+
     public static SabaccDealers get() {
         return INSTANCE;
     }

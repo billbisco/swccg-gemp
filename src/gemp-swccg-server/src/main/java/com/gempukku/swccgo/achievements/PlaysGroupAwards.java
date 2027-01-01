@@ -33,7 +33,7 @@ public final class PlaysGroupAwards {
     public static boolean atSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable table, String playerId, String achievementId) {
         if (table == null)
             return true;
-        if (table.getDealerPlayerId().equals(playerId))
+        if (table.getDealerPlayerId().equals(playerId) && !table.isBetweenPlayers())
             return false;
         // A scripted table (the campaign's prologue) has rigged hands: only the campaign's own awards, such as Fleeced
         if (table.isScripted())
