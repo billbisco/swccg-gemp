@@ -206,9 +206,14 @@ class Check:
         self.page = self.context.new_page()
         self.page.on('pageerror', lambda e: self.errors.append(str(e).split('\n')[0]))
 
+    def fonts(self):
+        """The page's own fonts are narrower than what stands in for them until they have come."""
+        self.page.evaluate("() => Promise.all([...document.fonts].map(f => f.load().catch(() => 0))).then(() => document.fonts.ready).then(() => 0)")
+
     def resize(self, size):
         self.page.set_viewport_size({'width': size[0], 'height': size[1]})
         # until the page has taken it in, with every picture and movement at its end
+        self.fonts()
         self.page.evaluate("""() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
             document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { a.cancel(); } });
             requestAnimationFrame(done); }, 30))))""")
@@ -245,6 +250,7 @@ class Check:
         self.resize(self.sizes[0])
         self.open(g['page'] + '?gameId=g1', SEEN if seen else {})
         self.page.wait_for_function("o => window[o] && window[o].view && !document.querySelector('[class$=-loading]')", arg=g['obj'])
+        self.fonts()
         self.settle(g)
         if seen and self.page.evaluate("s => { const h = document.querySelector(s); return h && !h.hidden; }", '.%s-help' % g['pre']):
             self.errors.append('the help is in the way, though it has been seen: SEEN needs the name it is kept under now')
