@@ -107,11 +107,17 @@ var OddsPage = (function () {
                     var b = sides.appendChild(el("button", "od-setup-side"));
                     b.dataset.id = s.id;
                     b.dataset.side = s.side;
-                    b.appendChild(that.face(s.deck[0].blueprintId));
+                    // the side's own leader: the card whose name the side carries (Tarkin, not the first card of his deck)
+                    b.appendChild(that.face((s.deck.filter(function (c) { return c.title && c.title.replace(/^[^A-Za-z]+/, "") === s.name; })[0] || s.deck[0]).blueprintId));
                     b.appendChild(el("b", null, s.side === "LIGHT" ? "Light Side" : "Dark Side"));
                     b.appendChild(el("span", null, s.name + (s.side === "LIGHT" ? ": scouts with the A280 rifle, 8D8 and C-3PO" : ": Darth Vader, Assault Rifles and Program Trap")));
                     b.addEventListener("click", function () { choice = s.id; show(); });
                 });
+                if (!body.credits) {
+                    // nothing to bet: for fun, and the other choice is closed
+                    box.querySelector("input[value='fun']").checked = true;
+                    box.querySelector("input[value='credits']").disabled = true;
+                }
                 box.querySelector(".od-setup-credits").textContent = body.credits ? "You have " + credits(body.credits) + ". A win pays " + B.number(body.pays) + " for each credit you bet." : "For fun needs no credits.";
                 show();
             },
