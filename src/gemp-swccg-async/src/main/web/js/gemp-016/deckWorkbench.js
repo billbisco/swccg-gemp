@@ -1,5 +1,5 @@
 /*
- * The deck builder's other layouts, its numbers and its test hand (swccg-guild/work#1794, #1795).
+ * The deck builder's other layouts, its numbers and its test hand (ticket 1794, #1795).
  *
  * Classic is the deck builder as it always was, and stays the layout a player gets without choosing. In Classic this
  * file adds the layout menu to the buttons and nothing else. A new layout is one more entry in DeckLayouts.LIST.

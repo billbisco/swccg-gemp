@@ -17,7 +17,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Premiere - Virtual Block Worlds cutoffs. Refs swccg-guild/work 608.
+ * Premiere - Virtual Block Worlds cutoffs. Refs the ticket board 608.
  */
 public class PeriodBlockFormatsTests {
     private static SwccgCardBlueprintLibrary library;

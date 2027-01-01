@@ -43,7 +43,7 @@ public class Card_7_094_Tests {
     public void LocalDefenseStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("localDefense").getBlueprint();
-        
+
         assertEquals("Local Defense", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

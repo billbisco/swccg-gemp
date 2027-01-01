@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The line that tells a player of an invitation to a table (swccg-guild/work#357). */
+/** The line that tells a player of an invitation to a table (ticket 357). */
 public class TableInvitesWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

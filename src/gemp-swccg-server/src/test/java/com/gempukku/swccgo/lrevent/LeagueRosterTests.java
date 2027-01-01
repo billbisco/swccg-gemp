@@ -10,7 +10,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-/** The director's roster: placeholder names and GEMP accounts in seats (swccg-guild/work#1431, Bill 12 Dec 2026). */
+/** The director's roster: placeholder names and GEMP accounts in seats (ticket 1431, Bill 12 Dec 2026). */
 public class LeagueRosterTests {
 
     private static int[] season(LongRunningEventService service) {

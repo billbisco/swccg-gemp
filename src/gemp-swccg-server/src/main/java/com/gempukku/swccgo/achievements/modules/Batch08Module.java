@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch b08 (swccg-guild/work#1685): the ground war, part 1. Walkers (AT-AT and AT-ST), snowspeeders and other
+ * Batch b08 (ticket 1685): the ground war, part 1. Walkers (AT-AT and AT-ST), snowspeeders and other
  * T-47s, speeder bikes and the Endor ground war. Rows in {@code /achievements/catalog-b08.json}.
  * Each row is earned at most once per player per game.
  */

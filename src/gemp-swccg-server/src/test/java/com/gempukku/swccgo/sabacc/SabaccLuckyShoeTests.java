@@ -13,7 +13,7 @@ import java.util.Random;
 import static com.gempukku.swccgo.sabacc.SabaccTableTests.*;
 import static org.junit.Assert.assertTrue;
 
-/** The Test-only lucky shoe (swccg-guild/work#1802) deals the punter two plain cards making 9–11, and still lets them lose. */
+/** The Test-only lucky shoe (ticket 1802) deals the punter two plain cards making 9–11, and still lets them lose. */
 public class SabaccLuckyShoeTests {
 
     private static JSONObject byId(JSONArray decks, String id) {

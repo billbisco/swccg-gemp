@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * Set: Virtual Block 5
- * Type: 
+ * Type:
  * Title: Jedi Advisor (V)
  * Original version of 1250_39: the Virtual Block 5 release sheet (2009-12-07) text.
  * Superseded by the PC website card list text (PC-E1, by 2012-07-21: "cancelled" for "canceled" (the block list and the Virtual master list agree on "cancelled" in every capture)), the current card.

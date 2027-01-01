@@ -120,6 +120,7 @@ var AsteroidPanel = Class.extend({
         this.panel = $("<div id='create-asteroids' class='table-form inner-table-form lightsaber-setup senate-setup' style='display:none'></div>");
         this.panel.append("<h1 class='play-form-heading'>Asteroid Dogfight <span class='sabacc-beta-tag senate-beta-tag'>Beta</span></h1>");
         this.panel.append("<p class='play-subtitle'>Two ships in an asteroid field. Three hits destroy a ship, and an Asteroid Field drawn at the right moment does it at once. Keep track of yours.</p>");
+        this.panel.append("<p class='play-subtitle'><a href='friend.html?game=asteroids'>Dogfight a friend instead</a>: you send a link, they take the other side.</p>");
         this.shipCards = $("<div class='lightsaber-duelists' role='radiogroup' aria-label='Your ship'></div>");
         this.about = $("<div class='lightsaber-about' aria-live='polite'></div>");
         this.panel.append(this.part("Your ship", this.shipCards).append(this.about));

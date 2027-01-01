@@ -21,7 +21,7 @@ import static org.junit.Assert.fail;
 
 /**
  * Virtual Modern replaced (701) and blanked (702) cards: Open copies the PC set list;
- * Anything Goes includes 701 and 702. Refs swccg-guild/work 600.
+ * Anything Goes includes 701 and 702. Refs the ticket board 600.
  */
 public class ReplacedBlankedSetsTests {
     private static SwccgCardBlueprintLibrary library;

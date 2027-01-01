@@ -39,7 +39,7 @@ import java.util.function.Predicate;
 
 /**
  * Real attacks, duels, lightsaber combats and sabacc hands as replay files for the game page, which bots rarely get to
- * (swccg-guild/work#1458, #25): each for two players, and all but the attack once more between two of three.
+ * (ticket 1458, #25): each for two players, and all but the attack once more between two of three.
  * Not a test: run main.
  * <pre>FightsReplayDump outDir</pre>
  */

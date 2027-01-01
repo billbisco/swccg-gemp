@@ -1,4 +1,4 @@
-# Batch b29 (swccg-guild/work#1718, part of #1707)
+# Batch b29 (ticket 1718, part of #1707)
 
 Source: [proposals/pass3-factions-and-classes.md](proposals/pass3-factions-and-classes.md) sections F (Starships) and G (Vehicles), and [proposals/pass3-locations-and-combos.md](proposals/pass3-locations-and-combos.md) sections B2 (combo-card rows) and B3 (starting credits). No row in these sections has an inverse row (each says "none" with its §3 reason).
 Detection: `achievements/modules/Batch29Module.java`. Tests: `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b29/` (harnesses `B29Harness`, `CreditsHarness`, `KesselRunHarness`).

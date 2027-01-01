@@ -1,4 +1,4 @@
-# Batch b08: the ground war, part 1 (swccg-guild/work#1685, part of #1673)
+# Batch b08: the ground war, part 1 (ticket 1685, part of #1673)
 
 Proposal: [proposals/ground-war.md](proposals/ground-war.md), sections "Walkers (AT-AT and AT-ST)",
 "Snowspeeders and other T-47s", "Speeder bikes and the Endor ground war". 17 achiever rows + 1 inverse row, all built.

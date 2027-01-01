@@ -68,7 +68,7 @@ src/gemp-swccg-server/src/main/resources/draft/cube_building/
 The card mapping process requires an up-to-date card database that EXCLUDES playtesting cards (set 501).
 
 ```bash
-bin/regen-blueprint-db   # fresh local copy; never commit it (the workflow does, swccg-guild/work#284)
+bin/regen-blueprint-db   # fresh local copy; never commit it (the workflow does, ticket 284)
 ```
 
 **Why this matters:** The CardDataExporter automatically excludes set501 cards via a filter. If this step is skipped or uses old data, playtesting cards will appear in the cube.
@@ -82,7 +82,7 @@ grep -c '"cardId": "501_' src/gemp-swccg-cards/src/main/resources/card_blueprint
 ### Step 3: Decide which printing a name stands for
 
 The database has every printing, so one name often has several ids. `bin/map_card_names_to_ids` chooses on purpose
-(swccg-guild/work#342):
+(ticket 342):
 
 | In the CSV | Card |
 |---|---|
@@ -367,7 +367,7 @@ mkdir -p src/gemp-swccg-server/src/main/resources/draft/cube_building/my_cube
 # - cube_worlds_darkside.csv
 
 # 3. Update card database
-bin/regen-blueprint-db   # fresh local copy; never commit it (the workflow does, swccg-guild/work#284)
+bin/regen-blueprint-db   # fresh local copy; never commit it (the workflow does, ticket 284)
 
 # 4. Map the names (Step 3 says which printing a name gets), then read the *_log.json files
 CUBE_DIR="src/gemp-swccg-server/src/main/resources/draft/cube_building/my_cube"

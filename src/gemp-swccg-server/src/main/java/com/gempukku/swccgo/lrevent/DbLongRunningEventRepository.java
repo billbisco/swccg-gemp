@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * JDBC store for a long-running event. Tables are created on first use.
  * Rollback is DROP TABLE lr_notice_seen, lr_token, lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event.
- * swccg-guild/work#1428.
+ * ticket 1428.
  */
 public class DbLongRunningEventRepository implements LongRunningEventRepository {
     /** Existing Play and Test tables were created before seats could be placeholders. */

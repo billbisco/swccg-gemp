@@ -12,7 +12,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-/** Premiere - Virtual Set 0 to 27: Open as it was at the events of 2014 to 2026. Refs swccg-guild/work 1991. */
+/** Premiere - Virtual Set 0 to 27: Open as it was at the events of 2014 to 2026. Refs the ticket board 1991. */
 public class DatedModernPoolsTests {
     private static final SwccgoFormatLibrary FORMATS = VirtualTableScenario._formatLibrary;
     private static final int NEWEST = 27;
@@ -83,8 +83,8 @@ public class DatedModernPoolsTests {
 
     @Test
     public void PreviewCardsAreLegalBeforeTheirSet() throws Exception {
-        legal(0, "201_12");
-        illegal(0, "201_1", "201_39");
+        legal(0, "201_12", "701_201030");   // the second is Imperial Domination (V), on the preview sheet of September 2014
+        illegal(0, "201_1", "201_30", "201_39");
         legal(3, "204_42");
         illegal(3, "204_1");
         legal(10, "211_1");
@@ -116,6 +116,9 @@ public class DatedModernPoolsTests {
         assertThrows(DeckInvalidException.class, () -> FORMATS.getFormat("open").validateCard("200_99o", false));
         assertThrows(DeckInvalidException.class, () -> FORMATS.getFormat("premiere_block_9_1").validateCard("2_45o", false));
         illegal(7, "2_45o");                // as printed in 1996, replaced long before
+        legal(0, "1_98d");                  // Narrow Escape that cancels the battle, until 31 May 2017
+        legal(4, "1_98d", "1_98");
+        illegal(9, "1_98d");
     }
 
     /** Alter (V) and Dengar With Blaster Carbine (V): the words they had until 31 July 2022 are in GEMP under the number of the Legacy copy only. */

@@ -36,7 +36,7 @@ public class Card_5_175_Tests {
     public void ObsidianSevenStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("obsidianSeven").getBlueprint();
-        
+
         assertEquals("Obsidian 7", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

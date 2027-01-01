@@ -49,7 +49,7 @@ public class Card1108_022o1 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Sand People use a special mask to reclaim exhaled moisture in the hot, harsh environment of Tatooine. Protects by filtering blowing sand and dispersing excess heat.");
         setGameText("Deploy on table. X = the face-up destiny number of your Objective. Once per turn during battle, if all your ability on table is provided by aliens, may choose: Your total ability is +X at a location you occupy for remainder of turn. OR Ignore up to X in battle damage.");
-        
+
         setTextState(new TextState("1108_22", "PC-E1",
                 "Original Virtual Set 8 slip (by 3 December 2007)",
                 LocalDate.of(2007, 12, 3), LocalDate.of(2007, 12, 31)));

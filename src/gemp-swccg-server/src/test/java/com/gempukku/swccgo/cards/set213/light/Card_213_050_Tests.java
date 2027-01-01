@@ -51,7 +51,7 @@ public class Card_213_050_Tests {
     public void HansDiceVStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("dice").getBlueprint();
-        
+
         assertEquals("Han's Dice", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

@@ -1,4 +1,4 @@
-// Test server only (swccg-guild/work#1476): a simple name + password form so agents and testers can
+// Test server only (ticket 1476): a simple name + password form so agents and testers can
 // create an account and sign in on test.swccg.com. index.html loads this file only when the server
 // answers /testAccounts, which it does only when TEST_ACCOUNTS_ENABLED=true (never on Play).
 (function () {

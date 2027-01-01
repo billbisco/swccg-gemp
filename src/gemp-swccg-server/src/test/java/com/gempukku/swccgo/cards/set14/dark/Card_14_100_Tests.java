@@ -39,7 +39,7 @@ public class Card_14_100_Tests {
     public void SenateHovercamStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("senateHovercam").getBlueprint();
-        
+
         assertEquals("Senate Hovercam", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

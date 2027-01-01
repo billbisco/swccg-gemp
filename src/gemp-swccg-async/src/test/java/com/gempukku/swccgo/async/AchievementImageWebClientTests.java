@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Achievement pictures use direct wiki image URLs (swccg-guild/work#1943). */
+/** Achievement pictures use direct wiki image URLs (ticket 1943). */
 public class AchievementImageWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
- * Achievement modules: one class per build batch (swccg-guild/work#1673), so batches built in parallel never edit
+ * Achievement modules: one class per build batch (ticket 1673), so batches built in parallel never edit
  * the same file. A module is {@code com.gempukku.swccgo.achievements.modules.BatchNNModule} (NN = 01..99), a public
  * class implementing {@link AchievementListener} with a public constructor taking a {@link BattleAchievementWatcher.Earn}.
  * Its catalog rows live in {@code /achievements/catalog-bNN.json}. Modules are found once per JVM; each game's

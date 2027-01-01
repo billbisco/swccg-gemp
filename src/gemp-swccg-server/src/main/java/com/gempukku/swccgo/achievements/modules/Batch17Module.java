@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 17 (swccg-guild/work#1694): Force retrieval, Force generation and activation, mains decks and
+ * Batch 17 (ticket 1694): Force retrieval, Force generation and activation, mains decks and
  * Interrupt-heavy play, from achievement-tests/proposals/strategy-and-card-types.md sections 1, 3, 5 and 6.
  * Rows are in catalog-b17.json. Every row is earned at most once per player per game.
  */

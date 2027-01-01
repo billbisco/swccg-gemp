@@ -1,6 +1,6 @@
 # Batch b06: droids, troopers and army units, Jedi, Sith and officers
 
-Ticket swccg-guild/work#1683 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
+Ticket 1683 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
 sections "Droids", "Troopers and army units" and "Jedi, Sith and officers". Catalog rows:
 `src/gemp-swccg-server/src/main/resources/achievements/catalog-b06.json` (group People). Detection:
 `com.gempukku.swccgo.achievements.modules.Batch06Module`. Tests: `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b06/`

@@ -34,7 +34,7 @@ import java.util.List;
  */
 public class Card223_040 extends AbstractUsedInterrupt {
     public Card223_040() {
-        super(Side.LIGHT, 4, Title.Life_Day, Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);       
+        super(Side.LIGHT, 4, Title.Life_Day, Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
         setLore("Wookiees are known to be fierce warriors. Combine high technology with a primitive lifestyle. Escaped Imperial slavery after the Battle of Endor.");
         setGameText("When drawn for destiny, if three Ewoks and/or Wookiees on table, destiny +2. Deploy a bowcaster or Ewok weapon from Lost Pile. OR [upload] an Ewok or Wookiee of power < 6. OR During battle at same site as Part Of The Tribe, add one battle destiny.");
         addIcon(Icon.VIRTUAL_SET_23);
@@ -83,9 +83,9 @@ public class Card223_040 extends AbstractUsedInterrupt {
                             action.appendEffect(
                                     new DeployCardFromLostPileEffect(action, Filters.or(Filters.bowcaster, Filters.Ewok_weapon), false));
                         }
-                }  
+                }
             );
-            actions.add(action);     
+            actions.add(action);
         }
 
         //Add one battle destiny with Part of the Tribe
@@ -109,7 +109,7 @@ public class Card223_040 extends AbstractUsedInterrupt {
                 actions.add(action);
             }
         }
- 
+
         return actions;
     }
 
@@ -117,7 +117,7 @@ public class Card223_040 extends AbstractUsedInterrupt {
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
 
-        modifiers.add(new DestinyWhenDrawnForDestinyModifier(self, self, new OnTableCondition(self, 3, Filters.or(Filters.Wookiee, Filters.Ewok)), 2));  
+        modifiers.add(new DestinyWhenDrawnForDestinyModifier(self, self, new OnTableCondition(self, 3, Filters.or(Filters.Wookiee, Filters.Ewok)), 2));
 
         return modifiers;
     }

@@ -38,7 +38,7 @@ public class OddsWebClientTests {
     @Test
     public void thePageSaysWhatIsDifferent() throws IOException {
         String page = read("odds.html");
-        for (String said : new String[]{"No battles", "from the start", "one of your inserts in their deck at a time", "Missing characters stay missing", "10 turns", "you keep count yourself"})
+        for (String said : new String[]{"No battles", "fires once in your control phase", "from the start", "Missing characters stay missing", "20 turns each", "the higher of their two destiny numbers", "you keep count yourself"})
             assertTrue(page.contains(said), said);
     }
 

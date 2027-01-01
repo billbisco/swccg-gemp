@@ -1,4 +1,4 @@
-// The staged showdown at a sabacc table (swccg-guild/work#1802): the dealer had one card, and then he has another.
+// The staged showdown at a sabacc table (ticket 1802): the dealer had one card, and then he has another.
 // When a finished hand's lastResult carries `swap` {index, from, to, totalBefore, totalAfter, tell}, the table first
 // shows the hands as they truly were ("10 against 10"), then the tell, then that one card turning into the other, and
 // only then the result, the money, the chat lines and the script's next scene. Called rightly, it plays backwards.

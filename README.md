@@ -246,7 +246,7 @@ The `gemp` script provides convenient commands for common development tasks:
 
 ### Game options: deck size, starting credits, timer (and more to come)
 
-* A game is a **format plus game options** (swccg-guild/work#114). The format is the card pool and the options'
+* A game is a **format plus game options** (ticket 114). The format is the card pool and the options'
   defaults; options are chosen at setup and shown as short "chips" next to the unchanged format name
   ("Open · 100 cards · Blitz").
 * Options are defined once, in `gemp-swccg-server/.../game/setup/GameOptions.java`. Each has an id, a kind (mode,

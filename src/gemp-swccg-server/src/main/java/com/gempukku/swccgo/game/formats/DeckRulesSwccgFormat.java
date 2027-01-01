@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A format with the deck rules a table's game options add (swccg-guild/work#142/#144), e.g. "Shields: none". Everything
+ * A format with the deck rules a table's game options add (ticket 142/144), e.g. "Shields: none". Everything
  * is the inner format's (the base format, or the base at a chosen deck size), including its code, so storing and
  * showing the game is unchanged; the options themselves are shown as chips. Only deck validation differs.
  * Built only by {@link SwccgoFormatLibrary#effectiveFormat}.

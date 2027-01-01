@@ -55,7 +55,7 @@ public class Card_7_025_Tests {
     public void KetwolStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("ketwol").getBlueprint();
-        
+
         assertEquals("Ketwol", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

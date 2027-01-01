@@ -43,7 +43,7 @@ public class Card_11_020_Tests {
     public void KeepingTheEmpireOutForeverStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("keepingTheEmpireOutForever").getBlueprint();
-        
+
         assertEquals("Keeping The Empire Out Forever", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

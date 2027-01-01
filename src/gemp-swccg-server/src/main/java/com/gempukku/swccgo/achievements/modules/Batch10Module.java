@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * Batch b10 (ground-war): the Battle of Naboo (Trade Federation army and Gungans), and transports, skiffs,
- * sandcrawlers, landspeeders, swoops and cloud cars. swccg-guild/work#1687.
+ * sandcrawlers, landspeeders, swoops and cloud cars. ticket 1687.
  * <p>
  * Board rows (AAT + MTT + STAP, vehicles in a Landing Craft, characters aboard the Sail Barge, Force generated at
  * Tosche Station) are checked only when a card that can change them deploys or moves, and only for its owner.

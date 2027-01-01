@@ -60,8 +60,8 @@ h1 { margin: 0; text-align: center; font-weight: 800; font-size: 38px; line-heig
     .mg-foot { font-size: 16px; }
 }
 .mg-friend { align-self: center; padding: 8px 12px; color: #b9cdf0; font-size: 17px; }
-.mg-seats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 14px; }
-.mg-seats:empty { display: none; }
+.mg-seats, .mg-tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 14px; }
+.mg-seats:empty, .mg-tables:empty { display: none; }
 .mg-seat { display: flex; align-items: center; gap: 12px; padding: 7px 14px 7px 7px; border: 1px solid #5d8a5b; border-radius: 12px; background: #12201a; color: #f3ecdc; text-decoration: none; }
 .mg-seat img { width: 78px; height: 46px; border-radius: 7px; object-fit: cover; }
 .mg-seat span { flex: 1; min-width: 0; overflow-wrap: anywhere; }

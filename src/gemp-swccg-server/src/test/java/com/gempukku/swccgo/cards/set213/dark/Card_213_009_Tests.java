@@ -47,7 +47,7 @@ public class Card_213_009_Tests {
     public void MargoStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("margo").getBlueprint();
-        
+
         assertEquals("Margo", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

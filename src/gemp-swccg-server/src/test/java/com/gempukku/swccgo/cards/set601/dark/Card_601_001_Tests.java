@@ -66,7 +66,7 @@ public class Card_601_001_Tests {
     public void KnowledgeAndDefenseStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("kad").getBlueprint();
-        
+
         assertEquals("Knowledge And Defense", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -78,7 +78,7 @@ public class Card208_026_BACK extends AbstractObjective {
         }
         return null;
     }
-    
+
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();

@@ -43,7 +43,7 @@ public class Card_112_017_Tests {
     public void PowerOfTheHuttStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("powerOfTheHutt").getBlueprint();
-        
+
         assertEquals("Power Of The Hutt", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -52,7 +52,7 @@ public class Card225_023 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (GameConditions.isDuringBattle(game)) {
-            Filter weaponFilter = Filters.and(Filters.your(self), Filters.at(Filters.adjacentSiteTo(self, Filters.battleLocation)), 
+            Filter weaponFilter = Filters.and(Filters.your(self), Filters.at(Filters.adjacentSiteTo(self, Filters.battleLocation)),
                                               Filters.and(Icon.EPISODE_VII, Filters.or(Filters.blaster, Filters.cannon)));
             if (GameConditions.canSpot(game, self, weaponFilter)) {
 
@@ -115,7 +115,7 @@ public class Card225_023 extends AbstractUsedInterrupt {
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.isDuringBattle(game)
                 && playerId.equals(effectResult.getPerformingPlayerId())
-                && TriggerConditions.weaponJustFired(game, effectResult, 
+                && TriggerConditions.weaponJustFired(game, effectResult,
                     Filters.and(Filters.weapon, Filters.icon(Icon.EPISODE_VII), Filters.not(Filters.lightsaber)))) {
 
             FiredWeaponResult weaponFiredResult = (FiredWeaponResult) effectResult;

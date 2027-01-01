@@ -23,7 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-/** Minigames and the Sabacc story without an account (swccg-guild/work#1988). */
+/** Minigames and the Sabacc story without an account (ticket 1988). */
 public class VisitorMinigameTests {
     private static final String GUEST = "guest-AbCdEfGh1234";
     private final PlayNowTestServer _server = new PlayNowTestServer();

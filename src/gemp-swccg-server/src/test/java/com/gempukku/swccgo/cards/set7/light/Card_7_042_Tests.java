@@ -41,7 +41,7 @@ public class Card_7_042_Tests {
     public void SergeantHollisStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("sergeantHollis").getBlueprint();
-        
+
         assertEquals("Sergeant Hollis", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

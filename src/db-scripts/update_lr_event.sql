@@ -1,4 +1,4 @@
--- Long-running multi-format events. swccg-guild/work#1428.
+-- Long-running multi-format events. ticket 1428.
 -- The Java store also creates these on first use. Rollback:
 --   DROP TABLE lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event;
 

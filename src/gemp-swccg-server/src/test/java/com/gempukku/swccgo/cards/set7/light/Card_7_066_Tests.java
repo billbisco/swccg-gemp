@@ -64,7 +64,7 @@ public class Card_7_066_Tests {
     public void IncomCorporationStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("incom").getBlueprint();
-        
+
         assertEquals("Incom Corporation", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

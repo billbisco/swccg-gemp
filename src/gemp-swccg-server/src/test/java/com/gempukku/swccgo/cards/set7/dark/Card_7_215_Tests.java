@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
  * site. Lost if 'bullseyed' by Luke's T-16 Skyhopper present."
  * Luke's T-16 Skyhopper (102_4): "... May 'bullseye' one Womp Rat per turn. ..."
  * <p>
- * swccg-guild/work#1705: GEMP's Womp Rat looked for Luke's X-34 Landspeeder, so a rat bullseyed by the Skyhopper stayed.
+ * ticket 1705: GEMP's Womp Rat looked for Luke's X-34 Landspeeder, so a rat bullseyed by the Skyhopper stayed.
  */
 public class Card_7_215_Tests {
 

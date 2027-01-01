@@ -23,7 +23,7 @@ import java.lang.reflect.Type;
 import java.util.*;
 
 /**
- * Sabacc tables (swccg-guild/work#89). A table is a GEMP game: the AI dealer deals hands of sabacc on the game engine
+ * Sabacc tables (ticket 89). A table is a GEMP game: the AI dealer deals hands of sabacc on the game engine
  * (the cards are shown being drawn and revealed), the punter bets each hand, and others may watch and chat unless the
  * table is private. This handler only lists what a table can be set up with and opens one.
  *
@@ -33,7 +33,7 @@ import java.util.*;
  *   answers {gameId}</li>
  *   <li>GET /sabacc/view/{gameId}: the table as this viewer sees it, for the sabacc table page</li>
  *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
- *   <li>The campaign (swccg-guild/work#1802): GET /sabacc/campaign; POST /sabacc/campaign/start (restart=true to start
+ *   <li>The campaign (ticket 1802): GET /sabacc/campaign; POST /sabacc/campaign/start (restart=true to start
  *   over), /sabacc/campaign/seen (pageId), /sabacc/campaign/sit (dealerId, answers {gameId}); the playable prologue:
  *   /sabacc/campaign/prologue/next (step), /prologue/sit (answers {gameId}), /prologue/skip, /prologue/replay; /sabacc/campaign/leave ends a match when the player clicks Return to Hall</li>
  * </ul>

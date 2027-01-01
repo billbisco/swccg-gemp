@@ -1,5 +1,5 @@
 /*
- * The minigames (swccg-guild/work#1988): one list, in the order they are shown, and how one click starts each. A new
+ * The minigames (ticket 1988): one list, in the order they are shown, and how one click starts each. A new
  * minigame is one more entry here. The list should follow what people play the most (the minigame_start statistics);
  * Sabacc stands first.
  */
@@ -21,11 +21,11 @@ var Minigames = {
         { id: "asteroids", name: "Asteroid Dogfight", image: "images/asteroids/card.webp", focus: "50% 50%",
             line: "Two ships, one asteroid field. Shoot them down, or let the rocks do it.",
             teaches: "asteroid destiny, weapon destiny, maneuver and tracking",
-            url: "/asteroids/start", start: { ship: "han", opponent: "fel", tutorial: "true", stakes: "fun" }, page: "asteroids.html", more: "hall.html?asteroids=1" },
+            url: "/asteroids/start", start: { ship: "han", opponent: "fel", tutorial: "true", stakes: "fun" }, page: "asteroids.html", more: "hall.html?asteroids=1", friend: "friend.html?game=asteroids" },
         { id: "odds", name: "Never Tell Me The Odds", image: "images/odds/card.webp", focus: "50% 40%",
             line: "An insert ticks inside your deck. Droids have the numbers, but only the others can Force drain.",
             teaches: "insert cards, destiny numbers, presence and Force drains",
-            url: "/odds/start", start: { side: "light", tutorial: "true", stakes: "fun" }, page: "odds.html", more: "odds.html", open: "/odds/setup" },
+            url: "/odds/start", start: { side: "light", tutorial: "true", stakes: "fun" }, page: "odds.html", more: "odds.html", friend: "friend.html?game=odds", open: "/odds/setup" },
         { id: "womphunt", name: "Womp Hunt", image: "images/womphunt/t-16.jpg", focus: "50% 50%",
             line: "Take a T-16 through Beggar's Canyon and get the womp rats before they get the farmers.",
             teaches: "creatures don't attack vehicles, and ferocity destiny draws",
@@ -109,6 +109,18 @@ var Minigames = {
 
     /** People who wait for somebody at a table right now. */
     seats: function () {
+        $.ajax({
+            url: GEMP_SERVER + "/fullTable", dataType: "json", timeout: 20000,
+            success: function (body) {
+                var box = $(".mg-tables").empty();
+                $.each((body && body.tables || []).slice(0, 4), function (i, table) {
+                    box.append($("<a class='mg-seat'></a>").attr("href", "sabacc-full.html?code=" + encodeURIComponent(table.code))
+                        .append($("<img alt=''>").attr("src", table.portrait))
+                        .append($("<span></span>").append($("<b></b>").text(table.host)).append(document.createTextNode(" has a seat free at a " + table.name + " table" + (table.people > 1 ? " (" + table.people + " are there)" : ""))))
+                        .append("<em>Sit down</em>"));
+                });
+            }
+        });
         $.ajax({
             url: GEMP_SERVER + "/friend", dataType: "json", timeout: 20000,
             success: function (body) {

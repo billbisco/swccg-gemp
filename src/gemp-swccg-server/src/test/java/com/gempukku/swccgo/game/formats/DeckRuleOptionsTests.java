@@ -14,7 +14,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 /**
- * swccg-guild/work#142/#144: deck rules a table's game options add. "Shields: none" refuses decks with Defensive
+ * ticket 142/144: deck rules a table's game options add. "Shields: none" refuses decks with Defensive
  * Shields (as Open (no shields)); "Starting: Objective optional" lets a deck hold several Objectives.
  */
 public class DeckRuleOptionsTests {

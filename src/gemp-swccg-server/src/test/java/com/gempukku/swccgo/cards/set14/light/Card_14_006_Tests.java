@@ -42,7 +42,7 @@ public class Card_14_006_Tests {
     public void BossNassStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("bossNass").getBlueprint();
-        
+
         assertEquals("Boss Nass", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

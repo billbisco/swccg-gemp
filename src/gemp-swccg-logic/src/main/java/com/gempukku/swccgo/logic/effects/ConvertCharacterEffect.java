@@ -38,7 +38,7 @@ public class ConvertCharacterEffect extends AbstractSuccessfulEffect {
 
         List<PhysicalCard> allCardsToChangeOwner = gameState.getAttachedCards(_characterToConvert);
         allCardsToChangeOwner.add(0, _characterToConvert);
-        
+
         String newSide = gameState.isNamedByPlayer() ? newOwner + "'s side" : game.getSide(newOwner) == Side.DARK ? "Dark Side" : "Light Side";
         gameState.sendMessage(_action.getPerformingPlayer() + " converts " + GameUtils.getCardLink(_characterToConvert) + " to " + newSide);
 

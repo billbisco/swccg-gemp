@@ -1,9 +1,9 @@
 # card-tests
 
-Tooling for the quality of GEMP card tests (swccg-guild/work#1427).
+Tooling for the quality of GEMP card tests (ticket 1427).
 
 - `tools/testaudit.py` scores every card test file against the lintable rules of the test-quality checklist
-  (swccg-guild/work#1438) and reports each violation with its line number (#1439).
+  (ticket 1438) and reports each violation with its line number (#1439).
   - `python3 card-tests/tools/testaudit.py` rewrites `audit/baseline.tsv` (one row per file, line numbers per rule) and
     `audit/summary.md` (counts by set group).
   - `--changed origin/master` audits only the test files changed against a ref; `--files A.java B.java` audits given files;

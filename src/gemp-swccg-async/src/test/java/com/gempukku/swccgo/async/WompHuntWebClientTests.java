@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Womp Hunt mission state machine and 3D/2D poll separation tests (swccg-guild/work#1959). */
+/** Womp Hunt mission state machine and 3D/2D poll separation tests (ticket 1959). */
 public class WompHuntWebClientTests {
     private static final Path WEB = Paths.get("src", "main", "web");
 

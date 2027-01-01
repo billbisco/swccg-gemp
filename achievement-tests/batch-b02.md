@@ -1,6 +1,6 @@
 # Batch b02: Naboo, Jawas, Tusken Raiders and banthas, moisture farmers
 
-Ticket swccg-guild/work#1679 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
+Ticket 1679 (part of #1673). Rows from [proposals/characters-and-factions.md](proposals/characters-and-factions.md),
 sections "Naboo: Queen, handmaidens and Royal Naboo Security", "Jawas", "Tusken Raiders and banthas" and "Moisture
 farmers". Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b02.json` (group People).
 Detection: `com.gempukku.swccgo.achievements.modules.Batch02Module`. Tests:

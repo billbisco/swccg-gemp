@@ -914,7 +914,7 @@ public class HallServer extends AbstractServer {
     }
 
     /**
-     * Opens a sabacc table (swccg-guild/work#89): a GEMP game in which the AI dealer deals hands of sabacc on the game
+     * Opens a sabacc table (ticket 89): a GEMP game in which the AI dealer deals hands of sabacc on the game
      * engine, others may watch and chat unless the table is private, and each hand is bet in credits or for-fun points.
      *
      * @param player    the punter
@@ -932,7 +932,7 @@ public class HallServer extends AbstractServer {
     }
 
     /**
-     * As above, with the player's deck choice (swccg-guild/work#89): "sabacc" (the house's sabacc deck, the default),
+     * As above, with the player's deck choice (ticket 89): "sabacc" (the house's sabacc deck, the default),
      * with sabaccDeck (a dealer's id; the table's dealer's own deck if none), "own" (deckName) or "library"
      * (libraryDeck, a GEMP library deck of the {@code librarian}). Any of them may play for credits or for fun.
      * {@code bestValuesAid} turns on the "Best values" aid (off by default: players learn to set their own values).
@@ -1010,7 +1010,7 @@ public class HallServer extends AbstractServer {
                         mediator.setMiniGame(record);
                         mediator.setSabaccTableInfo(sabaccTableInfo(dealer, forFun, fairDecks, isPrivate, bestValuesAid));
                         // Game history and replay like a casual game (no bot statistics), so the punter's sabacc
-                        // achievements are saved (swccg-guild/work#1670)
+                        // achievements are saved (ticket 1670)
                         _swccgoServer.recordGame(mediator, "Sabacc", Collections.<String, String>emptyMap());
                         AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
                     });
@@ -1022,7 +1022,7 @@ public class HallServer extends AbstractServer {
     }
 
     /**
-     * The campaign hook of sabacc (swccg-guild/work#89 R8, for #98): opens an encounter table, where an enemy (one of
+     * The campaign hook of sabacc (ticket 89 R8, for #98): opens an encounter table, where an enemy (one of
      * the house's dealers) plays the player for each side's Stake card instead of a game of SWCCG. No money changes
      * hands; draws are dealt again and the first hand someone wins decides it. The player borrows the house deck of
      * the other side (the dealer's opposite number). {@code onResult} is told once, when the table closes; a result
@@ -1083,7 +1083,7 @@ public class HallServer extends AbstractServer {
     static final String SABACC_CAMPAIGN_PAGE = "campaign.html";
 
     /**
-     * Opens a table for a Sabacc campaign sitting (swccg-guild/work#1802): a private table against the opponent, with
+     * Opens a table for a Sabacc campaign sitting (ticket 1802): a private table against the opponent, with
      * the campaign's purse as the punter's money ({@code money}), the opponent's bet limits, wild and clone cards on.
      * Used as the campaign's {@link com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.TableOpener}.
      */
@@ -1114,12 +1114,12 @@ public class HallServer extends AbstractServer {
                             ? ((Number) extraInfo.get("housePays")).doubleValue() : dealer.getHousePays(false));
             if (dealer.getCheatRate() > 0) {
                 // At a campaign table the punter can call Lando's cheat, and he shows his tell on some honest hands too
-                // (swccg-guild/work#1828)
+                // (ticket 1828)
                 com.gempukku.swccgo.sabacc.LandoSleight sleight = new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host)
                         .withFalseTells(com.gempukku.swccgo.sabacc.LandoSleight.CAMPAIGN_FALSE_TELLS);
                 sabaccTable.withHandHook(sleight).withCheatCalls(sleight);
             }
-            // Test server only: a listed test account gets a lucky shoe for campaign playthroughs (swccg-guild/work#1802)
+            // Test server only: a listed test account gets a lucky shoe for campaign playthroughs (ticket 1802)
             com.gempukku.swccgo.logic.sabacc.SabaccHandHook hook = com.gempukku.swccgo.sabacc.campaign.LuckyShoe.wrapFor(
                     player.getName(), sabaccTable.getHandHook(), dealer.getVariant());
             if (hook != sabaccTable.getHandHook())
@@ -1131,7 +1131,7 @@ public class HallServer extends AbstractServer {
                         mediator.setSabaccTable(sabaccTable);
                         mediator.setMiniGame(MiniGameTables.record("sabacc-campaign", null, dealer.getId(), 0, null));
                         mediator.setCampaignPage(SABACC_CAMPAIGN_PAGE);
-                        // The campaign's achievements go to the punter in this game (swccg-guild/work#1660)
+                        // The campaign's achievements go to the punter in this game (ticket 1660)
                         if (money instanceof com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) {
                             final String punter = player.getName();
                             ((com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.Sitting) money)
@@ -1177,7 +1177,7 @@ public class HallServer extends AbstractServer {
     }
 
     /**
-     * A scripted table of the Sabacc campaign's prologue (swccg-guild/work#1802): rigged hands of real sabacc with a
+     * A scripted table of the Sabacc campaign's prologue (ticket 1802): rigged hands of real sabacc with a
      * coach. The dealer follows the script ({@link com.gempukku.swccgo.ai.sabacc.ScriptedSabaccAi}), the shoe and the
      * dealer's cheat are the script's ({@link com.gempukku.swccgo.sabacc.campaign.PrologueTable} as the hand hook), and
      * the player may only make the moves the coach asks for (the table's decision guard). Private; closes after the
@@ -1204,7 +1204,7 @@ public class HallServer extends AbstractServer {
                     dealerSeat, dealer.getVariant(), true, 1, script, script.handCount()).withDealerCharacter(dealer.getName())
                     .withLair(script.getLair()).withMaximumBet(1_000_000).withHousePays(script.getItem().table().housePays())
                     .withChance(() -> 0.0).withHandHook(script).withScripted(true);
-            // Lando's last stand lets the punter call the script's cheat (swccg-guild/work#1828)
+            // Lando's last stand lets the punter call the script's cheat (ticket 1828)
             if (script instanceof com.gempukku.swccgo.logic.sabacc.SabaccCheatWatch)
                 sabaccTable.withCheatCalls((com.gempukku.swccgo.logic.sabacc.SabaccCheatWatch) script);
             script.setTable(sabaccTable);
@@ -1243,7 +1243,7 @@ public class HallServer extends AbstractServer {
     }
 
     /**
-     * Opens a sabacc table for two people (swccg-guild/work#1989): the host in the dealer's seat and a guest, both with
+     * Opens a sabacc table for two people (ticket 1989): the host in the dealer's seat and a guest, both with
      * the same house deck and {@link com.gempukku.swccgo.sabacc.SabaccPlayersPoints} to play for. Each plays as one of
      * the house's gamblers. The chat is open to both; others may watch unless it is private.
      *
@@ -1413,7 +1413,7 @@ public class HallServer extends AbstractServer {
     }
 
     /**
-     * Starts a Podrace between two people (swccg-guild/work#1989), for fun: each with a Podracer of their own. The chat
+     * Starts a Podrace between two people (ticket 1989), for fun: each with a Podracer of their own. The chat
      * is open to both; others may watch unless it is private.
      */
     public String createPodraceForTwo(Player host, String hostsRacer, Player guest, String guestsRacer, boolean longRace, boolean isPrivate) throws HallException {
@@ -1479,6 +1479,48 @@ public class HallServer extends AbstractServer {
                     mediator.setSenateBattleTable(table);
                     mediator.setMiniGame(MiniGameTables.record("senatebattle-two", first.getId(), second.getId(), target, null));
                     mediator.setSenateBattleInfo(info);
+                });
+    }
+
+    /** As {@link #createPodraceForTwo}, an Asteroid Dogfight: each with a ship, Light against Dark. */
+    public String createAsteroidDogfightForTwo(Player host, String hostsShip, Player guest, String guestsShip, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.asteroid.AsteroidShips ships = com.gempukku.swccgo.asteroid.AsteroidShips.get();
+        final com.gempukku.swccgo.asteroid.AsteroidShips.Entry first = ships.byId(hostsShip), second = ships.byId(guestsShip);
+        if (first == null || second == null)
+            throw new HallException("Choose your ship");
+        if (!ships.opponentsOf(first).contains(second))
+            throw new HallException("Choose a ship from the other side of the Force");
+        final int target = com.gempukku.swccgo.logic.asteroid.AsteroidTable.GAME;
+        // No listener: the pilots speak only for the computer
+        final com.gempukku.swccgo.logic.asteroid.AsteroidTable table = new com.gempukku.swccgo.logic.asteroid.AsteroidTable(
+                first.atTable(host.getName(), false), second.atTable(guest.getName(), false), null);
+        final String info = infoForTwo(target, isPrivate, null, null);
+        return startForTwo(host, first.deck(first.getPilotName() + "'s deck"), guest, second.deck(second.getPilotName() + "'s deck"), "asteroids", "Asteroid Dogfight",
+                first.getPilotName() + " vs " + second.getPilotName(), isPrivate, mediator -> {
+                    mediator.setAsteroidTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("asteroids-two", first.getId(), second.getId(), target, null));
+                    mediator.setAsteroidInfo(info);
+                });
+    }
+
+    /** As {@link #createPodraceForTwo}, a game of Never Tell Me The Odds: the guest has the side that the host left. */
+    public String createOddsGameForTwo(Player host, String hostsSide, Player guest, boolean isPrivate) throws HallException {
+        com.gempukku.swccgo.odds.OddsDecks decks = com.gempukku.swccgo.odds.OddsDecks.get();
+        final com.gempukku.swccgo.odds.OddsDecks.Entry first = decks.byId(hostsSide);
+        if (first == null)
+            throw new HallException("Choose your side");
+        final com.gempukku.swccgo.odds.OddsDecks.Entry second = decks.opponentOf(first);
+        final int target = com.gempukku.swccgo.logic.odds.OddsTable.GAME;
+        // The sides go by the people's names: Han Solo and Grand Moff Tarkin are characters on table as well
+        final com.gempukku.swccgo.logic.odds.OddsTable table = new com.gempukku.swccgo.logic.odds.OddsTable(
+                new com.gempukku.swccgo.logic.odds.OddsSide(host.getName(), host.getName(), first.getSide(), false),
+                new com.gempukku.swccgo.logic.odds.OddsSide(guest.getName(), guest.getName(), second.getSide(), false));
+        final String info = infoForTwo(target, isPrivate, null, null);
+        return startForTwo(host, first.deck(first.getName() + "'s deck"), guest, second.deck(second.getName() + "'s deck"), "odds", "Never Tell Me The Odds",
+                first.getName() + " vs " + second.getName(), isPrivate, mediator -> {
+                    mediator.setOddsTable(table);
+                    mediator.setMiniGame(MiniGameTables.record("odds-two", first.getId(), second.getId(), target, null));
+                    mediator.setOddsInfo(info);
                 });
     }
 
@@ -4114,7 +4156,7 @@ public class HallServer extends AbstractServer {
                 com.gempukku.swccgo.lrevent.LegSettings.DEFAULT);
     }
 
-    /** As above, with the clock the league format stores (swccg-guild/work#1429 R1). Players cannot change it. */
+    /** As above, with the clock the league format stores (ticket 1429 R1). Players cannot change it. */
     public AwaitingTable openLeaguePairing(Player player, String formatCode, String deckName, String opponentName,
                                             String eventName, int pairingId,
                                             com.gempukku.swccgo.lrevent.LegSettings settings) throws HallException {
@@ -4272,7 +4314,7 @@ public class HallServer extends AbstractServer {
      * a player creates several tables in the hall, and then a game with the player
      * starts. Players often forget to close
      * the unused tables.
-     * 
+     *
      * @param participants the game participants
      */
     private void removeWaitingTablesWithPlayers(Set<SwccgGameParticipant> participants) {

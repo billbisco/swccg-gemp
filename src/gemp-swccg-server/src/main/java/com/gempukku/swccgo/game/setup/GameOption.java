@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 /**
- * One game option (swccg-guild/work#114/#116): a setting chosen at setup next to the format, such as deck size,
+ * One game option (ticket 114/116): a setting chosen at setup next to the format, such as deck size,
  * starting credits or the timer. Options are defined once, in {@link GameOptions}; the setup form, validation, the
  * short labels shown in lists and the stored setup all come from this definition.
  */

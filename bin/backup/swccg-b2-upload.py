@@ -210,7 +210,7 @@ def build_alert_payload(stamp: str, failed: list[dict], ok_count: int) -> dict:
     summary = (
         f"B2 backup upload failed for stamp {stamp} on {socket.gethostname()}: "
         f"{listed} ({len(failed)} of {total} file(s)). Local copies were kept. "
-        f"See swccg-guild/work#567."
+        f"See ticket 567."
     )
     return {
         "source": "gemp-vps swccg-b2-upload",

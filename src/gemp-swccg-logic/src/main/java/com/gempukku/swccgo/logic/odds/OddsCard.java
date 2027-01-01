@@ -3,16 +3,22 @@ package com.gempukku.swccgo.logic.odds;
 /**
  * The cards that do something in Never Tell Me The Odds, besides the characters. Each does what it prints; the text here
  * is the part of it that matters in this game.
+ *
+ * <p>Not in the decks at present, and kept for a later version: Concussion Grenade, Sorry About The Mess and Sniper (a
+ * rifle fires without them now), Nabrun Leids and Elis Helrot.</p>
  */
 public enum OddsCard {
     NEVER_TELL_ME_THE_ODDS("4_27", Kind.INSERT, 0, 0, 0, "Insert it in the other player's Reserve Deck. When it reaches the top, up to the three lowest destiny numbers of each player's characters are totaled, and the lower total loses the difference."),
     THREE_THOUSAND_SEVEN_HUNDRED_TWENTY_TO_ONE("4_114", Kind.INSERT, 0, 0, 0, "Insert it in the other player's Reserve Deck. When it reaches the top, up to the three lowest destiny numbers of each player's characters are totaled, and the lower total loses the difference."),
 
-    BATTLE_PLAN("8_35", Kind.PLAN, 0, 0, 0, "Deploy on table. From then on each Force drain, by either player, first costs 3 Force."),
-    BATTLE_ORDER("8_118", Kind.PLAN, 0, 0, 0, "Deploy on table. From then on each Force drain, by either player, first costs 3 Force."),
+    BATTLE_PLAN("8_35", Kind.PLAN, 0, 0, 0, "On table from the start. Each Force drain, by either player, first costs 3 Force."),
+    BATTLE_ORDER("8_118", Kind.PLAN, 0, 0, 0, "On table from the start. Each Force drain, by either player, first costs 3 Force."),
 
-    A280_SHARPSHOOTER_RIFLE("8_84", Kind.RIFLE, 2, 0, 0, "Deploy on your scout. Free to fire, at the same or an adjacent site. Add 2 if the scout is alone and the target is at an adjacent site. Hit if the total is over the target's ability."),
-    ASSAULT_RIFLE("1_311", Kind.RIFLE, 3, 2, 1, "Deploy on your warrior. 2 Force to fire, at the same or an adjacent site. Add 1. Hit if the total is over the target's ability."),
+    TIMER_MINE_LIGHT("1_162", Kind.MINE, 0, 0, 0, "Deploy on their side of a site where you have a mining droid. It explodes at the beginning of your next turn: draw destiny, and that many of their characters there are lost (their choice)."),
+    TIMER_MINE_DARK("1_322", Kind.MINE, 0, 0, 0, "Deploy on their side of a site where you have a mining droid. It explodes at the beginning of your next turn: draw destiny, and that many of their characters there are lost (their choice)."),
+
+    A280_SHARPSHOOTER_RIFLE("8_84", Kind.RIFLE, 2, 0, 0, "Deploy on your scout. Once in your control phase it fires for free, at the same or an adjacent site: draw destiny, add 2 if the scout is alone and the target is at an adjacent site. Over the target's ability is a hit, and the target is lost. A droid is always hit."),
+    ASSAULT_RIFLE("1_311", Kind.RIFLE, 3, 2, 1, "Deploy on your warrior. Once in your control phase it fires for 2 Force, at the same or an adjacent site: draw destiny and add 1. Over the target's ability is a hit, and the target is lost. A droid is always hit."),
     CONCUSSION_GRENADE("3_73", Kind.GRENADE, 2, 0, 0, "Deploy on your warrior. Throw it at the same or an adjacent site and draw destiny: every character there with that destiny number is lost. On a 0 only your warrior is lost."),
 
     SORRY_ABOUT_THE_MESS("2_57", Kind.FIRE, 0, 0, 0, "In your control phase, fire one of your weapons. Han adds 1. A character hit is lost at once."),
@@ -28,7 +34,7 @@ public enum OddsCard {
 
     /** What kind of card it is here. */
     public enum Kind {
-        INSERT, PLAN, RIFLE, GRENADE, FIRE, CANCEL, TRANSPORT, TRAP
+        INSERT, PLAN, MINE, RIFLE, GRENADE, FIRE, CANCEL, TRANSPORT, TRAP
     }
 
     /** Characters whose printed text matters here. */
@@ -36,6 +42,17 @@ public enum OddsCard {
     public static final String C_3PO = "1_5";
     public static final String CORPORAL_JANSE = "8_6";
     public static final String LIEUTENANT_GREEVE = "8_18";
+    /** Deploys -3 to Endor. */
+    public static final String LUKE_SKYWALKER_JEDI_KNIGHT = "9_24";
+    /** Never deploys or moves to a site the opponent occupies. */
+    public static final String EMPEROR_PALPATINE = "9_109";
+    /** Two cards of one persona, R2-D2: one of them on table at a time. */
+    public static final String ARTOO = "6_3";
+    public static final String R2_D2 = "2_14";
+    /** The mining droids: LIN-V8K and LIN-V8M. For 1 Force, in its owner's turn, one defuses a mine at its site. */
+    public static final String LIN_V8K = "1_18";
+    public static final String LIN_V8M = "1_186";
+    public static final int DEFUSE_PRICE = 1;
 
     private final String _blueprintId;
     private final Kind _kind;

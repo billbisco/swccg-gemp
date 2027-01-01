@@ -42,7 +42,7 @@ public class Card223_009 extends AbstractNormalEffect {
         addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         setVirtualSuffix(true);
     }
-    
+
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.and(Filters.Bespin_system, Filters.icon(Icon.SPECIAL_EDITION));

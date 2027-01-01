@@ -41,7 +41,7 @@ public class Card_2_055_Tests {
     public void QuiteAMercenaryStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("quiteAMercenary").getBlueprint();
-        
+
         assertEquals("Quite A Mercenary", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());

@@ -1,4 +1,4 @@
-// Fights on the classic table with 3 to 8 players (swccg-guild/work#1806): who stands where, and that no card is left out.
+// Fights on the classic table with 3 to 8 players (ticket 1806): who stands where, and that no card is left out.
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const dir = process.argv[2];
 const div = () => ({css() {}, append() {}, remove() {}});

@@ -39,7 +39,7 @@ import java.util.*;
 
 public class SwccgoServerRequestHandler {
     public static final int WEEKLY_GOLD = 1500;
-    /** New-player starting money: 1,010 credits (swccg-guild/work#1646: money is shown as credits, 1 unit = 1 credit). */
+    /** New-player starting money: 1,010 credits (ticket 1646: money is shown as credits, 1 unit = 1 credit). */
     public static final int SIGNUP_CURRENCY = 1010;
     protected PlayerDAO _playerDao;
     protected LoggedUserHolder _loggedUserHolder;
@@ -198,7 +198,7 @@ public class SwccgoServerRequestHandler {
     }
 
     /**
-     * Who plays a minigame: the account, or else a visitor under the guest id of this browser (swccg-guild/work#1988).
+     * Who plays a minigame: the account, or else a visitor under the guest id of this browser (ticket 1988).
      * A browser with neither gets 401 and asks {@code POST /guest/visit} for a guest id first.
      */
     protected final Player playerOrGuest(HttpRequest request, String participantId) throws HttpProcessingException {

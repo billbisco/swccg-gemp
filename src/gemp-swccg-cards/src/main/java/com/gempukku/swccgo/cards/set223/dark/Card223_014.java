@@ -38,7 +38,7 @@ public class Card223_014 extends AbstractUsedInterrupt {
         setLore("'Evacuate? In our moment of triumph?'");
         setGameText("When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force Pile. OR During battle, add 2 to your total power.");
         addIcons(Icon.VIRTUAL_SET_23);
-    }    
+    }
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();;
@@ -56,7 +56,7 @@ public class Card223_014 extends AbstractUsedInterrupt {
        List<PlayInterruptAction> actions = new LinkedList<>();
 
        // Check condition(s)
-        if (GameConditions.hasDeployedAtLeastXCardsThisGame(game, playerId, 4, Filters.battleground)) 
+        if (GameConditions.hasDeployedAtLeastXCardsThisGame(game, playerId, 4, Filters.battleground))
         {
 
             final PlayInterruptAction forcePileAction = new PlayInterruptAction(game, self);

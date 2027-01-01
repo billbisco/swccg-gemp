@@ -1,5 +1,5 @@
 /*
- * Visitors: people who play the minigames and the Sabacc story without an account (swccg-guild/work#1988). Everything a
+ * Visitors: people who play the minigames and the Sabacc story without an account (ticket 1988). Everything a
  * page says to them about accounts is here: the button that is always in sight, the card after a game, and the reminder
  * after a boss. None of it ever stands between a visitor and the next game.
  */
@@ -86,7 +86,7 @@ var Visitor = {
         try {
             var kept = JSON.parse(window.localStorage.getItem("gempAfterAccount"));
             window.localStorage.removeItem("gempAfterAccount");
-            return kept && Date.now() - kept.at < 3600000 && /^friend\.html\?code=[A-Z0-9]+$|^friend\.html(\?game=[a-z]+)?$/.test(kept.page) ? kept.page : null;
+            return kept && Date.now() - kept.at < 3600000 && /^(friend|sabacc-full)\.html\?code=[A-Z0-9]+$|^friend\.html(\?game=[a-z]+)?$/.test(kept.page) ? kept.page : null;
         } catch (e) {
             return null;
         }

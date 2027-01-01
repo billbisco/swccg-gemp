@@ -62,7 +62,7 @@ public class BattleState implements Snapshotable<BattleState> {
     private boolean _endDuringPowerSegment;
     private String _winner;
     private String _loser;
-    /** Total ability of each player's participating characters when the winner was set. swccg-guild/work#1578. */
+    /** Total ability of each player's participating characters when the winner was set. ticket 1578. */
     private Map<String, Float> _abilityWhenResultDetermined = new HashMap<String, Float>();
     /** Identity set. Leaving the table assigns a new card id before the forfeit result is emitted. */
     private Set<PhysicalCard> _forfeitedToAttrition = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());

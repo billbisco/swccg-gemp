@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Titles that two different cards of one side have, such as Alter of Premiere and of Coruscant (swccg-guild/work#1851). The finder, which knows cards by
+ * Titles that two different cards of one side have, such as Alter of Premiere and of Coruscant (ticket 1851). The finder, which knows cards by
  * title, calls them "Alter (Premiere)" and "Alter (Coruscant)". GEMP doesn't know which printings are one card; the wiki does, and its program
  * {@code authoring/decks/src/same_title.py} writes the list {@code same-title-cards.json}.
  */

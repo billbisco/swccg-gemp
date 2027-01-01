@@ -30,12 +30,13 @@ var OddsLogic = (function () {
     /** How long an event is shown, in milliseconds; 0 for one that is only in the log. */
     function time(e) {
         switch (e.type) {
-            case "insert": return 5200;
+            case "insert": return 7200;
+            case "insertIn": return 3000;
             case "explode": return 2200;
             case "start": return 1800;
             case "destiny": case "grenade": return 1500;
-            case "hit": case "missed": case "missing": case "insertIn": case "characterLost": return 1300;
-            case "play": case "deploy": case "drain": case "drainCanceled": case "found": case "transportFailed": case "weaponLost": case "noDestiny": return 1100;
+            case "hit": case "missed": case "missing": case "characterLost": return 1300;
+            case "play": case "deploy": case "drain": case "drainCanceled": case "found": case "transportFailed": case "weaponLost": case "noDestiny": case "defuse": return 1100;
             case "fire": case "move": case "turn": case "activate": return 800;
             case "lose": return 650;
             default: return 0;
@@ -53,24 +54,39 @@ var OddsLogic = (function () {
         return words + (a.total === b.total ? "a tie" : (a.total < b.total ? a.name : b.name) + " would lose " + Math.abs(a.total - b.total));
     }
 
-    /** Threepio's rough warning about the insert in the player's own deck. */
-    function warning(band) {
-        switch (band) {
-            case "now": return { level: "now", text: "Sir, it is almost on top of us!" };
-            case "close": return { level: "close", text: "The insert is close: within your next few cards." };
-            case "far": return { level: "far", text: "An insert is in your deck. Not near the top yet." };
-            default: return { level: "none", text: "No insert in your deck." };
-        }
+    /**
+     * What Threepio says about the insert in a deck. @param places the number of places it may be in (0: no insert), as
+     * everybody can work it out: the cards of the deck under its top one.
+     */
+    function fuse(places) {
+        if (!places) return { level: "none", text: "No insert in your deck.", odds: "" };
+        var level = places <= 4 ? "now" : places <= 9 ? "close" : "far";
+        return { level: level, odds: "1 in " + places, text: (level === "now" ? "Sir, it is almost on top of us! " : "An insert is in your deck. ")
+            + (places === 1 ? "It is the next card." : "Each card off the top: 1 in " + places + ".") };
+    }
+    /** How bad a chance in percent is: "none", "low", "mid" or "high". */
+    function risk(percent) {
+        return !percent ? "none" : percent >= 50 ? "high" : percent >= 25 ? "mid" : "low";
+    }
+    /** Where a card in hand may go: its choices by site and by the character it goes on; null when there is only one way, with no place to choose. */
+    function placing(options) {
+        var sites = {}, pieces = {}, any = false;
+        (options || []).forEach(function (o) {
+            if (o.action !== "deploy") return;
+            if (o.target) { pieces[o.target] = o; any = true; }
+            else if (o.site >= 0) { sites[o.site] = o; any = true; }
+        });
+        return any ? { sites: sites, pieces: pieces } : null;
     }
 
     /** The choices of a question by where the page shows them. */
     function sort(decision) {
-        var found = { cards: {}, pieces: {}, sites: [], activate: [], draw: null, end: null, prompt: false };
+        var found = { cards: {}, pieces: {}, sites: [], defuse: [], activate: [], draw: null, end: null, prompt: false };
         ((decision || {}).options || []).forEach(function (o) {
             if (o.kind === "activate") found.activate.push(o);
             else if (o.kind === "draw" || o.kind === "end") found[o.kind] = o;
             else if (o.kind === "site") found.sites.push(o);
-            else if (o.kind === "piece" && o.by) (found.pieces[o.by] = found.pieces[o.by] || []).push(o);
+            else if (o.kind === "piece" && o.by) { (found.pieces[o.by] = found.pieces[o.by] || []).push(o); if (o.action === "defuse") found.defuse.push(o); }
             else if (o.kind === "card" && o.card) (found.cards[o.card.cardId] = found.cards[o.card.cardId] || []).push(o);
         });
         // a question in the middle of something, not the player's own turn
@@ -96,7 +112,7 @@ var OddsLogic = (function () {
         return text.charAt(0).toUpperCase() + text.slice(1);
     }
 
-    return { pending: pending, newestId: newestId, standing: standing, apply: apply, time: time, oddsLine: oddsLine, oddsLineOf: oddsLineOf, warning: warning, sort: sort,
+    return { pending: pending, newestId: newestId, standing: standing, apply: apply, time: time, oddsLine: oddsLine, oddsLineOf: oddsLineOf, fuse: fuse, risk: risk, placing: placing, sort: sort,
         pieceLine: pieceLine, summary: summary, why: why };
 })();
 if (typeof module !== "undefined") module.exports = OddsLogic;

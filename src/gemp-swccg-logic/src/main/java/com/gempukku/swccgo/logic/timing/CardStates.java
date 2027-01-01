@@ -11,7 +11,7 @@ import java.util.TreeMap;
 
 /**
  * One word for each state of a card in play that its player has to know and that the card's picture and place do not
- * tell, for the new table (swccg-guild/work#1458). At most two for a card, the one that matters most first.
+ * tell, for the new table (ticket 1458). At most two for a card, the one that matters most first.
  */
 final class CardStates {
     private static final int MOST = 2;

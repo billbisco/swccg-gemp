@@ -3,7 +3,7 @@
   "schema": 1,
   "source": "PC card images (res.starwarsccg.org): Virtual Sets 0-27 + Virtual Defensive Shields hires 745x1039; Virtual Blocks 1-9 + Shields large 350x490 (the largest the PC publishes); Virtual Premium hires",
   "checked": "2026-11-03",
-  "ticket": "swccg-guild/work#100",
+  "ticket": "ticket 100",
   "legacy_copyright": "Virtual Block Lucasfilm/Decipher copyright lines are not recorded (years not legible at 350 px); the printed \"Artwork not affiliated or endorsed by Lucasfilm Ltd.\" disclaimer is",
   "keys": "GEMP blueprint id; Virtual Legacy cards not yet coded in billbisco/swccg-gemp use pc-legacy:<PC card id>; back faces end in _BACK"
  },

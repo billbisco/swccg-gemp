@@ -1,5 +1,5 @@
 {
-  "_comment": "The Sabacc campaign's playable prologue (swccg-guild/work#1829, Epic #1802): script, cast and scripted tutorial hands by agent PC; engine by agent PE (PrologueBook.java, sabaccScenes.js). Music is CC0 (see audio/sabacc/prologue/LICENSES.md); a missing file plays silence.",
+  "_comment": "The Sabacc campaign's playable prologue (ticket 1829, Epic #1802): script, cast and scripted tutorial hands by agent PC; engine by agent PE (PrologueBook.java, sabaccScenes.js). Music is CC0 (see audio/sabacc/prologue/LICENSES.md); a missing file plays silence.",
   "music": "audio/sabacc/prologue/casino-bright.mp3",
   "ship": {
     "name": "the Lucky Break",

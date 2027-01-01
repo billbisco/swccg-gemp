@@ -41,7 +41,7 @@ public class Card_8_132_Tests {
     public void SecurityPrecautionsStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("securityPrecautions").getBlueprint();
-        
+
         assertEquals("Security Precautions", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

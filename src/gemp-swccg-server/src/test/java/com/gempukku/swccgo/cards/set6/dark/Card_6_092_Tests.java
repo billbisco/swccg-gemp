@@ -41,7 +41,7 @@ public class Card_6_092_Tests {
     public void AmanamanStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("amanaman").getBlueprint();
-        
+
         assertEquals("Amanaman", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

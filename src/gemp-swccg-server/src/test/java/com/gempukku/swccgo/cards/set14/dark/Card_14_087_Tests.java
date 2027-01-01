@@ -43,7 +43,7 @@ public class Card_14_087_Tests {
     public void RuneHaakoLegalCounselStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("runeHaakoLegalCounsel").getBlueprint();
-        
+
         assertEquals("Rune Haako, Legal Counsel", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

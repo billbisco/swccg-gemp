@@ -87,7 +87,7 @@ public final class SabaccHand {
         Filterable clone = wildAndClone && variant != null ? variant.cloneCards() : Filters.none;
         Filterable optionalWild = Filters.none;
         Integer clonePerk = null;
-        // At a sabacc table both players have the variant's perks, whoever is seated (swccg-guild/work#89)
+        // At a sabacc table both players have the variant's perks, whoever is seated (ticket 89)
         boolean perksForEveryone = game.getSabaccTable() != null;
         if (wildAndClone && variant != null && (character != null || perksForEveryone)) {
             Map<Filterable, Filterable> wildPerks = variant.wildCardPerks();

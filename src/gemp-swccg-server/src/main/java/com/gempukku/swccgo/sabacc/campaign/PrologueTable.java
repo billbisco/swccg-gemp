@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One scripted table of the Sabacc campaign's prologue (swccg-guild/work#1802; Bill, 25 Dec 2026: "in the beginning,
+ * One scripted table of the Sabacc campaign's prologue (ticket 1802; Bill, 25 Dec 2026: "in the beginning,
  * like, you're winning the hands because we're prearranging what gets drawn ... the game kind of forces you to do the
  * moves it says").
  *
@@ -293,7 +293,7 @@ public class PrologueTable implements SabaccTableListener, SabaccHandHook, Decis
             return "pick";
         if ((type == AwaitingDecisionType.CARD_SELECTION || type == AwaitingDecisionType.ARBITRARY_CARDS) && text.startsWith("Choose card to clone value"))
             return "cloneOf";
-        // Lando's last stand: the punter must call his cheat (swccg-guild/work#1828)
+        // Lando's last stand: the punter must call his cheat (ticket 1828)
         if (type == AwaitingDecisionType.MULTIPLE_CHOICE && text.startsWith(com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess.CALL_THE_CHEAT))
             return "callCheat";
         return null;

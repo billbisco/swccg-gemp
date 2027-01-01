@@ -31,7 +31,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     // Older text states of printings (2_45o, 2_45d; docs/legacy-versions.md "Text states") are legal here
     private boolean _textStates;
     private boolean _packRule;
-    // swccg-guild/work#141: Anything Goes decks may hold several Objectives; the player chooses one at game start
+    // ticket 141: Anything Goes decks may hold several Objectives; the player chooses one at game start
     private boolean _multipleObjectives;
     private int _defaultGameTimerMinutes = 60;
     private boolean _startingCredits;
@@ -519,7 +519,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
 
 
     /*
-     * swccg-guild/work#1514 (Bill, 7 Dec 2026): deck validation no longer caps the Defensive Shields outside the deck
+     * ticket 1514 (Bill, 7 Dec 2026): deck validation no longer caps the Defensive Shields outside the deck
      * at the Starting Effect's number (10 / 15 / 12, added by PR #235). A deck may hold any number of shields there;
      * the Starting Effect's own number is enforced in game, where the player chooses which shields go under it
      * (StackCardsFromOutsideDeckEffect). The 50-card outside-of-deck limit below still applies.

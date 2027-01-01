@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Framework tests for {@link ZoneManipulation#PrepareDSDestiny(int)} / {@link ZoneManipulation#PrepareLSDestiny(int)}
- * (swccg-guild/work#1669): the same destiny value can be stacked several times in a row, and mixed sequences come
+ * (ticket 1669): the same destiny value can be stacked several times in a row, and mixed sequences come
  * off the Reserve Deck in reverse order of preparation (last prepared is drawn first).
  */
 public class PrepareDestinyTests {

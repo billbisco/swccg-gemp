@@ -23,7 +23,7 @@ public class Card_1116_021_Tests {
         HashMap<String, String> light = new HashMap<>();
         light.put("yarua", "1116_21"); light.put("wookiee", "8_2"); light.put("rebel", "1_28");
         light.put("forest", "1116_16"); light.put("haven", "1116_17");
-        light.put("corridor", "5_82"); 
+        light.put("corridor", "5_82");
         light.put("dock", "12_74");
         light.put("ship", "1115_26"); light.put("system", "1116_15");
         for (int index = 0; index < 9; index++) light.put("hand" + index, "1_28");

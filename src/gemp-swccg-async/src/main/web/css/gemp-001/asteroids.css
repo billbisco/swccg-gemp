@@ -46,6 +46,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
 .as-who div { min-width: 0; line-height: 1.25; text-shadow: 0 1px 4px #000; }
 .as-who b { display: block; font-size: 20px; font-weight: 700; }
 .as-who span { color: var(--mine-ink); font-size: 16px; }
+.as-who .as-person, .as-finish .as-person { display: block; overflow: hidden; color: #fff; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.as-finish .as-person { max-width: 26vw; margin-left: auto; color: var(--soft); }
 .as-side-1 :is(.as-who, .as-hull, .as-numbers) { flex-direction: row-reverse; }
 .as-side-1 .as-who div { text-align: right; }
 .as-active .as-who img { box-shadow: 0 0 0 3px #fff; }
@@ -332,6 +334,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     .as-who img { width: 42px; height: 42px; }
     .as-who b { font-size: 15px; line-height: 1.15; }
     .as-who span { display: block; overflow: hidden; font-size: 13px; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+    .as-who:has(.as-person) span:not(.as-person) { display: none; } /* the person in place of the ship: no third line */
     #asteroids .as-card-do { font-size: 13px; }
     .as-hull { gap: 5px; }
     .as-hull > span:first-child { display: none; }
@@ -391,7 +394,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     #asteroids .as-coach-next { min-height: 42px; margin-top: 2px; font-size: 17px; }
     .as-dialog-in { flex-direction: column; align-items: center; padding: 14px; }
     .as-dialog-in .as-face { align-self: center; width: min(300px, 76vw); }
-    .as-finish { flex-direction: column; gap: 12px; padding: 14px; }
+    .as-finish { flex-flow: column nowrap; gap: 12px; padding: 14px; }
+    .as-finish > div { flex: none; width: 100%; }
     .as-finish > img { width: 120px; align-self: center; }
 }
 /* a short one: the desk makes room for what is drawn, and comes back with the next question */
@@ -404,6 +408,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
     .as-asked .as-middle { display: none; }
     .as-status { font-size: 15px; }
     .as-numbers p { padding: 1px 5px; font-size: 12px; }
+    /* two people: the cards to come stay in sight above the desk */
+    #asteroids.as-people.as-asked { --card: 74px; }
+    .as-people .as-numbers .as-small { width: 16px; }
+    .as-people .as-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* under the browser's address bar there is less: the ships give way, then the hand; what both decks hold stays */
 @media (max-width: 700px) and (max-height: 690px) and (orientation: portrait) {

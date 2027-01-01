@@ -10,7 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 /**
- * swccg-guild/work#141: an Anything Goes deck may hold several Objectives (the player chooses one at game start);
+ * ticket 141: an Anything Goes deck may hold several Objectives (the player chooses one at game start);
  * other formats still allow one.
  */
 public class MultipleObjectivesDeckTests {

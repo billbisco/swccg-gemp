@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** Deck helpers for the custom card pool tests (swccg-guild/work#222), built from the guest decks so no card id is hard-coded. */
+/** Deck helpers for the custom card pool tests (ticket 222), built from the guest decks so no card id is hard-coded. */
 public final class CustomCardPoolTestSupport {
     private static final SwccgCardBlueprintLibrary CARDS = VirtualTableScenario._cardLibrary;
 

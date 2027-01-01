@@ -1,0 +1,594 @@
+{
+  "rkik":{
+    "14_3":{
+      "title":"Artoo, Brave Little Droid",
+      "kind":"fixed",
+      "value":6
+    },
+    "1_105":{
+      "title":"Rebel Barrier",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_114":{
+      "title":"Thank The Maker",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_118":{
+      "title":"Utinni!",
+      "kind":"clone"
+    },
+    "1_12":{
+      "title":"Jawa",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_130":{
+      "title":"Tatooine: Dune Sea",
+      "kind":"clone"
+    },
+    "1_131":{
+      "title":"Tatooine: Jawa Camp",
+      "kind":"clone"
+    },
+    "1_149":{
+      "title":"Luke's X-34 Landspeeder",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_150":{
+      "title":"Sandcrawler",
+      "kind":"clone"
+    },
+    "1_151":{
+      "title":"SoroSuub V-35 Landspeeder",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_32":{
+      "title":"WED-9-M1 'Bantha' Droid",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_35":{
+      "title":"Electrobinoculars",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_36":{
+      "title":"Fusion Generator Supply Tanks",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_38":{
+      "title":"Restraining Bolt",
+      "kind":"fixed",
+      "value":6
+    },
+    "1_40":{
+      "title":"Tatooine Utility Belt",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_47":{
+      "title":"Demotion",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_51":{
+      "title":"Jawa Siesta",
+      "kind":"wild"
+    },
+    "1_67":{
+      "title":"Tusken Breath Mask",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_74":{
+      "title":"Collision!",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_77":{
+      "title":"Don't Underestimate Our Chances",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_78":{
+      "title":"Droid Shutdown",
+      "kind":"fixed",
+      "value":6
+    },
+    "2_14":{
+      "title":"R2-D2 (Artoo-Detoo)",
+      "kind":"fixed",
+      "value":2
+    },
+    "2_26":{
+      "title":"Magnetic Suction Tube",
+      "kind":"wild"
+    },
+    "2_54":{
+      "title":"Out Of Commission",
+      "kind":"fixed",
+      "value":5
+    },
+    "2_66":{
+      "title":"Sandcrawler: Loading Bay",
+      "kind":"wild"
+    },
+    "2_76":{
+      "title":"Rogue Bantha",
+      "kind":"fixed",
+      "value":4
+    },
+    "2_78":{
+      "title":"Jawa Ion Gun",
+      "kind":"clone"
+    },
+    "2_79":{
+      "title":"Luke's Hunting Rifle",
+      "kind":"fixed",
+      "value":5
+    },
+    "2_9":{
+      "title":"Het Nkik",
+      "kind":"fixed",
+      "value":3
+    },
+    "6_22":{
+      "title":"Kalit",
+      "kind":"fixed",
+      "value":2
+    },
+    "6_36":{
+      "title":"R'kik D'nec, Hero Of The Dune Sea",
+      "kind":"fixed",
+      "value":1
+    },
+    "6_65":{
+      "title":"Dune Sea Sabacc",
+      "kind":"fixed",
+      "value":5
+    },
+    "6_85":{
+      "title":"Tatooine: Desert",
+      "kind":"clone"
+    },
+    "7_132":{
+      "title":"Tatooine: Jawa Canyon",
+      "kind":"clone"
+    },
+    "7_152":{
+      "title":"Kalit's Sandcrawler",
+      "kind":"clone"
+    }
+  },
+  "doallyn":{
+    "1_114":{
+      "title":"Thank The Maker",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_118":{
+      "title":"Utinni!",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_152":{
+      "title":"Blaster",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_153":{
+      "title":"Blaster Rifle",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_156":{
+      "title":"Leia's Sporting Blaster",
+      "kind":"fixed",
+      "value":5
+    },
+    "1_36":{
+      "title":"Fusion Generator Supply Tanks",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_37":{
+      "title":"Hydroponics Station",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_40":{
+      "title":"Tatooine Utility Belt",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_74":{
+      "title":"Collision!",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_77":{
+      "title":"Don't Underestimate Our Chances",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_78":{
+      "title":"Droid Shutdown",
+      "kind":"fixed",
+      "value":6
+    },
+    "1_84":{
+      "title":"Han's Dice",
+      "kind":"fixed",
+      "value":3
+    },
+    "2_43":{
+      "title":"Advance Preparation",
+      "kind":"fixed",
+      "value":6
+    },
+    "2_54":{
+      "title":"Out Of Commission",
+      "kind":"fixed",
+      "value":5
+    },
+    "2_81":{
+      "title":"SW-4 Ion Cannon",
+      "kind":"fixed",
+      "value":5
+    },
+    "6_11":{
+      "title":"Droopy McCool",
+      "kind":"clone"
+    },
+    "6_12":{
+      "title":"Elom",
+      "kind":"clone"
+    },
+    "6_21":{
+      "title":"Jess",
+      "kind":"clone"
+    },
+    "6_28":{
+      "title":"Max Rebo",
+      "kind":"clone"
+    },
+    "6_29":{
+      "title":"Oola",
+      "kind":"clone"
+    },
+    "6_37":{
+      "title":"Saelt-Marae",
+      "kind":"clone"
+    },
+    "6_38":{
+      "title":"Sergeant Doallyn",
+      "kind":"clone"
+    },
+    "6_44":{
+      "title":"Tessek",
+      "kind":"clone"
+    },
+    "6_59":{
+      "title":"Yarna d'al' Gargan",
+      "kind":"fixed",
+      "value":6
+    },
+    "6_67":{
+      "title":"Jabba's Palace Sabacc",
+      "kind":"fixed",
+      "value":3
+    },
+    "6_81":{
+      "title":"Jabba's Palace: Audience Chamber",
+      "kind":"clone"
+    },
+    "6_82":{
+      "title":"Jabba's Palace: Entrance Cavern",
+      "kind":"clone"
+    },
+    "6_85":{
+      "title":"Tatooine: Desert",
+      "kind":"wild"
+    },
+    "7_131":{
+      "title":"Tatooine: Jabba's Palace",
+      "kind":"clone"
+    }
+  },
+  "hollis":{
+    "1_105":{
+      "title":"Rebel Barrier",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_11":{
+      "title":"Han Solo",
+      "kind":"fixed",
+      "value":1
+    },
+    "1_114":{
+      "title":"Thank The Maker",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_153":{
+      "title":"Blaster Rifle",
+      "kind":"optionalWild",
+      "value":3
+    },
+    "1_156":{
+      "title":"Leia's Sporting Blaster",
+      "kind":"optionalWild",
+      "value":5
+    },
+    "1_19":{
+      "title":"Luke Skywalker",
+      "kind":"fixed",
+      "value":1
+    },
+    "1_47":{
+      "title":"Demotion",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_74":{
+      "title":"Collision!",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_77":{
+      "title":"Don't Underestimate Our Chances",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_78":{
+      "title":"Droid Shutdown",
+      "kind":"fixed",
+      "value":6
+    },
+    "1_84":{
+      "title":"Han's Dice",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_94":{
+      "title":"Leia's Back",
+      "kind":"fixed",
+      "value":3
+    },
+    "2_43":{
+      "title":"Advance Preparation",
+      "kind":"fixed",
+      "value":6
+    },
+    "2_54":{
+      "title":"Out Of Commission",
+      "kind":"fixed",
+      "value":5
+    },
+    "2_79":{
+      "title":"Luke's Hunting Rifle",
+      "kind":"optionalWild",
+      "value":5
+    },
+    "2_81":{
+      "title":"SW-4 Ion Cannon",
+      "kind":"optionalWild",
+      "value":5
+    },
+    "3_29":{
+      "title":"Echo Trooper Backpack",
+      "kind":"fixed",
+      "value":5
+    },
+    "3_57":{
+      "title":"Hoth: Echo Command Center (War Room)",
+      "kind":"clone"
+    },
+    "3_58":{
+      "title":"Hoth: Echo Corridor",
+      "kind":"clone"
+    },
+    "3_59":{
+      "title":"Hoth: Echo Docking Bay",
+      "kind":"clone"
+    },
+    "3_6":{
+      "title":"Echo Base Trooper",
+      "kind":"fixed",
+      "value":3
+    },
+    "3_60":{
+      "title":"Hoth: Echo Med Lab",
+      "kind":"clone"
+    },
+    "3_7":{
+      "title":"Echo Base Trooper Officer",
+      "kind":"fixed",
+      "value":2
+    },
+    "5_7":{
+      "title":"Princess Leia",
+      "kind":"wild"
+    },
+    "7_109":{
+      "title":"Trooper Sabacc",
+      "kind":"fixed",
+      "value":4
+    },
+    "7_158":{
+      "title":"Echo Base Trooper Rifle",
+      "kind":"optionalWild",
+      "value":3
+    },
+    "7_160":{
+      "title":"Lando's Blaster Rifle",
+      "kind":"optionalWild",
+      "value":3
+    },
+    "7_161":{
+      "title":"Leia's Blaster Rifle",
+      "kind":"optionalWild",
+      "value":3
+    },
+    "7_42":{
+      "title":"Sergeant Hollis",
+      "kind":"fixed",
+      "value":3
+    },
+    "7_54":{
+      "title":"Wrist Comlink",
+      "kind":"fixed",
+      "value":5
+    },
+    "8_85":{
+      "title":"BlasTech E-11B Blaster Rifle",
+      "kind":"optionalWild",
+      "value":2
+    }
+  },
+  "lando-light":{
+    "1_105":{
+      "title":"Rebel Barrier",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_114":{
+      "title":"Thank The Maker",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_118":{
+      "title":"Utinni!",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_152":{
+      "title":"Blaster",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_153":{
+      "title":"Blaster Rifle",
+      "kind":"fixed",
+      "value":3
+    },
+    "1_36":{
+      "title":"Fusion Generator Supply Tanks",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_37":{
+      "title":"Hydroponics Station",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_40":{
+      "title":"Tatooine Utility Belt",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_74":{
+      "title":"Collision!",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_77":{
+      "title":"Don't Underestimate Our Chances",
+      "kind":"fixed",
+      "value":4
+    },
+    "1_78":{
+      "title":"Droid Shutdown",
+      "kind":"fixed",
+      "value":6
+    },
+    "1_84":{
+      "title":"Han's Dice",
+      "kind":"fixed",
+      "value":3
+    },
+    "2_43":{
+      "title":"Advance Preparation",
+      "kind":"fixed",
+      "value":6
+    },
+    "2_54":{
+      "title":"Out Of Commission",
+      "kind":"fixed",
+      "value":5
+    },
+    "2_81":{
+      "title":"SW-4 Ion Cannon",
+      "kind":"fixed",
+      "value":5
+    },
+    "5_14":{
+      "title":"Lando's Wrist Comlink",
+      "kind":"fixed",
+      "value":4
+    },
+    "5_3":{
+      "title":"Cloud City Trooper",
+      "kind":"fixed",
+      "value":3
+    },
+    "5_30":{
+      "title":"Weather Vane",
+      "kind":"wild"
+    },
+    "5_39":{
+      "title":"Cloud City Sabacc",
+      "kind":"fixed",
+      "value":3
+    },
+    "5_5":{
+      "title":"Lando Calrissian",
+      "kind":"wild"
+    },
+    "5_6":{
+      "title":"Lobot",
+      "kind":"fixed",
+      "value":1
+    },
+    "5_7":{
+      "title":"Princess Leia",
+      "kind":"fixed",
+      "value":1
+    },
+    "5_78":{
+      "title":"Cloud City: Carbonite Chamber",
+      "kind":"clone"
+    },
+    "5_79":{
+      "title":"Cloud City: Chasm Walkway",
+      "kind":"clone"
+    },
+    "5_80":{
+      "title":"Cloud City: Guest Quarters",
+      "kind":"clone"
+    },
+    "5_82":{
+      "title":"Cloud City: Lower Corridor",
+      "kind":"clone"
+    },
+    "7_111":{
+      "title":"Cloud City: Casino",
+      "kind":"clone"
+    },
+    "7_113":{
+      "title":"Cloud City: Downtown Plaza",
+      "kind":"clone"
+    },
+    "7_160":{
+      "title":"Lando's Blaster Rifle",
+      "kind":"fixed",
+      "value":3
+    }
+  }
+}

@@ -64,7 +64,7 @@ public class Card226_012o_BACK extends AbstractObjective {
                 "PC card image, 2 December 2025 (Holotable d7881b2)",
                 LocalDate.of(2025, 12, 2), LocalDate.of(2026, 3, 9)));
     }
-    
+
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
@@ -158,7 +158,7 @@ public class Card226_012o_BACK extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
-        
+
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
 

@@ -40,7 +40,7 @@ public class Card_11_073_Tests {
     public void NiChubaNaStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("niChubaNa").getBlueprint();
-        
+
         assertEquals("Ni Chuba Na??", card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());

@@ -42,7 +42,7 @@ public class Card_106_004_Tests {
     public void GoldSquadronYwingStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("goldSquadronYwing").getBlueprint();
-        
+
         assertEquals("Gold Squadron Y-wing", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.RESTRICTED_3, card.getUniqueness());

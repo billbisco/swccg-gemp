@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 33 (swccg-guild/work#1722): weapons with a moment of their own (pass 3, weapons, devices and pilots,
+ * Batch 33 (ticket 1722): weapons with a moment of their own (pass 3, weapons, devices and pilots,
  * section 4). Each row is earned at most once per player per game.
  */
 public final class Batch33Module implements AchievementListener {

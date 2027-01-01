@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch b31 (swccg-guild/work#1720): pass-3 rows from achievement-tests/proposals/pass3-locations-and-combos.md
+ * Batch b31 (ticket 1720): pass-3 rows from achievement-tests/proposals/pass3-locations-and-combos.md
  * (A2 "Systems") and pass3-weapons-devices-pilots.md (1. Bad weapons, 3. Pilot boosts). Rows are in catalog-b31.json.
  * Every row is earned at most once per player per game.
  * <p>

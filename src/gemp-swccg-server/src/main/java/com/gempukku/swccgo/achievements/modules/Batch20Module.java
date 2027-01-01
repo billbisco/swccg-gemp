@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Batch 20 (swccg-guild/work#1697): Epic Events and signature Effects, first half (rows 1 to 12 of section 8 of
+ * Batch 20 (ticket 1697): Epic Events and signature Effects, first half (rows 1 to 12 of section 8 of
  * achievement-tests/proposals/strategy-and-card-types.md). Rows are in catalog-b20.json. Every row is earned at most
  * once per player per game.
  */

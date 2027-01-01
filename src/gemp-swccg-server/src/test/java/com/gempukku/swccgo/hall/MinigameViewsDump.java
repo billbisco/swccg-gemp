@@ -113,7 +113,8 @@ public class MinigameViewsDump {
             for (AsteroidShips.Entry one : AsteroidShips.get().all())
                 for (AsteroidShips.Entry two : AsteroidShips.get().opponentsOf(one)) {
                     int n = i++;
-                    play((hall, you, them) -> hall.createAsteroidDogfight(you, one.getId(), two.getId(), n % 3 > 0, true, n % 5 == 0), n, AsteroidAi::new,
+                    play(n % 4 == 3 ? (hall, you, them) -> hall.createAsteroidDogfightForTwo(you, one.getId(), them, two.getId(), true)
+                            : (hall, you, them) -> hall.createAsteroidDogfight(you, one.getId(), two.getId(), n % 3 > 0, true, n % 5 == 0), n, AsteroidAi::new,
                             game -> AsteroidView.build(game, YOU, VirtualTableScenario._cardLibrary));
                 }
         write("asteroids");
@@ -123,7 +124,8 @@ public class MinigameViewsDump {
     public void odds() throws Exception {
         for (int i = 0; i < 80; i++) {
             int n = i;
-            play((hall, you, them) -> hall.createOddsGame(you, n % 2 == 0 ? "light" : "dark", n % 3 > 0, true, n % 5 == 0), n, OddsAi::new, game -> OddsView.build(game, YOU));
+            play(n % 4 == 3 ? (hall, you, them) -> hall.createOddsGameForTwo(you, n % 8 == 3 ? "light" : "dark", them, true)
+                    : (hall, you, them) -> hall.createOddsGame(you, n % 2 == 0 ? "light" : "dark", n % 3 > 0, true, n % 5 == 0), n, OddsAi::new, game -> OddsView.build(game, YOU));
         }
         write("odds");
     }
