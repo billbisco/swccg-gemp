@@ -121,9 +121,11 @@ public class TryCardRequestTests {
         flag("false");
         assertEquals(404, ask("5_23", "test.swccg.com").status);
         assertEquals(404, open("card=5_23", "test.swccg.com").status);
-        // the page itself is there everywhere, and says that it is only for Test
+        // the page itself is there everywhere, and says when it is not available; no page sends players to another server
         String script = Files.readString(WEB.resolve("js/gemp-016/tryCard.js"), StandardCharsets.UTF_8);
-        assertTrue(script.contains("This page works only on the Test server."));
+        assertTrue(script.contains("This page is not available on this site."));
+        for (String page : new String[]{"tryCard.js", "howToTest.js", "lookChecks.js"})
+            assertFalse(Files.readString(WEB.resolve("js/gemp-016/" + page), StandardCharsets.UTF_8).contains("test.swccg.com"), page);
         assertFalse(script.contains(".html("));
         assertTrue(Files.readString(WEB.resolve("howtotest.html"), StandardCharsets.UTF_8).contains("href=\"try.html\""));
     }
