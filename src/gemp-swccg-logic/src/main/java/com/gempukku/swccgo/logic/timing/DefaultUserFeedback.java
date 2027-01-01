@@ -25,6 +25,7 @@ public class DefaultUserFeedback implements UserFeedback {
 
     private transient boolean _passWithoutChoice;
     private transient boolean _askEverybody;
+    private transient boolean _askAgain;
     private transient volatile Map<String, AskingSettings> _asking;
     private transient Map<String, AwaitingDecision> _passedInAdvance;
 
@@ -69,10 +70,12 @@ public class DefaultUserFeedback implements UserFeedback {
         Happening happening = decision.takeHappening();
         if (happening == null)
             return;
+        boolean again = _askAgain;
+        _askAgain = false;
         AskingSettings asking = getAsking(playerId);
         for (Map.Entry<String, AskingSettings> everybody : _asking.entrySet())
             AskingRule.tellNow(_game.getGameState(), everybody.getKey(), everybody.getValue());
-        AskingRule.Decision result = AskingRule.decide(_game, playerId, asking, happening, decision.getText(), decision.getActions());
+        AskingRule.Decision result = AskingRule.decide(_game, playerId, asking, happening, decision.getText(), decision.getActions(), again);
         decision.setStanding(result.standing());
         if (result.asked())
             decision.setWhenPassed(result.whenPassed());
@@ -83,6 +86,11 @@ public class DefaultUserFeedback implements UserFeedback {
                 _passedInAdvance = new HashMap<>();
             _passedInAdvance.put(playerId, decision);
         }
+    }
+
+    @Override
+    public void askAgain() {
+        _askAgain = true;
     }
 
     /** Asks in spite of all settings. */

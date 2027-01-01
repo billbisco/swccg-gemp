@@ -151,6 +151,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
      * @param game the game
      */
     private void checkPlayerAgain(SwccgGame game) {
+        game.getUserFeedback().askAgain();
         _nextProcess = samePlayerAgain(game);
     }
 

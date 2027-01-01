@@ -92,7 +92,7 @@ public class SeatsQuestionsTests {
                 for (AskingSettings.Preset preset : PRESETS) {
                     AskingSettings settings = asking.computeIfAbsent(preset + asked, key -> new AskingSettings());
                     settings.setPreset(preset);
-                    AskingRule.Decision would = AskingRule.decide(game, asked, settings, happening(decision), decision.getText(), ((CardActionSelectionDecision) decision).getActions());
+                    AskingRule.Decision would = AskingRule.decide(game, asked, settings, happening(decision), decision.getText(), ((CardActionSelectionDecision) decision).getActions(), false);
                     presets += would.asked() ? "1" : "0";
                     if (would.asked() && would.whenPassed() != null)
                         whenPassed.add(would.whenPassed());

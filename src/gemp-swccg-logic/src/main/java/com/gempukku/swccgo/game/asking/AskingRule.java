@@ -106,9 +106,10 @@ public final class AskingRule {
     /**
      * Decides about one question, and notes in the settings that the player was asked or what was passed.
      * @param what the text of the question
+     * @param again whether the player had this question already and has not answered it
      */
-    public static Decision decide(SwccgGame game, String player, AskingSettings settings, Happening happening, String what, List<Action> actions) {
-        return new AskingRule(game, player, settings).decide(happening, what, actions);
+    public static Decision decide(SwccgGame game, String player, AskingSettings settings, Happening happening, String what, List<Action> actions, boolean again) {
+        return new AskingRule(game, player, settings).decide(happening, what, actions, again);
     }
 
     /**
@@ -123,7 +124,7 @@ public final class AskingRule {
         return now;
     }
 
-    private Decision decide(Happening happening, String what, List<Action> actions) {
+    private Decision decide(Happening happening, String what, List<Action> actions, boolean again) {
         AskingSettings.Moment now = tellNow(_state, _player, _settings);
 
         boolean start = _state.getCurrentPhase() == Phase.PLAY_STARTING_CARDS;
@@ -138,7 +139,7 @@ public final class AskingRule {
         if (actions.isEmpty())
             return new Decision(true, standing, null);
 
-        boolean asked = everyTime || isAsked(happening, concern, standing, actions, isNew, now);
+        boolean asked = everyTime || again || isAsked(happening, concern, standing, actions, isNew, now);
         if (asked) {
             _settings.asked(!start && concern == Concern.DONE_TO_ME);
         } else {

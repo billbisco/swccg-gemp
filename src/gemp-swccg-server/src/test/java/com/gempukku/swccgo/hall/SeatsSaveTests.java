@@ -541,19 +541,21 @@ public class SeatsSaveTests extends SeatsHallGame {
 
     /** Someone goes back to the earliest state still kept, and everyone agrees. */
     private void revertToTheEarliest() throws Exception {
-        String asked = null;
-        for (int i = 0; asked == null && i < 5000; i++) {
-            for (String name : _people.keySet())
-                if (_game.getAwaitingDecision(name) != null && _game.getAwaitingDecision(name).getText().startsWith("Choose Deploy action")
-                        // the server passes for somebody without a choice, perhaps right now
-                        && !com.gempukku.swccgo.logic.timing.DefaultUserFeedback.hasNoChoice(_game.getAwaitingDecision(name)))
-                    asked = name;
-            if (asked == null)
-                for (Person person : _people.values())
-                    if (person.answer())
-                        break;
-        }
-        assertNotNull(asked);
+        // The server passes on its own thread, for who has no choice and for passes in advance: look between two answers, and
+        // only at a question that a page would show
+        String[] found = new String[1];
+        assertTrue(playUntil(() -> {
+            found[0] = _game.readSabaccTable(() -> {
+                var feedback = _game.getSaveRoot().feedback();
+                for (String name : _people.keySet())
+                    if (feedback.getAwaitingDecision(name) != null && feedback.getAwaitingDecision(name).getText().startsWith("Choose Deploy action")
+                            && !feedback.isToBePassed(name) && !_game.getSwccgGame().getSnapshots().isEmpty())
+                        return name;
+                return null;
+            });
+            return found[0] != null;
+        }));
+        String asked = found[0];
         answer(asked, "revert");
         assertTrue(_game.getAwaitingDecision(asked).getText(), _game.getAwaitingDecision(asked).getText().contains("revert"));
         answer(asked, "0");
@@ -574,8 +576,9 @@ public class SeatsSaveTests extends SeatsHallGame {
         newServer();
         everyoneIsBack();
         //test2: after a load from a snapshot there is less to go back to; the log of such a game replays as well
-        assertTrue(playUntil(() -> turns() >= 5));
+        assertTrue(playUntil(() -> turns() >= 5 && hasSnapshot()));
         stopServer();
+        assertTrue(hasSnapshot());
         newServer();
         everyoneIsBack();
         int turns = turns();

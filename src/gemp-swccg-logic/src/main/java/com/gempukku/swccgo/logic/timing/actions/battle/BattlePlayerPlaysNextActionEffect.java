@@ -53,10 +53,10 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                         // Check if revert to previous game state was chosen
                         if ("revert".equalsIgnoreCase(result)) {
                             game.requestRevert(playerId,
-                                    () -> checkPlayerAgain(battleWeaponsSegmentAction, orderBeforeAsking),
+                                    () -> checkPlayerAgain(game, battleWeaponsSegmentAction, orderBeforeAsking),
                                     () -> {
                                         battleWeaponsSegmentAction.appendEffect(new BattleCheckIfWeaponsSegmentFinishedEffect(battleWeaponsSegmentAction));
-                                        checkPlayerAgain(battleWeaponsSegmentAction, orderBeforeAsking);
+                                        checkPlayerAgain(game, battleWeaponsSegmentAction, orderBeforeAsking);
                                     });
                         } else {
                             battleWeaponsSegmentAction.appendEffect(
@@ -80,7 +80,7 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                                             }
                                             // Action was aborted, check with same player again
                                             else {
-                                                checkPlayerAgain(battleWeaponsSegmentAction, orderBeforeAsking);
+                                                checkPlayerAgain(game, battleWeaponsSegmentAction, orderBeforeAsking);
                                             }
                                         }
                                     });
@@ -127,7 +127,8 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
      * @param battleWeaponsSegmentAction the weapon segment action
      * @param orderBeforeAsking the play order from before the player was asked
      */
-    private void checkPlayerAgain(BattleWeaponsSegmentAction battleWeaponsSegmentAction, PlayOrder orderBeforeAsking) {
+    private void checkPlayerAgain(SwccgGame game, BattleWeaponsSegmentAction battleWeaponsSegmentAction, PlayOrder orderBeforeAsking) {
+        game.getUserFeedback().askAgain();
         if (battleWeaponsSegmentAction.getSideTurns() != null)
             battleWeaponsSegmentAction.getSideTurns().askAgain();
         else
