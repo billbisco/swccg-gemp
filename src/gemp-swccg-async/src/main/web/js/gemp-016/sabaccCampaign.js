@@ -47,6 +47,9 @@ var SabaccCampaignPage = (function () {
         this.busy = false;
         this.ahead = null;       // the prologue's next step, fetched during the last line of a scene
         this.visited = false;    // the map has been drawn since the page loaded
+        this.received = {};      // dealerId -> true: has received the player on this visit (AUDIENCES)
+        this.marking = [];       // answers awaited from /seen
+        this.unmarked = {};      // story pages the server could not mark as seen
     }
 
     SabaccCampaignPage.prototype.url = function (path) {
@@ -55,6 +58,18 @@ var SabaccCampaignPage = (function () {
         if (participantId != null)
             url += (url.indexOf("?") < 0 ? "?" : "&") + "participantId=" + encodeURIComponent(participantId);
         return url;
+    };
+
+    // The gamblers who receive you before their first match: dealerId -> the scene
+    var AUDIENCES = {
+        "jabba": { beats: [
+            { bg: "images/sabacc/campaign/palace-entrance.jpg", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Jabba has summoned you to the Audience Chamber." },
+            { bg: "images/sabacc/campaign/palace-audience.jpg", transition: "fade", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Cheespa Jabba. (His Eminence, Jabba the Hutt.)" },
+            { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Kee chai chai cun kuta? (What do you want?)" },
+            { speaker: "You", text: "A ship, and safe passage out of this system." },
+            { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Safe passage is not always possible. Imperial starships love to impound ships for inspection." },
+            { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "I will consider it. First I want to see how good this legendary sabacc player really is." }
+        ] }
     };
 
     SabaccCampaignPage.prototype.start = function () {
@@ -143,12 +158,15 @@ var SabaccCampaignPage = (function () {
 
     // ---- drawing
     SabaccCampaignPage.prototype.show = function (state) {
+        var that = this;
         if (!state)
             return;
         // Chapters the server keeps out of sight until they open (Bill, 25 Dec 2026: show the way to Jabba's Palace
         // only) are left off the map altogether
         if (state.chapters)
             state.chapters = $.grep(state.chapters, function (ch) { return !ch.hidden; });
+        if (state.pendingStory)
+            state.pendingStory = $.grep(state.pendingStory, function (page) { return !that.unmarked[page.id]; });
         this.state = state;
         this.drawPurse();
         if (!state.started) {
@@ -435,25 +453,27 @@ var SabaccCampaignPage = (function () {
     };
 
     // ---- actions
+    /**
+     * Sits down with a gambler. One who receives you first (AUDIENCES) has his scene before the first match of this visit;
+     * both ways out of it, Skip and its last line, lead to takeSeat(), never back here: that would play it again, for ever.
+     * tools/campaign-skip-check.py sits down with every gambler of campaign.json both ways.
+     */
     SabaccCampaignPage.prototype.sit = function (o, button) {
-        var that = this;
+        var that = this, scene = AUDIENCES[o.dealerId];
         if (this.busy)
             return;
-        if (o.dealerId === "jabba" && o.state !== "locked" && window.SabaccScenes) {
-            SabaccScenes.play({ beats: [
-                { bg: "images/sabacc/campaign/palace-entrance.jpg", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Jabba has summoned you to the Audience Chamber." },
-                { bg: "images/sabacc/campaign/palace-audience.jpg", transition: "fade", speaker: "Bib Fortuna", portrait: "images/sabacc/people/bib.png", text: "Cheespa Jabba. (His Eminence, Jabba the Hutt.)" },
-                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Kee chai chai cun kuta? (What do you want?)" },
-                { speaker: "You", text: "A ship, and safe passage out of this system." },
-                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "Safe passage is not always possible. Imperial starships love to impound ships for inspection." },
-                { speaker: "Jabba the Hutt", portrait: "images/sabacc/campaign/jabba.png", text: "I will consider it. First I want to see how good this legendary sabacc player really is." }
-            ] }, {
-                skipLabel: "Skip",
-                onSkip: function () { that.sit(o, button); },
-                onDone: function () { that.sit(o, button); }
-            });
+        if (!scene || this.received[o.dealerId] || o.state === "locked" || !window.SabaccScenes) {
+            this.takeSeat(o, button);
             return;
         }
+        this.received[o.dealerId] = true;
+        var play = function () { that.takeSeat(o, button); };
+        SabaccScenes.play(scene, { skipLabel: "Skip", onSkip: play, onDone: play });
+    };
+
+    /** Asks the server for the match, and opens its table. */
+    SabaccCampaignPage.prototype.takeSeat = function (o, button) {
+        var that = this;
         this.busy = true;
         button.attr("disabled", "disabled").text("Shuffling…");
         this.post("/sabacc/campaign/sit", { dealerId: o.dealerId }, function (body) {
@@ -551,7 +571,8 @@ var SabaccCampaignPage = (function () {
             box.hide();
             SabaccScenes.play({ beats: page.beats, flights: page.flights }, {
                 skipLabel: "Skip",
-                onSkip: function () { that.nextPage(); },
+                // New on the way: Skip leaves all of it for the map. Looking back at the story, it goes on to the next scene.
+                onSkip: function () { that.storyMarks ? that.finishStory() : that.nextPage(); },
                 onDone: function () { that.nextPage(); }
             });
             return;
@@ -581,8 +602,8 @@ var SabaccCampaignPage = (function () {
 
     SabaccCampaignPage.prototype.nextPage = function () {
         var page = this.story[this.storyAt];
-        if (page && this.storyMarks && page.id)
-            this.post("/sabacc/campaign/seen", { pageId: page.id }, function () { /* fire and forget */ });
+        if (page && this.storyMarks)
+            this.markSeen(page);
         this.storyAt++;
         if (this.storyAt >= this.story.length)
             this.finishStory();
@@ -590,17 +611,34 @@ var SabaccCampaignPage = (function () {
             this.drawPage();
     };
 
+    /** Tells the server that a page was seen. One it could not take is not shown again on this visit: the map comes first. */
+    SabaccCampaignPage.prototype.markSeen = function (page) {
+        var that = this;
+        if (!page || !page.id)
+            return;
+        var answered = $.Deferred();
+        this.marking.push(answered.promise());
+        this.post("/sabacc/campaign/seen", { pageId: page.id }, function (body) {
+            if (!body)
+                that.unmarked[page.id] = true;
+            answered.resolve();
+        });
+    };
+
     SabaccCampaignPage.prototype.finishStory = function () {
         var that = this;
         if (this.storyMarks) {
             for (var i = this.storyAt; i < this.story.length; i++)
-                if (this.story[i] && this.story[i].id)
-                    this.post("/sabacc/campaign/seen", { pageId: this.story[i].id }, function () { /* fire and forget */ });
+                this.markSeen(this.story[i]);
         }
         this.story = [];
         $(".cp-story").hide().empty();
         if (this.storyMarks && !this.demo)
-            setTimeout(function () { that.load(); }, 250);
+            // Only once the server has them all as seen: asked earlier, it would send the same story again
+            $.when.apply($, this.marking).done(function () {
+                that.marking = [];
+                that.load();
+            });
         else if (this.storyMarks && this.demo)
             this.show(SabaccCampaignDemo.state());
     };
