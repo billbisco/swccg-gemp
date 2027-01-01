@@ -475,3 +475,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #070b09; }
     /* the phase the turn is in, not the whole row of them */
     .od-phase i:not(.od-on) { display: none; }
 }
+/* on a phone the place a card goes to is always in sight, and a row that is too full can be scrolled to its first card */
+@media (max-width: 700px), (max-height: 560px) and (orientation: landscape) {
+    .od-row-mine { align-content: safe flex-end; }
+    .od-drop { position: sticky; bottom: 0; z-index: 3; flex: 1 0 100%; background: #33290f; }
+    #odds.od-placing .od-site-do { display: none; }
+    #odds .od-site-do { flex-direction: column; gap: 0; width: 100%; min-height: 40px; padding: 2px 3px; font-size: 12px; line-height: 1.15; white-space: nowrap; }
+    .od-site-head div:has(.od-site-do) .od-hold { display: none; }
+    .od-stat span { white-space: nowrap; }
+}
+@media (max-width: 700px) and (max-height: 690px) and (orientation: portrait), (max-height: 560px) and (orientation: landscape) {
+    .od-placing .od-actions, .od-placing .od-hold { display: none; } /* the card goes somewhere, or back, first */
+    .od-row { padding: 7px 3px 2px; }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+    #odds .od-tool { width: 33px; padding: 6px; }
+    .od-phase b { font-size: 13px; }
+    .od-tools { gap: 3px; }
+}

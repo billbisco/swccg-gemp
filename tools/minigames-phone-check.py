@@ -278,7 +278,7 @@ class Check:
         for key, view in plain.items():
             asks.setdefault(key.rsplit(' [', 1)[0], (key, view))
         for key, view in asks.values():
-            if 'bet' in key or game in ('asteroids', 'odds') or not self.state.search('%s: for two, %s' % (game, key)):
+            if 'bet' in key or not self.state.search('%s: for two, %s' % (game, key)):
                 continue
             two = json.loads(json.dumps(view))
             other = two[g['seats']][1]
@@ -309,11 +309,22 @@ class Check:
         # a card held large, upright and lying, with all that can be done with it
         self.game(g, plain[fullest])
         for way in ('upright', 'lying'):
-            opened = self.page.evaluate("""([pre, way]) => { const all = [...document.querySelectorAll('.' + pre + '-hand button')].filter(b => /(card|face)/.test(b.className) && !/play|do|return/.test(b.className)), can = all.filter(b => b.parentElement.querySelectorAll('button').length > 1), b = can[0] || all[0];
+            opened = self.page.evaluate("""([pre, way]) => { const all = [...document.querySelectorAll('.' + pre + '-hand button')].filter(b => /(card|face)/.test(b.className) && !/play|do|return/.test(b.className)), can = all.filter(b => b.parentElement.querySelectorAll('button').length > 1), b = document.querySelector('.' + pre + '-can .' + pre + '-card-info') || can[0] || all[0];
                 if (!b) return false; b.click(); const f = document.querySelector('.' + pre + '-dialog .' + pre + '-face'); if (way === 'lying' && f) f.classList.add(pre + '-sideways'); return !document.querySelector('.' + pre + '-dialog').hidden; }""", [pre, way])
             if not opened:
                 self.errors.append('no card dialog')
             self.measure('%s: a card held large, %s' % (game, way), must, pre)
+        # a card picked, which asks where it goes
+        if game == 'odds':
+            for key in plain:
+                if key.startswith('turn') and 'card' in key:
+                    self.game(g, plain[key])
+                    cards = self.page.evaluate("() => { const all = [...document.querySelectorAll('.od-can .od-card-face')]; return all.length; }")
+                    for n in range(cards):
+                        if self.page.evaluate("n => { const p = window.oddsPage; p.picked = null; p.deskKey = null; p.drawDesk(); document.querySelectorAll('.od-can .od-card-face')[n].click(); return !!p.picked; }", n):
+                            self.measure('odds: card %d picked, %s' % (n + 1, key), must + ', .od-drop', pre)
+                        else:
+                            break
         # the help as it comes by itself on a first visit, and the end for somebody without an account
         self.game(g, plain[fullest], seen=False)
         self.page.evaluate("s => { const h = document.querySelector(s); h.hidden = false; }", '.%s-help' % pre)
@@ -362,7 +373,7 @@ class Check:
         look('welcome: a new account', 'welcome.html', '.mg-first .mg-btn', '.mg-tile')
         Handler.seats = {'abc': seat()}
         look('minigames: somebody waits', 'minigames.html', '.mg-seat', '.mg-seat')
-        for game in ('sabacc', 'podrace', 'lightsaber', 'senate'):
+        for game in ('sabacc', 'podrace', 'lightsaber', 'senate', 'asteroids', 'odds'):
             look('friend: %s, the host chooses' % game, 'friend.html?game=' + game, '.fr-big', '.fr-table')
         look('friend: a visitor needs an account', 'friend.html?game=podrace', '.fr-big', '.fr-big', guest=True)
         for what, one in (('a visitor sits down', dict(me=False)), ('the guest chooses', {}), ('the host is away', dict(hostThere=False)), ('the host waits', dict(mine=True)),

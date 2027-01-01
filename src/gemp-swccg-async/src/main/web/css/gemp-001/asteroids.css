@@ -454,6 +454,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07080c; }
 @media (max-height: 560px) and (orientation: landscape) {
     #asteroids { --card: 68px; }
     .as-card { min-width: 68px; }
+    .as-dialog-in { padding: 12px; }
+    .as-dialog-side { gap: 5px; font-size: 15px; }
+    .as-dialog-side h2 { font-size: 18px; }
     #asteroids .as-card-do { padding: 2px 1px; letter-spacing: -0.03em; white-space: nowrap; }
     .as-card-foot:has(.as-card-back) .as-card-why { display: none; }
 }
