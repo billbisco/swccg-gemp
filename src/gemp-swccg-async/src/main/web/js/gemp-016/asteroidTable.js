@@ -255,6 +255,7 @@ var AsteroidPage = (function () {
         this.middle(e.card, { over: "Weapon destiny", sum: L.sum(e), side: i });
         this.call("Against " + this.view.sides[other].shipName);
     };
+    T.on_drawCard = T.on_returned = T.on_swapped = function (e) { this.middle(null); this.call(this.words(e)); };
     T.on_fire = function (e, i) { this.middle(null); this.call(this.words(e)); this.replay(this.shipOf(i), "as-charges"); };
     T.on_nearMiss = function (e, i) { this.space.rock(this.shipOf(i), false); this.replay(this.shipOf(i), "as-dodges"); this.call(this.words(e)); };
     T.on_missed = function (e, i, other) {
@@ -481,7 +482,7 @@ var AsteroidPage = (function () {
         this.q(".as-skip").hidden = !this.coaching;
         this.root.classList.toggle("as-tutored", !!this.coaching);
         this.preload();
-        if (!this.coaching && this.playingSeat && !v.finished && stored("asteroidHelp") !== "seen") this.q(".as-help").hidden = false;
+        if (!this.coaching && this.playingSeat && !v.finished && stored("asteroidHelp") !== "seen") this.helpDue = true;
     };
     /** The cards of both decks, so that one that is played or drawn is there at once. */
     T.preload = function () {
@@ -547,7 +548,7 @@ var AsteroidPage = (function () {
         function stat(name, value, cls, title) { var p = box.appendChild(el("p", cls)); p.appendChild(el("b", null, String(value))); p.appendChild(el("span", null, name)); if (title) p.title = title; }
         stat("Maneuver", number(maneuver), "as-maneuver" + (maneuver > s.baseManeuver ? " as-up" : maneuver < s.baseManeuver ? " as-down" : ""), "A total has to be over this to do damage.");
         stat("Force", force, "as-force");
-        if (!s.you) stat("In hand", s.handCount);
+        if (!s.you) stat("In hand", s.handCount, "as-hand-count");
         if (s.evasive) box.appendChild(el("p", "as-tag", "Asteroids \u22123"));
         if (s.targeted) box.appendChild(el("p", "as-tag as-tag-bad", "Destiny against +2"));
         cards = box.appendChild(el("div", "as-cards"));
@@ -593,6 +594,8 @@ var AsteroidPage = (function () {
         places = L.sort(d);
         this.root.classList.toggle("as-asked", !!d);
         this.root.dataset.ask = d ? d.ask || "" : "";
+        // the rules, once, when the bet is made
+        if (this.helpDue && d && d.ask !== "bet") { this.helpDue = false; this.q(".as-help").hidden = false; }
         this.drawHand(places);
         this.drawBet(d);
         this.drawPrompt(d, places);
