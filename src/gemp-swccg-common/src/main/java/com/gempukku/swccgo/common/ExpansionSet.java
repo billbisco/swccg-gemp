@@ -72,6 +72,9 @@ public enum ExpansionSet {
 
     PLAYTESTING("Playtesting", 501),
 
+    /** Cards made for the story campaigns. No format outside them has this set. */
+    CAMPAIGN("Campaign", 502),
+
     LEGACY("Legacy", 601),
 
     VIRTUAL_ORIGINAL_SHIELDS("Virtual Set: Defensive Shields", 1100),

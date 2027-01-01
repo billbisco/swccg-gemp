@@ -131,6 +131,10 @@ public final class GameSaveHeader {
         }
     }
 
+    /** How a story campaign's game is set up (StoryScenario as JSON), and its campaign; null, and so not written, in any other game. */
+    public String story;
+    public String storyCampaign;
+
     /** Who sits where, or null in a game for two. */
     public com.gempukku.swccgo.game.seats.SeatPlan toSeatPlan() {
         com.gempukku.swccgo.game.seats.SeatPlan.Mode seatMode = com.gempukku.swccgo.game.seats.SeatPlan.Mode.of(mode);

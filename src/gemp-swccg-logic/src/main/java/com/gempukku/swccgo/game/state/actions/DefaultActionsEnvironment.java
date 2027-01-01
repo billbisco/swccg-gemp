@@ -14,6 +14,7 @@ import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.LegacyFreeSearchCost;
+import com.gempukku.swccgo.logic.story.StoryRules;
 import com.gempukku.swccgo.logic.timing.*;
 import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 import com.gempukku.swccgo.logic.timing.results.FiredWeaponResult;
@@ -113,6 +114,8 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         }
         stampCause(effectResult);
         _effectResults.add(effectResult);
+        if (_swccgGame.getGameState().getStory() != null)
+            StoryRules.happened(_swccgGame, effectResult);
         AchievementListener listener = _swccgGame.getAchievementListener();
         if (listener == null)
             return;
@@ -727,6 +730,9 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         GatherCardPilePhaseActionsVisitor cardPileVisitor = new GatherCardPilePhaseActionsVisitor(playerId);
         _swccgGame.getGameState().iterateCardsWithCardPileActions(cardPileVisitor, playerId);
         allActions.addAll(cardPileVisitor.getActions());
+
+        if (_swccgGame.getGameState().getStory() != null)
+            allActions.addAll(StoryRules.getTopLevelActions(_swccgGame, playerId));
 
         return allActions;
     }

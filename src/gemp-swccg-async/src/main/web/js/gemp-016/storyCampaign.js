@@ -1,0 +1,651 @@
+// The Light Side Campaign's page (docs/story-campaign.md). The server plays the story; this page shows where it stands
+// ("step") and sends what the player does. Every answer is the whole campaign as it stands then, so show() can draw any
+// step at any time: after a reload, a game, or a server restart. Scenes are played by sabaccScenes.js, the overworld is
+// storyMap.js, and the SWCCG games run inside the page through campaignHost.js.
+var StoryCampaignPage = (function () {
+    function el(tag, cls, text) {
+        var node = $("<" + tag + "></" + tag + ">").addClass(cls || "");
+        return text == null ? node : node.text(text);
+    }
+
+    function button(label, cls, click) {
+        return $("<button type='button'></button>").addClass("st-button " + (cls || "")).text(label).click(click);
+    }
+
+    function picture(name) {
+        var url = StoryArt.url(name);
+        return url ? "url('" + url + "')" : "none";
+    }
+
+    function StoryCampaignPage() {
+        this.root = $("#story");
+        this.now = null;      // the campaign as the server last told it
+        this.map = null;      // the map's data, once loaded
+        this.world = null;    // the StoryMap on the screen
+        this.place = null;    // {id, spot} while the player is inside a place
+        this.busy = false;
+        this.scene = null;
+    }
+
+    StoryCampaignPage.prototype.start = function () {
+        var that = this;
+        CampaignHost.setMusic(SabaccScenes.music);
+        $(document).keydown(function (e) {
+            if (e.which === 27 && $(".st-panel").length)
+                $(".st-panel").remove();
+            else if (e.which === 27 && that.place)
+                that.leavePlace();
+        });
+        var id = decodeURIComponent((window.location.hash || "").substring(1));
+        if (id)
+            this.get("/story/" + encodeURIComponent(id), function (body) { that.show(body); }, function () { that.home(); });
+        else
+            this.home();
+    };
+
+    // ---- talking to the server
+
+    StoryCampaignPage.prototype.get = function (path, done, failed) {
+        var that = this, participantId = getUrlParam("participantId");
+        $.ajax({
+            type: "GET", url: GEMP_SERVER + path, cache: false, dataType: "json", timeout: 30000,
+            data: participantId != null ? { participantId: participantId } : {},
+            success: function (body) {
+                if (body && body.error && failed)
+                    failed();
+                else
+                    done(body);
+            },
+            error: function (xhr) {
+                if (xhr && xhr.status === 401)
+                    that.fatal("Sign in to play the campaign.", "Go to the Hall");
+                else if (failed)
+                    failed();
+                else
+                    that.fatal("The campaign could not be loaded.", "Back to the Hall");
+            }
+        });
+    };
+
+    /** Sends one thing the player does. While it is on its way nothing else is sent. */
+    StoryCampaignPage.prototype.send = function (what, data, done) {
+        var that = this, participantId = getUrlParam("participantId");
+        if (this.busy)
+            return;
+        this.busy = true;
+        data = $.extend({}, data);
+        if (participantId != null)
+            data.participantId = participantId;
+        $.ajax({
+            type: "POST", url: GEMP_SERVER + "/story/" + (what === "new" ? "new" : encodeURIComponent(this.now.id) + "/" + what), data: data, dataType: "json", timeout: 30000,
+            success: function (body) {
+                that.busy = false;
+                if (body && body.error) {
+                    that.toast(body.error);
+                    if (that.now && what !== "deck")
+                        that.again();
+                } else {
+                    (done || function (b) { that.show(b); })(body);
+                }
+            },
+            error: function () {
+                that.busy = false;
+                that.toast("The server did not answer. Your campaign is saved; try again in a moment.");
+                if (that.now)
+                    that.again();
+            }
+        });
+    };
+
+    /** Shows the campaign as the server has it. */
+    StoryCampaignPage.prototype.again = function () {
+        var that = this;
+        this.get("/story/" + encodeURIComponent(this.now.id), function (body) { that.show(body); }, function () { that.home(); });
+    };
+
+    StoryCampaignPage.prototype.toast = function (text) {
+        clearTimeout(this.toastTimer);
+        $(".st-toast").text(text).addClass("st-toast-on");
+        this.toastTimer = setTimeout(function () { $(".st-toast").removeClass("st-toast-on"); }, 4200);
+    };
+
+    StoryCampaignPage.prototype.fatal = function (text, label) {
+        this.clear();
+        this.root.append(el("div", "st-card st-middle").append(el("p", "", text)).append($("<a class='st-button st-main'></a>").attr("href", this.hall()).text(label)));
+    };
+
+    StoryCampaignPage.prototype.hall = function () {
+        var participantId = getUrlParam("participantId");
+        return "hall.html" + (participantId != null ? "?participantId=" + encodeURIComponent(participantId) : "");
+    };
+
+    // ---- the campaigns
+
+    StoryCampaignPage.prototype.clear = function (keepWorld) {
+        if (this.world && !keepWorld) {
+            this.world.remove();
+            this.world = null;
+        }
+        if (this.scene) {
+            this.scene.stop();
+            this.scene = null;
+        }
+        if (!keepWorld)
+            this.root.empty();
+    };
+
+    StoryCampaignPage.prototype.home = function () {
+        var that = this;
+        this.now = null;
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        this.get("/story", function (body) { that.showHome(body); });
+    };
+
+    StoryCampaignPage.prototype.showHome = function (body) {
+        var that = this;
+        this.clear();
+        var page = el("div", "st-home").css("background-image", picture("dune-sea"));
+        var box = el("div", "st-card");
+        box.append(el("div", "st-kicker", body.campaign)).append(el("h1", "", body.title));
+        box.append(el("p", "st-lead", "An Imperial captain has your ship and a file with your name on it. Get out of Tatooine."));
+        $.each(body.campaigns, function (i, one) {
+            var row = el("div", "st-save");
+            row.append(el("div", "st-face").css("background-image", picture(one.species)));
+            row.append(el("div", "st-save-text").append(el("div", "st-save-name", one.name)).append(el("div", "st-small", one.rank + ". " + one.objective)));
+            row.append(button("Continue", i === 0 ? "st-main" : "", function () {
+                that.get("/story/" + encodeURIComponent(one.id), function (state) { that.show(state); });
+            }).attr("aria-label", "Continue with " + one.name));
+            row.append(button("Delete", "st-quiet", function () {
+                that.ask("Delete the campaign of " + one.name + "? This can't be undone.", "Delete it", function () {
+                    that.now = { id: one.id };
+                    that.send("delete", {}, function (left) { that.now = null; that.showHome(left); });
+                });
+            }).attr("aria-label", "Delete the campaign of " + one.name));
+            box.append(row);
+        });
+        var row = el("div", "st-row");
+        if (body.campaigns.length < body.most)
+            row.append(button("New campaign", body.campaigns.length ? "" : "st-main", function () { that.create(body); }));
+        row.append($("<a class='st-button st-quiet'></a>").attr("href", this.hall()).text("Back to the Hall"));
+        box.append(row);
+        this.root.append(page.append(box));
+    };
+
+    StoryCampaignPage.prototype.create = function (body) {
+        var that = this, chosen = null;
+        this.clear();
+        var page = el("div", "st-home").css("background-image", picture("docking-bay-94")), box = el("form", "st-card st-wide");
+        box.append(el("div", "st-kicker", body.campaign)).append(el("h1", "", "Who are you?"));
+        box.append(el("p", "st-lead", "A freight broker with one ship and no politics."));
+        var people = el("div", "st-people").attr("role", "radiogroup").attr("aria-label", "Species");
+        $.each(body.species, function (i, species) {
+            var one = $("<label class='st-person'></label>");
+            var radio = $("<input type='radio' name='species'>").val(species.id).change(function () {
+                chosen = species.id;
+                $(".st-person").removeClass("st-chosen");
+                one.addClass("st-chosen");
+            });
+            one.append(radio).append(el("span", "st-person-art").css("background-image", picture(species.id))).append(el("span", "st-person-name", species.name));
+            people.append(one);
+            if (i === 0) {
+                radio.prop("checked", true);
+                one.addClass("st-chosen");
+                chosen = species.id;
+            }
+        });
+        box.append(people);
+        var name = $("<input type='text' id='st-name' autocomplete='off' spellcheck='false'>").attr("maxlength", 60);
+        box.append($("<label class='st-label' for='st-name'></label>").text("Your name (up to " + body.longestName + " characters)")).append(name);
+        box.append(el("div", "st-row").append($("<button type='submit' class='st-button st-main'></button>").text("Begin"))
+            .append(button("Back", "st-quiet", function () { that.home(); })));
+        box.submit(function (e) {
+            e.preventDefault();
+            that.send("new", { name: name.val(), species: chosen });
+        });
+        this.root.append(page.append(box));
+        name.focus();
+    };
+
+    /** A question in the page's own look. */
+    StoryCampaignPage.prototype.ask = function (text, yes, done) {
+        $(".st-panel").remove();
+        var panel = el("div", "st-panel").attr("role", "dialog").attr("aria-modal", "true");
+        panel.append(el("div", "st-card").append(el("p", "", text)).append(el("div", "st-row")
+            .append(button(yes, "st-main", function () { panel.remove(); done(); }))
+            .append(button("Cancel", "st-quiet", function () { panel.remove(); }))));
+        $("body").append(panel);
+        panel.find("button").last().focus();
+    };
+
+    // ---- one step of the story
+
+    StoryCampaignPage.prototype.show = function (now) {
+        var step = now.step.split(":")[0], news = now.news || [];
+        this.now = now;
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + encodeURIComponent(now.id));
+        if (step !== "map")
+            this.place = null;
+        if (step === "map" && this.world && this.root.children(".st-map").length) {
+            this.drawMap();
+        } else {
+            this.clear();
+            switch (step) {
+                case "scene": this.showScene(now.scene); break;
+                case "choose": this.showChoice(now.choice); break;
+                case "game": this.showGame(now.game); break;
+                case "brief": this.showBriefing(now.briefing); break;
+                case "sneak": this.showSneak(now.sneak); break;
+                case "terminal": this.showTerminal(now.terminal); break;
+                case "galaxy": this.showGalaxy(now.galaxy); break;
+                case "map": this.showMap(); break;
+            }
+        }
+        if (step !== "scene")
+            CampaignHost.uncover();
+        if (news.length && step === "map")
+            this.toast("New cards: " + news.join(", "));
+    };
+
+    StoryCampaignPage.prototype.showScene = function (scene) {
+        var that = this, me = this.now.species, bg = null;
+        var beats = $.map(scene.beats, function (beat, i) {
+            var one = $.extend({}, beat);
+            one.bg = beat.bg ? StoryArt.url(beat.bg) : undefined;
+            one.cut = beat.cut ? StoryArt.url(beat.cut) : undefined;
+            one.portrait = beat.portrait ? StoryArt.url(beat.portrait === "me" ? me : beat.portrait) : undefined;
+            if (i < scene.beat) {
+                bg = one.bg || bg;
+                return null;
+            }
+            // picked up in the middle of a scene: in the place where the scene is by now
+            if (i === scene.beat) {
+                one.bg = one.bg || bg;
+                one.transition = "cut";
+            }
+            return one;
+        });
+        var over = false;
+        function done() {
+            if (over)
+                return;
+            over = true;
+            that.scene = null;
+            var last = null;
+            $.each(beats, function () { last = this.bg || last; });
+            CampaignHost.cover(last); // the place stays on the screen until the next step is drawn
+            that.send("read", { scene: scene.id, done: true });
+        }
+        var player = SabaccScenes.play({ beats: beats }, {
+            vars: { name: this.now.name },
+            skipLabel: "Skip scene",
+            onSkip: done,
+            onDone: done,
+            onBeat: function (at) {
+                if (at > 0 && !over)
+                    that.remember(scene.id, scene.beat + at);
+            }
+        });
+        this.scene = { stop: function () { over = true; player.finish(false); } };
+    };
+
+    /** Saves the line the player has got to, without waiting for the answer. */
+    StoryCampaignPage.prototype.remember = function (scene, beat) {
+        var participantId = getUrlParam("participantId"), data = { scene: scene, beat: beat };
+        if (participantId != null)
+            data.participantId = participantId;
+        $.ajax({ type: "POST", url: GEMP_SERVER + "/story/" + encodeURIComponent(this.now.id) + "/read", data: data, dataType: "json" });
+    };
+
+    StoryCampaignPage.prototype.stage = function (bg, wide) {
+        var page = el("div", "st-stage").css("background-image", picture(bg)), box = el("div", "st-card" + (wide ? " st-wide" : ""));
+        this.root.append(page.append(box));
+        return box;
+    };
+
+    StoryCampaignPage.prototype.showChoice = function (choice) {
+        var that = this, box = this.stage(choice.bg);
+        if (choice.portrait)
+            box.append(el("div", "st-portrait").css("background-image", picture(choice.portrait)));
+        box.append(el("h2", "", choice.text));
+        var list = el("div", "st-options");
+        $.each(choice.options, function (i, option) {
+            list.append(button(option.label, i === 0 ? "st-main" : "", function () { that.send("choose", { option: option.id }); }));
+        });
+        box.append(list);
+        list.find("button").first().focus();
+    };
+
+    // ---- games
+
+    StoryCampaignPage.prototype.showGame = function (game) {
+        var that = this, box = this.stage("mos-eisley");
+        box.append(el("div", "st-kicker", "SWCCG game against " + game.opponent)).append(el("h2", "", game.title)).append(el("p", "", game.goal));
+        box.append(el("div", "st-row").append(button("Play", "st-main", function () { that.play(game); }))
+            .append(button("Campaigns", "st-quiet", function () { that.home(); })));
+        box.find("button").first().focus();
+    };
+
+    StoryCampaignPage.prototype.play = function (game) {
+        var that = this;
+        this.send("play", {}, function (body) {
+            var params = { goal: game.goal };
+            if (getUrlParam("participantId") != null)
+                params.participantId = decodeURIComponent(getUrlParam("participantId"));
+            CampaignHost.play({
+                page: "game.html", gameId: body.gameId, title: game.title, params: params, back: true, cover: StoryArt.url("mos-eisley"),
+                onFinished: function (result, done) {
+                    // The server knows how the game ended, or that it has not
+                    that.get("/story/" + encodeURIComponent(that.now.id), function (now) {
+                        that.show(now);
+                        done();
+                    }, function () {
+                        that.home();
+                        done();
+                    });
+                }
+            });
+        });
+    };
+
+    StoryCampaignPage.prototype.showBriefing = function (briefing) {
+        var that = this, box = this.stage("hidden-landing-site", true);
+        box.append(el("div", "st-kicker", "Briefing")).append(el("h2", "", briefing.title)).append(el("p", "", briefing.goal));
+        box.append(el("p", "st-small", briefing.route + ". The patrol schedule you copied shows where they stand:"));
+        var where = el("ul", "st-list");
+        $.each(briefing.enemies, function () { where.append(el("li", "", this.site + ": " + this.cards.join(", "))); });
+        box.append(where);
+        if (briefing.loans.length) {
+            box.append(el("p", "st-small", "Lent to you for this game:"));
+            var loans = el("ul", "st-list");
+            $.each(briefing.loans, function () { loans.append(el("li", "", this.card + ", in place of " + this.instead)); });
+            box.append(loans);
+        }
+        box.append(el("div", "st-row").append(button("Start", "st-main", function () { that.send("briefing", { start: true }, function (now) { that.show(now); that.play(now.game); }); }))
+            .append(button(briefing.ownDeck ? "Change your deck" : "Build your own deck", "", function () { that.deck(briefing); }))
+            .append(button("Not yet", "st-quiet", function () { that.send("briefing", { start: false }); })));
+        box.append(el("p", "st-small", briefing.ownDeck ? "You are using your own deck." : "You are using the deck Biggs put together."));
+    };
+
+    /** A deck of cards the campaign has: more or fewer of each, 60 in all. */
+    StoryCampaignPage.prototype.deck = function (briefing) {
+        var that = this, count = {}, total = 0;
+        this.clear();
+        var box = this.stage("hidden-landing-site", true);
+        box.append(el("h2", "", "Your deck"));
+        var sum = el("p", "st-sum").attr("aria-live", "polite");
+        box.append(sum);
+        $.each(briefing.deck, function () { count[this.card] = this.copies; });
+        var list = el("div", "st-cards"), save;
+        function add() {
+            total = 0;
+            $.each(count, function (card, copies) { total += copies; });
+            sum.text(total + " of 60 cards");
+            save.prop("disabled", total !== 60);
+        }
+        $.each(this.now.collection.slice().sort(function (a, b) { return a.title < b.title ? -1 : a.title > b.title ? 1 : 0; }), function (i, own) {
+            count[own.card] = Math.min(count[own.card] || 0, own.copies);
+            var number = el("span", "st-number", count[own.card] + " / " + own.copies);
+            function change(by) {
+                count[own.card] = Math.max(0, Math.min(own.copies, count[own.card] + by));
+                number.text(count[own.card] + " / " + own.copies);
+                add();
+            }
+            list.append(el("div", "st-cardrow").append(el("span", "st-cardname", own.title))
+                .append(button("\u2212", "st-step", function () { change(-1); }).attr("aria-label", "One fewer " + own.title))
+                .append(number)
+                .append(button("+", "st-step", function () { change(1); }).attr("aria-label", "One more " + own.title)));
+        });
+        // what was lent is not owned
+        $.each(Object.keys(count), function (i, card) {
+            if (!that.now.collection.some(function (own) { return own.card === card; }))
+                delete count[card];
+        });
+        save = button("Use this deck", "st-main", function () {
+            var cards = {};
+            $.each(count, function (card, copies) { if (copies > 0) cards[card] = copies; });
+            that.send("deck", { cards: JSON.stringify(cards) });
+        });
+        box.append(list).append(el("div", "st-row").append(save)
+            .append(button("Use Biggs's deck", "", function () { that.send("deck", {}); }))
+            .append(button("Back", "st-quiet", function () { that.show(that.now); })));
+        add();
+    };
+
+    // ---- the prefect's office
+
+    StoryCampaignPage.prototype.showSneak = function (sneak) {
+        var that = this, now = sneak.now, box = this.stage(sneak.bg, true), guards = el("div", "st-guards");
+        $.each(sneak.guards, function (i, guard) {
+            var past = i < now.guard, here = i === now.guard, watching = now.looks.charAt(i) === "w";
+            var one = el("div", "st-guard" + (past ? " st-past" : here ? " st-here" : ""));
+            one.append(el("div", "st-guard-art" + (watching ? "" : " st-away")).css("background-image", picture(guard.portrait)));
+            one.append(el("div", "", past ? "Behind you" : here && now.spotted ? "He saw you!" : watching ? "Watching" : "Looking away"));
+            guards.append(one);
+        });
+        box.append(el("h2", "", now.spotted ? "Halt!" : "Guard " + (now.guard + 1) + " of 3")).append(guards);
+        function move(label, what, main) {
+            return button(label, main ? "st-main" : "", function () { that.send("sneak", { move: what }); });
+        }
+        var row = el("div", "st-row"), seen = now.looks.charAt(now.guard) === "w";
+        if (now.spotted) {
+            if (!now.dodgeUsed)
+                row.append(move("Dodge out of sight", "dodge", true));
+            row.append(move("Fight", "fight", now.dodgeUsed));
+        } else {
+            row.append(move("Cross", "cross", !seen)).append(move("Wait", "wait", seen));
+            if (!now.crateUsed)
+                row.append(move("Use the crate delivery as cover", "crate"));
+        }
+        box.append(row);
+        row.find(".st-main").first().focus();
+    };
+
+    StoryCampaignPage.prototype.showTerminal = function (terminal) {
+        var that = this, box = this.stage(terminal.bg, true).addClass("st-terminal"), screen = el("div", "st-screen");
+        $.each(terminal.lines, function (i, line) { screen.append(el("div", i === 0 ? "st-big" : "", SabaccScenes.fill(line, { name: that.now.name }))); });
+        screen.append(el("div", "st-gap", "Added this morning, signed " + terminal.signed + ":"));
+        $.each(terminal.charges, function (i, charge) { screen.append(el("div", "", "+ " + charge)); });
+        screen.append(el("div", "st-gap", "Also awaiting processing:"));
+        $.each(terminal.others, function () { screen.append(el("div", "", this.name + ": " + this.charge)); });
+        screen.append(el("div", "st-gap st-dim", "READ ONLY"));
+        box.append(screen).append(el("div", "st-row").append(button("Copy files", "st-main", function () { that.send("copy-files", {}); })));
+        box.find("button").focus();
+    };
+
+    // ---- the overworld
+
+    StoryCampaignPage.prototype.showMap = function () {
+        var that = this;
+        if (!this.map) {
+            this.root.append(el("div", "st-middle", "Loading the map…"));
+            this.get("/story/map", function (map) {
+                that.map = map;
+                if (that.now && that.now.step === "map") {
+                    that.root.empty();
+                    that.showMap();
+                }
+            });
+            return;
+        }
+        var page = el("div", "st-map");
+        this.root.append(page);
+        this.world = new StoryMap(page[0], this.map, this.now.map, {
+            onEnter: function (id) {
+                that.place = { id: id, spot: null };
+                var out = that.map.places[id].exitPoint || that.map.places[id];
+                that.send("walk", { place: id, x: out.x, y: out.y });
+            },
+            onStop: function (x, y) { that.send("walk", { x: x, y: y }); },
+            onPatrol: function (near, x, y) { that.send("patrol", { near: near, x: x, y: y }); }
+        });
+        page.append(el("div", "st-hud")).append(el("div", "st-over"));
+        this.drawMap();
+    };
+
+    StoryCampaignPage.prototype.drawMap = function () {
+        var that = this, now = this.now, hud = this.root.find(".st-hud").empty(), over = this.root.find(".st-over").empty();
+        this.world.update(now.map);
+        this.world.target = now.objective.place;
+        var goal = el("div", "st-goal").append(el("div", "st-goal-text", now.objective.text));
+        if (now.map.carrying)
+            goal.append(el("div", "st-small", "You carry a package from " + now.map.carrying + "."));
+        hud.append(goal);
+        hud.append(el("div", "st-tools")
+            .append(button("Places", "", function () { that.places(); }))
+            .append(button("Journal", "", function () { that.journal(); }))
+            .append(button("Overview", "", function () { that.overview(); }))
+            .append(button("Campaigns", "", function () { that.home(); })));
+        if (now.map.patrol)
+            this.drawPatrol(over, now.map.patrol);
+        else if (this.place)
+            this.drawPlace(over);
+        else
+            this.world.wake();
+    };
+
+    StoryCampaignPage.prototype.drawPatrol = function (over, site) {
+        var that = this, box = el("div", "st-card");
+        this.world.asleep = true;
+        box.append(el("div", "st-portrait").css("background-image", picture("sandtrooper"))).append(el("h2", "", "“You there. Identification.”"));
+        box.append(el("p", "", "A patrol of sandtroopers stops you near " + site + "."));
+        box.append(el("div", "st-row").append(button("Fight", "st-main", function () {
+            that.send("patrol-answer", { fight: true }, function (now) { that.show(now); that.play(now.game); });
+        })).append(button("Run", "", function () { that.send("patrol-answer", { fight: false }); })));
+        over.append(el("div", "st-dim-all").append(box));
+        box.find("button").first().focus();
+    };
+
+    /** Inside a place: its picture, what there is to do, and in a town its spots to choose from. */
+    StoryCampaignPage.prototype.drawPlace = function (over) {
+        var that = this, id = this.place.id, place = this.now.map.places[id], spot = place && this.place.spot ? place.spots[this.place.spot] : null;
+        var shown = spot || place || { name: this.map.places[id].name, text: "Nobody here has anything for you today.", bg: "dune-sea", actions: [] };
+        this.world.asleep = true;
+        var page = el("div", "st-place").css("background-image", picture(shown.town && !spot ? shown.town : shown.bg));
+        var box = el("div", "st-card st-side").append(el("h2", "", shown.name));
+        if (shown.text)
+            box.append(el("p", "", shown.text));
+        function act(action) {
+            that.send("act", { place: id, spot: that.place.spot, action: action.id });
+        }
+        var list = el("div", "st-options");
+        $.each(shown.actions, function (i, action) {
+            var one = button(action.label, action.story ? "st-main" : "", function () { act(action); });
+            if (action.hint)
+                one.append(el("span", "st-hint", action.hint));
+            list.append(one);
+        });
+        $.each(!spot && shown.spots || {}, function (key, there) {
+            function open() {
+                that.place.spot = key;
+                over.empty();
+                that.drawPlace(over);
+            }
+            var todo = there.actions.length, story = there.actions.some(function (a) { return a.story; });
+            list.append(button(there.name, story ? "st-main" : "", open).append(todo ? el("span", "st-hint", story ? "Your way on" : "Somebody wants to talk") : ""));
+            page.append(button(there.name, "st-spot" + (todo ? " st-spot-busy" : ""), open).css({ left: there.x + "%", top: there.y + "%" }).attr("tabindex", "-1").attr("aria-hidden", "true"));
+        });
+        box.append(list);
+        box.append(el("div", "st-row").append(button(spot ? "Back to " + place.name : "Leave", "st-quiet", function () { that.leavePlace(); })));
+        over.append(page.append(box));
+        box.find("button").first().focus();
+    };
+
+    StoryCampaignPage.prototype.leavePlace = function () {
+        var over = this.root.find(".st-over").empty();
+        if (this.place && this.place.spot) {
+            this.place.spot = null;
+            this.drawPlace(over);
+            return;
+        }
+        this.place = null;
+        this.world.wake();
+    };
+
+    StoryCampaignPage.prototype.panel = function (title) {
+        $(".st-panel").remove();
+        var panel = el("div", "st-panel").attr("role", "dialog").attr("aria-modal", "true"), box = el("div", "st-card st-wide");
+        box.append(el("h2", "", title));
+        panel.append(box).click(function (e) { if (e.target === panel[0]) panel.remove(); });
+        $("body").append(panel);
+        return box;
+    };
+
+    StoryCampaignPage.prototype.close = function (box) {
+        box.append(el("div", "st-row").append(button("Close", "st-quiet", function () { $(".st-panel").remove(); })));
+        box.find("button").first().focus();
+    };
+
+    /** Where to go, as a list: for the keyboard, and for a phone. */
+    StoryCampaignPage.prototype.places = function () {
+        var that = this, box = this.panel("Walk to"), list = el("div", "st-options");
+        $.each(this.now.map.places, function (id, place) {
+            list.append(button(place.name, that.now.objective.place === id ? "st-main" : "", function () {
+                $(".st-panel").remove();
+                if (!that.place)
+                    that.world.walkTo(id);
+            }));
+        });
+        this.close(box.append(list));
+    };
+
+    /** The Galactic State: what the story remembers, and the cards. */
+    StoryCampaignPage.prototype.journal = function () {
+        var that = this, now = this.now, box = this.panel("Galactic State");
+        box.append(el("div", "st-save").append(el("div", "st-face").css("background-image", picture(now.species)))
+            .append(el("div", "st-save-text").append(el("div", "st-save-name", now.name)).append(el("div", "st-small", now.rank))));
+        var list = el("ul", "st-list");
+        $.each(now.galacticState, function (i, line) { list.append(el("li", "", line)); });
+        box.append(list);
+        var all = 0;
+        $.each(now.collection, function () { all += this.copies; });
+        var cards = $("<details></details>").append($("<summary></summary>").text("Your cards (" + all + ")")), names = el("ul", "st-list st-columns");
+        $.each(now.collection, function () { names.append(el("li", "", this.copies + "× " + this.title)); });
+        box.append(cards.append(names));
+        if (now.canGoBack)
+            box.append(el("div", "st-row").append(button("Go back to Biggs's question", "", function () {
+                that.ask("Go back to the moment before you answered Biggs? What you did since then is lost.", "Go back", function () { that.send("go-back", {}); });
+            })));
+        this.close(box);
+    };
+
+    StoryCampaignPage.prototype.overview = function () {
+        var that = this, box = this.panel("Tatooine"), chart = el("div", "st-overview").css("background-image", "url('" + this.map.art.overview + "')");
+        function mark(x, y, name, cls) {
+            chart.append(el("span", "st-mark " + cls, name).css({ left: x / (that.map.grid.cols * that.map.grid.tileWidth) * 100 + "%", top: y / (that.map.grid.rows * that.map.grid.tileHeight) * 100 + "%" }));
+        }
+        $.each(this.now.map.places, function (id, place) { mark(that.map.places[id].x, that.map.places[id].y, place.name, that.now.objective.place === id ? "st-target" : ""); });
+        mark(this.world.x, this.world.y, "", "st-me");
+        this.close(box.append(chart));
+    };
+
+    // ---- the end of the prologue
+
+    StoryCampaignPage.prototype.showGalaxy = function (galaxy) {
+        var that = this, now = this.now, page = el("div", "st-galaxy");
+        page.append(el("div", "st-galaxy-line"));
+        $.each(galaxy.places, function (i, planet) {
+            page.append(button(planet.name, "st-planet st-planet-" + planet.id, function () {
+                if (planet.id === "tatooine") {
+                    that.toast("You only just got out of there.");
+                    return;
+                }
+                var box = that.panel(planet.name);
+                box.append(el("p", "", galaxy.preview.replace("{ship}", now.ship)));
+                if (now.reluctant)
+                    box.append(el("p", "", galaxy.reluctant));
+                that.close(box.append(el("p", "st-small", "This chapter is not finished yet.")));
+            }).css({ left: planet.x + "%", top: planet.y + "%" }));
+        });
+        page.append(el("div", "st-hud").append(el("div", "st-goal").append(el("div", "st-goal-text", now.name + ", " + now.rank))
+            .append(el("div", "st-small", "The prologue is over. Ralltiir is next.")))
+            .append(el("div", "st-tools").append(button("Journal", "", function () { that.journal(); })).append(button("Campaigns", "", function () { that.home(); }))));
+        this.root.append(page);
+    };
+
+    return StoryCampaignPage;
+})();
+
+$(document).ready(function () {
+    window.storyPage = new StoryCampaignPage();
+    window.storyPage.start();
+});

@@ -274,6 +274,10 @@ public class ServerBuilder {
             });
             objectMap.put(com.gempukku.swccgo.sabacc.campaign.SabaccCampaign.class, campaign);
         }
+        // The story campaigns: their games are opened by the Hall, which tells them how each one ended
+        objectMap.put(com.gempukku.swccgo.story.StoryCampaigns.class, com.gempukku.swccgo.hall.StoryCampaignTable.connect(
+                extract(objectMap, HallServer.class), extract(objectMap, SwccgCardBlueprintLibrary.class), extract(objectMap, SwccgoFormatLibrary.class),
+                (com.gempukku.swccgo.story.StoryCampaignDAO) objectMap.get(com.gempukku.swccgo.story.StoryCampaignDAO.class)));
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());
         extract(objectMap, HallServer.class).enablePairSaves(

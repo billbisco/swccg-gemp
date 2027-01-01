@@ -1,0 +1,162 @@
+package com.gempukku.swccgo.story;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.annotation.JSONField;
+import com.gempukku.swccgo.logic.story.StoryScenario;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A story campaign as written in {@code story/light-prologue.json}: its scenes, choices, games, places and decks. The
+ * server plays from it and the page shows from it, so the story can change without changing code (docs/story-campaign.md).
+ */
+public class StoryBook {
+    public String id;
+    public String side;
+    public String title;
+    public String campaign;
+    public List<Species> species = new ArrayList<>();
+    public Map<String, String> ranks = new LinkedHashMap<>();
+    /** What the player reads about a flag in the Galactic State. */
+    public Map<String, String> flags = new LinkedHashMap<>();
+    public String start;
+    public Map<String, Scene> scenes = new LinkedHashMap<>();
+    public Map<String, Choice> choices = new LinkedHashMap<>();
+    public Map<String, Game> games = new LinkedHashMap<>();
+    public Map<String, Place> places = new LinkedHashMap<>();
+    public List<StoryScenario.Banter> banter = new ArrayList<>();
+    public Map<String, Map<String, Integer>> decks = new LinkedHashMap<>();
+    /** One of these for a won patrol or a delivery. */
+    public List<String> pool = new ArrayList<>();
+    public Map<String, String> patrolSite = new LinkedHashMap<>();
+    public Sneak sneak;
+    public JSONObject terminal;
+    public JSONObject galaxy;
+    public List<Objective> objectives = new ArrayList<>();
+
+    public static class Species {
+        public String id;
+        public String name;
+        public String card;
+    }
+
+    /** Something that is only there with these flags and without those. */
+    public static class Conditional {
+        @JSONField(name = "if")
+        public List<String> with = new ArrayList<>();
+        public List<String> unless = new ArrayList<>();
+
+        public boolean applies(StoryProgress progress) {
+            return progress.flags.containsAll(with) && unless.stream().noneMatch(progress::has);
+        }
+    }
+
+    public static class Scene {
+        public List<JSONObject> beats = new ArrayList<>();
+        @JSONField(name = "do")
+        public List<String> effects = new ArrayList<>();
+        public String next;
+    }
+
+    public static class Choice {
+        public String bg;
+        public String portrait;
+        public String text;
+        public boolean checkpoint;
+        public List<Option> options = new ArrayList<>();
+    }
+
+    public static class Option extends Conditional {
+        public String id;
+        public String label;
+        public String hint;
+        /** True for what moves the story on. */
+        public boolean story;
+        @JSONField(name = "do")
+        public List<String> effects = new ArrayList<>();
+        public String next;
+    }
+
+    public static class Place {
+        public String name;
+        /** The card whose site a patrol near here is fought at. */
+        public String site;
+        public String bg;
+        public String text;
+        public String town;
+        public boolean delivery;
+        public Integer x;
+        public Integer y;
+        public Map<String, Place> spots = new LinkedHashMap<>();
+        public List<Option> actions = new ArrayList<>();
+    }
+
+    public static class Objective extends Conditional {
+        public String text;
+        public String place;
+    }
+
+    public static class Sneak {
+        public String bg;
+        public List<Guard> guards = new ArrayList<>();
+        public List<String> done = new ArrayList<>();
+        public String next;
+        public String caught;
+    }
+
+    public static class Guard {
+        public String portrait;
+        public boolean watching;
+    }
+
+    public static class Game {
+        public String format;
+        public String title;
+        public String opponent;
+        public String goal;
+        public String light;
+        public String dark;
+        /** "1_129>106_8": one copy of the first card is replaced by the second, by side. */
+        public Map<String, List<String>> swap = new LinkedHashMap<>();
+        /** Cards the Light Side cannot do without: lent for the game if the deck lacks them. */
+        public List<String> essential = new ArrayList<>();
+        /** Fought where the player is. */
+        public boolean place;
+        public boolean banter;
+        public StoryScenario scenario;
+        /** By outcome: "won", "lost", "withdrew", "lostEarly" (before help came). */
+        public Map<String, Result> results = new LinkedHashMap<>();
+    }
+
+    public static class Result {
+        @JSONField(name = "do")
+        public List<String> effects = new ArrayList<>();
+        public String next;
+    }
+
+    private static String read(String path) {
+        try (InputStream in = StoryBook.class.getResourceAsStream(path)) {
+            if (in == null)
+                throw new IllegalStateException(path + " is missing");
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException exp) {
+            throw new IllegalStateException("Unable to read " + path, exp);
+        }
+    }
+
+    public static StoryBook lightPrologue() {
+        return JSON.parseObject(read("/story/light-prologue.json"), StoryBook.class);
+    }
+
+    /** The overworld, for the page: places, roads, pictures and speeds. */
+    public static String tatooineMap() {
+        return read("/story/tatooine-map.json");
+    }
+}

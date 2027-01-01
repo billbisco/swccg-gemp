@@ -103,6 +103,21 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
         return header;
     }
 
+    /** The header of a new story campaign's game: the player and a bot, each with their own deck. */
+    static GameSaveHeader storyHeader(String gameId, com.gempukku.swccgo.story.StoryCampaigns.GameToOpen story, PlayNowBot bot, long seed) {
+        GameSaveHeader header = new GameSaveHeader();
+        header.gameId = gameId;
+        header.formatCode = story.formatCode();
+        header.seed = seed;
+        header.buildCommit = SaveBuild.current().getBuildCommit();
+        header.story = com.alibaba.fastjson.JSON.toJSONString(story.scenario());
+        header.storyCampaign = story.campaignId();
+        header.tableDesc = story.title();
+        header.seats.add(GameSaveHeader.seat(story.player(), story.player(), null, story.light()));
+        header.seats.add(GameSaveHeader.seat(bot.getPlayerId(), bot.getPlayerId(), bot.getCode(), story.dark()));
+        return header;
+    }
+
     /** The player's seat in a saved Play now game. */
     static GameSaveHeader.Seat humanSeat(GameSaveHeader header) {
         for (GameSaveHeader.Seat seat : header.seats) {
@@ -231,6 +246,8 @@ final class PlayNowSaves implements SavedGameManager.LiveGameHooks, GameResumer.
         game.getGameState().setRandomSeed(header.seed);
         game.getGameState().setStartingCredits(header.startingCredits);
         HallServer.applySetup(game.getGameState(), setup, format, HallServer.optionFormat(_formats, format));
+        if (header.story != null)
+            game.getGameState().setStory(com.alibaba.fastjson.JSON.parseObject(header.story, com.gempukku.swccgo.logic.story.StoryScenario.class));
         game.startGame();
         return new SaveRoot(game, feedback, bots);
     }
